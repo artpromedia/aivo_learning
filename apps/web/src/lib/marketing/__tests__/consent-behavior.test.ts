@@ -136,11 +136,19 @@ describe("marketing payload safety (M-C4)", () => {
   it("strips query strings and fragments from string fields (no query leakage)", async () => {
     const a = await freshModule();
     a.setConsent("analytics");
-    a.setAttribution({ campaign: "spring?token=secret&uid=abc" });
-    a.track({ name: "landing_page_viewed", route: "/families/get-started?ref=email#top" });
+    // R11: attribution is a catalog lookup after the strip — a recognised id
+    // survives without its query; an unrecognised one is dropped entirely.
+    a.setAttribution({ campaign: "AIVO_US_FAMILIES_FREE_TEST_01?token=secret&uid=abc" });
+    // A caller that passes a raw location (the type forbids it) still can't leak the query.
+    a.track({ name: "landing_page_viewed", route: "/families/get-started?ref=email#top" } as never);
     expect(sent).toHaveLength(1);
     expect(sent[0].route).toBe("/families/get-started");
-    expect(sent[0].campaign).toBe("spring");
+    expect(sent[0].campaign).toBe("AIVO_US_FAMILIES_FREE_TEST_01");
+
+    a.setAttribution({ campaign: "spring?token=secret&uid=abc" });
+    a.track({ name: "account_verified" });
+    expect(sent).toHaveLength(2);
+    expect(sent[1].campaign).toBe("AIVO_US_FAMILIES_FREE_TEST_01"); // unrecognised id ignored; earlier valid one kept
   });
 
   it("drops any payload that carries a sensitive key, never sends it", async () => {

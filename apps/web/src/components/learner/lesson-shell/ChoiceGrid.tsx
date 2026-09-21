@@ -4,13 +4,13 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check, RotateCcw } from "lucide-react";
 import { useAACTarget } from "@aivo/aac-bridge";
-import type { AnswerReveal, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerReveal, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { FOCUS_RING, ringStyle } from "./identity";
 
 export interface ChoiceGridProps {
-  step: Step;
+  step: ClientStep;
   phase: StepPhase;
   awaitingNext: boolean;
   /**

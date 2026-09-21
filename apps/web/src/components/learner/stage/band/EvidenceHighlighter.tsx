@@ -10,14 +10,14 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface EvidenceHighlighterProps {
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -37,19 +37,27 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
   const [selected, setSelected] = React.useState(-1);
   const [tried, setTried] = React.useState<number[]>([]);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
-  const locked = ladder.resolved || awaitingNext;
+  const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const confirm = () => {
     if (selected < 0 || locked) return;
     const wrongMessage = scene.oops ?? t("missEvidence");
-    if (ladder.landed({ value: selected }, { wrongMessage })) {
-      setStatus(scene.win ?? status);
-      return;
-    }
-    // The sentence they tried stays on the board, dimmed — never removed,
-    // never red: ruling one out IS the reading skill.
-    setTried((prev) => (prev.includes(selected) ? prev : [...prev, selected]));
-    setStatus(wrongMessage);
+    const picked = selected;
+    setStatus(t("checking"));
+    void ladder.landed({ value: picked }, { wrongMessage }).then((landing) => {
+      if (landing === "right") {
+        setStatus(scene.win ?? scene.prompt);
+        return;
+      }
+      if (landing === "unverified") {
+        setStatus(t("unverified"));
+        return;
+      }
+      // The sentence they tried stays on the board, dimmed — never removed,
+      // never red: ruling one out IS the reading skill.
+      setTried((prev) => (prev.includes(picked) ? prev : [...prev, picked]));
+      setStatus(wrongMessage);
+    });
   };
 
   const nudge = () => {

@@ -42,15 +42,54 @@ with point-in-time recovery available across the retained window.
 `backup-restore-verify` CronJob (`infra/backup/restore-verify-cronjob.yaml`) runs
 `infra/backup/verify-restore.sh` **daily at 04:00 UTC**:
 
-1. Restore the latest backup into a throwaway `verify_<timestamp>` database.
-2. Assert the spine tables exist and are readable: `tenants`, `learners`,
-   `iep_profiles`, `audit_events`.
-3. Assert the **audit hash-chain is contiguous** (no `seq` gaps per tenant) — this
-   doubles as a tamper / restore-corruption probe.
-4. Drop the throwaway DB (cleanup trap) and exit non-zero on any failure so it
-   pages.
+1. **Preflight before any cleanup handler exists.** The dedicated scratch root
+   (`RESTORE_SCRATCH_ROOT`) is canonicalised and validated — never `/` or a
+   system directory, no symlink in any component, never a source/input path or
+   inside/containing one, never an existing cluster or nested inside one, owned
+   by the invoking uid. A refusal exits **without** calling `pg_ctl` or `rm` on
+   anything. The drill also refuses source connection credentials
+   (`DATABASE_URL`, `PGPASSWORD`, `PGHOST`, `STAGING_DB_*`) and the legacy
+   `RECOVERY_PGDATA` / `RECOVERY_SOCKET_DIR` overrides.
+2. Create ONE unique, token-owned drill directory beneath the root; only then
+   install cleanup, which acts solely on that directory and stops solely the
+   postmaster PID it launched.
+3. Restore the selected backup set (latest, or the newest set that precedes
+   `RECOVERY_TARGET_TIME`) into the drill PGDATA with **read-only** repository
+   credentials, boot a throwaway Postgres on it, and wait until recovery is
+   complete (`pg_is_in_recovery() = false`).
+4. Verify the **recovered** database: migration journal present, spine tables
+   `tenants`, `learners`, `iep_profiles`, `audit_events` exist and are
+   non-empty, every **required sentinel row** (`RESTORE_SENTINEL`) is present
+   (and, for PITR, `RESTORE_SENTINEL_ABSENT` rows are absent), no orphan
+   learners, and the **audit hash-chain is contiguous** (no `seq` gaps per
+   tenant). A SQL error is a failure — nothing is swallowed into "0 gaps".
+5. Write a sha256-hashed + HMAC-signed receipt **outside scratch** (PVC
+   `backup-dr-receipts`) recording the backup identity (label / type / LSN /
+   timestamps / `backup_label`), recovered LSN, last replayed transaction time,
+   timeline, measured restore / boot / verify / RTO seconds, recovery lag (RPO
+   actual), the PITR target and whether it was reached, every table count and
+   sentinel check, and the exact image digest; publish it to
+   `configmap/backup-restore-receipt` (aivo-system).
 
-A green run every morning is the evidence the RTO above is real.
+The CronJob is a **release-bound template**: `scripts/deploy/render-backup-dr-cronjob.mjs`
+binds its image pin and `RECOVERY_IMAGE_DIGEST` from `manifest.opsImages.backup-dr`
+(built from `docker/Dockerfile.pgbackrest` by `build-artifacts.yml`) and refuses an
+absent, all-zero or mismatched pin; `deploy-from-manifest.sh` applies it with the
+backend (`--only … ops-image`). Production promotion (`deploy-production.yml`
+`verify-restore-drill`) reads the receipt back read-only and fails closed unless
+it is fresh (≤ 48 h), passed, hash- and signature-verified, and produced by the
+pinned image — no receipt, no promotion (bootstrap needs an explicit recorded
+`require_restore_drill=false` waiver). A green drill every morning **and** a
+verified receipt at promotion time are the evidence the RTO above is real.
+
+Tests (`pnpm backup:restore:test`): the exact script against fake commands with a
+disposable existing cluster (refused, untouched, no `pg_ctl`/`rm`), symlink / root /
+nested / overlap refusals, invocation-owned cleanup only; the release-manifest pin
+and receipt gate (absent/zero/mismatched pins, stale/failed/unsigned receipts);
+and an **actual isolated disposable Postgres restore** (`initdb` →
+`pg_basebackup` + WAL archive → the drill in `RESTORE_SOURCE=basebackup-archive`
+mode) that passes for latest and PITR and fails for a wrong target, a missing
+sentinel and SQL errors.
 
 ### Manual restore drill (run quarterly)
 
@@ -58,12 +97,17 @@ A green run every morning is the evidence the RTO above is real.
 # 1. Inspect what's recoverable
 pgbackrest --stanza=aivo info
 
-# 2. Restore latest into a scratch cluster (or PITR to a timestamp)
-pgbackrest --stanza=aivo --delta restore
-#   point-in-time:  --type=time --target="2026-06-21 09:00:00+00"
+# 2. Run the exact production drill ad hoc (same image, same receipt path):
+kubectl -n aivo-system create job --from=cronjob/backup-restore-verify restore-drill-manual
+kubectl -n aivo-system logs -f job/restore-drill-manual
+#   point-in-time: add RECOVERY_TARGET_TIME="2026-06-21 09:00:00+00" (and a
+#   RESTORE_SENTINEL_ABSENT row written after it) to the Job's env.
 
-# 3. Start Postgres, then sanity-check the spine + audit chain
-bash infra/backup/verify-restore.sh
+# 3. Read the receipt the promotion gate will read, and verify it locally
+bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --out restore-drill
+RESTORE_RECEIPT_HMAC_KEY=… node scripts/ci/verify-restore-receipt.mjs \
+  --receipt restore-drill/receipt.json --require-signature \
+  --image-digest "$(cat restore-drill/live-image-digest)" --max-age-hours 48
 ```
 
 ---

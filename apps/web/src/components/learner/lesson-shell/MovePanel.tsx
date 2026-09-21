@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "./identity";
 
 export interface MovePanelProps {
-  step: Step;
+  step: ClientStep;
   tutor: TutorShellIdentity;
   largeText: boolean;
   awaitingNext: boolean;

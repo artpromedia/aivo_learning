@@ -10,7 +10,7 @@
  * explicit-goal-id match would (goal must exist and have an active
  * measurement plan) rather than writing an unvalidated link.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { spedGoalObservations, spedGoals, spedMeasurementPlans, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
@@ -20,7 +20,12 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
-import { ingestEvidence, EvidenceOwnershipError, type EvidenceInput } from "../lib/evidence-ingestion.js";
+import {
+  ingestEvidenceAtomically,
+  EvidenceOwnershipError,
+  EvidenceReplayConflictError,
+  type EvidenceInput,
+} from "../lib/evidence-ingestion.js";
 import { resolveGoalLinks } from "../domain/progress/linkage.js";
 import {
   assignIepObservationGoalSchema,
@@ -46,7 +51,14 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
 
       let result;
       try {
-        result = await ingestEvidence(db, {
+        // C06: this route is the transaction OWNER for a human observation.
+        // `ingestEvidenceAtomically` commits the observation row(s), every
+        // goal link, the unlinked-evidence task and the recorded outbox
+        // event as one unit; any throw below rolls all of it back, so a
+        // retry after a failure (or a lost response) finds either nothing
+        // or the complete original write — never an observation without
+        // its event. Audit rows are written AFTER commit, outside the unit.
+        result = await ingestEvidenceAtomically(db, {
           ...body,
           tenantId: access.learner.tenantId,
           actorId: claims.sub,
@@ -68,7 +80,42 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
           });
           return reply.status(403).send({ error: "Evidence does not belong to this learner", code: err.code });
         }
+        if (err instanceof EvidenceReplayConflictError) {
+          // Same child, same sourceEventId, DIFFERENT observation payload:
+          // refuse rather than answer with the original row as if the new
+          // values had been accepted. Nothing was written (rolled back).
+          await emitIepAudit({
+            db,
+            request: req,
+            eventType: "IEP_OBSERVATION_REPLAY_CONFLICT",
+            tenantId: access.learner.tenantId,
+            learnerId: body.learnerId,
+            resourceType: "sped_goal_observation",
+            details: { code: err.code, sourceEventId: body.sourceEventId, planId: body.planId },
+          });
+          return reply
+            .status(409)
+            .send({ error: "sourceEventId is already recorded with a different observation payload", code: err.code });
+        }
         throw err;
+      }
+
+      if (!result.linked && result.reason === "no_active_plan") {
+        // Nothing was written: the learner has no active IEP plan for this
+        // evidence to belong to. That is a refusal the client must see, not
+        // a 200 "unlinked" that silently drops a human observation.
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_OBSERVATION_UNLINKED",
+          tenantId: access.learner.tenantId,
+          learnerId: body.learnerId,
+          resourceType: "sped_goal_observation",
+          details: { sourceEventId: body.sourceEventId, reason: result.reason, persisted: false },
+        });
+        return reply
+          .status(422)
+          .send({ error: "The learner has no active IEP plan; the observation was not recorded.", code: "no_active_plan" });
       }
 
       if (!result.linked) {
@@ -195,7 +242,13 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       }
 
       // The original is preserved untouched except for the supersession
-      // pointer; a correction NEVER overwrites.
+      // pointer; a correction NEVER overwrites. C06: the correction row is
+      // bound to its own announcing envelope (`iep.goal_observation.corrected`)
+      // exactly like an ingested row is bound to its `recorded` event — the
+      // envelope id is minted first, stored as `recorded_event_id`, and reused
+      // for the outbox row in the same transaction, so a correction is never
+      // a goal-linked row without an event (and never a reconciliation gap).
+      const correctedEventId = crypto.randomUUID();
       const correction = await db.transaction(async (tx) => {
         const [row] = await tx
           .insert(spedGoalObservations)
@@ -226,15 +279,19 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
             quality: body.quality ?? original.quality,
             observedAt: body.observedAt ? new Date(body.observedAt) : original.observedAt,
             evidenceArtifact: original.evidenceArtifact,
+            // Row-key convention (see `source_event_root` in the schema): the
+            // original ROW key plus a `:correction:<uuid>` suffix.
             sourceEventId: `${original.sourceEventId}:correction:${crypto.randomUUID()}`,
             correctionOfId: original.id,
             correctionReason: body.reason,
+            recordedEventId: correctedEventId,
             createdBy: claims.sub,
             source: "human_entry",
           })
           .returning();
         await tx.update(spedGoalObservations).set({ supersededById: row!.id }).where(eq(spedGoalObservations.id, original.id));
         await enqueueOutboxEvent(tx, {
+          id: correctedEventId,
           eventType: EVENTS.IEP_GOAL_OBSERVATION_CORRECTED,
           tenantId: original.tenantId,
           learnerId: original.learnerId,
@@ -307,28 +364,40 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       const link = resolution.links[0]!;
       const measurementPlan = activePlansByGoal.get(link.goalId)!;
 
-      const [updated] = await db
-        .update(spedGoalObservations)
-        .set({
-          goalId: link.goalId,
-          objectiveId: link.objectiveId,
-          measurementPlanId: link.measurementPlanId,
-          measurementPlanVersion: measurementPlan.planVersion,
-          planId: goal.planId,
-          versionId: goal.versionId,
-          updatedBy: claims.sub,
-          updatedAt: new Date(),
-        })
-        .where(eq(spedGoalObservations.id, id))
-        .returning();
-
-      await enqueueOutboxEvent(db, {
-        eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
-        tenantId: obs.tenantId,
-        learnerId: obs.learnerId,
-        correlationId: req.id,
-        payload: { observationId: id, goalId: link.goalId, planId: goal.planId, sourceEventId: obs.sourceEventId, assigned: true },
+      // C06: the goal link and its recorded event commit together. The link
+      // update is guarded on `goal_id IS NULL` so a concurrent assignment of
+      // the same unlinked row cannot link it twice or enqueue two events.
+      const recordedEventId = crypto.randomUUID();
+      const updated = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(spedGoalObservations)
+          .set({
+            goalId: link.goalId,
+            objectiveId: link.objectiveId,
+            measurementPlanId: link.measurementPlanId,
+            measurementPlanVersion: measurementPlan.planVersion,
+            planId: goal.planId,
+            versionId: goal.versionId,
+            recordedEventId,
+            updatedBy: claims.sub,
+            updatedAt: new Date(),
+          })
+          .where(and(eq(spedGoalObservations.id, id), isNull(spedGoalObservations.goalId)))
+          .returning();
+        if (!row) return null;
+        await enqueueOutboxEvent(tx, {
+          id: recordedEventId,
+          eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
+          tenantId: obs.tenantId,
+          learnerId: obs.learnerId,
+          correlationId: req.id,
+          payload: { observationId: id, goalId: link.goalId, planId: goal.planId, sourceEventId: obs.sourceEventId, assigned: true },
+        });
+        return row;
       });
+      if (!updated) {
+        return reply.status(409).send({ error: "Observation is already linked to a goal.", code: "already_linked" });
+      }
       await emitIepAudit({
         db,
         request: req,

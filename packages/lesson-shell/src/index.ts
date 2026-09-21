@@ -20,5 +20,34 @@ export * from "./reteach.js";
 export * from "./summary.js";
 export * from "./scene-steps.js";
 export * from "./answer-key.js";
+export * from "./practice-evidence.js";
+export * from "./answer-receipt.js";
+// C03: the scene client/server contract rides along on the lesson-runtime
+// import surface, so a service that grades scenes (learning-svc) and a
+// client that renders them need one dependency, not two.
+export {
+  DEFAULT_CODE_GRID,
+  codeGridOf,
+  evaluateSceneAnswer,
+  isCodePlan,
+  shortestCodePlan,
+  simulateCodePlan,
+  type CodeDirection,
+  type CodeGrid,
+  type SceneResponse,
+  type SceneVerdict,
+} from "@aivo/content-pack/scene-answer";
+export {
+  SCENE_SERVER_HELD_ANSWER_FIELDS,
+  SCENE_VISIBLE_TARGETS,
+  projectSceneAnswerForClient,
+  projectSceneForClient,
+  sceneKeyPaths,
+  type ClientBandActivity,
+  type ClientSceneAnswer,
+  type ClientSceneAnswerKind,
+  type ClientSceneSpec,
+} from "@aivo/content-pack/scene-client";
+export type { SceneAnswer, SceneSpec } from "@aivo/content-pack/scene-spec";
 export * from "./homework-journey.js";
 export { getTemplatesForTutor, getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "./templates/index.js";

@@ -14,7 +14,10 @@ import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollVi
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell";
-import type { AnswerRequest, AnswerReveal, Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+// C03: the shell renders the WIRE lesson (`projectLessonForClient`) — no
+// answer key, no scene scoring rule — so the client shapes are what
+// `Lesson` / `Step` mean here.
+import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
@@ -71,12 +74,17 @@ export interface StepActivityProps {
    * renderer learns the right answer; null/absent means nothing to show.
    */
   reveal?: AnswerReveal | null;
+  /**
+   * Submit a raw response for SERVER grading; resolves with the verdict, or
+   * null when none landed (offline). Scene renderers render correctness,
+   * credited success and solve-together from it only (C03).
+   */
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
-  ) => Promise<void>;
+  ) => Promise<AnswerResponse | null>;
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
    * chosen, and every step offers exactly what it already offered.

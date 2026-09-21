@@ -28,7 +28,6 @@ import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import {
   AgentOrchestrator,
   initialAgentState,
-  type AgentSessionRow,
   type AgentSessionState,
   type AiTurnResult,
   type LessonObservation,
@@ -41,6 +40,7 @@ import {
   type BrainContextFetch,
 } from "../lib/brain.js";
 import { executeDomainTool } from "../agent/tools.js";
+import { makePgAgentStore } from "../agent/decision-store.js";
 import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
 import { getTutorDefinition } from "../modes/registry.js";
@@ -424,16 +424,26 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
       if (row.status !== "proposed") {
         throw new Error(`evidence row status must be "proposed" (got ${String(row.status)})`);
       }
-      await db.insert(tutorSessionEvidence).values({
-        tenantId: row.tenantId,
-        sessionId: row.sessionId,
-        learnerId: row.learnerId,
-        skillId: row.skillId,
-        kind: row.kind,
-        note: row.note,
-        // Column semantics: the model's PROPOSED delta. Never applied.
-        masteryDelta: row.proposedMasteryDelta,
-      });
+      // C05: the effect identity rides on the row and the UNIQUE partial
+      // index (migration 0287) makes a re-run of the same identity a no-op —
+      // the writer itself refuses the duplicate, not a check-then-insert.
+      await db
+        .insert(tutorSessionEvidence)
+        .values({
+          tenantId: row.tenantId,
+          sessionId: row.sessionId,
+          learnerId: row.learnerId,
+          skillId: row.skillId,
+          kind: row.kind,
+          note: row.note,
+          // Column semantics: the model's PROPOSED delta. Never applied.
+          masteryDelta: row.proposedMasteryDelta,
+          effectKey: row.effectKey,
+        })
+        .onConflictDoNothing({
+          target: tutorSessionEvidence.effectKey,
+          where: sql`"effect_key" IS NOT NULL`,
+        });
     },
     async proposeRecommendation(input) {
       // ADR 0011: /propose requires a verified SERVICE identity — the
@@ -445,7 +455,10 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
           serviceName: "tutor-svc",
           audience: "recommendation-svc",
           tenantId: (input as { tenantId?: string }).tenantId,
-          idempotencyKey: `tutor-propose:${(input as { sessionId?: string }).sessionId ?? ""}:${(input as { type?: string }).type ?? ""}`,
+          // C05: the call's effect identity (tenant, learner, authorized
+          // attempt, receipt, position, tool) is the idempotency key, so a
+          // crash + retry or duplicate delivery proposes exactly once.
+          idempotencyKey: `tutor-propose:${input.effectKey}`,
         }),
         body: JSON.stringify(input),
         signal: AbortSignal.timeout(2_500),
@@ -472,15 +485,24 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
 export function makeMemoryDeps(db: any): MemoryDeps {
   return {
     async insertMemory(input) {
-      await db.insert(tutorMemories).values({
-        tenantId: input.tenantId,
-        learnerId: input.learnerId,
-        tutorKey: input.tutorKey,
-        kind: input.kind,
-        content: input.content,
-        sourceSessionId: input.sessionId,
-        expiresAt: input.expiresAt,
-      });
+      // C05: same identity discipline as the evidence writer (0287 unique
+      // partial index on effect_key): a re-run never writes a second memory.
+      await db
+        .insert(tutorMemories)
+        .values({
+          tenantId: input.tenantId,
+          learnerId: input.learnerId,
+          tutorKey: input.tutorKey,
+          kind: input.kind,
+          content: input.content,
+          sourceSessionId: input.sessionId,
+          expiresAt: input.expiresAt,
+          effectKey: input.effectKey,
+        })
+        .onConflictDoNothing({
+          target: tutorMemories.effectKey,
+          where: sql`"effect_key" IS NOT NULL`,
+        });
     },
     async listMemories(input) {
       const rows = await db
@@ -543,57 +565,12 @@ export function registerAgentSessionRoutes(
           };
         }
       : fetchBrainContextDetailedShared);
-  const store: OrchestratorDeps["store"] = {
-    async loadSession(sessionId: string): Promise<AgentSessionRow | null> {
-      const [row] = await db
-        .select()
-        .from(tutorSessions)
-        .where(eq(tutorSessions.id, sessionId));
-      if (!row) return null;
-      return {
-        id: row.id,
-        tenantId: row.tenantId,
-        learnerId: row.learnerId,
-        tutorSku: row.tutorSku,
-        sessionType: row.sessionType,
-        functioningLevel: row.functioningLevel,
-        brainContext: (row.brainContext as Record<string, unknown> | null) ?? {},
-        agentState: (row.agentState as AgentSessionState | null) ?? null,
-        completedAt: row.completedAt,
-      };
-    },
-    async saveAgentState(sessionId: string, state: AgentSessionState): Promise<void> {
-      await db
-        .update(tutorSessions)
-        .set({ agentState: state })
-        .where(eq(tutorSessions.id, sessionId));
-    },
-    async insertTrace(trace): Promise<void> {
-      await db.insert(tutorDecisionTraces).values({
-        tenantId: trace.tenantId,
-        sessionId: trace.sessionId,
-        learnerId: trace.learnerId,
-        tutorKey: trace.tutorKey,
-        seq: trace.seq,
-        observationDigest: trace.observationDigest,
-        action: trace.action,
-        rationale: trace.rationale,
-        decision: trace.decision,
-        rung: trace.rung,
-        latencyMs: trace.latencyMs,
-        // All-Tutors program: exact version/serving bindings (envelope).
-        profileVersion: trace.profileVersion ?? null,
-        policyVersion: trace.policyVersion ?? null,
-        promptVersion: trace.promptVersion ?? null,
-        modelId: trace.modelId ?? null,
-        servingMode: trace.servingMode ?? null,
-        fallbackReason: trace.fallbackReason ?? null,
-        deploymentId: trace.deploymentId ?? null,
-        artifactDigest: trace.artifactDigest ?? null,
-        correlationId: trace.correlationId ?? null,
-      });
-    },
-  };
+  // C05: the session read / state save / trace insert PLUS the durable
+  // decision record (atomic per-receipt claim with a bounded lease, locked
+  // finalize) and the effect-identity ledger live in one drizzle store —
+  // agent/decision-store.ts — so the turn's persistence contract is
+  // testable against real Postgres and never depends on this process.
+  const store: OrchestratorDeps["store"] = makePgAgentStore(db);
 
   const deps: OrchestratorDeps = {
     store: depOverrides.store ?? store,
@@ -1023,6 +1000,31 @@ export function registerAgentSessionRoutes(
     if ("error" in result) {
       return reply.code(result.status).send({ error: result.error });
     }
+    // C05: another delivery of this receipt owns the decision claim and has
+    // not finished — an EXPLICIT in-progress state (202), never a second
+    // decision. The client applies nothing and may retry after retryAfterMs,
+    // when it receives the replay under the same decisionId.
+    if (result.kind === "in_progress") {
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_AGENT_SESSION_TURN",
+        tenantId: authedLearner.tenantId,
+        learnerId,
+        sessionId,
+        details: {
+          beatKind: observation.beatKind,
+          beatIndex: observation.beatIndex,
+          totalBeats: observation.totalBeats,
+          verdictSource: "lesson_shell_step",
+          verdictEventId: verdict.eventId,
+          decisionId: result.decisionId,
+          inProgress: true,
+          replayed: false,
+        },
+      });
+      return reply.code(202).send(result);
+    }
 
     // Server-side usage heartbeat for metered (Free) sessions — the elapsed
     // time since the previous turn moves reserved → committed in the weekly
@@ -1049,7 +1051,8 @@ export function registerAgentSessionRoutes(
         totalBeats: observation.totalBeats,
         verdictSource: "lesson_shell_step",
         verdictEventId: verdict.eventId,
-        replayed: result.reason === "receipt_already_observed",
+        decisionId: result.decisionId,
+        replayed: result.replayed,
       },
     });
 

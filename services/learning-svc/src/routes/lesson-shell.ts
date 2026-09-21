@@ -35,9 +35,17 @@ import {
 } from "@aivo/db";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
 import {
+  ANSWER_KEY_REUSED,
+  ANSWER_NOT_SAVED,
+  ATTEMPT_EVENT_SUFFIXES,
   answerRequestSchema,
   applyAnswer,
   buildSessionSummary,
+  verdictClientEventId,
+  type AnswerReceipt,
+  type AnswerResponse,
+  type AnswerResult,
+  classifyPracticeEvidence,
   composeLesson,
   deriveAdaptationProfile,
   detectHomeworkTutor,
@@ -46,6 +54,7 @@ import {
   initShellState,
   isResumable,
   listTutorShells,
+  narratedWorkedExample,
   nextStuckSupport,
   pauseForExit,
   planContinuation,
@@ -62,6 +71,7 @@ import {
   startBreak,
   summaryAudienceForRole,
   tickClock,
+  workedExampleCandidate,
   HOMEWORK_SHELL,
   type Lesson,
   type LessonShellState,
@@ -85,6 +95,14 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import {
+  answerFaultPoint,
+  answerInputDigest,
+  findShellEvent,
+  recordShellEventStrict,
+  resultForVerdictRow,
+  verdictEventTypeFor,
+} from "../lib/lesson-shell-answer-persistence.js";
 import {
   resolveInstructionalLanguageState,
   type InstructionalLanguageState,
@@ -283,6 +301,13 @@ function publishShellCoview(learnerId: string, event: "created" | "updated" | "c
   })();
 }
 
+/**
+ * Best-effort engagement logging (hints, breaks, read-alouds, chat, …).
+ * NOT for anything a downstream consumer resolves as a receipt: the answer
+ * route's attempt / verdict / scaffold / stage / adjust rows are correctness
+ * data and go through `recordShellEventStrict` inside the answer transaction
+ * (C04, lib/lesson-shell-answer-persistence.ts) — never through here.
+ */
 async function logShellEvent(
   db: any,
   args: {
@@ -1650,7 +1675,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "answerLessonShellStep",
       summary: "Submit a step response; scored server-side with the hint ladder",
       body: LOOSE,
-      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -1667,104 +1692,195 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
-    if (shellData.state.completedAt) {
-      return reply.code(200).send(duplicateAnswerResponse(shellData, body.stepId));
+    if (!shellData.lesson.steps.some((s) => s.id === body.stepId)) {
+      return reply.code(404).send({ error: "unknown_step", stepId: body.stepId });
     }
 
-    const { lesson, state: prior } = shellData;
-    const step = lesson.steps.find((s) => s.id === body.stepId);
-    if (!step) return reply.code(404).send({ error: "unknown_step", stepId: body.stepId });
-    if (lesson.steps[prior.stepIndex]?.id !== step.id) {
-      // Stale client cursor: replay the stored outcome if this step was
-      // already answered (offline retry), otherwise reject the skip.
-      if (prior.applied[step.id]) return reply.code(200).send(duplicateAnswerResponse(shellData, step.id));
-      return reply.code(409).send({ error: "step_out_of_order", expectedStepId: lesson.steps[prior.stepIndex]?.id ?? null });
-    }
+    // C04: ONE durable commit per attempt. The session row is locked for the
+    // attempt (concurrent deliveries of the same key serialize behind it),
+    // the attempt key is resolved against the durable event log FIRST (a
+    // replay never re-scores, and a reused key with different input is
+    // refused), and a fresh attempt writes state + attempt row + verdict
+    // receipt + sibling rows in the same transaction — or nothing. The
+    // response carries the canonical receipt on both the original and every
+    // replay, so no client ever has to guess a receipt id.
+    const scope = { sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug };
+    const attemptKey = body.clientEventId;
+    const inputDigest = answerInputDigest(body.stepId, body.response);
 
-    const shellDef = getTutorShell(shellData.mode === "homework" ? "homework" : shellData.tutorSlug)!;
-    const outcome = scoreAnswer({
-      step,
-      shell: shellDef,
-      answer: body.response as never,
-      priorAttempts: prior.attempts,
-      hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
-    });
+    let committed: AnswerCommit;
+    try {
+      committed = await db.transaction(async (tx: any) => {
+        const [locked] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId)).for("update");
+        const current = locked ? shellOf(locked) : null;
+        if (!locked || !current) throw new AnswerReject(409, { error: "not_a_lesson_shell_session" });
+        const { lesson, state: prior } = current;
+        const step = lesson.steps.find((s) => s.id === body.stepId);
+        if (!step) throw new AnswerReject(404, { error: "unknown_step", stepId: body.stepId });
 
-    const applied = applyAnswer({
-      state: prior,
-      lesson,
-      step,
-      clientEventId: body.clientEventId,
-      now: new Date(),
-      outcome,
-      response: body.response,
-      hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
-      skillCode: lesson.skillCode,
-    });
-    if (applied.duplicate) return duplicateAnswerResponse(shellData, step.id);
+        // 1. Replay by the durable attempt row: this key already committed.
+        const priorAttempt = await findShellEvent(tx, sessionId, attemptKey);
+        if (priorAttempt) {
+          const priorDigest = (priorAttempt.payload as { inputDigest?: unknown } | null)?.inputDigest;
+          if (typeof priorDigest === "string" && priorDigest !== inputDigest) {
+            throw new AnswerReject(409, { error: ANSWER_KEY_REUSED, attemptKey, stepId: step.id });
+          }
+          if (priorAttempt.stepId && priorAttempt.stepId !== step.id) {
+            throw new AnswerReject(409, { error: ANSWER_KEY_REUSED, attemptKey, stepId: step.id });
+          }
+          return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+        }
+        // 2. Legacy rows (pre-C04): the state names this key as applied but the
+        //    receipt rows were lost (best-effort inserts). Replay the stored
+        //    verdict and write the missing rows from it — never re-score.
+        if (prior.applied[step.id] === attemptKey) {
+          return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+        }
+        if (prior.completedAt) {
+          return legacyReplay(tx, scope, current, step);
+        }
+        if (lesson.steps[prior.stepIndex]?.id !== step.id) {
+          // Stale client cursor: replay the stored outcome if this step was
+          // already answered under another key, otherwise reject the skip.
+          if (prior.applied[step.id]) return legacyReplay(tx, scope, current, step);
+          throw new AnswerReject(409, { error: "step_out_of_order", expectedStepId: lesson.steps[prior.stepIndex]?.id ?? null });
+        }
 
-    // Adaptive continuation after the answer lands: a failed check branches
-    // to the deterministic ADAPT/RETEACH sequence (reteach through another
-    // modality, then reassess the same objective); repeated struggle trims
-    // challenge steps. One decision, shared with the web runtime.
-    let replacementSteps: Step[] | null = null;
-    let nextLesson = lesson;
-    let finalState = applied.state;
-    let contPlan: ReturnType<typeof planContinuation> = null;
-    if (!applied.completedLesson && outcome.advance) {
-      contPlan = planContinuation({ lesson, state: applied.state, step, result: outcome.result, now: new Date() });
-      if (contPlan) {
-        replacementSteps = contPlan.steps;
-        finalState = contPlan.state;
-        nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...contPlan.steps] };
-        // stepIndex points at the first replacement step.
-      }
-    }
-
-    const updatedShell = { ...shellData, lesson: nextLesson, state: finalState };
-    await saveShell(db, sessionId, row, updatedShell, { status: "IN_PROGRESS" });
-
-    await logShellEvent(db, {
-      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-      eventType: "response_submitted", stepId: step.id, clientEventId: body.clientEventId,
-      payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null },
-    });
-    await logShellEvent(db, {
-      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-      eventType: outcome.result === "correct" ? "answer_correct" : outcome.result === "support" ? "scaffold_applied" : outcome.result === "incorrect" ? "answer_incorrect" : "response_submitted",
-      stepId: step.id, clientEventId: `${body.clientEventId}:verdict`,
-      payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta },
-    });
-    // Miss #1: the ladder auto-reveals hint 1 — that IS a scaffold (design §3
-    // support ladder: `scaffold_applied · auto hint`), logged distinctly from
-    // the solve-together scaffold above.
-    if (outcome.result === "incorrect" && outcome.revealHint) {
-      await logShellEvent(db, {
-        sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-        eventType: "scaffold_applied", stepId: step.id, clientEventId: `${body.clientEventId}:scaffold`,
-        payload: { kind: "auto_hint" },
-      });
-    }
-    // Stage boundary: emit stage_started when the advance crosses into a new
-    // stage (design §4: all surfaces emit identically — so the server owns it).
-    if (outcome.advance && !applied.completedLesson) {
-      const nextStep = nextLesson.steps[finalState.stepIndex];
-      if (nextStep && nextStep.stage !== step.stage) {
-        await logShellEvent(db, {
-          sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-          eventType: "stage_started", stepId: nextStep.id, clientEventId: `${body.clientEventId}:stage`,
-          payload: { stage: nextStep.stage },
+        // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
+        const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
+        const outcome = scoreAnswer({
+          step,
+          shell: shellDef,
+          answer: body.response as never,
+          priorAttempts: prior.attempts,
+          hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
         });
-      }
-    }
-    if (contPlan) {
-      await logShellEvent(db, {
-        sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-        eventType: "difficulty_adjusted", stepId: step.id, clientEventId: `${body.clientEventId}:adjust`,
-        payload: contPlan.kind === "reteach"
-          ? { reteach: true, diagnosis: contPlan.diagnosis?.type ?? null, evidence: contPlan.diagnosis?.evidence ?? null }
-          : { droppedChallengeSteps: true },
+        const applied = applyAnswer({
+          state: prior,
+          lesson,
+          step,
+          clientEventId: attemptKey,
+          now: new Date(),
+          outcome,
+          response: body.response,
+          hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
+          skillCode: lesson.skillCode,
+          practice: await practiceEvidenceFor(tx, sessionId, lesson, step),
+        });
+        if (applied.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
+
+        // Adaptive continuation after the answer lands: a failed check branches
+        // to the deterministic ADAPT/RETEACH sequence (reteach through another
+        // modality, then reassess the same objective); repeated struggle trims
+        // challenge steps. One decision, shared with the web runtime.
+        let replacementSteps: Step[] | null = null;
+        let nextLesson = lesson;
+        let finalState = applied.state;
+        let contPlan: ReturnType<typeof planContinuation> = null;
+        if (!applied.completedLesson && outcome.advance) {
+          contPlan = planContinuation({ lesson, state: applied.state, step, result: outcome.result, now: new Date() });
+          if (contPlan) {
+            replacementSteps = contPlan.steps;
+            finalState = contPlan.state;
+            nextLesson = { ...lesson, steps: [...lesson.steps.slice(0, applied.state.stepIndex), ...contPlan.steps] };
+            // stepIndex points at the first replacement step.
+          }
+        }
+
+        // 4. Durable writes — every one required, every one in this transaction.
+        const updatedShell = { ...current, lesson: nextLesson, state: finalState };
+        await saveShell(tx, sessionId, locked, updatedShell, { status: "IN_PROGRESS" });
+        await answerFaultPoint("after_state_write");
+
+        await recordShellEventStrict(tx, {
+          ...scope,
+          eventType: "response_submitted", stepId: step.id, clientEventId: attemptKey,
+          payload: { result: outcome.result, inputMode: body.inputMode, hintsUsed: body.hintsUsed, clientMs: body.clientMs ?? null, inputDigest },
+        });
+        await answerFaultPoint("after_attempt_event");
+
+        // The verdict receipt: the row the tutor agent's decision record and
+        // every replay resolve. Its payload snapshots the verdict so a lost
+        // response is replayed verbatim, never re-derived.
+        const verdictSnapshot: VerdictSnapshot = {
+          result: outcome.result,
+          feedback: outcome.feedback,
+          revealHint: outcome.revealHint,
+          revealAnotherWay: outcome.revealAnotherWay,
+          masteryDelta: outcome.masteryDelta,
+          starsDelta: outcome.starsDelta,
+          masteryEst: applied.state.masteryEst,
+          stars: applied.state.stars,
+          advance: outcome.advance,
+          nextStepIndex: applied.nextStepIndex,
+          completed: applied.completedLesson,
+        };
+        const verdictRow = await recordShellEventStrict(tx, {
+          ...scope,
+          eventType: verdictEventTypeFor(outcome.result),
+          stepId: step.id, clientEventId: verdictClientEventId(attemptKey),
+          payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta, inputDigest, verdict: verdictSnapshot },
+        });
+        await answerFaultPoint("after_verdict_event");
+
+        // Miss #1: the ladder auto-reveals hint 1 — that IS a scaffold (design §3
+        // support ladder: `scaffold_applied · auto hint`), logged distinctly from
+        // the solve-together scaffold above.
+        if (outcome.result === "incorrect" && outcome.revealHint) {
+          await recordShellEventStrict(tx, {
+            ...scope,
+            eventType: "scaffold_applied", stepId: step.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.scaffold}`,
+            payload: { kind: "auto_hint" },
+          });
+        }
+        // Stage boundary: emit stage_started when the advance crosses into a new
+        // stage (design §4: all surfaces emit identically — so the server owns it).
+        if (outcome.advance && !applied.completedLesson) {
+          const nextStep = nextLesson.steps[finalState.stepIndex];
+          if (nextStep && nextStep.stage !== step.stage) {
+            await recordShellEventStrict(tx, {
+              ...scope,
+              eventType: "stage_started", stepId: nextStep.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.stage}`,
+              payload: { stage: nextStep.stage },
+            });
+          }
+        }
+        if (contPlan) {
+          await recordShellEventStrict(tx, {
+            ...scope,
+            eventType: "difficulty_adjusted", stepId: step.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.adjust}`,
+            payload: contPlan.kind === "reteach"
+              ? { reteach: true, diagnosis: contPlan.diagnosis?.type ?? null, evidence: contPlan.diagnosis?.evidence ?? null }
+              : { droppedChallengeSteps: true },
+          });
+        }
+        await answerFaultPoint("before_commit");
+
+        return {
+          fresh: true,
+          state: applied.state,
+          response: {
+            ...verdictSnapshot,
+            // The only way a renderer learns the right answer: a solve-together
+            // verdict the server reached from the stored (keyed) step.
+            reveal: outcome.result === "support" ? revealFor(step) : null,
+            replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps) : null,
+            usage: null,
+            receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+            replayed: false,
+          },
+        } satisfies AnswerCommit;
       });
+    } catch (err) {
+      if (err instanceof AnswerReject) return reply.code(err.status).send(err.body);
+      // The commit failed: nothing was saved (state, attempt, receipt all
+      // rolled back). Say so, and name the attempt key the client must
+      // resend — never a verdict for work that was not recorded.
+      request.log.error(
+        { event: "lesson_shell.answer_not_saved", sessionId, stepId: body.stepId, attemptKey, err: String(err) },
+        "lesson-shell answer commit failed; client retries with the same attempt key",
+      );
+      return reply.code(500).send({ error: ANSWER_NOT_SAVED, retryable: true, attemptKey, stepId: body.stepId });
     }
 
     // Weekly-pool heartbeat for metered sessions (no-op on unlimited plans).
@@ -1776,29 +1892,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       /* metering must never block the learner */
     }
 
-    publishShellCoview(row.learnerId, "updated", {
-      id: sessionId, status: "IN_PROGRESS", subject: row.subject, tutorSku: row.tutorSku,
-      stepIndex: applied.state.stepIndex, stars: applied.state.stars, masteryEst: applied.state.masteryEst,
-    });
+    if (committed.fresh && committed.state) {
+      publishShellCoview(row.learnerId, "updated", {
+        id: sessionId, status: "IN_PROGRESS", subject: row.subject, tutorSku: row.tutorSku,
+        stepIndex: committed.state.stepIndex, stars: committed.state.stars, masteryEst: committed.state.masteryEst,
+      });
+    }
 
-    return {
-      result: outcome.result,
-      feedback: outcome.feedback,
-      revealHint: outcome.revealHint,
-      revealAnotherWay: outcome.revealAnotherWay,
-      // The only way a renderer learns the right answer: a solve-together
-      // verdict the server reached from the stored (keyed) step.
-      reveal: outcome.result === "support" ? revealFor(step) : null,
-      masteryDelta: outcome.masteryDelta,
-      starsDelta: outcome.starsDelta,
-      masteryEst: applied.state.masteryEst,
-      stars: applied.state.stars,
-      advance: outcome.advance,
-      nextStepIndex: applied.nextStepIndex,
-      replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps) : null,
-      completed: applied.completedLesson,
-      usage: usageSnapshot,
-    };
+    return { ...committed.response, usage: committed.fresh ? usageSnapshot : committed.response.usage };
   });
 
   // ---- Support events -------------------------------------------------------
@@ -2446,7 +2547,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepId: o.stepId,
             skillId: o.skillCode || shellData.lesson.skillCode,
             correct: o.result === "correct",
-            supported: o.result === "support",
+            // C03: guided practice (the explainer narrated this step's
+            // answer) is a supported observation, never independent mastery.
+            supported: o.result === "support" || o.practice === "guided",
           })),
         });
 
@@ -2774,6 +2877,30 @@ function mostDegradedAgentTier(
   return order[worst];
 }
 
+/**
+ * C03 (remediation ledger A06 slice 2): an answer on the step whose keyed
+ * answer the pre-lesson explainer narrated ("The answer: …") is GUIDED
+ * practice when the learner reached that narration. Decided from durable
+ * server state only (the stored script + the server-owned playback
+ * ledger); read only for the one candidate step, never re-scored, and
+ * never fatal to the answer route.
+ */
+async function practiceEvidenceFor(
+  db: any,
+  sessionId: string,
+  lesson: Lesson,
+  step: Step,
+): Promise<ReturnType<typeof classifyPracticeEvidence>> {
+  if (workedExampleCandidate(lesson)?.id !== step.id) return null;
+  try {
+    const explainer = await getExplainerForSession(db, { lessonSessionId: sessionId, visualsFirst: false });
+    if (!explainer) return null;
+    return classifyPracticeEvidence({ step, narrated: narratedWorkedExample(explainer, lesson), playback: explainer.playback });
+  } catch {
+    return null; // no ledger reachable → independent, the honest default
+  }
+}
+
 function pickShellState(state: LessonShellState) {
   return {
     stars: state.stars,
@@ -2785,7 +2912,180 @@ function pickShellState(state: LessonShellState) {
   };
 }
 
-function duplicateAnswerResponse(shellData: ShellSessionData["lessonShell"], stepId?: string) {
+// ---- C04: durable answer commit + receipt replay ---------------------------
+
+/** The verdict fields snapshotted on the receipt row so a replay is verbatim. */
+type VerdictSnapshot = Pick<
+  AnswerResponse,
+  | "result"
+  | "feedback"
+  | "revealHint"
+  | "revealAnotherWay"
+  | "masteryDelta"
+  | "starsDelta"
+  | "masteryEst"
+  | "stars"
+  | "advance"
+  | "nextStepIndex"
+  | "completed"
+>;
+
+interface AnswerCommit {
+  /** True when this request scored and committed a new attempt. */
+  fresh: boolean;
+  /** The applied state (fresh commits only — drives the co-view publish). */
+  state: LessonShellState | null;
+  response: AnswerResponse;
+}
+
+/** A typed non-2xx answer the transaction aborts with (rolled back, never a 500). */
+class AnswerReject extends Error {
+  constructor(readonly status: 404 | 409, readonly body: Record<string, unknown>) {
+    super(`answer_rejected:${status}`);
+    this.name = "AnswerReject";
+  }
+}
+
+interface AnswerScope { sessionId: string; tenantId: string; learnerId: string; tutorSlug: string }
+
+const isoOf = (v: unknown): string => (v instanceof Date ? v.toISOString() : new Date(String(v)).toISOString());
+
+function answerReceiptFor(
+  sessionId: string,
+  stepId: string,
+  attemptKey: string,
+  row: { id: string; createdAt: unknown; eventType: string },
+): AnswerReceipt {
+  return {
+    kind: "lesson_shell_step",
+    receiptId: row.id,
+    lessonSessionId: sessionId,
+    stepId,
+    attemptKey,
+    clientEventId: verdictClientEventId(attemptKey),
+    eventType: row.eventType,
+    recordedAt: isoOf(row.createdAt),
+  };
+}
+
+/**
+ * Replay an attempt this session already accepted under `attemptKey`: the
+ * stored verdict and its canonical receipt, never a re-score. When the
+ * receipt rows are missing (a pre-C04 commit whose best-effort inserts were
+ * lost) they are written from the server-owned stored outcome inside the
+ * caller's transaction — the verdict was reached by this server, so the
+ * receipt is a repair, not a fabrication. A reused key whose input differs
+ * from the committed attempt is refused.
+ */
+async function replayCommittedAttempt(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string | null,
+): Promise<AnswerCommit> {
+  const { lesson, state } = current;
+  const appliedHere = state.applied[step.id] === attemptKey;
+  const storedOutcome = appliedHere ? [...state.outcomes].reverse().find((o) => o.stepId === step.id) ?? null : null;
+  if (inputDigest && storedOutcome && answerInputDigest(step.id, storedOutcome.response) !== inputDigest) {
+    throw new AnswerReject(409, { error: ANSWER_KEY_REUSED, attemptKey, stepId: step.id });
+  }
+
+  let attemptRow = await findShellEvent(tx, scope.sessionId, attemptKey);
+  let verdictRow = await findShellEvent(tx, scope.sessionId, verdictClientEventId(attemptKey));
+  if (!attemptRow || !verdictRow) {
+    const attemptResult = (attemptRow?.payload as { result?: unknown } | null)?.result;
+    const result: AnswerResult =
+      storedOutcome?.result ??
+      (attemptResult === "correct" || attemptResult === "incorrect" || attemptResult === "support" || attemptResult === "accepted"
+        ? attemptResult
+        : null) ??
+      (appliedHere ? "accepted" : null) ??
+      (() => {
+        throw new Error(`replay_without_committed_verdict:${attemptKey}`);
+      })();
+    const repairedDigest = inputDigest ?? (storedOutcome ? answerInputDigest(step.id, storedOutcome.response) : null);
+    if (!attemptRow) {
+      attemptRow = await recordShellEventStrict(tx, {
+        ...scope,
+        eventType: "response_submitted", stepId: step.id, clientEventId: attemptKey,
+        payload: { result, inputDigest: repairedDigest, repaired: true },
+      });
+    }
+    if (!verdictRow) {
+      const snapshot: VerdictSnapshot = {
+        result,
+        feedback: "Already saved, nice work!",
+        revealHint: null,
+        revealAnotherWay: null,
+        masteryDelta: storedOutcome?.masteryDelta ?? 0,
+        starsDelta: storedOutcome?.starsDelta ?? 0,
+        masteryEst: state.masteryEst,
+        stars: state.stars,
+        advance: result !== "incorrect",
+        nextStepIndex: state.completedAt ? null : state.stepIndex,
+        completed: Boolean(state.completedAt),
+      };
+      verdictRow = await recordShellEventStrict(tx, {
+        ...scope,
+        eventType: verdictEventTypeFor(result), stepId: step.id, clientEventId: verdictClientEventId(attemptKey),
+        payload: { masteryDelta: snapshot.masteryDelta, starsDelta: snapshot.starsDelta, inputDigest: repairedDigest, repaired: true, verdict: snapshot },
+      });
+    }
+  }
+
+  const snap = ((verdictRow.payload as { verdict?: VerdictSnapshot } | null)?.verdict ?? null) as VerdictSnapshot | null;
+  const result = resultForVerdictRow(verdictRow);
+  const stepIndex = lesson.steps.findIndex((s) => s.id === step.id);
+  // A continuation committed with this attempt: the client that lost the
+  // response never saw the replacement steps, so hand it the stored ones.
+  const adjustRow = await findShellEvent(tx, scope.sessionId, `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.adjust}`);
+  const replacementSteps =
+    adjustRow && stepIndex >= 0 && result !== "incorrect" ? projectStepsForClient(lesson.steps.slice(stepIndex + 1)) : null;
+  return {
+    fresh: false,
+    state: null,
+    response: {
+      result,
+      feedback: snap?.feedback ?? "Already saved, nice work!",
+      revealHint: snap?.revealHint ?? null,
+      revealAnotherWay: snap?.revealAnotherWay ?? null,
+      // A retried solve-together answer must still be able to render its
+      // reveal; a correct/incorrect replay never reveals.
+      reveal: result === "support" ? revealFor(step) : null,
+      masteryDelta: snap?.masteryDelta ?? (Number((verdictRow.payload as { masteryDelta?: unknown } | null)?.masteryDelta ?? 0) || 0),
+      starsDelta: snap?.starsDelta ?? 0,
+      masteryEst: state.masteryEst,
+      stars: state.stars,
+      advance: result !== "incorrect",
+      nextStepIndex: state.completedAt ? null : result === "incorrect" ? Math.max(0, stepIndex) : state.stepIndex,
+      replacementSteps,
+      completed: Boolean(state.completedAt),
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: true,
+    },
+  };
+}
+
+/**
+ * A step answered under ANOTHER key (stale cursor, completed session): the
+ * stored verdict with its receipt when the applied key is known, else the
+ * legacy latest-outcome replay.
+ */
+async function legacyReplay(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+): Promise<AnswerCommit> {
+  const appliedKey = current.state.applied[step.id];
+  if (appliedKey) return replayCommittedAttempt(tx, scope, current, step, appliedKey, null);
+  return { fresh: false, state: null, response: { ...duplicateAnswerResponse(current, step.id), receipt: null, replayed: true } };
+}
+
+function duplicateAnswerResponse(shellData: ShellSessionData["lessonShell"], stepId?: string): AnswerResponse {
   const state = shellData.state;
   // The replayed step's own verdict when it has one (an offline retry can
   // land after the cursor moved on), else the latest.

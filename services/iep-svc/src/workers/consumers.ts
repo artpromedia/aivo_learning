@@ -148,10 +148,10 @@ export async function processIncomingEvidenceEvent(
     const isNew = await claimEvent(tx, CONSUMER_NAME, claimKey);
     if (!isNew) return { processed: false as const, reason: "duplicate" as const };
 
-    // Same house pattern as `saveSaga` (lib/apply-saga-runner.ts): the tx
-    // handle is structurally compatible with everything ingestEvidence
-    // calls, but the two nominal drizzle types are not mutually assignable.
-    const ingestion = await ingestEvidence(tx as unknown as Database, {
+    // C06: `ingestEvidence` is typed on the transaction handle itself — this
+    // consumer's transaction is the single owner of claim + observation +
+    // task + outbox event, and the tx is passed straight through (no cast).
+    const ingestion = await ingestEvidence(tx, {
       tenantId: event.tenantId!,
       learnerId: event.learnerId!,
       goalId: pickGoalId(payload),

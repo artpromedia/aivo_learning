@@ -26,6 +26,9 @@ import {
   type AiTurnResult,
   type DecisionTraceInput,
 } from "../src/agent/orchestrator.js";
+// C05: unit harnesses keep their plain three-method fakes; the in-memory
+// decision-record adapter supplies the claim / finalize / effect ledger.
+import { memoryDecisionStore } from "../src/agent/decision-store.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
@@ -149,7 +152,7 @@ function makeMemoryHarness(opts: {
     completedAt: null,
   };
   const orchestrator = new AgentOrchestrator({
-    store: {
+    store: memoryDecisionStore({
       async loadSession() {
         return { ...row, agentState: structuredClone(agentState) };
       },
@@ -159,7 +162,7 @@ function makeMemoryHarness(opts: {
       async insertTrace(trace) {
         traces.push(trace);
       },
-    },
+    }),
     callAiTurn: async (payload) => {
       aiCalls.push(payload);
       const next = script.shift();

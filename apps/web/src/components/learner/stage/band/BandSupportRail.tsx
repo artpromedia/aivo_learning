@@ -33,12 +33,14 @@ const TONE_SKIN: Record<BandFeedbackTone, { background: string; borderColor: str
   miss: { background: "#FFF7ED", borderColor: "#FED7AA", color: "#9A3412" },
   support: { background: "#EEF2FF", borderColor: "#C7D2FE", color: "#4338CA" },
   win: { background: "#ECFDF5", borderColor: "#A7F3D0", color: "#047857" },
+  unverified: { background: "#F8FAFC", borderColor: "#CBD5E1", color: "#334155" },
 };
 
 const TONE_LABEL: Record<BandFeedbackTone, string> = {
   miss: "missLabel",
   support: "supportLabel",
   win: "winLabel",
+  unverified: "unverifiedLabel",
 };
 
 export interface BandSupportRailProps {
@@ -80,7 +82,23 @@ export function BandSupportRail({ ladder, tutor }: BandSupportRailProps) {
               <span className="sr-only">{t(TONE_LABEL[feedback.tone])}: </span>
               {feedback.message}
             </p>
+            {feedback.tone === "unverified" && feedback.retry && (
+              <button
+                type="button"
+                onClick={feedback.retry}
+                disabled={ladder.pending}
+                className={cn("h-10 rounded-pill px-4 text-[13px] font-extrabold text-white disabled:opacity-50", FOCUS_RING)}
+                style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+              >
+                {t("retrySend")}
+              </button>
+            )}
           </div>
+        )}
+        {ladder.pending && !feedback && (
+          <p role="status" aria-live="polite" className="text-[13.5px] font-bold text-slate-500">
+            {t("checking")}
+          </p>
         )}
       </div>
       <div className="flex flex-wrap gap-2">

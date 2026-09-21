@@ -417,7 +417,9 @@ async function backfillSession(
         stepId: o.stepId,
         skillId: o.skillCode || shell.lesson.skillCode,
         correct: o.result === "correct",
-        supported: o.result === "support",
+        // C03: guided practice (the explainer narrated this step's answer)
+        // is emitted as supported, never as fresh independent mastery.
+        supported: o.result === "support" || o.practice === "guided",
       })),
     });
     applied.observations += 1;

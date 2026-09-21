@@ -25,6 +25,7 @@
  *   * Progress statuses come only from the team-approved measurement plan's
  *     decision rule — no universal thresholds exist anywhere in this schema.
  */
+import { sql } from "drizzle-orm";
 import {
   boolean,
   date,
@@ -35,6 +36,7 @@ import {
   real,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -238,6 +240,10 @@ export const spedIepVersions = pgTable(
     uniqueIndex("sped_iep_versions_plan_number_uq").on(t.planId, t.versionNumber),
     index("sped_iep_versions_tenant_learner_idx").on(t.tenantId, t.learnerId),
     index("sped_iep_versions_plan_state_idx").on(t.planId, t.state),
+    // Backing key for composite (version_id, plan_id) FKs — a referrer can
+    // then bind a version to the exact plan structurally (C07, 0285; first
+    // used by sped_consents_version_plan_fk).
+    unique("sped_iep_versions_id_plan_uq").on(t.id, t.planId),
   ],
 );
 
@@ -479,8 +485,39 @@ export const spedGoalObservations = pgTable(
     observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),
     /** EvidenceRef for the underlying artifact (work sample, session, probe sheet). */
     evidenceArtifact: jsonb("evidence_artifact"),
-    /** Producer event id — the idempotency anchor for durable consumption. */
+    /**
+     * Producer event id — the ROW key (unique per tenant). A single-goal
+     * observation stores the producer key as-is; a multi-goal observation
+     * stores one row per goal as `<key>:<goal_id>`; a correction row stores
+     * `<original row key>:correction:<uuid>`.
+     */
     sourceEventId: varchar("source_event_id", { length: 160 }).notNull(),
+    /**
+     * C06 (0288): the LOGICAL producer key of this row — `source_event_id`
+     * with the two suffix conventions above stripped. STORED GENERATED from
+     * the row's own columns (never written by code, correct for every writer
+     * and every historical row). Ingestion looks up the whole family of a
+     * key by (tenant_id, source_event_root) before writing, so a reused key
+     * re-resolved to other goals is refused instead of landing as extra rows.
+     */
+    sourceEventRoot: varchar("source_event_root", { length: 160 }).generatedAlwaysAs(
+      sql`CASE WHEN "goal_id" IS NOT NULL AND right(regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', ''), 37) = ':' || "goal_id"::text THEN left(regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', ''), length(regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', '')) - 37) ELSE regexp_replace("source_event_id", '(:correction:[0-9a-f-]{36})+$', '') END`,
+    ),
+    /**
+     * C06 (0283): envelope id of the `sped_outbox` row that ANNOUNCES this
+     * row, committed in the SAME transaction: `iep.goal_observation.recorded`
+     * for an ingested/assigned row, `iep.goal_observation.corrected` for a
+     * correction row (`correction_of_id` set). NULL on a goal-linked row is a
+     * historical gap (repaired by replay or the reconciliation script); NULL
+     * on an unlinked row is expected until a human assigns the goal.
+     */
+    recordedEventId: uuid("recorded_event_id"),
+    /**
+     * C06 (0283): sha256 of the normalized ingestion input. A replay of the
+     * same (tenant, source_event_id) key with a different fingerprint is a
+     * conflicting payload and is refused, never silently returned.
+     */
+    inputFingerprint: varchar("input_fingerprint", { length: 80 }),
     excludedReason: text("excluded_reason"),
     excludedBy: uuid("excluded_by"),
     excludedAt: timestamp("excluded_at", { withTimezone: true }),
@@ -494,6 +531,12 @@ export const spedGoalObservations = pgTable(
     index("sped_goal_observations_goal_idx").on(t.goalId, t.observedAt),
     index("sped_goal_observations_mp_idx").on(t.measurementPlanId, t.measurementPlanVersion),
     index("sped_goal_observations_tenant_learner_idx").on(t.tenantId, t.learnerId, t.observedAt),
+    /** Reconciliation poll: goal-linked rows whose recorded event is missing (0283). */
+    index("sped_goal_observations_missing_event_idx")
+      .on(t.tenantId, t.observedAt)
+      .where(sql`${t.goalId} IS NOT NULL AND ${t.recordedEventId} IS NULL`),
+    /** Replay-identity family lookup by the logical producer key (0288). */
+    index("sped_goal_observations_source_root_idx").on(t.tenantId, t.sourceEventRoot),
   ],
 );
 

@@ -544,6 +544,69 @@ for name in "${IMAGE_NAMES[@]}"; do
   esac
 done
 
+# -----------------------------------------------------------------------------
+# Ops images (manifest.opsImages; components.json kind=ops-image,
+# deploy=cronjob-manifest — C08 backup-dr). NOT service rollouts: each one is
+# a digest-pinned operational image whose CronJob template is bound from the
+# manifest by scripts/deploy/render-backup-dr-cronjob.mjs — the renderer
+# REFUSES an absent, all-zero or mismatched pin — and applied to the
+# component's FIXED namespace (components.json "namespace", e.g. aivo-system).
+# Selected by --only <name> or the kind "ops-image" (everything when --only is
+# empty). Operator-provisioned prerequisites HOLD it like any other component.
+# -----------------------------------------------------------------------------
+mapfile -t OPS_NAMES < <(jq -r '(.opsImages // {}) | keys[]' "${MANIFEST}")
+for name in "${OPS_NAMES[@]}"; do
+  if [ -n "${ONLY}" ]; then
+    only_kind="$(comp_field "${name}" '.kind')"
+    if [ -z "${WANT[${name}]:-}" ] && [ -z "${WANT[${only_kind}]:-}" ]; then
+      continue
+    fi
+  fi
+  digest="$(jq -r --arg n "${name}" '.opsImages[$n].digest // empty' "${MANIFEST}")"
+  case "${digest}" in
+    sha256:*) : ;;
+    *) FAILURES+=("${name}: ops image not pinned by @sha256 (got '${digest}')"); continue ;;
+  esac
+  deploy_method="$(comp_field "${name}" '.deploy')"
+  if [ "${deploy_method}" != "cronjob-manifest" ]; then
+    FAILURES+=("${name}: ops image with unsupported deploy method '${deploy_method:-<none>}'"); continue
+  fi
+  ops_ns="$(comp_field "${name}" '.namespace')"
+  [ -n "${ops_ns}" ] || { FAILURES+=("${name}: cronjob-manifest component declares no namespace"); continue; }
+  rendered="$(mktemp)"
+  if ! node "${REPO_ROOT}/scripts/deploy/render-backup-dr-cronjob.mjs" \
+        --manifest "${MANIFEST}" --components-json "${COMPONENTS_JSON}" \
+        --component "${name}" --out "${rendered}"; then
+    FAILURES+=("${name}: render from manifest FAILED (absent/zero/mismatched image pin)")
+    rm -f "${rendered}"; continue
+  fi
+  declared="$(jq -r --arg n "${name}" \
+    '.components[] | select(.name==$n) | (.deployPrerequisites // []) | map("\(.kind)/\(.name)") | join(" ")' \
+    "${COMPONENTS_JSON}")"
+  if [ "${DRY_RUN}" -eq 1 ]; then
+    echo "DRY-RUN [cronjob-manifest] ${name} -> ${digest} (namespace ${ops_ns})"
+    [ -n "${declared}" ] && echo "DRY-RUN [prerequisites] ${name} requires: ${declared} (not checked without a cluster)"
+    rm -f "${rendered}"; DEPLOYED+=("${name}"); continue
+  fi
+  missing=""
+  for pre in ${declared}; do
+    kubectl -n "${ops_ns}" get "${pre%%/*}" "${pre#*/}" >/dev/null 2>&1 || missing="${missing}${missing:+ }${pre}"
+  done
+  if [ -n "${missing}" ]; then
+    echo "    HELD ${name}: prerequisite(s) not provisioned in ${ops_ns}: ${missing}"
+    echo "::warning title=Deploy held — ${name}::${name} is HELD (namespace ${ops_ns}): ${missing} not found. Provision them per infra/backup/restore-verify-cronjob.yaml and re-run the deploy — the CronJob applies on the next run. Every other component still deploys."
+    HELD+=("${name} (missing ${missing})")
+    rm -f "${rendered}"; continue
+  fi
+  echo ">>> cronjob-manifest apply ${name} (${digest}, namespace ${ops_ns})"
+  if ! kubectl apply -n "${ops_ns}" -f "${rendered}"; then
+    FAILURES+=("${name}: kubectl apply of the rendered CronJob failed")
+    rm -f "${rendered}"; continue
+  fi
+  rm -f "${rendered}"
+  DEPLOYED+=("${name}")
+done
+
 # --- requested-but-missing check (e.g. --only listed an absent component) ----
 # --only entries may be component NAMES or KINDS (mirroring the selection loop
 # above): an entry counts as found if any manifest component matches it by
@@ -551,7 +614,7 @@ done
 if [ -n "${ONLY}" ]; then
   for c in "${!WANT[@]}"; do
     found=0
-    for n in "${IMAGE_NAMES[@]}"; do
+    for n in "${IMAGE_NAMES[@]}" "${OPS_NAMES[@]}"; do
       if [ "${n}" = "${c}" ] || [ "$(comp_field "${n}" '.kind')" = "${c}" ]; then
         found=1; break
       fi

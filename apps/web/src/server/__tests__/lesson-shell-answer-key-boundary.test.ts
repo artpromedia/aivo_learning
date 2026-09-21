@@ -18,7 +18,10 @@
 import { describe, it, expect, beforeAll, vi } from "vitest";
 import os from "node:os";
 import path from "node:path";
-import { correctAnswerFor, revealFor, type Lesson, type Step } from "@aivo/lesson-shell";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack";
+import { SCENE_SERVER_HELD_ANSWER_FIELDS, projectSceneForClient, sceneKeyPaths } from "@aivo/content-pack";
+import { correctAnswerFor, correctSceneResponse, getTemplatesForTutor, revealFor, type ClientLesson, type ClientStep, type Lesson, type Step } from "@aivo/lesson-shell";
+import type { SceneSpec } from "@aivo/content-pack";
 
 let currentCookie: string | undefined;
 vi.mock("next/headers", () => ({
@@ -30,17 +33,23 @@ vi.mock("next/headers", () => ({
 
 const LEARNER = "akb-pip";
 
-/** Every server-held key a wire step must NOT carry (scene blocks excepted, see answer-key.ts). */
-function keyLeaks(step: Step): string[] {
+/**
+ * Every server-held key a wire step must NOT carry — INCLUDING inside its
+ * scene block (C03): the kind-aware scene scanner names the scoring fields
+ * (`answer.correct`, count `answer.target`, `answer.tolerance`,
+ * `answer.expected`, `bandActivity.missing`) and leaves the stimulus alone.
+ */
+function keyLeaks(step: ClientStep | Step): string[] {
   const leaks: string[] = [];
   if ((step.choices ?? []).some((c) => "correct" in c)) leaks.push("choices[].correct");
   if ((step.subjects ?? []).some((c) => "correct" in c)) leaks.push("subjects[].correct");
   if (!step.scene && "answer" in step) leaks.push("answer");
   if ("masteryDelta" in step) leaks.push("masteryDelta");
+  if (step.scene) leaks.push(...sceneKeyPaths({ scene: step.scene }));
   return leaks;
 }
 
-function expectProjected(lesson: Lesson) {
+function expectProjected(lesson: ClientLesson | Lesson) {
   for (const step of lesson.steps) {
     expect(keyLeaks(step), `wire step ${step.id} (${step.kind})`).toEqual([]);
   }
@@ -229,6 +238,125 @@ describe("A06: the learner wire never carries an answer key", () => {
     expect(rows).toContainEqual({ eventType: "answer_incorrect", clientEventId: "akb-w1:verdict" });
     expect(rows).toContainEqual({ eventType: "scaffold_applied", clientEventId: "akb-w2:verdict" });
 
+    await db.update(s.webLessonShellSessions).set({ status: "abandoned" }).where(eq(s.webLessonShellSessions.id, sessionId));
+  });
+});
+
+describe("C03: scene-backed steps through the web-local runtime (PGlite)", () => {
+  /**
+   * Selection skips the learner's 3 most recent COMPLETED templates, so a
+   * seeded history steers prepare to the on-grade Nova template that
+   * carries the scene kind under test (a REAL prepare, not an injected
+   * lesson). Free plan → Nova is the core tutor the web runtime unlocks.
+   */
+  async function seedRecent(templateIds: string[]) {
+    const { getDb } = await import("../db/client");
+    const { eq } = await import("drizzle-orm");
+    const s = await import("../db/schema");
+    const db = await getDb();
+    await db.delete(s.webLessonShellSessions).where(eq(s.webLessonShellSessions.learnerId, LEARNER));
+    for (const [i, templateId] of templateIds.entries()) {
+      const completedAt = new Date(Date.now() - (i + 1) * 3600_000);
+      await db.insert(s.webLessonShellSessions).values({
+        tenantId: T,
+        learnerId: LEARNER,
+        tutorSlug: "nova",
+        subject: "math",
+        mode: "lesson",
+        status: "completed",
+        startedAt: new Date(completedAt.getTime() - 600_000),
+        completedAt,
+        sessionData: { templateId, lesson: { skillCode: `seed-${templateId}`, steps: [] }, state: {} },
+      });
+    }
+  }
+
+  async function prepareWithScene(kind: "count" | "choice") {
+    const onGrade = getTemplatesForTutor("nova").filter((t) => t.difficultyBand === "on_grade");
+    const index = onGrade.findIndex((t) => t.lesson.steps.some((st) => st.scene?.answer.kind === kind));
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(index).toBeLessThanOrEqual(3);
+    await seedRecent(onGrade.slice(0, index).map((t) => t.id));
+    const { getDb } = await import("../db/client");
+    const { prepareShellSession } = await import("../services/lesson-shell/store");
+    const db = await getDb();
+    const prepared = await prepareShellSession(db, actor, { learnerId: LEARNER, tutorSlug: "nova", mode: "lesson", startFresh: true });
+    expect(prepared.status).toBe("ready");
+    const sessionId = prepared.sessionId!;
+    const stored = await storedLesson(sessionId);
+    const storedStep = stored.steps.find((st) => st.scene?.answer.kind === kind) as (Step & { scene: SceneSpec }) | undefined;
+    expect(storedStep, `template ${onGrade[index].id} served with its ${kind} scene`).toBeTruthy();
+    const wire = prepared.lesson as ClientLesson;
+    const wireStep = wire.steps.find((st) => st.id === storedStep!.id)!;
+    return { db, sessionId, prepared, stored, storedStep: storedStep!, wire, wireStep };
+  }
+
+  async function walkTo(sessionId: string, stepId: string, tag: string) {
+    const stored = await storedLesson(sessionId);
+    for (const step of stored.steps) {
+      if (step.id === stepId) return;
+      const res = await postAnswer(sessionId, { stepId: step.id, response: correctAnswerFor(step), hintsUsed: 0, inputMode: "tap", clientEventId: `${tag}-${step.id}` });
+      expect(res.status).toBe(200);
+      const verdict = (await json(res)).data!;
+      expect(verdict.advance, `${tag}: ${step.id} advances`).toBe(true);
+    }
+    throw new Error(`step ${stepId} not found`);
+  }
+
+  it("count scene (band interface): keyless on prepare/GET/resume, the stored rule grades, wrong → wrong → support reveals the stored target", async () => {
+    const { db, sessionId, prepared, storedStep, wireStep } = await prepareWithScene("count");
+    expectProjected(prepared.lesson!);
+    expect(wireStep.scene).toEqual(projectSceneForClient(storedStep.scene));
+    expect("target" in wireStep.scene!.answer).toBe(false);
+    expect(sceneKeyPaths({ scene: storedStep.scene })).toEqual(["scene.answer.target"]);
+
+    const got = await json(await getSession(sessionId));
+    expectProjected(got.data!.lesson as Lesson);
+    const { prepareShellSession } = await import("../services/lesson-shell/store");
+    const resumed = await prepareShellSession(db, actor, { learnerId: LEARNER, tutorSlug: "nova", mode: "lesson", resumeSessionId: sessionId });
+    expect(resumed.status).toBe("ready");
+    expectProjected(resumed.lesson!);
+
+    await walkTo(sessionId, storedStep.id, "c03c");
+    // The best a client can derive from the wire scene: no target → an empty entry.
+    const guess = correctSceneResponse(wireStep.scene as unknown as SceneSpec) as SceneResponse;
+    expect(guess.value).toBeUndefined();
+    expect(evaluateSceneAnswer(storedStep.scene, guess)).toBe("incorrect");
+
+    const miss1 = (await json(await postAnswer(sessionId, { stepId: storedStep.id, response: { sceneResponse: guess }, hintsUsed: 0, inputMode: "tap", clientEventId: "c03c-w1" }))).data!;
+    expect(miss1.result).toBe("incorrect");
+    expect(miss1.masteryDelta).toBe(0);
+    expect(miss1.reveal).toBeNull();
+    const miss2 = (await json(await postAnswer(sessionId, { stepId: storedStep.id, response: { sceneResponse: guess }, hintsUsed: 1, inputMode: "tap", clientEventId: "c03c-w2" }))).data!;
+    expect(miss2.result).toBe("support");
+    expect(miss2.reveal).toEqual(revealFor(storedStep));
+    expect((miss2.reveal as { sceneResponse: SceneResponse }).sceneResponse.value).toBe((storedStep.scene.answer as { target: number }).target);
+    expect(evaluateSceneAnswer(storedStep.scene, (miss2.reveal as { sceneResponse: SceneResponse }).sceneResponse)).toBe("correct");
+    // The reveal never leaks into the lesson.
+    expectProjected((await json(await getSession(sessionId))).data!.lesson as Lesson);
+    const s = await import("../db/schema");
+    const { eq } = await import("drizzle-orm");
+    await db.update(s.webLessonShellSessions).set({ status: "abandoned" }).where(eq(s.webLessonShellSessions.id, sessionId));
+  });
+
+  it("choice scene (Stage): the keyed option is off the wire; a wire-derived guess misses, the stored key grades correct (assisted)", async () => {
+    const { db, sessionId, prepared, storedStep, wireStep } = await prepareWithScene("choice");
+    expectProjected(prepared.lesson!);
+    for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS.choice) expect(field in wireStep.scene!.answer).toBe(false);
+    expect((wireStep.scene!.answer as { options: unknown[] }).options).toEqual((storedStep.scene.answer as { options: unknown[] }).options);
+
+    await walkTo(sessionId, storedStep.id, "c03h");
+    const guess = correctSceneResponse(wireStep.scene as unknown as SceneSpec) as SceneResponse;
+    expect(guess.value).toBeUndefined();
+    const miss = (await json(await postAnswer(sessionId, { stepId: storedStep.id, response: { sceneResponse: guess }, hintsUsed: 0, inputMode: "tap", clientEventId: "c03h-w1" }))).data!;
+    expect(miss.result).toBe("incorrect");
+    expect(miss.reveal).toBeNull();
+    const right = (await json(await postAnswer(sessionId, { stepId: storedStep.id, response: correctAnswerFor(storedStep), hintsUsed: 1, inputMode: "tap", clientEventId: "c03h-right" }))).data!;
+    expect(right.result).toBe("correct");
+    expect(right.masteryDelta).toBeGreaterThan(0);
+    expect(right.reveal).toBeNull();
+    const s = await import("../db/schema");
+    const { eq } = await import("drizzle-orm");
     await db.update(s.webLessonShellSessions).set({ status: "abandoned" }).where(eq(s.webLessonShellSessions.id, sessionId));
   });
 });

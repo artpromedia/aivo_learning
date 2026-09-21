@@ -19,6 +19,9 @@ export type CommsAuditEventType =
   | "PARENT_DIGEST_DISPATCHED"
   | "MESSAGE_THREAD_CREATED"
   | "MESSAGE_SENT"
+  // C02 — a member's authority over a learner-scoped thread was observed to
+  // have ended; the immutable visibility cutoff recorded on their seat.
+  | "MESSAGE_ACCESS_ENDED"
   | "PUSH_DEVICE_REGISTERED"
   | "PUSH_DEVICE_UNREGISTERED"
   | "IN_APP_NOTIFICATION_CREATED"

@@ -20,14 +20,14 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
 
 export interface FractionLineProps {
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   sound: {
@@ -64,7 +64,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
 
   if (!activity) return null;
 
-  const locked = ladder.resolved || awaitingNext;
+  const locked = ladder.resolved || awaitingNext || ladder.pending;
   const hops = Math.max(selected, 0);
   const stepPercent = 100 / denominator;
 
@@ -80,14 +80,25 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
   const confirmTick = () => {
     if (selected < 0 || locked) return;
     const wrongMessage = scene.oops ?? t("missTick", { index: selected, total: denominator });
-    if (ladder.landed({ value: selected }, { wrongMessage })) {
-      setStatus(scene.win ?? scene.prompt);
-      return;
-    }
+    setStatus(t("checking"));
+    void ladder.landed({ value: selected }, { wrongMessage }).then((landing) => {
+      if (landing === "right") {
+        setStatus(scene.win ?? scene.prompt);
+        return;
+      }
+      if (landing === "unverified") {
+        setStatus(t("unverified"));
+        return;
+      }
+      missTreatment(wrongMessage, selected);
+    });
+  };
+
+  const missTreatment = (wrongMessage: string, tick: number) => {
     // Soft treatment: oops copy + motion-safe wiggle; the pick stays on
     // the board and the learner can retry. The ladder owns the verdict cue.
     setStatus(wrongMessage);
-    setWrongTick(selected);
+    setWrongTick(tick);
     if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
     wrongTimerRef.current = window.setTimeout(() => setWrongTick(-1), 500);
   };

@@ -162,13 +162,36 @@ export {
 } from "./lessons/index.js";
 
 export {
+  DEFAULT_CODE_GRID,
+  codeGridOf,
   evaluateSceneAnswer,
   expandedSources,
   expandedZones,
+  isCodePlan,
   isPlacementComplete,
+  shortestCodePlan,
+  simulateCodePlan,
+  stepCodePosition,
+  type CodeDirection,
+  type CodeGrid,
   type SceneResponse,
   type SceneVerdict,
 } from "./scene-answer.js";
+
+// C03: the explicit learner-client scene contract (stimulus + affordances,
+// no scoring key) and its projection. Server code grades from `SceneSpec`;
+// every renderer types its scene as `ClientSceneSpec`.
+export {
+  SCENE_SERVER_HELD_ANSWER_FIELDS,
+  SCENE_VISIBLE_TARGETS,
+  projectSceneAnswerForClient,
+  projectSceneForClient,
+  sceneKeyPaths,
+  type ClientBandActivity,
+  type ClientSceneAnswer,
+  type ClientSceneAnswerKind,
+  type ClientSceneSpec,
+} from "./scene-client.js";
 
 export {
   SEEDED_PACKS,

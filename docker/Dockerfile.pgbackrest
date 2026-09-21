@@ -1,0 +1,36 @@
+# ==============================================================================
+# AIVO Platform - backup-dr image (postgres 16 + pgBackRest + psql + drill script)
+# ==============================================================================
+# Built by build-artifacts.yml for the `backup-dr` component (ci/components.json,
+# kind=ops-image) and pinned BY DIGEST into the release manifest (opsImages).
+# scripts/deploy/render-backup-dr-cronjob.mjs binds that digest into
+# infra/backup/restore-verify-cronjob.yaml; the drill records it in every
+# receipt so the promotion gate can prove which binary produced the evidence.
+#
+# The drill script is baked in (not a ConfigMap mount) so the receipt's
+# scriptSha256 and image digest describe ONE immutable artifact.
+FROM postgres:16-alpine
+
+# pgbackrest: restore verb only (repo READ). bash/jq/openssl/curl/coreutils:
+# the drill script's contract (receipt JSON, sha256/HMAC, ConfigMap publish,
+# GNU date for PITR target parsing).
+RUN apk add --no-cache pgbackrest bash curl jq openssl coreutils \
+  && mkdir -p /opt/aivo/backup /var/lib/aivo-restore /var/lib/aivo-restore-receipts \
+              /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest \
+  && chown -R 1000:1000 /var/lib/aivo-restore /var/lib/aivo-restore-receipts \
+              /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest
+
+COPY infra/backup/verify-restore.sh infra/backup/pgbackrest.sh /opt/aivo/backup/
+RUN chmod 0755 /opt/aivo/backup/verify-restore.sh /opt/aivo/backup/pgbackrest.sh \
+  && bash -n /opt/aivo/backup/verify-restore.sh \
+  && pgbackrest version \
+  && /usr/local/bin/pg_ctl --version \
+  && /usr/local/bin/psql --version
+
+# The CronJob runs as uid 1000 (runAsNonRoot). No entrypoint magic: the
+# CronJob's command names the drill script explicitly.
+USER 1000:1000
+WORKDIR /var/lib/aivo-restore
+ENV PG_BIN=/usr/local/bin
+ENTRYPOINT []
+CMD ["/bin/bash", "/opt/aivo/backup/verify-restore.sh"]

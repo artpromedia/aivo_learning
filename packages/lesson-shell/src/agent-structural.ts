@@ -21,7 +21,7 @@
  * copy of the SAME step (same id/kind/stage, same choices/answer/scoring,
  * same hints) with only the `presentation` flags set — or an honest refusal.
  */
-import type { Lesson, RenderProfile, Step, StepKind } from "./types.js";
+import type { ClientLesson, ClientStep, RenderProfile, StepKind } from "./types.js";
 
 /** The closed modality vocabulary — mirrors ai-svc SwitchModalityAction. */
 export const STEP_MODALITIES = ["visual", "auditory", "kinesthetic", "reading"] as const;
@@ -46,7 +46,7 @@ export type SwitchModalityRefusal =
   | "no_variant";
 
 export type SwitchModalityResult =
-  | { ok: true; step: Step; modality: StepModality; means: ModalityMeans }
+  | { ok: true; step: ClientStep; modality: StepModality; means: ModalityMeans }
   | { ok: false; reason: SwitchModalityRefusal };
 
 /**
@@ -75,7 +75,7 @@ const PRESENTABLE_KINDS: ReadonlySet<StepKind> = new Set<StepKind>([
  * refuses honestly instead of pretending.
  */
 export function describeModalityCandidates(
-  step: Step,
+  step: ClientStep,
   renderProfile?: RenderProfile | null,
 ): ModalityCandidate[] {
   if (!PRESENTABLE_KINDS.has(step.kind)) return [];
@@ -116,7 +116,7 @@ export function describeModalityCandidates(
  * scoring fields, choices, answers, hints and identity are all preserved).
  */
 export function applySwitchModality(
-  lesson: Lesson,
+  lesson: ClientLesson,
   stepIndex: number,
   modality: StepModality,
   renderProfile?: RenderProfile | null,

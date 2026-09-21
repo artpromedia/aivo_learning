@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Cta } from "./primitives/Cta";
 import { track } from "@/lib/marketing/analytics";
+import type { SignupPlacement } from "@/lib/marketing/analytics";
 
 /**
  * The free-assessment call to action, instrumented for acquisition
@@ -11,8 +12,8 @@ import { track } from "@/lib/marketing/analytics";
  * to the SAME existing /signup destination — the event never blocks or delays
  * the handoff, and a declined visitor still starts signup normally.
  *
- * `from` is a closed, non-sensitive origin label (e.g. "hero", "faq"); it
- * carries no learner data.
+ * `from` is one of the catalogued CTA placements (event-schema.ts
+ * SIGNUP_PLACEMENTS); it carries no learner data.
  */
 export function AssessmentCta({
   href,
@@ -22,7 +23,7 @@ export function AssessmentCta({
   surface = "light",
 }: {
   href: string;
-  from: string;
+  from: SignupPlacement;
   children: React.ReactNode;
   size?: "hero" | "default";
   surface?: "light" | "dark";

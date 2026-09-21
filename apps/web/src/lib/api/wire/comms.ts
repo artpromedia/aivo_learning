@@ -6,6 +6,7 @@
  */
 import type {
   Conversation,
+  ConversationAccess,
   ConversationParticipant,
   ConversationParticipantRole,
   Message,
@@ -35,6 +36,33 @@ export interface ThreadParticipantWire {
   displayName: string | null;
   role: string | null;
   self: boolean;
+  /**
+   * C02 — the member's FROZEN seat as comms-svc stores it: "ended" once the
+   * service recorded that their authority over the thread's learner ended,
+   * with the reason it proved. Absent from a service that predates it.
+   */
+  accessState?: "current" | "ended";
+  accessEndedAt?: string | null;
+  accessEndedReason?: string | null;
+}
+
+/**
+ * C02 — the READER's access to a thread, on every thread-scoped response.
+ * `state` is current | suspended | ended; `reason` is null while current,
+ * `access_suspended` while paused, and access_revoked | access_expired |
+ * access_absent once ended. `visibleThrough` is the immutable cutoff (nothing
+ * created after it is ever returned to this reader); null while current, or
+ * — with `historyWithheld` true — when no trustworthy cutoff exists and the
+ * service returns no history at all. The list/detail payloads are ALREADY
+ * bounded by the service; this object only says so, for the UI states the
+ * design slice renders.
+ */
+export interface ThreadAccessWire {
+  state: "current" | "suspended" | "ended";
+  reason: string | null;
+  endedAt: string | null;
+  visibleThrough: string | null;
+  historyWithheld: boolean;
 }
 
 export interface ThreadsWire {
@@ -48,6 +76,8 @@ export interface ThreadsWire {
     /** D03 §1 — the members, named. Absent only from a service that predates it. */
     participants?: ThreadParticipantWire[];
     lastMessage: { body: string } | null;
+    /** C02 — the reader's access to this thread. Absent from a service that predates it. */
+    access?: ThreadAccessWire;
   }[];
 }
 
@@ -101,12 +131,28 @@ export function adaptConversations(w: ThreadsWire): Conversation[] {
     // field yields an empty list — the inbox then shows no participant line
     // rather than a guessed one.
     participants: (t.participants ?? []).map(adaptParticipant),
+    // C02: carried verbatim when the service sends it; a payload without it
+    // (an older service) yields no access object, and the view treats the
+    // thread as it always did.
+    ...(t.access ? { access: adaptAccess(t.access) } : {}),
   }));
+}
+
+function adaptAccess(a: ThreadAccessWire): ConversationAccess {
+  return {
+    state: a.state,
+    reason: a.reason ?? null,
+    endedAt: a.endedAt ?? null,
+    visibleThrough: a.visibleThrough ?? null,
+    historyWithheld: a.historyWithheld === true,
+  };
 }
 
 export interface MessagesWire {
   threadId: string;
   messages: { id: string; senderUserId: string; body: string; createdAt: string; mine: boolean }[];
+  /** C02 — the reader's access to this thread (see `ThreadAccessWire`). */
+  access?: ThreadAccessWire;
 }
 export function adaptMessages(w: MessagesWire): Message[] {
   return (w.messages ?? []).map((m) => ({

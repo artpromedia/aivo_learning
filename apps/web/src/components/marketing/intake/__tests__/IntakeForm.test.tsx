@@ -212,6 +212,22 @@ describe("IntakeForm (discovery)", () => {
     expect(q('[data-testid="intake-banner"]').getAttribute("data-state")).toBe("failed");
   });
 
+  it("C12: ENQUIRY_CONFLICT keeps the draft and the retry resubmits with a FRESH idempotency key", async () => {
+    submitMock
+      .mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: "AIVO-1A2B3C4D", correction: "resubmit_with_new_key" }))
+      .mockResolvedValueOnce(ok("AIVO-5E6F7A8B"));
+    render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
+    await fillValidDraft();
+    await click(submitButton());
+    expect(q('[data-testid="intake-banner"]').getAttribute("data-state")).toBe("failed");
+    expect(q<HTMLInputElement>("#intake-organization").value).toBe("Lincoln Unified School District");
+    await click(q('[data-testid="intake-retry"]'));
+    expect(submitMock).toHaveBeenCalledTimes(2);
+    expect(submitted(1).idempotencyKey).not.toBe(submitted(0).idempotencyKey);
+    expect(String(submitted(1).idempotencyKey)).toMatch(IDEMPOTENCY_KEY_RE);
+    expect(q('[data-testid="intake-reference"]').textContent).toBe("Reference AIVO-5E6F7A8B");
+  });
+
   it("a replay renders the duplicate state with the same reference", async () => {
     submitMock.mockResolvedValueOnce(ok("AIVO-1A2B3C4D", true));
     render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);

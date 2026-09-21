@@ -2636,61 +2636,62 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
   });
 
   // Public intake (discovery demo request / partner enquiry). The form mints one
-  // idempotencyKey per mount and resends it on every retry: the UNIQUE partial
-  // index on (type, idempotency_key) turns a replay into a 23505, answered with
-  // the ORIGINAL row's reference and duplicate:true — never a second row, never
-  // a 500. The reference is the visitor's receipt; received is not booked.
-  const publicReference = (id: string) => `AIVO-${id.slice(0, 8).toUpperCase()}`;
-  const isUniqueViolation = (err: any) =>
-    String(err?.code) === "23505" || String(err?.cause?.code) === "23505";
+  // idempotencyKey per mount and resends it on every retry. C12: the intake is
+  // the sales authority — `recordIntakeLead` (@aivo/db) commits the visitor
+  // receipt (contact_submissions), the canonical lead (lead_submissions,
+  // type discovery|partner, keyed by contact_submission_id) and the durable
+  // CRM handoff event (adaptive_event_outbox, drained by admin-svc) in ONE
+  // transaction. The UNIQUE partial index on (type, idempotency_key) turns a
+  // replay into a 23505 that rolls the whole write back; the existing receipt
+  // then answers: same normalized payload → the ORIGINAL reference with
+  // duplicate:true; a DIFFERENT payload under the same key → 409 with the
+  // original reference and a correction path (resubmit with a fresh key) —
+  // never a second lead, never a silently reused receipt, never a 500. The
+  // reference is the visitor's receipt; received is not booked.
   const storePublicIntake = async (
     type: "demo_request" | "partner_enquiry",
     body: any,
     reply: any,
   ) => {
     const { name, email, company, role, schoolSize, message, source, idempotencyKey } = body;
-    const { contactSubmissions } = await import("@aivo/db");
-    const { randomUUID } = await import("node:crypto");
-    const id = randomUUID();
-    const reference = publicReference(id);
+    const { recordIntakeLead } = await import("@aivo/db");
     try {
-      await db.insert(contactSubmissions).values({
-        id,
+      const result = await recordIntakeLead(db, {
         type,
         name,
         email,
-        company: company || null,
-        role: role || null,
-        schoolSize: schoolSize || null,
-        message: message || null,
+        company,
+        role,
+        schoolSize,
+        message,
         source: source || "website",
         idempotencyKey: idempotencyKey || null,
-        reference,
       });
-      logger.info({ type, reference, source: source || "website" }, "Public intake stored");
-      return { success: true, reference, duplicate: false };
-    } catch (err: any) {
-      if (idempotencyKey && isUniqueViolation(err)) {
-        const { and, eq } = await import("drizzle-orm");
-        const [existing] = await db
-          .select({ id: contactSubmissions.id, reference: contactSubmissions.reference })
-          .from(contactSubmissions)
-          .where(
-            and(
-              eq(contactSubmissions.type, type),
-              eq(contactSubmissions.idempotencyKey, idempotencyKey),
-            ),
-          )
-          .limit(1);
-        if (existing) {
-          logger.info({ type, reference: existing.reference }, "Public intake replay answered");
-          return {
-            success: true,
-            reference: existing.reference ?? publicReference(existing.id),
-            duplicate: true,
-          };
-        }
+      if (result.outcome === "created") {
+        logger.info(
+          {
+            type,
+            reference: result.reference,
+            leadId: result.leadId,
+            leadType: result.leadType,
+            handoffEnqueued: result.handoffEnqueued,
+            source: source || "website",
+          },
+          "Public intake stored",
+        );
+        return { success: true, reference: result.reference, duplicate: false };
       }
+      if (result.outcome === "duplicate") {
+        logger.info({ type, reference: result.reference }, "Public intake replay answered");
+        return { success: true, reference: result.reference, duplicate: true };
+      }
+      logger.warn({ type, reference: result.reference }, "Public intake replay refused: payload changed");
+      return reply.code(409).send({
+        error: "idempotency_conflict",
+        reference: result.reference,
+        correction: "resubmit_with_new_key",
+      });
+    } catch (err: any) {
       logger.error({ err, type }, "Failed to store public intake");
       return reply.code(500).send({ error: "Failed to submit request" });
     }

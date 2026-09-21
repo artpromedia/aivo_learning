@@ -1,26 +1,88 @@
 /**
- * Recoverable delivery drainer for safety notifications (A09).
+ * Recoverable, concurrent delivery drainer for safety notifications (A09 + C09).
  *
  * The notifier (./notify.ts) records a per-recipient "queued" row. This module
  * actually delivers, with the same recoverable posture as the assessment
  * outbox (attempts + exponential backoff + honest terminal states), and NEVER
- * claims a send that did not happen:
+ * claims a send that did not happen.
  *
- *   queued → accepted (provider took it) → delivered (delivery callback)
- *          → failed (permanent / attempts exhausted)
- *   acknowledged once a recipient opens the case via the authenticated link.
+ * Row status vocabulary (safety_notifications.status):
+ *   queued        intent recorded, due at next_attempt_at (or now)
+ *   claimed       a worker holds the lease (lease_owner / lease_expires_at) and
+ *                 is talking to the provider — in flight, not yet accepted
+ *   accepted      the provider took it and returned a VERIFIABLE message id
+ *   delivered     the provider's delivery callback confirmed it
+ *   acknowledged  the recipient confirmed on the authenticated notice page
+ *   suppressed    cancelled before send: the recipient lost current authority
+ *                 for the learner (suppressed_reason = authority reason code)
+ *   failed        permanent provider rejection or attempts exhausted
+ *   (overdue      DERIVED: unacknowledged past escalation_due_at; never stored)
+ *
+ * Concurrency contract (C09):
+ *   1. CLAIM BEFORE I/O. A worker claims ONE due row atomically
+ *      (UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED) AND status = 'queued'),
+ *      stamping lease_owner, lease_expires_at, version+1 and the stable
+ *      provider idempotency key — all committed before any network call.
+ *      Two processes cannot both claim the same row; the loser sees no row.
+ *   2. STABLE IDEMPOTENCY KEY. sn:<id>:<send_epoch>, fixed at the first
+ *      claim and reused by every transient retry and every abandoned-lease
+ *      takeover, so a provider that honours idempotency keys sends once.
+ *   3. MONOTONIC STATE. accepted → delivered → acknowledged are FACTS. Every
+ *      finalize is conditional on (lease_owner = me AND status = 'claimed'
+ *      AND version = the version I claimed). A recipient acknowledging
+ *      mid-send bumps the version, so the worker's "accepted" transition
+ *      misses and only the provider facts (message id, sent_at) are added —
+ *      the row stays acknowledged. A stale worker whose lease was taken over
+ *      matches nothing and its late failure is dropped, never written.
+ *   4. BOUNDED I/O. Every provider call has a request timeout; a hung
+ *      channel costs one row one timeout, and a small pool keeps the other
+ *      due rows moving. The lease outlives the timeout.
+ *   5. RECEIPT VALIDATION. A 2xx with no verifiable message identity (empty,
+ *      or an echo of our own idempotency key) is `unverified`: the row is
+ *      re-queued with the same key, never described as accepted.
+ *   6. RECONCILIATION. A row left `claimed` past its lease (worker died
+ *      between provider acceptance and the DB commit) is taken over by the
+ *      next pass: the channel's `lookup(idempotencyKey)` — when the provider
+ *      offers one — resolves it to accepted WITHOUT a second send; otherwise
+ *      it is re-sent under the SAME key, which the provider de-duplicates.
+ *      A DB write that fails right after provider acceptance is retried
+ *      in-process and, if still failing, logged with the key and left to
+ *      the same recovery.
+ *   7. CURRENT AUTHORITY. After the claim and before the send the recipient's
+ *      current responsibility for the learner is re-resolved
+ *      (./authority.ts). Lost authority → `suppressed` with a reason code,
+ *      audited, and the case's recipients are recomputed so the current
+ *      responsible adult receives one notice — no duplicate case. An answer
+ *      of "unknown right now" (`canonical_unavailable`: family-svc is the
+ *      guardian authority and could not be read) is a DEFERRAL, never a
+ *      suppression and never a send: the row goes back to `queued` with a
+ *      backoff and the attempt budget is not charged (result.authorityDeferred).
+ *   8. LEASE CLOCK. Every claim stamps lease_expires_at from the wall clock
+ *      AT THAT CLAIM (`clock()`), never from the moment the pass started: a
+ *      row claimed late in a long pass still holds a live lease for its
+ *      whole provider call, so no other worker can take it over mid-flight.
+ *      sent_at / suppressed_at / authority_checked_at are stamped the same
+ *      way. An explicit `opts.now` (tests simulating time) pins the clock.
+ *   9. TAKEOVER ORDER. A takeover asks the provider's `lookup` BEFORE it
+ *      re-resolves authority: a message the provider already accepted is a
+ *      fact and is recorded as such even when the adult has since lost
+ *      authority (notice and ack are still refused by the authority check,
+ *      and the current adults are recomputed). "Suppressed — cancelled
+ *      before send" is only ever written for a message that was not sent.
  *
  * A channel that is not configured leaves the row "queued" with a recorded
  * lastError and a backoff — visible in the backlog, honestly undelivered —
- * rather than a false "sent". Idempotent: a row that already carries a
- * providerMessageId is never re-sent, and the provider is handed the row's
- * dedupeKey as its own idempotency key.
+ * rather than a false "sent".
  */
-import { and, asc, eq, inArray, isNull, lte, ne, or } from "drizzle-orm";
+import os from "node:os";
+import { randomUUID } from "node:crypto";
+import { and, asc, eq, inArray, lt, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { people } from "../../db/schema";
 import { appendAudit } from "../../core/audit";
+import { resolveSafetyAuthority, type SafetyAuthorityReason } from "./authority";
+import { enqueueSafetyIntents } from "./notify";
 
 export const MAX_SAFETY_ATTEMPTS = 8;
 
@@ -29,62 +91,146 @@ export function safetyBackoffMs(attempt: number): number {
   return Math.min(15 * 60_000, 30_000 * 2 ** Math.max(0, attempt - 1));
 }
 
+/** Default bounded request timeout for one provider call (SAFETY_DELIVERY_TIMEOUT_MS). */
+export const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+/** The lease must outlive the request timeout plus the DB finalize; margin is generous. */
+export const LEASE_MARGIN_MS = 20_000;
+/** How many provider calls one pass runs at once (a hung channel must not serialize the rest). */
+export const DEFAULT_CONCURRENCY = 4;
+
+/**
+ * A positive integer from the environment, or the default. A malformed value
+ * ("abc", "", "-1") must never become NaN downstream — a NaN lease made every
+ * claim throw and a NaN interval made the scheduler tick every millisecond.
+ */
+export function positiveIntEnv(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+}
+
 export type ChannelOutcome =
   | { outcome: "accepted"; providerMessageId: string }
   | { outcome: "transient"; error: string }
   | { outcome: "permanent"; error: string }
-  | { outcome: "no_channel"; error: string };
+  | { outcome: "no_channel"; error: string }
+  /** Provider answered success with no verifiable message identity — not evidence of a send. */
+  | { outcome: "unverified"; error: string };
+
+/** What a provider can tell us about a key it may already have processed. */
+export type ChannelLookupOutcome =
+  | { found: true; providerMessageId: string; delivered?: boolean }
+  | { found: false }
+  | { found: "unknown"; error: string };
 
 export interface SafetyChannelMessage {
   channel: string;
   toContact: string; // resolved email/phone — never a learner record
   subject: string;
   body: string; // already minimal + link only
-  /** Provider idempotency key = the row's dedupeKey. */
+  /** Provider idempotency key: sn:<row id>:<send epoch> — opaque, stable per logical send. */
   idempotencyKey: string;
+  /** Optional abort signal honouring the request timeout. */
+  signal?: AbortSignal;
 }
 
-export type SafetyChannel = (msg: SafetyChannelMessage) => Promise<ChannelOutcome>;
+export type SafetyChannelSend = (msg: SafetyChannelMessage) => Promise<ChannelOutcome>;
+
+/**
+ * A channel is a send function, optionally with a `lookup` that asks the
+ * provider whether an idempotency key was already accepted (used to reconcile
+ * an abandoned lease without a second send).
+ */
+export interface SafetyChannelAdapter {
+  send: SafetyChannelSend;
+  lookup?: (idempotencyKey: string) => Promise<ChannelLookupOutcome>;
+}
+
+export type SafetyChannel = SafetyChannelSend | SafetyChannelAdapter;
+
+function asAdapter(channel: SafetyChannel): SafetyChannelAdapter {
+  return typeof channel === "function" ? { send: channel } : channel;
+}
+
+/**
+ * A provider receipt is verifiable only when it is a non-empty message id of
+ * the provider's own — an echo of the key WE sent proves nothing about a send.
+ */
+export function isVerifiableReceipt(providerMessageId: unknown, idempotencyKey: string): providerMessageId is string {
+  if (typeof providerMessageId !== "string") return false;
+  const id = providerMessageId.trim();
+  return id.length > 0 && id.length <= 512 && id !== idempotencyKey;
+}
 
 /**
  * Default channel. Real email/push/SMS is delivered by comms-svc; when a
  * delivery webhook is configured we POST the MINIMAL message (no crisis text,
  * no learner record) and honour its response. With nothing configured we
- * return `no_channel` — honest, never a fabricated success.
+ * return `no_channel` — honest, never a fabricated success. A 2xx that does
+ * not carry the provider's own message id is `unverified`, not accepted.
  */
-export const defaultSafetyChannel: SafetyChannel = async (msg) => {
-  const url = process.env.SAFETY_DELIVERY_WEBHOOK_URL;
-  if (!url) return { outcome: "no_channel", error: "no safety delivery channel configured" };
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "idempotency-key": msg.idempotencyKey,
-        ...(process.env.SAFETY_DELIVERY_WEBHOOK_TOKEN
-          ? { authorization: `Bearer ${process.env.SAFETY_DELIVERY_WEBHOOK_TOKEN}` }
-          : {}),
-      },
-      body: JSON.stringify({
-        channel: msg.channel,
-        to: msg.toContact,
-        subject: msg.subject,
-        body: msg.body,
-        idempotencyKey: msg.idempotencyKey,
-      }),
-    });
-    if (res.ok) {
-      const data = (await res.json().catch(() => ({}))) as { messageId?: string; id?: string };
-      return { outcome: "accepted", providerMessageId: String(data.messageId ?? data.id ?? msg.idempotencyKey) };
+export const defaultSafetyChannel: SafetyChannelAdapter = {
+  send: async (msg) => {
+    const url = process.env.SAFETY_DELIVERY_WEBHOOK_URL;
+    if (!url) return { outcome: "no_channel", error: "no safety delivery channel configured" };
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        signal: msg.signal,
+        headers: {
+          "content-type": "application/json",
+          "idempotency-key": msg.idempotencyKey,
+          ...(process.env.SAFETY_DELIVERY_WEBHOOK_TOKEN
+            ? { authorization: `Bearer ${process.env.SAFETY_DELIVERY_WEBHOOK_TOKEN}` }
+            : {}),
+        },
+        body: JSON.stringify({
+          channel: msg.channel,
+          to: msg.toContact,
+          subject: msg.subject,
+          body: msg.body,
+          idempotencyKey: msg.idempotencyKey,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { messageId?: unknown; id?: unknown };
+        const id = data.messageId ?? data.id;
+        if (isVerifiableReceipt(id, msg.idempotencyKey)) return { outcome: "accepted", providerMessageId: id };
+        return { outcome: "unverified", error: `channel returned ${res.status} without a provider message id` };
+      }
+      // 4xx (except 429) = permanent; 429/5xx = transient.
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+        return { outcome: "permanent", error: `channel rejected: ${res.status}` };
+      }
+      return { outcome: "transient", error: `channel error: ${res.status}` };
+    } catch (err) {
+      return { outcome: "transient", error: err instanceof Error ? err.message : "channel exception" };
     }
-    // 4xx (except 429) = permanent; 429/5xx = transient.
-    if (res.status >= 400 && res.status < 500 && res.status !== 429) {
-      return { outcome: "permanent", error: `channel rejected: ${res.status}` };
+  },
+  // Reconciliation is only possible when the provider exposes a lookup
+  // (SAFETY_DELIVERY_LOOKUP_URL?idempotencyKey=…). Without it an abandoned
+  // lease is re-sent under the same idempotency key.
+  lookup: async (idempotencyKey) => {
+    const url = process.env.SAFETY_DELIVERY_LOOKUP_URL;
+    if (!url) return { found: "unknown", error: "no provider lookup configured" };
+    try {
+      const target = new URL(url);
+      target.searchParams.set("idempotencyKey", idempotencyKey);
+      const res = await fetch(target, {
+        headers: process.env.SAFETY_DELIVERY_WEBHOOK_TOKEN ? { authorization: `Bearer ${process.env.SAFETY_DELIVERY_WEBHOOK_TOKEN}` } : {},
+        signal: AbortSignal.timeout(DEFAULT_REQUEST_TIMEOUT_MS),
+      });
+      if (res.status === 404) return { found: false };
+      if (!res.ok) return { found: "unknown", error: `lookup error: ${res.status}` };
+      const data = (await res.json().catch(() => ({}))) as { messageId?: unknown; id?: unknown; delivered?: unknown };
+      const id = data.messageId ?? data.id;
+      if (!isVerifiableReceipt(id, idempotencyKey)) return { found: "unknown", error: "lookup answered without a provider message id" };
+      return { found: true, providerMessageId: id, delivered: data.delivered === true };
+    } catch (err) {
+      return { found: "unknown", error: err instanceof Error ? err.message : "lookup exception" };
     }
-    return { outcome: "transient", error: `channel error: ${res.status}` };
-  } catch (err) {
-    return { outcome: "transient", error: err instanceof Error ? err.message : "channel exception" };
-  }
+  },
 };
 
 async function resolveContact(db: Db, tenantId: string, recipientId: string): Promise<string | null> {
@@ -95,125 +241,571 @@ async function resolveContact(db: Db, tenantId: string, recipientId: string): Pr
   return p?.email && p.email.length > 0 ? p.email : null;
 }
 
+/** Stable per-process worker identity (lease owner). Tests override it. */
+export const PROCESS_WORKER_ID = `${os.hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`;
+
+export interface DrainFaults {
+  /**
+   * Test-only fault injection: called after the provider accepted and before
+   * the accepting row is written. Throwing here models a worker dying (or a
+   * lost connection) between provider acceptance and the DB commit. Never
+   * set in production code paths.
+   */
+  beforeAcceptWrite?: (row: s.SafetyNotificationRow) => Promise<void>;
+}
+
 export interface DrainOptions {
   channel?: SafetyChannel;
   now?: Date;
   limit?: number;
+  /** Lease owner id; defaults to the process identity. */
+  workerId?: string;
+  /** Per provider call. Default SAFETY_DELIVERY_TIMEOUT_MS or 10s. */
+  requestTimeoutMs?: number;
+  /** Lease length; default requestTimeoutMs + LEASE_MARGIN_MS. */
+  leaseMs?: number;
+  /** Parallel provider calls within one pass. Default 4. */
+  concurrency?: number;
+  /** Whether to take over abandoned leases (default true). */
+  recoverAbandoned?: boolean;
+  faults?: DrainFaults;
 }
 
 export interface DrainResult {
+  /** Rows this worker claimed (due + abandoned takeovers). */
   processed: number;
   accepted: number;
   failed: number;
   requeued: number;
   noChannel: number;
+  /** Cancelled before send: the recipient no longer holds current authority. */
+  suppressed: number;
+  /** Abandoned leases this pass took over. */
+  recovered: number;
+  /** Takeovers resolved through the provider lookup, with no second send. */
+  reconciled: number;
+  /** Provider 2xx without a verifiable message id — re-queued, never accepted. */
+  unverified: number;
+  /** Outcomes dropped because the lease was lost (another worker took over). */
+  stale: number;
+  /** Provider accepted but the DB write kept failing; left for lease recovery. */
+  unrecorded: number;
+  /** Replacement intents enqueued for recomputed current recipients. */
+  replacementsQueued: number;
+  /**
+   * Deferred, not sent and not suppressed: the canonical guardian roster
+   * (family-svc) could not be read, so the recipient's current authority is
+   * unknown. Re-queued with a backoff; the attempt budget is not charged.
+   */
+  authorityDeferred: number;
+}
+
+const emptyResult = (): DrainResult => ({
+  processed: 0,
+  accepted: 0,
+  failed: 0,
+  requeued: 0,
+  noChannel: 0,
+  suppressed: 0,
+  recovered: 0,
+  reconciled: 0,
+  unverified: 0,
+  stale: 0,
+  unrecorded: 0,
+  replacementsQueued: 0,
+  authorityDeferred: 0,
+});
+
+const T = s.safetyNotifications;
+
+/** sn:<id>:<send_epoch> — set once per logical send, at the first claim. */
+const idempotencyKeyExpr = sql<string>`CASE WHEN ${T.providerIdempotencyKey} = '' THEN 'sn:' || ${T.id} || ':' || ${T.sendEpoch}::text ELSE ${T.providerIdempotencyKey} END`;
+
+/**
+ * Claim ONE due row atomically across processes. The inner SELECT locks the
+ * row with SKIP LOCKED so two connections cannot pick the same one, and the
+ * outer conditional UPDATE re-checks the status so a row that changed between
+ * the pick and the write is not taken. Returns the claimed row as written
+ * (status = claimed, lease stamped, version bumped, idempotency key fixed).
+ */
+export async function claimDueSafetyNotification(
+  db: Db,
+  input: { workerId: string; now: Date; leaseMs: number },
+): Promise<s.SafetyNotificationRow | null> {
+  const leaseUntil = new Date(input.now.getTime() + input.leaseMs);
+  const [row] = await db
+    .update(T)
+    .set({
+      status: "claimed",
+      leaseOwner: input.workerId,
+      leaseExpiresAt: leaseUntil,
+      version: sql`${T.version} + 1`,
+      providerIdempotencyKey: idempotencyKeyExpr,
+    })
+    .where(
+      and(
+        eq(
+          T.id,
+          sql`(SELECT "id" FROM "safety_notifications" WHERE "status" = 'queued' AND ("next_attempt_at" IS NULL OR "next_attempt_at" <= ${input.now.toISOString()}::timestamptz) ORDER BY "next_attempt_at" ASC NULLS FIRST, "created_at" ASC LIMIT 1 FOR UPDATE SKIP LOCKED)`,
+        ),
+        eq(T.status, "queued"),
+      ),
+    )
+    .returning();
+  return row ?? null;
 }
 
 /**
- * Deliver all due safety notifications. Safe to call concurrently across
- * workers: each row is claimed by a conditional status update, and a row that
- * already carries a providerMessageId is skipped.
+ * Take over ONE abandoned claim (status = claimed, lease expired). The
+ * attempt counter advances — an abandoned send attempt is still an attempt —
+ * so a row that keeps being abandoned ends `failed`, honestly, rather than
+ * looping forever. The idempotency key is unchanged: the takeover reconciles
+ * or re-sends the SAME logical send.
  */
-export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions = {}): Promise<DrainResult> {
-  const channel = opts.channel ?? defaultSafetyChannel;
-  const now = opts.now ?? new Date();
-  const limit = opts.limit ?? 100;
-
-  const due = await db
-    .select()
-    .from(s.safetyNotifications)
+export async function claimAbandonedSafetyNotification(
+  db: Db,
+  input: { workerId: string; now: Date; leaseMs: number },
+): Promise<s.SafetyNotificationRow | null> {
+  const leaseUntil = new Date(input.now.getTime() + input.leaseMs);
+  const [row] = await db
+    .update(T)
+    .set({
+      leaseOwner: input.workerId,
+      leaseExpiresAt: leaseUntil,
+      version: sql`${T.version} + 1`,
+      attempts: sql`${T.attempts} + 1`,
+      providerIdempotencyKey: idempotencyKeyExpr,
+      lastError: sql`CASE WHEN ${T.lastError} = '' THEN 'lease abandoned' ELSE ${T.lastError} END`,
+    })
     .where(
       and(
-        eq(s.safetyNotifications.status, "queued"),
-        or(isNull(s.safetyNotifications.nextAttemptAt), lte(s.safetyNotifications.nextAttemptAt, now)),
+        eq(
+          T.id,
+          sql`(SELECT "id" FROM "safety_notifications" WHERE "status" = 'claimed' AND "lease_expires_at" IS NOT NULL AND "lease_expires_at" < ${input.now.toISOString()}::timestamptz ORDER BY "lease_expires_at" ASC LIMIT 1 FOR UPDATE SKIP LOCKED)`,
+        ),
+        eq(T.status, "claimed"),
+        lt(T.leaseExpiresAt, input.now),
       ),
     )
-    .orderBy(asc(s.safetyNotifications.nextAttemptAt))
-    .limit(limit);
+    .returning();
+  return row ?? null;
+}
 
-  const result: DrainResult = { processed: 0, accepted: 0, failed: 0, requeued: 0, noChannel: 0 };
+/** Race a provider call against the bounded request timeout. */
+async function callWithTimeout(
+  send: SafetyChannelSend,
+  msg: Omit<SafetyChannelMessage, "signal">,
+  timeoutMs: number,
+): Promise<ChannelOutcome> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<ChannelOutcome>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve({ outcome: "transient", error: `channel timeout after ${timeoutMs}ms` });
+    }, timeoutMs);
+  });
+  try {
+    const call = send({ ...msg, signal: controller.signal }).catch(
+      (err): ChannelOutcome => ({ outcome: "transient", error: err instanceof Error ? err.message : "channel exception" }),
+    );
+    return await Promise.race([call, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
-  for (const row of due) {
-    if (row.providerMessageId) continue; // already accepted by a provider — never re-send
-    result.processed += 1;
+/** The conditional "still mine, still in flight, still the version I claimed" predicate. */
+const stillMine = (row: s.SafetyNotificationRow, workerId: string) =>
+  and(eq(T.id, row.id), eq(T.leaseOwner, workerId), eq(T.status, "claimed"), eq(T.version, row.version));
 
-    const contact = await resolveContact(db, row.tenantId, row.recipientId);
-    let outcome: ChannelOutcome;
-    if (!contact) {
-      outcome = { outcome: "permanent", error: "recipient has no deliverable contact" };
-    } else {
-      outcome = await channel({
-        channel: row.channel,
-        toContact: contact,
-        subject: row.subject,
-        body: row.body,
-        idempotencyKey: row.dedupeKey || row.id,
-      });
+async function retryWrite<R>(fn: () => Promise<R>, attempts = 3): Promise<R> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      last = err;
+      await new Promise((r) => setTimeout(r, 25 * (i + 1)));
     }
+  }
+  throw last;
+}
 
-    if (outcome.outcome === "accepted") {
-      await db
-        .update(s.safetyNotifications)
-        .set({
-          status: "accepted",
-          providerMessageId: outcome.providerMessageId,
-          sentAt: now,
-          lastError: "",
-          nextAttemptAt: null,
-        })
-        .where(eq(s.safetyNotifications.id, row.id));
-      result.accepted += 1;
-      await appendAudit(db, {
-        tenantId: row.tenantId,
-        actorId: "safety-delivery",
-        actorRole: "system",
-        action: "safety_notification_accepted",
-        resource: "safety/notification",
-        subjectId: row.learnerId,
-        outcome: "OK",
-        details: { notificationId: row.id, recipientRole: row.recipientRole, providerMessageId: outcome.providerMessageId },
-      });
-      continue;
+/**
+ * Record provider acceptance. First the full transition (claimed → accepted,
+ * conditional on lease + version); if the row moved meanwhile (a recipient
+ * acknowledged during the send), add ONLY the provider facts to whatever
+ * state it is in now, still conditional on the lease being ours. Returns how
+ * the fact landed.
+ */
+async function recordAccepted(
+  db: Db,
+  row: s.SafetyNotificationRow,
+  workerId: string,
+  providerMessageId: string,
+  now: Date,
+): Promise<"accepted" | "facts_only" | "stale"> {
+  const moved = await db
+    .update(T)
+    .set({
+      status: "accepted",
+      providerMessageId,
+      sentAt: now,
+      lastError: "",
+      nextAttemptAt: null,
+      leaseOwner: "",
+      leaseExpiresAt: null,
+      version: sql`${T.version} + 1`,
+    })
+    .where(stillMine(row, workerId))
+    .returning({ id: T.id });
+  if (moved.length > 0) return "accepted";
+  // Monotonic: the row advanced (acknowledged/delivered) while we were in
+  // flight — keep that state, add the provider facts, release the lease.
+  const facts = await db
+    .update(T)
+    .set({
+      providerMessageId: sql`CASE WHEN ${T.providerMessageId} = '' THEN ${providerMessageId} ELSE ${T.providerMessageId} END`,
+      sentAt: sql`COALESCE(${T.sentAt}, ${now.toISOString()}::timestamptz)`,
+      lastError: "",
+      nextAttemptAt: null,
+      leaseOwner: "",
+      leaseExpiresAt: null,
+      version: sql`${T.version} + 1`,
+    })
+    .where(and(eq(T.id, row.id), eq(T.leaseOwner, workerId), inArray(T.status, ["acknowledged", "delivered", "accepted"])))
+    .returning({ id: T.id });
+  return facts.length > 0 ? "facts_only" : "stale";
+}
+
+interface PassContext {
+  db: Db;
+  adapter: SafetyChannelAdapter;
+  /** The wall clock at the moment of use (pinned by opts.now in tests) — never a pass-start snapshot. */
+  clock: () => Date;
+  workerId: string;
+  requestTimeoutMs: number;
+  faults?: DrainFaults;
+  result: DrainResult;
+}
+
+/** Recompute the case's CURRENT recipients after one intent proved stale (suppressed, or sent to a since-removed adult). */
+async function recomputeRecipients(ctx: PassContext, row: s.SafetyNotificationRow): Promise<void> {
+  // The dedupe key guarantees one intent per adult per review, so an adult
+  // who already holds a live row is untouched and no second case is opened.
+  // The original row keeps its evidence.
+  if (!row.reviewId) return;
+  const replacements = await enqueueSafetyIntents(ctx.db, {
+    tenantId: row.tenantId,
+    learnerId: row.learnerId,
+    reason: row.reason,
+    reviewId: row.reviewId,
+    actorId: "safety-delivery",
+    replacingNotificationId: row.id,
+  });
+  ctx.result.replacementsQueued += replacements.length;
+}
+
+/**
+ * Defer a claimed row whose recipient's authority is UNKNOWN right now
+ * (the canonical guardian roster could not be read): back to queued with a
+ * backoff, attempt budget untouched, lastError says why. Not a suppression —
+ * nothing was decided about the adult — and not a send.
+ */
+async function deferClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, reason: SafetyAuthorityReason): Promise<void> {
+  const { db, workerId, result } = ctx;
+  const now = ctx.clock();
+  const done = await db
+    .update(T)
+    .set({
+      status: "queued",
+      lastError: `authority deferred: ${reason}`,
+      nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(row.attempts + 1)),
+      leaseOwner: "",
+      leaseExpiresAt: null,
+      version: sql`${T.version} + 1`,
+    })
+    .where(stillMine(row, workerId))
+    .returning({ id: T.id });
+  if (done.length === 0) result.stale += 1;
+  else result.authorityDeferred += 1;
+}
+
+/** Suppress a claimed row whose recipient lost authority, then recompute the case's recipients. */
+async function suppressClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, reason: SafetyAuthorityReason): Promise<void> {
+  const { db, workerId, result } = ctx;
+  const now = ctx.clock();
+  const done = await db
+    .update(T)
+    .set({
+      status: "suppressed",
+      suppressedAt: now,
+      suppressedReason: reason,
+      lastError: `suppressed: ${reason}`,
+      nextAttemptAt: null,
+      leaseOwner: "",
+      leaseExpiresAt: null,
+      authorityCheckedAt: now,
+      version: sql`${T.version} + 1`,
+    })
+    .where(stillMine(row, workerId))
+    .returning({ id: T.id });
+  if (done.length === 0) {
+    result.stale += 1;
+    return;
+  }
+  result.suppressed += 1;
+  await appendAudit(db, {
+    tenantId: row.tenantId,
+    actorId: "safety-delivery",
+    actorRole: "system",
+    action: "safety_notification_suppressed",
+    resource: "safety/notification",
+    subjectId: row.learnerId,
+    outcome: "Blocked",
+    details: { notificationId: row.id, recipientRole: row.recipientRole, reason, reviewId: row.reviewId },
+  });
+  await recomputeRecipients(ctx, row);
+}
+
+async function finalizeNonAccepted(ctx: PassContext, row: s.SafetyNotificationRow, outcome: Exclude<ChannelOutcome, { outcome: "accepted" }>): Promise<void> {
+  const { db, workerId, result } = ctx;
+  const now = ctx.clock();
+  if (outcome.outcome === "no_channel") {
+    // Honest: not delivered, not failed. Back to queued + visible with a
+    // backoff so it delivers once a channel is configured. The attempt budget
+    // is not charged for our own missing configuration.
+    const done = await db
+      .update(T)
+      .set({
+        status: "queued",
+        lastError: outcome.error,
+        nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(row.attempts + 1)),
+        leaseOwner: "",
+        leaseExpiresAt: null,
+        version: sql`${T.version} + 1`,
+      })
+      .where(stillMine(row, workerId))
+      .returning({ id: T.id });
+    if (done.length === 0) result.stale += 1;
+    else result.noChannel += 1;
+    return;
+  }
+
+  const attempts = row.attempts + 1;
+  const permanent = outcome.outcome === "permanent" || attempts >= MAX_SAFETY_ATTEMPTS;
+  if (permanent) {
+    const done = await db
+      .update(T)
+      .set({ status: "failed", attempts, lastError: outcome.error, nextAttemptAt: null, leaseOwner: "", leaseExpiresAt: null, version: sql`${T.version} + 1` })
+      .where(stillMine(row, workerId))
+      .returning({ id: T.id });
+    if (done.length === 0) {
+      // The lease was lost or the row advanced (accepted by a takeover,
+      // acknowledged by the recipient). A failure may never erase that.
+      result.stale += 1;
+      return;
     }
+    result.failed += 1;
+    await appendAudit(db, {
+      tenantId: row.tenantId,
+      actorId: "safety-delivery",
+      actorRole: "system",
+      action: "safety_notification_failed",
+      resource: "safety/notification",
+      subjectId: row.learnerId,
+      outcome: "Blocked",
+      details: { notificationId: row.id, recipientRole: row.recipientRole, attempts, error: outcome.error },
+    });
+    return;
+  }
 
-    if (outcome.outcome === "no_channel") {
-      // Honest: not delivered, not failed. Keep it queued + visible with a
-      // backoff so it delivers once a channel is configured.
-      result.noChannel += 1;
-      await db
-        .update(s.safetyNotifications)
-        .set({ lastError: outcome.error, nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(row.attempts + 1)) })
-        .where(eq(s.safetyNotifications.id, row.id));
-      continue;
-    }
+  const done = await db
+    .update(T)
+    .set({
+      status: "queued",
+      attempts,
+      lastError: outcome.error,
+      nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(attempts)),
+      leaseOwner: "",
+      leaseExpiresAt: null,
+      version: sql`${T.version} + 1`,
+    })
+    .where(stillMine(row, workerId))
+    .returning({ id: T.id });
+  if (done.length === 0) result.stale += 1;
+  else if (outcome.outcome === "unverified") result.unverified += 1;
+  else result.requeued += 1;
+}
 
-    const attempts = row.attempts + 1;
-    const permanent = outcome.outcome === "permanent" || attempts >= MAX_SAFETY_ATTEMPTS;
-    if (permanent) {
-      await db
-        .update(s.safetyNotifications)
-        .set({ status: "failed", attempts, lastError: outcome.error })
-        .where(eq(s.safetyNotifications.id, row.id));
-      result.failed += 1;
-      await appendAudit(db, {
-        tenantId: row.tenantId,
-        actorId: "safety-delivery",
-        actorRole: "system",
-        action: "safety_notification_failed",
-        resource: "safety/notification",
-        subjectId: row.learnerId,
-        outcome: "Blocked",
-        details: { notificationId: row.id, recipientRole: row.recipientRole, attempts, error: outcome.error },
-      });
-    } else {
-      await db
-        .update(s.safetyNotifications)
-        .set({ attempts, lastError: outcome.error, nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(attempts)) })
-        .where(eq(s.safetyNotifications.id, row.id));
-      result.requeued += 1;
+async function finalizeAccepted(ctx: PassContext, row: s.SafetyNotificationRow, providerMessageId: string, via: "send" | "lookup"): Promise<void> {
+  const { db, workerId, result } = ctx;
+  let landed: "accepted" | "facts_only" | "stale";
+  try {
+    if (ctx.faults?.beforeAcceptWrite) await ctx.faults.beforeAcceptWrite(row);
+    landed = await retryWrite(() => recordAccepted(db, row, workerId, providerMessageId, ctx.clock()));
+  } catch (err) {
+    // The provider has the message; the database does not know. Say so with
+    // the key an operator can reconcile against (no learner data), and leave
+    // the lease to expire: the next pass reconciles or re-sends under the
+    // same idempotency key.
+    result.unrecorded += 1;
+    console.error(
+      `[safety-delivery] provider accepted notification ${row.id} (idempotency key ${row.providerIdempotencyKey}, provider message ${providerMessageId}) but the acceptance could not be recorded:`,
+      err,
+    );
+    return;
+  }
+  if (landed === "stale") {
+    result.stale += 1;
+    return;
+  }
+  result.accepted += 1;
+  if (via === "lookup") result.reconciled += 1;
+  await appendAudit(db, {
+    tenantId: row.tenantId,
+    actorId: "safety-delivery",
+    actorRole: "system",
+    action: via === "lookup" ? "safety_notification_reconciled" : "safety_notification_accepted",
+    resource: "safety/notification",
+    subjectId: row.learnerId,
+    outcome: "OK",
+    details: {
+      notificationId: row.id,
+      recipientRole: row.recipientRole,
+      providerMessageId,
+      idempotencyKey: row.providerIdempotencyKey,
+      ...(landed === "facts_only" ? { statePreserved: true } : {}),
+    },
+  });
+}
+
+/** One claimed row, end to end: (lookup on takeover) → authority → contact → send → finalize. */
+async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, takeover: boolean): Promise<void> {
+  const { db, adapter, requestTimeoutMs, result } = ctx;
+  result.processed += 1;
+
+  if (row.attempts >= MAX_SAFETY_ATTEMPTS && takeover) {
+    await finalizeNonAccepted(ctx, row, { outcome: "transient", error: `lease abandoned ${row.attempts} times` });
+    return;
+  }
+
+  const resolveAuthority = () =>
+    resolveSafetyAuthority(db, {
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      personId: row.recipientId,
+      expectedRole: row.recipientRole,
+    });
+
+  // A takeover may already have been accepted by the provider: ask BEFORE
+  // deciding anything else. A message the provider has is a fact — it is
+  // recorded whatever the adult's authority is now; if that authority is
+  // gone, the current adults are recomputed (notice/ack stay refused for the
+  // removed adult by the authority check at those surfaces).
+  if (takeover && adapter.lookup) {
+    const known = await adapter.lookup(row.providerIdempotencyKey);
+    if (known.found === true) {
+      await finalizeAccepted(ctx, row, known.providerMessageId, "lookup");
+      const authority = await resolveAuthority();
+      if (!authority.authorized && !authority.transient) await recomputeRecipients(ctx, row);
+      return;
     }
   }
 
+  // Current authority, re-resolved after the claim and before any network I/O.
+  const authority = await resolveAuthority();
+  if (!authority.authorized) {
+    if (authority.transient) await deferClaimedRow(ctx, row, authority.reason);
+    else await suppressClaimedRow(ctx, row, authority.reason);
+    return;
+  }
+  await db.update(T).set({ authorityCheckedAt: ctx.clock() }).where(stillMine(row, ctx.workerId));
+
+  const contact = await resolveContact(db, row.tenantId, row.recipientId);
+  if (!contact) {
+    await finalizeNonAccepted(ctx, row, { outcome: "permanent", error: "recipient has no deliverable contact" });
+    return;
+  }
+
+  const outcome = await callWithTimeout(
+    adapter.send,
+    { channel: row.channel, toContact: contact, subject: row.subject, body: row.body, idempotencyKey: row.providerIdempotencyKey },
+    requestTimeoutMs,
+  );
+
+  if (outcome.outcome === "accepted") {
+    if (!isVerifiableReceipt(outcome.providerMessageId, row.providerIdempotencyKey)) {
+      await finalizeNonAccepted(ctx, row, { outcome: "unverified", error: "provider accepted without a verifiable message id" });
+      return;
+    }
+    await finalizeAccepted(ctx, row, outcome.providerMessageId, "send");
+    return;
+  }
+  await finalizeNonAccepted(ctx, row, outcome);
+}
+
+/**
+ * Deliver due safety notifications. Safe to run concurrently across
+ * processes: every row is claimed atomically before any I/O, every finalize
+ * is conditional on the claim, and accepted/delivered/acknowledged facts are
+ * never regressed. Within the process a small pool bounds parallel provider
+ * calls so one hung channel cannot starve the other due rows.
+ */
+export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions = {}): Promise<DrainResult> {
+  const adapter = asAdapter(opts.channel ?? defaultSafetyChannel);
+  // The clock is read at EVERY claim and stamp (a lease measured from the
+  // pass start would be born expired for rows claimed late in a long pass);
+  // an explicit opts.now pins it so tests can simulate time.
+  const clock = (): Date => opts.now ?? new Date();
+  const limit = Math.max(1, opts.limit ?? 100);
+  const requestTimeoutMs = Math.max(
+    100,
+    Number.isFinite(opts.requestTimeoutMs) && (opts.requestTimeoutMs as number) > 0
+      ? (opts.requestTimeoutMs as number)
+      : positiveIntEnv("SAFETY_DELIVERY_TIMEOUT_MS", DEFAULT_REQUEST_TIMEOUT_MS),
+  );
+  const leaseMs = Math.max(
+    requestTimeoutMs + 1_000,
+    Number.isFinite(opts.leaseMs) && (opts.leaseMs as number) > 0 ? (opts.leaseMs as number) : requestTimeoutMs + LEASE_MARGIN_MS,
+  );
+  const concurrency = Math.max(1, Math.min(opts.concurrency ?? DEFAULT_CONCURRENCY, limit));
+  const workerId = opts.workerId ?? PROCESS_WORKER_ID;
+  const result = emptyResult();
+  const ctx: PassContext = { db, adapter, clock, workerId, requestTimeoutMs, faults: opts.faults, result };
+
+  let budget = limit;
+  const takeBudget = () => (budget > 0 ? (budget -= 1, true) : false);
+
+  // Phase 1: abandoned leases (a worker died mid-send) — reconcile or re-send
+  // under the same idempotency key. One at a time per runner, claimed first.
+  const recover = async () => {
+    if (opts.recoverAbandoned === false) return;
+    while (takeBudget()) {
+      const row = await claimAbandonedSafetyNotification(db, { workerId, now: clock(), leaseMs });
+      if (!row) {
+        budget += 1;
+        return;
+      }
+      result.recovered += 1;
+      await processClaimedRow(ctx, row, true);
+    }
+  };
+  // Phase 2: due queued rows.
+  const drain = async () => {
+    while (takeBudget()) {
+      const row = await claimDueSafetyNotification(db, { workerId, now: clock(), leaseMs });
+      if (!row) {
+        budget += 1;
+        return;
+      }
+      await processClaimedRow(ctx, row, false);
+    }
+  };
+
+  await Promise.all(Array.from({ length: concurrency }, () => recover()));
+  await Promise.all(Array.from({ length: concurrency }, () => drain()));
   return result;
 }
 
@@ -231,20 +823,21 @@ export interface SafetyBacklog {
  * Operator-visible backlog + overdue escalations. `tenantId` scopes the counts
  * to one tenant — the admin console must never count another district's cases;
  * omitting it keeps the fleet-wide view the drainer's own reporting uses.
+ * `claimed` (in flight) counts as queued — not yet accepted; `suppressed`
+ * counts as failed — that adult did not and will not receive it (its
+ * replacement is its own row) and carries no escalation duty.
  */
 export async function safetyDeliveryBacklog(db: Db, now: Date = new Date(), tenantId?: string): Promise<SafetyBacklog> {
-  const cols = { status: s.safetyNotifications.status, escalationDueAt: s.safetyNotifications.escalationDueAt, acknowledgedAt: s.safetyNotifications.acknowledgedAt };
-  const rows = tenantId
-    ? await db.select(cols).from(s.safetyNotifications).where(eq(s.safetyNotifications.tenantId, tenantId))
-    : await db.select(cols).from(s.safetyNotifications);
+  const cols = { status: T.status, escalationDueAt: T.escalationDueAt, acknowledgedAt: T.acknowledgedAt };
+  const rows = tenantId ? await db.select(cols).from(T).where(eq(T.tenantId, tenantId)) : await db.select(cols).from(T);
   const backlog: SafetyBacklog = { queued: 0, accepted: 0, delivered: 0, failed: 0, acknowledged: 0, overdue: 0 };
   for (const r of rows) {
-    if (r.status === "queued" || r.status === "sent") backlog.queued += 1;
+    if (r.status === "queued" || r.status === "sent" || r.status === "claimed") backlog.queued += 1;
     else if (r.status === "accepted") backlog.accepted += 1;
     else if (r.status === "delivered") backlog.delivered += 1;
-    else if (r.status === "failed") backlog.failed += 1;
+    else if (r.status === "failed" || r.status === "suppressed") backlog.failed += 1;
     else if (r.status === "acknowledged") backlog.acknowledged += 1;
-    const resolved = r.status === "acknowledged" || !!r.acknowledgedAt;
+    const resolved = r.status === "acknowledged" || r.status === "suppressed" || !!r.acknowledgedAt;
     if (!resolved && r.escalationDueAt && r.escalationDueAt.getTime() < now.getTime()) backlog.overdue += 1;
   }
   return backlog;
@@ -252,54 +845,86 @@ export async function safetyDeliveryBacklog(db: Db, now: Date = new Date(), tena
 
 /**
  * Record a delivery-provider callback (accepted → delivered). Correlates on
- * the providerMessageId the provider returned.
+ * the providerMessageId the provider returned. Monotonic: a row the recipient
+ * already acknowledged keeps that state and only gains delivered_at.
  */
 export async function markSafetyDelivered(db: Db, tenantId: string, providerMessageId: string): Promise<void> {
+  if (!providerMessageId) return;
+  const now = new Date();
   await db
-    .update(s.safetyNotifications)
-    .set({ status: "delivered", deliveredAt: new Date() })
-    .where(
-      and(
-        eq(s.safetyNotifications.tenantId, tenantId),
-        eq(s.safetyNotifications.providerMessageId, providerMessageId),
-        inArray(s.safetyNotifications.status, ["accepted", "sent"]),
-      ),
-    );
+    .update(T)
+    .set({ status: "delivered", deliveredAt: now, version: sql`${T.version} + 1` })
+    .where(and(eq(T.tenantId, tenantId), eq(T.providerMessageId, providerMessageId), inArray(T.status, ["accepted", "sent"])));
+  await db
+    .update(T)
+    .set({ deliveredAt: sql`COALESCE(${T.deliveredAt}, ${now.toISOString()}::timestamptz)`, version: sql`${T.version} + 1` })
+    .where(and(eq(T.tenantId, tenantId), eq(T.providerMessageId, providerMessageId), eq(T.status, "acknowledged")));
 }
 
-/** A recipient opened the case via the authenticated link. */
+/**
+ * Statuses an acknowledgement may advance. A `suppressed` row was never sent
+ * to that adult — cancelled before send — so there is nothing for them to
+ * acknowledge; flipping it would describe a delivery that did not happen. A
+ * replay that revives the row (notify.ts) makes it `queued` again first.
+ */
+const ACKNOWLEDGEABLE_STATUSES = ["queued", "claimed", "sent", "accepted", "delivered", "failed"] as const;
+
+/** A recipient opened the case via the authenticated link (system-side, by row id). */
 export async function acknowledgeSafetyNotification(db: Db, tenantId: string, id: string): Promise<void> {
   await db
-    .update(s.safetyNotifications)
-    .set({ status: "acknowledged", acknowledgedAt: new Date() })
-    .where(and(eq(s.safetyNotifications.tenantId, tenantId), eq(s.safetyNotifications.id, id)));
+    .update(T)
+    .set({ status: "acknowledged", acknowledgedAt: new Date(), version: sql`${T.version} + 1` })
+    .where(and(eq(T.tenantId, tenantId), eq(T.id, id), inArray(T.status, [...ACKNOWLEDGEABLE_STATUSES])));
 }
 
 /**
  * The recipient notice page's acknowledge (app/api/safety/notice/[reviewId]/ack):
  * a signed-in adult confirms they have seen the notice and are checking in.
  * Scoped to the caller's OWN rows for that review — tenant, review_id AND
- * recipient_id — so the row set is the authorization: a caller who is not a
- * recipient of this review matches nothing and learns nothing, and nobody's
- * intent can be flipped by anyone but its recipient. Idempotent: rows already
- * acknowledged keep their original acknowledgedAt. Returns the caller's rows
- * for the review after the update (empty = not a recipient). Audited once per
- * call that actually changed a row, with counts only.
+ * recipient_id — AND gated on the caller's CURRENT authority for the learner
+ * those rows name (./authority.ts): the stored rows are provenance, not a
+ * grant. A caller who is not a recipient, or who was one and lost the
+ * relationship since, matches nothing, mutates nothing and learns nothing
+ * (the route answers the same 404 either way); the denial is audited with
+ * the reason code only. Idempotent: rows already acknowledged keep their
+ * original acknowledgedAt; the version bump makes an in-flight send preserve
+ * the acknowledgement. Returns the caller's rows for the review after the
+ * update (empty = not an authorized recipient). Audited once per call that
+ * actually changed a row, with counts only.
  */
 export async function acknowledgeSafetyNotificationsForRecipient(
   db: Db,
   input: { tenantId: string; reviewId: string; recipientId: string },
 ): Promise<s.SafetyNotificationRow[]> {
-  const own = and(
-    eq(s.safetyNotifications.tenantId, input.tenantId),
-    eq(s.safetyNotifications.reviewId, input.reviewId),
-    eq(s.safetyNotifications.recipientId, input.recipientId),
-  );
+  const own = and(eq(T.tenantId, input.tenantId), eq(T.reviewId, input.reviewId), eq(T.recipientId, input.recipientId));
+  const mine = await db.select({ learnerId: T.learnerId, recipientRole: T.recipientRole }).from(T).where(own).limit(1);
+  if (mine.length === 0) return [];
+
+  const authority = await resolveSafetyAuthority(db, {
+    tenantId: input.tenantId,
+    learnerId: mine[0].learnerId,
+    personId: input.recipientId,
+    expectedRole: mine[0].recipientRole,
+  });
+  if (!authority.authorized) {
+    await appendAudit(db, {
+      tenantId: input.tenantId,
+      actorId: input.recipientId,
+      actorRole: "recipient",
+      action: "safety_notice_denied",
+      resource: "safety/notification",
+      subjectId: mine[0].learnerId,
+      outcome: "Blocked",
+      details: { reviewId: input.reviewId, action: "acknowledge", reason: authority.reason },
+    });
+    return [];
+  }
+
   const changed = await db
-    .update(s.safetyNotifications)
-    .set({ status: "acknowledged", acknowledgedAt: new Date() })
-    .where(and(own, ne(s.safetyNotifications.status, "acknowledged")))
-    .returning({ id: s.safetyNotifications.id, learnerId: s.safetyNotifications.learnerId });
+    .update(T)
+    .set({ status: "acknowledged", acknowledgedAt: new Date(), version: sql`${T.version} + 1` })
+    .where(and(own, inArray(T.status, [...ACKNOWLEDGEABLE_STATUSES])))
+    .returning({ id: T.id, learnerId: T.learnerId });
   if (changed.length > 0) {
     await appendAudit(db, {
       tenantId: input.tenantId,
@@ -312,5 +937,5 @@ export async function acknowledgeSafetyNotificationsForRecipient(
       details: { reviewId: input.reviewId, acknowledged: changed.length },
     });
   }
-  return db.select().from(s.safetyNotifications).where(own).orderBy(asc(s.safetyNotifications.createdAt));
+  return db.select().from(T).where(own).orderBy(asc(T.createdAt));
 }

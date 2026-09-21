@@ -1,20 +1,28 @@
 /**
- * Institutional discovery / partner-enquiry intake (M05). The two public pages
- * POST here; this BFF validates and forwards to the comms-svc public intake,
- * which persists the lead to contact_submissions and hands back the visitor-
- * facing reference. Public (no session). The form mints one idempotencyKey per
- * mount and resends it on every retry, so a replay answers `duplicate: true`
- * with the original reference instead of landing a second lead. Fails closed
- * when COMMS_SVC_URL is unset — a silently dropped lead is the defect this
- * replaces. A reference is a receipt, never a booked meeting.
+ * Institutional discovery / partner-enquiry intake (M05, C12). The two public
+ * pages POST here; this BFF validates and forwards to the comms-svc public
+ * intake, which commits the visitor receipt (contact_submissions), the
+ * canonical sales lead (lead_submissions) and the durable CRM handoff event
+ * in one transaction and hands back the visitor-facing reference. Public (no
+ * session). The form mints one idempotencyKey per mount and resends it on
+ * every retry: an exact replay answers `duplicate: true` with the original
+ * reference instead of landing a second lead; the same key with a CHANGED
+ * payload is a 409 ENQUIRY_CONFLICT carrying the original reference and the
+ * correction path (resubmit with a fresh key). The upstream wait is bounded
+ * (ENQUIRY_UPSTREAM_TIMEOUT_MS) so a hung comms-svc is an honest
+ * COMMS_UNREACHABLE, never a spinner. Fails closed when COMMS_SVC_URL is unset
+ * — a silently dropped lead is the defect this replaces. A reference is a
+ * receipt, never a booked meeting.
  *
  * Defences mirror ../contact/route.ts: honeypot `hp` and a per-IP window.
  */
 import { NextResponse } from "next/server";
 import { checkRateLimitPolicy } from "@/server/core/ratelimit";
 import {
+  ENQUIRY_CONFLICT_CORRECTION,
   ENQUIRY_KINDS,
   ENQUIRY_ROLES,
+  ENQUIRY_UPSTREAM_TIMEOUT_MS,
   IDEMPOTENCY_KEY_RE,
   type EnquiryKind,
   type EnquiryRole,
@@ -108,9 +116,34 @@ export async function POST(req: Request) {
         source: upstreamFor.source,
         idempotencyKey,
       }),
+      // Bounded wait: a hung upstream must end in an honest "unavailable"
+      // (draft kept, email fallback shown), not a spinner that never resolves.
+      signal: AbortSignal.timeout(ENQUIRY_UPSTREAM_TIMEOUT_MS),
     });
-  } catch {
-    return jsonError("COMMS_UNREACHABLE", "The intake is temporarily unavailable", 502);
+  } catch (err) {
+    const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+    return jsonError("COMMS_UNREACHABLE", "The intake is temporarily unavailable", 502, {
+      reason: timedOut ? "timeout" : "unreachable",
+    });
+  }
+  if (upstream.status === 409) {
+    // Same idempotency key, different payload: the visitor edited after an
+    // ambiguous failure. Surface the ORIGINAL reference and the correction
+    // path; the form mints a fresh key so the retry lands as a new request.
+    const conflict = (await upstream.json().catch(() => null)) as { reference?: unknown } | null;
+    return jsonError("ENQUIRY_CONFLICT", "This request was already received with different details", 409, {
+      reference: typeof conflict?.reference === "string" ? conflict.reference : null,
+      correction: ENQUIRY_CONFLICT_CORRECTION,
+    });
+  }
+  if (upstream.status === 429) {
+    const retryAfterRaw = Number.parseInt(upstream.headers.get("retry-after") ?? "", 10);
+    const retryAfterSeconds = Number.isFinite(retryAfterRaw) && retryAfterRaw > 0 ? retryAfterRaw : 30;
+    const res = jsonError("RATE_LIMITED", "Too many requests — please try again shortly", 429, {
+      retryAfterSeconds,
+    });
+    res.headers.set("retry-after", String(retryAfterSeconds));
+    return res;
   }
   if (!upstream.ok) {
     return jsonError("ENQUIRY_FAILED", "We couldn't send your request", upstream.status >= 500 ? 502 : 400);

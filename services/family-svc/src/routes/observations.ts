@@ -4,6 +4,7 @@ import { caregiverObservations } from "@aivo/db";
 import type { CaregiverObservationCreatedPayload, ContributorRole } from "@aivo/events";
 import { EVENTS } from "@aivo/events";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
+import { OBSERVATIONS_READ, OBSERVATION_CONTRIBUTE } from "../lib/learner-read-access.js";
 import { getObservationsSchema, observationsSchema, updateObservationSchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getRealtimeBus } from "../realtime/bus.js";
@@ -54,7 +55,9 @@ export async function registerObservationRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "learnerId required" });
     }
 
-    const hasAccess = await verifyLearnerAccess(db, claims, learnerId);
+    // C01: per-action read — a grant must carry a progress/dashboard action
+    // (a zero-permission, expired or revoked link reads nothing).
+    const hasAccess = await verifyLearnerAccess(db, claims, learnerId, OBSERVATIONS_READ);
     if (!hasAccess) {
       return reply.status(403).send({ error: "Access denied" });
     }
@@ -91,7 +94,9 @@ export async function registerObservationRoutes(app: FastifyInstance) {
     // observation, and the row is tagged with their contributorRole below.
     // Stricter role-specific writes (goals, IEP contributions) keep their own
     // checks in their own route files.
-    const hasAccess = await verifyLearnerAccess(db, claims, body.learnerId);
+    // C01: the contributor set is declared EXPLICITLY (OBSERVATION_CONTRIBUTE),
+    // never inherited from a read policy.
+    const hasAccess = await verifyLearnerAccess(db, claims, body.learnerId, OBSERVATION_CONTRIBUTE);
     if (!hasAccess) {
       return reply.status(403).send({ error: "Access denied" });
     }

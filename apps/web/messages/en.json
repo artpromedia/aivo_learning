@@ -5660,6 +5660,11 @@
         "tenFrame": "Ten frame: a helper",
         "zoneEmpty": "empty",
         "zoneFilled": "filled",
+        "checking": "Checking your answer…",
+        "unverified": "Saved on this device. We'll check it when you're back online.",
+        "retrySend": "Send it again",
+        "editAnswer": "Change my answer",
+        "revealedAnswer": "The answer is {value}",
         "band": {
           "a11yAddStep": "Add {dir} step",
           "a11yAngleControls": "Angle controls",
@@ -5730,7 +5735,11 @@
           "winFallback": "That's it, you landed it.",
           "winLabel": "You got it",
           "xAlone": "x stands alone, x = {value}!",
-          "yourTurn": "Your turn, play it back!"
+          "yourTurn": "Your turn, play it back!",
+          "checking": "Checking your answer…",
+          "unverified": "Saved on this device. We'll check it when you're back online.",
+          "unverifiedLabel": "Not checked yet",
+          "retrySend": "Send it again"
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",

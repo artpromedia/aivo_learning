@@ -22,7 +22,7 @@ import {
 } from "../useLessonSession";
 import type { AgentTurnDecision } from "../../api/lesson-shell";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
-import type { RenderProfile, Step } from "@aivo/lesson-shell";
+import type { ClientStep, RenderProfile, Step } from "@aivo/lesson-shell";
 
 const lesson = NOVA_TEMPLATES[0].lesson;
 /** The durable-verdict receipt (A06): what the observation carries INSTEAD of a verdict. */
@@ -123,7 +123,7 @@ function decisionFor(action: Record<string, unknown> | null): AgentTurnDecision 
 /** Effect recorder: every triggered shell mechanic lands in `calls`, in order. */
 function recorder(overrides: Partial<AgentShellEffects> = {}) {
   const calls: string[] = [];
-  const presentedSteps: Step[] = [];
+  const presentedSteps: ClientStep[] = [];
   const presentedSurfaces: Array<{ surfaceType: string; spec: Record<string, unknown> }> = [];
   const fx: AgentShellEffects = {
     say: (t) => calls.push(`say:${t}`),

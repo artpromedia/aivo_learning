@@ -7,21 +7,21 @@
  */
 import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { SceneSpec } from "@aivo/content-pack/scene-spec";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
+import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, ART } from "@mobile/theme";
 
 export interface RhythmPadsNativeProps {
-  scene: SceneSpec;
+  scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   onAnswer: (
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<void>;
+  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void>;
   /** LearnerEvent stream (same payload shapes as web's StageScene emitter):
    *  each echo tap logs stage_tap_count — a wrong-order tap resets locally
    *  (replay, never a server miss), so the tap stream is the durable
@@ -95,7 +95,30 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
       setEchoed(next);
       if (next.length === pattern.length) {
         submittedRef.current = true;
-        void onAnswer({ sceneResponse: { echoed: next } }, "tap", { hintsUsed });
+        setCoachLine(t("checking"));
+        // The full echo is the raw snapshot; the SERVER decides and credits.
+        void Promise.resolve(onAnswer({ sceneResponse: { echoed: next } }, "tap", { hintsUsed }))
+          .then((verdict) => {
+            if (!verdict) {
+              // Awaiting verification: never a win; play it back again to resend.
+              submittedRef.current = false;
+              setEchoed([]);
+              setCoachLine(t("unverified"));
+              return;
+            }
+            if (verdict.result === "incorrect") {
+              submittedRef.current = false;
+              setEchoed([]);
+              setCoachLine(scene.oops || scene.nudge || scene.prompt);
+              return;
+            }
+            setCoachLine(scene.win ?? verdict.feedback);
+          })
+          .catch(() => {
+            submittedRef.current = false;
+            setEchoed([]);
+            setCoachLine(t("unverified"));
+          });
       }
       return;
     }

@@ -335,6 +335,16 @@ export interface ExplainerSceneShape {
   lessonFactRefs: string[];
   /** How the scene renders under reduced motion (default: static). */
   reducedMotionOverride?: "static";
+  /**
+   * `worked_example` scenes only (C03): the id of the lesson step whose
+   * KEYED answer this scene narrates ("The answer: …"). The runtime reads it
+   * to classify the learner's later attempt on that same step as guided
+   * practice rather than fresh independent mastery. Absent on code-trace
+   * worked examples (they narrate a run line, not a key) and on scripts
+   * stored before the field existed (the runtime then falls back to the
+   * `steps[i]` audit ref).
+   */
+  narratedStepId?: string;
 }
 
 /** Typed deterministic visual specs — text/math never left to pixels. */

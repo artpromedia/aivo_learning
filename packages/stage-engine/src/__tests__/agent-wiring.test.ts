@@ -10,7 +10,8 @@ import { SceneAuthorPipeline, acceptAuthoredScene } from "../agent-boundary.js";
 import { applyDirective, checkLearnerFacingText, type AgentDirective } from "../directives.js";
 import { IdleTracker } from "../events.js";
 import {
-  checkAnswer,
+  applyVerdict,
+  snapshotAnswer,
   helpRung,
   initScene,
   padInput,
@@ -137,7 +138,11 @@ describe("fixture agent drives a full 3+2 session end to end", () => {
       if (placed.ok) state = placed.state;
     });
     state = padInput(state, "4");
-    const wrong = checkAnswer(state);
+    // The engine submits the raw snapshot; the SERVER's verdict renders.
+    const snap = snapshotAnswer(state);
+    if (snap.kind !== "submit") throw new Error("expected a submit");
+    expect(snap.response.value).toBe(4);
+    const wrong = applyVerdict(snap.state, "incorrect");
     state = wrong.state;
     expect(wrong.verdict).toBe("incorrect");
     expect(state.soft).toBe(true);
@@ -163,7 +168,10 @@ describe("fixture agent drives a full 3+2 session end to end", () => {
 
     // Correct finish.
     state = padInput(padInput(state, "del"), "5");
-    const win = checkAnswer(state);
+    const winSnap = snapshotAnswer(state);
+    if (winSnap.kind !== "submit") throw new Error("expected a submit");
+    expect(winSnap.response.value).toBe(5);
+    const win = applyVerdict(winSnap.state, "correct");
     state = win.state;
     expect(win.verdict).toBe("correct");
     expect(state.phase).toBe("celebration");

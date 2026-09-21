@@ -1,24 +1,35 @@
 /**
- * POST /api/marketing/collect — first-party marketing-event collector (M04).
+ * POST /api/marketing/collect — first-party marketing-event collector (M04, R11).
  *
  * The single production sink for the marketing funnel. DELIBERATELY
  * UNAUTHENTICATED (marketing events are pre-account and must never carry a
  * learner identity), so the abuse + privacy posture is the whole contract:
- *   - per-IP rate limit + hard body-size cap;
- *   - server-side validation against the CLOSED event schema
- *     (lib/marketing/event-schema.ts): unknown event names, unexpected fields,
- *     sensitive keys (learner/child/answer/email/…), non-primitive or oversized
- *     values, and non-opaque campaign/partner ids are all DROPPED with 400 —
- *     never stored, never 500'd (a rejected event must never break a page);
- *   - a verified receipt so the client can confirm delivery.
+ *   - per-IP rate limit, a hard body-size cap on the DECLARED length AND a
+ *     bounded STREAMED read (the read is cancelled the moment the cap is
+ *     crossed, so a chunked/undeclared body is never buffered whole);
+ *   - server-side validation against the shared CLOSED runtime schema
+ *     (lib/marketing/event-schema.ts): inherited/unknown event names, unknown
+ *     or missing fields, sensitive key names, values outside the event's enum
+ *     / integer bounds / attribution catalog are all DROPPED with a
+ *     non-throwing 4xx — never stored, never 500'd (a rejected event must
+ *     never break a page);
+ *   - rejection responses and log lines carry a CONSTANT reason code only.
+ *     No client-controlled field name or value is ever echoed or logged;
+ *   - accepted events are reduced to the schema's enumerated facts (the
+ *     validator rebuilds the object from the schema, never from the payload).
  * Consent is enforced at the client choke point (analytics.ts only calls the
  * collector when the visitor opted into analytics); this endpoint additionally
  * guarantees that whatever arrives cannot carry a learner record.
+ *
+ * Log sink / aggregation: one structured JSON line per accepted event via
+ * logEvent (process stdout) plus bounded in-process counters
+ * (observability.recordMarketingCollectorOutcome → /api/health). That is the
+ * whole pipeline today — see docs/privacy/marketing-analytics-collector.md.
  */
 import { fail } from "@/server/core/http";
 import { checkRateLimitPolicy } from "@/server/core/ratelimit";
-import { logEvent, newCorrelationId } from "@/server/core/observability";
-import { validateMarketingEvent } from "@/lib/marketing/event-schema";
+import { logEvent, newCorrelationId, recordMarketingCollectorOutcome } from "@/server/core/observability";
+import { validateMarketingEvent, type RejectionReason } from "@/lib/marketing/event-schema";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +38,10 @@ export const dynamic = "force-dynamic";
 const EVENTS_PER_MINUTE = 120;
 /** Hard body cap — a marketing event is tiny; anything larger is abuse. */
 const MAX_BODY_BYTES = 4 * 1024;
+
+/** Transport-level rejection codes (constant, like the schema's). */
+type TransportReason = "payload_too_large" | "empty_body" | "unreadable_body" | "bad_json";
+type CollectorReason = RejectionReason | TransportReason;
 
 function clientIp(req: Request): string {
   // Rightmost x-forwarded-for hop (edge-appended) — never the client-controlled
@@ -37,6 +52,53 @@ function clientIp(req: Request): string {
     if (parts.length > 0) return parts[parts.length - 1];
   }
   return req.headers.get("x-real-ip") ?? "unknown";
+}
+
+type BoundedRead = { ok: true; text: string } | { ok: false; reason: TransportReason };
+
+/**
+ * Read the request body as a stream, stopping — and cancelling the source —
+ * the moment more than `max` bytes have arrived. A body that only fits after
+ * full allocation is never allocated.
+ */
+async function readBounded(req: Request, max: number): Promise<BoundedRead> {
+  const body = req.body;
+  if (!body) return { ok: false, reason: "empty_body" };
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > max) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, reason: "payload_too_large" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, reason: "unreadable_body" };
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      /* already released by cancel */
+    }
+  }
+  if (total === 0) return { ok: false, reason: "empty_body" };
+  return { ok: true, text: Buffer.concat(chunks).toString("utf8") };
+}
+
+/** One warn line + one bounded counter per rejection — reason code only, never content. */
+function rejected(correlationId: string, reason: CollectorReason, status: 400 | 413) {
+  recordMarketingCollectorOutcome("rejected", reason);
+  logEvent({ level: "warn", msg: "marketing_event_rejected", correlationId, reason });
+  return status === 413
+    ? fail("PAYLOAD_TOO_LARGE", "Event too large.", 413)
+    : fail("EVENT_REJECTED", `Event rejected: ${reason}`, 400);
 }
 
 export async function POST(req: Request) {
@@ -53,31 +115,24 @@ export async function POST(req: Request) {
 
   const declared = Number(req.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
-    return fail("PAYLOAD_TOO_LARGE", "Event too large.", 413);
+    return rejected(correlationId, "payload_too_large", 413);
   }
-  const raw = await req.text();
-  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
-    return fail("PAYLOAD_TOO_LARGE", "Event too large.", 413);
-  }
+  const read = await readBounded(req, MAX_BODY_BYTES);
+  if (!read.ok) return rejected(correlationId, read.reason, read.reason === "payload_too_large" ? 413 : 400);
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(raw);
+    parsed = JSON.parse(read.text);
   } catch {
-    return fail("BAD_JSON", "Body must be JSON.", 400);
+    return rejected(correlationId, "bad_json", 400);
   }
 
   const result = validateMarketingEvent(parsed);
-  if (!result.ok) {
-    // Dropped, not stored. 400 with a reason for the client; no PII logged
-    // (the reason is a schema code, never the offending value).
-    logEvent({ level: "warn", msg: "marketing_event_rejected", correlationId, reason: result.reason });
-    return fail("EVENT_REJECTED", `Event rejected: ${result.reason}`, 400);
-  }
+  if (!result.ok) return rejected(correlationId, result.reason, 400);
 
-  // Accepted: one structured, PII-free log line is the sink today (a
-  // downstream first-party pipeline reads these). The event has already been
-  // reduced to allowlisted primitives.
+  // Accepted: the event is already reduced to enumerated marketing facts, so
+  // the structured line below can never carry a learner identifier.
+  recordMarketingCollectorOutcome("accepted", result.event.name);
   logEvent({ level: "info", msg: "marketing_event", correlationId, event: result.event });
   return Response.json({ ok: true, received: true }, { headers: { "cache-control": "no-store" } });
 }

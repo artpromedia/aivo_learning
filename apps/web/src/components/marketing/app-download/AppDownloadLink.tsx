@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useLocale } from "next-intl";
+import { DEFAULT_LOCALE, isSupportedLocale } from "@aivo/i18n-contract";
 import { track, type AppDownloadSurface } from "@/lib/marketing/analytics";
 import type { StoreKind } from "@/lib/app-store-links";
 
@@ -33,7 +34,11 @@ export function AppDownloadLink({
   className?: string;
   children: React.ReactNode;
 }) {
-  const locale = useLocale();
+  const rawLocale = useLocale();
+  // The event's `locale` is the closed supported-locale set (event-schema.ts);
+  // next-intl only ever activates a supported locale, so the fallback is a
+  // type guard, not a runtime path.
+  const locale = isSupportedLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const onClick = React.useCallback(() => {
     track({ name: "app_download_click", store, surface, locale });
   }, [store, surface, locale]);

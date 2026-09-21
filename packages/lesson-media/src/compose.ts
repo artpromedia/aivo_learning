@@ -144,6 +144,8 @@ interface SceneDraft {
   lessonFactRefs: string[];
   /** Cues droppable under the >110s flex rule, from the end (design §6). */
   optionalCueIndexes?: number[];
+  /** worked_example: the keyed step this scene narrates (C03). */
+  narratedStepId?: string;
 }
 
 function finalizeScene(draft: SceneDraft, mul: number, settle: number): ExplainerScene {
@@ -165,6 +167,7 @@ function finalizeScene(draft: SceneDraft, mul: number, settle: number): Explaine
     motionLevel: draft.motionLevel,
     accessibilityDescription: draft.accessibilityDescription,
     lessonFactRefs: draft.lessonFactRefs,
+    ...(draft.narratedStepId ? { narratedStepId: draft.narratedStepId } : {}),
   };
 }
 
@@ -323,6 +326,10 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
         describeVisual(workedVisual) ?? `A worked example, solved step by step: ${worked.prompt}`,
       lessonFactRefs: [workedRef],
       optionalCueIndexes: worked.feedbackRight ? [3] : [],
+      // C03: the narrated key. This step's later attempt is guided practice
+      // (see `classifyPracticeEvidence` in @aivo/lesson-shell), never a fresh
+      // independent assessment of the very answer the learner was just told.
+      ...(answer ? { narratedStepId: worked.id } : {}),
     });
   } else if (codeStep) {
     const ref = `steps[${lesson.steps.indexOf(codeStep)}]`;

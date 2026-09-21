@@ -3,13 +3,13 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
-import type { AnswerReveal, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerReveal, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { FOCUS_RING, ringStyle } from "./identity";
 
 export interface OrderListProps {
-  step: Step;
+  step: ClientStep;
   phase: StepPhase;
   awaitingNext: boolean;
   /**

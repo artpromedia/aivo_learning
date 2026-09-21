@@ -91,10 +91,20 @@ async function seed() {
   assert.equal(created.statusCode, 201, created.body);
   const threadId = created.json().thread.id as string;
 
-  /** Flip the teacher's relationship row — what a revoke/expiry job writes. */
-  const setTeacherStatus = async (status: string) => {
+  /**
+   * Flip the teacher's relationship row — what a revoke/expiry job writes.
+   * The real revoke paths stamp `revokedAt` (family-svc collaboration.ts,
+   * access-grants.ts, learner-team.ts) and an expiry carries `expiresAt`;
+   * those timestamps are what C02 derives the immutable visibility cutoff
+   * from, so the fixture writes them the same way. `at` defaults to now.
+   */
+  const setTeacherStatus = async (status: string, at: Date = new Date()) => {
     const { eq } = await import("drizzle-orm");
-    await db.update(learnerTeachers).set({ status }).where(eq(learnerTeachers.teacherUserId, teacherId));
+    const ended = ["REVOKED", "REMOVED", "CANCELLED"].includes(status);
+    await db
+      .update(learnerTeachers)
+      .set({ status, revokedAt: ended ? at : null, expiresAt: status === "EXPIRED" ? at : null })
+      .where(eq(learnerTeachers.teacherUserId, teacherId));
   };
 
   return {
@@ -132,16 +142,20 @@ test("the thread read and list name the members — display names, no email or p
   assert.equal(res.statusCode, 200, res.body);
   const participants = res.json().participants as any[];
   assert.equal(participants.length, 2);
+  // C02: each member also carries their FROZEN seat state — current here.
+  const current = { accessState: "current", accessEndedAt: null, accessEndedReason: null };
   assert.deepEqual(
     participants.sort((a, b) => a.displayName.localeCompare(b.displayName)),
     [
-      { id: h.teacherId, displayName: TEACHER_NAME, role: "TEACHER", self: true },
-      { id: h.parentId, displayName: PARENT_NAME, role: "PARENT", self: false },
+      { id: h.teacherId, displayName: TEACHER_NAME, role: "TEACHER", self: true, ...current },
+      { id: h.parentId, displayName: PARENT_NAME, role: "PARENT", self: false, ...current },
     ],
   );
   // What the wire carries is the whole of what a co-member may learn.
   for (const p of participants) {
-    assert.deepEqual(Object.keys(p).sort(), ["displayName", "id", "role", "self"]);
+    assert.deepEqual(Object.keys(p).sort(), [
+      "accessEndedAt", "accessEndedReason", "accessState", "displayName", "id", "role", "self",
+    ]);
   }
   assert.equal(res.body.includes(h.parentEmail), false);
   assert.equal(res.body.includes(h.teacherEmail), false);
@@ -154,8 +168,9 @@ test("the thread read and list name the members — display names, no email or p
   assert.ok(row, "the parent's list includes the thread");
   const me = row.participants.find((p: any) => p.id === h.parentId);
   const other = row.participants.find((p: any) => p.id === h.teacherId);
-  assert.deepEqual(me, { id: h.parentId, displayName: PARENT_NAME, role: "PARENT", self: true });
-  assert.deepEqual(other, { id: h.teacherId, displayName: TEACHER_NAME, role: "TEACHER", self: false });
+  assert.deepEqual(me, { id: h.parentId, displayName: PARENT_NAME, role: "PARENT", self: true, ...current });
+  assert.deepEqual(other, { id: h.teacherId, displayName: TEACHER_NAME, role: "TEACHER", self: false, ...current });
+  assert.deepEqual(row.access, { state: "current", reason: null, endedAt: null, visibleThrough: null, historyWithheld: false });
   assert.equal(listed.body.includes("@"), false);
   await done(h);
 });
@@ -167,16 +182,23 @@ test("a member whose relationship was REVOKED is refused with access_revoked —
 
   const res = await send(h, h.teacherToken, { body: "one more thing", forLearnerId: h.learnerId });
   assert.equal(res.statusCode, 403);
-  assert.deepEqual(res.json(), { error: "access_revoked" });
+  assert.equal(res.json().error, "access_revoked");
+  // C02: the refusal carries the caller's frozen access — the cutoff is the
+  // ledger's own `revokedAt`, so the history the teacher was part of is kept.
+  assert.equal(res.json().access.state, "ended");
+  assert.equal(res.json().access.reason, "access_revoked");
+  assert.equal(res.json().access.historyWithheld, false);
+  assert.ok(res.json().access.visibleThrough, "a trustworthy cutoff was derived");
 
   // D03: history stays readable after the relationship ends…
   const after = await read(h, h.teacherToken);
   assert.equal(after.statusCode, 200);
   assert.equal(after.json().messages.length, 1, "the opening message, and nothing appended");
   assert.equal(after.json().messages[0].body, "Hello from home");
+  assert.equal(after.json().access.state, "ended");
   // …and the refusal is not something the request can talk its way around.
   const noIntent = await send(h, h.teacherToken, { body: "no intent this time" });
-  assert.deepEqual(noIntent.json(), { error: "access_revoked" });
+  assert.equal(noIntent.json().error, "access_revoked");
   await done(h);
 });
 
@@ -186,7 +208,7 @@ test("REMOVED and CANCELLED are revocations too", { skip: SKIP }, async () => {
     await h.setTeacherStatus(status);
     const res = await send(h, h.teacherToken, { body: "hello?", forLearnerId: h.learnerId });
     assert.equal(res.statusCode, 403, status);
-    assert.deepEqual(res.json(), { error: "access_revoked" }, status);
+    assert.equal(res.json().error, "access_revoked", status);
   }
   await done(h);
 });
@@ -196,8 +218,11 @@ test("a member whose relationship EXPIRED is refused with access_expired", { ski
   await h.setTeacherStatus("EXPIRED");
   const res = await send(h, h.teacherToken, { body: "hello?", forLearnerId: h.learnerId });
   assert.equal(res.statusCode, 403);
-  assert.deepEqual(res.json(), { error: "access_expired" });
-  assert.equal((await read(h, h.teacherToken)).statusCode, 200, "history stays readable");
+  assert.equal(res.json().error, "access_expired");
+  assert.equal(res.json().access.reason, "access_expired");
+  const after = await read(h, h.teacherToken);
+  assert.equal(after.statusCode, 200, "history stays readable");
+  assert.equal(after.json().messages.length, 1);
   await done(h);
 });
 
@@ -292,7 +317,8 @@ test("an ended relationship is refused before the destination is checked, and th
   await h.setTeacherStatus("REVOKED");
   const refused = await send(h, h.teacherToken, { body: "x", forLearnerId: randomUUID() });
   assert.equal(refused.statusCode, 403);
-  assert.deepEqual(refused.json(), { error: "access_revoked" });
+  assert.equal(refused.json().error, "access_revoked");
+  assert.equal(refused.json().access.state, "ended");
 
   // A current member with the wrong intent still gets GL-F07's 409, verbatim.
   const mismatch = await send(h, h.parentToken, { body: "x", forLearnerId: randomUUID() });

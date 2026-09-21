@@ -1,3 +1,40 @@
+# =============================================================================
+# backup-restore-verify — daily PROVEN restore of the production backup.
+# -----------------------------------------------------------------------------
+# THIS FILE IS A RELEASE TEMPLATE, not a deployable object. The image pin,
+# RECOVERY_IMAGE_DIGEST and AIVO_RELEASE_COMMIT are bound from the release
+# manifest by scripts/deploy/render-backup-dr-cronjob.mjs, which REFUSES an
+# absent, all-zero, malformed or mismatched pin and refuses to render while any
+# __RELEASE_MANIFEST_*__ token would survive. The tokens make the raw file
+# un-deployable on purpose (an invalid image reference), so a placeholder can
+# never reach a cluster. scripts/deploy/deploy-from-manifest.sh renders and
+# applies it for the `backup-dr` component (ci/components.json,
+# deploy=cronjob-manifest, kind=ops-image) whose digest build-artifacts.yml
+# produced from docker/Dockerfile.pgbackrest.
+#
+# Safety (C08): the drill script (baked into the pinned image at
+# /opt/aivo/backup/verify-restore.sh) validates a DEDICATED scratch root,
+# creates one unique token-owned drill directory beneath it, installs its
+# cleanup only after that, and holds no source-cluster connection credential.
+# Evidence: the hashed + HMAC-signed receipt is written to the persistent
+# receipts volume AND published to the backup-restore-receipt ConfigMap that
+# deploy-production.yml's verify-restore-drill gate reads back.
+#
+# Operator-provisioned prerequisites in aivo-system (declared as
+# deployPrerequisites so the deploy HOLDS instead of wedging on a pod that can
+# never start):
+#   secret/backup-dr-secrets           pgBackRest repo (READ) + cipher keys —
+#                                      infra/backup/set-hetzner-s3-secret.sh
+#   secret/backup-dr-receipt-signing   key `hmacKey`: the receipt signing key;
+#                                      the SAME value is the GitHub secret
+#                                      BACKUP_DR_RECEIPT_HMAC_KEY the gate uses
+#   configmap/backup-dr-drill-config   key `RESTORE_SENTINEL`: one or more
+#                                      "table:column:value" rows (';'-separated)
+#                                      that MUST survive a good restore, e.g.
+#                                      "tenants:id:<production tenant uuid>"
+#   infra/backup/restore-verify-support.yaml (ServiceAccount, Role,
+#   RoleBinding, receipts PVC) — apply once per cluster.
+# =============================================================================
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -6,6 +43,8 @@ metadata:
   labels:
     app.kubernetes.io/part-of: aivo-platform
     aivo.dev/component: backup-dr
+  annotations:
+    aivo.dev/release-commit: "__RELEASE_MANIFEST_COMMIT__"
 spec:
   schedule: "0 4 * * *" # daily 04:00 UTC — proves the latest backup restores
   concurrencyPolicy: Forbid
@@ -13,53 +52,114 @@ spec:
   failedJobsHistoryLimit: 7
   jobTemplate:
     spec:
-      backoffLimit: 1
+      backoffLimit: 0 # a failed drill is evidence; never silently retry it
       activeDeadlineSeconds: 3600
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/part-of: aivo-platform
+            aivo.dev/component: backup-dr
         spec:
           restartPolicy: Never
           serviceAccountName: backup-dr
+          # The token is needed ONLY to server-side-apply the receipt ConfigMap
+          # (Role backup-dr-receipt-publisher, restore-verify-support.yaml).
+          automountServiceAccountToken: true
           securityContext:
             runAsNonRoot: true
             runAsUser: 1000
+            runAsGroup: 1000
+            # emptyDir + PVC become group-owned by 1000 so the drill can create
+            # its 0700 scratch root and write receipts as uid 1000.
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: verify-restore
-              # Pinned by digest at release time (never :latest) so the drill's
-              # evidence names the exact binary that produced it. RECOVERY_IMAGE_DIGEST
-              # below MUST match this digest.
-              image: ghcr.io/artpromedia/aivo-pgbackrest@sha256:0000000000000000000000000000000000000000000000000000000000000000 # postgres+pgbackrest+psql; release pins the real digest
-              command: ["/bin/bash", "/scripts/verify-restore.sh"]
-              envFrom:
-                # Repo-READ + WAL-read credentials ONLY. The drill boots its own
-                # isolated cluster and must hold NO write access to the source.
-                - secretRef:
-                    name: backup-dr-secrets # PGBACKREST repo (read), BACKUP_BUCKET, KMS_KEY_ID, AWS_* (read)
+              # Bound by digest from the release manifest (opsImages.backup-dr).
+              # RECOVERY_IMAGE_DIGEST below is rendered from the SAME field, and
+              # the renderer refuses to emit the object if they differ.
+              image: ghcr.io/artpromedia/aivo-pgbackrest@__RELEASE_MANIFEST_BACKUP_DR_DIGEST__
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/bash", "/opt/aivo/backup/verify-restore.sh"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: false # pgBackRest writes its lock/log dirs
+                capabilities:
+                  drop: ["ALL"]
               env:
+                # ── pgBackRest repository access: READ-ONLY credential set ──
+                # Explicit keys only (no envFrom): the secret also carries
+                # STAGING_DB_* / AWS_* entries from older tooling, and the drill
+                # REFUSES to start if any source-cluster connection variable
+                # (DATABASE_URL, PGPASSWORD, PGHOST, STAGING_DB_*) is present.
+                - { name: PGBACKREST_REPO1_TYPE, value: "s3" }
+                - name: PGBACKREST_REPO1_S3_BUCKET
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_S3_BUCKET } }
+                - name: PGBACKREST_REPO1_S3_ENDPOINT
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_S3_ENDPOINT } }
+                - name: PGBACKREST_REPO1_S3_REGION
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_S3_REGION } }
+                - name: PGBACKREST_REPO1_S3_URI_STYLE
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_S3_URI_STYLE } }
+                - name: PGBACKREST_REPO1_S3_KEY
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_S3_KEY } }
+                - name: PGBACKREST_REPO1_S3_KEY_SECRET
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_S3_KEY_SECRET } }
+                - name: PGBACKREST_REPO1_CIPHER_TYPE
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_CIPHER_TYPE } }
+                - name: PGBACKREST_REPO1_CIPHER_PASS
+                  valueFrom: { secretKeyRef: { name: backup-dr-secrets, key: PGBACKREST_REPO1_CIPHER_PASS } }
+                # Repo key prefix — must equal repo1-path in the DB host's
+                # /etc/pgbackrest/pgbackrest.conf (pgBackRest default shown).
+                - { name: PGBACKREST_REPO1_PATH, value: "/var/lib/pgbackrest" }
+                - { name: PGBACKREST_LOG_PATH, value: "/var/lib/aivo-restore/pgbackrest-log" }
+                - { name: PGBACKREST_LOCK_PATH, value: "/var/lib/aivo-restore/pgbackrest-lock" }
+                - { name: PGBACKREST_SPOOL_PATH, value: "/var/lib/aivo-restore/pgbackrest-spool" }
                 - { name: PGBACKREST_STANZA, value: "aivo" }
+                # ── drill contract ──
                 - { name: RECOVERY_DB, value: "aivo" }
-                # Isolated scratch — dedicated emptyDir, never the source data dir.
-                - { name: RECOVERY_PGDATA, value: "/var/lib/aivo-restore/pgdata" }
-                - { name: RECOVERY_SOCKET_DIR, value: "/var/lib/aivo-restore/sock" }
-                - { name: RECOVERY_LOG, value: "/var/lib/aivo-restore/pg.log" }
                 - { name: RECOVERY_PORT, value: "6543" }
-                - { name: RESTORE_RECEIPT_PATH, value: "/var/lib/aivo-restore/receipt.json" }
-                # Set to the same digest as the image above (release-templated).
-                - { name: RECOVERY_IMAGE_DIGEST, value: "sha256:REPLACED_AT_RELEASE" }
+                - { name: RESTORE_SOURCE, value: "pgbackrest" }
+                # Dedicated scratch root INSIDE the ephemeral emptyDir; the
+                # script creates it 0700 and refuses anything that is not a
+                # dedicated, owned, non-cluster directory. RECOVERY_PGDATA /
+                # RECOVERY_SOCKET_DIR / RECOVERY_LOG are derived from the unique
+                # drill directory and are no longer configurable.
+                - { name: RESTORE_SCRATCH_ROOT, value: "/var/lib/aivo-restore/scratch" }
+                # Receipts persist OUTSIDE scratch (PVC backup-dr-receipts).
+                - { name: RESTORE_RECEIPT_DIR, value: "/var/lib/aivo-restore-receipts" }
+                - { name: RESTORE_RECEIPT_CONFIGMAP, value: "backup-restore-receipt" }
+                - { name: RESTORE_RECEIPT_CONFIGMAP_NAMESPACE, value: "aivo-system" }
+                - name: RESTORE_RECEIPT_HMAC_KEY
+                  valueFrom: { secretKeyRef: { name: backup-dr-receipt-signing, key: hmacKey } }
+                - { name: RESTORE_RECEIPT_HMAC_KEY_ID, value: "backup-dr-receipt-signing" }
+                # REQUIRED sentinel rows (data-specific, operator-provisioned —
+                # never committed): "table:column:value[;table:column:value]".
+                - name: RESTORE_SENTINEL
+                  valueFrom: { configMapKeyRef: { name: backup-dr-drill-config, key: RESTORE_SENTINEL } }
+                - { name: REQUIRED_TABLES, value: "tenants learners iep_profiles audit_events" }
+                # Rendered from the SAME manifest field as the image pin.
+                - { name: RECOVERY_IMAGE_DIGEST, value: "__RELEASE_MANIFEST_BACKUP_DR_DIGEST__" }
+                - { name: RECOVERY_IMAGE_REPOSITORY, value: "ghcr.io/artpromedia/aivo-pgbackrest" }
+                - { name: AIVO_RELEASE_COMMIT, value: "__RELEASE_MANIFEST_COMMIT__" }
+                - { name: PG_BIN, value: "/usr/local/bin" }
               # Booting a real Postgres for recovery needs more headroom than a
               # bare psql client.
               resources:
                 requests: { cpu: "500m", memory: "1Gi" }
                 limits: { cpu: "2", memory: "2Gi" }
               volumeMounts:
-                - { name: scripts, mountPath: /scripts, readOnly: true }
                 - { name: restore-scratch, mountPath: /var/lib/aivo-restore }
+                - { name: restore-receipts, mountPath: /var/lib/aivo-restore-receipts }
           volumes:
-            - name: scripts
-              configMap:
-                name: backup-dr-scripts # verify-restore.sh + pgbackrest.sh
-                defaultMode: 0755
             # Dedicated, ephemeral recovery volume — isolates the restored
             # cluster from the source and is discarded with the Job.
             - name: restore-scratch
               emptyDir:
                 sizeLimit: 20Gi
+            # Persistent receipt store — survives the Job so evidence is never
+            # only in scratch (restore-verify-support.yaml).
+            - name: restore-receipts
+              persistentVolumeClaim:
+                claimName: backup-dr-receipts

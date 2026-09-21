@@ -27,12 +27,21 @@ export const contactSubmissions = pgTable(
     idempotencyKey: varchar("idempotency_key", { length: 64 }),
     /** Visitor-facing receipt: "AIVO-" + the first 8 hex chars of `id`, uppercased. */
     reference: varchar("reference", { length: 32 }),
+    /**
+     * C12: sha256 of the normalized request (type, name, email, company, role,
+     * message). A replay of the same idempotency key with a different
+     * fingerprint is refused (409) instead of answering the old reference.
+     */
+    requestFingerprint: varchar("request_fingerprint", { length: 80 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => ({
     typeIdempotencyUq: uniqueIndex("contact_submissions_type_idempotency_uq")
       .on(t.type, t.idempotencyKey)
       .where(sql`"idempotency_key" IS NOT NULL`),
+    referenceIdx: index("idx_contact_submissions_reference")
+      .on(t.reference)
+      .where(sql`"reference" IS NOT NULL`),
   }),
 );
 

@@ -38,6 +38,9 @@ import {
   type AgentSessionState,
   type TurnDecision,
 } from "../../src/agent/orchestrator.js";
+// C05: unit harnesses keep their plain three-method fakes; the in-memory
+// decision-record adapter supplies the claim / finalize / effect ledger.
+import { memoryDecisionStore } from "../../src/agent/decision-store.js";
 import {
   LIVE_SCENARIOS,
   classifyLiveDecision,
@@ -121,7 +124,7 @@ if (!ONLINE_EVAL) {
       level,
     });
     const orchestrator = new AgentOrchestrator({
-      store: {
+      store: memoryDecisionStore({
         async loadSession() {
           return { ...row, agentState: structuredClone(agentState) };
         },
@@ -129,7 +132,7 @@ if (!ONLINE_EVAL) {
           agentState = structuredClone(state);
         },
         async insertTrace() {},
-      },
+      }),
       callAiTurn,
       fetchBrainContext: async () => ({ grade_band: "3" }),
       getCurriculumFocus: async () => null,

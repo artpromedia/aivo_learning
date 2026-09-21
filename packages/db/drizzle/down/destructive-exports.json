@@ -1,5 +1,38 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0289_c07_sped_consent_version_content_hash": [
+    {
+      "table": "sped_consents",
+      "columns": ["id", "tenant_id", "learner_id", "plan_id", "version_id", "version_content_hash"],
+      "where": "version_content_hash IS NOT NULL"
+    }
+  ],
+  "0283_c06_observation_event_binding": [
+    {
+      "table": "sped_goal_observations",
+      "columns": ["id", "tenant_id", "recorded_event_id", "input_fingerprint"],
+      "where": "recorded_event_id IS NOT NULL OR input_fingerprint IS NOT NULL"
+    }
+  ],
+  "0286_c12_lead_intake_handoff": [
+    {
+      "table": "lead_submissions",
+      "columns": ["id", "contact_submission_id", "reference", "request_fingerprint", "owner_id", "owner_email", "assigned_at", "handoff_status", "handoff_attempts", "handoff_last_error", "handoff_last_attempt_at", "handoff_delivered_at"],
+      "where": "contact_submission_id IS NOT NULL OR owner_id IS NOT NULL OR handoff_status <> 'not_requested'"
+    },
+    {
+      "table": "contact_submissions",
+      "columns": ["id", "request_fingerprint"],
+      "where": "request_fingerprint IS NOT NULL"
+    }
+  ],
+  "0284_c02_message_participant_access_cutoff": [
+    {
+      "table": "message_thread_participants",
+      "columns": ["id", "thread_id", "user_id", "access_ended_at", "access_ended_reason", "visibility_cutoff_at"],
+      "where": "access_ended_at IS NOT NULL"
+    }
+  ],
   "0266_therapy_session_note_entries": [
     {
       "table": "therapy_session_note_entries"

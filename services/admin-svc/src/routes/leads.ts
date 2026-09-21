@@ -1,6 +1,15 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { adminAuditLog, appendAudit, leadSubmissions } from "@aivo/db";
-import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import {
+  LEAD_HANDOFF_KEY_PREFIX,
+  LEAD_HANDOFF_STATUSES,
+  adaptiveEventOutbox,
+  adminAuditLog,
+  appendAudit,
+  leadSubmissions,
+  requeueLeadHandoff,
+  type LeadHandoffStatus,
+} from "@aivo/db";
+import { and, count, desc, eq, getTableColumns, ilike, isNull, or, sql } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
 import { verifyJWT } from "@aivo/security";
 import { adminSvcLeadsSchema, adminSvcNewsletterSchema } from "./schemas.js";
@@ -14,6 +23,39 @@ const IS_PROD = process.env.NODE_ENV === "production";
 /** Lead lifecycle. */
 export const LEAD_STATUSES = ["new", "contacted", "qualified", "pilot", "won", "lost"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+/**
+ * Lead types. `discovery` / `partner` are the explicit classifications of the
+ * public enquiry intake (C12: comms-svc `recordIntakeLead` mints them from
+ * demo_request / partner_enquiry receipts); the rest come from the direct
+ * receiver below and the newsletter form.
+ */
+export const LEAD_TYPES = ["discovery", "partner", "contact", "demo", "waitlist", "newsletter"] as const;
+export type LeadType = (typeof LEAD_TYPES)[number];
+
+/**
+ * The handoff state the operator should see. `lead_submissions.handoff_status`
+ * is a MIRROR the delivery handler writes; a row the drain failed or
+ * dead-lettered without ever calling the handler (an admin-svc build that did
+ * not know the event type, a handler that threw before it could write) leaves
+ * the mirror on `pending` while nothing is scheduled. Reading through to the
+ * outbox row for exactly that case makes the failed / dead-letter views and
+ * the summary honest at once, before `reconcileLeadHandoffMirrors` (drain
+ * cycle) heals the column itself. Every other state comes from the lead.
+ */
+const handoffOutboxRow = (column: "status" | "last_error") =>
+  sql`(SELECT o.${sql.raw(column)} FROM ${adaptiveEventOutbox} o WHERE o.idempotency_key = ${LEAD_HANDOFF_KEY_PREFIX} || ${leadSubmissions.id}::text AND o.status IN ('failed', 'dead_letter') LIMIT 1)`;
+const effectiveHandoffStatus = sql<string>`CASE WHEN ${leadSubmissions.handoffStatus} = 'pending' THEN COALESCE(${handoffOutboxRow("status")}, 'pending') ELSE ${leadSubmissions.handoffStatus} END`;
+const effectiveHandoffLastError = sql<string | null>`CASE WHEN ${leadSubmissions.handoffStatus} = 'pending' THEN COALESCE(${leadSubmissions.handoffLastError}, ${handoffOutboxRow("last_error")}) ELSE ${leadSubmissions.handoffLastError} END`;
+/** Every lead column, with the handoff state / error read through to the outbox row (see above). */
+const leadColumns = {
+  ...getTableColumns(leadSubmissions),
+  handoffStatus: effectiveHandoffStatus,
+  handoffLastError: effectiveHandoffLastError,
+};
+
+/** Visitor references are "AIVO-" + 8 hex chars; matched case-insensitively. */
+const REFERENCE_RE = /^AIVO-[0-9A-F]{8}$/i;
 
 /** Allowed forward transitions. won/lost are terminal. */
 export const LEAD_TRANSITIONS: Record<LeadStatus, LeadStatus[]> = {
@@ -78,13 +120,31 @@ async function sendNewsletterConfirmation(email: string): Promise<void> {
   }
 }
 
+export interface LeadListQuery {
+  page: number;
+  pageSize: number;
+  status?: LeadStatus;
+  search?: string;
+  /** C12 filters — present only when supplied (and valid). */
+  type?: LeadType;
+  /** "me" (resolved against the caller), "unassigned", or an owner id. */
+  owner?: string;
+  handoff?: LeadHandoffStatus;
+  /** Exact visitor reference ("AIVO-XXXXXXXX", any case). */
+  reference?: string;
+}
+
 /** Parse + clamp lead list query params (pure; unit-tested). */
 export function parseLeadListQuery(query: {
   status?: string;
   page?: string;
   pageSize?: string;
   search?: string;
-}): { page: number; pageSize: number; status?: LeadStatus; search?: string } {
+  type?: string;
+  owner?: string;
+  handoff?: string;
+  reference?: string;
+}): LeadListQuery {
   const rawPage = Number.parseInt(query.page ?? "", 10);
   const page = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
   const rawSize = Number.parseInt(query.pageSize ?? "", 10);
@@ -94,20 +154,49 @@ export function parseLeadListQuery(query: {
       ? (query.status as LeadStatus)
       : undefined;
   const search = query.search?.trim() ? query.search.trim() : undefined;
-  return { page, pageSize, status, search };
+  const type =
+    query.type && (LEAD_TYPES as readonly string[]).includes(query.type)
+      ? (query.type as LeadType)
+      : undefined;
+  const owner = query.owner?.trim() && query.owner.trim().length <= 255 ? query.owner.trim() : undefined;
+  const handoff =
+    query.handoff && (LEAD_HANDOFF_STATUSES as readonly string[]).includes(query.handoff)
+      ? (query.handoff as LeadHandoffStatus)
+      : undefined;
+  const reference =
+    query.reference && REFERENCE_RE.test(query.reference.trim())
+      ? query.reference.trim().toUpperCase()
+      : undefined;
+  return {
+    page,
+    pageSize,
+    status,
+    search,
+    ...(type ? { type } : {}),
+    ...(owner ? { owner } : {}),
+    ...(handoff ? { handoff } : {}),
+    ...(reference ? { reference } : {}),
+  };
 }
 
-/** Shared status/search filter for list + export. */
-function leadWhere(status?: LeadStatus, search?: string) {
+/** Shared filter for list + export. `me` resolves `owner=me` to the caller. */
+function leadWhere(q: LeadListQuery, me?: { sub: string }) {
   const conditions = [];
-  if (status) conditions.push(eq(leadSubmissions.status, status));
-  if (search) {
-    const term = `%${search}%`;
+  if (q.status) conditions.push(eq(leadSubmissions.status, q.status));
+  if (q.type) conditions.push(eq(leadSubmissions.type, q.type));
+  if (q.handoff) conditions.push(sql`${effectiveHandoffStatus} = ${q.handoff}`);
+  if (q.reference) conditions.push(eq(leadSubmissions.reference, q.reference));
+  if (q.owner === "unassigned") conditions.push(isNull(leadSubmissions.ownerId));
+  else if (q.owner === "me") conditions.push(eq(leadSubmissions.ownerId, me?.sub ?? ""));
+  else if (q.owner) conditions.push(eq(leadSubmissions.ownerId, q.owner));
+  if (q.search) {
+    const term = `%${q.search}%`;
     conditions.push(
       or(
         ilike(leadSubmissions.name, term),
         ilike(leadSubmissions.email, term),
         ilike(leadSubmissions.company, term),
+        ilike(leadSubmissions.reference, term),
       ),
     );
   }
@@ -222,16 +311,16 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
   // ── Lead management (PLATFORM_ADMIN / SALES) ───────────────────────────────
 
   app.get("/api/admin-svc/leads", async (request, reply) => {
-    if (!(await requireLeadAccess(request, reply))) return;
-    const { page, pageSize, status, search } = parseLeadListQuery(
-      (request.query ?? {}) as Record<string, string | undefined>,
-    );
+    const me = await requireLeadAccess(request, reply);
+    if (!me) return;
+    const q = parseLeadListQuery((request.query ?? {}) as Record<string, string | undefined>);
+    const { page, pageSize } = q;
     const offset = (page - 1) * pageSize;
-    const where = leadWhere(status, search);
+    const where = leadWhere(q, me);
 
     const [totalRow] = await db.select({ count: count() }).from(leadSubmissions).where(where);
     const rows = await db
-      .select()
+      .select(leadColumns)
       .from(leadSubmissions)
       .where(where)
       .orderBy(desc(leadSubmissions.createdAt))
@@ -245,10 +334,9 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
   app.get("/api/admin-svc/leads/export.csv", async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
-    const { status, search } = parseLeadListQuery(
-      (request.query ?? {}) as Record<string, string | undefined>,
-    );
-    const where = leadWhere(status, search);
+    const q = parseLeadListQuery((request.query ?? {}) as Record<string, string | undefined>);
+    const { status, search } = q;
+    const where = leadWhere(q, me);
 
     // Canonical 11-key writer profile (all keys, nulls explicit) so the
     // chain verifier can recompute this row — mirrors exportIdentityCollection.
@@ -267,17 +355,41 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     });
 
     const rows = await db
-      .select()
+      .select(leadColumns)
       .from(leadSubmissions)
       .where(where)
       .orderBy(desc(leadSubmissions.createdAt))
       .limit(10_000);
 
-    const header = ["id", "type", "name", "email", "company", "source", "status", "createdAt"];
+    const header = [
+      "id",
+      "type",
+      "name",
+      "email",
+      "company",
+      "source",
+      "status",
+      "createdAt",
+      "reference",
+      "ownerEmail",
+      "handoffStatus",
+    ];
     const csv = [
       header.join(","),
       ...rows.map((r: (typeof rows)[number]) =>
-        [r.id, r.type, r.name, r.email, r.company, r.source, r.status, r.createdAt?.toISOString?.() ?? r.createdAt]
+        [
+          r.id,
+          r.type,
+          r.name,
+          r.email,
+          r.company,
+          r.source,
+          r.status,
+          r.createdAt?.toISOString?.() ?? r.createdAt,
+          r.reference,
+          r.ownerEmail,
+          r.handoffStatus,
+        ]
           .map(csvEscape)
           .join(","),
       ),
@@ -289,16 +401,159 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
       .send(csv);
   });
 
+  // C12 operator view: how many leads sit in each handoff state (per type),
+  // so a failed or dead-lettered CRM handoff is visible in the queue instead
+  // of only in worker logs. Works with the CRM disabled (everything "skipped").
+  // Counts the EFFECTIVE state (outbox row read through for a stale `pending`
+  // mirror), so a handoff that failed without a handler outcome is counted.
+  app.get("/api/admin-svc/leads/handoff/summary", async (request, reply) => {
+    if (!(await requireLeadAccess(request, reply))) return;
+    const effective = db
+      .select({ type: leadSubmissions.type, handoffStatus: effectiveHandoffStatus.as("handoff_status") })
+      .from(leadSubmissions)
+      .as("effective");
+    const rows: Array<{ type: string; handoffStatus: string; count: number | string }> = await db
+      .select({
+        type: effective.type,
+        handoffStatus: effective.handoffStatus,
+        count: count(),
+      })
+      .from(effective)
+      .groupBy(effective.type, effective.handoffStatus);
+    const byStatus: Record<string, number> = Object.fromEntries(
+      LEAD_HANDOFF_STATUSES.map((st) => [st, 0]),
+    );
+    const byType: Record<string, Record<string, number>> = {};
+    for (const r of rows) {
+      const n = Number(r.count);
+      byStatus[r.handoffStatus] = (byStatus[r.handoffStatus] ?? 0) + n;
+      byType[r.type] ??= {};
+      byType[r.type][r.handoffStatus] = (byType[r.type][r.handoffStatus] ?? 0) + n;
+    }
+    return {
+      crmConfigured: Boolean(process.env.CRM_WEBHOOK_URL && process.env.CRM_WEBHOOK_SECRET),
+      needsAttention: (byStatus.failed ?? 0) + (byStatus.dead_letter ?? 0),
+      byStatus,
+      byType,
+    };
+  });
+
   app.get("/api/admin-svc/leads/:id", async (request, reply) => {
     if (!(await requireLeadAccess(request, reply))) return;
     const { id } = request.params as { id: string };
     const [lead] = await db
-      .select()
+      .select(leadColumns)
       .from(leadSubmissions)
       .where(eq(leadSubmissions.id, id))
       .limit(1);
     if (!lead) return reply.status(404).send({ error: "not_found" });
     return { lead };
+  });
+
+  // C12: assign / unassign the working owner. `ownerId: "me"` resolves to the
+  // caller; `null` clears. Audited like every other lead mutation.
+  app.patch("/api/admin-svc/leads/:id/owner", async (request, reply) => {
+    const me = await requireLeadAccess(request, reply);
+    if (!me) return;
+    const { id } = request.params as { id: string };
+    const body = (request.body ?? {}) as { ownerId?: unknown; ownerEmail?: unknown };
+    let ownerId: string | null;
+    let ownerEmail: string | null;
+    if (body.ownerId === null) {
+      ownerId = null;
+      ownerEmail = null;
+    } else if (body.ownerId === "me") {
+      ownerId = me.sub;
+      ownerEmail = me.email ?? null;
+    } else if (typeof body.ownerId === "string" && body.ownerId.trim() && body.ownerId.trim().length <= 255) {
+      ownerId = body.ownerId.trim();
+      ownerEmail =
+        typeof body.ownerEmail === "string" && body.ownerEmail.trim().length <= 255
+          ? body.ownerEmail.trim() || null
+          : null;
+    } else {
+      return reply.status(400).send({ error: "invalid_owner", hint: 'ownerId: "me" | <id> | null' });
+    }
+
+    const [lead] = await db
+      .select({ id: leadSubmissions.id, ownerId: leadSubmissions.ownerId })
+      .from(leadSubmissions)
+      .where(eq(leadSubmissions.id, id))
+      .limit(1);
+    if (!lead) return reply.status(404).send({ error: "not_found" });
+
+    const now = new Date();
+    await db
+      .update(leadSubmissions)
+      .set({ ownerId, ownerEmail, assignedAt: ownerId ? now : null, updatedAt: now })
+      .where(eq(leadSubmissions.id, id));
+
+    await logAuditEvent(db, {
+      action: ownerId ? "lead.assigned" : "lead.unassigned",
+      actorId: me.sub,
+      actorEmail: me.email ?? "",
+      actorRole: me.role,
+      resourceType: "lead",
+      resourceId: id,
+      details: { from: lead.ownerId ?? null, to: ownerId },
+    });
+
+    return { success: true, id, ownerId, ownerEmail };
+  });
+
+  // C12: operator replay of a CRM handoff that failed, dead-lettered, was
+  // skipped (CRM unconfigured at the time) or was never requested (backfill).
+  // `requeueLeadHandoff` decides in ONE transaction against the locked OUTBOX
+  // ROW (the lead column is only its mirror, and a row that failed without a
+  // handler outcome leaves that mirror on `pending`): a pending row is
+  // refused as already queued, a delivered handoff as final, and a row a
+  // worker holds right now (delivering, lease unexpired) is left untouched —
+  // 409 in_flight — so the next drain cannot claim it while the first CRM
+  // POST is still out.
+  app.post("/api/admin-svc/leads/:id/handoff/retry", async (request, reply) => {
+    const me = await requireLeadAccess(request, reply);
+    if (!me) return;
+    const { id } = request.params as { id: string };
+    const outcome = await requeueLeadHandoff(db, id);
+    if (outcome.result === "not_found") return reply.status(404).send({ error: "not_found" });
+    if (outcome.result === "not_retryable") {
+      return reply.status(409).send({
+        error: outcome.reason,
+        handoffStatus: outcome.handoffStatus,
+        outboxStatus: outcome.outboxStatus,
+        hint:
+          outcome.reason === "already_pending"
+            ? "the handoff is queued; the outbox drain delivers it on its next cycle"
+            : "the CRM already acknowledged this lead; nothing to resend",
+      });
+    }
+    if (outcome.result === "in_flight") {
+      return reply.status(409).send({
+        error: "in_flight",
+        handoffStatus: outcome.handoffStatus,
+        outboxStatus: outcome.outboxStatus,
+        leaseExpiresAt: outcome.leaseExpiresAt.toISOString(),
+        hint: "a worker is delivering this handoff now; retry after the lease expires if it still reads failed",
+      });
+    }
+
+    await logAuditEvent(db, {
+      action: "lead.handoff_retried",
+      actorId: me.sub,
+      actorEmail: me.email ?? "",
+      actorRole: me.role,
+      resourceType: "lead",
+      resourceId: id,
+      details: {
+        from: outcome.from,
+        outboxFrom: outcome.outboxFrom,
+        to: "pending",
+        outbox: outcome.result,
+        outboxId: outcome.outboxId ?? null,
+      },
+    });
+
+    return { success: true, id, handoffStatus: "pending", outbox: outcome.result };
   });
 
   app.patch("/api/admin-svc/leads/:id/status", async (request, reply) => {

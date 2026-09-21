@@ -62,6 +62,15 @@ export interface Learner {
   streakDays: number;
   hasIep: boolean;
   guardianIds: ID[];
+  /**
+   * C01: fields family-svc WITHHELD from this reader because their grant does
+   * not carry the corresponding policy (functioning level = clinical,
+   * hasIep = IEP goals). When present, `functioningLevel` holds the
+   * safe-unknown fallback and `hasIep` is `false` in the sense of "not
+   * disclosed", never "the learner has no IEP" — surfaces must not present
+   * either as a fact about the learner.
+   */
+  withheld?: ("functioningLevel" | "hasIep")[];
 }
 
 export interface WeekActivity { date: ISODate; active: boolean }
@@ -358,6 +367,23 @@ export interface Conversation {
    * could not name is carried with `displayName: null`, never invented.
    */
   participants: ConversationParticipant[];
+  /**
+   * C02 — the reader's access to this thread, as comms-svc reports it (the
+   * `access` object on `ThreadsWire`). Undefined when the service did not
+   * send one. The messages and preview the service returned are already
+   * bounded by the reader's cutoff; this only names the state so the inbox
+   * can render it (a later design slice owns those states).
+   */
+  access?: ConversationAccess;
+}
+export interface ConversationAccess {
+  state: "current" | "suspended" | "ended";
+  /** null | access_suspended | access_revoked | access_expired | access_absent */
+  reason: string | null;
+  endedAt: ISODate | null;
+  /** The immutable visibility cutoff; null while current or when the history is withheld. */
+  visibleThrough: ISODate | null;
+  historyWithheld: boolean;
 }
 /**
  * The label a participant's `users.role` resolves to, or null when the

@@ -1,11 +1,22 @@
 /**
  * Deterministic SceneSpec answer evaluation — the ONLY way scene
- * correctness is decided, on the client stage and on the server alike.
- * Never a model, never ad hoc in a component (GROUNDRULES; Session 4 §3).
+ * correctness is decided, and it runs on the SERVER only (C03): the client
+ * receives a `ClientSceneSpec` (scene-client.ts) that carries no keyed
+ * choice, expected value, target count, tolerance or missing corner, so it
+ * cannot call this with anything but a stimulus. Never a model, never ad hoc
+ * in a component (GROUNDRULES; Session 4 §3).
  */
 import type { SceneSpec } from "./scene-spec.js";
 
-/** Learner response snapshot for a scene, by answer kind. */
+/** One arrow chip of a code-grid plan (Pixel `code` scenes). */
+export type CodeDirection = "u" | "d" | "l" | "r";
+
+/**
+ * Learner response snapshot for a scene, by answer kind. Every field is a
+ * RAW interaction snapshot (what the learner picked, typed, placed, played
+ * or planned) — never a verdict the client reached on its own. The server
+ * evaluates the snapshot against the stored scene rule (C03).
+ */
 export interface SceneResponse {
   /** choice: the picked option value. count/range: the entered number. */
   value?: number | string;
@@ -13,10 +24,93 @@ export interface SceneResponse {
   placements?: number[];
   /** echo: pad indexes the learner played back, in order. */
   echoed?: number[];
-  /** goal: whether the deterministic plan simulation reached the goal. */
+  /**
+   * goal: the arrow plan the learner ran, in order. The SERVER simulates it
+   * on the scene's board (`simulateCodePlan`); the client's own robot
+   * animation is interaction feedback, never the verdict.
+   */
+  plan?: CodeDirection[];
+  /**
+   * goal (legacy, client-asserted): whether the client's simulation reached
+   * the goal. NOT trusted for grading any more — a bare `reachedGoal` with no
+   * `plan` grades incorrect, because it is a self-report, not a snapshot.
+   * Kept on the type so persisted outcomes from earlier clients still parse.
+   */
   reachedGoal?: boolean;
   /** values: the named values the learner settled on (m/b, x/y/area…). */
   values?: Record<string, number>;
+}
+
+/** Board geometry for a code scene: [col,row], origin top-left. */
+export interface CodeGrid {
+  w: number;
+  h: number;
+  start: [number, number];
+  goal: [number, number];
+}
+
+/**
+ * The board a code scene plays on when it authors no `code.grid`: the
+ * original 5×4 with Robo bottom-left and the star mid-board. ONE constant
+ * for the renderer and the server so both simulate the same plan on the
+ * same board.
+ */
+export const DEFAULT_CODE_GRID: CodeGrid = { w: 5, h: 4, start: [0, 3], goal: [2, 1] };
+
+/** The board for a scene: its authored `code.grid`, else the default. */
+export function codeGridOf(scene: Pick<SceneSpec, "code">): CodeGrid {
+  const grid = scene.code?.grid;
+  return grid ? { w: grid.w, h: grid.h, start: [grid.start[0], grid.start[1]], goal: [grid.goal[0], grid.goal[1]] } : DEFAULT_CODE_GRID;
+}
+
+/** One robot step, clamped to the board (walls stop the robot; no wrap). */
+export function stepCodePosition([x, y]: [number, number], dir: CodeDirection, grid: CodeGrid): [number, number] {
+  // Origin top-left: "up" (toward the top of the grid) decreases the row.
+  const next: [number, number] =
+    dir === "u" ? [x, y - 1] : dir === "d" ? [x, y + 1] : dir === "l" ? [x - 1, y] : [x + 1, y];
+  return [Math.max(0, Math.min(grid.w - 1, next[0])), Math.max(0, Math.min(grid.h - 1, next[1]))];
+}
+
+/**
+ * Deterministic simulation of a plan on the scene's board. Shared by the
+ * server (the verdict) and the renderers (the robot animation), so the
+ * animation the learner watches can never disagree with the grade.
+ */
+export function simulateCodePlan(
+  scene: Pick<SceneSpec, "code">,
+  plan: readonly CodeDirection[],
+): { grid: CodeGrid; path: Array<[number, number]>; position: [number, number]; reachedGoal: boolean } {
+  const grid = codeGridOf(scene);
+  let position: [number, number] = [grid.start[0], grid.start[1]];
+  const path: Array<[number, number]> = [position];
+  for (const dir of plan) {
+    position = stepCodePosition(position, dir, grid);
+    path.push(position);
+  }
+  const reachedGoal = position[0] === grid.goal[0] && position[1] === grid.goal[1];
+  return { grid, path, position, reachedGoal };
+}
+
+const CODE_DIRECTIONS: ReadonlySet<string> = new Set(["u", "d", "l", "r"]);
+
+/** True when every entry of a submitted plan is a known arrow. */
+export function isCodePlan(value: unknown): value is CodeDirection[] {
+  return Array.isArray(value) && value.every((d) => typeof d === "string" && CODE_DIRECTIONS.has(d));
+}
+
+/**
+ * A plan that reaches the goal on an open board: walk the column difference
+ * then the row difference. The boards have no obstacles, so this is always
+ * a correct answer (the server-side inverse of `simulateCodePlan`).
+ */
+export function shortestCodePlan(scene: Pick<SceneSpec, "code">): CodeDirection[] {
+  const grid = codeGridOf(scene);
+  const plan: CodeDirection[] = [];
+  const dx = grid.goal[0] - grid.start[0];
+  const dy = grid.goal[1] - grid.start[1];
+  for (let i = 0; i < Math.abs(dx); i++) plan.push(dx > 0 ? "r" : "l");
+  for (let i = 0; i < Math.abs(dy); i++) plan.push(dy > 0 ? "d" : "u");
+  return plan;
 }
 
 export type SceneVerdict = "correct" | "incorrect" | "accepted";
@@ -49,7 +143,10 @@ export function evaluateSceneAnswer(scene: SceneSpec, response: SceneResponse): 
         : "incorrect";
     }
     case "goal":
-      return response.reachedGoal === true ? "correct" : "incorrect";
+      // The raw plan is simulated HERE. A client-asserted `reachedGoal`
+      // without the plan is a self-report and never grades correct.
+      if (!isCodePlan(response.plan) || response.plan.length === 0) return "incorrect";
+      return simulateCodePlan(scene, response.plan).reachedGoal ? "correct" : "incorrect";
     case "range": {
       const value = typeof response.value === "string" ? Number.parseFloat(response.value) : response.value;
       if (typeof value !== "number" || Number.isNaN(value)) return "incorrect";
@@ -97,7 +194,9 @@ export function isPlacementComplete(scene: SceneSpec, placements: number[]): boo
 }
 
 /** Sources for play: explicit `sources`, or manipulative groups expanded. */
-export function expandedSources(scene: SceneSpec): Array<{ label: string; category: string }> {
+export function expandedSources(
+  scene: Pick<SceneSpec, "sources" | "manipulatives">,
+): Array<{ label: string; category: string }> {
   if (scene.sources?.length) {
     return scene.sources.map((s) => ({ label: s.label, category: s.category }));
   }
@@ -107,7 +206,9 @@ export function expandedSources(scene: SceneSpec): Array<{ label: string; catego
 }
 
 /** Zones for play: explicit `zones`, or the container's N any-slots. */
-export function expandedZones(scene: SceneSpec): Array<{ accepts: string; capacity?: number }> {
+export function expandedZones(
+  scene: Pick<SceneSpec, "zones" | "container">,
+): Array<{ accepts: string; capacity?: number }> {
   if (scene.zones?.length) {
     return scene.zones.map((z) => ({ accepts: z.accepts, capacity: z.capacity }));
   }

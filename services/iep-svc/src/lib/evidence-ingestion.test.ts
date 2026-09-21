@@ -23,7 +23,9 @@ import {
   spedIepVersions,
   type Database,
 } from "@aivo/db";
-import { ingestEvidence, EvidenceOwnershipError } from "./evidence-ingestion.js";
+// C06: `ingestEvidence` is typed on a transaction handle; the pool-level
+// entry point (the human route's transaction owner) is the atomic wrapper.
+import { ingestEvidenceAtomically, EvidenceOwnershipError } from "./evidence-ingestion.js";
 
 let db: Database | null = null;
 let skipReason = "";
@@ -104,7 +106,7 @@ describe("ingestEvidence child binding (A05)", () => {
 
     let caught: unknown;
     try {
-      await ingestEvidence(db, { ...evidence(learnerA, crypto.randomUUID(), { planId: planB.planId }), tenantId });
+      await ingestEvidenceAtomically(db, { ...evidence(learnerA, crypto.randomUUID(), { planId: planB.planId }), tenantId });
     } catch (e) {
       caught = e;
     }
@@ -145,7 +147,7 @@ describe("ingestEvidence child binding (A05)", () => {
 
     let caught: unknown;
     try {
-      await ingestEvidence(db, { ...evidence(learnerA, sharedKey), tenantId });
+      await ingestEvidenceAtomically(db, { ...evidence(learnerA, sharedKey), tenantId });
     } catch (e) {
       caught = e;
     }
@@ -171,7 +173,7 @@ describe("ingestEvidence child binding (A05)", () => {
     const planA = await seedActivePlan(db, tenantId, districtId, schoolId, learnerA, actor);
 
     // Own plan id, own event → unlinked (no goals) but persisted for the learner.
-    const res = await ingestEvidence(db, {
+    const res = await ingestEvidenceAtomically(db, {
       ...evidence(learnerA, `own-${crypto.randomUUID()}`, { planId: planA.planId }),
       tenantId,
     });

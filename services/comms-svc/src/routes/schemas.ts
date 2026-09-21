@@ -424,15 +424,45 @@ export const markInAppNotificationsReadSchema = {
 // One member of a thread. `displayName` / `role` are `users.name` / `users.role`
 // resolved inside the thread's tenant (null when the member's user row is
 // outside it); `self` marks the caller. No email or phone is ever part of it.
+// C02: `accessState` / `accessEndedAt` / `accessEndedReason` are the member's
+// FROZEN seat as stored — "ended" once the service recorded that their
+// authority over the thread's learner ended, with the reason it proved
+// (access_revoked | access_expired | access_absent).
 const threadParticipant = {
   type: "object",
-  required: ["id", "displayName", "role", "self"],
+  required: ["id", "displayName", "role", "self", "accessState", "accessEndedAt", "accessEndedReason"],
   additionalProperties: false,
   properties: {
     id: { type: "string" },
     displayName: { type: ["string", "null"] },
     role: { type: ["string", "null"] },
     self: { type: "boolean" },
+    accessState: { type: "string", enum: ["current", "ended"] },
+    accessEndedAt: { type: ["string", "null"] },
+    accessEndedReason: { type: ["string", "null"] },
+  },
+} as const;
+
+// C02 — the CALLER's access to a thread, on every thread-scoped response:
+//   state            current | suspended | ended
+//   reason           null while current; access_suspended while paused;
+//                    access_revoked | access_expired | access_absent once ended
+//   endedAt          when the end was recorded on the caller's seat (ended only)
+//   visibleThrough   the immutable cutoff: nothing created after it is ever
+//                    returned to this caller. Null while current (unbounded)
+//                    or when no trustworthy cutoff exists (then
+//                    `historyWithheld` is true and the messages are empty).
+//   historyWithheld  true when the history is withheld pending reconciliation
+const threadAccess = {
+  type: "object",
+  required: ["state", "reason", "endedAt", "visibleThrough", "historyWithheld"],
+  additionalProperties: false,
+  properties: {
+    state: { type: "string", enum: ["current", "suspended", "ended"] },
+    reason: { type: ["string", "null"] },
+    endedAt: { type: ["string", "null"] },
+    visibleThrough: { type: ["string", "null"] },
+    historyWithheld: { type: "boolean" },
   },
 } as const;
 
@@ -450,17 +480,26 @@ const threadMessage = {
 
 // A refused thread call. The reason is derived from the caller's own
 // membership and relationship rows, never from the request:
-//   not_participant  the caller is not a member of the thread
-//   access_revoked   a member whose relationship with the thread's learner
-//                    was ended by a person (REVOKED / REMOVED / CANCELLED)
-//   access_expired   a member whose relationship with the learner EXPIRED
+//   not_participant           the caller is not a member of the thread
+//   access_revoked            a member whose relationship with the thread's
+//                             learner was ended by a person
+//   access_expired            …ran out
+//   access_absent             …no longer exists at all (C02: an absence is
+//                             reported as an absence, never as a revocation)
+//   access_suspended          …is paused
+//   messaging_not_permitted   a current member whose seat carries no
+//                             messaging action towards the other members
+// Refusals of a member (everything but not_participant) also carry `access`.
 // Reads answer only `not_participant`: an ended relationship keeps the
-// history readable. Thread creation answers `not_authorized_for_learner`,
-// `recipient_not_on_care_team` or `recipient_out_of_tenant` (A03).
+// history readable up to the caller's cutoff. Thread creation answers
+// `not_authorized_for_learner`, `recipient_not_on_care_team`,
+// `messaging_not_permitted`, `recipient_messaging_not_permitted` or
+// `recipient_out_of_tenant` (A03 / C02).
 const threadAccessRefusal = {
   ...errorResponse,
+  properties: { error: { type: "string" }, access: threadAccess },
   description:
-    "Refused: not_participant | access_revoked | access_expired (send only) — see the route notes.",
+    "Refused: not_participant | access_revoked | access_expired | access_absent | access_suspended | messaging_not_permitted — see the route notes.",
 } as const;
 
 export const listThreadsSchema = {
@@ -500,6 +539,7 @@ export const listThreadsSchema = {
                   createdAt: { type: "string", format: "date-time" },
                 },
               },
+              access: threadAccess,
             },
           },
         },
@@ -570,6 +610,7 @@ export const listThreadMessagesSchema = {
         participantUserIds: { type: "array", items: { type: "string" } },
         participants: { type: "array", items: threadParticipant },
         messages: { type: "array", items: threadMessage },
+        access: threadAccess,
       },
     },
     401: errorResponse,
@@ -617,10 +658,11 @@ export const markThreadReadSchema = {
       type: "object",
       required: ["ok"],
       additionalProperties: true,
-      properties: { ok: { type: "boolean" } },
+      properties: { ok: { type: "boolean" }, access: threadAccess },
     },
     401: errorResponse,
     403: threadAccessRefusal,
+    404: errorResponse,
   },
 } as const;
 
@@ -683,6 +725,18 @@ const publicIntakeResponse = {
     },
   },
   400: errorResponse,
+  // C12: same idempotency key, different normalized payload — the original
+  // receipt is returned with the correction path (resubmit with a fresh key).
+  409: {
+    type: "object",
+    required: ["error", "reference", "correction"],
+    additionalProperties: true,
+    properties: {
+      error: { type: "string" },
+      reference: { type: "string" },
+      correction: { type: "string" },
+    },
+  },
   500: errorResponse,
 } as const;
 

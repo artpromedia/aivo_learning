@@ -23,7 +23,24 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
-import { correctAnswerFor, revealFor, type Lesson, type Step } from "@aivo/lesson-shell";
+import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
+import {
+  SCENE_SERVER_HELD_ANSWER_FIELDS,
+  correctAnswerFor,
+  correctSceneResponse,
+  evaluateSceneAnswer,
+  getTemplatesForTutor,
+  projectSceneForClient,
+  revealFor,
+  sceneKeyPaths,
+  type ClientLesson,
+  type ClientStep,
+  type Lesson,
+  type SceneAnswer,
+  type SceneResponse,
+  type SceneSpec,
+  type Step,
+} from "@aivo/lesson-shell";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -49,10 +66,16 @@ interface Family {
   learnerToken: string;
 }
 
-/** Seed a family with an approved brain, completed baseline and a premium plan. */
-async function seedFamily(): Promise<Family> {
+/**
+ * Seed a family with an approved brain, completed baseline and a premium
+ * plan. `mastery`/`theta` steer the adaptation band (default on_grade); the
+ * band decides which authored templates are exact matches for selection.
+ */
+async function seedFamily(opts: { mastery?: number; theta?: number } = {}): Promise<Family> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const mastery = opts.mastery ?? 0.62;
+  const theta = opts.theta ?? 0.1;
 
   const [t] = await db.insert(tenants).values({ name: `keys-${stamp}`, type: "B2C_FAMILY" } as any).returning();
   const [parent] = await db
@@ -71,7 +94,7 @@ async function seedFamily(): Promise<Family> {
   await db.insert(brainStates).values({
     tenantId: t.id,
     learnerId: learner.id,
-    masteryLevels: { math: 0.62 },
+    masteryLevels: { math: mastery },
     functioningLevelProfile: { level: "STANDARD" },
     activeAccommodations: [],
     curriculumAlignment: { grade_band: "3" },
@@ -81,8 +104,8 @@ async function seedFamily(): Promise<Family> {
   await db.insert(learnerProfiles).values({
     learnerId: learner.id,
     tenantId: t.id,
-    thetaPlacement: 0.1,
-    subjectThetas: { math: 0.1 },
+    thetaPlacement: theta,
+    subjectThetas: { math: theta },
   } as any);
   await db.insert(subscriptions).values({
     tenantId: t.id,
@@ -171,17 +194,23 @@ const SERVER_HELD_KEYS = new Set(["correct", "answer", "masteryDelta"]);
 
 /**
  * Every path ("steps[4].choices[1].correct") at which a server-held key
- * appears, ignoring scene blocks (scene.answer is the documented Stage
- * exception; see answer-key.ts).
+ * appears. Scene blocks are NOT exempt (C03): inside a scene the kind-aware
+ * scanner from `@aivo/content-pack/scene-client` names the scoring fields
+ * (`answer.correct` / `answer.target` for count / `answer.tolerance` /
+ * `answer.expected` / `bandActivity.missing`) and leaves the visible
+ * stimulus (options, echo pattern, range target, board) alone.
  */
 function keyLeaks(value: unknown, path = ""): string[] {
-  if (Array.isArray(value)) return value.flatMap((v, i) => keyLeaks(v, `${path}[${i}]`));
-  if (!value || typeof value !== "object") return [];
-  return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) => {
-    if (k === "scene") return [];
-    const here = path ? `${path}.${k}` : k;
-    return SERVER_HELD_KEYS.has(k) ? [here, ...keyLeaks(v, here)] : keyLeaks(v, here);
-  });
+  const stepLevel = (v: unknown, p: string): string[] => {
+    if (Array.isArray(v)) return v.flatMap((x, i) => stepLevel(x, `${p}[${i}]`));
+    if (!v || typeof v !== "object") return [];
+    return Object.entries(v as Record<string, unknown>).flatMap(([k, x]) => {
+      if (k === "scene") return []; // scanned below, kind-aware
+      const here = p ? `${p}.${k}` : k;
+      return SERVER_HELD_KEYS.has(k) ? [here, ...stepLevel(x, here)] : stepLevel(x, here);
+    });
+  };
+  return [...stepLevel(value, path), ...sceneKeyPaths(value, path)];
 }
 
 /** A choice index the stored step marks wrong (the first one). */
@@ -377,4 +406,214 @@ test("a failed Show check reteaches with keyless replacementSteps; the stored co
   const passed = await answer(fam, sessionId, recheck, correctAnswerFor(storedRecheck!) as Record<string, unknown>, "rt-recheck");
   assert.equal(passed.body.result, "correct", JSON.stringify(passed.body));
   assert.equal(passed.body.reveal, null);
+});
+
+// ---------------------------------------------------------------------------
+// C03 — scene-backed steps through the REAL routes, every scored answer kind
+// ---------------------------------------------------------------------------
+
+/**
+ * Selection picks the first exact-band template not among the learner's 3
+ * most recent COMPLETED sessions, so a seeded history steers prepare to the
+ * authored template that carries the scene kind under test — a real prepare,
+ * not an injected lesson.
+ */
+async function seedRecentCompleted(fam: Family, tutor: TutorKey, templateIds: string[]) {
+  const { lessonSessions } = await import("@aivo/db");
+  for (const [i, templateId] of templateIds.entries()) {
+    const completedAt = new Date(Date.now() - (i + 1) * 3600_000);
+    await db.insert(lessonSessions).values({
+      tenantId: fam.tenantId,
+      learnerId: fam.learnerId,
+      tutorSku: TUTOR_KEY_TO_SKU[tutor],
+      subject: "seeded",
+      status: "COMPLETED",
+      contentType: "LESSON",
+      startedAt: new Date(completedAt.getTime() - 600_000),
+      completedAt,
+      durationSeconds: 600,
+      sessionData: { lessonShell: { templateId, lesson: { skillCode: `seed-${templateId}` }, state: {} } },
+    } as any);
+  }
+}
+
+interface SceneRoute {
+  kind: SceneAnswer["kind"];
+  tutor: TutorKey;
+  band?: { mastery: number; theta: number };
+}
+
+/** One authored path per answer kind (see the template inventory in templates/*.ts). */
+const SCENE_ROUTES: SceneRoute[] = [
+  { kind: "choice", tutor: "nova" }, // nova.stage-handoff.v1 (after the three earlier on-grade templates)
+  { kind: "count", tutor: "nova" }, // nova.fractions-number-line.v1 (band interface)
+  { kind: "range", tutor: "nova" }, // nova.right-angles.v1 (band interface)
+  { kind: "values", tutor: "nova", band: { mastery: 0.9, theta: 1.2 } }, // nova.balance-equations.v1 (above_grade)
+  { kind: "placement", tutor: "spark" }, // spark.sink-or-float-lab.v1
+  { kind: "goal", tutor: "pixel" }, // pixel.fix-the-bug-square.v1
+  { kind: "echo", tutor: "cadence" }, // cadence.eight-count-beat.v1
+  { kind: "none", tutor: "muse" }, // muse.morning-picture.v1 (ink, unscored)
+];
+
+/** The authored template for a route and the exact-band templates registered before it. */
+function routeTemplates(route: SceneRoute, band: "on_grade" | "above_grade") {
+  const templates = getTemplatesForTutor(route.tutor).filter((t) => t.difficultyBand === band);
+  const index = templates.findIndex((t) => t.lesson.steps.some((s) => s.scene?.answer.kind === route.kind));
+  assert.ok(index >= 0, `${route.tutor} has an authored ${band} template with a ${route.kind} scene`);
+  assert.ok(index <= 3, `${route.tutor}/${route.kind}: reachable within the 3-session recency window`);
+  return { target: templates[index], skip: templates.slice(0, index).map((t) => t.id) };
+}
+
+async function prepareSceneRoute(route: SceneRoute) {
+  const band = route.band ? "above_grade" : "on_grade";
+  const { target, skip } = routeTemplates(route, band);
+  const fam = await seedFamily(route.band);
+  await seedRecentCompleted(fam, route.tutor, skip);
+  const prep = await prepare(fam, { tutorSlug: route.tutor });
+  assert.equal(prep.body.status, "ready", `${route.tutor}/${route.kind}: ${JSON.stringify(prep.body)}`);
+  const sessionId = prep.body.sessionId as string;
+  const stored = await storedLesson(sessionId);
+  const storedStep = stored.steps.find((s) => s.scene?.answer.kind === route.kind);
+  assert.ok(storedStep?.scene, `${route.tutor}/${route.kind}: prepare served template ${target.id} with the scene step`);
+  const wire = prep.body.lesson as ClientLesson;
+  const wireStep = wire.steps.find((s) => s.id === storedStep.id) as ClientStep;
+  assert.ok(wireStep?.scene, "the scene step is on the wire");
+  return { fam, sessionId, prep, stored, storedStep: storedStep as Step & { scene: SceneSpec }, wire, wireStep };
+}
+
+/** A response a client could only build from the WIRE scene (no key), or from a self-report. */
+function wireGuess(kind: SceneAnswer["kind"], wireScene: ClientStep["scene"]): SceneResponse {
+  switch (kind) {
+    case "choice":
+    case "count":
+    case "values":
+      // The canonical inverse over the projected scene: the key fields are
+      // absent, so the guess carries nothing the server accepts.
+      return correctSceneResponse(wireScene as unknown as SceneSpec);
+    case "goal":
+      return { reachedGoal: true }; // the pre-C03 client self-report
+    case "echo":
+      return { echoed: [...(wireScene!.answer as { pattern: number[] }).pattern].reverse() };
+    case "range":
+      return { value: (wireScene!.answer as { target: number }).target + 1000 };
+    case "placement":
+      return { placements: [] };
+    case "none":
+      return {};
+  }
+}
+
+test("C03: every scene answer kind is served keyless on prepare/GET/resume/list while the stored row keeps the scene rule", { skip: SKIP }, async () => {
+  for (const route of SCENE_ROUTES) {
+    const { fam, sessionId, prep, stored, storedStep, wireStep } = await prepareSceneRoute(route);
+    const label = `${route.tutor}/${route.kind}/${storedStep.id}`;
+
+    // The wire carries no key anywhere — ordinary steps AND scene subtrees.
+    assert.deepEqual(keyLeaks(prep.body.lesson), [], `${label}: prepare wire lesson`);
+    // …and exactly the projection of the stored scene (stimulus intact).
+    assert.deepEqual(wireStep.scene, projectSceneForClient(storedStep.scene), `${label}: wire scene = projection`);
+    for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS[route.kind]) {
+      assert.equal(field in wireStep.scene!.answer, false, `${label}: answer.${field} must not be on the wire`);
+    }
+    // The stored copy still holds the scene rule the answer route grades from.
+    const storedScenePaths = sceneKeyPaths({ steps: [storedStep] });
+    for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS[route.kind]) {
+      assert.ok(storedScenePaths.includes(`steps[0].scene.answer.${field}`), `${label}: stored scene keeps answer.${field}`);
+    }
+    if (storedStep.scene.bandActivity?.kind === "coordplot") assert.ok(storedScenePaths.includes("steps[0].scene.bandActivity.missing"));
+
+    // GET, the session list (learner token), then pause → resume.
+    const got = await getSession(fam, sessionId);
+    assert.equal(got.status, 200);
+    assert.deepEqual(keyLeaks(got.body.lesson), [], `${label}: GET wire lesson`);
+    const list = await listSessions(fam, fam.learnerToken);
+    assert.equal(list.status, 200);
+    const row = list.body.find((r) => r.id === sessionId);
+    assert.ok(row, `${label}: listed`);
+    assert.deepEqual(keyLeaks(row.sessionData), [], `${label}: listed sessionData carries no scene key`);
+    await advanceTo(fam, sessionId, `c03-${route.kind}`, (s) => s.id === storedStep.id);
+    const pause = await app.inject({ method: "POST", url: `/api/learning/lesson-shell/${sessionId}/pause`, headers: { authorization: `Bearer ${fam.parentToken}` }, payload: {} });
+    assert.equal(pause.statusCode, 200);
+    const resumed = await prepare(fam, { tutorSlug: route.tutor, resumeSessionId: sessionId });
+    assert.equal(resumed.body.status, "ready", `${label}: ${JSON.stringify(resumed.body)}`);
+    assert.equal(resumed.body.sessionId, sessionId);
+    assert.deepEqual(keyLeaks(resumed.body.lesson), [], `${label}: resume wire lesson`);
+    assert.deepEqual(keyLeaks(await storedLesson(sessionId)), keyLeaks(stored), `${label}: serving never touches the stored row`);
+  }
+});
+
+test("C03: a wire-derived guess (or a self-reported verdict) never earns credit; the stored key still grades correct after a miss", { skip: SKIP }, async () => {
+  for (const route of SCENE_ROUTES) {
+    const { fam, sessionId, storedStep, wireStep } = await prepareSceneRoute(route);
+    const label = `${route.tutor}/${route.kind}/${storedStep.id}`;
+    await advanceTo(fam, sessionId, `c03g-${route.kind}`, (s) => s.id === storedStep.id);
+    const guess = wireGuess(route.kind, wireStep.scene) as Record<string, unknown>;
+
+    if (route.kind === "none") {
+      const any = await answer(fam, sessionId, storedStep, { sceneResponse: guess }, `c03g-${route.kind}-any`);
+      assert.equal(any.body.result, "accepted", `${label}: unscored scenes accept every response`);
+      assert.equal(any.body.reveal, null);
+      assert.equal(any.body.advance, true);
+      continue;
+    }
+
+    // The guess is what the STORED rule rejects.
+    assert.equal(evaluateSceneAnswer(storedStep.scene, guess), "incorrect", `${label}: the guess is wrong against the stored scene`);
+    const miss = await answer(fam, sessionId, storedStep, { sceneResponse: guess }, `c03g-${route.kind}-miss`);
+    assert.equal(miss.status, 200, `${label}: ${JSON.stringify(miss.body)}`);
+    assert.equal(miss.body.result, "incorrect", `${label}: wire-derived guess → incorrect`);
+    assert.equal(miss.body.masteryDelta, 0);
+    assert.equal(miss.body.advance, false);
+    assert.equal(miss.body.reveal, null, `${label}: wrong #1 reveals nothing`);
+
+    // Assisted attempt: the stored key scores correct at half credit (a
+    // prior miss), and still reveals nothing.
+    const right = await answer(fam, sessionId, storedStep, correctAnswerFor(storedStep) as Record<string, unknown>, `c03g-${route.kind}-right`, 1);
+    assert.equal(right.status, 200, `${label}: ${JSON.stringify(right.body)}`);
+    assert.equal(right.body.result, "correct", `${label}: the stored key grades correct`);
+    assert.ok(right.body.masteryDelta > 0, `${label}: assisted correct still earns (half) credit`);
+    assert.equal(right.body.reveal, null);
+    assert.equal(right.body.advance, true);
+    if (route.kind === "goal") {
+      assert.ok(Array.isArray((correctAnswerFor(storedStep) as { sceneResponse: SceneResponse }).sceneResponse.plan), "the goal key is a raw PLAN, not a self-report");
+    }
+  }
+});
+
+test("C03: two wrong scene attempts reach solve-together; the reveal is revealFor(storedStep) and satisfies the stored rule", { skip: SKIP }, async () => {
+  for (const route of SCENE_ROUTES) {
+    if (route.kind === "none") continue;
+    const { fam, sessionId, storedStep, wireStep } = await prepareSceneRoute(route);
+    const label = `${route.tutor}/${route.kind}/${storedStep.id}`;
+    await advanceTo(fam, sessionId, `c03s-${route.kind}`, (s) => s.id === storedStep.id);
+    const guess = wireGuess(route.kind, wireStep.scene) as Record<string, unknown>;
+
+    // The wire step has nothing honest to reveal; the stored step does.
+    const expected = revealFor(storedStep);
+    assert.ok(expected?.sceneResponse, `${label}: the stored step has a scene reveal`);
+    assert.equal(evaluateSceneAnswer(storedStep.scene, expected!.sceneResponse!), "correct", `${label}: the reveal satisfies the stored rule`);
+    if (route.kind === "choice" || route.kind === "count" || route.kind === "values") {
+      assert.equal(
+        evaluateSceneAnswer(storedStep.scene, revealFor(wireStep as unknown as Step)!.sceneResponse!),
+        "incorrect",
+        `${label}: nothing derivable from the wire step passes`,
+      );
+    }
+
+    const miss1 = await answer(fam, sessionId, storedStep, { sceneResponse: guess }, `c03s-${route.kind}-1`);
+    assert.equal(miss1.body.result, "incorrect", `${label}: ${JSON.stringify(miss1.body)}`);
+    assert.equal(miss1.body.reveal, null);
+    const miss2 = await answer(fam, sessionId, storedStep, { sceneResponse: guess }, `c03s-${route.kind}-2`, 1);
+    assert.equal(miss2.body.result, "support", `${label}: ${JSON.stringify(miss2.body)}`);
+    assert.equal(miss2.body.advance, true);
+    assert.deepEqual(miss2.body.reveal, expected, `${label}: solve-together reveals the stored scene answer, renderer-shaped`);
+    assert.ok(miss2.body.masteryDelta > 0, `${label}: quarter credit`);
+    // Offline retry of the support answer: same verdict, same reveal, no double award.
+    const replay = await answer(fam, sessionId, storedStep, { sceneResponse: guess }, `c03s-${route.kind}-2`, 1);
+    assert.equal(replay.body.result, "support");
+    assert.deepEqual(replay.body.reveal, expected);
+    assert.equal(replay.body.stars, miss2.body.stars);
+    // The reveal never leaks INTO the lesson: a fresh GET is still keyless.
+    assert.deepEqual(keyLeaks((await getSession(fam, sessionId)).body.lesson), [], `${label}: GET after support`);
+  }
 });

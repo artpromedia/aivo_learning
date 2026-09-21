@@ -493,7 +493,7 @@ export const createIepObservationSchema = {
       sourceEventId: { type: "string", minLength: 1 },
     },
   },
-  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 409: errorResponse, 422: errorResponse },
 } as const;
 
 export const listIepGoalObservationsSchema = {
@@ -1145,15 +1145,41 @@ const consentBoundChange = {
 } as const;
 
 /**
+ * `binding` on a consent READ (C07 — routes/consents.ts `attachBoundChanges`
+ * via `lib/consent-binding.ts#describeConsentBinding`): the server's verdict
+ * on the stored plan/version reference. `null` when the consent carries no
+ * plan, and ALSO `null` when the stored reference does not resolve inside
+ * the consent's own tenant + learner (+ plan) — nothing about a foreign
+ * record travels. `state` is `waiting` (bound version current, decision or
+ * its effect outstanding), `stale` (the plan moved past the bound version;
+ * a grant is refused with `CONSENT_BINDING_STALE`) or `null` (nothing
+ * outstanding). Declared field by field: the family surface renders these
+ * and nothing else.
+ */
+const consentBinding = {
+  type: ["object", "null"],
+  required: ["planId", "versionId", "versionNumber", "activeVersionId", "activeVersionNumber", "state"],
+  additionalProperties: false,
+  properties: {
+    planId: uuidString,
+    versionId: { type: ["string", "null"] },
+    versionNumber: { type: ["integer", "null"] },
+    activeVersionId: { type: ["string", "null"] },
+    activeVersionNumber: { type: ["integer", "null"] },
+    state: { type: ["string", "null"], enum: ["waiting", "stale", null] },
+  },
+} as const;
+
+/**
  * A `sped_consents` row (passthrough, like every row-shaped response here)
- * plus the declared `boundChange` — the one response shape of the list, the
- * single read, the decision and the revoke, so a decided row carries exactly
- * what the listed row did.
+ * plus the declared `boundChange` and `binding` — the one response shape of
+ * the request (201), the list, the single read, the decision and the revoke,
+ * so a decided row carries exactly what the listed row did.
  */
 const consentRecord = {
   type: "object",
   additionalProperties: true,
-  properties: { boundChange: consentBoundChange },
+  properties: { boundChange: consentBoundChange, binding: consentBinding },
 } as const;
 
 export const listIepLearnerConsentsSchema = {

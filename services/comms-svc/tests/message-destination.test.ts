@@ -53,7 +53,7 @@ async function seed(): Promise<Harness> {
   const { provisionTestDatabase } = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
   const { registerMessageRoutes } = await import("../src/routes/messages.js");
-  const { tenants, users, learners, messageThreads, messageThreadParticipants } =
+  const { tenants, users, learners, learnerCaregivers, messageThreads, messageThreadParticipants } =
     await import("@aivo/db");
   const { randomUUID } = await import("node:crypto");
 
@@ -72,11 +72,24 @@ async function seed(): Promise<Harness> {
     { id: parentId, tenantId, email: `p-${parentId.slice(0, 8)}@example.test`, name: "P. Parent", role: "PARENT" },
   ]);
 
+  // C02: a seat is only authority while the caregiver's relationship with
+  // the learner is CURRENT, so the fixture gives the caregiver the ACCEPTED
+  // caregiver link every real multi-learner caregiver holds. The GL-F07
+  // property under test — destination, not membership — is unchanged.
   const mkLearner = async (name: string) => {
     const learnerId = randomUUID();
     const learnerUserId = randomUUID();
     await db.insert(users).values({ id: learnerUserId, tenantId, email: null, name, role: "LEARNER" });
     await db.insert(learners).values({ id: learnerId, tenantId, userId: learnerUserId, name, parentId });
+    await db.insert(learnerCaregivers).values({
+      tenantId,
+      learnerId,
+      caregiverEmail: `cg-${caregiverId.slice(0, 8)}@example.test`,
+      caregiverUserId: caregiverId,
+      invitedBy: parentId,
+      status: "ACCEPTED",
+      acceptedAt: new Date(),
+    } as any);
     return learnerId;
   };
   const learnerA = await mkLearner("A. Learner");

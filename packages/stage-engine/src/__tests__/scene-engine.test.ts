@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { getSeedScene, validateSceneSpec, type SceneSpec } from "@aivo/content-pack";
+import { evaluateSceneAnswer, getSeedScene, projectSceneForClient, validateSceneSpec, type SceneSpec } from "@aivo/content-pack";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
-  checkAnswer,
+  applyVerdict,
   helpRung,
+  markUnverified,
+  resumeWorking,
+  snapshotAnswer,
   initScene,
   itemAriaLabel,
   padInput,
@@ -132,48 +137,111 @@ describe("scene engine — place / tap-tap", () => {
   });
 });
 
-describe("scene engine — check / feedback", () => {
-  it("correct choice answer celebrates with the scene win copy", () => {
-    let state = working();
-    state = padInput(padInput(state, "5"), "x"); // "x" ignored
-    const outcome = checkAnswer(state);
+describe("scene engine — snapshot → server verdict (never a local grade)", () => {
+  it("a typed answer snapshots the raw entry + placements and moves to awaiting; the engine decides nothing", () => {
+    let state = working(projectSceneForClient(HERO));
+    state = padInput(padInput(state, "4"), "x"); // "x" ignored
+    const outcome = snapshotAnswer(state);
+    expect(outcome.kind).toBe("submit");
+    if (outcome.kind !== "submit") return;
+    // The WRONG entry is submitted as-is: the server, not the engine, judges it.
+    expect(outcome.response).toEqual({ value: 4, placements: [-1, -1, -1, -1, -1] });
+    expect(outcome.state.phase).toBe("awaiting");
+    expect(outcome.state.verdict).toBeNull();
+    expect(outcome.state.entry).toBe("4");
+    // Only the server (stored spec) can say it is wrong.
+    expect(evaluateSceneAnswer(HERO, outcome.response)).toBe("incorrect");
+  });
+
+  it("applyVerdict(correct) celebrates with the scene win copy", () => {
+    let state = working(projectSceneForClient(HERO));
+    state = padInput(state, "5");
+    const snap = snapshotAnswer(state);
+    if (snap.kind !== "submit") throw new Error("expected a submit");
+    const outcome = applyVerdict(snap.state, "correct");
     expect(outcome.verdict).toBe("correct");
     expect(outcome.state.phase).toBe("celebration");
     expect(outcome.coach).toBe(HERO.win);
+    expect(outcome.state.unverified).toBeNull();
   });
 
-  it("incorrect keeps the work on the board: dim + scaffold + preserved entry", () => {
-    let state = working();
+  it("applyVerdict(support) is the solve-together landing: celebration, credited as the server said", () => {
+    const snap = snapshotAnswer(padInput(working(projectSceneForClient(HERO)), "4"));
+    if (snap.kind !== "submit") throw new Error("expected a submit");
+    const outcome = applyVerdict(snap.state, "support");
+    expect(outcome.state.phase).toBe("celebration");
+    expect(outcome.state.verdict).toBe("support");
+  });
+
+  it("applyVerdict(incorrect) keeps the work on the board: dim + scaffold + preserved entry, back to working", () => {
+    let state = working(projectSceneForClient(HERO));
     const placed = placeItem(state, state.items[0].id, 0);
     if (placed.ok) state = placed.state;
     state = padInput(state, "4");
-    const outcome = checkAnswer(state);
+    const snap = snapshotAnswer(state);
+    if (snap.kind !== "submit") throw new Error("expected a submit");
+    const outcome = applyVerdict(snap.state, "incorrect");
     expect(outcome.verdict).toBe("incorrect");
     expect(outcome.state.soft).toBe(true);
     expect(outcome.state.scaffoldOn).toBe(true);
     expect(outcome.state.entry).toBe("4"); // answer preserved
     expect(outcome.state.items[0].zone).toBe(0); // placement preserved
-    expect(outcome.state.phase).toBe("working");
+    expect(outcome.state.phase).toBe("working"); // retry is open
     expect(outcome.coach).toBe(HERO.nudge); // wrong #1 → nudge
-    const second = checkAnswer(padInput(padInput(outcome.state, "del"), "6"));
+    const again = snapshotAnswer(padInput(padInput(outcome.state, "del"), "6"));
+    if (again.kind !== "submit") throw new Error("expected a submit");
+    const second = applyVerdict(again.state, "incorrect");
     expect(second.coach).toContain("count on: four… five"); // wrong #2 → strategy
+    expect(second.state.attempts).toBe(2);
   });
 
-  it("empty entry asks for input instead of judging", () => {
-    const outcome = checkAnswer(working());
-    expect(outcome.verdict).toBe("needs_input");
-    expect(outcome.coach).toContain("number pad");
+  it("empty entry asks for input instead of submitting", () => {
+    const outcome = snapshotAnswer(working(projectSceneForClient(HERO)));
+    expect(outcome.kind).toBe("needs_input");
+    if (outcome.kind === "needs_input") expect(outcome.coach).toContain("number pad");
   });
 
-  it("placement scenes complete from placements alone", () => {
-    let state = working(binScene());
+  it("a scene in awaiting cannot be re-snapshotted or edited until a verdict lands", () => {
+    const snap = snapshotAnswer(padInput(working(projectSceneForClient(HERO)), "5"));
+    if (snap.kind !== "submit") throw new Error("expected a submit");
+    expect(snapshotAnswer(snap.state).kind).toBe("needs_input");
+    expect(padInput(snap.state, "6").entry).toBe("5");
+    expect(placeItem(snap.state, snap.state.items[0].id, 0).ok).toBe(false);
+  });
+
+  it("an unverified submission stays awaiting with the snapshot kept, never celebrates, and can resume", () => {
+    const snap = snapshotAnswer(padInput(working(projectSceneForClient(HERO)), "5"));
+    if (snap.kind !== "submit") throw new Error("expected a submit");
+    const pending = markUnverified(snap.state, snap.response, "Saved on this device.");
+    expect(pending.phase).toBe("awaiting");
+    expect(pending.unverified).toEqual(snap.response);
+    expect(pending.verdict).toBeNull();
+    expect(pending.coach).toBe("Saved on this device.");
+    const resumed = resumeWorking(pending);
+    expect(resumed.phase).toBe("working");
+    expect(resumed.unverified).toBeNull();
+    expect(resumed.entry).toBe("5"); // work stays
+  });
+
+  it("placement scenes snapshot from placements alone", () => {
+    let state = working(projectSceneForClient(binScene()));
     const targets = [0, 1, 0, 1];
     state.items.forEach((item, i) => {
       const result = placeItem(state, item.id, targets[i]);
       if (result.ok) state = result.state;
     });
-    const outcome = checkAnswer(state);
-    expect(outcome.verdict).toBe("correct");
+    const outcome = snapshotAnswer(state);
+    expect(outcome.kind).toBe("submit");
+    if (outcome.kind === "submit") {
+      expect(outcome.response).toEqual({ placements: [0, 1, 0, 1] });
+      expect(evaluateSceneAnswer(binScene(), outcome.response)).toBe("correct");
+    }
+  });
+
+  it("the engine source never imports the scene evaluator (it grades nothing)", () => {
+    const source = readFileSync(fileURLToPath(new URL("../scene-engine.ts", import.meta.url)), "utf8");
+    expect(source).not.toContain("evaluateSceneAnswer");
+    expect(source).not.toContain("isPlacementComplete");
   });
 });
 

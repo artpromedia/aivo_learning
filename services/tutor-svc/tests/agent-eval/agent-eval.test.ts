@@ -26,6 +26,9 @@ import {
   type AgentSessionState,
   type AiTurnResult,
 } from "../../src/agent/orchestrator.js";
+// C05: unit harnesses keep their plain three-method fakes; the in-memory
+// decision-record adapter supplies the claim / finalize / effect ledger.
+import { memoryDecisionStore } from "../../src/agent/decision-store.js";
 import { EVAL_SCENARIOS } from "./corpus.js";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 
@@ -63,7 +66,7 @@ function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
     completedAt: null,
   };
   const orchestrator = new AgentOrchestrator({
-    store: {
+    store: memoryDecisionStore({
       async loadSession() {
         return { ...row, agentState: structuredClone(agentState) };
       },
@@ -71,7 +74,7 @@ function makeRunner(tutorKey: string, level: TutorFunctioningLevel) {
         agentState = structuredClone(state);
       },
       async insertTrace() {},
-    },
+    }),
     callAiTurn: async (payload) => {
       // OFFLINE by design: the guard suite never touches a network or a
       // model. The scripted proposal IS the point — the corpus proves the

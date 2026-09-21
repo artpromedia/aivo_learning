@@ -77,9 +77,11 @@ export default async function SafetyNoticePage({ params }: Params) {
   const channelLabel = (channel: string) =>
     channel === "email" ? t("channel.email") : channel === "push" ? t("channel.push") : channel === "sms" ? t("channel.sms") : channel;
   // Each line is the caller's own safety_notifications.status, nothing more:
-  // queued/sent → still on its way; accepted → the provider took it;
+  // queued/claimed → still on its way; accepted → the provider took it;
   // delivered → the provider confirmed it; failed → it did not arrive;
-  // acknowledged → they already confirmed on this page.
+  // suppressed → cancelled before send, so it did not and will not arrive
+  // (same line as failed: this page is the notification); acknowledged →
+  // they already confirmed on this page.
   const stateLine = (d: NoticeDelivery) => {
     const channel = channelLabel(d.channel);
     switch (d.status) {
@@ -89,6 +91,7 @@ export default async function SafetyNoticePage({ params }: Params) {
       case "sent":
         return t("stateAccepted", { channel });
       case "failed":
+      case "suppressed":
         return t("stateFailed", { channel });
       case "acknowledged":
         return t("stateAcknowledged", { channel });

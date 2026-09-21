@@ -42,6 +42,7 @@ import {
   type AuthUser,
 } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { ACCOMMODATION_REQUESTS_READ } from "../lib/learner-read-access.js";
 import {
   accommodationChangeRequestSchema,
   cancelAccommodationChangeRequestByIdSchema,
@@ -145,7 +146,9 @@ function isSettingsField(field: string): field is keyof typeof SETTINGS_KEY_BY_R
  * token resolves to.
  */
 async function canReadRequests(db: any, claims: AuthUser, learnerId: string): Promise<boolean> {
-  if (await verifyLearnerAccess(db, claims, learnerId)) return true;
+  // C01: accommodation requests are support metadata — clinical-category
+  // grants, teacher links, caseloads, owner/self. Not an ordinary academic read.
+  if (await verifyLearnerAccess(db, claims, learnerId, ACCOMMODATION_REQUESTS_READ)) return true;
   if (claims.role !== "LEARNER") return false;
   const self = await resolveLearnerRowId(db, claims);
   return !!self && self === learnerId;

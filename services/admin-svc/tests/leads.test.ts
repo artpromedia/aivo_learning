@@ -155,3 +155,198 @@ test("lead read/patch reject non-sales/non-admin with 403", async () => {
     await app.close();
   }
 });
+
+// ── C12: enquiry receipts → sales queue (pure parts; the journey is lead-intake-queue.test.ts) ──
+
+test("parseLeadListQuery: C12 type / owner / handoff / reference filters are whitelisted and optional", async () => {
+  const { parseLeadListQuery } = await import("../src/routes/leads.js");
+  // Absent filters add no keys (the Sprint 11 shape above stays byte-identical).
+  assert.deepEqual(Object.keys(parseLeadListQuery({})), ["page", "pageSize", "status", "search"]);
+  const q = parseLeadListQuery({ type: "partner", owner: " me ", handoff: "dead_letter", reference: "aivo-1a2b3c4d" });
+  assert.equal(q.type, "partner");
+  assert.equal(q.owner, "me");
+  assert.equal(q.handoff, "dead_letter");
+  assert.equal(q.reference, "AIVO-1A2B3C4D");
+  // Unknown values are dropped rather than passed into SQL.
+  const junk = parseLeadListQuery({ type: "learner", handoff: "exploded", reference: "AIVO-XYZ" });
+  assert.equal(junk.type, undefined);
+  assert.equal(junk.handoff, undefined);
+  assert.equal(junk.reference, undefined);
+});
+
+test("LEAD_TYPES: discovery and partner are explicit classifications", async () => {
+  const { LEAD_TYPES } = await import("../src/routes/leads.js");
+  assert.ok(LEAD_TYPES.includes("discovery"));
+  assert.ok(LEAD_TYPES.includes("partner"));
+});
+
+const crmLead = {
+  id: "c12c0000-0000-4000-8000-000000000001",
+  type: "discovery",
+  name: "Ada",
+  email: "ada@example.com",
+  company: "Lincoln USD",
+  role: "district",
+  message: null,
+  source: "discovery_page",
+  status: "new",
+  utmSource: null,
+  utmMedium: null,
+  utmCampaign: null,
+  couponCode: null,
+  createdAt: new Date().toISOString(),
+};
+const quietLog = { info() {}, warn() {}, error() {}, debug() {} } as any;
+
+test("deliverLeadToCrmDetailed classifies outcomes: skipped / delivered / retryable / dead-letter, with idempotency headers", async () => {
+  const { deliverLeadToCrmDetailed, signCrmPayload } = await import("../src/lib/crm-webhook.js");
+  const saved = { url: process.env.CRM_WEBHOOK_URL, secret: process.env.CRM_WEBHOOK_SECRET };
+  try {
+    delete process.env.CRM_WEBHOOK_URL;
+    assert.deepEqual(await deliverLeadToCrmDetailed(crmLead, quietLog), { outcome: "skipped", reason: "crm_not_configured" });
+    process.env.CRM_WEBHOOK_URL = "https://crm.example.test/hook";
+    delete process.env.CRM_WEBHOOK_SECRET;
+    assert.deepEqual(await deliverLeadToCrmDetailed(crmLead, quietLog), { outcome: "skipped", reason: "crm_secret_missing" });
+    process.env.CRM_WEBHOOK_SECRET = "s3cret";
+
+    const seen: Array<{ status: number; init: RequestInit }> = [];
+    const fetchFor = (status: number | Error) =>
+      (async (_u: unknown, init?: RequestInit) => {
+        if (status instanceof Error) throw status;
+        seen.push({ status, init: init! });
+        return new Response("{}", { status });
+      }) as unknown as typeof fetch;
+
+    const ok = await deliverLeadToCrmDetailed(crmLead, quietLog, { fetchImpl: fetchFor(202) });
+    assert.deepEqual(ok, { outcome: "delivered", status: 202 });
+    const headers = seen[0]!.init.headers as Record<string, string>;
+    assert.equal(headers["idempotency-key"], crmLead.id);
+    assert.equal(headers["x-aivo-delivery-key"], crmLead.id);
+    assert.equal(headers["x-aivo-signature"], signCrmPayload(String(seen[0]!.init.body), "s3cret"));
+    assert.ok(seen[0]!.init.signal instanceof AbortSignal, "bounded upstream wait");
+
+    assert.deepEqual(await deliverLeadToCrmDetailed(crmLead, quietLog, { fetchImpl: fetchFor(429) }), {
+      outcome: "failed", error: "crm responded 429", retryable: true, status: 429,
+    });
+    assert.deepEqual(await deliverLeadToCrmDetailed(crmLead, quietLog, { fetchImpl: fetchFor(503) }), {
+      outcome: "failed", error: "crm responded 503", retryable: true, status: 503,
+    });
+    assert.deepEqual(await deliverLeadToCrmDetailed(crmLead, quietLog, { fetchImpl: fetchFor(400) }), {
+      outcome: "failed", error: "crm responded 400", retryable: false, status: 400,
+    });
+    const outage = await deliverLeadToCrmDetailed(crmLead, quietLog, { fetchImpl: fetchFor(new TypeError("fetch failed")) });
+    assert.equal(outage.outcome, "failed");
+    assert.equal((outage as { retryable: boolean }).retryable, true);
+
+    // A hung CRM ends in a retryable failure, not a hung worker. (AbortSignal.timeout
+    // uses an unref'd timer, so a ref'd keep-alive stops the runner exiting first.)
+    const keepAlive = setTimeout(() => {}, 5_000);
+    try {
+      const hung = (async (_u: unknown, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason));
+        })) as unknown as typeof fetch;
+      const timedOut = await deliverLeadToCrmDetailed(crmLead, quietLog, { fetchImpl: hung, timeoutMs: 20 });
+      assert.equal(timedOut.outcome, "failed");
+      assert.equal((timedOut as { retryable: boolean }).retryable, true);
+      assert.match((timedOut as { error: string }).error, /TimeoutError|timeout/i);
+    } finally {
+      clearTimeout(keepAlive);
+    }
+  } finally {
+    process.env.CRM_WEBHOOK_URL = saved.url;
+    process.env.CRM_WEBHOOK_SECRET = saved.secret;
+    if (saved.url === undefined) delete process.env.CRM_WEBHOOK_URL;
+    if (saved.secret === undefined) delete process.env.CRM_WEBHOOK_SECRET;
+  }
+});
+
+test("outbox deliverer routes lead.handoff.requested and dead-letters a handoff whose lead is gone", async () => {
+  const { createAdminOutboxDeliver } = await import("../src/lib/operations.js");
+  const { LEAD_HANDOFF_EVENT_TYPE } = await import("@aivo/db");
+  const emptyDb = { select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }) };
+  const deliver = createAdminOutboxDeliver(emptyDb, { warn() {} });
+  const res = await deliver({
+    id: "ob-1",
+    tenantId: null,
+    learnerId: null,
+    eventType: LEAD_HANDOFF_EVENT_TYPE,
+    payload: { leadId: "c12c0000-0000-4000-8000-000000000009" },
+    audience: "crm",
+    targetPath: null,
+    correlationId: null,
+    causationId: null,
+    idempotencyKey: "lead.handoff:c12c0000-0000-4000-8000-000000000009",
+    attempts: 0,
+  });
+  assert.deepEqual(res, { ok: false, error: "lead c12c0000-0000-4000-8000-000000000009 not found", retryable: false });
+  const noLead = await deliver({
+    id: "ob-2", tenantId: null, learnerId: null, eventType: LEAD_HANDOFF_EVENT_TYPE, payload: {},
+    audience: "crm", targetPath: null, correlationId: null, causationId: null, idempotencyKey: "lead.handoff:", attempts: 0,
+  });
+  assert.equal(noLead.ok, false);
+  assert.equal((noLead as { retryable: boolean }).retryable, false);
+});
+
+test("lead handoff handler: a throw is recorded on the lead as failed / dead_letter before the drain marks the row", async () => {
+  const { deliverLeadHandoff } = await import("../src/lib/lead-handoff.js");
+  const { LEAD_HANDOFF_MAX_ATTEMPTS } = await import("@aivo/db");
+  const leadRow = { id: "c12c0000-0000-4000-8000-00000000000a", type: "discovery", name: "T", email: "t@x.test", status: "new", handoffStatus: "pending", createdAt: new Date() };
+  const writes: Array<Record<string, unknown>> = [];
+  let failWrite = false;
+  const fakeDb = {
+    select: () => ({ from: () => ({ where: () => ({ limit: async () => [leadRow] }) }) }),
+    update: () => ({
+      set: (values: Record<string, unknown>) => ({
+        where: async () => {
+          if (failWrite) throw new Error("db gone");
+          writes.push(values);
+        },
+      }),
+    }),
+  };
+  const warned: string[] = [];
+  const log = { info() {}, warn(_o: object, m?: string) { warned.push(String(m)); }, error() {}, debug() {} } as never;
+  const row = (attempts: number) => ({
+    id: "ob-3", tenantId: null, learnerId: null, eventType: "lead.handoff.requested", payload: { leadId: leadRow.id },
+    audience: "crm", targetPath: null, correlationId: null, causationId: null, idempotencyKey: `lead.handoff:${leadRow.id}`, attempts,
+  });
+  const boom = async () => { throw new Error("adapter exploded"); };
+
+  const first = await deliverLeadHandoff(fakeDb, row(0), log, { deliver: boom as never });
+  assert.deepEqual(first, { ok: false, error: "adapter exploded", retryable: true }, "same shape the drain derives from a throw");
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0]!.handoffStatus, "failed");
+  assert.equal(writes[0]!.handoffLastError, "adapter exploded");
+
+  const last = await deliverLeadHandoff(fakeDb, row(LEAD_HANDOFF_MAX_ATTEMPTS - 1), log, { deliver: boom as never });
+  assert.equal(last.ok, false);
+  assert.equal(writes[1]!.handoffStatus, "dead_letter", "exhaustion mirrors the drain's rule on the same attempt");
+
+  // Even the mirror write failing never turns into a lost failure: the drain still marks the row.
+  failWrite = true;
+  const unrecorded = await deliverLeadHandoff(fakeDb, row(1), log, { deliver: boom as never });
+  assert.deepEqual(unrecorded, { ok: false, error: "adapter exploded", retryable: true });
+  assert.ok(warned.some((m) => /mirror could not be written/.test(m)), warned.join(" | "));
+});
+
+test("C12 route guards: owner / handoff retry / handoff summary reject non-sales roles and missing tokens", async () => {
+  const { app, parentToken } = await bootstrap();
+  try {
+    const cases: Array<["GET" | "PATCH" | "POST", string]> = [
+      ["PATCH", "/api/admin-svc/leads/abc/owner"],
+      ["POST", "/api/admin-svc/leads/abc/handoff/retry"],
+      ["GET", "/api/admin-svc/leads/handoff/summary"],
+    ];
+    for (const [method, url] of cases) {
+      assert.equal((await app.inject({ method, url, payload: method === "GET" ? undefined : { ownerId: "me" } })).statusCode, 401, `${method} ${url}`);
+      assert.equal(
+        (await app.inject({ method, url, headers: { authorization: `Bearer ${parentToken}` }, payload: method === "GET" ? undefined : { ownerId: "me" } })).statusCode,
+        403,
+        `${method} ${url}`,
+      );
+    }
+  } finally {
+    await app.close();
+  }
+});

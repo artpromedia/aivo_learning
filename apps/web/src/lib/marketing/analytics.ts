@@ -1,72 +1,47 @@
 /**
  * Marketing funnel analytics.
  *
- * Three rules, enforced by types where possible and by review where not:
- *  1. No PII in any property. The payload types below admit only enums,
- *     booleans, small integers and opaque ids — no free-text, no email, no
- *     learner name, no learner id.
+ * Three rules, enforced at runtime by the shared schema and by review:
+ *  1. No PII in any property. Every event is validated against the closed
+ *     runtime schema in ./event-schema.ts (enums, bounded integers, catalogued
+ *     attribution ids — no free text, no email, no learner name, no learner
+ *     id). The `MarketingEvent` type callers see is DERIVED from that schema.
  *  2. Nothing is sent before the visitor opts in. Events raised earlier are
  *     buffered in memory and flushed on opt-in, or dropped on essential-only.
  *  3. Learner-level identifiers never leave the app host. Marketing sees
- *     campaign/partner attribution only, as opaque strings.
+ *     campaign/partner attribution only, as catalogued opaque ids.
  *
- * Event list of record: docs/design/marketing-gtm-aligned-v2.md §12.
+ * Event list of record: ./event-schema.ts (`MARKETING_EVENTS`); operational
+ * notes: docs/privacy/marketing-analytics-collector.md.
  */
+import {
+  type CampaignId,
+  type CollectedMarketingEvent,
+  type MarketingEvent,
+  type PartnerId,
+  MAX_VALUE_LEN,
+  isRecognizedCampaign,
+  isRecognizedPartner,
+  validateMarketingEvent,
+} from "./event-schema";
 
-export type AudiencePath = "family" | "institution" | "partner";
-export type PlanSlug = "free" | "pro" | "premium" | "enterprise";
-export type PilotType = "readiness" | "outcomes" | "undecided";
-export type ReturnCohort = "a" | "b" | "c" | "d" | "e" | "f";
-/** Where a store action was activated. Closed set — never a free-form route. */
-export type AppDownloadSurface = "homepage_final_cta" | "marketing_footer" | "mobile_nav" | "auth";
+export type {
+  AppDownloadSurface,
+  AudiencePath,
+  CollectedMarketingEvent,
+  MarketingEvent,
+  MarketingRouteId,
+  PilotType,
+  PlanSlug,
+  ReturnCohort,
+  SignupPlacement,
+} from "./event-schema";
 
-/** Opaque attribution ids. Set from URL params, never parsed for meaning here. */
+/** Catalogued attribution ids. Set from URL params through `setAttribution`, which drops anything unrecognised. */
 export interface Attribution {
-  campaign?: string;
-  partner?: string;
+  campaign?: CampaignId;
+  partner?: PartnerId;
 }
-
-export type MarketingEvent =
-  // Acquisition
-  | { name: "landing_page_viewed"; route: string }
-  | { name: "audience_selected"; path: AudiencePath }
-  | { name: "campaign_source"; campaign: string }
-  | { name: "partner_referral_source"; partner: string }
-  | { name: "product_tour_opened" }
-  | { name: "tour_step_viewed"; step: number }
-  | { name: "pricing_viewed"; surface: "family" | "institutional" | "hub" }
-  | { name: "plan_selected"; plan: PlanSlug }
-  | { name: "institutional_pilot_viewed" }
-  | { name: "partner_page_viewed"; route: string }
-  // Family conversion
-  | { name: "family_signup_started"; from: string }
-  | { name: "signup_handoff_completed" }
-  | { name: "account_verified" }
-  | { name: "learner_setup_started" }
-  | { name: "baseline_completed" }
-  | { name: "first_recommendation_viewed" }
-  | { name: "first_tutor_session_completed" }
-  | { name: "third_tutor_session_completed" }
-  | { name: "first_parent_progress_summary_viewed" }
-  | { name: "annual_plan_selected"; plan: PlanSlug }
-  | { name: "referral_shared"; channel: "link" | "email" | "native_share" }
-  | { name: "referral_converted" }
-  // Institutional conversion
-  | { name: "institutional_form_started" }
-  | { name: "form_step_completed"; step: 1 | 2 }
-  | { name: "form_submitted"; pilot: PilotType }
-  | { name: "discovery_scheduled" }
-  | { name: "pilot_type_selected"; pilot: PilotType }
-  | { name: "trust_document_requested"; document: "dpa" | "security" | "subprocessors" | "accessibility" }
-  // Service recovery
-  | { name: "recovery_page_viewed"; cohort?: ReturnCohort }
-  | { name: "access_recovery_started" }
-  | { name: "access_recovered" }
-  | { name: "recovery_failed" }
-  | { name: "trial_extension_confirmed"; days: number }
-  // Mobile app discovery. `locale` is the UI locale code, never a user
-  // attribute; the store URL itself is deliberately NOT a property.
-  | { name: "app_download_click"; store: "apple" | "google"; surface: AppDownloadSurface; locale: string };
 
 export type ConsentState = "unknown" | "essential" | "analytics";
 
@@ -93,50 +68,42 @@ function readConsent(): ConsentState {
   return memConsent;
 }
 
-/**
- * Keys that must never reach a marketing/analytics payload, even if a future
- * event field or a caller mistake introduces one. This is defense in depth:
- * the MarketingEvent union already admits only enums/ids at compile time, and
- * this denylist plus the primitive/length rules below stop a leak at runtime.
- * "Pseudonymous is not anonymous" — learner ids are as forbidden as names.
- */
-const SENSITIVE_KEY_RE =
-  /learner|child|student|answer|response|profile|report|email|first[_-]?name|last[_-]?name|full[_-]?name|diagnos|clinical|iep|document|upload|transcript|token|password|ssn/i;
-const MAX_VALUE_LEN = 200;
-
 let missingCollectorReported = false;
 
 /**
- * Reduce a raw payload to marketing-safe fields, or return null to DROP it.
- * Rules: primitive values only; no sensitive keys; strings are stripped of
- * any query/fragment (no URL query-string leakage) and length-bounded.
+ * Pre-normalise a string a caller handed us: strip any query/fragment (so a
+ * route or attribution string can never carry query data, even if a caller
+ * passed a raw location) and bound the length. The schema then decides
+ * whether the remaining value is one of the enumerated facts.
  */
-function sanitizeForMarketing(payload: Record<string, unknown>): Record<string, unknown> | null {
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(payload)) {
+function normalizeString(value: string): string {
+  return value.split(/[?#]/)[0].slice(0, MAX_VALUE_LEN);
+}
+
+/**
+ * Build the wire payload and validate it against the SAME runtime schema the
+ * collector enforces. Returns null to DROP the event: an event that the
+ * server would reject is never put on the network.
+ */
+function toWirePayload(event: MarketingEvent, attribution: Attribution): CollectedMarketingEvent | null {
+  const candidate: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries({ ...event, ...attribution, ts: Date.now() })) {
     if (value === undefined || value === null) continue;
-    if (SENSITIVE_KEY_RE.test(key)) return null; // fail closed: drop the whole event
-    if (typeof value === "object" || typeof value === "function") continue; // skip malformed field, keep the event
-    if (typeof value === "string") {
-      // Strip query/fragment so a route/attribution string can never carry
-      // unbounded query data, then bound the length.
-      const clean = value.split(/[?#]/)[0].slice(0, MAX_VALUE_LEN);
-      out[key] = clean;
-    } else {
-      out[key] = value; // number | boolean
-    }
+    candidate[key] = typeof value === "string" ? normalizeString(value) : value;
   }
-  return out;
+  const result = validateMarketingEvent(candidate);
+  return result.ok ? result.event : null;
 }
 
 function send(event: MarketingEvent, attribution: Attribution): void {
   // Wire to the platform analytics client. Kept behind one function so the
   // no-PII and consent guarantees hold at a single choke point.
-  const safe = sanitizeForMarketing({ ...event, ...attribution, ts: Date.now() });
+  const safe = toWirePayload(event, attribution);
   if (safe === null) {
-    // A payload that would have leaked sensitive data is dropped, never sent.
+    // A payload the shared schema rejects is dropped, never sent. Only the
+    // constant outcome is reported — never the payload.
     if (process.env.NODE_ENV !== "production") {
-      console.error("[marketing:analytics] dropped a payload that failed the safety guard", event.name);
+      console.error("[marketing:analytics] dropped a payload that failed the shared event schema");
     }
     return;
   }
@@ -157,9 +124,20 @@ function send(event: MarketingEvent, attribution: Attribution): void {
 
 let attribution: Attribution = {};
 
-/** Called once from the client shell with URL-derived attribution. */
-export function setAttribution(next: Attribution): void {
-  attribution = { ...attribution, ...next };
+/**
+ * Called once from the client shell with URL-derived attribution. Only
+ * CATALOGUED ids are kept (after query/fragment stripping); anything else —
+ * free text, a well-formed but unrecognised token, a non-string — is dropped
+ * here, so it never reaches the buffer, the network or the server.
+ */
+export function setAttribution(next: { campaign?: unknown; partner?: unknown }): void {
+  const campaign = typeof next.campaign === "string" ? normalizeString(next.campaign) : undefined;
+  const partner = typeof next.partner === "string" ? normalizeString(next.partner) : undefined;
+  attribution = {
+    ...attribution,
+    ...(isRecognizedCampaign(campaign) ? { campaign } : {}),
+    ...(isRecognizedPartner(partner) ? { partner } : {}),
+  };
 }
 
 /** The first-party collector endpoint the initializer wires `track` to. */

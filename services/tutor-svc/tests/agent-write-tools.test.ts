@@ -50,6 +50,8 @@ const CTX: WriteToolContext = {
   learnerId: "lrn-1",
   tutorKey: "nova",
   observation: OBSERVATION,
+  // C05: the server-issued identity the orchestrator binds to this call.
+  effectKey: "e".repeat(64),
 };
 
 function makeDeps(overrides: Partial<WriteToolDeps> = {}) {
@@ -97,7 +99,14 @@ function makeRecordingDb() {
       return {
         values(values: Record<string, unknown>) {
           inserts.push({ table, values });
-          return Promise.resolve();
+          // C05: the evidence writer inserts ON CONFLICT (effect_key) DO
+          // NOTHING; the recording fake accepts both the conflict-arbitrated
+          // and the bare shape.
+          const done = Promise.resolve();
+          return {
+            onConflictDoNothing: () => done,
+            then: done.then.bind(done),
+          };
         },
       };
     },

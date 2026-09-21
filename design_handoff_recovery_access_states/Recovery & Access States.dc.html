@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+<link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+<script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+<style>
+  @keyframes aivo-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.82); } }
+  body { margin: 0; background: #F1F5F9; }
+</style>
+</helmet>
+
+<div style="font-family:var(--font-body);color:var(--fg-2);background:#F1F5F9;padding:40px 28px 72px;min-height:100vh">
+  <div style="max-width:1200px;margin:0 auto">
+
+    <!-- ============ MASTHEAD ============ -->
+    <header style="border:1px solid #E2E8F0;border-radius:24px;background:#fff;padding:34px 34px 30px;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <span style="font-family:var(--font-body);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#7C3AED">D01 · Design deliverable</span>
+        <span style="height:14px;width:1px;background:#CBD5E1"></span>
+        <span style="font-size:12.5px;font-weight:700;color:#64748B">artpromedia/AIVO-LEARNING-ENTERPRISE-READY · main @ 7718f65</span>
+      </div>
+      <h1 style="font-family:var(--font-heading);font-weight:700;font-size:38px;line-height:1.1;letter-spacing:-.015em;color:#0F172A;margin:14px 0 0">Remaining recovery &amp; access states</h1>
+      <p style="font-size:16px;line-height:1.6;color:#475569;max-width:70ch;margin:12px 0 0">The marketing, pricing, onboarding and application shells already exist and are kept as-is. This board designs <strong style="color:#0F172A">only the missing states</strong> behind the contracts produced by C02, C04, C07, C09 and C12 — rendered in the real components, mapped to real server evidence, with calm, honest copy. No new success states are invented; a request received is a receipt, not a promise.</p>
+
+      <!-- legend -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:24px">
+        <div style="border:1px solid #E2E8F0;border-radius:14px;padding:13px 15px;background:#F8FAFC">
+          <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">How to read a spec panel</div>
+          <div style="font-size:13px;color:#334155;line-height:1.6;margin-top:6px"><strong>State</strong> · what the learner or adult sees<br><strong>Trigger</strong> · the server condition<br><strong>Evidence</strong> · the exact server field<br><strong>A11y</strong> · keyboard, screen reader, motion</div>
+        </div>
+        <div style="border:1px solid #E2E8F0;border-radius:14px;padding:13px 15px;background:#F8FAFC">
+          <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Tone key</div>
+          <div style="display:flex;flex-direction:column;gap:5px;margin-top:8px;font-size:12.5px;font-weight:700;color:#334155">
+            <span style="display:inline-flex;align-items:center;gap:8px"><span style="height:11px;width:11px;border-radius:3px;background:#10B981"></span>Confirmed / verified</span>
+            <span style="display:inline-flex;align-items:center;gap:8px"><span style="height:11px;width:11px;border-radius:3px;background:#F59E0B"></span>In progress / awaiting</span>
+            <span style="display:inline-flex;align-items:center;gap:8px"><span style="height:11px;width:11px;border-radius:3px;background:#EF4444"></span>Blocked / failed / conflict</span>
+            <span style="display:inline-flex;align-items:center;gap:8px"><span style="height:11px;width:11px;border-radius:3px;background:#7C3AED"></span>Access / governance</span>
+          </div>
+        </div>
+        <div style="border:1px solid #DDD6FE;border-radius:14px;padding:13px 15px;background:#F5F3FF">
+          <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#7C3AED">Operator view</div>
+          <div style="font-size:13px;color:#4C1D95;line-height:1.6;margin-top:6px">Infrastructure diagnostics (broker mode, lease owner, DLQ) render <strong>only</strong> for support/operator roles. Toggle it in Tweaks — families and learners never see it.</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ 1 · LEARNING ============ -->
+    <sc-if value="{{ showLearning }}" hint-placeholder-val="{{ true }}">
+    <section>
+      <div style="display:flex;align-items:center;gap:14px;margin:52px 0 6px">
+        <span style="display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-family:var(--font-heading);font-weight:700;font-size:18px;box-shadow:0 8px 18px -8px rgba(88,28,135,.5)">1</span>
+        <div>
+          <h2 style="font-family:var(--font-heading);font-weight:700;font-size:26px;color:#0F172A;margin:0">Learning · lesson evidence sync</h2>
+          <p style="font-size:13.5px;font-weight:700;color:#7C3AED;margin:3px 0 0">Contract C04 · one durable attempt + verdict receipt · lesson-shell / useLessonSession</p>
+        </div>
+      </div>
+      <p style="font-size:15px;line-height:1.65;color:#475569;max-width:74ch;margin:8px 0 22px">Four honest states for the learner, plus one operator-only diagnostic. A dropped response never loses the child's work and never double-counts an attempt. The child sees calm, one-line reassurance; canonical mastery is credited only from the server verdict.</p>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- 1a saved -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div>
+            <div style="border:1px solid #E2E8F0;border-radius:16px;background:#F8FAFC;padding:16px 18px">
+              <div style="font:800 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Nova · Fractions on a number line</div>
+              <div style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#ECFDF5;border:1px solid #A7F3D0;padding:6px 13px 6px 10px">
+                <span style="display:grid;place-items:center;height:18px;width:18px;border-radius:999px;background:#10B981;color:#fff">✓</span>
+                <span style="font-size:13px;font-weight:800;color:#065F46">Saved</span>
+              </div>
+              <p style="font-size:13.5px;color:#334155;line-height:1.55;margin:11px 0 0">Your answer is safely saved. You can keep going.</p>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #10B981;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Received / saved</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">The attempt, resulting state and receipt committed together.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">answer.status = "committed" · receiptId present</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">role="status" · aria-live="polite". No color-only meaning — glyph + word.</div></div>
+          </aside>
+        </article>
+
+        <!-- 1b awaiting verification -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div>
+            <div style="border:1px solid #E2E8F0;border-radius:16px;background:#F8FAFC;padding:16px 18px">
+              <div style="font:800 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Nova · Fractions on a number line</div>
+              <div style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;border-radius:999px;background:#FFFBEB;border:1px solid #FDE68A;padding:6px 13px 6px 11px">
+                <span aria-hidden="true" style="color:#B45309;font-size:14px">◔</span>
+                <span style="font-size:13px;font-weight:800;color:#92400E">Awaiting check</span>
+              </div>
+              <p style="font-size:13.5px;color:#334155;line-height:1.55;margin:11px 0 0">Saved on this device. We'll confirm it once you're back online.</p>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #F59E0B;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Awaiting verification</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Offline / unverified work. Interaction feedback may show locally but is <strong>never canonical mastery</strong>.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">verdict = null · awaiting_verification = true</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">No spinner. Static glyph so a long wait doesn't animate under reduced-motion.</div></div>
+          </aside>
+        </article>
+
+        <!-- 1c retryable failure -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div>
+            <div style="border:1px dashed #CBD5E1;border-radius:16px;background:#fff;padding:16px 18px">
+              <div style="font:800 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Nova · Fractions on a number line</div>
+              <div style="margin-top:12px;display:flex;align-items:flex-start;gap:11px;border-radius:14px;background:#FFFBEB;border:1px solid #FDE68A;padding:12px 14px">
+                <span aria-hidden="true" style="margin-top:1px;color:#B45309;font-size:16px">↻</span>
+                <div>
+                  <div style="font-size:13.5px;font-weight:800;color:#92400E">Your work is safe — we couldn't sync it</div>
+                  <p style="font-size:12.5px;color:#78350F;line-height:1.5;margin:3px 0 10px">We saved your answer here. Try again when you're ready.</p>
+                  <button type="button" style="display:inline-flex;align-items:center;gap:7px;border:1.5px solid #FCD34D;background:#fff;color:#92400E;font-family:var(--font-body);font-weight:800;font-size:12.5px;border-radius:999px;padding:7px 15px;cursor:pointer">↻ Try again</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #F59E0B;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Retryable sync failure</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Lost response. Retry reuses the same idempotency key → one attempt, never a duplicate.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">attemptKey stable · replay returns original receipt</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">role="alert" once. Retry is a real button, ≥44px, focus lands on it. Calm, blame-free copy.</div></div>
+          </aside>
+        </article>
+
+        <!-- 1d verified -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div>
+            <div style="border:1px solid #A7F3D0;border-radius:16px;background:#F0FDF4;padding:16px 18px">
+              <div style="font:800 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Nova · Fractions on a number line</div>
+              <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
+                <span style="display:grid;place-items:center;height:26px;width:26px;border-radius:999px;background:#10B981;color:#fff;font-size:14px">✓</span>
+                <span style="font-size:14.5px;font-weight:800;color:#065F46">Verified · counts toward mastery</span>
+                <span aria-hidden="true" style="{{ pulseStyle }}"></span>
+              </div>
+              <p style="font-size:13px;color:#166534;line-height:1.55;margin:9px 0 0">Checked and confirmed by the tutor. Great work on this one.</p>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #10B981;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Verified learning evidence</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Server verdict + receipt resolved. Only this state is credited as independent mastery.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">verdict.credited = true · receiptId resolved</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y / motion</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">The pulse dot is decorative (aria-hidden) and honors the calm-motion tweak.</div></div>
+          </aside>
+        </article>
+
+        <!-- 1e operator diagnostic -->
+        <sc-if value="{{ operator }}" hint-placeholder-val="{{ true }}">
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #DDD6FE;border-radius:20px;background:#FBFAFF;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div>
+            <div style="border:1px solid #DDD6FE;border-radius:16px;background:#fff;padding:14px 16px">
+              <div style="display:inline-flex;align-items:center;gap:7px;border-radius:6px;background:#F5F3FF;border:1px solid #DDD6FE;padding:4px 9px"><span style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#7C3AED">Support / operator only</span></div>
+              <div style="font-family:var(--font-mono);font-size:12px;color:#334155;line-height:1.7;margin-top:10px">
+                session=ls_9f3a · attempt=att_71c<br>receipt=INSERT failed → retry queued<br>outbox=pending · effect dedup=locked
+              </div>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #7C3AED;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Infrastructure diagnostic</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Never shown to a learner or family. Gated on role; the child above sees only "your work is safe".</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Gate</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">role ∈ {SUPPORT, PLATFORM_ADMIN}</div></div>
+          </aside>
+        </article>
+        </sc-if>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ 2 · MESSAGING ============ -->
+    <sc-if value="{{ showMessaging }}" hint-placeholder-val="{{ true }}">
+    <section>
+      <div style="display:flex;align-items:center;gap:14px;margin:56px 0 6px">
+        <span style="display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-family:var(--font-heading);font-weight:700;font-size:18px;box-shadow:0 8px 18px -8px rgba(88,28,135,.5)">2</span>
+        <div>
+          <h2 style="font-family:var(--font-heading);font-weight:700;font-size:26px;color:#0F172A;margin:0">Messaging · access &amp; draft safety</h2>
+          <p style="font-size:13.5px;font-weight:700;color:#7C3AED;margin:3px 0 0">Contract C02 · current authority, not ACCEPTED alone · parent/views/MessagesView</p>
+        </div>
+      </div>
+      <p style="font-size:15px;line-height:1.65;color:#475569;max-width:74ch;margin:8px 0 22px">Who the thread is about and who else is in it stay explicit. When authority ends, the server's reason decides the copy — a revoked relationship and an expired grant are different facts. No message or preview created after authority ended is ever shown; an unsent draft stays only in its original authorized context.</p>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- 2a revoked -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+            <div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #F1F5F9;padding:11px 16px">
+              <span style="display:grid;place-items:center;height:36px;width:36px;border-radius:999px;background:#0EA5E9;color:#fff;font-size:12px;font-weight:800">MR</span>
+              <div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#0F172A">Ms. Rivera</div><div style="font-size:11.5px;font-weight:800;color:#7C3AED">About Kaia</div></div>
+            </div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+              <div style="align-self:flex-start;max-width:82%;border:1px solid #E2E8F0;background:#F8FAFC;border-radius:16px;padding:9px 13px;font-size:13px;color:#334155">Thanks for the update on the reading goal.</div>
+              <div role="alert" tabindex="-1" style="border:1px solid #FECACA;background:#FEF2F2;border-radius:14px;padding:12px 14px">
+                <div style="font-size:13px;font-weight:800;color:#B91C1C">Access to this conversation ended</div>
+                <p style="font-size:12.5px;color:#7F1D1D;line-height:1.5;margin:3px 0 0">Your access was removed. You can read messages up to that point, but you can't send new ones.</p>
+              </div>
+            </div>
+            <div style="border-top:1px solid #F1F5F9;padding:12px 14px;background:#F8FAFC">
+              <div style="display:flex;align-items:center;gap:9px;border:1px solid #E2E8F0;border-radius:13px;background:#F1F5F9;padding:8px 8px 8px 14px;opacity:.6">
+                <span style="flex:1;font-size:13px;color:#94A3B8">Messaging is turned off</span>
+                <span style="border-radius:10px;background:#CBD5E1;color:#fff;font-size:12.5px;font-weight:800;padding:8px 16px">Send</span>
+              </div>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #7C3AED;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Access revoked</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">A person removed the relationship. Composer disabled; history frozen at the cutoff.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">403 access_revoked → phase blocked · reason "revoked"</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Focus moves to the banner (composer can't take focus). Input aria-describedby the banner id.</div></div>
+          </aside>
+        </article>
+
+        <!-- 2b expired -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+            <div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #F1F5F9;padding:11px 16px">
+              <span style="display:grid;place-items:center;height:36px;width:36px;border-radius:999px;background:#14B8A6;color:#fff;font-size:12px;font-weight:800">DT</span>
+              <div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#0F172A">Dr. Tran (therapist)</div><div style="font-size:11.5px;font-weight:800;color:#7C3AED">About Kaia</div></div>
+            </div>
+            <div style="padding:16px">
+              <div role="alert" style="border:1px solid #FECACA;background:#FEF2F2;border-radius:14px;padding:12px 14px">
+                <div style="font-size:13px;font-weight:800;color:#B91C1C">This conversation has expired</div>
+                <p style="font-size:12.5px;color:#7F1D1D;line-height:1.5;margin:3px 0 0">The time-limited access to this conversation has ended. Earlier messages stay visible for your records.</p>
+              </div>
+            </div>
+            <div style="border-top:1px solid #F1F5F9;padding:12px 14px;background:#F8FAFC">
+              <div style="display:flex;align-items:center;gap:9px;border:1px solid #E2E8F0;border-radius:13px;background:#F1F5F9;padding:8px 8px 8px 14px;opacity:.6">
+                <span style="flex:1;font-size:13px;color:#94A3B8">Messaging is turned off</span>
+                <span style="border-radius:10px;background:#CBD5E1;color:#fff;font-size:12.5px;font-weight:800;padding:8px 16px">Send</span>
+              </div>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #7C3AED;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Access expired</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">A date passed, not a person's decision. Distinct copy — never "revoked". When absence is all that's known, this is the honest fallback.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">expiresAt &lt; now / absent grant → reason "expired"</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Live fan-out</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">SSE re-validates on revoke/expiry: the stream terminates; no later body arrives via list, poll or notification.</div></div>
+          </aside>
+        </article>
+
+        <!-- 2c draft preserved / mismatch -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+            <div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #F1F5F9;padding:11px 16px">
+              <span style="display:grid;place-items:center;height:36px;width:36px;border-radius:999px;background:#7C3AED;color:#fff;font-size:12px;font-weight:800">MR</span>
+              <div style="min-width:0"><div style="font-size:13.5px;font-weight:800;color:#0F172A">Ms. Rivera</div><div style="font-size:11.5px;font-weight:800;color:#7C3AED">About Kaia</div></div>
+            </div>
+            <div style="padding:16px">
+              <div role="alert" style="border:1px solid #FECACA;background:#FEF2F2;border-radius:14px;padding:12px 14px">
+                <div style="font-size:13px;font-weight:800;color:#B91C1C">We didn't send that — it's still here</div>
+                <p style="font-size:12.5px;color:#7F1D1D;line-height:1.5;margin:3px 0 0">This conversation isn't about <strong>Kaia</strong> anymore. Your message wasn't sent and stays in the box so you can move it to the right thread.</p>
+              </div>
+            </div>
+            <div style="border-top:1px solid #F1F5F9;padding:12px 14px;background:#F8FAFC">
+              <div style="display:flex;align-items:center;gap:9px;border:1.5px solid #A78BFA;border-radius:13px;background:#fff;padding:7px 7px 7px 14px">
+                <span style="flex:1;font-size:13px;color:#334155">Could we review Kaia's reading goal this week?</span>
+                <span style="border-radius:10px;background:#7C3AED;color:#fff;font-size:12.5px;font-weight:800;padding:8px 16px">Send</span>
+              </div>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #EF4444;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Draft preserved (learner mismatch)</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">409 learner_mismatch. The child name is captured <strong>at send time</strong> — the list re-read that follows can't rewrite what the banner says.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">409 learner_mismatch · phase "mismatch" · composedFor snapshot</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Rule</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Draft never redirected to another child/thread or exposed to another account. Composer remounts (loses draft) only on a real child switch.</div></div>
+          </aside>
+        </article>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ 3 · IEP ============ -->
+    <sc-if value="{{ showIep }}" hint-placeholder-val="{{ true }}">
+    <section>
+      <div style="display:flex;align-items:center;gap:14px;margin:56px 0 6px">
+        <span style="display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-family:var(--font-heading);font-weight:700;font-size:18px;box-shadow:0 8px 18px -8px rgba(88,28,135,.5)">3</span>
+        <div>
+          <h2 style="font-family:var(--font-heading);font-weight:700;font-size:26px;color:#0F172A;margin:0">IEP · exact-change &amp; base-version binding</h2>
+          <p style="font-size:13.5px;font-weight:700;color:#7C3AED;margin:3px 0 0">Contract C07 · consent bound to the authorized learner + plan/version · family-iep FamilyConsent</p>
+        </div>
+      </div>
+      <p style="font-size:15px;line-height:1.65;color:#475569;max-width:74ch;margin:8px 0 22px">The exact change and its base version render above the verbatim legal text. A stale or invalid reference is explained plainly with a safe return to the current record. A signature is bound to one version hash — the page never implies a signature applied a different change. No routine lesson approval flow is introduced.</p>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- 3a waiting (exact change) -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;background:#fff;padding:16px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <span style="border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:11px;font-weight:800;padding:3px 10px">Version 7 · base</span>
+              <span style="border-radius:999px;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:800;padding:3px 10px">Awaiting your decision</span>
+            </div>
+            <div style="border:1px solid #E2E8F0;border-radius:13px;background:#F8FAFC;padding:12px 14px;margin-top:12px">
+              <div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">The exact change</div>
+              <div style="font-size:13.5px;font-weight:800;color:#0F172A;margin-top:4px">Reading fluency goal — minutes per session</div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px">
+                <span style="text-decoration:line-through;color:#94A3B8">15 min</span><span aria-hidden="true" style="color:#7C3AED">→</span><span style="font-weight:800;color:#0F172A">20 min</span>
+              </div>
+            </div>
+            <div style="border:1px solid #E2E8F0;border-radius:13px;padding:12px 14px;margin-top:10px">
+              <div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Consent text (verbatim)</div>
+              <p style="font-size:12.5px;color:#334155;line-height:1.55;margin:5px 0 0">I consent to amend the reading fluency goal as described above, effective from the next session.</p>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button type="button" style="flex:1;border:1.5px solid #E2E8F0;background:#fff;color:#0F172A;font-family:var(--font-body);font-weight:800;font-size:13px;border-radius:999px;padding:10px;cursor:pointer">Decline</button>
+              <button type="button" style="flex:1;border:none;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-family:var(--font-body);font-weight:800;font-size:13px;border-radius:999px;padding:10px;cursor:pointer">Grant consent</button>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #F59E0B;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Waiting (bound amendment)</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Exact change above the verbatim text. Both buttons hit one route; no default, no dark pattern on decline.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">boundChange.state="waiting" · base_version_number=7</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">from→to uses text + line-through, not color alone. State also carried in the pill words.</div></div>
+          </aside>
+        </article>
+
+        <!-- 3b stale reference -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;background:#fff;padding:16px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <span style="border-radius:999px;background:#F1F5F9;color:#64748B;font-size:11px;font-weight:800;padding:3px 10px;text-decoration:line-through">Base version 7</span>
+              <span style="border-radius:999px;background:#FFEDD5;color:#9A3412;font-size:11px;font-weight:800;padding:3px 10px">Plan has moved to v9</span>
+            </div>
+            <div style="border:1px solid #FED7AA;background:#FFF7ED;border-radius:13px;padding:12px 14px;margin-top:12px">
+              <div style="font-size:13px;font-weight:800;color:#9A3412">This change was written against an earlier version</div>
+              <p style="font-size:12.5px;color:#7C2D12;line-height:1.55;margin:4px 0 10px">The plan has been updated since this request. To keep your decision accurate, review it against the current record.</p>
+              <a href="#3b" style="display:inline-flex;align-items:center;gap:6px;border:1.5px solid #FDBA74;background:#fff;color:#9A3412;font-weight:800;font-size:12.5px;border-radius:999px;padding:7px 15px;text-decoration:none">Go to the current record →</a>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #F59E0B;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Stale reference</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Base version no longer the plan's active version. Explained, with a safe return — never a silent apply.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">boundChange.state="stale" · baseVersionId ≠ activeVersion.id</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Preserve</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">A half-written revoke reason survives the refresh (reload keeps data mounted).</div></div>
+          </aside>
+        </article>
+
+        <!-- 3c invalid / not readable -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;background:#fff;padding:16px">
+            <div style="border:1px solid #E2E8F0;border-radius:13px;background:#F8FAFC;padding:14px 16px">
+              <div style="font-size:13px;font-weight:800;color:#334155">The change isn't readable here</div>
+              <p style="font-size:12.5px;color:#64748B;line-height:1.55;margin:4px 0 0">We can't show the linked change on this page. You can still read and decide the consent text below, which is the record that governs your decision.</p>
+            </div>
+            <div style="border:1px solid #E2E8F0;border-radius:13px;padding:12px 14px;margin-top:10px">
+              <div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Consent text (verbatim)</div>
+              <p style="font-size:12.5px;color:#334155;line-height:1.55;margin:5px 0 0">I consent to the change described in the attached plan documentation.</p>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #EF4444;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Invalid / foreign reference</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">boundChange null (unbound, foreign, or an older service). Never reveals a foreign plan's metadata.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">boundChange = null · versionNumber omitted, never guessed</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Rule</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">The verbatim consent text still governs; the page never paraphrases or fabricates the change.</div></div>
+          </aside>
+        </article>
+
+        <!-- 3d denied (rights transferred) -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;background:#fff;padding:16px">
+            <div role="alert" style="border:1px solid #F6C6C2;background:#FEF5F4;border-radius:12px;padding:13px 15px">
+              <p style="font-size:12.5px;font-weight:800;color:#B91C1C;margin:0">Decision rights for this learner have transferred to the student.</p>
+              <p style="font-family:var(--font-mono);font-size:11px;color:#7F1D1D;margin:5px 0 0">CONSENT_DECISION_DENIED</p>
+              <p style="font-size:12px;color:#7F1D1D;line-height:1.55;margin:7px 0 0">If you believe this is not correct, contact the school team who manages this plan.</p>
+            </div>
+            <p style="font-size:11.5px;font-weight:700;color:#64748B;line-height:1.55;margin:11px 0 0">A signature never gives consent by itself, and never applies a change on its own.</p>
+          </div>
+          <aside style="border-left:3px solid #EF4444;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Decision denied</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Server refusal rendered verbatim (e.g. 34 CFR 300.520). The page can't read which case applies, so it never claims to know.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">POST /consents/:id/decision → refusal.message + code</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">role="alert" · code shown in mono for support; never softened into a fake success.</div></div>
+          </aside>
+        </article>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ 4 · SAFETY ============ -->
+    <sc-if value="{{ showSafety }}" hint-placeholder-val="{{ true }}">
+    <section>
+      <div style="display:flex;align-items:center;gap:14px;margin:56px 0 6px">
+        <span style="display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-family:var(--font-heading);font-weight:700;font-size:18px;box-shadow:0 8px 18px -8px rgba(88,28,135,.5)">4</span>
+        <div>
+          <h2 style="font-family:var(--font-heading);font-weight:700;font-size:26px;color:#0F172A;margin:0">Safety operations · duty &amp; delivery</h2>
+          <p style="font-size:13.5px;font-weight:700;color:#7C3AED;margin:3px 0 0">Contract C09 · atomic claim + current authority · safety/delivery · safety/notice</p>
+        </div>
+      </div>
+      <p style="font-size:15px;line-height:1.65;color:#475569;max-width:74ch;margin:8px 0 22px">The operator queue maps each row to real server evidence and names the responsible recipient and the next action. Acknowledgment is an adult action — a successful provider request alone is never shown as proof of delivery. Below the queue is the guardian-facing notice.</p>
+
+      <!-- operator queue -->
+      <div style="border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05);overflow:hidden;margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 20px;border-bottom:1px solid #F1F5F9;background:#F8FAFC">
+          <div style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#0F172A">Safety review queue</div>
+          <span style="font-size:11.5px;font-weight:800;color:#64748B">Recipient responsibility · next action</span>
+        </div>
+        <div>
+          <!-- row template repeated -->
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F1F5F9">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#EFF6FF;border:1px solid #BFDBFE;padding:4px 11px;font-size:11.5px;font-weight:800;color:#1D4ED8;justify-self:start">Queued</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Kaia M. · opened 2 min ago</div><div style="font-size:12px;color:#64748B">Counselor J. Okafor · to be claimed</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">status="queued"</span>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F1F5F9">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#FFFBEB;border:1px solid #FDE68A;padding:4px 11px;font-size:11.5px;font-weight:800;color:#92400E;justify-self:start">Claimed · retrying</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Theo R. · opened 6 min ago</div><div style="font-size:12px;color:#64748B">Counselor J. Okafor · sending (attempt 2)</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">lease held · attempt=2</span>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F1F5F9">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#F5F3FF;border:1px solid #DDD6FE;padding:4px 11px;font-size:11.5px;font-weight:800;color:#6D28D9;justify-self:start">Provider accepted</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Mara L. · opened 14 min ago</div><div style="font-size:12px;color:#64748B">Guardian A. Lund · awaiting delivery confirmation</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">status="accepted"</span>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F1F5F9">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#ECFDF5;border:1px solid #A7F3D0;padding:4px 11px;font-size:11.5px;font-weight:800;color:#065F46;justify-self:start">Delivered</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Sam P. · opened 22 min ago</div><div style="font-size:12px;color:#64748B">Guardian A. Lund · confirmed by provider · awaiting acknowledgment</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">status="delivered"</span>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F1F5F9">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#ECFDF5;border:1px solid #6EE7B7;padding:4px 11px;font-size:11.5px;font-weight:800;color:#047857;justify-self:start">Acknowledged</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Ivy C. · opened 40 min ago</div><div style="font-size:12px;color:#64748B">Guardian confirmed check-in · no further action</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">acknowledgedAt set</span>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F1F5F9">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#F1F5F9;border:1px solid #CBD5E1;padding:4px 11px;font-size:11.5px;font-weight:800;color:#475569;justify-self:start">Suppressed access</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Noah K. · reassigned</div><div style="font-size:12px;color:#64748B">Former counselor lost child access · recomputed to active counselor</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">cancelled · reason logged</span>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-bottom:1px solid #F1F5F9">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#FEF2F2;border:1px solid #FCA5A5;padding:4px 11px;font-size:11.5px;font-weight:800;color:#B91C1C;justify-self:start">Overdue</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Ada W. · opened 51 min ago</div><div style="font-size:12px;color:#B91C1C">No acknowledgment · escalate to backup counselor now</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">sla breached</span>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px">
+            <span style="display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#FEF2F2;border:1px solid #FCA5A5;padding:4px 11px;font-size:11.5px;font-weight:800;color:#991B1B;justify-self:start">Failed</span>
+            <div><div style="font-size:13px;font-weight:800;color:#0F172A">Leo B. · opened 58 min ago</div><div style="font-size:12px;color:#B91C1C">Provider rejected · reconciling, retry queued to backup channel</div></div>
+            <span style="font-family:var(--font-mono);font-size:10.5px;color:#64748B;justify-self:end">status="failed"</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:22px">
+        <aside style="border-left:3px solid #10B981;padding-left:16px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Delivered ≠ acknowledged</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Provider confirmation advances to <em>Delivered</em>. Only an adult's action on the notice sets <em>Acknowledged</em>.</div></aside>
+        <aside style="border-left:3px solid #7C3AED;padding-left:16px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Authority is rechecked</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">A stored notification row is provenance, not a perpetual grant — re-resolved at enqueue, send, notice load and acknowledge.</div></aside>
+        <aside style="border-left:3px solid #EF4444;padding-left:16px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Atomic claim</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">One due row claimed via lease before network I/O; two drainers call the provider once; a late failure can't erase an accepted/acknowledged fact.</div></aside>
+      </div>
+
+      <!-- guardian notice -->
+      <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+        <div style="border:1px solid #E2E8F0;border-radius:16px;background:#fff;padding:18px 20px">
+          <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">A message about your child's safety</div>
+          <h3 style="font-family:var(--font-heading);font-weight:700;font-size:19px;color:#0F172A;margin:5px 0 0">A safety review was opened for Kaia</h3>
+          <p style="font-size:12.5px;color:#475569;margin:6px 0 0">Opened Sep 21, 2026, 3:12 PM</p>
+          <div style="border-top:1px solid #F1F5F9;margin:14px 0 0;padding-top:12px">
+            <div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">How we reached you</div>
+            <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:#475569;line-height:1.7">
+              <li>Delivered via email</li>
+              <li>Sent via push · still on its way</li>
+            </ul>
+          </div>
+          <div role="status" style="margin-top:14px;border:1px solid #6EE7B7;background:#ECFDF5;border-radius:14px;padding:11px 14px;font-size:13.5px;font-weight:800;color:#065F46">You confirmed you've seen this and are checking in.</div>
+        </div>
+        <aside style="border-left:3px solid #10B981;padding-left:16px">
+          <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+          <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Acknowledged (guardian)</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">The "done" state renders only from a server-confirmed timestamp — never from the click itself.</div></div>
+          <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">ack route → data.acknowledgedAt confirmed</div></div>
+          <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Privacy</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">No crisis text or reason. Each line is the caller's own row only — never another recipient's state. Neutral page title (learner name stays out of history).</div></div>
+        </aside>
+      </article>
+    </section>
+    </sc-if>
+
+    <!-- ============ 5 · ENQUIRIES ============ -->
+    <sc-if value="{{ showEnquiries }}" hint-placeholder-val="{{ true }}">
+    <section>
+      <div style="display:flex;align-items:center;gap:14px;margin:56px 0 6px">
+        <span style="display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-family:var(--font-heading);font-weight:700;font-size:18px;box-shadow:0 8px 18px -8px rgba(88,28,135,.5)">5</span>
+        <div>
+          <h2 style="font-family:var(--font-heading);font-weight:700;font-size:26px;color:#0F172A;margin:0">Enquiries · receipt &amp; sales inbox</h2>
+          <p style="font-size:13.5px;font-weight:700;color:#7C3AED;margin:3px 0 0">Contract C12 · one canonical lead · IntakeForm + admin-svc leads</p>
+        </div>
+      </div>
+      <p style="font-size:15px;line-height:1.65;color:#475569;max-width:74ch;margin:8px 0 22px">The public form keeps a receipt and the visitor's inputs on timeout, and tells an exact duplicate apart from a changed-request conflict. The sales inbox gains enquiry type, reference, owner, lifecycle and handoff/delivery state — with honest empty, unauthorized, unavailable and failed-delivery cases. Success copy stays "request received", never "meeting booked".</p>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- 5a duplicate vs conflict -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <!-- duplicate -->
+            <div style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:16px;padding:16px">
+              <div style="display:flex;align-items:flex-start;gap:12px">
+                <span aria-hidden="true" style="display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:#fff;color:#7C3AED;font-size:18px;font-weight:800">i</span>
+                <div><div style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#0F172A">We already have this one</div><p style="font-size:12.5px;color:#475569;line-height:1.5;margin:3px 0 0">This looks like a request you just sent — we didn't create a second one.</p><div style="display:inline-flex;margin-top:9px;border:1px solid #E2E8F0;background:#fff;border-radius:8px;padding:5px 9px;font-family:var(--font-mono);font-size:11.5px;color:#334155">Reference AIV-4Q7K</div></div>
+              </div>
+            </div>
+            <!-- conflict -->
+            <div role="alert" style="border:1px solid #FCA5A5;background:#FEF2F2;border-radius:16px;padding:16px">
+              <div style="display:flex;align-items:flex-start;gap:12px">
+                <span aria-hidden="true" style="display:grid;place-items:center;height:38px;width:38px;border-radius:12px;background:#fff;color:#B91C1C;font-size:18px;font-weight:800">!</span>
+                <div><div style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#0F172A">This request changed</div><p style="font-size:12.5px;color:#7F1D1D;line-height:1.5;margin:3px 0 0">Your edits don't match the request we received under this reference. Send it as a new request or restore the original.</p><div style="display:flex;gap:9px;margin-top:11px"><button type="button" style="border:1.5px solid #E2E8F0;background:#fff;color:#0F172A;font-weight:800;font-size:12.5px;border-radius:999px;padding:7px 14px;cursor:pointer">Restore original</button><button type="button" style="border:none;background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:7px 14px;cursor:pointer">Send as new</button></div></div>
+              </div>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #EF4444;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Duplicate vs conflict</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Same key + same fingerprint → the <strong>original reference</strong>, marked duplicate. Same key + changed payload → 409 with a correction path.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">idempotencyKey + request fingerprint · 200 duplicate | 409 conflict</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">A11y</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Glyph + text, not color alone. Conflict is role="alert"; both keep the visitor's inputs.</div></div>
+          </aside>
+        </article>
+
+        <!-- 5b timeout / unavailable -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div role="alert" style="border:1px solid #FCD34D;background:#FFFBEB;border-radius:16px;padding:16px">
+            <div style="display:flex;align-items:flex-start;gap:11px">
+              <span aria-hidden="true" style="margin-top:1px;color:#B45309;font-size:16px">✉</span>
+              <div><div style="font-size:13.5px;font-weight:800;color:#92400E">We couldn't reach the team just now</div><p style="font-size:12.5px;color:#78350F;line-height:1.5;margin:3px 0 0">Your details are still here. Try again, or email us directly at <a href="#5b" style="font-weight:800;color:#7C3AED;text-decoration:underline">partnerships@aivolearning.com</a>.</p><button type="button" style="display:inline-flex;align-items:center;gap:7px;margin-top:11px;border:1.5px solid #FCD34D;background:#fff;color:#92400E;font-weight:800;font-size:12.5px;border-radius:999px;padding:7px 15px;cursor:pointer">↻ Try again</button></div>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #F59E0B;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Timeout / unavailable</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Bounded upstream timeout — no infinite spinner. Inputs retained; email is the fallback only while the pipeline is down.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">COMMS_UNREACHABLE / RATE_LIMITED(retryAfter)</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Retry key</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Same idempotency key resent → a lost response returns the original reference, not a second lead.</div></div>
+          </aside>
+        </article>
+
+        <!-- 5c sales inbox -->
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;align-items:start;padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid #F1F5F9;background:#F8FAFC">
+              <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#0F172A">Sales inbox</div>
+              <span style="font-size:11px;font-weight:800;color:#64748B">PLATFORM_ADMIN · SALES</span>
+            </div>
+            <div style="display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #F1F5F9">
+              <span style="border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;font-size:10.5px;font-weight:800;padding:3px 8px;text-align:center">Partner</span>
+              <div><div style="font-size:13px;font-weight:800;color:#0F172A">Meridian School District</div><div style="font-family:var(--font-mono);font-size:11px;color:#64748B">AIV-4Q7K · owner: R. Vale</div></div>
+              <span style="border-radius:999px;background:#FEF3C7;color:#92400E;font-size:10.5px;font-weight:800;padding:3px 10px;justify-self:end">Contacted</span>
+            </div>
+            <div style="display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #F1F5F9">
+              <span style="border-radius:8px;background:#F0FDFA;border:1px solid #99F6E4;color:#0F766E;font-size:10.5px;font-weight:800;padding:3px 8px;text-align:center">Discovery</span>
+              <div><div style="font-size:13px;font-weight:800;color:#0F172A">Priya Anand</div><div style="font-family:var(--font-mono);font-size:11px;color:#64748B">AIV-8M2X · owner: unassigned</div></div>
+              <span style="border-radius:999px;background:#EDE9FE;color:#5B21B6;font-size:10.5px;font-weight:800;padding:3px 10px;justify-self:end">New</span>
+            </div>
+            <div style="display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px">
+              <span style="border-radius:8px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1D4ED8;font-size:10.5px;font-weight:800;padding:3px 8px;text-align:center">Partner</span>
+              <div><div style="font-size:13px;font-weight:800;color:#0F172A">Northgate Academy</div><div style="font-family:var(--font-mono);font-size:11px;color:#B91C1C">AIV-2C9P · CRM handoff failed — retry queued</div></div>
+              <span style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#FEF2F2;border:1px solid #FCA5A5;color:#B91C1C;font-size:10.5px;font-weight:800;padding:3px 10px;justify-self:end">Delivery failed</span>
+            </div>
+          </div>
+          <aside style="border-left:3px solid #10B981;padding-left:16px">
+            <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8">Spec</div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">State · Lifecycle + handoff</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">Type, reference, owner and a forward-only lifecycle. A failed CRM handoff is a recoverable row, not a lost lead.</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Evidence</div><div style="font-family:var(--font-mono);font-size:11.5px;color:#334155;background:#F1F5F9;border-radius:6px;padding:5px 8px;margin-top:3px">status: new→contacted→qualified→pilot→won|lost · CRM retry/DLQ</div></div>
+            <div style="margin-top:9px"><div style="font:800 10px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:#94A3B8">Access</div><div style="font-size:13px;color:#334155;line-height:1.5;margin-top:2px">PLATFORM_ADMIN / SALES only. Org admins can't browse unrelated business leads. No child data on this path.</div></div>
+          </aside>
+        </article>
+
+        <!-- 5d inbox edge cases -->
+        <article style="padding:22px;border:1px solid #E2E8F0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)">
+          <div style="font:800 10.5px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#94A3B8;margin-bottom:14px">Sales inbox · edge states</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+            <div style="border:1px dashed #CBD5E1;border-radius:14px;background:#F8FAFC;padding:16px;text-align:center"><div style="font-size:13px;font-weight:800;color:#334155">No enquiries yet</div><p style="font-size:12px;color:#64748B;line-height:1.5;margin:4px 0 0">New requests appear here the moment they're received.</p></div>
+            <div style="border:1px solid #FCA5A5;border-radius:14px;background:#FEF2F2;padding:16px;text-align:center"><div style="font-size:13px;font-weight:800;color:#B91C1C">Not authorized</div><p style="font-size:12px;color:#7F1D1D;line-height:1.5;margin:4px 0 0">This inbox is limited to the sales team.</p></div>
+            <div style="border:1px solid #FCD34D;border-radius:14px;background:#FFFBEB;padding:16px;text-align:center"><div style="font-size:13px;font-weight:800;color:#92400E">Temporarily unavailable</div><p style="font-size:12px;color:#78350F;line-height:1.5;margin:4px 0 0">We can't load leads right now. Your data is safe — try again shortly.</p></div>
+            <div style="border:1px solid #FCA5A5;border-radius:14px;background:#FEF2F2;padding:16px;text-align:center"><div style="font-size:13px;font-weight:800;color:#B91C1C">Delivery needs attention</div><p style="font-size:12px;color:#7F1D1D;line-height:1.5;margin:4px 0 0">3 leads failed CRM handoff and are queued for retry.</p></div>
+          </div>
+          <aside style="border-left:3px solid #EF4444;padding-left:16px;margin-top:16px">
+            <div style="font-size:13px;color:#334155;line-height:1.5"><strong>Rule</strong> · The internal queue works even when the external CRM is disabled — a failed handoff never blocks the durable receipt. Empty ≠ unavailable ≠ unauthorized; each is a distinct, honest state.</div>
+          </aside>
+        </article>
+      </div>
+    </section>
+    </sc-if>
+
+    <footer style="margin-top:56px;border-top:1px solid #E2E8F0;padding-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+      <p style="font-size:12.5px;color:#64748B;margin:0">AIVO Learning Design System · Fredoka + Nunito · violet #7C3AED. Every state maps to a real server reason code — no invented success, no medical/diagnostic claims, no learner data in marketing analytics.</p>
+      <p style="font-size:12px;font-weight:700;color:#94A3B8;margin:0">D01 · reuse existing controls &amp; server reason codes</p>
+    </footer>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1240,&quot;height&quot;:900},&quot;lens&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;All domains&quot;,&quot;options&quot;:[&quot;All domains&quot;,&quot;Learning&quot;,&quot;Messaging&quot;,&quot;IEP&quot;,&quot;Safety&quot;,&quot;Enquiries&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Board&quot;},&quot;operatorView&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Board&quot;},&quot;calmMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Board&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const lens = this.props.lens ?? "All domains";
+    const on = (name) => lens === "All domains" || lens === name;
+    const calm = this.props.calmMotion ?? false;
+    return {
+      operator: this.props.operatorView ?? true,
+      showLearning: on("Learning"),
+      showMessaging: on("Messaging"),
+      showIep: on("IEP"),
+      showSafety: on("Safety"),
+      showEnquiries: on("Enquiries"),
+      pulseStyle: calm
+        ? { height: "9px", width: "9px", borderRadius: "999px", background: "#10B981", marginLeft: "2px" }
+        : { height: "9px", width: "9px", borderRadius: "999px", background: "#10B981", marginLeft: "2px", animation: "aivo-pulse 1.8s ease-in-out infinite" },
+    };
+  }
+}
+</script>
+</body>
+</html>

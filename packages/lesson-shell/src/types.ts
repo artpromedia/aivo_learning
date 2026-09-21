@@ -14,6 +14,7 @@ import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
+import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 
 // ---------------------------------------------------------------------------
@@ -197,7 +198,9 @@ export const stepSchema = z.object({
   /**
    * Manipulate steps: the SceneSpec v1 the Stage renders. Correctness is
    * evaluated deterministically from `scene.answer` (`evaluateSceneAnswer`)
-   * server-side, never by the client alone and never by a model.
+   * server-side ONLY, never by the client and never by a model. The wire
+   * step carries the `ClientSceneSpec` projection (stimulus + affordances,
+   * no scoring key — see `projectLessonForClient`).
    */
   scene: sceneSpecSchema.optional(),
   /** Order/pads steps: per-item tone frequencies (Hz) played on correct picks. */
@@ -290,6 +293,32 @@ export const lessonSchema = z
     }
   });
 export type Lesson = z.infer<typeof lessonSchema>;
+
+// ---------------------------------------------------------------------------
+// Client (wire) types — what a learner client receives (A06 / C03)
+// ---------------------------------------------------------------------------
+//
+// `Step` / `Lesson` above are the STORED shapes: they carry every answer key
+// because the server grades from them. The shapes below are what
+// `projectLessonForClient` returns and what every renderer (web, mobile) is
+// typed against: the same script with no `choices[].correct`, no non-scene
+// `answer`, no `masteryDelta`, and a `ClientSceneSpec` in place of the
+// stored scene (no keyed choice / target count / tolerance / expected
+// values / missing corner). A stored `Step` is assignable to `ClientStep`
+// (it has more), never the reverse — so a renderer that tries to read a
+// key is a compile error, and server helpers (`scoreAnswer`, `revealFor`,
+// `correctAnswerFor`) refuse a client step at the type level.
+
+/** A choice as the client sees it: label + emoji, never the key. */
+export type ClientChoice = Omit<Choice, "correct">;
+
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene"> & {
+  choices?: ClientChoice[];
+  subjects?: ClientChoice[];
+  scene?: ClientSceneSpec;
+};
+
+export type ClientLesson = Omit<Lesson, "steps"> & { steps: ClientStep[] };
 
 /** Step kinds that are graded by the scoring ladder. */
 export function isScoredKind(kind: StepKind): boolean {
@@ -404,6 +433,20 @@ export type ResponseMethod = (typeof RESPONSE_METHODS)[number];
 export const SHELL_PHASES = ["idle", "right", "wrong", "support"] as const;
 export type ShellPhase = (typeof SHELL_PHASES)[number];
 
+/**
+ * How much of an outcome is the learner's OWN work (C03, remediation ledger
+ * A06 slice 2). "independent" is the default for a graded step answered
+ * without the answer having been taught first; "guided" marks a step whose
+ * keyed answer was explicitly narrated to the learner before the activity
+ * (the pre-lesson explainer's worked example says "The answer: …" for the
+ * first keyed guided step). A guided pass is guided practice — it counts
+ * under `independent.supported` on adult surfaces and is emitted as a
+ * supported observation to the mastery model, never as fresh independent
+ * mastery of that same item.
+ */
+export type PracticeEvidence = "independent" | "guided";
+export type PracticeGuidedReason = "worked_example_narrated";
+
 export interface StepOutcome {
   stepId: string;
   kind: StepKind;
@@ -418,6 +461,13 @@ export interface StepOutcome {
   isCheck: boolean;
   skillCode: string;
   answeredAt: string;
+  /**
+   * Absent on outcomes persisted before the field existed and on every
+   * independent outcome; "guided" only when the runtime classified the
+   * attempt as guided practice (see `PracticeEvidence`).
+   */
+  practice?: PracticeEvidence;
+  practiceReason?: PracticeGuidedReason;
 }
 
 export interface LessonShellState {
@@ -543,7 +593,8 @@ export interface PrepareLessonResponse {
     degradation: { code: string; retryable: boolean; messageKey: string } | null;
   };
   sessionId?: string;
-  lesson?: Lesson;
+  /** The PROJECTED script (`projectLessonForClient`): no answer key, no scene scoring rule. */
+  lesson?: ClientLesson;
   /** Index of the first not-yet-answered step (resume support). */
   stepIndex?: number;
   stageIndex?: number;
@@ -681,10 +732,42 @@ export interface AnswerResponse {
   /** Whether the learner may advance (true except after wrong #1 retry). */
   advance: boolean;
   nextStepIndex: number | null;
-  /** Adaptive continuation: when set, the client replaces steps[stepIndex+1..]. */
-  replacementSteps: Step[] | null;
+  /** Adaptive continuation: when set, the client replaces steps[stepIndex+1..]. Projected like the lesson. */
+  replacementSteps: ClientStep[] | null;
   completed: boolean;
   usage?: { remainingSeconds: number | null; exhausted: boolean } | null;
+  /**
+   * C04: the canonical durable receipt for this verdict — the row the
+   * runtime committed in the SAME transaction as the attempt and the state.
+   * Present on every original AND replayed answer response of a runtime
+   * that persists receipts; a client never derives it. Absent (older
+   * runtime) → the client falls back to `<attemptKey>:verdict`.
+   */
+  receipt?: AnswerReceipt | null;
+  /** C04: true when this response replays a previously accepted attempt. */
+  replayed?: boolean;
+}
+
+/**
+ * C04 — the durable verdict receipt an answer response carries.
+ *
+ * `receiptId` is the verdict event row's id (`lesson_shell_events.id` /
+ * `web_lesson_shell_events.id`): the canonical identity a downstream
+ * consumer (the tutor agent's decision record) keys on. `clientEventId` is
+ * that row's client_event_id (`<attemptKey>:verdict`), the key today's
+ * receipt resolvers match on; `attemptKey` is the idempotency key the answer
+ * request carried. The receipt names the verdict row and carries NO verdict.
+ */
+export interface AnswerReceipt {
+  kind: "lesson_shell_step";
+  receiptId: string;
+  lessonSessionId: string;
+  stepId: string;
+  attemptKey: string;
+  clientEventId: string;
+  /** Verdict event type recorded (answer_correct | answer_incorrect | scaffold_applied | response_submitted). */
+  eventType: string;
+  recordedAt: string;
 }
 
 export const SHELL_EVENT_TYPES = [

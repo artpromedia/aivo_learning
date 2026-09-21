@@ -487,6 +487,18 @@ jobs:
           node scripts/check-tutor-agent-gates.mjs --self-test
           node scripts/check-tutor-agent-gates.mjs
 
+      # C08 — backup restore drill: the drill script must refuse unsafe scratch
+      # roots WITHOUT touching them (fake-command harness with a disposable
+      # existing cluster / sentinel fixture, symlink / root / nested refusals,
+      # invocation-owned cleanup only), the release-manifest pin + receipt gate
+      # must reject absent/zero/mismatched pins and stale/failed/unsigned
+      # receipts, and an ACTUAL isolated disposable Postgres restore (initdb →
+      # pg_basebackup + WAL archive → PITR into the drill) must pass while a
+      # wrong target / missing sentinel / SQL error fails. Node builtins + the
+      # runner's PostgreSQL 16 binaries only.
+      - name: Backup restore-drill gates (C08 — safety, manifest pin, real restore)
+        run: pnpm backup:restore:test
+
       - name: Upload release-gate evidence (always, incl. failures)
         if: always()
         uses: actions/upload-artifact@v4

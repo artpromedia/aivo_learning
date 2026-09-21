@@ -3,6 +3,7 @@
  * pinned to the all-tutors six-stage templates: these encode the design
  * contract, so a regression here is a design break, not a style choice.
  */
+import { shortestCodePlan } from "@aivo/content-pack/scene-answer";
 import { describe, expect, it } from "vitest";
 import { ALL_TUTORS_TEMPLATES } from "../src/templates/all-tutors.js";
 import { HOMEWORK_TEMPLATE } from "../src/templates/index.js";
@@ -26,7 +27,7 @@ function correctAnswer(step: Step) {
     if (a.kind === "choice") return { sceneResponse: { value: a.correct } };
     if (a.kind === "count") return { sceneResponse: { value: a.target } };
     if (a.kind === "echo") return { sceneResponse: { echoed: [...a.pattern] } };
-    if (a.kind === "goal") return { sceneResponse: { reachedGoal: true } };
+    if (a.kind === "goal") return { sceneResponse: { plan: shortestCodePlan(step.scene) } };
     if (a.kind === "placement") {
       // All seeds used here resolve zone i for source i or bins by category.
       const zones = step.scene.zones ?? [];

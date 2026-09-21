@@ -59,7 +59,13 @@ import { loadStoreContract } from "../check-mobile-store-identity.mjs";
 
 const SCHEMA_VERSION = 1;
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+// An all-zero digest is a placeholder, never a pushed image: refused everywhere.
+const ZERO_DIGEST = `sha256:${"0".repeat(64)}`;
 const DEPLOYABLE_KINDS = new Set(["node-service", "python-service", "webapp"]);
+// Digest-pinned operational images (C08: backup-dr). Built by the same matrix,
+// pinned under manifest.opsImages (not images: they are not service rollouts),
+// and bound into their own manifest by scripts/deploy/render-backup-dr-cronjob.mjs.
+const OPS_IMAGE_KIND = "ops-image";
 const EXECUTION_MODE_HTTP = "post-image-http";
 // Which manifest components the scorecard binds by digest.
 const CERTIFIED_COMPONENTS = {
@@ -128,6 +134,9 @@ function loadDigests(digestsPath) {
     }
     if (!DIGEST_RE.test(digest)) {
       die(`digest for "${name}" is not a valid sha256: "${digest}"`);
+    }
+    if (digest === ZERO_DIGEST) {
+      die(`digest for "${name}" is the all-zero placeholder — not a pushed image`);
     }
     map[name] = digest;
   };
@@ -374,9 +383,28 @@ function main() {
   const tag = `sha-${commit}`;
 
   const images = {};
+  const opsImages = {};
   const missingRequired = [];
 
   for (const c of components.components) {
+    if (c.kind === OPS_IMAGE_KIND) {
+      const digest = digests[c.name];
+      if (!digest) {
+        if (c.required === true) missingRequired.push(c.name);
+        continue;
+      }
+      if (!c.image) {
+        die(`component "${c.name}" is an ops-image but has no "image"`);
+      }
+      opsImages[c.name] = {
+        repository: `${imagePrefix}/${c.image}`,
+        tag,
+        digest,
+        kind: c.kind,
+        ...(typeof c.cronjobManifest === "string" ? { manifestTemplate: c.cronjobManifest } : {}),
+      };
+      continue;
+    }
     if (!DEPLOYABLE_KINDS.has(c.kind)) {
       // mobile / non-image kinds are never in the release manifest.
       continue;
@@ -434,6 +462,7 @@ function main() {
     registry,
     builtAt: new Date().toISOString(),
     images,
+    ...(Object.keys(opsImages).length > 0 ? { opsImages } : {}),
     agentCertification,
     ...(mobileRelease ? { mobileRelease } : {}),
   };
@@ -445,6 +474,7 @@ function main() {
   process.stdout.write(
     `Wrote release manifest: ${outAbs}\n` +
       `  commit=${commit}\n  tag=${tag}\n  images=${Object.keys(images).length}\n` +
+      `  opsImages=${Object.keys(opsImages).join(", ") || "<none>"}\n` +
       `  certification: scorecardSha256=${agentCertification.scorecardSha256} ` +
       `provider=${agentCertification.provider.name}/${agentCertification.provider.model} ` +
       `run=${agentCertification.workflowRunId}\n` +

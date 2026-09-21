@@ -8,7 +8,11 @@
  *   • COMMS_SVC_URL unset → 503 COMMS_UNCONFIGURED; unreachable → 502;
  *   • upstream 5xx → 502 and 4xx → 400 ENQUIRY_FAILED; a 2xx with no reference is 502;
  *   • success maps reference + duplicate, each kind reaches its own upstream
- *     path with organization forwarded as company, and hp never leaves the BFF.
+ *     path with organization forwarded as company, and hp never leaves the BFF;
+ *   • C12: the upstream wait is bounded (a hung comms-svc is 502 COMMS_UNREACHABLE
+ *     with reason "timeout"); an upstream 409 is 409 ENQUIRY_CONFLICT carrying the
+ *     original reference and the correction path; an upstream 429 is passed
+ *     through as RATE_LIMITED with retry-after.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { RateLimitResult } from "@/server/core/ratelimit";
@@ -162,6 +166,47 @@ describe("POST /api/marketing/enquiry", () => {
     fetchMock.mockResolvedValue(ok({ success: true, reference: "AIVO-1A2B3C4D", duplicate: true }));
     const body = await json(await post(VALID));
     expect(body.data).toEqual({ success: true, reference: "AIVO-1A2B3C4D", duplicate: true });
+  });
+
+  it("C12: the upstream wait is bounded — a hung comms-svc is 502 COMMS_UNREACHABLE (timeout), never a spinner", async () => {
+    const { ENQUIRY_UPSTREAM_TIMEOUT_MS } = await import("@/components/marketing/intake/enquiry-contract");
+    expect(ENQUIRY_UPSTREAM_TIMEOUT_MS).toBeGreaterThan(0);
+    expect(ENQUIRY_UPSTREAM_TIMEOUT_MS).toBeLessThanOrEqual(15_000);
+    fetchMock.mockImplementation(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          expect(signal).toBeInstanceOf(AbortSignal);
+          // Simulate the platform firing the bounded timeout (the real one is ENQUIRY_UPSTREAM_TIMEOUT_MS).
+          const err = new DOMException("The operation was aborted due to timeout", "TimeoutError");
+          setTimeout(() => reject(err), 5);
+        }),
+    );
+    const res = await post(VALID);
+    expect(res.status).toBe(502);
+    const body = await json(res);
+    expect(body.error?.code).toBe("COMMS_UNREACHABLE");
+    expect(body.error?.details?.reason).toBe("timeout");
+    expect(fetchMock.mock.calls[0]![1]!.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("C12: upstream 409 (same key, changed payload) → 409 ENQUIRY_CONFLICT with the original reference and correction path", async () => {
+    fetchMock.mockResolvedValue(ok({ error: "idempotency_conflict", reference: "AIVO-1A2B3C4D", correction: "resubmit_with_new_key" }, 409));
+    const res = await post({ ...VALID, message: "edited after a lost response" });
+    expect(res.status).toBe(409);
+    const body = await json(res);
+    expect(body.error?.code).toBe("ENQUIRY_CONFLICT");
+    expect(body.error?.details).toEqual({ reference: "AIVO-1A2B3C4D", correction: "resubmit_with_new_key" });
+  });
+
+  it("C12: upstream 429 is passed through as RATE_LIMITED with retry-after", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 429, headers: { "retry-after": "12" } }));
+    const res = await post(VALID);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("12");
+    const body = await json(res);
+    expect(body.error?.code).toBe("RATE_LIMITED");
+    expect(body.error?.details?.retryAfterSeconds).toBe(12);
   });
 
   it("partner kind reaches partner-enquiry with its own source, trailing slash tolerated", async () => {

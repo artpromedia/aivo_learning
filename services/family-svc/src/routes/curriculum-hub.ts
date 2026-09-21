@@ -50,6 +50,7 @@ import {
   learners,
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
+import { CURRICULUM_HUB_READ } from "../lib/learner-read-access.js";
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
@@ -213,13 +214,14 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
     const { learnerId } = request.params as { learnerId: string };
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learner id" });
     const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    // Caregivers see the hub read-only, but ONLY for learners they hold an
-    // ACCEPTED care link to — a CAREGIVER role claim alone is not access
+    // Caregivers see the hub read-only, but ONLY for learners they hold a
+    // grant carrying an assignments/resources action for — a CAREGIVER role
+    // claim alone is not access, and neither is a scope-less or expired link
     // (the hub carries the canonical education context + school identity).
     const allowed =
       owns ||
       claims.role === "PLATFORM_ADMIN" ||
-      (claims.role === "CAREGIVER" && (await verifyLearnerAccess(db, claims, learnerId)));
+      (claims.role === "CAREGIVER" && (await verifyLearnerAccess(db, claims, learnerId, CURRICULUM_HUB_READ)));
     if (!allowed) {
       return reply.code(403).send({ error: "Not authorized" });
     }

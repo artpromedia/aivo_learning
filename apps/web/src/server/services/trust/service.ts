@@ -28,10 +28,14 @@ const hhmmss = (d: Date) => d.toTimeString().slice(0, 8);
  * (D03 §3). The pre-A09 `sent` value claimed a send with no provider receipt,
  * so it counts as QUEUED here — the same conservative mapping
  * `safetyDeliveryBacklog` uses, so the backlog strip and the rows agree and
- * neither ever rounds an unproven attempt up into a delivery.
+ * neither ever rounds an unproven attempt up into a delivery. C09's
+ * `claimed` (in flight, not yet accepted) is queued too; `suppressed` (the
+ * adult lost current authority before the send, `lastError` carries the
+ * reason code) is FAILED for that adult — it did not and will not arrive —
+ * and its replacement intent is its own row.
  */
 const deliveryStatus = (raw: string): SafetyDeliveryStatus =>
-  raw === "accepted" || raw === "delivered" || raw === "failed" || raw === "acknowledged" ? raw : "queued";
+  raw === "accepted" || raw === "delivered" || raw === "failed" || raw === "acknowledged" ? raw : raw === "suppressed" ? "failed" : "queued";
 
 export async function getTrustSafety(db: Db, actor: Actor): Promise<TrustSafetyData> {
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_trust", resource: "trust" });

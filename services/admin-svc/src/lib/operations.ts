@@ -13,6 +13,7 @@
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
 import {
+  LEAD_HANDOFF_EVENT_TYPE,
   OperationConflictError,
   writeAdminAudit,
   type AdminAuditEventInput,
@@ -20,7 +21,9 @@ import {
   type OutboxDeliveryResult,
 } from "@aivo/db";
 import type { AdminOperationActor, AdminOperationSummary } from "@aivo/admin-contracts";
+import type { Logger } from "@aivo/observability";
 import type { SchoolScopeActorClaims } from "./school-scope.js";
+import { deliverLeadHandoff, type LeadHandoffDeps } from "./lead-handoff.js";
 
 /** Outbox source_service for every row admin-svc enqueues and drains. */
 export const ADMIN_SVC_SOURCE = "admin-svc";
@@ -103,14 +106,26 @@ export function withReplayFlag(body: unknown): unknown {
  */
 export function createAdminOutboxDeliver(
   db: unknown,
-  log: { warn: (o: object, m?: string) => void },
+  log: { info?: (o: object, m?: string) => void; warn: (o: object, m?: string) => void },
+  deps: { leadHandoff?: LeadHandoffDeps } = {},
 ): (row: OutboxDeliveryRow) => Promise<OutboxDeliveryResult> {
+  const handoffLog = {
+    info: (o: object, m?: string) => log.info?.(o, m),
+    warn: (o: object, m?: string) => log.warn(o, m),
+    error: (o: object, m?: string) => log.warn(o, m),
+    debug: () => {},
+  } as unknown as Logger;
   return async (row) => {
     switch (row.eventType) {
       case AUDIT_APPEND_EVENT: {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await writeAdminAudit(db as any, row.payload as unknown as AdminAuditEventInput);
         return { ok: true };
+      }
+      case LEAD_HANDOFF_EVENT_TYPE: {
+        // C12: durable CRM handoff for a canonical sales lead (idempotent;
+        // records the delivery state on the lead itself).
+        return deliverLeadHandoff(db, row, handoffLog, deps.leadHandoff);
       }
       default:
         log.warn(

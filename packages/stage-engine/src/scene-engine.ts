@@ -5,22 +5,36 @@
  * theme packs as data).
  *
  * The host (React stage) owns timers, sounds, and pointer math; every
- * state transition and every correctness decision lives here, pure and
- * unit-tested. Incorrect answers NEVER clear the learner's work — the
- * board, the typed answer and the placements all stay (GROUNDRULES).
+ * state transition lives here, pure and unit-tested. Incorrect answers
+ * NEVER clear the learner's work — the board, the typed answer and the
+ * placements all stay (GROUNDRULES).
+ *
+ * Correctness is NOT decided here (C03). The engine renders a
+ * `ClientSceneSpec` — stimulus and affordances, no scoring key — so it
+ * cannot grade even if it wanted to. A check is two reducers: `snapshotAnswer`
+ * turns the board into the raw `SceneResponse` the host submits (or asks
+ * for input), and `applyVerdict` renders the SERVER's verdict — celebration
+ * on correct/accepted/support, the soft dim + scaffold + coach ladder on
+ * incorrect. Everything in between (a rejected drop's wiggle, the show-me
+ * walk, the ten-frame) is uncredited interaction feedback. While the
+ * submission is in flight, or when it could not reach the server, the
+ * scene is `awaiting` verification: work stays on the board, nothing
+ * celebrates, nothing is credited.
  */
-import {
-  evaluateSceneAnswer,
-  expandedSources,
-  expandedZones,
-  type SceneResponse,
-  type SceneVerdict,
-} from "@aivo/content-pack/scene-answer";
-import type { SceneSpec } from "@aivo/content-pack/scene-spec";
+import { expandedSources, expandedZones, type SceneResponse, type SceneVerdict } from "@aivo/content-pack/scene-answer";
+import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import { homePosition, zoneCenter, type StagePoint } from "./geometry.js";
 import { STAGE_THEME_PACKS, getThemePack, themeCopy, type StageThemePack } from "./theme-packs.js";
 
-export type ScenePhase = "loading" | "instruction" | "working" | "celebration" | "done";
+/**
+ * `awaiting`: a snapshot has been submitted (or could not be sent) and no
+ * server verdict has rendered yet — the board is locked, nothing is
+ * credited. `applyVerdict` leaves it; `markUnverified` names why it stays.
+ */
+export type ScenePhase = "loading" | "instruction" | "working" | "awaiting" | "celebration" | "done";
+
+/** The verdict the server sends back for a scene submission. */
+export type ServerSceneVerdict = SceneVerdict | "support";
 
 export interface SceneItem {
   id: string;
@@ -54,7 +68,8 @@ export interface SceneZoneView {
 }
 
 export interface SceneEngineState {
-  scene: SceneSpec;
+  /** The wire scene: stimulus + affordances, never a scoring key. */
+  scene: ClientSceneSpec;
   themeKey: StageThemePack["key"];
   phase: ScenePhase;
   paused: boolean;
@@ -72,7 +87,15 @@ export interface SceneEngineState {
   helpUsed: number;
   /** Latest coach line (host renders aria-live). */
   coach: string;
-  verdict: SceneVerdict | null;
+  /** The SERVER's latest verdict for this scene, or null before one lands. */
+  verdict: ServerSceneVerdict | null;
+  /**
+   * Set while the phase is `awaiting` because the submission could not be
+   * verified (transport failure / offline): the host shows "saved on this
+   * device, checked when back online" and offers a retry of the SAME
+   * snapshot. Never canonical mastery.
+   */
+  unverified: SceneResponse | null;
 }
 
 const clampPercent = (p: StagePoint): StagePoint => ({
@@ -81,7 +104,7 @@ const clampPercent = (p: StagePoint): StagePoint => ({
 });
 
 /** Build the play state for a SceneSpec in a theme pack. */
-export function initScene(scene: SceneSpec, themeKey?: string): SceneEngineState {
+export function initScene(scene: ClientSceneSpec, themeKey?: string): SceneEngineState {
   const pack = getThemePack(themeKey ?? scene.theme);
   const sources = scene.sources?.length
     ? scene.sources
@@ -141,15 +164,16 @@ export function initScene(scene: SceneSpec, themeKey?: string): SceneEngineState
     helpUsed: 0,
     coach: greetLine(scene, pack),
     verdict: null,
+    unverified: null,
   };
 }
 
-function hasHeroSprites(scene: SceneSpec): boolean {
+function hasHeroSprites(scene: Pick<ClientSceneSpec, "sources" | "manipulatives">): boolean {
   return !scene.sources?.length && (scene.manipulatives?.length ?? 0) > 0;
 }
 
 /** Addend counts for copy templates (hero scenes). */
-export function sceneAddends(scene: SceneSpec): { a: number; b: number; n: number } {
+export function sceneAddends(scene: Pick<ClientSceneSpec, "manipulatives" | "sources">): { a: number; b: number; n: number } {
   const groups = scene.manipulatives ?? [];
   const a = groups[0]?.count ?? 0;
   const b = groups[1]?.count ?? 0;
@@ -164,31 +188,31 @@ export function sceneAddends(scene: SceneSpec): { a: number; b: number; n: numbe
  * pack (the AllTutors per-tutor worlds) always keep their copy — there is
  * nothing to re-voice them into.
  */
-function nativeCopy(scene: SceneSpec, pack: StageThemePack, authored: string | undefined): string | null {
+function nativeCopy(scene: Pick<ClientSceneSpec, "theme">, pack: StageThemePack, authored: string | undefined): string | null {
   const themeIsSwappablePack = scene.theme in STAGE_THEME_PACKS;
   return authored && (!themeIsSwappablePack || scene.theme === pack.key) ? authored : null;
 }
 
-export function greetLine(scene: SceneSpec, pack: StageThemePack): string {
+export function greetLine(scene: ClientSceneSpec, pack: StageThemePack): string {
   return nativeCopy(scene, pack, scene.greet) ?? themeCopy(pack.copy.greet, sceneAddends(scene));
 }
 
-export function promptLine(scene: SceneSpec, pack: StageThemePack): string {
+export function promptLine(scene: ClientSceneSpec, pack: StageThemePack): string {
   return nativeCopy(scene, pack, scene.prompt) ?? themeCopy(pack.copy.prompt, sceneAddends(scene));
 }
 
-export function winLine(scene: SceneSpec, pack: StageThemePack): string {
+export function winLine(scene: ClientSceneSpec, pack: StageThemePack): string {
   return nativeCopy(scene, pack, scene.win) ?? themeCopy(pack.copy.win, sceneAddends(scene));
 }
 
-export function nudgeLine(scene: SceneSpec, pack: StageThemePack): string {
+export function nudgeLine(scene: ClientSceneSpec, pack: StageThemePack): string {
   return nativeCopy(scene, pack, scene.nudge) ?? themeCopy(pack.copy.nudge, sceneAddends(scene));
 }
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 /** Count-on strategy line ("Start at 3 and count on: four… five."). */
-export function strategyLine(scene: SceneSpec): string {
+export function strategyLine(scene: Pick<ClientSceneSpec, "manipulatives" | "sources">): string {
   const { a, b } = sceneAddends(scene);
   if (a > 0 && b > 0 && a + b < NUMBER_WORDS.length) {
     return `Start at ${a} and count on: ${NUMBER_WORDS.slice(a + 1, a + b + 1).join("… ")}.`;
@@ -272,35 +296,51 @@ export function padInput(state: SceneEngineState, key: string): SceneEngineState
   return { ...state, entry: state.entry + key };
 }
 
-export interface CheckOutcome {
+export type SnapshotOutcome =
+  /** Nothing to judge yet: the coach asks for input; nothing was submitted. */
+  | { kind: "needs_input"; state: SceneEngineState; coach: string }
+  /** The raw snapshot to submit; the scene is now `awaiting` the server. */
+  | { kind: "submit"; state: SceneEngineState; response: SceneResponse };
+
+/**
+ * Turn the board into the raw response the host submits for SERVER grading.
+ * Engine-only gate: an empty entry on a typed answer asks for input instead
+ * of sending nothing. No correctness is decided here — the state moves to
+ * `awaiting` and stays there until `applyVerdict` (or `markUnverified`).
+ */
+export function snapshotAnswer(state: SceneEngineState): SnapshotOutcome {
+  if (state.phase !== "working" || state.paused) {
+    return { kind: "needs_input", state, coach: state.coach };
+  }
+  const scene = state.scene;
+  const response: SceneResponse = buildResponse(state);
+  if (scene.answer.kind !== "none" && scene.answer.kind !== "placement" && state.entry === "" && response.value === undefined) {
+    const coach = "Tap the number pad, or write your answer in ink.";
+    return { kind: "needs_input", state: { ...state, coach }, coach };
+  }
+  return { kind: "submit", state: { ...state, phase: "awaiting", unverified: null, selectedId: null }, response };
+}
+
+export interface VerdictOutcome {
   state: SceneEngineState;
-  verdict: SceneVerdict | "needs_input";
+  verdict: ServerSceneVerdict;
   coach: string;
 }
 
 /**
- * Check the answer — deterministic, engine-only. Incorrect: attempts+1,
- * soft dim, scaffold arrives per the attempt threshold, nudge then
- * count-on strategy; the learner's work stays on the board.
+ * Render the SERVER's verdict. correct / accepted / support → celebration
+ * with the win copy (support is the solve-together landing: the learner
+ * moves on, credited exactly as the server said). incorrect → attempts+1,
+ * soft dim, scaffold arrives, nudge then count-on strategy; the learner's
+ * work stays on the board and the scene returns to `working` for the retry.
  */
-export function checkAnswer(state: SceneEngineState): CheckOutcome {
-  if (state.phase !== "working" || state.paused) {
-    return { state, verdict: "needs_input", coach: state.coach };
-  }
+export function applyVerdict(state: SceneEngineState, verdict: ServerSceneVerdict): VerdictOutcome {
   const pack = getThemePack(state.themeKey);
   const scene = state.scene;
-
-  const response: SceneResponse = buildResponse(state);
-  if (scene.answer.kind !== "none" && scene.answer.kind !== "placement" && state.entry === "" && response.value === undefined) {
-    const coach = "Tap the number pad, or write your answer in ink.";
-    return { state: { ...state, coach }, verdict: "needs_input", coach };
-  }
-
-  const verdict = evaluateSceneAnswer(scene, response);
-  if (verdict === "correct" || verdict === "accepted") {
+  if (verdict === "correct" || verdict === "accepted" || verdict === "support") {
     const coach = winLine(scene, pack);
     return {
-      state: { ...state, phase: "celebration", verdict, soft: false, coach, selectedId: null },
+      state: { ...state, phase: "celebration", verdict, soft: false, coach, selectedId: null, unverified: null },
       verdict,
       coach,
     };
@@ -308,13 +348,28 @@ export function checkAnswer(state: SceneEngineState): CheckOutcome {
   const attempts = state.attempts + 1;
   const coach = attempts === 1 ? nudgeLine(scene, pack) : strategyLine(scene);
   return {
-    state: { ...state, attempts, soft: true, scaffoldOn: true, verdict: "incorrect", coach },
+    state: { ...state, phase: "working", attempts, soft: true, scaffoldOn: true, verdict: "incorrect", coach, unverified: null },
     verdict: "incorrect",
     coach,
   };
 }
 
-function buildResponse(state: SceneEngineState): SceneResponse {
+/**
+ * The submission could not be verified (no server reply). The scene stays
+ * `awaiting` with the snapshot kept for a retry; the host renders the
+ * "saved on this device" line. Never a celebration, never credit.
+ */
+export function markUnverified(state: SceneEngineState, response: SceneResponse, coach: string): SceneEngineState {
+  return { ...state, phase: "awaiting", unverified: response, coach };
+}
+
+/** Back to `working` (a retry the host abandoned, or a cancelled submit). */
+export function resumeWorking(state: SceneEngineState): SceneEngineState {
+  return state.phase === "awaiting" ? { ...state, phase: "working", unverified: null } : state;
+}
+
+/** The raw snapshot of the board (what `snapshotAnswer` submits). */
+export function buildResponse(state: SceneEngineState): SceneResponse {
   const scene = state.scene;
   const placements = state.items.map((it) => it.zone);
   const value = state.entry !== "" ? Number.parseInt(state.entry, 10) : undefined;
