@@ -18,7 +18,7 @@ import { registerFocusAddonEventPoller } from "./services/billing/focusAddonProj
 import { registerLearnerPlanConsumer } from "./services/billing/learnerPlans";
 import { registerConsentGovernanceForwarder } from "./services/compliance/consentForwarding";
 import { setTransport, bridgeFromTransport } from "./events/bus";
-import { createTransportFromEnv } from "./events/transport";
+import { createTransportFromEnv, getTransportState, durableTransportRequested } from "./events/transport";
 
 // Process-wide flags (globalThis): the bus is process-wide too, so a second
 // module copy running bootstrap would double-register every subscriber.
@@ -53,17 +53,55 @@ export function bootstrapSubscribers(): void {
 /**
  * Wire the optional distributed transport (P4). No-op unless NATS_URL is set. Best-effort: a
  * transport failure degrades to in-process only, never blocks boot. Idempotent.
+ *
+ * A10: when durable transport was REQUESTED (NATS_URL set) but did not connect,
+ * we do NOT silently accept in-process fanout forever — the state is
+ * observable via getTransportState() (readiness surfaces "durable_degraded")
+ * and we RETRY init/reconnection on a bounded interval until it connects.
  */
 export async function bootstrapTransport(db: Db): Promise<void> {
   if (flags.transportReady) return;
   flags.transportReady = true;
   try {
     const transport = await createTransportFromEnv();
-    if (!transport) return;
-    setTransport(transport);
-    await bridgeFromTransport(db, transport);
+    if (transport) {
+      setTransport(transport);
+      await bridgeFromTransport(db, transport);
+      return;
+    }
+    // No transport. If durable was requested, this is a degraded state — retry.
+    if (durableTransportRequested()) {
+      console.error("[bootstrap] durable transport requested but not active; scheduling reconnect");
+      scheduleTransportReconnect(db);
+    }
   } catch (err) {
     flags.transportReady = false; // allow a later retry
     console.error("[bootstrap] transport init failed; in-process only:", err);
+    if (durableTransportRequested()) scheduleTransportReconnect(db);
   }
+}
+
+let reconnectArmed = false;
+/** Retry durable-transport init after an initial outage (A10). Bounded interval; unref'd. */
+function scheduleTransportReconnect(db: Db): void {
+  if (reconnectArmed) return;
+  if (process.env.NODE_ENV === "test") return;
+  reconnectArmed = true;
+  const intervalMs = Math.max(10_000, Number(process.env.EVENTS_TRANSPORT_RECONNECT_MS ?? 30_000));
+  const timer = setInterval(() => {
+    void (async () => {
+      if (getTransportState() === "durable_active") return; // already recovered
+      try {
+        const transport = await createTransportFromEnv();
+        if (transport) {
+          setTransport(transport);
+          await bridgeFromTransport(db, transport);
+          console.log("[bootstrap] durable transport reconnected");
+        }
+      } catch (err) {
+        console.error("[bootstrap] durable transport reconnect attempt failed:", err);
+      }
+    })();
+  }, intervalMs);
+  if (typeof timer.unref === "function") timer.unref();
 }

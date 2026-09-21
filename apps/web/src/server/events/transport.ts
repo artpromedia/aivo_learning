@@ -301,29 +301,57 @@ export function createInMemoryTransport(): InMemoryTransport {
   };
 }
 
+/**
+ * A10 — transport state is OBSERVABLE, so a required-durable deployment that
+ * fell back to in-process is DETECTABLE (readiness reports it) instead of
+ * silently degrading:
+ *   - "in_process_default": no NATS_URL → in-process is the intended mode.
+ *   - "durable_active": NATS_URL set and the broker transport connected.
+ *   - "durable_degraded": NATS_URL set (durable REQUESTED) but init failed —
+ *     the write path stays on the persisted event log, but cross-worker fanout
+ *     is NOT active. This is the state the old code hid.
+ */
+export type TransportState = "in_process_default" | "durable_active" | "durable_degraded";
+let transportState: TransportState = "in_process_default";
+export function getTransportState(): TransportState {
+  return transportState;
+}
+/** True when durable transport was REQUESTED (NATS_URL set) — used by readiness. */
+export function durableTransportRequested(): boolean {
+  return Boolean(process.env.NATS_URL);
+}
+
 /** Build the transport implied by the environment. Returns null for the in-process-only default. */
 export async function createTransportFromEnv(): Promise<EventTransport | null> {
   const url = process.env.NATS_URL;
-  if (!url) return null;
+  if (!url) {
+    transportState = "in_process_default";
+    return null;
+  }
   const jetStream = (process.env.NATS_JETSTREAM ?? "").toLowerCase() === "on";
   try {
-    return jetStream
-      ? await createNatsJetStreamTransport(url)
-      : await createNatsTransport(url);
+    const t = jetStream ? await createNatsJetStreamTransport(url) : await createNatsTransport(url);
+    transportState = "durable_active";
+    return t;
   } catch (err) {
     if (jetStream) {
       // JetStream unavailable (server has it disabled, or `nats` too old) → try plain core NATS,
       // then in-process. Never crash boot over an eventing-transport downgrade.
       console.error("[events] NATS_JETSTREAM=on but JetStream init failed; trying core NATS:", err);
       try {
-        return await createNatsTransport(url);
+        const t = await createNatsTransport(url);
+        transportState = "durable_active";
+        return t;
       } catch (err2) {
-        console.error("[events] core NATS also failed; using in-process only:", err2);
+        console.error("[events] core NATS also failed; DURABLE DEGRADED (in-process fanout only):", err2);
+        transportState = "durable_degraded";
         return null;
       }
     }
-    // Misconfigured / client not installed → degrade to in-process rather than crash the app.
-    console.error("[events] NATS_URL set but transport init failed; using in-process only:", err);
+    // Durable was requested but init failed. Do NOT pretend this is the normal
+    // in-process default — mark it degraded so readiness can surface it.
+    console.error("[events] NATS_URL set but transport init failed; DURABLE DEGRADED (in-process fanout only):", err);
+    transportState = "durable_degraded";
     return null;
   }
 }

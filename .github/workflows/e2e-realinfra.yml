@@ -50,11 +50,14 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
-      # Install the optional NATS client into the web app so the JetStream
-      # transport actually connects (createTransportFromEnv → createNatsJetStreamTransport).
-      # Ephemeral (not committed): the transport degrades to in-process without it.
-      - name: Enable NATS client for the web app
-        run: pnpm --filter @aivo/web add nats@^2 --save-dev
+      # A10: the NATS client is now a COMMITTED dependency of @aivo/web, so the
+      # shipping artifact contains it — the JetStream transport connects in
+      # production, not just in CI. Verify it resolves from the frozen-lockfile
+      # install WITHOUT adding any package (the old step mutated the tree,
+      # masking that the real image lacked the client and silently degraded).
+      - name: Verify the committed NATS client resolves (no extra install)
+        working-directory: apps/web
+        run: node -e "require.resolve('nats'); console.log('nats client present in the built web app')"
 
       - name: Start real backing services
         run: |

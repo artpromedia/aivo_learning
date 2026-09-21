@@ -12,6 +12,7 @@
  */
 import { NextResponse } from "next/server";
 import { sessionBridgeReadiness } from "@/lib/auth/readiness";
+import { getTransportState, durableTransportRequested } from "@/server/events/transport";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,15 @@ export async function GET(): Promise<NextResponse> {
   if (report.warnings.length > 0) {
     console.warn(`[ready] warnings: ${report.warnings.join("; ")}`);
   }
+  // A10: a durable-transport downgrade is a real operational degradation, not a
+  // silent default. Surface it honestly (a warning, not a hard 503 — accepted
+  // writes stay on the persisted event log; only cross-worker fanout is lost).
+  const eventTransport = getTransportState();
+  const warnings = [...report.warnings];
+  if (durableTransportRequested() && eventTransport === "durable_degraded") {
+    warnings.push("event_transport_degraded: NATS_URL is set but the durable transport is not active (in-process fanout only)");
+    console.warn(`[ready] ${warnings[warnings.length - 1]}`);
+  }
   if (!report.ok) {
     console.error(`[ready] REFUSING READINESS: ${report.problems.join("; ")}`);
   }
@@ -31,8 +41,9 @@ export async function GET(): Promise<NextResponse> {
       ok: report.ok,
       mode: report.mode,
       sha: gitSha,
+      eventTransport,
       problems: report.problems,
-      warnings: report.warnings,
+      warnings,
       time: new Date().toISOString(),
     },
     { status: report.ok ? 200 : 503 },
