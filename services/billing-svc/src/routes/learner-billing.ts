@@ -52,9 +52,26 @@ import {
 import { createUpgradeRequest } from "../lib/upgrade-requests.js";
 
 const log = createLogger("billing-svc.learner-billing");
-const PRIVILEGED = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 
-type ScopeRole = "admin" | "tenant" | "parent" | "learner";
+// PLATFORM_ADMIN is the only GLOBAL authority. District/sponsor roles are
+// tenant-scoped authority — never global, and only over learners in their own
+// tenant (audit A02: "District admin is never a global administrator").
+const PLATFORM_ADMIN_ROLE = "PLATFORM_ADMIN";
+const DISTRICT_AUTHORITY_ROLES = new Set([
+  "DISTRICT_ADMIN",
+  "NONPROFIT_ADMIN",
+  "FOUNDATION_ADMIN",
+  "SCHOOL_ADMIN",
+  "SPED_LEAD",
+]);
+
+// "admin"    → platform support (global)
+// "parent"   → the learner's account-owner parent
+// "learner"  → the learner themself (read-only)
+// "district" → a district/sponsor admin in the LEARNER'S tenant (read; may
+//              manage only a district-SPONSORED plan, never a family's private
+//              consumer plan). Bare same-tenant membership is NOT a scope.
+type ScopeRole = "admin" | "district" | "parent" | "learner";
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
@@ -100,10 +117,21 @@ async function scopeLearner(
     return null;
   }
   let role: ScopeRole | null = null;
-  if (PRIVILEGED.has(user.role)) role = "admin";
+  if (user.role === PLATFORM_ADMIN_ROLE) role = "admin";
   else if (user.sub && user.sub === learner.parentId) role = "parent";
   else if (user.sub && user.sub === learner.userId) role = "learner";
-  else if (user.tenantId && user.tenantId === learner.tenantId) role = "tenant";
+  // A district/sponsor admin is authority ONLY over learners in their own
+  // tenant. This is NOT the old bare-tenant fallback: a same-tenant LEARNER or
+  // TEACHER (or any non-authority role) no longer resolves to a billing scope
+  // at all, closing the "tenant membership becomes billing authority" hole.
+  else if (
+    DISTRICT_AUTHORITY_ROLES.has(user.role) &&
+    user.tenantId &&
+    learner.tenantId &&
+    user.tenantId === learner.tenantId
+  ) {
+    role = "district";
+  }
   if (!role) {
     reply.status(403).send({ error: "Access denied" });
     return null;
@@ -111,9 +139,18 @@ async function scopeLearner(
   return { user, learner, role };
 }
 
-function canManagePlan(role: ScopeRole): boolean {
-  // A learner can never change their own paid plan or selections.
-  return role === "admin" || role === "parent" || role === "tenant";
+/**
+ * May this scope CHANGE the learner's plan / paid selections?
+ *
+ * - platform admin & the account-owner parent: yes.
+ * - a district/sponsor admin: only for a district-SPONSORED (enterprise) plan
+ *   in their tenant — never a family's private consumer subscription.
+ * - the learner themself: never.
+ */
+function canManagePlan(role: ScopeRole, eff: { sponsorshipType: string }): boolean {
+  if (role === "admin" || role === "parent") return true;
+  if (role === "district") return eff.sponsorshipType === "enterprise";
+  return false;
 }
 
 export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): void {
@@ -203,8 +240,13 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
     async (req, reply) => {
       const scope = await scopeLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
-      if (!canManagePlan(scope.role)) {
-        return reply.status(403).send({ error: "Only a parent or admin may change subjects" });
+      // Load the effective plan first so the management decision can see the
+      // sponsorship type (a district admin may manage only sponsored plans).
+      const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
+      if (!canManagePlan(scope.role, eff)) {
+        return reply
+          .status(403)
+          .send({ error: "Only the account-owner parent or an authorized admin may change subjects" });
       }
       const raw = Array.isArray((req.body as any)?.subjects) ? (req.body as any).subjects : [];
       const subjectIds: SubjectId[] = [];
@@ -217,7 +259,6 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
             .send({ error: `Invalid or non-selectable subject: ${String(v)}` });
         }
       }
-      const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
       if (eff.planId !== "pro") {
         return reply
           .status(409)

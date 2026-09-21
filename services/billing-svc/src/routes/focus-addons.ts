@@ -60,9 +60,21 @@ import { loadLearnerRow, loadLearnerEffectivePlan } from "../lib/learner-assignm
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
 
 const log = createLogger("billing-svc.focus-addons");
-const PRIVILEGED = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 
-type ScopeRole = "admin" | "tenant" | "parent" | "learner";
+// PLATFORM_ADMIN is the only GLOBAL authority. District/sponsor roles are
+// tenant-scoped, never global (audit A02).
+const PLATFORM_ADMIN_ROLE = "PLATFORM_ADMIN";
+const DISTRICT_AUTHORITY_ROLES = new Set([
+  "DISTRICT_ADMIN",
+  "NONPROFIT_ADMIN",
+  "FOUNDATION_ADMIN",
+  "SCHOOL_ADMIN",
+  "SPED_LEAD",
+]);
+
+// "district" is a tenant-matched district/sponsor admin (read-only for
+// consumer add-ons). Bare same-tenant membership is NOT a scope.
+type ScopeRole = "admin" | "district" | "parent" | "learner";
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
@@ -114,10 +126,19 @@ async function scopeLearner(
     return null;
   }
   let role: ScopeRole | null = null;
-  if (PRIVILEGED.has(user.role)) role = "admin";
+  if (user.role === PLATFORM_ADMIN_ROLE) role = "admin";
   else if (user.sub && user.sub === learner.parentId) role = "parent";
   else if (user.sub && user.sub === learner.userId) role = "learner";
-  else if (user.tenantId && user.tenantId === learner.tenantId) role = "tenant";
+  // A district/sponsor admin is authority only over learners in their OWN
+  // tenant — not a bare same-tenant membership, and never global.
+  else if (
+    DISTRICT_AUTHORITY_ROLES.has(user.role) &&
+    user.tenantId &&
+    learner.tenantId &&
+    user.tenantId === learner.tenantId
+  ) {
+    role = "district";
+  }
   if (!role) {
     reply.status(403).send({ error: "Access denied" });
     return null;
@@ -126,8 +147,10 @@ async function scopeLearner(
 }
 
 function canManageAddOn(role: ScopeRole): boolean {
-  // A learner can never purchase or cancel their own paid add-on.
-  return role === "admin" || role === "parent" || role === "tenant";
+  // Only the account-owner parent or platform admin may purchase or cancel a
+  // paid consumer add-on. A learner cannot self-manage, and a district admin
+  // does not manage a family's private consumer add-on.
+  return role === "admin" || role === "parent";
 }
 
 function handleStripeError(err: unknown, reply: FastifyReply) {
