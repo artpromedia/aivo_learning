@@ -351,6 +351,27 @@ export interface Conversation {
    * reported success naming the learner the user had selected.
    */
   learnerId: ID | null;
+  /**
+   * The thread's members (D03 §1: "the thread's participants are always
+   * visible"). comms-svc `ThreadsWire.threads[].participants` — names are
+   * `users.name` resolved inside the thread's tenant, so a member the service
+   * could not name is carried with `displayName: null`, never invented.
+   */
+  participants: ConversationParticipant[];
+}
+/**
+ * The label a participant's `users.role` resolves to, or null when the
+ * service sent no role. `learner` is the child themself on their own thread;
+ * every school- or platform-side role reads as `staff`.
+ */
+export type ConversationParticipantRole =
+  | "parent" | "teacher" | "therapist" | "caregiver" | "learner" | "staff";
+export interface ConversationParticipant {
+  id: ID;
+  displayName: string | null;
+  role: ConversationParticipantRole | null;
+  /** The signed-in reader (comms-svc marks the JWT subject), like `Message.mine`. */
+  self: boolean;
 }
 export interface Message {
   id: ID; conversationId: ID; authorId: ID; mine: boolean;

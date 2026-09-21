@@ -17,7 +17,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import enMessages from "../../../../messages/en.json";
-import type { Conversation, Learner, Message } from "@/lib/contracts/types";
+import type { Conversation, ConversationParticipant, Learner, Message } from "@/lib/contracts/types";
 
 vi.mock("next-intl", () => {
   const lookup = (path: string): unknown =>
@@ -70,7 +70,12 @@ vi.mock("../ParentLearnerContext", () => ({
 
 import { MessagesView } from "./MessagesView";
 
-const convo = (id: string, name: string, learnerId: string | null): Conversation => ({
+const convo = (
+  id: string,
+  name: string,
+  learnerId: string | null,
+  participants: ConversationParticipant[] = [],
+): Conversation => ({
   id,
   name,
   initials: name.slice(0, 2).toUpperCase(),
@@ -80,9 +85,21 @@ const convo = (id: string, name: string, learnerId: string | null): Conversation
   unread: 0,
   archived: false,
   learnerId,
+  participants,
 });
 
-const MIA_THREADS = [convo("t-mia", "Ms. Rivera", MIA.id)];
+/**
+ * Mia's thread as the wire names its members: the reader (`self`), a teacher,
+ * a therapist, and a member outside the thread's tenant whom comms-svc could
+ * not name (null, not invented).
+ */
+const MIA_PARTICIPANTS: ConversationParticipant[] = [
+  { id: "u-parent", displayName: "Pat Chen", role: "parent", self: true },
+  { id: "u-rivera", displayName: "Ms. Rivera", role: "teacher", self: false },
+  { id: "u-okafor", displayName: "Dr. Okafor", role: "therapist", self: false },
+  { id: "u-elsewhere", displayName: null, role: null, self: false },
+];
+const MIA_THREADS = [convo("t-mia", "Ms. Rivera", MIA.id, MIA_PARTICIPANTS)];
 const THEO_THREADS = [convo("t-theo", "Mr. Lane", THEO.id)];
 const GENERAL = convo("t-office", "Front office", null);
 const HOUSEHOLD = [...MIA_THREADS, ...THEO_THREADS, GENERAL];
@@ -210,10 +227,25 @@ const MISMATCH = {
     details: { error: "learner_mismatch", threadLearnerId: THEO.id },
   },
 };
-/** 403 — the caller is no longer a participant in this thread. */
+/** 403 with no reason — the pre-D03 body. Still read as ended access, never as a revocation. */
 const FORBIDDEN = {
   status: "error",
   error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-SVC-403", details: { error: "Forbidden" } },
+};
+/** 403 — comms-svc proved from the caller's rows that the relationship was ended by a person. */
+const REVOKED = {
+  status: "error",
+  error: { code: "SVC_403", message: "access_revoked", ref: "AIVO-SVC-403", details: { error: "access_revoked" } },
+};
+/** 403 — the relationship ran out. */
+const EXPIRED = {
+  status: "error",
+  error: { code: "SVC_403", message: "access_expired", ref: "AIVO-SVC-403", details: { error: "access_expired" } },
+};
+/** 403 — never a member of the thread at all. */
+const NOT_PARTICIPANT = {
+  status: "error",
+  error: { code: "SVC_403", message: "not_participant", ref: "AIVO-SVC-403", details: { error: "not_participant" } },
 };
 /** 404 — understood and refused; sending the identical request again cannot fix it. */
 const NOT_FOUND = {
@@ -559,5 +591,90 @@ describe("MessagesView — per-thread draft ownership (A04)", () => {
     expect((document.activeElement as HTMLElement | null)?.getAttribute("aria-label")).toBe(
       M.scope.listLabel,
     );
+  });
+});
+
+/** The context row directly above the composer's input box. */
+const composerContextRow = () => composer()!.parentElement!.previousElementSibling as HTMLElement;
+const withLine = (list: string) => M.participants.list.replace("{list}", list);
+const entry = (name: string, role: keyof typeof M.participants.roles) =>
+  M.participants.entry.replace("{name}", name).replace("{role}", M.participants.roles[role]);
+
+describe("MessagesView — participants and ended access (D03 §1 / A03-A04)", () => {
+  it("names the thread's OTHER members on the line above the composer, from the wire", async () => {
+    await render();
+    const expected = withLine(`${entry("Ms. Rivera", "teacher")} · ${entry("Dr. Okafor", "therapist")}`);
+    expect(composerContextRow().textContent).toContain(expected);
+    // The same row still says which child the thread is about.
+    expect(composerContextRow().textContent).toContain(M.about.replace("{child}", "Mia"));
+    // The reader is not listed as someone they are talking to…
+    expect(text()).not.toContain("Pat Chen");
+    // …and the member comms-svc could not name is not shown as an id.
+    expect(text()).not.toContain("u-elsewhere");
+    expect(composerContextRow().querySelector('[role="group"]')?.getAttribute("aria-label")).toBe(
+      M.participants.participantsLabel,
+    );
+  });
+
+  it("renders no participant line when the wire names nobody", async () => {
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    const row = buttons().find((b) => (b.textContent ?? "").includes("Front office"))!;
+    act(() => row.click());
+    await settle();
+    // No "With:" prefix is invented for a thread whose members have no names.
+    expect(composerContextRow().textContent).not.toContain(M.participants.list.split("{list}")[0]);
+    expect(composerContextRow().textContent).toContain(M.scope.generalThread);
+  });
+
+  it("REGRESSION: a 403 access_revoked renders the revoked banner — composer disabled, history readable", async () => {
+    sendMessage.mockResolvedValueOnce(REVOKED);
+    await render();
+    await compose("Thank you!");
+    await settle();
+
+    expect(text()).toContain(M.states.revokedTitle);
+    expect(text()).toContain(M.states.revokedBody);
+    // A revocation is not described as an expiry.
+    expect(text()).not.toContain(M.states.expiredTitle);
+    expect(text()).not.toContain(M.states.expiredBody);
+    expect(composer()!.disabled).toBe(true);
+    expect(byText(M.send)!.disabled).toBe(true);
+    // The disabled composer points at the banner that explains it.
+    const bannerId = composer()!.getAttribute("aria-describedby");
+    expect(bannerId).toBeTruthy();
+    expect(document.getElementById(bannerId!)?.textContent).toContain(M.states.revokedTitle);
+    // History stays readable, nothing was appended, and the words are kept.
+    expect(text()).toContain("Mia read aloud for ten minutes today.");
+    expect(persisted()).toHaveLength(1);
+    expect(pendingBubble()).toBeNull();
+    expect(composer()!.value).toBe("Thank you!");
+    // The members are still named while the parent reads.
+    expect(composerContextRow().textContent).toContain(entry("Ms. Rivera", "teacher"));
+  });
+
+  it("a 403 access_expired keeps the expired banner", async () => {
+    sendMessage.mockResolvedValueOnce(EXPIRED);
+    await render();
+    await compose("Thank you!");
+    await settle();
+
+    expect(text()).toContain(M.states.expiredTitle);
+    expect(text()).toContain(M.states.expiredBody);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("a 403 not_participant reads as ended access, never as a revocation", async () => {
+    sendMessage.mockResolvedValueOnce(NOT_PARTICIPANT);
+    await render();
+    await compose("Thank you!");
+    await settle();
+
+    expect(text()).toContain(M.states.expiredTitle);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(composer()!.disabled).toBe(true);
   });
 });

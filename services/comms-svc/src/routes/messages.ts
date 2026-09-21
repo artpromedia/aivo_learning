@@ -10,6 +10,13 @@
  * All endpoints are JWT-authenticated, tenant-scoped, and participant-checked
  * (you only ever see threads you belong to). The `x-aivo-active-role` header
  * is enforced as a hint, never a grant (ADR 0020).
+ *
+ * A refusal names a reason the server can prove (D03 §1 / A03-A04):
+ *   403 { error: "not_participant" }  the caller is not a member of the thread
+ *   403 { error: "access_revoked" }   a member whose relationship with the
+ *                                     thread's learner was ended by a person
+ *   403 { error: "access_expired" }   a member whose relationship expired
+ * Only sends are refused for an ended relationship — history stays readable.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, gt, inArray, ne } from "drizzle-orm";
@@ -24,7 +31,29 @@ import {
 import { users } from "@aivo/db";
 import { getRealtimeBus, subjects } from "../realtime/bus.js";
 import { emitCommsAudit } from "../lib/audit.js";
-import { allowedThreadParticipants } from "../lib/recipients.js";
+import { allowedThreadParticipants, endedThreadAccessReason } from "../lib/recipients.js";
+import {
+  listThreadsSchema,
+  createThreadSchema,
+  listThreadMessagesSchema,
+  sendThreadMessageSchema,
+  markThreadReadSchema,
+} from "./schemas.js";
+
+/**
+ * One member of a thread as the list/read routes return it. `displayName` is
+ * `users.name` and `role` is `users.role`, both resolved inside the thread's
+ * tenant; a member whose user row is outside it resolves to null rather than
+ * to an invented name. `self` marks the caller (JWT `sub`), like `mine` on a
+ * message, so a client can list "the others" without knowing its own id.
+ * No email or phone is part of this shape.
+ */
+interface ThreadParticipant {
+  id: string;
+  displayName: string | null;
+  role: string | null;
+  self: boolean;
+}
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const auth = req.headers.authorization;
@@ -77,6 +106,68 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
     return rows.map((r: any) => r.userId);
   }
 
+  /**
+   * The members of each thread with their names (see `ThreadParticipant`).
+   * Every route that returns this is membership-gated first: a member may see
+   * who else is in the thread, and nobody else can read the thread at all.
+   * Names come from `users` scoped to `tenantId` — the thread's tenant, which
+   * the list route already equates with the caller's.
+   */
+  async function participantsByThread(
+    threadIds: string[],
+    tenantId: string,
+    callerId: string,
+  ): Promise<Map<string, ThreadParticipant[]>> {
+    const out = new Map<string, ThreadParticipant[]>();
+    if (threadIds.length === 0) return out;
+    const rows = await db
+      .select({ threadId: messageThreadParticipants.threadId, userId: messageThreadParticipants.userId })
+      .from(messageThreadParticipants)
+      .where(inArray(messageThreadParticipants.threadId, threadIds));
+    const userIds: string[] = Array.from(new Set(rows.map((r: any) => r.userId as string)));
+    const people =
+      userIds.length === 0
+        ? []
+        : await db
+            .select({ id: users.id, name: users.name, role: users.role })
+            .from(users)
+            .where(and(inArray(users.id, userIds), eq(users.tenantId, tenantId)));
+    const byId = new Map<string, { name: string | null; role: string | null }>(
+      people.map((p: any) => [p.id, { name: p.name ?? null, role: p.role ?? null }]),
+    );
+    for (const r of rows) {
+      const person = byId.get(r.userId);
+      const list = out.get(r.threadId) ?? [];
+      list.push({
+        id: r.userId,
+        displayName: person?.name ?? null,
+        role: person?.role ?? null,
+        self: r.userId === callerId,
+      });
+      out.set(r.threadId, list);
+    }
+    return out;
+  }
+
+  /**
+   * Whether `userId` — already known to be a member — may still POST to a
+   * thread about `learnerId`. Membership was established from the learner's
+   * relationships when the thread was created (A03); it is re-checked on every
+   * send because those relationships end. The answer is a reason the server
+   * can prove from the member's own relationship rows, or null to allow:
+   * a member with a live relationship posts; one whose rows show the
+   * relationship was ended or expired is refused with that fact; membership
+   * whose rows prove nothing (the seat was hard-deleted, or there never was a
+   * row) is not refused on the strength of an absence — see
+   * `endedThreadAccessReason`.
+   */
+  async function sendRefusal(learnerId: string | null, userId: string) {
+    if (!learnerId) return null;
+    const allowed = await allowedThreadParticipants(db, learnerId);
+    if (allowed.has(userId)) return null;
+    return endedThreadAccessReason(db, learnerId, userId);
+  }
+
   // --- list my threads ---------------------------------------------------
   /**
    * The caller's threads, newest first.
@@ -88,7 +179,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
    * filter is applied SERVER-side so the answer cannot depend on client
    * ordering.
    */
-  app.get("/api/comms/threads", { preHandler: requireAuth }, async (req) => {
+  app.get("/api/comms/threads", { schema: listThreadsSchema, preHandler: requireAuth }, async (req) => {
     const user = (req as any).user;
     const learnerFilter = (req.query as { learnerId?: string } | undefined)?.learnerId ?? null;
     const myParts = await db
@@ -111,6 +202,13 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
 
     const lastReadByThread = new Map<string, Date | null>(
       myParts.map((p: any) => [p.threadId, p.lastReadAt ?? null]),
+    );
+    // Every thread here is in the caller's tenant (filtered above), so that is
+    // the tenant the members' names resolve in.
+    const participants = await participantsByThread(
+      threads.map((th: any) => th.id),
+      user.tenantId,
+      user.sub,
     );
 
     const out = [];
@@ -137,6 +235,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         lastMessageAt: th.lastMessageAt,
         unread: unreadRows.length,
         participantUserIds: await participantUserIds(th.id),
+        participants: participants.get(th.id) ?? [],
         lastMessage: last
           ? { body: last.body, senderUserId: last.senderUserId, createdAt: last.createdAt }
           : null,
@@ -146,7 +245,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
   });
 
   // --- start a thread ----------------------------------------------------
-  app.post("/api/comms/threads", { preHandler: requireAuth }, async (req, reply) => {
+  app.post("/api/comms/threads", { schema: createThreadSchema, preHandler: requireAuth }, async (req, reply) => {
     const user = (req as any).user;
     const body = (req.body as any) || {};
     const subject = typeof body.subject === "string" ? body.subject.trim().slice(0, 200) : "";
@@ -256,21 +355,31 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
   // --- messages in a thread ---------------------------------------------
   app.get(
     "/api/comms/threads/:threadId/messages",
-    { preHandler: requireAuth },
+    { schema: listThreadMessagesSchema, preHandler: requireAuth },
     async (req, reply) => {
       const user = (req as any).user;
       const { threadId } = req.params as { threadId: string };
+      // Reads are gated on membership alone: a member whose relationship with
+      // the learner has since ended keeps the history they were part of.
       if (!(await myParticipation(threadId, user.sub))) {
-        return reply.code(403).send({ error: "Forbidden" });
+        return reply.code(403).send({ error: "not_participant" });
       }
+      const [thread] = await db
+        .select({ tenantId: messageThreads.tenantId })
+        .from(messageThreads)
+        .where(eq(messageThreads.id, threadId))
+        .limit(1);
+      if (!thread) return reply.code(404).send({ error: "thread_not_found" });
       const rows = await db
         .select()
         .from(messages)
         .where(eq(messages.threadId, threadId))
         .orderBy(asc(messages.createdAt));
+      const participants = await participantsByThread([threadId], thread.tenantId, user.sub);
       return {
         threadId,
         participantUserIds: await participantUserIds(threadId),
+        participants: participants.get(threadId) ?? [],
         messages: rows.map((m: any) => ({
           id: m.id,
           senderUserId: m.senderUserId,
@@ -285,15 +394,32 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
   // --- send a message ----------------------------------------------------
   app.post(
     "/api/comms/threads/:threadId/messages",
-    { preHandler: requireAuth },
+    { schema: sendThreadMessageSchema, preHandler: requireAuth },
     async (req, reply) => {
       const user = (req as any).user;
       const { threadId } = req.params as { threadId: string };
       const text = typeof (req.body as any)?.body === "string" ? (req.body as any).body.trim() : "";
       if (!text) return reply.code(400).send({ error: "body is required" });
       if (!(await myParticipation(threadId, user.sub))) {
-        return reply.code(403).send({ error: "Forbidden" });
+        return reply.code(403).send({ error: "not_participant" });
       }
+      const [thread] = await db
+        .select({ learnerId: messageThreads.learnerId })
+        .from(messageThreads)
+        .where(eq(messageThreads.id, threadId))
+        .limit(1);
+      if (!thread) return reply.code(404).send({ error: "thread_not_found" });
+
+      /**
+       * A03/D03 §1 — a member posts about a learner only while their
+       * relationship with that learner is current. The refusal names what the
+       * member's own relationship rows show (revoked by a person, or expired)
+       * so the client can say which — a bare 403 made the inbox describe a
+       * revocation as an expiry. Derived server-side; nothing in the request
+       * is consulted.
+       */
+      const refusal = await sendRefusal(thread.learnerId ?? null, user.sub);
+      if (refusal) return reply.code(403).send({ error: refusal });
 
       /**
        * GL-F07 — SERVER-VALIDATED DESTINATION.
@@ -311,12 +437,6 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
           ? (req.body as any).forLearnerId
           : null;
       if (forLearnerId) {
-        const [thread] = await db
-          .select({ learnerId: messageThreads.learnerId })
-          .from(messageThreads)
-          .where(eq(messageThreads.id, threadId))
-          .limit(1);
-        if (!thread) return reply.code(404).send({ error: "thread_not_found" });
         if ((thread.learnerId ?? null) !== forLearnerId) {
           return reply.code(409).send({
             error: "learner_mismatch",
@@ -387,11 +507,11 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
   );
 
   // --- mark read ---------------------------------------------------------
-  app.post("/api/comms/threads/:threadId/read", { preHandler: requireAuth }, async (req, reply) => {
+  app.post("/api/comms/threads/:threadId/read", { schema: markThreadReadSchema, preHandler: requireAuth }, async (req, reply) => {
     const user = (req as any).user;
     const { threadId } = req.params as { threadId: string };
     if (!(await myParticipation(threadId, user.sub))) {
-      return reply.code(403).send({ error: "Forbidden" });
+      return reply.code(403).send({ error: "not_participant" });
     }
     await db
       .update(messageThreadParticipants)

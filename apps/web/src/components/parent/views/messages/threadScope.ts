@@ -41,7 +41,7 @@ export function threadSubject(convo: Conversation, learners: readonly Learner[])
  * How a refused send is rendered. Each arm maps to exactly one state in the
  * D03 matrix, and each is decided by a field the server actually sent.
  */
-export type SendFailure = "mismatch" | "blocked" | "retryable" | "rejected";
+export type SendFailure = "mismatch" | "revoked" | "blocked" | "retryable" | "rejected";
 
 /**
  * comms-svc answers a wrong-destination send with
@@ -50,10 +50,18 @@ export type SendFailure = "mismatch" | "blocked" | "retryable" | "rejected";
  * `SVC_409` shared with every other conflict, so the body field is the only
  * discriminator — matching on the status alone would show the mismatch banner
  * for an unrelated conflict.
+ *
+ * A refused send is `403 { error }` with the reason the service proved from
+ * the caller's own relationship rows: `access_revoked` when the relationship
+ * with the thread's learner was ended by the school or family, which gets its
+ * own state; `access_expired` and `not_participant` — like a 403 that names
+ * no reason at all — read as ended access. Nothing here infers a reason the
+ * body did not carry.
  */
 export function classifySendFailure(error: ResultError | null | undefined): SendFailure {
   if (error?.code === "SVC_409" && error.details?.error === "learner_mismatch") return "mismatch";
-  // 403: the caller is no longer a participant (access revoked or expired).
+  if (isDenied(error) && error?.details?.error === "access_revoked") return "revoked";
+  // 403: access expired, never a participant, or no reason given.
   if (isDenied(error)) return "blocked";
   if (isRetryable(error)) return "retryable";
   // 400 body required / 404 thread_not_found and anything else the service

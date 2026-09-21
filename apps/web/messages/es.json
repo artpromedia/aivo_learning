@@ -4232,7 +4232,22 @@
         "staleTitle": "Puede estar desactualizado",
         "staleBody": "Esta conversación puede estar desactualizada. Actualiza para cargar los últimos mensajes antes de responder.",
         "refresh": "Actualizar",
-        "rejectedBody": "Tu mensaje no se envió, y volver a enviarlo no cambiará nada. Tu borrador está a salvo; actualiza esta conversación para ver su estado actual."
+        "rejectedBody": "Tu mensaje no se envió, y volver a enviarlo no cambiará nada. Tu borrador está a salvo; actualiza esta conversación para ver su estado actual.",
+        "revokedTitle": "El acceso a esta conversación fue retirado",
+        "revokedBody": "La escuela o tu familia puso fin a esta relación, así que aquí no se pueden enviar mensajes nuevos. Aún puedes leer el historial."
+      },
+      "participants": {
+        "participantsLabel": "Participantes",
+        "list": "Con: {list}",
+        "entry": "{name} ({role})",
+        "roles": {
+          "parent": "madre/padre",
+          "teacher": "docente",
+          "therapist": "terapeuta",
+          "caregiver": "cuidador/a",
+          "learner": "estudiante",
+          "staff": "personal"
+        }
       }
     },
     "notifications": {

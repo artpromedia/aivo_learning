@@ -4232,7 +4232,22 @@
         "staleTitle": "可能已过期",
         "staleBody": "此会话可能已过期。请刷新以在回复前加载最新消息。",
         "refresh": "刷新",
-        "rejectedBody": "你的消息未发送，再发一次也不会有改变。草稿已保存——请刷新此会话以查看它的当前状态。"
+        "rejectedBody": "你的消息未发送，再发一次也不会有改变。草稿已保存——请刷新此会话以查看它的当前状态。",
+        "revokedTitle": "你对此会话的访问已被撤销",
+        "revokedBody": "学校或你的家庭已结束这一关联，因此无法在此发送新消息。你仍可以查看历史记录。"
+      },
+      "participants": {
+        "participantsLabel": "参与者",
+        "list": "对象：{list}",
+        "entry": "{name}（{role}）",
+        "roles": {
+          "parent": "家长",
+          "teacher": "老师",
+          "therapist": "治疗师",
+          "caregiver": "照护者",
+          "learner": "学生",
+          "staff": "工作人员"
+        }
       }
     },
     "notifications": {

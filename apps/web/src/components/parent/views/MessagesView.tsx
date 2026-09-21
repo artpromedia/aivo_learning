@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Search, Send, Lock, Check, Star, Clock3 } from "lucide-react";
-import type { Conversation, Message, Result } from "@/lib/contracts/types";
+import type { Conversation, ConversationParticipant, Message, Result } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -29,6 +29,30 @@ function useSubjectLabel(): (subject: ThreadSubject) => string {
         : subject.kind === "general"
           ? t("scope.generalThread")
           : t("scope.unresolvedChild"),
+    [t],
+  );
+}
+
+/**
+ * "With: Ms. Rivera (teacher) · …" — the thread's OTHER members, from
+ * `Conversation.participants` (comms-svc names them; `self` is the reader).
+ * A member the service could not name is left out rather than shown as an
+ * id, and a role it did not send gets no parenthetical. Null when there is
+ * nobody to name, so no line is rendered at all.
+ */
+function useParticipantsLine(): (participants: readonly ConversationParticipant[]) => string | null {
+  const t = useTranslations("parent.messages");
+  return React.useCallback(
+    (participants: readonly ConversationParticipant[]) => {
+      const names = participants
+        .filter((p) => !p.self && p.displayName)
+        .map((p) =>
+          p.role
+            ? t("participants.entry", { name: p.displayName, role: t(`participants.roles.${p.role}`) })
+            : (p.displayName as string),
+        );
+      return names.length > 0 ? t("participants.list", { list: names.join(" · ") }) : null;
+    },
     [t],
   );
 }
@@ -347,7 +371,12 @@ type SendPhase =
    * re-read it triggers could otherwise rewrite.
    */
   | { kind: "mismatch"; composedFor: string }
-  | { kind: "blocked" };
+  /**
+   * `reason` is the 403 body's `error` as `classifySendFailure` decoded it:
+   * `revoked` only when comms-svc said `access_revoked`; everything else it
+   * refuses a member for reads as `expired`.
+   */
+  | { kind: "blocked"; reason: "revoked" | "expired" };
 
 function Thread({
   convo,
@@ -367,6 +396,7 @@ function Thread({
   const tc = useTranslations("common");
   const errorText = useErrorText();
   const subjectLabel = useSubjectLabel();
+  const participantsLine = useParticipantsLine();
   const messages = useResult(() => api.listMessages(convo.id), [convo.id], { identity: convo.id });
   const { data: history, stale: historyStale } = useStaleFallback(messages, convo.id);
   const reloadMessages = messages.reload;
@@ -457,8 +487,11 @@ function Thread({
         // child's name with it, so that re-read cannot rewrite what it says.
         setPhase({ kind: "mismatch", composedFor });
         onListRefresh();
-      } else if (failure === "blocked") {
-        setPhase({ kind: "blocked" });
+      } else if (failure === "revoked" || failure === "blocked") {
+        // Which banner explains the disabled composer is the service's call:
+        // `access_revoked` is the relationship ended by a person; an expiry, a
+        // non-membership or a 403 with no reason all read as ended access.
+        setPhase({ kind: "blocked", reason: failure === "revoked" ? "revoked" : "expired" });
       } else {
         setPhase({ kind: "failed", body, retryable: failure === "retryable", detail: errorText(r.error, "") });
       }
@@ -467,20 +500,22 @@ function Thread({
   );
 
   const blocked = phase.kind === "blocked";
+  const blockedReason = phase.kind === "blocked" ? phase.reason : null;
   // What the pane can truthfully say this thread is about. Once the newest
   // list read stops returning the thread, the child it used to name is no
   // longer confirmed by anything, so it is not re-asserted.
   const aboutLabel = unlisted ? t("scope.unlistedThread") : subjectLabel(subject);
+  // Who else is in it — `Conversation.participants`, which the service names
+  // from `users` inside the thread's tenant (D03 §1). Rendered beside the
+  // composer below, so it is in view the whole time the parent types.
+  const withLine = participantsLine(convo.participants);
   const transcriptFailed = messages.status === "error" && !historyStale;
 
   return (
     <>
       {/* header — the thread's SUBJECT LINE and which child it is about.
-          `convo.name` is `ThreadsWire.threads[].subject`, not a participant:
-          comms-svc returns `participantUserIds` on the threads list, but the
-          frontend contract drops it and carries no participant NAMES at all,
-          so D03's "the thread's participants are always visible" is not
-          rendered here rather than rendered from invented or raw-id text. */}
+          `convo.name` is `ThreadsWire.threads[].subject`, not a participant;
+          the members themselves are named on the composer's context row. */}
       <div className="flex items-center gap-3 border-b border-subtle px-[18px] py-3.5">
         <span
           className="grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white"
@@ -588,24 +623,34 @@ function Thread({
           bannerRef={bannerRef}
         />
       )}
-      {blocked && (
+      {blockedReason && (
         <ThreadBanner
           id={blockedBannerId}
           tone="danger"
-          title={t("states.expiredTitle")}
-          body={t("states.expiredBody")}
+          // Revoked and expired are different facts with different copy: the
+          // first was a person's decision, the second a date. Which one is
+          // shown is decided by the reason comms-svc sent, never guessed.
+          title={blockedReason === "revoked" ? t("states.revokedTitle") : t("states.expiredTitle")}
+          body={blockedReason === "revoked" ? t("states.revokedBody") : t("states.expiredBody")}
           bannerRef={bannerRef}
         />
       )}
 
-      {/* composer — the thread's subject line and the child it is about stay
-          visible the whole time the parent types (see the header's note on
-          why participants are not among them) */}
+      {/* composer — the thread's subject line, the child it is about and who
+          else is in it stay visible the whole time the parent types */}
       <div className="border-t border-subtle p-3.5">
         <div className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] font-bold text-muted-strong">
           <span className="truncate text-ink">{convo.name}</span>
           <span aria-hidden>·</span>
           <span className="truncate text-primary">{aboutLabel}</span>
+          {withLine && (
+            <>
+              <span aria-hidden>·</span>
+              <span role="group" aria-label={t("participants.participantsLabel")} className="truncate">
+                {withLine}
+              </span>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-2.5 rounded-[13px] border border-default bg-surface py-1.5 pe-1.5 ps-3.5">
           <input

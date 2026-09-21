@@ -4232,7 +4232,22 @@
         "staleTitle": "Möglicherweise veraltet",
         "staleBody": "Diese Unterhaltung ist möglicherweise veraltet. Aktualisieren Sie, um die neuesten Nachrichten zu laden, bevor Sie antworten.",
         "refresh": "Aktualisieren",
-        "rejectedBody": "Ihre Nachricht wurde nicht gesendet, und ein erneuter Versuch ändert daran nichts. Ihr Entwurf ist sicher – aktualisieren Sie diese Unterhaltung, um ihren aktuellen Stand zu sehen."
+        "rejectedBody": "Ihre Nachricht wurde nicht gesendet, und ein erneuter Versuch ändert daran nichts. Ihr Entwurf ist sicher – aktualisieren Sie diese Unterhaltung, um ihren aktuellen Stand zu sehen.",
+        "revokedTitle": "Ihr Zugriff auf diese Unterhaltung wurde aufgehoben",
+        "revokedBody": "Die Schule oder Ihre Familie hat diese Verbindung beendet, daher können hier keine neuen Nachrichten gesendet werden. Den Verlauf können Sie weiterhin lesen."
+      },
+      "participants": {
+        "participantsLabel": "Teilnehmende",
+        "list": "Mit: {list}",
+        "entry": "{name} ({role})",
+        "roles": {
+          "parent": "Elternteil",
+          "teacher": "Lehrkraft",
+          "therapist": "Therapeut/in",
+          "caregiver": "Betreuungsperson",
+          "learner": "Lernende/r",
+          "staff": "Mitarbeitende"
+        }
       }
     },
     "notifications": {

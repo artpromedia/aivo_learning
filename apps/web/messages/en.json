@@ -2408,7 +2408,22 @@
         "staleTitle": "May be out of date",
         "staleBody": "This conversation may be out of date. Refresh to load the latest messages before replying.",
         "refresh": "Refresh",
-        "rejectedBody": "Your message wasn't sent, and sending it again won't change that. Your draft is safe — refresh this conversation to see its current state."
+        "rejectedBody": "Your message wasn't sent, and sending it again won't change that. Your draft is safe — refresh this conversation to see its current state.",
+        "revokedTitle": "Access to this conversation was revoked",
+        "revokedBody": "The school or your family ended this connection, so new messages can't be sent here. You can still read the history."
+      },
+      "participants": {
+        "participantsLabel": "Participants",
+        "list": "With: {list}",
+        "entry": "{name} ({role})",
+        "roles": {
+          "parent": "parent",
+          "teacher": "teacher",
+          "therapist": "therapist",
+          "caregiver": "caregiver",
+          "learner": "learner",
+          "staff": "staff"
+        }
       }
     },
     "reports": {

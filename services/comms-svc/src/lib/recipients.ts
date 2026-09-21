@@ -81,3 +81,77 @@ export async function allowedThreadParticipants(db: any, learnerId: string): Pro
 
   return allowed;
 }
+
+/**
+ * Why a thread member may no longer post about `learnerId` — a reason the
+ * server can PROVE from the member's own relationship rows, or null when the
+ * rows prove nothing.
+ *
+ *   access_revoked — a row for this learner was ended by a person: REVOKED,
+ *                    REMOVED or CANCELLED (a district caseload that `ended`
+ *                    counts the same way);
+ *   access_expired — a row for this learner ran out: EXPIRED.
+ *
+ * Checked only AFTER `allowedThreadParticipants` said the member has no live
+ * relationship, so a revoked teacher row next to a live co-parent seat is
+ * never reported as revoked. A revocation outranks an expiry when both exist:
+ * the deliberate act is the fact the reader needs. Membership with no row at
+ * all (the seat was hard-deleted, or the fixture never had one) proves
+ * neither, and an absence is not turned into a reason.
+ */
+export type EndedAccessReason = "access_revoked" | "access_expired";
+
+const REVOKED_STATUSES = ["REVOKED", "REMOVED", "CANCELLED"];
+const EXPIRED_STATUSES = ["EXPIRED"];
+
+export async function endedThreadAccessReason(
+  db: any,
+  learnerId: string,
+  userId: string,
+): Promise<EndedAccessReason | null> {
+  const statuses: string[] = [];
+  const collect = (rows: Array<{ status: string | null }>) => {
+    for (const r of rows) if (r.status) statuses.push(r.status.toUpperCase());
+  };
+
+  collect(
+    await db
+      .select({ status: learnerParents.status })
+      .from(learnerParents)
+      .where(and(eq(learnerParents.learnerId, learnerId), eq(learnerParents.userId, userId))),
+  );
+  collect(
+    await db
+      .select({ status: learnerTeachers.status })
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.teacherUserId, userId))),
+  );
+  collect(
+    await db
+      .select({ status: learnerCaregivers.status })
+      .from(learnerCaregivers)
+      .where(and(eq(learnerCaregivers.learnerId, learnerId), eq(learnerCaregivers.caregiverUserId, userId))),
+  );
+  collect(
+    await db
+      .select({ status: learnerTherapists.status })
+      .from(learnerTherapists)
+      .where(and(eq(learnerTherapists.learnerId, learnerId), eq(learnerTherapists.therapistUserId, userId))),
+  );
+  collect(
+    await db
+      .select({ status: learnerAccessGrants.status })
+      .from(learnerAccessGrants)
+      .where(and(eq(learnerAccessGrants.learnerId, learnerId), eq(learnerAccessGrants.userId, userId))),
+  );
+  collect(
+    await db
+      .select({ status: caseloadAssignments.status })
+      .from(caseloadAssignments)
+      .where(and(eq(caseloadAssignments.learnerId, learnerId), eq(caseloadAssignments.therapistUserId, userId))),
+  );
+
+  if (statuses.some((s) => REVOKED_STATUSES.includes(s) || s === "ENDED")) return "access_revoked";
+  if (statuses.some((s) => EXPIRED_STATUSES.includes(s))) return "access_expired";
+  return null;
+}

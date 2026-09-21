@@ -4232,7 +4232,22 @@
         "staleTitle": "Pode estar desatualizado",
         "staleBody": "Esta conversa pode estar desatualizada. Atualize para carregar as mensagens mais recentes antes de responder.",
         "refresh": "Atualizar",
-        "rejectedBody": "Sua mensagem não foi enviada, e enviá-la de novo não mudará isso. Seu rascunho está seguro — atualize esta conversa para ver o estado atual dela."
+        "rejectedBody": "Sua mensagem não foi enviada, e enviá-la de novo não mudará isso. Seu rascunho está seguro — atualize esta conversa para ver o estado atual dela.",
+        "revokedTitle": "Seu acesso a esta conversa foi revogado",
+        "revokedBody": "A escola ou sua família encerrou esse vínculo, então não é possível enviar novas mensagens aqui. Você ainda pode ler o histórico."
+      },
+      "participants": {
+        "participantsLabel": "Participantes",
+        "list": "Com: {list}",
+        "entry": "{name} ({role})",
+        "roles": {
+          "parent": "responsável",
+          "teacher": "professor(a)",
+          "therapist": "terapeuta",
+          "caregiver": "cuidador(a)",
+          "learner": "aluno(a)",
+          "staff": "equipe"
+        }
       }
     },
     "notifications": {

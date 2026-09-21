@@ -1111,6 +1111,11 @@ export const listMessages = (cid: ID) =>
  * that learner, refusing with 409 `learner_mismatch` otherwise (GL-F07).
  * Membership authorization alone never established "this is the thread you
  * meant" — a caregiver is a legitimate member of all their learners' threads.
+ *
+ * A 403 carries the reason comms-svc proved from the caller's own rows, on
+ * `error.details.error`: `access_revoked` (the relationship with the thread's
+ * learner was ended by the school or family), `access_expired`, or
+ * `not_participant` (D03 §1). `threadScope.classifySendFailure` decodes it.
  */
 export const sendMessage = (cid: ID, body: string, forLearnerId?: ID) =>
   viaServiceWrite<{ message: { id: string; senderUserId: string; body: string; createdAt: string } }, Message>(

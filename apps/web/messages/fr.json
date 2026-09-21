@@ -4232,7 +4232,22 @@
         "staleTitle": "Peut-être obsolète",
         "staleBody": "Cette conversation est peut-être obsolète. Actualisez pour charger les derniers messages avant de répondre.",
         "refresh": "Actualiser",
-        "rejectedBody": "Votre message n'a pas été envoyé, et le renvoyer n'y changera rien. Votre brouillon est en sécurité ; actualisez cette conversation pour voir son état actuel."
+        "rejectedBody": "Votre message n'a pas été envoyé, et le renvoyer n'y changera rien. Votre brouillon est en sécurité ; actualisez cette conversation pour voir son état actuel.",
+        "revokedTitle": "L'accès à cette conversation a été retiré",
+        "revokedBody": "L'école ou votre famille a mis fin à cette relation : aucun nouveau message ne peut être envoyé ici. Vous pouvez toujours lire l'historique."
+      },
+      "participants": {
+        "participantsLabel": "Personnes dans la conversation",
+        "list": "Avec : {list}",
+        "entry": "{name} ({role})",
+        "roles": {
+          "parent": "père ou mère",
+          "teacher": "enseignant·e",
+          "therapist": "thérapeute",
+          "caregiver": "aidant·e",
+          "learner": "élève",
+          "staff": "personnel"
+        }
       }
     },
     "notifications": {
