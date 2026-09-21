@@ -27,6 +27,7 @@ import {
   processAssessmentOutbox,
   recoverStalledOutboxRows,
 } from "../assessment/outbox";
+import { deliverDueSafetyNotifications } from "../safety/delivery";
 
 const REVIEW_OVERDUE_DAYS = 7;
 
@@ -37,6 +38,8 @@ export interface WorkerPassResult {
   recommendationsExpired: number;
   sagasResumed: number;
   assessmentOutboxProcessed: number;
+  safetyNotificationsAccepted: number;
+  safetyNotificationsFailed: number;
   overdueTasksCreated: number;
 }
 
@@ -99,6 +102,11 @@ export async function runIepWorkerPass(db: Db): Promise<WorkerPassResult> {
   await recoverStalledOutboxRows(db);
   const outbox = await processAssessmentOutbox(db, { limit: 25 });
 
+  // Safety-alert delivery: drain queued crisis notifications (A09). A child-
+  // safety alert is exactly the side effect that must not sit "queued"
+  // forever, so it rides the same idempotent worker pass.
+  const safety = await deliverDueSafetyNotifications(db, { limit: 100 });
+
   const overdueTasksCreated = await sweepOverdueReviews(db);
 
   return {
@@ -108,6 +116,8 @@ export async function runIepWorkerPass(db: Db): Promise<WorkerPassResult> {
     recommendationsExpired,
     sagasResumed,
     assessmentOutboxProcessed: outbox.processed,
+    safetyNotificationsAccepted: safety.accepted,
+    safetyNotificationsFailed: safety.failed,
     overdueTasksCreated,
   };
 }
