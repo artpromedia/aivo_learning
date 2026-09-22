@@ -28,6 +28,22 @@ automountServiceAccountToken: false
 #                                   CC-05: the projected workload token below replaces it)
 #     AIVO_TRAINING_RECEIPT_KEY_V<N> — the receipt signing keyring
 #
+# C02 — credentials that must NOT be in this Secret or this Pod:
+#   MODEL_SERVING_WORKER_CREDENTIAL_KEY — the control plane's HMAC key that MINTS
+#     worker credentials (model-serving-svc only, worker_credentials.py). A
+#     training container never holds it; the Job authenticates with the
+#     projected token below and receives `workerCredential` in the claim
+#     response (unused here — kubelet rotation covers a Kubernetes Job).
+#   RUNPOD_API_KEY — the RunPod account credential stays in the control plane
+#     (infra/runpod); no training or inference container carries it.
+#   AIVO_WORKER_CREDENTIAL_FILE / AIVO_WORKER_CREDENTIAL — the standalone
+#     (RunPod) worker path: NOT set on a Kubernetes Job. A Docker-managed Pod
+#     without a projected token receives ONLY the worker credential the
+#     operator's control-plane claim issued, via a RunPod secret reference
+#     materialised into that file (docs/aivo-model-program/
+#     PRODUCTION_AUTH_MIGRATION.md §9.4); ml/src/aivo_ml/campaign.py rotates
+#     it in place and re-attaches on restart with a targeted `claim`.
+#
 # Storage:
 #   corpus-store  — read-only PVC with approved corpus dirs (corpus.json +
 #                   shards, laid out per dataset manifest storage_uri)
@@ -93,6 +109,12 @@ spec:
             # CC-05: workload assertion for the campaign service (campaign.run scope).
             - name: AIVO_WORKLOAD_TOKEN_FILE
               value: /var/run/secrets/aivo/workload-identity/model-serving-campaign-run
+            # C02: deliberately ABSENT here — the worker-credential path is for
+            # standalone RunPod Pods only (see the header comment). Setting it
+            # on a Job would make the file authoritative and disable the
+            # projected token above.
+            # - name: AIVO_WORKER_CREDENTIAL_FILE
+            #   value: /run/aivo/worker-credential.json
             - name: AIVO_TRAINING_OBJECT_STORE_BUCKET
               valueFrom:
                 secretKeyRef:

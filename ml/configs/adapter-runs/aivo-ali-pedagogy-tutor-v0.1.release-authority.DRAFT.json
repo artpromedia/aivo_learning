@@ -1,9 +1,10 @@
 {
-  "$comment": "DRAFT release authority for the aivo-tutor pool adapter run (ADR 0024). UNSIGNED and configDigest null on purpose: the digest is QLoRAConfig.digest() of the FULLY RESOLVED config, recorded by train_qlora.py --preflight-out on the qualified Pod once the base snapshot is approved_for_adaptation — the approver fills it, reviews the preflight it came from, and signs LAST (after CC-02 passes on the rebuilt training image and the config freezes). Preflight refuses this document while unsigned, while the digest is null, or if the approver is not the pinned releaseAuthorityPrincipal.",
+  "$comment": "DRAFT release authority for the aivo-tutor pool adapter run (ADR 0024). UNSIGNED and configDigest null on purpose: the digest is QLoRAConfig.digest() of the FULLY RESOLVED config, recorded by train_qlora.py --preflight-out on the qualified Pod once the base snapshot is approved_for_adaptation — the approver fills it, reviews the preflight it came from, and signs LAST (after CC-02 passes on the rebuilt training image and the config freezes). Preflight refuses this document while unsigned, while the digest is null, or if the approver is not the pinned releaseAuthorityPrincipal. C06: campaignRequestDigest is the digest of the immutable campaign request (aivo.campaign-request/1: full plan, steps, caps, stage, campaign, optimizer, recipe, base/tokenizer/dataset/materialization digests, container digest, measured Pod profile, output targets; sourceSha is recorded beside it and excluded from the digest so no commit has to pin its own SHA). The approver fills it from train_qlora.py --campaign-request-out (or aivo_ml.training.campaign_request.bind_to_release_authority) and signs over BOTH digests; preflight refuses a mismatch. Null until then — never filled by a tool.",
   "kind": "adapter-release-authority/1",
   "adapterName": "aivo-ali-pedagogy-tutor-v0.1",
   "campaignId": "aivo-ali-pedagogy-tutor-v0.1-c01",
   "configDigest": null,
+  "campaignRequestDigest": null,
   "approver": "nnamdi@aivolearning.com",
   "decidedAt": "APPROVER-SETS-UTC-TIMESTAMP",
   "scope": {

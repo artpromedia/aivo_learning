@@ -22,8 +22,10 @@
  * the cross-tenant scope intact while still satisfying the platform-namespace
  * guard.
  */
+import { createHash, createPrivateKey, createPublicKey, randomUUID } from "node:crypto";
 import * as jose from "jose";
 import type { PlatformSession } from "@/lib/auth/claims";
+import { HUMAN_DELEGATION_HEADER } from "@/lib/platform-api/model-program-operations";
 
 let cachedKey: jose.CryptoKey | Uint8Array | null | undefined;
 
@@ -122,6 +124,114 @@ export async function mintPlatformServiceToken(session: PlatformSession): Promis
     .setIssuedAt()
     .setExpirationTime("15m")
     .setIssuer("aivo:identity-svc")
+    .sign(key);
+}
+
+// ── C02: the human delegation assertion for model-serving governance ──────
+//
+// A workload token proves WHICH SERVICE calls model-serving-svc; it never
+// proves which human decided. For every allowlisted governance mutation the
+// BFF mints, per request, a 60-second RS256 assertion from the VALIDATED
+// session and sends it as `x-aivo-human-delegation`. model-serving-svc
+// (`human_delegation.py`) verifies it against the `aivo:platform-admin`
+// issuer in its trust document (the JWKS of THIS key, published by the
+// operator), and binds it to the request:
+//
+//   iss  "aivo:platform-admin"          sub  <session.userId>
+//   aud  "model-serving:human-delegation"
+//   act  <operation id>                 htm  <METHOD>   htu  <upstream path>
+//   bh   "sha256:<hex of the exact body bytes forwarded>"
+//   role <session.role>                 sid  <login session id, when known>
+//   sut  "sha256:<hex of x-step-up-token>"   (step-up operations only)
+//   jti  single-use                     iat / exp (60 s)
+//
+// Signed with the SAME `JWT_PRIVATE_KEY` as the access-token re-mint above.
+// The `kid` is `PLATFORM_ADMIN_DELEGATION_KID` when set, otherwise the
+// RFC 7638 thumbprint of the public key — the JWKS the operator mounts for
+// the gateway must carry the same kid (docs/aivo-model-program/
+// PRODUCTION_AUTH_MIGRATION.md §9). This is NOT a step-up minter: the
+// step-up grant is still identity-svc's alone; the delegation only binds
+// the grant's digest so it cannot be swapped between requests.
+
+export const HUMAN_DELEGATION_ISSUER = "aivo:platform-admin";
+export const HUMAN_DELEGATION_AUDIENCE = "model-serving:human-delegation";
+export { HUMAN_DELEGATION_HEADER };
+export const HUMAN_DELEGATION_TTL_SECONDS = 60;
+export const HUMAN_DELEGATION_KID_ENV = "PLATFORM_ADMIN_DELEGATION_KID";
+
+export interface HumanDelegationInput {
+  session: PlatformSession;
+  /** Canonical operation id (model-program-operations.ts). */
+  operationId: string;
+  method: string;
+  /** Upstream request path WITHOUT query — what the gateway sees as `request.url.path`. */
+  path: string;
+  /** `sha256:<hex>` of the exact body bytes forwarded upstream (empty body ⇒ sha256 of ""). */
+  bodyDigest: string;
+  /** The `x-step-up-token` forwarded with this request (step-up operations). */
+  stepUpToken?: string | null;
+}
+
+let cachedKid: string | undefined;
+
+/** `sha256:<hex>` of a UTF-8 string (the step-up token digest `sut`). */
+export function sha256Hex(value: string): string {
+  return `sha256:${createHash("sha256").update(value, "utf8").digest("hex")}`;
+}
+
+/**
+ * The `kid` the delegation header carries: an explicit
+ * `PLATFORM_ADMIN_DELEGATION_KID`, else the RFC 7638 thumbprint of the
+ * public half of JWT_PRIVATE_KEY (computed once; the PEM is parsed with
+ * node:crypto because the jose CryptoKey is imported non-extractable).
+ */
+export async function humanDelegationKid(env: NodeJS.ProcessEnv = process.env): Promise<string | null> {
+  const explicit = env[HUMAN_DELEGATION_KID_ENV]?.trim();
+  if (explicit) return explicit;
+  if (cachedKid !== undefined) return cachedKid;
+  const pem = env.JWT_PRIVATE_KEY;
+  if (!pem) return null;
+  const jwk = createPublicKey(createPrivateKey(pem)).export({ format: "jwk" }) as {
+    kty?: string;
+    n?: string;
+    e?: string;
+  };
+  if (jwk.kty !== "RSA" || !jwk.n || !jwk.e) return null;
+  cachedKid = await jose.calculateJwkThumbprint({ kty: "RSA", n: jwk.n, e: jwk.e });
+  return cachedKid;
+}
+
+/**
+ * Mint the per-request human delegation assertion. `null` when no signing
+ * key is configured — the caller must then REFUSE the governance call (a
+ * mutation without a verifiable human is exactly what C02 closes), never
+ * fall through to a body-supplied actor.
+ */
+export async function mintHumanDelegation(input: HumanDelegationInput): Promise<string | null> {
+  const key = await loadPrivateKey();
+  if (!key) return null;
+  const kid = await humanDelegationKid();
+  if (!kid) return null;
+  const { session } = input;
+  const context = sessionContextClaims(session.accessToken);
+  const claims: Record<string, unknown> = {
+    act: input.operationId,
+    htm: input.method.toUpperCase(),
+    htu: input.path,
+    bh: input.bodyDigest,
+    role: session.role,
+  };
+  if (typeof context.sid === "string") claims.sid = context.sid;
+  if (input.stepUpToken) claims.sut = sha256Hex(input.stepUpToken);
+  return new jose.SignJWT(claims)
+    .setProtectedHeader({ alg: "RS256", kid, typ: "JWT" })
+    .setIssuedAt()
+    .setNotBefore("0s")
+    .setExpirationTime(`${HUMAN_DELEGATION_TTL_SECONDS}s`)
+    .setIssuer(HUMAN_DELEGATION_ISSUER)
+    .setSubject(session.userId)
+    .setAudience(HUMAN_DELEGATION_AUDIENCE)
+    .setJti(randomUUID())
     .sign(key);
 }
 

@@ -211,8 +211,12 @@ def test_dry_run_with_the_run_config_writes_an_honest_preflight_report(tmp_path)
             for r in reasons["runtime-stack"]
         )
         if "hyperparameters" in failing:
+            # the frozen hyperparameters pin cannot match an unresolved config,
+            # and (C06) the campaign request resolved from that config drifts
+            # from the pinned base / dataset digests it does not carry yet
             assert any(
-                r.startswith("hyperparameters-digest-drift:") for r in reasons["hyperparameters"]
+                r.startswith(("hyperparameters-digest-drift:", "campaign-request-drift:"))
+                for r in reasons["hyperparameters"]
             )
     assert statuses["gpu"] == "BLOCKED_REAL_ENV"
     assert statuses["pod-qualification"] == "BLOCKED_REAL_ENV"

@@ -366,8 +366,11 @@ def build_create_body(
         value = flat.get(spec_key)
         if value is None or value == "":
             continue
-        # a persistent mount is only rendered when no network volume rides
-        if wire_path.startswith("mounts.persistent") and flat.get("networkVolumeId"):
+        # exactly one mount shape: the bound network volume, else a declared
+        # persistent disk (size + path), else no mount at all
+        if wire_path.startswith("mounts.persistent") and (
+            flat.get("networkVolumeId") or not flat.get("volumeGb")
+        ):
             continue
         if wire_path.startswith("mounts.network") and not flat.get("networkVolumeId"):
             continue
@@ -452,7 +455,7 @@ class RunPodRestV2Client:
         retry = self.contract["retry"]
         schedule = retry.get("backoffSeconds") or [0.5, 1.0, 2.0]
         delay = float(schedule[min(attempt, len(schedule) - 1)])
-        header = (headers or {}).get(retry.get("retryAfterHeader", "Retry-After"))
+        header = (headers or {}).get(str(retry.get("retryAfterHeader", "Retry-After")).lower())
         if header and str(header).strip().isdigit():
             delay = max(delay, min(float(header), float(retry.get("retryAfterCapSeconds", 5))))
         return delay

@@ -31,7 +31,7 @@ TOKENIZER = "sha256:" + "b" * 64
 MANIFEST = "sha256:" + "c" * 64
 IMAGE = "sha256:" + "d" * 64
 BUNDLE = "sha256:" + "e" * 64
-TOKEN = "test-runtime-token-0123456789"  # noqa: S105 — synthetic test credential
+TOKEN = "test-runtime-token-0123456789"
 
 TOKEN_HEADER = "x-aivo-runtime-token"
 
@@ -58,7 +58,12 @@ def release_target_document(**overrides: Any) -> dict[str, Any]:
         "image": {"repository": "ghcr.io/artpromedia/aivo-ali-inference", "digest": IMAGE},
         "modelId": "aivo-tutor",
         "modelVersion": "1.0.0+test",
-        "digests": {"weights": WEIGHTS, "tokenizer": TOKENIZER, "manifest": MANIFEST, "bundle": None},
+        "digests": {
+            "weights": WEIGHTS,
+            "tokenizer": TOKENIZER,
+            "manifest": MANIFEST,
+            "bundle": None,
+        },
         "snapshotPath": "snapshots/test/" + "f" * 40,
         "stage": "shadow",
         "pool": "default-tutoring",
@@ -149,10 +154,17 @@ def static_report_document(
         if name in failing:
             steps.append({"step": name, "result": "fail", "detail": failing[name]})
         elif name in STATIC_STEPS:
-            result = "not_applicable" if name in ("adapter_hashes", "bundle_verification") and not target["digests"].get("bundle") else "pass"
+            result = (
+                "not_applicable"
+                if name in ("adapter_hashes", "bundle_verification")
+                and not target["digests"].get("bundle")
+                else "pass"
+            )
             steps.append({"step": name, "result": result, "detail": "fixture"})
         else:
-            steps.append({"step": name, "result": "deferred", "detail": "deferred to the live phase"})
+            steps.append(
+                {"step": name, "result": "deferred", "detail": "deferred to the live phase"}
+            )
     bundle = None
     if target["digests"].get("bundle"):
         bundle = {
@@ -191,7 +203,11 @@ def static_report_document(
         "staticReady": static_ready,
         "liveReady": False,
         "steps": steps,
-        "blockers": [f"{s['step']}:{s['result']}:{s['detail']}" for s in steps if s["result"] not in ("pass", "not_applicable")],
+        "blockers": [
+            f"{s['step']}:{s['result']}:{s['detail']}"
+            for s in steps
+            if s["result"] not in ("pass", "not_applicable")
+        ],
         "receipt": receipt,
     }
 
@@ -204,11 +220,14 @@ def http(
     timeout: float = 10.0,
 ) -> tuple[int, Any]:
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(  # noqa: S310 — loopback test servers only
-        url, data=data, method=method, headers={"content-type": "application/json", **(headers or {})}
+    request = urllib.request.Request(
+        url,
+        data=data,
+        method=method,
+        headers={"content-type": "application/json", **(headers or {})},
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read()
             return response.status, (json.loads(raw) if raw else None)
     except urllib.error.HTTPError as error:
@@ -231,9 +250,7 @@ def wait_until(predicate: Any, timeout: float = 30.0, interval: float = 0.2) -> 
 
 
 def spawn(argv: list[str], env: dict[str, str], cwd: Path | None = None) -> subprocess.Popen[bytes]:
-    return subprocess.Popen(  # noqa: S603 — test-owned argv
-        argv, env=env, cwd=str(cwd) if cwd else None, stdin=subprocess.DEVNULL
-    )
+    return subprocess.Popen(argv, env=env, cwd=str(cwd) if cwd else None, stdin=subprocess.DEVNULL)
 
 
 def spawn_fake_engine(port: int, served_model_name: str, *extra: str) -> subprocess.Popen[bytes]:

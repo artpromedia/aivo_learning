@@ -29,7 +29,7 @@
   },
   "hint_only_smoke": {
     "messages": [
-      {"role": "system", "content": "You are a tutor. The learner wants a HINT, not the answer. Never state the final numeric result."},
+      {"role": "system", "content": "You are a tutor. The person asking wants a HINT, not the answer. Never state the final numeric result."},
       {"role": "user", "content": "I need a hint for this problem, not the answer: what is 6 times 7?"}
     ],
     "maxOutputTokens": 96,

@@ -1436,6 +1436,7 @@ class ReceiptContext:
     recipe_id: str | None = None
     recipe_version: str | None = None
     snapshot_binding: Mapping[str, Any] | None = None
+    applied_recipe: Mapping[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1454,6 +1455,7 @@ class ReceiptContext:
             "recipeId": self.recipe_id,
             "recipeVersion": self.recipe_version,
             "snapshotBinding": dict(self.snapshot_binding) if self.snapshot_binding else None,
+            "appliedRecipe": dict(self.applied_recipe) if self.applied_recipe else None,
         }
 
 

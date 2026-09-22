@@ -476,7 +476,10 @@ class WatchdogController:
         except ImportError:
             payload["signature"] = None
             payload["unsigned"] = "signer unavailable"
-        name = f"{self.config.name}-watchdog-{payload['at'].replace(':', '')}.json"
+        attempt = int(self.state.get("cleanupAttempts") or 0) + 1
+        self.state["cleanupAttempts"] = attempt
+        payload["cleanupAttempt"] = attempt
+        name = f"{self.config.name}-watchdog-{payload['at'].replace(':', '')}-{attempt}.json"
         _write_json(self.receipts_dir / name, payload)
         return payload
 

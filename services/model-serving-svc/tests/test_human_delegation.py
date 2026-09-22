@@ -419,7 +419,10 @@ def test_verify_delegation_binds_subject_operation_request_and_body(realm: Gover
         ({"bh": sha(b'{"sourceKey":"tampered"}')}, "delegation-body-mismatch"),
         ({"jti": None}, "delegation-jti-required"),
         ({"role": ...}, "delegation-role-required"),
-        ({"iat": int(time.time()) + 600, "exp": int(time.time()) + 660}, "delegation-issued-in-future"),
+        (
+            {"iat": int(time.time()) + 600, "exp": int(time.time()) + 660},
+            "delegation-issued-in-future",
+        ),
     ],
 )
 def test_verify_delegation_refuses_each_broken_binding(realm, overrides, expected):
@@ -749,7 +752,9 @@ def test_manifest_decision_two_person_rule_uses_the_verified_subject(
     use_session(monkeypatch, session)
     response = realm.govern(client, "POST", path, body, sub=AUTHOR, operation=op, step_up="g")
     assert response.status_code == 409
-    assert "two-person-rule:approver-must-differ-from-builder" in response.json()["detail"]["issues"]
+    assert (
+        "two-person-rule:approver-must-differ-from-builder" in response.json()["detail"]["issues"]
+    )
     session = FakeSession(manifest=("built", digest, AUTHOR), reports=reports)
     use_session(monkeypatch, session)
     response = realm.govern(client, "POST", path, body, sub=APPROVER, operation=op, step_up="g")
@@ -828,7 +833,12 @@ def test_automation_cannot_take_a_human_only_transition_edge(
     session = FakeSession(campaign=campaign_row("canary", approved_by=APPROVER))
     use_session(monkeypatch, session)
     response = identity_realm.govern(
-        client, "POST", path, {"toStatus": "staging", "reason": "slo halt"}, sub=None, workload=token
+        client,
+        "POST",
+        path,
+        {"toStatus": "staging", "reason": "slo halt"},
+        sub=None,
+        workload=token,
     )
     assert response.status_code == 200, response.text
     [event] = session.events
@@ -842,7 +852,10 @@ def test_automation_cannot_take_a_human_only_transition_edge(
 @pytest.mark.parametrize(
     "grant,problem",
     [
-        ({"automationOperations": ["no.such.op"], "automationActorId": AUTOMATION_ACTOR}, "unknown"),
+        (
+            {"automationOperations": ["no.such.op"], "automationActorId": AUTOMATION_ACTOR},
+            "unknown",
+        ),
         ({"automationOperations": ["model_program.source.register"]}, "automationActorId"),
         (
             {"automationOperations": ["model_program.source.register"], "automationActorId": "x"},
@@ -910,7 +923,9 @@ def test_config_validator_refuses_optional_delegation_and_a_missing_step_up_veri
     codes = {v.code for v in validate_production_config(base)}
     assert "PROD-STEP-UP-VERIFIER-UNCONFIGURED" in codes
     assert "PROD-HUMAN-DELEGATION-OPTIONAL" not in codes
-    codes = {v.code for v in validate_production_config({**base, hd.DELEGATION_MODE_ENV: "optional"})}
+    codes = {
+        v.code for v in validate_production_config({**base, hd.DELEGATION_MODE_ENV: "optional"})
+    }
     assert "PROD-HUMAN-DELEGATION-OPTIONAL" in codes
     clean = {**base, hd.IDENTITY_URL_ENV: "http://identity-svc:3001", hd.INTERNAL_KEY_ENV: "k"}
     codes = {v.code for v in validate_production_config(clean)}
@@ -935,8 +950,12 @@ def test_no_delegation_or_step_up_material_reaches_the_logs(
         method="POST", path=path, body=canonical(body), step_up_token="step-up-grant-secret",
     )  # fmt: skip
     with caplog.at_level(logging.DEBUG):
-        realm.govern(client, "POST", path, body, sub=None, token=token, step_up="step-up-grant-secret")
-        realm.govern(client, "POST", path, body, sub=None, token=token, step_up="step-up-grant-secret")
+        realm.govern(
+            client, "POST", path, body, sub=None, token=token, step_up="step-up-grant-secret"
+        )
+        realm.govern(
+            client, "POST", path, body, sub=None, token=token, step_up="step-up-grant-secret"
+        )
         realm.govern(client, "POST", SOURCES, {}, sub=None, token="garbage.garbage.garbage")
     text = "\n".join(r.getMessage() for r in caplog.records)
     assert "human_delegation_decision" in text

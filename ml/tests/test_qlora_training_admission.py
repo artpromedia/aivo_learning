@@ -419,18 +419,24 @@ def test_an_admitted_candidate_proceeds_to_the_next_gate(tmp_path, monkeypatch):
     assert "preflight:pod-qualification:bundle-missing" in receipt["issues"]
     assert receipt["trainingAdmission"]["admitted"] is True
 
-    # ... then the real environment, which this host cannot supply: the
-    # outcome past the admission gate is blocked_real_env — never a pass.
+    # ... then the governed scope (C05/C06): sealed materialized inputs, a
+    # closed recipe with its compatibility receipt and the immutable
+    # campaign request are refused BEFORE the environment is even probed
+    # — an admitted candidate with free-floating examples never reaches a
+    # weight. The path past this gate (blocked_real_env on a gateless
+    # host, never a pass) is proven with the full scope in
+    # test_train_qlora_cli_admission.py.
     monkeypatch.setattr(qlora, "_cuda_available", lambda: False)
     receipt = run_qlora(
         config, dry_run=False, release_authority=True, keyring=KEYRING, run_inputs=run_inputs
     )
-    assert receipt["status"] == "blocked_real_env", receipt["issues"]
+    assert receipt["status"] == "refused", receipt["issues"]
     assert _admission_issues(receipt) == []
     assert receipt["trainingAdmission"]["admitted"] is True
-    assert any(
-        i.startswith(("dependency-unavailable:", "no-cuda-device")) for i in receipt["issues"]
-    )
+    for code in ("inputs-not-materialized", "recipe-required", "campaign-request-required"):
+        assert any(i.startswith(code) for i in receipt["issues"]), code
+    assert receipt["materializedInputsDigest"] is None
+    assert receipt["campaignRequestDigest"] is None
     assert not Path(config.output_dir).exists()
 
 

@@ -286,11 +286,136 @@ reconstructable (`restorePath` in the policy file).
 
 1. `python3 infra/runpod/scripts/storage_persistence_test.py --phase round-trip …` for the final checkpoint/adapter/export bundle — every upload receipted; **refuse to proceed** on any `FAIL`.
 2. Confirm the signed `completed` (or `cancelled`) training receipt and the qualification summary are uploaded under `receipts/…` and copied into the private evidence store; commit only the redacted bundle.
-3. `python3 infra/runpod/scripts/deploy.py drain --config <template> --pod-id "$AIVO_POD_ID"` then `terminate` (both write signed lifecycle receipts to `$AIVO_PRIVATE_EVIDENCE_DIR/runpod-receipts` — **outside** the repository; `deploy.py` refuses a receipts directory inside the tree and refuses a real operation without one. A receipt and the CLI output carry only the allowlist projection of the Pod record — name, statuses, cloud type, data center, GPU type/count, hourly cost, image digest — never the Pod id, public IP, SSH/public ports or endpoints; `--pod-id` comes from `AIVO_POD_ID` with shell history disabled, never pasted into Git).
+3. `python3 infra/runpod/scripts/deploy.py drain --config <template> --pod-id "$AIVO_POD_ID" --state-dir "$AIVO_PRIVATE_EVIDENCE_DIR/runpod-state"` (an inference replica additionally needs `--balancer-urls <url,url>`, every balancer replica, with `AIVO_BALANCER_ADMIN_TOKEN` exported) then `terminate` (both write signed lifecycle receipts to `$AIVO_PRIVATE_EVIDENCE_DIR/runpod-receipts` — **outside** the repository; `deploy.py` refuses a receipts or state directory inside the tree and refuses a real operation without one. A receipt and the CLI output carry only the allowlist projection of the Pod record — name, statuses, cloud type, data center, GPU type/count, hourly cost, image digest — never the Pod id, public IP, SSH/public ports or endpoints; `--pod-id` comes from `AIVO_POD_ID` with shell history disabled, never pasted into Git). `drain` STOPS the Pod (`desiredStatus == EXITED`) and never resumes it; a `hold` (in-flight work still pending after the bounded wait) is resumed with the same command.
 4. Verify with `inspect` that `desiredStatus == TERMINATED`; note the wall-clock and cost in `cost-lifecycle-evidence.json`.
 5. Revoke the Pod's credentials (§5) — the object-store keys the Pod held are dead after termination.
-6. Confirm the idle-shutdown / hard-stop controls were observed
-   (`spendControls` in the template; observed behaviour in the cost record).
+6. Confirm the idle-shutdown / watchdog stop controls were observed
+   (`spendControls` in the template; observed behaviour in the cost record and the watchdog receipt).
+
+## 10. Storage bindings, atomic evidence writes, drain, budget and watchdog (C03 / C04)
+
+- **Code:** `infra/runpod/aivo_runpod/storage_bindings.py` (`StorageBinding`,
+  `validate_storage_bindings`, `verify_storage_before_create`, `cache_prefix_issues`),
+  `storage.py` (`S3ArtifactStore.head/put`, `StorageAccessClass`, `store_for`,
+  `recreate_verification`), `cache_sync.py` (`seal_cache_dir`, `verify_sealed_cache`,
+  `serving_uid_cannot_write`), `drain.py`, `budget.py`, `watchdog.py`,
+  `client.py` (protocol: `create/get/list/stop/start/delete`, volumes, quotes — no
+  `update_pod`; the SDK/v1 lane is retired), `scripts/watchdog.py`.
+- **Declared policy (verified by tests):** `object-storage-policy.json` v3
+  (`storageBindings`, `accessClasses`, `atomicWrites`).
+
+### 10a. Storage bindings (every template)
+
+Each template declares `storageBindings`: `purpose` (`weights-cache` |
+`checkpoint-staging` | `authoritative-artifacts` | `evidence`), `kind`
+(`runpod-network-volume` | `s3-object-store`), `resourceId`, `dataCenterId`,
+`capacityGb`, `mountPath`, `accessMode` (`ro` | `rw`), `principal`. Training
+needs a `rw` `checkpoint-staging` volume **and** a SEPARATE `rw`
+`authoritative-artifacts` object store (the bucket the env already names);
+inference needs a `ro` `weights-cache` volume. The authoritative store is never
+a RunPod volume; there is no Pod-local disk kind; the binding's DC must be the
+Pod's DC; one network volume per Pod; a shared `rw` volume, or any volume shared
+across workloads, is refused at the set level.
+
+`resourceId: null` is the committed state — **per-DC volume ids are an external
+input (owner: infra / account owner) and are never committed**. It is the
+`storage-binding-resource-not-pinned:<purpose>` plan issue (allowed by
+`verify --all --allow-unpinned`, like the null digests) and an
+`execute-refused:` issue. Before any POST, `create` reads every network binding
+back from the provider: missing (`storage-volume-missing`), wrong DC
+(`storage-volume-wrong-dc`), undersized (`storage-volume-undersized`), wrong
+owner (`storage-volume-wrong-owner`) refuse; a record that omits id/DC/size is
+`unknown`, never verified. The POST carries the **exact** `networkVolumeId` —
+never `volumeInGb`, never a bucket, never `RUNPOD_NETWORK_VOLUME_ID` /
+`AIVO_OBJECT_STORE_BUCKET` from the environment (that fallback is deleted).
+The spec also carries `volumeReadOnly` and a `storagePolicy` with
+`providerEnforced: false` (RunPod does not enforce a read-only mount) and the
+runtime env `AIVO_STORAGE_BINDINGS` (purpose / mount / mode; ids as sha256
+fingerprints).
+
+Reconciliation (`sync`) now reports a verdict per field — `verified` /
+`mismatch` / `unknown`; a provider record that omits `imageName`, `gpuTypeId`,
+`dataCenterId`, `networkVolumeId` or `cloudType` is `hold` (exit 3), never
+"in sync".
+
+### 10b. Read-only serving controls the runtime enforces
+
+`sync_model_cache.py sync` refuses any prefix outside
+`snapshots/ adapters/ pretrain-models/ export-bundles/` (no released shards, raw
+sources, checkpoints or receipts in a shared cache), then seals the entry: files
+0444, directories 0555 and a sealed manifest `<entry>.sealed.json`
+(`sealedManifestDigest` in the receipt). Before load:
+
+```bash
+python3 infra/runpod/scripts/sync_model_cache.py verify --cache-dir /models/<entry> \
+  --expected-digest sha256:… --sealed-manifest-digest <sealedManifestDigest>   # bytes + modes + no additions
+python3 infra/runpod/scripts/sync_model_cache.py write-self-test --cache-dir /models/<entry>   # as uid 10001: every write refused; as root: not_applicable (says so)
+```
+
+### 10c. Atomic, verified evidence writes (RunPod S3 API has no Object Lock)
+
+`S3ArtifactStore`: only a genuine 404/NoSuchKey/NotFound is absence; 401/403 is
+`provider-refused:head` and a timeout `object-store-unreachable` — an error never
+triggers an overwrite. `put` uses `IfNoneMatch="*"` where the endpoint supports
+it (`conditional_writes=True`) and otherwise the catalog reservation
+(`<key>.reservation.<uuid>.json`; earliest reservation wins; the loser refuses
+`write-conflict`; reservations are never deleted); every commit is re-read and
+its Content-Length + sha256 metadata verified. `store_for(<access class>,
+<principal>)` binds one of `cache-sync` / `training-write` / `inference-read` /
+`evidence-sign` to its principal (mismatch refused before a client exists; read
+classes never put; `cache-sync` reads released model classes only).
+
+Persistence proof on a **different** Pod (terminate-and-recreate on the same
+volume, not stop/start): `--phase write` on Pod A, then on Pod B
+`python3 infra/runpod/scripts/storage_persistence_test.py --phase recreate --checkpoint-dir /workspace/checkpoints --out <evidence>/storage-persistence.json`
+(PASS needs the same digest AND manifest, a changed container instance AND a
+changed hashed `RUNPOD_POD_ID`; same Pod id → HOLD).
+
+### 10d. Drain, budget and watchdog (C04)
+
+`drain` is an application state machine (`requested → admission-withdrawn →
+inflight-settled | inflight-cancelled → stopped → (deleted)`), persisted after
+every step under `--state-dir`: admission is withdrawn on **every** balancer
+replica (`POST /admin/upstreams/<name>/drain`, header
+`x-aivo-balancer-admin-token`, env `AIVO_BALANCER_ADMIN_TOKEN` read at call
+time; one replica failing → `admission-partial`, refused, nothing stopped),
+in-flight work is polled from `/healthz` until 0 or `--max-inflight-wait-seconds`
+(then `--cancel-after-wait` or `hold`), then `stop_pod` — never `start_pod` —
+and optionally `--delete-after-stop` for that id only. `update` always refuses
+(`unsupported-update`): no in-place mutation is supported.
+
+`create` / `sync --execute` require `--watchdog-lease <state-dir>/lease.json`
+(active, same replica set) and `--budget-ledger <ledger.json>`: current price
+at or under `costCeilingUsdPerHour` and fresh (`price-exceeds-ceiling`,
+`price-quote-stale`, `capacity-unavailable`), a reservation of ceiling ×
+`maxRunHours` (+ storage estimate) under the ledger's `aggregateCapUsd` (fcntl
+lock; concurrent reservations cannot overshoot), storage verification, the POST
+(a lost response is reconciled by idempotency key before any retry), then the
+created Pod's `costPerHr` and volume are re-read — over the ceiling or on the
+wrong volume → compensating stop + delete, `refused:post-create-price-exceeded`.
+Receipts carry `requestedSpendUsd` / `estimatedSpendUsd` / `measuredSpendUsd`
+and `providerCapGuaranteed: false` — RunPod guarantees no cap; the watchdog is
+the control.
+
+The watchdog runs on the operator host / CI job, never on the Pod (refuses when
+`RUNPOD_POD_ID` is set); state lives under `--state-dir` and survives the
+controller's death (`resume`).
+
+```bash
+export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo> AIVO_RUNPOD_API_KEY=…
+STATE="$AIVO_PRIVATE_EVIDENCE_DIR/runpod-state/aivo-ali-training-a100"; LEDGER="$AIVO_PRIVATE_EVIDENCE_DIR/budget-ledger.json"
+python3 infra/runpod/scripts/deploy.py watchdog start --config <template> --state-dir "$STATE" --ttl-seconds 900
+python3 infra/runpod/scripts/deploy.py budget reserve --config <template> --budget-ledger "$LEDGER" --aggregate-cap-usd <approved cap>
+python3 infra/runpod/scripts/deploy.py create --config <template> --watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"
+python3 infra/runpod/scripts/deploy.py watchdog run --config <template> --state-dir "$STATE" --pod-id "$AIVO_POD_ID" \
+  --activity-file <heartbeat.json> --budget-ledger "$LEDGER" --interval-seconds 60        # deadline / idle / spend / crash → drain → verified cleanup → signed receipt
+python3 infra/runpod/scripts/deploy.py watchdog resume --config <template> --state-dir "$STATE" --pod-id "$AIVO_POD_ID"   # after a controller restart
+python3 infra/runpod/scripts/deploy.py budget status --budget-ledger "$LEDGER"
+```
+
+Rehearsal without spend: every command above accepts `--fake` (an in-memory
+control plane that owns the declared resources and quotes at the ceiling; every
+quote is labelled `fake:` in the receipt and is never qualification evidence).
 
 ## 9. What stays BLOCKED_REAL_ENV / HOLD
 

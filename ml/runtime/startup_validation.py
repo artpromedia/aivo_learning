@@ -393,6 +393,7 @@ def validate_startup(
             merged_receipt.get("approvalState"),
             merged_receipt.get("bundle"),
             receipt_signer,
+            source,
         )
         return report
 
@@ -592,7 +593,7 @@ def validate_startup(
     #     phase: the receipt attests a READY replica, and a static-only run
     #     has not proven the served path; the unsigned payload still rides
     #     on the report so the live phase merges exactly these pins).
-    _publish_receipt(inputs, report, step, approval_state, bundle_record, receipt_signer)
+    _publish_receipt(inputs, report, step, approval_state, bundle_record, receipt_signer, source)
     return report
 
 
@@ -659,6 +660,7 @@ def _publish_receipt(
     approval_state: str | None,
     bundle_record: dict[str, Any] | None,
     receipt_signer: Callable[[dict[str, Any]], dict[str, Any]] | None,
+    source: dict[str, str] | None = None,
 ) -> None:
     """Step 16 — the immutable deployment receipt. Ordering note: the receipt
     must list every step, so the caller appends 14 before calling this in
@@ -692,9 +694,14 @@ def _publish_receipt(
     if receipt_signer is None:
         try:
             from aivo_ml.acquisition.receipts import SigningRequired, sign_document
+            from aivo_ml.receipts import keyring_from_env
 
             try:
-                payload["signature"] = sign_document(payload, "ml.runtime.startup_validation")
+                payload["signature"] = sign_document(
+                    payload,
+                    "ml.runtime.startup_validation",
+                    keyring=keyring_from_env(source) if source is not None else None,
+                )
                 step("deployment_receipt_published", "pass", "signed")
             except SigningRequired:
                 step(

@@ -45,6 +45,12 @@ Usage:
   python3 infra/runpod/scripts/deploy.py terminate --config <deployment.json> --pod-id <id> [--fake]
   python3 infra/runpod/scripts/deploy.py watchdog  start|tick|resume|run --config <deployment.json> --state-dir <dir> [--pod-id <id>] [--fake]
   python3 infra/runpod/scripts/deploy.py budget    reserve|status|release --budget-ledger <ledger.json> [--config …] [--aggregate-cap-usd N]
+  python3 infra/runpod/scripts/deploy.py inventory [--check] [--write FILE]
+  python3 infra/runpod/scripts/deploy.py compile   --config <deployment.json> --environment <staging|production>
+                                                    [--image-evidence F] [--snapshot-document F] [--registry-readback F]
+                                                    [--storage-observations F] [--gpu-observation F] [--deployable] [--out-dir DIR]
+  python3 infra/runpod/scripts/deploy.py check-target (--config <deployment.json> | --all) [--allow-unpinned] [--deployable]
+      (C01: pure lanes over infra/runpod/scripts/release_target.py — no network, no receipts, templates never edited)
       [--receipts-dir <outside-the-repo>]   # or export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo>
 
 C04: ``create`` / ``sync --execute`` REQUIRE an active watchdog lease and a
@@ -166,7 +172,11 @@ def resolve_receipts_dir(
                 f"point --receipts-dir / {PRIVATE_EVIDENCE_ENV} OUTSIDE the repository"
             )
         return candidate, None
-    network_free = operation in ("plan", "verify") or (operation == "sync" and not execute) or fake
+    network_free = (
+        operation in ("plan", "verify", "inventory", "compile", "check-target")
+        or (operation == "sync" and not execute)
+        or fake
+    )
     if network_free:
         return Path(tempfile.mkdtemp(prefix="aivo-runpod-receipts-")), None
     return None, (
@@ -186,7 +196,11 @@ OPERATIONS: tuple[str, ...] = (
     "sync",
     "watchdog",
     "budget",
+    "inventory",
+    "compile",
+    "check-target",
 )
+RELEASE_TARGET_OPERATIONS: tuple[str, ...] = ("inventory", "compile", "check-target")
 EXIT_BY_OUTCOME = {"ok": 0, "refused": 1, "failed": 1, "blocked_real_env": 2, "hold": 3}
 
 
@@ -229,6 +243,52 @@ def _verify(args: argparse.Namespace, lifecycle: DeploymentLifecycle) -> int:
         report["digestsWrittenTo"] = str(target)
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["outcome"] == "ok" else 1
+
+
+def _release_target_argv(args: argparse.Namespace) -> list[str]:
+    """Translate the deploy.py flags into the release_target CLI's argv."""
+    if args.operation == "inventory":
+        argv = ["inventory"]
+        if args.write:
+            argv += ["--write", args.write]
+        if args.check:
+            argv.append("--check")
+        return argv
+    argv = ["compile", "--template", args.config] if args.operation == "compile" else ["check"]
+    if args.operation == "check-target":
+        argv += ["--all"] if args.all else ["--template", args.config]
+        if args.allow_unpinned:
+            argv.append("--allow-unpinned")
+    argv += ["--environment", args.environment]
+    for flag in (
+        "image_evidence",
+        "snapshot_document",
+        "bundle_manifest",
+        "registry_readback",
+        "storage_observations",
+        "gpu_observation",
+        "source_sha",
+    ):
+        value = getattr(args, flag, None)
+        if value:
+            argv += ["--" + flag.replace("_", "-"), value]
+    if args.deployable:
+        argv.append("--deployable")
+    if args.secrets_present:
+        argv.append("--secrets-present")
+    if args.operation == "compile" and args.out_dir:
+        argv += ["--out-dir", args.out_dir]
+    return argv
+
+
+def _delegate_release_target(args: argparse.Namespace) -> int:
+    """C01 lanes: pure (no control plane, no receipts); the templates are never edited."""
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import release_target as release_target_cli
+
+    return release_target_cli.main(_release_target_argv(args))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -276,6 +336,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-ticks", type=int, help="watchdog run: stop after N ticks")
     parser.add_argument("--reservation-id", help="budget release")
     parser.add_argument(
+        "--expected-volume-owner",
+        help="create: the account/owner id every bound network volume must report "
+        "(storage-volume-wrong-owner refuses a volume owned by anyone else)",
+    )
+    parser.add_argument(
         "--all", action="store_true", help="verify every infra/runpod/deployments/**/*.json"
     )
     parser.add_argument(
@@ -309,7 +374,58 @@ def main(argv: list[str] | None = None) -> int:
         help="where signed lifecycle receipts go (OUTSIDE the repository; default "
         f"${PRIVATE_EVIDENCE_ENV}/{RECEIPTS_SUBDIR}; a temp dir for network-free operations)",
     )
+    # C01 release-target lane (inventory / compile / check-target)
+    parser.add_argument("--environment", choices=("staging", "production"), default="production")
+    parser.add_argument(
+        "--image-evidence",
+        help="compile/check-target: aivo.image-evidence/1 or supply-chain-record.json",
+    )
+    parser.add_argument(
+        "--snapshot-document",
+        help="compile/check-target: ml/approvals/<candidate>/00-snapshot.json",
+    )
+    parser.add_argument("--bundle-manifest")
+    parser.add_argument(
+        "--registry-readback",
+        help="compile/check-target: GET /api/model-serving/deployments readback",
+    )
+    parser.add_argument(
+        "--storage-observations",
+        help="compile/check-target: release_target.py observe --volumes output",
+    )
+    parser.add_argument(
+        "--gpu-observation",
+        help="compile/check-target: release_target.py observe --gpu-profile output",
+    )
+    parser.add_argument(
+        "--source-sha", help="compile/check-target: 40-hex commit (default: git HEAD)"
+    )
+    parser.add_argument("--out-dir", help="compile: write the target + renderings here")
+    parser.add_argument(
+        "--deployable",
+        action="store_true",
+        help="compile/check-target: refuse any unresolved field",
+    )
+    parser.add_argument(
+        "--secrets-present",
+        action="store_true",
+        help="report referenced secret NAMES present/missing",
+    )
+    parser.add_argument("--write", help="inventory: also write the inventory JSON here")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="inventory: exit 1 when an unresolved field has no owner",
+    )
     args = parser.parse_args(argv)
+
+    if args.operation in RELEASE_TARGET_OPERATIONS:
+        needs_config = args.operation == "compile" or (
+            args.operation == "check-target" and not args.all
+        )
+        if needs_config and not args.config:
+            parser.error("--config is required (or `check-target --all`)")
+        return _delegate_release_target(args)
 
     if args.operation in ("watchdog", "budget"):
         # Operator-side controllers (outside the GPU workload); delegated to
@@ -362,6 +478,7 @@ def main(argv: list[str] | None = None) -> int:
         admission=admission_from_args(args.balancer_urls, args.fake),
         drain_policy=drain_policy_from_args(args),
         state_dir=state_dir,
+        expected_volume_owner=args.expected_volume_owner,
     )
 
     if args.operation == "verify":
@@ -376,6 +493,9 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         return 1
+
+    if args.fake and isinstance(client, FakeRunPodClient):
+        client.seed_rehearsal(config)  # the in-memory plane owns the declared resources
 
     if args.operation == "sync":
         try:

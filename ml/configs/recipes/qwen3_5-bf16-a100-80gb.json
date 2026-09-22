@@ -1,0 +1,25 @@
+{
+  "$comment": "C06 closed training recipe for the aivo-reasoner pool base hf:Qwen/Qwen3.8-27B (model_type qwen3_5, snapshot snap-9f501f45adbd4c67, bf16 checkpoint) on the A100-80GB training template. Same option set and the same rule as the tutor recipe: applied exactly and read back; a real run is refused until ml/scripts/probe_adaptation_compatibility.py has measured THIS snapshot under THIS recipe on the qualified Pod and written the signed aivo.adaptation-compatibility-receipt/1 (compatibility.status unverified until then — a bf16 checkpoint is the textbook QLoRA input, and that is still an assumption until measured).",
+  "kind": "aivo.training-recipe/1",
+  "recipeId": "qwen3_5/bf16/a100-80gb",
+  "version": "1.0.0",
+  "architectureFamily": "qwen3_5",
+  "baseWeightsPrecision": "bf16",
+  "hardwareProfile": "a100-80gb",
+  "runtimePinsRef": "ml/requirements-adaptation.txt",
+  "quantization": "nf4",
+  "computeDtype": "bfloat16",
+  "gradientCheckpointing": true,
+  "gradientCheckpointingUseReentrant": false,
+  "prepareForKbit": true,
+  "enableInputRequireGrads": true,
+  "attentionBackend": "sdpa",
+  "deviceMap": "cuda:0",
+  "useCache": false,
+  "freezeVisionTower": true,
+  "freezeMultimodalProjector": true,
+  "compatibility": {
+    "status": "unverified",
+    "receiptRef": null
+  }
+}

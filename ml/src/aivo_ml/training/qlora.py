@@ -204,6 +204,11 @@ class GovernedRunInputs:
     #: How the examples were admitted (``materialized`` or, for a dry run
     #: fed from a fixture JSONL, ``fixture-dry-run-only``).
     inputs_admission: str = "materialized"
+    #: Problems the entry point met while RESOLVING these inputs (a recipe
+    #: not in the registry, a materialization that failed or was blocked,
+    #: a store transport that is unavailable): carried on every receipt and
+    #: refusing a real run, so nothing is silently downgraded to None.
+    resolution_issues: Sequence[str] = ()
 
 
 def _now() -> str:
@@ -804,12 +809,159 @@ def _preflight_issues(run_inputs: GovernedRunInputs | None) -> list[str]:
     ]
 
 
+def _latest_approval_at(snapshot_document: Mapping[str, Any] | None) -> str | None:
+    """The instant of the base snapshot's newest signed rung (the current
+    approval a bounded receipt must not predate)."""
+    if not snapshot_document:
+        return None
+    instants = [
+        str(a.get("decidedAt") or "")
+        for a in snapshot_document.get("approvals") or []
+        if isinstance(a, Mapping) and a.get("decidedAt")
+    ]
+    return max(instants) if instants else None
+
+
+def _matrix_issues(
+    config: QLoRAConfig, run_inputs: GovernedRunInputs, keyring: SigningKeyring | None
+) -> list[str]:
+    """``--stage matrix`` (CLI or direct call): the bounded run's signed,
+    completed, non-quarantined receipt for the SAME admitted lineage and
+    only authorized hyperparameter changes."""
+    from aivo_ml.training.adapter_run import (
+        matrix_admission_issues,
+        matrix_lineage_issues,
+        receipt_signature_issues,
+    )
+
+    receipt = run_inputs.bounded_receipt
+    if receipt is None:
+        return [
+            "bounded-receipt-required: a matrix run needs the bounded run's signed completed "
+            "receipt (--bounded-receipt)"
+        ]
+    recipe = run_inputs.recipe
+    issues = [f"matrix-admission:{i}" for i in matrix_admission_issues(receipt, run_inputs.plan)]
+    issues.extend(f"matrix-admission:{i}" for i in receipt_signature_issues(receipt, keyring))
+    if run_inputs.matrix_grid is None:
+        issues.append("matrix-admission:matrix-grid-missing")
+    issues.extend(
+        f"matrix-admission:{i}"
+        for i in matrix_lineage_issues(
+            receipt,
+            run_inputs.plan,
+            base_weights_digest=config.base_weights_digest,
+            dataset_manifest_digest=config.dataset_manifest_digest,
+            recipe_id=recipe.recipe_id if recipe is not None else None,
+            grid=run_inputs.matrix_grid,
+            base_approved_at=_latest_approval_at(run_inputs.snapshot_document),
+            hardware_profile=recipe.hardware_profile if recipe is not None else None,
+        )
+    )
+    return issues
+
+
+def _scope_issues(
+    config: QLoRAConfig, run_inputs: GovernedRunInputs | None, keyring: SigningKeyring | None
+) -> list[str]:
+    """C05/C06 at the entry point: sealed materialization, closed recipe +
+    compatibility receipt, immutable campaign request, matrix lineage.
+    None when there are no run inputs (the legacy dry-run shape; a real run
+    without run inputs is refused separately)."""
+    if run_inputs is None:
+        return []
+    from aivo_ml.training.campaign_request import campaign_request_drift_issues
+    from aivo_ml.training.materialize import reverify_sealed
+    from aivo_ml.training.recipe import compatibility_issues, sft_config_option_issues
+
+    issues: list[str] = [f"input-resolution:{i}" for i in run_inputs.resolution_issues]
+    pins = run_inputs.preflight.pins
+    materialization = run_inputs.materialization
+    if materialization is None:
+        issues.append(
+            "inputs-not-materialized: a real run trains only on inputs materialized from the "
+            "signed release (train_qlora.py --release-id … --materialize-dir …)"
+        )
+    else:
+        if materialization.dataset_manifest_digest != config.dataset_manifest_digest:
+            issues.append(
+                f"materialization-dataset-digest-mismatch:{materialization.dataset_manifest_digest}"
+                f"!={config.dataset_manifest_digest}"
+            )
+        if pins.dataset_release_id and materialization.release_id != pins.dataset_release_id:
+            issues.append(
+                f"materialization-release-id-not-pinned:{materialization.release_id}!="
+                f"{pins.dataset_release_id}"
+            )
+        issues.extend(reverify_sealed(materialization.descriptor_path))
+        if (
+            list(run_inputs.train_examples) != list(materialization.train_examples)
+            or list(run_inputs.validation_examples) != list(materialization.validation_examples)
+            or run_inputs.heldout != materialization.heldout
+        ):
+            issues.append(
+                "examples-not-from-materialization: the run inputs carry examples or held-out "
+                "groups that are not the sealed materialization's"
+            )
+    recipe = run_inputs.recipe
+    if recipe is None:
+        issues.append("recipe-required: a real run needs a closed training recipe (--recipe-id)")
+    else:
+        issues.extend(sft_config_option_issues(config.training_options(), recipe))
+        if recipe.architecture_family != config.architecture_family:
+            issues.append(
+                f"recipe-architecture-mismatch:{recipe.architecture_family}!="
+                f"{config.architecture_family}"
+            )
+        issues.extend(
+            compatibility_issues(
+                recipe,
+                run_inputs.compatibility_receipt,
+                expected_weights_digest=config.base_weights_digest,
+                keyring=keyring,
+            )
+        )
+    request = run_inputs.campaign_request
+    if request is None:
+        issues.append(
+            "campaign-request-required: a real run needs the immutable campaign request the "
+            "release authority is signed over"
+        )
+    else:
+        issues.extend(f"campaign-request:{i}" for i in request.validate())
+        issues.extend(
+            campaign_request_drift_issues(
+                request,
+                plan=run_inputs.plan.to_dict(),
+                config_digest=config.digest(),
+                base_weights_digest=config.base_weights_digest,
+                base_tokenizer_digest=pins.tokenizer_digest,
+                dataset_release_id=pins.dataset_release_id,
+                dataset_manifest_digest=config.dataset_manifest_digest,
+                release_manifest_digest=(
+                    materialization.release_manifest_digest if materialization else None
+                ),
+                materialization_digest=materialization.digest if materialization else None,
+                container_digest=pins.container_digest,
+                recipe_id=recipe.recipe_id if recipe else None,
+                recipe_version=recipe.version if recipe else None,
+            )
+        )
+    if run_inputs.plan.stage == "matrix":
+        issues.extend(_matrix_issues(config, run_inputs, keyring))
+    return sorted(dict.fromkeys(issues))
+
+
 def _run_inputs_receipt_fields(
     run_inputs: GovernedRunInputs | None, admission: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     if run_inputs is None:
         return {}
     report = run_inputs.preflight.to_dict()
+    materialization = run_inputs.materialization
+    recipe = run_inputs.recipe
+    request = run_inputs.campaign_request
+    heldout = materialization.heldout if materialization is not None else run_inputs.heldout
     return {
         "planDigest": run_inputs.plan.digest(),
         "trainingAdmission": admission,
@@ -821,7 +973,14 @@ def _run_inputs_receipt_fields(
         "preflightStatus": report["status"],
         "preflightMayExecute": report["mayExecute"],
         "pins": report["pins"],
-        "heldOutGroups": run_inputs.heldout.to_dict(),
+        "heldOutGroups": heldout.to_dict(),
+        "inputsAdmission": run_inputs.inputs_admission,
+        "materializedInputsDigest": materialization.digest if materialization else None,
+        "materialization": materialization.summary() if materialization else None,
+        "campaignRequestDigest": request.digest() if request is not None else None,
+        "recipeId": recipe.recipe_id if recipe is not None else None,
+        "recipeVersion": recipe.version if recipe is not None else None,
+        "recipeDigest": recipe.digest() if recipe is not None else None,
     }
 
 
@@ -838,6 +997,7 @@ def _execute_real_run(
     preflight). ``inputs_fields`` are the exact-input receipt fields the
     entry point computed (plan, preflight, admission verdict, held-out
     groups); every exit below carries them."""
+    import peft as peft_module
     import torch
     import transformers
     from peft import LoraConfig, get_peft_model
@@ -855,14 +1015,68 @@ def _execute_real_run(
         train_adapter,
         validation_separation_issues,
     )
+    from aivo_ml.training.materialize import reverify_sealed
+    from aivo_ml.training.recipe import RecipeFramework, apply_recipe
+    from aivo_ml.training.snapshot_binding import verify_snapshot_binding
+
+    materialization = run_inputs.materialization
+    recipe = run_inputs.recipe
+    request = run_inputs.campaign_request
+    if materialization is None or recipe is None or request is None:
+        # run_qlora refused these already; the real path never proceeds
+        # on an unbound scope whatever called it.
+        return _receipt(
+            config,
+            "refused",
+            started_at,
+            ["governed-scope-unbound: materialization, recipe and campaign request are required"],
+            keyring=keyring,
+            allow_unsigned=allow_unsigned,
+            extra=inputs_fields,
+        )
 
     torch.manual_seed(config.seed)
     try:
-        quant = BitsAndBytesConfig(
-            load_in_4bit=True,
-            bnb_4bit_quant_type="nf4",
-            bnb_4bit_compute_dtype=torch.bfloat16,
+        # C05 (1/3): the sealed inputs, re-hashed BEFORE any weight is opened.
+        seal = reverify_sealed(materialization.descriptor_path)
+        if seal:
+            return _receipt(
+                config,
+                "refused",
+                started_at,
+                seal,
+                keyring=keyring,
+                allow_unsigned=allow_unsigned,
+                extra=inputs_fields,
+            )
+        # C05 (2/3): the snapshot directory IS the approved bytes — every
+        # manifest file, no extras, no escapes, tokenizer/config files
+        # individually, the weights + signed ladder — before any HF load.
+        binding = verify_snapshot_binding(
+            config.base_snapshot_dir,
+            run_inputs.snapshot_document,
+            config.base_weights_digest,
+            run_inputs.preflight.pins.tokenizer_digest,
+            keyring,
+            architecture_family=config.architecture_family,
         )
+        binding_fields = {**inputs_fields, "snapshotBinding": binding.to_dict()}
+        if not binding.ok:
+            return _receipt(
+                config,
+                "refused",
+                started_at,
+                [f"snapshot-binding:{i}" for i in binding.issues],
+                keyring=keyring,
+                allow_unsigned=allow_unsigned,
+                extra=binding_fields,
+            )
+        # C06: load under the closed recipe — quantization, compute dtype,
+        # attention backend and device placement are its loader kwargs.
+        load_kwargs = recipe.loader_kwargs(torch)
+        quant_kwargs = recipe.quantization_kwargs(torch)
+        if quant_kwargs is not None:
+            load_kwargs["quantization_config"] = BitsAndBytesConfig(**quant_kwargs)
         # The HEADED model (lm_head, forward -> logits): every current
         # candidate is a *ForConditionalGeneration checkpoint, loaded by
         # AutoModelForImageTextToText; a text-only family falls back to
@@ -873,9 +1087,23 @@ def _execute_real_run(
             config.base_snapshot_dir,
             local_files_only=True,
             trust_remote_code=False,
-            quantization_config=quant,
-            dtype=torch.bfloat16,
+            **load_kwargs,
         )
+        applied = apply_recipe(
+            model, recipe, RecipeFramework(torch=torch, peft=peft_module, transformers=transformers)
+        )
+        recipe_fields = {**binding_fields, "appliedRecipe": applied.to_dict()}
+        if not applied.ok:
+            return _receipt(
+                config,
+                "refused",
+                started_at,
+                applied.issues,
+                metrics={"modelLoader": loader_name},
+                keyring=keyring,
+                allow_unsigned=allow_unsigned,
+                extra=recipe_fields,
+            )
         tokenizer = run_inputs.tokenizer or HFTokenizerAdapter(
             AutoTokenizer.from_pretrained(
                 config.base_snapshot_dir, local_files_only=True, trust_remote_code=False
@@ -893,7 +1121,7 @@ def _execute_real_run(
                 metrics={"modelLoader": loader_name},
                 keyring=keyring,
                 allow_unsigned=allow_unsigned,
-                extra=inputs_fields,
+                extra=recipe_fields,
             )
         # Fail closed BEFORE PEFT attachment: the loaded model must emit the
         # logits the loop's loss consumes, over at least the tokenizer's ids.
@@ -908,7 +1136,7 @@ def _execute_real_run(
                 metrics={"modelLoader": loader_name, **probe_fields},
                 keyring=keyring,
                 allow_unsigned=allow_unsigned,
-                extra=inputs_fields,
+                extra=recipe_fields,
             )
         lora = LoraConfig(
             r=config.lora_r,
@@ -918,8 +1146,12 @@ def _execute_real_run(
             task_type="CAUSAL_LM",
         )
         peft_model = get_peft_model(model, lora)
+        # The examples are the MATERIALIZATION's — never a list handed in
+        # beside it (run_qlora refused any such disagreement already).
         separation = validation_separation_issues(
-            run_inputs.train_examples, run_inputs.validation_examples, run_inputs.heldout
+            materialization.train_examples,
+            materialization.validation_examples,
+            materialization.heldout,
         )
         if separation:
             return _receipt(
@@ -930,11 +1162,26 @@ def _execute_real_run(
                 metrics={"modelLoader": loader_name, **probe_fields},
                 keyring=keyring,
                 allow_unsigned=allow_unsigned,
-                extra=inputs_fields,
+                extra=recipe_fields,
+            )
+        # C05 (3/3): the seal again, immediately before dataset construction.
+        seal = reverify_sealed(materialization.descriptor_path)
+        if seal:
+            return _receipt(
+                config,
+                "refused",
+                started_at,
+                seal,
+                metrics={"modelLoader": loader_name, **probe_fields},
+                keyring=keyring,
+                allow_unsigned=allow_unsigned,
+                extra=recipe_fields,
             )
         plan = run_inputs.plan
-        dataset = AdapterDataset(run_inputs.train_examples, tokenizer, plan.sequence_length)
-        validation = AdapterDataset(run_inputs.validation_examples, tokenizer, plan.sequence_length)
+        dataset = AdapterDataset(materialization.train_examples, tokenizer, plan.sequence_length)
+        validation = AdapterDataset(
+            materialization.validation_examples, tokenizer, plan.sequence_length
+        )
         context = ReceiptContext(
             config_digest=config.digest(),
             base_weights_digest=config.base_weights_digest,
@@ -942,7 +1189,7 @@ def _execute_real_run(
             tokenizer_digest=run_inputs.preflight.pins.tokenizer_digest,
             pins=run_inputs.preflight.pins.to_dict(),
             preflight=run_inputs.preflight.to_dict(),
-            heldout=run_inputs.heldout,
+            heldout=materialization.heldout,
             attachment={
                 "attached": modules["targetModules"],
                 "targetModuleLeaves": modules["targetModuleLeaves"],
@@ -952,7 +1199,14 @@ def _execute_real_run(
                 "loraAlpha": config.lora_alpha,
                 "loraDropout": config.lora_dropout,
             },
+            materialization_digest=materialization.digest,
+            campaign_request_digest=request.digest(),
+            recipe_id=recipe.recipe_id,
+            recipe_version=recipe.version,
+            snapshot_binding=binding.to_dict(),
+            applied_recipe=applied.to_dict(),
         )
+        inputs_fields = recipe_fields
         out_dir = Path(config.output_dir) / config.adapter_name / plan.run_id
         result = train_adapter(
             peft_model,

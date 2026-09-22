@@ -103,44 +103,85 @@ def static_preflight(inputs: sv.StartupInputs, env: dict[str, str]) -> sv.Startu
     return sv.validate_startup(inputs, env=env, phase="static")
 
 
+SEAL_DIGEST_KEYS: tuple[str, ...] = ("sealDigest", "sealedManifestDigest", "cacheSealDigest")
+
+
+def seal_digest_from_target(target: ingress.ReleaseTarget) -> str:
+    """The C03 cache-seal pin, when the release target's storage bindings
+    carry one (``storageBindings[].sealDigest``); empty otherwise."""
+    for binding in target.storage_bindings:
+        for key in SEAL_DIGEST_KEYS:
+            value = binding.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    return ""
+
+
 def verify_sealed_cache(
-    snapshot_dir: str, expected_weights_digest: str, static_report: sv.StartupReport
+    snapshot_dir: str,
+    expected_weights_digest: str,
+    static_report: sv.StartupReport,
+    *,
+    seal_digest: str = "",
 ) -> tuple[str, str]:
     """Step 2: ``("ok"|"failed"|"blocked_real_env", detail)``. The bytes are
-    re-verified by the shared verifier and the directory must be sealed
-    (no write bits, or a write refused by the mount)."""
+    re-verified by the shared verifier (``verify_cache_entry`` against the
+    weights pin; the C03 seal manifest as well when a seal pin is known)
+    and the directory must be sealed (no write bits, or a write refused by
+    the mount)."""
     outcome, detail = _verify_cache_bytes(snapshot_dir, expected_weights_digest, static_report)
     if outcome != "ok":
         return outcome, detail
+    if seal_digest:
+        outcome, seal_detail = _verify_seal_manifest(snapshot_dir, seal_digest)
+        if outcome != "ok":
+            return outcome, seal_detail
+        detail = f"{detail}; {seal_detail}"
     sealed, why = _is_sealed(Path(snapshot_dir))
     if not sealed:
         return "failed", f"cache-not-sealed:{why}"
     return "ok", f"{detail}; sealed:{why}"
 
 
-def _verify_cache_bytes(
-    snapshot_dir: str, expected: str, static_report: sv.StartupReport
-) -> tuple[str, str]:
+def _cache_sync_module() -> Any:
     try:
         from aivo_runpod import cache_sync
     except ImportError:
-        cache_sync = None  # type: ignore[assignment]
-    if cache_sync is not None:
-        verifier: Callable[..., Any] | None = getattr(cache_sync, "verify_sealed_cache", None)
-        if verifier is not None:
+        return None
+    return cache_sync
+
+
+def _verify_cache_bytes(
+    snapshot_dir: str, expected: str, static_report: sv.StartupReport
+) -> tuple[str, str]:
+    cache_sync = _cache_sync_module()
+    verifier: Callable[..., Any] | None = (
+        getattr(cache_sync, "verify_cache_entry", None) if cache_sync is not None else None
+    )
+    if verifier is not None:
+        try:
             result = verifier(Path(snapshot_dir), expected)
-            return _cache_result(result, "verify_sealed_cache")
-        verifier = getattr(cache_sync, "verify_cache_entry", None)
-        if verifier is not None:
-            try:
-                result = verifier(Path(snapshot_dir), expected)
-            except ImportError as exc:
-                return "blocked_real_env", f"cache-verifier-unavailable:{type(exc).__name__}"
-            return _cache_result(result, "verify_cache_entry")
+        except ImportError as exc:
+            return "blocked_real_env", f"cache-verifier-unavailable:{type(exc).__name__}"
+        return _cache_result(result, "verify_cache_entry")
     step = static_report.step("model_snapshot_hashes")
     if step is not None and step.result == "pass":
         return "ok", "static report model_snapshot_hashes"
     return "failed", "no cache verifier and the static hash step did not pass"
+
+
+def _verify_seal_manifest(snapshot_dir: str, seal_digest: str) -> tuple[str, str]:
+    cache_sync = _cache_sync_module()
+    verifier: Callable[..., Any] | None = (
+        getattr(cache_sync, "verify_sealed_cache", None) if cache_sync is not None else None
+    )
+    if verifier is None:
+        return (
+            "failed",
+            "seal-verifier-unavailable: a seal pin was given but "
+            "aivo_runpod.cache_sync.verify_sealed_cache is not importable",
+        )
+    return _cache_result(verifier(Path(snapshot_dir), seal_digest), "verify_sealed_cache")
 
 
 def _cache_result(result: Any, verifier: str) -> tuple[str, str]:
@@ -313,7 +354,10 @@ class Supervisor:
 
     def seal(self, static_report: sv.StartupReport) -> None:
         outcome, detail = verify_sealed_cache(
-            self.args.snapshot_dir, self.target.weights_digest, static_report
+            self.args.snapshot_dir,
+            self.target.weights_digest,
+            static_report,
+            seal_digest=self.args.seal_digest or seal_digest_from_target(self.target),
         )
         logger.info(json.dumps({"event": "cache-seal", "outcome": outcome, "detail": detail}))
         if outcome != "ok":
@@ -585,6 +629,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--snapshot-document", default="/etc/aivo/snapshot.approved.json")
     parser.add_argument("--bundle-dir", default="")
     parser.add_argument("--revocation-list", default="")
+    parser.add_argument(
+        "--seal-digest",
+        default="",
+        help="C03 cache-seal pin (default: storageBindings[].sealDigest in the release target)",
+    )
     parser.add_argument(
         "--auth-env",
         default="",

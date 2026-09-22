@@ -37,12 +37,18 @@ def main() -> int:
     target = json.loads(Path(target_path).read_text())
 
     def fake_static(inputs: sv.StartupInputs, _env: dict[str, str]) -> sv.StartupReport:
-        failing = {"model_snapshot_hashes": "weights digest mismatch (planted)"} if mode == "static-fail" else None
+        failing = (
+            {"model_snapshot_hashes": "weights digest mismatch (planted)"}
+            if mode == "static-fail"
+            else None
+        )
         return sv.StartupReport.from_dict(
             tk.static_report_document(target, inputs.replica_name, failing=failing)
         )
 
-    def fake_seal(_snapshot_dir: str, _digest: str, _report: sv.StartupReport) -> tuple[str, str]:
+    def fake_seal(
+        _snapshot_dir: str, _digest: str, _report: sv.StartupReport, **_kw: str
+    ) -> tuple[str, str]:
         if mode == "cache-fail":
             return "failed", "cache-not-sealed:directory-writable (planted)"
         return "ok", "fixture: verified + sealed"

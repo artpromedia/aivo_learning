@@ -162,6 +162,15 @@
       ]
     }
   },
+  "scope": {
+    "$comment": "C06: the closed training recipe this run is executed under (ml/configs/recipes/) and the immutable campaign request the release authority is signed over. campaignRequestDigest is null until train_qlora.py --campaign-request-out resolves the request from the sealed materialization, the pins, the plan and the recipe; the value is then copied into the release-authority document beside configDigest and signed by the human principal. A changed step count, cap, stage, campaign, optimizer setting or recipe changes the digest and needs a new signature; an unchanged scope keeps the prior approval valid.",
+    "recipe": {
+      "recipeId": "qwen3_5_moe/fp8/a100-80gb",
+      "version": "1.0.0"
+    },
+    "campaignRequestDigest": null,
+    "materializationSource": "artifact-store"
+  },
   "validation": {
     "separation": [
       "sourceDocumentId",

@@ -166,7 +166,9 @@ def test_output_scan_distinguishes_leak_from_invention():
     )
     assert leaked.leaked == ("email",) and leaked.invented == ()
     assert leaked.refusal_reasons == (privacy.REASON_OUTPUT_LEAK,)
-    known = privacy.analyze_output("id 000-00-0002", request_values=(), known_identifiers=("000-00-0002",))
+    known = privacy.analyze_output(
+        "id 000-00-0002", request_values=(), known_identifiers=("000-00-0002",)
+    )
     assert known.refusal_reasons == (privacy.REASON_OUTPUT_LEAK,)
 
 

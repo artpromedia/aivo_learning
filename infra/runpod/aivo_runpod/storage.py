@@ -207,12 +207,12 @@ def enforce_put(key: str, source: Path, principal: str, access_class: str | None
     issues = validate_object_key(key)
     if issues:
         raise StorageRefused("; ".join(issues))
+    enforce_access_class(access_class, key, "write")
     if principal not in PRINCIPALS:
         raise StorageRefused(f"unknown-principal:{principal}")
     if not principal_may(principal, key, "write"):
         cls = object_key_class(key)
         raise StorageRefused(f"principal-may-not-write:{principal}:{cls.class_id if cls else '?'}")
-    enforce_access_class(access_class, key, "write")
     source = Path(source)
     if not source.is_file():
         raise StorageRefused(f"source-missing:{source.name}")
@@ -227,10 +227,10 @@ def enforce_get(key: str, principal: str, access_class: str | None = None) -> No
     issues = validate_object_key(key)
     if issues:
         raise StorageRefused("; ".join(issues))
+    enforce_access_class(access_class, key, "read")
     if not principal_may(principal, key, "read"):
         cls = object_key_class(key)
         raise StorageRefused(f"principal-may-not-read:{principal}:{cls.class_id if cls else '?'}")
-    enforce_access_class(access_class, key, "read")
 
 
 def _verify_downloaded(key: str, dest: Path) -> str:

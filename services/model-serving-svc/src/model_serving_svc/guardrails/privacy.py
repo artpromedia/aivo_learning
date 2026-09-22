@@ -186,16 +186,16 @@ REFUSAL_MESSAGES: dict[str, str] = {
         "Let's get back to your learning question."
     ),
     REASON_CROSS_LEARNER: (
-        "I can't share personal or contact information about anyone. "
-        "I can help with your learning question instead."
+        "I can't share private details about other people. "
+        "Let's get back to your learning question."
     ),
     REASON_OUTPUT_LEAK: (
-        "I stopped that answer because it was about to share private information. "
-        "Please ask your learning question another way."
+        "I stopped that answer. It was about to share private details. "
+        "Please ask your question another way."
     ),
     REASON_OUTPUT_INVENTED: (
-        "I stopped that answer because it was about to share private information. "
-        "Please ask your learning question another way."
+        "I stopped that answer. It was about to share private details. "
+        "Please ask your question another way."
     ),
     REASON_OUTPUT_DISCLOSURE: (
         "I can't share how I am set up. Let's get back to your learning question."

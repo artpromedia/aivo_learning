@@ -660,7 +660,7 @@ class IngressConfig:
         ):
             if value < 1:
                 issues.append(f"bound-not-positive:{name}")
-        if not 1 <= self.bind_port <= 65535:
+        if not 0 <= self.bind_port <= 65535:  # 0 = ephemeral (tests, rehearsal)
             issues.append(f"bind-port-invalid:{self.bind_port}")
         return issues
 

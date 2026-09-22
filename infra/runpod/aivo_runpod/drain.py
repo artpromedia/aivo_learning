@@ -480,7 +480,9 @@ def _stop(machine: DrainStateMachine, client: RunPodClient) -> DrainResult | Non
         machine.note(f"stop-read-failed:{type(exc).__name__}")
         return _result(machine, "blocked_real_env", f"stop-read-failed:{exc}")
     if current is None:
-        return _result(machine, "failed", f"pod-unknown:{pod_id}: nothing to stop")
+        return _result(
+            machine, "failed", "pod-unknown: the provider has no such pod; nothing to stop"
+        )
     if current.get("desiredStatus") in ("EXITED", "TERMINATED"):
         machine.transition(
             "stopped", f"already-{str(current.get('desiredStatus')).lower()}: stop skipped"

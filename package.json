@@ -122,6 +122,8 @@
     "audit:image-evidence": "node scripts/ci/check-image-evidence-policy.mjs",
     "audit:image-evidence:selftest": "node scripts/ci/check-image-evidence-policy.mjs --self-test",
     "audit:image-evidence:test": "node --test scripts/ci/__tests__/check-image-evidence-policy.test.mjs",
+    "audit:runpod-release-target": "node scripts/ci/check-runpod-release-target.mjs",
+    "audit:runpod-release-target:selftest": "node scripts/ci/check-runpod-release-target.mjs --self-test",
     "agent:eval:guard": "node scripts/agent-eval.mjs --guard-only",
     "agent:eval": "node scripts/agent-eval.mjs",
     "reports:production-source-wiring": "node scripts/check-reports-source-wiring.mjs",

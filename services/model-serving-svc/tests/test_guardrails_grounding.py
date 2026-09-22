@@ -141,7 +141,10 @@ def test_curriculum_scope_detection():
         {"prompt": "Which standard covers adding whole numbers? Include its code."}
     )
     assert not grounding.is_curriculum_scoped({"prompt": "Explain fractions to a student."})
-    assert grounding.request_modality({"prompt": "x", "images": ["data:image/png;base64,AA=="]}) == "image"
+    assert (
+        grounding.request_modality({"prompt": "x", "images": ["data:image/png;base64,AA=="]})
+        == "image"
+    )
     assert grounding.request_modality({"prompt": "x", "attachments": [{"id": "a"}]}) == "document"
     assert grounding.request_modality({"prompt": "x"}) == "text"
 
@@ -165,7 +168,8 @@ def test_committed_matrix_is_valid_and_digest_stable():
 def test_matrix_answers_measured_cell_and_unsupported_everything_else():
     matrix = load_coverage_matrix(DEFAULT_COVERAGE_MATRIX_PATH)
     measured = matrix.support_state(
-        "aivo-tutor", {"subject": "math", "gradeBand": "3-5", "language": "en-US", "jurisdiction": "US"}
+        "aivo-tutor",
+        {"subject": "math", "gradeBand": "3-5", "language": "en-US", "jurisdiction": "US"},
     )
     assert measured.state == "evaluated-limited"
     assert measured.cell["curriculum"] == "us-ccss"
@@ -176,8 +180,12 @@ def test_matrix_answers_measured_cell_and_unsupported_everything_else():
         {"subject": "science", "gradeBand": "3-5", "language": "en", "jurisdiction": "US"},
     ):
         assert matrix.support_state("aivo-tutor", scope).unsupported, scope
-    assert matrix.support_state("aivo-reasoner", {"subject": "math", "gradeBand": "3-5"}).unsupported
-    assert matrix.support_state("aivo-embed", {"subject": "math"}).reason.startswith("pool-not-in-matrix")
+    assert matrix.support_state(
+        "aivo-reasoner", {"subject": "math", "gradeBand": "3-5"}
+    ).unsupported
+    assert matrix.support_state("aivo-embed", {"subject": "math"}).reason.startswith(
+        "pool-not-in-matrix"
+    )
     assert matrix.modality_state("aivo-tutor", "image").unsupported
     assert matrix.modality_state("aivo-tutor", "text").state == "evaluated-limited"
 

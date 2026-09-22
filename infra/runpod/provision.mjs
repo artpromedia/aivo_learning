@@ -1,25 +1,32 @@
 #!/usr/bin/env node
 /**
- * Runpod fleet provisioner — reads fleet.json (the single source of truth,
- * ADR 0023) and converges the Runpod account toward it. Node ≥ 18, no deps.
+ * Runpod fleet provisioner — LEGACY LANE (retired from production execution, C01).
  *
- *   node infra/runpod/provision.mjs gpus     list GPU types (verify ids/availability)
+ *   node infra/runpod/provision.mjs gpus     list GPU types (read-only)
  *   node infra/runpod/provision.mjs plan     diff fleet.json against the account (read-only)
- *   node infra/runpod/provision.mjs apply    create ONLY what plan reports missing
- *   node infra/runpod/provision.mjs status   ids, proxy hostnames, worker counts
+ *   node infra/runpod/provision.mjs status   ids, proxy hostnames, worker counts (read-only)
+ *   node infra/runpod/provision.mjs apply    REFUSED unless AIVO_RUNPOD_LEGACY_PROVISION is set
+ *                                            to the retirement acknowledgement (below)
  *
- * Posture, deliberately:
- *   • idempotent by NAME — an existing pod/endpoint/volume with a spec's name
- *     is left untouched (drift is reported, not "fixed");
- *   • apply creates, never deletes or resizes — decommissioning GPUs is a
- *     human decision made in the Runpod console;
- *   • refuses to apply while any <set-me:…> placeholder remains in a spec
- *     that would be created (model choice and artifact digests are governance
- *     decisions, not defaults);
+ * Why it is retired: this lane reconciles by NAME (an existing pod/endpoint/
+ * volume with a spec's name is "kept" whatever image, GPU, DC or volume it
+ * actually runs), uses REST v1 (retires 2026-11-15) with flat request
+ * bodies, and would create the unqualified specialist/overflow endpoints.
+ * The canonical path reconciles by COMPLETE identity (idempotency key +
+ * image digest + GPU + DC + volume id) through the typed templates:
+ *
+ *   python3 infra/runpod/scripts/release_target.py check --all --allow-unpinned
+ *   python3 infra/runpod/scripts/release_target.py compile --template infra/runpod/deployments/dual-model/<name>.json …
+ *   python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/dual-model/<name>.json [--execute]
+ *
+ * (infra/runpod/aivo_runpod/sync.py + restv2.py; see infra/runpod/README.md).
+ * fleet.json entries marked `"provisioningLane": "retired-do-not-apply"` are
+ * listed by `plan` as skipped and are never created by `apply`.
+ *
+ * Posture that still holds for the read-only commands:
  *   • secrets ({"fromEnv": "NAME"}) resolve from the process environment at
  *     apply time and are never printed;
- *   • API errors are surfaced verbatim — if Runpod's REST schema drifts from
- *     these payloads, the true server message is the fix, not a guess.
+ *   • API errors are surfaced verbatim — the true server message is the fix.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,6 +34,16 @@ import { fileURLToPath } from "node:url";
 
 const REST = "https://rest.runpod.io/v1";
 const GRAPHQL = "https://api.runpod.io/graphql";
+
+export const LEGACY_ENV = "AIVO_RUNPOD_LEGACY_PROVISION";
+export const LEGACY_ACK = "I-UNDERSTAND-THIS-LANE-IS-RETIRED";
+export const RETIRED_LANE = "retired-do-not-apply";
+export const LEGACY_BANNER = "legacy lane (name-based reconciliation; not authoritative)";
+export const CANONICAL_COMMANDS = [
+  "python3 infra/runpod/scripts/release_target.py check --all --allow-unpinned",
+  "python3 infra/runpod/scripts/release_target.py compile --template infra/runpod/deployments/dual-model/<name>.json --environment <staging|production> --registry-readback <readback.json> --storage-observations <volumes.json> --gpu-observation <gpu.json> --deployable --write",
+  "python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/dual-model/<name>.json [--execute]",
+];
 
 const apiKey = process.env.RUNPOD_API_KEY;
 const command = process.argv[2];
@@ -37,13 +54,31 @@ function die(message) {
 }
 
 if (!["gpus", "plan", "apply", "status"].includes(command ?? "")) {
-  die("usage: provision.mjs <gpus|plan|apply|status>  (RUNPOD_API_KEY required)");
+  die("usage: provision.mjs <gpus|plan|status|apply>  (RUNPOD_API_KEY required; apply is retired)");
+}
+
+// The retirement gate comes BEFORE the credential check: nothing about this
+// lane's write path should be reachable without the explicit acknowledgement.
+if (command === "apply" && process.env[LEGACY_ENV] !== LEGACY_ACK) {
+  console.error(
+    [
+      `error: \`provision.mjs apply\` is a ${LEGACY_BANNER} and is retired from production execution.`,
+      `The canonical replacement (complete-identity reconciliation, REST v2, typed templates):`,
+      ...CANONICAL_COMMANDS.map((c) => `  ${c}`),
+      `To run this retired lane anyway (never for the ADR 0024 pools or the specialist/overflow endpoints), set`,
+      `  ${LEGACY_ENV}=${LEGACY_ACK}`,
+    ].join("\n"),
+  );
+  process.exit(1);
 }
 if (!apiKey) die("RUNPOD_API_KEY is not set (seed it from Vault; never a file)");
+console.error(`note: ${LEGACY_BANNER} — canonical: ${CANONICAL_COMMANDS[0]}`);
 
 const fleet = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fleet.json"), "utf8"),
 );
+
+const isRetired = (spec) => spec?.provisioningLane === RETIRED_LANE;
 
 async function api(method, path, body) {
   const res = await fetch(`${REST}${path}`, {
@@ -134,23 +169,33 @@ async function currentState() {
   };
 }
 
+/** Name-based diff (legacy). Retired entries are never "missing": they are skipped. */
 function diff(state) {
   const missing = { volumes: [], pods: [], serverless: [] };
+  const skipped = [];
   for (const spec of fleet.networkVolumes ?? []) {
-    if (!state.volumes.has(spec.name)) missing.volumes.push(spec);
+    if (isRetired(spec)) skipped.push(["volume", spec.name]);
+    else if (!state.volumes.has(spec.name)) missing.volumes.push(spec);
   }
   for (const spec of fleet.pods ?? []) {
-    if (!state.pods.has(spec.name)) missing.pods.push(spec);
+    if (isRetired(spec)) skipped.push(["pod", spec.name]);
+    else if (!state.pods.has(spec.name)) missing.pods.push(spec);
   }
   for (const spec of fleet.serverless ?? []) {
-    if (!state.endpoints.has(spec.name)) missing.serverless.push(spec);
+    if (isRetired(spec)) skipped.push(["endpoint", spec.name]);
+    else if (!state.endpoints.has(spec.name)) missing.serverless.push(spec);
   }
-  return missing;
+  return { missing, skipped };
 }
 
-function printPlan(state, missing) {
+function printPlan(state, missing, skipped) {
+  console.log(`${LEGACY_BANNER}; retired entries are skipped, never applied.`);
   const line = (kind, spec, exists) =>
-    console.log(`  ${exists ? "= keep  " : "+ create"}  ${kind}  ${spec.name}`);
+    console.log(
+      isRetired(spec)
+        ? `  - skip    ${kind}  ${spec.name}  (${RETIRED_LANE}: use the canonical deployments templates)`
+        : `  ${exists ? "= keep  " : "+ create"}  ${kind}  ${spec.name}`,
+    );
   for (const spec of fleet.networkVolumes ?? [])
     line("volume   ", spec, state.volumes.has(spec.name));
   for (const spec of fleet.pods ?? []) line("pod      ", spec, state.pods.has(spec.name));
@@ -162,11 +207,13 @@ function printPlan(state, missing) {
     placeholders(spec).map((entry) => `${spec.name}: ${entry}`),
   );
   if (blanks.length) {
-    console.log("\nplaceholders that block `apply` (deliberate blanks — fill in fleet.json):");
+    console.log("\nplaceholders that block `apply` (legacy examples — resolve through release_target.py, not here):");
     for (const blank of blanks) console.log(`  ! ${blank}`);
   }
+  const declared =
+    (fleet.pods?.length ?? 0) + (fleet.serverless?.length ?? 0) + (fleet.networkVolumes?.length ?? 0);
   console.log(
-    `\n${toCreate.length} to create, ${(fleet.pods?.length ?? 0) + (fleet.serverless?.length ?? 0) + (fleet.networkVolumes?.length ?? 0) - toCreate.length} already present. ` +
+    `\n${toCreate.length} to create, ${skipped.length} skipped (${RETIRED_LANE}), ${declared - toCreate.length - skipped.length} already present. ` +
       "apply creates only; it never deletes or resizes.",
   );
   return blanks.length === 0;
@@ -190,6 +237,7 @@ async function applyMissing(state, missing) {
   }
 
   for (const spec of missing.pods) {
+    if (isRetired(spec)) continue; // belt and braces: never create a retired entry
     const volume = spec.networkVolume ? state.volumes.get(spec.networkVolume) : null;
     if (spec.networkVolume && !volume) {
       die(`pod ${spec.name} references network volume ${spec.networkVolume}, which does not exist`);
@@ -214,6 +262,7 @@ async function applyMissing(state, missing) {
   }
 
   for (const spec of missing.serverless) {
+    if (isRetired(spec)) continue;
     const templateName = `${spec.name}-template`;
     let template = state.templates.get(templateName);
     if (!template) {
@@ -255,6 +304,7 @@ if (command === "gpus") {
     );
   }
 } else if (command === "status") {
+  console.log(`${LEGACY_BANNER}`);
   const state = await currentState();
   for (const [name, pod] of state.pods) {
     console.log(
@@ -271,9 +321,10 @@ if (command === "gpus") {
   }
 } else {
   const state = await currentState();
-  const missing = diff(state);
-  const clean = printPlan(state, missing);
+  const { missing, skipped } = diff(state);
+  const clean = printPlan(state, missing, skipped);
   if (command === "apply") {
+    console.error(`warning: retired lane acknowledged via ${LEGACY_ENV}; retired entries stay skipped.`);
     if (!clean) die("apply blocked: fill the placeholders listed above first");
     const created = await applyMissing(state, missing);
     console.log(created.length ? `\ncreated:\n  ${created.join("\n  ")}` : "\nnothing to create");

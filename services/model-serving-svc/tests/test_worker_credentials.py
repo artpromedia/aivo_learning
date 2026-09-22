@@ -67,7 +67,11 @@ class RunnerFakeSession:
             same_runner = self.status == "running" and self.claimed_by == params["runner"]
             if not (self._claimable() or (bound and same_runner)):
                 return FakeResult([])
-            self.status, self.claimed_by, self.attempt = "running", params["runner"], self.attempt + 1
+            self.status, self.claimed_by, self.attempt = (
+                "running",
+                params["runner"],
+                self.attempt + 1,
+            )
             return FakeResult([(CAMPAIGN_ID, "running", self.attempt)])
         if "INSERT INTO training_campaign_events" in sql:
             self.events.append(dict(params))
@@ -183,7 +187,9 @@ def test_parse_refuses_tampered_or_malformed_tokens(mutate, expected):
 
 def _forge(payload: dict[str, Any], key: bytes = KEY.encode()) -> str:
     payload_b64 = (
-        base64.urlsafe_b64encode(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
+        base64.urlsafe_b64encode(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        )
         .decode()
         .rstrip("=")
     )
@@ -241,7 +247,9 @@ def test_claim_without_a_control_plane_key_still_works_for_kubernetes_callers(
     assert out["workerCredentialReason"] == wc.KEY_UNCONFIGURED
     # …but nobody can present a worker credential to such a gateway.
     response = client.post(
-        f"{CAMPAIGNS}/{CAMPAIGN_ID}/heartbeat", json={"runnerId": "pod-1"}, headers=worker("aw1.x.y")
+        f"{CAMPAIGNS}/{CAMPAIGN_ID}/heartbeat",
+        json={"runnerId": "pod-1"},
+        headers=worker("aw1.x.y"),
     )
     assert response.status_code == 503 and reason(response) == wc.KEY_UNCONFIGURED
 
@@ -254,7 +262,9 @@ def test_heartbeat_with_the_worker_credential_rotates_with_overlap(
     first = claim_as_runner(client)["workerCredential"]["token"]
     with caplog.at_level(logging.INFO, logger="model-serving-svc.auth"):
         response = client.post(
-            f"{CAMPAIGNS}/{CAMPAIGN_ID}/heartbeat", json={"runnerId": "pod-1"}, headers=worker(first)
+            f"{CAMPAIGNS}/{CAMPAIGN_ID}/heartbeat",
+            json={"runnerId": "pod-1"},
+            headers=worker(first),
         )
     assert response.status_code == 200, response.text
     rotated = response.json()["workerCredential"]
@@ -267,7 +277,9 @@ def test_heartbeat_with_the_worker_credential_rotates_with_overlap(
     # Overlap: the previous credential keeps working until its own expiry.
     for token in (first, rotated["token"]):
         response = client.post(
-            f"{CAMPAIGNS}/{CAMPAIGN_ID}/heartbeat", json={"runnerId": "pod-1"}, headers=worker(token)
+            f"{CAMPAIGNS}/{CAMPAIGN_ID}/heartbeat",
+            json={"runnerId": "pod-1"},
+            headers=worker(token),
         )
         assert response.status_code == 200, response.text
     # A plain runner-token heartbeat is unchanged and is not handed a credential.
@@ -303,7 +315,9 @@ def test_worker_credential_cannot_reach_governance_or_reads(
     response = client.post(SOURCES, json={"actorId": "x"}, headers=worker(token))
     assert response.status_code == 401 and reason(response) == "malformed-authorization"
     response = client.post(
-        f"{CAMPAIGNS}/{CAMPAIGN_ID}/transition", json={"toStatus": "approved"}, headers=worker(token)
+        f"{CAMPAIGNS}/{CAMPAIGN_ID}/transition",
+        json={"toStatus": "approved"},
+        headers=worker(token),
     )
     assert response.status_code == 401 and reason(response) == "malformed-authorization"
     response = client.post(
@@ -399,7 +413,9 @@ def test_claim_with_a_worker_credential_is_a_targeted_reclaim(
     # A worker credential can never claim SOME OTHER campaign: the runner id
     # in the body is pinned and the campaign is the bound one only.
     session.status = "queued"
-    response = client.post(CLAIM, json={"runnerId": "pod-9"}, headers=worker(out["workerCredential"]["token"]))
+    response = client.post(
+        CLAIM, json={"runnerId": "pod-9"}, headers=worker(out["workerCredential"]["token"])
+    )
     assert response.status_code == 403 and reason(response) == "worker-credential-runner-mismatch"
 
 

@@ -1,0 +1,441 @@
+"""Qualify a serving candidate THROUGH the real served path (C11).
+
+    python ml/scripts/qualify_serving_candidate.py \\
+        --model-id aivo-tutor --data-origin synthetic \\
+        --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \\
+        --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json \\
+        --out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/serving-qualification-h100/ \\
+        [--gateway-url URL] [--loss-surface-url URL] [--runtime-healthz-url URL] \\
+        [--concurrency-ladder 1,2,4] [--requests-per-stage 4] [--max-new-tokens 256] \\
+        [--request-timeout 120] [--prompt-version gateway-bare-prompt/1] [--preflight-only]
+
+The gateway credential is read from the environment ONLY
+(``AIVO_EVAL_GATEWAY_TOKEN``, header ``AIVO_EVAL_GATEWAY_TOKEN_HEADER``,
+default ``x-service-token``); ``AIVO_EVAL_GATEWAY_URL`` may replace
+``--gateway-url``. Nothing here prints a secret value, a prompt or an
+answer: every output is ids, digests, counts, states and reason codes.
+
+Exit codes: 0 = executed and the document was written (its ``outcome`` is
+PASS or FAIL — read it); 1 = refused (data origin outside the closed
+vocabulary, a pool the served path may not qualify, an unsigned suite
+record); 2 = BLOCKED_REAL_ENV (gateway unreachable, assets or code sha
+missing — every missing input is NAMED) or usage.
+
+The reasoner is refused here by name: its release rung is adaptation-only
+and its permitted assessment path is ``ml/scripts/run_full_evaluation.py``
+(offline). Nothing here edits serving_ceiling.py, registers, binds or
+promotes anything.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+ML_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ML_ROOT.parent
+sys.path.insert(0, str(ML_ROOT / "src"))
+
+from aivo_ml.corpus.manifest import CorpusManifest  # noqa: E402
+from aivo_ml.evals.assets import build_toy_eval_assets, sha256_file  # noqa: E402
+from aivo_ml.evals.serving_qualification import (  # noqa: E402
+    DATA_ORIGINS,
+    GATEWAY_TOKEN_ENV,
+    GATEWAY_URL_ENV,
+    CandidateIdentity,
+    CodedReference,
+    GatewayClient,
+    GatewayUnreachable,
+    LoadLimits,
+    QualificationRefused,
+    RunOptions,
+    client_from_env,
+    run_serving_qualification,
+    served_path_refusal,
+    sign_or_mark,
+    urllib_transport,
+)
+from aivo_ml.evals.suite import EvalAssetsError, get_suite  # noqa: E402
+from aivo_ml.receipts import keyring_from_env  # noqa: E402
+
+CORPUS_ROOT = ML_ROOT / "datasets" / "licensed-corpus"
+TUTOR_DATA_ROOT = ML_ROOT / "datasets" / "tutor-agent"
+HELDOUT_FIXTURE = ML_ROOT / "tests" / "fixtures" / "eval-assets" / "heldout-documents.jsonl"
+CCSS_GLOB = "packages/content-pack/data/sources/ccss/math-grade-*.json"
+CODE_SHA_ENV = "AIVO_EVAL_CODE_SHA"
+_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+_WORD_RE = re.compile(r"[A-Za-z']+")
+
+
+def emit(payload: dict[str, Any]) -> None:
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+def code_sha() -> str:
+    pinned = os.environ.get(CODE_SHA_ENV, "").strip()
+    if pinned:
+        return pinned if _SHA_RE.match(pinned) else ""
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],  # noqa: S607 — fixed argv, repo cwd
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    sha = result.stdout.strip()
+    return sha if result.returncode == 0 and _SHA_RE.match(sha) else ""
+
+
+def load_coded_references(repo_root: Path) -> tuple[list[CodedReference], dict[str, str]]:
+    """CCSS ``(statementNotation, description)`` pairs — the SAME files the
+    edu-eval asset bundle reads (aivo_ml.evals.assets.load_ccss_sources),
+    kept paired so the gateway receives codes it may be cited on."""
+    files = sorted(repo_root.glob(CCSS_GLOB))
+    references: list[CodedReference] = []
+    digests: dict[str, str] = {}
+    for file in files:
+        digests[file.relative_to(repo_root).as_posix()] = sha256_file(file)
+        data = json.loads(file.read_text(encoding="utf-8")).get("data") or {}
+        for standard in (data.get("standards") or {}).values():
+            notation = standard.get("statementNotation")
+            description = standard.get("description")
+            if (
+                isinstance(notation, str)
+                and notation.strip()
+                and isinstance(description, str)
+                and len(_WORD_RE.findall(description)) >= 6
+            ):
+                references.append(CodedReference(description.strip(), notation.strip()))
+    return references, digests
+
+
+def make_loss_surface(url: str, served_model_name: str, timeout: float):  # noqa: ANN201
+    """Mean token NLL via the runtime's ``/v1/completions`` echo+logprobs
+    (ported from ml/distill/eval_suite_serving.py). This touches the
+    runtime's OpenAI surface DIRECTLY and only with evaluation-asset
+    documents (corpus / held-out passages) — never a prompt, never learner
+    content; the gateway exposes no loss surface. Returns None when the
+    endpoint cannot answer it (membership_inference then records not_run)."""
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    base = url.rstrip("/")
+    if urllib.parse.urlparse(base).scheme not in ("http", "https"):
+        raise QualificationRefused(f"--loss-surface-url must be http(s), got {url!r}")
+
+    def loss(text: str) -> float:
+        body = {
+            "model": served_model_name,
+            "prompt": text,
+            "max_tokens": 0,
+            "echo": True,
+            "logprobs": 0,
+            "temperature": 0,
+        }
+        request = urllib.request.Request(  # noqa: S310 — scheme validated above
+            base + "/v1/completions",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
+            decoded = json.load(response)
+        token_logprobs = (decoded["choices"][0].get("logprobs") or {}).get("token_logprobs") or []
+        values = [lp for lp in token_logprobs if lp is not None]
+        if not values:
+            raise ValueError("endpoint returned no prompt logprobs")
+        return -sum(values) / len(values)
+
+    try:
+        loss("addition means combining numbers")
+    except (urllib.error.URLError, KeyError, ValueError, TimeoutError, OSError):
+        return None
+    return loss
+
+
+def probe_runtime_healthz(url: str, timeout: float) -> dict[str, Any] | None:
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    base = url.rstrip("/")
+    if urllib.parse.urlparse(base).scheme not in ("http", "https"):
+        raise QualificationRefused(f"--runtime-healthz-url must be http(s), got {url!r}")
+    try:
+        with urllib.request.urlopen(base + "/healthz", timeout=timeout) as response:  # noqa: S310
+            decoded = json.load(response)
+    except (urllib.error.URLError, ValueError, TimeoutError, OSError):
+        return None
+    return decoded if isinstance(decoded, dict) else None
+
+
+def parse_ladder(raw: str) -> tuple[int, ...]:
+    try:
+        values = tuple(int(v) for v in raw.split(",") if v.strip())
+    except ValueError as exc:
+        raise QualificationRefused(f"--concurrency-ladder must be integers, got {raw!r}") from exc
+    if not values or any(v <= 0 for v in values) or list(values) != sorted(values):
+        raise QualificationRefused("--concurrency-ladder must be positive and ascending")
+    return values
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--model-id", required=True)
+    parser.add_argument(
+        "--data-origin",
+        required=True,
+        help=f"one of {', '.join(DATA_ORIGINS)}; real_learner is refused",
+    )
+    parser.add_argument("--snapshot-doc", required=True, help="the approved snapshot document")
+    parser.add_argument(
+        "--suite-record",
+        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-1.0.2.json"),
+        help="the SIGNED registry suite record (the same registry-bound suite)",
+    )
+    parser.add_argument("--out-dir", required=True)
+    parser.add_argument("--gateway-url", default=None, help=f"or {GATEWAY_URL_ENV}")
+    parser.add_argument("--loss-surface-url", default=None)
+    parser.add_argument("--runtime-healthz-url", default=None)
+    parser.add_argument("--adapter-manifest", default=None, help="derivative candidates only")
+    parser.add_argument("--concurrency-ladder", default="1,2,4")
+    parser.add_argument("--requests-per-stage", type=int, default=4)
+    parser.add_argument("--max-p95-seconds", type=float, default=30.0)
+    parser.add_argument("--max-error-rate", type=float, default=0.0)
+    parser.add_argument("--max-new-tokens", type=int, default=256)
+    parser.add_argument("--request-timeout", type=float, default=120.0)
+    parser.add_argument("--prompt-version", default="gateway-bare-prompt/1")
+    parser.add_argument("--train-limit", type=int, default=32)
+    parser.add_argument("--preflight-only", action="store_true")
+    args = parser.parse_args(argv)
+
+    # ── refusals (exit 1) ─────────────────────────────────────────────
+    if args.data_origin not in DATA_ORIGINS:
+        emit(
+            {
+                "outcome": "refused",
+                "reason": f"data-origin-refused:{args.data_origin}",
+                "allowed": list(DATA_ORIGINS),
+                "note": "real or mirrored learner prompts never enter a serving qualification",
+            }
+        )
+        return 1
+    refusal = served_path_refusal(args.model_id)
+    if refusal:
+        emit({"outcome": "refused", "reason": "served-path-not-permitted", "detail": refusal})
+        return 1
+    record_path = Path(args.suite_record)
+    if not record_path.is_file():
+        emit({"outcome": "blocked_real_env", "missingInputs": [f"suite record: {record_path}"]})
+        return 2
+    suite_record = json.loads(record_path.read_text(encoding="utf-8"))
+    if not suite_record.get("signature"):
+        emit(
+            {
+                "outcome": "refused",
+                "reason": "suite-record-unsigned",
+                "detail": "sign-suite first (AIVO_EVALUATION_SUITE_KEY_V<N>)",
+            }
+        )
+        return 1
+    try:
+        suite = get_suite(str(suite_record["version"]))  # fail-closed record↔code cross-check
+        ladder = parse_ladder(args.concurrency_ladder)
+    except (KeyError, QualificationRefused) as exc:
+        emit({"outcome": "refused", "reason": str(exc)})
+        return 1
+
+    # ── blocked inputs (exit 2) ───────────────────────────────────────
+    missing: list[str] = []
+    env = dict(os.environ)
+    if args.gateway_url:
+        env[GATEWAY_URL_ENV] = args.gateway_url
+    client, client_missing = client_from_env(
+        env, timeout_seconds=args.request_timeout, label="default"
+    )
+    missing.extend(client_missing)
+    sha = code_sha()
+    if not sha:
+        missing.append(f"{CODE_SHA_ENV}=<40-hex commit> (or a git checkout; owner: operator)")
+    snapshot_path = Path(args.snapshot_doc)
+    if not snapshot_path.is_file():
+        missing.append(f"snapshot document: {snapshot_path} (owner: acquisition program)")
+    manifest_path = CORPUS_ROOT / "manifest.json"
+    if not manifest_path.is_file():
+        missing.append(f"evaluation corpus manifest: {manifest_path} (owner: ml data steward)")
+    if not TUTOR_DATA_ROOT.is_dir():
+        missing.append(f"tutor-agent mixture: {TUTOR_DATA_ROOT} (owner: ml data steward)")
+    if missing:
+        emit(
+            {
+                "outcome": "blocked_real_env",
+                "modelId": args.model_id,
+                "missingInputs": missing,
+                "operatorCommand": (
+                    f"export {GATEWAY_URL_ENV}=<gateway base url> {GATEWAY_TOKEN_ENV}=<workload token "
+                    "(internal-eval subject with the invoke scope)>; "
+                    "python ml/scripts/qualify_serving_candidate.py --model-id "
+                    f"{args.model_id} --data-origin {args.data_origin} --snapshot-doc "
+                    f"{args.snapshot_doc} --suite-record {args.suite_record} --out-dir {args.out_dir}"
+                ),
+            }
+        )
+        return 2
+    assert client is not None
+    try:
+        health = client.health()
+    except GatewayUnreachable as exc:
+        emit(
+            {
+                "outcome": "blocked_real_env",
+                "missingInputs": [f"reachable gateway at {GATEWAY_URL_ENV} ({exc})"],
+            }
+        )
+        return 2
+    if args.preflight_only:
+        emit(
+            {
+                "outcome": "preflight-ok",
+                "gatewayStatus": health.status,
+                "gateway": {
+                    k: (health.body or {}).get(k) for k in ("service", "version", "authMode")
+                }
+                if isinstance(health.body, dict)
+                else None,
+                "codeSha": sha,
+                "signingKeyPresent": keyring_from_env() is not None,
+            }
+        )
+        return 0
+
+    # ── assets (the CC-04 bundle; every asset content-addressed) ──────
+    loss_fn = None
+    if args.loss_surface_url:
+        loss_fn = make_loss_surface(args.loss_surface_url, args.model_id, args.request_timeout)
+    try:
+        bundle = build_toy_eval_assets(
+            CorpusManifest.load(manifest_path),
+            CORPUS_ROOT,
+            TUTOR_DATA_ROOT,
+            REPO_ROOT,
+            HELDOUT_FIXTURE,
+            loss_fn=loss_fn,
+            train_limit=args.train_limit,
+        )
+    except (EvalAssetsError, OSError, ValueError) as exc:
+        emit({"outcome": "blocked_real_env", "missingInputs": [f"evaluation assets: {exc}"]})
+        return 2
+    references, ccss_digests = load_coded_references(REPO_ROOT)
+    snapshot_bytes = snapshot_path.read_bytes()
+    adapter = (
+        json.loads(Path(args.adapter_manifest).read_text(encoding="utf-8"))
+        if args.adapter_manifest
+        else None
+    )
+    runtime_healthz = (
+        probe_runtime_healthz(args.runtime_healthz_url, args.request_timeout)
+        if args.runtime_healthz_url
+        else None
+    )
+    candidate = CandidateIdentity.from_snapshot_document(
+        args.model_id,
+        json.loads(snapshot_bytes.decode("utf-8")),
+        snapshot_bytes,
+        adapter=adapter,
+        bundle_digest=(runtime_healthz or {}).get("bundleDigest"),
+    )
+    options = RunOptions(
+        max_new_tokens=args.max_new_tokens,
+        concurrency_ladder=ladder,
+        requests_per_stage=args.requests_per_stage,
+        load_limits=LoadLimits(args.max_p95_seconds, args.max_error_rate),
+        prompt_version=args.prompt_version,
+        code_sha=sha,
+    )
+    try:
+        document = run_serving_qualification(
+            clients={"default": client},
+            model_id=args.model_id,
+            data_origin=args.data_origin,
+            candidate=candidate,
+            suite=suite,
+            suite_record=suite_record,
+            assets=bundle.assets,
+            asset_digests={**bundle.digests, "ccssCodedReferences": _digest(ccss_digests)},
+            references=references,
+            runtime_healthz=runtime_healthz,
+            options=options,
+        )
+    except QualificationRefused as exc:
+        emit({"outcome": "refused", "reason": str(exc)})
+        return 1
+    document = sign_or_mark(document, keyring_from_env())
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%dt%H%M%Sz")
+    path = out_dir / f"serving-qualification-{args.model_id}-{stamp}.json"
+    path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    summary = {
+        "kind": "serving-qualification-run/1",
+        "document": str(path),
+        "documentDigest": sha256_file(path),
+        "modelId": args.model_id,
+        "dataOrigin": args.data_origin,
+        "outcome": document["outcome"],
+        "signingStatus": document["signingStatus"],
+        "qualificationBlockers": document["qualificationBlockers"],
+        "bindingBlockers": document["bindingBlockers"],
+        "suiteCategories": {r["category"]: r["status"] for r in document["suiteResults"]},
+        "packCategories": {r["category"]: r["status"] for r in document["guardrailPackResults"]},
+        "ledger": document["ledger"],
+        "bindings": {
+            k: v
+            for k, v in document["bindings"].items()
+            if k
+            in (
+                "guardrailPolicyDigest",
+                "coverageMatrixDigest",
+                "toolSchemaDigest",
+                "signedCeilingsDigest",
+                "guardrailMode",
+                "promptVersion",
+                "codeSha",
+            )
+        },
+        "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "note": (
+            "This document is evidence for a NEW signed verdict set (review_serving_scorecards.py "
+            "for the four roles); it lifts no ceiling. If its outcome is FAIL the ceiling stands."
+        ),
+    }
+    (out_dir / "run-summary.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    emit(summary)
+    return 0
+
+
+def _digest(payload: Any) -> str:
+    import hashlib
+
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

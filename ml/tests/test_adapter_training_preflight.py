@@ -24,6 +24,7 @@ from aivo_ml.acquisition.approvals import (
 )
 from aivo_ml.acquisition.receipts import sign_document
 from aivo_ml.receipts import SigningKeyring
+from aivo_ml.training.campaign_request import ImmutableCampaignRequest, build_campaign_request
 from aivo_ml.training.config import APPROVED_BASE_MODELS
 from aivo_ml.training.preflight import (
     PIN_FIELDS,
@@ -38,6 +39,7 @@ from aivo_ml.training.preflight import (
     run_preflight,
 )
 from aivo_ml.training.qlora import GovernedRunInputs, QLoRAConfig, run_qlora
+from aivo_ml.training.recipe import TrainingRecipe, build_compatibility_receipt
 
 ML_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ML_ROOT.parent
@@ -212,17 +214,135 @@ def _environment(pins: RunPins, **overrides) -> EnvironmentProbe:
     return EnvironmentProbe(**raw)
 
 
-def _authority(config: QLoRAConfig, approver: str = "dave", **overrides) -> dict:
+def _authority(
+    config: QLoRAConfig,
+    approver: str = "dave",
+    request: ImmutableCampaignRequest | None = None,
+    **overrides,
+) -> dict:
     payload = {
         "kind": "adapter-release-authority/1",
         "adapterName": config.adapter_name,
         "configDigest": config.digest(),
+        # C06: the authority covers the full effective scope through the
+        # immutable campaign request's digest (None = an unbound, legacy
+        # document, which preflight refuses)
+        "campaignRequestDigest": request.digest() if request is not None else None,
         "approver": approver,
         "decidedAt": "2026-09-02T02:00:00Z",
         "rationale": "synthetic release authority",
     }
     payload.update(overrides)
     return _signed(payload, approver)
+
+
+# ── C05/C06 scope fixtures (synthetic) ────────────────────────────────
+
+MATERIALIZATION_DIGEST = "sha256:" + "5" * 64
+GPU_PROBE = {
+    "kind": "runpod-environment-probe",
+    "gpu": {
+        "status": "measured",
+        "count": 1,
+        "devices": [
+            {"name": "NVIDIA A100 80GB PCIe", "memoryTotalMiB": 81920.0, "driverVersion": "0"}
+        ],
+    },
+}
+
+
+def _materialization(release_receipt: dict, release_id: str) -> dict:
+    """A synthetic sealed-materialization descriptor naming THIS release
+    (the materializer itself is proven in test_training_materialize.py)."""
+    return {
+        "kind": "aivo.materialized-inputs/1",
+        "releaseId": release_id,
+        "family": "aivo_educore_sft",
+        "releaseManifestDigest": release_receipt["releaseManifestDigest"],
+        "datasetManifestDigest": DATASET_MANIFEST,
+        "materializationSource": "artifact-store",
+        "liveSeeding": "verified-from-store",
+        "rowCounts": {"train": 4, "validation": 2},
+        "transformId": "sft-record-to-adapter-example/1",
+        "contentDigest": MATERIALIZATION_DIGEST,
+    }
+
+
+def _recipe(**overrides) -> TrainingRecipe:
+    raw = {
+        "kind": "aivo.training-recipe/1",
+        "recipeId": "qwen3_5/bf16/a100-80gb",
+        "version": "1.0.0",
+        "architectureFamily": "qwen3_5",
+        "baseWeightsPrecision": "bf16",
+        "hardwareProfile": "a100-80gb",
+        "runtimePinsRef": "ml/requirements-adaptation.txt",
+        "quantization": "nf4",
+        "computeDtype": "bfloat16",
+        "gradientCheckpointing": True,
+        "gradientCheckpointingUseReentrant": False,
+        "prepareForKbit": True,
+        "enableInputRequireGrads": True,
+        "attentionBackend": "sdpa",
+        "deviceMap": "cuda:0",
+        "useCache": False,
+        "freezeVisionTower": True,
+        "freezeMultimodalProjector": True,
+        "compatibility": {
+            "status": "verified",
+            "receiptRef": "ml/approvals/adaptation-compatibility/synthetic.json",
+        },
+    }
+    raw.update(overrides)
+    return TrainingRecipe.from_dict(raw)
+
+
+def _compatibility_receipt(recipe: TrainingRecipe, weights_digest: str = WEIGHTS) -> dict:
+    """A SYNTHETIC probe receipt signed under the test keyring; the real
+    one is produced only by probe_adaptation_compatibility.py on a GPU."""
+    return build_compatibility_receipt(
+        recipe,
+        weights_digest=weights_digest,
+        tokenizer_digest=TOKENIZER,
+        host_role="gpu",
+        outcome="compatible",
+        measurements={
+            "forwardBackwardOk": True,
+            "checkpointReloadOk": True,
+            "frozenBaseUnchanged": True,
+            "peakVramBytes": 1,
+        },
+        environment={"fixture": "synthetic"},
+        gpu={"name": "NVIDIA A100 80GB PCIe"},
+        signer="ml/scripts/probe_adaptation_compatibility.py",
+        keyring=KEYRING,
+    )
+
+
+def _campaign_request(
+    config: QLoRAConfig,
+    plan: dict,
+    release_receipt: dict,
+    materialization: dict,
+    recipe: TrainingRecipe,
+) -> ImmutableCampaignRequest:
+    return build_campaign_request(
+        plan=plan,
+        config_digest=config.digest(),
+        base_weights_digest=WEIGHTS,
+        base_tokenizer_digest=TOKENIZER,
+        base_snapshot_id="snap-tiny-0001",
+        dataset_release_id=release_receipt["releaseId"],
+        dataset_manifest_digest=DATASET_MANIFEST,
+        release_manifest_digest=release_receipt["releaseManifestDigest"],
+        materialization_digest=materialization["contentDigest"],
+        container_digest=CONTAINER,
+        recipe_id=recipe.recipe_id,
+        recipe_version=recipe.version,
+        pod_qualification=_pod_qualification(),
+        environment_probe=GPU_PROBE,
+        source_sha=CODE_SHA,
+    )
 
 
 @pytest.fixture
@@ -233,6 +353,10 @@ def green(monkeypatch):
     config = _config(dataset_receipt)
     release_receipt, manifest = _release(dataset_receipt)
     pins = _pins(config)
+    plan = _bounded_plan(config).to_dict()
+    materialization = _materialization(release_receipt, release_receipt["releaseId"])
+    recipe = _recipe()
+    request = _campaign_request(config, plan, release_receipt, materialization, recipe)
     inputs = PreflightInputs(
         pins=pins,
         adapter_config=config.to_dict(),
@@ -244,10 +368,15 @@ def green(monkeypatch):
         dataset_receipt=dataset_receipt,
         snapshot_document=_snapshot(),
         registry_record=_registry_record(),
-        release_authority=_authority(config),
+        release_authority=_authority(config, request=request),
         keyring=KEYRING,
         environment=_environment(pins),
         requirements_file=ML_ROOT / "requirements-adaptation.txt",
+        experiment_plan=plan,
+        campaign_request=request.to_dict(),
+        materialization=materialization,
+        recipe=recipe.to_dict(),
+        compatibility_receipt=_compatibility_receipt(recipe),
     )
     return config, inputs
 

@@ -1,0 +1,25 @@
+{
+  "$comment": "C06 closed training recipe for the aivo-tutor pool base hf:Qwen/Qwen3.5-35B-A3B-FP8 (model_type qwen3_5_moe, snapshot snap-96d162d6e5fee7b0, FP8 checkpoint) on the A100-80GB training template. EVERY effective GPU option lives here and is applied exactly (aivo_ml.training.recipe.apply_recipe reads each one back from the loaded model; an option the runtime cannot honour refuses the run). compatibility.status is UNVERIFIED on purpose: FP8 base weights re-quantized to NF4 for QLoRA is an adaptation path nobody has measured — a real run is refused (recipe-compatibility-unverified) until ml/scripts/probe_adaptation_compatibility.py, on the qualified Pod, loads this exact snapshot under this recipe, runs forward/backward with PEFT attached, checkpoints, reloads, records peak VRAM and the frozen-base digest, and writes the signed aivo.adaptation-compatibility-receipt/1 into ml/approvals/adaptation-compatibility/. The bf16 parity snapshot (qwen3.5-35b-a3b) is another weights digest: its receipt never satisfies this recipe. Nothing here is asserted from a measurement that did not happen.",
+  "kind": "aivo.training-recipe/1",
+  "recipeId": "qwen3_5_moe/fp8/a100-80gb",
+  "version": "1.0.0",
+  "architectureFamily": "qwen3_5_moe",
+  "baseWeightsPrecision": "fp8",
+  "hardwareProfile": "a100-80gb",
+  "runtimePinsRef": "ml/requirements-adaptation.txt",
+  "quantization": "nf4",
+  "computeDtype": "bfloat16",
+  "gradientCheckpointing": true,
+  "gradientCheckpointingUseReentrant": false,
+  "prepareForKbit": true,
+  "enableInputRequireGrads": true,
+  "attentionBackend": "sdpa",
+  "deviceMap": "cuda:0",
+  "useCache": false,
+  "freezeVisionTower": true,
+  "freezeMultimodalProjector": true,
+  "compatibility": {
+    "status": "unverified",
+    "receiptRef": null
+  }
+}

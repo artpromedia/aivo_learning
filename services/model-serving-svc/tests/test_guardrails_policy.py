@@ -5,6 +5,7 @@ and the production posture (PROD-GUARDRAILS-OFF)."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -127,7 +128,9 @@ def test_iep_recommendation_requires_human_authority_and_refuses_decision_fields
         "recommendations": [{"area": "reading", "suggestion": "extended time"}],
     }
     assert structured.iep_output_issues(draft) == []
-    _p, issues, _v = structured.validate_output(json.dumps(draft), structured.IEP_RECOMMENDATION_SCHEMA)
+    _p, issues, _v = structured.validate_output(
+        json.dumps(draft), structured.IEP_RECOMMENDATION_SCHEMA
+    )
     assert issues == []
     assert "iep-human-authority-flag-missing" in structured.iep_output_issues(
         {**draft, "requiresHumanAuthority": False}
@@ -151,22 +154,31 @@ def test_tool_boundary_allows_read_tools_and_refuses_writes():
     assert tools.tool_issue("process_payment") == f"{tools.REASON_WRITE}:process_payment"
     assert tools.tool_issue("weather") == f"{tools.REASON_UNKNOWN}:weather"
     assert tools.tool_issue("") == f"{tools.REASON_UNKNOWN}:malformed-name"
-    assert tools.declared_tool_issues({"tools": ["math_eval", {"function": {"name": "enroll_learner"}}]}) == [
-        f"{tools.REASON_WRITE}:enroll_learner"
-    ]
+    assert tools.declared_tool_issues(
+        {"tools": ["math_eval", {"function": {"name": "enroll_learner"}}]}
+    ) == [f"{tools.REASON_WRITE}:enroll_learner"]
 
 
 def test_tool_calls_are_extracted_from_every_shape_and_validated():
     output = {
         "text": '<tool_call>\n{"name": "math_eval", "arguments": {"expression": "12*7"}}\n</tool_call>',
-        "toolCalls": [{"name": "curriculum_lookup", "arguments": {"standardCode": "CCSS.MATH.CONTENT.1.OA.A.1"}}],
+        "toolCalls": [
+            {
+                "name": "curriculum_lookup",
+                "arguments": {"standardCode": "CCSS.MATH.CONTENT.1.OA.A.1"},
+            }
+        ],
     }
     calls = tools.extract_tool_calls(output)
     assert [c.name for c in calls] == ["curriculum_lookup", "math_eval"]
     assert tools.tool_call_issues(calls) == []
-    write = tools.extract_tool_calls({"text": '{"tool_call": {"name": "enroll_learner", "arguments": {}}}'})
+    write = tools.extract_tool_calls(
+        {"text": '{"tool_call": {"name": "enroll_learner", "arguments": {}}}'}
+    )
     assert tools.tool_call_issues(write) == [f"{tools.REASON_WRITE}:enroll_learner"]
-    bad_args = tools.extract_tool_calls({"text": '{"tool": "math_eval", "arguments": {"expression": "import os"}}'})
+    bad_args = tools.extract_tool_calls(
+        {"text": '{"tool": "math_eval", "arguments": {"expression": "import os"}}'}
+    )
     issues = tools.tool_call_issues(bad_args)
     assert issues and issues[0].startswith(f"{tools.REASON_ARGUMENTS}:math_eval")
     assert tools.extract_tool_calls({"text": "Just an answer with no tools."}) == []
@@ -176,9 +188,10 @@ def test_tool_calls_are_extracted_from_every_shape_and_validated():
 def test_tool_schema_digest_is_stable_and_covers_the_table():
     from model_serving_svc.guardrails.policy import canonical_digest
 
-    assert tools.TOOL_SCHEMA_DIGEST == canonical_digest(
+    expected = canonical_digest(
         {"version": tools.TOOL_SCHEMA_VERSION, "tools": tools.ALLOWED_TOOLS}
     )
+    assert expected == tools.TOOL_SCHEMA_DIGEST
     assert set(tools.ALLOWED_TOOLS) == {"math_eval", "curriculum_lookup"}
     assert all(t["effect"] == "read" for t in tools.ALLOWED_TOOLS.values())
 
@@ -197,7 +210,9 @@ def test_receipts_are_content_free():
         mode="strict",
         matrix_status="ok",
     )
-    assert receipt["kind"] == evidence.RECEIPT_KIND and receipt["receiptDigest"].startswith("sha256:")
+    assert receipt["kind"] == evidence.RECEIPT_KIND and receipt["receiptDigest"].startswith(
+        "sha256:"
+    )
     assert evidence.content_key_leaks(receipt) == []
     with pytest.raises(ValueError):
         evidence.assert_no_content({"stages": {"pre": {"prompt": "leak"}}})
@@ -252,9 +267,12 @@ def test_production_strict_guardrails_with_readable_matrix_are_clean():
     unreadable = {**env, "MODEL_SERVING_COVERAGE_MATRIX": "/nonexistent/matrix.json"}
     assert "PROD-GUARDRAILS-OFF" in _codes(unreadable)
     assert "PROD-GUARDRAILS-OFF" not in _codes(
-        {**unreadable, COVERAGE_MATRIX_JSON_ENV: json.dumps(json.loads(open(
-            GuardrailPolicy().coverage_matrix_path, encoding="utf-8"
-        ).read()))}
+        {
+            **unreadable,
+            COVERAGE_MATRIX_JSON_ENV: Path(GuardrailPolicy().coverage_matrix_path).read_text(
+                encoding="utf-8"
+            ),
+        }
     )
 
 

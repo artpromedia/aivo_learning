@@ -1,262 +1,851 @@
-"""Runtime-side balancer for the Runpod replica pair (ADR 0023 follow-up).
+"""Runtime-side balancer for ONE pool's replica set (ADR 0023 / C09).
 
 The gateway resolves ONE runtime URL per model id — this process is that
 URL. It runs in-cluster, labeled `app.aivo.dev/role: model-runtime`, so
 the gateway's existing default-deny NetworkPolicy already permits the hop
-(gateway → :8000 in-namespace) and the gateway needs NO egress amendment
-and NO entry in AIVO_MODEL_EGRESS_ALLOWLIST: this balancer is the single,
-reviewable egress point to the Runpod proxy, and it is the one place the
-pod path secrets live (in its upstream URLs, from an ExternalSecret).
+and the gateway needs NO egress amendment: this balancer is the single,
+reviewable egress point to the RunPod ingresses of its pool.
 
-Behavior, deliberately small:
-  * POST /invoke | /generate — forward verbatim to the healthy upstream
-    with the fewest generations in flight; on a connect failure or 5xx,
-    try the other replica once (a failed generation has no side effects
-    to double-apply). A 4xx is the caller's problem and passes through
-    unretried. All upstreams failing answers 502 in the adapter's own
-    error grammar.
-  * POST/GET /replica/<name>/… — direct passthrough to that one replica,
-    no failover: the gateway's SHADOW runtime URL points here, and release
-    operators use it to address a specific card.
-  * GET /healthz — probes every upstream, reports each one's identity and
-    in-flight count, flags mixed artifact digests in the traffic pool, and
-    is 200 only while at least one upstream is healthy (the Deployment's
-    readiness probe — liveness uses /ping, which never depends on Runpod).
+Identity (C09): the balancer is configured with the EXPECTED identity of
+its pool (``AIVO_BALANCER_EXPECTED_MODEL_ID`` / ``_MODEL_VERSION`` /
+``_ARTIFACT_DIGEST`` / ``_STAGE`` / ``_POOL``, ``_BUNDLE_DIGEST`` optional).
+A replica is traffic-eligible ONLY while its ``/healthz`` is 200 and names
+that identity exactly; anything else is ``quarantined:<reason>`` — never
+selected for traffic, still reachable through ``/replica/<name>/…`` for
+operators. Every ``/invoke`` response is asserted against the expected
+identity too: a replica that answers with another artifact is quarantined
+on the spot and the request fails over. Selection (fewest in flight) can
+therefore never cross model, version, bundle, stage or pool.
 
-The balancer never rewrites a response: model identity and artifact
-digests reach the gateway exactly as the pod adapters attest them. It has
-no inbound auth by design — it is cluster-internal, reachable only under
-the same NetworkPolicy posture as an in-cluster runtime would be.
-Privacy: log upstream names, statuses and latencies, never prompt or
-completion content (same rule as the adapter and infra/lora).
+``GET /healthz`` reports the aggregate: ``status`` ∈ {``ok``,
+``degraded-redundancy`` (one eligible replica of ≥ 2), ``no-capacity``
+(none eligible), ``mixed-identity`` (none eligible and the healthy
+replicas disagree with each other)}; the top-level ``modelId`` /
+``modelVersion`` / ``artifactDigest`` / ``bundleDigest`` / ``stage`` /
+``pool`` come ONLY from traffic-eligible replicas (null when none), and
+HTTP 200 only for ``ok`` / ``degraded-redundancy``.
 
-Stdlib-only on purpose, like serving/adapter.py.
+Auth (C09-c): outbound, every hop carries ``x-aivo-runtime-token`` from
+``AIVO_BALANCER_UPSTREAM_TOKEN_<NAME>`` (or the shared
+``AIVO_BALANCER_UPSTREAM_TOKEN``); an upstream off the cluster must be
+``https`` and is an ORIGIN (no path secret — the ``/t/<token>`` lane is
+retired); optional client certificate / key / CA for mutual TLS
+(``AIVO_BALANCER_CLIENT_CERT_FILE`` / ``_KEY_FILE`` / ``_CA_FILE``; a
+cert without its key refuses to start). Inbound, ``AIVO_BALANCER_INBOUND_TOKEN``
+(comma-separated for rotation overlap) gates ``/invoke`` and
+``/replica/*``; ``/healthz`` and ``/ping`` stay open for the kubelet.
+
+Drain (C04 contract b): ``POST /admin/upstreams/<name>/drain`` and
+``/resume`` with ``x-aivo-balancer-admin-token`` (``AIVO_BALANCER_ADMIN_TOKEN``;
+without it the admin routes do not exist — 404) withdraw / reopen
+admission for one upstream: ``{"upstream", "admission": "withdrawn"|"open",
+"inflight"}``; 401 on a bad token, 404 on an unknown upstream. A withdrawn
+upstream is excluded from traffic and reported as such.
+
+Bounds preserved: a bounded queue + concurrency (``AIVO_BALANCER_MAX_CONCURRENCY``,
+``_MAX_QUEUE_DEPTH``, ``_MAX_QUEUE_WAIT_SECONDS``), the caller's
+``x-aivo-deadline-ms`` propagated (minus the time already spent) and
+honoured — an exhausted deadline is 504, never a late retry —, the request
+id forwarded, idempotent retry only on connect failure / 5xx (a failed
+generation has no side effects), and a client that disconnects while its
+upstream call is pending cancels it (plain TCP; counted, never failed over).
+
+Privacy: log upstream names, statuses and latencies — never prompt or
+completion content, never a token. Stdlib-only on purpose.
 """
 
 from __future__ import annotations
 
+import hmac
+import http.client
 import json
 import logging
 import os
 import re
+import select
+import socket
+import ssl
 import sys
 import threading
 import time
-import urllib.error
-import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
+from urllib.parse import urlsplit
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("aivo-runtime-balancer")
 
-PORT = int(os.environ.get("AIVO_BALANCER_PORT", "8000"))
-FORWARD_TIMEOUT = float(os.environ.get("AIVO_BALANCER_TIMEOUT_SECONDS", "300"))
-PROBE_TIMEOUT = float(os.environ.get("AIVO_BALANCER_PROBE_TIMEOUT_SECONDS", "5"))
-#: After this many consecutive failures an upstream rests for the cooldown
-#: before traffic tries it again (probes and /replica bypass the cooldown).
-FAILURE_THRESHOLD = int(os.environ.get("AIVO_BALANCER_FAILURE_THRESHOLD", "3"))
-COOLDOWN = float(os.environ.get("AIVO_BALANCER_COOLDOWN_SECONDS", "15"))
+TOKEN_HEADER = "x-aivo-runtime-token"  # noqa: S105 — a header NAME
+ADMIN_TOKEN_HEADER = "x-aivo-balancer-admin-token"  # noqa: S105 — a header NAME
+REQUEST_ID_HEADER = "x-aivo-request-id"
+DEADLINE_HEADER = "x-aivo-deadline-ms"
 
+STATUS_OK = "ok"
+STATUS_DEGRADED = "degraded-redundancy"
+STATUS_NO_CAPACITY = "no-capacity"
+STATUS_MIXED = "mixed-identity"
+SERVING_STATUSES = (STATUS_OK, STATUS_DEGRADED)
+
+PLACEHOLDER_DIGEST = "sha256:" + "0" * 64
 _NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+_CLUSTER_SUFFIXES = (".svc", ".svc.cluster.local", ".local", "localhost")
+_LOOPBACK = ("127.0.0.1", "::1", "localhost")
+_TRAFFIC_PATHS = ("/invoke", "/generate")
+
+IDENTITY_FIELDS: tuple[tuple[str, str], ...] = (
+    ("modelId", "AIVO_BALANCER_EXPECTED_MODEL_ID"),
+    ("modelVersion", "AIVO_BALANCER_EXPECTED_MODEL_VERSION"),
+    ("artifactDigest", "AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST"),
+    ("bundleDigest", "AIVO_BALANCER_EXPECTED_BUNDLE_DIGEST"),
+    ("stage", "AIVO_BALANCER_EXPECTED_STAGE"),
+    ("pool", "AIVO_BALANCER_EXPECTED_POOL"),
+)
+OPTIONAL_IDENTITY_FIELDS = frozenset({"bundleDigest"})
+
+
+def _is_cluster_host(host: str) -> bool:
+    host = host.lower()
+    return host in _LOOPBACK or any(
+        host == s.lstrip(".") or host.endswith(s) for s in _CLUSTER_SUFFIXES
+    )
+
+
+def _tokens(raw: str) -> tuple[str, ...]:
+    return tuple(t.strip() for t in raw.split(",") if t.strip())
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# Configuration
+# ═══════════════════════════════════════════════════════════════════════
+
+
+class Config:
+    """Everything from the environment, validated once (issue-list
+    convention); ``main`` refuses to start on any issue."""
+
+    def __init__(self, env: dict[str, str]) -> None:
+        self.issues: list[str] = []
+        self.port = self._int(env, "AIVO_BALANCER_PORT", 9090)
+        self.forward_timeout = self._float(env, "AIVO_BALANCER_TIMEOUT_SECONDS", 300.0)
+        self.probe_timeout = self._float(env, "AIVO_BALANCER_PROBE_TIMEOUT_SECONDS", 5.0)
+        self.probe_interval = self._float(env, "AIVO_BALANCER_PROBE_INTERVAL_SECONDS", 15.0)
+        self.failure_threshold = self._int(env, "AIVO_BALANCER_FAILURE_THRESHOLD", 3)
+        self.cooldown = self._float(env, "AIVO_BALANCER_COOLDOWN_SECONDS", 15.0)
+        self.max_concurrency = self._int(env, "AIVO_BALANCER_MAX_CONCURRENCY", 64)
+        self.max_queue_depth = self._int(env, "AIVO_BALANCER_MAX_QUEUE_DEPTH", 128)
+        self.max_queue_wait = self._float(env, "AIVO_BALANCER_MAX_QUEUE_WAIT_SECONDS", 30.0)
+        self.max_body_bytes = self._int(env, "AIVO_BALANCER_MAX_BODY_BYTES", 32 * 1024 * 1024)
+        self.inbound_tokens = _tokens(env.get("AIVO_BALANCER_INBOUND_TOKEN", ""))
+        self.admin_tokens = _tokens(env.get("AIVO_BALANCER_ADMIN_TOKEN", ""))
+        self.client_cert = env.get("AIVO_BALANCER_CLIENT_CERT_FILE", "").strip()
+        self.client_key = env.get("AIVO_BALANCER_CLIENT_KEY_FILE", "").strip()
+        self.ca_file = env.get("AIVO_BALANCER_CA_FILE", "").strip()
+        if bool(self.client_cert) != bool(self.client_key):
+            self.issues.append("client-tls-partial-config: cert and key go together")
+        for name, path in (
+            ("cert", self.client_cert),
+            ("key", self.client_key),
+            ("ca", self.ca_file),
+        ):
+            if path and not os.path.isfile(path):
+                self.issues.append(f"client-tls-file-missing:{name}")
+        self.expected = self._expected_identity(env)
+        self.upstreams = self._upstreams(env)
+
+    def _int(self, env: dict[str, str], name: str, default: int) -> int:
+        raw = env.get(name, "").strip()
+        if not raw:
+            return default
+        if not raw.isdigit() or int(raw) < 1:
+            self.issues.append(f"bound-not-positive:{name}")
+            return default
+        return int(raw)
+
+    def _float(self, env: dict[str, str], name: str, default: float) -> float:
+        raw = env.get(name, "").strip()
+        if not raw:
+            return default
+        try:
+            value = float(raw)
+        except ValueError:
+            self.issues.append(f"bound-not-a-number:{name}")
+            return default
+        if value <= 0:
+            self.issues.append(f"bound-not-positive:{name}")
+            return default
+        return value
+
+    def _expected_identity(self, env: dict[str, str]) -> dict[str, str | None]:
+        expected: dict[str, str | None] = {}
+        for field, var in IDENTITY_FIELDS:
+            value = env.get(var, "").strip()
+            if not value:
+                if field not in OPTIONAL_IDENTITY_FIELDS:
+                    self.issues.append(f"expected-identity-missing:{var}")
+                expected[field] = None
+                continue
+            if field.endswith("Digest") and not _DIGEST_RE.match(value):
+                self.issues.append(f"expected-identity-invalid:{var}")
+            if value == PLACEHOLDER_DIGEST:
+                self.issues.append(f"expected-identity-placeholder:{var}")
+            if "placeholder" in value.lower() or "<set-me" in value:
+                self.issues.append(f"expected-identity-placeholder:{var}")
+            expected[field] = value
+        return expected
+
+    def _upstreams(self, env: dict[str, str]) -> dict[str, Upstream]:
+        raw = env.get("AIVO_BALANCER_UPSTREAMS", "")
+        shared = env.get("AIVO_BALANCER_UPSTREAM_TOKEN", "").strip()
+        upstreams: dict[str, Upstream] = {}
+        for entry in (part.strip() for part in raw.split(",") if part.strip()):
+            name, _, url = entry.partition("=")
+            if not _NAME_RE.match(name):
+                self.issues.append(f"upstream-name-invalid:{name[:32]!r}")
+                continue
+            parts = urlsplit(url)
+            if parts.scheme not in ("http", "https") or not parts.hostname:
+                self.issues.append(f"upstream-url-invalid:{name}")
+                continue
+            if parts.path not in ("", "/") or parts.query or parts.fragment or parts.username:
+                self.issues.append(
+                    f"upstream-url-carries-path:{name}: an upstream is an origin, never a path secret"
+                )
+                continue
+            if parts.scheme == "http" and not _is_cluster_host(parts.hostname):
+                self.issues.append(f"upstream-not-https-off-cluster:{name}")
+                continue
+            token = (
+                env.get(
+                    "AIVO_BALANCER_UPSTREAM_TOKEN_" + name.upper().replace("-", "_"), ""
+                ).strip()
+                or shared
+            )
+            if not token and not self.client_cert:
+                self.issues.append(f"upstream-token-missing:{name}")
+            upstreams[name] = Upstream(name, url, token)
+        if not upstreams and not any(i.startswith("upstream-") for i in self.issues):
+            self.issues.append("missing:AIVO_BALANCER_UPSTREAMS")
+        return upstreams
 
 
 class Upstream:
-    def __init__(self, name: str, base_url: str) -> None:
+    def __init__(self, name: str, base_url: str, token: str) -> None:
         self.name = name
         self.base_url = base_url.rstrip("/")
+        self.token = token
         self.inflight = 0
         self.consecutive_failures = 0
         self.down_until = 0.0
+        self.admission = "open"  # | "withdrawn"
+        self.quarantine: str | None = None
+        self.probe: dict[str, Any] = {"status": "unprobed"}
+        self.probed_at = 0.0
+
+    @property
+    def off_cluster(self) -> bool:
+        return not _is_cluster_host(urlsplit(self.base_url).hostname or "")
+
+    def eligibility(self, now: float) -> str:
+        if self.admission != "open":
+            return "withdrawn"
+        if self.quarantine:
+            return f"quarantined:{self.quarantine}"
+        if self.probe.get("status") != "ok":
+            return f"unhealthy:{self.probe.get('reason', 'unprobed')}"
+        if self.down_until > now:
+            return "cooldown"
+        return "eligible"
 
 
-def _parse_upstreams(raw: str) -> dict[str, Upstream]:
-    """AIVO_BALANCER_UPSTREAMS="a=https://…,b=https://…" → named upstreams."""
-    upstreams: dict[str, Upstream] = {}
-    for entry in (part.strip() for part in raw.split(",") if part.strip()):
-        name, _, url = entry.partition("=")
-        if not _NAME_RE.match(name) or not url.startswith(("http://", "https://")):
-            logger.error(json.dumps({"event": "refusing-to-start", "bad_upstream": name}))
-            sys.exit(2)
-        upstreams[name] = Upstream(name, url)
-    if not upstreams:
-        logger.error(
-            json.dumps({"event": "refusing-to-start", "missing": "AIVO_BALANCER_UPSTREAMS"})
-        )
-        sys.exit(2)
-    return upstreams
+# ═══════════════════════════════════════════════════════════════════════
+# The balancer core
+# ═══════════════════════════════════════════════════════════════════════
 
 
-UPSTREAMS = _parse_upstreams(os.environ.get("AIVO_BALANCER_UPSTREAMS", ""))
-_LOCK = threading.Lock()
+class ClientGone(Exception):
+    pass
 
 
-def _acquire() -> list[Upstream]:
-    """Traffic order: healthy first, fewest in flight first. Upstreams in
-    cooldown go LAST rather than nowhere — when everything is marked down,
-    trying is still better than refusing without trying."""
-    now = time.monotonic()
-    with _LOCK:
-        ranked = sorted(
-            UPSTREAMS.values(),
-            key=lambda u: (u.down_until > now, u.inflight, u.name),
-        )
-    return ranked
+class UpstreamTimeout(Exception):
+    pass
 
 
-def _record(upstream: Upstream, ok: bool) -> None:
-    with _LOCK:
-        if ok:
-            upstream.consecutive_failures = 0
-            upstream.down_until = 0.0
+def _client_disconnected(sock: Any) -> bool:
+    if sock is None or isinstance(sock, ssl.SSLSocket):
+        return False
+    try:
+        readable, _w, _x = select.select([sock], [], [], 0)
+        return bool(readable) and sock.recv(1, socket.MSG_PEEK) == b""
+    except (OSError, ValueError):
+        return True
+
+
+class Balancer:
+    def __init__(self, config: Config) -> None:
+        self.config = config
+        self.upstreams = config.upstreams
+        self.expected = config.expected
+        self.lock = threading.Lock()
+        self._concurrency = threading.BoundedSemaphore(config.max_concurrency)
+        self._queue_slots = threading.BoundedSemaphore(config.max_queue_depth)
+        self.counters: dict[str, int] = {}
+        self._tls: ssl.SSLContext | None = None
+        if any(u.base_url.startswith("https://") for u in self.upstreams.values()):
+            self._tls = ssl.create_default_context(cafile=config.ca_file or None)
+            if config.client_cert:
+                self._tls.load_cert_chain(config.client_cert, config.client_key)
+        self._stop = threading.Event()
+
+    # ── transport ─────────────────────────────────────────────────────
+
+    def count(self, outcome: str) -> None:
+        with self.lock:
+            self.counters[outcome] = self.counters.get(outcome, 0) + 1
+
+    def request(
+        self,
+        upstream: Upstream,
+        method: str,
+        path: str,
+        body: bytes | None,
+        timeout: float,
+        headers: dict[str, str] | None = None,
+        client_sock: Any = None,
+    ) -> tuple[int, bytes]:
+        """One bounded call. Raises ``OSError``/``http.client.HTTPException``
+        on transport failure, ``UpstreamTimeout``, or ``ClientGone`` when the
+        caller disconnected while the call was pending."""
+        parts = urlsplit(upstream.base_url)
+        host = parts.hostname or ""
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+        conn: http.client.HTTPConnection
+        if parts.scheme == "https":
+            conn = http.client.HTTPSConnection(host, port, timeout=timeout, context=self._tls)
         else:
-            upstream.consecutive_failures += 1
-            if upstream.consecutive_failures >= FAILURE_THRESHOLD:
-                upstream.down_until = time.monotonic() + COOLDOWN
+            conn = http.client.HTTPConnection(host, port, timeout=timeout)
+        request_headers = {"content-type": "application/json", "accept": "application/json"}
+        if upstream.token:
+            request_headers[TOKEN_HEADER] = upstream.token
+        request_headers.update(headers or {})
+        outcome: dict[str, Any] = {}
+
+        def call() -> None:
+            try:
+                conn.request(method, path, body=body, headers=request_headers)
+                response = conn.getresponse()
+                outcome["status"] = response.status
+                outcome["body"] = response.read()
+            except Exception as exc:  # classified by the caller
+                outcome["error"] = exc
+
+        worker = threading.Thread(target=call, daemon=True)
+        worker.start()
+        started = time.monotonic()
+        while worker.is_alive():
+            worker.join(0.05)
+            if worker.is_alive() and _client_disconnected(client_sock):
+                conn.close()
+                worker.join(1.0)
+                raise ClientGone()
+            if time.monotonic() - started > timeout + 1.0:
+                conn.close()
+                worker.join(1.0)
+                raise UpstreamTimeout()
+        conn.close()
+        error = outcome.get("error")
+        if isinstance(error, TimeoutError):
+            raise UpstreamTimeout() from error
+        if isinstance(error, Exception):
+            raise error
+        return int(outcome["status"]), bytes(outcome["body"])
+
+    # ── identity ──────────────────────────────────────────────────────
+
+    def identity_issues(self, dto: Any) -> list[str]:
+        """Why a replica's claim is not this pool's identity. Absence of a
+        claim is never agreement."""
+        if not isinstance(dto, dict):
+            return ["healthz-not-an-object"]
+        issues: list[str] = []
+        for field, _var in IDENTITY_FIELDS:
+            expected = self.expected.get(field)
+            reported = dto.get(field)
+            if expected is None:
+                if field in OPTIONAL_IDENTITY_FIELDS:
+                    continue
+                issues.append(f"{field}-unconfigured")
+                continue
+            if reported != expected:
+                issues.append(f"{field}-mismatch")
+        return issues
+
+    def response_identity_issues(self, payload: Any) -> list[str]:
+        """The per-response assertion: ``artifactDigest`` must be claimed
+        and equal; the other fields must agree WHEN claimed."""
+        if not isinstance(payload, dict):
+            return ["response-not-an-object"]
+        issues: list[str] = []
+        if payload.get("artifactDigest") != self.expected["artifactDigest"]:
+            issues.append("artifactDigest-mismatch")
+        for field in ("modelId", "modelVersion", "stage", "bundleDigest"):
+            expected = self.expected.get(field)
+            claimed = payload.get(field)
+            if expected is not None and claimed not in (None, "") and claimed != expected:
+                issues.append(f"{field}-mismatch")
+        return issues
+
+    # ── probes ────────────────────────────────────────────────────────
+
+    def probe(self, upstream: Upstream) -> dict[str, Any]:
+        try:
+            status, payload = self.request(
+                upstream, "GET", "/healthz", None, self.config.probe_timeout
+            )
+        except (UpstreamTimeout, ClientGone):
+            result: dict[str, Any] = {"status": "unhealthy", "reason": "probe-timeout"}
+        except (OSError, http.client.HTTPException) as exc:
+            result = {"status": "unhealthy", "reason": type(exc).__name__}
+        else:
+            try:
+                dto = json.loads(payload)
+            except ValueError:
+                dto = None
+            identity = (
+                {field: dto.get(field) for field, _v in IDENTITY_FIELDS}
+                if isinstance(dto, dict)
+                else {}
+            )
+            readiness = dto.get("readiness") if isinstance(dto, dict) else None
+            if status in (401, 403):
+                result = {"status": "unhealthy", "reason": f"http-{status}:auth"}
+            elif status != 200:
+                result = {"status": "unhealthy", "reason": f"http-{status}", "identity": identity}
+            elif dto is None:
+                result = {"status": "unhealthy", "reason": "bad-healthz-payload"}
+            elif isinstance(readiness, dict) and readiness.get("ready") is False:
+                result = {"status": "unhealthy", "reason": "not-ready", "identity": identity}
+            else:
+                issues = self.identity_issues(dto)
+                if issues:
+                    result = {
+                        "status": "quarantined",
+                        "reason": ";".join(issues),
+                        "identity": identity,
+                    }
+                else:
+                    result = {"status": "ok", "identity": identity}
+        with self.lock:
+            upstream.probe = result
+            upstream.probed_at = time.monotonic()
+            if result["status"] == "quarantined":
+                upstream.quarantine = str(result["reason"])
+            elif result["status"] == "ok":
+                upstream.quarantine = None
+                upstream.consecutive_failures = 0
+                upstream.down_until = 0.0
+        return result
+
+    def probe_all(self) -> None:
+        for upstream in list(self.upstreams.values()):
+            self.probe(upstream)
+
+    def _probe_loop(self) -> None:
+        while not self._stop.is_set():
+            self.probe_all()
+            self._stop.wait(self.config.probe_interval)
+
+    def start_prober(self) -> None:
+        threading.Thread(target=self._probe_loop, daemon=True).start()
+
+    # ── selection ─────────────────────────────────────────────────────
+
+    def candidates(self) -> list[Upstream]:
+        """Traffic order: eligible only (never withdrawn, never quarantined,
+        never unhealthy), fewest in flight first; cooldown last."""
+        now = time.monotonic()
+        with self.lock:
+            pool = [
+                u
+                for u in self.upstreams.values()
+                if u.admission == "open" and not u.quarantine and u.probe.get("status") == "ok"
+            ]
+            return sorted(pool, key=lambda u: (u.down_until > now, u.inflight, u.name))
+
+    def record(self, upstream: Upstream, ok: bool) -> None:
+        with self.lock:
+            if ok:
+                upstream.consecutive_failures = 0
+                upstream.down_until = 0.0
+            else:
+                upstream.consecutive_failures += 1
+                if upstream.consecutive_failures >= self.config.failure_threshold:
+                    upstream.down_until = time.monotonic() + self.config.cooldown
+
+    def quarantine(self, upstream: Upstream, reason: str) -> None:
+        with self.lock:
+            upstream.quarantine = reason
+        logger.info(
+            json.dumps({"event": "quarantined", "upstream": upstream.name, "reason": reason})
+        )
+
+    # ── aggregate health ──────────────────────────────────────────────
+
+    def healthz(self, *, refresh: bool = True) -> tuple[int, dict[str, Any]]:
+        if refresh:
+            self.probe_all()
+        now = time.monotonic()
+        report: dict[str, dict[str, Any]] = {}
+        eligible: list[Upstream] = []
+        healthy_digests: set[str] = set()
+        with self.lock:
+            for name, upstream in sorted(self.upstreams.items()):
+                eligibility = upstream.eligibility(now)
+                identity = upstream.probe.get("identity") or {}
+                if upstream.probe.get("status") in ("ok", "quarantined") and identity.get(
+                    "artifactDigest"
+                ):
+                    healthy_digests.add(str(identity["artifactDigest"]))
+                report[name] = {
+                    "status": upstream.probe.get("status", "unprobed"),
+                    "eligibility": eligibility,
+                    "admission": upstream.admission,
+                    "inflight": upstream.inflight,
+                    "reason": upstream.probe.get("reason"),
+                    "identity": identity,
+                }
+                if eligibility in ("eligible", "cooldown"):
+                    eligible.append(upstream)
+        configured = len(self.upstreams)
+        if eligible:
+            status = STATUS_OK if len(eligible) >= 2 or configured == 1 else STATUS_DEGRADED
+        elif len(healthy_digests) >= 2:
+            status = STATUS_MIXED
+        else:
+            status = STATUS_NO_CAPACITY
+        aggregate: dict[str, str | None] = {
+            field: (self.expected.get(field) if eligible else None) for field, _v in IDENTITY_FIELDS
+        }
+        dto: dict[str, Any] = {
+            "status": status,
+            **aggregate,
+            "readiness": {"ready": status in SERVING_STATUSES},
+            "expected": dict(self.expected),
+            "eligible": len(eligible),
+            "configured": configured,
+            "mixedArtifacts": len(healthy_digests) > 1,
+            "upstreams": report,
+        }
+        return (200 if status in SERVING_STATUSES else 503), dto
+
+    # ── admin ─────────────────────────────────────────────────────────
+
+    def admin(self, name: str, action: str) -> tuple[int, dict[str, Any]]:
+        upstream = self.upstreams.get(name)
+        if upstream is None or action not in ("drain", "resume"):
+            return 404, {"error": "not_found"}
+        with self.lock:
+            upstream.admission = "withdrawn" if action == "drain" else "open"
+            inflight = upstream.inflight
+            admission = upstream.admission
+        logger.info(json.dumps({"event": "admission", "upstream": name, "admission": admission}))
+        return 200, {"upstream": name, "admission": admission, "inflight": inflight}
+
+    # ── auth ──────────────────────────────────────────────────────────
+
+    def inbound_authorized(self, headers: Any) -> bool:
+        if not self.config.inbound_tokens:
+            return True
+        presented = headers.get(TOKEN_HEADER, "")
+        return any(hmac.compare_digest(presented, t) for t in self.config.inbound_tokens)
+
+    def admin_authorized(self, headers: Any) -> bool:
+        presented = headers.get(ADMIN_TOKEN_HEADER, "")
+        return any(hmac.compare_digest(presented, t) for t in self.config.admin_tokens)
 
 
-def _forward(upstream: Upstream, method: str, path: str, body: bytes | None) -> tuple[int, bytes]:
-    request = urllib.request.Request(  # noqa: S310 — upstream set is operator-configured env
-        f"{upstream.base_url}{path}",
-        data=body,
-        headers={"content-type": "application/json"},
-        method=method,
-    )
-    with urllib.request.urlopen(  # noqa: S310 — see above
-        request, timeout=FORWARD_TIMEOUT if method == "POST" else PROBE_TIMEOUT
-    ) as response:
-        return response.status, response.read()
+BALANCER: Balancer | None = None
 
 
-def _probe(upstream: Upstream) -> dict[str, Any]:
-    try:
-        status, payload = _forward(upstream, "GET", "/healthz", None)
-    except (urllib.error.URLError, OSError) as exc:
-        return {"status": "unhealthy", "reason": type(exc).__name__}
-    if status != 200:
-        return {"status": "unhealthy", "reason": f"http-{status}"}
-    try:
-        identity = json.loads(payload)
-    except ValueError:
-        return {"status": "unhealthy", "reason": "bad-healthz-payload"}
-    return {"status": "ok", **identity}
+def _forward_headers(headers: Any, remaining_ms: int | None) -> dict[str, str]:
+    out: dict[str, str] = {}
+    request_id = str(headers.get(REQUEST_ID_HEADER, "") or "")[:128]
+    if request_id and re.match(r"^[A-Za-z0-9._:-]+$", request_id):
+        out[REQUEST_ID_HEADER] = request_id
+    if remaining_ms is not None:
+        out[DEADLINE_HEADER] = str(max(1, remaining_ms))
+    return out
 
 
 class Handler(BaseHTTPRequestHandler):
-    def log_message(
-        self, *_args: Any
-    ) -> None:  # replica paths carry pod secrets? no — but stay quiet
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *_args: Any) -> None:  # request lines never reach the log
         pass
 
-    def _reply(self, status: int, payload: bytes | dict[str, Any]) -> None:
+    @property
+    def balancer(self) -> Balancer:
+        assert BALANCER is not None  # set by main() before serving
+        return BALANCER
+
+    def _reply(
+        self, status: int, payload: bytes | dict[str, Any], *, retry_after: int | None = None
+    ) -> bool:
         data = payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("content-type", "application/json")
-        self.send_header("content-length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.send_response(status)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(data)))
+            if retry_after is not None:
+                self.send_header("retry-after", str(retry_after))
+            self.end_headers()
+            self.wfile.write(data)
+            return True
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            self.balancer.count("cancelled")
+            self.close_connection = True
+            return False
+
+    def _path(self) -> str:
+        return self.path.split("?", 1)[0]
 
     def _replica_route(self) -> tuple[Upstream, str] | None:
-        parts = self.path.split("/")
-        # /replica/<name>/<rest…>
-        if len(parts) >= 4 and parts[1] == "replica" and parts[2] in UPSTREAMS:
-            return UPSTREAMS[parts[2]], "/" + "/".join(parts[3:])
+        parts = self._path().split("/")
+        if len(parts) >= 4 and parts[1] == "replica" and parts[2] in self.balancer.upstreams:
+            return self.balancer.upstreams[parts[2]], "/" + "/".join(parts[3:])
         return None
 
+    def _admin_route(self) -> tuple[str, str] | None:
+        parts = self._path().split("/")
+        if len(parts) == 5 and parts[1] == "admin" and parts[2] == "upstreams":
+            return parts[3], parts[4]
+        return None
+
+    def _deadline(self) -> tuple[float, float | None]:
+        """(started, deadline_at|None) from the caller's relative budget."""
+        started = time.monotonic()
+        raw = str(self.headers.get(DEADLINE_HEADER, "")).strip()
+        if raw.isdigit() and int(raw) > 0:
+            return started, started + int(raw) / 1000.0
+        return started, None
+
+    # ── GET ───────────────────────────────────────────────────────────
+
     def do_GET(self) -> None:
-        if self.path == "/ping":  # liveness — never depends on Runpod
+        path = self._path()
+        if path == "/ping":  # liveness — never depends on RunPod
             self._reply(200, {"status": "ok"})
             return
+        if path == "/healthz":
+            status, dto = self.balancer.healthz()
+            self._reply(status, dto, retry_after=5 if status != 200 else None)
+            return
         replica = self._replica_route()
         if replica is not None:
-            upstream, path = replica
-            try:
-                status, payload = _forward(upstream, "GET", path, None)
-                self._reply(status, payload)
-            except (urllib.error.URLError, OSError) as exc:
-                self._reply(502, {"error": "backend_error", "reason": type(exc).__name__})
-            return
-        if self.path != "/healthz":
-            self._reply(404, {"error": "not_found"})
-            return
-        report = {name: _probe(upstream) for name, upstream in UPSTREAMS.items()}
-        with _LOCK:
-            for name, upstream in UPSTREAMS.items():
-                report[name]["inflight"] = upstream.inflight
-        digests = {r.get("artifactDigest") for r in report.values() if r["status"] == "ok"}
-        healthy = any(r["status"] == "ok" for r in report.values())
-        self._reply(
-            200 if healthy else 503,
-            {
-                "status": "ok" if healthy else "unhealthy",
-                # Two replicas serving different artifacts is a release in
-                # progress or a mistake — visible either way.
-                "mixedArtifacts": len(digests) > 1,
-                "upstreams": report,
-            },
-        )
-
-    def do_POST(self) -> None:
-        length = int(self.headers.get("content-length", 0))
-        body = self.rfile.read(length) if length else b"{}"
-
-        replica = self._replica_route()
-        if replica is not None:
-            upstream, path = replica
-            if path not in ("/invoke", "/generate"):
+            if not self.balancer.inbound_authorized(self.headers):
+                self._reply(401, {"error": "unauthorized"})
+                return
+            upstream, sub = replica
+            if sub != "/healthz":
                 self._reply(404, {"error": "not_found"})
                 return
-            self._proxy_one(upstream, path, body, direct=True)
+            try:
+                status, payload = self.balancer.request(
+                    upstream, "GET", sub, None, self.balancer.config.probe_timeout
+                )
+                self._reply(status, payload)
+            except (UpstreamTimeout, OSError, http.client.HTTPException) as exc:
+                self._reply(502, {"error": "backend_error", "reason": type(exc).__name__})
+            except ClientGone:
+                self.balancer.count("cancelled")
             return
+        self._reply(404, {"error": "not_found"})
 
-        if self.path not in ("/invoke", "/generate"):
+    # ── POST ──────────────────────────────────────────────────────────
+
+    def do_POST(self) -> None:
+        admin = self._admin_route()
+        if admin is not None:
+            if not self.balancer.config.admin_tokens:
+                self._reply(
+                    404, {"error": "not_found"}
+                )  # admin routes do not exist without a token
+                return
+            if not self.balancer.admin_authorized(self.headers):
+                self._reply(401, {"error": "unauthorized"})
+                return
+            status, dto = self.balancer.admin(*admin)
+            self._reply(status, dto)
+            return
+        replica = self._replica_route()
+        path = self._path()
+        if replica is None and path not in _TRAFFIC_PATHS:
             self._reply(404, {"error": "not_found"})
             return
-        # Try each upstream at most once, best-ranked first — with the
-        # standard pair this is exactly "fail over to the other replica".
-        for upstream in _acquire():
-            if self._proxy_one(upstream, self.path, body):
+        if replica is not None and replica[1] not in _TRAFFIC_PATHS:
+            self._reply(404, {"error": "not_found"})
+            return
+        if not self.balancer.inbound_authorized(self.headers):
+            self.close_connection = True
+            self._reply(401, {"error": "unauthorized"})
+            return
+        length = int(self.headers.get("content-length") or 0)
+        if length <= 0 or length > self.balancer.config.max_body_bytes:
+            self.close_connection = True
+            self._reply(413, {"error": "body-size"})
+            return
+        body = self.rfile.read(length)
+        self._bounded(body, replica)
+
+    def _bounded(self, body: bytes, replica: tuple[Upstream, str] | None) -> None:
+        balancer = self.balancer
+        if not balancer._queue_slots.acquire(blocking=False):
+            balancer.count("refused_queue_full")
+            self._reply(503, {"error": "queue-full"}, retry_after=2)
+            return
+        try:
+            admitted = balancer._concurrency.acquire(timeout=balancer.config.max_queue_wait)
+        finally:
+            balancer._queue_slots.release()
+        if not admitted:
+            balancer.count("refused_queue_wait")
+            self._reply(503, {"error": "queue-wait"}, retry_after=5)
+            return
+        try:
+            if replica is not None:
+                upstream, path = replica
+                self._proxy_one(upstream, path, body, direct=True)
+                return
+            self._route(body)
+        finally:
+            balancer._concurrency.release()
+
+    def _route(self, body: bytes) -> None:
+        balancer = self.balancer
+        _started, deadline_at = self._deadline()
+        candidates = balancer.candidates()
+        if not candidates:
+            # Nothing verified yet (cold start) or everything quarantined /
+            # withdrawn: one synchronous probe pass, then decide honestly.
+            balancer.probe_all()
+            candidates = balancer.candidates()
+        if not candidates:
+            _status, dto = balancer.healthz(refresh=False)
+            balancer.count("refused_no_capacity")
+            self._reply(
+                503,
+                {
+                    "error": "backend_error",
+                    "reason": dto["status"],
+                    "eligible": 0,
+                    "configured": dto["configured"],
+                },
+                retry_after=5,
+            )
+            return
+        # Try each eligible upstream at most once, best-ranked first.
+        for upstream in candidates:
+            if deadline_at is not None and time.monotonic() >= deadline_at:
+                balancer.count("deadline")
+                self._reply(504, {"error": "deadline-exceeded"})
+                return
+            if self._proxy_one(upstream, self._path(), body, deadline_at=deadline_at):
                 return
         self._reply(502, {"error": "backend_error", "reason": "all-upstreams-failed"})
 
-    def _proxy_one(self, upstream: Upstream, path: str, body: bytes, direct: bool = False) -> bool:
-        """Forward once. True = a response was sent; False = the upstream
-        failed with nothing sent, so the caller may try the next one. In
-        `direct` mode (a /replica route) failures ARE sent — a shadow
-        comparison wants the replica's true failure, not a failover.
-        """
-        with _LOCK:
+    def _proxy_one(
+        self,
+        upstream: Upstream,
+        path: str,
+        body: bytes,
+        *,
+        direct: bool = False,
+        deadline_at: float | None = None,
+    ) -> bool:
+        """Forward once. True = a response was sent (or the client is gone);
+        False = the upstream failed with nothing sent, so the caller may try
+        the next one. In ``direct`` mode (a /replica route) failures ARE sent
+        — an operator wants the replica's true failure, not a failover."""
+        balancer = self.balancer
+        remaining_ms: int | None = None
+        timeout = balancer.config.forward_timeout
+        if deadline_at is not None:
+            remaining = deadline_at - time.monotonic()
+            remaining_ms = int(remaining * 1000)
+            timeout = max(0.05, min(timeout, remaining))
+        elif direct:
+            raw = str(self.headers.get(DEADLINE_HEADER, "")).strip()
+            if raw.isdigit() and int(raw) > 0:
+                remaining_ms = int(raw)
+                timeout = min(timeout, int(raw) / 1000.0)
+        with balancer.lock:
             upstream.inflight += 1
         started = time.monotonic()
-        outcome: int | str
+        outcome: int | str = "unknown"
         sent = False
         try:
-            status, payload = _forward(upstream, "POST", path, body)
-            _record(upstream, True)
-            self._reply(status, payload)
-            outcome, sent = status, True
-        except urllib.error.HTTPError as exc:
-            payload = exc.read()
-            outcome = exc.code
-            if exc.code < 500:
-                # The caller's error (422 bad prompt…) — passthrough, no
-                # retry, and not the upstream's fault.
-                _record(upstream, True)
-                self._reply(exc.code, payload or {"error": "invalid_request"})
-                sent = True
+            status, payload = balancer.request(
+                upstream,
+                "POST",
+                path,
+                body,
+                timeout,
+                _forward_headers(self.headers, remaining_ms),
+                self.connection,
+            )
+            outcome = status
+            if status == 200:
+                try:
+                    decoded = json.loads(payload)
+                except ValueError:
+                    decoded = None
+                issues = balancer.response_identity_issues(decoded)
+                if issues:
+                    balancer.quarantine(upstream, "response-identity:" + ";".join(issues))
+                    balancer.record(upstream, False)
+                    outcome = "identity-refused"
+                    if direct:
+                        sent = self._reply(
+                            502,
+                            {
+                                "error": "backend_error",
+                                "reason": "identity-mismatch",
+                                "issues": issues,
+                            },
+                        )
+                    return sent
+                balancer.record(upstream, True)
+                sent = self._reply(200, payload)
+            elif status < 500:
+                # The caller's error (422 bad prompt…) — passthrough, no retry.
+                balancer.record(upstream, True)
+                sent = self._reply(status, payload or b'{"error": "invalid_request"}')
             else:
-                _record(upstream, False)
+                balancer.record(upstream, False)
                 if direct:
-                    self._reply(exc.code, payload or {"error": "backend_error"})
-                    sent = True
-        except (urllib.error.URLError, OSError) as exc:
-            _record(upstream, False)
+                    sent = self._reply(status, payload or b'{"error": "backend_error"}')
+        except ClientGone:
+            balancer.count("cancelled")
+            outcome = "cancelled"
+            self.close_connection = True
+            sent = True  # the caller is gone: nothing to fail over for
+        except UpstreamTimeout:
+            balancer.record(upstream, False)
+            outcome = "timeout"
+            if deadline_at is not None and time.monotonic() >= deadline_at - 0.05:
+                balancer.count("deadline")
+                sent = self._reply(504, {"error": "deadline-exceeded", "upstream": upstream.name})
+            elif direct:
+                sent = self._reply(504, {"error": "deadline-exceeded", "upstream": upstream.name})
+        except (OSError, http.client.HTTPException) as exc:
+            balancer.record(upstream, False)
             outcome = type(exc).__name__
             if direct:
-                self._reply(502, {"error": "backend_error", "reason": "upstream-unreachable"})
-                sent = True
+                sent = self._reply(
+                    502, {"error": "backend_error", "reason": "upstream-unreachable"}
+                )
         finally:
-            with _LOCK:
+            with balancer.lock:
                 upstream.inflight -= 1
         logger.info(
             json.dumps(
@@ -273,15 +862,35 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)  # cluster-internal service port
+    global BALANCER  # noqa: PLW0603 — one process, one balancer
+    config = Config(dict(os.environ))
+    if "--self-check" in sys.argv:
+        print(
+            json.dumps(
+                {"selfCheck": "ok" if not config.issues else "refused", "issues": config.issues}
+            )
+        )
+        return 0 if not config.issues else 2
+    if config.issues:
+        logger.error(json.dumps({"event": "refusing-to-start", "issues": config.issues}))
+        return 2
+    BALANCER = Balancer(config)
+    server = ThreadingHTTPServer(("0.0.0.0", config.port), Handler)  # cluster-internal service port
+    server.daemon_threads = True
+    BALANCER.start_prober()
     logger.info(
         json.dumps(
             {
                 "event": "balancer-serving",
-                "port": PORT,
-                "upstreams": sorted(UPSTREAMS),
-                "failureThreshold": FAILURE_THRESHOLD,
-                "cooldownSeconds": COOLDOWN,
+                "port": config.port,
+                "upstreams": sorted(config.upstreams),
+                "expected": {k: v for k, v in config.expected.items() if k != "artifactDigest"}
+                | {"artifactDigest": config.expected.get("artifactDigest")},
+                "inboundAuth": bool(config.inbound_tokens),
+                "adminRoutes": bool(config.admin_tokens),
+                "clientTls": bool(config.client_cert),
+                "failureThreshold": config.failure_threshold,
+                "cooldownSeconds": config.cooldown,
             }
         )
     )
@@ -290,6 +899,7 @@ def main() -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        BALANCER._stop.set()
         server.server_close()
     return 0
 

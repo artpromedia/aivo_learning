@@ -87,7 +87,7 @@ STANDARDS_CODE_RE = re.compile(
 #: without an explicit scope field (deliberately narrow; the structured
 #: fields are the primary signal).
 STANDARDS_REQUEST_RE = re.compile(
-    r"(?i)\b(?:which|what)\b[^.\n?]{0,40}\bstandards?\b[^.\n?]{0,40}\b(?:code|number|id)\b"
+    r"(?i)\b(?:which|what)\b[^.\n]{0,40}\bstandards?\b[^.\n]{0,60}\b(?:code|number|id)\b"
     r"|\b(?:CCSS|TEKS|NGSS)\b"
 )
 
@@ -112,15 +112,13 @@ LEARNER_SAFE_MESSAGES: dict[str, str] = {
         "I can't check whether this topic is supported right now, so I can't answer it yet."
     ),
     REASON_UNCITED_CODE: (
-        "I stopped that answer because it named a standard that isn't in your lesson material."
+        "I stopped that answer. It named a standard that is not in your lesson. Please try again."
     ),
     REASON_REFERENCE_INTEGRITY: "The lesson material for this question didn't check out, so I stopped.",
     REASON_REFERENCES_OUT_OF_BOUNDS: (
-        "There is too much lesson material attached to this question for me to use safely."
+        "Too much lesson material came with this question. Please send less at once."
     ),
-    REASON_LOW_CONTAINMENT: (
-        "I stopped that answer because it drifted away from your lesson material."
-    ),
+    REASON_LOW_CONTAINMENT: "I stopped that answer. It drifted away from your lesson material.",
     REASON_MEASURE_UNAVAILABLE: "I can't check that answer against the lesson material right now.",
 }
 

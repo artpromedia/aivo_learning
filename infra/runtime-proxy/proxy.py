@@ -5,16 +5,27 @@ dual-model-pools.yaml) runs vLLM bound to LOOPBACK and this sidecar as the
 sole exposed container (port 9090). The container contract is exactly what
 the manifests declare:
 
-  * forwards ONLY the approved upstream paths (``AIVO_ALLOWED_PATHS``) to
-    ``AIVO_UPSTREAM`` (http://127.0.0.1:8000) — any other path is 404,
-    never a transparent proxy;
+  * forwards ONLY the approved upstream paths (``AIVO_ALLOWED_PATHS``,
+    default ``/invoke,/healthz``) to ``AIVO_UPSTREAM`` — the Aivo INGRESS on
+    loopback (http://127.0.0.1:8080, ``ml/runtime/ingress.py``) — any other
+    path is 404, never a transparent proxy. C09: the raw vLLM routes
+    (``/v1/*``) are refused at start unless ``AIVO_PROXY_ALLOW_RAW_PATHS=1``,
+    and that opt-in is itself refused in the production posture
+    (``AIVO_PROXY_POSTURE`` defaults to ``production``); a raw completion
+    route was never a gateway contract and is now never a pod ingress;
+  * forwards the hop headers the C09 contract names — the caller's
+    ``x-aivo-runtime-token`` (or ``AIVO_UPSTREAM_TOKEN`` when the caller sent
+    none: the mTLS proxy is the pod's declared auth boundary),
+    ``x-aivo-request-id`` and ``x-aivo-deadline-ms``;
   * bounded admission: ``AIVO_MAX_CONCURRENCY`` in-flight forwards, a
     bounded wait queue of ``AIVO_MAX_QUEUE_DEPTH``, a queue-wait ceiling —
     beyond either bound the answer is an honest 503 + Retry-After, never
     an unbounded pile-up;
-  * ``/health`` (readiness: upstream reachable AND not draining),
-    ``/live`` (process liveness), ``/metrics`` (Prometheus text, bounded
-    label set) — served locally, never forwarded;
+  * ``/health`` (readiness: the ingress ``/healthz`` answers 200 — its
+    identity verified, live probes passed — AND not draining; with a raw
+    allowlist it is the legacy engine ``/health``), ``/live`` (process
+    liveness), ``/metrics`` (Prometheus text, bounded label set) — served
+    locally, never forwarded;
   * drain awareness: the vLLM container's preStop touches
     ``/var/run/aivo/draining`` (the shared ``run`` volume); from that
     moment readiness and new work answer 503 while accepted forwards
@@ -50,12 +61,21 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("aivo-runtime-proxy")
 
-UPSTREAM = os.environ.get("AIVO_UPSTREAM", "http://127.0.0.1:8000").rstrip("/")
+#: The ingress on loopback (C09). ``8000`` is the raw engine and is no longer
+#: a default upstream anywhere.
+DEFAULT_UPSTREAM = "http://127.0.0.1:8080"
+DEFAULT_ALLOWED_PATHS = "/invoke,/healthz"
+#: Raw engine routes: never a pod ingress in production posture.
+RAW_PATH_PREFIXES = ("/v1/",)
+UPSTREAM = os.environ.get("AIVO_UPSTREAM", DEFAULT_UPSTREAM).rstrip("/")
 ALLOWED_PATHS = tuple(
     p.strip()
-    for p in os.environ.get("AIVO_ALLOWED_PATHS", "/v1/chat/completions,/v1/completions").split(",")
+    for p in os.environ.get("AIVO_ALLOWED_PATHS", DEFAULT_ALLOWED_PATHS).split(",")
     if p.strip()
 )
+#: Sent on the proxy's own health probe of the ingress and injected on a
+#: forward when the caller presented no token (name from the pod Secret).
+UPSTREAM_TOKEN = os.environ.get("AIVO_UPSTREAM_TOKEN", "").strip()
 PORT = int(os.environ.get("AIVO_PROXY_PORT", "9090"))
 MAX_CONCURRENCY = int(os.environ.get("AIVO_MAX_CONCURRENCY", "32"))
 MAX_QUEUE_DEPTH = int(os.environ.get("AIVO_MAX_QUEUE_DEPTH", "64"))
@@ -67,9 +87,22 @@ DRAINING_FILE = os.environ.get("AIVO_DRAINING_FILE", "/var/run/aivo/draining")
 
 _TLS_ENV = ("AIVO_TLS_CERT_FILE", "AIVO_TLS_KEY_FILE", "AIVO_TLS_CLIENT_CA_FILE")
 
-#: Request headers forwarded upstream; everything else (auth material,
-#: cluster identity headers) stops here.
-_FORWARD_HEADERS = ("content-type", "accept")
+#: Request headers forwarded upstream; everything else (cluster identity
+#: headers, cookies) stops here. The runtime token is the C09 hop
+#: credential the ingress verifies; the request id and deadline are the
+#: correlation / budget the ingress honours.
+_FORWARD_HEADERS = (
+    "content-type",
+    "accept",
+    "x-aivo-runtime-token",
+    "x-aivo-request-id",
+    "x-aivo-deadline-ms",
+)
+_TRUTHY = ("1", "true", "yes", "on")
+
+
+def _is_raw_path(path: str) -> bool:
+    return any(path.startswith(prefix) for prefix in RAW_PATH_PREFIXES)
 
 
 def config_issues(env: dict[str, str] | None = None) -> list[str]:
@@ -77,15 +110,26 @@ def config_issues(env: dict[str, str] | None = None) -> list[str]:
     convention). Checked before the socket opens."""
     e = os.environ if env is None else env
     issues: list[str] = []
-    upstream = e.get("AIVO_UPSTREAM", "http://127.0.0.1:8000")
+    upstream = e.get("AIVO_UPSTREAM", DEFAULT_UPSTREAM)
     if not upstream.startswith(("http://127.0.0.1", "http://localhost", "https://127.0.0.1")):
         issues.append(f"upstream-not-loopback:{upstream}")
-    allowed = [p.strip() for p in e.get("AIVO_ALLOWED_PATHS", "/v1/chat/completions").split(",")]
+    allowed = [p.strip() for p in e.get("AIVO_ALLOWED_PATHS", DEFAULT_ALLOWED_PATHS).split(",")]
     if not any(allowed):
         issues.append("no-allowed-paths")
+    raw_opt_in = e.get("AIVO_PROXY_ALLOW_RAW_PATHS", "").strip().lower() in _TRUTHY
+    posture = e.get("AIVO_PROXY_POSTURE", "production").strip().lower() or "production"
     for p in allowed:
         if p and not p.startswith("/"):
             issues.append(f"allowed-path-not-absolute:{p}")
+        elif p and _is_raw_path(p):
+            # C09: the raw engine routes are never a pod ingress. The opt-in
+            # exists for a lab posture only and is refused in production.
+            if not raw_opt_in:
+                issues.append(
+                    f"raw-runtime-path-allowed:{p}: set AIVO_ALLOWED_PATHS=/invoke,/healthz"
+                )
+            elif posture == "production":
+                issues.append(f"raw-runtime-path-opt-in-refused-in-production:{p}")
     for name in ("AIVO_MAX_CONCURRENCY", "AIVO_MAX_QUEUE_DEPTH"):
         raw = e.get(name, "1")
         if not raw.isdigit() or int(raw) < 1:
@@ -137,10 +181,20 @@ def _draining() -> bool:
     return os.path.exists(DRAINING_FILE)
 
 
+#: The ingress health path when the ingress contract is allowlisted; the
+#: legacy engine ``/health`` only for a (lab-only) raw allowlist.
+UPSTREAM_HEALTH_PATH = "/healthz" if "/healthz" in ALLOWED_PATHS else "/health"
+
+
 def _upstream_healthy() -> bool:
+    """The ingress ``/healthz`` is 200 ONLY when its identity is verified
+    and the live probes passed — the proxy inherits exactly that verdict."""
     try:
-        req = urllib.request.Request(f"{UPSTREAM}/health", method="GET")  # noqa: S310 — loopback vLLM only
-        with urllib.request.urlopen(req, timeout=5) as res:  # noqa: S310 — loopback vLLM only
+        headers = {"x-aivo-runtime-token": UPSTREAM_TOKEN} if UPSTREAM_TOKEN else {}
+        req = urllib.request.Request(  # noqa: S310 — loopback ingress only
+            f"{UPSTREAM}{UPSTREAM_HEALTH_PATH}", method="GET", headers=headers
+        )
+        with urllib.request.urlopen(req, timeout=5) as res:  # noqa: S310 — loopback ingress only
             return 200 <= res.status < 300
     except (urllib.error.URLError, OSError, ValueError):
         return False
@@ -234,11 +288,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def _call_upstream(self, body: bytes | None) -> tuple[int, bytes, str]:
         headers = {k: v for k, v in self.headers.items() if k.lower() in _FORWARD_HEADERS}
-        req = urllib.request.Request(  # noqa: S310 — loopback vLLM only
+        if UPSTREAM_TOKEN and not any(k.lower() == "x-aivo-runtime-token" for k in headers):
+            headers["x-aivo-runtime-token"] = UPSTREAM_TOKEN
+        req = urllib.request.Request(  # noqa: S310 — loopback ingress only
             f"{UPSTREAM}{self.path}", data=body, headers=headers, method=self.command
         )
         try:
-            with urllib.request.urlopen(  # noqa: S310 — loopback vLLM only
+            with urllib.request.urlopen(  # noqa: S310 — loopback ingress only
                 req, timeout=UPSTREAM_TIMEOUT_SECONDS
             ) as res:
                 return (
@@ -300,6 +356,8 @@ def main() -> int:
                 "port": PORT,
                 "upstream": UPSTREAM,
                 "allowedPaths": list(ALLOWED_PATHS),
+                "upstreamHealthPath": UPSTREAM_HEALTH_PATH,
+                "upstreamToken": bool(UPSTREAM_TOKEN),
                 "maxConcurrency": MAX_CONCURRENCY,
                 "maxQueueDepth": MAX_QUEUE_DEPTH,
                 "mtls": tls is not None,

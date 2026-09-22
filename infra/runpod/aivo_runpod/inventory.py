@@ -120,7 +120,7 @@ class Entry:
         return doc
 
 
-def _preview(value: Any, limit: int = 96) -> str | None:
+def _preview(value: Any, limit: int = 160) -> str | None:
     if value is None:
         return None
     text = json.dumps(value, ensure_ascii=False) if isinstance(value, (dict, list)) else str(value)

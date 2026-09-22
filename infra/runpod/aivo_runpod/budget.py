@@ -308,9 +308,16 @@ class BudgetLedger:
             f"reservation-for-pod-unknown:{pod_id}",
         )
 
-    def status(self) -> dict[str, Any]:
+    def ensure(self) -> dict[str, Any]:
+        """Materialise a fresh ledger (needs the cap) or read the existing one."""
         with self.lock():
             doc = self._read()
+            if not self.path.is_file():
+                self._write(doc)
+        return doc
+
+    def status(self) -> dict[str, Any]:
+        doc = self.ensure()
         reservations = self._reservations(doc)
         outstanding = self._outstanding(reservations)
         cap = float(doc["aggregateCapUsd"])

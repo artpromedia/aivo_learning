@@ -380,6 +380,29 @@ class FakeRunPodClient:
     def mark_running(self, pod_id: str) -> None:
         self.pods[pod_id]["status"] = "RUNNING"
 
+    # Rehearsal seam (``deploy.py --fake``): the in-memory plane OWNS the
+    # resources a config declares — every pinned network binding as a
+    # volume of its capacity in its data center, and a quote AT the ceiling
+    # for each data center — so the whole create path is exercised. The
+    # quotes are labelled ``fake:`` in every receipt; never a real observation.
+    def seed_rehearsal(self, config: Any) -> None:
+        from aivo_runpod.config import GPU_PROFILES  # lazy: keeps this module leaf-like
+
+        for binding in getattr(config, "storage_bindings", ()):
+            if binding.is_network_volume and binding.pinned:
+                self.volumes.setdefault(
+                    binding.resource_id,
+                    {
+                        "id": binding.resource_id,
+                        "name": f"rehearsal-{binding.purpose}",
+                        "sizeGb": binding.capacity_gb,
+                        "dataCenterId": binding.data_center_id,
+                    },
+                )
+        gpu = str(GPU_PROFILES.get(config.gpu_profile, {}).get("runpodId", config.gpu_profile))
+        for dc in config.data_center_ids:
+            self.prices.setdefault((gpu, dc), float(config.cost_ceiling_usd_per_hour))
+
 
 class RunPodSdkClient:
     """The RETIRED legacy SDK / REST v1 lane.

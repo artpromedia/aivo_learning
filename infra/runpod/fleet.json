@@ -10,7 +10,8 @@
     "Revisions are PINNED: every pod names AIVO_VLLM_MODEL_REVISION (a 40-hex commit) and start.sh refuses to boot without it — a floating branch/tag can never be served. Qwen/Qwen2.5-7B-Instruct pinned at the model-card revision resolved 2026-09-08.",
     "ADR 0024 dual-model pools: aivo-tutor-a/b (Qwen3.5-35B-A3B official FP8, default tutoring) and aivo-reasoner-a/b (Qwen3.8-27B bf16, advanced reasoning) on NVIDIA A100 80GB PCIe — one card per pod, one pod per model, never co-located. Their AIVO_ARTIFACT_DIGEST placeholders stay <set-me:…> until the acquisition ladder is SIGNED (ml/approvals) and the snapshot imported (aivo_ml.import_base): the provisioner refuses to apply them before that, by design.",
     "RUNTIME IMAGE (verified against upstream vLLM tags 2026-09-11): aivo-runtime-vllm:v0.8.5-aivo.1 is built on vLLM v0.8.5, whose model registry has NO Qwen3_5ForConditionalGeneration / Qwen3_5MoeForConditionalGeneration — the architectures both pool models declare. The first vLLM release that registers them is v0.17.0; the serving Dockerfile now pins v0.29.0 (ml/runtime/vllm_config.py PINNED_VLLM_TAG) and every argv in this file and in start.sh is written in that release's flag vocabulary (`--no-enable-log-requests` replaces the removed `--disable-log-requests`; `--limit-mm-per-prompt.image=N` replaces the removed `image=N` form). The four pool pods therefore carry a <set-me:…> imageName until the v0.29.0-based image is built through the supply-chain lane and its digest recorded; aivo-general-a/b stay on the v0.8.5 digest, which serves Qwen2.5 and whose baked start.sh predates the flag change.",
-    "FAILURE DOMAINS — KNOWN GAP on THIS path (operator/capacity decision, not a code defect): every pod here inherits defaults.dataCenterIds US-TX-4 because all six share the ONE `aivo-models` network volume, and RunPod network volumes are data-centre scoped. So aivo-tutor-a/b and aivo-reasoner-a/b land in a SINGLE failure domain, which does not meet the ADR 0024 two-domain requirement. The canonical gated path does: infra/runpod/deployments/dual-model/*.json give each replica its OWN 300 GB volume and split A/B across US-KS-2 and US-TX-3, and scripts/ci/check-model-serving-manifests.mjs (RUNPOD-TOPOLOGY, per-pool rules) enforces that. Closing the gap on this path needs a per-data-centre volume and confirmed A100 80 GB Secure Cloud stock in a second DC — a capacity and cost decision. Until then, provision the ADR 0024 pools from the deployments templates, not from this fleet."
+    "FAILURE DOMAINS — KNOWN GAP on THIS path (operator/capacity decision, not a code defect): every pod here inherits defaults.dataCenterIds US-TX-4 because all six share the ONE `aivo-models` network volume, and RunPod network volumes are data-centre scoped. So aivo-tutor-a/b and aivo-reasoner-a/b land in a SINGLE failure domain, which does not meet the ADR 0024 two-domain requirement. The canonical gated path does: infra/runpod/deployments/dual-model/*.json give each replica its OWN 300 GB volume and split A/B across US-KS-2 and US-TX-3, and scripts/ci/check-model-serving-manifests.mjs (RUNPOD-TOPOLOGY, per-pool rules) enforces that. Closing the gap on this path needs a per-data-centre volume and confirmed A100 80 GB Secure Cloud stock in a second DC — a capacity and cost decision. Until then, provision the ADR 0024 pools from the deployments templates, not from this fleet.",
+    "C01 (2026-09-22): this fleet is a LEGACY LANE. provision.mjs reconciles by NAME (not by the complete identity of idempotency key + image digest + GPU + DC + volume id), speaks REST v1 (retires 2026-11-15) and is retired from production execution: `apply` refuses unless AIVO_RUNPOD_LEGACY_PROVISION=I-UNDERSTAND-THIS-LANE-IS-RETIRED. Entries marked \"provisioningLane\": \"retired-do-not-apply\" (the four ADR 0024 pool pods and every specialist/overflow serverless endpoint) are listed by `plan` as skipped and are never created. Their <set-me:…> values are legacy EXAMPLES, never to be filled here: the canonical targets are infra/runpod/deployments/dual-model/*.json compiled by infra/runpod/scripts/release_target.py (see infra/runpod/README.md)."
   ],
   "defaults": {
     "cloudType": "SECURE",
@@ -94,6 +95,7 @@
     {
       "name": "aivo-tutor-a",
       "role": "ADR 0024 default-tutoring pool replica A (gateway model id: aivo-tutor)",
+      "provisioningLane": "retired-do-not-apply",
       "gpuTypeId": "NVIDIA A100 80GB PCIe",
       "gpuCount": 1,
       "imageName": "<set-me:ghcr.io/artpromedia/aivo-runtime-vllm:v0.29.0-aivo.1@sha256:<digest> — build infra/runpod/serving/Dockerfile with VLLM_TAG=v0.29.0 (vLLM >= v0.17.0 is required for qwen3_5_moe); v0.8.5 cannot load this model>",
@@ -135,6 +137,7 @@
     {
       "name": "aivo-tutor-b",
       "role": "ADR 0024 default-tutoring pool replica B (gateway model id: aivo-tutor) — failover / shadow",
+      "provisioningLane": "retired-do-not-apply",
       "gpuTypeId": "NVIDIA A100 80GB PCIe",
       "gpuCount": 1,
       "imageName": "<set-me:ghcr.io/artpromedia/aivo-runtime-vllm:v0.29.0-aivo.1@sha256:<digest> — build infra/runpod/serving/Dockerfile with VLLM_TAG=v0.29.0 (vLLM >= v0.17.0 is required for qwen3_5_moe); v0.8.5 cannot load this model>",
@@ -176,6 +179,7 @@
     {
       "name": "aivo-reasoner-a",
       "role": "ADR 0024 advanced-reasoning pool replica A (gateway model id: aivo-reasoner)",
+      "provisioningLane": "retired-do-not-apply",
       "gpuTypeId": "NVIDIA A100 80GB PCIe",
       "gpuCount": 1,
       "imageName": "<set-me:ghcr.io/artpromedia/aivo-runtime-vllm:v0.29.0-aivo.1@sha256:<digest> — build infra/runpod/serving/Dockerfile with VLLM_TAG=v0.29.0 (vLLM >= v0.17.0 is required for qwen3_5); v0.8.5 cannot load this model>",
@@ -217,6 +221,7 @@
     {
       "name": "aivo-reasoner-b",
       "role": "ADR 0024 advanced-reasoning pool replica B (gateway model id: aivo-reasoner) — failover / shadow",
+      "provisioningLane": "retired-do-not-apply",
       "gpuTypeId": "NVIDIA A100 80GB PCIe",
       "gpuCount": 1,
       "imageName": "<set-me:ghcr.io/artpromedia/aivo-runtime-vllm:v0.29.0-aivo.1@sha256:<digest> — build infra/runpod/serving/Dockerfile with VLLM_TAG=v0.29.0 (vLLM >= v0.17.0 is required for qwen3_5); v0.8.5 cannot load this model>",
@@ -260,6 +265,7 @@
     {
       "name": "aivo-general-overflow",
       "role": "burst absorber for the general model; NOT yet a gateway runtime (see ADR 0023 consequences)",
+      "provisioningLane": "retired-do-not-apply",
       "vramClass": "48GB",
       "gpuTypeIds": [
         "NVIDIA RTX 6000 Ada Generation",
@@ -288,6 +294,7 @@
     {
       "name": "aivo-math",
       "role": "math specialist, scale-to-zero until utilization justifies dedicated capacity",
+      "provisioningLane": "retired-do-not-apply",
       "vramClass": "24GB",
       "gpuTypeIds": [
         "NVIDIA GeForce RTX 4090",
@@ -316,6 +323,7 @@
     {
       "name": "aivo-code",
       "role": "coding specialist, scale-to-zero until utilization justifies dedicated capacity",
+      "provisioningLane": "retired-do-not-apply",
       "vramClass": "24GB",
       "gpuTypeIds": [
         "NVIDIA GeForce RTX 4090",

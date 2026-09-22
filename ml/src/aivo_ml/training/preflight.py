@@ -350,6 +350,17 @@ class PreflightInputs:
     #: The experiment plan (``ExperimentPlan.to_dict()``) the loop will run;
     #: None when preflight is run without one (legacy dry run).
     experiment_plan: Mapping[str, Any] | None = None
+    #: C06: the immutable campaign request (``ImmutableCampaignRequest.to_dict()``)
+    #: the release authority is signed over; None = not resolved (HOLD).
+    campaign_request: Mapping[str, Any] | None = None
+    #: C05: the sealed materialization descriptor (``aivo.materialized-inputs/1``)
+    #: or, when materialization did not succeed, its redacted report
+    #: (``aivo.materialization-report/1``); None = not materialized (HOLD).
+    materialization: Mapping[str, Any] | None = None
+    #: C06: the closed recipe (``TrainingRecipe.to_dict()``) and its signed
+    #: compatibility receipt; None = not pinned / not probed (HOLD).
+    recipe: Mapping[str, Any] | None = None
+    compatibility_receipt: Mapping[str, Any] | None = None
 
 
 # ── per-entity policy ──────────────────────────────────────────────────
@@ -826,10 +837,61 @@ def _check_hyperparameters(inputs: PreflightInputs) -> PreflightCheck:
         if getattr(pins, name) is None:
             reasons.append(f"{name.replace('_', '-')}-pin-missing")
     reasons.extend(plan_config_drift_issues(inputs.adapter_config, inputs.experiment_plan))
+    reasons.extend(_campaign_request_reasons(inputs))
     if not reasons:
         return PreflightCheck("hyperparameters", "PASS")
-    status = "FAIL" if any("drift" in r for r in reasons) else "HOLD"
+    status = "FAIL" if any("drift" in r or "malformed" in r for r in reasons) else "HOLD"
     return PreflightCheck("hyperparameters", status, tuple(reasons))
+
+
+def _campaign_request_reasons(inputs: PreflightInputs) -> list[str]:
+    """C06: the immutable campaign request must exist and agree with the
+    plan, the config digest, the pins, the materialization and the recipe —
+    steps, stage, campaign, caps and optimizer included. A changed
+    ``maxSteps`` or cap is ``campaign-request-drift:<field>`` (FAIL), an
+    unresolved request is HOLD."""
+    from aivo_ml.training.campaign_request import (
+        ImmutableCampaignRequest,
+        campaign_request_drift_issues,
+    )
+
+    raw = inputs.campaign_request
+    if raw is None:
+        return [
+            "campaign-request-missing: resolve the immutable campaign request "
+            "(train_qlora.py --campaign-request-out) and bind the release authority to it"
+        ]
+    try:
+        request = ImmutableCampaignRequest.from_dict(raw)
+    except ValueError as exc:
+        return [f"campaign-request-malformed:{str(exc)[:120]}"]
+    pins = inputs.pins
+    materialization = inputs.materialization or {}
+    descriptor = (
+        materialization.get("descriptor")
+        if materialization.get("kind") == "aivo.materialization-report/1"
+        else materialization
+    )
+    recipe = inputs.recipe or {}
+    reasons = [f"campaign-request:{i}" for i in request.validate()]
+    reasons.extend(
+        campaign_request_drift_issues(
+            request,
+            plan=inputs.experiment_plan,
+            config_digest=_norm_digest(inputs.adapter_config_digest),
+            base_weights_digest=_norm_digest(pins.base_snapshot_digest),
+            base_tokenizer_digest=_norm_digest(pins.tokenizer_digest),
+            dataset_release_id=pins.dataset_release_id,
+            dataset_manifest_digest=_norm_digest(pins.dataset_manifest_digest),
+            materialization_digest=(descriptor or {}).get("contentDigest")
+            if isinstance(descriptor, Mapping)
+            else None,
+            container_digest=_norm_digest(pins.container_digest),
+            recipe_id=recipe.get("recipeId"),
+            recipe_version=recipe.get("version"),
+        )
+    )
+    return reasons
 
 
 def _check_release_authority(inputs: PreflightInputs) -> PreflightCheck:
@@ -873,14 +935,131 @@ def _check_release_authority(inputs: PreflightInputs) -> PreflightCheck:
             f"release-authority-signature:{i}"
             for i in verify_document_signature(dict(payload), dict(signature), inputs.keyring)
         )
+    # C06: the authority covers the FULL effective scope — steps, caps,
+    # stage, campaign, optimizer, recipe, inputs — through the immutable
+    # campaign request digest beside the config digest.
+    from aivo_ml.training.campaign_request import (
+        ImmutableCampaignRequest,
+        release_authority_binding_issues,
+    )
+
+    request_digest: str | None = None
+    if inputs.campaign_request is not None:
+        try:
+            request_digest = ImmutableCampaignRequest.from_dict(inputs.campaign_request).digest()
+        except ValueError:
+            request_digest = None
+    reasons.extend(release_authority_binding_issues(doc, request_digest))
     if not reasons:
         return PreflightCheck("release-authority", "PASS")
     hard = [r for r in reasons if "unverifiable" not in r]
     return PreflightCheck(
         "release-authority",
-        "FAIL" if hard else ("BLOCKED_REAL_ENV" if blocked else "FAIL"),
+        "FAIL" if hard else ("BLOCKED_REAL_ENV" if blocked else "HOLD"),
         tuple(reasons),
     )
+
+
+def _check_materialized_inputs(inputs: PreflightInputs) -> PreflightCheck:
+    """C05: the sealed materialization descriptor names THIS release (the
+    pinned release id and dataset manifest digest, the receipt's manifest
+    digest); a failed / blocked materialization report is the reason."""
+    doc = inputs.materialization
+    if doc is None:
+        return PreflightCheck(
+            "materialized-inputs",
+            "HOLD",
+            (
+                "materialized-inputs-missing: materialize the released shards "
+                "(train_qlora.py --release-id … --release-source … --materialize-dir …)",
+            ),
+        )
+    if doc.get("kind") == "aivo.materialization-report/1":
+        outcome = str(doc.get("outcome") or "")
+        descriptor = doc.get("descriptor")
+        if outcome != "materialized" or not isinstance(descriptor, Mapping):
+            reasons = [f"materialization-{outcome or 'unknown'}"]
+            reasons.extend(f"materialization:{i}" for i in doc.get("issues") or [])
+            reasons.extend(f"missing-object:{k}" for k in doc.get("missingObjects") or [])
+            status = "BLOCKED_REAL_ENV" if outcome == "blocked_real_env" else "FAIL"
+            return PreflightCheck("materialized-inputs", status, tuple(reasons))
+        doc = descriptor
+    reasons = []
+    if doc.get("kind") != "aivo.materialized-inputs/1":
+        reasons.append(f"materialization-kind:{doc.get('kind')!r}")
+    pins = inputs.pins
+    if pins.dataset_release_id and doc.get("releaseId") != pins.dataset_release_id:
+        reasons.append(
+            f"materialization-release-id-not-pinned:{doc.get('releaseId')!r}!="
+            f"{pins.dataset_release_id!r}"
+        )
+    if pins.dataset_manifest_digest and _norm_digest(
+        doc.get("datasetManifestDigest")
+    ) != _norm_digest(pins.dataset_manifest_digest):
+        reasons.append("materialization-dataset-manifest-not-pinned")
+    receipt = inputs.release_receipt
+    if receipt is not None and doc.get("releaseManifestDigest") != receipt.get(
+        "releaseManifestDigest"
+    ):
+        reasons.append("materialization-release-manifest-not-the-receipts")
+    if not _DIGEST_RE.match(str(doc.get("contentDigest") or "")):
+        reasons.append("materialization-content-digest-malformed")
+    return PreflightCheck("materialized-inputs", "FAIL" if reasons else "PASS", tuple(reasons))
+
+
+def _check_recipe(inputs: PreflightInputs) -> PreflightCheck:
+    """C06: a closed recipe for this architecture whose every option the
+    config agrees with, and whose compatibility is VERIFIED by a signed
+    probe receipt for these exact weights on this hardware profile."""
+    from aivo_ml.training.recipe import (
+        TrainingRecipe,
+        compatibility_issues,
+        sft_config_option_issues,
+    )
+
+    raw = inputs.recipe
+    if raw is None:
+        return PreflightCheck(
+            "recipe",
+            "HOLD",
+            ("recipe-missing: pin scope.recipe (recipeId + version) in the run config",),
+        )
+    try:
+        recipe = TrainingRecipe.from_dict(raw)
+    except ValueError as exc:
+        return PreflightCheck("recipe", "FAIL", (f"recipe-malformed:{str(exc)[:120]}",))
+    reasons = list(recipe.validate())
+    config = inputs.adapter_config
+    options = {
+        k: config[k] for k in ("precision", "quantization", "gradientCheckpointing") if k in config
+    }
+    reasons.extend(sft_config_option_issues(options, recipe))
+    family = config.get("architectureFamily")
+    if family and recipe.architecture_family != family:
+        reasons.append(f"recipe-architecture-mismatch:{recipe.architecture_family}!={family}")
+    expected = _norm_digest(inputs.pins.base_snapshot_digest) or _norm_digest(
+        config.get("baseWeightsDigest")
+    )
+    reasons.extend(
+        compatibility_issues(
+            recipe,
+            inputs.compatibility_receipt,
+            expected_weights_digest=expected or "",
+            keyring=inputs.keyring,
+        )
+    )
+    if not reasons:
+        return PreflightCheck("recipe", "PASS")
+    if any("unverifiable" in r for r in reasons):
+        status = "BLOCKED_REAL_ENV"
+    elif all(
+        r.startswith(("recipe-compatibility-unverified", "recipe-compatibility-receipt-missing"))
+        for r in reasons
+    ):
+        status = "HOLD"
+    else:
+        status = "FAIL"
+    return PreflightCheck("recipe", status, tuple(reasons))
 
 
 def run_preflight(inputs: PreflightInputs) -> PreflightReport:
@@ -897,6 +1076,8 @@ def run_preflight(inputs: PreflightInputs) -> PreflightReport:
         _check_code_and_container(inputs, env),
         _check_runtime_stack(inputs, env),
         _check_hyperparameters(inputs),
+        _check_materialized_inputs(inputs),
+        _check_recipe(inputs),
         _check_release_authority(inputs),
         _check_gpu(env),
     ]

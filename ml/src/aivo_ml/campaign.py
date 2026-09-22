@@ -29,6 +29,17 @@ call closed rather than falling back to a static secret. Without a token
 file the legacy narrow `x-runner-token` (`AIVO_TRAINING_RUNNER_TOKEN`) is
 used, which the service accepts only in its static/dual modes. Neither
 credential is ever logged.
+
+Standalone (RunPod) workers (C02 — worker credentials): a Docker-managed
+Pod has no projected token. It holds instead the WORKER CREDENTIAL the
+control plane issued at claim time — bound to one campaign attempt,
+audience `model-serving:campaign.run`, expiring — named by
+`AIVO_WORKER_CREDENTIAL_FILE` (authoritative when set; the RunPod secret
+reference is materialised into that file, never the RunPod API key). It is
+presented as `Authorization: AivoWorker <token>`; every claim / heartbeat
+response that carries a rotated `workerCredential` is written back to the
+file ATOMICALLY (temp file + rename, 0600) so a restart resumes with the
+newest credential and `claim` re-attaches to the bound campaign.
 """
 
 from __future__ import annotations
@@ -91,6 +102,84 @@ class WorkloadTokenUnavailable(CampaignProtocolError):
         super().__init__(0, f"workload-token-unavailable: {path!r} is unreadable or empty")
 
 
+class WorkerCredentialUnavailable(CampaignProtocolError):
+    """`AIVO_WORKER_CREDENTIAL_FILE` is configured but holds no usable
+    credential. Fails closed (status 0) — never a downgrade to another secret."""
+
+    def __init__(self, path: str):
+        super().__init__(0, f"worker-credential-unavailable: {path!r} is unreadable or empty")
+
+
+WORKER_CREDENTIAL_FILE_ENV = "AIVO_WORKER_CREDENTIAL_FILE"
+#: Bootstrap only: the initial credential (the claim's `workerCredential`
+#: JSON, or its bare token) delivered by a RunPod secret reference. It seeds
+#: the credential FILE once, when that file does not exist yet; rotations
+#: are file-only from then on and the variable is never read again.
+WORKER_CREDENTIAL_SEED_ENV = "AIVO_WORKER_CREDENTIAL"
+WORKER_SCHEME = "AivoWorker"
+
+
+def read_worker_credential(path: str) -> str | None:
+    """The token in a worker-credential file: either the claim's JSON
+    document (`{"token": ...}`) or a bare token. `None` when unreadable/empty."""
+    try:
+        raw = Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    if not raw:
+        return None
+    if raw.startswith("{"):
+        try:
+            document = json.loads(raw)
+        except ValueError:
+            return None
+        token = document.get("token") if isinstance(document, dict) else None
+        return token.strip() if isinstance(token, str) and token.strip() else None
+    return raw
+
+
+def store_worker_credential(path: str, document: dict[str, Any]) -> None:
+    """Persist a (rotated) credential document ATOMICALLY: written to a
+    sibling temp file with mode 0600, then renamed over the target, so a
+    crash mid-write can never leave a truncated credential behind."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name(target.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(document, handle, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    os.replace(tmp, target)
+
+
+def seed_worker_credential_file(env: dict[str, str] | None = None) -> str | None:
+    """Bootstrap: when `AIVO_WORKER_CREDENTIAL_FILE` is set and the file does
+    not exist yet, materialise `AIVO_WORKER_CREDENTIAL` (secret reference)
+    into it. Returns the file path when configured. Never logs the value."""
+    source = os.environ if env is None else env
+    path = source.get(WORKER_CREDENTIAL_FILE_ENV, "").strip() or None
+    if path is None:
+        return None
+    seed = source.get(WORKER_CREDENTIAL_SEED_ENV, "").strip()
+    if seed and not Path(path).exists():
+        document: dict[str, Any]
+        if seed.startswith("{"):
+            try:
+                parsed = json.loads(seed)
+            except ValueError:
+                parsed = None
+            document = parsed if isinstance(parsed, dict) else {"token": seed}
+        else:
+            document = {"token": seed}
+        store_worker_credential(path, document)
+    return path
+
+
 @dataclass
 class CampaignClient:
     """Narrow runner client for the campaign service (`campaign.run` scope)."""
@@ -101,8 +190,16 @@ class CampaignClient:
     timeout_seconds: float = 30.0
     #: Projected workload assertion (CC-05). When set it is authoritative.
     workload_token_file: str | None = None
+    #: Worker credential file (C02, standalone workers). Takes precedence
+    #: over everything else when set; rotations are written back to it.
+    worker_credential_file: str | None = None
 
     def _auth_headers(self) -> dict[str, str]:
+        if self.worker_credential_file:
+            token = read_worker_credential(self.worker_credential_file)
+            if not token:
+                raise WorkerCredentialUnavailable(self.worker_credential_file)
+            return {"authorization": f"{WORKER_SCHEME} {token}"}
         if self.workload_token_file:
             try:
                 token = Path(self.workload_token_file).read_text(encoding="utf-8").strip()
@@ -126,9 +223,20 @@ class CampaignClient:
             with urllib.request.urlopen(  # noqa: S310
                 request, timeout=self.timeout_seconds
             ) as response:
-                return json.loads(response.read().decode("utf-8"))
+                out = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             raise CampaignProtocolError(exc.code, exc.read().decode("utf-8", "replace")) from None
+        self._persist_rotation(out)
+        return out
+
+    def _persist_rotation(self, response: Any) -> None:
+        """A claim / heartbeat response may carry a rotated `workerCredential`;
+        with a credential file configured it becomes the file's content."""
+        if not self.worker_credential_file or not isinstance(response, dict):
+            return
+        document = response.get("workerCredential")
+        if isinstance(document, dict) and isinstance(document.get("token"), str):
+            store_worker_credential(self.worker_credential_file, document)
 
     def claim(self) -> dict[str, Any] | None:
         out = self._post("/internal/model-program/campaigns/claim", {})
@@ -411,10 +519,12 @@ def main(argv: list[str] | None = None) -> int:
 
     token = os.environ.get("AIVO_TRAINING_RUNNER_TOKEN", "")
     token_file = os.environ.get("AIVO_WORKLOAD_TOKEN_FILE", "").strip() or None
-    if not args.service_url or not (token or token_file) or not args.runner_id:
+    worker_file = seed_worker_credential_file()
+    if not args.service_url or not (token or token_file or worker_file) or not args.runner_id:
         parser.error(
-            "AIVO_MODEL_PROGRAM_URL/--service-url, a credential (AIVO_WORKLOAD_TOKEN_FILE "
-            "or AIVO_TRAINING_RUNNER_TOKEN) and AIVO_TRAINING_RUNNER_ID/--runner-id are required"
+            "AIVO_MODEL_PROGRAM_URL/--service-url, a credential (AIVO_WORKER_CREDENTIAL_FILE, "
+            "AIVO_WORKLOAD_TOKEN_FILE or AIVO_TRAINING_RUNNER_TOKEN) and "
+            "AIVO_TRAINING_RUNNER_ID/--runner-id are required"
         )
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -423,6 +533,7 @@ def main(argv: list[str] | None = None) -> int:
         runner_token=token,
         runner_id=args.runner_id,
         workload_token_file=token_file,
+        worker_credential_file=worker_file,
     )
     try:
         artifact_store = _artifact_store_from_env()
@@ -432,7 +543,11 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(
             {
                 "event": "runner-auth",
-                "mode": "workload-identity" if token_file else "static-runner-token",
+                "mode": (
+                    "worker-credential"
+                    if worker_file
+                    else ("workload-identity" if token_file else "static-runner-token")
+                ),
             }
         )
     )

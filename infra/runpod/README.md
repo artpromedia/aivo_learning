@@ -12,6 +12,51 @@ The path from "provisioned" to "serving learners" is the
 [go-live checklist](#go-live-checklist) at the bottom — every step has a
 tool, and none of them bypasses a gate.
 
+## Canonical path (C01): `deploy.py` / `release_target.py` — `provision.mjs` is a retired legacy lane
+
+Two provisioning lanes used to coexist. Only one is canonical now:
+
+| Lane | Identity | Provider API | Status |
+| --- | --- | --- | --- |
+| `infra/runpod/scripts/deploy.py` (`verify` / `plan` / `sync` / `create` / `drain` / `terminate`) over the typed templates in `infra/runpod/deployments/**.json`, plus `infra/runpod/scripts/release_target.py` (`inventory` / `compile` / `check` / `render` / `observe`) | **complete identity**: idempotency key + image digest + GPU + DC + network-volume id (`aivo_runpod/sync.py`) | REST **v2** (`aivo_runpod/restv2.py`, contract pinned in `restv2_schema.json`) | canonical |
+| `infra/runpod/provision.mjs` over `fleet.json` | **name** only | REST v1 (retires 2026-11-15), flat bodies | **retired**: `apply` refuses unless `AIVO_RUNPOD_LEGACY_PROVISION=I-UNDERSTAND-THIS-LANE-IS-RETIRED`; `gpus`/`plan`/`status` stay read-only and print "legacy lane (name-based reconciliation; not authoritative)" |
+
+`fleet.json` entries carrying `"provisioningLane": "retired-do-not-apply"`
+(the four ADR 0024 pool pods and every specialist/overflow Serverless
+endpoint) are listed by `plan` as skipped and never created; their
+`<set-me:…>` values are **legacy examples**, not placeholders to fill — the
+inventory classifies them `example-only-template`.
+
+The release-target compiler turns ONE template plus the signed evidence and
+the operator's REAL observations into one `aivo.release-target/1` document
+(image repository + digest cross-checked against the supply-chain evidence,
+model/version, weights/tokenizer/manifest/bundle digests from the signed
+snapshot document, source SHA, startup command, allowed stage and rollback
+from the registry readback, GPU/DC, storage resource ids, endpoint/auth
+references by name, budget). Every missing input is listed under
+`unresolved` with its producer and the exact command; `--deployable` refuses
+anything short of resolved, mirroring the F02 lane of
+`scripts/ci/check-model-serving-manifests.mjs`:
+
+```bash
+python3 infra/runpod/scripts/release_target.py inventory --check            # every unresolved executable field, with an owner
+python3 infra/runpod/scripts/release_target.py check --all --allow-unpinned # default CI lane (unpinned inputs reported, not refused)
+python3 infra/runpod/scripts/release_target.py check --all --deployable     # apply lane: refuses any unresolved field
+python3 infra/runpod/scripts/release_target.py observe --gpu-profile a100-pcie-80gb --data-center US-KS-2 --out gpu.json   # read-only readbacks
+python3 infra/runpod/scripts/release_target.py observe --volumes --out volumes.json
+python3 infra/runpod/scripts/release_target.py compile \
+  --template infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-a.json --environment production \
+  --registry-readback registry-readback.json --storage-observations volumes.json --gpu-observation gpu.json \
+  --deployable --write                                                       # → infra/runpod/release-targets/<env>/<name>/ (git-ignored)
+python3 infra/runpod/scripts/release_target.py render --target infra/runpod/release-targets/production/aivo-ali-inference-tutor-a/release-target.json --what k8s-binding --replica a
+node scripts/ci/check-runpod-release-target.mjs [--deployable]             # the CI wrapper (pnpm audit:runpod-release-target)
+```
+
+A deployment id comes ONLY from the registry readback
+(`GET /api/model-serving/deployments?modelId=<id>&active=true`), never from a
+template, a flag or SQL. Generated targets are never committed; the source
+examples in `deployments/` are never edited by the compiler.
+
 ## Topology (what `fleet.json` declares)
 
 ```
@@ -83,8 +128,17 @@ on it.
 ```
 infra/runpod/
   fleet.json        single source of truth: pods, serverless endpoints, volume
-  provision.mjs     idempotent provisioner over the Runpod REST API
-                    (plan / apply / status / gpus; RUNPOD_API_KEY from env)
+  provision.mjs     LEGACY lane (retired): name-based provisioner over REST v1
+                    (gpus / plan / status read-only; apply refused without the
+                    AIVO_RUNPOD_LEGACY_PROVISION acknowledgement)
+  aivo_runpod/      the canonical Python lane: config.py (typed templates),
+                    storage_bindings.py, restv2.py (+ restv2_schema.json),
+                    lifecycle.py, sync.py (complete-identity reconciliation),
+                    release_target.py (compiler), inventory.py
+  scripts/          deploy.py (plan/verify/sync/create/drain/terminate +
+                    inventory/compile/check-target), release_target.py
+  deployments/      the typed templates (source examples; never edited by tooling)
+  release-targets/  generated aivo.release-target/1 outputs (git-ignored)
   serving/
     Dockerfile      vLLM base + the AIVO runtime-contract adapter
     adapter.py      stdlib-only /invoke ⇄ vLLM translator, pinned identity,
@@ -265,12 +319,15 @@ not logged-in WebSockets or learners parked on a lesson page.
 Zero to serving learners, in order. Every step has a tool; the gates in
 steps 5–7 are the repo's own governance doing its job, not obstacles.
 
-1. **Provision the fleet.**
+1. **Provision the fleet** — through the canonical lane (the steps below
+   that mention `provision.mjs` / `fleet.json` describe the retired ADR 0023
+   general-replica lane and are kept for history):
    ```bash
-   export RUNPOD_API_KEY=…        # from Vault, never a file
-   node infra/runpod/provision.mjs gpus    # confirm GPU type ids
-   node infra/runpod/provision.mjs plan    # will flag the digest blank — expected
+   python3 infra/runpod/scripts/release_target.py check --all --allow-unpinned
+   python3 infra/runpod/scripts/release_target.py observe --gpu-profile a100-pcie-80gb --data-center US-KS-2 --out gpu.json
+   python3 infra/runpod/scripts/release_target.py observe --volumes --out volumes.json
    ```
+   (legacy, read-only: `node infra/runpod/provision.mjs gpus|plan|status`)
 2. **Build and push the runtime images** (pin tags):
    ```bash
    docker build --build-arg VLLM_TAG=<pin> -t <reg>/aivo-runtime-vllm:<tag> infra/runpod/serving/
@@ -289,10 +346,13 @@ steps 5–7 are the repo's own governance doing its job, not obstacles.
    It hashes every file, signs under `AIVO_TRAINING_RECEIPT_KEY_V<N>`
    (fails closed without it), self-verifies, and prints the
    `AIVO_ARTIFACT_DIGEST` → fill the `fleet.json` placeholder with it.
-4. **Apply and verify the pods.**
+4. **Apply and verify the pods** — compile a resolved release target, then
+   sync it (`provision.mjs apply` is retired; see the canonical-path section):
    ```bash
-   HF_TOKEN=… AIVO_RUNTIME_TOKEN=… node infra/runpod/provision.mjs apply
-   curl https://<pod>-8000.proxy.runpod.net/t/<token>/healthz   # identity + digest
+   python3 infra/runpod/scripts/release_target.py compile --template infra/runpod/deployments/dual-model/<name>.json \
+     --environment production --registry-readback registry-readback.json --storage-observations volumes.json \
+     --gpu-observation gpu.json --deployable --write
+   python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/dual-model/<name>.json --execute
    ```
 5. **Wire the balancer + gateway** (the balanced path above): seed the
    Vault upstream map, `kubectl apply -f infra/runpod/balancer/k8s.yaml`,

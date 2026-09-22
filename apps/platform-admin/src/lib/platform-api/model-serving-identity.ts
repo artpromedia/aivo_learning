@@ -15,9 +15,14 @@ import { readFileSync } from "node:fs";
  *   program.govern  → AIVO_WORKLOAD_TOKEN_FILE_MODEL_SERVING_GOVERN
  *                     audience `model-serving:program.govern` — human-proxied
  *                     governance mutations (source-card decide / revoke, …)
- *                     through the BFF route; the human actor still travels as
- *                     x-aivo-user / x-aivo-active-role and is recorded by the
- *                     gateway on every governance row.
+ *                     through the BFF route. C02: this token proves the
+ *                     CONSOLE, never the human — the requesting human travels
+ *                     as the signed per-request delegation the BFF mints
+ *                     (lib/auth/mint.ts `mintHumanDelegation`, header
+ *                     `x-aivo-human-delegation`, allowlist in
+ *                     lib/platform-api/model-program-operations.ts); the
+ *                     x-aivo-user / x-aivo-active-role headers remain for
+ *                     diagnostics only and never authorize anything.
  *
  * Rules pinned by src/lib/__tests__/model-serving-identity.test.ts:
  *   · the file is re-read on EVERY request — the kubelet rotates projected
