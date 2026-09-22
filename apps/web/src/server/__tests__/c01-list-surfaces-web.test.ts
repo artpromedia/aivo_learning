@@ -31,6 +31,7 @@
  *      body the family-svc matrix asserts on the real routes.
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { isAuthoritativePolicyDenial } from "@/lib/api/policy-denial";
 
 const LEARNER = "e50facc4-06d4-4837-9d45-4c6862310ded";
 const OTHER = "0b1f5c3e-2a4d-4e6f-8a9b-1c2d3e4f5a6b";
@@ -74,7 +75,7 @@ describe("C01 — roster / caseload list surfaces", () => {
     if (res.status !== "error" || !res.error) throw new Error("unreachable");
     expect(res.error.code).toBe("SVC_403");
     expect(res.error.details?.policy).toBe("authorization_unavailable");
-    expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+    expect(isAuthoritativePolicyDenial(res)).toBe(true);
   });
 
   it("listTherapySessions / listStudentsForTeacher: a closed lookup is an error on every list surface", async () => {
@@ -120,7 +121,7 @@ describe("C01 fix 3 — the teacher roster / curriculum / weekly-plan list calle
       if (res.status !== "error" || !res.error) throw new Error("unreachable");
       expect(res.error.code).toBe("SVC_403");
       expect(res.error.details?.policy).toBe("authorization_unavailable");
-      expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+      expect(isAuthoritativePolicyDenial(res)).toBe(true);
     }
   });
 
@@ -174,7 +175,7 @@ describe("C01 — the structured denial from the formerly Boolean-gated routes r
       expect(res.status).toBe("error");
       if (res.status !== "error" || !res.error) throw new Error("unreachable");
       expect(res.error.details?.policy).toBe("policy.denied_status_expired");
-      expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+      expect(isAuthoritativePolicyDenial(res)).toBe(true);
     }
   });
 
@@ -220,7 +221,7 @@ describe("C01 fix 4 — the task-request inbox, the role task feed and request c
     if (res.status !== "error" || !res.error) throw new Error("unreachable");
     expect(res.error.code).toBe("SVC_403");
     expect(res.error.details?.policy).toBe("authorization_unavailable");
-    expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+    expect(isAuthoritativePolicyDenial(res)).toBe(true);
   });
 
   it("getRoleTasks relays the feed's per-kind coverage verbatim — an `unavailable` request kind is never rendered as 'all caught up'", async () => {
@@ -252,6 +253,6 @@ describe("C01 fix 4 — the task-request inbox, the role task feed and request c
     if (res.status !== "error" || !res.error) throw new Error("unreachable");
     expect(res.error.code).toBe("SVC_403");
     expect(res.error.details?.policy).toBe("policy.denied_status_revoked");
-    expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+    expect(isAuthoritativePolicyDenial(res)).toBe(true);
   });
 });

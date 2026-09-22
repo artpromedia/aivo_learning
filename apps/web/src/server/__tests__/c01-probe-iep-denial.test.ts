@@ -12,6 +12,7 @@
  * promises for D01 (`isAuthoritativePolicyDenial(res)`) holds for them too.
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { isAuthoritativePolicyDenial } from "@/lib/api/policy-denial";
 
 const LEARNER = "e50facc4-06d4-4837-9d45-4c6862310ded";
 
@@ -44,7 +45,7 @@ describe("C01 probe — authoritative denials on the remaining restricted-adult 
     expect(res.status).toBe("error");
     if (res.status !== "error" || !res.error) throw new Error("expected an error result");
     expect(res.error.details?.policy).toBe("policy.denied_status_expired");
-    expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+    expect(isAuthoritativePolicyDenial(res)).toBe(true);
   });
 
   it("getLearner: a revoked-grant denial keeps the policy reason instead of being replaced by the local guardian fallback", async () => {
@@ -61,6 +62,6 @@ describe("C01 probe — authoritative denials on the remaining restricted-adult 
     expect(res.status).toBe("error");
     if (res.status !== "error" || !res.error) throw new Error("expected an error result");
     expect(res.error.details?.policy).toBe("policy.denied_status_revoked");
-    expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+    expect(isAuthoritativePolicyDenial(res)).toBe(true);
   });
 });

@@ -34,7 +34,14 @@ import { useToast } from "@/components/primitives/Toast";
  * state palette the IEP canonical chips already use; the label is supplied
  * per render from `trust.review.delivery.*` so it is localized.
  */
-const DELIVERY_VISUALS: Record<SafetyDeliveryStatus | "overdue", Omit<StateVisual, "label">> = {
+/** Every delivery status the queue can label — the finite value set behind
+ * the `trust.review.delivery.${status}` template keys below (the i18n
+ * call-site gate expands the template against this list — its name must equal
+ * the interpolated identifier, hence `STATUS` — so a status that
+ * lands on an object key such as `delivery.next` cannot slip through). */
+const STATUS = ["queued", "claimed", "accepted", "delivered", "failed", "suppressed", "acknowledged", "overdue"] as const;
+type DeliveryVisualStatus = (typeof STATUS)[number];
+const DELIVERY_VISUALS: Record<DeliveryVisualStatus, Omit<StateVisual, "label">> = {
   queued: { glyph: "◔", text: "#B45309", bg: "#FEF7E6" },
   claimed: { glyph: "◑", text: "#B45309", bg: "#FEF7E6" },
   accepted: { glyph: "◐", text: "#075985", bg: "#E0F2FE" },
@@ -188,18 +195,18 @@ function BacklogStrip({ backlog }: { backlog: SafetyBacklog }) {
           cover only OPEN reviews. Say so, or the two will read as a mismatch. */}
       <div className="mb-2.5 text-[11.5px] text-muted-faint">{t("review.delivery.backlogScope")}</div>
       <div className="flex flex-wrap items-center gap-2">
-        {cells.map(([key, count]) => (
+        {cells.map(([status, count]) => (
           <span
-            key={key}
+            key={status}
             className="inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold leading-none"
             style={{
-              color: DELIVERY_VISUALS[key].text,
-              backgroundColor: DELIVERY_VISUALS[key].bg,
-              borderColor: `${DELIVERY_VISUALS[key].text}40`,
+              color: DELIVERY_VISUALS[status].text,
+              backgroundColor: DELIVERY_VISUALS[status].bg,
+              borderColor: `${DELIVERY_VISUALS[status].text}40`,
             }}
           >
-            <span aria-hidden="true">{DELIVERY_VISUALS[key].glyph}</span>
-            <span>{t(`review.delivery.${key}`)}</span>
+            <span aria-hidden="true">{DELIVERY_VISUALS[status].glyph}</span>
+            <span>{t(`review.delivery.${status}`)}</span>
             <span className="tabular-nums">{count}</span>
           </span>
         ))}

@@ -24,6 +24,7 @@
  *      invented as facts about the learner.
  */
 import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
+import { isAuthoritativePolicyDenial } from "@/lib/api/policy-denial";
 
 let currentCookie: string | undefined;
 vi.mock("next/headers", () => ({
@@ -151,7 +152,7 @@ describe("client data layer — the policy contract reaches the caller", () => {
     expect(res.error.code).toBe("SVC_403");
     expect(res.error.details?.policy).toBe("policy.denied_status_expired");
     expect(res.error.message).toBe("Access denied");
-    expect(api.isAuthoritativePolicyDenial(res)).toBe(true);
+    expect(isAuthoritativePolicyDenial(res)).toBe(true);
   });
 
   it("listSessions: a no-grant denial keeps the setup-tolerant empty degrade (no relationship yet is not a lost grant)", async () => {

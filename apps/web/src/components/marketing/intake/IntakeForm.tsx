@@ -162,7 +162,7 @@ export function IntakeForm({
   // is announced before focus moves.
   React.useEffect(() => {
     if (FOCUS_PHASES.has(phase.kind)) focusRef.current?.focus();
-    // On success the <form> (and the focused submit button) unmounts; the
+    // On success the form element (and the focused submit button) unmounts; the
     // receipt card is role="status" (announced) and takes focus so the
     // keyboard journey ends on the receipt, not on document.body.
     if (phase.kind === "received") receivedRef.current?.focus();
@@ -368,13 +368,15 @@ export function IntakeForm({
     );
   }
 
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void submit();
+  };
+
   return (
     <div data-testid="intake-form" data-kind={kind} data-phase={phase.kind} className="rounded-card border border-subtle bg-card p-6 shadow-card">
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
+        onSubmit={onSubmit}
         noValidate
         aria-busy={sending}
         className="flex flex-col gap-4"

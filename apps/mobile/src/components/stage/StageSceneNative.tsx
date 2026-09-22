@@ -694,7 +694,7 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
 const n = StyleSheet.create({
   card: { gap: 10 },
   awaitingCard: { gap: 8, borderRadius: 16, padding: 12, backgroundColor: "rgba(255,255,255,.96)", borderWidth: 1, borderColor: "rgba(15,23,42,.08)" },
-  awaitingText: { fontSize: 15, fontWeight: "800", color: "#0F172A", textAlign: "center" },
+  awaitingText: { fontSize: 15, fontWeight: "800", color: C.slateInk, textAlign: "center" },
   containerPanel: { position: "absolute", borderRadius: 20, borderWidth: 1.5, borderColor: "rgba(255,255,255,.22)", backgroundColor: "rgba(255,255,255,.09)", padding: 8 },
   containerLabel: { color: "rgba(255,255,255,.9)", fontWeight: "700", fontSize: 13 },
   // Position/z-order live on the ScanTarget wrapper (see the zone/item
