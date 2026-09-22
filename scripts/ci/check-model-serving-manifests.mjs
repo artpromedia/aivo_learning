@@ -266,6 +266,8 @@ export function scanManifestSecurity(rel, text) {
 const STARTUP_GATE_FLAGS = Object.freeze(["--manifest-digest", "--snapshot-document", "--required-approval-state"]);
 const STARTUP_GATE_REQUIRED_STATE = "approved_for_adaptation";
 const STARTUP_GATE_READ_ONLY_MIRROR = "/models";
+// C08: the init container may only run the static phase of the two-phase gate.
+const STARTUP_GATE_REQUIRED_PHASE = "static";
 
 function flagValue(args, flag) {
   for (let i = 0; i < args.length; i += 1) {
@@ -296,6 +298,14 @@ export function startupGateWiringIssues(docs) {
       const envNames = new Set(asList(container.env).map((e) => String(e?.name)));
       for (const flag of STARTUP_GATE_FLAGS) {
         if (flagValue(args, flag) === null) issues.push(`${name}:missing-flag:${flag}`);
+      }
+      // C08: the init container runs the STATIC phase only — the live smoke /
+      // egress / public-access probes need the engine, which does not exist
+      // before the pod's containers start (mirrors gate_wiring_issues in
+      // ml/tests/test_startup_gate_deploy_wiring.py: `phase-not-static`).
+      const phase = flagValue(args, "--phase");
+      if (phase !== STARTUP_GATE_REQUIRED_PHASE) {
+        issues.push(`${name}:phase-not-static:${phase ?? "<missing>"}`);
       }
       const digest = flagValue(args, "--manifest-digest");
       if (digest !== null) {
@@ -827,7 +837,7 @@ function runSelfTest() {
   // runbook §11.1 delta, replica a).
   const wiredGate = (mutate = (s) => s) =>
     mutate(
-      "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: aivo-ali-inference-a\nspec:\n  template:\n    spec:\n      initContainers:\n        - name: startup-validation\n          command: [python3, -m, startup_validation]\n          args:\n            - --snapshot-dir=/models/current\n            - --weights-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)\n            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)\n            - --snapshot-document=/etc/aivo/snapshot.approved.json\n            - --required-approval-state=approved_for_adaptation\n          env:\n            - name: AIVO_MODEL_MANIFEST_DIGEST\n              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: manifestDigest } }\n          volumeMounts:\n            - { name: model-cache, mountPath: /models, readOnly: true }\n            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }\n      volumes:\n        - name: snapshot-approval\n          configMap:\n            name: aivo-ali-snapshot-approval-a\n            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]\n",
+      "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: aivo-ali-inference-a\nspec:\n  template:\n    spec:\n      initContainers:\n        - name: startup-validation\n          command: [python3, -m, startup_validation]\n          args:\n            - --snapshot-dir=/models/current\n            - --weights-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)\n            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)\n            - --snapshot-document=/etc/aivo/snapshot.approved.json\n            - --required-approval-state=approved_for_adaptation\n            - --phase=static\n          env:\n            - name: AIVO_MODEL_MANIFEST_DIGEST\n              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: manifestDigest } }\n          volumeMounts:\n            - { name: model-cache, mountPath: /models, readOnly: true }\n            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }\n      volumes:\n        - name: snapshot-approval\n          configMap:\n            name: aivo-ali-snapshot-approval-a\n            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]\n",
     );
   expect("startup-gate-wired-control", scanStartupGateWiring("x.yaml", wiredGate()), null);
   // The recommended planted case: an init container that passes only the pre-CC-10 argument set.
@@ -842,6 +852,16 @@ function runSelfTest() {
   expect(
     "startup-gate-wrong-state",
     scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("=approved_for_adaptation", "=acquired"))),
+    "STARTUP-GATE-UNWIRED",
+  );
+  expect(
+    "startup-gate-phase-missing",
+    scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("            - --phase=static\n", ""))),
+    "STARTUP-GATE-UNWIRED",
+  );
+  expect(
+    "startup-gate-phase-not-static",
+    scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("--phase=static", "--phase=all"))),
     "STARTUP-GATE-UNWIRED",
   );
   expect(

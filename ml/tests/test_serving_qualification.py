@@ -300,8 +300,12 @@ def gateway(monkeypatch):
     admission.reset_for_tests()
     observability.reset_admission_for_tests()
     row = _shadow_row()
-    monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", lambda _model: ("ok", row))
-    monkeypatch.setattr(invoke_module, "traffic_binding_issues", lambda _row: [])
+    # The static test token carries every service scope, `internal-eval`
+    # included, and the CLI declares synthetic traffic — so the REAL
+    # internal-eval lane resolves the shadow row and the serve-time authority
+    # admits it with lane="internal-eval" (no bypass of the verdict).
+    monkeypatch.setattr(invoke_module, "_lookup_internal_eval_binding", lambda _model: ("ok", row))
+    monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", lambda _model: ("ok", None))
     runtime = FakeRuntime()
     monkeypatch.setattr(invoke_module, "_post_to_runtime", runtime)
     if _route_is_wired():

@@ -90,6 +90,7 @@ Unsigned headers (`X-Service-Identity`, `X-Forwarded-*`,
 | `campaign.run` | `model-serving:campaign.run` | runner protocol: claim/heartbeat/suspend/complete/fail | no |
 | `program.govern` | `model-serving:program.govern` | human-proxied governance (sources, grants, manifests, base models, campaign create/transition) | no |
 | `read` | `model-serving:read` | `GET /deployments`, `/readiness`, `/internal/kill-switch`, `/model-program/*` | no |
+| `internal-eval` | `model-serving:internal-eval` | C11 evaluation lane: held BESIDE `invoke` by the synthetic-only qualification subject; `/invoke` then resolves the model's newest active EVALUATION binding (shadow admitted) when the request declares `trafficDataClass: synthetic` — same guardrail, identity guard and ledger checks; never learner traffic | no |
 
 `program.govern` is the eighth scope (not in the prompt's list of seven): the
 model-program governance routes exist and fit none of the other scopes;

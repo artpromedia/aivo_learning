@@ -208,6 +208,20 @@ SCOPES: dict[str, Scope] = {
         False,
         "read-only registry, readiness and model-program GET routes",
     ),
+    # C11: the ceiling's own re-measure. A subject holding `invoke` AND this
+    # scope, whose request declares trafficDataClass=synthetic, is served
+    # from the model's newest active EVALUATION binding (shadow admitted,
+    # then canary/production) through the same guardrail + identity path;
+    # every ledger check still applies. Without the scope, or with any other
+    # traffic class, /invoke resolves traffic bindings only.
+    "internal-eval": Scope(
+        "internal-eval",
+        "model-serving:internal-eval",
+        False,
+        "synthetic-only internal evaluation lane: /invoke may resolve a shadow-capped "
+        "pool's newest active shadow binding when the request declares "
+        "trafficDataClass=synthetic",
+    ),
 }
 AUDIENCE_TO_SCOPE: dict[str, str] = {s.audience: s.name for s in SCOPES.values()}
 #: Scopes the legacy platform static token implies (everything but the

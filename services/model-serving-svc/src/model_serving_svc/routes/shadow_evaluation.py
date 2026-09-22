@@ -47,6 +47,7 @@ from starlette.requests import Request
 
 from model_serving_svc import (
     admission,
+    guardrail_hook,
     kill_switch,
     observability,
     serving_ceiling,
@@ -432,17 +433,38 @@ async def shadow_compare_route(
                 evaluation, "refused", f"egress-policy-denied:{exc.reason}", False, True
             )
         forward = admission.bounded_forward_body(inner, measure, limits)
+        # C11: the SAME request-side guardrails as /invoke run before the
+        # candidate sees the prompt; a refusal is recorded on the receipt
+        # (never a candidate call), and the candidate's output passes the
+        # response-side scan so a leaking candidate is "unavailable" for the
+        # comparison rather than carried into the record.
+        forward, pre = guardrail_hook.pre_invoke(
+            model_id, forward, admission.boundary_key(principal.subject)
+        )
+        if pre.refused:
+            evaluation.record_refusal("guardrail-refused")
+            return shadow_compare._receipt(
+                evaluation,
+                "refused",
+                "guardrail-refused:" + ",".join(pre.reason_codes),
+                False,
+                True,
+            )
 
         async def disconnected() -> bool:
             return await request.is_disconnected()
 
         async def runtime_call(payload: dict[str, Any]) -> dict[str, Any] | None:
             remaining = deadline_at - time.monotonic()
-            return await admission.run_bounded(
+            candidate = await admission.run_bounded(
                 lambda: _post_candidate(url, payload, min(_runtime_timeout_seconds(), remaining)),
                 deadline_seconds=remaining,
                 disconnected=disconnected,
             )
+            if candidate is None:
+                return None
+            scanned, post = guardrail_hook.post_invoke(model_id, payload, candidate, pre)
+            return None if post.refused else scanned
 
         try:
             receipt = await shadow_compare.run_shadow_comparison(

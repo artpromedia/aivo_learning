@@ -578,9 +578,11 @@ Honesty box:
   (`ml/scripts/review_serving_scorecards.py`, four roles); it lifts no ceiling, and a FAIL
   leaves the ceiling exactly where it is.
 * Today the invoke route serves only canary/production bindings and the tutor pool is
-  capped at `shadow`: the internal-eval lane that lets a shadow-stage binding receive
-  SYNTHETIC traffic from an internal-eval subject is the integrator's gateway change
-  named in the C11 report. Until it lands, the CLI's real run answers
+  capped at `shadow`: the gateway's internal-eval lane (scope `internal-eval` held beside
+  `invoke`, request `trafficDataClass: synthetic`) resolves the newest active EVALUATION
+  binding — shadow admitted — through the same guardrail, identity guard and ledger checks;
+  the trust document must grant BOTH scopes to the qualification subject (never to ai-svc).
+  Without the scope, or with any other traffic class, the CLI's real run answers
   `no-active-traffic-deployment` / `binding-not-traffic-stage` — honestly.
 * `ml/tests/test_serving_qualification.py` proves the runner end to end against the real
   gateway application with a stubbed runtime; that is a mechanics proof, never a

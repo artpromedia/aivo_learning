@@ -70,6 +70,13 @@ COPY services/${SERVICE_NAME}/src/ ./src/
 # python-service image so the generic Dockerfile stays service-agnostic.
 COPY packages/skill-graphs/data/catalogue.generated.json ./packages/skill-graphs/data/catalogue.generated.json
 
+# C11 guardrails: the supported curriculum/grade/subject/language/modality
+# coverage matrix the model-serving gateway's grounding guardrail reads
+# (MODEL_SERVING_COVERAGE_MATRIX=/app/ml/evals/coverage/supported-matrix.json).
+# Data only (~KB), digest-bound into every guardrail receipt; shared by every
+# python-service image so the generic Dockerfile stays service-agnostic.
+COPY ml/evals/coverage/supported-matrix.json ./ml/evals/coverage/supported-matrix.json
+
 # Generate startup script (convert brain-svc -> brain_svc for Python module)
 # Honors $PORT env (defaults to 3000) so deployments can override the listen port.
 RUN MODULE_NAME=$(echo "${SERVICE_NAME}" | sed 's/-/_/g') && \

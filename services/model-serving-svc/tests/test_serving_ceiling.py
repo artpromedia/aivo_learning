@@ -103,7 +103,9 @@ def test_uncapped_models_are_untouched():
     for stage in ("offline", "staging", "canary", "production"):
         assert serving_ceiling.stage_issues("aivo-embed", stage) == []
     assert serving_ceiling.invocation_issues("aivo-embed", {}) == []
-    assert serving_ceiling.invocation_issues("aivo-embed", {"trafficDataClass": "real_learner"}) == []
+    assert (
+        serving_ceiling.invocation_issues("aivo-embed", {"trafficDataClass": "real_learner"}) == []
+    )
 
 
 def test_no_env_var_or_readiness_label_overrides_the_ceiling(monkeypatch):
@@ -114,7 +116,9 @@ def test_no_env_var_or_readiness_label_overrides_the_ceiling(monkeypatch):
     monkeypatch.setenv("AIVO_SERVING_CEILING_OVERRIDE", "none")
     monkeypatch.setenv("AIVO_MODEL_REGISTRY_DIR", "/nonexistent")
     assert serving_ceiling.stage_issues("aivo-tutor", "production") != []
-    assert serving_ceiling.invocation_issues("aivo-tutor", {"trafficDataClass": "real_learner"}) != []
+    assert (
+        serving_ceiling.invocation_issues("aivo-tutor", {"trafficDataClass": "real_learner"}) != []
+    )
 
 
 # ── Serve-time / rollback / readiness inherit the verdict ──────────────────
@@ -126,9 +130,7 @@ def test_a_fully_verified_ledger_row_still_cannot_serve_above_the_ceiling():
     because the signed cap outranks every ledger row."""
     row = _joined_row(model_id="aivo-tutor", sc_model="aivo-tutor")
     issues = authority.traffic_binding_issues(row)
-    assert issues == [
-        "ceiling:stage-above-signed-ceiling:production>shadow:internal_eval"
-    ], issues
+    assert issues == ["ceiling:stage-above-signed-ceiling:production>shadow:internal_eval"], issues
 
 
 def test_readiness_posture_reports_the_ceiling_refusal():
@@ -189,6 +191,11 @@ def lookup_recorder(monkeypatch):
         return "registry-database-unconfigured", None
 
     monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", fake_lookup)
+    # C11: a synthetic declaration from a subject holding `internal-eval`
+    # (the static test token holds every scope) resolves through the
+    # evaluation lane — the recorder counts both, since the point of this
+    # fixture is "did the request reach the registry at all".
+    monkeypatch.setattr(invoke_module, "_lookup_internal_eval_binding", fake_lookup)
     return calls
 
 
@@ -218,9 +225,7 @@ def test_capped_model_refuses_undeclared_and_forbidden_traffic_classes(
 
     # Declared synthetic traffic passes the ceiling and proceeds to the
     # ordinary registry path.
-    res = client.post(
-        url, json={"prompt": "2+2?", "trafficDataClass": "synthetic"}, headers=TOKEN
-    )
+    res = client.post(url, json={"prompt": "2+2?", "trafficDataClass": "synthetic"}, headers=TOKEN)
     assert res.status_code == 503
     assert "registry-database-unconfigured" in res.json()["unavailable"]["reasonCodes"]
     assert lookup_recorder == ["aivo-tutor"]

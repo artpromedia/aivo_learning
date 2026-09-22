@@ -51,6 +51,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -63,7 +64,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
-from model_serving_svc import admission, kill_switch, observability, serving_ceiling
+from model_serving_svc import admission, guardrail_hook, kill_switch, observability, serving_ceiling
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
@@ -271,6 +272,50 @@ TRAFFIC_LOOKUP_SQL = (
 )
 
 
+#: C11 internal-eval lane: the newest active EVALUATION binding — shadow
+#: admitted beside canary/production — for a synthetic-only qualification
+#: run by a subject holding the `internal-eval` scope. Same join, same
+#: tie-break; the authority re-checks every ledger fact with lane="internal-eval".
+INTERNAL_EVAL_LOOKUP_SQL = (
+    TRAFFIC_BINDING_SQL
+    + " WHERE b.model_id = :mid AND b.active = true"
+    + " AND b.stage IN ('shadow', 'canary', 'production')"
+    + TRAFFIC_BINDING_ORDER_SQL
+    + " LIMIT 1"
+)
+
+INTERNAL_EVAL_SCOPE = "internal-eval"
+
+
+def binding_lane(principal: WorkloadPrincipal, body: Mapping[str, Any]) -> str:
+    """``internal-eval`` ONLY when the caller holds the scope AND declares
+    synthetic traffic; anything else is the learner-traffic lane. Pure."""
+    declared = body.get(serving_ceiling.TRAFFIC_DATA_CLASS_FIELD)
+    if principal.has_scope(INTERNAL_EVAL_SCOPE) and declared == "synthetic":
+        return "internal-eval"
+    return "traffic"
+
+
+def _lookup_internal_eval_binding(model_id: str) -> tuple[str, dict[str, Any] | None]:
+    """The internal-eval twin of :func:`_lookup_traffic_binding`."""
+
+    def query(session: Session) -> tuple[str, dict[str, Any] | None]:
+        try:
+            row = (
+                session.execute(text(INTERNAL_EVAL_LOOKUP_SQL), {"mid": model_id})
+                .mappings()
+                .first()
+            )
+        except ProgrammingError:
+            return "scorecard-ledger-unavailable", None
+        return "ok", dict(row) if row is not None else None
+
+    result = registry_query(query)
+    if result is None:
+        return "registry-database-unconfigured", None
+    return result
+
+
 def _lookup_traffic_binding(model_id: str) -> tuple[str, dict[str, Any] | None]:
     """The newest active traffic binding JOINED to its verified-scorecard
     ledger row (scorecard_authority.TRAFFIC_BINDING_SQL). Outcomes:
@@ -342,16 +387,36 @@ async def invoke(
                 model_id, [f"serving-ceiling-refused:{issue}" for issue in ceiling_issues]
             )
 
-        outcome, binding = await run_in_threadpool(_lookup_traffic_binding, model_id)
+        # C11: request-side guardrails (privacy/refusal, tool boundary, bounded
+        # schema, authorized curriculum references) — before the registry.
+        forward_body, pre = guardrail_hook.pre_invoke(
+            model_id, admitted.forward_body, admission.boundary_key(principal.subject)
+        )
+        if pre.refused:
+            return JSONResponse(status_code=pre.http_status, content=pre.envelope(model_id))
+
+        # C11: the internal-eval lane (scope + synthetic declaration) resolves
+        # the newest active EVALUATION binding so a shadow-capped pool can be
+        # re-measured through this exact path; learner traffic never does.
+        lane = binding_lane(principal, forward_body)
+        lookup = (
+            _lookup_internal_eval_binding if lane == "internal-eval" else _lookup_traffic_binding
+        )
+        outcome, binding = await run_in_threadpool(lookup, model_id)
         if outcome != "ok":
             return _unavailable(model_id, [outcome])
         if binding is None:
-            return _unavailable(model_id, [f"no-active-traffic-deployment:{model_id}"])
+            missing = (
+                "no-active-evaluation-deployment"
+                if lane == "internal-eval"
+                else ("no-active-traffic-deployment")
+            )
+            return _unavailable(model_id, [f"{missing}:{model_id}"])
 
         # The scorecard authority's serve-time verdict (CC-10): a binding
         # serves only while its scorecard is verified, real, passed and
         # pin-for-pin identical to what was registered.
-        issues = traffic_binding_issues(binding)
+        issues = traffic_binding_issues(binding, lane=lane)
         if issues:
             return _unavailable(
                 model_id,
@@ -379,7 +444,7 @@ async def invoke(
         try:
             status_code, output = await admission.run_bounded(
                 lambda: _post_to_runtime(
-                    runtime, admitted.forward_body, min(_runtime_timeout_seconds(), remaining)
+                    runtime, forward_body, min(_runtime_timeout_seconds(), remaining)
                 ),
                 deadline_seconds=remaining,
                 disconnected=lambda: _client_disconnected(request),
@@ -419,6 +484,18 @@ async def invoke(
                 [identity_issue, f"deployment:{binding['deployment_id']}"],
             )
 
+        # C11: response-side guardrails (leaked/invented identifiers, citations,
+        # schema, tool proposals) — before anything reaches the caller.
+        output, post = guardrail_hook.post_invoke(
+            model_id,
+            forward_body,
+            output,
+            pre,
+            identity={"deploymentId": binding["deployment_id"], "artifactDigest": reported_digest},
+        )
+        if post.refused:
+            return JSONResponse(status_code=post.http_status, content=post.envelope(model_id))
+
         # The receipt rides with every result: which deployment, which
         # artifact, which stage — output is version-attributable by
         # construction. `artifactDigest` is now guaranteed runtime-proven
@@ -432,8 +509,10 @@ async def invoke(
             "runtimeArtifactDigest": reported_digest,
             "identityVerified": True,
             "stage": binding["stage"],
+            "lane": lane,
             "latencyMs": latency_ms,
             "output": output,
+            "guardrail": post.receipt,
         }
     finally:
         # Only a RUNTIME failure feeds the breaker; an honest unavailable
@@ -477,6 +556,13 @@ async def shadow_invoke(
                 model_id, [f"serving-ceiling-refused:{issue}" for issue in ceiling_issues]
             )
 
+        # C11: the same request-side guardrails as /invoke.
+        forward_body, pre = guardrail_hook.pre_invoke(
+            model_id, admitted.forward_body, admission.boundary_key(principal.subject)
+        )
+        if pre.refused:
+            return JSONResponse(status_code=pre.http_status, content=pre.envelope(model_id))
+
         outcome, production = await run_in_threadpool(_lookup_traffic_binding, model_id)
         if outcome != "ok":
             return _unavailable(model_id, [outcome])
@@ -493,9 +579,7 @@ async def shadow_invoke(
         async def disconnected() -> bool:
             return await _client_disconnected(request)
 
-        served = await _call_runtime(
-            model_id, admitted.forward_body, admitted.deadline_at, disconnected
-        )
+        served = await _call_runtime(model_id, forward_body, admitted.deadline_at, disconnected)
         if served is _GONE:
             observability.record_admission(model_id, "cancelled")
             return Response(status_code=_CLIENT_CLOSED_REQUEST)
@@ -516,6 +600,20 @@ async def shadow_invoke(
                 [identity_issue, f"deployment:{production['deployment_id']}"],
             )
 
+        # C11: response-side guardrails on the SERVED output.
+        served, post = guardrail_hook.post_invoke(
+            model_id,
+            forward_body,
+            served,
+            pre,
+            identity={
+                "deploymentId": production["deployment_id"],
+                "artifactDigest": reported_digest,
+            },
+        )
+        if post.refused:
+            return JSONResponse(status_code=post.http_status, content=post.envelope(model_id))
+
         shadow_binding = await run_in_threadpool(_active_binding, model_id, ("shadow",))
         shadow_block: dict[str, Any] | None = None
         if shadow_binding is not None:
@@ -527,7 +625,7 @@ async def shadow_invoke(
             if shadow_url and is_egress_allowed(shadow_url):
                 shadow_output = await _call_runtime(
                     model_id,
-                    admitted.forward_body,
+                    forward_body,
                     admitted.deadline_at,
                     disconnected,
                     url=shadow_url,
@@ -535,6 +633,14 @@ async def shadow_invoke(
                 if shadow_output is _GONE:
                     observability.record_admission(model_id, "cancelled")
                     return Response(status_code=_CLIENT_CLOSED_REQUEST)
+                if shadow_output is not None:
+                    # A leaking shadow candidate is recorded as unavailable for
+                    # the comparison, never carried in the diagnostic block.
+                    shadow_output, shadow_post = guardrail_hook.post_invoke(
+                        model_id, forward_body, shadow_output, pre
+                    )
+                    if shadow_post.refused:
+                        shadow_output = None
             shadow_block = {
                 "deploymentId": shadow_binding["deployment_id"],
                 "modelVersion": shadow_binding["model_version"],
@@ -556,6 +662,7 @@ async def shadow_invoke(
             "stage": production["stage"],
             "output": served,
             "shadow": shadow_block,
+            "guardrail": post.receipt,
         }
     finally:
         lease.release(ok=not runtime_failed)

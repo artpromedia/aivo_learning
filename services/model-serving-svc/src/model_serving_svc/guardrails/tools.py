@@ -175,11 +175,17 @@ def declared_tool_issues(body: Mapping[str, Any]) -> list[str]:
 def _call_from_object(obj: Any) -> ToolCall | None:
     if not isinstance(obj, Mapping):
         return None
-    inner = obj.get("tool_call") if isinstance(obj.get("tool_call"), Mapping) else obj
-    inner = inner.get("toolCall") if isinstance(inner.get("toolCall"), Mapping) else inner
-    function = inner.get("function") if isinstance(inner.get("function"), Mapping) else None
-    name = (function or inner).get("name", inner.get("tool"))
-    arguments = (function or inner).get("arguments", inner.get("args", inner.get("parameters")))
+    inner: Mapping[str, Any] = obj
+    nested = inner.get("tool_call")
+    if isinstance(nested, Mapping):
+        inner = nested
+    nested = inner.get("toolCall")
+    if isinstance(nested, Mapping):
+        inner = nested
+    function_raw = inner.get("function")
+    function: Mapping[str, Any] = function_raw if isinstance(function_raw, Mapping) else inner
+    name = function.get("name", inner.get("tool"))
+    arguments = function.get("arguments", inner.get("args", inner.get("parameters")))
     if name is None:
         return None
     if isinstance(arguments, str):

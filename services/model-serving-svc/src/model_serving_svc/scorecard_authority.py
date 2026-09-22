@@ -677,10 +677,22 @@ TRAFFIC_BINDING_ORDER_SQL = (
 )
 
 
-def traffic_binding_issues(row: Mapping[str, Any]) -> list[str]:
+#: Stages the C11 internal-eval lane may serve: the ceiling's own re-measure
+#: runs SYNTHETIC traffic against a shadow-capped pool through the real
+#: gateway/guardrail/runtime path; every ledger check below still applies.
+INTERNAL_EVAL_STAGES: tuple[str, ...] = ("shadow", *TRAFFIC_STAGES)
+BINDING_LANES: tuple[str, ...] = ("traffic", "internal-eval")
+
+
+def traffic_binding_issues(row: Mapping[str, Any], *, lane: str = "traffic") -> list[str]:
     """Why this active traffic binding may NOT serve — the authority's
     serve-time reading of a binding row joined to its ledger row
     (TRAFFIC_BINDING_SQL columns). Empty = serve.
+
+    ``lane`` (C11): ``traffic`` (learner traffic — canary/production only) or
+    ``internal-eval`` (synthetic evaluation — shadow admitted as well). The
+    lane changes ONLY the stage rule; the signed ceiling and every ledger
+    check are identical on both lanes.
 
     The ledger checks apply to EVERY identity kind. An approved_stock row
     earns its ledger row from the measured serving scorecard
@@ -693,7 +705,12 @@ def traffic_binding_issues(row: Mapping[str, Any]) -> list[str]:
     reviewer's cap never serves, whatever its ledger says.
     """
     issues: list[str] = []
-    if row.get("stage") not in TRAFFIC_STAGES:
+    if lane not in BINDING_LANES:
+        issues.append(f"binding-lane-unknown:{lane}")
+    if lane == "internal-eval":
+        if row.get("stage") not in INTERNAL_EVAL_STAGES:
+            issues.append("binding-not-evaluation-stage")
+    elif row.get("stage") not in TRAFFIC_STAGES:
         issues.append("binding-not-traffic-stage")
     issues.extend(serving_ceiling.stage_issues(row.get("model_id"), row.get("stage")))
     if row.get("receipt_status") != VERIFIED:

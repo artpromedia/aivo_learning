@@ -445,6 +445,7 @@ def test_real_app_refuses_a_cross_learner_request_before_the_runtime(monkeypatch
     monkeypatch.delenv("AIVO_MODEL_KILL_SWITCH", raising=False)
     row = verified_row()
     monkeypatch.setattr(invoke_module, "_lookup_traffic_binding", lambda _m: ("ok", row))
+    monkeypatch.setattr(invoke_module, "_lookup_internal_eval_binding", lambda _m: ("ok", row))
     calls = []
 
     async def fake_runtime(url, body, timeout):

@@ -302,7 +302,7 @@ def authorize_runner(
     request_id = (headers.get(wi.REQUEST_ID_HEADER, "").strip() or "")[:128]
     token = _worker_token(headers)
     if token is None:
-        principal = wi.authorize(
+        workload = wi.authorize(
             request.headers,
             ("campaign.run",),
             env=source,
@@ -312,9 +312,9 @@ def authorize_runner(
         )
         return RunnerPrincipal(
             kind="workload",
-            subject=principal.subject,
-            request_id=principal.request_id,
-            workload=principal,
+            subject=workload.subject,
+            request_id=workload.request_id,
+            workload=workload,
         )
     request_id = request_id or secrets.token_hex(16)
 

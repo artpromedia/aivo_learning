@@ -94,6 +94,16 @@ env:
   # (PROD-AUTH-DUAL-SUNSET), so an unreviewed stale value can never silently
   # extend the window.
   MODEL_SERVING_AUTH_MODE: "dual"
+  # C11 — the guardrail layer on the ONE served path (privacy/refusal,
+  # curriculum grounding, bounded structured output, tool boundary) is
+  # mandatory: config_validator refuses production boot (PROD-GUARDRAILS-OFF)
+  # unless the mode is strict and the coverage matrix is readable. The matrix
+  # is the committed ml/evals/coverage/supported-matrix.json copied into the
+  # image by docker/Dockerfile.python-service; its digest rides on every
+  # guardrail receipt. A guardrail refusal is terminal for the request —
+  # ai-svc never re-sends a refused prompt to a hosted provider.
+  MODEL_SERVING_GUARDRAILS: "strict"
+  MODEL_SERVING_COVERAGE_MATRIX: /app/ml/evals/coverage/supported-matrix.json
   # OPERATOR MUST SET (HOLD): the sunset is a real cutover decision, so no date
   # is committed here. The chart skips empty env values, so this key renders
   # NOTHING until the operator sets it (an RFC 3339 UTC instant <= 30 days out,
