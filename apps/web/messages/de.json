@@ -2621,7 +2621,8 @@
           "checking": "Deine Antwort wird geprüft…",
           "unverified": "Noch nicht geprüft: Wir konnten den Server nicht erreichen. Deine Arbeit ist noch da. Schick sie noch einmal, sobald du wieder online bist.",
           "unverifiedLabel": "Noch nicht geprüft",
-          "retrySend": "Noch einmal senden"
+          "retrySend": "Noch einmal senden",
+          "unverifiedOnline": "Noch nicht geprüft: Wir konnten es nicht synchronisieren. Deine Arbeit ist noch da. Schick sie noch einmal, wenn du so weit bist."
         }
       },
       "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",

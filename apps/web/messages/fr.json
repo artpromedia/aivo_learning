@@ -2621,7 +2621,8 @@
           "checking": "Vérification de ta réponse…",
           "unverified": "Pas encore vérifié : nous n'avons pas pu joindre le serveur. Ton travail est toujours là. Renvoie-le quand tu seras de nouveau en ligne.",
           "unverifiedLabel": "Pas encore vérifié",
-          "retrySend": "Renvoyer"
+          "retrySend": "Renvoyer",
+          "unverifiedOnline": "Pas encore vérifié : nous n'avons pas pu le synchroniser. Ton travail est toujours là. Renvoie-le quand tu veux."
         }
       },
       "sceneNeedsStage": "Cette activité se joue sur la grande Scène — ouvre-la sur un ordinateur ou un écran plus grand pour jouer cette partie.",

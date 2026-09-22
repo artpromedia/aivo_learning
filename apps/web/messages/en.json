@@ -5765,7 +5765,8 @@
           "checking": "Checking your answer…",
           "unverified": "Not checked yet: we couldn't reach the server. Your work is still here. Send it again when you're back online.",
           "unverifiedLabel": "Not checked yet",
-          "retrySend": "Send it again"
+          "retrySend": "Send it again",
+          "unverifiedOnline": "Not checked yet: we couldn't sync it. Your work is still here. Send it again when you're ready."
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",

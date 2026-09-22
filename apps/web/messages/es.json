@@ -2621,7 +2621,8 @@
           "checking": "Comprobando tu respuesta…",
           "unverified": "Aún sin comprobar: no pudimos conectar con el servidor. Tu trabajo sigue aquí. Envíalo de nuevo cuando vuelvas a tener conexión.",
           "unverifiedLabel": "Aún sin comprobar",
-          "retrySend": "Enviar de nuevo"
+          "retrySend": "Enviar de nuevo",
+          "unverifiedOnline": "Aún sin comprobar: no pudimos sincronizarlo. Tu trabajo sigue aquí. Envíalo de nuevo cuando quieras."
         }
       },
       "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte.",

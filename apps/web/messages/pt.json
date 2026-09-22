@@ -2621,7 +2621,8 @@
           "checking": "Verificando sua resposta…",
           "unverified": "Ainda não verificado: não conseguimos falar com o servidor. Seu trabalho continua aqui. Envie de novo quando estiver online outra vez.",
           "unverifiedLabel": "Ainda não verificado",
-          "retrySend": "Enviar de novo"
+          "retrySend": "Enviar de novo",
+          "unverifiedOnline": "Ainda não verificado: não conseguimos sincronizar. Seu trabalho continua aqui. Envie de novo quando quiser."
         }
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",
