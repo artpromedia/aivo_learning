@@ -129,6 +129,13 @@ let host: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  // D01 fix 6: a remembered attempt is re-presented and resent on mount, so
+  // each case starts on a clean device (no record from the previous case).
+  try {
+    window.localStorage.clear();
+  } catch {
+    /* no storage in this environment */
+  }
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -377,15 +384,20 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     const lostKey = answerCalls()[0].clientEventId;
 
     // App restart: unmount, then a brand-new hook instance resumes the same
-    // session (prepare returns "sess-1" again) on the same step.
+    // session (prepare returns "sess-1" again) on the same step. D01 fix 6:
+    // the new instance re-presents the remembered attempt and, being online,
+    // resends it ITSELF — the same key, so the server replays or commits ONE
+    // attempt (the learner's own resubmission of the same work would bind to
+    // the same key just the same).
     act(() => root.unmount());
     root = createRoot(host);
     await mount();
+    await settle();
 
-    const landed = await answer({ choiceIndex: 1 });
-    expect(landed).not.toBeNull();
     expect(answerCalls()).toHaveLength(2);
     expect(answerCalls()[1].clientEventId).toBe(lostKey); // the SAME attempt, not attempt #2
+    expect(answerCalls()[1].response).toEqual({ choiceIndex: 1 });
+    expect(view.attemptSync?.phase).toBe("committed");
     expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull(); // spent
 
     // A later attempt (verdict landed → next step) is a fresh key again.
@@ -403,13 +415,16 @@ describe("useLessonSession — C04 fix 1: the attempt key survives a client rest
     const lostKey = answerCalls()[0].clientEventId;
     expect(JSON.parse(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")!)["sess-1"].clientEventId).toBe(lostKey);
 
+    // D01 fix 6: the restarted instance resends the remembered key itself (queued before the mount).
+    api.answerLessonShellStep.mockResolvedValueOnce({ status: "error" as const, error: { code: "SVC_409", message: "idempotency_key_reused", ref: "x", details: { error: "idempotency_key_reused" } } });
     act(() => root.unmount());
     root = createRoot(host);
     await mount();
+    await settle();
 
-    api.answerLessonShellStep.mockResolvedValueOnce({ status: "error" as const, error: { code: "SVC_409", message: "idempotency_key_reused", ref: "x", details: { error: "idempotency_key_reused" } } });
-    expect(await answer({ choiceIndex: 1 })).toBeNull();
+    expect(answerCalls()).toHaveLength(2);
     expect(answerCalls()[1].clientEventId).toBe(lostKey);
+    expect(view.attemptSync?.phase).toBe("failed");
     expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull();
 
     api.answerLessonShellStep.mockImplementationOnce(serverVerdict("correct"));

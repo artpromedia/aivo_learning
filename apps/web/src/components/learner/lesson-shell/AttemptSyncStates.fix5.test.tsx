@@ -419,6 +419,10 @@ describe("fix 5 / F1 — the card is the ONE alert per failure on a plain mcq st
     expect(alerts()).toHaveLength(0);
     expect(text()).not.toContain(LEGACY_ANSWER_LINE);
     expect(distinctKeys(), "one attempt key for the whole recovery").toBe(1);
+    // Fix 6 (verify-5 F1): the recovery's focus is not dropped to the document
+    // start when the focused control leaves the DOM — it lands on the card.
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(sync());
   });
 });
 

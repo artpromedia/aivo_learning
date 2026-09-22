@@ -31,7 +31,7 @@ import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
-import { isAttemptKeyRefusal, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
+import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
   AgentOfferSheet,
@@ -276,10 +276,15 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   }, [resumedFlash, session.stepIndex]);
   // The chip renders ONLY while a session is real, no resting-state claim
   // before prepare answers, and completeError explains itself in the body.
+  // D01 §1 (fix 6, verify-5 F2): an answer attempt the server has not
+  // confirmed yet (awaiting / retryable loss / its resend on the wire) keeps
+  // the chip on the honest "Saved · syncing" treatment beside the attempt
+  // card — never a plain "Saved" next to "we couldn't sync it" (web parity).
   const chipState: LessonSessionChipState | null =
     session.status === "inStep" || session.status === "saving" || session.status === "complete"
-      ? deriveSessionChipState({ offline, status: session.status, resumedFlash })
+      ? deriveSessionChipState({ offline, status: session.status, resumedFlash, attemptUnsynced: isAttemptUnsynced(session.attemptSync) })
       : null;
+  const chipLabel = chipState === "saving" && session.status !== "saving" ? t("session.syncing") : undefined;
 
   // W2 §4.7: the ONE consolidated Support control's open state.
   const [supportOpen, setSupportOpen] = React.useState(false);
@@ -477,6 +482,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         tutor={shellTutor}
         narrow={!tablet}
         sessionState={chipState}
+        sessionLabel={chipLabel}
         onExit={exitAndSave}
       >
         {/* Capability-accurate Focus status, renders only while protected. */}

@@ -36,6 +36,17 @@ export interface PendingAttempt {
   /** canonicalAnswerInput({ stepId, response }) — the scoped input the key is bound to. */
   input: string;
   clientEventId: string;
+  /**
+   * D01 §1 (fix 6, additive): how the learner answered (`AnswerRequest.inputMode`)
+   * and the hints they had used — the request metadata that is NOT part of the
+   * key's binding (C04: only the scoped input is), kept so a fresh hook
+   * instance can re-present the attempt as "awaiting check" and resend the
+   * SAME key by itself after a tab restore / app restart. A record without
+   * them (written before this field existed) still rebinds the key on the
+   * learner's own resubmission, exactly as before.
+   */
+  inputMode?: string;
+  hintsUsed?: number;
 }
 
 /** Where the pending attempt of a session is remembered between hook instances. */
@@ -72,7 +83,11 @@ function asRecord(value: unknown, now: number): PendingAttempt | null {
   const rec = value as Partial<PendingAttemptRecord>;
   if (typeof rec.stepId !== "string" || typeof rec.input !== "string" || typeof rec.clientEventId !== "string") return null;
   if (typeof rec.savedAt !== "number" || !Number.isFinite(rec.savedAt) || now - rec.savedAt > PENDING_ATTEMPT_TTL_MS) return null;
-  return { stepId: rec.stepId, input: rec.input, clientEventId: rec.clientEventId };
+  const out: PendingAttempt = { stepId: rec.stepId, input: rec.input, clientEventId: rec.clientEventId };
+  // Optional metadata (D01 fix 6): carried only when well-formed, never invented.
+  if (typeof rec.inputMode === "string" && rec.inputMode.length > 0) out.inputMode = rec.inputMode;
+  if (typeof rec.hintsUsed === "number" && Number.isFinite(rec.hintsUsed) && rec.hintsUsed >= 0) out.hintsUsed = rec.hintsUsed;
+  return out;
 }
 
 function parseAggregate(raw: string | null): Record<string, PendingAttemptRecord> {
@@ -195,6 +210,8 @@ export function createKeyValuePendingAttemptStore(
       return enqueue<void>(async () => {
         if (attempt) {
           const rec: PendingAttemptRecord = { stepId: attempt.stepId, input: attempt.input, clientEventId: attempt.clientEventId, savedAt: now() };
+          if (attempt.inputMode !== undefined) rec.inputMode = attempt.inputMode;
+          if (attempt.hintsUsed !== undefined) rec.hintsUsed = attempt.hintsUsed;
           await kv.setItem(keyFor(sessionId), JSON.stringify(rec));
         } else {
           await kv.removeItem(keyFor(sessionId));

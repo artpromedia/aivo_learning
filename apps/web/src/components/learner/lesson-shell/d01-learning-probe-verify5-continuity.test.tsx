@@ -6,13 +6,17 @@
  * transport mocked to the C04 shapes, real device record (localStorage).
  *
  * Offline tap → "Awaiting check" → the tab is restored (a fresh hook instance
- * on the same device) → the learner taps the SAME answer again → the C04
- * device record rebinds the attempt to its original key, so the server can
- * replay/commit ONE attempt; the card ends "verified" with one distinct key.
- * (The declared limit — the new instance neither re-presents the awaiting
- * card nor auto-resends on reconnect; only the key + scoped input survive —
- * is documented in docs/design-implementation/recovery-access-states/learning.md
- * §1/§2 and is not asserted here.)
+ * on the same device) → the C04 device record (which since fix 6 also
+ * carries the input mode + hints used) re-presents the attempt as "Awaiting
+ * check" and, once the device is back online, the hook resends the SAME key
+ * by itself — the learner taps nothing; the server replays/commits ONE
+ * attempt and the card ends "verified" with one distinct key. (Fix 6 —
+ * D01-learning-fix-6.md — closed the limit this probe originally documented
+ * and did not assert: the new instance now re-presents the awaiting card and
+ * auto-resends on reconnect. The probe's second half was updated by the fix
+ * agent to the fixed behaviour, disclosed there; every finding-bearing
+ * assertion — one distinct key, verified with role=status, the original
+ * receipt id, never a second alert — is verbatim.)
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -203,7 +207,7 @@ function setOnline(next: boolean) {
 }
 
 describe("verify-5 probe — an awaiting attempt survives a remount as ONE attempt key", () => {
-  it("offline tap → awaiting → tab restore → the same tap reuses the SAME key and ends verified; one distinct key, never a second alert", async () => {
+  it("offline tap → awaiting → tab restore → still 'Awaiting check' → back online the hook resends the SAME key itself and ends verified; one distinct key, never a second alert", async () => {
     api.answerLessonShellStep.mockResolvedValueOnce(NETWORK);
     await mountMcq();
     await act(async () => {
@@ -225,24 +229,27 @@ describe("verify-5 probe — an awaiting attempt survives a remount as ONE attem
       root.unmount();
     });
     root = createRoot(host);
+    // Fix 6: the verdict the resend will land is queued BEFORE the restore —
+    // the hook itself resends once the device is back online.
+    api.answerLessonShellStep.mockImplementationOnce(async (_s: string, input: AnswerInput) => correctVerdict(input.clientEventId));
     await mountMcq();
+    // Still offline after the restore: the attempt is re-presented as awaiting
+    // (nothing claimed, nothing announced, nothing sent) and the work is on stage.
+    expect(sync()?.dataset.attemptSync, "fix 6: the remembered attempt is re-presented as awaiting").toBe("awaiting");
+    expect(sync()?.getAttribute("role")).toBe("status");
+    expect(text()).toContain(M.awaitingBody);
+    expect(answerCalls()).toHaveLength(1);
+    expect(choiceButton(CORRECT_CHOICE)).toBeTruthy();
+    expect(alerts()).toHaveLength(0);
+    expect(text()).not.toContain(M.verifiedLabel);
+
+    // Back online → the hook resends the SAME attempt key by itself (no tap) → one attempt, verified.
     await act(async () => {
       setOnline(true);
     });
     await settle();
     await settle();
-    // The child's work is still on stage; nothing was claimed and nothing announced.
-    expect(choiceButton(CORRECT_CHOICE)).toBeTruthy();
-    expect(alerts()).toHaveLength(0);
-    expect(text()).not.toContain(M.verifiedLabel);
-
-    // The same answer again → the SAME attempt key (C04 rebind) → one attempt, verified.
-    api.answerLessonShellStep.mockImplementationOnce(async (_s: string, input: AnswerInput) => correctVerdict(input.clientEventId));
-    await act(async () => {
-      choiceButton(CORRECT_CHOICE)!.click();
-    });
-    await settle();
-    await settle();
+    expect(answerCalls(), "the reconnect resend, not a re-tap").toHaveLength(2);
     expect(answerCalls().at(-1)!.clientEventId).toBe(firstKey);
     expect(distinctKeys()).toBe(1);
     expect(sync()?.dataset.attemptSync).toBe("verified");

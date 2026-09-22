@@ -201,3 +201,33 @@ describe("never-throwing wrappers", () => {
     await expect(readPendingAttemptSafely(sync, "sess-1")).resolves.toBeNull();
   });
 });
+
+describe("request metadata on the record (D01 fix 6, additive)", () => {
+  const withMeta = (n: number): PendingAttempt => ({ ...attempt(n), inputMode: "voice", hintsUsed: 2 });
+
+  it("round-trips inputMode + hintsUsed through the aggregate (web) layout and reads a record without them as before", () => {
+    const now = 1_000_000;
+    const w = writePendingAttemptToAggregate(null, "sess-1", withMeta(1), now);
+    expect(readPendingAttemptFromAggregate(w.raw, "sess-1", now)).toEqual(withMeta(1));
+    // A record written before the fields existed (or with malformed ones) still rebinds the key.
+    const legacy = JSON.stringify({ "sess-1": { ...attempt(1), savedAt: now } });
+    expect(readPendingAttemptFromAggregate(legacy, "sess-1", now)).toEqual(attempt(1));
+    const malformed = JSON.stringify({ "sess-1": { ...attempt(1), inputMode: 7, hintsUsed: "two", savedAt: now } });
+    expect(readPendingAttemptFromAggregate(malformed, "sess-1", now)).toEqual(attempt(1));
+    expect(readPendingAttemptFromAggregate(malformed, "sess-1", now)).not.toHaveProperty("inputMode");
+  });
+
+  it("round-trips inputMode + hintsUsed through the per-session key-value (native) layout, still far under SecureStore's cap", async () => {
+    const kv = asyncKv();
+    const store = createKeyValuePendingAttemptStore(kv);
+    await store.write("sess-1", withMeta(1));
+    expect(kv.map.get(`${PENDING_ATTEMPT_STORAGE_KEY}.sess-1`)!.length).toBeLessThan(512);
+    expect(await createKeyValuePendingAttemptStore(kv).read("sess-1")).toEqual(withMeta(1));
+    // Without the metadata the record carries none (never invented).
+    await store.write("sess-1", attempt(1));
+    const rec = await store.read("sess-1");
+    expect(rec).toEqual(attempt(1));
+    expect(rec).not.toHaveProperty("inputMode");
+    expect(rec).not.toHaveProperty("hintsUsed");
+  });
+});

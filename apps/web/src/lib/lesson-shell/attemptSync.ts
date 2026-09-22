@@ -349,6 +349,31 @@ export function attemptSyncPresentation(
 }
 
 /**
+ * Whether the current attempt is still UNSYNCED — sent but not yet committed
+ * by the server, with a same-key resend still to come: awaiting the network,
+ * a retryable loss the learner (or the reconnect) will resend, or that resend
+ * itself on the wire (`pending` with `retries > 0`). The shell's header
+ * session chip folds this into its honest "Saved · syncing" treatment
+ * (D01 fix 6): "✓ Saved" alone is never shown beside an answer the server
+ * has not confirmed. A key refusal and a definitive refusal read false — the
+ * card's own alert carries them, and nothing is "syncing" any more; a first
+ * send (`retries === 0`) reads false too — a click is never a claim either way.
+ */
+export function isAttemptUnsynced(state: AttemptSyncState | null): boolean {
+  if (!state) return false;
+  switch (state.phase) {
+    case "awaiting":
+      return true;
+    case "failed":
+      return state.retryable && !isAttemptKeyRefusal(state.code);
+    case "pending":
+      return state.retries > 0;
+    default:
+      return false;
+  }
+}
+
+/**
  * The operator diagnostic (support / platform admin ONLY — the caller gates
  * it on the viewer's role; a learner or family surface never calls this).
  * Identifiers only: no learner data, no provider or model internals.

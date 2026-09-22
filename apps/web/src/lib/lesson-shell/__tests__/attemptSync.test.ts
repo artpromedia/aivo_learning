@@ -14,6 +14,7 @@ import {
   attemptSyncPresentation,
   canSeeInfrastructureDiagnostics,
   isAttemptKeyRefusal,
+  isAttemptUnsynced,
 } from "../attemptSync";
 
 const ATTEMPT = { attemptKey: "k-1", stepId: "n5", retries: 0 };
@@ -165,5 +166,29 @@ describe("operator diagnostic", () => {
     expect(canSeeInfrastructureDiagnostics({ rawRole: "SUPPORT" })).toBe(true);
     expect(canSeeInfrastructureDiagnostics({ role: "platform_admin" })).toBe(true);
     expect(canSeeInfrastructureDiagnostics({ role: "learner", impersonatorRole: "platform_admin" })).toBe(true);
+  });
+});
+
+describe("isAttemptUnsynced (fix 6 — the header chip's honest 'Saved · syncing' fold)", () => {
+  it("is true only while a same-key resend is still to come: awaiting, a retryable loss, or that resend on the wire", () => {
+    expect(isAttemptUnsynced(null)).toBe(false);
+    expect(isAttemptUnsynced({ phase: "awaiting", ...ATTEMPT, savedOnDevice: true, code: "NETWORK" })).toBe(true);
+    expect(isAttemptUnsynced({ phase: "awaiting", ...ATTEMPT, savedOnDevice: false, code: null })).toBe(true);
+    expect(isAttemptUnsynced({ phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "NETWORK", retryable: true })).toBe(true);
+    expect(isAttemptUnsynced({ phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "answer_not_saved", retryable: true })).toBe(true);
+    // The resend of a lost attempt is on the wire: still unsynced (never "✓ Saved" in between).
+    expect(isAttemptUnsynced({ phase: "pending", ...ATTEMPT, retries: 1 })).toBe(true);
+  });
+
+  it("is false for a first send, a key refusal, a definitive refusal and a committed receipt", () => {
+    // A click is never a claim either way: the chip does not flip on a first send.
+    expect(isAttemptUnsynced({ phase: "pending", ...ATTEMPT, retries: 0 })).toBe(false);
+    // The card's own alert carries a refusal; nothing is "syncing" any more.
+    expect(isAttemptUnsynced({ phase: "failed", ...ATTEMPT, savedOnDevice: false, code: "idempotency_key_reused", retryable: true })).toBe(false);
+    expect(isAttemptUnsynced({ phase: "failed", ...ATTEMPT, savedOnDevice: false, code: "attempt_key_collision", retryable: false })).toBe(false);
+    expect(isAttemptUnsynced({ phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "session_not_found", retryable: false })).toBe(false);
+    expect(
+      isAttemptUnsynced({ phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: false, credited: true, guided: false, advance: true }),
+    ).toBe(false);
   });
 });

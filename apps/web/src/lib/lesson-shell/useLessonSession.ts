@@ -16,6 +16,7 @@ import {
   AGENT_ACTION_STATUS_KEYS,
   ANSWER_KEY_COLLISION,
   ANSWER_KEY_REUSED,
+  answerRequestSchema,
   applySwitchModality,
   canonicalAnswerInput,
   isClientShellEventType,
@@ -518,6 +519,36 @@ function isAttemptKeyReused(error: { code?: string; message?: string; details?: 
 // blocked storage degrades to the in-memory key, never throws. Cleared the
 // moment a verdict lands.
 const DEFAULT_PENDING_ATTEMPT_STORE: PendingAttemptStore = createLocalStoragePendingAttemptStore();
+
+/**
+ * D01 §1 (fix 6): the exact send a remembered device record describes —
+ * the response parsed back out of the canonical scoped input the key is
+ * bound to (C04), the input mode validated against the wire schema, and the
+ * hints used — or null when the record predates the metadata or is
+ * malformed (then the key is left to C04's rebind on the learner's own
+ * resubmission, as before). Nothing is invented: a record that cannot say
+ * how the learner answered is not resent on their behalf.
+ */
+function pendingAttemptAnswerArgs(
+  record: PendingAttempt,
+): { response: Record<string, unknown>; inputMode: AnswerRequest["inputMode"]; opts?: { hintsUsed?: number } } | null {
+  if (typeof record.inputMode !== "string") return null;
+  const mode = answerRequestSchema.shape.inputMode.safeParse(record.inputMode);
+  if (!mode.success) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(record.input);
+  } catch {
+    return null;
+  }
+  const response = parsed && typeof parsed === "object" ? (parsed as { response?: unknown }).response : undefined;
+  if (!response || typeof response !== "object" || Array.isArray(response)) return null;
+  return {
+    response: response as Record<string, unknown>,
+    inputMode: mode.data,
+    ...(record.hintsUsed !== undefined ? { opts: { hintsUsed: record.hintsUsed } } : {}),
+  };
+}
 
 function eid(): string {
   try {
@@ -1043,6 +1074,10 @@ export function useLessonSession(options: {
   const [attemptSync, setAttemptSync] = React.useState<AttemptSyncState | null>(null);
   const attemptSyncRef = React.useRef<AttemptSyncState | null>(null);
   attemptSyncRef.current = attemptSync;
+  /** D01 §1 (fix 6): bumped when a remembered attempt is re-presented as
+   *  awaiting on prepare/resume, so the reconnect effect below re-evaluates
+   *  its resend rule without a connectivity flip (the hook mounted online). */
+  const [attemptResendTick, setAttemptResendTick] = React.useState(0);
   /** D01 §1: the last landed verdict of the current step, keyed by its attempt key. */
   const [lastAnswer, setLastAnswer] = React.useState<{ attemptKey: string; verdict: AnswerResponse } | null>(null);
   /** Render-assigned mirror of `online` for the async answer path. */
@@ -1067,6 +1102,11 @@ export function useLessonSession(options: {
    *  walked away from its work in the meantime and must not re-arm the
    *  reconnect with it. */
   const discardGenRef = React.useRef(0);
+  /** D01 §1 (fix 6): bumped by every send, advance and re-prepare, so the
+   *  asynchronous device-record read on prepare/resume can tell that the
+   *  attempt it remembered has been overtaken by live work in the meantime
+   *  (render-assigned refs are stale until React commits; this one is not). */
+  const attemptEpochRef = React.useRef(0);
   const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
   const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
@@ -1443,6 +1483,7 @@ export function useLessonSession(options: {
     setLastAnswer(null);
     lastAnswerArgsRef.current = null;
     discardedKeyRef.current = null;
+    attemptEpochRef.current += 1;
     // Phase 9: a re-prepare supersedes any live agent session from the
     // previous run, close it best-effort (never blocks the new prepare).
     closeAgentIfOpen("superseded");
@@ -1544,6 +1585,40 @@ export function useLessonSession(options: {
         setExplainerView("hidden");
       }
       setStatus("inStep");
+
+      // ---- D01 §1 (fix 6): an attempt this device remembered ------------
+      // The C04 record outlives the hook instance (tab restore, app
+      // restart). When it names the step now on stage and carries the
+      // request metadata, the attempt is re-presented as "awaiting check"
+      // (nothing claimed — the verdict never landed here) with the exact
+      // send re-armed, so the reconnect effect resends the SAME key by
+      // itself: a verdict that did land replays as "already saved", one
+      // that never did commits exactly once. A record for another step, or
+      // one without the metadata, is left to C04's rebind on the learner's
+      // own resubmission, exactly as before. Read asynchronously (SecureStore
+      // on native); a live attempt started meanwhile always wins.
+      const rememberedSessionId = data.sessionId;
+      const rememberedStepId = data.lesson?.steps[data.stepIndex ?? 0]?.id;
+      const rememberedEpoch = attemptEpochRef.current;
+      if (rememberedSessionId && rememberedStepId) {
+        void readPendingAttemptSafely(pendingStoreRef.current, rememberedSessionId).then((record) => {
+          if (cancelled || !record || record.stepId !== rememberedStepId) return;
+          if (busyRef.current || attemptEpochRef.current !== rememberedEpoch) return;
+          const args = pendingAttemptAnswerArgs(record);
+          if (!args) return;
+          pendingAttemptRef.current = record;
+          lastAnswerArgsRef.current = args;
+          setAttemptSync({
+            phase: "awaiting",
+            attemptKey: record.clientEventId,
+            stepId: record.stepId,
+            retries: 0,
+            savedOnDevice: true,
+            code: null,
+          });
+          setAttemptResendTick((n) => n + 1);
+        });
+      }
 
       // ---- Agentic session open (Phase 9) --------------------------------
       // The server-returned `agentic` block is the ONLY enable signal, no
@@ -1731,6 +1806,7 @@ export function useLessonSession(options: {
     lastVerdictRef.current = null;
     // C04: an attempt belongs to the step it was made on.
     pendingAttemptRef.current = null;
+    attemptEpochRef.current += 1;
     if (sessionId) void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
     // D01 §1: so does its sync state and the arguments a retry would resend.
     setAttemptSync(null);
@@ -1761,6 +1837,8 @@ export function useLessonSession(options: {
       // is detected before the state turns `pending`.
       const discardGen = discardGenRef.current;
       try {
+        // Fix 6: a live send overtakes any remembered attempt still being read.
+        attemptEpochRef.current += 1;
         // One attempt key for the whole verdict: the answer request carries
         // it, the server commits the verdict receipt under `<key>:verdict`
         // and returns that receipt, and the agent observation below cites
@@ -1779,7 +1857,16 @@ export function useLessonSession(options: {
           pendingAttempt && pendingAttempt.stepId === step.id && pendingAttempt.input === input
             ? pendingAttempt.clientEventId
             : eid();
-        pendingAttemptRef.current = { stepId: step.id, input, clientEventId };
+        // D01 §1 (fix 6): the request metadata rides on the record (not on
+        // the key's binding) so a fresh instance can resend the SAME attempt
+        // by itself after a tab restore / app restart.
+        pendingAttemptRef.current = {
+          stepId: step.id,
+          input,
+          clientEventId,
+          inputMode,
+          hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
+        };
         // Remembered BEFORE the request leaves: the lost-response window
         // opens the moment it is sent, and a restart inside it must find it.
         await writePendingAttemptSafely(pendingStoreRef.current, sessionId, pendingAttemptRef.current);
@@ -1989,6 +2076,9 @@ export function useLessonSession(options: {
   // the learner's own tap; a server refusal is never auto-resent.
   const retryAnswerRef = React.useRef(retryAnswer);
   retryAnswerRef.current = retryAnswer;
+  // Fix 6: the same rule also runs when a remembered attempt was re-presented
+  // as awaiting on prepare/resume (`attemptResendTick`) — the hook may have
+  // mounted online, so no flip would otherwise keep the card's promise.
   React.useEffect(() => {
     if (!online) return;
     const sync = attemptSyncRef.current;
@@ -1997,7 +2087,7 @@ export function useLessonSession(options: {
       (sync?.phase === "failed" && sync.retryable && !isAttemptKeyRefusal(sync.code));
     if (!resendable) return;
     void retryAnswerRef.current();
-  }, [online]);
+  }, [online, attemptResendTick]);
 
   const next = React.useCallback(() => {
     const pending = pendingAdvanceRef.current;

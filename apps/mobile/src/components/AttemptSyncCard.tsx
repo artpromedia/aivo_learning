@@ -46,20 +46,45 @@ export function AttemptSyncCard({
   const t = useTranslations("learner.lesson.attemptSync");
   const retryRef = React.useRef<View | null>(null);
   const leaveRef = React.useRef<View | null>(null);
+  const cardRef = React.useRef<View | null>(null);
+  /** Fix 6: a recovery control of this attempt held the reader's focus and
+   *  the attempt has not resolved since (kept across the `pending` gap). */
+  const recoveringRef = React.useRef(false);
   const presentation = attemptSyncPresentation(state, { sceneOwnsFailure, offline });
   const tone = presentation?.tone ?? null;
   const attemptKey = state?.attemptKey ?? null;
   const retries = state?.retries ?? 0;
+  const phase = state?.phase ?? null;
 
   // Focus lands on the recovery control once per failure (the native
   // counterpart of the web's focus management): "Try again" for a
-  // recoverable loss, the exit for a definitive refusal.
+  // recoverable loss, the exit for a definitive refusal. Fix 6 (verify-5
+  // F1): when that control then unmounts because the recovery moved on —
+  // the resend landed, or the device went offline — the reader's focus
+  // moves onto the card itself instead of being dropped; a passive flow
+  // (an offline tap confirmed on reconnect) moves nothing.
   React.useEffect(() => {
-    const target = tone === "failed" ? retryRef.current : tone === "unavailable" ? leaveRef.current : null;
+    const recovery = tone === "failed" ? retryRef.current : tone === "unavailable" ? leaveRef.current : null;
+    let target: View | null = recovery;
+    if (tone === "failed" || tone === "unavailable") {
+      recoveringRef.current = true;
+    } else if (!phase) {
+      // Nothing in play (advance / "change my answer"): no recovery to conclude.
+      recoveringRef.current = false;
+      return;
+    } else if (tone === null || !recoveringRef.current) {
+      return; // pending or scene-owned, or a passive flow: keep waiting / move nothing.
+    } else {
+      // A status tone after a recovery: "Awaiting check" keeps it open, a
+      // landed receipt concludes it; either way the card takes the focus
+      // the unmounted control held.
+      if (tone !== "awaiting") recoveringRef.current = false;
+      target = cardRef.current;
+    }
     if (!target) return;
     const tag = findNodeHandle(target);
     if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
-  }, [tone, attemptKey, retries]);
+  }, [tone, attemptKey, retries, phase]);
 
   if (!presentation || !state) return null;
   const palette = TONES[presentation.tone];
@@ -68,6 +93,7 @@ export function AttemptSyncCard({
 
   return (
     <View
+      ref={cardRef}
       style={[s.card, { backgroundColor: palette.cardBg, borderColor: palette.border }]}
       accessibilityRole={presentation.role === "alert" ? "alert" : undefined}
       accessibilityLiveRegion={presentation.role === "alert" ? "assertive" : "polite"}

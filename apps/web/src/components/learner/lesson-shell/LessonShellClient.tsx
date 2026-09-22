@@ -38,7 +38,7 @@ import { Loading } from "@/components/states/Loading";
 import { AgentSayBubble, AgentStatusLine } from "./AgentStatusLine";
 import { BreakOfferDialog } from "./BreakOfferDialog";
 import { AttemptSyncDiagnostic, AttemptSyncStatus } from "./AttemptSyncStatus";
-import { isAttemptKeyRefusal, type SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
+import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
 import { EndEarlyDialog } from "./EndEarlyDialog";
@@ -209,6 +209,13 @@ export function LessonShellClient({
   // EMPTY durable outbox; queued work while online renders the honest
   // "Saved · syncing" treatment (SessionChip's amber "saving" triplet with
   // its own label) and never blocks the learner or fakes "synced".
+  // D01 §1 (fix 6, verify-5 F2): an answer attempt the server has not
+  // confirmed yet — awaiting the network, a retryable loss, or its resend on
+  // the wire — is unsynced work too, so the chip reads "Saved · syncing"
+  // beside the attempt card rather than a plain "✓ Saved" (the durable
+  // event log IS saved; the attempt is not synced). A refusal is not
+  // "syncing": the card's own alert carries it.
+  const attemptUnsynced = isAttemptUnsynced(view.attemptSync);
   const sessionState: SessionChipState = !view.online
     ? "offline"
     : view.status === "saving"
@@ -217,7 +224,7 @@ export function LessonShellClient({
         ? "complete"
         : resumedFlash
           ? "resumed"
-          : view.syncState === "syncing"
+          : view.syncState === "syncing" || attemptUnsynced
             ? "saving"
             : "saved";
   const sessionChipLabel =

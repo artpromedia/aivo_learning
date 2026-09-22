@@ -99,33 +99,71 @@ export function AttemptSyncStatus({
   const t = useTranslations("learner.lesson.attemptSync");
   const retryRef = React.useRef<HTMLButtonElement | null>(null);
   const leaveRef = React.useRef<HTMLButtonElement | null>(null);
+  const cardRef = React.useRef<HTMLDivElement | null>(null);
+  /** Fix 6: a recovery control of this attempt held focus (failed /
+   *  unavailable rendered), and the attempt has not resolved since —
+   *  remembered across the `pending` gap of a resend, when the card
+   *  renders nothing and the focused button leaves the DOM. */
+  const recoveringRef = React.useRef(false);
   const presentation = attemptSyncPresentation(state, { sceneOwnsFailure, offline: !online });
   const tone = presentation?.tone ?? null;
   const attemptKey = state?.attemptKey ?? null;
   const retries = state?.retries ?? 0;
+  const phase = state?.phase ?? null;
 
   // Focus lands on the recovery control once per failure (the alert is
   // announced by its role; the focus makes the recovery path the next
   // keystroke): "Try again" for a recoverable loss, the exit for a
-  // definitive refusal.
+  // definitive refusal. Fix 6 (verify-5 F1): when that control then leaves
+  // the DOM because the recovery moved on — the resend landed ("Saved" /
+  // "Verified"), or the device went offline ("Awaiting check") — keyboard
+  // and switch focus must not fall to the document start: it moves onto
+  // the card itself (focusable, not in the Tab order), from which Tab
+  // reaches "Next". Only when focus really was dropped (`document.body`):
+  // a learner who tabbed elsewhere meanwhile is never pulled back, and a
+  // passive flow (an offline tap confirmed on reconnect) moves nothing.
   React.useEffect(() => {
-    if (tone === "failed") retryRef.current?.focus();
-    else if (tone === "unavailable") leaveRef.current?.focus();
-  }, [tone, attemptKey, retries]);
+    if (tone === "failed") {
+      recoveringRef.current = true;
+      retryRef.current?.focus();
+      return;
+    }
+    if (tone === "unavailable") {
+      recoveringRef.current = true;
+      leaveRef.current?.focus();
+      return;
+    }
+    if (!phase) {
+      // Nothing in play (advance / "change my answer"): no recovery to conclude.
+      recoveringRef.current = false;
+      return;
+    }
+    if (tone === null) return; // pending, or a scene-owned state: keep waiting.
+    if (!recoveringRef.current) return;
+    // A status tone after a recovery: "Awaiting check" keeps the recovery
+    // open (the reconnect will resend), "Saved" / "Verified" concludes it.
+    if (tone !== "awaiting") recoveringRef.current = false;
+    const active = typeof document === "undefined" ? null : document.activeElement;
+    if (!active || active === document.body) cardRef.current?.focus({ preventScroll: true });
+  }, [tone, attemptKey, retries, phase]);
 
   if (!presentation || !state) return null;
   const style = TONE_STYLE[presentation.tone];
 
   return (
     <div
+      ref={cardRef}
       role={presentation.role}
       aria-live={presentation.role === "status" ? "polite" : undefined}
+      // Focusable by script only (fix 6: focus continuity after a recovery);
+      // never a Tab stop of its own.
+      tabIndex={-1}
       data-testid="attempt-sync"
       data-attempt-sync={presentation.tone}
       data-attempt-key={state.attemptKey}
       data-receipt-id={state.phase === "committed" ? state.receiptId : undefined}
       data-replayed={state.phase === "committed" && state.replayed ? "true" : undefined}
-      className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[18px] px-4 py-3.5", className)}
+      className={cn("flex flex-wrap items-start gap-x-3 gap-y-2 rounded-[18px] px-4 py-3.5", FOCUS_RING, className)}
       style={style.card}
     >
       <div className="flex min-w-0 flex-1 basis-[220px] flex-col gap-1.5">
