@@ -8,6 +8,9 @@
  * vocabulary stays append-only and untouched.
  */
 import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   CLIENT_SHELL_EVENT_TYPES,
   RUNTIME_OWNED_SHELL_EVENT_TYPES,
@@ -16,38 +19,66 @@ import {
   isClientShellEventType,
   isRuntimeOwnedShellEventType,
   shellEventRequestSchema,
-  type ClientShellEventType,
 } from "../src/index.js";
 
 const RECEIPT_CLASS = ["response_submitted", "answer_correct", "answer_incorrect", "scaffold_applied", "difficulty_adjusted", "stage_started"] as const;
 const LIFECYCLE = ["lesson_started", "lesson_completed", "lesson_abandoned", "lesson_paused", "lesson_resumed"] as const;
-/** Every event type the shipped web hook / mobile stage post through `/event`. */
-const SHIPPED_CLIENT_EVENTS = [
-  "hint_requested",
-  "another_way_requested",
-  "read_aloud_requested",
-  "explain_again_requested",
-  "chat_message",
-  "voice_fallback_used",
-  "break_started",
-  "break_ended",
-  "stage_drag_start",
-  "stage_drop",
-  "stage_tap_count",
-  "stage_ink_strokes",
-  "stage_answer_submit",
-  "stage_idle",
-  "stage_help_request",
-  "why_lesson_opened",
-  "why_lesson_closed",
-  "curriculum_degraded_rendered",
-  "support_opened",
-  "support_used",
-  "response_method_changed",
-  "emergency_assist_used",
-  "regulation_tool_used",
-  "regulation_returned",
-] as const;
+
+/**
+ * Every shell event type the SHIPPED clients post through `/event`, derived
+ * from the real emit sites rather than a hand-written list (verify-4 F1: a
+ * list omitted the three `scaffold_applied` emits the band ladder and the
+ * stage scene posted on every auto hint). Client code = the shared hook and
+ * its transport (`apps/web/src/lib`), the web learner components
+ * (`apps/web/src/components`) and the mobile app (`apps/mobile/src`) — the
+ * web-local server (`apps/web/src/server`, `app/api`) writes runtime-owned
+ * rows by design and is out of scope. Both sinks are scanned: the direct
+ * `eventType: "…"` posts and the learner-event stream (`emit("…")`,
+ * `emitEvent("…")`, `onLearnerEvent…("…")`) the hook forwards to `/event`.
+ * Only literals in the STORED vocabulary count (other `eventType:` literals
+ * belong to other channels, e.g. explainer or beat events).
+ */
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const CLIENT_ROOTS = ["apps/web/src/lib", "apps/web/src/components", "apps/mobile/src"] as const;
+const SKIP_DIRS = new Set(["__tests__", "node_modules", "dist", ".next"]);
+const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/;
+const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
+const SHELL_EVENT_LITERAL = /(?:\beventType:\s*|\b(?:emit|emitEvent|onLearnerEvent(?:Ref\.current)?)\??\.?\(\s*)["'`]([a-z_]+)["'`]/g;
+const STORED: ReadonlySet<string> = new Set(SHELL_EVENT_TYPES);
+
+function walk(dir: string, out: string[]): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) walk(full, out);
+    } else if (SOURCE_FILE.test(entry.name) && !TEST_FILE.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+/** shell event type → the `file:line` sites that post it. */
+function shippedShellEventSites(): Map<string, string[]> {
+  const sites = new Map<string, string[]>();
+  for (const root of CLIENT_ROOTS) {
+    const dir = path.join(REPO_ROOT, root);
+    if (!fs.existsSync(dir)) throw new Error(`client root missing: ${dir} (the scan must see every shipped emit site)`);
+    for (const file of walk(dir, [])) {
+      const lines = fs.readFileSync(file, "utf8").split("\n");
+      lines.forEach((line, i) => {
+        for (const match of line.matchAll(SHELL_EVENT_LITERAL)) {
+          const type = match[1]!;
+          if (!STORED.has(type)) continue;
+          const list = sites.get(type) ?? [];
+          list.push(`${path.relative(REPO_ROOT, file)}:${i + 1}`);
+          sites.set(type, list);
+        }
+      });
+    }
+  }
+  return sites;
+}
 
 describe("C04 fix 4: client vs runtime-owned shell event vocabularies", () => {
   it("partitions SHELL_EVENT_TYPES exactly, in stored order, without touching the stored vocabulary", () => {
@@ -83,15 +114,31 @@ describe("C04 fix 4: client vs runtime-owned shell event vocabularies", () => {
     }
   });
 
-  it("accepts every client-postable type, including everything the shipped clients post", () => {
+  it("accepts every client-postable type on the wire", () => {
     for (const eventType of CLIENT_SHELL_EVENT_TYPES) {
       const parsed = shellEventRequestSchema.safeParse({ eventType, clientEventId: "k-1" });
       expect(parsed.success, eventType).toBe(true);
       if (parsed.success) expect(parsed.data.eventType).toBe(eventType);
     }
-    for (const eventType of SHIPPED_CLIENT_EVENTS) {
-      const t: ClientShellEventType = eventType;
-      expect(isClientShellEventType(t), eventType).toBe(true);
+  });
+
+  it("every shell event type the SHIPPED web/mobile clients post (derived from the real emit sites) is client vocabulary the wire accepts", () => {
+    const sites = shippedShellEventSites();
+    const shipped = [...sites.keys()].sort();
+
+    // The scan must be looking at the real clients: the hook's own posts, the
+    // learner-event stream of the web stage AND of the mobile stage, and a
+    // mobile screen's direct post.
+    expect(shipped).toEqual(expect.arrayContaining(["hint_requested", "stage_help_request", "stage_answer_submit", "emergency_assist_used"]));
+    expect(sites.get("stage_help_request")?.some((s) => s.startsWith("apps/web/src/components/")), "web stage emits").toBe(true);
+    expect(sites.get("stage_help_request")?.some((s) => s.startsWith("apps/mobile/src/")), "mobile stage emits").toBe(true);
+    expect(sites.get("hint_requested")?.some((s) => s.startsWith("apps/web/src/lib/lesson-shell/")), "hook posts").toBe(true);
+
+    const refused = shipped.filter((t) => !isClientShellEventType(t)).map((t) => `${t} ← ${sites.get(t)!.join(", ")}`);
+    expect(refused, "shipped emits of a runtime-owned type: the /event routes of BOTH runtimes answer 400 invalid_event for these").toEqual([]);
+    for (const eventType of shipped) {
+      const parsed = shellEventRequestSchema.safeParse({ eventType, clientEventId: "k-1", payload: { rung: 0, auto: true } });
+      expect(parsed.success, `${eventType} ← ${sites.get(eventType)!.join(", ")}`).toBe(true);
     }
   });
 

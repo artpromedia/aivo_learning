@@ -16,10 +16,12 @@ import { formatDateTime } from "@/lib/time";
 import {
   BLOCK_COPY,
   ROW_ACCESS_KEY,
+  blockBodyKey,
   blockReasonForAccess,
   blockReasonForRefusal,
   historyCutoff,
   historyWithheld,
+  historyWithheldBodyKey,
   readPathAccess,
   readPathDisagrees,
   type ThreadAccessLike,
@@ -229,6 +231,11 @@ function Thread({
   // server-side, so the sources can only agree once both say not-current).
   const refusedAccess = refusal?.kind === "blocked" ? refusal.access : null;
   const withheld = historyWithheld(readPath) || historyWithheld(refusedAccess);
+  // The withheld note's words (an end, a pause, a waiting invitation — a
+  // pause is never called an end; verifier round-9 F1) are picked from
+  // `blockedReason`, the SAME reason the access banner and the closed
+  // input's hint render, so a screen reader is never told an end and a pause
+  // for one seat in one screen (verifier round-10 F1).
   const cutoff = historyCutoff(readPath) ?? historyCutoff(refusedAccess);
   // The mismatch pin the words in the box are under, whichever refusal holds
   // it: a further Send posts with `composedForId`. The mismatch BANNER is the
@@ -417,7 +424,10 @@ function Thread({
     ? {
         tone: BLOCK_COPY[blockedReason].tone,
         title: ts(`${BLOCK_COPY[blockedReason].key}Title`),
-        body: ts(`${BLOCK_COPY[blockedReason].key}Body`),
+        // While the history is WITHHELD the body (and the closed input's
+        // `accessibilityHint` built from it) promises nothing about reading
+        // it; the withheld note owns that fact (verifier round-9 F1).
+        body: ts(blockBodyKey(blockedReason, withheld)),
         id: blockedReason,
       }
     : null;
@@ -455,7 +465,7 @@ function Thread({
               // service returned no history — an explained state, not "no messages".
               <View style={s.note} accessibilityRole="summary" accessibilityLiveRegion="polite" testID="messages-history-withheld">
                 <Text style={s.noteTitle}>{ts("historyWithheldTitle")}</Text>
-                <Text style={s.noteBody}>{ts("historyWithheldBody")}</Text>
+                <Text style={s.noteBody}>{ts(historyWithheldBodyKey(blockedReason))}</Text>
               </View>
             ) : null}
             {/* While the deciding statement WITHHOLDS the history, nothing is
@@ -481,7 +491,8 @@ function Thread({
         // the `access` it stated (cutoff, closed composer) is kept, not dropped.
         <View accessible accessibilityRole="summary" accessibilityLiveRegion="polite" style={[s.banner, s.bannerWarn]} testID="messages-history-stale">
           <Text style={[s.bannerTitle, s.bannerInkWarn]}>◷ {ts("staleTitle")}</Text>
-          <Text style={[s.bannerBody, s.bannerInkWarn]}>{ts("staleBody")}</Text>
+          {/* "…before replying" only while replying is possible (verifier round-9 F2). */}
+          <Text style={[s.bannerBody, s.bannerInkWarn]}>{blocked ? ts("staleBodyClosed") : ts("staleBody")}</Text>
           <Pressable onPress={r.reload} accessibilityRole="button" style={s.bannerAction}>
             <Text style={s.bannerActionText}>{ts("refresh")}</Text>
           </Pressable>

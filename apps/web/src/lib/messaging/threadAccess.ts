@@ -47,7 +47,8 @@ export type ThreadBlockReason = "revoked" | "expired" | "paused" | "pending" | "
 /**
  * Which reviewed copy explains a closed composer for each reason, on every
  * surface (parent inbox, role inboxes, the Expo screen). The key prefix
- * selects `parent.messages.states.<key>Title` / `<key>Body`; the tone decides
+ * selects `parent.messages.states.<key>Title` / `<key>Body` (or
+ * `<key>BodyWithheld` — see `blockBodyKey`); the tone decides
  * the banner's role: an END of access (a person's decision, a date, or a seat
  * with no messaging action) is an alert (`danger`), a PAUSE or a waiting
  * invitation is a status (`warn`) — what is shown is real, the ability is
@@ -60,6 +61,48 @@ export const BLOCK_COPY: Record<ThreadBlockReason, { key: string; tone: "danger"
   paused: { key: "paused", tone: "warn" },
   pending: { key: "pending", tone: "warn" },
 };
+
+/**
+ * The body key (`parent.messages.states.<key>`) of the access banner that
+ * explains a closed composer. The bounded case (`<reason>Body`) says what the
+ * screen does — the history up to the cutoff is readable, new messages
+ * cannot be sent. While the deciding statement WITHHOLDS the history
+ * (`historyWithheld`), nothing is on screen to read, so the banner must not
+ * promise it: `<reason>BodyWithheld` states the closed composer and its
+ * reason only, and the withheld note beneath it owns the history fact
+ * (verifier round-9 F1). The Expo screen builds the closed input's
+ * `accessibilityHint` from the same body, so a screen reader is told the
+ * same truth.
+ */
+export function blockBodyKey(reason: ThreadBlockReason, withheld: boolean): string {
+  return `${BLOCK_COPY[reason].key}Body${withheld ? "Withheld" : ""}`;
+}
+
+/**
+ * The body key of the withheld note, chosen from the SAME reason the access
+ * banner beside it renders (`blockedReason` on every surface: the refused
+ * send's reason while a `blocked` phase holds, else the read path's). The
+ * banner and the note then always name one fact for one seat — an END the
+ * service could not date (`historyWithheldBody` — "…when your access …
+ * ended"), a PAUSE without a stamp (`historyWithheldBodyPaused` — a pause is
+ * not an end, so the note never says one), or a waiting invitation without a
+ * stamp (`historyWithheldBodyPending`) — even while the read path and the
+ * refusal disagree: a read that landed PAUSED-withheld during a send's
+ * flight, answered by a 403 END, renders the end alert AND the end note
+ * (verifier round-10 F1), and the refusal's re-reads bring the row into
+ * agreement. The note is never rendered without a banner: comms-svc never
+ * withholds a CURRENT seat (`accessWire`) and every withholding 403 body
+ * carries a non-current `access`, so a null reason (kept for the type) and a
+ * `notPermitted` one (a current seat, never withheld — unreachable) fall to
+ * the end variant rather than inventing a state.
+ */
+export function historyWithheldBodyKey(
+  reason: ThreadBlockReason | null | undefined,
+): "historyWithheldBody" | "historyWithheldBodyPaused" | "historyWithheldBodyPending" {
+  if (reason === "paused") return "historyWithheldBodyPaused";
+  if (reason === "pending") return "historyWithheldBodyPending";
+  return "historyWithheldBody";
+}
 
 /** The list row's glyph-and-word (`parent.messages.states.<key>`) for a thread the reader may read but not post to. */
 export const ROW_ACCESS_KEY: Record<ThreadBlockReason, string> = {

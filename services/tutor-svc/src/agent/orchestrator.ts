@@ -41,6 +41,7 @@ import { createHash } from "node:crypto";
 import {
   DEFAULT_DECISION_LEASE_MS,
   effectIdentityKey,
+  isAmbiguousExternalResult,
   type AppliedEffect,
   type BaseAgentStore,
   type DecisionRecordStore,
@@ -1545,6 +1546,21 @@ export class AgentOrchestrator {
       return lost();
     }
     let result = applied.result;
+    if (opts.external && isAmbiguousExternalResult(result)) {
+      // Fix round 5 (verify-4 F1): the outbound call THREW (timeout /
+      // network) — it may have landed on the service. The ledger row is
+      // `failed`, but the identity is NOT abandoned: rewind the per-tool
+      // position so the model's next call of this tool re-takes the same
+      // row (`beginEffect` re-takes `failed` rows for the claim holder)
+      // and re-sends the SAME idempotency key — the service then replays
+      // the record it holds (landed → counted once) or creates it once
+      // (nothing landed). A fresh key for a different type can no longer
+      // go out beside a landed proposal. Nothing is counted here and the
+      // key is not marked counted, so the settled re-take counts exactly
+      // once; until then the cap fence reserves the slot (capCountLocked).
+      ctx.effects.next[tool] = position;
+      return { result, alreadyCounted: true };
+    }
     if (
       opts.external &&
       begun.retaken &&
@@ -1569,6 +1585,15 @@ export class AgentOrchestrator {
       await this.deps.store
         .completeEffect(effectKey, result, true, ctx.effects.claimToken)
         .catch(() => false);
+    } else if (opts.external && begun.retaken && result.idempotent_replay === true) {
+      // Fix round 5: the re-take of an identity whose earlier attempt timed
+      // out resolved to the record the service already held (it had
+      // landed). Say so to the model — it may have re-requested with
+      // different arguments; the durable record is the earlier one.
+      result = {
+        ...result,
+        note: "an earlier attempt of this call had already been filed; this is that record (nothing was filed twice)",
+      };
     }
     ctx.effects.counted.add(effectKey);
     return { result, alreadyCounted };

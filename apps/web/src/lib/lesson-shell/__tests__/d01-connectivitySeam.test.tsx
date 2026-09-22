@@ -265,4 +265,53 @@ describe("useLessonSession — injected connectivity (D01 §1 F6, the native sea
     await settle();
     expect(view.online, "a window 'online' event must not override the injected signal").toBe(false);
   });
+
+  // Fix 2 (verify-1 R1): the reconnect rule is ONE rule in the hook for both surfaces — a retryable
+  // loss that landed while online (the native outbox was still empty: the failure itself was the first
+  // sign) is resent with the SAME key once the signal has flipped offline and back, exactly as a
+  // waiting attempt is. The native screen keeps no second copy of this rule.
+  it("R1 (injected signal): an online retryable loss → signal offline → signal online: the hook resends the SAME key and the verdict lands", async () => {
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError).mockImplementation(serverCorrect);
+    await mount(true);
+    await answer({ choiceIndex: 1 });
+    expect(view.attemptSync?.phase).toBe("failed");
+    expect(view.attemptSync && view.attemptSync.phase === "failed" ? view.attemptSync.retryable : null).toBe(true);
+    expect(answerCalls()).toHaveLength(1);
+
+    await render(false);
+    await settle();
+    expect(view.online).toBe(false);
+    expect(answerCalls(), "going offline sends nothing").toHaveLength(1);
+
+    await render(true);
+    await settle();
+    const calls = answerCalls();
+    expect(calls, "the flip back online resends the retryable loss from the hook itself").toHaveLength(2);
+    expect(calls[1].clientEventId).toBe(calls[0].clientEventId);
+    expect(view.attemptSync?.phase).toBe("committed");
+    expect(view.attemptSync && view.attemptSync.phase === "committed" ? view.attemptSync.receiptId : null).toBe(`row-${calls[0].clientEventId}`);
+    expect(view.errorCode).toBeNull();
+  });
+
+  it("R1 guard: a 409 key refusal (the hook dropped the key) is never auto-resent by a connectivity flip", async () => {
+    api.answerLessonShellStep.mockResolvedValue({
+      status: "error" as const,
+      error: {
+        code: "SVC_409",
+        message: "Conflict",
+        ref: "AIVO-LESSON-409",
+        details: { error: "attempt_key_collision", retryable: false, attemptKey: "k-spent" },
+      },
+    });
+    await mount(true);
+    await answer({ choiceIndex: 1 });
+    expect(view.attemptSync?.phase).toBe("failed");
+    expect(view.attemptSync && view.attemptSync.phase === "failed" ? view.attemptSync.code : null).toBe("attempt_key_collision");
+
+    await render(false);
+    await settle();
+    await render(true);
+    await settle();
+    expect(answerCalls(), "the fresh-key retry is the learner's own tap, never the reconnect's").toHaveLength(1);
+  });
 });

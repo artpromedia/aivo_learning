@@ -319,6 +319,21 @@ export function effectIdentityKey(id: EffectIdentity): string {
     .digest("hex");
 }
 
+/**
+ * Fix round 5 (verify-4 F1): an EXTERNAL effect whose adapter THREW
+ * (timeout, connection error, a non-policy status) instead of answering —
+ * the outbound call may or may not have landed. The write-tool layer marks
+ * such a result `{ error, transport: true }`; the orchestrator then keeps
+ * the identity for the model's re-request (same idempotency key → the
+ * service replays what it holds or creates once) and the cap fence counts
+ * the unresolved row as a reservation until the same identity settles it.
+ * A structured policy refusal (`{ rejected }`), a validation error and a
+ * cap refusal are NOT ambiguous: nothing went out under them.
+ */
+export function isAmbiguousExternalResult(result: Record<string, unknown> | null | undefined): boolean {
+  return Boolean(result && result.error && result.transport === true);
+}
+
 // ── In-memory adapter (unit harnesses) ───────────────────────────────────────
 
 interface MemoryDecisionRow {
@@ -495,6 +510,13 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
         let count = mergedWriteCount(session?.agentState ?? null, cap.counter);
         for (const [rowKey, row] of effects) {
           if (rowKey === key || row.sessionId !== identity.sessionId || row.tool !== identity.tool) continue;
+          if (opts.external && row.status === "failed" && isAmbiguousExternalResult(row.result)) {
+            // Fix round 5: an unresolved outbound call (the adapter threw)
+            // reserves the slot whatever its decision's status (mirrors
+            // the Postgres fence).
+            count += 1;
+            continue;
+          }
           if (byId.get(row.decisionId)?.status === "decided") continue;
           if (row.status === "done" && cap.counts(row.tool, row.result ?? {})) count += 1;
           else if (
@@ -1114,7 +1136,11 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
    *               failed, created within the decision lease — an
    *               overlapping outbound call in flight. Ordered by
    *               (created_at, effect_key) so exactly one of two
-   *               simultaneous callers is the older one.
+   *               simultaneous callers is the older one;
+   *   ambiguous   (external effects only, fix round 5) `failed` rows of the
+   *               same session and tool whose adapter THREW
+   *               (`isAmbiguousExternalResult`): the call may have landed;
+   *               reserved until the same identity is re-sent and settled.
    * The queries are shaped so the table-identity test fakes (which match
    * rows on the bound parameters) serve the same rows the database does:
    * one select per table filtered by equality, decision status looked up
@@ -1165,13 +1191,20 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
     const leaseFloor = Date.now() - DEFAULT_DECISION_LEASE_MS;
     for (const r of rows) {
       if (r.effectKey === key || r.sessionId !== identity.sessionId || r.tool !== identity.tool) continue;
+      const result = r.result && typeof r.result === "object" ? (r.result as Record<string, unknown>) : {};
       if (r.status === "done") {
-        const result = r.result && typeof r.result === "object" ? (r.result as Record<string, unknown>) : {};
         if (!cap.counts(String(r.tool), result)) continue;
         if (typeof r.decisionId === "string" && (await statusOf(r.decisionId)) === "decided") continue;
         count += 1;
       } else if (external && r.status === "pending" && older(r) && stamp(r) > leaseFloor) {
         if (typeof r.decisionId === "string" && (await statusOf(r.decisionId)) === "decided") continue;
+        count += 1;
+      } else if (external && r.status === "failed" && isAmbiguousExternalResult(result)) {
+        // Fix round 5 (verify-4 F1): an outbound call that THREW may have
+        // landed on the service — unresolved until the same identity is
+        // re-sent and settled. Reserved whatever its age and whether its
+        // decision was since decided (that decision merged nothing for
+        // it): the cap under-shoots by one on this path, never over.
         count += 1;
       }
     }

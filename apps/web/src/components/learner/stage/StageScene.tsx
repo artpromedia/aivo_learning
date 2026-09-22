@@ -298,9 +298,11 @@ export function StageScene({
     oopsTimerRef.current = setTimeout(() => setOopsToast(null), 2600);
     if (wrongDropsRef.current === 0) {
       // The auto-nudge is a hint like any other: the SERVER serves and
-      // records it (the wire scene has no nudge copy to show locally).
-      void requestHelp(0);
-      emitEvent("scaffold_applied", { reason: "wrong_drop_auto_hint", rung: 0 });
+      // records it (the wire scene has no nudge copy to show locally). C04:
+      // it rides the same `stage_help_request` learner event as a manual
+      // rung, flagged `auto` — never a client-written `scaffold_applied`,
+      // which is a runtime-owned receipt row the `/event` routes refuse.
+      void requestHelp(0, "wrong_drop_auto_hint");
     }
     wrongDropsRef.current += 1;
   };
@@ -536,8 +538,10 @@ export function StageScene({
    * the nudge for rung 0, the another-way for rung 1 when authored. Without
    * a served line (offline) the engine speaks the theme's generic nudge or
    * the count-on strategy; the show-me walk (rung 2) is local by design.
+   * `autoReason` marks a rung the scene opened on the learner's behalf (the
+   * first wrong drop) on the learner-event stream.
    */
-  const requestHelp = async (rung: 0 | 1 | 2) => {
+  const requestHelp = async (rung: 0 | 1 | 2, autoReason?: "wrong_drop_auto_hint") => {
     if (helpPendingRef.current) return;
     helpPendingRef.current = true;
     let support: StuckSupport | null = null;
@@ -557,7 +561,11 @@ export function StageScene({
           : null;
     const result = helpRung(stateRef.current, rung, served);
     setState(result.state);
-    emitEvent("stage_help_request", { rung, served: support !== null });
+    emitEvent("stage_help_request", {
+      rung,
+      served: support !== null,
+      ...(autoReason ? { auto: true, reason: autoReason } : {}),
+    });
     if (result.showMe) {
       result.showMe.moves.forEach((move, i) => {
         setTimeout(() => {

@@ -2377,6 +2377,10 @@ describe("MessagesView — a withheld history renders NO bubble beneath the note
     expect(composer()!.value).toBe("One more thing.");
     expect(banner()!.getAttribute("role")).toBe("alert");
     expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    // fix-10 / verifier round-9 F1: the banner the composer points at makes no
+    // promise about reading a history the note beneath says is not shown.
+    expect(bannerBody()!.textContent).toBe(M.states.revokedBodyWithheld);
+    expect(text()).not.toContain(M.states.revokedBody);
     const note = withheldNote();
     expect(note).not.toBeNull();
     expect(note!.getAttribute("role")).toBe("status");
@@ -2419,6 +2423,14 @@ describe("MessagesView — a withheld history renders NO bubble beneath the note
     expect(withheldNote()).toBeTruthy();
     expect(cutoffLine()).toBeNull();
     expect(text()).toContain(M.states.staleTitle);
+    // fix-10 / verifier round-9 F2: beside a CLOSED composer the transcript's
+    // stale banner asks for the refresh alone — never "before replying". (The
+    // list pane's own stale banner — the list re-read failed too — is the
+    // list's; the thread pane is the access banner's parent.)
+    const pane = banner()!.parentElement!;
+    expect(pane.textContent).toContain(M.states.staleBodyClosed);
+    expect(pane.textContent).not.toContain(M.states.staleBody);
+    expect(byText(M.states.refresh)).toBeTruthy();
     // The held pre-end transcript is real, but the deciding statement withholds it: nothing shown as a message.
     expect(persisted()).toHaveLength(0);
     expect(text()).not.toContain("Mia read aloud for ten minutes today.");
@@ -2471,5 +2483,292 @@ describe("MessagesView — a withheld history renders NO bubble beneath the note
     expect(withheldNote()).toBeTruthy();
     expect(persisted()).toHaveLength(0);
     expect(text()).not.toContain(M.emptyTitle);
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 10 — verifier round-9 F1 / F2: the WORDS around a withheld       */
+/* history make no promise the screen does not keep                          */
+/* ------------------------------------------------------------------------- */
+
+const ROW_PENDING_WITHHELD = access("pending", "access_pending", { historyWithheld: true });
+/** The promise of readable history in the reviewed English copy — true beside a bounded transcript, false beside a withheld one. */
+const PROMISES_READABLE_HISTORY = /you can (still )?read/i;
+
+describe("MessagesView — withheld-aware copy: the access banner and the withheld note (fix-10 / verifier round-9 F1, F2)", () => {
+  it("REGRESSION (verify-9 probe V2 twin): a PAUSE with no stamp — the paused status banner drops the 'you can read earlier messages' sentence and the note says the access was paused, never that it ended", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_SUSPENDED_WITHHELD)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: ROW_SUSPENDED_WITHHELD } });
+    await render();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.placeholder).toBe(M.states.composerOff);
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("status");
+    expect(b!.textContent).toContain(M.states.pausedTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.pausedBodyWithheld);
+    expect(text()).not.toContain(M.states.pausedBody);
+    expect(b!.textContent).not.toMatch(PROMISES_READABLE_HISTORY);
+    const note = withheldNote();
+    expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldTitle);
+    expect(note!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(text()).not.toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toMatch(/\bended\b/i);
+    expect(cutoffLine()).toBeNull();
+    expect(persisted()).toHaveLength(0);
+    expect(text()).not.toContain(M.today);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(sendMessage).not.toHaveBeenCalled();
+  });
+
+  it("a waiting invitation with no stamp: pending status banner without the promise; the note names the invitation, never an end or a pause", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_PENDING_WITHHELD)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: ROW_PENDING_WITHHELD } });
+    await render();
+    expect(composer()!.disabled).toBe(true);
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("status");
+    expect(b!.textContent).toContain(M.states.pendingTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.pendingBodyWithheld);
+    expect(text()).not.toContain(M.states.pendingBody);
+    expect(b!.textContent).not.toMatch(PROMISES_READABLE_HISTORY);
+    const note = withheldNote();
+    expect(note!.textContent).toContain(M.states.historyWithheldBodyPending);
+    expect(text()).not.toContain(M.states.historyWithheldBody);
+    expect(text()).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(note!.textContent).not.toMatch(/\bended\b/i);
+    expect(cutoffLine()).toBeNull();
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("pending");
+  });
+
+  it("an untimed END (access_absent, the expired fallback's own case): expired alert without the promise; the note says the access ended", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_ABSENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: ROW_ABSENT } });
+    await render();
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("alert");
+    expect(b!.textContent).toContain(M.states.expiredTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.expiredBodyWithheld);
+    expect(text()).not.toContain(M.states.expiredBody);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.revokedBodyWithheld);
+    expect(b!.textContent).not.toMatch(PROMISES_READABLE_HISTORY);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBody);
+    expect(text()).not.toContain(M.states.historyWithheldBodyPaused);
+  });
+
+  it("the withheld words follow the refused send's own 403 body while the re-reads are in flight: a pause it withholds → paused banner without the promise + the paused note; the lifted pause (a later current read) takes both away", async () => {
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED_WITHHELD));
+    await render();
+    // The refusal's own re-reads are held in flight: the 403 body decides meanwhile.
+    const list = holdOnce<unknown>();
+    const read = holdOnce<unknown>();
+    listConversations.mockImplementationOnce(() => list.promise as Promise<never>);
+    listThread.mockImplementationOnce(() => read.promise as Promise<never>);
+    await compose("Thank you!");
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(bannerBody()!.textContent).toBe(M.states.pausedBodyWithheld);
+    expect(text()).not.toContain(M.states.pausedBody);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(text()).not.toContain(M.states.historyWithheldBody);
+    // The pause lifts: the withheld words go with the note, the composer reopens with the draft.
+    await act(async () => {
+      list.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      read.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    });
+    await settle();
+    expect(withheldNote()).toBeNull();
+    expect(text()).not.toContain(M.states.pausedBodyWithheld);
+    expect(text()).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(persisted()).toHaveLength(1);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("control — a BOUNDED end keeps the promise it can keep: revoked alert with 'you can still read the history', the cutoff line, the transcript, and no withheld words anywhere", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_REVOKED)] });
+    await render();
+    expect(bannerBody()!.textContent).toBe(M.states.revokedBody);
+    expect(banner()!.textContent).toMatch(PROMISES_READABLE_HISTORY);
+    expect(withheldNote()).toBeNull();
+    expect(cutoffLine()).not.toBeNull();
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("control — the stale banner over a LIVE composer still says 'before replying'; once a 403 (bounded end) closes the composer under the same failed re-reads it asks for the refresh alone, and Refresh still re-reads", async () => {
+    await render();
+    // The send succeeds; the thread re-read that follows it fails → stale over a live composer.
+    listThread.mockResolvedValue(LIST_FAILED);
+    await compose("Thank you!");
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(text()).toContain(M.states.staleTitle);
+    expect(text()).toContain(M.states.staleBody);
+    expect(text()).not.toContain(M.states.staleBodyClosed);
+    // A second send is refused with a BOUNDED end; the thread re-read after it fails too, so the
+    // transcript's stale banner stays — beside a closed composer now. (The list re-read succeeds:
+    // the list pane's own stale banner is the list's, not this composer's.)
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_revoked", ROW_REVOKED));
+    await compose("One more thing.");
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("One more thing.");
+    expect(bannerBody()!.textContent).toBe(M.states.revokedBody);
+    expect(cutoffLine()).not.toBeNull();
+    expect(text()).toContain(M.states.staleTitle);
+    expect(text()).toContain(M.states.staleBodyClosed);
+    expect(text()).not.toContain(M.states.staleBody);
+    // Refresh re-reads regardless of the block.
+    const before = listThread.mock.calls.length;
+    await act(async () => { byText(M.states.refresh)!.click(); });
+    await settle();
+    expect(listThread.mock.calls.length).toBeGreaterThan(before);
+    expect(composer()!.disabled).toBe(true);
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 11 — verifier round-10 F1: the access banner and the withheld    */
+/* note are picked from the SAME reason, so a read and a refusal that        */
+/* disagree can never name an end and a pause for one seat in one render    */
+/* ------------------------------------------------------------------------- */
+
+/**
+ * The race: the first transcript read is slow; the parent types and sends
+ * before it lands; the read arrives mid-flight saying the seat is PAUSED with
+ * no stamp (withheld — every thread of a paused caseload); then the send is
+ * answered. Returns the deferred send so each case decides what it says.
+ */
+async function raceIntoWithheldRead(readAccess: ConversationAccess) {
+  const read = deferred<unknown>();
+  listThread.mockImplementationOnce(() => read.promise as Promise<never>);
+  const sendD = deferred<unknown>();
+  sendMessage.mockImplementationOnce(() => sendD.promise as Promise<never>);
+  await render();
+  expect(composer()!.disabled).toBe(false);
+  type(composer()!, "Hi there");
+  await act(async () => { byText(M.send)!.click(); });
+  await settle();
+  expect(pendingBubble()).not.toBeNull();
+  await act(async () => { read.resolve({ status: "success", data: { messages: [], access: readAccess } }); });
+  await settle();
+  expect(composer()!.disabled).toBe(true);
+  return sendD;
+}
+/** Hold the refusal's own re-reads (list + thread) in flight. */
+function holdRefusalReReads() {
+  const list = holdOnce<unknown>();
+  const thread = holdOnce<unknown>();
+  listConversations.mockImplementationOnce(() => list.promise as Promise<never>);
+  listThread.mockImplementationOnce(() => thread.promise as Promise<never>);
+  return { list, thread };
+}
+
+describe("MessagesView — the banner and the withheld note name ONE fact (fix-11 / verifier round-10 F1)", () => {
+  it("REGRESSION (verify-10 probe X1 twin): a read that turns PAUSED-withheld mid-flight, answered by a 403 END (access_absent, withheld), re-reads in flight — the expired alert sits over the END note, never the paused one", async () => {
+    const sendD = await raceIntoWithheldRead(ROW_SUSPENDED_WITHHELD);
+    // Consistent so far: the read path closed the composer as paused, the note says paused.
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403WithAccess("access_absent", ROW_ABSENT)); });
+    await settle();
+    // The refusal decides the composer and the banner: an END (the expired fallback), alert.
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(pendingBubble()).toBeNull();
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("alert");
+    expect(b!.textContent).toContain(M.states.expiredTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.expiredBodyWithheld);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    // …and the note follows the SAME reason: the end, not the pause the older read named.
+    const note = withheldNote();
+    expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(text()).not.toContain(M.states.historyWithheldBodyPending);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("REGRESSION (verify-10 probe X2 + X4 twins): the same race whose re-reads FAIL — the pair stands consistent under staleBodyClosed; a Refresh that brings the end keeps it consistent and the row records it", async () => {
+    const sendD = await raceIntoWithheldRead(ROW_SUSPENDED_WITHHELD);
+    const holds = holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403WithAccess("access_absent", ROW_ABSENT)); });
+    await settle();
+    await act(async () => { holds.list.resolve(LIST_FAILED); holds.thread.resolve(LIST_FAILED); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(text()).toContain(M.states.staleTitle);
+    expect(text()).toContain(M.states.staleBodyClosed);
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerBody()!.textContent).toBe(M.states.expiredBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBody);
+    expect(withheldNote()!.textContent).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    // Refresh: the list and the read now say the same end the refusal said.
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_ABSENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: ROW_ABSENT } });
+    await act(async () => { byText(M.states.refresh)!.click(); });
+    await settle();
+    expect(bannerBody()!.textContent).toBe(M.states.expiredBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBody);
+    expect(withheldNote()!.textContent).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("expired");
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+  });
+
+  it("the reverse race: a read that turns END-withheld mid-flight (access_absent), answered by a 403 PAUSE (withheld) — the paused status banner sits over the PAUSED note, nothing says the access ended", async () => {
+    const sendD = await raceIntoWithheldRead(ROW_ABSENT);
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBody);
+    holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403WithAccess("access_suspended", ROW_SUSPENDED_WITHHELD)); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("status");
+    expect(b!.textContent).toContain(M.states.pausedTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.pausedBodyWithheld);
+    expect(text()).not.toContain(M.states.expiredTitle);
+    const note = withheldNote();
+    expect(note!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toMatch(/\bended\b/i);
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("control (verify-10 probe X3 twin): the race answered by a PAUSE agrees with the paused read — status banner and paused note; and a lifted pause (current re-reads) takes both away with the draft kept", async () => {
+    const sendD = await raceIntoWithheldRead(ROW_SUSPENDED_WITHHELD);
+    const holds = holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403WithAccess("access_suspended", ROW_SUSPENDED_WITHHELD)); });
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerBody()!.textContent).toBe(M.states.pausedBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(withheldNote()!.textContent).not.toMatch(/\bended\b/i);
+    expect(text()).not.toContain(M.states.expiredTitle);
+    await act(async () => {
+      holds.list.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      holds.thread.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    });
+    await settle();
+    expect(withheldNote()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(persisted()).toHaveLength(1);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
   });
 });

@@ -253,20 +253,27 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
    * has to ask for the thing they already needed. `servedHint` is the
    * verdict's `revealHint` (a wrong CHECK: the server already recorded hint
    * level 1); a mis-tap that never reached the server asks it instead.
+   *
+   * C04: the auto-served nudge goes on the learner-event stream as a
+   * `stage_help_request` at rung 0 flagged `auto` — the same CLIENT
+   * vocabulary the manual rungs use. `scaffold_applied` is a runtime-owned
+   * receipt row (the answer transaction writes `<attemptKey>:scaffold`
+   * itself when the verdict reveals a hint), so the `/event` routes refuse
+   * it from a client and the tutor agent never counts a client copy twice.
    */
   const autoHint = React.useCallback(
     (servedHint?: string | null) => {
       if (shownRef.current.hint) return;
       if (servedHint) {
         addCard("hint", servedHint);
-        emit("scaffold_applied", { reason: "wrong_answer_auto_hint", rung: 0 });
+        emit("stage_help_request", { rung: 0, served: true, auto: true, reason: "wrong_answer_auto_hint" });
         return;
       }
       shownRef.current.hint = true; // one request per activity
       void requestServerRung().then((support) => {
         if (resolvedRef.current || !support || support.kind !== "hint") return;
         addCard("hint", support.text);
-        emit("scaffold_applied", { reason: "wrong_answer_auto_hint", rung: 0 });
+        emit("stage_help_request", { rung: 0, served: true, auto: true, reason: "wrong_answer_auto_hint" });
       });
     },
     [addCard, emit, requestServerRung],

@@ -31,7 +31,7 @@ import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
-import { isAttemptKeyRefusal, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
+import { type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
   AgentOfferSheet,
@@ -242,29 +242,15 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     return () => { alive = false; clearInterval(iv); };
   }, []);
   const offline = session.online === false || queuedWrites > 0;
-  // D01 §1: a waiting attempt (`awaiting`) is resent by the shared hook
-  // itself when the injected signal flips back online. This screen adds ONE
-  // case the hook cannot see: a RETRYABLE loss that landed while the outbox
-  // was still empty (the failure itself was the first sign the API was
-  // unreachable) is resent with the SAME attempt key once writes queued
-  // behind it have drained — the server replays or commits ONE attempt. A
-  // server refusal (a 409 key refusal, a definitive 404 / 403 / 400) is
-  // never auto-resent: the card's own recovery decides.
-  const attemptSync = session.attemptSync;
-  const attemptSyncResendable =
-    attemptSync?.phase === "failed" && attemptSync.retryable && !isAttemptKeyRefusal(attemptSync.code);
-  const attemptSyncResendableRef = React.useRef(attemptSyncResendable);
-  attemptSyncResendableRef.current = attemptSyncResendable;
-  const retryAnswerRef = React.useRef(session.retryAnswer);
-  retryAnswerRef.current = session.retryAnswer;
-  React.useEffect(() => {
-    if (offline) return;
-    if (!attemptSyncResendableRef.current) return;
-    void retryAnswerRef.current();
-    // Re-runs only when connectivity returns; a failure while online waits
-    // for the learner's own "Try again".
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offline]);
+  // D01 §1 (fix 2, R1): the reconnect resend lives in the shared hook for
+  // BOTH surfaces — when the injected signal (`queuedWrites === 0`) flips
+  // back online the hook itself resends, with the SAME attempt key, a
+  // waiting attempt (`awaiting`) or a retryable loss that landed while the
+  // outbox was still empty (`failed`, retryable, not a 409 key refusal); the
+  // server replays or commits ONE attempt. A server refusal (a 409 key
+  // refusal, a definitive 404 / 403 / 400) is never auto-resent: the card's
+  // own recovery decides. This screen no longer keeps a second copy of that
+  // rule, so one flip can never fire two resends.
   React.useEffect(() => {
     if (session.status === "inStep" && session.sessionId && session.lesson && learnerId) {
       void lessonCache

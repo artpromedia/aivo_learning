@@ -12,10 +12,12 @@ import { formatDateTime, formatTime } from "@/lib/time";
 import {
   BLOCK_COPY,
   ROW_ACCESS_KEY,
+  blockBodyKey,
   blockReasonForAccess,
   blockReasonForRefusal,
   historyCutoff,
   historyWithheld,
+  historyWithheldBodyKey,
   readPathAccess,
   readPathDisagrees,
   type ThreadAccessLike,
@@ -493,7 +495,12 @@ function Thread({
   const withheld = historyWithheld(readPath) || historyWithheld(refusedAccess);
   const cutoff = historyCutoff(readPath) ?? historyCutoff(refusedAccess);
   // A refused send is the most recent thing the server said, so it wins;
-  // otherwise the thread row's own `access` closes the composer.
+  // otherwise the thread row's own `access` closes the composer. The withheld
+  // note's words (an end the service could not date, a pause without a
+  // stamp, a waiting invitation — a pause is never called an end; verifier
+  // round-9 F1) are picked from this SAME reason, never from the other
+  // statement, so the banner and the note cannot name different facts for
+  // one seat while a read and a refusal disagree (verifier round-10 F1).
   const blockedReason: ThreadBlockReason | null = phase.kind === "blocked" ? phase.reason : accessBlock;
   const blocked = blockedReason !== null;
   /**
@@ -834,7 +841,7 @@ function Thread({
                   <Lock className="size-3.5 shrink-0" aria-hidden />
                   <span className="break-words">{t("states.historyWithheldTitle")}</span>
                 </div>
-                <p className="mt-0.5 break-words">{t("states.historyWithheldBody")}</p>
+                <p className="mt-0.5 break-words">{t(`states.${historyWithheldBodyKey(blockedReason)}`)}</p>
               </div>
             )}
             {/* No day divider over a transcript that did not load — there is
@@ -898,7 +905,11 @@ function Thread({
         <ThreadBanner
           tone="warn"
           title={t("states.staleTitle")}
-          body={t("states.staleBody")}
+          // "…before replying" only while replying is possible: beside a
+          // composer the read path (or a refusal) has closed, the banner asks
+          // for the refresh alone (verifier round-9 F2). Refresh re-reads
+          // either way, so it stays.
+          body={blocked ? t("states.staleBodyClosed") : t("states.staleBody")}
           actionLabel={t("states.refresh")}
           onAction={read.reload}
         />
@@ -972,7 +983,10 @@ function Thread({
           // first was a person's decision, the second a date. Which one is
           // shown is decided by the reason comms-svc sent, never guessed.
           title={t(`states.${BLOCK_COPY[blockedReason].key}Title`)}
-          body={t(`states.${BLOCK_COPY[blockedReason].key}Body`)}
+          // While the history is WITHHELD nothing is on screen to read, so
+          // the body makes no promise about it — the withheld note beneath
+          // says what happened to the history (verifier round-9 F1).
+          body={t(`states.${blockBodyKey(blockedReason, withheld)}`)}
           bannerRef={bannerRef}
         />
       )}

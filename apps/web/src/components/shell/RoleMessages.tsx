@@ -12,10 +12,12 @@ import { formatDateTime, formatTime } from "@/lib/time";
 import {
   BLOCK_COPY,
   ROW_ACCESS_KEY,
+  blockBodyKey,
   blockReasonForAccess,
   blockReasonForRefusal,
   historyCutoff,
   historyWithheld,
+  historyWithheldBodyKey,
   readPathAccess,
   readPathDisagrees,
   type ThreadAccessLike,
@@ -325,6 +327,11 @@ function Thread({
   // server-side, so the sources can only agree once both say not-current).
   const refusedAccess = refusal?.kind === "blocked" ? refusal.access : null;
   const withheld = historyWithheld(readPath) || historyWithheld(refusedAccess);
+  // The withheld note's words (an end, a pause, a waiting invitation — a
+  // pause is never called an end; verifier round-9 F1) are picked from
+  // `blockedReason`, the SAME reason the access banner renders, so the two
+  // cannot name different facts while a read and a refusal disagree
+  // (verifier round-10 F1).
   const cutoff = historyCutoff(readPath) ?? historyCutoff(refusedAccess);
   // The mismatch pin the words in the box are under, whichever refusal holds
   // it: a further Send posts with `composedForId`. The mismatch BANNER is the
@@ -580,7 +587,7 @@ function Thread({
                   <Lock className="size-3.5 shrink-0" aria-hidden />
                   <span className="break-words">{t("states.historyWithheldTitle")}</span>
                 </div>
-                <p className="mt-0.5 break-words">{t("states.historyWithheldBody")}</p>
+                <p className="mt-0.5 break-words">{t(`states.${historyWithheldBodyKey(blockedReason)}`)}</p>
               </div>
             )}
             {!withheld && <div className="text-center text-[11px] font-extrabold text-muted-faint">{t("today")}</div>}
@@ -622,7 +629,10 @@ function Thread({
         <ThreadBanner
           tone="warn"
           title={t("states.staleTitle")}
-          body={t("states.staleBody")}
+          // "…before replying" only while replying is possible: beside a
+          // closed composer the banner asks for the refresh alone (verifier
+          // round-9 F2). Refresh re-reads either way, so it stays.
+          body={blocked ? t("states.staleBodyClosed") : t("states.staleBody")}
           actionLabel={t("states.refresh")}
           onAction={read.reload}
         />
@@ -650,7 +660,9 @@ function Thread({
           // Revoked and expired are different facts with different copy;
           // which is shown is decided by the reason comms-svc sent.
           title={t(`states.${BLOCK_COPY[blockedReason].key}Title`)}
-          body={t(`states.${BLOCK_COPY[blockedReason].key}Body`)}
+          // While the history is WITHHELD the body promises nothing about
+          // reading it; the withheld note owns that fact (verifier round-9 F1).
+          body={t(`states.${blockBodyKey(blockedReason, withheld)}`)}
           bannerRef={bannerRef}
         />
       )}

@@ -221,6 +221,11 @@ describe("RoleMessages — access states from the thread row (D01 §2 / C02, ver
     expect(text()).not.toContain(M.today);
     expect(document.body.querySelector('[data-history="cutoff"]')).toBeNull();
     expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    // fix-10 / verifier round-9 F1: beside a withheld history the banner makes no
+    // promise about reading it (`expiredBodyWithheld`), and the note says the access ended.
+    expect(banner()!.querySelector("p")!.textContent).toBe(M.states.expiredBodyWithheld);
+    expect(text()).not.toContain(M.states.expiredBody);
+    expect(note!.textContent).toContain(M.states.historyWithheldBody);
     expect(text()).not.toContain(M.states.revokedTitle);
   });
 
@@ -1306,9 +1311,13 @@ describe("RoleMessages — a withheld history renders NO bubble beneath the note
     expect(composer()!.value).toBe("One more thing.");
     expect(banner()!.getAttribute("role")).toBe("alert");
     expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    // fix-10 / verifier round-9 F1: no promise about reading a withheld history.
+    expect(banner()!.querySelector("p")!.textContent).toBe(M.states.revokedBodyWithheld);
+    expect(text()).not.toContain(M.states.revokedBody);
     const note = withheldNote();
     expect(note).not.toBeNull();
     expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldBody);
     expect(cutoffLine()).toBeNull();
     expect(text()).not.toContain(M.today);
     expect(persisted()).toHaveLength(0);
@@ -1340,6 +1349,13 @@ describe("RoleMessages — a withheld history renders NO bubble beneath the note
     expect(withheldNote()).toBeTruthy();
     expect(cutoffLine()).toBeNull();
     expect(stale()).not.toBeNull();
+    // fix-10 / verifier round-9 F2: beside a CLOSED composer the transcript's
+    // stale banner asks for the refresh alone — never "before replying" (the
+    // thread pane is the access banner's parent; the list pane's own stale
+    // banner is the list's).
+    const pane = banner()!.parentElement!;
+    expect(pane.textContent).toContain(M.states.staleBodyClosed);
+    expect(pane.textContent).not.toContain(M.states.staleBody);
     expect(persisted()).toHaveLength(0);
     expect(text()).not.toContain("Thanks for the update on Mia.");
     expect(text()).not.toContain(M.today);
@@ -1379,5 +1395,250 @@ describe("RoleMessages — a withheld history renders NO bubble beneath the note
     expect(text()).toContain("Of course!");
     expect(text()).toContain("Thanks for the update on Mia.");
     expect(sendMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 10 — verifier round-9 F1 / F2: the WORDS around a withheld       */
+/* history make no promise the screen does not keep                          */
+/* ------------------------------------------------------------------------- */
+
+const PENDING_WITHHELD = access("pending", "access_pending", { historyWithheld: true });
+const PROMISES_READABLE_HISTORY = /you can (still )?read/i;
+const bannerBodyText = () => banner()!.querySelector("p")!.textContent;
+/** The thread pane: the access banner's parent (the list pane has its own stale banner). */
+const threadPane = () => banner()!.parentElement!;
+
+describe("RoleMessages — withheld-aware copy: the access banner and the withheld note (fix-10 / verifier round-9 F1, F2)", () => {
+  it("REGRESSION (verify-9 probe Q-V1 twin): a PAUSED caseload with no stamp — the paused status banner drops the promise, the note says the access was paused (never that it ended), the child stays explicit", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [convo(SUSPENDED_WITHHELD)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: SUSPENDED_WITHHELD } });
+    await render();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.placeholder).toBe(M.states.composerOff);
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(bannerBodyText()).toBe(M.states.pausedBodyWithheld);
+    expect(text()).not.toContain(M.states.pausedBody);
+    expect(banner()!.textContent).not.toMatch(PROMISES_READABLE_HISTORY);
+    const note = withheldNote();
+    expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(text()).not.toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toMatch(/\bended\b/i);
+    expect(cutoffLine()).toBeNull();
+    expect(text()).not.toContain(M.today);
+    expect(persisted()).toHaveLength(0);
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(document.body.querySelector('[data-row-access="paused"]')).not.toBeNull();
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("a waiting invitation with no stamp: pending status banner without the promise; the note names the invitation, never an end or a pause", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [convo(PENDING_WITHHELD)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: PENDING_WITHHELD } });
+    await render();
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pendingTitle);
+    expect(bannerBodyText()).toBe(M.states.pendingBodyWithheld);
+    expect(text()).not.toContain(M.states.pendingBody);
+    expect(banner()!.textContent).not.toMatch(PROMISES_READABLE_HISTORY);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPending);
+    expect(text()).not.toContain(M.states.historyWithheldBody);
+    expect(text()).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(withheldNote()!.textContent).not.toMatch(/\bended\b/i);
+    expect(cutoffLine()).toBeNull();
+    expect(document.body.querySelector('[data-row-access="pending"]')).not.toBeNull();
+  });
+
+  it("the withheld words follow the refused send's own 403 body while the re-reads are in flight, and go when the pause lifts", async () => {
+    sendMessage.mockResolvedValueOnce(refusal403("access_suspended", { access: SUSPENDED_WITHHELD }));
+    await render();
+    const list = holdOnce<unknown>();
+    const read = holdOnce<unknown>();
+    listConversations.mockImplementationOnce(() => list.promise as Promise<never>);
+    listThread.mockImplementationOnce(() => read.promise as Promise<never>);
+    await compose("Of course!");
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(bannerBodyText()).toBe(M.states.pausedBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(text()).not.toContain(M.states.historyWithheldBody);
+    await act(async () => {
+      list.resolve({ status: "success", data: [convo(CURRENT)] });
+      read.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } });
+    });
+    await settle();
+    expect(withheldNote()).toBeNull();
+    expect(text()).not.toContain(M.states.pausedBodyWithheld);
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Of course!");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("control — a BOUNDED end keeps the promise it can keep: revoked body with 'you can still read', cutoff line, transcript, no withheld note", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [convo(REVOKED)] });
+    await render();
+    expect(bannerBodyText()).toBe(M.states.revokedBody);
+    expect(banner()!.textContent).toMatch(PROMISES_READABLE_HISTORY);
+    expect(withheldNote()).toBeNull();
+    expect(cutoffLine()).not.toBeNull();
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("control — the stale banner over a LIVE composer says 'before replying'; once a bounded 403 closes the composer under a failed thread re-read it asks for the refresh alone, and Refresh still re-reads", async () => {
+    // A 409 re-reads the list; the newer row (a STAMPED pause) disagrees with the held
+    // current read, so the thread is re-read once — and that re-read fails: stale banner
+    // over a LIVE composer (the held read decides), mismatch alert beside it.
+    let threadReads = 0;
+    listThread.mockImplementation(() => {
+      threadReads += 1;
+      return Promise.resolve(threadReads === 1 ? { status: "success", data: { messages: HISTORY, access: CURRENT } } : LIST_FAILED);
+    });
+    await render();
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    listConversations.mockResolvedValue({ status: "success", data: [convo(SUSPENDED)] });
+    await compose("Of course!");
+    await settle();
+    expect(threadReads).toBeGreaterThan(1);
+    expect(composer()!.disabled).toBe(false);
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(stale()).not.toBeNull();
+    expect(stale()!.textContent).toContain(M.states.staleBody);
+    expect(text()).not.toContain(M.states.staleBodyClosed);
+    sendMessage.mockResolvedValueOnce(refusal403("access_revoked", { access: REVOKED }));
+    await compose("One more thing.");
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("One more thing.");
+    expect(bannerBodyText()).toBe(M.states.revokedBody);
+    expect(cutoffLine()).not.toBeNull();
+    expect(threadPane().textContent).toContain(M.states.staleTitle);
+    expect(threadPane().textContent).toContain(M.states.staleBodyClosed);
+    expect(threadPane().textContent).not.toContain(M.states.staleBody);
+    const before = listThread.mock.calls.length;
+    await act(async () => { byText(M.states.refresh)!.click(); });
+    await settle();
+    expect(listThread.mock.calls.length).toBeGreaterThan(before);
+    expect(composer()!.disabled).toBe(true);
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 11 — verifier round-10 F1: the access banner and the withheld    */
+/* note are picked from the SAME reason (the banner's `blockedReason`)       */
+/* ------------------------------------------------------------------------- */
+
+/** The race on the teacher inbox: a slow first read; type + Send; the read lands mid-flight withheld. */
+async function raceIntoWithheldRead(readAccess: ConversationAccess) {
+  const read = holdOnce<unknown>();
+  listThread.mockImplementationOnce(() => read.promise as Promise<never>);
+  const sendD = holdOnce<unknown>();
+  sendMessage.mockImplementationOnce(() => sendD.promise as Promise<never>);
+  await render();
+  expect(composer()!.disabled).toBe(false);
+  await compose("Of course!");
+  await act(async () => { read.resolve({ status: "success", data: { messages: [], access: readAccess } }); });
+  await settle();
+  expect(composer()!.disabled).toBe(true);
+  return sendD;
+}
+function holdRefusalReReads() {
+  const list = holdOnce<unknown>();
+  const thread = holdOnce<unknown>();
+  listConversations.mockImplementationOnce(() => list.promise as Promise<never>);
+  listThread.mockImplementationOnce(() => thread.promise as Promise<never>);
+  return { list, thread };
+}
+
+describe("RoleMessages — the banner and the withheld note name ONE fact (fix-11 / verifier round-10 F1)", () => {
+  it("REGRESSION (verify-10 probe Q-X1 twin): a PAUSED-withheld read mid-flight answered by a 403 END (access_absent, withheld), re-reads in flight — the expired alert sits over the END note, the child stays explicit, no toast", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403("access_absent", { access: ABSENT })); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Of course!");
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("alert");
+    expect(b!.textContent).toContain(M.states.expiredTitle);
+    expect(bannerBodyText()).toBe(M.states.expiredBodyWithheld);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    const note = withheldNote();
+    expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the same race whose re-reads FAIL: the consistent pair stands under staleBodyClosed in the thread pane until a Refresh brings the end, which keeps it consistent", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    const holds = holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403("access_absent", { access: ABSENT })); });
+    await settle();
+    await act(async () => { holds.list.resolve(LIST_FAILED); holds.thread.resolve(LIST_FAILED); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(threadPane().textContent).toContain(M.states.staleBodyClosed);
+    expect(bannerBodyText()).toBe(M.states.expiredBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBody);
+    expect(withheldNote()!.textContent).not.toContain(M.states.historyWithheldBodyPaused);
+    listConversations.mockResolvedValue({ status: "success", data: [convo(ABSENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: ABSENT } });
+    await act(async () => { byText(M.states.refresh)!.click(); });
+    await settle();
+    expect(bannerBodyText()).toBe(M.states.expiredBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBody);
+    expect(document.body.querySelector('[data-row-access="expired"]')).not.toBeNull();
+    expect(composer()!.value).toBe("Of course!");
+  });
+
+  it("the reverse race: an END-withheld read mid-flight (access_absent) answered by a 403 PAUSE (withheld) — the paused status banner sits over the PAUSED note, nothing says ended", async () => {
+    const sendD = await raceIntoWithheldRead(ABSENT);
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBody);
+    holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403("access_suspended", { access: SUSPENDED_WITHHELD })); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Of course!");
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerBodyText()).toBe(M.states.pausedBodyWithheld);
+    expect(text()).not.toContain(M.states.expiredTitle);
+    const note = withheldNote();
+    expect(note!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toMatch(/\bended\b/i);
+    expect(cutoffLine()).toBeNull();
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("control (verify-10 probe Q-X2 twin): the race answered by a PAUSE agrees with the paused read; the lifted pause takes the note away with the draft kept", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    const holds = holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403("access_suspended", { access: SUSPENDED_WITHHELD })); });
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerBodyText()).toBe(M.states.pausedBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    expect(withheldNote()!.textContent).not.toMatch(/\bended\b/i);
+    await act(async () => {
+      holds.list.resolve({ status: "success", data: [convo(CURRENT)] });
+      holds.thread.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } });
+    });
+    await settle();
+    expect(withheldNote()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Of course!");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
   });
 });

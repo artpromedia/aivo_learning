@@ -140,6 +140,11 @@ describe("native Messages — a withheld history renders NO bubble beneath the n
     expect(input().props.value).toBe("One more thing.");
     expect(await screen.findByTestId("messages-history-withheld")).toBeTruthy();
     expect(screen.getByText(S.historyWithheldBody)).toBeTruthy();
+    // fix-10 / verifier round-9 F1: the alert and the closed input's hint built
+    // from it make no promise about reading a history the note says is not shown.
+    expect(screen.getByTestId("messages-banner-revoked")).toHaveTextContent(rx(S.revokedBodyWithheld));
+    expect(screen.queryByText(S.revokedBody)).toBeNull();
+    expect(input().props.accessibilityHint).toBe(`${S.revokedTitle}. ${S.revokedBodyWithheld}`);
     expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
     expect(screen.queryByText("Thank you!")).toBeNull();
     expect(screen.queryByText("Mia read aloud for ten minutes today.")).toBeNull();
@@ -171,6 +176,11 @@ describe("native Messages — a withheld history renders NO bubble beneath the n
     expect(await screen.findByTestId("messages-history-withheld")).toBeTruthy();
     expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
     expect(await screen.findByTestId("messages-history-stale")).toBeTruthy();
+    // fix-10 / verifier round-9 F2: beside a CLOSED composer the stale note asks
+    // for the refresh alone — never "before replying".
+    expect(screen.getByTestId("messages-history-stale")).toHaveTextContent(rx(S.staleBodyClosed));
+    expect(screen.queryByText(S.staleBody)).toBeNull();
+    expect(input().props.accessibilityHint).toBe(`${S.expiredTitle}. ${S.expiredBodyWithheld}`);
     expect(screen.queryByText("Mia read aloud for ten minutes today.")).toBeNull();
     expect(screen.queryAllByText("Thank you!")).toHaveLength(0);
   });
@@ -210,5 +220,217 @@ describe("native Messages — a withheld history renders NO bubble beneath the n
     expect(screen.getAllByText("Thank you!")).toHaveLength(1);
     expect(screen.getByText("Mia read aloud for ten minutes today.")).toBeTruthy();
     expect(mockSendMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 10 — verifier round-9 F1 / F2: the WORDS around a withheld       */
+/* history make no promise the screen does not keep                          */
+/* ------------------------------------------------------------------------- */
+
+const PENDING_WITHHELD = access("pending", "access_pending", { historyWithheld: true });
+const PROMISES_READABLE_HISTORY = /you can (still )?read/i;
+
+async function openWithheldThread(a: Record<string, unknown>) {
+  mockListConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(a)] }));
+  mockListThread.mockImplementation(() => Promise.resolve(thread([], a)));
+  render(
+    <LocaleProvider>
+      <Messages />
+    </LocaleProvider>,
+  );
+  fireEvent.press(await screen.findByText("Ms. Rivera"));
+  await screen.findByTestId("messages-history-withheld");
+}
+
+describe("native Messages — withheld-aware copy: the access banner, the closed input's hint and the withheld note (fix-10 / verifier round-9 F1, F2)", () => {
+  it("REGRESSION (verify-9 probe W-V1 twin): a PAUSE with no stamp — the paused banner and the hint drop the promise; the note says the access was paused, never that it ended", async () => {
+    await openWithheldThread(SUSPENDED_WITHHELD);
+    expect(await screen.findByTestId("messages-banner-paused")).toBeTruthy();
+    expect(screen.getByTestId("messages-banner-paused")).toHaveTextContent(rx(S.pausedBodyWithheld));
+    expect(screen.queryByText(S.pausedBody)).toBeNull();
+    expect(input().props.editable).toBe(false);
+    expect(input().props.placeholder).toBe(S.composerOff);
+    const hint: string = input().props.accessibilityHint ?? "";
+    expect(hint).toBe(`${S.pausedTitle}. ${S.pausedBodyWithheld}`);
+    expect(hint).not.toMatch(PROMISES_READABLE_HISTORY);
+    const note = screen.getByTestId("messages-history-withheld");
+    expect(note).toHaveTextContent(rx(S.historyWithheldBodyPaused));
+    expect(screen.queryByText(S.historyWithheldBody)).toBeNull();
+    expect(note).not.toHaveTextContent(/\bended\b/i);
+    expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
+    expect(screen.getByTestId("messages-about")).toHaveTextContent(rx(enMessages.parent.messages.about.replace("{child}", "Mia")));
+    expect(mockSendMessage).not.toHaveBeenCalled();
+  });
+
+  it("a waiting invitation with no stamp: pending banner and hint without the promise; the note names the invitation, never an end or a pause", async () => {
+    await openWithheldThread(PENDING_WITHHELD);
+    expect(await screen.findByTestId("messages-banner-pending")).toBeTruthy();
+    expect(screen.getByTestId("messages-banner-pending")).toHaveTextContent(rx(S.pendingBodyWithheld));
+    expect(screen.queryByText(S.pendingBody)).toBeNull();
+    expect(input().props.editable).toBe(false);
+    expect(input().props.accessibilityHint).toBe(`${S.pendingTitle}. ${S.pendingBodyWithheld}`);
+    const note = screen.getByTestId("messages-history-withheld");
+    expect(note).toHaveTextContent(rx(S.historyWithheldBodyPending));
+    expect(screen.queryByText(S.historyWithheldBody)).toBeNull();
+    expect(screen.queryByText(S.historyWithheldBodyPaused)).toBeNull();
+    expect(note).not.toHaveTextContent(/\bended\b/i);
+    expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
+  });
+
+  it("an untimed END (access_absent): expired alert and hint without the promise; the note says the access ended", async () => {
+    await openWithheldThread(ABSENT_WITHHELD);
+    expect(await screen.findByTestId("messages-banner-expired")).toBeTruthy();
+    expect(screen.getByTestId("messages-banner-expired")).toHaveTextContent(rx(S.expiredBodyWithheld));
+    expect(screen.queryByText(S.expiredBody)).toBeNull();
+    expect(screen.queryByTestId("messages-banner-revoked")).toBeNull();
+    expect(input().props.accessibilityHint).toBe(`${S.expiredTitle}. ${S.expiredBodyWithheld}`);
+    expect(screen.getByTestId("messages-history-withheld")).toHaveTextContent(rx(S.historyWithheldBody));
+    expect(screen.queryByText(S.historyWithheldBodyPaused)).toBeNull();
+  });
+
+  it("control — a BOUNDED end keeps the promise it can keep: the revoked body with 'you can still read', the cutoff line, the transcript, and the hint built from that body", async () => {
+    const CUTOFF = "2026-09-20T09:30:00.000Z";
+    const REVOKED = access("ended", "access_revoked", { endedAt: CUTOFF, visibleThrough: CUTOFF });
+    mockListConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(REVOKED)] }));
+    mockListThread.mockImplementation(() => Promise.resolve(thread(HISTORY, REVOKED)));
+    render(
+      <LocaleProvider>
+        <Messages />
+      </LocaleProvider>,
+    );
+    fireEvent.press(await screen.findByText("Ms. Rivera"));
+    expect(await screen.findByTestId("messages-banner-revoked")).toBeTruthy();
+    expect(screen.getByText(S.revokedBody)).toBeTruthy();
+    expect(screen.getByText(S.revokedBody)).toHaveTextContent(PROMISES_READABLE_HISTORY);
+    expect(input().props.accessibilityHint).toBe(`${S.revokedTitle}. ${S.revokedBody}`);
+    expect(screen.queryByTestId("messages-history-withheld")).toBeNull();
+    expect(await screen.findByTestId("messages-history-cutoff")).toBeTruthy();
+    expect(screen.getByText("Mia read aloud for ten minutes today.")).toBeTruthy();
+  });
+
+  it("control — the stale note over an EDITABLE composer keeps 'before replying' (a 409's list re-read returns a stamped pause that disagrees with the held current read → one thread re-read, which fails; the held read decides, the box stays live)", async () => {
+    const CUTOFF = "2026-09-20T09:30:00.000Z";
+    const SUSPENDED_STAMPED = access("suspended", "access_suspended", { visibleThrough: CUTOFF });
+    let listReads = 0;
+    mockListConversations.mockImplementation(() => {
+      listReads += 1;
+      return Promise.resolve({ status: "success", data: [convo(listReads === 1 ? CURRENT : SUSPENDED_STAMPED)] });
+    });
+    let threadReads = 0;
+    mockListThread.mockImplementation(() => {
+      threadReads += 1;
+      return Promise.resolve(threadReads === 1 ? thread(HISTORY, CURRENT) : READ_FAILED);
+    });
+    mockSendMessage.mockResolvedValueOnce({
+      status: "error",
+      error: { code: "SVC_409", message: "learner_mismatch", ref: "AIVO-SVC-409", details: { error: "learner_mismatch", threadLearnerId: "learner-theo" } },
+    });
+    await openThread();
+    fireEvent.changeText(input(), "Thank you!");
+    await pressSend();
+    await waitFor(() => expect(threadReads).toBeGreaterThan(1));
+    expect(await screen.findByTestId("messages-history-stale")).toBeTruthy();
+    expect(input().props.editable).toBe(true);
+    expect(input().props.value).toBe("Thank you!");
+    expect(screen.getByTestId("messages-banner-mismatch")).toBeTruthy();
+    expect(screen.getByTestId("messages-history-stale")).toHaveTextContent(rx(S.staleBody));
+    expect(screen.queryByText(S.staleBodyClosed)).toBeNull();
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 11 — verifier round-10 F1: the closed input's hint (built from   */
+/* the access banner) and the withheld note are picked from the SAME reason  */
+/* ------------------------------------------------------------------------- */
+
+/** The race on the Expo screen: slow first read; type + Send; the read lands mid-flight withheld. */
+async function raceIntoWithheldRead(readAccess: Record<string, unknown>) {
+  const read = holdOnce<unknown>();
+  mockListThread.mockImplementationOnce(() => read.promise);
+  const sendD = holdOnce<unknown>();
+  mockSendMessage.mockImplementationOnce(() => sendD.promise);
+  render(
+    <LocaleProvider>
+      <Messages />
+    </LocaleProvider>,
+  );
+  fireEvent.press(await screen.findByText("Ms. Rivera"));
+  await screen.findByPlaceholderText(/.+/);
+  fireEvent.changeText(input(), "Hi there");
+  await act(async () => {
+    fireEvent.press(screen.getByText(SEND_LABEL));
+  });
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  expect(mockSendMessage).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    read.resolve(thread([], readAccess));
+  });
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  return sendD;
+}
+
+describe("native Messages — the hint and the withheld note name ONE fact (fix-11 / verifier round-10 F1)", () => {
+  it("REGRESSION (verify-10 probe W-X1 twin): a PAUSED-withheld read mid-flight answered by a 403 END (access_absent, withheld), re-reads failing — the expired hint sits over the END note, never the paused one", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    expect(await screen.findByTestId("messages-banner-paused")).toBeTruthy();
+    expect(screen.getByTestId("messages-history-withheld")).toHaveTextContent(rx(S.historyWithheldBodyPaused));
+    mockListConversations.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    mockListThread.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    await act(async () => {
+      sendD.resolve(refusal403("access_absent", ABSENT_WITHHELD));
+    });
+    expect(await screen.findByTestId("messages-banner-expired")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("messages-history-stale")).toBeTruthy());
+    expect(screen.queryByTestId("messages-banner-paused")).toBeNull();
+    expect(input().props.editable).toBe(false);
+    expect(input().props.value).toBe("Hi there");
+    expect(input().props.accessibilityHint).toBe(`${S.expiredTitle}. ${S.expiredBodyWithheld}`);
+    expect(screen.getByTestId("messages-history-stale")).toHaveTextContent(rx(S.staleBodyClosed));
+    expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
+    const note = screen.getByTestId("messages-history-withheld");
+    expect(note).toHaveTextContent(rx(S.historyWithheldBody));
+    expect(note).not.toHaveTextContent(rx(S.historyWithheldBodyPaused));
+    expect(screen.queryByText(S.historyWithheldBodyPending)).toBeNull();
+  });
+
+  it("the reverse race: an END-withheld read mid-flight (access_absent) answered by a 403 PAUSE (withheld) — the paused hint sits over the PAUSED note, nothing says ended", async () => {
+    const sendD = await raceIntoWithheldRead(ABSENT_WITHHELD);
+    expect(await screen.findByTestId("messages-banner-expired")).toBeTruthy();
+    expect(screen.getByTestId("messages-history-withheld")).toHaveTextContent(rx(S.historyWithheldBody));
+    mockListConversations.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    mockListThread.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    await act(async () => {
+      sendD.resolve(refusal403("access_suspended", SUSPENDED_WITHHELD));
+    });
+    expect(await screen.findByTestId("messages-banner-paused")).toBeTruthy();
+    expect(screen.queryByTestId("messages-banner-expired")).toBeNull();
+    expect(input().props.editable).toBe(false);
+    expect(input().props.value).toBe("Hi there");
+    expect(input().props.accessibilityHint).toBe(`${S.pausedTitle}. ${S.pausedBodyWithheld}`);
+    const note = screen.getByTestId("messages-history-withheld");
+    expect(note).toHaveTextContent(rx(S.historyWithheldBodyPaused));
+    expect(note).not.toHaveTextContent(rx(S.historyWithheldBody));
+    expect(note).not.toHaveTextContent(/\bended\b/i);
+    expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
+  });
+
+  it("control (verify-10 probe W-X2 twin): the race answered by a PAUSE agrees with the paused read — hint and note both paused", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    mockListConversations.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    mockListThread.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    await act(async () => {
+      sendD.resolve(refusal403("access_suspended", SUSPENDED_WITHHELD));
+    });
+    expect(await screen.findByTestId("messages-banner-paused")).toBeTruthy();
+    expect(input().props.accessibilityHint).toBe(`${S.pausedTitle}. ${S.pausedBodyWithheld}`);
+    const note = screen.getByTestId("messages-history-withheld");
+    expect(note).toHaveTextContent(rx(S.historyWithheldBodyPaused));
+    expect(note).not.toHaveTextContent(/\bended\b/i);
+    expect(mockSendMessage).toHaveBeenCalledTimes(1);
   });
 });

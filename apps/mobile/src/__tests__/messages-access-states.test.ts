@@ -274,6 +274,9 @@ test("every catalog key the native thread renders exists in English and in all n
     "notPermittedTitle", "notPermittedBody", "mismatchTitle", "mismatchBody", "mismatchBodyUnnamed",
     "mismatchNext", "mismatchNextUnnamed", "rejectedBody",
     "composerOff", "historyThrough", "historyWithheldTitle", "historyWithheldBody",
+    "historyWithheldBodyPaused", "historyWithheldBodyPending",
+    "revokedBodyWithheld", "expiredBodyWithheld", "pausedBodyWithheld", "pendingBodyWithheld", "notPermittedBodyWithheld",
+    "staleBody", "staleBodyClosed",
     "rowEnded", "rowPaused", "rowPending",
   ];
   const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
@@ -305,4 +308,119 @@ test("every catalog key the native thread renders exists in English and in all n
     const scope = pm.scope as Record<string, string>;
     for (const k of ["generalThread", "unresolvedChild", "unlistedThread"]) assert.ok((scope[k] ?? "").trim().length > 0, `${l} scope.${k}`);
   }
+});
+
+test("the withheld-aware copy makes no promise about readable history and never calls a pause an end — a literal-per-locale table across all ten catalogs (fix-10 / verifier round-9 F1, F2)", () => {
+  const locales = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
+  const states = (l: string) =>
+    ((JSON.parse(read(`apps/web/messages/${l}.json`)).parent as Record<string, unknown>).messages as Record<string, unknown>).states as Record<string, string>;
+  /**
+   * How each catalog says "you can read (the history / earlier messages)" —
+   * the promise every BOUNDED body makes (there IS a frozen transcript on
+   * screen) and no WITHHELD body may make (there is nothing on screen).
+   */
+  const PROMISES_READABLE_HISTORY: Record<(typeof locales)[number], RegExp> = {
+    en: /you can (still )?read/i,
+    es: /puedes leer/i,
+    fr: /pouvez (toujours )?lire/i,
+    de: /\blesen\b/i,
+    pt: /pode ler/i,
+    zh: /可以(查看|阅读)/,
+    ja: /読めます|読むことはできます/,
+    ko: /볼 수 있|읽을 수/,
+    ar: /قراءة/,
+    hi: /पढ़ सकते/,
+  };
+  /** How each catalog says the access "ended" in the withheld note for an END — a word the PAUSE / PENDING notes must not use. */
+  const SAYS_ENDED: Record<(typeof locales)[number], RegExp> = {
+    en: /\bended\b/i,
+    es: /terminó/,
+    fr: /pris fin/,
+    de: /endete/,
+    pt: /terminou/,
+    zh: /结束/,
+    ja: /終了/,
+    ko: /종료/,
+    ar: /انتهاء/,
+    hi: /समाप्त/,
+  };
+  const reasons = ["revoked", "expired", "paused", "pending", "notPermitted"] as const;
+  for (const l of locales) {
+    const s = states(l);
+    for (const r of reasons) {
+      // The bounded body keeps its promise (the history up to the cutoff IS on screen)…
+      assert.match(s[`${r}Body`], PROMISES_READABLE_HISTORY[l], `${l} ${r}Body should still say the bounded history can be read`);
+      // …and the withheld body makes none — and is its own sentence, not the bounded one.
+      assert.doesNotMatch(s[`${r}BodyWithheld`], PROMISES_READABLE_HISTORY[l], `${l} ${r}BodyWithheld promises readable history`);
+      assert.notEqual(s[`${r}BodyWithheld`], s[`${r}Body`], `${l} ${r}BodyWithheld identical to the bounded body`);
+      assert.ok(s[`${r}BodyWithheld`].trim().length > 0, `${l} ${r}BodyWithheld empty`);
+    }
+    // Revoked ≠ expired holds for the withheld pair too.
+    assert.notEqual(s.revokedBodyWithheld, s.expiredBodyWithheld, `${l} withheld revoked/expired body identical`);
+    // The note for an END says so; the notes for a PAUSE and a waiting invitation never do.
+    assert.match(s.historyWithheldBody, SAYS_ENDED[l], `${l} historyWithheldBody should name the end`);
+    assert.doesNotMatch(s.historyWithheldBodyPaused, SAYS_ENDED[l], `${l} historyWithheldBodyPaused calls a pause an end`);
+    assert.doesNotMatch(s.historyWithheldBodyPending, SAYS_ENDED[l], `${l} historyWithheldBodyPending calls an invitation an end`);
+    assert.notEqual(s.historyWithheldBodyPaused, s.historyWithheldBody, `${l} paused note identical to the end note`);
+    assert.notEqual(s.historyWithheldBodyPending, s.historyWithheldBody, `${l} pending note identical to the end note`);
+    assert.notEqual(s.historyWithheldBodyPending, s.historyWithheldBodyPaused, `${l} pending note identical to the paused note`);
+    // The stale banner beside a CLOSED composer asks for the refresh alone (F2): a different, shorter sentence.
+    assert.notEqual(s.staleBodyClosed, s.staleBody, `${l} staleBodyClosed identical to staleBody`);
+    assert.ok(s.staleBodyClosed.length < s.staleBody.length, `${l} staleBodyClosed should drop the "before replying" clause`);
+  }
+  // English literals, so a reworded catalog cannot pass by accident.
+  const en = states("en");
+  assert.doesNotMatch(en.staleBodyClosed, /before replying/i);
+  assert.match(en.staleBody, /before replying/i);
+  assert.match(en.historyWithheldBodyPaused, /paused/i);
+  assert.match(en.historyWithheldBodyPending, /invitation/i);
+  // The three surfaces select the withheld body and the note's variant through the shared decoder, never a literal key.
+  for (const rel of ["apps/web/src/components/parent/views/MessagesView.tsx", "apps/web/src/components/shell/RoleMessages.tsx", "apps/mobile/src/screens/Messages.tsx"]) {
+    const src = read(rel);
+    assert.match(src, /blockBodyKey\(blockedReason, withheld\)/, `${rel} selects the banner body on withheld`);
+    // Fix-11 (verifier round-10 F1): the note's variant is picked from `blockedReason` — the SAME reason the
+    // access banner (and the Expo hint) renders — never from a separate "withholding statement" that could be
+    // the other server statement while a read and a refusal disagree.
+    assert.match(src, /historyWithheldBodyKey\(blockedReason\)/, `${rel} selects the note from the banner's own reason`);
+    assert.doesNotMatch(src, /withholdingStatement|withheldBy/, `${rel} still picks the note from a statement of its own`);
+    assert.match(src, /blocked \? (t\("states\.staleBodyClosed"\)|ts\("staleBodyClosed"\)) : (t\("states\.staleBody"\)|ts\("staleBody"\))/, `${rel} stale banner copy follows the closed composer`);
+    assert.doesNotMatch(src, /(states\.|ts\(")historyWithheldBody"\)/, `${rel} still renders the end note unconditionally`);
+  }
+});
+
+test("the shared decoder's withheld selectors: the banner body key follows `withheld`, the note follows the banner's own block reason (fix-10, fix-11)", async () => {
+  const mod = await import("../../../web/src/lib/messaging/threadAccess.ts");
+  const { blockBodyKey, historyWithheldBodyKey } = mod;
+  assert.equal(blockBodyKey("revoked", false), "revokedBody");
+  assert.equal(blockBodyKey("revoked", true), "revokedBodyWithheld");
+  assert.equal(blockBodyKey("expired", true), "expiredBodyWithheld");
+  assert.equal(blockBodyKey("paused", true), "pausedBodyWithheld");
+  assert.equal(blockBodyKey("pending", true), "pendingBodyWithheld");
+  assert.equal(blockBodyKey("notPermitted", true), "notPermittedBodyWithheld");
+  assert.equal(blockBodyKey("paused", false), "pausedBody");
+  // The note takes the ThreadBlockReason the banner renders: an END (a person's decision, a date, the
+  // absence-only fallback) → the end note; a PAUSE → the paused note; a waiting invitation → the pending note.
+  assert.equal(historyWithheldBodyKey("revoked"), "historyWithheldBody");
+  assert.equal(historyWithheldBodyKey("expired"), "historyWithheldBody");
+  assert.equal(historyWithheldBodyKey("paused"), "historyWithheldBodyPaused");
+  assert.equal(historyWithheldBodyKey("pending"), "historyWithheldBodyPending");
+  // A current seat is never withheld (comms-svc `accessWire`), so `notPermitted` and a null reason cannot
+  // reach the note today; they fall to the end variant rather than inventing a pause or an invitation.
+  assert.equal(historyWithheldBodyKey("notPermitted"), "historyWithheldBody");
+  assert.equal(historyWithheldBodyKey(null), "historyWithheldBody");
+  assert.equal(historyWithheldBodyKey(undefined), "historyWithheldBody");
+  // Through the decoders the surfaces actually use — the refusal's reason while a `blocked` phase holds, else the
+  // read path's — the note and the banner are one selection: a read that landed PAUSED-withheld during a send's
+  // flight, answered by a 403 END, yields the END note under the END banner (verifier round-10 F1), and the
+  // reverse race (an END-withheld read, a PAUSE refusal) the PAUSED note under the PAUSED banner.
+  const absent = { state: "ended" as const, reason: "access_absent", historyWithheld: true };
+  const paused = { state: "suspended" as const, reason: "access_suspended", historyWithheld: true };
+  const bannerReason = (refusalCode: string | null, readPath: typeof absent | typeof paused) =>
+    (refusalCode ? blockReasonForRefusal(refusalCode) : null) ?? blockReasonForAccess(readPath);
+  assert.equal(historyWithheldBodyKey(bannerReason("access_absent", paused)), "historyWithheldBody");
+  assert.equal(historyWithheldBodyKey(bannerReason("access_suspended", absent)), "historyWithheldBodyPaused");
+  assert.equal(historyWithheldBodyKey(bannerReason(null, paused)), "historyWithheldBodyPaused");
+  assert.equal(historyWithheldBodyKey(bannerReason(null, absent)), "historyWithheldBody");
+  // The inverted round-10 rule (read path first) is gone from the decoder: nothing exports it any more.
+  assert.equal("withholdingStatement" in mod, false, "withholdingStatement must not come back");
 });

@@ -283,19 +283,37 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   // F1: the exit for a definitive refusal is the screen's save-and-leave path.
   assert.match(stage, /onLeave=\{exitAndSave\}/);
   // F6: the screen's honest connectivity signal is INJECTED into the shared hook (the C04 seam), so
-  // awaiting-vs-failed for a lost answer is decided in one place and the hook's own reconnect effect
-  // resends a waiting attempt; the screen's effect resends ONLY a retryable loss (same key) — never a
-  // server refusal, never a definitive 404 / 403 / 400.
+  // awaiting-vs-failed for a lost answer is decided in one place. Fix 2 (verify-1 R1): the reconnect
+  // resend rule lives in the hook for BOTH surfaces — a waiting attempt (`awaiting`) OR a retryable
+  // loss (`failed`, retryable, not a 409 key refusal) is resent with the same key on the flip; the
+  // screen keeps NO second copy of the rule (one flip, one resend), and a server refusal (a 409 key
+  // refusal, a definitive 404 / 403 / 400) is never auto-resent.
   assert.match(stage, /connectivity: \{ online: queuedWrites === 0 \}/, "the outbox-depth signal feeds the hook's `online`");
-  assert.match(stage, /attemptSync\?\.phase === "failed" && attemptSync\.retryable && !isAttemptKeyRefusal\(attemptSync\.code\)/);
+  assert.doesNotMatch(stage, /attemptSyncResendable/, "the screen no longer duplicates the hook's reconnect resend");
+  assert.doesNotMatch(stage, /void retryAnswerRef\.current\(\)/, "no screen-level auto resend (the hook owns it)");
   assert.doesNotMatch(stage, /attemptSync\?\.phase === "awaiting" \|\|/, "the awaiting resend belongs to the hook, not the screen");
-  assert.match(stage, /if \(!attemptSyncResendableRef\.current\) return;\s*void retryAnswerRef\.current\(\);/);
   assert.doesNotMatch(stage, /attemptSyncPhase !== "awaiting" && attemptSyncPhase !== "failed"/);
   const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
   assert.match(hook, /connectivity\?: \{ online: boolean \};/);
   assert.match(hook, /if \(injectedOnline === undefined\) return;\s*setOnline\(injectedOnline\);/);
   assert.match(hook, /if \(hasInjectedConnectivity\) return;\s*setOnline\(navigator\.onLine !== false\);/, "an injected signal replaces the window events");
-  assert.match(hook, /if \(!online\) return;\s*if \(attemptSyncRef\.current\?\.phase !== "awaiting"\) return;\s*void retryAnswerRef\.current\(\);/);
+  assert.match(
+    hook,
+    /if \(!online\) return;\s*const sync = attemptSyncRef\.current;\s*const resendable =\s*sync\?\.phase === "awaiting" \|\|\s*\(sync\?\.phase === "failed" && sync\.retryable && !isAttemptKeyRefusal\(sync\.code\)\);\s*if \(!resendable\) return;\s*void retryAnswerRef\.current\(\);/,
+    "the hook resends a waiting attempt or a retryable loss on the flip, never a key refusal or a definitive refusal",
+  );
+  // T1 (verify-1): the transport both surfaces consume by alias keeps a gateway-lost response
+  // (502/503/SERVICE_UNREACHABLE) as the transient when the local mirror answers 404 for a session
+  // it never owned — so the device, too, offers the same-key "Try again", never "unavailable".
+  const transport = read("apps/web/src/lib/api/lesson-shell.ts");
+  assert.match(transport, /TRANSIENT_SETUP_CODES = new Set\(\["SERVICE_UNREACHABLE", "SVC_502", "SVC_503"\]\)/);
+  assert.match(transport, /FALLBACK_NOT_OWNED_CODES = new Set\(\["NOT_FOUND", "SVC_404"\]\)/);
+  assert.match(
+    transport,
+    /TRANSIENT_SETUP_CODES\.has\(viaSvc\.error\.code\) &&\s*FALLBACK_NOT_OWNED_CODES\.has\(viaLocal\.error\.code\)/,
+    "a lost response on a learning-svc session is never turned into the mirror's 404",
+  );
+  assert.match(stage, /from "@\/lib\/api\/lesson-shell"/, "the native screen consumes the same transport module by alias");
   // F2: the Stage owns only the OFFLINE awaiting state; the online loss is the card's, and the Stage renders
   // the verdict the host's resend lands (`hostVerdict`), discarding the resend on "Change my answer".
   assert.match(stage, /step\.kind === "manipulate" && !!step\.scene && !step\.scene\.bandActivity\s*\?\s*"offline"/);

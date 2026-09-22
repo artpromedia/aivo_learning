@@ -956,3 +956,142 @@ describe("C05 (fix round 3): a worker whose claim was recovered runs no writer a
     assert.equal(replay.decisionId, b.decisionId);
   });
 });
+
+describe("C05 (fix round 5): a transport-ambiguous external effect keeps its identity — in-process adapter", () => {
+  const advance: AiTurnResult = { kind: "action", action: { kind: "advance" }, usage: {} };
+  const proposeCall = (type: string): AiTurnResult => ({
+    kind: "tool_request",
+    tool_calls: [
+      {
+        name: "propose_recommendation",
+        arguments: {
+          type,
+          title: "Use counting-on strategy",
+          parent_summary: "Nova noticed a change would help this learner in the next session.",
+          proposed_value: { note: type },
+        },
+      },
+    ],
+    usage: { prompt_tokens: 50, completion_tokens: 5 },
+  });
+
+  /** A write-tool executor standing in for `executeWriteTool` + the HTTP
+   *  adapter: `outcomes` scripts what each POST does — `"ambiguous"` is the
+   *  adapter throwing (the write-tool layer's `{ error, transport: true }`),
+   *  `"rejected"` a structured policy refusal, `"ok"` a 201, and the fake
+   *  service replays a key it already saw (200) like recommendation-svc. */
+  function makeAmbiguityHarness(outcomes: Array<"ambiguous-landed" | "ambiguous-lost" | "rejected" | "ok">) {
+    const h = makeHarness({ writes: { evidence: 0, proposals: 0, memories: 0 } });
+    const sent: Array<{ effectKey: string; type: string }> = [];
+    const landed = new Map<string, string>();
+    let script: AiTurnResult[] = [];
+    const store = memoryDecisionStore({
+      async loadSession(id) {
+        const row = h.sessions.get(id);
+        return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
+      },
+      async saveAgentState(id, state) {
+        h.savedStates.push(structuredClone(state));
+        const row = h.sessions.get(id);
+        if (row) row.agentState = structuredClone(state);
+      },
+      async insertTrace(trace) {
+        h.traces.push(trace);
+      },
+    });
+    const orchestrator = new AgentOrchestrator({
+      store,
+      callAiTurn: async (payload) => {
+        h.aiCalls.push(payload);
+        const next = script.shift();
+        if (!next) throw new Error("ai script exhausted");
+        return next;
+      },
+      fetchBrainContext: async () => ({}),
+      getCurriculumFocus: async () => null,
+      async runWriteTool(name, args, ctx) {
+        sent.push({ effectKey: ctx.effectKey, type: String(args.type) });
+        const replay = landed.get(ctx.effectKey);
+        if (replay) return { proposed: true, recommendation_id: replay, status: "PENDING", idempotent_replay: true };
+        const outcome = outcomes.shift() ?? "ok";
+        if (outcome === "rejected") return { proposed: false, rejected: "cooldown", detail: "retry in 9 days" };
+        if (outcome === "ambiguous-landed") {
+          landed.set(ctx.effectKey, `rec-${landed.size + 1}`);
+          return { error: "This operation was aborted", transport: true };
+        }
+        if (outcome === "ambiguous-lost") return { error: "fetch failed", transport: true };
+        const id = `rec-${landed.size + 1}`;
+        landed.set(ctx.effectKey, id);
+        return { proposed: true, recommendation_id: id, status: "PENDING" };
+      },
+    });
+    const run = (eventId: string, beatIndex = 4) =>
+      orchestrator.runTurn({
+        sessionId: SESSION,
+        learnerId: LEARNER,
+        observation: makeObservation({ recentMissStreak: 0, beatIndex }),
+        receipt: { source: "lesson_shell_step", eventId },
+        getDefinition: getTutorDefinition,
+      });
+    return { h, sent, landed, run, setScript: (s: AiTurnResult[]) => (script = [...s]) };
+  }
+
+  it("the re-request after an ambiguous (landed) outcome goes out under the SAME identity, resolves to the replay and is counted once", async () => {
+    const x = makeAmbiguityHarness(["ambiguous-landed"]);
+    x.setScript([proposeCall("tutor_strategy_change"), proposeCall("preferred_surface_change"), advance]);
+    const result = await x.run("verdict-c05-fix5-a");
+    assert.ok(!("error" in result) && result.kind === "action", JSON.stringify(result));
+    assert.equal(x.sent.length, 2, "two outbound calls: the ambiguous one and its re-send");
+    assert.equal(x.sent[1].effectKey, x.sent[0].effectKey, "the re-request re-sent the SAME idempotency identity");
+    const first = (x.h.aiCalls[1].tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.equal(first.transport, true, "the model saw the ambiguous outcome flagged");
+    assert.equal(typeof first.error, "string");
+    const second = (x.h.aiCalls[2].tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.equal(second.proposed, true);
+    assert.equal(second.idempotent_replay, true, "resolved to the record the service already held");
+    assert.equal(second.recommendation_id, "rec-1");
+    assert.equal(x.landed.size, 1, "ONE durable proposal");
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 1, "counted exactly once");
+  });
+
+  it("the re-request after an ambiguous (nothing landed) outcome goes out under the SAME identity and files once", async () => {
+    const x = makeAmbiguityHarness(["ambiguous-lost", "ok"]);
+    x.setScript([proposeCall("tutor_strategy_change"), proposeCall("tutor_strategy_change"), advance]);
+    const result = await x.run("verdict-c05-fix5-b");
+    assert.ok(!("error" in result) && result.kind === "action", JSON.stringify(result));
+    assert.equal(x.sent.length, 2);
+    assert.equal(x.sent[1].effectKey, x.sent[0].effectKey);
+    const second = (x.h.aiCalls[2].tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.deepEqual(second, { proposed: true, recommendation_id: "rec-1", status: "PENDING" });
+    assert.equal(x.landed.size, 1);
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 1);
+  });
+
+  it("a structured policy refusal is NOT ambiguous: nothing landed, the identity advances as before", async () => {
+    const x = makeAmbiguityHarness(["rejected", "ok"]);
+    x.setScript([proposeCall("tutor_strategy_change"), proposeCall("preferred_surface_change"), advance]);
+    const result = await x.run("verdict-c05-fix5-c");
+    assert.ok(!("error" in result) && result.kind === "action", JSON.stringify(result));
+    assert.equal(x.sent.length, 2);
+    assert.notEqual(x.sent[1].effectKey, x.sent[0].effectKey, "a refused identity is settled; the next call is a new one");
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 1);
+  });
+
+  it("an ambiguous outcome the model never re-requests reserves the cap slot for later turns of the session (the next turn's proposal is refused at the fence, no second call goes out)", async () => {
+    const x = makeAmbiguityHarness(["ambiguous-landed"]);
+    x.setScript([proposeCall("tutor_strategy_change"), advance]);
+    const t1 = await x.run("verdict-c05-fix5-d1", 4);
+    assert.ok(!("error" in t1) && t1.kind === "action", JSON.stringify(t1));
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0, "nothing confirmed, nothing counted");
+    assert.equal(x.sent.length, 1);
+
+    x.setScript([proposeCall("preferred_surface_change"), advance]);
+    const t2 = await x.run("verdict-c05-fix5-d2", 5);
+    assert.ok(!("error" in t2) && t2.kind === "action", JSON.stringify(t2));
+    assert.equal(x.sent.length, 1, "no second outbound proposal beside a possibly-landed one");
+    const fedBack = (x.h.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.ok(String(fedBack.error).includes("proposal cap reached"), JSON.stringify(fedBack));
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0);
+    assert.equal(x.landed.size, 1, "the one durable proposal stays the only one");
+  });
+});

@@ -300,6 +300,21 @@ export async function executeWriteTool(
         return { error: `unknown write tool "${name}"` };
     }
   } catch (err) {
-    return { error: err instanceof Error ? err.message : String(err) };
+    const message = err instanceof Error ? err.message : String(err);
+    if (name === "propose_recommendation") {
+      // C05 (fix round 5): the proposal adapter THREW — a timeout, a
+      // connection error, a non-policy status — so whether recommendation-svc
+      // committed the proposal is unknown (it may have landed and answered
+      // after our abort). `transport: true` tells the orchestrator to keep
+      // this call's identity: the model's re-request re-sends the SAME
+      // idempotency key and the service replays the record it holds (or
+      // creates it once); the cap fence reserves the slot meanwhile.
+      return {
+        error: message,
+        transport: true,
+        note: "outcome unknown (the service did not confirm in time); if you still want this proposal, request it again exactly once — the same identity never files twice",
+      };
+    }
+    return { error: message };
   }
 }

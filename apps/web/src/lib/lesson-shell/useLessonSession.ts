@@ -18,6 +18,7 @@ import {
   ANSWER_KEY_REUSED,
   applySwitchModality,
   canonicalAnswerInput,
+  isClientShellEventType,
   type AgentStatusActionKind,
   type AnswerRequest,
   type AnswerResponse,
@@ -76,7 +77,12 @@ import {
 } from "@/lib/lesson-shell/readiness";
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
-import { attemptSyncFromFailure, attemptSyncFromVerdict, type AttemptSyncState } from "@/lib/lesson-shell/attemptSync";
+import {
+  attemptSyncFromFailure,
+  attemptSyncFromVerdict,
+  isAttemptKeyRefusal,
+  type AttemptSyncState,
+} from "@/lib/lesson-shell/attemptSync";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
 export type LessonShellStatus =
@@ -1909,13 +1915,22 @@ export function useLessonSession(options: {
     setErrorCode((code) => (code === "answer" ? null : code));
   }, []);
 
-  // The reconnect resends an attempt that was waiting for the network, with
-  // the same key; a failure while online waits for the learner's own tap.
+  // The reconnect resends, with the same key, an attempt that was waiting
+  // for the network (`awaiting`) AND a retryable loss that landed while
+  // online (`failed`, retryable, not a 409 key refusal): the surface presents
+  // that loss as "awaiting check … once you're back online" the moment the
+  // device goes offline, and the promise is kept here — one rule for web
+  // and native (D01 §1 R1). A failure while online, with no flip, waits for
+  // the learner's own tap; a server refusal is never auto-resent.
   const retryAnswerRef = React.useRef(retryAnswer);
   retryAnswerRef.current = retryAnswer;
   React.useEffect(() => {
     if (!online) return;
-    if (attemptSyncRef.current?.phase !== "awaiting") return;
+    const sync = attemptSyncRef.current;
+    const resendable =
+      sync?.phase === "awaiting" ||
+      (sync?.phase === "failed" && sync.retryable && !isAttemptKeyRefusal(sync.code));
+    if (!resendable) return;
     void retryAnswerRef.current();
   }, [online]);
 
@@ -2093,12 +2108,28 @@ export function useLessonSession(options: {
     });
   }, [sessionId, step?.id]);
 
-  /** LearnerEvent stream sink (Session 4): stage_* events, persisted per session. */
+  /**
+   * LearnerEvent stream sink (Session 4): stage_* events, persisted per session.
+   *
+   * C04: the `/event` routes accept the CLIENT vocabulary only
+   * (`CLIENT_SHELL_EVENT_TYPES`); a runtime-owned type (`scaffold_applied`,
+   * `response_submitted`, the verdicts, lifecycle rows) is a guaranteed 400
+   * that the durable sender never queues. A component emitting one is a
+   * defect in that component, so it is refused here — loudly in development,
+   * silently in production — instead of being cast past the wire type and
+   * posted for the server to refuse and the `void` to drop.
+   */
   const stageEvent = React.useCallback(
     (type: string, payload: Record<string, string | number | boolean>) => {
       if (!sessionId) return;
+      if (!isClientShellEventType(type)) {
+        if (process.env.NODE_ENV !== "production") {
+          console.warn(`[lesson-shell] learner event "${type}" is not a client-postable shell event type; not sent`);
+        }
+        return;
+      }
       void sendLessonShellEventDurable(sessionId, {
-        eventType: type as never,
+        eventType: type,
         stepId: step?.id,
         payload,
         clientEventId: eid(),
