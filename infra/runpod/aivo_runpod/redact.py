@@ -294,6 +294,7 @@ POD_SUMMARY_KEYS: tuple[str, ...] = (
     "name",
     "desiredStatus",
     "lastStatus",
+    "status",
     "cloudType",
     "dataCenterId",
     "gpuTypeId",

@@ -51,7 +51,6 @@ from aivo_ml.evals.serving_qualification import (  # noqa: E402
     GATEWAY_URL_ENV,
     CandidateIdentity,
     CodedReference,
-    GatewayClient,
     GatewayUnreachable,
     LoadLimits,
     QualificationRefused,
@@ -60,7 +59,6 @@ from aivo_ml.evals.serving_qualification import (  # noqa: E402
     run_serving_qualification,
     served_path_refusal,
     sign_or_mark,
-    urllib_transport,
 )
 from aivo_ml.evals.suite import EvalAssetsError, get_suite  # noqa: E402
 from aivo_ml.receipts import keyring_from_env  # noqa: E402
@@ -120,7 +118,7 @@ def load_coded_references(repo_root: Path) -> tuple[list[CodedReference], dict[s
     return references, digests
 
 
-def make_loss_surface(url: str, served_model_name: str, timeout: float):  # noqa: ANN201
+def make_loss_surface(url: str, served_model_name: str, timeout: float):
     """Mean token NLL via the runtime's ``/v1/completions`` echo+logprobs
     (ported from ml/distill/eval_suite_serving.py). This touches the
     runtime's OpenAI surface DIRECTLY and only with evaluation-asset

@@ -96,7 +96,8 @@ bash infra/runpod/scripts/run_pod_qualification.sh \
   --image-ref ghcr.io/artpromedia/aivo-ali-training@sha256:<resolved> \   # digest-pinned is REQUIRED on a Pod (bare repo / tag → exit 4)
   --snapshot /models/current --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json>
 
-# 2. Restart the Pod/container with the approved method (RunPod console / deploy.py update).
+# 2. Restart the Pod/container with the approved method (RunPod console, or an explicit
+#    `stop_pod` + `start_pod` through the v2 client; `deploy.py update` now always refuses).
 
 # 3. Phase 2 (post-restart): the same object must carry the same digest and a CHANGED container
 #    instance (boot id, PID-1 start or hostname — hashed; a host-pinned stop/start keeps the boot id).

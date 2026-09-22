@@ -1005,6 +1005,7 @@ def _pod_env():
         "AIVO_TRAINING_RECEIPT_KEY_V1": "receipt-key-value-xyz",
         "AIVO_TRAINING_RECEIPT_KEY_V2": "receipt-key-value-v2-abc",
         "AIVO_TRAINING_RECEIPT_KEY_V3": "receipt-key-value-v3-def",
+        "AIVO_TRAINING_RECEIPT_KEY_V4": "receipt-key-value-v4-ghi",
         "AIVO_GHCR_READ_TOKEN": "ghcr-read-packages-value",
         "AIVO_RUNTIME_IMAGE_DIGEST": DIGEST_A,
         "AIVO_MODEL_SNAPSHOT_DIGEST": DIGEST_B,
@@ -2511,6 +2512,7 @@ def test_pod_side_security_checks_pass_on_a_clean_pod_and_fail_on_planted_defect
         "AIVO_TRAINING_RECEIPT_KEY_V1",
         "AIVO_TRAINING_RECEIPT_KEY_V2",
         "AIVO_TRAINING_RECEIPT_KEY_V3",
+        "AIVO_TRAINING_RECEIPT_KEY_V4",
     ]
     assert clean["checks"]["scopeReplayTamperRefusals"]["checks"]["credentialedRoundTrip"] is True
     assert clean["checks"]["rotationRevocationDrill"]["record"]["receiptDigestCount"] == 1
@@ -2988,7 +2990,7 @@ def test_security_step_holds_on_reached_egress_until_the_owner_signs_the_posture
     assert qualification_steps.main([*validate, "--object-storage-policy", str(policy)]) == 0
     signed = json.loads(posture.read_text())
     assert (
-        signed["signature"]["keyVersion"] == 3 and signed["acceptance"]["role"] == "program-owner"
+        signed["signature"]["keyVersion"] == 4 and signed["acceptance"]["role"] == "program-owner"
     )
     assert "unsigned" not in signed
     rc, doc = security()

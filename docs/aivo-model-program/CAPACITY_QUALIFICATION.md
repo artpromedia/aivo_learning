@@ -160,7 +160,8 @@ deployed replicas:
 ```bash
 # fail over: terminate one replica under load (repeat for -b)
 python3 infra/runpod/scripts/deploy.py drain \
-  --config infra/runpod/deployments/aivo-ali-inference-a.json --pod-id <id>
+  --config infra/runpod/deployments/aivo-ali-inference-a.json --pod-id <id> \
+  --balancer-urls <balancer-1,balancer-2> --state-dir "$STATE/a" --max-inflight-wait-seconds 300
 # cache corruption: overwrite one shard on the volume, then verify readiness fails
 python3 infra/runpod/scripts/sync_model_cache.py verify \
   --cache-dir /models/<entry> --expected-digest sha256:<pinned>

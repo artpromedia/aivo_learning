@@ -458,3 +458,208 @@ Rendered and kubeconform-validated values/manifests live in
   steady-state cost negligible. Swapping in `cryptography` when the toolchain
   fixes its Rust binding is a one-function change with the OpenSSL
   known-answer tests as the guard.
+
+## 9. Human delegation, capability allowlist and worker credentials (C02: implemented)
+
+### 9.1 The finding
+
+CC-05 bound every governance call to a **workload** identity — which proves
+the calling *service* — while the routes kept trusting `body.actorId` for the
+*human*, and the two-person rules compared those body values. The
+platform-admin BFF forwarded any body with the console's `program.govern`
+token, so any platform session that could reach the BFF could name any uuid
+as the approver, qualifier or revoker. C02 closes that on both sides and adds
+an identity exchange for standalone (RunPod) training workers, which have no
+projected token.
+
+### 9.2 Human delegation assertion (BFF → gateway)
+
+For every allowlisted governance mutation the BFF (`apps/platform-admin/src/app/api/bff/[svc]/[...path]/route.ts`)
+mints a **60-second RS256 JWS** from the *validated session* with the same
+`JWT_PRIVATE_KEY` as the access-token re-mint (`lib/auth/mint.ts`
+`mintHumanDelegation`) and sends it as `x-aivo-human-delegation`:
+
+| claim | value | bound to |
+|---|---|---|
+| `iss` | `aivo:platform-admin` | a trust-document issuer entry (its JWKS) |
+| `sub` | session `userId` (uuid) | the row actor; the two-person comparand |
+| `aud` | `model-serving:human-delegation` | never a workload scope |
+| `act` | operation id (e.g. `model_program.manifest.decide`) | the route's own operation |
+| `htm` / `htu` | `POST` / upstream path without query | `request.method`, `request.url.path` |
+| `bh` | `sha256:<hex>` of the **exact body bytes forwarded** | raw bytes the gateway received |
+| `role`, `sid` | session role, login-session id | capability matrix; step-up session binding |
+| `sut` | `sha256:<hex of x-step-up-token>` (step-up operations) | the forwarded grant |
+| `jti`, `iat`, `exp` | single use, ≤ 60 s (verifier ceiling 120 s) | the shared replay store |
+
+The gateway (`services/model-serving-svc/src/model_serving_svc/human_delegation.py`)
+verifies: signature via the same JWKS/rotation/revocation machinery as
+workload tokens → audience → time window with bounded skew and ttl ceiling →
+`sub` is a uuid → `act` equals the operation the **route** declares →
+`htm`/`htu` → `bh` recomputed over the raw request body → `jti` single use
+(registry `model_serving_consumed_jti` on every replica; 503 when the store is
+unusable) → role holds the capability → for step-up operations `sut` matches
+the presented `x-step-up-token` **and** identity-svc
+`/api/auth/step-up/verify-internal` accepts it (scope `config:update`,
+subject, role context, `sid`, single-use jti — the fleet's one step-up
+authority). A body `actorId` that disagrees with `sub` is refused
+(`actor-substitution`); plain `x-aivo-user` / `x-aivo-active-role` headers are
+recorded for diagnostics and never authorize.
+
+**Why the raw body bytes.** The BFF forwards the canonical JSON it hashed
+(sorted keys, compact separators) and the gateway hashes the bytes as
+received. Re-serialising the parsed dict in Python would re-open
+cross-language differences (`1e-7` vs `1e-07`, astral key order) — so it is
+deliberately not done. `MODEL_SERVING_SVC_URL` must therefore be the
+gateway's mounted base including `/api/model-serving`, exactly as the
+Kubernetes Job's `AIVO_MODEL_PROGRAM_URL` is, so `htu` equals the gateway's
+`request.url.path`.
+
+Modes — `MODEL_SERVING_HUMAN_DELEGATION_MODE`: `required` (default in `dual`
+and `identity`) or `optional` (default in `static`; body `actorId` accepted
+and recorded as `user-unverified:<id>`; **local/test only** — refused per
+request in `dual`/`identity` and at boot in production, validator condition
+14 `PROD-HUMAN-DELEGATION-OPTIONAL`). Condition 15
+`PROD-STEP-UP-VERIFIER-UNCONFIGURED` refuses a production boot whose trust
+document trusts `aivo:platform-admin` without `IDENTITY_SVC_URL` +
+`INTERNAL_SERVICE_KEY`.
+
+### 9.3 Capabilities, roles and the BFF allowlist
+
+`@aivo/security` gained `model_program.read | author | approve | qualify |
+operate | revoke` (permissions `model_program:*`; read rides `ai:read`) and
+HIGH_RISK_OPERATIONS entries for approve / qualify / revoke (scope
+`config:update`). Baseline matrix (pinned by
+`packages/security/tests/platform-capabilities.test.ts` and mirrored in
+`human_delegation.CAPABILITY_ROLES`, pinned against the TypeScript sources by
+`tests/test_bff_governance_separation.py`):
+
+| capability | roles |
+|---|---|
+| `model_program.read` | PLATFORM_ADMIN, DEVOPS, ENGINEERING, SECURITY, MARKETING |
+| `model_program.author` | PLATFORM_ADMIN, DEVOPS |
+| `model_program.operate` | PLATFORM_ADMIN, DEVOPS |
+| `model_program.approve` (step-up) | PLATFORM_ADMIN |
+| `model_program.qualify` (step-up) | PLATFORM_ADMIN |
+| `model_program.revoke` (step-up) | PLATFORM_ADMIN, SECURITY |
+
+SALES, SUPPORT, MARKETING, CUSTOMER_CARE and FINANCE hold **no** mutation;
+ENGINEERING stays read-only (the existing "manages nothing by default"
+policy; granting it author/operate is a separate decision that would edit the
+pinned matrix). The BFF proxies **only** the allowlist in
+`lib/platform-api/model-program-operations.ts` (GET on `model-program/**`,
+`deployments`, `readiness`, `capability-registry`; the POST table in that
+file; campaign transitions by `toStatus`: approved → approve, qualified /
+rejected → qualify, queued / cancelled / staging / canary → operate). Every
+other model-serving path or verb — deployment registration/promotion,
+rollback, kill switch, the runner protocol, invoke, PUT/PATCH/DELETE — is
+`404 OPERATION_NOT_ALLOWED` and never forwarded; the console token is never
+broadened to `promote` / `binding.register` / `kill-switch`. A step-up
+operation without a presented grant answers the fleet marker
+`401 { error: "step_up_required", scope: "config:update", operation }`.
+
+### 9.4 Direct automation
+
+A workload may carry `automationOperations: [...]` + `automationActorId:
+<users.id>` on its trust-document grant (requires `program.govern`). It then
+acts as `service:<subject>` for exactly those operations; the parser refuses
+human-only decisions structurally (manifest / base-model / source-card /
+release decisions, draft → approved, evaluating → qualified / rejected, the
+ladder promotions) and `transition_campaign` refuses any
+`HUMAN_ONLY_TRANSITIONS` edge for an automation principal even when the
+target state is grantable (e.g. `staging` for the SLO-halt demotion).
+
+```json
+{ "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:production",
+  "scopes": ["program.govern", "binding.register", "promote", "rollback"],
+  "automationOperations": ["model_program.dataset_release.seed",
+                           "model_program.campaign.transition.queued",
+                           "model_program.campaign.transition.staging"],
+  "automationActorId": "<uuid of the pipeline's users row>" }
+```
+
+### 9.5 Worker credentials for standalone (RunPod) workers
+
+`POST /internal/model-program/campaigns/claim` (scope `campaign.run`) now also
+returns `workerCredential: { token, expiresAt, audience:
+"model-serving:campaign.run", campaignId, attempt, runnerId }` — an
+HMAC-SHA256 token keyed by `MODEL_SERVING_WORKER_CREDENTIAL_KEY` (control
+plane only; ≥ 16 bytes; absent ⇒ `workerCredential: null` with
+`workerCredentialReason`, Kubernetes callers unaffected), bound to campaign
+id, attempt, runner id, jti and `exp = min(lease × 4, 6 h)`. heartbeat /
+suspend / complete / fail accept EITHER the `campaign.run` workload token OR
+`Authorization: AivoWorker <token>` for **that** campaign and attempt;
+heartbeat rotates the credential with overlap; complete / fail retire the
+presented jti (`worker-credential-consumed`); `claim` presented with a worker
+credential is a targeted re-claim of the bound campaign (restart / resume)
+that bumps the attempt and reissues. A credential can never reach a
+governance or read route (the scheme is not a bearer).
+
+Bootstrap (RunPod Secure Cloud; the Pod holds neither the RunPod API key nor
+`AIVO_TRAINING_RUNNER_TOKEN`):
+
+1. From the control plane, with a `campaign.run` identity (e.g. `kubectl create
+   token training-campaign-runner -n aivo-ml --audience model-serving:campaign.run
+   --duration 10m`), call `claim` with the Pod's intended `runnerId`; keep the
+   `workerCredential` document (never print it).
+2. Store it as a RunPod secret; reference it in the Pod template as
+   `AIVO_WORKER_CREDENTIAL={{ RUNPOD_SECRET_<name> }}` and set
+   `AIVO_WORKER_CREDENTIAL_FILE=/run/aivo/worker-credential.json`
+   (`ml/src/aivo_ml/campaign.py` seeds the file from the variable once,
+   presents the credential, and writes every rotation back atomically).
+3. On the Pod, `python -m aivo_ml.campaign --once …` performs the targeted
+   re-claim and runs; a restart resumes with the newest credential on disk.
+
+### 9.6 Operator inputs (names only)
+
+| where | input |
+|---|---|
+| trust ConfigMap `model-serving-workload-trust` | issuer entry `{"issuer": "aivo:platform-admin", "jwksFile": "/var/run/aivo/workload-trust/platform-admin-jwks.json", "algorithms": ["RS256"], "maxTokenTtlSeconds": 120}`; `platform-admin-jwks.json` built from the platform-admin `JWT_PUBLIC_KEY` with `kid` = RFC 7638 thumbprint (or the value of `PLATFORM_ADMIN_DELEGATION_KID`) — e.g. `node --input-type=module -e "import * as jose from 'jose'; const k = await jose.importSPKI(process.env.JWT_PUBLIC_KEY, 'RS256', { extractable: true }); const jwk = await jose.exportJWK(k); jwk.kid = process.env.PLATFORM_ADMIN_DELEGATION_KID || await jose.calculateJwkThumbprint(jwk); jwk.use = 'sig'; jwk.alg = 'RS256'; console.log(JSON.stringify({ keys: [jwk] }));"` run where `jose` is installed (apps/platform-admin); optional `automationOperations` / `automationActorId` on the release pipeline's grant |
+| model-serving-svc Deployment | `IDENTITY_SVC_URL`, `INTERNAL_SERVICE_KEY` (identity-svc verify-internal), `MODEL_SERVING_WORKER_CREDENTIAL_KEY`; leave `MODEL_SERVING_HUMAN_DELEGATION_MODE` unset (required) |
+| platform-admin Deployment | `JWT_PRIVATE_KEY` (already required), `MODEL_SERVING_SVC_URL` ending in `/api/model-serving`, optional `PLATFORM_ADMIN_DELEGATION_KID` |
+| registry | a `users` row per automation actor id named in a grant |
+| RunPod | the worker-credential secret per Pod (§9.5) |
+
+Preflight: `python -m model_serving_svc.workload_identity --trust-check`
+reports `humanDelegationIssuer: configured`; `python -m
+model_serving_svc.config_validator` covers conditions 14–15.
+
+### 9.7 Compatibility and rollback
+
+No schema change: governance rows keep their uuid actor columns (the
+delegation `sub`, or the automation actor id); `training_campaign_events.actor`
+becomes `user:<sub>` / `user-unverified:<id>` / `service:<subject>` and
+`details` gains `requestingHuman`, `requestingHumanVerification`,
+`executingService`, `operation`, `delegationJtiDigest`, `stepUpTokenDigest`
+(runner events gain `executingRunner`, `runnerCredential`, `attempt`).
+Existing approvals are untouched. Rolling back is redeploying the previous
+images; removing the `aivo:platform-admin` issuer entry alone makes every
+console mutation fail closed (`503 delegation-issuer-untrusted`) rather than
+reopening the body-actor path. In `static` auth mode (local/test) the legacy
+body `actorId` keeps working unchanged (optional mode is the default there).
+
+### 9.8 Acceptance mapping
+
+| criterion | proof |
+|---|---|
+| SALES/SUPPORT/read-only users denied at the BFF and the service | `bff-model-serving-allowlist.test.ts` role matrix; `test_bff_governance_separation.py::test_non_governance_roles_are_refused_for_every_mutation` (6 roles × 6 mutations) |
+| actor / body / header substitution cannot satisfy separation | `test_two_person_rules_compare_the_verified_subject_not_the_body`, `test_body_actor_that_disagrees_with_the_delegation_is_actor_substitution`, `test_verified_delegation_passes_the_gate_and_is_audited` (header disagrees → diagnostics only) |
+| expired / replayed / wrong-audience / wrong-path / wrong-body delegation fails | `test_verify_delegation_refuses_each_broken_binding` (12 cases), `test_broken_delegations_are_refused_over_http`, `test_delegation_is_single_use` |
+| legitimate distinct reviewers succeed | `test_two_person_rules_compare_the_verified_subject_not_the_body` (author A / approver B), `test_qualifier_must_differ_from_author_and_approver_by_verified_identity` (qualifier C), `test_manifest_decision_two_person_rule_uses_the_verified_subject` |
+| stolen worker token cannot govern / touch another campaign | `test_a_stolen_worker_credential_cannot_touch_another_campaign`, `test_worker_credential_cannot_reach_governance_or_reads`, `test_stale_attempt_wrong_runner_expired_and_foreign_credentials_are_refused`, `test_fail_retires_the_presented_credential` |
+| automation cannot invent a human or take a human-only decision | `test_automation_grant_acts_as_the_service_and_never_decides`, `test_automation_cannot_take_a_human_only_transition_edge`, `test_trust_document_refuses_malformed_automation_grants` |
+| audit distinguishes requesting human, executing service and evidence; no secrets logged | event `details` assertions above; `test_no_delegation_or_step_up_material_reaches_the_logs`; `test_claim_issues_a_worker_credential_bound_to_the_attempt` (token never logged) |
+| console token never broadened | `model-program-operations.test.ts` / `bff-model-serving-allowlist.test.ts` denied lists (deployments, rollback, kill switch, runner protocol, invoke, non-POST) |
+
+### 9.9 Follow-ups (honest)
+
+- The console's licence decide / revoke island (`LicensesCardsClient.tsx`)
+  does not yet drive `useStepUp`; in `required` mode those two actions answer
+  `step_up_required` until it adopts operation keys `model_program.approve` /
+  `model_program.revoke` (the BFF and bffMutate already speak the marker).
+- `bff-model-serving-identity.test.ts` and
+  `test_auth_negative_suite.py::test_campaign_runner_identity_is_narrow` pin
+  the pre-C02 contract (console workload token alone passes; decide without a
+  grant succeeds) and must be updated to the delegation contract.
+- Live cutover remains `BLOCKED_REAL_ENV`: no cluster, identity-svc or RunPod
+  Pod exists in this environment; nothing here was simulated as PASS.

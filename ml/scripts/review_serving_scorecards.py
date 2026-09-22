@@ -10,7 +10,7 @@ written. The security role discloses the operator dual-role and demands a
 co-signer. `verify` re-checks any verdict record's signature.
 
 Usage (each reviewer, in their own shell, with the ACTIVE key exported):
-  export AIVO_TRAINING_RECEIPT_KEY_V3=...   # the signer's own shell, never an argument
+  export AIVO_TRAINING_RECEIPT_KEY_V4=...   # the signer's own shell, never an argument
   python ml/scripts/review_serving_scorecards.py --role educational --reviewer you@example.com
   python ml/scripts/review_serving_scorecards.py verify <verdict.json>
 """

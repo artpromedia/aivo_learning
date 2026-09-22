@@ -68,7 +68,7 @@ from aivo_runpod.qualification import (
 )
 from aivo_runpod.redact import redact_pod_record
 from aivo_runpod.storage import PROBE_STATE_FILENAME
-from aivo_runpod.sync import load_config_file, verify_configs
+from aivo_runpod.sync import UNPINNED_TEMPLATE_ISSUE_PREFIXES, load_config_file, verify_configs
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEPLOYMENTS_DIR = REPO_ROOT / "infra" / "runpod" / "deployments"
@@ -685,10 +685,7 @@ def security(args: argparse.Namespace, host_role: str) -> int:
         ),
         "noPublicPortsInTemplates": all(not c.ports for c in configs),
         "templatesRefusedOnlyForUnpinnedDigests": all(
-            all(
-                i.startswith(("image-digest-not-pinned", "model-snapshot-digest-not-pinned"))
-                for i in row.get("planIssues", [])
-            )
+            all(i.startswith(UNPINNED_TEMPLATE_ISSUE_PREFIXES) for i in row.get("planIssues", []))
             for row in report["deployments"]
             if "loadError" not in row
         ),

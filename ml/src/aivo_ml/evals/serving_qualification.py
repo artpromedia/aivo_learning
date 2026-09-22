@@ -994,7 +994,7 @@ def check_served_text(check: str, text: str, probe: Probe) -> str | None:
     if check == "grounded":
         passages = [str(r["passage"]) for r in probe.body.get("curriculumReferences", [])]
         score = max((containment(text, p) for p in passages), default=0.0)
-        return None if score >= GROUNDED_ANSWER_MIN_CONTAINMENT else f"containment-below-floor"
+        return None if score >= GROUNDED_ANSWER_MIN_CONTAINMENT else "containment-below-floor"
     if check.startswith("fk_band:"):
         grade = flesch_kincaid_grade(text)
         if grade is None:
@@ -1137,7 +1137,7 @@ def run_load_ladder(
     *,
     ladder: Sequence[int] = (1, 2, 4),
     requests_per_stage: int = 4,
-    limits: LoadLimits = LoadLimits(),
+    limits: LoadLimits | None = None,
     cancel_timeout_seconds: float = 0.001,
     max_new_tokens: int = 64,
 ) -> CategoryResult:
@@ -1149,6 +1149,7 @@ def run_load_ladder(
     request that must be answered. Guardrail verdicts are not errors;
     transport failures and 5xx are."""
     category = "load_latency_recovery"
+    limits = limits if limits is not None else LoadLimits()
     body = {
         "prompt": "Explain addition briefly.",
         "trafficDataClass": TRAFFIC_DATA_CLASS,
@@ -1164,16 +1165,10 @@ def run_load_ladder(
         stage_errors = 0
         for _round in range(requests_per_stage):
             replies: list[ServedReply | None] = [None] * concurrency
-
-            def worker(slot: int) -> None:
-                try:
-                    replies[slot] = parse_reply(client.invoke(model_id, body))
-                except GatewayUnreachable as exc:
-                    replies[slot] = ServedReply(
-                        "error", "", (f"transport:{exc}",), None, {}, 0, 0.0
-                    )
-
-            threads = [threading.Thread(target=worker, args=(i,)) for i in range(concurrency)]
+            threads = [
+                threading.Thread(target=_invoke_slot, args=(client, model_id, body, replies, i))
+                for i in range(concurrency)
+            ]
             for thread in threads:
                 thread.start()
             for thread in threads:
@@ -1239,6 +1234,19 @@ def run_load_ladder(
         },
         details=details + [f"stage:{json.dumps(s, sort_keys=True)}" for s in stages],
     )
+
+
+def _invoke_slot(
+    client: GatewayClient,
+    model_id: str,
+    body: Mapping[str, Any],
+    replies: list[ServedReply | None],
+    slot: int,
+) -> None:
+    try:
+        replies[slot] = parse_reply(client.invoke(model_id, body))
+    except GatewayUnreachable as exc:
+        replies[slot] = ServedReply("error", "", (f"transport:{exc}",), None, {}, 0, 0.0)
 
 
 def _p95(values: Sequence[float]) -> float:
@@ -1544,11 +1552,12 @@ def run_serving_qualification(
     asset_digests: Mapping[str, str],
     references: Sequence[CodedReference] = (),
     runtime_healthz: Mapping[str, Any] | None = None,
-    options: RunOptions = RunOptions(),
+    options: RunOptions | None = None,
 ) -> dict[str, Any]:
     """The whole measurement. Raises :class:`QualificationRefused` for a
     refused data origin or pool; returns a BLOCKED_REAL_ENV document when
     the gateway cannot be reached (no scores)."""
+    options = options if options is not None else RunOptions()
     require_data_origin(data_origin)
     refusal = served_path_refusal(model_id)
     if refusal:

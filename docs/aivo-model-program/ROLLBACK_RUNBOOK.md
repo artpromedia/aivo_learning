@@ -34,9 +34,11 @@ curl -sS -X POST "$GATEWAY/api/model-serving/internal/deployments/<deploymentId>
 
 # 3. Drain and replace a replica (accepted work finishes first)
 python3 infra/runpod/scripts/deploy.py drain \
-  --config infra/runpod/deployments/aivo-ali-inference-a.json --pod-id <id>
+  --config infra/runpod/deployments/aivo-ali-inference-a.json --pod-id <id> \
+  --balancer-urls <balancer-1,balancer-2> --state-dir "$STATE/a" --max-inflight-wait-seconds 300
 python3 infra/runpod/scripts/deploy.py create \
-  --config infra/runpod/deployments/aivo-ali-inference-a.json
+  --config infra/runpod/deployments/aivo-ali-inference-a.json \
+  --watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"   # C04: lease + budget are mandatory in execute mode
 
 # 4. Restore a corrupt cache entry (authoritative store is outside RunPod)
 python3 infra/runpod/scripts/sync_model_cache.py sync \

@@ -38,18 +38,18 @@
       "workload": "inference"
     },
     "infra/runpod/deployments/aivo-ali-training-a100.json": {
-      "configDigest": "sha256:1fe8f29058ef2768c945914e8b9a4eb1306be685e25d3837c317fe576e1fe583",
+      "configDigest": "sha256:f48876900b0c8427a0b960777d4d8c5f5fe0075d609e984a6b43659c056da05a",
       "executeIssues": [
         "execute-refused:storage-binding-resource-not-pinned:checkpoint-staging: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:67e48ecc8c5ec5e94bc37dde313149d95a75c9d213cbcbbf303d9a12f8e9b3ae",
+      "fileSha256": "sha256:41d6edf9febeee061ed3bf07b1cda22dd095985858fffd98e27d2a8af417728a",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
       "name": "aivo-ali-training-a100",
       "planIssues": [
         "storage-binding-resource-not-pinned:checkpoint-staging"
       ],
       "principal": "aivo-model-training-rw",
-      "renderedSpecDigest": "sha256:6382bd690975001b5ecddc3ff0f4006806b6ca74ad77aac84a3faafd8771d97b",
+      "renderedSpecDigest": "sha256:1bc81e2ed77e59e80c4a07305c4a447d820ad285d183a4405d60661362e9aec7",
       "workload": "training"
     },
     "infra/runpod/deployments/benchmarks/aivo-ali-bench-a100-80gb.json": {
@@ -167,25 +167,25 @@
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-training-reasoner-a100.json": {
-      "configDigest": "sha256:200b8c6662d38358f925e00eca2ab39a13c08a3fc2e3a76a5368c573f3ac264d",
+      "configDigest": "sha256:b0f6ad3ece2565bd0d0ef1d1485d7cf90414c6ad66f563471d9b8a6449d0f84c",
       "executeIssues": [
         "execute-refused:storage-binding-resource-not-pinned:checkpoint-staging: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:46be6d4952a445851c011434dcefba1f2d6f9835661a031b29dcf4aea2d9d44a",
+      "fileSha256": "sha256:62c0dd8164be1f369167ac7cfa4c3b020d89c7eb8a928ee9d2a2a504d81dca29",
       "imageReference": "ghcr.io/artpromedia/aivo-ali-training@sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
       "name": "aivo-ali-training-reasoner-a100",
       "planIssues": [
         "storage-binding-resource-not-pinned:checkpoint-staging"
       ],
       "principal": "aivo-model-training-rw",
-      "renderedSpecDigest": "sha256:514a3b4a30395bb804011b35d01452bfbb3e8a0924656da57c12475eacd28afa",
+      "renderedSpecDigest": "sha256:fe91237e363fa08bba30671ae02048006af20be520e7b69988c6d7ef90978d8f",
       "workload": "training"
     }
   },
-  "generatedAtUtc": "2026-09-22T03:38:24Z",
+  "generatedAtUtc": "2026-09-22T03:56:22Z",
   "kind": "runpod-rendered-config-digests",
   "note": "Digests of the TEMPLATES as committed (imageDigest/modelSnapshotDigest null on purpose). planIssues lists exactly why each template is refused until pinned; a template that validates clean here would be plannable, not deployed.",
   "regenerate": "python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned --base-sha <audited base SHA> --write-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
-  "runHeadSha": "f75e9d46509053759c923844fa263f3199df388c",
+  "runHeadSha": "3cf5fe5c13f230d0e47e05f709a0c8ba32d15309",
   "setIssues": []
 }

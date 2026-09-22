@@ -63,9 +63,16 @@ unset HISTFILE; set +o history          # secrets and Pod ids never enter shell 
 export AIVO_RUNPOD_API_KEY=…            # never committed, never logged
 export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo>   # signed lifecycle receipts land in $AIVO_PRIVATE_EVIDENCE_DIR/runpod-receipts;
                                                        # a receipts dir inside the repository, or a real operation without one, is refused (exit 4)
-python3 infra/runpod/scripts/deploy.py create   --config …/aivo-ali-inference-a.json
+# C04: execute admission needs an ACTIVE watchdog lease and a budget ledger (price quote <= ceiling,
+# reservation under the aggregate cap, storage bindings verified before the POST):
+python3 infra/runpod/scripts/deploy.py watchdog start --config …/aivo-ali-inference-a.json --state-dir "$STATE"
+python3 infra/runpod/scripts/deploy.py budget reserve --config …/aivo-ali-inference-a.json --budget-ledger "$LEDGER" --aggregate-cap-usd <approved cap>
+python3 infra/runpod/scripts/deploy.py create   --config …/aivo-ali-inference-a.json --watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"
 python3 infra/runpod/scripts/deploy.py inspect  --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID"
-python3 infra/runpod/scripts/deploy.py drain    --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID"
+# drain = withdraw admission on EVERY balancer replica, wait (bounded) for in-flight work, then stop_pod;
+# never resume; state persisted under --state-dir so `deploy.py drain … --resume` recovers after a crash
+python3 infra/runpod/scripts/deploy.py drain    --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID" \
+  --balancer-urls <balancer-1,balancer-2> --state-dir "$STATE/a" --max-inflight-wait-seconds 300
 python3 infra/runpod/scripts/deploy.py terminate --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID"
 # Output and receipts carry the ALLOWLIST projection of the Pod record (name, statuses, cloud type,
 # data center, GPU, hourly cost, image digest) — never the Pod id, public IP, SSH/public ports or endpoints.

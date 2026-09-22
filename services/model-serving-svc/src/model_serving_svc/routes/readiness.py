@@ -396,6 +396,15 @@ async def _resolve_worker_state(
             "degraded",
             [f"runtime-identity-mismatch:{reported_digest}!={binding['artifact_digest']}"],
         )
+    # C09: the aligned DTO carries the version; a claimed version that is
+    # not the binding's is something serving that is not the registered
+    # release — degraded, never live.
+    reported_version = (identity or {}).get("modelVersion")
+    if reported_version not in (None, "") and reported_version != binding["model_version"]:
+        return (
+            "degraded",
+            [f"runtime-version-mismatch:{reported_version}!={binding['model_version']}"],
+        )
     return "live", []
 
 

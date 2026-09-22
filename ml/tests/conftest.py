@@ -7,8 +7,9 @@ every one of them:
 * Linux CI (``ml-validate``), which installs only the pinned toolchain and
   carries no ``AIVO_*`` configuration at all,
 * a qualified training Pod, which legitimately carries the program's
-  rotated receipt key (``AIVO_TRAINING_RECEIPT_KEY_V3`` since the
-  2026-09-18 rotation; V2 is verification-only and V1 retired), the
+  rotated receipt key (``AIVO_TRAINING_RECEIPT_KEY_V4`` since the
+  2026-09-20 rotation; V3 (compromised) and V2 are verification-only, V1
+  retired — ml/approvals/signing-policy.json), the
   object-store credentials, the pinned image digest and the RunPod
   identity variables.
 

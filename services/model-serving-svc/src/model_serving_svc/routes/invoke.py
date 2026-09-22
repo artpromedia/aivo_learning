@@ -67,7 +67,7 @@ from model_serving_svc import admission, kill_switch, observability, serving_cei
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
-from model_serving_svc.runtime_identity import digest_matches
+from model_serving_svc.runtime_identity import digest_matches, runtime_headers, stage_rank
 from model_serving_svc.scorecard_authority import (
     TRAFFIC_BINDING_ORDER_SQL,
     TRAFFIC_BINDING_SQL,
@@ -129,9 +129,16 @@ def _runtime_timeout_seconds() -> float:
 async def _post_to_runtime(url: str, body: dict[str, Any], timeout: float) -> tuple[int, Any]:
     """The ONLY place a runtime is called. Returns (status, decoded body or
     None); raises httpx.HTTPError on transport failure. Cancelling the
-    awaiting task tears the connection down."""
+    awaiting task tears the connection down. C09: the hop carries the
+    correlation id, the remaining deadline (``x-aivo-deadline-ms``) and the
+    runtime token configured for THIS url (``AIVO_MODEL_RUNTIME_<ID>_TOKEN``
+    / the shadow twin) as ``x-aivo-runtime-token``."""
     async with httpx.AsyncClient(timeout=timeout) as client:
-        resp = await client.post(f"{url.rstrip('/')}/invoke", json=body)
+        resp = await client.post(
+            f"{url.rstrip('/')}/invoke",
+            json=body,
+            headers=runtime_headers(url, timeout_seconds=timeout),
+        )
     if resp.status_code != 200:
         return resp.status_code, None
     return resp.status_code, resp.json()
@@ -153,11 +160,36 @@ def _served_identity_issue(binding: dict[str, Any], output: Any) -> tuple[str | 
     unverified identity is refused, mirroring routes/readiness.py's
     fail-closed healthz probe, never attested as the registered artifact.
     """
-    reported = output.get("artifactDigest") if isinstance(output, dict) else None
+    claims: dict[str, Any] = output if isinstance(output, dict) else {}
+    reported = claims.get("artifactDigest")
     if not isinstance(reported, str) or not reported:
         return f"runtime-identity-unverified:{binding['model_id']}", None
     if not digest_matches(binding["artifact_digest"], reported):
         return f"runtime-identity-mismatch:{reported}!={binding['artifact_digest']}", reported
+    # C09: the canonical ingress stamps the whole identity on every result;
+    # a claimed field that disagrees with the binding is a misrouted or
+    # misdeployed replica (a shadow replica answering a production route,
+    # another version behind the same digest, a different bundle) and is
+    # refused. A field the runtime does not claim is not compared here —
+    # the digest above is the mandatory claim.
+    claimed_model = claims.get("modelId")
+    if claimed_model not in (None, "") and claimed_model != binding["model_id"]:
+        return f"runtime-model-mismatch:{claimed_model}!={binding['model_id']}", reported
+    claimed_version = claims.get("modelVersion")
+    if claimed_version not in (None, "") and claimed_version != binding["model_version"]:
+        return (
+            f"runtime-version-mismatch:{claimed_version}!={binding['model_version']}",
+            reported,
+        )
+    expected_bundle = binding.get("bundle_digest")
+    claimed_bundle = claims.get("bundleDigest")
+    if expected_bundle and claimed_bundle not in (None, "") and claimed_bundle != expected_bundle:
+        return "runtime-bundle-mismatch", reported
+    claimed_stage = claims.get("stage")
+    if claimed_stage not in (None, ""):
+        served_rank, binding_rank = stage_rank(claimed_stage), stage_rank(binding["stage"])
+        if served_rank is None or binding_rank is None or served_rank < binding_rank:
+            return f"runtime-stage-below-binding:{claimed_stage}<{binding['stage']}", reported
     return None, reported
 
 
