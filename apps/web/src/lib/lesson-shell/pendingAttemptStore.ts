@@ -47,6 +47,15 @@ export interface PendingAttempt {
    */
   inputMode?: string;
   hintsUsed?: number;
+  /**
+   * D01 §1 (fix 6, additive): the last send of this key was refused
+   * DEFINITIVELY by the server (404 / 403 / 400 / a 409 other than the two
+   * key refusals — it committed nothing and will answer the same way again).
+   * The key stays bound (C04: a later resubmission of the same work still
+   * reuses it), but nothing awaits: a fresh hook instance must never
+   * re-present such an attempt as "awaiting check" or resend it by itself.
+   */
+  refused?: boolean;
 }
 
 /** Where the pending attempt of a session is remembered between hook instances. */
@@ -87,6 +96,7 @@ function asRecord(value: unknown, now: number): PendingAttempt | null {
   // Optional metadata (D01 fix 6): carried only when well-formed, never invented.
   if (typeof rec.inputMode === "string" && rec.inputMode.length > 0) out.inputMode = rec.inputMode;
   if (typeof rec.hintsUsed === "number" && Number.isFinite(rec.hintsUsed) && rec.hintsUsed >= 0) out.hintsUsed = rec.hintsUsed;
+  if (rec.refused === true) out.refused = true;
   return out;
 }
 
@@ -212,6 +222,7 @@ export function createKeyValuePendingAttemptStore(
           const rec: PendingAttemptRecord = { stepId: attempt.stepId, input: attempt.input, clientEventId: attempt.clientEventId, savedAt: now() };
           if (attempt.inputMode !== undefined) rec.inputMode = attempt.inputMode;
           if (attempt.hintsUsed !== undefined) rec.hintsUsed = attempt.hintsUsed;
+          if (attempt.refused === true) rec.refused = true;
           await kv.setItem(keyFor(sessionId), JSON.stringify(rec));
         } else {
           await kv.removeItem(keyFor(sessionId));

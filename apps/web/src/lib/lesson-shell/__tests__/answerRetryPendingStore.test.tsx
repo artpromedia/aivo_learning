@@ -225,13 +225,16 @@ describe("useLessonSession — C04 fix 3: the attempt key survives an app restar
     expect(JSON.parse(kv.map.get(`${PENDING_ATTEMPT_STORAGE_KEY}.sess-1`)!).clientEventId).toBe(lostKey);
 
     // The process dies; a new hook instance (new store instance, same device storage) resumes on the same step.
+    // D01 fix 6: the new instance re-presents the remembered attempt and, being online, resends it
+    // ITSELF under the same key (the learner's own resubmission of the same work binds to it just the same).
     storeForHarness = createKeyValuePendingAttemptStore(kv);
     await relaunch();
+    await settle();
+    await settle();
 
-    const landed = await answer({ choiceIndex: 1 });
-    expect(landed).not.toBeNull();
     expect(answerCalls()).toHaveLength(2);
     expect(answerCalls()[1].clientEventId).toBe(lostKey); // the SAME attempt, not attempt #2
+    expect(view.attemptSync?.phase).toBe("committed");
     await settle();
     expect(kv.map.has(`${PENDING_ATTEMPT_STORAGE_KEY}.sess-1`)).toBe(false); // spent
 
@@ -251,14 +254,18 @@ describe("useLessonSession — C04 fix 3: the attempt key survives an app restar
     expect(await answer({ choiceIndex: 1 })).toBeNull();
     const lostKey = answerCalls()[0].clientEventId;
 
-    storeForHarness = createKeyValuePendingAttemptStore(kv);
-    await relaunch();
+    // D01 fix 6: the relaunched instance resends the remembered key itself (queued before the relaunch).
     api.answerLessonShellStep.mockResolvedValueOnce({
       status: "error" as const,
       error: { code: "SVC_409", message: "idempotency_key_reused", ref: "x", details: { error: "idempotency_key_reused" } },
     });
-    expect(await answer({ choiceIndex: 1 })).toBeNull();
+    storeForHarness = createKeyValuePendingAttemptStore(kv);
+    await relaunch();
+    await settle();
+    await settle();
+    expect(answerCalls()).toHaveLength(2);
     expect(answerCalls()[1].clientEventId).toBe(lostKey);
+    expect(view.attemptSync?.phase).toBe("failed");
     await settle();
     expect(kv.map.size).toBe(0);
 

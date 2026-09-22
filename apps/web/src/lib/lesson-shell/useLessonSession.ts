@@ -79,6 +79,7 @@ import {
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import {
+  answerFailureRetryable,
   attemptSyncFromFailure,
   attemptSyncFromVerdict,
   isAttemptKeyRefusal,
@@ -1602,7 +1603,7 @@ export function useLessonSession(options: {
       const rememberedEpoch = attemptEpochRef.current;
       if (rememberedSessionId && rememberedStepId) {
         void readPendingAttemptSafely(pendingStoreRef.current, rememberedSessionId).then((record) => {
-          if (cancelled || !record || record.stepId !== rememberedStepId) return;
+          if (cancelled || !record || record.stepId !== rememberedStepId || record.refused) return;
           if (busyRef.current || attemptEpochRef.current !== rememberedEpoch) return;
           const args = pendingAttemptAnswerArgs(record);
           if (!args) return;
@@ -1938,6 +1939,16 @@ export function useLessonSession(options: {
           if (isAttemptKeyReused(result.error)) {
             pendingAttemptRef.current = null;
             void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
+          } else if (!answerFailureRetryable(result.error) && pendingAttemptRef.current) {
+            // D01 §1 (fix 6): a DEFINITIVE refusal (404 / 403 / 400 / a 409
+            // other than the key refusals — the server answered, committed
+            // nothing, and will answer the same way again) is remembered ON
+            // the record: the key stays bound (C04: a later resubmission of
+            // the same work still reuses it), but nothing awaits, so a
+            // restart must never re-present a refused attempt as "awaiting
+            // check" or resend it by itself (the card's exit is the recovery).
+            pendingAttemptRef.current = { ...pendingAttemptRef.current, refused: true };
+            void writePendingAttemptSafely(pendingStoreRef.current, sessionId, pendingAttemptRef.current);
           }
           // A raw transport message ("Network error") is not kid-facing copy,
           // which is why only a CODE leaves this hook.

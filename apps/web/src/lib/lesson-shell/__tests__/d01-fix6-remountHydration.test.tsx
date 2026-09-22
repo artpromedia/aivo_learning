@@ -304,6 +304,35 @@ describe("useLessonSession — fix 6: the awaiting attempt survives an app resta
     expect(view.attemptSync?.phase).toBe("committed");
   });
 
+  it("a DEFINITIVE refusal (409 step_out_of_order) marks the record refused: a restart re-presents nothing and resends nothing, yet the key stays bound for the learner's own resubmission (C04)", async () => {
+    const bff409 = {
+      status: "error" as const,
+      error: { code: "SVC_409", message: "Conflict", ref: "AIVO-LESSON-409", details: { error: "step_out_of_order" } },
+    };
+    api.answerLessonShellStep.mockResolvedValueOnce(bff409);
+    await mount(true);
+    expect(await answer({ choiceIndex: 1 })).toBeNull();
+    expect(view.attemptSync).toMatchObject({ phase: "failed", retryable: false });
+    const lostKey = answerCalls()[0].clientEventId;
+    await settle();
+    const record = JSON.parse(deviceRecord()!) as { clientEventId: string; refused?: boolean };
+    expect(record.clientEventId, "the key stays bound (C04: a 409 step_out_of_order does not spend it)").toBe(lostKey);
+    expect(record.refused, "…but the record remembers the definitive refusal").toBe(true);
+
+    api.answerLessonShellStep.mockImplementation(serverCorrect());
+    await restart(true);
+    await settle();
+    expect(view.attemptSync, "a refused attempt is never re-presented as awaiting").toBeNull();
+    expect(answerCalls(), "nothing resent by itself").toHaveLength(1);
+
+    // The learner's own resubmission of the same work is still attempt #1 (the same key).
+    await answer({ choiceIndex: 1 });
+    expect(answerCalls()).toHaveLength(2);
+    expect(answerCalls()[1].clientEventId).toBe(lostKey);
+    expect(view.attemptSync?.phase).toBe("committed");
+    expect(deviceRecord()).toBeNull();
+  });
+
   it("a live tap that lands while the device record is still being read wins: the remembered attempt never overwrites it, and the key is the same", async () => {
     api.answerLessonShellStep.mockResolvedValueOnce(networkError);
     await mount(false);

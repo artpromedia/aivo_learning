@@ -230,4 +230,17 @@ describe("request metadata on the record (D01 fix 6, additive)", () => {
     expect(rec).not.toHaveProperty("inputMode");
     expect(rec).not.toHaveProperty("hintsUsed");
   });
+
+  it("carries the `refused` marker through both layouts only when set", async () => {
+    const now = 1_000_000;
+    const refused: PendingAttempt = { ...withMeta(1), refused: true };
+    expect(readPendingAttemptFromAggregate(writePendingAttemptToAggregate(null, "sess-1", refused, now).raw, "sess-1", now)).toEqual(refused);
+    expect(readPendingAttemptFromAggregate(writePendingAttemptToAggregate(null, "sess-1", withMeta(1), now).raw, "sess-1", now)).not.toHaveProperty("refused");
+    const kv = asyncKv();
+    const store = createKeyValuePendingAttemptStore(kv);
+    await store.write("sess-1", refused);
+    expect(await store.read("sess-1")).toEqual(refused);
+    await store.write("sess-1", withMeta(1));
+    expect(await store.read("sess-1")).not.toHaveProperty("refused");
+  });
 });

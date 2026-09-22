@@ -584,7 +584,10 @@ test("fix 6 (verify-5 F1/F2/F3): focus continuity after a recovery, the honest h
   assert.match(hook, /function pendingAttemptAnswerArgs\(/);
   assert.match(hook, /if \(typeof record\.inputMode !== "string"\) return null;/, "a record without the metadata is never resent on the learner's behalf");
   assert.match(hook, /answerRequestSchema\.shape\.inputMode\.safeParse\(record\.inputMode\)/, "the input mode is validated against the wire schema");
-  assert.match(hook, /if \(cancelled \|\| !record \|\| record\.stepId !== rememberedStepId\) return;\s*if \(busyRef\.current \|\| attemptEpochRef\.current !== rememberedEpoch\) return;/, "only the step on stage, and never over live work");
+  assert.match(hook, /if \(cancelled \|\| !record \|\| record\.stepId !== rememberedStepId \|\| record\.refused\) return;\s*if \(busyRef\.current \|\| attemptEpochRef\.current !== rememberedEpoch\) return;/, "only the step on stage, never a refused record, never over live work");
+  // A definitive refusal is remembered ON the record (the key stays bound — C04's rebind probe holds).
+  assert.match(hook, /else if \(!answerFailureRetryable\(result\.error\) && pendingAttemptRef\.current\) \{\s*(\/\/[^\n]*\n\s*)*pendingAttemptRef\.current = \{ \.\.\.pendingAttemptRef\.current, refused: true \};/);
+  assert.match(store, /refused\?: boolean;/);
   assert.match(hook, /setAttemptSync\(\{\s*phase: "awaiting",\s*attemptKey: record\.clientEventId,\s*stepId: record\.stepId,\s*retries: 0,\s*savedOnDevice: true,\s*code: null,\s*\}\);\s*setAttemptResendTick\(\(n\) => n \+ 1\);/);
   assert.match(hook, /void retryAnswerRef\.current\(\);\s*\}, \[online, attemptResendTick\]\);/, "the reconnect rule re-runs on hydration");
   // The epoch is bumped by every send, advance and re-prepare.
