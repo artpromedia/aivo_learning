@@ -38,6 +38,9 @@ migration-reports/
 
 # test / coverage
 coverage/
+!ml/evals/coverage/
+ml/evals/coverage/*
+!ml/evals/coverage/supported-matrix.json
 # …but NOT Next.js route directories that are legitimately named "coverage"
 # (the baseline-policy coverage BFF proxy). Without this negation the route
 # file silently never reaches git — which is exactly how the coverage seam

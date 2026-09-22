@@ -312,6 +312,7 @@ def test_resume_refuses_a_tampered_or_incomplete_remote_reference(tmp_path):
     assert not list((tmp_path / "r2").rglob("*.pt"))  # nothing untrusted is left behind
     # tampered remote bytes (the store's digest check fires first)
     target = tmp_path / "store" / ref["remoteKey"]
+    target.chmod(0o600)
     target.write_bytes(b"tampered")
     with pytest.raises(Exception):  # noqa: B017 — any refusal is the point
         ac.download_checkpoint(store, ref, tmp_path / "r3")
@@ -429,6 +430,7 @@ def test_reconciliation_refuses_a_tampered_receipt_and_falls_back_to_execution(t
     receipt_path = tmp_path / "store" / receipt_key
     doc = json.loads(receipt_path.read_text(encoding="utf-8"))
     doc["signature"]["mac"] = "0" * 64
+    receipt_path.chmod(0o600)
     receipt_path.write_text(json.dumps(doc), encoding="utf-8")
     prior = {
         "phase": "candidate-ready",

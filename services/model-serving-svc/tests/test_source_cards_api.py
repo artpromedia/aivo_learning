@@ -648,6 +648,7 @@ def test_revoke_propagates_through_0214_tombstone_path(client, db):
                 "reportDigest": digest,
                 "status": "clean",
                 "summary": {"findings": 0},
+                "actorId": IMPORTER,
             },
             headers=TOKEN,
         )

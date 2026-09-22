@@ -284,6 +284,26 @@ export const ALLOWLIST = [
     reason: "vLLM request adapter that runs INSIDE the serving container (maps an AIVO request to the loopback runtime with AIVO-controlled bounds); the only door in front of it is model-serving-svc",
   },
   {
+    path: "ml/runtime/smoke.py",
+    rules: ["HOSTED-RUNTIME-URL"],
+    reason: "startup egress-denial probes name hosted endpoints only to prove TCP connections are refused; an established connection fails readiness and no model request is sent",
+  },
+  {
+    path: "ml/runtime/startup_validation.py",
+    rules: ["HOSTED-RUNTIME-URL"],
+    reason: "startup gate declares the hosted endpoints for the egress-denial probes; it never uses them as inference providers",
+  },
+  {
+    path: "ml/src/aivo_ml/evals/serving_qualification.py",
+    rules: ["MODEL-RUNTIME-URL"],
+    reason: "operator evaluation client of the governed model-serving gateway invoke route; synthetic qualification inputs only, no alternative application inference boundary",
+  },
+  {
+    path: "ml/scripts/qualify_serving_candidate.py",
+    rules: ["MODEL-RUNTIME-URL"],
+    reason: "operator-only qualification CLI measures token loss directly on evaluation-asset passages because the gateway has no loss endpoint; prompt generation still goes through the governed gateway",
+  },
+  {
     path: "ml/src/aivo_ml/evals/harness.py",
     rules: ["MODEL-RUNTIME-URL"],
     reason: "evaluation-harness runner for the eval host's loopback vLLM endpoint (offline scorecards; never used in CI, never imported by an app or service)",
@@ -537,6 +557,16 @@ export function runSelfTest() {
     one("ml/runtime/adapter.py", "import openai\n", [{ path: "ml/runtime/adapter.py", rules: ["MODEL-RUNTIME-URL"], reason: "x" }]),
     "HOSTED-SDK-IMPORT",
   );
+  for (const file of ["ml/runtime/smoke.py", "ml/runtime/startup_validation.py"]) {
+    expect(`control-egress-probe:${file}`, one(file, 'host = "api.openai.com:443"\n', ALLOWLIST), null);
+    expect(`egress-probe-sdk-refused:${file}`, one(file, "import openai\n", ALLOWLIST), "HOSTED-SDK-IMPORT");
+    expect(`egress-probe-runtime-refused:${file}`, one(file, 'url = "/v1/completions"\n', ALLOWLIST), "MODEL-RUNTIME-URL");
+  }
+  for (const file of ["ml/src/aivo_ml/evals/serving_qualification.py", "ml/scripts/qualify_serving_candidate.py"]) {
+    expect(`control-serving-evaluation:${file}`, one(file, 'url = "/v1/completions"\n', ALLOWLIST), null);
+    expect(`serving-evaluation-sdk-refused:${file}`, one(file, "import openai\n", ALLOWLIST), "HOSTED-SDK-IMPORT");
+    expect(`serving-evaluation-hosted-refused:${file}`, one(file, 'url = "https://api.openai.com/v1"\n', ALLOWLIST), "HOSTED-RUNTIME-URL");
+  }
   expect("control-docs-not-scanned", one("apps/web/README.md", "https://api.anthropic.com\n"), null);
   expect("control-dep-clean", one("apps/mobile/package.json", JSON.stringify({ dependencies: { react: "19" } })), null);
 

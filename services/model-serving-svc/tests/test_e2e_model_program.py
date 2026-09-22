@@ -131,6 +131,12 @@ def db():
             if not removed:
                 break
         conn.execute(text("DELETE FROM model_scorecards WHERE model_version LIKE '%-e2e'"))
+        conn.execute(
+            text(
+                "UPDATE model_deployment_bindings SET active = false "
+                "WHERE model_id = 'aivo-educore' AND stage IN ('canary', 'production')"
+            )
+        )
     yield engine
     engine.dispose()
 
@@ -261,6 +267,7 @@ def _governed_manifest(client, corpus, storage_uri, dataset_name):
                 "reportDigest": digest,
                 "status": "clean",
                 "summary": {"findings": 0},
+                "actorId": STEWARD,
             },
             headers=TOKEN,
         )

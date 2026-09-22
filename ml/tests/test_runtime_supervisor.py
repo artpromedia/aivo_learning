@@ -197,7 +197,9 @@ def test_success_ready_then_sigterm_drains_and_exits_zero(runner):
         headers={tk.TOKEN_HEADER: tk.TOKEN},
     )
     assert status == 200 and out["artifactDigest"] == tk.WEIGHTS
-    assert any(e.get("event") == "ready" for e in run.events())
+    assert tk.wait_until(lambda: any(event.get("event") == "ready" for event in run.events()), 5), (
+        run.events()
+    )
 
     run.process.send_signal(signal.SIGTERM)
     assert run.wait_exit(40) == 0

@@ -166,6 +166,7 @@ def _reports(client, manifest_id, pii_status="clean"):
                 "reportDigest": digest,
                 "status": pii_status if kind == "pii" else "clean",
                 "summary": {"findings": 0},
+                "actorId": STEWARD,
             },
             headers=TOKEN,
         )
@@ -413,6 +414,7 @@ def test_reports_are_insert_only_and_approval_binds_what_the_approver_saw(client
             "reportDigest": "sha256:" + "9" * 64,
             "status": "clean",
             "summary": {},
+            "actorId": STEWARD,
         },
         headers=TOKEN,
     )
@@ -555,7 +557,8 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
 
     # The transition map is closed — no shortcut to running via the API.
     res = _transition(client, campaign_id, "completed", actor=APPROVER)
-    assert res.status_code == 409
+    assert res.status_code == 422
+    assert "toStatus:runner-protocol-only:completed" in res.json()["detail"]["issues"]
 
     # Runner protocol: wrong token refused.
     res = client.post(
@@ -723,7 +726,7 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert ("qualified", "registered") in transitions
     # The audit trail names the third person — the refused attempts left none.
     qualified_events = [e for e in events if e["to_status"] == "qualified"]
-    assert [e["actor"] for e in qualified_events] == [f"user:{QUALIFIER}"]
+    assert [e["actor"] for e in qualified_events] == [f"user-unverified:{QUALIFIER}"]
 
 
 def test_runner_failure_and_attempt_cap(client):

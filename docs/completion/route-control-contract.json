@@ -9,9 +9,9 @@
         "controls": 652
       },
       "platform-admin": {
-        "routes": 61,
+        "routes": 62,
         "apis": 14,
-        "controls": 515
+        "controls": 524
       },
       "help-center": {
         "routes": 14,
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 406,
+      "routes": 407,
       "apis": 292,
       "screens": 86,
-      "controls": 1550
+      "controls": 1559
     }
   },
   "apps": {
@@ -10311,6 +10311,85 @@
         {
           "route": "/platform/intel/campaigns",
           "file": "apps/platform-admin/src/app/platform/intel/campaigns/page.tsx",
+          "persona": "operator",
+          "controls": [
+            {
+              "name": "dismissPlatformNotification",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "DELETE",
+              "path": "admin/api/admin-svc/notifications/*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getGeneratedLessonsFlag",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getNotificationsPage",
+              "kind": "read",
+              "wire": "bff-service",
+              "method": "GET",
+              "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSupportCase",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/support/tickets/*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getUsageTrends",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/platform/usage-trends?days=*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markAllPlatformNotificationsRead",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/read-all",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markPlatformNotificationRead",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/*/read",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markPlatformNotificationUnread",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/*/unread",
+              "store": "services/admin-svc"
+            }
+          ]
+        },
+        {
+          "route": "/platform/intel/campaigns/[campaignId]",
+          "file": "apps/platform-admin/src/app/platform/intel/campaigns/[campaignId]/page.tsx",
           "persona": "operator",
           "controls": [
             {

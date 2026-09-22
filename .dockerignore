@@ -23,6 +23,7 @@
 
 # Test + report artifacts
 **/coverage
+!ml/evals/coverage/supported-matrix.json
 **/playwright-report
 **/test-results
 **/*.log

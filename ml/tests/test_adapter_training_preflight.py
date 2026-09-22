@@ -396,7 +396,21 @@ def test_all_green_synthetic_inputs_may_execute(green):
     doc = report.to_dict()
     assert doc["kind"] == "adapter-preflight-report/1" and doc["digest"].startswith("sha256:")
     assert set(doc["pins"]) == set(PIN_FIELDS)
-    assert len(doc["checks"]) == 11
+    assert {check["check"] for check in doc["checks"]} == {
+        "adapter-policy",
+        "pins",
+        "pod-qualification",
+        "eval-generation",
+        "dataset-release",
+        "base-snapshot",
+        "code-and-container",
+        "runtime-stack",
+        "gpu",
+        "hyperparameters",
+        "release-authority",
+        "materialized-inputs",
+        "recipe",
+    }
 
 
 def test_every_pin_field_is_declared_with_a_resolver():
