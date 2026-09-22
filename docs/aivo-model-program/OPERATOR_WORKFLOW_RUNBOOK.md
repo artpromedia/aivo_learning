@@ -37,6 +37,10 @@ and the evidence the steps write; it is refused inside the repository and it nev
 secret value (the store scans every write). A changed plan is a NEW workflow (`state-plan-mismatch`):
 use a fresh state dir or restore the plan.
 
+The console's execution detail view is `/platform/intel/campaigns/{id}` (it renders the C13
+`campaign-detail/1` document); console decisions are approve / reject (step-up) and queue / retry /
+cancel / demote — everything else stays CLI and the view shows the exact command from this runbook.
+
 Exit codes are the outcome vocabulary: `0` PASS / NOT_APPLICABLE, `1` FAIL, `2` BLOCKED_REAL_ENV
 (a named missing input and the exact next command), `3` HOLD (waiting on a producer or a human
 decision).

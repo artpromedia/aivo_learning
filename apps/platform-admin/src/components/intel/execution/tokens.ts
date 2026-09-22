@@ -183,6 +183,60 @@ export const REAL_ENV_BLOCKED_PREFIXES: readonly string[] = [
 ];
 
 // ---------------------------------------------------------------------------
+// Console operations: the BFF allowlist twin (model-program-operations.ts)
+// ---------------------------------------------------------------------------
+
+/**
+ * Campaign transitions the CONSOLE may request, by `toStatus` — a verbatim
+ * twin of `TRANSITION_OPERATIONS` in lib/platform-api/model-program-
+ * operations.ts (that module imports node:crypto, so a client island cannot
+ * import it; __tests__/execution-detail.test.tsx pins the two tables equal).
+ * Every other target — the runner edges and the ladder promotions
+ * registered / shadow / production — is refused by the BFF (404
+ * OPERATION_NOT_ALLOWED) and stays with the release process.
+ */
+export const CONSOLE_TRANSITIONS: Readonly<Record<string, { capability: ModelProgramCapabilityName; stepUp: boolean }>> = {
+  approved: { capability: "model_program.approve", stepUp: true },
+  qualified: { capability: "model_program.qualify", stepUp: true },
+  rejected: { capability: "model_program.qualify", stepUp: true },
+  queued: { capability: "model_program.operate", stepUp: false },
+  cancelled: { capability: "model_program.operate", stepUp: false },
+  staging: { capability: "model_program.operate", stepUp: false },
+  canary: { capability: "model_program.operate", stepUp: false },
+};
+
+export type ModelProgramCapabilityName =
+  | "model_program.read"
+  | "model_program.author"
+  | "model_program.approve"
+  | "model_program.qualify"
+  | "model_program.operate"
+  | "model_program.revoke";
+
+/** Service capability → the intel console capability that gates the UX
+ *  (lib/rbac/intel.ts). `read` gates nothing: whoever sees the console reads. */
+export const MODEL_PROGRAM_TO_INTEL_CAPABILITY: Readonly<Record<ModelProgramCapabilityName, IntelCapabilityName | null>> = {
+  "model_program.read": null,
+  "model_program.author": "mlops.operate",
+  "model_program.approve": "governance.approve",
+  "model_program.qualify": "governance.approve",
+  "model_program.operate": "mlops.operate",
+  "model_program.revoke": "license.decide",
+};
+export type IntelCapabilityName = "mlops.operate" | "governance.approve" | "license.decide";
+
+/** Registered step-up operation keys (HIGH_RISK_OPERATIONS) per capability;
+ *  operate / author / read have no registered key — the BFF does not gate them. */
+export const STEP_UP_OPERATION_FOR: Readonly<Record<ModelProgramCapabilityName, "model_program.approve" | "model_program.qualify" | "model_program.revoke" | null>> = {
+  "model_program.read": null,
+  "model_program.author": null,
+  "model_program.approve": "model_program.approve",
+  "model_program.qualify": "model_program.qualify",
+  "model_program.operate": null,
+  "model_program.revoke": "model_program.revoke",
+};
+
+// ---------------------------------------------------------------------------
 // Operator CLI catalogue (docs/aivo-model-program/OPERATOR_WORKFLOW_RUNBOOK.md)
 // ---------------------------------------------------------------------------
 

@@ -108,6 +108,13 @@ export default async function IntelCampaignsPage() {
                     schema · pre-progress-columns
                   </IntelBadge>
                 ) : null}
+                <Link
+                  href={`/platform/intel/campaigns/${encodeURIComponent(c.id)}`}
+                  className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+                  aria-label={`Execution detail for ${c.name ?? c.id}`}
+                >
+                  Execution detail →
+                </Link>
                 {c.candidateState !== "none" ? (
                   <Link href="/platform/intel/evals" className="text-[12.5px] font-bold text-aivo-primary hover:underline">
                     View in Evaluations →

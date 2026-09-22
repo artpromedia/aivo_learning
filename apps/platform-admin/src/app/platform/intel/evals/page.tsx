@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -123,6 +124,16 @@ export default async function IntelEvalsPage() {
                   <IntelBadge tone={c.evaluationStatus === "ran" ? "ok" : c.evaluationStatus === "failed" ? "danger" : "neutral"}>
                     evaluation · {c.evaluationStatus ?? "unknown"}
                   </IntelBadge>
+                  <IntelBadge tone="neutral" title="Candidate identity kind (typed): approved stock vs Aivo derivative">
+                    {c.identityKind.replace(/_/g, " ")}
+                  </IntelBadge>
+                  <Link
+                    href={`/platform/intel/campaigns/${encodeURIComponent(c.campaignId)}`}
+                    className="text-[12.5px] font-bold text-aivo-primary hover:underline"
+                    aria-label={`Execution detail for ${c.name ?? c.campaignId}`}
+                  >
+                    Execution detail →
+                  </Link>
                 </header>
                 <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <Fact label="Family · version" value={`${c.familyMember ?? "—"} · ${c.modelVersion ?? "—"}`} />
@@ -452,16 +463,27 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Evidence chips — the producer's typed `state` (measured / synthetic /
+ *  missing / stale) with the provenance and instant VISIBLE, not only in a
+ *  tooltip: synthetic and stale read amber, missing grey, never green. */
 function EvidenceList({ items }: { items: OperatorEvidenceItem[] }) {
   if (items.length === 0) return null;
   return (
-    <div className="mt-3 flex flex-wrap gap-1.5">
+    <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Evidence provenance">
       {items.map((e, i) => (
-        <IntelBadge key={`${e.name}-${i}`} tone={EVIDENCE_TONE[e.state]} title={`${e.provenance ?? "no provenance"}${e.asOf ? ` · as of ${e.asOf}` : ""}${e.note ? ` · ${e.note}` : ""}`}>
-          {e.name} · {e.state}
-        </IntelBadge>
+        <li key={`${e.name}-${i}`} className="inline-flex flex-col gap-0.5" data-evidence-state={e.state}>
+          <IntelBadge tone={EVIDENCE_TONE[e.state]} title={e.provenance ?? "no provenance recorded"}>
+            {e.name} · {e.state}
+          </IntelBadge>
+          <span className="pl-1 text-[10.5px] font-semibold text-slate-400">
+            {e.provenance ? <MonoCode title={e.provenance}>{e.provenance.length > 24 ? `${e.provenance.slice(0, 24)}…` : e.provenance}</MonoCode> : "no provenance"}
+            {" · "}
+            {e.asOf ? `${e.asOf.slice(0, 16).replace("T", " ")} UTC` : "undated"}
+            {e.note ? ` · ${e.note}` : ""}
+          </span>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 

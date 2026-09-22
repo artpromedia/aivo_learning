@@ -160,6 +160,7 @@ export default async function IntelLicensesPage() {
         intelRole={intelRoleFor(view.role)}
         operatorId={view.operatorId}
         operatorName={view.name}
+        operatorEmail={view.email}
         nowIso={nowIso}
       />
     </>

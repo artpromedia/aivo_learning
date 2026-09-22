@@ -107,6 +107,13 @@ export default async function IntelDeploymentsPage() {
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-3">
                 <div>
+                  <dt className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-slate-400">Pool · stage</dt>
+                  <dd className="mt-0.5 text-[12.5px] font-bold text-ink" title="pool and stage from deployment/1 — typed fields, never derived from the route label">
+                    <MonoCode className="text-ink">{d.pool ?? "no pool mapped"}</MonoCode> · {d.stage}
+                    {d.active ? "" : " (inactive)"}
+                  </dd>
+                </div>
+                <div>
                   <dt className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-slate-400">Rollback target</dt>
                   <dd className="mt-0.5 text-[12.5px] font-bold text-ink">
                     {d.rollbackDeploymentId ? (

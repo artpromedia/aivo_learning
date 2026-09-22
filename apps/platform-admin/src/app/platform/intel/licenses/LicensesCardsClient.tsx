@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { GatedButton, IntelReceiptHost, useIntelReceipts } from "@/components/intel/IntelActions";
 import { IntelConfirmDialog, type IntelConfirmConfig } from "@/components/intel/IntelConfirmDialog";
 import { ConsoleFooter, IntelBadge, MonoCode, type IntelTone } from "@/components/intel/IntelChrome";
@@ -25,8 +25,17 @@ import { requiresCaption, type IntelRole } from "@/lib/rbac/intel";
  * can neither impersonate another operator nor claim a seat the session
  * does not hold. Role gating here is UX (GatedButton); the service
  * re-authorizes every call. Nothing on this surface is invented: after a
- * mutation the page re-reads the registry (`router.refresh()`), the same
- * pattern the shell's notification and step-up flows use.
+ * mutation the page re-reads the registry (`router.refresh()` inside
+ * useStepUp), the same pattern the shell's notification and step-up flows use.
+ *
+ * C02 / D01: decide and revoke are DATED HUMAN DECISIONS on the BFF
+ * allowlist (`model_program.source_card.decide` → model_program.approve,
+ * `…revoke` → model_program.revoke; both step-up gated). They run through
+ * the shared `useStepUp` runner with the registered HighRiskOperationKey:
+ * the first attempt goes without a grant; on `step_up_required` the
+ * StepUpDialog opens and the mutation is retried with the EXACT single-use
+ * grant as `bffMutate`'s 4th argument (`x-step-up-token`), which the BFF
+ * binds into the human delegation. Payloads are unchanged.
  */
 
 /** Closed classification vocabulary → tone. Only TRAINING_CANDIDATE reads green. */
@@ -123,6 +132,8 @@ export interface LicensesCardsClientProps {
   /** The session user id the BFF forwards as x-aivo-user — the decision's attributed actor. */
   operatorId: string;
   operatorName: string;
+  /** Shown in the step-up dialog's operator card (optional until the page passes it). */
+  operatorEmail?: string;
   /** Server-computed instant for attention codes (avoids a client/server clock mismatch). */
   nowIso: string;
 }
@@ -144,10 +155,19 @@ function CardsInner({
   intelRole,
   operatorId,
   operatorName,
+  operatorEmail,
   nowIso,
 }: LicensesCardsClientProps) {
-  const router = useRouter();
   const { push } = useIntelReceipts();
+  const operator: Operator = useMemo(
+    () => ({
+      name: operatorName,
+      email: operatorEmail ?? "",
+      initials: operatorName.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase(),
+    }),
+    [operatorName, operatorEmail],
+  );
+  const { run, node } = useStepUp(operator);
   const [confirm, setConfirm] = useState<IntelConfirmConfig | null>(null);
   const [chooserFor, setChooserFor] = useState<string | null>(null);
   const [busyCard, setBusyCard] = useState<string | null>(null);
@@ -159,36 +179,42 @@ function CardsInner({
   async function decide(card: IntelSourceCardRow, classification: SourceCardClassification, rationale: string) {
     setBusyCard(card.cardId);
     try {
-      const res = await bffMutate<DecisionResponse>(
-        "POST",
-        `model-serving/internal/model-program/source-cards/${card.cardId}/decide`,
-        {
-          actorId: operatorId,
-          actorRole: intelRole,
-          classification,
-          rationale,
-          cardDigestSeen: card.cardDigest,
-        },
-      );
-      if (res.status === "success") {
-        const eventId = res.data.event?.eventId;
-        push({
-          action: `Decision recorded — ${classification} → ${res.data.state ?? "?"}${res.data.trainingEligible ? " · training-eligible" : ""}`,
-          target: `${card.sourceId} · ${card.version} · rev ${card.revision}`,
-          receiptId: eventId ? eventId.slice(0, 16) : "no-event-id",
-          atUtc: stampUtc(),
-          actor: operatorName,
-        });
-        router.refresh();
-      } else {
-        push({
-          action: "FAILED — decision refused",
-          target: `${card.sourceId}: ${res.status === "error" ? res.error : "no response"}`,
-          receiptId: "no-receipt",
-          atUtc: stampUtc(),
-          actor: operatorName,
-        });
-      }
+      // model_program.source_card.decide → capability model_program.approve
+      // (step-up). useStepUp re-invokes this closure with the exact grant
+      // after elevation; `step_up_required` is its signal, not a failure.
+      await run("model_program.approve", `Sign ${classification} for ${card.sourceId}`, async (stepUpToken) => {
+        const res = await bffMutate<DecisionResponse>(
+          "POST",
+          `model-serving/internal/model-program/source-cards/${card.cardId}/decide`,
+          {
+            actorId: operatorId,
+            actorRole: intelRole,
+            classification,
+            rationale,
+            cardDigestSeen: card.cardDigest,
+          },
+          stepUpToken,
+        );
+        if (res.status === "success") {
+          const eventId = res.data.event?.eventId;
+          push({
+            action: `Decision recorded — ${classification} → ${res.data.state ?? "?"}${res.data.trainingEligible ? " · training-eligible" : ""}`,
+            target: `${card.sourceId} · ${card.version} · rev ${card.revision}`,
+            receiptId: eventId ? eventId.slice(0, 16) : "no-event-id",
+            atUtc: stampUtc(),
+            actor: operatorName,
+          });
+        } else if (!(res.status === "error" && res.error === "step_up_required")) {
+          push({
+            action: "FAILED — decision refused",
+            target: `${card.sourceId}: ${res.status === "error" ? res.error : "no response"}`,
+            receiptId: "no-receipt",
+            atUtc: stampUtc(),
+            actor: operatorName,
+          });
+        }
+        return res;
+      });
     } finally {
       setBusyCard(null);
     }
@@ -197,30 +223,34 @@ function CardsInner({
   async function revoke(card: IntelSourceCardRow, reason: string) {
     setBusyCard(card.cardId);
     try {
-      const res = await bffMutate<RevokeResponse>(
-        "POST",
-        `model-serving/internal/model-program/source-cards/${card.cardId}/revoke`,
-        { actorId: operatorId, actorRole: intelRole, reason },
-      );
-      if (res.status === "success") {
-        const d = res.data;
-        push({
-          action: `Revoked — ${d.revokedDescendantCardIds?.length ?? 0} descendant card(s), ${d.tombstonedTrainingSourceIds?.length ?? 0} training source(s) tombstoned, ${d.flaggedManifestIds?.length ?? 0} manifest(s) + ${d.flaggedCampaignIds?.length ?? 0} campaign(s) flagged`,
-          target: `${card.sourceId} · ${card.version} · rev ${card.revision}`,
-          receiptId: d.event?.eventId ? d.event.eventId.slice(0, 16) : "no-event-id",
-          atUtc: stampUtc(),
-          actor: operatorName,
-        });
-        router.refresh();
-      } else {
-        push({
-          action: "FAILED — revocation refused",
-          target: `${card.sourceId}: ${res.status === "error" ? res.error : "no response"}`,
-          receiptId: "no-receipt",
-          atUtc: stampUtc(),
-          actor: operatorName,
-        });
-      }
+      // model_program.source_card.revoke → capability model_program.revoke (step-up).
+      await run("model_program.revoke", `Revoke ${card.sourceId} · ${card.version}`, async (stepUpToken) => {
+        const res = await bffMutate<RevokeResponse>(
+          "POST",
+          `model-serving/internal/model-program/source-cards/${card.cardId}/revoke`,
+          { actorId: operatorId, actorRole: intelRole, reason },
+          stepUpToken,
+        );
+        if (res.status === "success") {
+          const d = res.data;
+          push({
+            action: `Revoked — ${d.revokedDescendantCardIds?.length ?? 0} descendant card(s), ${d.tombstonedTrainingSourceIds?.length ?? 0} training source(s) tombstoned, ${d.flaggedManifestIds?.length ?? 0} manifest(s) + ${d.flaggedCampaignIds?.length ?? 0} campaign(s) flagged`,
+            target: `${card.sourceId} · ${card.version} · rev ${card.revision}`,
+            receiptId: d.event?.eventId ? d.event.eventId.slice(0, 16) : "no-event-id",
+            atUtc: stampUtc(),
+            actor: operatorName,
+          });
+        } else if (!(res.status === "error" && res.error === "step_up_required")) {
+          push({
+            action: "FAILED — revocation refused",
+            target: `${card.sourceId}: ${res.status === "error" ? res.error : "no response"}`,
+            receiptId: "no-receipt",
+            atUtc: stampUtc(),
+            actor: operatorName,
+          });
+        }
+        return res;
+      });
     } finally {
       setBusyCard(null);
     }
@@ -490,6 +520,7 @@ function CardsInner({
         <span>Decide / revoke: Platform Admin, Legal/Compliance · attributed to your session identity</span>
       </ConsoleFooter>
       <IntelConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
+      {node}
     </section>
   );
 }

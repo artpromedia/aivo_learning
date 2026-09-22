@@ -579,3 +579,25 @@ def test_every_console_blocked_reason_maps_onto_the_cli_vocabulary():
     assert rd.from_c13("rollback-target-missing") == "rollback-target-missing"
     assert rd.from_c13("something-new") == "step-failed:something-new"
     assert set(console.BLOCKED_REASONS) == set(rd.C13_BLOCKED_REASON_MAP)
+
+
+def test_the_console_copy_of_the_vocabulary_map_equals_the_cli_source():
+    """apps/platform-admin renders blocked reasons through a TypeScript twin of
+    ``C13_BLOCKED_REASON_MAP`` (D01 tokens.ts); the twin must equal the
+    Python source entry for entry so console and CLI never disagree."""
+    import re
+
+    tokens = (
+        REPO_ROOT
+        / "apps"
+        / "platform-admin"
+        / "src"
+        / "components"
+        / "intel"
+        / "execution"
+        / "tokens.ts"
+    ).read_text(encoding="utf-8")
+    start = tokens.index("C13_BLOCKED_REASON_TO_CLI")
+    body = tokens[start : tokens.index("};", start)]
+    console = dict(re.findall(r'"?([a-z0-9-]+)"?:\s*"([a-z0-9:-]+)"', body))
+    assert console == rd.C13_BLOCKED_REASON_MAP

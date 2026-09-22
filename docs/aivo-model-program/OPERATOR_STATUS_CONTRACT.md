@@ -145,3 +145,16 @@ credential-shaped tokens (JWTs, bearer/worker credentials, `KEY=value`, URL user
 long mixed blobs) and machine paths; `scrub_issues` names what a scrub would change
 and the test suite plants secrets to prove they never survive. Digests and code SHAs are
 identities and are kept.
+
+## Console execution detail (D01)
+
+`/platform/intel/campaigns/{id}` renders `campaign-detail/1` as one execution view: admitted
+identities, environment / budget, prerequisites with the exact next action, live state (a stale
+heartbeat keeps its last measured value, never 0 %), checkpoint / resume, candidate, live binding
+and rollback target, and FOUR distinct readiness rungs (training complete, candidate ready,
+serving qualified, traffic authorized). Console decisions are approve / reject (step-up) and
+queue / retry / cancel / demote; registration, promotion, rollback, kill switch, provisioning,
+resume and drain stay CLI (`docs/aivo-model-program/OPERATOR_WORKFLOW_RUNBOOK.md`) and the view
+shows the verbatim command. `blockedReason` is rendered in the CLI vocabulary through the same
+map the CLI uses (`readiness.C13_BLOCKED_REASON_MAP`; the console copy is pinned equal by test).
+
