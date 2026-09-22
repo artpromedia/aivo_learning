@@ -449,15 +449,10 @@ class _Clock:
 
 
 def _watched(tmp_path, client, clock, **kwargs) -> tuple[WatchdogController, str]:
-    start_lease(tmp_path / "wd", "aivo-ali-training-a100", ttl_seconds=900, now=clock.now)
-    lifecycle = DeploymentLifecycle(
-        client,
-        tmp_path / "receipts",
-        watchdog_lease=tmp_path / "wd" / "lease.json",
-        budget_ledger=_ledger(tmp_path),
-    )
+    lifecycle = _lifecycle(tmp_path, client)
     created = lifecycle.create(_training())
     assert created.outcome == "ok", created.detail
+    start_lease(tmp_path / "wd", "aivo-ali-training-a100", ttl_seconds=900, now=clock.now)
     pod_id = created.pod["id"]
     client.mark_running(pod_id)
     controller = WatchdogController(
@@ -492,11 +487,12 @@ def tmp_path_of(controller: WatchdogController) -> Path:
     return controller.state_dir
 
 
-def test_within_limits_the_watchdog_only_renews_and_records_spend(tmp_path):
-    clock = _Clock(T0)
+@pytest.mark.parametrize("start", [T0, T0 - timedelta(days=365), T0 + timedelta(days=365)])
+def test_within_limits_the_watchdog_only_renews_and_records_spend(tmp_path, start):
+    clock = _Clock(start)
     client = _client()
     controller, pod_id = _watched(tmp_path, client, clock, activity_file=tmp_path / "hb.json")
-    (tmp_path / "hb.json").write_text(json.dumps({"at": T0.strftime("%Y-%m-%dT%H:%M:%SZ")}))
+    (tmp_path / "hb.json").write_text(json.dumps({"at": clock.now.strftime("%Y-%m-%dT%H:%M:%SZ")}))
     clock.advance(minutes=10)
     (tmp_path / "hb.json").write_text(json.dumps({"at": clock.now.strftime("%Y-%m-%dT%H:%M:%SZ")}))
     tick = controller.tick()

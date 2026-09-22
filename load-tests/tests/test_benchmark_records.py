@@ -35,12 +35,15 @@ def test_all_three_qualification_profiles_have_a_benchmark_record():
 
 
 @pytest.mark.parametrize("path", BENCHMARK_FILES, ids=lambda p: p.name)
-def test_benchmark_record_is_refused_only_for_its_unresolved_snapshot(path, inference_image_digest):
+def test_benchmark_record_is_refused_only_for_unresolved_snapshot_and_storage(
+    path, inference_image_digest
+):
     config = load_config_file(path)
     assert config.image_digest == inference_image_digest
     issues = config.validate()
-    assert {issue.split(":")[0] for issue in issues} == {
+    assert set(issues) == {
         "model-snapshot-digest-not-pinned",
+        "storage-binding-resource-not-pinned:weights-cache",
     }, issues
     execute_issues = config.validate_for_execute()
     assert any(
@@ -48,6 +51,10 @@ def test_benchmark_record_is_refused_only_for_its_unresolved_snapshot(path, infe
     )
     assert any(
         issue.startswith("execute-refused:snapshot-object-key-missing:") for issue in execute_issues
+    )
+    assert any(
+        issue.startswith("execute-refused:storage-binding-resource-not-pinned:weights-cache:")
+        for issue in execute_issues
     )
     assert not any(issue.startswith("execute-refused:image-digest-") for issue in execute_issues)
     assert config.workload == "inference"

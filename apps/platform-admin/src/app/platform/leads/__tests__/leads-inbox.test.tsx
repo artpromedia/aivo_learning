@@ -535,18 +535,18 @@ describe("sales inbox — row actions render only from the server's answer", () 
     expect(document.body.querySelector('[data-testid="lead-notice"]')).toBeNull();
   });
 
-  it("D01 fix-2: a queue longer than the page says so — 'showing 100 of 150' (role=status) next to the count; absent when every row is on screen", async () => {
-    const rows = Array.from({ length: 100 }, (_, i) =>
-      lead({ id: `${String(i).padStart(8, "0")}-0000-4000-8000-000000000000`, reference: `AIVO-${String(i).padStart(8, "0")}` }),
+  it("D01 fix-2: a queue longer than the returned rows says so — 'showing 3 of 150' (role=status) next to the count; absent when every row is on screen", async () => {
+    const rows = Array.from({ length: 3 }, (_, index) =>
+      lead({ id: `${String(index).padStart(8, "0")}-0000-4000-8000-000000000000`, reference: `AIVO-${String(index).padStart(8, "0")}` }),
     );
     route("GET", BASE, { leads: rows, total: 150, page: 1, pageSize: 100 });
     route("GET", `${BASE}/handoff/summary`, SUMMARY_OK);
     await mount(<LeadsInboxClient canManage operatorId={OP} showDiagnostics={false} />);
-    expect(qa('[data-testid="lead-row"]')).toHaveLength(100);
+    expect(qa('[data-testid="lead-row"]')).toHaveLength(3);
     expect(q('[data-testid="leads-count"]').textContent).toBe("150 enquiries");
     const more = q('[data-testid="leads-more"]');
     expect(more.getAttribute("role")).toBe("status");
-    expect(more.textContent).toBe("Showing the newest 100 of 150 enquiries — use the filters to narrow the rest.");
+    expect(more.textContent).toBe("Showing the newest 3 of 150 enquiries — use the filters to narrow the rest.");
 
     // Every row on screen: no such line.
     routes.length = 0;
