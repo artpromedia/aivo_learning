@@ -185,11 +185,27 @@ test("backfill freezes ended legacy seats with the ledger's cutoff, withholds wi
   await teardown();
 });
 
-test("the hand-reviewed down file reverses the migration and re-applying it re-derives the frozen seats", { skip: SKIP }, async () => {
-  const { provisionTestDatabase, tenants, users, learners, learnerTeachers, messageThreads, messageThreadParticipants } = await import("@aivo/db");
+test("the hand-reviewed down file reverses the migration and re-applying it re-derives the frozen seats", { skip: SKIP }, async (context) => {
+  const { createDb, closeDb, provisionTestDatabase, tenants, users, learners, learnerTeachers, messageThreads, messageThreadParticipants } = await import("@aivo/db");
   const { sql, eq } = await import("drizzle-orm");
   const { randomUUID } = await import("node:crypto");
-  const { db, teardown } = await provisionTestDatabase();
+  const admin = createDb(process.env.DATABASE_URL!);
+  const databaseName = `c02_rollback_${randomUUID().replaceAll("-", "")}`;
+  let teardown: (() => Promise<void>) | undefined;
+  context.after(async () => {
+    try {
+      await teardown?.();
+      await admin.execute(sql.raw(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`));
+    } finally {
+      await closeDb(admin);
+    }
+  });
+  await admin.execute(sql.raw(`CREATE DATABASE "${databaseName}"`));
+  const databaseUrl = new URL(process.env.DATABASE_URL!);
+  databaseUrl.pathname = `/${databaseName}`;
+  const provisioned = await provisionTestDatabase(databaseUrl.toString());
+  const db = provisioned.db;
+  teardown = provisioned.teardown;
 
   const tenantId = randomUUID();
   const parentId = randomUUID();
@@ -246,5 +262,4 @@ test("the hand-reviewed down file reverses the migration and re-applying it re-d
   const [seat] = await db.select().from(messageThreadParticipants).where(eq(messageThreadParticipants.userId, teacherId));
   assert.equal(seat.accessEndedReason, "access_revoked");
   assert.equal(seat.visibilityCutoffAt?.getTime(), revokedAt.getTime());
-  await teardown();
 });

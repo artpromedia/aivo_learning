@@ -24,11 +24,11 @@
  *                                                           permission rows ARE
  *                                                           its actions — an
  *                                                           empty set grants none)
- *       SUSPENDED (not past expiry)                       → suspended (paused)
+ *       PENDING / SUSPENDED (not past expiry)             → suspended (temporary denial)
  *       REVOKED                                           → ended: revoked @ revoked_at
  *       EXPIRED, or a live-status row past `expires_at`   → ended: expired @ expires_at
- *       DRAFT / PENDING / DECLINED / CANCELLED            → nothing (never a relationship)
- *     A ledger row of relationship kind K — whatever its status — COVERS kind K:
+ *       DRAFT / DECLINED / CANCELLED                      → ignored (never a relationship)
+ *     A live-status or ended ledger row of relationship kind K COVERS kind K:
  *     the legacy tables are consulted only for kinds the ledger says nothing
  *     about, so a stale legacy link can never resurrect a revoked grant.
  *  4. Legacy links for uncovered kinds (`learner_parents` = guardian,
@@ -238,10 +238,11 @@ export async function resolveMessagingAuthority(
   const liveGrantIds: string[] = [];
   const liveGrantRelationship = new Map<string, MessagingRelationship>();
   for (const g of ledgerRows) {
-    covered.add(g.relationship);
     const relationship = kindToRelationship(g.relationship);
     if (!relationship) continue;
     const status = g.status.toUpperCase();
+    if (!["PENDING", "ACCEPTED", "SUSPENDED", "REVOKED", "EXPIRED"].includes(status)) continue;
+    covered.add(g.relationship);
     const timeExpired = g.expiresAt != null && g.expiresAt.getTime() <= now.getTime();
     if (status === "REVOKED") {
       outcomes.push({ kind: "revoked", at: g.revokedAt ?? null });
@@ -250,10 +251,9 @@ export async function resolveMessagingAuthority(
     } else if (status === "ACCEPTED") {
       liveGrantIds.push(g.id);
       liveGrantRelationship.set(g.id, relationship);
-    } else if (status === "SUSPENDED") {
+    } else if (status === "SUSPENDED" || status === "PENDING") {
       outcomes.push({ kind: "suspended", since: g.suspendedAt ?? null });
     }
-    // DRAFT / PENDING / DECLINED / CANCELLED: never a relationship.
   }
   if (liveGrantIds.length > 0) {
     // The explicit permission rows ARE the grant's actions. A live grant with

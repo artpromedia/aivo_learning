@@ -177,6 +177,9 @@ test("c02 probe: a PENDING re-invite beside a live legacy link is not recorded a
   const pending = await h.read(threadId, h.tokens.teacherB);
   assert.equal(pending.statusCode, 200);
   assert.notEqual(pending.json().access.reason, "access_absent", "a pending invite is not an absent relationship");
+  assert.equal(pending.json().access.state, "suspended");
+  assert.equal((await h.send(threadId, h.tokens.teacherB, "still pending")).statusCode, 403);
+  assert.equal((await h.seatOf(threadId, h.teacherB)).accessEndedAt, null);
 
   await h.setLedgerStatus(grant.id, "ACCEPTED");
   const res = await h.send(threadId, h.tokens.teacherB, "accepted the re-invite");
@@ -186,11 +189,11 @@ test("c02 probe: a PENDING re-invite beside a live legacy link is not recorded a
 
 // ─── 3. the same divergence in the backfill ──────────────────────────────
 
-test("c02 probe: the 0284 backfill leaves a seat live when its only ledger row is DECLINED and the legacy link is ACCEPTED", { skip: SKIP }, async () => {
+test("c02 probe: the 0284 backfill leaves a seat unended for invitation-only ledger rows beside an ACCEPTED legacy link", { skip: SKIP }, async () => {
   const h = await seed();
   const { sql } = await import("drizzle-orm");
   const threadId = await h.openThread(h.learner1, [h.teacherA]);
-  await h.ledgerRow(h.teacherA, h.learner1, "DECLINED");
+  const grant = await h.ledgerRow(h.teacherA, h.learner1, "DECLINED");
 
   const statements = fs
     .readFileSync(MIGRATION, "utf8")
@@ -199,11 +202,13 @@ test("c02 probe: the 0284 backfill leaves a seat live when its only ledger row i
     .filter((s) => s.length > 0);
   const backfill = statements[statements.length - 1];
   assert.match(backfill.replace(/^(--.*\n)+/, ""), /^WITH seat AS/);
-  await h.db.execute(sql.raw(backfill));
-
-  const seat = await h.seatOf(threadId, h.teacherA);
-  assert.equal(seat.accessEndedAt, null, "the backfill must not freeze a current member");
-  assert.equal(seat.visibilityCutoffAt, null);
+  for (const status of ["DECLINED", "CANCELLED", "DRAFT", "PENDING"]) {
+    await h.setLedgerStatus(grant.id, status);
+    await h.db.execute(sql.raw(backfill));
+    const seat = await h.seatOf(threadId, h.teacherA);
+    assert.equal(seat.accessEndedAt, null, `${status}: the backfill must not permanently freeze the member`);
+    assert.equal(seat.visibilityCutoffAt, null);
+  }
   await h.done();
 });
 
@@ -265,5 +270,17 @@ test("c02 probe: a frozen reader is not told about co-member seat changes record
     disclosedEnd === null || disclosedEnd <= aRevokedAt.getTime(),
     `B's removal from the care team happened after A's cutoff (${aRevokedAt.toISOString()}) but A is shown ${JSON.stringify(bSeenByA)}`,
   );
+  assert.equal(bSeenByA.accessState, "current");
+  assert.equal(bSeenByA.accessEndedReason, null);
+  assert.equal(later.json().participants.find((participant: any) => participant.self).accessState, "ended");
+  const listed = await h.list(h.tokens.teacherA);
+  assert.equal(listed.statusCode, 200);
+  const listedThread = listed.json().threads.find((thread: any) => thread.id === threadId);
+  const listedMember = listedThread.participants.find((participant: any) => participant.id === h.teacherB);
+  assert.equal(listedMember.accessState, "current");
+  assert.equal(listedMember.accessEndedAt, null);
+  assert.equal(listedMember.accessEndedReason, null);
+  const currentReader = await h.read(threadId, h.tokens.parent);
+  assert.equal(currentReader.json().participants.find((participant: any) => participant.id === h.teacherB).accessState, "ended");
   await h.done();
 });

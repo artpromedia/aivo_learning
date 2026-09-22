@@ -99,6 +99,23 @@ interface ThreadRow extends ThreadRef {
   lastMessageAt: Date;
 }
 
+function participantsVisibleThrough(
+  participants: ThreadParticipant[],
+  through: Date | null | undefined,
+): ThreadParticipant[] {
+  if (through === undefined) return participants;
+  return participants.map((participant) => {
+    if (
+      !participant.self &&
+      participant.accessEndedAt &&
+      (through === null || new Date(participant.accessEndedAt).getTime() > through.getTime())
+    ) {
+      return { ...participant, accessState: "current", accessEndedAt: null, accessEndedReason: null };
+    }
+    return participant;
+  });
+}
+
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
@@ -336,7 +353,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         if (through !== undefined) lastMessageAt = last ? last.createdAt : th.createdAt;
       }
 
-      const members = participants.get(th.id) ?? [];
+      const members = participantsVisibleThrough(participants.get(th.id) ?? [], through);
       out.push({
         id: th.id,
         subject: th.subject,
@@ -351,6 +368,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         access: accessWire(access),
       });
     }
+    out.sort((left, right) => right.lastMessageAt.getTime() - left.lastMessageAt.getTime() || left.id.localeCompare(right.id));
     return { threads: out };
   });
 
@@ -539,7 +557,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         rows = await db.select().from(messages).where(and(...window)).orderBy(asc(messages.createdAt));
       }
       const participants = await participantsByThread([threadId], thread.tenantId, user.sub);
-      const members = participants.get(threadId) ?? [];
+      const members = participantsVisibleThrough(participants.get(threadId) ?? [], through);
       return {
         threadId,
         participantUserIds: members.map((m) => m.id),

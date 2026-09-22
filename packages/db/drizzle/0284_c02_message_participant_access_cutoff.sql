@@ -25,7 +25,7 @@
 --     learner themself, holds an ACCEPTED not-yet-expired learner_access_grants
 --     row, an ACCEPTED/ACTIVE legacy link whose relationship kind the grants
 --     ledger does not cover (tombstone precedence, B11), or an active caseload;
---   * a seat with a SUSPENDED (not ended) relationship is left for the
+--   * a seat with a PENDING or SUSPENDED (not ended) relationship is left for the
 --     service to bound dynamically — suspension is a pause, not an end;
 --   * every other seat on a learner-scoped thread is ended. The reason is
 --     revoked > expired > absent; the cutoff is the EARLIEST proven end among
@@ -102,7 +102,7 @@ ledger AS (
          g.relationship AS kind,
          CASE
            WHEN g.status = 'ACCEPTED' AND (g.expires_at IS NULL OR g.expires_at > now()) THEN 'live'
-           WHEN g.status = 'SUSPENDED' AND (g.expires_at IS NULL OR g.expires_at > now()) THEN 'suspended'
+           WHEN g.status IN ('PENDING', 'SUSPENDED') AND (g.expires_at IS NULL OR g.expires_at > now()) THEN 'suspended'
            WHEN g.status = 'REVOKED' THEN 'revoked'
            WHEN g.status = 'EXPIRED'
              OR (g.status IN ('PENDING', 'ACCEPTED', 'SUSPENDED') AND g.expires_at <= now()) THEN 'expired'
@@ -115,6 +115,7 @@ ledger AS (
          END AS ended_at
   FROM seat s
   JOIN "learner_access_grants" g ON g.learner_id = s.lid AND g.user_id = s.uid
+  WHERE g.status IN ('PENDING', 'ACCEPTED', 'SUSPENDED', 'REVOKED', 'EXPIRED')
 ),
 legacy AS (
   SELECT s.pid, 'guardian'::text AS kind, r.status, r.revoked_at, r.expires_at
