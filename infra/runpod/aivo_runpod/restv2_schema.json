@@ -1,0 +1,174 @@
+{
+  "kind": "aivo.runpod-restv2-contract/1",
+  "schemaSource": "pinned from docs.runpod.io 2026-09-22 (fetched: yes) — https://docs.runpod.io/api-reference-v2/overview, https://docs.runpod.io/api-reference-v2/migrate-from-v1 and the published OpenAPI document https://api.runpod.io/v2/openapi.json (title 'Runpod REST API', version 2.0.0, openapi 3.1.0). A schema correction is an edit HERE plus a contract-test update in ml/tests/test_runpod_restv2.py, never a transport rewrite.",
+  "v1": {
+    "baseUrl": "https://rest.runpod.io/v1",
+    "retirementDate": "2026-11-15",
+    "note": "v1 flat request bodies (gpuTypeIds/containerDiskInGb/networkVolumeId/containerRegistryAuthId) are NOT accepted by v2; the nested shapes below are the only ones sent."
+  },
+  "baseUrl": "https://api.runpod.io/v2",
+  "baseUrlEnv": "AIVO_RUNPOD_REST_BASE",
+  "baseUrlPolicy": "https only; plain http is accepted for loopback hosts (127.0.0.1, localhost, ::1) so contract tests can run a local fake",
+  "auth": {
+    "header": "Authorization",
+    "scheme": "Bearer",
+    "keyEnv": "AIVO_RUNPOD_API_KEY",
+    "note": "read from the environment at CALL time; never stored on the client, never logged, never part of an error message"
+  },
+  "userAgent": "aivo-runpod-restv2/1",
+  "timeoutSeconds": { "default": 60, "createPod": 120 },
+  "pagination": {
+    "cursorParam": "cursor",
+    "limitParam": "limit",
+    "limit": 100,
+    "maxLimit": 1000,
+    "envelopeKey": "pagination",
+    "nextCursorKeys": ["nextCursor", "next"],
+    "hasNextPageKey": "hasNextPage",
+    "pageCap": 50
+  },
+  "problem": {
+    "contentType": "application/problem+json",
+    "fields": ["title", "status", "detail", "errors"],
+    "requestIdHeaders": ["x-request-id", "request-id", "x-runpod-request-id"],
+    "messageMaxChars": 300
+  },
+  "retry": {
+    "maxAttempts": 3,
+    "backoffSeconds": [0.5, 1.0, 2.0],
+    "retryStatuses": [429, 500, 502, 503, 504],
+    "retryAfterHeader": "Retry-After",
+    "retryAfterCapSeconds": 5,
+    "safeMethods": ["GET"],
+    "note": "a response with a retryable status is retried for every method (the provider answered, so nothing was half-applied); a connection refused / DNS failure (the request was never sent) is retried for every method; a timeout or reset AFTER the body may have been sent is retried for safe methods only — a mutating request surfaces RunPodResponseLost and the caller reconciles (list/get by idempotency key) before retrying"
+  },
+  "operations": {
+    "createPod": { "method": "POST", "path": "/pods", "success": [201, 200], "timeout": "createPod" },
+    "getPod": { "method": "GET", "path": "/pods/{id}", "success": [200], "notFound": [404] },
+    "listPods": {
+      "method": "GET",
+      "path": "/pods",
+      "success": [200],
+      "listKey": "pods",
+      "paginated": true,
+      "query": { "includeClusterPods": "false" }
+    },
+    "podAction": {
+      "method": "POST",
+      "path": "/pods/{id}/action",
+      "success": [200, 204],
+      "bodyKey": "action",
+      "actions": ["start", "stop", "restart", "terminate"]
+    },
+    "deletePod": { "method": "DELETE", "path": "/pods/{id}", "success": [204, 200] },
+    "getNetworkVolume": { "method": "GET", "path": "/network-volumes/{id}", "success": [200], "notFound": [404] },
+    "listNetworkVolumes": {
+      "method": "GET",
+      "path": "/network-volumes",
+      "success": [200],
+      "listKey": "networkVolumes",
+      "paginated": false
+    },
+    "getRegistry": { "method": "GET", "path": "/registries/{id}", "success": [200], "notFound": [404] },
+    "gpuCatalog": {
+      "method": "GET",
+      "path": "/catalog/gpus/{id}",
+      "success": [200],
+      "notFound": [404],
+      "query": { "include": "AVAILABILITY", "product": "POD" },
+      "cloudParam": "cloud",
+      "countParam": "count"
+    }
+  },
+  "createRequest": {
+    "unevaluatedProperties": false,
+    "fields": {
+      "name": "name",
+      "image": "imageName",
+      "cloud": "cloudType",
+      "gpu.id": "gpuTypeId",
+      "gpu.count": "gpuCount",
+      "dataCenterIds": "dataCenterIds",
+      "disk": "containerDiskGb",
+      "mounts.network[0].volumeId": "networkVolumeId",
+      "mounts.network[0].path": "volumeMountPath",
+      "mounts.persistent.size": "volumeGb",
+      "mounts.persistent.path": "volumeMountPath",
+      "registry": "registryAuthId",
+      "env": "env",
+      "ports": "ports",
+      "cmd": "dockerStartCmd"
+    },
+    "cloudValues": {
+      "SECURE_CLOUD": "SECURE",
+      "SECURE": "SECURE",
+      "COMMUNITY_CLOUD": "COMMUNITY",
+      "COMMUNITY": "COMMUNITY"
+    },
+    "idempotencyEnv": "AIVO_IDEMPOTENCY_KEY",
+    "portFormat": "<port>/<protocol>",
+    "specKeysNotSent": [
+      "volumeReadOnly",
+      "volumeKind",
+      "interruptible",
+      "portPolicies",
+      "costCeilingUsdPerHour",
+      "spendControls",
+      "principal",
+      "storageBindings"
+    ]
+  },
+  "podRecord": {
+    "statusValues": ["PROVISIONING", "STARTING", "RUNNING", "EXITED", "ERROR", "TERMINATED"],
+    "desiredStatusByStatus": {
+      "PROVISIONING": "RUNNING",
+      "STARTING": "RUNNING",
+      "RUNNING": "RUNNING",
+      "EXITED": "EXITED",
+      "ERROR": "EXITED",
+      "TERMINATED": "TERMINATED"
+    },
+    "fields": {
+      "id": "id",
+      "name": "name",
+      "status": "status",
+      "imageName": "image",
+      "gpuTypeId": "gpu.id",
+      "gpuCount": "gpu.count",
+      "cloudType": "cloud",
+      "dataCenterId": "dataCenterId",
+      "networkVolumeId": "mounts.network[0].volumeId",
+      "volumeInGb": "mounts.persistent.size",
+      "volumeMountPath": ["mounts.network[0].path", "mounts.persistent.path"],
+      "containerDiskInGb": "disk",
+      "costPerHr": "cost",
+      "ports": "ports",
+      "env": "env",
+      "registryAuthId": "registry",
+      "createdAt": "createdAt",
+      "startedAt": "startedAt",
+      "actions": "actions"
+    },
+    "droppedFields": ["ssh", "runtime", "globalNetworking", "cluster", "cudaVersion", "template", "locked"]
+  },
+  "volumeRecord": {
+    "fields": { "id": "id", "name": "name", "sizeGb": "size", "dataCenterId": "dataCenter", "type": "type" }
+  },
+  "registryRecord": { "fields": { "id": "id", "name": "name" } },
+  "gpuCatalogRecord": {
+    "fields": {
+      "id": "id",
+      "name": "name",
+      "memoryGb": "memory",
+      "secure": "secure",
+      "community": "community",
+      "availability": "availability",
+      "dataCenters": "dataCenters",
+      "priceSecure": "price.secure",
+      "priceCommunity": "price.community"
+    },
+    "availabilityValues": ["NONE", "LOW", "MEDIUM", "HIGH"],
+    "availableValues": ["LOW", "MEDIUM", "HIGH"],
+    "dataCenterFields": { "id": "id", "availability": "availability" }
+  }
+}

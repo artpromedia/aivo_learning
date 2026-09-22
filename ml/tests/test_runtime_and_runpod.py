@@ -25,6 +25,7 @@ import failure_recovery  # noqa: E402
 import matrix  # noqa: E402
 import startup_validation  # noqa: E402
 import vllm_config  # noqa: E402
+from aivo_runpod.budget import BudgetLedger  # noqa: E402
 from aivo_runpod.cache_sync import (  # noqa: E402
     LocalDirObjectStore,
     sync_snapshot_to_cache,
@@ -41,7 +42,10 @@ from aivo_runpod.config import (  # noqa: E402
     DeploymentConfig,
     SecretRef,
 )
+from aivo_runpod.drain import FakeAdmission  # noqa: E402
 from aivo_runpod.lifecycle import DeploymentLifecycle  # noqa: E402
+from aivo_runpod.storage_bindings import StorageBinding  # noqa: E402
+from aivo_runpod.watchdog import start_lease  # noqa: E402
 
 DIGEST_A = "sha256:" + "a" * 64
 DIGEST_B = "sha256:" + "b" * 64
@@ -368,9 +372,47 @@ def _deployment(**overrides):
         # mode) also needs the snapshot's content-addressed object key.
         "principal": "aivo-model-inference-ro",
         "snapshot_object_key": "snapshots/aivo-educore/" + "c" * 40 + "/model.safetensors",
+        # C03: the EXACT network volume the replica mounts read-only.
+        "storage_bindings": (
+            StorageBinding(
+                "weights-cache",
+                "runpod-network-volume",
+                "vol-ks2-cache",
+                "US-KS-2",
+                200,
+                "/models",
+                "ro",
+                "aivo-model-inference-ro",
+            ),
+        ),
     }
     defaults.update(overrides)
     return DeploymentConfig(**defaults)
+
+
+def _fake() -> FakeRunPodClient:
+    """A provider that KNOWS the bound volume and quotes the GPU under the
+    ceiling — what a create needs to pass storage + price verification."""
+    client = FakeRunPodClient()
+    client.volumes["vol-ks2-cache"] = {
+        "id": "vol-ks2-cache",
+        "name": "cache",
+        "sizeGb": 300,
+        "dataCenterId": "US-KS-2",
+    }
+    client.prices[("NVIDIA RTX 6000 Ada Generation", "US-KS-2")] = 1.1
+    return client
+
+
+def _execute_lifecycle(tmp_path, client):
+    """C04: execute admission needs an active watchdog lease + a budget ledger."""
+    start_lease(tmp_path / "wd", "aivo-ali-inference-a", ttl_seconds=600)
+    return DeploymentLifecycle(
+        client,
+        tmp_path / "receipts",
+        watchdog_lease=tmp_path / "wd" / "lease.json",
+        budget_ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
+    )
 
 
 def test_valid_secure_cloud_inference_config_validates():
@@ -446,12 +488,15 @@ def test_plan_refuses_an_unpinned_template(tmp_path):
 
 
 def test_create_is_idempotent_and_enforces_replica_cap(tmp_path):
-    client = FakeRunPodClient()
-    lifecycle = DeploymentLifecycle(client, tmp_path / "receipts")
+    client = _fake()
+    lifecycle = _execute_lifecycle(tmp_path, client)
     first = lifecycle.create(_deployment())
     second = lifecycle.create(_deployment())
-    assert first.outcome == "create" or first.outcome == "ok"
+    assert first.outcome == "ok", first.detail
     assert first.pod["id"] == second.pod["id"], "same idempotency key must not create twice"
+    # the POST carried the EXACT bound volume id — never volumeInGb, never a bucket
+    assert client.pods[first.pod["id"]]["networkVolumeId"] == "vol-ks2-cache"
+    assert client.pods[first.pod["id"]]["volumeInGb"] is None
     # Cap: a third distinct replica beyond max_replicas=2 is refused.
     lifecycle.create(
         _deployment(name="aivo-ali-inference-b", idempotency_key="k-2", replica_index=1)
@@ -461,28 +506,41 @@ def test_create_is_idempotent_and_enforces_replica_cap(tmp_path):
     assert "max-replicas-reached" in third.detail
 
 
-def test_lifecycle_drain_and_terminate(tmp_path):
-    client = FakeRunPodClient()
-    lifecycle = DeploymentLifecycle(client, tmp_path / "receipts")
+def test_create_without_a_watchdog_lease_or_ledger_is_refused_before_any_post(tmp_path):
+    client = _fake()
+    bare = DeploymentLifecycle(client, tmp_path / "receipts")
+    result = bare.create(_deployment())
+    assert result.outcome == "refused"
+    assert "watchdog-lease-required" in result.detail and "budget-ledger-required" in result.detail
+    assert client.pods == {} and ("create_pod", "k-1") not in client.calls
+
+
+def test_lifecycle_drain_stops_never_resumes_and_terminate_deletes(tmp_path):
+    client = _fake()
+    lifecycle = _execute_lifecycle(tmp_path, client)
     created = lifecycle.create(_deployment())
     pod_id = created.pod["id"]
-    assert lifecycle.drain(_deployment(), pod_id).pod["desiredStatus"] == "DRAINING"
+    drained = lifecycle.drain(_deployment(), pod_id, admission=FakeAdmission(replicas=2))
+    assert drained.outcome == "ok", drained.detail
+    assert drained.pod["desiredStatus"] == "EXITED"
+    assert not any(op == "start_pod" for op, _ in client.calls), "drain must never resume"
     assert lifecycle.terminate(_deployment(), pod_id).pod["desiredStatus"] == "TERMINATED"
 
 
 def test_update_refuses_identity_mutation(tmp_path):
-    client = FakeRunPodClient()
-    lifecycle = DeploymentLifecycle(client, tmp_path / "receipts")
+    client = _fake()
+    lifecycle = _execute_lifecycle(tmp_path, client)
     created = lifecycle.create(_deployment())
     result = lifecycle.update(_deployment(), created.pod["id"], {"imageDigest": DIGEST_B})
     assert result.outcome == "refused"
-    assert "immutable-fields" in result.detail
+    assert "unsupported-update" in result.detail and "immutable-fields" in result.detail
+    assert result.receipt["applied"] == []
 
 
 def test_control_plane_unavailable_is_blocked_real_env_with_operator_command(tmp_path):
-    client = FakeRunPodClient()
+    client = _fake()
     client.fail_next_create = True
-    lifecycle = DeploymentLifecycle(client, tmp_path / "receipts")
+    lifecycle = _execute_lifecycle(tmp_path, client)
     result = lifecycle.create(_deployment())
     assert result.outcome == "blocked_real_env"
     assert result.operator_command and "AIVO_RUNPOD_API_KEY" in result.operator_command

@@ -295,8 +295,7 @@ def validate_binding(binding: dict[str, Any]) -> list[str]:
             issues.append("missing:stockAcquisition")
         else:
             issues.extend(
-                f"stockAcquisition.{issue}"
-                for issue in validate_stock_acquisition(acquisition)
+                f"stockAcquisition.{issue}" for issue in validate_stock_acquisition(acquisition)
             )
     elif task_classes is not None:
         # Optional even for a derivative — declaring it lets the semantic-

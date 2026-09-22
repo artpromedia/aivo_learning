@@ -419,9 +419,7 @@ def evaluate_stock_registration(
         issues.extend(qualification_issues)
 
     if issues:
-        return ScorecardVerdict(
-            tuple(dict.fromkeys(issues)), None, passed, None, qualification_id
-        )
+        return ScorecardVerdict(tuple(dict.fromkeys(issues)), None, passed, None, qualification_id)
     assert suite_version is not None and passed is not None  # every failure path returned above
     return ScorecardVerdict(
         (),
@@ -514,9 +512,7 @@ def _stock_qualification_issues(
         # like a missing campaign resolver — the authority never passes on
         # evidence it could not consult.
         return ["stock-qualification-registry-unavailable"], None
-    record = resolve_stock_qualification(
-        _str(binding.get("artifactDigest")), acquisition_digest
-    )
+    record = resolve_stock_qualification(_str(binding.get("artifactDigest")), acquisition_digest)
     if record is None:
         return ["no-stock-serving-qualification"], None
     issues: list[str] = []

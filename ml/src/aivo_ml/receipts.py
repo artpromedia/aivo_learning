@@ -29,6 +29,20 @@ over (signer ‖ signed_at ‖ canonical payload hash) with a versioned
 rotatable keyring, the signature block's own fields covered by the MAC,
 and signing that FAILS CLOSED — no key means no signature, never an
 unsigned receipt passed off as signed.
+
+Signing AUTHORITY vs historical VERIFICATION (C10): ``keyring_from_env``
+alone signs with the highest version present — an implicit policy. The
+explicit one lives in ``ml/approvals/signing-policy.json`` and
+:mod:`aivo_ml.signing_policy`: the keyring's ``active_version`` is the
+policy's active version, ``verify_only_versions`` / ``retired_versions``
+may verify records signed while they were active but never sign, and a
+signature dated after a version's rotation cutoff is refused. Be honest
+about what HMAC gives you: a verification key IS a signing key, so
+"verify-only" is a POLICY fact enforced by refusal and by exposure
+scoping (which workload receives which env NAME — training holds training
+keys, serving holds serving keys), never a cryptographic guarantee. A
+verifier-only consumer needs the asymmetric (ES256, jws_verify.py)
+design the policy records as ``verifierOnlyDesign``.
 """
 
 from __future__ import annotations
@@ -38,6 +52,7 @@ import hmac
 import json
 import os
 import re
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -97,10 +112,85 @@ def payload_sha256(payload: Any) -> str:
 class SigningKeyring:
     keys: dict[int, str]
     active_version: int
+    #: POLICY facts, not cryptographic ones (module docstring): these
+    #: versions may verify but must never sign. Empty for a legacy
+    #: keyring, which keeps every existing caller's behaviour unchanged.
+    verify_only_versions: frozenset[int] = frozenset()
+    retired_versions: frozenset[int] = frozenset()
+    #: version → RFC3339 instant after which a signature under that version
+    #: is refused (the version was rotated out; nothing honest signs with it
+    #: later). A policy check on the signer-chosen ``signed_at``.
+    not_after: Mapping[int, str] = field(default_factory=dict)
+
+    def signing_refusals(self) -> list[str]:
+        """Why this keyring may NOT sign right now (empty = it may)."""
+        issues: list[str] = []
+        version = self.active_version
+        if version not in self.keys:
+            issues.append(f"active-key-absent:{version}")
+        if version in self.verify_only_versions:
+            issues.append(f"active-version-verify-only:{version}")
+        if version in self.retired_versions:
+            issues.append(f"active-version-retired:{version}")
+        return issues
+
+    def signature_policy_issues(self, key_version: int, signed_at: str | None) -> list[str]:
+        """Policy issues with a signature under ``key_version`` dated
+        ``signed_at`` (the MAC itself is checked by the caller)."""
+        cutoff = self.not_after.get(key_version)
+        if cutoff is None:
+            return []
+        signed = _instant(signed_at or "")
+        limit = _instant(cutoff)
+        if signed is None or limit is None:
+            return [f"verify-only-key-signature-undated:{key_version}"]
+        if signed > limit:
+            return [f"verify-only-key-signed-after-cutoff:{key_version}"]
+        return []
 
 
-def keyring_from_env(env: dict[str, str] | None = None) -> SigningKeyring | None:
-    """Load AIVO_TRAINING_RECEIPT_KEY_V<N>. None when no key is configured."""
+def _instant(value: str) -> datetime | None:
+    """RFC3339 (or a bare date, taken as its start) → aware datetime."""
+    text = value.strip()
+    if not text:
+        return None
+    if "T" not in text:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+            return None
+        text += "T00:00:00Z"
+    elif not _RFC3339_RE.match(text):
+        return None
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def keyring_from_env(
+    env: dict[str, str] | None = None,
+    policy: Any | None = None,
+    execution_context: str | None = None,
+) -> SigningKeyring | None:
+    """Load AIVO_TRAINING_RECEIPT_KEY_V<N>. None when no key is configured.
+
+    Without ``policy`` this is the legacy, implicit rule (kept verbatim for
+    every existing caller): the highest version present is active and every
+    present version verifies. With a :class:`aivo_ml.signing_policy.SigningPolicy`
+    the ``training-receipt`` keyring is built under that policy instead —
+    the policy's active version signs (never ``max``), verify-only and
+    retired versions only verify, and in ``real``/``ci`` context (the
+    default when a policy is given) a missing active key, a test-pattern
+    value or an unknown version is a ``SigningPolicyViolation``.
+    """
+    if policy is not None:
+        from aivo_ml.signing_policy import policy_keyring
+
+        return policy_keyring(
+            env,
+            "training-receipt",
+            policy,
+            execution_context=execution_context or "real",
+        )
     source = env if env is not None else dict(os.environ)
     keys: dict[int, str] = {}
     for name, value in source.items():
@@ -257,6 +347,11 @@ def sign_receipt(
             f"refusing to sign a receipt for a run with status "
             f"'{receipt.run.status}' — only a completed run produces an artifact"
         )
+    refusals = ring.signing_refusals()
+    if refusals:
+        # A verify-only / retired version never signs again; the policy's
+        # active version is the ONLY signing authority.
+        raise SigningUnavailable("signing refused by keyring policy: " + "; ".join(refusals))
 
     when = signed_at or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     digest = payload_sha256(receipt.payload())
@@ -392,6 +487,10 @@ def verify_receipt(receipt: TrainingReceipt, keyring: SigningKeyring | None = No
     if key is None:
         issues.append(f"unknown-key-version:{signature.key_version}")
         return issues
+    # Verification under a verify-only / retired version is allowed by
+    # policy (the key was loaded for exactly that), but nothing honest
+    # signs with a rotated-out version AFTER its cutoff.
+    issues.extend(ring.signature_policy_issues(signature.key_version, signature.signed_at))
 
     message = f"{signature.signer}\n{signature.signed_at}\n{signature.payload_sha256}".encode()
     expected_mac = hmac.new(key.encode("utf-8"), message, hashlib.sha256).hexdigest()

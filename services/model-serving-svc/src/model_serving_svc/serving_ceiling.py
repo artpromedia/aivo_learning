@@ -164,10 +164,7 @@ def stage_issues(model_id: Any, stage: Any) -> list[str]:
     if ceiling is None:
         return []
     if _stage_rank(stage) > _stage_rank(ceiling.max_stage):
-        return [
-            f"ceiling:stage-above-signed-ceiling:{stage}>"
-            f"{ceiling.max_stage}:{ceiling.name}"
-        ]
+        return [f"ceiling:stage-above-signed-ceiling:{stage}>{ceiling.max_stage}:{ceiling.name}"]
     return []
 
 

@@ -484,7 +484,11 @@ async def capability_registry() -> dict[str, Any]:
             state, reason_codes = "unavailable", ["fallback-alias-has-no-self-hosted-target"]
         else:
             binding = active_by_model.get(target)
-            if binding is not None and required is not None and required not in _task_classes_of(binding):
+            if (
+                binding is not None
+                and required is not None
+                and required not in _task_classes_of(binding)
+            ):
                 state, reason_codes = (
                     "unavailable",
                     [f"no-binding-certified-for-task-class:{required}"],

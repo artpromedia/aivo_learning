@@ -229,7 +229,38 @@ def derive_cost_evidence(
         "issues": issues,
         "sources": sources,
         "ceilingChecks": ceiling_checks,
+        "spend": spend_summary(config, fields, control_rate),
         "rule": "PASS only when all 13 measurements are present, the hourly rate is within the "
         "template ceiling and equals the control plane's, the total is within maxTotalSpendUsd "
-        "and every control (alert, hard stop, idle shutdown, final sync) was observed",
+        "and every control (alert, watchdog stop, idle shutdown, final sync) was observed",
+    }
+
+
+def spend_summary(
+    config: DeploymentConfig, fields: dict[str, Any], control_rate: Any
+) -> dict[str, Any]:
+    """Three spend numbers that are never conflated (C04):
+
+    ``requestedSpendUsd`` — the template's maxTotalSpendUsd (what was
+    asked for); ``estimatedSpendUsd`` — the conservative plan at the
+    ceiling (ceiling x maxRunHours), never the quote; ``measuredSpendUsd``
+    — the billing export's campaign total, null until it exists. The
+    provider guarantees no cap, so ``providerCapGuaranteed`` is false and
+    the words "hard cap" appear nowhere."""
+    spend = config.spend_controls
+    ceiling = config.cost_ceiling_usd_per_hour
+    estimated = (
+        round(float(ceiling) * float(spend.max_run_hours), 6)
+        if _is_number(ceiling) and _is_number(spend.max_run_hours) and spend.max_run_hours > 0
+        else None
+    )
+    total = fields.get("totalSmokeCampaignCostUsd")
+    return {
+        "requestedSpendUsd": spend.max_total_spend_usd if spend.max_total_spend_usd > 0 else None,
+        "estimatedSpendUsd": estimated,
+        "measuredSpendUsd": float(total) if _is_number(total) else None,
+        "measuredHourlyRateUsd": float(control_rate) if _is_number(control_rate) else None,
+        "providerCapGuaranteed": False,
+        "note": "requested = template limit; estimated = ceiling x maxRunHours (conservative); "
+        "measured = provider billing export; the provider guarantees no spend cap",
     }

@@ -38,6 +38,7 @@ from aivo_runpod.config import (
 )
 from aivo_runpod.lifecycle import DeploymentLifecycle
 from aivo_runpod.redact import pod_summary
+from aivo_runpod.storage_bindings import UNPINNED_ISSUE_PREFIX, StorageBinding
 
 CONFIG_KEYS: frozenset[str] = frozenset(
     {
@@ -69,6 +70,7 @@ CONFIG_KEYS: frozenset[str] = frozenset(
         "secretRefs",
         "env",
         "idempotencyKey",
+        "storageBindings",
     }
 )
 
@@ -78,8 +80,23 @@ IMMUTABLE_SPEC_FIELDS: tuple[str, ...] = (
     "gpuTypeId",
     "gpuCount",
     "cloudType",
+    "dataCenterId",
+    "networkVolumeId",
     "volumeMountPath",
 )
+
+#: Provider fields whose ABSENCE makes reconciliation ``unknown`` — never
+#: "in sync". A record that omits the image, GPU, DC, volume or cloud type
+#: cannot prove the Pod is the one the template describes.
+CRITICAL_RECONCILIATION_FIELDS: tuple[str, ...] = (
+    "imageName",
+    "gpuTypeId",
+    "dataCenterId",
+    "networkVolumeId",
+    "cloudType",
+)
+
+VERDICTS: tuple[str, ...] = ("verified", "mismatch", "unknown")
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -156,6 +173,17 @@ def load_config_dict(raw: dict[str, Any]) -> DeploymentConfig:
         hard_stop_at_ceiling=bool(spend_raw.get("hardStopAtCeiling", True)),
         max_total_spend_usd=float(spend_raw.get("maxTotalSpendUsd") or 0),
     )
+    bindings_raw = raw.get("storageBindings")
+    if bindings_raw is None:
+        bindings_raw = []
+    if not isinstance(bindings_raw, list):
+        raise ConfigLoadError("storage-bindings-not-a-list")
+    bindings: list[StorageBinding] = []
+    for entry in bindings_raw:
+        try:
+            bindings.append(StorageBinding.from_dict(entry))
+        except (TypeError, ValueError) as exc:
+            raise ConfigLoadError(f"malformed-storage-binding:{exc}") from None
     try:
         return DeploymentConfig(
             name=str(raw.get("name") or ""),
@@ -186,6 +214,7 @@ def load_config_dict(raw: dict[str, Any]) -> DeploymentConfig:
             secrets=tuple(secrets),
             env={str(k): str(v) for k, v in env.items()},
             idempotency_key=str(raw.get("idempotencyKey") or ""),
+            storage_bindings=tuple(bindings),
         )
     except (TypeError, ValueError) as exc:
         raise ConfigLoadError(f"malformed-field:{type(exc).__name__}:{exc}") from None
@@ -223,66 +252,100 @@ def actual_state(client: RunPodClient, config: DeploymentConfig) -> dict[str, An
 
 
 def diff_states(desired_spec: dict[str, Any], actual: dict[str, Any]) -> list[dict[str, Any]]:
-    """Field-level drift between the rendered spec and a live record.
+    """Field-level reconciliation between the rendered spec and a live
+    record: one row per compared field with a ``verdict`` —
+    ``verified`` (echoed and equal), ``mismatch`` (echoed and different)
+    or ``unknown`` (the control plane did not echo it). An omitted field
+    is NEVER "in sync"; a critical one (:data:`CRITICAL_RECONCILIATION_FIELDS`)
+    holds the whole sync. Env is compared by NAME set only (values may be
+    secret references)."""
+    rows: list[dict[str, Any]] = []
 
-    Only fields the control plane echoes are compared; env is compared by
-    NAME set only (values may be secret references)."""
-    drift: list[dict[str, Any]] = []
+    def add(field: str, want: Any, have: Any, verdict: str) -> None:
+        rows.append(
+            {
+                "field": field,
+                "desired": want,
+                "actual": have,
+                "immutable": field in IMMUTABLE_SPEC_FIELDS,
+                "critical": field in CRITICAL_RECONCILIATION_FIELDS,
+                "verdict": verdict,
+            }
+        )
 
-    def add(field: str, want: Any, have: Any, immutable: bool) -> None:
-        drift.append({"field": field, "desired": want, "actual": have, "immutable": immutable})
-
-    comparisons: list[tuple[str, Any, Any]] = [
-        ("imageName", desired_spec.get("imageName"), actual.get("imageName")),
-        ("gpuTypeId", desired_spec.get("gpuTypeId"), actual.get("gpuTypeId")),
-        ("gpuCount", desired_spec.get("gpuCount"), actual.get("gpuCount")),
-        ("cloudType", desired_spec.get("cloudType"), actual.get("cloudType")),
-        (
-            "containerDiskGb",
-            desired_spec.get("containerDiskGb"),
-            actual.get("containerDiskInGb", actual.get("containerDiskGb")),
-        ),
-        (
-            "volumeGb",
-            desired_spec.get("volumeGb"),
-            actual.get("volumeInGb", actual.get("volumeGb")),
-        ),
-        ("volumeMountPath", desired_spec.get("volumeMountPath"), actual.get("volumeMountPath")),
-    ]
-    for field, want, have in comparisons:
+    def compare(field: str, want: Any, have: Any) -> None:
         if have is None:
-            continue  # the control plane did not echo it; not drift
-        if want != have:
-            add(field, want, have, field in IMMUTABLE_SPEC_FIELDS)
+            add(field, want, None, "unknown")
+        elif want != have:
+            add(field, want, have, "mismatch")
+        else:
+            add(field, want, have, "verified")
+
+    compare("imageName", desired_spec.get("imageName"), actual.get("imageName"))
+    compare("gpuTypeId", desired_spec.get("gpuTypeId"), actual.get("gpuTypeId"))
+    compare("gpuCount", desired_spec.get("gpuCount"), actual.get("gpuCount"))
+    compare("cloudType", desired_spec.get("cloudType"), actual.get("cloudType"))
+    compare(
+        "containerDiskGb",
+        desired_spec.get("containerDiskGb"),
+        actual.get("containerDiskInGb", actual.get("containerDiskGb")),
+    )
+    compare("networkVolumeId", desired_spec.get("networkVolumeId"), actual.get("networkVolumeId"))
+    compare("volumeMountPath", desired_spec.get("volumeMountPath"), actual.get("volumeMountPath"))
     dc = actual.get("dataCenterId")
-    if dc is not None and dc not in (desired_spec.get("dataCenterIds") or []):
-        add("dataCenterId", desired_spec.get("dataCenterIds"), dc, True)
+    allowed = list(desired_spec.get("dataCenterIds") or [])
+    if dc is None:
+        add("dataCenterId", allowed, None, "unknown")
+    elif dc not in allowed:
+        add("dataCenterId", allowed, dc, "mismatch")
+    else:
+        add("dataCenterId", allowed, dc, "verified")
     cost = actual.get("costPerHr")
-    if cost is not None and float(cost) > float(desired_spec.get("costCeilingUsdPerHour") or 0):
-        add("costPerHr", desired_spec.get("costCeilingUsdPerHour"), cost, False)
+    ceiling = float(desired_spec.get("costCeilingUsdPerHour") or 0)
+    if cost is None:
+        add("costPerHr", ceiling, None, "unknown")
+    elif float(cost) > ceiling:
+        add("costPerHr", ceiling, cost, "mismatch")
+    else:
+        add("costPerHr", ceiling, cost, "verified")
     actual_ports = actual.get("ports")
-    if actual_ports is not None:
+    want_ports = len(desired_spec.get("ports") or [])
+    if actual_ports is None:
+        add("portCount", want_ports, None, "unknown")
+    else:
         count = (
             len(actual_ports)
             if isinstance(actual_ports, list)
             else len([p for p in str(actual_ports).split(",") if p.strip()])
         )
-        if count != len(desired_spec.get("ports") or []):
-            add("portCount", len(desired_spec.get("ports") or []), count, False)
+        add("portCount", want_ports, count, "verified" if count == want_ports else "mismatch")
     actual_env = actual.get("env")
+    want_names = sorted(desired_spec.get("env") or {})
     if isinstance(actual_env, dict):
-        want_names = set(desired_spec.get("env") or {})
-        have_names = set(actual_env) - {"AIVO_IDEMPOTENCY_KEY"}
-        if want_names != have_names:
-            add("envNames", sorted(want_names), sorted(have_names), False)
-    return drift
+        have_names = sorted(set(actual_env) - {"AIVO_IDEMPOTENCY_KEY"})
+        add(
+            "envNames",
+            want_names,
+            have_names,
+            "verified" if want_names == have_names else "mismatch",
+        )
+    else:
+        add("envNames", want_names, None, "unknown")
+    return rows
+
+
+def reconciliation_summary(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """``{"verified": [...], "mismatch": [...], "unknown": [...]}`` field names."""
+    return {verdict: [r["field"] for r in rows if r["verdict"] == verdict] for verdict in VERDICTS}
 
 
 #: The ONLY plan issues a committed TEMPLATE is allowed to carry: its
-#: digests are null until an operator pins them. Anything else is a defect.
+#: digests and provider storage ids are null until an operator pins them.
+#: Anything else is a defect.
 UNPINNED_TEMPLATE_ISSUE_PREFIXES: tuple[str, ...] = (
     "image-digest-not-pinned",
     "model-snapshot-digest-not-pinned",
+    UNPINNED_ISSUE_PREFIX,
 )
 
 
@@ -432,6 +495,7 @@ def sync_deployment(
         "desired": desired["spec"],
         "actual": None,
         "drift": [],
+        "reconciliation": {"verified": [], "mismatch": [], "unknown": []},
         "outcome": "ok",
         "detail": "",
         "operatorCommand": None,
@@ -482,10 +546,26 @@ def sync_deployment(
             operatorCommand=created.operator_command,
         )
         return result
-    drift = diff_states(desired["spec"], actual)
+    rows = diff_states(desired["spec"], actual)
+    summary = reconciliation_summary(rows)
+    result["reconciliation"] = summary
+    drift = [r for r in rows if r["verdict"] == "mismatch"]
     result["drift"] = drift
+    critical_unknown = [r["field"] for r in rows if r["verdict"] == "unknown" and r["critical"]]
+    if critical_unknown and not drift:
+        # A provider record that omits the image / GPU / DC / volume / cloud
+        # type cannot prove the Pod is this template: HOLD, never "in sync".
+        result.update(
+            outcome="hold",
+            action="none",
+            detail="reconciliation-unknown:" + ",".join(critical_unknown) + ": the control plane "
+            "omitted critical fields; nothing is in sync until they are observed",
+        )
+        return result
     if not drift:
-        result.update(action="none", detail="in sync: desired == actual (idempotent no-op)")
+        result.update(
+            action="none", detail="in sync: every compared field verified (idempotent no-op)"
+        )
         return result
     immutable = [d for d in drift if d["immutable"]]
     if immutable:

@@ -1,6 +1,19 @@
 {
   "$comment": "Container supply-chain record for the Aivo ALI images (Prompt 03 WS4; CC-03 v2 adds the TRAINING image and the linkage rule). Per-image records identify the signed CI builds and their evidence. A null in an active per-image record is UNPROVEN and BLOCKED_REAL_ENV, never an implied pass; the null legacy attestations block is superseded by image.attestations and trainingImage.attestations. deploy.py refuses an unpinned or placeholder deployment image digest. A successful image build does not establish model approval, GPU qualification, or deployment readiness.",
   "recordVersion": 2,
+  "evidencePolicy": {
+    "$comment": "ADOPTED severity/freshness policy (C10), enforced by scripts/ci/check-image-evidence-policy.mjs: reported in the default lane (pnpm audit:image-evidence), FAILING with --release. A release needs, for the exact deployed digest: a scan whose vulnerability DB is at most maxScanAgeDaysForRelease old, zero findings at any failOn severity, every High covered by a fixed/accepted disposition keyed to that digest (accepted = existing security authority + decidedAt + evidenceRef + finding ids; never a blanket suppression), and a recorded signature, provenance and SBOM. Image signing and vulnerability acceptance remain distinct from model quality qualification.",
+    "maxScanAgeDaysForRelease": 14,
+    "failOn": [
+      "critical"
+    ],
+    "highRequiresDisposition": true,
+    "requireSignature": true,
+    "requireProvenance": true,
+    "requireSbom": true,
+    "adoptedAt": "2026-09-22",
+    "evidenceDocument": "aivo.image-evidence/1 — emitted by the three signed lanes (artifact image-evidence-<lane>) and consumed by the release-target compiler (--image-evidence FILE); pnpm audit:image-evidence -- --release --evidence FILE checks it against this record and the deployment templates"
+  },
   "image": {
     "name": "ghcr.io/artpromedia/aivo-ali-inference",
     "dockerfile": "docker/Dockerfile.ali-inference",
@@ -89,6 +102,58 @@
       "scannerIgnoredCritical": 5,
       "scannerIgnoredCriticalReason": "Grype default exact-indirect-match rule for linux-libc-dev kernel-header matches; no operator suppression added",
       "evidenceLocation": "operator-private: inference-image-34728283796/inference-scan.json",
+      "dispositions": [
+        {
+          "status": "open",
+          "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+          "severity": "High",
+          "package": "cryptography",
+          "findingIds": null,
+          "count": null,
+          "fixedVersion": null,
+          "openedAt": "2026-09-13",
+          "requiredAction": "pin cryptography to its fixed release in docker/Dockerfile.ali-inference (the fixed versions are in the operator-private grype output: matches[].vulnerability.fix.versions), add the in-build floor assertion the training image uses, rebuild through model-serving-image-supply-chain.yml, re-scan against a fresh DB; OR record the existing security authority's evidence-backed acceptance here per finding id (status accepted: authority, decidedAt, evidenceRef, findingIds). Never a blanket suppression.",
+          "owner": "security reviewer (ml-platform security role; separation of duties from the evidence operator) + inference image maintainer",
+          "note": "the split of the nine High findings between cryptography and httplib2 and their ids are not recorded in-repo; count and findingIds stay null rather than invented"
+        },
+        {
+          "status": "open",
+          "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+          "severity": "High",
+          "package": "httplib2",
+          "findingIds": null,
+          "count": null,
+          "fixedVersion": null,
+          "openedAt": "2026-09-13",
+          "requiredAction": "pin httplib2 to its fixed release in docker/Dockerfile.ali-inference (the fixed versions are in the operator-private grype output: matches[].vulnerability.fix.versions), add the in-build floor assertion the training image uses, rebuild through model-serving-image-supply-chain.yml, re-scan against a fresh DB; OR record the existing security authority's evidence-backed acceptance here per finding id (status accepted: authority, decidedAt, evidenceRef, findingIds). Never a blanket suppression.",
+          "owner": "security reviewer (ml-platform security role; separation of duties from the evidence operator) + inference image maintainer",
+          "note": "the split of the nine High findings between cryptography and httplib2 and their ids are not recorded in-repo; count and findingIds stay null rather than invented"
+        }
+      ],
+      "findingsInventory": "operator-private (inference-image-34728283796/inference-scan.json); ids not recorded in-repo",
+      "undispositioned": {
+        "high": 9,
+        "packages": [
+          "cryptography",
+          "httplib2"
+        ],
+        "note": "9 of 9 High findings have no fixed/accepted disposition; the gate (check-image-evidence-policy.mjs --release) refuses this digest until they do"
+      },
+      "evidenceAge": {
+        "scanDatabaseBuilt": "2026-09-12T06:27:25Z",
+        "note": "historical, digest-specific evidence from run 34728283796 — not a fresh scan and not proof of runtime enforcement; stale for release once older than evidencePolicy.maxScanAgeDaysForRelease"
+      },
+      "resolutionPath": {
+        "steps": [
+          "1. Bump the affected packages in docker/Dockerfile.ali-inference (cryptography, httplib2 — fixed versions from the operator-private grype output) with an in-build floor assertion, as trainingImage.securityReview.remediation did for the training image (commit a5ad0a0a).",
+          "2. Rebuild through .github/workflows/model-serving-image-supply-chain.yml with the reviewed base digest as base_digest: the lane re-scans against a fresh grype DB, signs, attests and emits the image-evidence-inference artifact (aivo.image-evidence/1) binding scan scope, source SHA, base digest and measured runtime versions to the new digest.",
+          "3. Pass that artifact to the release-target compiler (--image-evidence FILE) instead of copying digests by hand; it pins image.imageDigest, the inference templates and the pool bindings from the document.",
+          "4. Run `pnpm audit:image-evidence -- --release --evidence <image-evidence.json>`: it passes only when critical=0, every High is fixed/accepted by the existing authority with evidence, the scan is within evidencePolicy.maxScanAgeDaysForRelease and signature/provenance/SBOM are recorded for THAT digest.",
+          "5. Record the new digest here (image.*) with a fresh securityReview; this HOLD entry stays as history. A rebuilt image needs its serving quality/capacity re-measured — image signing and vulnerability acceptance are distinct from model qualification."
+        ],
+        "alternative": "an evidence-backed disposition by the existing security authority per finding id (status accepted with authority, decidedAt, evidenceRef, findingIds) — never a blanket suppression of High findings",
+        "gate": "scripts/ci/check-image-evidence-policy.mjs --release"
+      },
       "note": "The green workflow enforces Critical only. Nine unsuppressed High entries remain across cryptography and httplib2 and require evidence-backed Ubuntu-backport review or remediation before security clearance. The selected SBOM excludes binary and model introspection as recorded above. No finding is waived, and no model approval, GPU qualification, or production risk acceptance is recorded here."
     },
     "runtimePosture": {

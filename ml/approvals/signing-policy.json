@@ -1,0 +1,90 @@
+{
+  "kind": "aivo.signing-policy/1",
+  "$comment": "The ONE versioned signing policy for the program's HMAC keyrings (C10). NAMES, versions and dates only — this file must never carry key material; SigningPolicy.load refuses a document that does. Current signing AUTHORITY (activeVersion) is kept separate from HISTORICAL VERIFICATION (verifyOnlyVersions / retiredVersions + historicalVerification). An HMAC verification key also confers signing capability, so a 'verify-only' version is a POLICY fact enforced by exposure scoping and by refusing new signatures under it — never a cryptographic property; see verifierOnlyDesign and docs/aivo-model-program/SIGNING_POLICY.md.",
+  "policyVersion": 1,
+  "adoptedAt": "2026-09-22",
+  "sources": [
+    "docs/aivo-model-program/REDTEAM_REMEDIATION_LEDGER.md (V3 leak + V4 rotation 2026-09-20)",
+    "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json dualModelRoutingStatus (verdicts re-signed under V4 at 504c1466f)",
+    "docs/aivo-model-program/RUNPOD_IDENTITIES_AND_STORAGE.md §1a / §5 (V1 exposed → V2 2026-09-06; serving key split)",
+    "ml/tests/conftest.py docstring (V3 active 2026-09-18 — superseded by the 2026-09-20 rotation)",
+    "infra/runpod/aivo_runpod/config.py PRINCIPALS (which workload may hold which secret NAME)"
+  ],
+  "keyrings": {
+    "training-receipt": {
+      "envPrefix": "AIVO_TRAINING_RECEIPT_KEY_V",
+      "activeVersion": 4,
+      "verifyOnlyVersions": [3, 2],
+      "retiredVersions": [1],
+      "rotatedAt": "2026-09-20",
+      "principal": "aivo-receipt-signing",
+      "exposure": ["training", "operator-host", "ci:model-intake-gpu-qualification"],
+      "history": [
+        {"version": 1, "activeFrom": "2026-08-29", "verifyOnlySince": "2026-09-06", "retiredSince": "2026-09-18", "note": "exposed in the 2026-09-06/07 qualification sessions; verification-only from 2026-09-06, retired (historical verification only) at the V3 rotation"},
+        {"version": 2, "activeFrom": "2026-09-06", "verifyOnlySince": "2026-09-18", "note": "CC-29 ladder / CC-28 release re-signed under V2 (resign_governance.py); verification-only since the V3 rotation"},
+        {"version": 3, "activeFrom": "2026-09-18", "verifyOnlySince": "2026-09-20", "compromised": {"disclosedAt": "2026-09-20", "reason": "value committed to the repository root on 2026-09-18 (removed in 227f271; readable in git history forever)", "reSignedUnderActive": "504c1466f (four serving verdicts, egress-posture record; payloads unchanged, each reviewer re-affirmed)"}, "note": "verifies the 12 CC-02 measurement receipts of 2026-09-18/19 as historical evidence corroborated by git history and CI logs; NEVER forward-gating authority and never to be revived"},
+        {"version": 4, "activeFrom": "2026-09-20", "note": "minted 2026-09-20 (openssl rand -hex 64, never displayed); operator env + RunPod secret store"}
+      ],
+      "note": "The training-receipt keyring signs training, dry-run, smoke-campaign, lifecycle, qualification and governance receipts. Serving replicas receive the SERVING key under this env NAME (RUNPOD_IDENTITIES_AND_STORAGE.md §1a); they never hold this material."
+    },
+    "serving-receipt": {
+      "envPrefix": "AIVO_SERVING_RECEIPT_KEY_V",
+      "activeVersion": 1,
+      "verifyOnlyVersions": [],
+      "retiredVersions": [],
+      "rotatedAt": null,
+      "principal": "aivo-model-inference-ro",
+      "exposure": ["inference", "cache-synchronizer"],
+      "deliveredAs": "AIVO_TRAINING_RECEIPT_KEY_V1 inside the serving replica (the runtime's env-name contract; the BYTES are the serving key)",
+      "history": [
+        {"version": 1, "activeFrom": "2026-09-05", "note": "no rotation is recorded anywhere in the repository; V1 stays active"}
+      ],
+      "note": "Signs replica-local evidence only (startup receipts, canary approvals). A replica receipt cannot verify against the training keyring and vice versa."
+    },
+    "service-assertion": {
+      "envPrefix": "AIVO_SERVICE_ASSERTION_KEY_V",
+      "activeVersion": 1,
+      "verifyOnlyVersions": [],
+      "retiredVersions": [],
+      "rotatedAt": null,
+      "principal": "aivo-model-inference-ro",
+      "exposure": ["inference", "gateway"],
+      "history": [
+        {"version": 1, "activeFrom": "2026-09-05", "note": "no rotation recorded; V1 stays active"}
+      ],
+      "note": "Internal-context assertions between the gateway and the serving plane (services/model-serving-svc internal_context.py)."
+    },
+    "evaluation-suite": {
+      "envPrefix": "AIVO_EVALUATION_SUITE_KEY_V",
+      "activeVersion": 1,
+      "verifyOnlyVersions": [],
+      "retiredVersions": [],
+      "rotatedAt": null,
+      "principal": "evaluation-registry-custodian",
+      "exposure": ["operator-host", "evaluator"],
+      "history": [
+        {"version": 1, "activeFrom": "2026-08-29", "note": "signs registered evaluation suite records (ml/evals/registry); no rotation recorded"}
+      ],
+      "note": "Kept separate from receipts on purpose: an evaluator verifies suites and must never be able to mint a training receipt."
+    }
+  },
+  "notCovered": ["AIVO_EVALUATION_FINGERPRINT_KEY_V*", "AIVO_EVALUATION_REVIEW_KEY_V*", "AIVO_PSEUDONYM_KEY_V*", "AIVO_EMBED_SHADOW_HASH_KEY_V*"],
+  "historicalVerification": {
+    "allowRetiredForVerification": true,
+    "verifyOnlyRefusesSignaturesAfterCutoff": true,
+    "note": "historical records signed under retired or verify-only versions remain verifiable under explicit policy; never re-signed automatically. A signature dated AFTER a version's verifyOnlySince is refused (verify-only-key-signed-after-cutoff) — a policy check on the signer-chosen signedAt, not a cryptographic one, so it catches an honest workload still signing with a rotated key, not a forger who backdates. Human decisions are re-signed only by their humans (resign_governance.py refuses human rungs without a written re-confirmation); compromised authority is never revived."
+  },
+  "realExecutionRefusals": ["test-key-pattern", "short-key", "retired-active", "verify-only-active", "unknown-version", "active-key-absent"],
+  "testKeyPatterns": ["^test-", "^ci-", "-not-a-secret$", "^synthetic-", "^placeholder", "^dummy", "^example"],
+  "minimumKeyLength": 32,
+  "executionContexts": {
+    "real": "Pod / operator host: every refusal above is a hard SigningPolicyViolation.",
+    "ci": "A CI lane that signs or verifies real evidence: same refusals; an absent active key is reported BLOCKED_REAL_ENV with the exact `gh secret set <NAME>` command.",
+    "test": "Unit tests and smoke lanes: synthetic short/test-pattern keys are allowed; an absent active key yields no keyring; unknown versions are ignored (still reported)."
+  },
+  "verifierOnlyDesign": {
+    "status": "not-implemented",
+    "recommended": "ES256 detached signatures via services/model-serving-svc/jws_verify.py",
+    "note": "For verifier-only consumers (the gateway verifying training receipts, evaluators verifying suites) an asymmetric design lets the consumer hold ONLY a public key: no verification key could then mint a receipt. Until then the symmetric keyrings are scoped by EXPOSURE (PRINCIPALS in infra/runpod/aivo_runpod/config.py) and by this policy."
+  }
+}

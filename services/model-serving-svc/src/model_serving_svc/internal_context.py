@@ -33,6 +33,7 @@ Rules made structural here:
 
 Stdlib-only (hmac/hashlib/base64/json) so the gate has no new dependency.
 """
+
 from __future__ import annotations
 
 import base64
@@ -186,8 +187,10 @@ class InternalContext:
         secret = source.get("AIVO_CACHE_SALT_SECRET", "").strip()
         if not secret:
             raise ContextRejected(
-                ["cache-salt-secret-unconfigured: AIVO_CACHE_SALT_SECRET is required "
-                 "to derive tenant-scoped cache namespaces"]
+                [
+                    "cache-salt-secret-unconfigured: AIVO_CACHE_SALT_SECRET is required "
+                    "to derive tenant-scoped cache namespaces"
+                ]
             )
         mac = hmac.new(
             secret.encode("utf-8"),
@@ -270,9 +273,7 @@ def verify_assertion(
         issued = claims.get("iat")
         ttl = expiry - (issued if isinstance(issued, (int, float)) else current)
         if ttl > MAX_ASSERTION_TTL_SECONDS:
-            reasons.append(
-                f"assertion-ttl-too-long:{int(ttl)}s>{MAX_ASSERTION_TTL_SECONDS}s"
-            )
+            reasons.append(f"assertion-ttl-too-long:{int(ttl)}s>{MAX_ASSERTION_TTL_SECONDS}s")
     if claims.get("aud") != expected_audience:
         reasons.append(f"audience-mismatch:{claims.get('aud')!r}")
     expected_issuer = source.get("AIVO_SERVICE_ASSERTION_ISSUER", "").strip()
@@ -324,8 +325,10 @@ def verify_peer_identity_header(
     }
     if not allowed:
         raise ContextRejected(
-            ["allowed-callers-unconfigured: AIVO_MODEL_ALLOWED_CALLERS is required "
-             "for mtls/mesh_identity mode"]
+            [
+                "allowed-callers-unconfigured: AIVO_MODEL_ALLOWED_CALLERS is required "
+                "for mtls/mesh_identity mode"
+            ]
         )
     if peer_identity.strip() not in allowed:
         raise ContextRejected([f"peer-not-allowed:{peer_identity.strip()!r}"])
@@ -356,9 +359,11 @@ def require_internal_context(
     if mode == "static":
         if is_production(source):
             raise ContextRejected(
-                ["static-token-refused-in-production: set AIVO_MODEL_AUTH_MODE to "
-                 "mtls, mesh_identity or signed_assertion (see "
-                 "docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md)"]
+                [
+                    "static-token-refused-in-production: set AIVO_MODEL_AUTH_MODE to "
+                    "mtls, mesh_identity or signed_assertion (see "
+                    "docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md)"
+                ]
             )
         return None  # development: legacy shared-token path
 
@@ -372,8 +377,10 @@ def require_internal_context(
     verify_peer_identity_header(peer_identity, source)
     if not assertion:
         raise ContextRejected(
-            ["missing-assertion: the verified peer establishes WHO calls; the "
-             "assertion still carries the tenant/scope/task context"]
+            [
+                "missing-assertion: the verified peer establishes WHO calls; the "
+                "assertion still carries the tenant/scope/task context"
+            ]
         )
     context = verify_assertion(assertion, source, now, replay_guard)
     return InternalContext(**{**context.__dict__, "auth_mode": mode})

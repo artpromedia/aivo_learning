@@ -82,6 +82,17 @@ export enum Permission {
   // gates seeing the support console; managing cases is this. Split so
   // Customer Care can work cases without inheriting anything broader.
   SupportManage = "support:manage",
+  // --- Model-program governance (C02). Each permission backs exactly one
+  // `model_program.*` capability so the platform-admin BFF, the human
+  // delegation assertion it mints and model-serving-svc's own role check
+  // all name the SAME authority. Reads ride the existing ai:read. None of
+  // these is granted to a customer-facing role, ever; SALES / SUPPORT /
+  // MARKETING / CUSTOMER_CARE / FINANCE hold none of the mutation grants.
+  ModelProgramAuthor = "model_program:author",
+  ModelProgramApprove = "model_program:approve",
+  ModelProgramQualify = "model_program:qualify",
+  ModelProgramOperate = "model_program:operate",
+  ModelProgramRevoke = "model_program:revoke",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {
@@ -230,6 +241,12 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.ComplianceRead,
     // Read-only AI governance context ("ai-governance/generation-health: read").
     Permission.AiRead,
+    // Model-program governance (C02): DevOps authors sources / manifests /
+    // campaign drafts and operates the queue (queue / cancel / demote).
+    // Approval, qualification and revocation are NOT here — those are
+    // separate human seats (PLATFORM_ADMIN; SECURITY for revocation).
+    Permission.ModelProgramAuthor,
+    Permission.ModelProgramOperate,
   ],
   // ENGINEERING is READ-ONLY by design ("it manages nothing by default"):
   // jobs:manage → jobs:read is a privilege REDUCTION closing the one grant
@@ -262,6 +279,10 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     // read-only platform-config ("platform-config: read"); the console's
     // visibility permission is feature_flags:read.
     Permission.FeatureFlagsRead,
+    // Model-program governance (C02): Security & Trust may REVOKE a training
+    // source / source card (rights withdrawal is a trust decision). It does
+    // not author, approve, qualify or operate campaigns.
+    Permission.ModelProgramRevoke,
   ],
 };
 

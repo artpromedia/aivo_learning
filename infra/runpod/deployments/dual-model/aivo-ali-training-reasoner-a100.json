@@ -47,5 +47,27 @@
     "AIVO_OBJECT_STORE_BUCKET": "zwm555gmyp",
     "AIVO_OBJECT_STORE_ENDPOINT_HOST": "s3api-us-ks-2.runpod.io"
   },
+  "storageBindings": [
+    {
+      "purpose": "checkpoint-staging",
+      "kind": "runpod-network-volume",
+      "resourceId": null,
+      "dataCenterId": "US-KS-2",
+      "capacityGb": 150,
+      "mountPath": "/workspace",
+      "accessMode": "rw",
+      "principal": "aivo-model-training-rw"
+    },
+    {
+      "purpose": "authoritative-artifacts",
+      "kind": "s3-object-store",
+      "resourceId": "zwm555gmyp",
+      "dataCenterId": "US-KS-2",
+      "capacityGb": null,
+      "mountPath": null,
+      "accessMode": "rw",
+      "principal": "aivo-model-training-rw"
+    }
+  ],
   "idempotencyKey": "aivo-ali-training-reasoner-a100-v1"
 }

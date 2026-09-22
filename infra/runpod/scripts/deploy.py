@@ -38,10 +38,20 @@ Usage:
                                                     [--expected-digests FILE] [--write-digests FILE]
   python3 infra/runpod/scripts/deploy.py sync      --config <deployment.json> [--execute] [--fake]
   python3 infra/runpod/scripts/deploy.py create    --config <deployment.json> [--fake]
+                                                    --watchdog-lease <state-dir>/lease.json --budget-ledger <ledger.json>
   python3 infra/runpod/scripts/deploy.py inspect   --config <deployment.json> --pod-id <id> [--fake]
   python3 infra/runpod/scripts/deploy.py drain     --config <deployment.json> --pod-id <id> [--fake]
+                                                    --balancer-urls <url,url> --state-dir <dir> [--cancel-after-wait] [--delete-after-stop]
   python3 infra/runpod/scripts/deploy.py terminate --config <deployment.json> --pod-id <id> [--fake]
+  python3 infra/runpod/scripts/deploy.py watchdog  start|tick|resume|run --config <deployment.json> --state-dir <dir> [--pod-id <id>] [--fake]
+  python3 infra/runpod/scripts/deploy.py budget    reserve|status|release --budget-ledger <ledger.json> [--config …] [--aggregate-cap-usd N]
       [--receipts-dir <outside-the-repo>]   # or export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo>
+
+C04: ``create`` / ``sync --execute`` REQUIRE an active watchdog lease and a
+budget ledger (price check → reservation under the aggregate cap → storage
+verification → POST → post-create verification); ``update`` always refuses
+(no supported in-place mutation); ``drain`` runs the application drain state
+machine against every balancer replica and STOPS the Pod (never resumes).
 """
 
 from __future__ import annotations
@@ -56,8 +66,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from aivo_runpod.budget import BudgetLedger, BudgetRefused
 from aivo_runpod.client import FakeRunPodClient, RunPodClient, RunPodSdkClient
 from aivo_runpod.config import DeploymentConfig
+from aivo_runpod.drain import (
+    AdmissionController,
+    DrainPolicy,
+    FakeAdmission,
+    HttpBalancerAdmission,
+)
 from aivo_runpod.lifecycle import DeploymentLifecycle
 from aivo_runpod.sync import (
     ConfigLoadError,
@@ -71,7 +88,52 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 PRIVATE_EVIDENCE_ENV = "AIVO_PRIVATE_EVIDENCE_DIR"
 RECEIPTS_SUBDIR = "runpod-receipts"
 DEPLOYMENTS_DIR = Path(__file__).resolve().parents[1] / "deployments"
+SCRIPTS_DIR = Path(__file__).resolve().parent
 EXIT_REFUSED_RECEIPTS_DIR = 4
+
+
+def real_client() -> RunPodClient:
+    """The ONE real transport (REST v2, C01). Without it the retired SDK
+    adapter stands in: every mutation then reports the retirement."""
+    try:
+        from aivo_runpod.restv2 import RunPodRestV2Client  # provided by C01
+
+        return RunPodRestV2Client()
+    except ImportError:
+        return RunPodSdkClient()
+
+
+def admission_from_args(balancer_urls: str | None, fake: bool) -> AdmissionController | None:
+    """Every balancer replica named in ``--balancer-urls`` must acknowledge;
+    ``--fake`` uses two in-memory balancer replicas."""
+    if balancer_urls:
+        urls = [u.strip() for u in balancer_urls.split(",") if u.strip()]
+        return HttpBalancerAdmission(urls) if urls else None
+    if fake:
+        return FakeAdmission(replicas=2)
+    return None
+
+
+def drain_policy_from_args(args: argparse.Namespace) -> DrainPolicy:
+    return DrainPolicy(
+        max_inflight_wait_seconds=float(args.max_inflight_wait_seconds),
+        poll_seconds=float(args.poll_seconds),
+        cancel_after_wait=bool(args.cancel_after_wait),
+        delete_after_stop=bool(args.delete_after_stop),
+    )
+
+
+def _load_script(name: str):  # a sibling operator script, loaded by path
+    """Load a sibling script module by PATH so a same-named third-party
+    package (``watchdog`` on PyPI) can never shadow it."""
+    import importlib.util
+
+    path = SCRIPTS_DIR / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"aivo_runpod_scripts_{name}", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _inside_repo(path: Path) -> bool:
@@ -122,8 +184,10 @@ OPERATIONS: tuple[str, ...] = (
     "terminate",
     "verify",
     "sync",
+    "watchdog",
+    "budget",
 )
-EXIT_BY_OUTCOME = {"ok": 0, "refused": 1, "failed": 1, "blocked_real_env": 2}
+EXIT_BY_OUTCOME = {"ok": 0, "refused": 1, "failed": 1, "blocked_real_env": 2, "hold": 3}
 
 
 def load_config(path: str) -> DeploymentConfig:
@@ -172,7 +236,45 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("operation", choices=OPERATIONS)
+    parser.add_argument(
+        "action",
+        nargs="?",
+        help="watchdog: start|tick|resume|run; budget: reserve|status|release",
+    )
     parser.add_argument("--config", help="deployment template JSON")
+    parser.add_argument(
+        "--watchdog-lease",
+        help="create / sync --execute: the ACTIVE watchdog lease file (<state-dir>/lease.json)",
+    )
+    parser.add_argument(
+        "--budget-ledger", help="create / sync --execute / budget: the durable budget ledger JSON"
+    )
+    parser.add_argument(
+        "--aggregate-cap-usd",
+        type=float,
+        help="budget: aggregate cap when the ledger is created (never changes an existing one)",
+    )
+    parser.add_argument(
+        "--balancer-urls", help="drain / watchdog: comma-separated balancer replica base URLs"
+    )
+    parser.add_argument(
+        "--state-dir", help="drain / watchdog: durable state directory (outside the repository)"
+    )
+    parser.add_argument("--max-inflight-wait-seconds", type=float, default=300.0)
+    parser.add_argument("--poll-seconds", type=float, default=5.0)
+    parser.add_argument(
+        "--cancel-after-wait",
+        action="store_true",
+        help="drain: stop even when in-flight work remains after the bounded wait",
+    )
+    parser.add_argument(
+        "--delete-after-stop", action="store_true", help="drain: delete the stopped Pod by id"
+    )
+    parser.add_argument("--activity-file", help="watchdog: last-heartbeat file for idle detection")
+    parser.add_argument("--ttl-seconds", type=int, default=900, help="watchdog start: lease TTL")
+    parser.add_argument("--interval-seconds", type=float, default=60.0, help="watchdog run")
+    parser.add_argument("--max-ticks", type=int, help="watchdog run: stop after N ticks")
+    parser.add_argument("--reservation-id", help="budget release")
     parser.add_argument(
         "--all", action="store_true", help="verify every infra/runpod/deployments/**/*.json"
     )
@@ -209,6 +311,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.operation in ("watchdog", "budget"):
+        # Operator-side controllers (outside the GPU workload); delegated to
+        # scripts/watchdog.py so the same code runs standalone.
+        module = _load_script("watchdog")
+        if args.operation == "watchdog":
+            code, doc = module.run_watchdog_command(args.action, args)
+        else:
+            code, doc = module.run_budget_command(args.action, args)
+        print(json.dumps(doc, indent=2, sort_keys=True))
+        return code
+
     if not args.config and not (args.operation == "verify" and args.all):
         parser.error("--config is required (or `verify --all`)")
 
@@ -223,8 +336,33 @@ def main(argv: list[str] | None = None) -> int:
         )
         return EXIT_REFUSED_RECEIPTS_DIR
 
-    client: RunPodClient = FakeRunPodClient() if args.fake else RunPodSdkClient()
-    lifecycle = DeploymentLifecycle(client, receipts_dir)
+    client: RunPodClient = FakeRunPodClient() if args.fake else real_client()
+    ledger: BudgetLedger | None = None
+    if args.budget_ledger:
+        ledger = BudgetLedger(Path(args.budget_ledger), args.aggregate_cap_usd)
+    state_dir = Path(args.state_dir) if args.state_dir else receipts_dir / "state"
+    if _inside_repo(state_dir):
+        print(
+            json.dumps(
+                {
+                    "operation": args.operation,
+                    "outcome": "refused",
+                    "detail": "state-dir-inside-repository: drain/watchdog state is private "
+                    "Pod evidence; point --state-dir OUTSIDE the repository",
+                },
+                indent=2,
+            )
+        )
+        return EXIT_REFUSED_RECEIPTS_DIR
+    lifecycle = DeploymentLifecycle(
+        client,
+        receipts_dir,
+        watchdog_lease=args.watchdog_lease,
+        budget_ledger=ledger,
+        admission=admission_from_args(args.balancer_urls, args.fake),
+        drain_policy=drain_policy_from_args(args),
+        state_dir=state_dir,
+    )
 
     if args.operation == "verify":
         return _verify(args, lifecycle)
@@ -240,7 +378,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.operation == "sync":
-        result_doc = sync_deployment(config, client, lifecycle, execute=args.execute)
+        try:
+            result_doc = sync_deployment(config, client, lifecycle, execute=args.execute)
+        except BudgetRefused as exc:
+            result_doc = {"operation": "sync", "outcome": "refused", "detail": str(exc)}
         result_doc["receiptsDir"] = str(receipts_dir)
         print(json.dumps(result_doc, indent=2, sort_keys=True))
         return EXIT_BY_OUTCOME[result_doc["outcome"]]
@@ -248,11 +389,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.operation == "plan":
         result = lifecycle.plan(config)
     elif args.operation == "create":
-        result = lifecycle.create(config)
+        try:
+            result = lifecycle.create(config)
+        except BudgetRefused as exc:
+            print(json.dumps({"operation": "create", "outcome": "refused", "detail": str(exc)}))
+            return EXIT_BY_OUTCOME["refused"]
     elif args.operation == "update":
         if not args.pod_id or not args.changes:
             parser.error("update requires --pod-id and --changes")
+        # Always refused: no supported in-place mutation exists (C04).
         result = lifecycle.update(config, args.pod_id, json.loads(args.changes))
+    elif args.operation == "drain":
+        if not args.pod_id:
+            parser.error("drain requires --pod-id")
+        result = lifecycle.drain(config, args.pod_id)
     else:
         if not args.pod_id:
             parser.error(f"{args.operation} requires --pod-id")

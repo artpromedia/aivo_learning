@@ -66,7 +66,7 @@ import os
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, Header, HTTPException
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
@@ -80,7 +80,7 @@ from model_serving_svc.model_program import (
     validate_source_card_decision,
     validate_source_card_import,
 )
-from model_serving_svc.routes.model_program import _actor, _record_event, _session
+from model_serving_svc.routes.model_program import _human_actor, _record_event, _session
 from model_serving_svc.workload_identity import (
     WorkloadPrincipal,
     require_program_govern,
@@ -186,6 +186,19 @@ def _keyring(mod: Any) -> Any:
             },
         )
     return ring
+
+
+def _session_identity(
+    human: Any, header_role: str | None, header_user: str | None
+) -> tuple[str | None, str | None]:
+    """The server-authoritative (role, user) a decision is checked against.
+    C02: a VERIFIED delegation is that identity — its role and subject win
+    and the plain `x-aivo-*` headers are diagnostics only. Without a
+    verified delegation (static auth mode, optional delegation) the
+    proxy's headers keep their legacy meaning."""
+    if getattr(human, "verified", False):
+        return human.role, human.subject
+    return header_role, header_user
 
 
 def _require_reviewer(
@@ -561,10 +574,12 @@ def get_source_card(
 
 @router.post("/internal/model-program/source-cards/import")
 def import_source_cards(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.source_card.import")
+    actor = human.subject
     shape = validate_source_card_import(body)
     if shape:
         raise HTTPException(status_code=422, detail={"error": "import_rejected", "issues": shape})
@@ -700,14 +715,18 @@ def import_source_cards(
 
 @router.post("/internal/model-program/source-cards/{card_id}/decide")
 def decide_source_card(
+    request: Request,
     card_id: str,
     body: dict = Body(default_factory=dict),
     x_aivo_active_role: str | None = Header(default=None, alias="x-aivo-active-role"),
     x_aivo_user: str | None = Header(default=None, alias="x-aivo-user"),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
-    role = _require_reviewer(body, x_aivo_active_role, x_aivo_user, "classify")
+    human = _human_actor(request, body, "model_program.source_card.decide")
+    actor = human.subject
+    role = _require_reviewer(
+        body, *_session_identity(human, x_aivo_active_role, x_aivo_user), "classify"
+    )
     mod = _cards_module()
     ring = _keyring(mod)
     now = _now()
@@ -908,14 +927,18 @@ def _propagate_revocation(
 
 @router.post("/internal/model-program/source-cards/{card_id}/revoke")
 def revoke_source_card(
+    request: Request,
     card_id: str,
     body: dict = Body(default_factory=dict),
     x_aivo_active_role: str | None = Header(default=None, alias="x-aivo-active-role"),
     x_aivo_user: str | None = Header(default=None, alias="x-aivo-user"),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
-    role = _require_reviewer(body, x_aivo_active_role, x_aivo_user, "revoke")
+    human = _human_actor(request, body, "model_program.source_card.revoke")
+    actor = human.subject
+    role = _require_reviewer(
+        body, *_session_identity(human, x_aivo_active_role, x_aivo_user), "revoke"
+    )
     mod = _cards_module()
     ring = _keyring(mod)
     now = _now()
@@ -985,6 +1008,7 @@ def revoke_source_card(
 
 @router.post("/internal/model-program/source-cards/refresh")
 def refresh_source_cards(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
@@ -993,7 +1017,7 @@ def refresh_source_cards(
     flips the recorded state (the manifest gate and the reads already
     evaluate live; this keeps the stored columns and consoles honest).
     Idempotent: a second run changes nothing."""
-    _actor(body)
+    _human_actor(request, body, "model_program.source_card.refresh")
     mod = _cards_module()
     now = _now()
     session = _session()

@@ -27,6 +27,7 @@ module that resolves a runtime URL either consults
 ``serving_ceiling.invocation_issues`` or carries this exemption AND never
 POSTs a request body to a runtime.
 """
+
 from __future__ import annotations
 
 import os

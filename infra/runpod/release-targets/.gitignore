@@ -1,0 +1,4 @@
+# Generated release targets are operator artifacts, never committed.
+*
+!.gitignore
+!README.md

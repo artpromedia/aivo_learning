@@ -271,8 +271,10 @@ def _cmd_revoke(args: argparse.Namespace) -> int:
     document = _load_json(str(path))
     signature = document.pop("signature", None)
     if not isinstance(signature, dict) or verify_document_signature(document, signature):
-        print("REFUSED: the existing record's signature does not verify — a revocation "
-              "must supersede a genuine record, not launder a tampered one")
+        print(
+            "REFUSED: the existing record's signature does not verify — a revocation "
+            "must supersede a genuine record, not launder a tampered one"
+        )
         return 1
     document["status"] = "revoked"
     document["revokedAtUtc"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")

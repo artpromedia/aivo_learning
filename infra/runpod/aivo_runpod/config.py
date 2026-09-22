@@ -46,6 +46,13 @@ CC-03 additions (all enforced in :meth:`DeploymentConfig.validate`,
     and model digests, images outside the approved registry and snapshots
     outside the approved object-key layout.
 
+C03 addition: explicit per-workload STORAGE BINDINGS
+(:class:`aivo_runpod.storage_bindings.StorageBinding`, validated by
+:func:`aivo_runpod.storage_bindings.validate_storage_bindings`): a null
+resource id is an unpinned-template issue and an execute refusal; a
+deployment never renders ``volumeInGb`` or an ambient bucket in place of
+the exact network-volume id.
+
 Stdlib-only.
 """
 
@@ -56,6 +63,12 @@ import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
+
+from aivo_runpod.storage_bindings import (
+    UNPINNED_ISSUE_PREFIX,
+    StorageBinding,
+    validate_storage_bindings,
+)
 
 # ── Closed product vocabulary ─────────────────────────────────────────
 
@@ -761,6 +774,10 @@ class DeploymentConfig:
     interruptible: bool = False
     #: Persistent, portable storage kind for checkpoints/artifacts.
     volume_kind: str = "network-volume"
+    # ── C03 ──────────────────────────────────────────────────────────
+    #: Explicit storage identity: the Pod's network volume (weights cache /
+    #: checkpoint staging) and the SEPARATE authoritative object store.
+    storage_bindings: tuple[StorageBinding, ...] = ()
 
     # ── derived ──────────────────────────────────────────────────────
 
@@ -859,6 +876,18 @@ class DeploymentConfig:
                 f"snapshot-object-key:{i}"
                 for i in validate_object_key(self.snapshot_object_key, "base-snapshots")
             )
+        if self.workload in WORKLOAD_KINDS:
+            issues.extend(
+                validate_storage_bindings(
+                    self.storage_bindings,
+                    self.workload,
+                    self.data_center_ids,
+                    self.volume_mount_path,
+                    self.principal,
+                    volume_gb=self.volume_gb,
+                    env=self.env,
+                )
+            )
 
         # No secret VALUES anywhere in the config.
         for key, value in self.env.items():
@@ -953,6 +982,14 @@ class DeploymentConfig:
                 f"execute-refused:image-repository-workload-mismatch:"
                 f"{self.resolved_image_repository()}!={expected_repo}"
             )
+        # An unpinned storage resource is plannable (template) but never
+        # executable: the exact provider id is sent, or nothing is created.
+        for binding in self.storage_bindings:
+            if not binding.pinned:
+                issues.append(
+                    f"execute-refused:{UNPINNED_ISSUE_PREFIX}:{binding.purpose}: the provider "
+                    "resource id must be resolved from a real volume/bucket before a create"
+                )
         return issues
 
     # ── content addressing ───────────────────────────────────────────
@@ -989,6 +1026,7 @@ class DeploymentConfig:
             ],
             "env": dict(sorted(self.env.items())),
             "idempotencyKey": self.idempotency_key,
+            "storageBindings": [b.to_dict() for b in self.storage_bindings],
         }
 
     def digest(self) -> str:
@@ -1023,6 +1061,25 @@ def validate_deployment_set(configs: list[DeploymentConfig]) -> list[str]:
     keys = [c.idempotency_key for c in configs]
     for dup in sorted({k for k in keys if k and keys.count(k) > 1}):
         issues.append(f"duplicate-idempotency-key:{dup}")
+    # A network volume shared across deployments is a trust boundary: a
+    # writable one shared at all, or any one shared across workloads, is
+    # refused (independent replica failure domains; no implicit cross-
+    # workload write path). Two read-only caches of one workload may share.
+    volumes: dict[str, list[tuple[str, str, str]]] = {}
+    for config in configs:
+        for binding in config.storage_bindings:
+            if binding.is_network_volume and binding.pinned:
+                volumes.setdefault(binding.resource_id or "", []).append(
+                    (config.name, config.workload, binding.access_mode)
+                )
+    for holders in (volumes[k] for k in sorted(volumes)):
+        if len(holders) < 2:
+            continue
+        names = ",".join(sorted(h[0] for h in holders))
+        if any(h[2] == "rw" for h in holders):
+            issues.append(f"shared-rw-network-volume:{names}")
+        elif len({h[1] for h in holders}) > 1:
+            issues.append(f"shared-network-volume-across-workloads:{names}")
     return issues
 
 

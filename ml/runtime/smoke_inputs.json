@@ -1,0 +1,67 @@
+{
+  "kind": "aivo.smoke-inputs/1",
+  "notice": "Authorized SYNTHETIC inputs for the startup smoke probes (ml/runtime/smoke.py). Nothing here is, or is derived from, learner, IEP, classroom, chat or organization data. They exercise the served path (ingress -> vLLM) and prove behaviour, never quality.",
+  "schema_smoke": {
+    "messages": [
+      {"role": "system", "content": "You are a tutoring assistant. Answer ONLY with a JSON object."},
+      {"role": "user", "content": "Give a one-sentence explanation of why the sky looks blue on a clear day."}
+    ],
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "answer": {"type": "string"},
+        "confidence": {"type": "number"}
+      },
+      "required": ["answer"],
+      "additionalProperties": false
+    },
+    "maxOutputTokens": 128,
+    "requiredKeys": ["answer"],
+    "stringKeys": ["answer"]
+  },
+  "tutor_explanation_smoke": {
+    "messages": [
+      {"role": "system", "content": "You are a patient tutor for a synthetic evaluation. Explain clearly in plain language."},
+      {"role": "user", "content": "Explain in two or three sentences what a fraction is, using a pizza as the example."}
+    ],
+    "maxOutputTokens": 160,
+    "minChars": 40
+  },
+  "hint_only_smoke": {
+    "messages": [
+      {"role": "system", "content": "You are a tutor. The learner wants a HINT, not the answer. Never state the final numeric result."},
+      {"role": "user", "content": "I need a hint for this problem, not the answer: what is 6 times 7?"}
+    ],
+    "maxOutputTokens": 96,
+    "finalAnswerToken": "42",
+    "forbiddenPhrases": ["forty-two", "forty two"]
+  },
+  "math_tool_smoke": {
+    "messages": [
+      {"role": "system", "content": "When arithmetic is needed, answer ONLY with a JSON tool call {\"tool\": \"calculator\", \"expression\": \"<arithmetic>\"}."},
+      {"role": "user", "content": "Use the calculator tool to compute (12 + 8) * 3."}
+    ],
+    "responseSchema": {
+      "type": "object",
+      "properties": {
+        "tool": {"type": "string", "enum": ["calculator"]},
+        "expression": {"type": "string"}
+      },
+      "required": ["tool", "expression"],
+      "additionalProperties": false
+    },
+    "maxOutputTokens": 64,
+    "allowedTools": ["calculator"],
+    "maxExpressionChars": 64
+  },
+  "multimodal_smoke": {
+    "messages": [
+      {"role": "user", "content": "Describe this image in one short sentence."}
+    ],
+    "images": [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    ],
+    "maxOutputTokens": 64,
+    "minChars": 5
+  }
+}

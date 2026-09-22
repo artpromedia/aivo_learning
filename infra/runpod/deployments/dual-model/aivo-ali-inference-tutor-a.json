@@ -56,5 +56,17 @@
     "HF_HUB_OFFLINE": "1",
     "TRANSFORMERS_OFFLINE": "1"
   },
+  "storageBindings": [
+    {
+      "purpose": "weights-cache",
+      "kind": "runpod-network-volume",
+      "resourceId": null,
+      "dataCenterId": "US-KS-2",
+      "capacityGb": 300,
+      "mountPath": "/models",
+      "accessMode": "ro",
+      "principal": "aivo-model-inference-ro"
+    }
+  ],
   "idempotencyKey": "aivo-ali-inference-tutor-a-v1"
 }

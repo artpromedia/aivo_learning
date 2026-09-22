@@ -58,7 +58,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
@@ -75,7 +75,7 @@ from model_serving_svc.model_program import (
     validate_release_approval,
     validate_release_seed,
 )
-from model_serving_svc.routes.model_program import _actor, _session
+from model_serving_svc.routes.model_program import _human_actor, _session
 from model_serving_svc.workload_identity import (
     WorkloadPrincipal,
     require_program_govern,
@@ -299,10 +299,12 @@ def _record_approval(
 
 @router.post("/internal/model-program/dataset-releases")
 def seed_release(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.dataset_release.seed")
+    actor = human.subject
     issues = validate_release_seed(body)
     if issues:
         raise HTTPException(status_code=422, detail={"error": "seed_rejected", "issues": issues})
@@ -672,11 +674,13 @@ def get_release(
 
 @router.post("/internal/model-program/dataset-releases/{release_id:path}/approvals")
 def record_approval(
+    request: Request,
     release_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.dataset_release.approve")
+    actor = human.subject
     ring = _keyring()
     approval = body.get("approval")
     if not isinstance(approval, dict):
@@ -705,11 +709,13 @@ def record_approval(
 
 @router.post("/internal/model-program/dataset-releases/{release_id:path}/activate")
 def activate_release(
+    request: Request,
     release_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.dataset_release.activate")
+    actor = human.subject
     session = _session()
     try:
         row = _row(session, release_id, lock=True)
@@ -770,11 +776,13 @@ def activate_release(
 
 @router.post("/internal/model-program/dataset-releases/{release_id:path}/rollback")
 def rollback_release(
+    request: Request,
     release_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.dataset_release.rollback")
+    actor = human.subject
     reason = body.get("reason")
     if not isinstance(reason, str) or not reason.strip():
         raise HTTPException(
@@ -891,10 +899,12 @@ def rollback_release(
 
 @router.post("/internal/model-program/dataset-releases/tombstone-source")
 def tombstone_source(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.dataset_release.tombstone_source")
+    actor = human.subject
     issues = [
         f"{field}:required"
         for field in ("sourceCardId", "sourceCardVersion", "reason")
@@ -966,10 +976,12 @@ def tombstone_source(
 
 @router.post("/internal/model-program/dataset-releases/deletions")
 def propagate_deletion(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.dataset_release.deletions")
+    actor = human.subject
     reason = body.get("reason")
     affected = body.get("affected")
     issues: list[str] = []
@@ -1038,11 +1050,13 @@ def propagate_deletion(
 
 @router.post("/internal/model-program/dataset-releases/{release_id:path}/consumers")
 def bind_consumer(
+    request: Request,
     release_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.dataset_release.consumer")
+    actor = human.subject
     kind, ref = body.get("consumerKind"), body.get("consumerRef")
     issues: list[str] = []
     if kind not in RELEASE_CONSUMER_KINDS:

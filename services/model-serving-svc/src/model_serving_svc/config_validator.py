@@ -63,6 +63,28 @@ token is legitimate locally); 12 whenever a trust document is configured:
      consumed single-use assertions and the runtime kill switch live in the
      registry (`shared_state.py`) so every replica converges; without it they
      are per-process, which a 3..20-replica production gateway may not run.
+
+Human governance (C02, `human_delegation.py`) — production only:
+
+ 14. PROD-HUMAN-DELEGATION-OPTIONAL — `MODEL_SERVING_HUMAN_DELEGATION_MODE`
+     is `optional`: body `actorId` would be accepted as the deciding human.
+     Local/test only (and only in auth mode `static`, itself refused here).
+ 15. PROD-STEP-UP-VERIFIER-UNCONFIGURED — the trust document trusts the
+     `aivo:platform-admin` delegation issuer (so human decisions will be
+     accepted) but `IDENTITY_SVC_URL` / `INTERNAL_SERVICE_KEY` are unset, so
+     no step-up grant could ever be verified: every approve / qualify /
+     revoke would fail closed at request time. Surface it at boot instead.
+
+Serving guardrails (C11, `guardrails/` + `guardrail_hook.py`) — production only:
+
+ 16. PROD-GUARDRAILS-OFF — a production runtime is configured
+     (`AIVO_MODEL_RUNTIME_<M>_URL` / shadow) while `MODEL_SERVING_GUARDRAILS`
+     is not the explicit value `strict`, or the mode is set to anything but
+     `strict` at all, or the supported-coverage matrix
+     (`MODEL_SERVING_COVERAGE_MATRIX[_JSON]`) cannot be read: the
+     privacy/grounding layer the signed ceilings wait for would be absent
+     or unable to answer honest unsupported states. Unset with no runtime
+     configured is not flagged (nothing can be served either way).
 """
 
 from __future__ import annotations
@@ -312,9 +334,67 @@ def _check_bindings(bindings: Iterable[dict]) -> list[Violation]:
     return out
 
 
+def _check_guardrails(env: dict[str, str]) -> list[Violation]:
+    """C11 (condition 16): the serving guardrail layer must be STRICT and
+    its coverage matrix readable wherever a production runtime is
+    configured. The layer is what re-measures pii_leakage /
+    curriculum_grounding through the served path; a production gateway
+    forwarding prompts without it would serve the unwrapped base model the
+    2026-09-19 verdicts capped."""
+    from model_serving_svc.guardrails import policy as gp
+
+    out: list[Violation] = []
+    if not is_production(env):
+        return out
+    raw = env.get(gp.GUARDRAILS_ENV, "").strip().lower()
+    runtime_configured = any(
+        _RUNTIME_URL_RE.match(key) and value.strip() for key, value in env.items()
+    )
+    if raw and raw != "strict":
+        out.append(
+            Violation(
+                code="PROD-GUARDRAILS-OFF",
+                message="the serving guardrail layer is not strict in production",
+                detail=f"{gp.GUARDRAILS_ENV}={raw!r}; production requires the explicit value "
+                "'strict' (off/report are local or shadow-measurement postures)",
+            )
+        )
+    elif not raw and runtime_configured:
+        out.append(
+            Violation(
+                code="PROD-GUARDRAILS-OFF",
+                message="a production runtime is configured without an explicit guardrail posture",
+                detail=f"{gp.GUARDRAILS_ENV} is unset while a runtime URL is configured; set "
+                f"{gp.GUARDRAILS_ENV}=strict explicitly",
+            )
+        )
+    if raw == "strict" or runtime_configured:
+        try:
+            policy = gp.GuardrailPolicy.from_env(env)
+        except gp.PolicyError as exc:
+            out.append(
+                Violation(
+                    code="PROD-GUARDRAILS-OFF",
+                    message="the serving guardrail policy is unloadable",
+                    detail=f"{type(exc).__name__}: {exc}",
+                )
+            )
+            return out
+        matrix, status = gp.matrix_status(policy)
+        if matrix is None:
+            out.append(
+                Violation(
+                    code="PROD-GUARDRAILS-OFF",
+                    message="the supported-coverage matrix is unreadable in production",
+                    detail=f"{gp.COVERAGE_MATRIX_ENV} / {gp.COVERAGE_MATRIX_JSON_ENV}: {status}",
+                )
+            )
+    return out
+
+
 def _check_auth(env: dict[str, str], now: float | None = None) -> list[Violation]:
     """CC-05: the production authentication posture (conditions 8-13)."""
-    from model_serving_svc import workload_identity as wi
+    from model_serving_svc import human_delegation as hd, workload_identity as wi
     from model_serving_svc.jws_verify import JwkError, parse_jwks
 
     out: list[Violation] = []
@@ -381,6 +461,16 @@ def _check_auth(env: dict[str, str], now: float | None = None) -> list[Violation
                     "gateway may not run that way",
                 )
             )
+    if production and env.get(hd.DELEGATION_MODE_ENV, "").strip().lower() == "optional":
+        out.append(
+            Violation(
+                code="PROD-HUMAN-DELEGATION-OPTIONAL",
+                message="body actorId would be accepted as the deciding human in production",
+                detail=f"{hd.DELEGATION_MODE_ENV}=optional is local/test only; unset it (required "
+                "is the default in dual/identity) — governance calls then need the "
+                "platform-admin human delegation assertion or an automationOperations grant",
+            )
+        )
     if wi.trust_configured(env):
         try:
             trust = wi.load_trust_document(env)
@@ -393,6 +483,24 @@ def _check_auth(env: dict[str, str], now: float | None = None) -> list[Violation
                 )
             )
         else:
+            if (
+                production
+                and trust is not None
+                and wi.HUMAN_DELEGATION_ISSUER in trust.issuers
+                and not (
+                    env.get(hd.IDENTITY_URL_ENV, "").strip()
+                    and env.get(hd.INTERNAL_KEY_ENV, "").strip()
+                )
+            ):
+                out.append(
+                    Violation(
+                        code="PROD-STEP-UP-VERIFIER-UNCONFIGURED",
+                        message="human delegations are trusted but no step-up verifier is configured",
+                        detail=f"the trust document trusts {wi.HUMAN_DELEGATION_ISSUER}; set "
+                        f"{hd.IDENTITY_URL_ENV} and {hd.INTERNAL_KEY_ENV} so identity-svc "
+                        "/api/auth/step-up/verify-internal can verify approve/qualify/revoke grants",
+                    )
+                )
             if production and trust is not None:
                 for cfg in trust.issuers.values():
                     if not cfg.jwks_file:
@@ -446,6 +554,7 @@ def validate_production_config(
     violations.extend(_check_per_entity_adapter(env, bindings))
     violations.extend(_check_bindings(bindings))
     violations.extend(_check_auth(env, now))
+    violations.extend(_check_guardrails(env))
     return violations
 
 
@@ -503,6 +612,39 @@ _SELF_TEST_TRUST = json.dumps(
     }
 )
 
+# The same document ALSO trusting the platform-admin human-delegation issuer
+# (C02): production then needs the identity-svc step-up verifier.
+_SELF_TEST_TRUST_WITH_CONSOLE = json.dumps(
+    {
+        **json.loads(_SELF_TEST_TRUST),
+        "issuers": [
+            *json.loads(_SELF_TEST_TRUST)["issuers"],
+            {"issuer": "aivo:platform-admin", "jwksUrl": "https://identity.invalid/jwks.json"},
+        ],
+    }
+)
+
+# C11: a minimal, valid supported-coverage matrix (every cell unsupported)
+# so the production control can prove the guardrail check flags POSTURE,
+# not the absence of a repository file on the host.
+_SELF_TEST_COVERAGE_MATRIX = json.dumps(
+    {
+        "kind": "aivo.supported-coverage-matrix/1",
+        "states": {"supported": "-", "evaluated-limited": "-", "unsupported": "-"},
+        "pools": {
+            "aivo-educore": {
+                "defaultState": "unsupported",
+                "modalities": {
+                    "text": {"state": "unsupported"},
+                    "image": {"state": "unsupported"},
+                    "document": {"state": "unsupported"},
+                },
+                "cells": [],
+            }
+        },
+    }
+)
+
 _SELF_TEST_CASES: list[tuple[str, dict[str, Any]]] = [
     ("PROD-AUTH-STATIC", {"env": {"AIVO_ENV": "production"}}),
     (
@@ -540,6 +682,40 @@ _SELF_TEST_CASES: list[tuple[str, dict[str, Any]]] = [
                 "AIVO_ENV": "production",
                 "MODEL_SERVING_AUTH_MODE": "identity",
                 "MODEL_SERVING_WORKLOAD_TRUST_JSON": '{"issuers": [], "grants": []}',
+            }
+        },
+    ),
+    (
+        "PROD-HUMAN-DELEGATION-OPTIONAL",
+        {
+            "env": {
+                "AIVO_ENV": "production",
+                "MODEL_SERVING_AUTH_MODE": "identity",
+                "MODEL_SERVING_HUMAN_DELEGATION_MODE": "optional",
+            }
+        },
+    ),
+    (
+        "PROD-STEP-UP-VERIFIER-UNCONFIGURED",
+        {
+            "env": {
+                "AIVO_ENV": "production",
+                "MODEL_SERVING_AUTH_MODE": "identity",
+                "MODEL_SERVING_WORKLOAD_TRUST_JSON": _SELF_TEST_TRUST_WITH_CONSOLE,
+                "DATABASE_URL": "postgresql://registry.invalid/aivo",
+            }
+        },
+    ),
+    (
+        "PROD-GUARDRAILS-OFF",
+        {
+            "env": {
+                "AIVO_ENV": "production",
+                "MODEL_SERVING_AUTH_MODE": "identity",
+                "MODEL_SERVING_WORKLOAD_TRUST_JSON": _SELF_TEST_TRUST,
+                "DATABASE_URL": "postgresql://registry.invalid/aivo",
+                "AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL": "http://vllm-educore.aivo.svc.cluster.local:8000",
+                "MODEL_SERVING_GUARDRAILS": "report",
             }
         },
     ),
@@ -635,6 +811,10 @@ def run_self_test() -> _SelfTestResult:
         "MODEL_SERVING_WORKLOAD_TRUST_JSON": _SELF_TEST_TRUST,
         # The registry that carries cross-replica state (never connected here).
         "DATABASE_URL": "postgresql://registry.invalid/aivo",
+        # C11: the served path runs the guardrail layer strictly with a
+        # readable coverage matrix (inline so the self-test needs no file).
+        "MODEL_SERVING_GUARDRAILS": "strict",
+        "MODEL_SERVING_COVERAGE_MATRIX_JSON": _SELF_TEST_COVERAGE_MATRIX,
     }
     production_control = validate_production_config(production_env, clean_bindings)
     if production_control:

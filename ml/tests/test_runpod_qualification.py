@@ -29,6 +29,7 @@ import redact_pod_record as redact_pod_record_cli  # noqa: E402
 import resolve_image_digest as resolve_image_digest_cli  # noqa: E402
 import storage_persistence_test  # noqa: E402
 from aivo_runpod import probe as probe_mod  # noqa: E402
+from aivo_runpod.budget import BudgetLedger  # noqa: E402
 from aivo_runpod.client import FakeRunPodClient, RunPodUnavailable  # noqa: E402
 from aivo_runpod.config import (  # noqa: E402
     APPROVED_IMAGE_REPOSITORIES,
@@ -92,6 +93,7 @@ from aivo_runpod.storage import (  # noqa: E402
     verify_probe_object,
     write_probe_object,
 )
+from aivo_runpod.storage_bindings import StorageBinding, pod_volume_binding  # noqa: E402
 from aivo_runpod.sync import (  # noqa: E402
     ConfigLoadError,
     load_config_dict,
@@ -99,6 +101,7 @@ from aivo_runpod.sync import (  # noqa: E402
     rendered_digest_record,
     sync_deployment,
 )
+from aivo_runpod.watchdog import start_lease  # noqa: E402
 
 DIGEST_A = "sha256:" + "a" * 64
 DIGEST_B = "sha256:" + "b" * 64
@@ -177,9 +180,53 @@ def _training(**overrides) -> DeploymentConfig:
         ),
         "spend_controls": SpendControls(24, 30, True, 60),
         "idempotency_key": "train-k-1",
+        # C03: checkpoint staging on the EXACT network volume + a SEPARATE
+        # authoritative object store (never a RunPod volume).
+        "storage_bindings": (
+            StorageBinding(
+                "checkpoint-staging",
+                "runpod-network-volume",
+                "vol-ks2-train",
+                "US-KS-2",
+                200,
+                "/workspace",
+                "rw",
+                "aivo-model-training-rw",
+            ),
+            StorageBinding(
+                "authoritative-artifacts",
+                "s3-object-store",
+                "aivo-model-artifacts",
+                "US-KS-2",
+                None,
+                None,
+                "rw",
+                "aivo-model-training-rw",
+            ),
+        ),
     }
     defaults.update(overrides)
     return DeploymentConfig(**defaults)
+
+
+FAKE_VOLUMES = {
+    "vol-ks2-train": {
+        "id": "vol-ks2-train",
+        "name": "train",
+        "sizeGb": 750,
+        "dataCenterId": "US-KS-2",
+    },
+    "vol-ks2-cache": {
+        "id": "vol-ks2-cache",
+        "name": "cache",
+        "sizeGb": 300,
+        "dataCenterId": "US-KS-2",
+    },
+}
+FAKE_PRICES = {
+    ("NVIDIA A100 80GB PCIe", "US-KS-2"): 1.89,
+    ("NVIDIA RTX 6000 Ada Generation", "US-KS-2"): 1.1,
+}
 
 
 def _inference(**overrides) -> DeploymentConfig:
@@ -202,13 +249,42 @@ def _inference(**overrides) -> DeploymentConfig:
             SecretRef("AIVO_TRAINING_RECEIPT_KEY_V1", "AIVO_SERVING_RECEIPT_KEY_V1"),
         ),
         "idempotency_key": "inf-k-1",
+        "storage_bindings": (
+            StorageBinding(
+                "weights-cache",
+                "runpod-network-volume",
+                "vol-ks2-cache",
+                "US-KS-2",
+                200,
+                "/models",
+                "ro",
+                "aivo-model-inference-ro",
+            ),
+        ),
     }
     defaults.update(overrides)
     return DeploymentConfig(**defaults)
 
 
 def _lifecycle(tmp_path, client=None):
-    return DeploymentLifecycle(client or FakeRunPodClient(), tmp_path / "receipts")
+    """A lifecycle whose fake provider knows the bound volumes and quotes
+    under the ceilings, with the C04 execute admissions (an active watchdog
+    lease + a budget ledger) so a fully pinned config may create."""
+    client = client or FakeRunPodClient()
+    if isinstance(client, FakeRunPodClient):
+        for volume_id, record in FAKE_VOLUMES.items():
+            client.volumes.setdefault(volume_id, dict(record))
+        for key, price in FAKE_PRICES.items():
+            client.prices.setdefault(key, price)
+    wd = tmp_path / "wd"
+    if not (wd / "lease.json").is_file():
+        start_lease(wd, "aivo-ali-inference-a", ttl_seconds=600)
+    return DeploymentLifecycle(
+        client,
+        tmp_path / "receipts",
+        watchdog_lease=wd / "lease.json",
+        budget_ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
+    )
 
 
 # ── CC-03: principals ────────────────────────────────────────────────
@@ -600,15 +676,31 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
     for path in _templates():
         config = load_config_file(path)
         issues = config.validate()
+        # C03: every template declares its storage; the provider volume id
+        # is an external input (per-DC volume ids are never committed), so
+        # the ONE storage issue a template may carry is the unpinned id of
+        # its Pod volume (weights cache / checkpoint staging).
+        volume = pod_volume_binding(config.storage_bindings, config.workload)
+        assert volume is not None and volume.resource_id is None, path.name
+        assert volume.data_center_id == config.data_center_ids[0], path.name
+        assert volume.mount_path == config.volume_mount_path, path.name
+        assert volume.capacity_gb == config.volume_gb, path.name
+        unpinned_storage = f"storage-binding-resource-not-pinned:{volume.purpose}"
         if config.workload == "training":
             # fully pinned since CC-03: the signed training image + one ADR 0024
-            # pool base snapshot per campaign template (tutor / reasoner)
-            assert issues == [], (path.name, issues)
+            # pool base snapshot per campaign template (tutor / reasoner); the
+            # authoritative store is the SEPARATE bucket the env already names
+            assert issues == [unpinned_storage], (path.name, issues)
             assert config.image_digest == training_image, path.name
             training_snapshots[config.name] = config.model_snapshot_digest
+            authoritative = next(
+                b for b in config.storage_bindings if b.purpose == "authoritative-artifacts"
+            )
+            assert authoritative.kind == "s3-object-store" and authoritative.access_mode == "rw"
+            assert authoritative.resource_id == config.env["AIVO_OBJECT_STORE_BUCKET"]
         elif path.parent.name == "dual-model":
             # ADR 0024 pool replicas: pinned to the ladder-approved pool snapshot
-            assert issues == [], (path.name, issues)
+            assert issues == [unpinned_storage], (path.name, issues)
             assert config.image_digest == inference_image, path.name
             pool_snapshots[config.name] = config.model_snapshot_digest
         else:
@@ -617,7 +709,10 @@ def test_templates_are_refused_only_for_their_deliberately_null_digests():
             assert config.image_digest == inference_image, path.name
             assert {i.split(":")[0] for i in issues} == {
                 "model-snapshot-digest-not-pinned",
+                "storage-binding-resource-not-pinned",
             }, (path.name, issues)
+        if config.workload == "inference":
+            assert volume.purpose == "weights-cache" and volume.access_mode == "ro"
         assert config.principal == PRINCIPALS[config.principal].principal_id
         assert config.workload in PRINCIPALS[config.principal].grantable_to_workloads
         assert not config.ports and not config.interruptible
@@ -696,14 +791,31 @@ def test_verify_all_reports_unpinned_templates_and_passes_the_template_gate(caps
         "aivo-ali-inference-reasoner-a",
         "aivo-ali-inference-reasoner-b",
     }
+    unpinned_prefixes = ("model-snapshot-digest-not-pinned", "storage-binding-resource-not-pinned")
     for row in report["deployments"]:
-        assert all(
-            issue.startswith("model-snapshot-digest-not-pinned") for issue in row["planIssues"]
+        assert all(issue.startswith(unpinned_prefixes) for issue in row["planIssues"])
+        # C03: every template's Pod volume id is an external input → unpinned
+        # in plan mode AND refused in execute mode until pinned
+        assert any(
+            issue.startswith("storage-binding-resource-not-pinned:") for issue in row["planIssues"]
+        )
+        assert any(
+            issue.startswith("execute-refused:storage-binding-resource-not-pinned:")
+            for issue in row["executeIssues"]
         )
         if row["name"] in pinned:
-            assert row["planIssues"] == [] and row["executeIssues"] == []
+            assert all(
+                issue.startswith("storage-binding-resource-not-pinned:")
+                for issue in row["planIssues"]
+            )
+            assert all(
+                issue.startswith("execute-refused:storage-binding-resource-not-pinned:")
+                for issue in row["executeIssues"]
+            )
         else:
-            assert row["planIssues"]
+            assert any(
+                issue.startswith("model-snapshot-digest-not-pinned") for issue in row["planIssues"]
+            )
             assert any(
                 issue.startswith("execute-refused:model-snapshot-digest-null:")
                 for issue in row["executeIssues"]
@@ -735,8 +847,9 @@ def test_rendered_config_digest_evidence_matches_the_live_templates(tmp_path):
         _templates(), _lifecycle(tmp_path), evidence["baseSha"], evidence["runHeadSha"]
     )
     assert evidence["setIssues"] == []
-    # the record is evidence for the AUDITED base; the generating HEAD is separate
-    assert evidence["baseSha"] == "1118c73a3d206b7e4e6f977187fa5679efc1ab5e"
+    # the record is evidence for the AUDITED base (the RunPod unlock pack's
+    # reviewed main); the generating HEAD is separate
+    assert evidence["baseSha"] == "f75e9d46509053759c923844fa263f3199df388c"
     assert re.fullmatch(r"[0-9a-f]{40}", evidence["runHeadSha"])
     assert live["baseSha"] == evidence["baseSha"] and live["runHeadSha"] == evidence["runHeadSha"]
     assert set(evidence["deployments"]) == {str(p.relative_to(REPO_ROOT)) for p in _templates()}
@@ -1429,24 +1542,39 @@ def test_provider_rejection_is_a_refusal_receipt_never_a_traceback(tmp_path, mon
     assert isinstance(
         S3ArtifactStore._provider_error(unreachable, "get", "k"), ObjectStoreUnavailable
     )
-    # end-to-end: a rejecting client yields a FAIL round-trip record
+    # end-to-end: a rejecting client yields a FAIL round-trip record. C03:
+    # the revoked key is refused at the HEAD (403 SignatureDoesNotMatch is a
+    # refusal, never "absent"), so nothing is ever uploaded over it.
     for name in ("AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY"):
         monkeypatch.setenv(name, "revoked-drill-value")
     probe = write_probe_object(tmp_path / "ckpt", size_bytes=1024)
     key = f"checkpoints/camp/run/step-0/{probe['sha256']}/{PROBE_FILENAME}"
+    denied = type("ClientError", (Exception,), {})("signature does not match")
+    denied.response = {
+        "Error": {"Code": "SignatureDoesNotMatch"},
+        "ResponseMetadata": {"HTTPStatusCode": 403},
+    }
 
     class _RejectingClient:
+        uploads = 0
+
         def head_object(self, **_):
-            raise rejected
+            raise denied
 
         def upload_file(self, *_, **__):
+            _RejectingClient.uploads += 1
+            raise rejected
+
+        def put_object(self, **_):
+            _RejectingClient.uploads += 1
             raise rejected
 
     store = S3ArtifactStore("aivo-model-artifacts")
     monkeypatch.setattr(S3ArtifactStore, "_client", lambda self: _RejectingClient())
     record = round_trip(store, key, probe_object_path(tmp_path / "ckpt", probe), tmp_path / "clean")
     assert record["outcome"] == "FAIL"
-    assert any("provider-refused:put" in issue for issue in record["issues"])
+    assert any("provider-refused:head" in issue for issue in record["issues"])
+    assert _RejectingClient.uploads == 0, "a refused HEAD never leads to an upload"
 
 
 def test_storage_cli_phases_and_host_role_rule(tmp_path):

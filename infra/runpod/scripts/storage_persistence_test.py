@@ -8,6 +8,10 @@ Phases (run in this order on the Pod):
                  method: same digest AND a changed container instance → PASS;
                  then re-proves self-test + round-trip so the ONE record
                  carries every section the §9e security evidence reads
+  recreate       on a DIFFERENT Pod created on the same network volume after
+                 the original was terminated: same digest AND manifest, a
+                 changed container instance AND a changed (hashed) Pod id
+                 → PASS; a stop/start of the same Pod is HOLD, never PASS
   round-trip     upload to the authoritative store under a content-
                  addressed checkpoint key, download into a CLEAN directory,
                  verify digest (BLOCKED_REAL_ENV without credentials)
@@ -20,6 +24,7 @@ Usage:
   python3 infra/runpod/scripts/storage_persistence_test.py --phase write \
       --checkpoint-dir /workspace/checkpoints --out <evidence>/storage-persistence.json
   python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart ...
+  python3 infra/runpod/scripts/storage_persistence_test.py --phase recreate ...   # on Pod B
   python3 infra/runpod/scripts/storage_persistence_test.py --phase round-trip \
       --checkpoint-dir /workspace/checkpoints --bucket aivo-model-artifacts \
       --endpoint-url <approved> --campaign-id <id> --run-id <id> --out ...
@@ -49,13 +54,14 @@ from aivo_runpod.storage import (
     LocalDirArtifactStore,
     S3ArtifactStore,
     probe_object_path,
+    recreate_verification,
     restart_verification,
     round_trip,
     tamper_self_test,
     write_probe_object,
 )
 
-PHASES: tuple[str, ...] = ("write", "post-restart", "round-trip", "self-test", "all")
+PHASES: tuple[str, ...] = ("write", "post-restart", "recreate", "round-trip", "self-test", "all")
 
 
 def _worst(statuses: list[str]) -> str:
@@ -91,6 +97,15 @@ def run_phase(args: argparse.Namespace, phase: str, host_role: str) -> dict[str,
             "detail": record.get("detail")
             or "; ".join(record.get("issues") or [])
             or "digest verified after restart",
+            "record": record,
+        }
+    if phase == "recreate":
+        record = recreate_verification(checkpoint_dir)
+        return {
+            "status": record["outcome"],
+            "detail": record.get("detail")
+            or "; ".join(record.get("issues") or [])
+            or "digest and manifest verified on a different Pod",
             "record": record,
         }
     if phase == "round-trip":
@@ -161,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
         phases = ["write", "self-test", "round-trip"]
     elif args.phase == "post-restart":
         phases = ["post-restart", "self-test", "round-trip"]
+    elif args.phase == "recreate":
+        phases = ["recreate", "self-test", "round-trip"]
     else:
         phases = [args.phase]
     results: dict[str, Any] = {}

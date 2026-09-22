@@ -1,23 +1,34 @@
-"""RunPod client boundary (Prompt 03, WS1).
+"""RunPod provider boundary (Prompt 03 WS1; redefined by C03/C04).
 
-Two implementations behind one protocol:
+One :class:`RunPodClient` protocol, three implementations:
 
-  * :class:`RunPodSdkClient` — the OFFICIAL ``runpod`` Python SDK, imported
-    LAZILY so this module stays importable without it. We deliberately do
-    NOT introduce an unmaintained unofficial Terraform provider to claim
-    "Terraform support"; the official SDK is the supported control plane,
-    driven by the typed configs in :mod:`config` and the lifecycle in
-    :mod:`lifecycle`.
-  * :class:`FakeRunPodClient` — a local, in-memory fake with the same
-    protocol, so every lifecycle path (plan/create/inspect/update/drain/
-    terminate, idempotency, cost ceilings, failure receipts) is fully
-    exercised in CI with no credentials and no spend.
+  * ``aivo_runpod.restv2.RunPodRestV2Client`` (C01) — the ONLY real
+    transport: REST v2, normalized records, bounded retries;
+  * :class:`FakeRunPodClient` — an in-memory control plane that is
+    faithful about everything the lifecycle, drain, budget and watchdog
+    paths depend on: idempotency by key, explicit ``stop``/``start``/
+    ``delete`` transitions (never an arbitrary ``update``), unknown-id
+    refusals, network-volume records, GPU price quotes, a lost POST
+    response and per-operation provider failures;
+  * :class:`RunPodSdkClient` — the RETIRED legacy SDK/v1 lane. The class
+    name stays importable for callers; every mutation raises
+    :class:`RunPodUnavailable` naming the replacement. Trivial reads
+    (``get_pod`` / ``list_pods``) remain for the on-Pod control-plane
+    cross-check.
+
+Provider semantics made explicit (the pack's C04 finding: ``drain`` was
+translated to ``resume``): there is NO ``update_pod``. A Pod is stopped,
+started (an explicit operator resume — the drain state machine never
+calls it) or deleted, by id, never by name.
+
+Every normalized Pod record carries :data:`POD_RECORD_KEYS`; a field the
+provider omitted is ``None`` — the reconciler treats a missing critical
+field as ``unknown``, never as "in sync".
 
 Credential discipline: the API key is read from the environment at CALL
-time only (``AIVO_RUNPOD_API_KEY``); it is never stored on the instance,
-never logged, never included in a receipt or evidence bundle. Every
-returned record is scrubbed of key-shaped material before it leaves this
-module.
+time only (``AIVO_RUNPOD_API_KEY``); it is never stored on an instance,
+never logged, never included in a receipt. Every returned record is
+scrubbed of key-shaped material before it leaves this module.
 """
 
 from __future__ import annotations
@@ -25,22 +36,62 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 RUNPOD_API_KEY_ENV = "AIVO_RUNPOD_API_KEY"
 
+#: Observed Pod statuses (provider vocabulary). ``DRAINING`` is NOT a
+#: provider state: draining is an application state machine
+#: (:mod:`aivo_runpod.drain`) that ends in ``EXITED`` / ``TERMINATED``.
 POD_STATES: tuple[str, ...] = (
     "PENDING",
     "RUNNING",
-    "DRAINING",
+    "EXITED",
     "TERMINATED",
     "FAILED",
 )
+
+#: The only desired statuses a Pod can be asked for.
+DESIRED_STATUSES: tuple[str, ...] = ("RUNNING", "EXITED", "TERMINATED")
+
+CLOUD_TYPES: tuple[str, ...] = ("SECURE", "COMMUNITY")
+
+#: Keys of every normalized Pod record (``None`` when the provider omitted one).
+POD_RECORD_KEYS: tuple[str, ...] = (
+    "id",
+    "name",
+    "desiredStatus",
+    "status",
+    "imageName",
+    "gpuTypeId",
+    "gpuCount",
+    "cloudType",
+    "dataCenterId",
+    "networkVolumeId",
+    "volumeInGb",
+    "volumeMountPath",
+    "containerDiskInGb",
+    "costPerHr",
+    "ports",
+    "env",
+    "idempotencyKey",
+    "observedAt",
+)
+
+#: Keys of a normalized network-volume record.
+VOLUME_RECORD_KEYS: tuple[str, ...] = ("id", "name", "sizeGb", "dataCenterId", "observedAt")
 
 #: Credential-shaped material that must never appear in a returned record.
 _CREDENTIAL_RE = re.compile(
     r"rpa_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|(?i:bearer\s+[A-Za-z0-9._\-]{8,})"
 )
+
+_RETIRED = "legacy SDK lane retired; use aivo_runpod.restv2.RunPodRestV2Client"
+
+
+def _now() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 class RunPodUnavailable(RuntimeError):
@@ -49,6 +100,38 @@ class RunPodUnavailable(RuntimeError):
     Always surfaced as BLOCKED_REAL_ENV by the lifecycle layer — never as
     a success and never as an invented deployment.
     """
+
+
+class RunPodProviderError(RunPodUnavailable):
+    """The provider answered with an error (4xx/5xx) — status, code and
+    request id are kept for the receipt; the body is never echoed."""
+
+    def __init__(
+        self,
+        message: str,
+        status: int | None = None,
+        code: str | None = None,
+        request_id: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.message = message
+        self.request_id = request_id
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "code": self.code,
+            "message": scrub(self.message),
+            "requestId": self.request_id,
+        }
+
+
+class RunPodResponseLost(RunPodUnavailable):
+    """A POST whose response never arrived. The provider MAY have acted:
+    the caller must reconcile (list by idempotency key) before any retry —
+    a blind retry can create a second paid Pod."""
 
 
 def scrub(record: Any) -> Any:
@@ -62,8 +145,30 @@ def scrub(record: Any) -> Any:
     return record
 
 
+def normalize_pod_record(raw: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Project any provider-shaped record onto :data:`POD_RECORD_KEYS`.
+
+    Unknown keys are dropped, absent keys become ``None``; ``lastStatus``
+    is accepted as ``status``. Pure — used by the fake, the REST v2
+    transport and tests alike so every consumer sees one shape."""
+    if raw is None:
+        return None
+    out: dict[str, Any] = dict.fromkeys(POD_RECORD_KEYS)
+    for key in POD_RECORD_KEYS:
+        if raw.get(key) is not None:
+            out[key] = raw[key]
+    if out["status"] is None and raw.get("lastStatus") is not None:
+        out["status"] = raw["lastStatus"]
+    if out["idempotencyKey"] is None and isinstance(raw.get("env"), dict):
+        out["idempotencyKey"] = raw["env"].get("AIVO_IDEMPOTENCY_KEY")
+    if out["observedAt"] is None:
+        out["observedAt"] = _now()
+    return scrub(out)
+
+
 class RunPodClient(Protocol):
-    """The full control-plane surface the lifecycle may use."""
+    """The full provider surface the lifecycle, drain, budget and watchdog
+    modules may use. No ``update_pod``: mutations are explicit actions."""
 
     def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]: ...
 
@@ -71,88 +176,220 @@ class RunPodClient(Protocol):
 
     def list_pods(self, name_prefix: str = "") -> list[dict[str, Any]]: ...
 
-    def update_pod(self, pod_id: str, changes: dict[str, Any]) -> dict[str, Any]: ...
+    def stop_pod(self, pod_id: str) -> dict[str, Any]: ...
 
-    def terminate_pod(self, pod_id: str) -> dict[str, Any]: ...
+    def start_pod(self, pod_id: str) -> dict[str, Any]: ...  # explicit resume; never from drain
+
+    def delete_pod(self, pod_id: str) -> dict[str, Any]: ...
+
+    def get_network_volume(self, volume_id: str) -> dict[str, Any] | None: ...
+
+    def list_network_volumes(self) -> list[dict[str, Any]]: ...
+
+    def gpu_availability(
+        self, gpu_type_id: str, data_center_id: str, cloud_type: str = "SECURE"
+    ) -> dict[str, Any]: ...
+
+    def get_registry_auth(self, auth_id: str) -> dict[str, Any] | None: ...
 
 
 @dataclass
 class FakeRunPodClient:
     """In-memory RunPod control plane for tests and dry runs.
 
-    Deliberately faithful about the properties the lifecycle depends on:
-    idempotency by key, state transitions, and unknown-pod handling.
+    Faithful about: idempotency by key; explicit RUNNING→EXITED (stop),
+    EXITED→RUNNING (start), any→TERMINATED (delete) transitions; refusal
+    of ``stop``/``start``/``delete`` on an unknown id; network-volume
+    records (``volumes``); GPU quotes (``prices``, keyed by
+    ``(gpuTypeId, dataCenterId)``); a lost POST response
+    (``lose_next_create_response`` records the Pod, then raises
+    :class:`RunPodResponseLost`); per-operation provider failures
+    (``fail_next[op] = n`` raises :class:`RunPodProviderError` for the
+    next ``n`` calls); and a ``calls`` log so a test can assert that
+    ``start_pod`` was never invoked.
     """
 
     pods: dict[str, dict[str, Any]] = field(default_factory=dict)
+    volumes: dict[str, dict[str, Any]] = field(default_factory=dict)
+    prices: dict[tuple[str, str], float] = field(default_factory=dict)
+    registry_auths: dict[str, dict[str, Any]] = field(default_factory=dict)
+    unavailable: set[tuple[str, str]] = field(default_factory=set)
+    #: Overrides the ``observedAt`` of every quote (stale-quote tests).
+    quote_observed_at: str | None = None
+    #: What the provider REPORTS as costPerHr after create (post-create tests).
+    post_create_cost_per_hr: float | None = None
+    fail_next_create: bool = False
+    lose_next_create_response: bool = False
+    fail_next: dict[str, int] = field(default_factory=dict)
+    calls: list[tuple[str, str]] = field(default_factory=list)
     _by_key: dict[str, str] = field(default_factory=dict)
     _counter: int = 0
-    fail_next_create: bool = False
+
+    # ── helpers ──────────────────────────────────────────────────────
+
+    def _maybe_fail(self, operation: str, pod_id: str) -> None:
+        self.calls.append((operation, pod_id))
+        remaining = self.fail_next.get(operation, 0)
+        if remaining > 0:
+            self.fail_next[operation] = remaining - 1
+            raise RunPodProviderError(
+                f"simulated provider failure: {operation}", status=503, code="ServiceUnavailable"
+            )
+
+    def _known(self, pod_id: str) -> dict[str, Any]:
+        record = self.pods.get(pod_id)
+        if record is None:
+            raise RunPodProviderError(f"unknown pod: {pod_id}", status=404, code="NotFound")
+        return record
+
+    # ── pods ─────────────────────────────────────────────────────────
 
     def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
+        self.calls.append(("create_pod", idempotency_key))
         if self.fail_next_create:
             self.fail_next_create = False
             raise RunPodUnavailable("simulated control-plane failure")
         if idempotency_key in self._by_key:
-            return scrub(dict(self.pods[self._by_key[idempotency_key]]))
+            return normalize_pod_record(self.pods[self._by_key[idempotency_key]])
         self._counter += 1
         pod_id = f"fake-pod-{self._counter:04d}"
-        record = {
-            "id": pod_id,
-            "name": spec.get("name"),
-            "desiredStatus": "RUNNING",
-            "lastStatus": "PENDING",
-            "imageName": spec.get("imageName"),
-            "gpuTypeId": spec.get("gpuTypeId"),
-            "gpuCount": spec.get("gpuCount"),
-            "cloudType": spec.get("cloudType"),
-            "dataCenterId": (spec.get("dataCenterIds") or [None])[0],
-            "costPerHr": spec.get("costCeilingUsdPerHour"),
-            "idempotencyKey": idempotency_key,
-        }
+        gpu = spec.get("gpuTypeId")
+        dc = (spec.get("dataCenterIds") or [None])[0]
+        cost = self.post_create_cost_per_hr
+        if cost is None:
+            cost = self.prices.get((str(gpu), str(dc)), spec.get("costCeilingUsdPerHour"))
+        env = dict(spec.get("env") or {})
+        env["AIVO_IDEMPOTENCY_KEY"] = idempotency_key
+        record = normalize_pod_record(
+            {
+                "id": pod_id,
+                "name": spec.get("name"),
+                "desiredStatus": "RUNNING",
+                "status": "PENDING",
+                "imageName": spec.get("imageName"),
+                "gpuTypeId": gpu,
+                "gpuCount": spec.get("gpuCount"),
+                "cloudType": spec.get("cloudType", "SECURE"),
+                "dataCenterId": dc,
+                "networkVolumeId": spec.get("networkVolumeId"),
+                "volumeInGb": spec.get("volumeInGb"),
+                "volumeMountPath": spec.get("volumeMountPath"),
+                "containerDiskInGb": spec.get("containerDiskInGb", spec.get("containerDiskGb")),
+                "costPerHr": cost,
+                "ports": list(spec.get("ports") or []),
+                "env": env,
+                "idempotencyKey": idempotency_key,
+            }
+        )
+        assert record is not None
         self.pods[pod_id] = record
         self._by_key[idempotency_key] = pod_id
-        return scrub(dict(record))
+        if self.lose_next_create_response:
+            self.lose_next_create_response = False
+            raise RunPodResponseLost("simulated lost create response")
+        return dict(record)
 
     def get_pod(self, pod_id: str) -> dict[str, Any] | None:
+        self._maybe_fail("get_pod", pod_id)
         record = self.pods.get(pod_id)
-        return scrub(dict(record)) if record else None
+        return normalize_pod_record(record) if record else None
 
     def list_pods(self, name_prefix: str = "") -> list[dict[str, Any]]:
+        self._maybe_fail("list_pods", name_prefix)
         return [
-            scrub(dict(p))
+            normalize_pod_record(p)  # type: ignore[misc]
             for p in self.pods.values()
-            if str(p.get("name", "")).startswith(name_prefix)
+            if str(p.get("name") or "").startswith(name_prefix)
         ]
 
-    def update_pod(self, pod_id: str, changes: dict[str, Any]) -> dict[str, Any]:
-        record = self.pods.get(pod_id)
-        if record is None:
-            raise RunPodUnavailable(f"unknown pod: {pod_id}")
-        record.update(changes)
-        return scrub(dict(record))
+    def stop_pod(self, pod_id: str) -> dict[str, Any]:
+        self._maybe_fail("stop_pod", pod_id)
+        record = self._known(pod_id)
+        if record["desiredStatus"] == "TERMINATED":
+            raise RunPodProviderError("pod is terminated", status=400, code="PodTerminated")
+        record["desiredStatus"] = "EXITED"
+        record["status"] = "EXITED"
+        record["observedAt"] = _now()
+        return normalize_pod_record(record)  # type: ignore[return-value]
 
-    def terminate_pod(self, pod_id: str) -> dict[str, Any]:
-        record = self.pods.get(pod_id)
-        if record is None:
-            raise RunPodUnavailable(f"unknown pod: {pod_id}")
+    def start_pod(self, pod_id: str) -> dict[str, Any]:
+        self._maybe_fail("start_pod", pod_id)
+        record = self._known(pod_id)
+        if record["desiredStatus"] != "EXITED":
+            raise RunPodProviderError("pod is not stopped", status=400, code="PodNotStopped")
+        record["desiredStatus"] = "RUNNING"
+        record["status"] = "RUNNING"
+        record["observedAt"] = _now()
+        return normalize_pod_record(record)  # type: ignore[return-value]
+
+    def delete_pod(self, pod_id: str) -> dict[str, Any]:
+        self._maybe_fail("delete_pod", pod_id)
+        record = self._known(pod_id)
         record["desiredStatus"] = "TERMINATED"
-        record["lastStatus"] = "TERMINATED"
-        return scrub(dict(record))
+        record["status"] = "TERMINATED"
+        record["observedAt"] = _now()
+        return normalize_pod_record(record)  # type: ignore[return-value]
+
+    #: Kept for callers of the pre-C04 name; identical to :meth:`delete_pod`.
+    def terminate_pod(self, pod_id: str) -> dict[str, Any]:
+        return self.delete_pod(pod_id)
+
+    # ── volumes / quotes / registry ──────────────────────────────────
+
+    def get_network_volume(self, volume_id: str) -> dict[str, Any] | None:
+        self._maybe_fail("get_network_volume", volume_id)
+        record = self.volumes.get(volume_id)
+        if record is None:
+            return None
+        out = {k: record.get(k) for k in VOLUME_RECORD_KEYS}
+        out.update({k: v for k, v in record.items() if k not in VOLUME_RECORD_KEYS})
+        out["id"] = record.get("id", volume_id)
+        out["observedAt"] = record.get("observedAt") or _now()
+        return scrub(out)
+
+    def list_network_volumes(self) -> list[dict[str, Any]]:
+        self._maybe_fail("list_network_volumes", "")
+        return [self.get_network_volume(v) for v in self.volumes]  # type: ignore[misc]
+
+    def gpu_availability(
+        self, gpu_type_id: str, data_center_id: str, cloud_type: str = "SECURE"
+    ) -> dict[str, Any]:
+        self._maybe_fail("gpu_availability", f"{gpu_type_id}@{data_center_id}")
+        key = (gpu_type_id, data_center_id)
+        price = self.prices.get(key)
+        available: bool | None
+        if key in self.unavailable:
+            available = False
+        elif price is None:
+            available = None
+        else:
+            available = True
+        return {
+            "available": available,
+            "priceUsdPerHour": price,
+            "observedAt": self.quote_observed_at or _now(),
+            "source": f"fake:{cloud_type}",
+        }
+
+    def get_registry_auth(self, auth_id: str) -> dict[str, Any] | None:
+        self._maybe_fail("get_registry_auth", auth_id)
+        record = self.registry_auths.get(auth_id)
+        return scrub(dict(record)) if record else None
 
     # Test seam: advance a Pod to RUNNING as the real plane eventually does.
     def mark_running(self, pod_id: str) -> None:
-        self.pods[pod_id]["lastStatus"] = "RUNNING"
+        self.pods[pod_id]["status"] = "RUNNING"
 
 
 class RunPodSdkClient:
-    """The OFFICIAL RunPod SDK, imported lazily.
+    """The RETIRED legacy SDK / REST v1 lane.
 
-    Never exercised in CI (no credentials, no spend); the lifecycle paths
-    are proven against :class:`FakeRunPodClient`, which implements the
-    same protocol. Any real call without a configured key raises
-    :class:`RunPodUnavailable`, which the lifecycle reports as
-    BLOCKED_REAL_ENV.
+    Kept importable for callers; every MUTATION raises
+    :class:`RunPodUnavailable` naming the replacement
+    (``aivo_runpod.restv2.RunPodRestV2Client``). The two trivial reads the
+    on-Pod control-plane cross-check uses (``get_pod`` with its
+    governance-field supplement, ``list_pods``) remain; without a key or
+    the SDK they raise :class:`RunPodUnavailable` (BLOCKED_REAL_ENV).
     """
 
     def __init__(self) -> None:
@@ -180,68 +417,38 @@ class RunPodSdkClient:
             self._sdk = runpod
         return self._sdk
 
-    def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
-        self._api()  # fail closed early when key/SDK are absent
-        # Idempotency: a Pod already carrying this key is returned as-is.
-        for pod in self.list_pods(str(spec.get("name", ""))):
-            if pod.get("env", {}).get("AIVO_IDEMPOTENCY_KEY") == idempotency_key:
-                return pod
-        env = dict(spec.get("env") or {})
-        env["AIVO_IDEMPOTENCY_KEY"] = idempotency_key
-        # The SDK's create_pod cannot attach a registry credential or an
-        # existing network volume; the REST plane (rest.runpod.io/v1) can —
-        # the same call infra/runpod/provision.mjs drives.
-        payload: dict[str, Any] = {
-            "name": spec["name"],
-            "cloudType": spec.get("cloudType", "SECURE"),
-            "gpuTypeIds": [spec["gpuTypeId"]],
-            "gpuCount": spec.get("gpuCount", 1),
-            "imageName": spec["imageName"],
-            "containerDiskInGb": spec.get("containerDiskGb", 60),
-            "volumeMountPath": spec.get("volumeMountPath", "/models"),
-            "env": env,
-        }
-        # checkpoint volume must live in the Pod's DC; it may differ from the
-        # S3 store bucket (cross-DC snapshot fetch is over the public endpoint)
-        network_volume = (
-            os.environ.get("RUNPOD_NETWORK_VOLUME_ID", "").strip()
-            or str(env.get("AIVO_OBJECT_STORE_BUCKET") or "").strip()
-        )
-        if network_volume:
-            payload["networkVolumeId"] = network_volume
-        elif spec.get("volumeGb"):
-            payload["volumeInGb"] = spec["volumeGb"]
-        if spec.get("dataCenterIds"):
-            payload["dataCenterIds"] = list(spec["dataCenterIds"])
-        if spec.get("ports"):
-            payload["ports"] = [str(p) for p in spec["ports"]]
-        registry_auth_id = os.environ.get("RUNPOD_REGISTRY_AUTH_ID", "").strip()
-        if registry_auth_id:
-            payload["containerRegistryAuthId"] = registry_auth_id
-        # operator qualification sessions need a long-lived container; the
-        # image's default CMD (safe probe) runs once and exits
-        start_cmd = os.environ.get("RUNPOD_DOCKER_START_CMD", "").strip()
-        if start_cmd:
-            payload["dockerStartCmd"] = ["bash", "-lc", start_cmd]
-        try:
-            import requests  # lazy; ships with the runpod SDK
+    # ── mutations: retired ───────────────────────────────────────────
 
-            response = requests.post(
-                "https://rest.runpod.io/v1/pods",
-                json=payload,
-                headers={"Authorization": f"Bearer {self._api_key()}"},
-                timeout=120,
-            )
-            if response.status_code >= 400:
-                raise RunPodUnavailable(
-                    f"create_pod failed: HTTP {response.status_code}: {response.text[:300]}"
-                )
-            created = response.json()
-        except RunPodUnavailable:
-            raise
-        except Exception as exc:  # SDK/transport failures are control-plane failures
-            raise RunPodUnavailable(f"create_pod failed: {type(exc).__name__}") from None
-        return scrub(dict(created or {}))
+    def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
+        raise RunPodUnavailable(_RETIRED)
+
+    def stop_pod(self, pod_id: str) -> dict[str, Any]:
+        raise RunPodUnavailable(_RETIRED)
+
+    def start_pod(self, pod_id: str) -> dict[str, Any]:
+        raise RunPodUnavailable(_RETIRED)
+
+    def delete_pod(self, pod_id: str) -> dict[str, Any]:
+        raise RunPodUnavailable(_RETIRED)
+
+    def terminate_pod(self, pod_id: str) -> dict[str, Any]:
+        raise RunPodUnavailable(_RETIRED)
+
+    def get_network_volume(self, volume_id: str) -> dict[str, Any] | None:
+        raise RunPodUnavailable(_RETIRED)
+
+    def list_network_volumes(self) -> list[dict[str, Any]]:
+        raise RunPodUnavailable(_RETIRED)
+
+    def gpu_availability(
+        self, gpu_type_id: str, data_center_id: str, cloud_type: str = "SECURE"
+    ) -> dict[str, Any]:
+        raise RunPodUnavailable(_RETIRED)
+
+    def get_registry_auth(self, auth_id: str) -> dict[str, Any] | None:
+        raise RunPodUnavailable(_RETIRED)
+
+    # ── trivial reads (on-Pod control-plane cross-check) ─────────────
 
     def get_pod(self, pod_id: str) -> dict[str, Any] | None:
         runpod = self._api()
@@ -304,21 +511,3 @@ class RunPodSdkClient:
         except Exception as exc:
             raise RunPodUnavailable(f"get_pods failed: {type(exc).__name__}") from None
         return [scrub(dict(r)) for r in records if str(r.get("name", "")).startswith(name_prefix)]
-
-    def update_pod(self, pod_id: str, changes: dict[str, Any]) -> dict[str, Any]:
-        # The SDK exposes stop/resume rather than a general update; the
-        # lifecycle only uses it for drain/stop transitions.
-        runpod = self._api()
-        try:
-            if changes.get("desiredStatus") == "TERMINATED":
-                return scrub(dict(runpod.stop_pod(pod_id) or {}))
-            return scrub(dict(runpod.resume_pod(pod_id, 1) or {}))
-        except Exception as exc:
-            raise RunPodUnavailable(f"update_pod failed: {type(exc).__name__}") from None
-
-    def terminate_pod(self, pod_id: str) -> dict[str, Any]:
-        runpod = self._api()
-        try:
-            return scrub(dict(runpod.terminate_pod(pod_id) or {}))
-        except Exception as exc:
-            raise RunPodUnavailable(f"terminate_pod failed: {type(exc).__name__}") from None

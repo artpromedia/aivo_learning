@@ -567,6 +567,100 @@ def matrix_admission_issues(bounded_receipt: Mapping[str, Any], base: Experiment
     return issues
 
 
+#: ``build_hyperparameter_matrix`` grid keys → the plan fields they move.
+MATRIX_GRID_TO_PLAN_FIELD: dict[str, str] = {
+    "learning_rate": "learningRate",
+    "lora_r": "loraR",
+    "lora_alpha": "loraAlpha",
+    "lora_dropout": "loraDropout",
+    "batch_size": "batchSize",
+    "grad_accum_steps": "gradientAccumulation",
+    "seed": "seed",
+}
+#: Plan fields a matrix point may differ in without a grid entry.
+MATRIX_IDENTITY_FIELDS: frozenset[str] = frozenset({"runId", "stage", "matrixId"})
+
+
+def _same_value(a: Any, b: Any) -> bool:
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a == b
+    if isinstance(a, int | float) and isinstance(b, int | float):
+        return float(a) == float(b)
+    return a == b
+
+
+def hardware_profile_matches(profile: str | None, gpu_name: str | None) -> bool:
+    """``a100-80gb`` matches ``NVIDIA A100-SXM4-80GB``: every profile token
+    appears in the normalised device name. ``cpu-fixture`` matches only the
+    absence of a measured GPU."""
+    if not profile:
+        return False
+    if profile == "cpu-fixture":
+        return not gpu_name
+    if not gpu_name:
+        return False
+    normalised = re.sub(r"[^a-z0-9]", "", gpu_name.lower())
+    return all(token and token in normalised for token in profile.lower().split("-"))
+
+
+def matrix_lineage_issues(
+    bounded_receipt: Mapping[str, Any],
+    plan: ExperimentPlan,
+    *,
+    base_weights_digest: str,
+    dataset_manifest_digest: str,
+    recipe_id: str | None,
+    grid: Mapping[str, Sequence[Any]] | None,
+    base_approved_at: str | None,
+    hardware_profile: str | None,
+) -> list[str]:
+    """Beyond :func:`matrix_admission_issues`: the bounded receipt must be
+    the SAME admitted lineage (adapter, base weights, dataset manifest,
+    recipe, campaign), measured on the SAME hardware profile, not older
+    than the current base approval, and the matrix plan may differ from
+    the bounded plan ONLY in fields the authorized grid names, at values
+    the grid lists."""
+    issues: list[str] = []
+    if bounded_receipt.get("campaignId") != plan.campaign_id:
+        issues.append("bounded-receipt-campaign-mismatch")
+    if bounded_receipt.get("baseWeightsDigest") != base_weights_digest:
+        issues.append("bounded-receipt-base-weights-mismatch: another base was bounded")
+    if bounded_receipt.get("datasetManifestDigest") != dataset_manifest_digest:
+        issues.append("bounded-receipt-dataset-manifest-mismatch: another dataset was bounded")
+    if recipe_id is not None and bounded_receipt.get("recipeId") != recipe_id:
+        issues.append(
+            f"bounded-receipt-recipe-mismatch:{bounded_receipt.get('recipeId')!r}!={recipe_id!r}"
+        )
+    finished = str(bounded_receipt.get("finishedAt") or "")
+    if base_approved_at and finished and finished < base_approved_at:
+        issues.append(
+            f"bounded-receipt-stale:{finished}<{base_approved_at}: the bounded run predates the "
+            "current base approval"
+        )
+    evidence = bounded_receipt.get("gpuEvidence")
+    gpu_name = evidence.get("name") if isinstance(evidence, Mapping) else None
+    if hardware_profile is not None and not hardware_profile_matches(hardware_profile, gpu_name):
+        issues.append(f"bounded-receipt-hardware-mismatch:{gpu_name!r}!={hardware_profile}")
+    bounded_plan = bounded_receipt.get("plan")
+    if not isinstance(bounded_plan, Mapping):
+        return [*issues, "bounded-receipt-without-plan"]
+    ours = plan.to_dict()
+    allowed: dict[str, list[Any]] = {}
+    for key, values in (grid or {}).items():
+        target = MATRIX_GRID_TO_PLAN_FIELD.get(str(key))
+        if target is None:
+            issues.append(f"matrix-grid-key-not-a-hyperparameter:{key}")
+            continue
+        allowed[target] = list(values)
+    for key in sorted(set(bounded_plan) | set(ours)):
+        if key in MATRIX_IDENTITY_FIELDS or _same_value(bounded_plan.get(key), ours.get(key)):
+            continue
+        if key in allowed and any(_same_value(v, ours.get(key)) for v in allowed[key]):
+            continue
+        issues.append(f"matrix-change-not-authorized:{key}:{ours.get(key)!r}")
+    return issues
+
+
 # ── low-rank adapters (CPU-fixture path) ───────────────────────────────
 
 _ADAPTER_CLASS_CACHE: dict[str, Any] = {}
@@ -1333,6 +1427,15 @@ class ReceiptContext:
     heldout: HeldOutGroups | None = None
     attachment: Mapping[str, Any] | None = None
     frozen_digest_before: str | None = None
+    #: C05/C06 bindings: the sealed materialization descriptor digest, the
+    #: immutable campaign request digest, the recipe id/version that was
+    #: applied and the verified snapshot binding. None = not bound (a CPU
+    #: fixture run); the envelope always fills them on the Pod.
+    materialization_digest: str | None = None
+    campaign_request_digest: str | None = None
+    recipe_id: str | None = None
+    recipe_version: str | None = None
+    snapshot_binding: Mapping[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1346,6 +1449,11 @@ class ReceiptContext:
             "preflightMayExecute": (self.preflight or {}).get("mayExecute"),
             "heldOutGroups": self.heldout.to_dict() if self.heldout else None,
             "adapterAttachment": dict(self.attachment) if self.attachment else None,
+            "materializedInputsDigest": self.materialization_digest,
+            "campaignRequestDigest": self.campaign_request_digest,
+            "recipeId": self.recipe_id,
+            "recipeVersion": self.recipe_version,
+            "snapshotBinding": dict(self.snapshot_binding) if self.snapshot_binding else None,
         }
 
 

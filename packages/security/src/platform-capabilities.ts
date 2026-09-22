@@ -187,6 +187,57 @@ export const PLATFORM_CAPABILITIES = {
     description: "Platform delivery settings: email outbox retry, webhook endpoints.",
   },
 
+  // ── Model-program governance (C02) ───────────────────────────────────
+  // The platform-admin BFF allowlists model-serving-svc's governance routes
+  // and decides EXACTLY one of these per operation (lib/platform-api/
+  // model-program-operations.ts); the human delegation assertion it mints
+  // names the operation, and model-serving-svc re-checks the delegation's
+  // role against the same matrix (human_delegation.py). Approve / qualify
+  // / revoke are dated human decisions and step-up-gated (config:update —
+  // an existing scope; a dedicated scope would need identity-svc changes).
+  "model_program.read": {
+    permission: Permission.AiRead,
+    kind: "read",
+    description: "Model-program registry reads: sources, manifests, base models, campaigns, deployments, readiness.",
+  },
+  "model_program.author": {
+    permission: Permission.ModelProgramAuthor,
+    kind: "manage",
+    description:
+      "Author model-program inputs: register sources and grants, create/build manifests, submit " +
+      "reports, register base models and evaluations, draft campaigns, seed dataset releases.",
+  },
+  "model_program.approve": {
+    permission: Permission.ModelProgramApprove,
+    kind: "manage",
+    stepUpScope: "config:update",
+    description:
+      "Dated human approval decisions: manifest decision, base-model decision, campaign draft → approved, " +
+      "source-card classification, dataset-release approvals (step-up-gated; two-person rules apply).",
+  },
+  "model_program.qualify": {
+    permission: Permission.ModelProgramQualify,
+    kind: "manage",
+    stepUpScope: "config:update",
+    description:
+      "Campaign qualification: evaluating → qualified / rejected over a verified scorecard (step-up-gated; " +
+      "the qualifier must differ from author and approver).",
+  },
+  "model_program.operate": {
+    permission: Permission.ModelProgramOperate,
+    kind: "manage",
+    description:
+      "Queue operations: queue / cancel / demote campaigns, refresh source-card state, activate or roll " +
+      "back dataset releases. Never a promotion, approval or revocation.",
+  },
+  "model_program.revoke": {
+    permission: Permission.ModelProgramRevoke,
+    kind: "manage",
+    stepUpScope: "config:update",
+    description:
+      "Revoke a training source or source card and propagate the tombstone (step-up-gated).",
+  },
+
   // ── Impersonation ────────────────────────────────────────────────────
   "impersonation.start": {
     permission: Permission.ImpersonationStart,

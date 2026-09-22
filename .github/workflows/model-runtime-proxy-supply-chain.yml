@@ -19,6 +19,12 @@
 # model-serving-image-supply-chain.yml: every `uses:` pinned to a full
 # commit SHA, syft/grype from sha256-verified release tarballs, no
 # `curl … | sh`.
+#
+# Signing (C10): cosign KEYLESS only — no HMAC receipt key is used or
+# projected here (ml/approvals/signing-policy.json exposure). The lane ends
+# by emitting the standard image-evidence document (aivo.image-evidence/1,
+# artifact image-evidence-runtime-proxy) for the release-target compiler;
+# this SBOM runs with NO cataloger exclusions, and the document says so.
 name: model-runtime-proxy-supply-chain
 
 on:
@@ -111,6 +117,9 @@ jobs:
     env:
       BASE_DIGEST: ${{ needs.supply-chain-preflight.outputs.base-digest }}
       BASE_TAG: ${{ inputs.base_tag }}
+      # No cataloger exclusions on the slim proxy image; bound (as an empty
+      # list) into the image-evidence document so the scan scope is explicit.
+      SYFT_CATALOGER_SELECTION: ""
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -296,6 +305,57 @@ jobs:
             echo ""
             echo "Pin this digest into the runtime-proxy containers of inference-replicas.yaml and dual-model-pools.yaml (all six all-zero placeholders) and record it in supply-chain-record.json."
           } >> "$GITHUB_STEP_SUMMARY"
+      # C10: the standard image-evidence document (aivo.image-evidence/1) —
+      # what the release-target compiler consumes (--image-evidence FILE)
+      # instead of digests copied by hand. It binds scan scope (the cataloger
+      # exclusions above, SBOM format, platform), the source SHA, the base
+      # digest, the runtime versions measured INSIDE the image and the
+      # SBOM/scan/provenance file hashes to THIS digest; the emitter refuses to
+      # invent anything it cannot read (no grype DB build time → no document).
+      # scripts/ci/check-image-evidence-policy.mjs validates the shape and, in
+      # the default lane, reports (never fails on) a digest the templates do
+      # not pin yet; `--release` is the compiler's fail-closed gate.
+      - name: Image evidence document (aivo.image-evidence/1 for the release-target compiler)
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          LANE: runtime-proxy
+          IMAGE_REPOSITORY: ${{ env.PROXY_IMAGE }}
+          BASE_IMAGE: ${{ env.BASE_REPOSITORY }}
+          BASE_TAG_ARG: ${{ env.BASE_TAG }}
+          DOCKERFILE: docker/Dockerfile.runtime-proxy
+          SBOM_FILE: ${{ runner.temp }}/proxy-sbom.cdx.json
+          SCAN_FILE: ${{ runner.temp }}/proxy-scan.json
+          FLOOR_FILE: ${{ runner.temp }}/proxy-contract.json
+        run: |
+          set -euo pipefail
+          node scripts/ci/check-image-evidence-policy.mjs emit \
+            --lane "${LANE}" --image "${IMAGE_REPOSITORY}" --image-digest "${IMAGE_DIGEST}" \
+            --source-commit "${GITHUB_SHA}" \
+            --base-image "${BASE_IMAGE}" --base-tag "${BASE_TAG_ARG}" --base-digest "${BASE_DIGEST}" \
+            --platform linux/amd64 --dockerfile "${DOCKERFILE}" \
+            --sbom "${SBOM_FILE}" --syft-version "${SYFT_VERSION}" --cataloger-selection "${SYFT_CATALOGER_SELECTION}" \
+            --scan "${SCAN_FILE}" --grype-version "${GRYPE_VERSION}" \
+            --provenance "$RUNNER_TEMP/provenance.json" --floor "${FLOOR_FILE}" \
+            --signature-identity "https://github.com/${GITHUB_REPOSITORY}/" \
+            --oidc-issuer https://token.actions.githubusercontent.com \
+            --workflow-run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}" \
+            --out "$RUNNER_TEMP/image-evidence.json" > /dev/null
+          node scripts/ci/check-image-evidence-policy.mjs --evidence "$RUNNER_TEMP/image-evidence.json"
+          {
+            echo "## Image evidence (aivo.image-evidence/1) — artifact image-evidence-${LANE}"
+            echo ""
+            echo "Feed this artifact to the release-target compiler (\`--image-evidence image-evidence.json\`); the"
+            echo "release gate is \`pnpm audit:image-evidence -- --release --evidence image-evidence.json\`."
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/image-evidence.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: image-evidence-runtime-proxy
+          path: ${{ runner.temp }}/image-evidence.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: runtime-proxy-supply-chain

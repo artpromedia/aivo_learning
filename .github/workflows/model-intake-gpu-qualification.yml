@@ -26,6 +26,16 @@
 # below (published in the projects' <name>_<version>_checksums.txt) —
 # never `curl … | sh`, the same rule dockerfile_posture enforces on the
 # image.
+#
+# Signing identity (C10): the preflight no longer asks whether the V1
+# secret exists (a version two rotations stale). It runs
+# ml/scripts/check_signing_identity.py against the versioned policy in
+# ml/approvals/signing-policy.json — the POLICY's active version must be
+# present and clean (no test-pattern value, no unknown version); verify-only
+# versions are projected for verification only and can never sign. The
+# report carries env NAMES and status, never material. The image lane ends
+# by emitting the standard image-evidence document the release-target
+# compiler consumes (artifact image-evidence-training).
 name: model-intake-gpu-qualification
 
 on:
@@ -58,14 +68,54 @@ jobs:
     outputs:
       gpu-available: ${{ steps.check.outputs.gpu-available }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # Every policy-known version is projected into THIS step only, so the
+      # names-only report shows presence per version. The policy decides
+      # which one is the signing authority: V4 (rotated 2026-09-20 after the
+      # V3 value reached the repository); V3 and V2 verify historical records
+      # only; V1 is retired (historical verification under explicit policy).
+      # Exit codes: 0 PASS · 1 FAIL (prohibited key) · 2 BLOCKED_REAL_ENV
+      # (active secret absent) · 4 refused (policy unreadable).
+      - id: signing
+        name: Signing identity preflight (policy-active version; names and status only)
+        env:
+          AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
+          AIVO_TRAINING_RECEIPT_KEY_V3: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V3 }}
+          AIVO_TRAINING_RECEIPT_KEY_V2: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V2 }}
+          AIVO_TRAINING_RECEIPT_KEY_V1: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V1 }}
+        run: |
+          set +e
+          python3 ml/scripts/check_signing_identity.py \
+            --policy ml/approvals/signing-policy.json --context ci --keyring training-receipt \
+            --out "$RUNNER_TEMP/signing-identity.json" --summary "$GITHUB_STEP_SUMMARY"
+          rc=$?
+          set -e
+          echo "rc=${rc}" >> "$GITHUB_OUTPUT"
+          if [ -f "$RUNNER_TEMP/signing-identity.json" ]; then
+            echo "verdict=$(jq -r '.verdict' "$RUNNER_TEMP/signing-identity.json")" >> "$GITHUB_OUTPUT"
+            echo "active-env=$(jq -r '.keyrings["training-receipt"].activeEnv' "$RUNNER_TEMP/signing-identity.json")" >> "$GITHUB_OUTPUT"
+          else
+            echo "verdict=refused" >> "$GITHUB_OUTPUT"
+            echo "active-env=AIVO_TRAINING_RECEIPT_KEY_V<active per ml/approvals/signing-policy.json>" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: signing-identity-preflight
+          path: ${{ runner.temp }}/signing-identity.json
+          if-no-files-found: ignore
       - id: check
         env:
           HAS_GPU_RUNNER: ${{ vars.AIVO_GPU_RUNNER_AVAILABLE || 'false' }}
-          HAS_RECEIPT_KEY: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V1 != '' }}
+          SIGNING_RC: ${{ steps.signing.outputs.rc }}
+          SIGNING_VERDICT: ${{ steps.signing.outputs.verdict }}
+          ACTIVE_ENV: ${{ steps.signing.outputs.active-env }}
         run: |
-          if [ "${HAS_GPU_RUNNER}" = "true" ] && [ "${HAS_RECEIPT_KEY}" = "true" ]; then
+          if [ "${HAS_GPU_RUNNER}" = "true" ] && [ "${SIGNING_RC}" = "0" ]; then
             echo "gpu-available=true" >> "$GITHUB_OUTPUT"
-            echo "GPU runner and secrets present; qualification will run."
+            echo "GPU runner present and the active signing identity (${ACTIVE_ENV}) is clean; qualification will run."
           else
             echo "gpu-available=false" >> "$GITHUB_OUTPUT"
             {
@@ -73,14 +123,19 @@ jobs:
               echo ""
               echo "GPU qualification CANNOT run:"
               echo "- self-hosted GPU runner available: ${HAS_GPU_RUNNER}"
-              echo "- signing key configured: ${HAS_RECEIPT_KEY}"
+              echo "- signing identity ${ACTIVE_ENV}: ${SIGNING_VERDICT:-unknown} (preflight exit ${SIGNING_RC:-none})"
               echo ""
-              echo "This is an honest blocker, not a pass. Provision the"
-              echo "self-hosted GPU runner (set repo variable"
-              echo "AIVO_GPU_RUNNER_AVAILABLE=true) and the"
-              echo "AIVO_TRAINING_RECEIPT_KEY_V1 secret to unblock."
+              echo "This is an honest blocker, not a pass. Operator commands"
+              echo "(the secret VALUE is never an argument and never logged):"
+              echo '```'
+              echo "gh variable set AIVO_GPU_RUNNER_AVAILABLE --body true"
+              echo "gh secret set ${ACTIVE_ENV}   # the policy's active version (ml/approvals/signing-policy.json)"
+              echo '```'
+              echo "A FAIL verdict means a prohibited key is present (test-pattern"
+              echo "value or a version the policy does not know): rotate it, do not"
+              echo "relax the policy."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "BLOCKED_REAL_ENV: GPU runner/secrets absent — failing honestly (never a silent skip, never success)."
+            echo "BLOCKED_REAL_ENV: GPU runner/active signing identity absent — failing honestly (never a silent skip, never success)."
             exit 1
           fi
 
@@ -91,7 +146,15 @@ jobs:
     runs-on: [self-hosted, gpu]
     timeout-minutes: 60
     env:
-      AIVO_TRAINING_RECEIPT_KEY_V1: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V1 }}
+      # C10: only the identities this lane needs. The policy's ACTIVE
+      # version (V4) signs; V3/V2 are projected as VERIFY-ONLY (the recent
+      # CC-02 records were signed under them) and can never sign
+      # (SigningKeyring refuses). The retired V1 is not projected: verifying a
+      # V1-era record is a deliberate operator action under the policy's
+      # historicalVerification, not a CI default. Serving keys never appear here.
+      AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
+      AIVO_TRAINING_RECEIPT_KEY_V3: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V3 }}
+      AIVO_TRAINING_RECEIPT_KEY_V2: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V2 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -203,6 +266,10 @@ jobs:
       id-token: write # keyless cosign (Fulcio/Rekor)
     env:
       BASE_DIGEST: ${{ needs.supply-chain-preflight.outputs.base-digest }}
+      # ONE definition of the scan scope: used by the syft command below and
+      # bound into the image-evidence document (C10) so the record can never
+      # claim a broader scan than the one that ran.
+      SYFT_CATALOGER_SELECTION: "-binary,-dotnet-deps-binary-cataloger,-graalvm-native-image-cataloger,-model"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -352,7 +419,7 @@ jobs:
           # step asserts the type is absent. Every DB/metadata cataloger stays.
           /usr/bin/time -v -o "$RUNNER_TEMP/training-sbom.resources.txt" \
             syft --config "$RUNNER_TEMP/training-syft.yaml" "registry:${IMAGE_REF}" --platform linux/amd64 \
-              --select-catalogers "-binary,-dotnet-deps-binary-cataloger,-graalvm-native-image-cataloger,-model" \
+              --select-catalogers "${SYFT_CATALOGER_SELECTION}" \
               -o "cyclonedx-json=$RUNNER_TEMP/training-sbom.cdx.json" \
             2>&1 | tee "$RUNNER_TEMP/training-sbom.log" || status=$?
           if [[ -f "$RUNNER_TEMP/training-sbom.resources.txt" ]]; then
@@ -472,6 +539,57 @@ jobs:
             echo ""
             echo "Record these digests into supply-chain-record.json (trainingImage), pin both training deployment templates and the run-config containerDigest pins; then \`deploy.py verify --all --write-digests\`."
           } >> "$GITHUB_STEP_SUMMARY"
+      # C10: the standard image-evidence document (aivo.image-evidence/1) —
+      # what the release-target compiler consumes (--image-evidence FILE)
+      # instead of digests copied by hand. It binds scan scope (the cataloger
+      # exclusions above, SBOM format, platform), the source SHA, the base
+      # digest, the runtime versions measured INSIDE the image and the
+      # SBOM/scan/provenance file hashes to THIS digest; the emitter refuses to
+      # invent anything it cannot read (no grype DB build time → no document).
+      # scripts/ci/check-image-evidence-policy.mjs validates the shape and, in
+      # the default lane, reports (never fails on) a digest the templates do
+      # not pin yet; `--release` is the compiler's fail-closed gate.
+      - name: Image evidence document (aivo.image-evidence/1 for the release-target compiler)
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          LANE: training
+          IMAGE_REPOSITORY: ${{ env.TRAINING_IMAGE }}
+          BASE_IMAGE: pytorch/pytorch
+          BASE_TAG_ARG: ""
+          DOCKERFILE: docker/Dockerfile.ali-training
+          SBOM_FILE: ${{ runner.temp }}/training-sbom.cdx.json
+          SCAN_FILE: ${{ runner.temp }}/training-scan.json
+          FLOOR_FILE: ${{ runner.temp }}/adaptation-floor.json
+        run: |
+          set -euo pipefail
+          node scripts/ci/check-image-evidence-policy.mjs emit \
+            --lane "${LANE}" --image "${IMAGE_REPOSITORY}" --image-digest "${IMAGE_DIGEST}" \
+            --source-commit "${GITHUB_SHA}" \
+            --base-image "${BASE_IMAGE}" --base-tag "${BASE_TAG_ARG}" --base-digest "${BASE_DIGEST}" \
+            --platform linux/amd64 --dockerfile "${DOCKERFILE}" \
+            --sbom "${SBOM_FILE}" --syft-version "${SYFT_VERSION}" --cataloger-selection "${SYFT_CATALOGER_SELECTION}" \
+            --scan "${SCAN_FILE}" --grype-version "${GRYPE_VERSION}" \
+            --provenance "$RUNNER_TEMP/provenance.json" --floor "${FLOOR_FILE}" \
+            --signature-identity "https://github.com/${GITHUB_REPOSITORY}/" \
+            --oidc-issuer https://token.actions.githubusercontent.com \
+            --workflow-run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}" \
+            --out "$RUNNER_TEMP/image-evidence.json" > /dev/null
+          node scripts/ci/check-image-evidence-policy.mjs --evidence "$RUNNER_TEMP/image-evidence.json"
+          {
+            echo "## Image evidence (aivo.image-evidence/1) — artifact image-evidence-${LANE}"
+            echo ""
+            echo "Feed this artifact to the release-target compiler (\`--image-evidence image-evidence.json\`); the"
+            echo "release gate is \`pnpm audit:image-evidence -- --release --evidence image-evidence.json\`."
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/image-evidence.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: image-evidence-training
+          path: ${{ runner.temp }}/image-evidence.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: training-image-supply-chain

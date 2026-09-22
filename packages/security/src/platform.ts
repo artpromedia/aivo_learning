@@ -131,6 +131,18 @@ export const HIGH_RISK_OPERATIONS = {
   "tutor_agent.kill": { permission: Permission.SecurityWrite, scope: "config:update" },
   "tutor_agent.stage.write": { permission: Permission.SecurityWrite, scope: "config:update" },
   "tutor_agent.tool.kill": { permission: Permission.SecurityWrite, scope: "config:update" },
+  // Model-program governance (C02). The dated human decisions on the
+  // training program — approve (manifest / base-model / campaign draft /
+  // source-card / release approval), qualify (evaluating → qualified or
+  // rejected) and revoke (source / source-card tombstone) — each require a
+  // fresh step-up grant on top of the model_program.* permission. The
+  // platform-admin BFF forwards the grant and binds its digest into the
+  // human delegation assertion; model-serving-svc verifies both. The
+  // existing `config:update` scope is reused on purpose (a new StepUpScope
+  // would need identity-svc's initiate/verify tables extended first).
+  "model_program.approve": { permission: Permission.ModelProgramApprove, scope: "config:update" },
+  "model_program.qualify": { permission: Permission.ModelProgramQualify, scope: "config:update" },
+  "model_program.revoke": { permission: Permission.ModelProgramRevoke, scope: "config:update" },
   // `as const satisfies` (round 10) instead of a `Record<string, …>`
   // annotation: the annotation collapsed HighRiskOperationKey to `string`,
   // so any prose ("Submit sensitive export", a dialog label, a typo) type-
@@ -141,6 +153,26 @@ export const HIGH_RISK_OPERATIONS = {
 } as const satisfies Record<string, HighRiskOperation>;
 
 export type HighRiskOperationKey = keyof typeof HIGH_RISK_OPERATIONS;
+
+// C02: the capability decision is re-exported from the SLIM `./platform`
+// entry point so apps/platform-admin (which keeps the root `@aivo/security`
+// import — jose + the AWS SDK — out of its Next.js bundle) can decide
+// model-program capabilities with the canonical function instead of a
+// local copy. platform-capabilities.js imports this module for
+// isPlatformRole / PLATFORM_ADMIN_ROLES; the cycle is safe because neither
+// module reads the other's bindings at evaluation time (only inside
+// functions), and tests/platform-capabilities.test.ts exercises both entry
+// orders.
+export {
+  decidePlatformCapability,
+  hasPlatformCapability,
+  capabilityStepUpScope,
+  isPlatformCapability,
+  platformDenialEvent,
+  type PlatformActorClaims,
+  type PlatformCapability,
+  type PlatformDecision,
+} from "./platform-capabilities.js";
 
 /** Look up the step-up + permission requirement for a high-risk operation. */
 export function highRiskOperation(key: string): HighRiskOperation | null {

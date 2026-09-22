@@ -20,8 +20,10 @@ import {
   rolesWithPlatformCapability,
   platformDenialEvent,
   capabilityStepUpScope,
+  highRiskOperation,
   type PlatformCapability,
 } from "../src/index.js";
+import { decidePlatformCapability as decideViaSlimPlatformEntry } from "../src/platform.js";
 
 /** THE matrix. Keys sorted for stable diffs. */
 const EXPECTED: Record<string, readonly PlatformCapability[]> = {
@@ -35,19 +37,28 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     "flags.read",
     "jobs.manage",
     "jobs.read",
+    // C02: authors program inputs and operates the queue; never approves,
+    // qualifies or revokes.
+    "model_program.author",
+    "model_program.operate",
+    "model_program.read",
     "platform.read",
     "security.manage",
     "security.read",
     "settings.manage",
     "tenants.read",
   ],
-  // Read-only Engineering: not one manage capability, anywhere.
+  // Read-only Engineering: not one manage capability, anywhere. (C02 keeps
+  // it that way: model_program.read only — authoring / operating the
+  // training queue is a DEVOPS or PLATFORM_ADMIN seat, an explicit grant
+  // decision this row would have to change.)
   [Role.ENGINEERING]: [
     "ai.read",
     "audit.read",
     "curriculum.read",
     "flags.read",
     "jobs.read",
+    "model_program.read",
     "platform.read",
     "security.read",
   ],
@@ -59,7 +70,16 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     "tenants.read",
   ],
   [Role.SALES]: ["billing.read", "platform.read", "tenants.manage", "tenants.read"],
-  [Role.MARKETING]: ["ai.read", "content.manage", "curriculum.read", "platform.read", "tenants.read"],
+  // ai:read carries the model-program READ view (readiness / registry
+  // summaries); Marketing holds no model-program mutation.
+  [Role.MARKETING]: [
+    "ai.read",
+    "content.manage",
+    "curriculum.read",
+    "model_program.read",
+    "platform.read",
+    "tenants.read",
+  ],
   [Role.SECURITY]: [
     "ai.read",
     "audit.read",
@@ -68,6 +88,10 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     "flags.read",
     "impersonation.start",
     "learners.read",
+    // C02: rights withdrawal is a trust decision — Security revokes; it
+    // never authors, approves, qualifies or operates campaigns.
+    "model_program.read",
+    "model_program.revoke",
     "platform.read",
     "security.manage",
     "security.read",
@@ -221,6 +245,74 @@ test("impersonation and high-risk capability classes carry step-up scopes", () =
   assert.equal(capabilityStepUpScope("devices.manage"), "focus:release");
   assert.equal(capabilityStepUpScope("billing.read"), null);
   assert.equal(capabilityStepUpScope("no.such.capability"), null);
+});
+
+// ── C02: model-program governance capabilities ───────────────────────────
+
+const MODEL_PROGRAM_MUTATIONS = [
+  "model_program.author",
+  "model_program.approve",
+  "model_program.qualify",
+  "model_program.operate",
+  "model_program.revoke",
+] as const;
+
+test("C02: customer-facing and finance seats hold NO model-program mutation capability", () => {
+  for (const role of [Role.SALES, Role.SUPPORT, Role.MARKETING, Role.CUSTOMER_CARE, Role.FINANCE]) {
+    for (const capability of MODEL_PROGRAM_MUTATIONS) {
+      assert.equal(hasPlatformCapability({ role }, capability), false, `${role} × ${capability}`);
+    }
+  }
+  // …and neither does any customer-facing org role, whatever it carries.
+  for (const role of [Role.DISTRICT_ADMIN, Role.SCHOOL_ADMIN, Role.TEACHER, Role.PARENT]) {
+    for (const capability of ["model_program.read", ...MODEL_PROGRAM_MUTATIONS] as const) {
+      assert.equal(hasPlatformCapability({ role }, capability), false, `${role} × ${capability}`);
+    }
+  }
+});
+
+test("C02: the model-program seats are exactly PLATFORM_ADMIN + DEVOPS (author/operate) + SECURITY (revoke)", () => {
+  assert.deepEqual(rolesWithPlatformCapability("model_program.author").sort(), [Role.DEVOPS, Role.PLATFORM_ADMIN]);
+  assert.deepEqual(rolesWithPlatformCapability("model_program.operate").sort(), [Role.DEVOPS, Role.PLATFORM_ADMIN]);
+  assert.deepEqual(rolesWithPlatformCapability("model_program.approve"), [Role.PLATFORM_ADMIN]);
+  assert.deepEqual(rolesWithPlatformCapability("model_program.qualify"), [Role.PLATFORM_ADMIN]);
+  assert.deepEqual(rolesWithPlatformCapability("model_program.revoke").sort(), [Role.PLATFORM_ADMIN, Role.SECURITY]);
+  assert.deepEqual(rolesWithPlatformCapability("model_program.read").sort(), [
+    Role.DEVOPS,
+    Role.ENGINEERING,
+    Role.MARKETING,
+    Role.PLATFORM_ADMIN,
+    Role.SECURITY,
+  ]);
+  // A narrowed bag loses what it does not name; the wildcard cannot be smuggled.
+  assert.equal(
+    hasPlatformCapability({ role: Role.DEVOPS, permissions: [Permission.ModelProgramAuthor] }, "model_program.operate"),
+    false,
+  );
+  assert.equal(hasPlatformCapability({ role: Role.DEVOPS, permissions: ["*"] }, "model_program.approve"), false);
+  assert.equal(hasPlatformCapability({ role: Role.PLATFORM_ADMIN, permissions: [] }, "model_program.approve"), false);
+});
+
+test("C02: approve / qualify / revoke are step-up-gated high-risk operations; author / operate are not", () => {
+  for (const key of ["model_program.approve", "model_program.qualify", "model_program.revoke"] as const) {
+    assert.equal(capabilityStepUpScope(key), "config:update");
+    const op = highRiskOperation(key);
+    assert.ok(op, `${key} registered in HIGH_RISK_OPERATIONS`);
+    assert.equal(op?.scope, "config:update");
+    assert.equal(op?.permission, decidePlatformCapability({ role: Role.PLATFORM_ADMIN }, key).permission);
+  }
+  assert.equal(capabilityStepUpScope("model_program.author"), null);
+  assert.equal(capabilityStepUpScope("model_program.operate"), null);
+  assert.equal(highRiskOperation("model_program.author"), null);
+  assert.equal(highRiskOperation("model_program.operate"), null);
+});
+
+test("C02: the slim ./platform entry decides with the SAME canonical function", () => {
+  assert.equal(decideViaSlimPlatformEntry, decidePlatformCapability);
+  assert.deepEqual(
+    decideViaSlimPlatformEntry({ role: Role.SALES, sub: "s-1" }, "model_program.author"),
+    decidePlatformCapability({ role: Role.SALES, sub: "s-1" }, "model_program.author"),
+  );
 });
 
 test("denial events are structured, machine-readable, and secret-free", () => {

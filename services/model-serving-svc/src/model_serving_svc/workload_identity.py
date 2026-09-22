@@ -30,6 +30,17 @@ Verification pipeline (``authorize``)
 Nothing in an UNSIGNED header (``X-Forwarded-*``, ``X-Service-Identity``,
 ``X-Forwarded-Client-Cert``…) is ever read for authorization.
 
+Human principals (C02)
+----------------------
+A workload assertion proves WHICH SERVICE is calling, never which human
+decided. Governance routes additionally verify a short-lived HUMAN
+DELEGATION assertion minted by the platform-admin BFF (issuer
+``aivo:platform-admin``, verified by ``human_delegation.py`` against an
+issuer entry in the SAME trust document). Direct automation (the release
+pipeline) may instead carry an explicit ``automationOperations`` grant —
+the operations it may perform as itself — and can never take a human-only
+decision. ``WorkloadPrincipal.automation_operations`` carries that grant.
+
 Migration modes (``MODEL_SERVING_AUTH_MODE``)
 ---------------------------------------------
     static    — legacy shared token only. LOCAL/TEST ONLY: refused at boot
@@ -111,6 +122,11 @@ RUNNER_CREDENTIAL_HEADER = "x-runner-token"
 AUTHORIZATION_HEADER = "authorization"
 REQUEST_ID_HEADER = "x-request-id"
 
+#: The platform-admin BFF's human-delegation issuer (C02). Configured as an
+#: ordinary trust-document issuer entry (jwksFile of the identity-svc /
+#: platform-admin signing key); it needs no grant — a delegation is bound to
+#: a human, an operation and a request, not to a workload scope.
+HUMAN_DELEGATION_ISSUER = "aivo:platform-admin"
 #: Longest permitted dual-accept window in production.
 MAX_DUAL_WINDOW_DAYS = 30
 MAX_TOKEN_BYTES = 8192
@@ -282,12 +298,19 @@ class TrustDocument:
     issuers: dict[str, IssuerConfig]
     #: (issuer, subject) → granted scopes
     grants: dict[tuple[str, str], frozenset[str]]
-    revoked_jti: frozenset[str]
-    revoked_subjects: frozenset[tuple[str, str]]
-    revoked_kids: frozenset[tuple[str, str]]
-    clock_skew_seconds: int
-    single_use_overrides: dict[str, bool]
-    digest: str
+    #: (issuer, subject) → model-program operation ids the workload may
+    #: perform AS ITSELF (C02 ``automationOperations``); never a human-only
+    #: decision (parse_trust_document refuses those).
+    automation_operations: dict[tuple[str, str], frozenset[str]] = field(default_factory=dict)
+    #: (issuer, subject) → the ``users.id`` the automation's rows are
+    #: attributed to (``automationActorId``; the FK on every governance row).
+    automation_actor_ids: dict[tuple[str, str], str] = field(default_factory=dict)
+    revoked_jti: frozenset[str] = frozenset()
+    revoked_subjects: frozenset[tuple[str, str]] = frozenset()
+    revoked_kids: frozenset[tuple[str, str]] = frozenset()
+    clock_skew_seconds: int = DEFAULT_CLOCK_SKEW_SECONDS
+    single_use_overrides: dict[str, bool] = field(default_factory=dict)
+    digest: str = ""
 
     def scope_single_use(self, scope: str) -> bool:
         return self.single_use_overrides.get(scope, SCOPES[scope].single_use)
@@ -306,9 +329,23 @@ class TrustDocument:
                 for cfg in self.issuers.values()
             ],
             "grants": [
-                {"issuer": iss, "subject": sub, "scopes": sorted(scopes)}
+                {
+                    "issuer": iss,
+                    "subject": sub,
+                    "scopes": sorted(scopes),
+                    **(
+                        {
+                            "automationOperations": sorted(
+                                self.automation_operations.get((iss, sub), ())
+                            )
+                        }
+                        if (iss, sub) in self.automation_operations
+                        else {}
+                    ),
+                }
                 for (iss, sub), scopes in sorted(self.grants.items())
             ],
+            "humanDelegationIssuer": HUMAN_DELEGATION_ISSUER in self.issuers,
             "revocations": {
                 "jti": len(self.revoked_jti),
                 "subjects": len(self.revoked_subjects),
@@ -400,6 +437,57 @@ def _parse_issuer(entry: Any, problems: list[str]) -> IssuerConfig | None:
     )
 
 
+def _parse_automation_grant(
+    entry: Mapping[str, Any],
+    key: tuple[str, str],
+    scopes: list[str],
+    automation_ops: dict[tuple[str, str], frozenset[str]],
+    automation_actors: dict[tuple[str, str], str],
+    problems: list[str],
+) -> None:
+    """C02 ``automationOperations`` / ``automationActorId`` on a grant: the
+    model-program operations a workload may perform AS ITSELF. Human-only
+    decisions are refused at parse time (structural: no document can grant
+    them), the actor id must be a uuid (the ``users.id`` FK every governance
+    row carries) and the grant must hold ``program.govern`` (the scope the
+    routes demand before any operation is considered)."""
+    from model_serving_svc.human_delegation import OPERATIONS
+
+    raw_ops = entry.get("automationOperations")
+    raw_actor = entry.get("automationActorId")
+    if raw_ops is None and raw_actor is None:
+        return
+    ctx = f"grant for {key[1]!r}"
+    if (
+        not isinstance(raw_ops, list)
+        or not raw_ops
+        or not all(isinstance(op, str) for op in raw_ops)
+    ):
+        problems.append(f"{ctx}.automationOperations must be a non-empty list of operation ids")
+        return
+    unknown = sorted(op for op in raw_ops if op not in OPERATIONS)
+    if unknown:
+        problems.append(f"{ctx}.automationOperations names unknown operation(s) {unknown}")
+        return
+    human_only = sorted(op for op in raw_ops if OPERATIONS[op].human_only)
+    if human_only:
+        problems.append(
+            f"{ctx}.automationOperations names human-only decision(s) {human_only}; "
+            "automation can never approve, qualify or decide"
+        )
+        return
+    if "program.govern" not in scopes:
+        problems.append(f"{ctx}.automationOperations requires the program.govern scope")
+        return
+    try:
+        actor = str(uuid.UUID(str(raw_actor)))
+    except (ValueError, TypeError):
+        problems.append(f"{ctx}.automationActorId must be the uuid of the automation's users row")
+        return
+    automation_ops[key] = frozenset(raw_ops)
+    automation_actors[key] = actor
+
+
 def parse_trust_document(document: Any) -> TrustDocument:
     """Parse + validate a trust document. Raises :class:`TrustConfigError`
     listing every problem; a document with zero issuers or zero grants is
@@ -422,6 +510,8 @@ def parse_trust_document(document: Any) -> TrustDocument:
             issuers[cfg.issuer] = cfg
 
     grants: dict[tuple[str, str], frozenset[str]] = {}
+    automation_ops: dict[tuple[str, str], frozenset[str]] = {}
+    automation_actors: dict[tuple[str, str], str] = {}
     raw_grants = document.get("grants")
     if not isinstance(raw_grants, list) or not raw_grants:
         problems.append("grants must be a non-empty array")
@@ -461,6 +551,7 @@ def parse_trust_document(document: Any) -> TrustDocument:
                 )
                 continue
             grants[key] = frozenset(scopes)
+            _parse_automation_grant(entry, key, scopes, automation_ops, automation_actors, problems)
 
     revocations = document.get("revocations", {}) or {}
     revoked_jti: set[str] = set()
@@ -523,6 +614,8 @@ def parse_trust_document(document: Any) -> TrustDocument:
     return TrustDocument(
         issuers=issuers,
         grants=grants,
+        automation_operations=automation_ops,
+        automation_actor_ids=automation_actors,
         revoked_jti=frozenset(revoked_jti),
         revoked_subjects=frozenset(revoked_subjects),
         revoked_kids=frozenset(revoked_kids),
@@ -654,6 +747,10 @@ _CONSUME_JTI = text(
        ON CONFLICT (issuer, jti) DO NOTHING"""
 )
 _PRUNE_JTI = text("DELETE FROM model_serving_consumed_jti WHERE expires_at < to_timestamp(:now)")
+_SEEN_JTI = text(
+    """SELECT 1 FROM model_serving_consumed_jti
+       WHERE issuer = :issuer AND jti = :jti AND expires_at > to_timestamp(:now) LIMIT 1"""
+)
 
 
 class SharedReplayStore:
@@ -717,6 +814,24 @@ class SharedReplayStore:
             with self._lock:
                 self.local.record(key, deadline, now)
         return verdict
+
+    def is_consumed(self, issuer: str, jti: str, now: float) -> str | None:
+        """Read-only probe (C02 worker credentials: retired on complete/fail,
+        checked on every later presentation WITHOUT consuming). ``None`` when
+        unseen, ``consumed`` when recorded, else the store failure reason."""
+        key = f"{issuer}|{jti}"
+        engine = self._engine_provider()
+        with self._lock:
+            if self.local.seen(key, now):
+                return "consumed"
+            if engine is None:
+                return None
+        try:
+            with engine.connect() as conn:
+                row = conn.execute(_SEEN_JTI, {"issuer": issuer, "jti": jti, "now": now}).first()
+        except Exception as exc:
+            return f"replay-store-{shared_state.classify_db_error(exc)}"
+        return "consumed" if row is not None else None
 
     def _consume_in_registry(
         self,
@@ -1001,9 +1116,17 @@ class WorkloadPrincipal:
     #: Which store consumed the jti for a single-use scope (``registry`` /
     #: ``process-local``); ``None`` for reusable scopes and static credentials.
     replay_store: str | None = None
+    #: C02: model-program operations this workload may perform AS ITSELF
+    #: (trust-document ``automationOperations``); empty for every other caller.
+    automation_operations: frozenset[str] = frozenset()
+    #: The ``users.id`` the automation's governance rows are attributed to.
+    automation_actor_id: str | None = None
 
     def has_scope(self, scope: str) -> bool:
         return scope in self.scopes
+
+    def may_automate(self, operation: str) -> bool:
+        return operation in self.automation_operations and self.automation_actor_id is not None
 
     def audit(self) -> dict[str, Any]:
         return {
@@ -1281,7 +1404,24 @@ def verify_workload_token(
         kid=kid,
         expires_at=expires_at,
         replay_store=replay_store,
+        automation_operations=trust.automation_operations.get((issuer, subject), frozenset()),
+        automation_actor_id=trust.automation_actor_ids.get((issuer, subject)),
     )
+
+
+def verify_signed_claims(
+    token: str, *, trust: TrustDocument, state: IdentityState, now: float
+) -> tuple[dict[str, Any], str, str]:
+    """Header allowlist + configured issuer + key lookup (JWKS rotation) +
+    signature + revoked-kid check, WITHOUT the workload claim policy — the
+    shared front half of the pipeline, reused by ``human_delegation.py`` for
+    the platform-admin delegation assertion (whose audience, subject and
+    binding claims follow a different policy). Returns (claims, kid, issuer);
+    raises :class:`AuthRejected`."""
+    claims, kid, issuer = _verify_signature_and_header(token, trust, state, now)
+    if (issuer, kid) in trust.revoked_kids:
+        raise AuthRejected(401, "key-revoked")
+    return claims, kid, issuer
 
 
 # ── Static (legacy) credentials ────────────────────────────────────────────
@@ -1597,11 +1737,17 @@ def require_scope(*scopes: str, open_in_legacy_modes: bool = False) -> Callable[
         # other request (invoke included).
         route = f"{request.method} {request.url.path}"
         try:
-            return authorize(
+            principal = authorize(
                 request.headers, scopes, route=route, open_in_legacy_modes=open_in_legacy_modes
             )
         except AuthRejected as exc:
             raise HTTPException(status_code=exc.status, detail=exc.detail()) from None
+        # C02: the executing-service identity travels with the request so the
+        # human-delegation check (human_delegation.require_human) can bind
+        # the requesting human to the workload that carried the call and
+        # honour the workload's automationOperations grant.
+        request.state.workload_principal = principal
+        return principal
 
     return dependency
 
@@ -1647,6 +1793,9 @@ def trust_check(
         report["problems"].append(f"neither {TRUST_FILE_ENV} nor {TRUST_JSON_ENV} is set")
         return report
     report["trust"] = trust.summary()
+    report["humanDelegationIssuer"] = (
+        "configured" if HUMAN_DELEGATION_ISSUER in trust.issuers else "absent"
+    )
     ok = True
     for cfg in trust.issuers.values():
         verifier_state.key_for(cfg, "__preflight__", time.time())

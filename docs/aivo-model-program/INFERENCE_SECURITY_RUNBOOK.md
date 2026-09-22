@@ -784,3 +784,68 @@ confirm the hook was active. On a baseline-image 503 storm
 the `learners`/`learner_*` schema first — the lookup is fail-closed, and a
 renamed column surfaces as `RelationshipLookupUnavailable(ProgrammingError)`
 in the (operational, kept) exception head.
+
+## 13. Signing policy and image-evidence freshness gate (C10)
+
+Two release inputs that used to be implicit are now explicit, versioned and enforced.
+
+### 13.1 Signing identity — the policy decides which version signs
+
+`ml/approvals/signing-policy.json` (`aivo.signing-policy/1`) names, per keyring, the ONE active
+version, the verify-only versions and the retired ones — names and dates, never material.
+`ml/scripts/check_signing_identity.py --context ci --keyring training-receipt` is the preflight
+`model-intake-gpu-qualification.yml` runs instead of asking whether the V1 secret exists: exit 0
+only when the policy's active version (`AIVO_TRAINING_RECEIPT_KEY_V4` since the 2026-09-20
+rotation) is present and clean; exit 2 `BLOCKED_REAL_ENV` with the exact `gh secret set <NAME>`
+when it is absent; exit 1 `FAIL` on a test-pattern value, a placeholder shorter than 32 characters
+or a version the policy does not know. The report carries env NAMES and status only. Serving
+replicas keep receiving the SERVING key under the env name the runtime expects (§1a of
+`RUNPOD_IDENTITIES_AND_STORAGE.md`); no image build lane projects any HMAC key — they sign with
+cosign keyless. Full text: `SIGNING_POLICY.md` (including why "verify-only" is a policy fact for
+an HMAC key, and the recommended ES256 verifier-only design).
+
+### 13.2 Image evidence — the adopted severity/freshness policy
+
+`infra/k8s/model-serving/supply-chain-record.json` now declares the policy the images are held to:
+
+```json
+"evidencePolicy": {"maxScanAgeDaysForRelease": 14, "failOn": ["critical"],
+  "highRequiresDisposition": true, "requireSignature": true,
+  "requireProvenance": true, "requireSbom": true}
+```
+
+`scripts/ci/check-image-evidence-policy.mjs` (`pnpm audit:image-evidence`) enforces it:
+
+| Lane | Behaviour |
+|---|---|
+| default (`pnpm audit:image-evidence`) | structural problems fail (malformed record/evidence, a hollow `accepted` disposition, a disposition keyed to another image's digest, a template pinning a digest the record does not carry); release-class problems are reported as `HOLD`, exit 0 — the committed inference HOLD is deliberate and must stay visible, not red on every run |
+| release (`pnpm audit:image-evidence -- --release [--evidence FILE]`) | every release-class problem is P0 and fails: scan DB older than 14 days, any Critical, any High without a `fixed` (fixed image digest + finding ids) or `accepted` (existing authority + `decidedAt` + `evidenceRef` + finding ids) disposition keyed to THAT digest, missing signature/provenance/SBOM, an unresolved `securityReview.status: HOLD`, and evidence whose `imageDigest` differs from what the deployment templates pin |
+
+Dispositions live under `image.securityReview.dispositions[]` and are keyed by `imageDigest`:
+the training image (0 High) is evaluated on its own record and never inherits the inference HOLD,
+and an entry keyed to another digest is refused. Today the inference record carries two `open`
+entries (`cryptography`, `httplib2`; ids operator-private, counts unknown in-repo) and
+`findingsInventory` naming where the ids live — nothing is accepted or suppressed, so
+`--release` reports exactly `9 of 9 High finding(s) have no fixed/accepted disposition` for
+`sha256:d524b5ed…` plus `SECURITY-REVIEW-HOLD`, and `SCAN-COUNTS-UNKNOWN` for the runtime proxy
+(attested, but no recorded severity counts). `securityReview.resolutionPath` is the way out:
+bump the affected pins in `docker/Dockerfile.ali-inference`, rebuild through
+`model-serving-image-supply-chain.yml`, and pass the lane's emitted evidence to the release-target
+compiler.
+
+### 13.3 The image-evidence document (`aivo.image-evidence/1`)
+
+Each signed lane ends with `node scripts/ci/check-image-evidence-policy.mjs emit …` and uploads
+the result as artifact `image-evidence-<lane>` (`inference`, `training`, `runtime-proxy`). The
+document binds to the pushed digest: `sourceCommit` (40-hex), `baseImage.digest`, `platform`,
+`sbom` (digest, format, syft version, the exact cataloger exclusions the lane ran with — one
+`SYFT_CATALOGER_SELECTION` variable feeds both the syft command and the document),
+`scan` (grype version, `dbBuilt` read from the grype output — the emitter refuses to invent it —
+per-severity counts, ignored matches), `provenance.digest`, `signature` (cosign keyless identity
+and issuer, verified in-run before the step can execute), `builtAt`, `workflowRun` and the
+`runtimeVersions` measured INSIDE the image by the floor/contract step. The release-target
+compiler consumes this file (`--image-evidence FILE`) instead of digests copied by hand;
+`pnpm audit:image-evidence -- --release --evidence FILE` is the gate on it. A rebuilt image needs
+its serving quality and capacity re-measured — image signing and vulnerability acceptance are
+distinct from model qualification.
+

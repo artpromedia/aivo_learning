@@ -402,3 +402,42 @@ def test_import_promotion_does_not_apply_corpus_checks_to_trained_tracks():
         signed_at="2026-08-01T04:05:00Z",
     )
     assert not evaluate_promotion(receipt, "staging", KEYRING).allowed
+
+
+# ── C10: policy fields on the keyring (additive; legacy rings unchanged) ─
+
+
+def test_a_legacy_keyring_carries_no_policy_facts_and_still_signs():
+    assert KEYRING.verify_only_versions == frozenset()
+    assert KEYRING.retired_versions == frozenset()
+    assert KEYRING.signing_refusals() == []
+    assert KEYRING.signature_policy_issues(1, "2026-08-01T04:05:00Z") == []
+
+
+def test_a_verify_only_active_version_cannot_sign_but_verifies():
+    old = _signed()
+    frozen = SigningKeyring(
+        keys={1: "key-one", 2: "key-two"}, active_version=1, verify_only_versions=frozenset({1})
+    )
+    assert verify_receipt(old, frozen) == []
+    with pytest.raises(SigningUnavailable, match="active-version-verify-only:1"):
+        sign_receipt(_receipt(), "ml-platform", frozen, signed_at="2026-08-02T00:00:00Z")
+
+
+def test_a_signature_dated_after_the_versions_cutoff_is_reported():
+    ring = SigningKeyring(
+        keys={1: "key-one", 2: "key-two"},
+        active_version=2,
+        verify_only_versions=frozenset({1}),
+        not_after={1: "2026-08-01T12:00:00Z"},
+    )
+    assert verify_receipt(_signed(), ring) == []  # signed 04:05, before the cutoff
+    late = sign_receipt(_receipt(), "ml-platform", KEYRING, signed_at="2026-08-01T13:00:00Z")
+    assert verify_receipt(late, ring) == ["verify-only-key-signed-after-cutoff:1"]
+
+
+def test_an_active_key_missing_from_the_ring_is_a_signing_refusal():
+    ring = SigningKeyring(keys={1: "key-one"}, active_version=2)
+    assert ring.signing_refusals() == ["active-key-absent:2"]
+    with pytest.raises(SigningUnavailable, match="active-key-absent:2"):
+        sign_receipt(_receipt(), "ml-platform", ring, signed_at="2026-08-02T00:00:00Z")

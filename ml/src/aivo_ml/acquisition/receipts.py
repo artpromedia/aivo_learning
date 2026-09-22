@@ -11,6 +11,16 @@ Signing fails closed by default — an acquisition without a configured key
 refuses to complete unless the caller explicitly passes
 ``allow_unsigned=True`` (a dev/test posture recorded in the receipt).
 
+Signing policy (C10): ``sign_document`` signs ONLY with the keyring's
+``active_version`` and refuses when that version is verify-only / retired
+or its key is absent (``SigningKeyring.signing_refusals``);
+``verify_document_signature`` additionally reports a signature dated after
+a rotated-out version's cutoff. A keyring built by
+``aivo_ml.signing_policy.policy_keyring`` carries those facts; the legacy
+``keyring_from_env`` keyring carries none, so every existing caller keeps
+its behaviour. Remember that an HMAC verification key can also sign —
+"verify-only" is policy plus exposure scoping, not cryptography.
+
 Credential hygiene is structural, not best-effort:
   * source URLs are reduced to scheme+host at construction
     (:func:`redact_source_url`) — path, query, fragment and userinfo are
@@ -107,6 +117,9 @@ def sign_document(
             "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured; refusing to emit an "
             "unsigned acquisition document"
         )
+    refusals = ring.signing_refusals()
+    if refusals:
+        raise SigningRequired("signing refused by keyring policy: " + "; ".join(refusals))
     when = signed_at or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     digest = payload_digest(payload)
     key = ring.keys[ring.active_version]
@@ -139,6 +152,7 @@ def verify_document_signature(
     if key is None:
         issues.append(f"unknown-key-version:{version!r}")
         return issues
+    issues.extend(ring.signature_policy_issues(version, str(signature.get("signedAt") or "")))
     digest = payload_digest(payload)
     if digest != signature.get("payloadSha256"):
         issues.append("payload-digest-mismatch")

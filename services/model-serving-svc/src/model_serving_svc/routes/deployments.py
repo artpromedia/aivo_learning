@@ -258,8 +258,10 @@ def register_deployment(
                 status_code=422,
                 detail={
                     "error": "binding_rejected",
-                    "issues": ["receipt:required — registration without a signed "
-                               "training receipt is not accepted (ADR 0018)"],
+                    "issues": [
+                        "receipt:required — registration without a signed "
+                        "training receipt is not accepted (ADR 0018)"
+                    ],
                 },
             )
         try:
@@ -317,9 +319,7 @@ def register_deployment(
                     body,
                     document_raw,
                     receipt_digest,
-                    resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(
-                        session
-                    ),
+                    resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(session),
                     resolve_stock_qualification=stock_qualification.resolver_from_env(),
                 )
             else:
@@ -328,9 +328,7 @@ def register_deployment(
                     document_raw,
                     receipt.to_dict(),
                     receipt_digest,
-                    resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(
-                        session
-                    ),
+                    resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(session),
                     resolve_campaign=scorecard_authority.campaign_resolver(session),
                 )
         except (
@@ -340,12 +338,8 @@ def register_deployment(
             scorecard_authority.ScorecardAuthorityUnavailable,
         ) as exc:
             reason = {
-                scorecard_authority.ManifestRegistryUnavailable: (
-                    "manifest-registry-unavailable"
-                ),
-                scorecard_authority.CampaignRegistryUnavailable: (
-                    "campaign-registry-unavailable"
-                ),
+                scorecard_authority.ManifestRegistryUnavailable: ("manifest-registry-unavailable"),
+                scorecard_authority.CampaignRegistryUnavailable: ("campaign-registry-unavailable"),
                 scorecard_authority.StockQualificationRegistryUnavailable: (
                     "stock-qualification-registry-unavailable"
                 ),

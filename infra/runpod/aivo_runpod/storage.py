@@ -1,4 +1,4 @@
-"""Artifact object store + checkpoint persistence probe (CC-02 §4, CC-03).
+"""Artifact object store + checkpoint persistence probe (CC-02 §4, CC-03, C03).
 
 Extends the Prompt-03 storage abstractions (``cache_sync`` is the ONE
 serving-cache writer; this module is the TRAINING side and the
@@ -14,9 +14,28 @@ qualification probe):
     store (tests, offline rehearsal); :class:`S3ArtifactStore` — the real
     transport (lazy boto3), which raises :class:`ObjectStoreUnavailable`
     without the principal's credentials → BLOCKED_REAL_ENV, never a pass;
+  * C03 hardening of the S3 transport: ``exists``/``head`` treat ONLY a
+    genuine 404 / NoSuchKey / NotFound as absence — a 403 / AccessDenied
+    is :class:`StorageRefused`, a timeout or connection failure is
+    :class:`ObjectStoreUnavailable`, anything else raises (never
+    ``False``, so an error can never trigger an overwrite); ``put`` is
+    ATOMIC — a conditional ``IfNoneMatch="*"`` create where the endpoint
+    supports it, else a transactional catalog reservation
+    (``<key>.reservation.<uuid>.json``, lexicographically first by
+    creation time + uuid wins, the loser refuses ``write-conflict``) —
+    and every commit is re-read (``head_object``: Content-Length and the
+    recorded sha256 metadata must match). Nothing is ever deleted or
+    overwritten;
+  * :class:`StorageAccessClass` / :func:`store_for` — cache-sync,
+    training-write, inference-read and evidence-sign are SEPARATE access
+    classes bound to their principal; a mismatched principal is refused
+    before a client exists, a read class can never put, and the cache
+    synchronizer can only read released model classes;
   * the checkpoint persistence probe: a random NON-SECRET object written
-    to the intended checkpoint path, its sha256 recorded, re-verified after
-    a Pod restart (boot id must CHANGE), round-tripped through the store
+    to the intended checkpoint path, its sha256 + a small manifest
+    recorded, re-verified after a Pod restart (instance fingerprint must
+    CHANGE) and — ``recreate`` — on a DIFFERENT Pod (instance fingerprint
+    AND hashed Pod id must both change), round-tripped through the store
     into a clean directory, and a verifier self-test proving corrupted,
     truncated and wrong-digest objects are refused.
 
@@ -30,19 +49,23 @@ import json
 import os
 import shutil
 import sys
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, Protocol
 
 from aivo_runpod.cache_sync import ObjectStoreUnavailable
 from aivo_runpod.config import (
+    OBJECT_CLASS_IDS,
     PRINCIPALS,
     object_key_class,
     object_key_digest,
     principal_may,
     validate_object_key,
 )
+from aivo_runpod.storage_bindings import WEIGHTS_CACHE_OBJECT_CLASSES
 
 _ML_SRC = Path(__file__).resolve().parents[3] / "ml" / "src"
 if str(_ML_SRC) not in sys.path:
@@ -59,6 +82,7 @@ BOOT_ID_PATH = Path("/proc/sys/kernel/random/boot_id")
 #: always makes a new PID 1 (and a new container hostname).
 PID1_STAT_PATH = Path("/proc/1/stat")
 HOSTNAME_PATH = Path("/proc/sys/kernel/hostname")
+POD_ID_ENV = "RUNPOD_POD_ID"
 
 #: Credential env names per storage principal (values read at CALL time only).
 PRINCIPAL_CREDENTIAL_ENV: dict[str, tuple[str, str]] = {
@@ -72,6 +96,26 @@ PRINCIPAL_CREDENTIAL_ENV: dict[str, tuple[str, str]] = {
     ),
 }
 
+#: Provider answers that mean "the object is absent" — and nothing else does.
+_ABSENT_CODES: frozenset[str] = frozenset({"404", "NoSuchKey", "NotFound"})
+_REFUSED_CODES: frozenset[str] = frozenset(
+    {"403", "AccessDenied", "Forbidden", "InvalidAccessKeyId", "SignatureDoesNotMatch"}
+)
+_PRECONDITION_CODES: frozenset[str] = frozenset({"412", "PreconditionFailed"})
+_TRANSPORT_ERROR_NAMES: frozenset[str] = frozenset(
+    {
+        "EndpointConnectionError",
+        "ConnectTimeoutError",
+        "ReadTimeoutError",
+        "ConnectionClosedError",
+        "NoCredentialsError",
+        "PartialCredentialsError",
+        "ConnectionError",
+        "TimeoutError",
+        "timeout",
+    }
+)
+
 
 class StorageRefused(ValueError):
     """A write or read that the immutable layout / identity model forbids."""
@@ -81,7 +125,83 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def enforce_put(key: str, source: Path, principal: str) -> str:
+def _error_code(exc: BaseException) -> tuple[str | None, int | None]:
+    """(error code, HTTP status) from a botocore-shaped exception, else Nones."""
+    response = getattr(exc, "response", None)
+    if not isinstance(response, dict):
+        return None, None
+    code = (response.get("Error") or {}).get("Code")
+    status = (response.get("ResponseMetadata") or {}).get("HTTPStatusCode")
+    try:
+        status_int = int(status) if status is not None else None
+    except (TypeError, ValueError):
+        status_int = None
+    return (str(code) if code else None), status_int
+
+
+def _is_transport_error(exc: BaseException) -> bool:
+    return type(exc).__name__ in _TRANSPORT_ERROR_NAMES or isinstance(
+        exc, (TimeoutError, ConnectionError)
+    )
+
+
+# ── access classes ────────────────────────────────────────────────────
+
+
+class StorageAccessClass(StrEnum):
+    """Four SEPARATE ways the store is touched, each bound to one principal."""
+
+    CACHE_SYNC = "cache-sync"
+    TRAINING_WRITE = "training-write"
+    INFERENCE_READ = "inference-read"
+    EVIDENCE_SIGN = "evidence-sign"
+
+
+ACCESS_CLASS_PRINCIPAL: dict[str, str] = {
+    "cache-sync": "aivo-model-inference-ro",
+    "training-write": "aivo-model-training-rw",
+    "inference-read": "aivo-model-inference-ro",
+    "evidence-sign": "aivo-model-training-rw",
+}
+ACCESS_CLASS_MAY_WRITE: dict[str, bool] = {
+    "cache-sync": False,
+    "training-write": True,
+    "inference-read": False,
+    "evidence-sign": True,
+}
+#: Object classes each access class may touch at all.
+ACCESS_CLASS_OBJECT_CLASSES: dict[str, tuple[str, ...]] = {
+    "cache-sync": WEIGHTS_CACHE_OBJECT_CLASSES,
+    "training-write": tuple(OBJECT_CLASS_IDS),
+    "inference-read": (
+        "base-snapshots",
+        "adapters",
+        "pretrain-models",
+        "export-bundles",
+        "receipts",
+        "scorecards",
+        "rollback-targets",
+    ),
+    "evidence-sign": ("receipts", "scorecards", "rollback-targets"),
+}
+
+
+def enforce_access_class(access_class: str | None, key: str, access: str) -> None:
+    """Refuse a put through a read class, or any object class outside the
+    access class's remit. ``None`` = the legacy principal-only checks."""
+    if access_class is None:
+        return
+    if access_class not in ACCESS_CLASS_PRINCIPAL:
+        raise StorageRefused(f"unknown-access-class:{access_class}")
+    if access == "write" and not ACCESS_CLASS_MAY_WRITE[access_class]:
+        raise StorageRefused(f"access-class-read-only:{access_class}: it never writes the store")
+    cls = object_key_class(key)
+    class_id = cls.class_id if cls else "?"
+    if class_id not in ACCESS_CLASS_OBJECT_CLASSES[access_class]:
+        raise StorageRefused(f"access-class-object-class-refused:{access_class}:{class_id}")
+
+
+def enforce_put(key: str, source: Path, principal: str, access_class: str | None = None) -> str:
     """Every reason a put must be refused, before any byte moves. Returns
     the bare-hex sha256 of ``source``."""
     issues = validate_object_key(key)
@@ -92,6 +212,7 @@ def enforce_put(key: str, source: Path, principal: str) -> str:
     if not principal_may(principal, key, "write"):
         cls = object_key_class(key)
         raise StorageRefused(f"principal-may-not-write:{principal}:{cls.class_id if cls else '?'}")
+    enforce_access_class(access_class, key, "write")
     source = Path(source)
     if not source.is_file():
         raise StorageRefused(f"source-missing:{source.name}")
@@ -102,13 +223,14 @@ def enforce_put(key: str, source: Path, principal: str) -> str:
     return actual
 
 
-def enforce_get(key: str, principal: str) -> None:
+def enforce_get(key: str, principal: str, access_class: str | None = None) -> None:
     issues = validate_object_key(key)
     if issues:
         raise StorageRefused("; ".join(issues))
     if not principal_may(principal, key, "read"):
         cls = object_key_class(key)
         raise StorageRefused(f"principal-may-not-read:{principal}:{cls.class_id if cls else '?'}")
+    enforce_access_class(access_class, key, "read")
 
 
 def _verify_downloaded(key: str, dest: Path) -> str:
@@ -136,12 +258,13 @@ class LocalDirArtifactStore:
 
     root: Path
     principal: str = "aivo-model-training-rw"
+    access_class: str | None = None
 
     def _target(self, key: str) -> Path:
         return Path(self.root) / key
 
     def put(self, key: str, source: Path) -> dict[str, Any]:
-        digest = enforce_put(key, Path(source), self.principal)
+        digest = enforce_put(key, Path(source), self.principal, self.access_class)
         target = self._target(key)
         if target.exists():
             if sha256_file(target) == digest:
@@ -160,7 +283,7 @@ class LocalDirArtifactStore:
         }
 
     def get(self, key: str, dest: Path) -> dict[str, Any]:
-        enforce_get(key, self.principal)
+        enforce_get(key, self.principal, self.access_class)
         source = self._target(key)
         if not source.is_file():
             raise FileNotFoundError(f"object-missing:{key}")
@@ -179,11 +302,17 @@ class LocalDirArtifactStore:
 
 @dataclass
 class S3ArtifactStore:
-    """The approved object-store transport for ONE principal (lazy boto3)."""
+    """The approved object-store transport for ONE principal (lazy boto3).
+
+    ``conditional_writes`` says whether the endpoint honours
+    ``IfNoneMatch="*"`` on ``PutObject`` (AWS S3 does; the RunPod S3 API
+    does not — it then uses the catalog-reservation protocol)."""
 
     bucket: str
     endpoint_url: str | None = None
     principal: str = "aivo-model-training-rw"
+    conditional_writes: bool = False
+    access_class: str | None = None
 
     @staticmethod
     def _provider_error(exc: Exception, operation: str, key: str) -> Exception:
@@ -192,14 +321,7 @@ class S3ArtifactStore:
         unreachable endpoint is BLOCKED_REAL_ENV. Classified by exception
         name so boto3 stays a lazy import."""
         name = type(exc).__name__
-        if name in (
-            "EndpointConnectionError",
-            "ConnectTimeoutError",
-            "ReadTimeoutError",
-            "ConnectionClosedError",
-            "NoCredentialsError",
-            "PartialCredentialsError",
-        ):
+        if _is_transport_error(exc):
             return ObjectStoreUnavailable(f"object-store-unreachable:{name}:{operation}:{key}")
         return StorageRefused(f"provider-refused:{operation}:{key}:{name}")
 
@@ -238,43 +360,182 @@ class S3ArtifactStore:
             **extra,
         )
 
-    def exists(self, key: str) -> bool:
-        client = self._client()
-        try:
-            client.head_object(Bucket=self.bucket, Key=key)
-        except Exception:
-            return False
-        return True
+    # ── reads ────────────────────────────────────────────────────────
 
-    def put(self, key: str, source: Path) -> dict[str, Any]:
-        digest = enforce_put(key, Path(source), self.principal)
-        client = self._client()
-        if self.exists(key):
-            # Write-once: compare bytes, never overwrite.
-            probe = Path(source).with_name(Path(source).name + ".remote")
+    @staticmethod
+    def _classify_head_failure(exc: Exception, key: str) -> None:
+        """Return only for a GENUINE absence; raise for everything else.
+
+        404 / NoSuchKey / NotFound → absent. 401/403 / AccessDenied → refused
+        (a denied HEAD says nothing about the object). A timeout or
+        connection failure → unavailable. Any other exception → refused
+        with its name — never silently "absent"."""
+        code, status = _error_code(exc)
+        name = type(exc).__name__
+        if code in _ABSENT_CODES or status == 404:
+            return
+        if code in _REFUSED_CODES or status in (401, 403):
+            raise StorageRefused(f"provider-refused:head:{key}:{code or status}")
+        if _is_transport_error(exc):
+            raise ObjectStoreUnavailable(f"object-store-unreachable:{name}:head:{key}")
+        raise StorageRefused(f"provider-error:head:{key}:{name}:{code or status or 'unclassified'}")
+
+    def head(self, key: str, client: Any | None = None) -> dict[str, Any] | None:
+        """The committed object's size / etag / metadata, or None ONLY when
+        the provider says it does not exist."""
+        client = client or self._client()
+        try:
+            response = client.head_object(Bucket=self.bucket, Key=key)
+        except (StorageRefused, ObjectStoreUnavailable):
+            raise
+        except Exception as exc:
+            self._classify_head_failure(exc, key)
+            return None
+        response = response if isinstance(response, dict) else {}
+        return {
+            "contentLength": response.get("ContentLength"),
+            "etag": response.get("ETag"),
+            "metadata": dict(response.get("Metadata") or {}),
+        }
+
+    def exists(self, key: str) -> bool:
+        return self.head(key) is not None
+
+    def _remote_digest(self, client: Any, key: str, near: Path) -> str:
+        probe = Path(near).with_name(Path(near).name + ".remote")
+        try:
             client.download_file(self.bucket, key, str(probe))
-            same = sha256_file(probe) == digest
+            return sha256_file(probe)
+        except (StorageRefused, ObjectStoreUnavailable):
+            raise
+        except Exception as exc:
+            raise self._provider_error(exc, "compare", key) from exc
+        finally:
             probe.unlink(missing_ok=True)
-            if same:
-                return {"outcome": "already-present-identical", "key": key, "sha256": digest}
+
+    # ── writes ───────────────────────────────────────────────────────
+
+    def _put_conditional(self, client: Any, key: str, source: Path, digest: str) -> str:
+        """S3 conditional create: the provider refuses a second writer with
+        412; identical bytes are a no-op, different bytes a refusal."""
+        try:
+            with source.open("rb") as body:
+                client.put_object(
+                    Bucket=self.bucket,
+                    Key=key,
+                    Body=body,
+                    IfNoneMatch="*",
+                    Metadata={"sha256": digest},
+                )
+        except (StorageRefused, ObjectStoreUnavailable):
+            raise
+        except Exception as exc:
+            code, status = _error_code(exc)
+            if code in _PRECONDITION_CODES or status == 412:
+                if self._remote_digest(client, key, source) == digest:
+                    return "already-present-identical"
+                raise StorageRefused(
+                    f"write-once-violation:{key}: object exists with different bytes"
+                ) from exc
+            raise self._provider_error(exc, "put", key) from exc
+        return "stored"
+
+    def _put_with_reservation(self, client: Any, key: str, source: Path, digest: str) -> str:
+        """Transactional catalog reservation for endpoints without
+        conditional writes (RunPod S3 API): write a tiny reservation
+        object, re-list the reservations for this key, proceed only when
+        ours is lexicographically first by (creation time, uuid)."""
+        existing = self.head(key, client)  # raises on 403 / timeout — never "absent"
+        if existing is not None:
+            if self._remote_digest(client, key, source) == digest:
+                return "already-present-identical"
             raise StorageRefused(f"write-once-violation:{key}: object exists with different bytes")
+        token = uuid.uuid4().hex
+        reservation_key = f"{key}.reservation.{token}.json"
+        body = json.dumps(
+            {
+                "kind": "object-write-reservation/1",
+                "key": key,
+                "sha256": digest,
+                "principal": self.principal,
+                "token": token,
+                "createdAt": _now(),
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+        try:
+            client.put_object(
+                Bucket=self.bucket, Key=reservation_key, Body=body, ContentType="application/json"
+            )
+            listing = client.list_objects_v2(Bucket=self.bucket, Prefix=f"{key}.reservation.")
+        except (StorageRefused, ObjectStoreUnavailable):
+            raise
+        except Exception as exc:
+            raise self._provider_error(exc, "reserve", key) from exc
+        contenders = sorted(
+            (str(o.get("LastModified") or ""), str(o.get("Key") or ""))
+            for o in (listing or {}).get("Contents") or []
+            if isinstance(o, dict)
+        )
+        if not contenders or contenders[0][1] != reservation_key:
+            raise StorageRefused(
+                f"write-conflict:{key}: another writer holds the earlier reservation "
+                f"({len(contenders)} contenders); nothing was uploaded"
+            )
+        if self.head(key, client) is not None:
+            if self._remote_digest(client, key, source) == digest:
+                return "already-present-identical"
+            raise StorageRefused(f"write-conflict:{key}: an object appeared during reservation")
         try:
             client.upload_file(
                 str(source), self.bucket, key, ExtraArgs={"Metadata": {"sha256": digest}}
             )
         except (StorageRefused, ObjectStoreUnavailable):
             raise
-        except Exception as exc:  # boto3/botocore surface many types
+        except Exception as exc:
             raise self._provider_error(exc, "put", key) from exc
+        return "stored"
+
+    def put(self, key: str, source: Path) -> dict[str, Any]:
+        digest = enforce_put(key, Path(source), self.principal, self.access_class)
+        source = Path(source)
+        size = source.stat().st_size
+        client = self._client()
+        if self.conditional_writes:
+            outcome, protocol = (
+                self._put_conditional(client, key, source, digest),
+                "conditional-put",
+            )
+        else:
+            outcome, protocol = (
+                self._put_with_reservation(client, key, source, digest),
+                "catalog-reservation",
+            )
+        if outcome == "already-present-identical":
+            return {"outcome": outcome, "key": key, "sha256": digest, "writeProtocol": protocol}
+        # Verify the COMMITTED bytes: a HEAD that is refused or times out
+        # here is a failure of the put, not a success with a caveat.
+        committed = self.head(key, client)
+        if committed is None:
+            raise StorageRefused(f"committed-object-missing:{key}: upload returned but HEAD is 404")
+        issues: list[str] = []
+        if committed.get("contentLength") != size:
+            issues.append(f"content-length:{committed.get('contentLength')}!={size}")
+        if committed.get("metadata", {}).get("sha256") != digest:
+            issues.append("sha256-metadata-mismatch")
+        if issues:
+            raise StorageRefused(f"committed-object-mismatch:{key}:" + ";".join(issues))
         return {
             "outcome": "stored",
             "key": key,
             "sha256": digest,
-            "byteSize": Path(source).stat().st_size,
+            "byteSize": size,
+            "writeProtocol": protocol,
+            "committedVerified": True,
         }
 
     def get(self, key: str, dest: Path) -> dict[str, Any]:
-        enforce_get(key, self.principal)
+        enforce_get(key, self.principal, self.access_class)
         client = self._client()
         dest = Path(dest)
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -288,7 +549,41 @@ class S3ArtifactStore:
         return {"outcome": "fetched", "key": key, "sha256": digest, "byteSize": dest.stat().st_size}
 
     def identity(self) -> str:
-        return f"s3:{self.bucket}:{self.principal}"
+        suffix = f":{self.access_class}" if self.access_class else ""
+        return f"s3:{self.bucket}:{self.principal}{suffix}"
+
+
+def store_for(
+    access_class: str,
+    principal: str,
+    *,
+    bucket: str | None = None,
+    endpoint_url: str | None = None,
+    local_root: Path | None = None,
+    conditional_writes: bool = False,
+) -> LocalDirArtifactStore | S3ArtifactStore:
+    """A store bound to ONE access class. The principal must be the class's
+    own; anything else is refused before a client is even built."""
+    if access_class not in ACCESS_CLASS_PRINCIPAL:
+        raise StorageRefused(f"unknown-access-class:{access_class}")
+    expected = ACCESS_CLASS_PRINCIPAL[access_class]
+    if principal != expected:
+        raise StorageRefused(
+            f"access-class-principal-mismatch:{access_class}:{principal}!={expected}"
+        )
+    if local_root is not None:
+        return LocalDirArtifactStore(
+            Path(local_root), principal=principal, access_class=access_class
+        )
+    if not bucket:
+        raise StorageRefused(f"bucket-required:{access_class}")
+    return S3ArtifactStore(
+        bucket=bucket,
+        endpoint_url=endpoint_url,
+        principal=principal,
+        conditional_writes=conditional_writes,
+        access_class=access_class,
+    )
 
 
 # ── Checkpoint persistence probe ──────────────────────────────────────
@@ -337,7 +632,27 @@ def instance_fingerprint() -> str | None:
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
-def write_probe_object(directory: Path, size_bytes: int = DEFAULT_PROBE_BYTES) -> dict[str, Any]:
+def pod_identity_fingerprint(environ: dict[str, str] | None = None) -> str | None:
+    """sha256 of ``RUNPOD_POD_ID``: a DIFFERENT Pod is detectable across a
+    terminate-and-recreate, the raw id never lands in evidence."""
+    env = os.environ if environ is None else environ
+    raw = (env.get(POD_ID_ENV) or "").strip()
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest() if raw else None
+
+
+def probe_manifest(sha256: str, byte_size: int) -> dict[str, Any]:
+    """The tiny manifest written beside the probe; its digest is what a
+    later Pod re-verifies (checkpoint + manifest must both survive)."""
+    files = [{"path": PROBE_FILENAME, "sha256": sha256, "byteSize": byte_size}]
+    canonical = json.dumps(files, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return {"files": files, "manifestDigest": hashlib.sha256(canonical).hexdigest()}
+
+
+def write_probe_object(
+    directory: Path,
+    size_bytes: int = DEFAULT_PROBE_BYTES,
+    environ: dict[str, str] | None = None,
+) -> dict[str, Any]:
     """A random, NON-SECRET object at the intended checkpoint path.
 
     Written atomically (tmp + rename) so a half-written probe can never be
@@ -365,9 +680,11 @@ def write_probe_object(directory: Path, size_bytes: int = DEFAULT_PROBE_BYTES) -
         "object": PROBE_FILENAME,
         "sha256": digest.hexdigest(),
         "byteSize": size_bytes,
+        "manifest": probe_manifest(digest.hexdigest(), size_bytes),
         "writtenAt": _now(),
         "bootIdSha256": boot_id_fingerprint(),
         "instanceIdSha256": instance_fingerprint(),
+        "podIdSha256": pod_identity_fingerprint(environ),
         "secret": False,
         "note": "random os.urandom bytes; carries no data, no secret",
     }
@@ -397,6 +714,21 @@ def verify_probe_object(
         issues.append(f"size-mismatch:{size}!={expected_size} (truncated or grown)")
     if sha256_file(path) != expected:
         issues.append("sha256-mismatch: object corrupted or not the object written")
+    return issues
+
+
+def verify_probe_manifest(state: dict[str, Any]) -> list[str]:
+    """The manifest recorded at write time must still describe the object
+    and carry its own digest (a rewritten manifest is refused)."""
+    manifest = state.get("manifest")
+    if not isinstance(manifest, dict):
+        return ["manifest-missing: state predates the manifest (re-run --phase write)"]
+    expected = probe_manifest(str(state.get("sha256") or ""), int(state.get("byteSize") or 0))
+    issues: list[str] = []
+    if manifest.get("files") != expected["files"]:
+        issues.append("manifest-files-mismatch")
+    if manifest.get("manifestDigest") != expected["manifestDigest"]:
+        issues.append("manifest-digest-mismatch")
     return issues
 
 
@@ -440,6 +772,62 @@ def restart_verification(directory: Path) -> dict[str, Any]:
             "unchanged): restart the Pod/container with the approved method, then re-run "
             "--phase post-restart"
         )
+    else:
+        record["outcome"] = "PASS"
+    return record
+
+
+def recreate_verification(directory: Path, environ: dict[str, str] | None = None) -> dict[str, Any]:
+    """Phase ``recreate``: the checkpoint AND its manifest written on Pod A
+    are re-verified on a DIFFERENT Pod — the container instance fingerprint
+    AND the hashed Pod id must both have changed. A stop/start of the same
+    Pod (same id) is HOLD, never PASS."""
+    directory = Path(directory)
+    state_path = directory / PROBE_STATE_FILENAME
+    if not state_path.is_file():
+        return {
+            "kind": "checkpoint-persistence-recreate-verification",
+            "outcome": "FAIL",
+            "issues": ["probe-state-missing: run the write phase on the original Pod first"],
+        }
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    issues = verify_probe_object(
+        probe_object_path(directory, state), state["sha256"], state.get("byteSize")
+    )
+    issues += verify_probe_manifest(state)
+    inst_before, inst_after = state.get("instanceIdSha256"), instance_fingerprint()
+    instance_changed = bool(inst_before and inst_after and inst_before != inst_after)
+    pod_before, pod_after = state.get("podIdSha256"), pod_identity_fingerprint(environ)
+    pod_changed = bool(pod_before and pod_after and pod_before != pod_after)
+    record: dict[str, Any] = {
+        "kind": "checkpoint-persistence-recreate-verification",
+        "verifiedAt": _now(),
+        "sha256": state["sha256"],
+        "byteSize": state.get("byteSize"),
+        "manifestDigest": (state.get("manifest") or {}).get("manifestDigest"),
+        "issues": issues,
+        "instanceChanged": instance_changed,
+        "podChanged": pod_changed,
+        "podIdObservedOnBothSides": bool(pod_before and pod_after),
+    }
+    if issues:
+        record["outcome"] = "FAIL"
+    elif not (pod_before and pod_after):
+        record["outcome"] = "HOLD"
+        record["detail"] = (
+            "digest and manifest verified, but RUNPOD_POD_ID was not observed on both Pods; "
+            "run the write phase on Pod A and --phase recreate on Pod B with the Pod identity "
+            "present"
+        )
+    elif not pod_changed:
+        record["outcome"] = "HOLD"
+        record["detail"] = (
+            "digest and manifest verified on the SAME Pod id: a stop/start is not a "
+            "terminate-and-recreate; terminate Pod A, create Pod B on the same volume, re-run"
+        )
+    elif not instance_changed:
+        record["outcome"] = "HOLD"
+        record["detail"] = "Pod id changed but the container instance fingerprint did not"
     else:
         record["outcome"] = "PASS"
     return record
@@ -508,6 +896,10 @@ def tamper_self_test(work_dir: Path) -> dict[str, Any]:
         ),
         "malformedDigestRefused": bool(verify_probe_object(original, "latest", probe["byteSize"])),
         "intactAccepted": not verify_probe_object(original, probe["sha256"], probe["byteSize"]),
+        "manifestAccepted": not verify_probe_manifest(probe),
+        "rewrittenManifestRefused": bool(
+            verify_probe_manifest({**probe, "manifest": {**probe["manifest"], "files": []}})
+        ),
     }
     store = LocalDirArtifactStore(work_dir / "store")
     key = f"checkpoints/self-test/run-0/step-0/{probe['sha256']}/{PROBE_FILENAME}"
@@ -534,6 +926,11 @@ def tamper_self_test(work_dir: Path) -> dict[str, Any]:
         results["servingWriteRefused"] = False
     except StorageRefused:
         results["servingWriteRefused"] = True
+    try:
+        store_for("cache-sync", "aivo-model-training-rw", local_root=work_dir / "store")
+        results["accessClassPrincipalRefused"] = False
+    except StorageRefused:
+        results["accessClassPrincipalRefused"] = True
     return {
         "kind": "storage-verifier-self-test",
         "scope": "verifier-self-test (local; proves the refusals, not the Pod volume)",

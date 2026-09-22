@@ -4,17 +4,28 @@ The durable API over migration 0214: training sources, grants, dataset
 manifest versions (build → reports → human approval), the base-model
 registry, and the campaign state machine with its runner protocol.
 
-Auth model (CC-05 — workload identity, see workload_identity.py):
-  * scope `program.govern` — platform operations, proxied by
-    identity-svc/platform-admin which authenticates the human and forwards
-    their user id as `actorId`. Every human decision row records that id;
-    the two-person rules compare them. Legacy credential in `static`/`dual`
-    mode: `x-service-token` (INTERNAL_SERVICE_TOKEN).
+Auth model (CC-05 — workload identity, see workload_identity.py; C02 —
+human delegation, see human_delegation.py):
+  * scope `program.govern` — the WORKLOAD that carries a governance call
+    (the platform-admin BFF, or direct automation). It proves the service,
+    never the human. Every governance route ALSO resolves the requesting
+    human through `_human_actor(request, body, operation)`: a verified
+    delegation assertion (`x-aivo-human-delegation`, bound to subject,
+    operation, method, path, body digest and jti) whose `sub` is the row
+    actor and the two-person comparand; or an explicit trust-document
+    `automationOperations` grant (service acts as itself, never a
+    human-only decision); or — `static` auth mode with
+    MODEL_SERVING_HUMAN_DELEGATION_MODE=optional, local/test only — the
+    legacy body `actorId`, recorded as `user-unverified:`. Legacy credential
+    in `static`/`dual` mode: `x-service-token` (INTERNAL_SERVICE_TOKEN).
   * scope `campaign.run` — the training runner's NARROW identity: claim /
-    heartbeat / suspend / complete / fail and nothing else. A runner can
-    never approve, qualify, or promote — HUMAN_ONLY_TRANSITIONS is enforced
-    structurally (those edges only exist on the govern-scoped transition
-    route). Legacy credential: `x-runner-token` (AIVO_TRAINING_RUNNER_TOKEN).
+    heartbeat / suspend / complete / fail and nothing else. A standalone
+    (RunPod) worker instead presents the WORKER CREDENTIAL the claim issued
+    (`Authorization: AivoWorker …`, worker_credentials.py) — bound to ONE
+    campaign attempt. A runner can never approve, qualify, or promote —
+    HUMAN_ONLY_TRANSITIONS is enforced structurally (those edges only exist
+    on the govern-scoped transition route, which in turn refuses runner
+    edges). Legacy credential: `x-runner-token` (AIVO_TRAINING_RUNNER_TOKEN).
   * scope `read` — the GET routes (open in static/dual mode, mandatory in
     identity mode).
 
@@ -38,11 +49,17 @@ import os
 import uuid as uuid_mod
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
+from model_serving_svc import worker_credentials
 from model_serving_svc.db import get_session
+from model_serving_svc.human_delegation import (
+    HumanPrincipal,
+    http_human_actor,
+    transition_operation,
+)
 from model_serving_svc.model_program import (
     CAMPAIGN_RUNNER_STATES,
     HUMAN_ONLY_TRANSITIONS,
@@ -53,9 +70,9 @@ from model_serving_svc.model_program import (
     validate_report_submission,
     validate_source_registration,
 )
+from model_serving_svc.worker_credentials import RunnerPrincipal, require_runner_credential
 from model_serving_svc.workload_identity import (
     WorkloadPrincipal,
-    require_campaign_run,
     require_program_govern,
     require_read,
 )
@@ -87,6 +104,9 @@ def _session():
 
 
 def _actor(body: dict[str, Any]) -> str:
+    """Shape check of a body ``actorId`` (uuid). NOT an authorization: the
+    deciding human is resolved by :func:`_human_actor`. Kept for callers
+    that only need the uuid shape (source cards / dataset releases)."""
     actor = body.get("actorId")
     if not isinstance(actor, str):
         raise HTTPException(status_code=422, detail=_UUID_ERROR)
@@ -94,6 +114,15 @@ def _actor(body: dict[str, Any]) -> str:
         return str(uuid_mod.UUID(actor))
     except ValueError:
         raise HTTPException(status_code=422, detail=_UUID_ERROR) from None
+
+
+def _human_actor(request: Request, body: dict[str, Any], operation: str) -> HumanPrincipal:
+    """The requesting principal for ``operation`` (C02). ``.subject`` is the
+    uuid every governance row records and the two-person rules compare;
+    ``.actor_label()`` / ``.event_details()`` are the audit strings. The
+    delegation's ``sub`` wins over any body ``actorId`` (they must agree);
+    plain headers never authorize."""
+    return http_human_actor(request, body, operation)
 
 
 def _digest_of(payload: Any) -> str:
@@ -140,10 +169,12 @@ def _record_event(
 
 @router.post("/internal/model-program/sources")
 def register_source(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.source.register")
+    actor = human.subject
     issues = validate_source_registration(body)
     if issues:
         raise HTTPException(status_code=422, detail={"error": "source_rejected", "issues": issues})
@@ -210,13 +241,15 @@ def list_sources(
 
 @router.post("/internal/model-program/sources/{source_id}/grants")
 def record_grant(
+    request: Request,
     source_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """Record a dated human training-use grant. Automation never calls this
     — the proxying surface authenticates a human and forwards their id."""
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.source.grant")
+    actor = human.subject
     issues: list[str] = []
     scope = body.get("scope")
     if not isinstance(scope, dict) or not scope.get("uses"):
@@ -263,6 +296,7 @@ def record_grant(
 
 @router.post("/internal/model-program/sources/{source_id}/revoke")
 def revoke_source(
+    request: Request,
     source_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
@@ -270,7 +304,8 @@ def revoke_source(
     """Tombstone a source: revocation row (insert-only history), tombstone
     flag, and `contains_revoked_source` on every manifest that used it —
     the flag the promotion gate reads for NEW promotions."""
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.source.revoke")
+    actor = human.subject
     reason = body.get("reason")
     if not isinstance(reason, str) or not reason.strip():
         raise HTTPException(
@@ -333,10 +368,12 @@ def revoke_source(
 
 @router.post("/internal/model-program/manifests")
 def create_manifest_draft(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.manifest.create")
+    actor = human.subject
     issues = []
     name = body.get("datasetName")
     if not isinstance(name, str) or not name.strip():
@@ -384,6 +421,7 @@ def _grant_row(session: Any, source_id: str) -> Any:
 
 @router.post("/internal/model-program/manifests/{manifest_id}/build")
 def build_manifest(
+    request: Request,
     manifest_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
@@ -391,7 +429,7 @@ def build_manifest(
     """Freeze a manifest version: sources (each with a LIVE grant), shards,
     digest, stats. One shot — only a draft can build, and nothing after
     build can change the digest, the source set or the shard set."""
-    _actor(body)
+    _human_actor(request, body, "model_program.manifest.build")
     issues: list[str] = []
     digest = body.get("manifestDigest")
     if not isinstance(digest, str) or not digest.startswith("sha256:") or len(digest) != 71:
@@ -567,10 +605,12 @@ def build_manifest(
 
 @router.post("/internal/model-program/manifests/{manifest_id}/reports")
 def submit_report(
+    request: Request,
     manifest_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
+    _human_actor(request, body, "model_program.manifest.report")
     issues = validate_report_submission(body)
     if issues:
         raise HTTPException(status_code=422, detail={"error": "report_rejected", "issues": issues})
@@ -623,6 +663,7 @@ def submit_report(
 
 @router.post("/internal/model-program/manifests/{manifest_id}/decision")
 def decide_manifest(
+    request: Request,
     manifest_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
@@ -630,7 +671,8 @@ def decide_manifest(
     """The dated human approval. The approver signs WHAT THEY SAW: the
     manifest digest and every report digest, all of which must match the
     rows at decision time."""
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.manifest.decide")
+    actor = human.subject
     decision = body.get("decision")
     if decision not in ("approved", "rejected"):
         raise HTTPException(
@@ -827,12 +869,14 @@ def get_manifest(
 
 @router.post("/internal/model-program/base-models")
 def register_base_model_candidate(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """A CANDIDATE. Downloadable never implies approved — approval is a
     separate dated human decision over a recorded evaluation."""
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.base_model.register")
+    actor = human.subject
     issues: list[str] = []
     for field in ("modelRef", "displayName", "licenseIdentifier"):
         if not isinstance(body.get(field), str) or not str(body.get(field)).strip():
@@ -877,11 +921,12 @@ def register_base_model_candidate(
 
 @router.post("/internal/model-program/base-models/{base_model_id}/evaluation")
 def record_base_model_evaluation(
+    request: Request,
     base_model_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    _actor(body)
+    _human_actor(request, body, "model_program.base_model.evaluate")
     issues: list[str] = []
     report = body.get("evaluationReport")
     if not isinstance(report, dict) or not report:
@@ -932,11 +977,13 @@ def record_base_model_evaluation(
 
 @router.post("/internal/model-program/base-models/{base_model_id}/decision")
 def decide_base_model(
+    request: Request,
     base_model_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.base_model.decide")
+    actor = human.subject
     decision = body.get("decision")
     if decision not in ("approved", "rejected"):
         raise HTTPException(
@@ -1022,10 +1069,12 @@ def list_base_models(
 
 @router.post("/internal/model-program/campaigns")
 def create_campaign(
+    request: Request,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    actor = _actor(body)
+    human = _human_actor(request, body, "model_program.campaign.create")
+    actor = human.subject
     issues = validate_campaign_draft(body)
     if issues:
         raise HTTPException(
@@ -1114,7 +1163,14 @@ def create_campaign(
                 ),
                 {"cid": campaign_id, "mid": entry["manifestId"], "role": entry["role"]},
             )
-        _record_event(session, campaign_id, None, "draft", f"user:{actor}")
+        _record_event(
+            session,
+            campaign_id,
+            None,
+            "draft",
+            human.actor_label(),
+            details=human.event_details({"configDigest": body["configDigest"]}),
+        )
         session.commit()
         return {"created": True, "campaignId": campaign_id, "status": "draft"}
     except IntegrityError as exc:
@@ -1142,6 +1198,7 @@ _DEMOTIONS = {("canary", "staging"), ("production", "canary")}
 
 @router.post("/internal/model-program/campaigns/{campaign_id}/transition")
 def transition_campaign(
+    request: Request,
     campaign_id: str,
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_program_govern),
@@ -1152,14 +1209,29 @@ def transition_campaign(
     ``draft -> approved`` (the approver is not the author) and, since F20
     (CC-10 review), ``evaluating -> qualified`` (the qualifier is neither the
     author nor the approver — qualification is a second, independent human
-    decision on the artifact, not a re-sign by the same pair)."""
-    actor = _actor(body)
+    decision on the artifact, not a re-sign by the same pair).
+
+    C02: the target state names the governance OPERATION
+    (``model_program.campaign.transition.<toStatus>``) the delegation must
+    have been minted for; runner edges have no operation and are refused
+    here, and an automation principal can never take a HUMAN_ONLY edge."""
     to_status = body.get("toStatus")
     if to_status not in TRAINING_CAMPAIGN_STATES:
         raise HTTPException(
             status_code=422,
             detail={"error": "transition_rejected", "issues": [f"toStatus:unknown:{to_status}"]},
         )
+    operation = transition_operation(to_status)
+    if operation is None:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "transition_rejected",
+                "issues": [f"toStatus:runner-protocol-only:{to_status}"],
+            },
+        )
+    human = _human_actor(request, body, operation)
+    actor = human.subject
     session = _session()
     try:
         campaign = (
@@ -1178,6 +1250,16 @@ def transition_campaign(
         if campaign is None:
             raise HTTPException(status_code=404, detail="unknown campaign")
         from_status, created_by = campaign["status"], str(campaign["created_by"])
+        if human.kind == "automation" and (from_status, to_status) in HUMAN_ONLY_TRANSITIONS:
+            session.rollback()
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "error": "forbidden",
+                    "reason": "automation-cannot-take-human-only-transition",
+                    "message": f"{from_status}->{to_status} is a human decision",
+                },
+            )
         issues: list[str] = []
         if not is_transition_allowed(from_status, to_status):
             issues.append(f"transition-not-allowed:{from_status}->{to_status}")
@@ -1291,8 +1373,13 @@ def transition_campaign(
             campaign_id,
             from_status,
             to_status,
-            f"user:{actor}",
+            human.actor_label(),
             body.get("reason"),
+            details=human.event_details(
+                {"scorecardDigest": _digest_of(body["scorecard"])}
+                if from_status == "evaluating" and to_status == "qualified"
+                else None
+            ),
         )
         session.commit()
         return {"transitioned": True, "campaignId": campaign_id, "status": to_status}
@@ -1330,61 +1417,140 @@ def _campaign_document(session: Any, campaign_id: str) -> dict[str, Any]:
     return doc
 
 
+_CLAIM_NEXT = text(
+    """UPDATE training_campaigns
+       SET status = 'running', claimed_by = :runner,
+           lease_expires_at = now() + make_interval(secs => :lease),
+           attempt = attempt + 1, updated_at = now()
+       WHERE id = (
+         SELECT id FROM training_campaigns
+         WHERE (status = 'queued'
+                OR (status = 'checkpointed'
+                    AND (lease_expires_at IS NULL OR lease_expires_at < now()))
+                OR (status = 'running' AND lease_expires_at < now()))
+           AND attempt < max_attempts
+         ORDER BY priority DESC, created_at ASC
+         FOR UPDATE SKIP LOCKED LIMIT 1)
+       RETURNING id, status, attempt"""
+)
+
+#: C02 targeted re-claim (worker credential): ONLY the bound campaign, at the
+#: bound attempt — claimable states, or still held by the SAME runner (a Pod
+#: restart inside its lease). Bumps the attempt like any claim.
+_CLAIM_BOUND = text(
+    """UPDATE training_campaigns
+       SET status = 'running', claimed_by = :runner,
+           lease_expires_at = now() + make_interval(secs => :lease),
+           attempt = attempt + 1, updated_at = now()
+       WHERE id = :cid AND attempt = :attempt AND attempt < max_attempts
+         AND (status = 'queued'
+              OR (status = 'checkpointed'
+                  AND (lease_expires_at IS NULL OR lease_expires_at < now()))
+              OR (status = 'running' AND (lease_expires_at < now() OR claimed_by = :runner)))
+       RETURNING id, status, attempt"""
+)
+
+
+def _worker_credential_for(campaign_id: str, attempt: int, runner_id: str) -> dict[str, Any]:
+    """The `workerCredential` fields of a claim / heartbeat response: the
+    credential document, or ``null`` with the reason when the control plane
+    holds no key (Kubernetes callers keep their projected token)."""
+    document, reason = worker_credentials.issue(
+        campaign_id=campaign_id,
+        attempt=attempt,
+        runner_id=runner_id,
+        lease_seconds=_lease_seconds(),
+    )
+    out: dict[str, Any] = {"workerCredential": document}
+    if reason is not None:
+        out["workerCredentialReason"] = reason
+    return out
+
+
 @router.post("/internal/model-program/campaigns/claim")
 def claim_campaign(
     body: dict = Body(default_factory=dict),
-    principal: WorkloadPrincipal = Depends(require_campaign_run),
+    principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
     """SKIP LOCKED claim of the next runnable campaign: queued, a
     checkpointed suspension, or a running campaign whose lease expired
-    (stale-worker recovery). The claim bumps `attempt`."""
-    runner_id = body.get("runnerId")
-    if not isinstance(runner_id, str) or not runner_id.strip():
+    (stale-worker recovery). The claim bumps `attempt` and (C02) issues a
+    worker credential bound to that attempt. Presented WITH a worker
+    credential the claim is a TARGETED re-claim of the bound campaign
+    (restart / resume) and reissues."""
+    runner_id = worker_credentials.require_runner_id(body, principal)
+    if not runner_id.strip():
         raise HTTPException(status_code=422, detail="runnerId required")
     session = _session()
     try:
-        row = session.execute(
-            text(
-                """UPDATE training_campaigns
-                   SET status = 'running', claimed_by = :runner,
-                       lease_expires_at = now() + make_interval(secs => :lease),
-                       attempt = attempt + 1, updated_at = now()
-                   WHERE id = (
-                     SELECT id FROM training_campaigns
-                     WHERE (status = 'queued'
-                            OR (status = 'checkpointed'
-                                AND (lease_expires_at IS NULL OR lease_expires_at < now()))
-                            OR (status = 'running' AND lease_expires_at < now()))
-                       AND attempt < max_attempts
-                     ORDER BY priority DESC, created_at ASC
-                     FOR UPDATE SKIP LOCKED LIMIT 1)
-                   RETURNING id, status"""
-            ),
-            {"runner": runner_id, "lease": _lease_seconds()},
-        ).first()
+        if principal.credential is not None:
+            row = session.execute(
+                _CLAIM_BOUND,
+                {
+                    "runner": runner_id,
+                    "lease": _lease_seconds(),
+                    "cid": principal.credential.campaign_id,
+                    "attempt": principal.credential.attempt,
+                },
+            ).first()
+        else:
+            row = session.execute(
+                _CLAIM_NEXT, {"runner": runner_id, "lease": _lease_seconds()}
+            ).first()
         if row is None:
             session.rollback()
+            if principal.credential is not None:
+                # The bound campaign is not claimable at this attempt: another
+                # runner took it, it finished, or the credential is stale.
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "error": "not_claimable",
+                        "issues": [
+                            f"bound-campaign-not-claimable:{principal.credential.campaign_id}"
+                            f"@attempt:{principal.credential.attempt}"
+                        ],
+                    },
+                )
             return {"claimed": False}
-        campaign_id = str(row[0])
-        _record_event(session, campaign_id, None, "running", f"runner:{runner_id}", "claimed")
+        campaign_id, attempt = str(row[0]), int(row[2])
+        _record_event(
+            session,
+            campaign_id,
+            None,
+            "running",
+            f"runner:{runner_id}",
+            "claimed",
+            details=principal.event_details({"attempt": attempt}),
+        )
         doc = _campaign_document(session, campaign_id)
         session.commit()
-        return {"claimed": True, "campaign": doc}
+        return {
+            "claimed": True,
+            "campaign": doc,
+            **_worker_credential_for(campaign_id, attempt, runner_id),
+        }
     finally:
         session.close()
 
 
-def _held_campaign(session: Any, campaign_id: str, runner_id: str) -> Any:
+def _held_campaign(
+    session: Any, campaign_id: str, runner_id: str, principal: RunnerPrincipal | None = None
+) -> Any:
     row = session.execute(
         text(
             """SELECT status, claimed_by, family_member, model_version, track,
-                      config_digest
+                      config_digest, attempt
                FROM training_campaigns WHERE id = :cid FOR UPDATE"""
         ),
         {"cid": campaign_id},
     ).first()
     if row is None:
         raise HTTPException(status_code=404, detail="unknown campaign")
+    if principal is not None:
+        # A worker credential speaks for ONE attempt; checked before the
+        # lease so a stale credential never learns the current holder.
+        worker_credentials.require_attempt(principal, row[6])
     if row[0] not in CAMPAIGN_RUNNER_STATES:
         raise HTTPException(
             status_code=409,
@@ -1402,12 +1568,14 @@ def _held_campaign(session: Any, campaign_id: str, runner_id: str) -> Any:
 def heartbeat(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    principal: WorkloadPrincipal = Depends(require_campaign_run),
+    principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
-    runner_id = str(body.get("runnerId") or "")
+    """Extend the lease; (C02) a worker credential is ROTATED on every
+    heartbeat — fresh jti / exp, the previous one valid until its own exp."""
+    runner_id = worker_credentials.require_runner_id(body, principal)
     session = _session()
     try:
-        _held_campaign(session, campaign_id, runner_id)
+        held = _held_campaign(session, campaign_id, runner_id, principal)
         session.execute(
             text(
                 """UPDATE training_campaigns
@@ -1418,7 +1586,10 @@ def heartbeat(
             {"cid": campaign_id, "lease": _lease_seconds()},
         )
         session.commit()
-        return {"extended": True}
+        out: dict[str, Any] = {"extended": True}
+        if principal.credential is not None:
+            out.update(_worker_credential_for(campaign_id, int(held[6]), runner_id))
+        return out
     finally:
         session.close()
 
@@ -1427,17 +1598,17 @@ def heartbeat(
 def suspend_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    principal: WorkloadPrincipal = Depends(require_campaign_run),
+    principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
     """Clean preemption: record the checkpoint, release the lease, leave
     the campaign claimable (checkpointed) for a resume."""
-    runner_id = str(body.get("runnerId") or "")
+    runner_id = worker_credentials.require_runner_id(body, principal)
     checkpoint = body.get("checkpoint")
     if not isinstance(checkpoint, dict) or not checkpoint:
         raise HTTPException(status_code=422, detail="checkpoint required")
     session = _session()
     try:
-        _held_campaign(session, campaign_id, runner_id)
+        _held_campaign(session, campaign_id, runner_id, principal)
         session.execute(
             text(
                 """UPDATE training_campaigns
@@ -1448,7 +1619,13 @@ def suspend_campaign(
             {"cid": campaign_id, "ckpt": json.dumps(checkpoint)},
         )
         _record_event(
-            session, campaign_id, "running", "checkpointed", f"runner:{runner_id}", "suspended"
+            session,
+            campaign_id,
+            "running",
+            "checkpointed",
+            f"runner:{runner_id}",
+            "suspended",
+            details=principal.event_details(),
         )
         session.commit()
         return {"suspended": True}
@@ -1460,7 +1637,7 @@ def suspend_campaign(
 def complete_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    principal: WorkloadPrincipal = Depends(require_campaign_run),
+    principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
     """Completion is proved, not asserted: the runner submits the SIGNED
     training receipt and this service verifies it — signature, completed
@@ -1470,7 +1647,7 @@ def complete_campaign(
     signing key, or with the wrong corpus, cannot complete a campaign."""
     from aivo_ml.receipts import TrainingReceipt, keyring_from_env, verify_receipt
 
-    runner_id = str(body.get("runnerId") or "")
+    runner_id = worker_credentials.require_runner_id(body, principal)
     receipt_raw = body.get("receipt")
     artifact_digest = body.get("artifactDigest")
     if not isinstance(receipt_raw, dict):
@@ -1479,7 +1656,7 @@ def complete_campaign(
         raise HTTPException(status_code=422, detail="artifactDigest required")
     session = _session()
     try:
-        campaign = _held_campaign(session, campaign_id, runner_id)
+        campaign = _held_campaign(session, campaign_id, runner_id, principal)
         try:
             receipt = TrainingReceipt.from_dict(receipt_raw)
         except (TypeError, ValueError) as exc:
@@ -1539,9 +1716,13 @@ def complete_campaign(
             campaign[0],
             "completed",
             f"runner:{runner_id}",
-            details={"artifactDigest": artifact_digest, "receiptDigest": receipt_digest},
+            details=principal.event_details(
+                {"artifactDigest": artifact_digest, "receiptDigest": receipt_digest}
+            ),
         )
         session.commit()
+        # The worker credential dies with the attempt (single use from here on).
+        worker_credentials.consume(principal)
         return {"completed": True, "campaignId": campaign_id, "receiptDigest": receipt_digest}
     finally:
         session.close()
@@ -1551,15 +1732,15 @@ def complete_campaign(
 def fail_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    principal: WorkloadPrincipal = Depends(require_campaign_run),
+    principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
-    runner_id = str(body.get("runnerId") or "")
+    runner_id = worker_credentials.require_runner_id(body, principal)
     reason = body.get("reason")
     if not isinstance(reason, str) or not reason.strip():
         raise HTTPException(status_code=422, detail="reason required")
     session = _session()
     try:
-        campaign = _held_campaign(session, campaign_id, runner_id)
+        campaign = _held_campaign(session, campaign_id, runner_id, principal)
         session.execute(
             text(
                 """UPDATE training_campaigns
@@ -1569,8 +1750,17 @@ def fail_campaign(
             ),
             {"cid": campaign_id, "reason": reason},
         )
-        _record_event(session, campaign_id, campaign[0], "failed", f"runner:{runner_id}", reason)
+        _record_event(
+            session,
+            campaign_id,
+            campaign[0],
+            "failed",
+            f"runner:{runner_id}",
+            reason,
+            details=principal.event_details(),
+        )
         session.commit()
+        worker_credentials.consume(principal)
         return {"failed": True, "campaignId": campaign_id}
     finally:
         session.close()

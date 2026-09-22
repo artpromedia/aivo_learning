@@ -33,5 +33,17 @@
     "AIVO_RUNTIME_EGRESS_DISABLED": "1",
     "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0"
   },
+  "storageBindings": [
+    {
+      "purpose": "weights-cache",
+      "kind": "runpod-network-volume",
+      "resourceId": null,
+      "dataCenterId": "US-KS-2",
+      "capacityGb": 200,
+      "mountPath": "/models",
+      "accessMode": "ro",
+      "principal": "aivo-model-inference-ro"
+    }
+  ],
   "idempotencyKey": "aivo-ali-inference-a-v2"
 }

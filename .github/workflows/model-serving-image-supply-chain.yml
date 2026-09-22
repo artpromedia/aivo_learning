@@ -17,6 +17,17 @@
 # Supply-chain posture of the lane itself mirrors the training lane in
 # model-intake-gpu-qualification.yml: every `uses:` pinned to a full commit
 # SHA, syft/grype from sha256-verified release tarballs, no `curl … | sh`.
+#
+# Signing (C10): this lane signs with cosign KEYLESS (Fulcio/Rekor, GitHub
+# OIDC) — no HMAC receipt key is used or projected here on purpose (the
+# serving receipt keyring belongs to the serving replicas only; see
+# ml/approvals/signing-policy.json exposure). The lane ends by emitting the
+# standard image-evidence document (aivo.image-evidence/1, artifact
+# image-evidence-inference) that binds scan scope, source SHA, base digest
+# and measured runtime versions to the pushed digest — the release-target
+# compiler consumes it instead of digests copied by hand, and
+# scripts/ci/check-image-evidence-policy.mjs --release refuses it while the
+# recorded High findings stay undispositioned.
 name: model-serving-image-supply-chain
 
 on:
@@ -111,6 +122,10 @@ jobs:
     env:
       BASE_DIGEST: ${{ needs.supply-chain-preflight.outputs.base-digest }}
       BASE_TAG: ${{ inputs.base_tag }}
+      # ONE definition of the scan scope: used by the syft command below and
+      # bound into the image-evidence document (C10) so the record can never
+      # claim a broader scan than the one that ran.
+      SYFT_CATALOGER_SELECTION: "-binary,-dotnet-deps-binary-cataloger,-graalvm-native-image-cataloger,-model"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -295,7 +310,7 @@ jobs:
           # Every DB/metadata cataloger grype matches on (dpkg, python, …) stays.
           /usr/bin/time -v -o "$RUNNER_TEMP/inference-sbom.resources.txt" \
             syft --config "$RUNNER_TEMP/inference-syft.yaml" "registry:${IMAGE_REF}" --platform linux/amd64 \
-              --select-catalogers "-binary,-dotnet-deps-binary-cataloger,-graalvm-native-image-cataloger,-model" \
+              --select-catalogers "${SYFT_CATALOGER_SELECTION}" \
               -o "cyclonedx-json=$RUNNER_TEMP/inference-sbom.cdx.json" \
             2>&1 | tee "$RUNNER_TEMP/inference-sbom.log" || status=$?
           if [[ -f "$RUNNER_TEMP/inference-sbom.resources.txt" ]]; then
@@ -431,6 +446,57 @@ jobs:
             echo ""
             echo "Record these digests into supply-chain-record.json (image.*) and the deployment templates' imageDigest; then \`deploy.py verify --all --write-digests\`."
           } >> "$GITHUB_STEP_SUMMARY"
+      # C10: the standard image-evidence document (aivo.image-evidence/1) —
+      # what the release-target compiler consumes (--image-evidence FILE)
+      # instead of digests copied by hand. It binds scan scope (the cataloger
+      # exclusions above, SBOM format, platform), the source SHA, the base
+      # digest, the runtime versions measured INSIDE the image and the
+      # SBOM/scan/provenance file hashes to THIS digest; the emitter refuses to
+      # invent anything it cannot read (no grype DB build time → no document).
+      # scripts/ci/check-image-evidence-policy.mjs validates the shape and, in
+      # the default lane, reports (never fails on) a digest the templates do
+      # not pin yet; `--release` is the compiler's fail-closed gate.
+      - name: Image evidence document (aivo.image-evidence/1 for the release-target compiler)
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          LANE: inference
+          IMAGE_REPOSITORY: ${{ env.INFERENCE_IMAGE }}
+          BASE_IMAGE: ${{ env.BASE_REPOSITORY }}
+          BASE_TAG_ARG: ${{ env.BASE_TAG }}
+          DOCKERFILE: docker/Dockerfile.ali-inference
+          SBOM_FILE: ${{ runner.temp }}/inference-sbom.cdx.json
+          SCAN_FILE: ${{ runner.temp }}/inference-scan.json
+          FLOOR_FILE: ${{ runner.temp }}/runtime-floor.json
+        run: |
+          set -euo pipefail
+          node scripts/ci/check-image-evidence-policy.mjs emit \
+            --lane "${LANE}" --image "${IMAGE_REPOSITORY}" --image-digest "${IMAGE_DIGEST}" \
+            --source-commit "${GITHUB_SHA}" \
+            --base-image "${BASE_IMAGE}" --base-tag "${BASE_TAG_ARG}" --base-digest "${BASE_DIGEST}" \
+            --platform linux/amd64 --dockerfile "${DOCKERFILE}" \
+            --sbom "${SBOM_FILE}" --syft-version "${SYFT_VERSION}" --cataloger-selection "${SYFT_CATALOGER_SELECTION}" \
+            --scan "${SCAN_FILE}" --grype-version "${GRYPE_VERSION}" \
+            --provenance "$RUNNER_TEMP/provenance.json" --floor "${FLOOR_FILE}" \
+            --signature-identity "https://github.com/${GITHUB_REPOSITORY}/" \
+            --oidc-issuer https://token.actions.githubusercontent.com \
+            --workflow-run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}" \
+            --out "$RUNNER_TEMP/image-evidence.json" > /dev/null
+          node scripts/ci/check-image-evidence-policy.mjs --evidence "$RUNNER_TEMP/image-evidence.json"
+          {
+            echo "## Image evidence (aivo.image-evidence/1) — artifact image-evidence-${LANE}"
+            echo ""
+            echo "Feed this artifact to the release-target compiler (\`--image-evidence image-evidence.json\`); the"
+            echo "release gate is \`pnpm audit:image-evidence -- --release --evidence image-evidence.json\`."
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/image-evidence.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: image-evidence-inference
+          path: ${{ runner.temp }}/image-evidence.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: inference-image-supply-chain

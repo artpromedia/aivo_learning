@@ -64,7 +64,10 @@ if TYPE_CHECKING:  # runtime import is lazy: adapter_run imports this module
         TokenizerLike,
         TrainingSignals,
     )
+    from aivo_ml.training.campaign_request import ImmutableCampaignRequest
+    from aivo_ml.training.materialize import MaterializedInputs
     from aivo_ml.training.preflight import PreflightReport
+    from aivo_ml.training.recipe import TrainingRecipe
     from aivo_ml.training.stop_conditions import ExternalSignals
 
 #: The approved SHARED adapter tasks. Adding one is a reviewed change.
@@ -180,6 +183,27 @@ class GovernedRunInputs:
     #: means no admission evidence: a real run is refused.
     registry_record: Mapping[str, Any] | None = None
     snapshot_document: Mapping[str, Any] | None = None
+    #: C05: the SEALED materialization the examples above came from. A real
+    #: run refuses ``None`` (``inputs-not-materialized``), re-verifies the
+    #: seal before anything is loaded and again before dataset construction,
+    #: and trains on the materialization's examples — never on a list a
+    #: caller handed in beside it.
+    materialization: MaterializedInputs | None = None
+    #: C06: the immutable campaign request the release authority is signed
+    #: over; a real run refuses ``None`` and any drift from plan / config /
+    #: materialization / recipe (``campaign-request-drift:<field>``).
+    campaign_request: ImmutableCampaignRequest | None = None
+    #: C06: the closed recipe and its signed compatibility receipt (the
+    #: FP8 recipe starts ``unverified`` and refuses until probed).
+    recipe: TrainingRecipe | None = None
+    compatibility_receipt: Mapping[str, Any] | None = None
+    #: ``--stage matrix``: the bounded run's signed completed receipt and the
+    #: authorized hyperparameter grid; a matrix plan without them is refused.
+    bounded_receipt: Mapping[str, Any] | None = None
+    matrix_grid: Mapping[str, Sequence[Any]] | None = None
+    #: How the examples were admitted (``materialized`` or, for a dry run
+    #: fed from a fixture JSONL, ``fixture-dry-run-only``).
+    inputs_admission: str = "materialized"
 
 
 def _now() -> str:
@@ -317,6 +341,9 @@ class QLoRAConfig:
     sequence_length: int = 2048
     precision: str = "bf16"
     quantization: str = "nf4"
+    #: C06: the SFT config's ``training.gradientCheckpointing`` — threaded
+    #: through to the recipe check and the loader instead of being dropped.
+    gradient_checkpointing: bool = True
     output_dir: str = "artifacts/adapters"
 
     def to_dict(self) -> dict[str, Any]:
@@ -339,7 +366,16 @@ class QLoRAConfig:
             "sequenceLength": self.sequence_length,
             "precision": self.precision,
             "quantization": self.quantization,
+            "gradientCheckpointing": self.gradient_checkpointing,
             "outputDir": self.output_dir,
+        }
+
+    def training_options(self) -> dict[str, Any]:
+        """The ``training`` options a recipe must agree with."""
+        return {
+            "precision": self.precision,
+            "quantization": self.quantization,
+            "gradientCheckpointing": self.gradient_checkpointing,
         }
 
     def pinned_dict(self) -> dict[str, Any]:
@@ -510,11 +546,12 @@ def run_qlora(
     if dry_run:
         modules = verify_target_modules(config.architecture_family)
         preflight_issues = _preflight_issues(run_inputs)
+        scope_issues = _scope_issues(config, run_inputs, keyring)
         return _receipt(
             config,
             "dry_run",
             started_at,
-            issues + modules["issues"] + preflight_issues,
+            issues + modules["issues"] + preflight_issues + scope_issues,
             metrics={"targetModuleCandidates": modules["targetModules"]},
             keyring=keyring,
             allow_unsigned=allow_unsigned,
@@ -528,6 +565,16 @@ def run_qlora(
         )
     issues.extend(config.release_blockers())
     issues.extend(_preflight_issues(run_inputs))
+    # C05/C06: the sealed inputs, the closed recipe with its compatibility
+    # receipt, the immutable campaign request and (matrix) the bounded
+    # lineage — refused HERE, before the dependency and CUDA gates, so a
+    # direct call cannot skip them any more than the CLI can.
+    issues.extend(_scope_issues(config, run_inputs, keyring))
+    if run_inputs is not None and run_inputs.inputs_admission != "materialized":
+        issues.append(
+            f"inputs-admission-refused:{run_inputs.inputs_admission}: only materialized "
+            "release inputs may train; a fixture JSONL is dry-run only"
+        )
     if issues:
         return _receipt(
             config,

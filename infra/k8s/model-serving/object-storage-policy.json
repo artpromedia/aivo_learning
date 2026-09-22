@@ -1,6 +1,53 @@
 {
-  "$comment": "Declared requirements for the AUTHORITATIVE model-artifact store (Prompt 03 WS4; CC-03 v2). RunPod network storage is a cache / active workspace only; these properties belong to the object store outside RunPod. Values marked null are provisioned by the infra owner — a null does NOT mean the property is optional, it means it is not yet provisioned (BLOCKED_REAL_ENV). The `principals` and `objectKeyLayout` blocks are VERIFIED against infra/runpod/aivo_runpod/config.py (validate_object_storage_policy) by ml/tests/test_runpod_qualification.py: a drift between this document and the enforced identity model fails CI.",
-  "policyVersion": 2,
+  "$comment": "Declared requirements for the AUTHORITATIVE model-artifact store (Prompt 03 WS4; CC-03 v2; C03 v3 adds storageBindings + accessClasses + atomicWrites). RunPod network storage is a cache / active workspace only; these properties belong to the object store outside RunPod. Values marked null are provisioned by the infra owner — a null does NOT mean the property is optional, it means it is not yet provisioned (BLOCKED_REAL_ENV). The `principals` and `objectKeyLayout` blocks are VERIFIED against infra/runpod/aivo_runpod/config.py (validate_object_storage_policy) by ml/tests/test_runpod_qualification.py; `storageBindings`, `accessClasses` and `atomicWrites` are verified against infra/runpod/aivo_runpod/storage_bindings.py and storage.py by ml/tests/test_runpod_storage_bindings.py: a drift between this document and the enforced model fails CI.",
+  "policyVersion": 3,
+  "storageBindings": {
+    "code": "infra/runpod/aivo_runpod/storage_bindings.py (validate_storage_bindings, verify_storage_before_create)",
+    "purposes": ["weights-cache", "checkpoint-staging", "authoritative-artifacts", "evidence"],
+    "kinds": ["runpod-network-volume", "s3-object-store"],
+    "accessModes": ["ro", "rw"],
+    "purposeKind": {
+      "weights-cache": "runpod-network-volume",
+      "checkpoint-staging": "runpod-network-volume",
+      "authoritative-artifacts": "s3-object-store",
+      "evidence": "s3-object-store"
+    },
+    "required": {
+      "training": {
+        "checkpoint-staging": ["runpod-network-volume", "rw", "aivo-model-training-rw"],
+        "authoritative-artifacts": ["s3-object-store", "rw", "aivo-model-training-rw"]
+      },
+      "inference": {
+        "weights-cache": ["runpod-network-volume", "ro", "aivo-model-inference-ro"]
+      }
+    },
+    "weightsCacheObjectClasses": ["base-snapshots", "adapters", "pretrain-models", "export-bundles"],
+    "rules": [
+      "the provider resource id (volume / bucket) is declared per deployment; null = unpinned template (plannable with --allow-unpinned, never executable)",
+      "before any create the control plane must read every network volume back: missing, wrong data center, undersized or wrong owner refuses; a record omitting id/dataCenterId/sizeGb is unknown, never verified",
+      "the create request carries the EXACT networkVolumeId — never volumeInGb as a substitute, never a bucket, never an ambient environment value",
+      "the authoritative store and evidence are SEPARATE bindings from the weights cache and checkpoint staging: losing a cache volume cannot destroy a receipt",
+      "no pod-local disk kind exists for any of these purposes; a network volume is attached to exactly one Pod binding",
+      "an inference Pod is never rw on its weights cache; a shared rw volume across deployments, or any shared volume across workloads, is refused",
+      "the provider does not enforce a read-only mount (providerEnforced: false); the runtime seals the cache (files 0444, dirs 0555, sealed manifest) and proves the serving uid cannot write"
+    ]
+  },
+  "accessClasses": {
+    "code": "infra/runpod/aivo_runpod/storage.py (StorageAccessClass, store_for)",
+    "cache-sync": { "principal": "aivo-model-inference-ro", "writes": false, "objectClasses": ["base-snapshots", "adapters", "pretrain-models", "export-bundles"] },
+    "training-write": { "principal": "aivo-model-training-rw", "writes": true, "objectClasses": "all" },
+    "inference-read": { "principal": "aivo-model-inference-ro", "writes": false, "objectClasses": ["base-snapshots", "adapters", "pretrain-models", "export-bundles", "receipts", "scorecards", "rollback-targets"] },
+    "evidence-sign": { "principal": "aivo-model-training-rw", "writes": true, "objectClasses": ["receipts", "scorecards", "rollback-targets"] },
+    "rule": "a store is built for ONE access class; a mismatched principal is refused before a client exists; a read class can never put"
+  },
+  "atomicWrites": {
+    "code": "infra/runpod/aivo_runpod/storage.py (S3ArtifactStore.put / head)",
+    "absence": "only a genuine 404 / NoSuchKey / NotFound is absence; 401/403 / AccessDenied is a refusal; a timeout or connection failure is unavailable; anything else raises — an error never triggers an overwrite",
+    "conditionalWrites": "IfNoneMatch=\"*\" on PutObject where the endpoint supports it (AWS S3); a 412 compares bytes and refuses different bytes",
+    "runpodS3Api": "does not support conditional writes or Object Lock: a transactional catalog reservation (<key>.reservation.<uuid>.json, lexicographically first by creation time + uuid wins, loser refuses write-conflict) precedes the upload; reservations are never deleted",
+    "commitVerification": "after every upload the object is re-read (HEAD): Content-Length and the recorded sha256 metadata must match, else the put fails",
+    "objectLock": "NOT provided by the RunPod S3 API; immutability is application-enforced (content-addressed write-once keys + verified commits) until an authoritative store with retention is provisioned"
+  },
   "authoritativeStore": {
     "provider": null,
     "bucket": "aivo-model-artifacts",
@@ -172,16 +219,19 @@
     "writers": ["aivo-model-cache-sync (the ONE controlled synchronizer; principal aivo-model-inference-ro)"],
     "readers": ["aivo-ali-inference-a", "aivo-ali-inference-b"],
     "readOnlyToInferenceReplicas": true,
+    "providerEnforcedReadOnly": false,
+    "runtimeControls": ["cache_sync.seal_cache_dir", "cache_sync.verify_sealed_cache", "cache_sync.serving_uid_cannot_write"],
+    "admittedObjectClasses": ["base-snapshots", "adapters", "pretrain-models", "export-bundles"],
     "revalidateHashesBeforeLoad": true,
     "corruptCacheBlocksReadiness": true,
     "automaticCrossRegionSync": false
   },
   "trainingWorkspace": {
-    "location": "RunPod network volume mounted at /workspace on the training Pod",
+    "location": "RunPod network volume mounted at /workspace on the training Pod (storage binding checkpoint-staging)",
     "role": "active-workspace-and-cache (never the only authoritative copy)",
     "checkpointPath": "/workspace/checkpoints/<campaign>/<run>/",
     "replication": "every checkpoint, adapter, export bundle and receipt is uploaded to the authoritative store under its content-addressed key BEFORE Pod termination (infra/runpod/aivo_runpod/storage.py)",
-    "persistenceTest": "infra/runpod/scripts/storage_persistence_test.py (write → restart → post-restart → round-trip; corrupted/truncated/wrong-digest refused)"
+    "persistenceTest": "infra/runpod/scripts/storage_persistence_test.py (write → restart → post-restart → round-trip; recreate: checkpoint + manifest re-verified on a DIFFERENT Pod on the same volume; corrupted/truncated/wrong-digest refused)"
   },
   "rotationAndRevocation": {
     "credentialLifetime": "short-lived; rotate per campaign at minimum",

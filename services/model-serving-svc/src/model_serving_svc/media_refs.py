@@ -18,6 +18,7 @@ diagrams. Two failure modes are structural here:
 
 Stdlib-only.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -144,8 +145,7 @@ def validate_media_url(
             reasons.append("media-url-expired")
         elif expires - now_epoch > policy.max_ttl_seconds:
             reasons.append(
-                f"media-url-ttl-too-long:{int(expires - now_epoch)}s>"
-                f"{policy.max_ttl_seconds}s"
+                f"media-url-ttl-too-long:{int(expires - now_epoch)}s>{policy.max_ttl_seconds}s"
             )
     if not owner:
         reasons.append("media-url-missing-tenant-binding")
