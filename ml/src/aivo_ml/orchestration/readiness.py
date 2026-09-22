@@ -88,6 +88,53 @@ NEXT_ACTIONS: tuple[str, ...] = (
     "incident-review",
 )
 
+#: The operator-status DTOs (C13, model_serving_svc.operator_status) speak a
+#: campaign-centric blocked-reason vocabulary; this map is how the CLI and the
+#: console AGREE: every C13 code resolves to exactly one code above (pinned by
+#: ml/tests/test_orchestration_workflow.py against the service module).
+C13_BLOCKED_REASON_MAP: dict[str, str] = {
+    "awaiting-approval": "human-decision-required:campaign-approval",
+    "awaiting-queue": "human-decision-required:campaign-queue",
+    "awaiting-runner": "step-not-run:runner",
+    "heartbeat-stale": "training-interrupted:heartbeat-stale",
+    "heartbeat-unknown": "training-interrupted:heartbeat-unknown",
+    "interrupted": "training-interrupted",
+    "failed": "step-failed:train",
+    "attempts-exhausted": "step-failed:attempts-exhausted",
+    "evaluation-pending": "human-decision-required:evaluation",
+    "evaluation-failed": "candidate-not-exported:evaluation-failed",
+    "candidate-not-remote-verified": "candidate-not-exported:not-remote-verified",
+    "awaiting-qualification": "serving-not-qualified",
+    "no-deployment-binding": "registry-identity-missing",
+    "ceiling": "ceiling-holds",
+    "base-model-not-approved": "human-decision-required:base-model-approval",
+    "manifest-digest-missing": "evidence-missing:manifest-digest",
+    "terminal": "step-failed:terminal",
+    "not-a-traffic-stage": "registry-identity-drift:not-a-traffic-stage",
+    "binding-inactive": "registry-identity-drift:binding-inactive",
+    "scorecard-authority-refused": "authority-missing:scorecard",
+    "scorecard-ledger-unavailable": "real-environment-unavailable:scorecard-ledger",
+    "rollback-target-missing": "rollback-target-missing",
+    "registry-database-unconfigured": "real-environment-unavailable:registry-database",
+    "schema-pre-progress-columns": "real-environment-unavailable:schema-pre-progress-columns",
+}
+
+
+def from_c13(blocked_reason: str | None) -> str | None:
+    """A C13 DTO ``blockedReason`` (``code`` or ``code:detail``) as the
+    orchestration code; an unknown code is kept verbatim under
+    ``step-failed`` so it is never silently dropped."""
+    if not blocked_reason:
+        return None
+    prefix, _, detail = blocked_reason.partition(":")
+    mapped = C13_BLOCKED_REASON_MAP.get(prefix)
+    if mapped is None:
+        return code("step-failed", blocked_reason)
+    if detail and ":" not in mapped:
+        return f"{mapped}:{detail}"
+    return mapped
+
+
 #: How old evidence may be before a readiness result stops trusting it.
 DEFAULT_MAX_EVIDENCE_AGE_SECONDS: dict[str, int] = {
     "sourceComplete": 14 * 86400,
@@ -405,10 +452,17 @@ def compute_readiness(
         out[key] = _result_from_steps(
             key, state, moment, ages[key], commands.get(step, default_cmd)
         )
-    # the ladder is monotone: nothing later can be PASS while an earlier one is not
-    order = list(READINESS_KEYS)
-    for index in range(1, len(order)):
-        earlier, later = out[order[index - 1]], out[order[index]]
+    # the ladder is monotone along two tracks that share their root: nothing
+    # later can be PASS while what it rests on is not. realTrainingProven
+    # (M2/M3) is a PARALLEL track: an approved stock candidate reaches serving
+    # qualification without a derivative campaign, and M2 is reachable
+    # without M5.
+    for earlier_key, later_key in (
+        ("sourceComplete", "realTrainingProven"),
+        ("sourceComplete", "servingQualified"),
+        ("servingQualified", "productionAuthorized"),
+    ):
+        earlier, later = out[earlier_key], out[later_key]
         if later.status == "PASS" and earlier.status != "PASS":
             later.status = "HOLD"
             later.blocked_reason = code("evidence-missing", earlier.key)
@@ -463,6 +517,7 @@ def traffic_refusals(
 
 __all__ = [
     "BLOCKED_REASONS",
+    "C13_BLOCKED_REASON_MAP",
     "DEFAULT_MAX_EVIDENCE_AGE_SECONDS",
     "NEXT_ACTIONS",
     "OUTCOMES",
@@ -473,6 +528,7 @@ __all__ = [
     "code",
     "compute_readiness",
     "evidence_from_step",
+    "from_c13",
     "overall_next_action",
     "split_code",
     "traffic_refusals",

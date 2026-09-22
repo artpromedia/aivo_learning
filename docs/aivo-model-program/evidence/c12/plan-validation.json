@@ -1,0 +1,13 @@
+{
+  "$comment": "REHEARSAL LANE artifact (C12): produced by ml/scripts/model_program_ops.py --fake against in-memory fakes; redacted paths; exercises the driver only and is NEVER a Pod, GPU, training or serving qualification receipt. Regenerate: run the rehearsal steps into a state dir outside the repository, then copy with paths redacted.",
+  "environment": "staging",
+  "headSha": "02139cbb9520bec0df74dcc426324ec0d94b96f4",
+  "issues": [],
+  "kind": "aivo.plan-validation/1",
+  "lane": "rehearsal",
+  "planDigest": "sha256:4ee873886e347d8fb81cff35c66d504b272dfbd102b8bef2200d090d1509d926",
+  "planId": "aivo-tutor-bounded-01",
+  "planPath": "ml/configs/operator/plan.example.json",
+  "rehearsalNotice": "REHEARSAL LANE: produced against in-memory fakes; exercises the driver only and is NEVER a real Pod, GPU, training or serving qualification receipt",
+  "validatedAt": "2026-09-22T05:53:30Z"
+}

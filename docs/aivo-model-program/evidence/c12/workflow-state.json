@@ -1,0 +1,1054 @@
+{
+  "$comment": "REHEARSAL LANE artifact (C12): produced by ml/scripts/model_program_ops.py --fake against in-memory fakes; redacted paths; exercises the driver only and is NEVER a Pod, GPU, training or serving qualification receipt. Regenerate: run the rehearsal steps into a state dir outside the repository, then copy with paths redacted.",
+  "createdAt": "2026-09-22T05:53:30Z",
+  "evidence": {
+    "cleanup:aivo.cleanup-record/1": {
+      "digest": "sha256:4fb7ed498f806b5aeb52eefdb81701cfe1c476f10ebf276de7f65c53583a1084",
+      "kind": "aivo.cleanup-record/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:34Z",
+      "outcome": "ok",
+      "producer": "model_program_ops cleanup",
+      "ref": "<state-dir>/evidence/cleanup.json"
+    },
+    "deploy-evaluation:aivo.registry-readback/1": {
+      "digest": "sha256:2694f3a538826069f824f3fd88e3b7eec1972d3cf9496dedcc0a81de5909ff0a",
+      "kind": "aivo.registry-readback/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "active",
+      "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+      "ref": "<state-dir>/evidence/registry-readback-shadow.json"
+    },
+    "drain:aivo.failover-proof/1": {
+      "digest": "sha256:42ae5923d1fe87fbbaaba2c6fe22b907ef4f2443a44e83df4f7ace7edeb8e926",
+      "kind": "aivo.failover-proof/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:34Z",
+      "outcome": "ok",
+      "producer": "aivo_runpod.lifecycle.drain (admission on every balancer replica)",
+      "ref": "<state-dir>/evidence/failover-proof.json"
+    },
+    "evaluate:aivo.serving-qualification/1": {
+      "digest": "sha256:1add67dd2f239f58398f262fe62bdbdcd384a7454b2f78d066451486531c4e3f",
+      "kind": "aivo.serving-qualification/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "rehearsal",
+      "producer": "rehearsal",
+      "ref": "<state-dir>/evidence/serving-qualification/run-summary.json"
+    },
+    "materialize:aivo.materialization/1": {
+      "digest": "sha256:b2bc33870663df7cf3c5316b0017a22f727d99cbc4f39c56fccc36edab0bd63b",
+      "kind": "aivo.materialization/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:32Z",
+      "outcome": "unsigned",
+      "producer": "model_program_ops materialize --fake",
+      "ref": "<state-dir>/evidence/materialization-rehearsal.json"
+    },
+    "plan:aivo.plan-validation/1": {
+      "digest": "sha256:cc0ecfeb550dff3721da1d5b6e1550b625bf5367cf98915e0f9c91fa8b06771a",
+      "kind": "aivo.plan-validation/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:30Z",
+      "outcome": "ok",
+      "producer": "model_program_ops plan",
+      "ref": "<state-dir>/evidence/plan-validation.json"
+    },
+    "plan:aivo.release-target/1": {
+      "digest": "sha256:7e9ea7c685d636a43d584a690a0548c702b1ffbe2a8bf819d9b1cfc06b1e7b60",
+      "kind": "aivo.release-target/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:30Z",
+      "outcome": "ok",
+      "producer": "infra/runpod/scripts/deploy.py compile",
+      "ref": "<state-dir>/evidence/release-target/summary.json"
+    },
+    "preflight:aivo.preflight-report/1": {
+      "digest": "sha256:f1a81af2ecbdc08b4d7a91cd9a3f8df34d60ca3709b109bd268580a9b9e97c0a",
+      "kind": "aivo.preflight-report/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:32Z",
+      "outcome": "ok",
+      "producer": "model_program_ops preflight",
+      "ref": "<state-dir>/evidence/preflight-report.json"
+    },
+    "promote:aivo.canary-proof/1": {
+      "digest": "sha256:83e77ec7472968eeef76174ffeaadc4d5c32cf79e8628f946feb754e1278bf18",
+      "kind": "aivo.canary-proof/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "passed",
+      "producer": "bounded canary checks",
+      "ref": "<state-dir>/evidence/canary-proof.json"
+    },
+    "promote:aivo.traffic-authorization/1": {
+      "digest": "sha256:a31fe3a3d9eb57837eac51d79c45e5e910120a5e758a823bf93e7c559204ca19",
+      "kind": "aivo.traffic-authorization/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "active",
+      "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+      "ref": "<state-dir>/evidence/registry-readback-canary.json"
+    },
+    "qualify:aivo.pod-probe/1": {
+      "digest": "sha256:c41e1199cf6aa2a1f0c46d299b22deeaf095114dbef0bf78012c155e0086f5f9",
+      "kind": "aivo.pod-probe/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:32Z",
+      "outcome": "rehearsal",
+      "producer": "infra/runpod/scripts/qualify_pod.py --host-role local-rehearsal",
+      "ref": "<state-dir>/evidence/pod-probe-summary.json"
+    },
+    "register:aivo.registry-readback/1": {
+      "digest": "sha256:3139abbd8317247f9cb634d8ee3d3b1d0dbd76d54b36945fe08c8a857bae160d",
+      "kind": "aivo.registry-readback/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "active",
+      "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+      "ref": "<state-dir>/evidence/registry-readback-shadow.json"
+    },
+    "register:aivo.release-target/1": {
+      "digest": "sha256:87679946abd9c5387fd0f6d045f69ed4672ec443627f52187b313a5960173bea",
+      "kind": "aivo.release-target/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "unresolved",
+      "producer": "infra/runpod/scripts/deploy.py compile --registry-readback",
+      "ref": "<state-dir>/evidence/release-target/compiled-manifests.json"
+    },
+    "resume:adapter-training-receipt": {
+      "digest": "sha256:847d08ae5e6cf4a02be8976c051b7113ba26e21542173197d53ff4f5bed984a0",
+      "kind": "adapter-training-receipt",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "unsigned",
+      "producer": "rehearsal trainer",
+      "ref": "<state-dir>/evidence/training-receipt-rehearsal.json"
+    },
+    "resume:aivo.checkpoint-readback/1": {
+      "digest": "sha256:faea8da9b1216f28129c76f7e2bbf4550d7b743c1ae14fa30dcdb2a1c0e585b8",
+      "kind": "aivo.checkpoint-readback/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "verified",
+      "producer": "rehearsal trainer (LocalDirArtifactStore readback)",
+      "ref": "<state-dir>/evidence/checkpoint-readback.json"
+    },
+    "train:aivo.checkpoint-readback/1": {
+      "digest": "sha256:b9363ce98cc5eb01b44fcb4a69b71ebee39262b8e9567eb9ae5c3b17eadeb94f",
+      "kind": "aivo.checkpoint-readback/1",
+      "lane": "rehearsal",
+      "observedAt": "2026-09-22T05:53:33Z",
+      "outcome": "interrupted",
+      "producer": "rehearsal trainer",
+      "ref": "<state-dir>/evidence/training-interrupted.json"
+    }
+  },
+  "history": [
+    {
+      "at": "2026-09-22T05:53:30Z",
+      "event": "initialised",
+      "lane": "rehearsal",
+      "planDigest": "sha256:4ee873886e347d8fb81cff35c66d504b272dfbd102b8bef2200d090d1509d926"
+    },
+    {
+      "at": "2026-09-22T05:53:30Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "plan"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "preflight"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "materialize"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "NOT_APPLICABLE",
+      "step": "qualify"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "side-effect-begin",
+      "key": "provision:aivo-ali-training-a100-v5",
+      "kind": "provision",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "side-effect-commit",
+      "key": "provision:aivo-ali-training-a100-v5",
+      "kind": "provision"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "side-effect-begin",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:1",
+      "kind": "checkpoint",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "side-effect-commit",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:1",
+      "kind": "checkpoint"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "side-effect-begin",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:2",
+      "kind": "checkpoint",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "side-effect-commit",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:2",
+      "kind": "checkpoint"
+    },
+    {
+      "at": "2026-09-22T05:53:32Z",
+      "event": "side-effect-begin",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:3",
+      "kind": "checkpoint",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-commit",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:3",
+      "kind": "checkpoint"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "step",
+      "issues": [
+        "training-interrupted:step-3"
+      ],
+      "outcome": "HOLD",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-begin",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:4",
+      "kind": "checkpoint",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-commit",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:4",
+      "kind": "checkpoint"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-begin",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:5",
+      "kind": "checkpoint",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-commit",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:5",
+      "kind": "checkpoint"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-begin",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:6",
+      "kind": "checkpoint",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-commit",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:6",
+      "kind": "checkpoint"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-begin",
+      "key": "terminate:fake-pod-0001",
+      "kind": "terminate",
+      "step": "train"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-commit",
+      "key": "terminate:fake-pod-0001",
+      "kind": "terminate"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "resume"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "NOT_APPLICABLE",
+      "step": "export"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-begin",
+      "key": "registration:aivo-tutor:shadow:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "kind": "registration",
+      "step": "deploy-evaluation"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-commit",
+      "key": "registration:aivo-tutor:shadow:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "kind": "registration"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "deploy-evaluation"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "evaluate"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "register"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-begin",
+      "key": "registration:aivo-tutor:canary:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "kind": "rollout",
+      "step": "promote"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "side-effect-commit",
+      "key": "registration:aivo-tutor:canary:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "kind": "rollout"
+    },
+    {
+      "at": "2026-09-22T05:53:33Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "promote"
+    },
+    {
+      "at": "2026-09-22T05:53:34Z",
+      "event": "side-effect-begin",
+      "key": "drain:fake-pod-0002",
+      "kind": "drain",
+      "step": "drain"
+    },
+    {
+      "at": "2026-09-22T05:53:34Z",
+      "event": "side-effect-commit",
+      "key": "drain:fake-pod-0002",
+      "kind": "drain"
+    },
+    {
+      "at": "2026-09-22T05:53:34Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "drain"
+    },
+    {
+      "at": "2026-09-22T05:53:34Z",
+      "event": "step",
+      "issues": [],
+      "outcome": "PASS",
+      "step": "cleanup"
+    }
+  ],
+  "ids": {
+    "campaignId": "aivo-ali-pedagogy-tutor-v0.1-c01",
+    "canaryDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-canary",
+    "checkpointRef": {
+      "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-6/d2e4108b2aac79ff499c62aed7689ef44776bdc03c6c4e13f009556a2d465837/step-000006.pt.manifest.json",
+      "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-6/17c5c2cc33ad14495b24d41014af56bd3530e840e0aaea783c3e0c2e23830402/step-000006.pt",
+      "sha256": "sha256:17c5c2cc33ad14495b24d41014af56bd3530e840e0aaea783c3e0c2e23830402",
+      "step": 6,
+      "verifiedAt": "2026-09-22T05:53:33Z"
+    },
+    "cleanedUp": true,
+    "drainedPodIds": [
+      "fake-pod-0002"
+    ],
+    "evaluationDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+    "materializationDigest": null,
+    "materializeDir": "<repo>/ml/distill/releases/aivo-educore-sft-distill-0.2.2",
+    "planDigest": "sha256:4ee873886e347d8fb81cff35c66d504b272dfbd102b8bef2200d090d1509d926",
+    "planId": "aivo-tutor-bounded-01",
+    "registeredDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+    "rollbackRef": "fail-closed:kill-switch",
+    "servingQualificationRef": "<state-dir>/evidence/serving-qualification/run-summary.json",
+    "shadowDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+    "trafficDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-canary",
+    "trainingPodId": "fake-pod-0001",
+    "trainingPodRelease": {
+      "outcome": "ok",
+      "podId": "fake-pod-0001",
+      "releasedReservations": [
+        "d1b3b28aaa704754858f4c937edc9ebc"
+      ]
+    },
+    "trainingReceiptRef": "<state-dir>/evidence/training-receipt-rehearsal.json",
+    "watchdogLeaseId": "a6cf072bb98a4cc3977cecb0e58755ce"
+  },
+  "kind": "aivo.workflow-state/1",
+  "lane": "rehearsal",
+  "planDigest": "sha256:4ee873886e347d8fb81cff35c66d504b272dfbd102b8bef2200d090d1509d926",
+  "planPath": "ml/configs/operator/plan.example.json",
+  "sideEffects": {
+    "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:1": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:32Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:32Z",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:1",
+      "kind": "checkpoint",
+      "requestDigest": "sha256:2935d426f29f09cd22095b3a25e1e27f9298d90a1e24874246aa7d70934d8ea8",
+      "result": {
+        "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-1/a3ce5c4b620e182e09e6e21b1716e53999fb6394b2c65f1db7680c67646f9bc1/step-000001.pt.manifest.json",
+        "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-1/9ec8da4412bb6e44e0a769f4a6ea2a9b8b09ba161b08ef6f6874a7b876cdf073/step-000001.pt",
+        "sha256": "sha256:9ec8da4412bb6e44e0a769f4a6ea2a9b8b09ba161b08ef6f6874a7b876cdf073",
+        "step": 1,
+        "verifiedAt": "2026-09-22T05:53:32Z"
+      },
+      "status": "committed",
+      "step": "train"
+    },
+    "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:2": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:32Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:32Z",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:2",
+      "kind": "checkpoint",
+      "requestDigest": "sha256:93cd1e1fea22708b5e06e4eba8c75156d43a1066f839bcd50cfee6212e279f76",
+      "result": {
+        "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-2/5e4b66c1eea7450719ce564d66881363872e420a8db5b07527156cb9fb8dcdf4/step-000002.pt.manifest.json",
+        "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-2/6c89bd2c08c148c2d567f843f090f87bb98a5245ffb8e23c341176b3cadd3d46/step-000002.pt",
+        "sha256": "sha256:6c89bd2c08c148c2d567f843f090f87bb98a5245ffb8e23c341176b3cadd3d46",
+        "step": 2,
+        "verifiedAt": "2026-09-22T05:53:32Z"
+      },
+      "status": "committed",
+      "step": "train"
+    },
+    "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:3": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:32Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:3",
+      "kind": "checkpoint",
+      "requestDigest": "sha256:2fd773d0fc7a6862168d8864c0b278666c35e58ed53a880dc111d018bd148597",
+      "result": {
+        "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-3/4b026f22a68ca5f3d77fded3e419f9b0d692ff32aee854c8ba6f0b94d652afb5/step-000003.pt.manifest.json",
+        "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-3/8bec21af8af299e69eeca05db118349c7dddef90baad79b683a544ec6da4aec4/step-000003.pt",
+        "sha256": "sha256:8bec21af8af299e69eeca05db118349c7dddef90baad79b683a544ec6da4aec4",
+        "step": 3,
+        "verifiedAt": "2026-09-22T05:53:33Z"
+      },
+      "status": "committed",
+      "step": "train"
+    },
+    "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:4": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:33Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:4",
+      "kind": "checkpoint",
+      "requestDigest": "sha256:5718270e60a4a9fcbdda13a4db9017fb18eb5e012bcb9666e5d5cb8b09e79f81",
+      "result": {
+        "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-4/edea49eb5e39c55c2abaee285026bc8ab7d60ed8ac31a74c9bcf6b137e511d7b/step-000004.pt.manifest.json",
+        "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-4/d88ed2c4e285d2f393b3a6c3e49db0ea47f2f4c398fb4acd8221bd06fa08385f/step-000004.pt",
+        "sha256": "sha256:d88ed2c4e285d2f393b3a6c3e49db0ea47f2f4c398fb4acd8221bd06fa08385f",
+        "step": 4,
+        "verifiedAt": "2026-09-22T05:53:33Z"
+      },
+      "status": "committed",
+      "step": "train"
+    },
+    "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:5": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:33Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:5",
+      "kind": "checkpoint",
+      "requestDigest": "sha256:6d5bd0c1b68ec0160e460d806f17e54ccc385b9dab46305c929d5f430e91ea5b",
+      "result": {
+        "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-5/c2b2398aeaf10cb5f61c81d034c323c8c4273275c831f2bf7e5e4d96c1cb41f1/step-000005.pt.manifest.json",
+        "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-5/fec413dcf429d08cf1641bf1498e5fb73efa8a351538fafa9202f2f882384986/step-000005.pt",
+        "sha256": "sha256:fec413dcf429d08cf1641bf1498e5fb73efa8a351538fafa9202f2f882384986",
+        "step": 5,
+        "verifiedAt": "2026-09-22T05:53:33Z"
+      },
+      "status": "committed",
+      "step": "train"
+    },
+    "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:6": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:33Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "key": "checkpoint:aivo-ali-pedagogy-tutor-v0.1-c01:bounded-01:6",
+      "kind": "checkpoint",
+      "requestDigest": "sha256:5e298235330347ce0c26b6b34e67e1042c9708257c21ce1bc257ef7a0c256488",
+      "result": {
+        "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-6/d2e4108b2aac79ff499c62aed7689ef44776bdc03c6c4e13f009556a2d465837/step-000006.pt.manifest.json",
+        "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-6/17c5c2cc33ad14495b24d41014af56bd3530e840e0aaea783c3e0c2e23830402/step-000006.pt",
+        "sha256": "sha256:17c5c2cc33ad14495b24d41014af56bd3530e840e0aaea783c3e0c2e23830402",
+        "step": 6,
+        "verifiedAt": "2026-09-22T05:53:33Z"
+      },
+      "status": "committed",
+      "step": "train"
+    },
+    "drain:fake-pod-0002": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:34Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:34Z",
+      "key": "drain:fake-pod-0002",
+      "kind": "drain",
+      "requestDigest": "sha256:04b6239e4aece7820e16138f7fc6b0ebf14dc046eab91b094ba3a5910d6f1124",
+      "result": {
+        "detail": "drain complete: stopped",
+        "outcome": "ok",
+        "podId": "fake-pod-0002"
+      },
+      "status": "committed",
+      "step": "drain"
+    },
+    "provision:aivo-ali-training-a100-v5": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:32Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:32Z",
+      "key": "provision:aivo-ali-training-a100-v5",
+      "kind": "provision",
+      "requestDigest": "sha256:5dd6f3bb71b31c663f7b05fc74dc532750d4e0f406202f0cca34e90853e6efe7",
+      "result": {
+        "detail": "created",
+        "outcome": "ok",
+        "podId": "fake-pod-0001"
+      },
+      "status": "committed",
+      "step": "train"
+    },
+    "registration:aivo-tutor:canary:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:33Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "key": "registration:aivo-tutor:canary:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "kind": "rollout",
+      "requestDigest": "sha256:57bc06a592c08cda969ebe29f9d7641c31c7eb1fe4c413d5ca0f61d862cd009c",
+      "result": {
+        "activatedAt": "2026-09-22T05:53:33Z",
+        "active": true,
+        "artifactDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+        "deploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-canary",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-tutor/invoke",
+        "identityKind": "approved_stock",
+        "modelId": "aivo-tutor",
+        "modelVersion": "9d1823d2dee688a6b25e77009dc727688c44936e",
+        "ready": true,
+        "response": {
+          "deploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-canary",
+          "stage": "canary"
+        },
+        "rollbackDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+        "stage": "canary"
+      },
+      "status": "committed",
+      "step": "promote"
+    },
+    "registration:aivo-tutor:shadow:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:33Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "key": "registration:aivo-tutor:shadow:sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "kind": "registration",
+      "requestDigest": "sha256:b7f7ffdf75a0e0edac4381145825398c105bc37a89252d7ef7a66fcd9ef1319c",
+      "result": {
+        "activatedAt": "2026-09-22T05:53:33Z",
+        "active": true,
+        "artifactDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+        "deploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+        "gatewayRoute": "model-serving-svc:/v1/aivo-tutor/invoke",
+        "identityKind": "approved_stock",
+        "modelId": "aivo-tutor",
+        "modelVersion": "9d1823d2dee688a6b25e77009dc727688c44936e",
+        "ready": true,
+        "response": {
+          "deploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+          "stage": "shadow"
+        },
+        "rollbackDeploymentId": null,
+        "stage": "shadow"
+      },
+      "status": "committed",
+      "step": "deploy-evaluation"
+    },
+    "terminate:fake-pod-0001": {
+      "attempts": 1,
+      "beganAt": "2026-09-22T05:53:33Z",
+      "detail": "",
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "key": "terminate:fake-pod-0001",
+      "kind": "terminate",
+      "requestDigest": "sha256:75d582d492e9430ba7a542f40ac4e30f1102fde4b0150d457c59b9f1db1fe814",
+      "result": {
+        "outcome": "ok",
+        "podId": "fake-pod-0001",
+        "releasedReservations": [
+          "d1b3b28aaa704754858f4c937edc9ebc"
+        ]
+      },
+      "status": "committed",
+      "step": "train"
+    }
+  },
+  "steps": {
+    "cleanup": {
+      "attempts": 1,
+      "detail": "reservations released, Pods terminated, evidence kept",
+      "evidence": [
+        {
+          "digest": "sha256:4fb7ed498f806b5aeb52eefdb81701cfe1c476f10ebf276de7f65c53583a1084",
+          "kind": "aivo.cleanup-record/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:34Z",
+          "outcome": "ok",
+          "producer": "model_program_ops cleanup",
+          "ref": "<state-dir>/evidence/cleanup.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:34Z",
+      "ids": {
+        "cleanedUp": true
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": null,
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:34Z",
+      "step": "cleanup"
+    },
+    "deploy-evaluation": {
+      "attempts": 1,
+      "detail": "shadow binding dep_tutor_offline_snap-96d162d6e5fee7b0-shadow read back (new); learner prompts stay refused (the ceiling is unchanged)",
+      "evidence": [
+        {
+          "digest": "sha256:2694f3a538826069f824f3fd88e3b7eec1972d3cf9496dedcc0a81de5909ff0a",
+          "kind": "aivo.registry-readback/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "active",
+          "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+          "ref": "<state-dir>/evidence/registry-readback-shadow.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "ids": {
+        "evaluationDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+        "shadowDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow"
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py evaluate --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:33Z",
+      "step": "deploy-evaluation"
+    },
+    "drain": {
+      "attempts": 1,
+      "detail": "one replica drained through admission while the other served",
+      "evidence": [
+        {
+          "digest": "sha256:42ae5923d1fe87fbbaaba2c6fe22b907ef4f2443a44e83df4f7ace7edeb8e926",
+          "kind": "aivo.failover-proof/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:34Z",
+          "outcome": "ok",
+          "producer": "aivo_runpod.lifecycle.drain (admission on every balancer replica)",
+          "ref": "<state-dir>/evidence/failover-proof.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:34Z",
+      "ids": {
+        "drainedPodIds": [
+          "fake-pod-0002"
+        ]
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py cleanup --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:34Z",
+      "step": "drain"
+    },
+    "evaluate": {
+      "attempts": 1,
+      "detail": "rehearsal: qualification NOT measured",
+      "evidence": [
+        {
+          "digest": "sha256:1add67dd2f239f58398f262fe62bdbdcd384a7454b2f78d066451486531c4e3f",
+          "kind": "aivo.serving-qualification/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "rehearsal",
+          "producer": "rehearsal",
+          "ref": "<state-dir>/evidence/serving-qualification/run-summary.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "ids": {
+        "servingQualificationRef": "<state-dir>/evidence/serving-qualification/run-summary.json"
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py register --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:33Z",
+      "step": "evaluate"
+    },
+    "export": {
+      "attempts": 1,
+      "detail": "approved stock candidate: nothing to export",
+      "evidence": [],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "ids": {},
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py deploy-evaluation --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "NOT_APPLICABLE",
+      "startedAt": "2026-09-22T05:53:33Z",
+      "step": "export"
+    },
+    "materialize": {
+      "attempts": 1,
+      "detail": "rehearsal: repository package hashed, signatures unverified (no keyring in this lane)",
+      "evidence": [
+        {
+          "digest": "sha256:8d902aca9f42e9e28befc1341e146bc449806ee413f069fef783e80d518017cf",
+          "kind": "aivo.materialization/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:32Z",
+          "outcome": "blocked_real_env",
+          "producer": "aivo_ml.training.materialize",
+          "ref": "<state-dir>/evidence/materialization.json"
+        },
+        {
+          "digest": "sha256:b2bc33870663df7cf3c5316b0017a22f727d99cbc4f39c56fccc36edab0bd63b",
+          "kind": "aivo.materialization/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:32Z",
+          "outcome": "unsigned",
+          "producer": "model_program_ops materialize --fake",
+          "ref": "<state-dir>/evidence/materialization-rehearsal.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:32Z",
+      "ids": {
+        "materializationDigest": null,
+        "materializeDir": "<repo>/ml/distill/releases/aivo-educore-sft-distill-0.2.2"
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py train --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:32Z",
+      "step": "materialize"
+    },
+    "plan": {
+      "attempts": 1,
+      "detail": "plan validated; 4 executable field(s) still unresolved by design until the real readbacks exist",
+      "evidence": [
+        {
+          "digest": "sha256:cc0ecfeb550dff3721da1d5b6e1550b625bf5367cf98915e0f9c91fa8b06771a",
+          "kind": "aivo.plan-validation/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:30Z",
+          "outcome": "ok",
+          "producer": "model_program_ops plan",
+          "ref": "<state-dir>/evidence/plan-validation.json"
+        },
+        {
+          "digest": "sha256:7e9ea7c685d636a43d584a690a0548c702b1ffbe2a8bf819d9b1cfc06b1e7b60",
+          "kind": "aivo.release-target/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:30Z",
+          "outcome": "ok",
+          "producer": "infra/runpod/scripts/deploy.py compile",
+          "ref": "<state-dir>/evidence/release-target/summary.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:30Z",
+      "ids": {
+        "planDigest": "sha256:4ee873886e347d8fb81cff35c66d504b272dfbd102b8bef2200d090d1509d926",
+        "planId": "aivo-tutor-bounded-01"
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py preflight --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:30Z",
+      "step": "plan"
+    },
+    "preflight": {
+      "attempts": 1,
+      "detail": "every named input for preflight is present",
+      "evidence": [
+        {
+          "digest": "sha256:f1a81af2ecbdc08b4d7a91cd9a3f8df34d60ca3709b109bd268580a9b9e97c0a",
+          "kind": "aivo.preflight-report/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:32Z",
+          "outcome": "ok",
+          "producer": "model_program_ops preflight",
+          "ref": "<state-dir>/evidence/preflight-report.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:32Z",
+      "ids": {},
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py materialize --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:30Z",
+      "step": "preflight"
+    },
+    "promote": {
+      "attempts": 1,
+      "detail": "canary binding dep_tutor_offline_snap-96d162d6e5fee7b0-canary read back (new)",
+      "evidence": [
+        {
+          "digest": "sha256:a31fe3a3d9eb57837eac51d79c45e5e910120a5e758a823bf93e7c559204ca19",
+          "kind": "aivo.traffic-authorization/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "active",
+          "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+          "ref": "<state-dir>/evidence/registry-readback-canary.json"
+        },
+        {
+          "digest": "sha256:83e77ec7472968eeef76174ffeaadc4d5c32cf79e8628f946feb754e1278bf18",
+          "kind": "aivo.canary-proof/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "passed",
+          "producer": "bounded canary checks",
+          "ref": "<state-dir>/evidence/canary-proof.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "ids": {
+        "canaryDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-canary",
+        "rollbackRef": "fail-closed:kill-switch",
+        "trafficDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-canary"
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py drain --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:33Z",
+      "step": "promote"
+    },
+    "qualify": {
+      "attempts": 1,
+      "detail": "rehearsal: the probe reported BLOCKED_REAL_ENV on a non-Pod host as expected; a real qualification runs ON the Pod",
+      "evidence": [
+        {
+          "digest": "sha256:c41e1199cf6aa2a1f0c46d299b22deeaf095114dbef0bf78012c155e0086f5f9",
+          "kind": "aivo.pod-probe/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:32Z",
+          "outcome": "rehearsal",
+          "producer": "infra/runpod/scripts/qualify_pod.py --host-role local-rehearsal",
+          "ref": "<state-dir>/evidence/pod-probe-summary.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:32Z",
+      "ids": {},
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py train --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "NOT_APPLICABLE",
+      "startedAt": "2026-09-22T05:53:32Z",
+      "step": "qualify"
+    },
+    "register": {
+      "attempts": 1,
+      "detail": "shadow binding dep_tutor_offline_snap-96d162d6e5fee7b0-shadow read back (committed)",
+      "evidence": [
+        {
+          "digest": "sha256:3139abbd8317247f9cb634d8ee3d3b1d0dbd76d54b36945fe08c8a857bae160d",
+          "kind": "aivo.registry-readback/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "active",
+          "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+          "ref": "<state-dir>/evidence/registry-readback-shadow.json"
+        },
+        {
+          "digest": "sha256:87679946abd9c5387fd0f6d045f69ed4672ec443627f52187b313a5960173bea",
+          "kind": "aivo.release-target/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "unresolved",
+          "producer": "infra/runpod/scripts/deploy.py compile --registry-readback",
+          "ref": "<state-dir>/evidence/release-target/compiled-manifests.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "ids": {
+        "registeredDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow",
+        "shadowDeploymentId": "dep_tutor_offline_snap-96d162d6e5fee7b0-shadow"
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py promote --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:33Z",
+      "step": "register"
+    },
+    "resume": {
+      "attempts": 1,
+      "detail": "rehearsal: resumed from the remote checkpoint; rehearsal: every simulated step persisted with readback; receipt UNSIGNED by design",
+      "evidence": [
+        {
+          "digest": "sha256:faea8da9b1216f28129c76f7e2bbf4550d7b743c1ae14fa30dcdb2a1c0e585b8",
+          "kind": "aivo.checkpoint-readback/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "verified",
+          "producer": "rehearsal trainer (LocalDirArtifactStore readback)",
+          "ref": "<state-dir>/evidence/checkpoint-readback.json"
+        },
+        {
+          "digest": "sha256:847d08ae5e6cf4a02be8976c051b7113ba26e21542173197d53ff4f5bed984a0",
+          "kind": "adapter-training-receipt",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "unsigned",
+          "producer": "rehearsal trainer",
+          "ref": "<state-dir>/evidence/training-receipt-rehearsal.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "ids": {
+        "campaignId": "aivo-ali-pedagogy-tutor-v0.1-c01",
+        "checkpointRef": {
+          "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-6/d2e4108b2aac79ff499c62aed7689ef44776bdc03c6c4e13f009556a2d465837/step-000006.pt.manifest.json",
+          "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-6/17c5c2cc33ad14495b24d41014af56bd3530e840e0aaea783c3e0c2e23830402/step-000006.pt",
+          "sha256": "sha256:17c5c2cc33ad14495b24d41014af56bd3530e840e0aaea783c3e0c2e23830402",
+          "step": 6,
+          "verifiedAt": "2026-09-22T05:53:33Z"
+        },
+        "trainingPodRelease": {
+          "outcome": "ok",
+          "podId": "fake-pod-0001",
+          "releasedReservations": [
+            "d1b3b28aaa704754858f4c937edc9ebc"
+          ]
+        },
+        "trainingReceiptRef": "<state-dir>/evidence/training-receipt-rehearsal.json"
+      },
+      "issues": [],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py export --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "PASS",
+      "startedAt": "2026-09-22T05:53:33Z",
+      "step": "resume"
+    },
+    "train": {
+      "attempts": 1,
+      "detail": "rehearsal: interrupted at step 3 (plan.rehearsal.interruptAtStep); the last verified remote checkpoint is the resume identity",
+      "evidence": [
+        {
+          "digest": "sha256:b9363ce98cc5eb01b44fcb4a69b71ebee39262b8e9567eb9ae5c3b17eadeb94f",
+          "kind": "aivo.checkpoint-readback/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "interrupted",
+          "producer": "rehearsal trainer",
+          "ref": "<state-dir>/evidence/training-interrupted.json"
+        }
+      ],
+      "expected": null,
+      "finishedAt": "2026-09-22T05:53:33Z",
+      "ids": {
+        "campaignId": "aivo-ali-pedagogy-tutor-v0.1-c01",
+        "checkpointRef": {
+          "manifestKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-3/4b026f22a68ca5f3d77fded3e419f9b0d692ff32aee854c8ba6f0b94d652afb5/step-000003.pt.manifest.json",
+          "remoteKey": "checkpoints/aivo-ali-pedagogy-tutor-v0.1-c01/bounded-01/step-3/8bec21af8af299e69eeca05db118349c7dddef90baad79b683a544ec6da4aec4/step-000003.pt",
+          "sha256": "sha256:8bec21af8af299e69eeca05db118349c7dddef90baad79b683a544ec6da4aec4",
+          "step": 3,
+          "verifiedAt": "2026-09-22T05:53:33Z"
+        },
+        "trainingPodId": "fake-pod-0001"
+      },
+      "issues": [
+        "training-interrupted:step-3"
+      ],
+      "lane": "rehearsal",
+      "nextCommand": "python ml/scripts/model_program_ops.py resume --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "outcome": "HOLD",
+      "startedAt": "2026-09-22T05:53:32Z",
+      "step": "train"
+    }
+  },
+  "updatedAt": "2026-09-22T05:53:34Z",
+  "version": 36,
+  "workflowId": "a573775fa070406aadb9a6d95e345bcf"
+}

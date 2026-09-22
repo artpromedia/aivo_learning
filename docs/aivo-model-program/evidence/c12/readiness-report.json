@@ -1,0 +1,227 @@
+{
+  "$comment": "REHEARSAL LANE artifact (C12): produced by ml/scripts/model_program_ops.py --fake against in-memory fakes; redacted paths; exercises the driver only and is NEVER a Pod, GPU, training or serving qualification receipt. Regenerate: run the rehearsal steps into a state dir outside the repository, then copy with paths redacted.",
+  "kind": "aivo.readiness-report/1",
+  "lane": "rehearsal",
+  "next": {
+    "blockedReason": "evidence-rehearsal-only",
+    "detail": "rehearsal-lane artifacts exercise the driver only; nothing here is a real qualification receipt",
+    "nextAction": "run-step:preflight",
+    "nextCommand": "python ml/scripts/model_program_ops.py preflight --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+    "readiness": "sourceComplete",
+    "status": "HOLD"
+  },
+  "readiness": {
+    "productionAuthorized": {
+      "blockedReason": "evidence-rehearsal-only",
+      "blockedReasonCode": "evidence-rehearsal-only",
+      "blockedReasonDetail": null,
+      "detail": "rehearsal-lane artifacts exercise the driver only; nothing here is a real qualification receipt",
+      "evidence": [
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:a31fe3a3d9eb57837eac51d79c45e5e910120a5e758a823bf93e7c559204ca19",
+          "kind": "aivo.traffic-authorization/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "active",
+          "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+          "ref": "<state-dir>/evidence/registry-readback-canary.json",
+          "step": "promote"
+        },
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:83e77ec7472968eeef76174ffeaadc4d5c32cf79e8628f946feb754e1278bf18",
+          "kind": "aivo.canary-proof/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "passed",
+          "producer": "bounded canary checks",
+          "ref": "<state-dir>/evidence/canary-proof.json",
+          "step": "promote"
+        },
+        {
+          "ageSeconds": 0,
+          "digest": "sha256:42ae5923d1fe87fbbaaba2c6fe22b907ef4f2443a44e83df4f7ace7edeb8e926",
+          "kind": "aivo.failover-proof/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:34Z",
+          "outcome": "ok",
+          "producer": "aivo_runpod.lifecycle.drain (admission on every balancer replica)",
+          "ref": "<state-dir>/evidence/failover-proof.json",
+          "step": "drain"
+        }
+      ],
+      "evidenceAge": {
+        "maxAllowedSeconds": 86400,
+        "newestSeconds": 0,
+        "oldestSeconds": 1
+      },
+      "key": "productionAuthorized",
+      "milestone": "M5",
+      "nextAction": "run-step:promote",
+      "nextActionCode": "run-step",
+      "nextActionDetail": "promote",
+      "nextCommand": "python ml/scripts/model_program_ops.py promote --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "status": "HOLD"
+    },
+    "realTrainingProven": {
+      "blockedReason": "evidence-rehearsal-only",
+      "blockedReasonCode": "evidence-rehearsal-only",
+      "blockedReasonDetail": null,
+      "detail": "rehearsal-lane artifacts exercise the driver only; nothing here is a real qualification receipt",
+      "evidence": [
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:b9363ce98cc5eb01b44fcb4a69b71ebee39262b8e9567eb9ae5c3b17eadeb94f",
+          "kind": "aivo.checkpoint-readback/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "interrupted",
+          "producer": "rehearsal trainer",
+          "ref": "<state-dir>/evidence/training-interrupted.json",
+          "step": "train"
+        },
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:faea8da9b1216f28129c76f7e2bbf4550d7b743c1ae14fa30dcdb2a1c0e585b8",
+          "kind": "aivo.checkpoint-readback/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "verified",
+          "producer": "rehearsal trainer (LocalDirArtifactStore readback)",
+          "ref": "<state-dir>/evidence/checkpoint-readback.json",
+          "step": "resume"
+        },
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:847d08ae5e6cf4a02be8976c051b7113ba26e21542173197d53ff4f5bed984a0",
+          "kind": "adapter-training-receipt",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "unsigned",
+          "producer": "rehearsal trainer",
+          "ref": "<state-dir>/evidence/training-receipt-rehearsal.json",
+          "step": "resume"
+        }
+      ],
+      "evidenceAge": {
+        "maxAllowedSeconds": 7776000,
+        "newestSeconds": 1,
+        "oldestSeconds": 1
+      },
+      "key": "realTrainingProven",
+      "milestone": "M2/M3",
+      "nextAction": "run-step:train",
+      "nextActionCode": "run-step",
+      "nextActionDetail": "train",
+      "nextCommand": "python ml/scripts/model_program_ops.py train --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "status": "HOLD"
+    },
+    "servingQualified": {
+      "blockedReason": "evidence-rehearsal-only",
+      "blockedReasonCode": "evidence-rehearsal-only",
+      "blockedReasonDetail": null,
+      "detail": "rehearsal-lane artifacts exercise the driver only; nothing here is a real qualification receipt",
+      "evidence": [
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:1add67dd2f239f58398f262fe62bdbdcd384a7454b2f78d066451486531c4e3f",
+          "kind": "aivo.serving-qualification/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "rehearsal",
+          "producer": "rehearsal",
+          "ref": "<state-dir>/evidence/serving-qualification/run-summary.json",
+          "step": "evaluate"
+        },
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:3139abbd8317247f9cb634d8ee3d3b1d0dbd76d54b36945fe08c8a857bae160d",
+          "kind": "aivo.registry-readback/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "active",
+          "producer": "model-serving-svc GET /deployments (after POST /internal/deployments)",
+          "ref": "<state-dir>/evidence/registry-readback-shadow.json",
+          "step": "register"
+        },
+        {
+          "ageSeconds": 1,
+          "digest": "sha256:87679946abd9c5387fd0f6d045f69ed4672ec443627f52187b313a5960173bea",
+          "kind": "aivo.release-target/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:33Z",
+          "outcome": "unresolved",
+          "producer": "infra/runpod/scripts/deploy.py compile --registry-readback",
+          "ref": "<state-dir>/evidence/release-target/compiled-manifests.json",
+          "step": "register"
+        }
+      ],
+      "evidenceAge": {
+        "maxAllowedSeconds": 2592000,
+        "newestSeconds": 1,
+        "oldestSeconds": 1
+      },
+      "key": "servingQualified",
+      "milestone": "M4",
+      "nextAction": "run-step:evaluate",
+      "nextActionCode": "run-step",
+      "nextActionDetail": "evaluate",
+      "nextCommand": "python ml/scripts/model_program_ops.py evaluate --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "status": "HOLD"
+    },
+    "sourceComplete": {
+      "blockedReason": "evidence-rehearsal-only",
+      "blockedReasonCode": "evidence-rehearsal-only",
+      "blockedReasonDetail": null,
+      "detail": "rehearsal-lane artifacts exercise the driver only; nothing here is a real qualification receipt",
+      "evidence": [
+        {
+          "ageSeconds": 4,
+          "digest": "sha256:cc0ecfeb550dff3721da1d5b6e1550b625bf5367cf98915e0f9c91fa8b06771a",
+          "kind": "aivo.plan-validation/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:30Z",
+          "outcome": "ok",
+          "producer": "model_program_ops plan",
+          "ref": "<state-dir>/evidence/plan-validation.json",
+          "step": "plan"
+        },
+        {
+          "ageSeconds": 4,
+          "digest": "sha256:7e9ea7c685d636a43d584a690a0548c702b1ffbe2a8bf819d9b1cfc06b1e7b60",
+          "kind": "aivo.release-target/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:30Z",
+          "outcome": "ok",
+          "producer": "infra/runpod/scripts/deploy.py compile",
+          "ref": "<state-dir>/evidence/release-target/summary.json",
+          "step": "plan"
+        },
+        {
+          "ageSeconds": 2,
+          "digest": "sha256:f1a81af2ecbdc08b4d7a91cd9a3f8df34d60ca3709b109bd268580a9b9e97c0a",
+          "kind": "aivo.preflight-report/1",
+          "lane": "rehearsal",
+          "observedAt": "2026-09-22T05:53:32Z",
+          "outcome": "ok",
+          "producer": "model_program_ops preflight",
+          "ref": "<state-dir>/evidence/preflight-report.json",
+          "step": "preflight"
+        }
+      ],
+      "evidenceAge": {
+        "maxAllowedSeconds": 1209600,
+        "newestSeconds": 2,
+        "oldestSeconds": 4
+      },
+      "key": "sourceComplete",
+      "milestone": "M0/M1",
+      "nextAction": "run-step:preflight",
+      "nextActionCode": "run-step",
+      "nextActionDetail": "preflight",
+      "nextCommand": "python ml/scripts/model_program_ops.py preflight --plan ml/configs/operator/plan.example.json --state-dir <state-dir> --fake",
+      "status": "HOLD"
+    }
+  }
+}

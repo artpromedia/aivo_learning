@@ -229,3 +229,12 @@ the plan/verify/sync commands above, the qualification workflows, and
 See `RUNPOD_IDENTITIES_AND_STORAGE.md` §5 (rotation and revocation with the
 running-job window), §6 (backup), §7 (disaster recovery) and §8 (Pod
 termination runbook: final artifact sync → drain → terminate → revoke).
+
+## 9. The resumable operator workflow (C12)
+
+The commands in §4 are the building blocks; the ONE resumable workflow over them — plan,
+preflight, materialize, qualify, train, resume, cancel, evaluate, export, register,
+deploy-evaluation, promote, rollback, drain, cleanup, with durable state, idempotent side
+effects, names-only missing-input reports and the four separate readiness results — is
+`ml/scripts/model_program_ops.py`. Read `OPERATOR_WORKFLOW_RUNBOOK.md`; its `--fake` rehearsal
+lane is what CI runs, and nothing it writes is qualification evidence.

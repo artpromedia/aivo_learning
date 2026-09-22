@@ -68,6 +68,7 @@ from aivo_ml.orchestration.readiness import (
     READINESS_KEYS,
     code,
     compute_readiness,
+    from_c13,
     traffic_refusals,
 )
 from aivo_ml.orchestration.state import (
@@ -637,13 +638,24 @@ class HttpGateway(GatewayLike):
         )
 
     def campaign(self, campaign_id: str) -> dict[str, Any] | None:
-        try:
-            out = self._call("GET", f"/model-program/campaigns/{campaign_id}", scope="read")
-        except GatewayError as exc:
-            if exc.status == 404:
-                return None
-            raise
-        return _as_dict(out.get("campaign") if isinstance(out, dict) and "campaign" in out else out)
+        """The C13 ``campaign-detail/1`` DTO (blocked reason + next actions
+        included); the raw campaign route when the status surface is absent."""
+        for path in (
+            f"/model-program/status/campaigns/{campaign_id}",
+            f"/model-program/campaigns/{campaign_id}",
+        ):
+            try:
+                out = self._call("GET", path, scope="read")
+            except GatewayError as exc:
+                if exc.status == 404:
+                    continue
+                raise
+            doc = _as_dict(
+                out.get("campaign") if isinstance(out, dict) and "campaign" in out else out
+            )
+            if doc:
+                return doc
+        return None
 
     def readiness(self) -> dict[str, Any] | None:
         try:
@@ -1375,6 +1387,12 @@ def _observe_campaign(
     checkpoint = _as_dict(progress.get("checkpoint")) or _as_dict(campaign.get("checkpoint"))
     if checkpoint:
         ids["checkpointRef"] = checkpoint
+    # the console's blocked reason (C13 DTO) in the CLI's vocabulary — same fact, same code
+    console_reason = from_c13(
+        campaign.get("blockedReason") if isinstance(campaign.get("blockedReason"), str) else None
+    )
+    if console_reason:
+        ids["consoleBlockedReason"] = console_reason
     evidence = [
         ctx.write_evidence(
             "campaign-readback.json",

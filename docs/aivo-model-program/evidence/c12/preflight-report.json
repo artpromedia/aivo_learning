@@ -1,0 +1,412 @@
+{
+  "$comment": "REHEARSAL LANE artifact (C12): produced by ml/scripts/model_program_ops.py --fake against in-memory fakes; redacted paths; exercises the driver only and is NEVER a Pod, GPU, training or serving qualification receipt. Regenerate: run the rehearsal steps into a state dir outside the repository, then copy with paths redacted.",
+  "gates": [
+    {
+      "gate": "check-runpod-release-target.mjs",
+      "status": "PASS",
+      "tail": "json  unresolved: approval.signatureVerification, gpu.observation, image.securityReview, rollback.rollbackDeploymentId, stage.deploymentId, storage.weights-cache.resourceId\n  unpinned   infra/runpod/deployments/dual-model/aivo-ali-training-reasoner-a100.json  unresolved: approval.signatureVerification, campaign.releaseAuthority, gpu.observation, storage.checkpoint-staging.resourceId\nPASS: total=0\n"
+    },
+    {
+      "gate": "check-image-evidence-policy.mjs",
+      "status": "PASS",
+      "tail": "only. Nine unsuppressed High entries remain across cryptography and httplib2 and require evidence-backed Ubuntu-backport re\n[HOLD] SCAN-COUNTS-UNKNOWN runtimeProxyImage (ghcr.io/artpromedia/aivo-runtime-proxy): no recorded per-severity counts for this image \u2014 nothing can be released on an uncounted scan\n    > securityReview.observed\nPASS: total=3 failing=0 (HOLD findings fail only with --release)\n"
+    }
+  ],
+  "generatedAt": "2026-09-22T05:53:32Z",
+  "kind": "aivo.preflight-report/1",
+  "lane": "rehearsal",
+  "planId": "aivo-tutor-bounded-01",
+  "rehearsalNotice": "REHEARSAL LANE: produced against in-memory fakes; exercises the driver only and is NEVER a real Pod, GPU, training or serving qualification receipt",
+  "steps": {
+    "cancel": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [],
+      "step": "cancel"
+    },
+    "cleanup": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [],
+      "step": "cleanup"
+    },
+    "deploy-evaluation": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-a.json",
+          "kind": "file",
+          "name": "servingTemplate:aivo-ali-inference-tutor-a.json",
+          "nextCommand": null,
+          "present": true,
+          "producer": "infra/runpod/deployments/dual-model (committed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-b.json",
+          "kind": "file",
+          "name": "servingTemplate:aivo-ali-inference-tutor-b.json",
+          "nextCommand": null,
+          "present": true,
+          "producer": "infra/runpod/deployments/dual-model (committed)",
+          "status": "present"
+        }
+      ],
+      "step": "deploy-evaluation"
+    },
+    "drain": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [],
+      "step": "drain"
+    },
+    "evaluate": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/ml/evals/registry/suites/edu-eval-1.0.2.json",
+          "kind": "file",
+          "name": "serving.suiteRecord",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/evals/registry (signed suite record)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+          "kind": "file",
+          "name": "snapshotDocument",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/approvals/<candidate>/00-snapshot.json (signed)",
+          "status": "present"
+        }
+      ],
+      "step": "evaluate"
+    },
+    "export": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [],
+      "step": "export"
+    },
+    "materialize": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/ml/distill/releases/aivo-educore-sft-distill-0.2.2",
+          "kind": "dir",
+          "name": "training.releaseDir",
+          "nextCommand": null,
+          "present": true,
+          "producer": "the committed dataset release package (ml/distill/releases)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json",
+          "kind": "approval",
+          "name": "release-receipt.json",
+          "nextCommand": null,
+          "present": true,
+          "producer": "dataset release owner (signed aivo.release-receipt/1)",
+          "status": "present"
+        }
+      ],
+      "step": "materialize"
+    },
+    "plan": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/infra/runpod/deployments/aivo-ali-training-a100.json",
+          "kind": "file",
+          "name": "template",
+          "nextCommand": null,
+          "present": true,
+          "producer": "infra/runpod/deployments (committed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+          "kind": "file",
+          "name": "snapshotDocument",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/approvals/<candidate>/00-snapshot.json (signed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/infra/k8s/model-serving/supply-chain-record.json",
+          "kind": "file",
+          "name": "imageEvidence",
+          "nextCommand": null,
+          "present": true,
+          "producer": "signed image lane artifact image-evidence-<lane> (C10) or supply-chain-record.json",
+          "status": "present"
+        },
+        {
+          "detail": "",
+          "kind": "tool",
+          "name": "node",
+          "nextCommand": null,
+          "present": true,
+          "producer": "toolchain",
+          "status": "present"
+        }
+      ],
+      "step": "plan"
+    },
+    "preflight": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/infra/runpod/deployments/aivo-ali-training-a100.json",
+          "kind": "file",
+          "name": "template",
+          "nextCommand": null,
+          "present": true,
+          "producer": "infra/runpod/deployments (committed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+          "kind": "file",
+          "name": "snapshotDocument",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/approvals/<candidate>/00-snapshot.json (signed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/infra/k8s/model-serving/supply-chain-record.json",
+          "kind": "file",
+          "name": "imageEvidence",
+          "nextCommand": null,
+          "present": true,
+          "producer": "signed image lane artifact image-evidence-<lane> (C10) or supply-chain-record.json",
+          "status": "present"
+        },
+        {
+          "detail": "",
+          "kind": "tool",
+          "name": "node",
+          "nextCommand": null,
+          "present": true,
+          "producer": "toolchain",
+          "status": "present"
+        }
+      ],
+      "step": "preflight"
+    },
+    "promote": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [],
+      "step": "promote"
+    },
+    "qualify": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/infra/runpod/deployments/aivo-ali-training-a100.json",
+          "kind": "file",
+          "name": "template",
+          "nextCommand": null,
+          "present": true,
+          "producer": "infra/runpod/deployments (committed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+          "kind": "file",
+          "name": "snapshotDocument",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/approvals/<candidate>/00-snapshot.json (signed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/infra/k8s/model-serving/supply-chain-record.json",
+          "kind": "file",
+          "name": "imageEvidence",
+          "nextCommand": null,
+          "present": true,
+          "producer": "signed image lane artifact image-evidence-<lane> (C10) or supply-chain-record.json",
+          "status": "present"
+        }
+      ],
+      "step": "qualify"
+    },
+    "register": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json",
+          "kind": "approval",
+          "name": "serving.offlineBindingDocument",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/approvals/<candidate>/bindings/offline.json (committed ledger facts)",
+          "status": "present"
+        }
+      ],
+      "step": "register"
+    },
+    "resume": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/infra/runpod/deployments/aivo-ali-training-a100.json",
+          "kind": "file",
+          "name": "template",
+          "nextCommand": null,
+          "present": true,
+          "producer": "infra/runpod/deployments (committed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+          "kind": "file",
+          "name": "snapshotDocument",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/approvals/<candidate>/00-snapshot.json (signed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/infra/k8s/model-serving/supply-chain-record.json",
+          "kind": "file",
+          "name": "imageEvidence",
+          "nextCommand": null,
+          "present": true,
+          "producer": "signed image lane artifact image-evidence-<lane> (C10) or supply-chain-record.json",
+          "status": "present"
+        }
+      ],
+      "step": "resume"
+    },
+    "rollback": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [],
+      "step": "rollback"
+    },
+    "train": {
+      "issues": [],
+      "kind": "aivo.prerequisite-report/1",
+      "lane": "rehearsal",
+      "missing": [],
+      "nextCommand": null,
+      "note": "names and presence only; no value was read into this report",
+      "ok": true,
+      "present": [
+        {
+          "detail": "<repo>/infra/runpod/deployments/aivo-ali-training-a100.json",
+          "kind": "file",
+          "name": "template",
+          "nextCommand": null,
+          "present": true,
+          "producer": "infra/runpod/deployments (committed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+          "kind": "file",
+          "name": "snapshotDocument",
+          "nextCommand": null,
+          "present": true,
+          "producer": "ml/approvals/<candidate>/00-snapshot.json (signed)",
+          "status": "present"
+        },
+        {
+          "detail": "<repo>/infra/k8s/model-serving/supply-chain-record.json",
+          "kind": "file",
+          "name": "imageEvidence",
+          "nextCommand": null,
+          "present": true,
+          "producer": "signed image lane artifact image-evidence-<lane> (C10) or supply-chain-record.json",
+          "status": "present"
+        }
+      ],
+      "step": "train"
+    }
+  }
+}

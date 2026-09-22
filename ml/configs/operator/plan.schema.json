@@ -153,7 +153,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "interruptAtStep": { "type": "integer", "minimum": 1 },
+        "interruptAtStep": { "type": ["integer", "null"], "minimum": 1 },
         "totalSteps": { "type": "integer", "minimum": 2 },
         "canaryBreach": { "type": "boolean" }
       },

@@ -184,6 +184,18 @@ class Workflow:
                 self._cli("plan"),
                 "a validated concrete plan is required before any provider / gateway step",
             )
+        pending = [
+            e
+            for e in state.pending_side_effects()
+            if e.step != step and e.kind in ("provision", "registration", "rollout")
+        ]
+        if pending and step not in ("cancel", "cleanup", "rollback", "drain"):
+            first = pending[0]
+            return StepOutcome.hold(
+                [code("step-not-run", f"reconcile:{first.step}")],
+                self._cli(first.step),
+                f"a {first.kind} effect of step {first.step} is pending (lost response?) — re-run that step so it is reconciled by readback before anything else runs",
+            )
         for dependency in DEPENDENCIES[step][self.lane]:
             done = state.steps.get(dependency)
             if (
@@ -211,18 +223,6 @@ class Workflow:
                     {},
                     f"{dependency} is {done.outcome}: {done.detail}"[:400],
                 )
-        pending = [
-            e
-            for e in state.pending_side_effects()
-            if e.step != step and e.kind in ("provision", "registration", "rollout")
-        ]
-        if pending and step not in ("cancel", "cleanup", "rollback", "drain"):
-            first = pending[0]
-            return StepOutcome.hold(
-                [code("step-not-run", f"reconcile:{first.step}")],
-                self._cli(first.step),
-                f"a {first.kind} effect of step {first.step} is pending (lost response?) — re-run that step so it is reconciled by readback before anything else runs",
-            )
         return None
 
     def _cli(self, step: str) -> str:
