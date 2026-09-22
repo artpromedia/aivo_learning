@@ -302,7 +302,7 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   // manual Job overriding either publishes a receipt the gate refuses — and
   // the two files can never drift apart
   const gateDb = job.match(/--restore-db (\S+)/)?.[1];
-  const gateTables = job.match(/--restore-required-tables (\S+?)\)?\n/)?.[1];
+  const gateTables = job.match(/--restore-required-tables (["']?)([\w,]+)\1\)?\n/)?.[2];
   assert.equal(gateDb, "aivo", "verify-restore-drill pins --restore-db");
   assert.equal(gateTables, "tenants,learners,iep_profiles,audit_events", "verify-restore-drill pins --restore-required-tables");
   const template = readFileSync(join(ROOT, "infra", "backup", "restore-verify-cronjob.yaml"), "utf8");

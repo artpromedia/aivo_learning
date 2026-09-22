@@ -158,18 +158,18 @@ describe("D01 enquiries probe (round 1) — sales inbox", () => {
   });
 
   it("F3: when the server's total exceeds the rows returned, the inbox says so instead of claiming the whole queue is on screen", async () => {
-    const rows = Array.from({ length: 100 }, (_, i) =>
-      lead({ id: `${String(i).padStart(8, "0")}-0000-4000-8000-000000000000`, reference: `AIVO-${String(i).padStart(8, "0")}` }),
+    const rows = Array.from({ length: 3 }, (_, index) =>
+      lead({ id: `${String(index).padStart(8, "0")}-0000-4000-8000-000000000000`, reference: `AIVO-${String(index).padStart(8, "0")}` }),
     );
     route("GET", BASE, { leads: rows, total: 150, page: 1, pageSize: 100 });
     route("GET", `${BASE}/handoff/summary`, SUMMARY_OK);
     await mount(<LeadsInboxClient canManage operatorId={OP} showDiagnostics={false} />);
-    expect(qa('[data-testid="lead-row"]')).toHaveLength(100);
+    expect(qa('[data-testid="lead-row"]')).toHaveLength(3);
     expect(q('[data-testid="leads-count"]').textContent).toBe("150 enquiries");
-    // 50 leads are not on screen: the operator must be told (a "showing N of total" line or a pager).
+    // The remaining leads are not on screen: the operator must be told (a "showing N of total" line or a pager).
     const text = document.body.textContent ?? "";
-    const disclosed = /\b100\b[\s\S]{0,80}\b150\b/.test(text) || qa('[data-testid="leads-more"], [data-testid="leads-pager"], nav[aria-label]').length > 0;
-    expect(disclosed, "no 'showing 100 of 150' line and no pager").toBe(true);
+    const disclosed = /\b3\b[\s\S]{0,80}\b150\b/.test(text) || qa('[data-testid="leads-more"], [data-testid="leads-pager"], nav[aria-label]').length > 0;
+    expect(disclosed, "no 'showing 3 of 150' line and no pager").toBe(true);
   });
 
   it("a lifecycle word this build does not know renders its 'unknown' word, offers no move, and is not called a final stage", async () => {
