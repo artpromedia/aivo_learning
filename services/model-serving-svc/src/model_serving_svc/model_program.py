@@ -220,6 +220,50 @@ TRAINING_CAMPAIGN_TRANSITIONS_DIGEST = (
 #: States a runner may hold a lease in.
 CAMPAIGN_RUNNER_STATES: tuple[str, ...] = ("running", "checkpointed")
 
+# ── Campaign job kinds (C07) ─────────────────────────────────────────
+
+#: The typed execution jobs a campaign row can dispatch to a runner.
+#: ``track-b-pretrain`` is the canonical Track-B pipeline
+#: (aivo_ml.campaign, unchanged); ``qlora-adaptation`` is the governed
+#: QLoRA adaptation job (aivo_ml.adaptation_campaign) over an APPROVED
+#: track-a base and an ``sft`` manifest. Migration 0290 CHECKs the column.
+CAMPAIGN_JOB_KINDS: tuple[str, ...] = ("track-b-pretrain", "qlora-adaptation")
+DEFAULT_CAMPAIGN_JOB_KIND = "track-b-pretrain"
+#: Config pins a ``qlora-adaptation`` draft must carry: the resolved
+#: immutable campaign request, the closed recipe, the sealed
+#: materialization and the dataset release. The runner re-derives every
+#: one of them from the artifacts and the completion verifier compares
+#: the signed run receipt against them.
+QLORA_ADAPTATION_CONFIG_PINS: tuple[str, ...] = (
+    "campaignRequestDigest",
+    "recipeId",
+    "materializationDigest",
+    "releaseId",
+)
+CAMPAIGN_PROGRESS_KIND = "aivo.campaign-progress/1"
+CAMPAIGN_CANDIDATE_KIND = "aivo.candidate-bundle/1"
+#: The CLOSED phase vocabulary inside ``progress.phase`` — finer than the
+#: campaign STATUS (which stays the closed machine above). ``completed`` is
+#: a run that finished; only ``candidate-ready`` names an eligible
+#: candidate, and neither is production qualification.
+CAMPAIGN_PROGRESS_PHASES: tuple[str, ...] = (
+    "admitted",
+    "materializing",
+    "running",
+    "interrupted",
+    "training-completed",
+    "upload-pending",
+    "evaluating",
+    "evaluation-failed",
+    "candidate-ready",
+)
+CANDIDATE_EVALUATION_STATUSES: tuple[str, ...] = ("ran", "not_run", "failed")
+#: Longest free-text value a progress / candidate document may carry.
+MAX_PROGRESS_TEXT_CHARS = 400
+#: The adapter-run receipt kind the qlora-adaptation completion verifies
+#: (twin of aivo_ml.training.adapter_run.RECEIPT_KIND; pinned by tests).
+ADAPTER_RUN_RECEIPT_KIND = "adapter-run-receipt/1"
+
 #: Human-only transitions: automation (runner token) may never take these
 #: edges. Approval, qualification and every serving-ladder move are dated
 #: human decisions; the runner's edges are the execution loop only.
@@ -453,8 +497,24 @@ def validate_campaign_draft(body: dict[str, Any]) -> list[str]:
         issues.append("baseModelRef:required-for-track-a")
     if track == "track-b" and base_ref:
         issues.append("baseModelRef:forbidden-for-track-b")
-    if not isinstance(body.get("config"), dict) or not body.get("config"):
+    # C07: the typed job kind. Absent = the Track-B pipeline (unchanged);
+    # a qlora-adaptation job needs an approved track-a base, an sft manifest
+    # and a config carrying the resolved scope pins the runner re-derives.
+    job_kind = body.get("jobKind", DEFAULT_CAMPAIGN_JOB_KIND)
+    if job_kind not in CAMPAIGN_JOB_KINDS:
+        issues.append(f"jobKind:unknown:{job_kind}")
+    config = body.get("config")
+    if not isinstance(config, dict) or not config:
         issues.append("config:required")
+    if job_kind == "qlora-adaptation":
+        if track != "track-a":
+            issues.append("jobKind:qlora-adaptation-requires-track-a")
+        for pin in QLORA_ADAPTATION_CONFIG_PINS:
+            value = config.get(pin) if isinstance(config, dict) else None
+            if not isinstance(value, str) or not value.strip():
+                issues.append(f"config.{pin}:required-for-qlora-adaptation")
+            elif pin.endswith("Digest") and not _DIGEST_RE.match(value):
+                issues.append(f"config.{pin}:invalid-format")
     digest = body.get("configDigest")
     if not isinstance(digest, str) or not _DIGEST_RE.match(digest):
         issues.append("configDigest:invalid-format")
@@ -488,6 +548,8 @@ def validate_campaign_draft(body: dict[str, Any]) -> list[str]:
         roles = {str(e.get("role")) for e in manifests if isinstance(e, dict)}
         if not roles & {"pretrain", "sft", "preference", "distillation"}:
             issues.append("manifests:no-training-role-manifest")
+        if job_kind == "qlora-adaptation" and "sft" not in roles:
+            issues.append("manifests:qlora-adaptation-requires-sft-manifest")
     return issues
 
 
@@ -1195,3 +1257,508 @@ def release_approval_state(approvals: list[dict[str, Any]], releaser: str) -> tu
     ):
         issues.append("approvers-not-distinct")
     return ("approved" if not issues else "pending"), issues
+
+
+# ── C07: typed job kinds, runner progress, exported candidates ───────
+
+_PROGRESS_KEYS: frozenset[str] = frozenset(
+    {
+        "kind",
+        "jobKind",
+        "phase",
+        "stepsDone",
+        "stepsPlanned",
+        "attempt",
+        "claimedBy",
+        "lastHeartbeatAt",
+        "checkpoint",
+        "artifacts",
+        "receiptDigests",
+        "failure",
+        "spend",
+        "updatedAt",
+    }
+)
+_PROGRESS_CHECKPOINT_KEYS: frozenset[str] = frozenset(
+    {"step", "sha256", "remoteKey", "manifestKey", "verifiedAt"}
+)
+_PROGRESS_ARTIFACT_KEYS: frozenset[str] = frozenset({"peftAdapter", "bundle"})
+_PROGRESS_FAILURE_KEYS: frozenset[str] = frozenset({"code", "sanitized"})
+_PROGRESS_SPEND_KEYS: frozenset[str] = frozenset({"requestedUsd", "estimatedUsd", "measuredUsd"})
+_CANDIDATE_KEYS: frozenset[str] = frozenset(
+    {
+        "kind",
+        "bundleDigest",
+        "adapterDigest",
+        "adapterConfigDigest",
+        "baseWeightsDigest",
+        "tokenizerDigest",
+        "recipeId",
+        "recipeVersion",
+        "materializationDigest",
+        "campaignRequestDigest",
+        "imageDigest",
+        "sourceSha",
+        "gpuProfile",
+        "remoteKeys",
+        "evaluation",
+        "receipts",
+        "remoteVerifiedAt",
+        "eligible",
+    }
+)
+_CANDIDATE_EVALUATION_KEYS: frozenset[str] = frozenset(
+    {"status", "scorecardDigest", "suiteVersion", "failedCategories", "blockers"}
+)
+_CANDIDATE_RECEIPT_KEYS: frozenset[str] = frozenset({"run", "evaluation"})
+#: Remote keys a candidate may name: the CC-02/03 content-addressed classes
+#: a training principal writes (twin of aivo_runpod.config.OBJECT_KEY_LAYOUT).
+_REMOTE_KEY_RE = re.compile(
+    r"^(?:adapters|checkpoints|export-bundles|receipts|scorecards)/[A-Za-z0-9][A-Za-z0-9._/-]*$"
+)
+_KEBAB_CODE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+#: Credential-shaped text: never stored in a progress / candidate document
+#: and always redacted from a failure reason. Names and status only.
+_SECRET_RE = re.compile(
+    r"(?:aw1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"  # worker credentials
+    r"|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.?[A-Za-z0-9_-]*"  # JWT-like
+    r"|AKIA[0-9A-Z]{16}"  # AWS access key ids
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    r"|(?i:bearer)\s+[A-Za-z0-9._~+/=-]{16,}"
+    r"|(?i:(?:secret|token|password|api[_-]?key|credential)[\"'=:\s]+)[A-Za-z0-9._~+/=-]{12,})"
+)
+
+
+def _text_issues(value: Any, where: str) -> list[str]:
+    """Free text is bounded and never credential-shaped."""
+    if not isinstance(value, str):
+        return []
+    issues: list[str] = []
+    if len(value) > MAX_PROGRESS_TEXT_CHARS:
+        issues.append(f"{where}:text-too-long:{len(value)}")
+    if _SECRET_RE.search(value):
+        issues.append(f"{where}:credential-shaped-text")
+    return issues
+
+
+def _scan_text(payload: Any, where: str) -> list[str]:
+    """Every string anywhere in ``payload``, bounded and secret-free."""
+    if isinstance(payload, dict):
+        issues: list[str] = []
+        for key, value in payload.items():
+            issues.extend(_scan_text(value, f"{where}.{key}"))
+        return issues
+    if isinstance(payload, list):
+        return [i for n, v in enumerate(payload) for i in _scan_text(v, f"{where}[{n}]")]
+    return _text_issues(payload, where)
+
+
+def _closed_keys(doc: dict[str, Any], allowed: frozenset[str], where: str) -> list[str]:
+    return [f"{where}.{key}:unknown-key" for key in sorted(str(k) for k in doc if k not in allowed)]
+
+
+def _optional_int(value: Any, where: str) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return [f"{where}:not-a-non-negative-integer"]
+    return []
+
+
+def _optional_rfc3339(value: Any, where: str) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, str) or not _RFC3339_RE.match(value):
+        return [f"{where}:invalid-rfc3339"]
+    return []
+
+
+def _optional_digest(value: Any, where: str) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, str) or not _DIGEST_RE.match(value):
+        return [f"{where}:invalid-digest"]
+    return []
+
+
+def _remote_key_issues(value: Any, where: str) -> list[str]:
+    if not isinstance(value, str) or not _REMOTE_KEY_RE.match(value) or ".." in value.split("/"):
+        return [f"{where}:not-an-immutable-object-key"]
+    return []
+
+
+def sanitize_failure(reason: Any) -> dict[str, Any]:
+    """The ``progress.failure`` block for a runner-reported reason: a stable
+    kebab-case ``code`` (the text up to the first ``:`` or whitespace, when
+    it is one) and a bounded, credential-redacted ``sanitized`` text. The
+    raw reason stays in ``failure_reason`` for the operator; this block is
+    what the operator status surface shows."""
+    text = str(reason if reason is not None else "").strip()
+    redacted = _SECRET_RE.sub("[redacted]", text)
+    head = redacted.split(":", 1)[0].strip().lower() if ":" in redacted else ""
+    code = head if _KEBAB_CODE_RE.match(head) else "runner-failure"
+    return {"code": code, "sanitized": redacted[:MAX_PROGRESS_TEXT_CHARS]}
+
+
+def validate_campaign_progress(progress: Any, expected_job_kind: str | None = None) -> list[str]:
+    """Every problem with a runner ``progress`` document at once: closed
+    keys everywhere, the closed phase vocabulary, typed counters and
+    instants, immutable remote keys, bounded and credential-free text."""
+    if not isinstance(progress, dict) or not progress:
+        return ["progress:required-object"]
+    issues = _closed_keys(progress, _PROGRESS_KEYS, "progress")
+    if progress.get("kind") != CAMPAIGN_PROGRESS_KIND:
+        issues.append(f"progress.kind:unknown:{progress.get('kind')}")
+    job_kind = progress.get("jobKind")
+    if job_kind not in CAMPAIGN_JOB_KINDS:
+        issues.append(f"progress.jobKind:unknown:{job_kind}")
+    elif expected_job_kind is not None and job_kind != expected_job_kind:
+        issues.append(f"progress.jobKind:not-this-campaigns:{job_kind}!={expected_job_kind}")
+    if progress.get("phase") not in CAMPAIGN_PROGRESS_PHASES:
+        issues.append(f"progress.phase:unknown:{progress.get('phase')}")
+    issues.extend(_optional_int(progress.get("stepsDone"), "progress.stepsDone"))
+    issues.extend(_optional_int(progress.get("stepsPlanned"), "progress.stepsPlanned"))
+    attempt = progress.get("attempt")
+    if isinstance(attempt, bool) or not isinstance(attempt, int) or attempt < 0:
+        issues.append("progress.attempt:required-non-negative-integer")
+    claimed_by = progress.get("claimedBy")
+    if claimed_by is not None and (not isinstance(claimed_by, str) or not claimed_by.strip()):
+        issues.append("progress.claimedBy:invalid")
+    issues.extend(_optional_rfc3339(progress.get("lastHeartbeatAt"), "progress.lastHeartbeatAt"))
+    updated = progress.get("updatedAt")
+    if not isinstance(updated, str) or not _RFC3339_RE.match(updated):
+        issues.append("progress.updatedAt:invalid-rfc3339")
+    checkpoint = progress.get("checkpoint")
+    if checkpoint is not None:
+        if not isinstance(checkpoint, dict):
+            issues.append("progress.checkpoint:not-an-object")
+        else:
+            issues.extend(
+                _closed_keys(checkpoint, _PROGRESS_CHECKPOINT_KEYS, "progress.checkpoint")
+            )
+            step = checkpoint.get("step")
+            if isinstance(step, bool) or not isinstance(step, int) or step < 0:
+                issues.append("progress.checkpoint.step:required-non-negative-integer")
+            if not isinstance(checkpoint.get("sha256"), str) or not _DIGEST_RE.match(
+                str(checkpoint.get("sha256"))
+            ):
+                issues.append("progress.checkpoint.sha256:invalid-digest")
+            for name in ("remoteKey", "manifestKey"):
+                issues.extend(
+                    _remote_key_issues(checkpoint.get(name), f"progress.checkpoint.{name}")
+                )
+            if not isinstance(checkpoint.get("verifiedAt"), str) or not _RFC3339_RE.match(
+                str(checkpoint.get("verifiedAt"))
+            ):
+                issues.append("progress.checkpoint.verifiedAt:invalid-rfc3339")
+    artifacts = progress.get("artifacts")
+    if artifacts is not None:
+        if not isinstance(artifacts, dict):
+            issues.append("progress.artifacts:not-an-object")
+        else:
+            issues.extend(_closed_keys(artifacts, _PROGRESS_ARTIFACT_KEYS, "progress.artifacts"))
+            peft = artifacts.get("peftAdapter")
+            if peft is not None:
+                if not isinstance(peft, dict):
+                    issues.append("progress.artifacts.peftAdapter:not-an-object")
+                else:
+                    issues.extend(
+                        _closed_keys(
+                            peft,
+                            frozenset({"remoteKey", "sha256"}),
+                            "progress.artifacts.peftAdapter",
+                        )
+                    )
+                    issues.extend(
+                        _remote_key_issues(
+                            peft.get("remoteKey"), "progress.artifacts.peftAdapter.remoteKey"
+                        )
+                    )
+                    issues.extend(
+                        _optional_digest(
+                            peft.get("sha256"), "progress.artifacts.peftAdapter.sha256"
+                        )
+                    )
+            bundle = artifacts.get("bundle")
+            if bundle is not None:
+                if not isinstance(bundle, dict):
+                    issues.append("progress.artifacts.bundle:not-an-object")
+                else:
+                    issues.extend(
+                        _closed_keys(
+                            bundle,
+                            frozenset({"remoteKey", "bundleDigest"}),
+                            "progress.artifacts.bundle",
+                        )
+                    )
+                    issues.extend(
+                        _remote_key_issues(
+                            bundle.get("remoteKey"), "progress.artifacts.bundle.remoteKey"
+                        )
+                    )
+                    issues.extend(
+                        _optional_digest(
+                            bundle.get("bundleDigest"), "progress.artifacts.bundle.bundleDigest"
+                        )
+                    )
+    digests = progress.get("receiptDigests")
+    if digests is not None:
+        if not isinstance(digests, list):
+            issues.append("progress.receiptDigests:not-a-list")
+        else:
+            issues.extend(
+                f"progress.receiptDigests[{n}]:invalid-digest"
+                for n, d in enumerate(digests)
+                if not isinstance(d, str) or not _DIGEST_RE.match(d)
+            )
+    failure = progress.get("failure")
+    if failure is not None:
+        if not isinstance(failure, dict):
+            issues.append("progress.failure:not-an-object")
+        else:
+            issues.extend(_closed_keys(failure, _PROGRESS_FAILURE_KEYS, "progress.failure"))
+            code = failure.get("code")
+            if not isinstance(code, str) or not _KEBAB_CODE_RE.match(code):
+                issues.append("progress.failure.code:not-kebab-case")
+            if not isinstance(failure.get("sanitized"), str):
+                issues.append("progress.failure.sanitized:required")
+    spend = progress.get("spend")
+    if spend is not None:
+        if not isinstance(spend, dict):
+            issues.append("progress.spend:not-an-object")
+        else:
+            issues.extend(_closed_keys(spend, _PROGRESS_SPEND_KEYS, "progress.spend"))
+            for name in _PROGRESS_SPEND_KEYS:
+                value = spend.get(name)
+                if value is not None and (
+                    isinstance(value, bool) or not isinstance(value, int | float) or value < 0
+                ):
+                    issues.append(f"progress.spend.{name}:not-a-non-negative-number")
+    issues.extend(_scan_text(progress, "progress"))
+    return sorted(dict.fromkeys(issues))
+
+
+def validate_candidate_document(candidate: Any) -> list[str]:
+    """Shape of an exported candidate (``aivo.candidate-bundle/1``): closed
+    keys, digests everywhere a digest belongs, immutable remote keys, the
+    closed evaluation-status vocabulary, bounded secret-free text."""
+    if not isinstance(candidate, dict) or not candidate:
+        return ["candidate:required-object"]
+    issues = _closed_keys(candidate, _CANDIDATE_KEYS, "candidate")
+    if candidate.get("kind") != CAMPAIGN_CANDIDATE_KIND:
+        issues.append(f"candidate.kind:unknown:{candidate.get('kind')}")
+    for name in (
+        "bundleDigest",
+        "adapterDigest",
+        "adapterConfigDigest",
+        "baseWeightsDigest",
+        "tokenizerDigest",
+        "materializationDigest",
+        "campaignRequestDigest",
+        "imageDigest",
+    ):
+        value = candidate.get(name)
+        if not isinstance(value, str) or not _DIGEST_RE.match(value):
+            issues.append(f"candidate.{name}:invalid-digest")
+    for name in ("recipeId", "sourceSha", "gpuProfile"):
+        value = candidate.get(name)
+        if not isinstance(value, str) or not value.strip():
+            issues.append(f"candidate.{name}:required")
+    if isinstance(candidate.get("sourceSha"), str) and not _CODE_SHA_RE.match(
+        str(candidate.get("sourceSha"))
+    ):
+        issues.append("candidate.sourceSha:invalid-format")
+    version = candidate.get("recipeVersion")
+    if isinstance(version, bool) or not isinstance(version, int) or version < 0:
+        issues.append("candidate.recipeVersion:required-non-negative-integer")
+    keys = candidate.get("remoteKeys")
+    if not isinstance(keys, dict) or not keys:
+        issues.append("candidate.remoteKeys:required-non-empty-object")
+    else:
+        for name, key in keys.items():
+            issues.extend(_remote_key_issues(key, f"candidate.remoteKeys.{name}"))
+    evaluation = candidate.get("evaluation")
+    if not isinstance(evaluation, dict):
+        issues.append("candidate.evaluation:required-object")
+    else:
+        issues.extend(_closed_keys(evaluation, _CANDIDATE_EVALUATION_KEYS, "candidate.evaluation"))
+        if evaluation.get("status") not in CANDIDATE_EVALUATION_STATUSES:
+            issues.append(f"candidate.evaluation.status:unknown:{evaluation.get('status')}")
+        issues.extend(
+            _optional_digest(
+                evaluation.get("scorecardDigest"), "candidate.evaluation.scorecardDigest"
+            )
+        )
+        suite = evaluation.get("suiteVersion")
+        if suite is not None and (not isinstance(suite, str) or not suite.strip()):
+            issues.append("candidate.evaluation.suiteVersion:invalid")
+        for name in ("failedCategories", "blockers"):
+            value = evaluation.get(name)
+            if not isinstance(value, list) or any(not isinstance(v, str) for v in value):
+                issues.append(f"candidate.evaluation.{name}:not-a-list-of-strings")
+        if evaluation.get("status") == "ran" and evaluation.get("scorecardDigest") is None:
+            issues.append("candidate.evaluation.scorecardDigest:required-when-ran")
+    receipts = candidate.get("receipts")
+    if not isinstance(receipts, dict):
+        issues.append("candidate.receipts:required-object")
+    else:
+        issues.extend(_closed_keys(receipts, _CANDIDATE_RECEIPT_KEYS, "candidate.receipts"))
+        run = receipts.get("run")
+        if not isinstance(run, str) or not _DIGEST_RE.match(run):
+            issues.append("candidate.receipts.run:invalid-digest")
+        issues.extend(_optional_digest(receipts.get("evaluation"), "candidate.receipts.evaluation"))
+    issues.extend(
+        _optional_rfc3339(candidate.get("remoteVerifiedAt"), "candidate.remoteVerifiedAt")
+    )
+    if not isinstance(candidate.get("eligible"), bool):
+        issues.append("candidate.eligible:required-boolean")
+    issues.extend(_scan_text(candidate, "candidate"))
+    return sorted(dict.fromkeys(issues))
+
+
+def candidate_eligibility_issues(candidate: dict[str, Any]) -> list[str]:
+    """Why a (shape-valid) candidate is NOT eligible: remote verification
+    missing, an evaluation that did not run, blockers or failed categories.
+    Empty = eligible. ``candidate-ready`` requires an empty list; local file
+    existence is never one of the inputs."""
+    issues: list[str] = []
+    if candidate.get("remoteVerifiedAt") is None:
+        issues.append("candidate-not-remote-verified")
+    evaluation = _dict_at(candidate, "evaluation")
+    status = evaluation.get("status")
+    if status != "ran":
+        issues.append(f"candidate-evaluation-not-run:{status}")
+    if evaluation.get("scorecardDigest") is None:
+        issues.append("candidate-evaluation-unbound")
+    blockers = evaluation.get("blockers") or []
+    if blockers:
+        issues.append(f"candidate-evaluation-blockers:{len(blockers)}")
+    failed = evaluation.get("failedCategories") or []
+    if failed:
+        issues.append(f"candidate-evaluation-failed-categories:{len(failed)}")
+    if not _dict_at(candidate, "receipts").get("evaluation"):
+        issues.append("candidate-evaluation-receipt-missing")
+    return issues
+
+
+def candidate_identity(candidate: dict[str, Any]) -> dict[str, Any]:
+    """The content identity of a candidate — what a REPEATED completion must
+    equal to be idempotent. Volatile fields (``remoteVerifiedAt``, the
+    derived ``eligible`` flag) are excluded on purpose: a runner that
+    re-verifies the same remote bytes after a lost response reports a new
+    instant for the same candidate."""
+    return {
+        "bundleDigest": candidate.get("bundleDigest"),
+        "adapterDigest": candidate.get("adapterDigest"),
+        "adapterConfigDigest": candidate.get("adapterConfigDigest"),
+        "receipts": dict(_dict_at(candidate, "receipts")),
+        "evaluation": {
+            "status": _dict_at(candidate, "evaluation").get("status"),
+            "scorecardDigest": _dict_at(candidate, "evaluation").get("scorecardDigest"),
+        },
+        "remoteKeys": dict(_dict_at(candidate, "remoteKeys")),
+    }
+
+
+def adaptation_completion_issues(
+    receipt: dict[str, Any],
+    candidate: dict[str, Any],
+    *,
+    campaign: dict[str, Any],
+    receipt_signature_issues: list[str],
+) -> list[str]:
+    """Why a ``qlora-adaptation`` completion is NOT proved (issue list):
+
+    * the receipt is an ``adapter-run-receipt/1``, signed (the caller
+      verified the MAC with the policy keyring and passes its issues),
+      ``completed`` and not quarantined;
+    * the receipt's ``campaignRequestDigest`` / ``materializedInputsDigest``
+      / ``recipeId`` equal the campaign's config pins, and its
+      ``campaignId`` is this campaign's name (the runner's plan id);
+    * the candidate is shape-valid, bound to THIS receipt (``receipts.run``
+      is the receipt's canonical digest), repeats the same pins, names the
+      bundle and its remote keys, and its ``eligible`` claim equals what
+      :func:`candidate_eligibility_issues` derives (a runner cannot assert
+      eligibility the evidence does not support).
+    """
+    issues = list(receipt_signature_issues)
+    if receipt.get("kind") != ADAPTER_RUN_RECEIPT_KIND:
+        issues.append(f"receipt-kind:{receipt.get('kind')}")
+    if receipt.get("status") != "completed":
+        issues.append(f"receipt-run-not-completed:{receipt.get('status')}")
+    if receipt.get("quarantine"):
+        issues.append("receipt-quarantined")
+    if not _dict_at(receipt, "adapterArtifact"):
+        issues.append("receipt-without-adapter-artifact")
+    config = _dict_at(campaign, "config")
+    pins = {
+        "campaignRequestDigest": ("campaignRequestDigest", "receipt-campaign-request-digest"),
+        "materializedInputsDigest": ("materializationDigest", "receipt-materialization-digest"),
+        "recipeId": ("recipeId", "receipt-recipe-id"),
+    }
+    for receipt_field, (config_field, label) in pins.items():
+        if receipt.get(receipt_field) != config.get(config_field):
+            issues.append(f"{label}-mismatch")
+    campaign_name = campaign.get("campaign_name")
+    if campaign_name is not None and receipt.get("campaignId") != campaign_name:
+        issues.append("receipt-campaign-id-not-this-campaign")
+    shape = validate_candidate_document(candidate)
+    if shape:
+        return sorted(dict.fromkeys([*issues, *(f"candidate:{i}" for i in shape)]))
+    receipt_digest = canonical_digest({k: v for k, v in receipt.items() if k != "signature"})
+    if _dict_at(candidate, "receipts").get("run") != receipt_digest:
+        issues.append("candidate-not-bound-to-receipt")
+    for name in ("campaignRequestDigest", "materializationDigest", "recipeId"):
+        if candidate.get(name) != config.get(name):
+            issues.append(f"candidate-{name}-mismatch")
+    if candidate.get("baseWeightsDigest") != receipt.get("baseWeightsDigest"):
+        issues.append("candidate-base-weights-not-the-receipts")
+    eligibility = candidate_eligibility_issues(candidate)
+    if bool(candidate.get("eligible")) != (not eligibility):
+        issues.append("candidate-eligible-claim-unsupported:" + ",".join(eligibility or ["none"]))
+    return sorted(dict.fromkeys(issues))
+
+
+def release_revocation_blockers(row: dict[str, Any] | None) -> list[str]:
+    """Why the dataset release a campaign trained on may no longer back a
+    completion: revoked / deleted, or carrying a revoked source or deleted
+    records. ``None`` (no registry row) is not a blocker here — the sealed
+    materialization verified the signed package offline; this reads the
+    LIVE revocation state the registry holds."""
+    if not row:
+        return []
+    blockers: list[str] = []
+    if row.get("status") in ("revoked", "deleted"):
+        blockers.append(f"release-{row.get('status')}")
+    if row.get("contains_revoked_source"):
+        blockers.append("release-contains-revoked-source")
+    if row.get("contains_deleted_records"):
+        blockers.append("release-contains-deleted-records")
+    return blockers
+
+
+def verification_keyring() -> Any:
+    """The keyring receipts are verified with. Under an explicit signing
+    policy (``AIVO_SIGNING_POLICY_PATH`` and/or
+    ``AIVO_SIGNING_EXECUTION_CONTEXT``) it is the POLICY keyring — the
+    policy's active version signs, verify-only and retired versions only
+    verify, a violation yields no keyring (every signature then fails
+    closed as unverifiable). Without one it is the legacy environment
+    keyring the Track-B completion has always used."""
+    from aivo_ml.receipts import keyring_from_env
+
+    policy_path = os.environ.get("AIVO_SIGNING_POLICY_PATH", "").strip()
+    context = os.environ.get("AIVO_SIGNING_EXECUTION_CONTEXT", "").strip()
+    if not policy_path and not context:
+        return keyring_from_env()
+    from aivo_ml.signing_policy import (
+        SigningPolicy,
+        SigningPolicyInvalid,
+        SigningPolicyViolation,
+    )
+
+    try:
+        policy = SigningPolicy.load(policy_path or None)
+        return keyring_from_env(policy=policy, execution_context=context or "real")
+    except (OSError, ValueError, SigningPolicyInvalid, SigningPolicyViolation):
+        return None

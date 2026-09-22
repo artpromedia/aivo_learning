@@ -47,6 +47,7 @@ import hashlib
 import json
 import os
 import uuid as uuid_mod
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
@@ -61,14 +62,24 @@ from model_serving_svc.human_delegation import (
     transition_operation,
 )
 from model_serving_svc.model_program import (
+    CAMPAIGN_JOB_KINDS,
+    CAMPAIGN_PROGRESS_KIND,
     CAMPAIGN_RUNNER_STATES,
+    DEFAULT_CAMPAIGN_JOB_KIND,
     HUMAN_ONLY_TRANSITIONS,
     TRAINING_CAMPAIGN_STATES,
+    adaptation_completion_issues,
+    candidate_eligibility_issues,
+    candidate_identity,
     is_transition_allowed,
     manifest_approval_blockers,
+    release_revocation_blockers,
+    sanitize_failure,
     validate_campaign_draft,
+    validate_campaign_progress,
     validate_report_submission,
     validate_source_registration,
+    verification_keyring,
 )
 from model_serving_svc.worker_credentials import RunnerPrincipal, require_runner_credential
 from model_serving_svc.workload_identity import (
@@ -1133,10 +1144,10 @@ def create_campaign(
                 """INSERT INTO training_campaigns
                     (campaign_name, family_member, model_version, track,
                      base_model_id, config, config_digest, eval_suite_version,
-                     code_sha, priority, max_attempts, created_by)
+                     code_sha, priority, max_attempts, created_by, job_kind)
                    VALUES (:name, :member, :version, :track, :base,
                            CAST(:config AS jsonb), :digest, :suite, :sha,
-                           :priority, :max_attempts, :actor)
+                           :priority, :max_attempts, :actor, :job_kind)
                    RETURNING id"""
             ),
             {
@@ -1152,6 +1163,7 @@ def create_campaign(
                 "priority": int(body.get("priority", 0)),
                 "max_attempts": int(body.get("maxAttempts", 3)),
                 "actor": actor,
+                "job_kind": str(body.get("jobKind") or DEFAULT_CAMPAIGN_JOB_KIND),
             },
         ).first()
         campaign_id = str(row[0])
@@ -1169,10 +1181,20 @@ def create_campaign(
             None,
             "draft",
             human.actor_label(),
-            details=human.event_details({"configDigest": body["configDigest"]}),
+            details=human.event_details(
+                {
+                    "configDigest": body["configDigest"],
+                    "jobKind": str(body.get("jobKind") or DEFAULT_CAMPAIGN_JOB_KIND),
+                }
+            ),
         )
         session.commit()
-        return {"created": True, "campaignId": campaign_id, "status": "draft"}
+        return {
+            "created": True,
+            "campaignId": campaign_id,
+            "status": "draft",
+            "jobKind": str(body.get("jobKind") or DEFAULT_CAMPAIGN_JOB_KIND),
+        }
     except IntegrityError as exc:
         session.rollback()
         raise HTTPException(
@@ -1413,8 +1435,99 @@ def _campaign_document(session: Any, campaign_id: str) -> dict[str, Any]:
         .all()
     )
     doc = dict(campaign or {})
+    if doc and not doc.get("job_kind"):
+        # C07: rows written before migration 0290 (or by a fake) are the
+        # Track-B pipeline; the runner dispatches on this key.
+        doc["job_kind"] = DEFAULT_CAMPAIGN_JOB_KIND
     doc["manifests"] = [dict(m) for m in manifests]
     return doc
+
+
+def _campaign_row(session: Any, campaign_id: str) -> dict[str, Any]:
+    """The bare campaign row (every column) as a dict; ``{}`` when unknown.
+    C07 reads ``job_kind`` / ``config`` / ``progress`` / ``candidate`` from
+    it beside the lease columns :func:`_held_campaign` locks."""
+    row = (
+        session.execute(
+            text("SELECT * FROM training_campaigns WHERE id = :cid"), {"cid": campaign_id}
+        )
+        .mappings()
+        .first()
+    )
+    return dict(row) if row else {}
+
+
+def _now_rfc3339() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _progress_with_server_truth(
+    progress: dict[str, Any] | None,
+    row: dict[str, Any],
+    *,
+    job_kind: str,
+    phase: str | None = None,
+    failure: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The stored ``progress`` document: the runner's (validated) report with
+    the fields the CONTROL PLANE is authoritative for overwritten — attempt,
+    lease holder and the heartbeat instant come from the row and the clock,
+    never from the runner's claim."""
+    stored = dict(row.get("progress") or {})
+    merged: dict[str, Any] = {**stored, **(progress or {})}
+    merged.setdefault("kind", CAMPAIGN_PROGRESS_KIND)
+    merged["jobKind"] = job_kind
+    merged.setdefault("phase", "admitted")
+    if phase is not None:
+        merged["phase"] = phase
+    merged["attempt"] = int(row.get("attempt") or 0)
+    merged["claimedBy"] = row.get("claimed_by")
+    now = _now_rfc3339()
+    merged["lastHeartbeatAt"] = now
+    merged["updatedAt"] = now
+    if failure is not None:
+        merged["failure"] = failure
+    for key in ("stepsDone", "stepsPlanned", "checkpoint", "artifacts", "spend"):
+        merged.setdefault(key, None)
+    merged.setdefault("receiptDigests", [])
+    merged.setdefault("failure", None)
+    return merged
+
+
+def _validated_progress(body: dict[str, Any], job_kind: str) -> dict[str, Any] | None:
+    """The optional ``progress`` document of a runner call, validated
+    fail-closed (422 ``progress_rejected`` names every issue)."""
+    progress = body.get("progress")
+    if progress is None:
+        return None
+    issues = validate_campaign_progress(progress, job_kind)
+    if issues:
+        raise HTTPException(
+            status_code=422, detail={"error": "progress_rejected", "issues": issues}
+        )
+    return dict(progress)
+
+
+def _job_kinds_filter(body: dict[str, Any]) -> list[str]:
+    """The job kinds a claim may dequeue (default: every kind)."""
+    raw = body.get("jobKinds")
+    if raw is None:
+        return list(CAMPAIGN_JOB_KINDS)
+    if not isinstance(raw, list) or not raw:
+        raise HTTPException(
+            status_code=422,
+            detail={"error": "claim_rejected", "issues": ["jobKinds:must-be-a-non-empty-list"]},
+        )
+    unknown = sorted({str(k) for k in raw if k not in CAMPAIGN_JOB_KINDS})
+    if unknown:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "claim_rejected",
+                "issues": [f"jobKinds:unknown:{k}" for k in unknown],
+            },
+        )
+    return sorted({str(k) for k in raw})
 
 
 _CLAIM_NEXT = text(
@@ -1429,6 +1542,7 @@ _CLAIM_NEXT = text(
                     AND (lease_expires_at IS NULL OR lease_expires_at < now()))
                 OR (status = 'running' AND lease_expires_at < now()))
            AND attempt < max_attempts
+           AND COALESCE(job_kind, 'track-b-pretrain') = ANY(CAST(:kinds AS text[]))
          ORDER BY priority DESC, created_at ASC
          FOR UPDATE SKIP LOCKED LIMIT 1)
        RETURNING id, status, attempt"""
@@ -1477,10 +1591,13 @@ def claim_campaign(
     (stale-worker recovery). The claim bumps `attempt` and (C02) issues a
     worker credential bound to that attempt. Presented WITH a worker
     credential the claim is a TARGETED re-claim of the bound campaign
-    (restart / resume) and reissues."""
+    (restart / resume) and reissues. (C07) ``jobKinds`` narrows the queue
+    to the job kinds this runner can execute; the response names the
+    claimed campaign's ``jobKind``."""
     runner_id = worker_credentials.require_runner_id(body, principal)
     if not runner_id.strip():
         raise HTTPException(status_code=422, detail="runnerId required")
+    kinds = _job_kinds_filter(body)
     session = _session()
     try:
         if principal.credential is not None:
@@ -1495,7 +1612,7 @@ def claim_campaign(
             ).first()
         else:
             row = session.execute(
-                _CLAIM_NEXT, {"runner": runner_id, "lease": _lease_seconds()}
+                _CLAIM_NEXT, {"runner": runner_id, "lease": _lease_seconds(), "kinds": kinds}
             ).first()
         if row is None:
             session.rollback()
@@ -1524,10 +1641,12 @@ def claim_campaign(
             details=principal.event_details({"attempt": attempt}),
         )
         doc = _campaign_document(session, campaign_id)
+        job_kind = str(doc.get("job_kind") or DEFAULT_CAMPAIGN_JOB_KIND)
         session.commit()
         return {
             "claimed": True,
             "campaign": doc,
+            "jobKind": job_kind,
             **_worker_credential_for(campaign_id, attempt, runner_id),
         }
     finally:
@@ -1571,20 +1690,38 @@ def heartbeat(
     principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
     """Extend the lease; (C02) a worker credential is ROTATED on every
-    heartbeat — fresh jti / exp, the previous one valid until its own exp."""
+    heartbeat — fresh jti / exp, the previous one valid until its own exp.
+    (C07) an optional ``progress`` document (closed keys, closed phase
+    vocabulary, bounded secret-free text) is stored with the control
+    plane's own attempt / holder / instant written over the runner's."""
     runner_id = worker_credentials.require_runner_id(body, principal)
     session = _session()
     try:
         held = _held_campaign(session, campaign_id, runner_id, principal)
-        session.execute(
-            text(
-                """UPDATE training_campaigns
-                   SET lease_expires_at = now() + make_interval(secs => :lease),
-                       updated_at = now()
-                   WHERE id = :cid"""
-            ),
-            {"cid": campaign_id, "lease": _lease_seconds()},
-        )
+        if body.get("progress") is not None:
+            row = _campaign_row(session, campaign_id)
+            job_kind = str(row.get("job_kind") or DEFAULT_CAMPAIGN_JOB_KIND)
+            progress = _validated_progress(body, job_kind)
+            stored = _progress_with_server_truth(progress, row, job_kind=job_kind)
+            session.execute(
+                text(
+                    """UPDATE training_campaigns
+                       SET lease_expires_at = now() + make_interval(secs => :lease),
+                           progress = CAST(:progress AS jsonb), updated_at = now()
+                       WHERE id = :cid"""
+                ),
+                {"cid": campaign_id, "lease": _lease_seconds(), "progress": json.dumps(stored)},
+            )
+        else:
+            session.execute(
+                text(
+                    """UPDATE training_campaigns
+                       SET lease_expires_at = now() + make_interval(secs => :lease),
+                           updated_at = now()
+                       WHERE id = :cid"""
+                ),
+                {"cid": campaign_id, "lease": _lease_seconds()},
+            )
         session.commit()
         out: dict[str, Any] = {"extended": True}
         if principal.credential is not None:
@@ -1601,7 +1738,10 @@ def suspend_campaign(
     principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
     """Clean preemption: record the checkpoint, release the lease, leave
-    the campaign claimable (checkpointed) for a resume."""
+    the campaign claimable (checkpointed) for a resume. (C07) an optional
+    ``progress`` document is stored with ``phase = interrupted`` — the
+    resume identity (campaign, run, last VERIFIED remote checkpoint) rides
+    on ``progress.checkpoint``."""
     runner_id = worker_credentials.require_runner_id(body, principal)
     checkpoint = body.get("checkpoint")
     if not isinstance(checkpoint, dict) or not checkpoint:
@@ -1609,15 +1749,37 @@ def suspend_campaign(
     session = _session()
     try:
         _held_campaign(session, campaign_id, runner_id, principal)
-        session.execute(
-            text(
-                """UPDATE training_campaigns
-                   SET status = 'checkpointed', checkpoint = CAST(:ckpt AS jsonb),
-                       lease_expires_at = NULL, updated_at = now()
-                   WHERE id = :cid"""
-            ),
-            {"cid": campaign_id, "ckpt": json.dumps(checkpoint)},
-        )
+        if body.get("progress") is not None:
+            row = _campaign_row(session, campaign_id)
+            job_kind = str(row.get("job_kind") or DEFAULT_CAMPAIGN_JOB_KIND)
+            progress = _validated_progress(body, job_kind)
+            stored = _progress_with_server_truth(
+                progress, row, job_kind=job_kind, phase="interrupted"
+            )
+            session.execute(
+                text(
+                    """UPDATE training_campaigns
+                       SET status = 'checkpointed', checkpoint = CAST(:ckpt AS jsonb),
+                           progress = CAST(:progress AS jsonb),
+                           lease_expires_at = NULL, updated_at = now()
+                       WHERE id = :cid"""
+                ),
+                {
+                    "cid": campaign_id,
+                    "ckpt": json.dumps(checkpoint),
+                    "progress": json.dumps(stored),
+                },
+            )
+        else:
+            session.execute(
+                text(
+                    """UPDATE training_campaigns
+                       SET status = 'checkpointed', checkpoint = CAST(:ckpt AS jsonb),
+                           lease_expires_at = NULL, updated_at = now()
+                       WHERE id = :cid"""
+                ),
+                {"cid": campaign_id, "ckpt": json.dumps(checkpoint)},
+            )
         _record_event(
             session,
             campaign_id,
@@ -1644,7 +1806,11 @@ def complete_campaign(
     run, artifact digest match, and that the receipt's pins (config digest,
     corpus manifest digest, track, model identity) are exactly the
     campaign's pins. Verification failing closed means a runner without the
-    signing key, or with the wrong corpus, cannot complete a campaign."""
+    signing key, or with the wrong corpus, cannot complete a campaign.
+
+    (C07) a ``qlora-adaptation`` campaign completes with the adapter-run
+    receipt PLUS the exported candidate document
+    (:func:`_complete_adaptation`); the Track-B path below is unchanged."""
     from aivo_ml.receipts import TrainingReceipt, keyring_from_env, verify_receipt
 
     runner_id = worker_credentials.require_runner_id(body, principal)
@@ -1656,6 +1822,11 @@ def complete_campaign(
         raise HTTPException(status_code=422, detail="artifactDigest required")
     session = _session()
     try:
+        row = _campaign_row(session, campaign_id)
+        if str(row.get("job_kind") or DEFAULT_CAMPAIGN_JOB_KIND) == "qlora-adaptation":
+            return _complete_adaptation(
+                session, campaign_id, runner_id, principal, body, row, receipt_raw, artifact_digest
+            )
         campaign = _held_campaign(session, campaign_id, runner_id, principal)
         try:
             receipt = TrainingReceipt.from_dict(receipt_raw)
@@ -1728,12 +1899,215 @@ def complete_campaign(
         session.close()
 
 
+def _adaptation_revocation_issues(session: Any, campaign_id: str, row: dict[str, Any]) -> list[str]:
+    """A stale or revoked campaign cannot complete: a base whose registry
+    row is no longer approved, a manifest flagged by a source revocation,
+    or a dataset release the registry has revoked / deleted since the run
+    was admitted (the LIVE state, on top of the sealed package's offline
+    checks)."""
+    issues: list[str] = []
+    base_model_id = row.get("base_model_id")
+    if base_model_id:
+        base = session.execute(
+            text("SELECT status FROM base_model_registry WHERE id = :bid"),
+            {"bid": str(base_model_id)},
+        ).first()
+        status = base[0] if base is not None else "unknown"
+        if status != "approved":
+            issues.append(f"base-model-not-approved:{status}")
+    manifests = session.execute(
+        text(
+            """SELECT m.id, m.contains_revoked_source
+               FROM training_campaign_manifests cm
+               JOIN training_dataset_manifests m ON m.id = cm.manifest_id
+               WHERE cm.campaign_id = :cid"""
+        ),
+        {"cid": campaign_id},
+    ).all()
+    issues.extend(
+        f"manifest-contains-revoked-source:{m[0]}" for m in manifests if m is not None and m[1]
+    )
+    release_id = (row.get("config") or {}).get("releaseId")
+    if isinstance(release_id, str) and release_id.strip():
+        release = (
+            session.execute(
+                text(
+                    """SELECT release_id, status, contains_revoked_source,
+                              contains_deleted_records
+                       FROM dataset_releases WHERE release_id = :rid"""
+                ),
+                {"rid": release_id},
+            )
+            .mappings()
+            .first()
+        )
+        issues.extend(release_revocation_blockers(dict(release) if release else None))
+    return issues
+
+
+def _complete_adaptation(
+    session: Any,
+    campaign_id: str,
+    runner_id: str,
+    principal: RunnerPrincipal,
+    body: dict[str, Any],
+    row: dict[str, Any],
+    receipt_raw: dict[str, Any],
+    artifact_digest: str,
+) -> dict[str, Any]:
+    """C07: prove a ``qlora-adaptation`` completion.
+
+    The receipt is the loop's ``adapter-run-receipt/1`` (signature verified
+    with the policy keyring), the candidate is the exported
+    ``aivo.candidate-bundle/1``; both must repeat the campaign's pins
+    (campaign request, materialization, recipe), bind to each other and to
+    this campaign, and the campaign must still be live (not cancelled, base
+    still approved, no revoked source or release).
+
+    ``completed`` is NOT qualification: the row becomes ``completed`` with
+    ``progress.phase = candidate-ready`` only when the candidate is
+    eligible (remote objects verified, evaluation ran clean); an evaluation
+    with blockers or failed categories completes the RUN with
+    ``phase = evaluation-failed`` and ``candidate.eligible = false``, and
+    ``evaluating -> rejected`` stays the human decision.
+
+    A REPEATED identical completion (a lost response) is idempotent and
+    answers the stored receipt digest; a different candidate for a
+    completed campaign is refused (409 ``candidate_conflict``)."""
+    from aivo_ml.training.adapter_run import receipt_signature_issues
+
+    candidate = body.get("candidate")
+    if not isinstance(candidate, dict) or not candidate:
+        raise HTTPException(status_code=422, detail="candidate required for qlora-adaptation")
+    submitted_digest = _digest_of({k: v for k, v in receipt_raw.items() if k != "signature"})
+    if row.get("status") == "completed":
+        worker_credentials.require_attempt(principal, row.get("attempt"))
+        if row.get("claimed_by") != runner_id:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "not_lease_holder",
+                    "issues": [f"claimed-by:{row.get('claimed_by')}"],
+                },
+            )
+        stored_candidate = row.get("candidate") or {}
+        if submitted_digest == row.get("receipt_digest") and candidate_identity(
+            candidate
+        ) == candidate_identity(stored_candidate):
+            session.rollback()
+            return {
+                "completed": True,
+                "campaignId": campaign_id,
+                "receiptDigest": row.get("receipt_digest"),
+                "idempotent": True,
+                "candidateEligible": bool(stored_candidate.get("eligible")),
+                "phase": (row.get("progress") or {}).get("phase"),
+            }
+        session.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "candidate_conflict",
+                "issues": ["completed-with-a-different-candidate-or-receipt"],
+            },
+        )
+    campaign = _held_campaign(session, campaign_id, runner_id, principal)
+    issues = adaptation_completion_issues(
+        receipt_raw,
+        candidate,
+        campaign={"config": row.get("config") or {}, "campaign_name": row.get("campaign_name")},
+        receipt_signature_issues=receipt_signature_issues(receipt_raw, verification_keyring()),
+    )
+    artifact = receipt_raw.get("adapterArtifact")
+    if not isinstance(artifact, dict) or artifact.get("sha256") != artifact_digest:
+        issues.append("artifact-digest-mismatch")
+    issues.extend(_adaptation_revocation_issues(session, campaign_id, row))
+    if issues:
+        session.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail={"error": "completion_rejected", "issues": sorted(dict.fromkeys(issues))},
+        )
+    eligibility = candidate_eligibility_issues(candidate)
+    phase = "candidate-ready" if not eligibility else "evaluation-failed"
+    remote_keys = candidate.get("remoteKeys") or {}
+    bundle_key = remote_keys.get("candidate") or remote_keys.get("bundleManifest")
+    progress = _progress_with_server_truth(
+        None,
+        {**row, "claimed_by": runner_id},
+        job_kind="qlora-adaptation",
+        phase=phase,
+    )
+    progress["failure"] = None
+    progress["artifacts"] = {
+        **dict(progress.get("artifacts") or {}),
+        "bundle": (
+            {"remoteKey": bundle_key, "bundleDigest": candidate.get("bundleDigest")}
+            if bundle_key
+            else (progress.get("artifacts") or {}).get("bundle")
+        ),
+    }
+    digests = list(progress.get("receiptDigests") or [])
+    for digest in (submitted_digest, (candidate.get("receipts") or {}).get("evaluation")):
+        if isinstance(digest, str) and digest not in digests:
+            digests.append(digest)
+    progress["receiptDigests"] = digests
+    session.execute(
+        text(
+            """UPDATE training_campaigns
+               SET status = 'completed', artifact_digest = :artifact,
+                   receipt = CAST(:receipt AS jsonb), receipt_digest = :rdigest,
+                   candidate = CAST(:candidate AS jsonb), progress = CAST(:progress AS jsonb),
+                   lease_expires_at = NULL, updated_at = now()
+               WHERE id = :cid"""
+        ),
+        {
+            "cid": campaign_id,
+            "artifact": artifact_digest,
+            "receipt": json.dumps(receipt_raw),
+            "rdigest": submitted_digest,
+            "candidate": json.dumps(candidate),
+            "progress": json.dumps(progress),
+        },
+    )
+    _record_event(
+        session,
+        campaign_id,
+        campaign[0],
+        "completed",
+        f"runner:{runner_id}",
+        details=principal.event_details(
+            {
+                "artifactDigest": artifact_digest,
+                "receiptDigest": submitted_digest,
+                "bundleDigest": candidate.get("bundleDigest"),
+                "candidateEligible": not eligibility,
+                "eligibilityIssues": eligibility,
+                "phase": phase,
+            }
+        ),
+    )
+    session.commit()
+    worker_credentials.consume(principal)
+    return {
+        "completed": True,
+        "campaignId": campaign_id,
+        "receiptDigest": submitted_digest,
+        "candidateEligible": not eligibility,
+        "phase": phase,
+    }
+
+
 @router.post("/internal/model-program/campaigns/{campaign_id}/fail")
 def fail_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
     principal: RunnerPrincipal = Depends(require_runner_credential),
 ) -> dict[str, Any]:
+    """The runner's honest failure report. (C07) the reason is ALSO stored
+    sanitized — a stable code and bounded, credential-redacted text — under
+    ``progress.failure`` for the operator status surface; ``failure_reason``
+    keeps the raw text as before."""
     runner_id = worker_credentials.require_runner_id(body, principal)
     reason = body.get("reason")
     if not isinstance(reason, str) or not reason.strip():
@@ -1741,14 +2115,23 @@ def fail_campaign(
     session = _session()
     try:
         campaign = _held_campaign(session, campaign_id, runner_id, principal)
+        row = _campaign_row(session, campaign_id)
+        job_kind = str(row.get("job_kind") or DEFAULT_CAMPAIGN_JOB_KIND)
+        progress = _progress_with_server_truth(
+            None,
+            {**row, "claimed_by": runner_id, "attempt": row.get("attempt") or campaign[6]},
+            job_kind=job_kind,
+            failure=sanitize_failure(reason),
+        )
         session.execute(
             text(
                 """UPDATE training_campaigns
                    SET status = 'failed', failure_reason = :reason,
+                       progress = CAST(:progress AS jsonb),
                        lease_expires_at = NULL, updated_at = now()
                    WHERE id = :cid"""
             ),
-            {"cid": campaign_id, "reason": reason},
+            {"cid": campaign_id, "reason": reason, "progress": json.dumps(progress)},
         )
         _record_event(
             session,
@@ -1757,7 +2140,7 @@ def fail_campaign(
             "failed",
             f"runner:{runner_id}",
             reason,
-            details=principal.event_details(),
+            details=principal.event_details({"failure": progress["failure"]}),
         )
         session.commit()
         worker_credentials.consume(principal)
