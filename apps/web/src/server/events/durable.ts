@@ -9,7 +9,11 @@
  *   1. Atomic claim         — ONE conditional upsert on the unique (consumerId, eventId) key of
  *                             `event_consumer_claims`. Exactly one worker acquires it; the others
  *                             skip. A lost lease (crash mid-handler) is recoverable from the stored
- *                             envelope after `leaseExpiresAt` (recoverRetryableClaims).
+ *                             envelope after `leaseExpiresAt` (recoverRetryableClaims). The
+ *                             pre-C10 idempotency ledger `event_consumer_offsets` — the one ledger
+ *                             that spans both eras, and the only one a legacy (check-then-handle)
+ *                             worker writes — is consulted FIRST: an existing offset is
+ *                             `processed`, whether or not a claim row exists (fix round 3).
  *   2. One transaction       — the handler's domain effect, the `event_consumer_offsets` row and
  *                             the claim's `processed` transition commit together, or not at all.
  *   3. Bounded retry         — re-run the handler up to `maxAttempts` (cumulative across
@@ -155,6 +159,66 @@ class ClaimLostError extends Error {
   }
 }
 
+/**
+ * The offset row for (consumer, event) already existed when the effect transaction tried to
+ * record it — another writer (a legacy check-then-handle worker on an older build, or a legacy
+ * offset that appeared between the pre-check and the insert) has committed this effect. The
+ * transaction that observes it rolls back so the effect happens once logically.
+ */
+class OffsetAlreadyRecordedError extends Error {
+  constructor(consumerId: string, eventId: string) {
+    super(`offset for (${consumerId}, ${eventId}) was already recorded by another writer`);
+    this.name = "OffsetAlreadyRecordedError";
+  }
+}
+
+/** True when the pre-C10/legacy idempotency ledger already records (consumer, event) as processed. */
+async function offsetRecorded(db: Db, consumerId: string, eventId: string): Promise<boolean> {
+  const o = eventConsumerOffsets;
+  const [row] = await db
+    .select({ id: o.id })
+    .from(o)
+    .where(and(eq(o.consumerId, consumerId), eq(o.eventId, eventId)))
+    .limit(1);
+  return Boolean(row);
+}
+
+/**
+ * Best-effort: make the claims table agree with a legacy offset (a `processed` claim with no
+ * token and no attempts — the same shape migration 0065 backfills). A retryable claim row for
+ * the same key (failed / expired lease) is converged onto `processed` so the recovery sweep
+ * stops re-scanning it; a live lease or a `dead` claim is left alone (the replay path resolves
+ * the dead letter as `already_processed`). Never throws.
+ */
+async function healClaimFromOffset(db: Db, consumerId: string, event: AivoEvent): Promise<void> {
+  const c = eventConsumerClaims;
+  const now = new Date();
+  try {
+    await db
+      .insert(c)
+      .values({
+        tenantId: event.tenantId,
+        consumerId,
+        eventId: event.id,
+        eventType: event.type,
+        status: "processed",
+        attempts: 0,
+        claimToken: "",
+        claimedAt: now,
+        leaseExpiresAt: now,
+        lastError: "",
+        envelope: toEnvelope(event),
+      })
+      .onConflictDoUpdate({
+        target: [c.consumerId, c.eventId],
+        set: { status: "processed", lastError: "", updatedAt: now },
+        setWhere: or(eq(c.status, "failed"), and(eq(c.status, "claimed"), lt(c.leaseExpiresAt, now))),
+      });
+  } catch (err) {
+    console.error(`[events] consumer "${consumerId}" could not reconcile the claim for legacy offset ${event.id}:`, err);
+  }
+}
+
 type ClaimAcquisition =
   | { kind: "acquired"; row: typeof eventConsumerClaims.$inferSelect }
   | { kind: "processed" }
@@ -166,6 +230,14 @@ type ClaimAcquisition =
  * The atomic claim: an INSERT ... ON CONFLICT DO UPDATE whose SET applies only to a retryable
  * row (failed, or claimed with an expired lease — and, for a replay, dead). RETURNING yields the
  * row exactly when THIS call acquired it; no row means another state holds.
+ *
+ * The `event_consumer_offsets` ledger is read FIRST (fix round 3): an offset is written only
+ * inside a committed effect transaction (this build) or by the legacy check-then-handle path
+ * (pre-C10 history, or an older build during a rolling deploy), so its presence always means
+ * the effect already happened — regardless of whether a claim row exists. Without this, a
+ * redelivery of any event processed before the claims table existed (JetStream
+ * deliver_policy=all on a first real bind, a stream reset, a replay of a legacy dead letter)
+ * inserted a fresh claim and re-ran the effect.
  */
 async function acquireClaim(
   db: Db,
@@ -182,11 +254,10 @@ async function acquireClaim(
     ? or(eq(c.status, "failed"), eq(c.status, "dead"), and(eq(c.status, "claimed"), lt(c.leaseExpiresAt, now)))
     : or(eq(c.status, "failed"), and(eq(c.status, "claimed"), lt(c.leaseExpiresAt, now)));
   try {
-    const [processed] = await db.select({ eventId: eventConsumerOffsets.eventId })
-      .from(eventConsumerOffsets)
-      .where(and(eq(eventConsumerOffsets.consumerId, consumerId), eq(eventConsumerOffsets.eventId, event.id)))
-      .limit(1);
-    if (processed) return { kind: "processed" };
+    if (await offsetRecorded(db, consumerId, event.id)) {
+      await healClaimFromOffset(db, consumerId, event);
+      return { kind: "processed" };
+    }
     const [row] = await db
       .insert(c)
       .values({
@@ -216,6 +287,9 @@ async function acquireClaim(
       })
       .returning();
     if (row) return { kind: "acquired", row };
+    // No row: another state holds. The offset is the authoritative "done" signal (it commits
+    // with the processed claim), so read it before classifying the claim row.
+    if (await offsetRecorded(db, consumerId, event.id)) return { kind: "processed" };
     const [existing] = await db
       .select({ status: c.status })
       .from(c)
@@ -270,16 +344,22 @@ export async function processDurableEvent(
         db.transaction(async (tx) => {
           const txDb = tx as unknown as Db;
           await handler(txDb, event);
-          await tx
-            .insert(eventConsumerOffsets)
-            .values({ tenantId: event.tenantId, consumerId, eventId: event.id, eventType: event.type })
-            .onConflictDoNothing({ target: [eventConsumerOffsets.consumerId, eventConsumerOffsets.eventId] });
           const [done] = await tx
             .update(c)
             .set({ status: "processed", attempts, lastError: "", updatedAt: new Date() })
             .where(owned)
             .returning({ id: c.id });
           if (!done) throw new ClaimLostError(consumerId, event.id); // rolls back the effect
+          // The claim is still ours, so the offset is inserted, never tolerated: if the row
+          // already exists a LEGACY writer (older build during a rolling deploy) committed this
+          // effect while our handler ran — roll ours back rather than apply it twice. (ON
+          // CONFLICT waits for an in-flight conflicting insert to commit or abort first.)
+          const [offset] = await tx
+            .insert(eventConsumerOffsets)
+            .values({ tenantId: event.tenantId, consumerId, eventId: event.id, eventType: event.type })
+            .onConflictDoNothing({ target: [eventConsumerOffsets.consumerId, eventConsumerOffsets.eventId] })
+            .returning({ id: eventConsumerOffsets.id });
+          if (!offset) throw new OffsetAlreadyRecordedError(consumerId, event.id); // rolls back the effect
           if (ctx.onCommit) await ctx.onCommit(txDb);
         }),
       );
@@ -294,6 +374,16 @@ export async function processDurableEvent(
       if (err instanceof ClaimLostError) {
         // Another worker owns it now; our effect rolled back. Nothing to record.
         return { status: "skipped_claimed" };
+      }
+      if (err instanceof OffsetAlreadyRecordedError) {
+        // The legacy ledger says the effect is done; ours rolled back. Close our claim as
+        // processed (best-effort — the lease expiry + offset pre-check converge it otherwise).
+        try {
+          await db.update(c).set({ status: "processed", attempts, lastError: err.message, updatedAt: new Date() }).where(owned);
+        } catch (recErr) {
+          console.error(`[events] consumer "${consumerId}" could not close the claim for ${event.id} after a legacy offset:`, recErr);
+        }
+        return { status: "skipped_processed" };
       }
       // Record the attempt on the claim (keeps the lease; between in-process retries the
       // claim stays ours). If even this fails the lease expiry keeps it recoverable.

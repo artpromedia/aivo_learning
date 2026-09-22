@@ -85,6 +85,9 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
     impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
     pilots: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
+    // Sales inbox (D01 §5 / C12): the public discovery + partner enquiry
+    // queue. admin-svc itself admits only PLATFORM_ADMIN / SALES.
+    leads: "manage",
     "curriculum-ops": "manage",
     // AIVO Focus Ops (Phase 19). MANAGE (cross-tenant release / quarantine)
     // additionally requires Permission.DeviceManage + a fresh `focus:release`
@@ -125,6 +128,10 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     overview: "read", notifications: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read",
     coupons: "read", seats: "read", "collaboration-limits": "read", provision: "manage",
     integrations: "read",
+    // The sales inbox is the Sales/Revenue seat's own queue: assign, move the
+    // lifecycle forward, retry a failed CRM handoff. Server-gated to the same
+    // two roles (admin-svc requireLeadAccess).
+    leads: "manage",
   },
   marketing: {
     overview: "read", notifications: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
@@ -295,7 +302,7 @@ export function navManagePermission(navKey: string): Permission | undefined {
  */
 export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Overview", keys: ["overview"] },
-  { label: "Tenancy", keys: ["tenants", "provision", "pilots", "learners", "collaboration-limits"] },
+  { label: "Tenancy", keys: ["tenants", "provision", "pilots", "leads", "learners", "collaboration-limits"] },
   { label: "Billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
   { label: "Trust & safety", keys: ["security", "ai-governance", "tutor-ops", "model-readiness", "generation-health", "compliance", "audit", "focus-ops"] },
   {
@@ -338,6 +345,10 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   emails: Permission.PlatformRead,
   tenants: Permission.TenantRead,
   pilots: Permission.TenantRead,
+  // Sales inbox (D01 §5): SEEING the queue is platform-read (both admitted
+  // families hold it); every read and mutation is re-authorized by admin-svc's
+  // own PLATFORM_ADMIN / SALES gate, which is the real wall.
+  leads: Permission.PlatformRead,
   provision: Permission.TenantWrite,
   learners: Permission.LearnerRead,
   billing: Permission.BillingRead,

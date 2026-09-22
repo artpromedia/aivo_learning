@@ -141,9 +141,12 @@ describe("loadSafetyNotice — the page's data contract", () => {
     expect(notice!.openedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(notice!.acknowledgedAt).toBeNull();
     // Their two rows, not the counselor's, not the other tenant's.
+    // Lifecycle columns only, plus (D01 §4) the delivery facts an
+    // acknowledgement does not erase — delivered_at / sent_at and a boolean
+    // for a recorded failure, never the diagnostic text.
     expect(notice!.deliveries).toEqual([
-      { channel: "email", status: "delivered", acknowledgedAt: null },
-      { channel: "sms", status: "failed", acknowledgedAt: null },
+      { channel: "email", status: "delivered", acknowledgedAt: null, deliveredAt: "2026-09-21T09:00:00.000Z", sentAt: null, hadFailure: false },
+      { channel: "sms", status: "failed", acknowledgedAt: null, deliveredAt: null, sentAt: null, hadFailure: true },
     ]);
     const json = JSON.stringify(notice);
     expect(json).not.toContain(SECRET_SUBJECT);
@@ -158,7 +161,7 @@ describe("loadSafetyNotice — the page's data contract", () => {
     const { loadSafetyNotice } = await import("../../app/safety/notice/[reviewId]/load");
     const notice = await loadSafetyNotice(await getDb(), { tenantId: T, recipientId: "ppl-notice-c1", reviewId });
     expect(notice!.recipientRole).toBe("counselor");
-    expect(notice!.deliveries).toEqual([{ channel: "email", status: "queued", acknowledgedAt: null }]);
+    expect(notice!.deliveries).toEqual([{ channel: "email", status: "queued", acknowledgedAt: null, deliveredAt: null, sentAt: null, hadFailure: false }]);
     expect(JSON.stringify(notice)).not.toContain("grace@example.com");
   });
 

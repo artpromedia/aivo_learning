@@ -120,6 +120,27 @@ describe("RhythmPads with scene.pads (authored voices)", () => {
     expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { echoed: [0, 1, 0, 2] } }, { hintsUsed: 0 });
   });
 
+  it("no verdict (offline) → the echo stays on the board and 'Send it again' resends the SAME echo", async () => {
+    const scene = padsScene();
+    const onSubmit = vi.fn(async () => null);
+    render(<RhythmPads scene={scene} tutor={tutor} awaitingNext={false} sound={stageSound()} onSubmit={onSubmit} />);
+    for (const pad of [0, 1, 0, 2]) act(() => padButtons()[pad].click());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("unverified");
+    expect(container.textContent).not.toContain(scene.win!);
+    // The four echoed beats are still lit (the work is still here).
+    const dots = Array.from(container.querySelectorAll("span")).filter((s) => ["🥁", "👏", "🔔"].includes(s.textContent ?? ""));
+    expect(dots.length).toBeGreaterThanOrEqual(4);
+    const retry = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === "retrySend")!;
+    expect(retry).toBeTruthy();
+    act(() => retry.click());
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(onSubmit).toHaveBeenLastCalledWith({ sceneResponse: { echoed: [0, 1, 0, 2] } }, { hintsUsed: 0 });
+  });
+
   it("a wrong-order tap shows the scene's oops copy, resets the echo, and never submits", () => {
     const scene = padsScene();
     const onSubmit = vi.fn();

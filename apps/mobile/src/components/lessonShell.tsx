@@ -18,7 +18,8 @@ import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/less
 // answer key, no scene scoring rule — so the client shapes are what
 // `Lesson` / `Step` mean here.
 import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson as Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
-import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import type { StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
+import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak } from "@mobile/speak";
@@ -76,15 +77,17 @@ export interface StepActivityProps {
   reveal?: AnswerReveal | null;
   /**
    * Submit a raw response for SERVER grading; resolves with the verdict, or
-   * null when none landed (offline). Scene renderers render correctness,
-   * credited success and solve-together from it only (C03).
+   * null when it was sent and none landed (offline), or the not-sent
+   * sentinel when the hook refused to send (busy / step advanced — a no-op,
+   * never the offline state). Scene renderers render correctness, credited
+   * success and solve-together from the verdict only (C03).
    */
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
-  ) => Promise<AnswerResponse | null>;
+  ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
    * chosen, and every step offers exactly what it already offered.
@@ -96,6 +99,12 @@ export interface StepActivityProps {
   /** LearnerEvent stream sink (stage_* events), same contract as web's
    *  StepActivity.onLearnerEvent, persisted per session via stageEvent. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /**
+   * "I'm stuck" for scene renderers (C03): the SERVER's next support rung
+   * for the current step (`hint_requested`, recorded server-side, returns
+   * the stored scene's nudge / another way). The wire scene has no such copy.
+   */
+  onStuck?: () => Promise<StuckSupport | null>;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
   explainerSlot?: React.ReactNode;
   /**
@@ -105,6 +114,28 @@ export interface StepActivityProps {
    * treatment and ignore this.
    */
   promptInCard?: boolean;
+  /**
+   * D01 §1 (Stage steps): the screen's connectivity — offline the Stage owns
+   * the awaiting state, online the sync card owns the alert + retry.
+   */
+  online?: boolean;
+  /** D01 §1 (Stage steps): the verdict the host landed for the current step's last attempt (fix 8: `restored` when the host resent a restored attempt itself). */
+  hostVerdict?: { attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null;
+  /** D01 §1 (Stage steps): the learner abandoned the unverified snapshot ("Change my answer"). */
+  onDiscardUnverified?: () => void;
+  /**
+   * D01 §1 (self-retrying scene renderers): the sync card is showing a
+   * DEFINITIVE refusal with the screen's exit, so the renderer offers no
+   * resend of its own into the same refusal.
+   */
+  hostUnavailable?: boolean;
+  /**
+   * D01 §1 (self-retrying scene renderers, fix 4): the shared hook has a
+   * send of this step's attempt on the wire (its own reconnect resend of
+   * the work the renderer holds as unverified): the renderer locks its own
+   * resend until that verdict lands, so nothing is refused as "busy".
+   */
+  hostPending?: boolean;
 }
 
 /** The card-internal prompt line, honoring the W2 PromptCard suppression. */
@@ -147,6 +178,12 @@ export function StepActivity(rawProps: StepActivityProps) {
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}
             onLearnerEvent={props.onLearnerEvent}
+            onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            hostUnavailable={props.hostUnavailable}
+            onDiscardUnverified={props.onDiscardUnverified}
+            hostPending={props.hostPending}
           />
         );
       }
@@ -170,6 +207,10 @@ export function StepActivity(rawProps: StepActivityProps) {
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}
             onLearnerEvent={props.onLearnerEvent}
+            onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            onDiscardUnverified={props.onDiscardUnverified}
           />
         );
       }
@@ -183,6 +224,11 @@ export function StepActivity(rawProps: StepActivityProps) {
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}
             onLearnerEvent={props.onLearnerEvent}
+            onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            hostUnavailable={props.hostUnavailable}
+            hostPending={props.hostPending}
           />
         );
       }

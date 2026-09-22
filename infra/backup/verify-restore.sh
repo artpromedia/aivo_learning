@@ -15,8 +15,11 @@
 #     (PGDATA, the pgBackRest pg-path, the backup + WAL-archive inputs, the
 #     receipt store, RESTORE_SOURCE_PATHS), never an existing cluster and never
 #     nested inside one (PG_VERSION / postmaster.pid in the root or any
-#     ancestor). It must be owned by the invoking uid; when absent it is
-#     created 0700 by this script under an already-validated parent.
+#     ancestor). Every source path is compared BOTH as spelled AND
+#     canonicalised (realpath -m), so a repository / archive reached through
+#     a symlink or spelled `/./` protects its real directory too. It must be
+#     owned by the invoking uid; when absent it is created 0700 by this
+#     script under an already-validated parent.
 #   * RECOVERY_PGDATA / RECOVERY_SOCKET_DIR / RECOVERY_LOG are DERIVED from the
 #     drill directory. Supplying them is refused — they can no longer point
 #     this drill at a live cluster.
@@ -27,6 +30,44 @@
 #   * The drill holds NO source-cluster connection credentials: DATABASE_URL,
 #     PGPASSWORD, PGHOST, PGSERVICE, PGPASSFILE and STAGING_DB_* are refused.
 #     Repository access is read-only by CronJob contract.
+#   * The receipt store (RESTORE_RECEIPT_DIR) is validated FIRST, before any
+#     refusal can write a failed receipt into it: clean absolute, no symlink
+#     component, never a system dir, never a Postgres data location, never a
+#     cluster directory or inside one. An invalid receipt dir is refused to
+#     stderr only — nothing is written anywhere.
+#   * The recovery instance never trusts the SOURCE cluster's configuration
+#     for anything that names a path or a peer: a drill-owned pg_hba.conf /
+#     pg_ident.conf, data_directory, config_file, socket dir, port, no
+#     external_pid_file, no listen address, archive_mode off, no
+#     primary_conninfo and no SSL are forced on the postmaster command line
+#     (which overrides every restored *.conf); pgBackRest tablespaces are
+#     mapped INTO the drill directory (--tablespace-map-all) with delta,
+#     link-all, every link-map, every per-tablespace tablespace-map and
+#     every recovery-option explicitly disabled on the command line
+#     (--no-delta --no-link-all --reset-link-map --reset-tablespace-map
+#     --reset-recovery-option override a host pgbackrest.conf /
+#     PGBACKREST_* env — a per-tablespace map would otherwise beat
+#     --tablespace-map-all and make pgBackRest write that tablespace's data
+#     outside the drill directory), and a base backup carrying tablespace
+#     links is refused. Restored recovery hooks
+#     (archive_cleanup_command, recovery_end_command) are forced empty so a
+#     standby-style source config can never run commands against the archive.
+#   * The restored PGDATA is never allowed to point OUTSIDE the drill
+#     directory: a base backup carrying ANY symlink (e.g. the pg_wal link that
+#     `pg_basebackup --waldir` produces — the backup's own WAL directory, an
+#     input) is refused before a byte is copied, and after either restore
+#     source every symlink left in the drill PGDATA must resolve inside the
+#     drill directory (pgBackRest's mapped tablespace links do), else the
+#     drill fails before booting anything.
+#   * A POSIX/CIFS pgBackRest repository (PGBACKREST_REPO<N>_PATH, repo<N>-path,
+#     or pgBackRest's default /var/lib/pgbackrest) is a protected source path
+#     like PGDATA: the scratch root may never equal, contain or live inside it.
+#     repo<N>-path / repo<N>-type / pg1-path are read from EVERY file
+#     pgBackRest itself reads, in its resolution order: PGBACKREST_CONFIG,
+#     else PGBACKREST_CONFIG_PATH/pgbackrest.conf, else
+#     /etc/pgbackrest/pgbackrest.conf, else the legacy /etc/pgbackrest.conf
+#     (Debian/Ubuntu default), plus every *.conf in
+#     PGBACKREST_CONFIG_INCLUDE_PATH (default <config-path>/conf.d).
 #
 # Evidence contract:
 #   * Restores a SELECTED backup set (the latest, or the newest set that ends
@@ -36,12 +77,22 @@
 #     error or missing required evidence is a FAILURE (ON_ERROR_STOP, no
 #     `|| echo 0`); nothing is swallowed into "0 gaps".
 #   * Records the actual backup identity (label / type / lsn / timestamps and
-#     the restored backup_label file), the recovered LSN, the last replayed
-#     transaction time, the timeline, measured restore / boot / verify / RTO
-#     seconds, the recovery lag (RPO actual), the PITR target and whether it
-#     was reached, every required table count and every REQUIRED sentinel
-#     (present after the target) and, when configured, sentinels that must
-#     be ABSENT (written after the target).
+#     the restored backup_label file), the newest archived WAL segment known
+#     when the drill started, the recovered LSN and its WAL segment, the last
+#     replayed transaction time, the timeline, measured restore / boot /
+#     verify / RTO seconds, the recovery lag (RPO actual), the PITR target and
+#     whether it was reached, every required table count and every REQUIRED
+#     sentinel (present after the target) and, when configured, sentinels
+#     that must be ABSENT (written after the target).
+#   * RPO is BOUNDED, not just measured: every drill must replay through the
+#     backup's stop LSN (consistency point), and a "latest" drill must replay
+#     through the newest archived WAL segment (a WAL-archive gap makes
+#     Postgres promote silently at the first missing segment — that silent
+#     truncation is a FAILURE here) and, with RESTORE_MAX_RECOVERY_LAG_SECONDS,
+#     the last replayed commit must not be older than the bound — for EVERY
+#     drill. A point-in-time drill is additionally refused in preflight when
+#     RECOVERY_TARGET_TIME itself is older than the bound: an arbitrarily old
+#     target would otherwise yield a fresh passing receipt over stale data.
 #   * Writes a sha256-hashed (and, with RESTORE_RECEIPT_HMAC_KEY, HMAC-SHA256
 #     signed) receipt OUTSIDE the scratch root (RESTORE_RECEIPT_DIR — a
 #     persistent volume in the CronJob) and publishes it to a ConfigMap that
@@ -119,7 +170,18 @@ RESTORE_SENTINEL="${RESTORE_SENTINEL:-}"
 # Sentinel rows that must be ABSENT after a point-in-time restore (rows written
 # after the target). Same format. Optional; only meaningful with a target.
 RESTORE_SENTINEL_ABSENT="${RESTORE_SENTINEL_ABSENT:-}"
+# pg_ctl -w budget: until the instance accepts connections (hot standby
+# reaches consistency).
 RECOVERY_START_TIMEOUT="${RECOVERY_START_TIMEOUT:-300}"
+# Replay-wait budget: until recovery is COMPLETE (promoted). Decoupled from
+# the start wait so a production-sized WAL replay is not capped by it.
+RECOVERY_REPLAY_TIMEOUT="${RECOVERY_REPLAY_TIMEOUT:-2700}"
+# RPO (time) bound: the last replayed committed transaction must not be older
+# than this many seconds at recovery time (every drill), and a PITR target
+# may not be older than this either (refused in preflight). Empty = no time
+# bound (the WAL-segment bound always applies). The CronJob sets 26h for the
+# daily cadence.
+RESTORE_MAX_RECOVERY_LAG_SECONDS="${RESTORE_MAX_RECOVERY_LAG_SECONDS:-}"
 PG_BIN="${PG_BIN:-$(pg_config --bindir 2>/dev/null || echo /usr/lib/postgresql/16/bin)}"
 
 DRILL_START_EPOCH="$(date +%s)"
@@ -140,6 +202,8 @@ BOOT_DONE_EPOCH=""
 VERIFY_DONE_EPOCH=""
 RECEIPT_PATH=""
 BACKUP_LABEL="" BACKUP_TYPE="" BACKUP_TS_START="" BACKUP_TS_STOP="" BACKUP_LSN_START="" BACKUP_LSN_STOP="" BACKUP_MANIFEST_SHA256=""
+BACKUP_WAL_ARCHIVE_MIN="" BACKUP_WAL_ARCHIVE_MAX=""
+RECOVERED_WAL_SEGMENT="" ARCHIVE_END_REACHED="null" LSN_STOP_REACHED="null"
 BL_LABEL="" BL_START_WAL="" BL_START_TIME="" BL_CHECKPOINT=""
 RECOVERED_LSN="" RECOVERED_REPLAY_TS="" RECOVERED_TIMELINE="" RECOVERED_AT="" RECOVERY_LAG_SECONDS="" TARGET_REACHED="null" SECONDS_BEFORE_TARGET="null" RECOVERY_STOP_LINE=""
 TABLE_CHECKS_JSON="[]" SENTINEL_CHECKS_JSON="[]" SENTINEL_ABSENT_JSON="[]" MIGRATION_JOURNAL="false" ORPHANS="" GAPS=""
@@ -170,6 +234,9 @@ receipt_json() { # outcome detail
     --arg backupTsStart "$BACKUP_TS_START" --arg backupTsStop "$BACKUP_TS_STOP" \
     --arg backupLsnStart "$BACKUP_LSN_START" --arg backupLsnStop "$BACKUP_LSN_STOP" \
     --arg backupManifestSha256 "$BACKUP_MANIFEST_SHA256" \
+    --arg walArchiveMin "$BACKUP_WAL_ARCHIVE_MIN" --arg walArchiveMax "$BACKUP_WAL_ARCHIVE_MAX" \
+    --arg recoveredWalSegment "$RECOVERED_WAL_SEGMENT" --argjson archiveEndReached "$ARCHIVE_END_REACHED" --argjson lsnStopReached "$LSN_STOP_REACHED" \
+    --arg maxLag "$RESTORE_MAX_RECOVERY_LAG_SECONDS" \
     --arg blLabel "$BL_LABEL" --arg blStartWal "$BL_START_WAL" --arg blStartTime "$BL_START_TIME" --arg blCheckpoint "$BL_CHECKPOINT" \
     --arg recoveredLsn "$RECOVERED_LSN" --arg replayTs "$RECOVERED_REPLAY_TS" --arg timeline "$RECOVERED_TIMELINE" --arg recoveredAt "$RECOVERED_AT" \
     --argjson targetReached "$TARGET_REACHED" --argjson secondsBeforeTarget "$SECONDS_BEFORE_TARGET" --arg stopLine "$RECOVERY_STOP_LINE" \
@@ -199,10 +266,14 @@ receipt_json() { # outcome detail
         timestampStart: $backupTsStart, timestampStop: $backupTsStop,
         lsnStart: $backupLsnStart, lsnStop: $backupLsnStop,
         manifestSha256: (if $backupManifestSha256 == "" then null else $backupManifestSha256 end),
+        walArchiveMin: (if $walArchiveMin == "" then null else $walArchiveMin end),
+        walArchiveMax: (if $walArchiveMax == "" then null else $walArchiveMax end),
         backupLabelFile: { label: $blLabel, startWal: $blStartWal, startTime: $blStartTime, checkpoint: $blCheckpoint }
       },
       recovered: {
         lsn: $recoveredLsn, lastReplayTimestamp: $replayTs, timelineId: $timeline,
+        lastReplayedWalSegment: (if $recoveredWalSegment == "" then null else $recoveredWalSegment end),
+        backupStopLsnReached: $lsnStopReached, archiveEndReached: $archiveEndReached,
         promotedAt: $recoveredAt, inRecovery: (if $recoveredLsn == "" then null else false end),
         targetReached: $targetReached, secondsBeforeTarget: $secondsBeforeTarget,
         recoveryStopLine: (if $stopLine == "" then null else $stopLine end)
@@ -214,7 +285,8 @@ receipt_json() { # outcome detail
         verifySeconds: (if $verifyMs == null then null else ($verifyMs / 1000) end),
         rtoSeconds: (if $rtoMs == null then null else ($rtoMs / 1000) end),
         totalSeconds: ($totalMs / 1000),
-        recoveryLagSeconds: (if $lag == "" then null else ($lag | tonumber) end)
+        recoveryLagSeconds: (if $lag == "" then null else ($lag | tonumber) end),
+        maxRecoveryLagSeconds: (if $maxLag == "" then null else ($maxLag | tonumber) end)
       },
       checks: {
         migrationJournal: $migrationJournal, requiredTables: $requiredTables,
@@ -361,6 +433,47 @@ looks_like_cluster_dir() { # directory containing cluster markers
   return 1
 }
 
+# ── receipt store validation — runs FIRST, before anything can be written ────
+# Every refusal below writes a FAILED receipt into RESTORE_RECEIPT_DIR, so the
+# receipt dir must itself be a safe target BEFORE the first `fail` can run. An
+# invalid receipt dir is refused on stderr only: nothing is written anywhere.
+refuse_no_receipt() { log "REFUSED (nothing written): $*"; exit 1; }
+
+validate_receipt_dir() {
+  local d="$RESTORE_RECEIPT_DIR" anc canon p
+  path_is_clean_absolute "$d" || refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' must be an absolute, normalised path (no '.', '..', empty components or trailing slash)"
+  is_reserved_dir "$d" && refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' is / or a system directory — a dedicated receipt store is required"
+  path_has_symlink_component "$d" && refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' has a symlink in its path — refusing (canonical path would differ)"
+  if [ -e "$d" ]; then
+    [ -d "$d" ] || refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' exists but is not a directory"
+    canon="$(realpath -e -- "$d" 2>/dev/null || true)"
+    [ "$canon" = "$d" ] || refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' does not canonicalise to itself (got '${canon:-?}')"
+  fi
+  # Never inside a Postgres data location — compared as spelled AND
+  # canonicalised (a symlinked PGDATA protects the real directory too).
+  local pc q
+  for p in /var/lib/postgresql /var/lib/pgsql "${PGDATA:-}" "${PGBACKREST_PG1_PATH:-}"; do
+    [ -n "$p" ] || continue
+    pc="$(realpath -m -- "$p" 2>/dev/null || true)"
+    for q in "$p" "$pc"; do
+      [ -n "$q" ] || continue
+      if path_within "$d" "$q"; then
+        refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' is inside the Postgres data location '$p' — receipts are never written into a cluster"
+      fi
+    done
+  done
+  # Never a cluster directory and never nested inside one.
+  anc="$d"
+  while :; do
+    if [ -d "$anc" ] && looks_like_cluster_dir "$anc"; then
+      refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' is (or is inside) a Postgres cluster directory ($anc: PG_VERSION/postmaster.pid/…) — refusing to write anything there"
+    fi
+    [ "$anc" = "/" ] && break
+    anc="$(dirname -- "$anc")"
+  done
+  return 0
+}
+
 # ── preflight (NO cleanup handler is installed while this runs) ──────────────
 refuse_source_credentials() {
   local v
@@ -422,10 +535,106 @@ check_sentinel_config() {
   done
 }
 
+validate_lag_bound() {
+  [ -n "$RESTORE_MAX_RECOVERY_LAG_SECONDS" ] || return 0
+  [[ "$RESTORE_MAX_RECOVERY_LAG_SECONDS" =~ ^[0-9]+$ ]] || fail "RESTORE_MAX_RECOVERY_LAG_SECONDS '$RESTORE_MAX_RECOVERY_LAG_SECONDS' is not a whole number of seconds"
+}
+
 validate_target_time() {
   [ -n "$RECOVERY_TARGET_TIME" ] || return 0
   TARGET_EPOCH="$(date -d "$RECOVERY_TARGET_TIME" +%s 2>/dev/null)" || fail "RECOVERY_TARGET_TIME '$RECOVERY_TARGET_TIME' is not a parseable timestamp"
   [ "$TARGET_EPOCH" -le "$DRILL_START_EPOCH" ] || fail "RECOVERY_TARGET_TIME '$RECOVERY_TARGET_TIME' is in the future"
+  # The RPO bound applies to the TARGET as well: a point-in-time drill at an
+  # arbitrarily old target would otherwise produce a fresh passing receipt
+  # that proves nothing about the backups/WAL since — and could replace a
+  # failed daily drill's evidence. Refused before any restore.
+  if [ -n "$RESTORE_MAX_RECOVERY_LAG_SECONDS" ]; then
+    local target_age=$(( DRILL_START_EPOCH - TARGET_EPOCH ))
+    [ "$target_age" -le "$RESTORE_MAX_RECOVERY_LAG_SECONDS" ] \
+      || fail "RECOVERY_TARGET_TIME '$RECOVERY_TARGET_TIME' is ${target_age}s old, older than RESTORE_MAX_RECOVERY_LAG_SECONDS=${RESTORE_MAX_RECOVERY_LAG_SECONDS}: a point-in-time drill outside the RPO window is not recovery evidence for the current backups — RPO bound violated"
+  fi
+}
+
+# pgbackrest_conf_files — every configuration file pgBackRest ITSELF reads, in
+# its own resolution order (mirrors pgBackRest 2.x config loading; verified
+# against pgBackRest 2.50's effective option line for each layout):
+#   base file: PGBACKREST_CONFIG when set; else PGBACKREST_CONFIG_PATH/
+#     pgbackrest.conf when config-path is set; else /etc/pgbackrest/
+#     pgbackrest.conf; else the LEGACY /etc/pgbackrest.conf (the Debian/Ubuntu
+#     package's default location), which pgBackRest reads only when neither
+#     config nor config-path is set and the primary file is absent.
+#   include dir: PGBACKREST_CONFIG_INCLUDE_PATH when set; else
+#     PGBACKREST_CONFIG_PATH/conf.d when config-path is set; else
+#     /etc/pgbackrest/conf.d — every *.conf inside it is merged on top.
+# Reading only ONE file (the previous version) let a repo1-path / pg1-path
+# that pgBackRest resolves from config-path, an include path or the legacy
+# file escape the protected-path check, so a scratch root INSIDE the backup
+# repository was accepted and the drill restored the cluster into it.
+pgbackrest_conf_files() {
+  local conf inc f
+  if [ -n "${PGBACKREST_CONFIG:-}" ]; then conf="$PGBACKREST_CONFIG"
+  elif [ -n "${PGBACKREST_CONFIG_PATH:-}" ]; then conf="$PGBACKREST_CONFIG_PATH/pgbackrest.conf"
+  elif [ -e /etc/pgbackrest/pgbackrest.conf ]; then conf=/etc/pgbackrest/pgbackrest.conf
+  else conf=/etc/pgbackrest.conf; fi
+  inc="${PGBACKREST_CONFIG_INCLUDE_PATH:-${PGBACKREST_CONFIG_PATH:-/etc/pgbackrest}/conf.d}"
+  printf '%s\n' "$conf"
+  for f in "$inc"/*.conf "$inc"/.*.conf "$inc"/.conf; do [ -f "$f" ] && printf '%s\n' "$f"; done
+  return 0
+}
+
+pgbackrest_conf_value() { # key (literal or sed BRE) → every value of it from every file pgBackRest reads (any section)
+  local f
+  while IFS= read -r f; do
+    [ -r "$f" ] || continue
+    sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$f" | sed 's/[[:space:]]*$//'
+  done < <(pgbackrest_conf_files)
+  return 0
+}
+
+pgbackrest_repo_numbers() { # every repository number N named by env (PGBACKREST_REPO<N>_*) or config (repo<N>-*); always 1
+  local f
+  {
+    echo 1
+    compgen -v PGBACKREST_REPO 2>/dev/null | sed -n 's/^PGBACKREST_REPO\([0-9]\{1,3\}\)_[A-Z0-9_]*$/\1/p'
+    while IFS= read -r f; do
+      [ -r "$f" ] || continue
+      sed -n 's/^[[:space:]]*repo\([0-9]\{1,3\}\)-[a-z0-9-]*[[:space:]]*=.*/\1/p' "$f"
+    done < <(pgbackrest_conf_files)
+  } | sort -un
+  return 0
+}
+
+pgbackrest_local_repo_paths() { # every POSIX/CIFS repository path pgBackRest could restore FROM (env + every config file)
+  # A POSIX/CIFS pgBackRest repository lives on a local path — it is the
+  # backup input itself and must never host the drill. pgBackRest's default
+  # repo type IS posix and its default repo path is /var/lib/pgbackrest; env
+  # beats config, and pgBackRest uses whichever repoN is configured (a host
+  # `repo` option or a lone repo2 selects it), so EVERY repository counts.
+  local n type_var path_var env_type conf_types local_repo conf_key
+  for n in $(pgbackrest_repo_numbers); do
+    type_var="PGBACKREST_REPO${n}_TYPE"; path_var="PGBACKREST_REPO${n}_PATH"
+    env_type="${!type_var:-}"
+    conf_key="repo${n}"
+    if [ "$n" = 1 ]; then
+      env_type="${env_type:-${PGBACKREST_REPO_TYPE:-}}"
+      conf_key='repo1\?'
+    fi
+    local_repo=0
+    if [ -n "$env_type" ]; then
+      case "$env_type" in posix|cifs) local_repo=1 ;; esac
+    else
+      conf_types="$(pgbackrest_conf_value "${conf_key}-type")"
+      if [ -z "$conf_types" ]; then local_repo=1
+      elif printf '%s\n' "$conf_types" | grep -qx 'posix\|cifs'; then local_repo=1
+      fi
+    fi
+    [ "$local_repo" = 1 ] || continue
+    [ -n "${!path_var:-}" ] && printf '%s\n' "${!path_var}"
+    if [ "$n" = 1 ] && [ -n "${PGBACKREST_REPO_PATH:-}" ]; then printf '%s\n' "$PGBACKREST_REPO_PATH"; fi
+    pgbackrest_conf_value "${conf_key}-path"
+    printf '%s\n' /var/lib/pgbackrest
+  done
+  return 0
 }
 
 source_paths() { # every path the scratch root must never equal/contain/live in
@@ -434,9 +643,8 @@ source_paths() { # every path the scratch root must never equal/contain/live in
   printf '%s\n' /var/lib/postgresql /var/lib/pgsql
   [ -n "${PGDATA:-}" ] && printf '%s\n' "$PGDATA"
   [ -n "${PGBACKREST_PG1_PATH:-}" ] && printf '%s\n' "$PGBACKREST_PG1_PATH"
-  if [ -r /etc/pgbackrest/pgbackrest.conf ]; then
-    sed -n 's/^[[:space:]]*pg1-path[[:space:]]*=[[:space:]]*//p' /etc/pgbackrest/pgbackrest.conf
-  fi
+  pgbackrest_conf_value pg1-path
+  pgbackrest_local_repo_paths
   [ -n "$RESTORE_BASEBACKUP_DIR" ] && printf '%s\n' "$RESTORE_BASEBACKUP_DIR"
   [ -n "$RESTORE_WAL_ARCHIVE_DIR" ] && printf '%s\n' "$RESTORE_WAL_ARCHIVE_DIR"
   printf '%s\n' "$RESTORE_RECEIPT_DIR"
@@ -454,12 +662,26 @@ validate_scratch_root() {
     canon="$(realpath -e -- "$root" 2>/dev/null || true)"
     [ "$canon" = "$root" ] || fail "RESTORE_SCRATCH_ROOT '$root' does not canonicalise to itself (got '${canon:-?}')"
   fi
-  # Never a source path, never inside one, never containing one.
+  # Never a source path, never inside one, never containing one. Every source
+  # path is compared BOTH as spelled AND canonicalised (realpath -m: symlinks
+  # resolved, `.`/`..`/`//` collapsed): pgBackRest and Postgres accept a
+  # symlinked or non-normalised repo1-path / WAL archive verbatim and work on
+  # the REAL directory through the kernel, so the spelled string alone would
+  # protect only the link's location, not the directory the drill reads from
+  # (the ordinary mounted-backup-disk layout, /var/lib/pgbackrest ->
+  # /mnt/backup/pgbackrest). The root itself is already canonical (above).
+  local pc q canon_note
   while IFS= read -r p; do
     [ -n "$p" ] || continue
-    if path_within "$root" "$p" || path_within "$p" "$root"; then
-      fail "RESTORE_SCRATCH_ROOT '$root' overlaps a protected source/input path '$p' — refusing"
-    fi
+    pc="$(realpath -m -- "$p" 2>/dev/null || true)"
+    canon_note=""
+    if [ -n "$pc" ] && [ "$pc" != "$p" ]; then canon_note=" (canonical '$pc')"; fi
+    for q in "$p" "$pc"; do
+      [ -n "$q" ] || continue
+      if path_within "$root" "$q" || path_within "$q" "$root"; then
+        fail "RESTORE_SCRATCH_ROOT '$root' overlaps a protected source/input path '$p'$canon_note — refusing"
+      fi
+    done
   done < <(source_paths)
   # Never an existing cluster and never nested inside one: walk the root and
   # every ancestor for cluster markers.
@@ -567,7 +789,16 @@ select_backup_set() {
   BACKUP_LSN_START="$(printf '%s' "$sel" | jq -r '.lsn.start // empty')"
   BACKUP_LSN_STOP="$(printf '%s' "$sel" | jq -r '.lsn.stop // empty')"
   [ -n "$BACKUP_LABEL" ] || fail "selected backup set has no label"
-  log "selected backup set $BACKUP_LABEL ($BACKUP_TYPE, $BACKUP_TS_START → $BACKUP_TS_STOP, lsn $BACKUP_LSN_START → $BACKUP_LSN_STOP)"
+  # The newest archived WAL segment for the selected set's database id — the
+  # point a "latest" recovery must replay through (RPO bound). Read from the
+  # same `info` call, BEFORE the restore, so a segment archived during the
+  # drill can only make the bound easier to satisfy, never harder.
+  local dbid
+  dbid="$(printf '%s' "$sel" | jq -r '.database.id // empty')"
+  BACKUP_WAL_ARCHIVE_MAX="$(printf '%s' "$info" | jq -r --arg id "$dbid" '[.[0].archive[]? | select(($id == "") or ((.database.id | tostring) == $id))] | last | .max // empty')"
+  BACKUP_WAL_ARCHIVE_MIN="$(printf '%s' "$info" | jq -r --arg id "$dbid" '[.[0].archive[]? | select(($id == "") or ((.database.id | tostring) == $id))] | last | .min // empty')"
+  [[ "$BACKUP_WAL_ARCHIVE_MAX" =~ ^[0-9A-F]{24}$ ]] || fail "pgbackrest info reports no archived WAL for stanza '$STANZA' (database id ${dbid:-?}; archive max '${BACKUP_WAL_ARCHIVE_MAX:-<none>}') — a backup without a WAL archive cannot be recovered forward"
+  log "selected backup set $BACKUP_LABEL ($BACKUP_TYPE, $BACKUP_TS_START → $BACKUP_TS_STOP, lsn $BACKUP_LSN_START → $BACKUP_LSN_STOP; archive $BACKUP_WAL_ARCHIVE_MIN → $BACKUP_WAL_ARCHIVE_MAX)"
 }
 
 read_backup_label_file() {
@@ -581,10 +812,74 @@ read_backup_label_file() {
   return 0
 }
 
+shq() { printf "'%s'" "${1//\'/\'\\\'\'}"; }
+
+# write_drill_auth — the restored pg_hba.conf / pg_ident.conf are the SOURCE
+# cluster's (peer for a uid the image may not know, scram needing a password,
+# …). The drill trusts only the local superuser over its private 0700 socket
+# directory and rejects everything else. A split-config source layout
+# (Debian: postgresql.conf lives in /etc) restores a PGDATA without
+# postgresql.conf; the drill then writes one that satisfies hot standby's
+# minimums straight from the control file.
+write_drill_auth() {
+  {
+    echo "# drill-owned — generated by verify-restore.sh; the restored pg_hba.conf is never used"
+    echo "local all $RECOVERY_SUPERUSER trust"
+    echo "local all all reject"
+    echo "host all all 0.0.0.0/0 reject"
+    echo "host all all ::/0 reject"
+  } >"$DRILL_DIR/pg_hba.conf"
+  : >"$DRILL_DIR/pg_ident.conf"
+  chmod 0600 -- "$DRILL_DIR/pg_hba.conf" "$DRILL_DIR/pg_ident.conf"
+  if [ ! -f "$RECOVERY_PGDATA/postgresql.conf" ]; then
+    local ctl
+    ctl="$("$PG_BIN/pg_controldata" "$RECOVERY_PGDATA" 2>/dev/null || true)"
+    {
+      echo "# drill-owned — the restored PGDATA carried no postgresql.conf (split-config source layout)"
+      printf '%s\n' "$ctl" | sed -n -E \
+        -e 's/^max_connections setting: +([0-9]+)$/max_connections = \1/p' \
+        -e 's/^max_worker_processes setting: +([0-9]+)$/max_worker_processes = \1/p' \
+        -e 's/^max_wal_senders setting: +([0-9]+)$/max_wal_senders = \1/p' \
+        -e 's/^max_prepared_xacts setting: +([0-9]+)$/max_prepared_transactions = \1/p' \
+        -e 's/^max_locks_per_xact setting: +([0-9]+)$/max_locks_per_transaction = \1/p'
+    } >"$RECOVERY_PGDATA/postgresql.conf"
+    log "restored PGDATA had no postgresql.conf — wrote a drill-owned one from pg_controldata"
+  fi
+}
+
+# postmaster_options — every path- or peer-naming setting, forced on the
+# command line so NO restored *.conf (postgresql.conf, postgresql.auto.conf,
+# an `include`, a Debian data_directory=) can redirect the instance.
+postmaster_options() {
+  local -a o=(
+    "config_file=$RECOVERY_PGDATA/postgresql.conf"
+    "data_directory=$RECOVERY_PGDATA"
+    "hba_file=$DRILL_DIR/pg_hba.conf"
+    "ident_file=$DRILL_DIR/pg_ident.conf"
+    "external_pid_file="
+    "port=$RECOVERY_PORT"
+    "unix_socket_directories=$RECOVERY_SOCKET_DIR"
+    "listen_addresses="
+    "archive_mode=off"
+    "primary_conninfo="
+    # recovery hooks a restored standby-style postgresql.conf may carry: they
+    # would run inside the drill with the repository credentials in env
+    # (e.g. pg_archivecleanup against the archive) — forced empty.
+    "archive_cleanup_command="
+    "recovery_end_command="
+    "logging_collector=off"
+    "ssl=off"
+  )
+  local x out=""
+  for x in "${o[@]}"; do out="$out -c $(shq "$x")"; done
+  printf '%s' "${out# }"
+}
+
 write_recovery_conf() {
   # Recovery must run standalone: pin our scratch socket/port and strip any
   # source-cluster reachability. postgresql.auto.conf is read last, so these
-  # override whatever the restored postgresql.conf carries.
+  # override whatever the restored postgresql.conf carries (and the same
+  # settings are forced again on the command line by postmaster_options).
   {
     echo "port = $RECOVERY_PORT"
     echo "unix_socket_directories = '$RECOVERY_SOCKET_DIR'"
@@ -596,22 +891,85 @@ write_recovery_conf() {
   } >>"$RECOVERY_PGDATA/postgresql.auto.conf"
 }
 
+# refuse_restored_symlinks_outside_drill — whatever the restore source left in
+# the drill PGDATA, every symlink must resolve INSIDE the drill directory
+# (pgBackRest's --tablespace-map-all links do; a link-map / link-all restore
+# or a copied pg_wal link would not). Runs BEFORE anything is booted, so the
+# recovery instance can never write through a link into an input or a live
+# directory. Cleanup removes links, never their targets.
+refuse_restored_symlinks_outside_drill() {
+  local lnk target
+  while IFS= read -r lnk; do
+    [ -n "$lnk" ] || continue
+    target="$(realpath -m -- "$lnk" 2>/dev/null || true)"
+    if [ -z "$target" ] || ! path_within "$target" "$DRILL_DIR"; then
+      fail "restored PGDATA carries a symlink ($lnk -> ${target:-?}) that resolves outside the drill directory $DRILL_DIR — the recovery instance would write outside the invocation-owned directory; refusing to boot it"
+    fi
+  done < <(find "$RECOVERY_PGDATA" -type l 2>/dev/null)
+}
+
 restore_backup() {
   log "Restoring ($RESTORE_SOURCE) into isolated PGDATA '$RECOVERY_PGDATA' …"
   case "$RESTORE_SOURCE" in
     pgbackrest)
       select_backup_set
-      local args=(--stanza="$STANZA" --pg1-path="$RECOVERY_PGDATA" --set="$BACKUP_LABEL" --target-action=promote)
+      # Tablespaces are mapped INTO the drill directory: a restore to their
+      # original absolute paths would write outside the invocation-owned dir.
+      # The isolation must not depend on pgBackRest's own "destination not
+      # empty" rule: a host pgbackrest.conf / PGBACKREST_* env carrying
+      # delta=y, link-all=y, link-map=pg_wal=<outside dir> or
+      # tablespace-map=<oid>=<outside dir> would otherwise reach the restore
+      # (a link-map to an EMPTY outside directory receives pgBackRest's
+      # pg_wal skeleton, and a per-tablespace tablespace-map OVERRIDES
+      # tablespace-map-all for that tablespace, so pgBackRest would create
+      # the outside directory and write the tablespace's restored relation
+      # data into it — before the post-restore symlink check can refuse the
+      # drill, and cleanup never removes what was written there). Explicit
+      # command-line overrides win over the config file and env: no delta,
+      # no links restored, every link-map cleared, every per-tablespace map
+      # cleared (--reset-tablespace-map, so --tablespace-map-all is the only
+      # tablespace destination) and every recovery-option cleared
+      # (--reset-recovery-option, so a host recovery-option=restore_command=…
+      # can never replace pgBackRest's own archive-get command inside the
+      # drill) — the only links pgBackRest may create are the mapped
+      # tablespace links inside the drill directory.
+      local args=(--stanza="$STANZA" --pg1-path="$RECOVERY_PGDATA" --set="$BACKUP_LABEL" --tablespace-map-all="$DRILL_DIR/tblspc" --no-delta --no-link-all --reset-link-map --reset-tablespace-map --reset-recovery-option)
       if [ -n "$RECOVERY_TARGET_TIME" ]; then
-        args+=(--type=time "--target=$RECOVERY_TARGET_TIME")
+        # --target-action is only valid WITH a recovery target (pgBackRest
+        # option dependency: type in immediate|lsn|name|time|xid).
+        args+=(--type=time "--target=$RECOVERY_TARGET_TIME" --target-action=promote)
       else
+        # No target: Postgres replays to the end of archived WAL and promotes
+        # by itself (recovery.signal without standby.signal).
         args+=(--type=default)
       fi
       pgbackrest "${args[@]}" restore || fail "pgbackrest restore of set $BACKUP_LABEL failed"
       ;;
     basebackup-archive)
+      # cp -a preserves symlinks. A base backup carrying one (pg_basebackup
+      # --waldir makes pg_wal a link to the backup's OWN WAL directory; a
+      # tablespace link points at a live directory) would make the recovery
+      # instance write OUTSIDE the drill directory — into an input. Refused
+      # before a byte is copied.
+      local lnk
+      lnk="$(find -H "$RESTORE_BASEBACKUP_DIR" -type l -print -quit 2>/dev/null || true)"
+      [ -z "$lnk" ] || fail "the base backup carries a symlink ($lnk) — a restored link would make the recovery instance write outside the drill directory (into the backup's own WAL directory for a pg_basebackup --waldir layout); refusing"
       cp -a -- "$RESTORE_BASEBACKUP_DIR/." "$RECOVERY_PGDATA/" || fail "copying base backup into the drill PGDATA failed"
-      rm -f -- "$RECOVERY_PGDATA/postmaster.pid" "$RECOVERY_PGDATA/postmaster.opts"
+      # A base backup taken FROM A STANDBY (pg_basebackup -R, or a copied
+      # standby PGDATA) carries standby.signal, which takes precedence over
+      # the recovery.signal written below: the drill would stay a standby
+      # forever (waiting for WAL that never comes) and time out instead of
+      # promoting. The drill recovers from the archive and promotes — never
+      # streams — so the standby marker is dropped with the pid/opts files.
+      rm -f -- "$RECOVERY_PGDATA/postmaster.pid" "$RECOVERY_PGDATA/postmaster.opts" "$RECOVERY_PGDATA/standby.signal"
+      if [ -n "$(ls -A -- "$RECOVERY_PGDATA/pg_tblspc" 2>/dev/null)" ]; then
+        fail "the base backup carries tablespace links (pg_tblspc is not empty) — the basebackup-archive source would recover into their ORIGINAL absolute paths outside the drill directory; refusing"
+      fi
+      # The newest archived segment on disk — the point a "latest" recovery
+      # must replay through.
+      BACKUP_WAL_ARCHIVE_MAX="$(find "$RESTORE_WAL_ARCHIVE_DIR" -maxdepth 1 -type f 2>/dev/null | sed 's#.*/##' | grep -E '^[0-9A-F]{24}$' | sort | tail -n1 || true)"
+      BACKUP_WAL_ARCHIVE_MIN="$(find "$RESTORE_WAL_ARCHIVE_DIR" -maxdepth 1 -type f 2>/dev/null | sed 's#.*/##' | grep -E '^[0-9A-F]{24}$' | sort | head -n1 || true)"
+      [ -n "$BACKUP_WAL_ARCHIVE_MAX" ] || fail "RESTORE_WAL_ARCHIVE_DIR ($RESTORE_WAL_ARCHIVE_DIR) holds no archived WAL segment — a backup without a WAL archive cannot be recovered forward"
       mkdir -p -m 0700 -- "$RECOVERY_PGDATA/pg_wal/archive_status"
       chmod 0700 -- "$RECOVERY_PGDATA"
       BACKUP_TYPE="base"
@@ -626,14 +984,19 @@ restore_backup() {
       touch -- "$RECOVERY_PGDATA/recovery.signal"
       ;;
   esac
+  refuse_restored_symlinks_outside_drill
   read_backup_label_file
   if [ "$RESTORE_SOURCE" = "basebackup-archive" ]; then
     BACKUP_LABEL="${BL_LABEL:-basebackup}"
     BACKUP_TS_START="$BL_START_TIME"
     BACKUP_LSN_START="$BL_START_WAL"
+    # The backup's stop LSN (consistency point) from the backup_manifest.
+    [ -f "$RECOVERY_PGDATA/backup_manifest" ] && BACKUP_LSN_STOP="$(jq -r '(.["WAL-Ranges"] // []) | last | .["End-LSN"] // empty' "$RECOVERY_PGDATA/backup_manifest" 2>/dev/null || true)"
   fi
   [ -n "$BACKUP_LABEL" ] || fail "restored PGDATA carries no backup identity (no backup label)"
+  [ -n "$BACKUP_LSN_STOP" ] || fail "the selected backup carries no stop LSN — the consistency point a recovery must reach cannot be proven"
   write_recovery_conf
+  write_drill_auth
   RESTORE_DONE_EPOCH="$(now_ms)"
   log "restore populated PGDATA in $(( (RESTORE_DONE_EPOCH - DRILL_START_MS) / 1000 ))s (backup_label: ${BL_LABEL:-n/a}, start WAL ${BL_START_WAL:-n/a})"
 }
@@ -642,7 +1005,7 @@ start_and_wait_recovery() {
   log "Booting recovery instance on port $RECOVERY_PORT …"
   rm -f -- "$RECOVERY_PGDATA/postmaster.pid"
   local rc=0
-  "$PG_BIN/pg_ctl" -D "$RECOVERY_PGDATA" -l "$RECOVERY_LOG" -w -t "$RECOVERY_START_TIMEOUT" start >/dev/null 2>&1 || rc=$?
+  "$PG_BIN/pg_ctl" -D "$RECOVERY_PGDATA" -l "$RECOVERY_LOG" -w -t "$RECOVERY_START_TIMEOUT" -o "$(postmaster_options)" start >/dev/null 2>&1 || rc=$?
   # Whatever pg_ctl reported, a postmaster.pid inside OUR pgdata written by this
   # start attempt names the process cleanup may stop.
   [ -f "$RECOVERY_PGDATA/postmaster.pid" ] && STARTED_PID="$(head -n1 -- "$RECOVERY_PGDATA/postmaster.pid" 2>/dev/null || true)"
@@ -663,9 +1026,9 @@ start_and_wait_recovery() {
       fail "recovery instance exited before recovery completed"
     fi
     waited=$((waited + 2)); sleep 2
-    if [ "$waited" -ge "$RECOVERY_START_TIMEOUT" ]; then
+    if [ "$waited" -ge "$RECOVERY_REPLAY_TIMEOUT" ]; then
       log "recovery log tail:"; tail -n 30 -- "$RECOVERY_LOG" >&2 2>/dev/null || true
-      fail "recovery did not complete within ${RECOVERY_START_TIMEOUT}s (last state: in_recovery=${in_rec:-unreachable})"
+      fail "recovery did not complete within RECOVERY_REPLAY_TIMEOUT=${RECOVERY_REPLAY_TIMEOUT}s (last state: in_recovery=${in_rec:-unreachable})"
     fi
   done
   BOOT_DONE_EPOCH="$(now_ms)"
@@ -691,7 +1054,35 @@ start_and_wait_recovery() {
     if [ "$before" -ge 0 ]; then TARGET_REACHED="true"; else TARGET_REACHED="false"; fi
     [ "$TARGET_REACHED" = "true" ] || fail "recovered past the requested target: last replayed transaction $RECOVERED_REPLAY_TS is after $RECOVERY_TARGET_TIME"
   fi
-  log "Recovery complete. LSN=$RECOVERED_LSN lastReplay=${RECOVERED_REPLAY_TS} timeline=$RECOVERED_TIMELINE lag=${RECOVERY_LAG_SECONDS}s (RTO $(( (BOOT_DONE_EPOCH - DRILL_START_MS) / 1000 ))s)"
+  # ── RPO bound (never just measured) ──────────────────────────────────────
+  # 1) The backup's stop LSN (end of the base backup = consistency point)
+  #    must have been replayed.
+  RECOVERED_WAL_SEGMENT="$(psql_r -d "$RECOVERY_DB" -v l="$RECOVERED_LSN" <<<"SELECT pg_walfile_name(:'l'::pg_lsn);")" || fail "could not name the WAL segment of the recovered LSN"
+  local reached
+  reached="$(psql_r -d "$RECOVERY_DB" -v a="$RECOVERED_LSN" -v b="$BACKUP_LSN_STOP" <<<"SELECT (:'a'::pg_lsn >= :'b'::pg_lsn);")" || fail "could not compare the recovered LSN with the backup stop LSN"
+  if [ "$reached" = "t" ]; then LSN_STOP_REACHED="true"; else LSN_STOP_REACHED="false"; fi
+  [ "$LSN_STOP_REACHED" = "true" ] || fail "recovered LSN $RECOVERED_LSN is before the backup's stop LSN $BACKUP_LSN_STOP — the restored cluster never reached the backup's consistency point"
+  if [ -z "$RECOVERY_TARGET_TIME" ]; then
+    # 2) A "latest" drill must have replayed through the NEWEST archived
+    #    segment known when the drill started. Postgres promotes silently at
+    #    the first segment restore_command cannot fetch, so a WAL-archive gap
+    #    would otherwise yield a passing receipt over truncated data.
+    #    Timelines differ (the promoted instance is on the next one), so the
+    #    timeline prefix is dropped and the 16-hex segment id is compared.
+    [ "${#RECOVERED_WAL_SEGMENT}" -eq 24 ] && [ "${#BACKUP_WAL_ARCHIVE_MAX}" -eq 24 ] \
+      || fail "cannot compare WAL segments (recovered '$RECOVERED_WAL_SEGMENT' vs archive max '$BACKUP_WAL_ARCHIVE_MAX')"
+    if [[ "${RECOVERED_WAL_SEGMENT:8}" < "${BACKUP_WAL_ARCHIVE_MAX:8}" ]]; then ARCHIVE_END_REACHED="false"; else ARCHIVE_END_REACHED="true"; fi
+    [ "$ARCHIVE_END_REACHED" = "true" ] || fail "WAL-archive gap: recovery stopped in segment $RECOVERED_WAL_SEGMENT but the archive holds segments up to $BACKUP_WAL_ARCHIVE_MAX — the restored data is missing archived transactions (silent truncation refused)"
+  fi
+  # 3) Time bound (EVERY drill — a PITR target inside the window was already
+  #    enforced in preflight, and its last replayed commit must be as fresh
+  #    as a latest drill's would have to be): the last replayed committed
+  #    transaction must be recent enough for the backup cadence.
+  if [ -n "$RESTORE_MAX_RECOVERY_LAG_SECONDS" ]; then
+    [ "$RECOVERY_LAG_SECONDS" -le "$RESTORE_MAX_RECOVERY_LAG_SECONDS" ] \
+      || fail "recovery lag ${RECOVERY_LAG_SECONDS}s exceeds RESTORE_MAX_RECOVERY_LAG_SECONDS=${RESTORE_MAX_RECOVERY_LAG_SECONDS}: the last replayed committed transaction ($RECOVERED_REPLAY_TS) is too old for the backup cadence — RPO bound violated"
+  fi
+  log "Recovery complete. LSN=$RECOVERED_LSN (segment $RECOVERED_WAL_SEGMENT; archive max $BACKUP_WAL_ARCHIVE_MAX) lastReplay=${RECOVERED_REPLAY_TS} timeline=$RECOVERED_TIMELINE lag=${RECOVERY_LAG_SECONDS}s (RTO $(( (BOOT_DONE_EPOCH - DRILL_START_MS) / 1000 ))s)"
 }
 
 # ── verification against the RECOVERED database ─────────────────────────────
@@ -750,11 +1141,14 @@ verify_integrity() {
 
 # ── main ─────────────────────────────────────────────────────────────────────
 # Preflight first. NO trap is installed here: a refusal exits without touching
-# any path or process.
+# any path or process. The receipt store is validated before anything else
+# because every later refusal writes a failed receipt into it.
+validate_receipt_dir
 refuse_source_credentials
 check_tools
 check_image_identity
 check_sentinel_config
+validate_lag_bound
 validate_target_time
 validate_scratch_root
 create_drill_dir

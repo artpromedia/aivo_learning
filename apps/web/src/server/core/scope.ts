@@ -9,17 +9,20 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { learners, learnerTeachers, iepServices, iepProfiles } from "../db/schema";
 import { type Actor, isReadScopedRole, isAdmin } from "./rbac";
+import type { TeacherScopeSyncOutcome } from "../services/family/teacher-scope-sync";
 
 /**
- * Lazily mirror this teacher's canonical family-svc roster into the local
- * scoping tables (no-op when family-svc is unconfigured or within the sync
- * TTL). Dynamic import keeps the network/session machinery out of the module
- * graph for the self-contained topology and unit tests.
+ * Revalidate this teacher's mirrored links against the canonical family-svc
+ * roster BEFORE a local link is trusted (`skipped` when family-svc is
+ * unconfigured or within the sync TTL; `failed` when the authority could not
+ * be consulted — the caller then denies, C01 fail-closed rule). Dynamic import
+ * keeps the network/session machinery out of the module graph for the
+ * self-contained topology and unit tests.
  */
-async function syncTeacherLinks(db: Db, actor: Actor): Promise<boolean> {
-  if (actor.role !== "teacher") return false;
-  const { syncTeacherLinksFromFamilySvc } = await import("../services/family/teacher-scope-sync");
-  return syncTeacherLinksFromFamilySvc(db, actor);
+async function syncTeacherLinks(db: Db, actor: Actor): Promise<TeacherScopeSyncOutcome> {
+  if (actor.role !== "teacher") return "skipped";
+  const { revalidateTeacherLinks } = await import("../services/family/teacher-scope-sync");
+  return revalidateTeacherLinks(db, actor);
 }
 
 async function syncGuardianLearners(db: Db, actor: Actor): Promise<boolean> {
@@ -35,7 +38,9 @@ async function syncGuardianLearners(db: Db, actor: Actor): Promise<boolean> {
  * learner they have a relationship with. The rules, by role:
  *  - parent / caregiver (read-scoped): only learners whose `guardianIds` include them.
  *  - learner: only their own record (`actor.id === learnerId`).
- *  - teacher: only learners on their ACCEPTED `learner_teachers` caseload.
+ *  - teacher: only learners on their ACCEPTED `learner_teachers` caseload —
+ *    revalidated against family-svc's canonical roster before every read in
+ *    the microservices topology (revocations propagate; lookup failure denies).
  *  - therapist: only learners on their IEP-service caseload (a service line whose
  *    `providerId` is this therapist), i.e. their assigned learners.
  *  - admin roles (platform/district/school/sped_lead): tenant-scoped by design —
@@ -48,10 +53,16 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
       .from(learners)
       .where(and(eq(learners.tenantId, actor.tenantId), eq(learners.id, learnerId)));
   let [learner] = await findLearner();
-  if (!learner && actor.role === "teacher") {
-    // Microservices topology: the learner (and this teacher's link) may live
-    // only in family-svc so far — mirror the canonical roster, then retry.
-    if (await syncTeacherLinks(db, actor)) [learner] = await findLearner();
+  if (actor.role === "teacher") {
+    // Microservices topology: family-svc is the authority on the teacher
+    // relationship. Revalidate the mirror BEFORE trusting any local link — a
+    // revoke in family-svc must reach this read even when an earlier visit
+    // left an ACCEPTED local row (C01) — and fail closed when the authority
+    // could not be consulted. The learner (and this teacher's link) may also
+    // live only in family-svc so far: after a real sync, retry the lookup.
+    const outcome = await syncTeacherLinks(db, actor);
+    if (outcome === "failed") return false;
+    if (!learner && outcome === "synced") [learner] = await findLearner();
   }
   if (isReadScopedRole(actor.role)) {
     // Same topology gap for guardians: a legacy-era learner (or a parent whose
@@ -72,20 +83,19 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
       // A learner sees only their own record (session userId === learnerId).
       return actor.id === learnerId;
     case "teacher": {
-      const findLink = () =>
-        db
-          .select({ id: learnerTeachers.id })
-          .from(learnerTeachers)
-          .where(
-            and(
-              eq(learnerTeachers.tenantId, actor.tenantId),
-              eq(learnerTeachers.teacherId, actor.id),
-              eq(learnerTeachers.learnerId, learnerId),
-              eq(learnerTeachers.status, "ACCEPTED"),
-            ),
-          );
-      let [link] = await findLink();
-      if (!link && (await syncTeacherLinks(db, actor))) [link] = await findLink();
+      // The mirror was revalidated above; the local ACCEPTED link is now the
+      // canonical answer (or the authoritative local one, self-contained).
+      const [link] = await db
+        .select({ id: learnerTeachers.id })
+        .from(learnerTeachers)
+        .where(
+          and(
+            eq(learnerTeachers.tenantId, actor.tenantId),
+            eq(learnerTeachers.teacherId, actor.id),
+            eq(learnerTeachers.learnerId, learnerId),
+            eq(learnerTeachers.status, "ACCEPTED"),
+          ),
+        );
       return Boolean(link);
     }
     case "therapist": {
@@ -146,8 +156,9 @@ export async function readableLearnerIds(db: Db, actor: Actor): Promise<Set<stri
       return new Set([actor.id]);
     case "teacher": {
       // Keep the local mirror fresh for list surfaces too (TTL-limited no-op
-      // when family-svc is unconfigured or recently synced).
-      await syncTeacherLinks(db, actor);
+      // when family-svc is unconfigured or recently synced); an unreachable
+      // authority closes the list (C01 fail-closed rule).
+      if ((await syncTeacherLinks(db, actor)) === "failed") return new Set();
       const rows = await db
         .select({ learnerId: learnerTeachers.learnerId })
         .from(learnerTeachers)
@@ -186,20 +197,21 @@ export async function filterReadableLearners<T extends { id: string }>(
 
 export async function teacherCanAccessLearner(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
   if (actor.role !== "teacher") return false;
-  const findLink = () =>
-    db
-      .select({ id: learnerTeachers.id })
-      .from(learnerTeachers)
-      .where(
-        and(
-          eq(learnerTeachers.tenantId, actor.tenantId),
-          eq(learnerTeachers.teacherId, actor.id),
-          eq(learnerTeachers.learnerId, learnerId),
-          eq(learnerTeachers.status, "ACCEPTED"),
-        ),
-      );
-  let [link] = await findLink();
-  if (!link && (await syncTeacherLinks(db, actor))) [link] = await findLink();
+  // Revalidate against family-svc BEFORE trusting the local link (revocations
+  // propagate on every scoped read; lookup failure denies) — same rule as
+  // `assertCanReadLearner`.
+  if ((await syncTeacherLinks(db, actor)) === "failed") return false;
+  const [link] = await db
+    .select({ id: learnerTeachers.id })
+    .from(learnerTeachers)
+    .where(
+      and(
+        eq(learnerTeachers.tenantId, actor.tenantId),
+        eq(learnerTeachers.teacherId, actor.id),
+        eq(learnerTeachers.learnerId, learnerId),
+        eq(learnerTeachers.status, "ACCEPTED"),
+      ),
+    );
   return Boolean(link);
 }
 

@@ -17,8 +17,11 @@
  *                   explicitly closed): nothing may be applied.
  *
  * Also honoured: the server's explicit `in_progress` state (another
- * delivery holds the claim — nothing to apply yet) and decisions from
- * servers that predate the id (keyed on session + seq as a fallback).
+ * delivery holds the claim — nothing to apply YET: the hook keeps the
+ * observation deferred and re-delivers it after `inProgressRetryDelayMs`,
+ * so the committed decision still reaches this client exactly once) and
+ * decisions from servers that predate the id (keyed on session + seq as a
+ * fallback).
  *
  * Dependency-free on purpose: apps/mobile/src/lib/agentDecisionIdempotency.ts
  * is this file's byte-identical twin (the mobile app consumes the shared
@@ -58,6 +61,56 @@ export type AgentDecisionRefusal =
 export type AgentDecisionApplyOutcome<T> =
   | { applied: true; decisionKey: string; result: T }
   | { applied: false; decisionKey: string; reason: AgentDecisionRefusal };
+
+/** Floor and ceiling for the client's re-delivery of an observation the
+ *  server answered `in_progress` (its `retryAfterMs` is the lease remainder,
+ *  up to the 30s decision lease; the client never waits that long between
+ *  attempts, and never hammers below the floor). */
+export const IN_PROGRESS_RETRY_MIN_MS = 250;
+export const IN_PROGRESS_RETRY_MAX_MS = 5_000;
+/** Fix round 3: the FINAL re-delivery of the attempt budget waits out the
+ *  server's whole hint (the claim holder's lease remainder) plus this
+ *  margin, so a claim whose worker died is re-presented after its lease
+ *  expired and recovered — the short polls above would otherwise exhaust
+ *  the budget before a 30s lease lapses. Bounded by the ceiling below. */
+export const IN_PROGRESS_LEASE_MARGIN_MS = 250;
+export const IN_PROGRESS_FINAL_RETRY_MAX_MS = 60_000;
+
+/** Where a re-delivery sits in the hook's deferred-observation budget. */
+export interface InProgressRetryBudget {
+  /** The attempt number the NEXT delivery will carry (1-based after the
+   *  first delivery). */
+  attempt: number;
+  /** The last attempt number the hook still delivers. */
+  maxAttempts: number;
+}
+
+/**
+ * How long to wait before re-delivering an observation the server answered
+ * with the explicit `in_progress` state: the server's `retryAfterMs`,
+ * clamped to [IN_PROGRESS_RETRY_MIN_MS, IN_PROGRESS_RETRY_MAX_MS]; a
+ * missing or malformed hint waits the floor. On the budget's FINAL attempt
+ * the whole hint (+ IN_PROGRESS_LEASE_MARGIN_MS, ≤ IN_PROGRESS_FINAL_RETRY_MAX_MS)
+ * is honoured instead, so the last re-delivery lands after the holder's
+ * lease can have expired and recovers a claim whose worker died.
+ */
+export function inProgressRetryDelayMs(
+  decision: { retryAfterMs?: number | null },
+  budget?: InProgressRetryBudget,
+): number {
+  const hinted =
+    typeof decision.retryAfterMs === "number" && Number.isFinite(decision.retryAfterMs)
+      ? Math.max(0, Math.floor(decision.retryAfterMs))
+      : 0;
+  const polled = Math.min(IN_PROGRESS_RETRY_MAX_MS, Math.max(IN_PROGRESS_RETRY_MIN_MS, hinted));
+  const finalAttempt =
+    budget !== undefined &&
+    Number.isFinite(budget.attempt) &&
+    Number.isFinite(budget.maxAttempts) &&
+    budget.attempt >= budget.maxAttempts;
+  if (!finalAttempt) return polled;
+  return Math.min(IN_PROGRESS_FINAL_RETRY_MAX_MS, Math.max(polled, hinted + IN_PROGRESS_LEASE_MARGIN_MS));
+}
 
 /** Bounded per-session memory of applied decision keys. */
 export const MAX_REMEMBERED_DECISIONS_PER_SESSION = 64;

@@ -46,6 +46,11 @@ import {
   type RoleTaskRole,
 } from "@aivo/role-tasks";
 import { dayRangeInZone, measureGoal, deriveGoalStatus, type DayRange } from "./therapy.js";
+import {
+  CAREGIVER_ASSIGNMENTS_READ,
+  THERAPY_SESSIONS_READ,
+  listCareTeamLearnerIds,
+} from "./learner-read-access.js";
 
 type HomeworkStatus = (typeof homeworkStatusEnum.enumValues)[number];
 
@@ -64,6 +69,8 @@ export const CLOSED_ASSIGNMENT_STATUSES: HomeworkStatus[] = ["COMPLETED", "FAILE
 
 interface ProducerContext {
   db: any;
+  /** The feed's role, as VERIFIED by the route from the caller's claims. */
+  role: RoleTaskRole;
   viewerUserId: string;
   tenantId: string;
   now: Date;
@@ -218,18 +225,29 @@ function accessException(role: "teacher" | "therapist"): Producer {
   };
 }
 
-/** Caseload learner ids for a therapist (accepted links only, deduped). */
+/**
+ * The learners whose sessions / goals the viewer may read under `policy`
+ * (audit A01 / C01 fix round 2): the CANONICAL care-team decision
+ * (`listCareTeamLearnerIds` — canonical grants with their permissions, legacy
+ * links at the catalogue defaults, caseload assignments, minus B11
+ * tombstones), so a relationship the parent revoked / suspended or a grant
+ * that expired feeds no task. A lookup failure throws, which the feed builder
+ * reports as `unavailable` for the kind — never as "no work".
+ */
+async function accessibleLearners(ctx: ProducerContext, policy: typeof THERAPY_SESSIONS_READ): Promise<string[]> {
+  const role = ctx.role === "teacher" ? "TEACHER" : ctx.role === "therapist" ? "THERAPIST" : "CAREGIVER";
+  const access = await listCareTeamLearnerIds(
+    ctx.db,
+    { sub: ctx.viewerUserId, tenantId: ctx.tenantId, role },
+    policy,
+  );
+  if (!access.ok) throw new Error(access.reason);
+  return access.learnerIds;
+}
+
+/** Caseload learner ids for a therapist: the canonical sessions/progress decision, deduped per learner. */
 async function therapistCaseload(ctx: ProducerContext): Promise<string[]> {
-  const rows = await ctx.db
-    .select({ learnerId: learnerTherapists.learnerId })
-    .from(learnerTherapists)
-    .where(
-      and(
-        eq(learnerTherapists.therapistUserId, ctx.viewerUserId),
-        eq(learnerTherapists.status, "ACCEPTED"),
-      ),
-    );
-  return [...new Set(rows.map((r: any) => String(r.learnerId)))] as string[];
+  return accessibleLearners(ctx, THERAPY_SESSIONS_READ);
 }
 
 /**
@@ -416,20 +434,15 @@ const goalReviewDue: Producer = async (ctx) => {
   return { tasks };
 };
 
-/** Learner ids a caregiver holds an accepted grant for. */
+/**
+ * Learner ids the caregiver may read shared assignments for. This used to
+ * read `learner_teachers` for a CAREGIVER viewer (a mislabel: a caregiver's
+ * relationship lives in learner_caregivers / learner_access_grants); the
+ * canonical decision covers every care-team relationship the viewer holds,
+ * under the assignments/dashboard policy.
+ */
 async function caregiverLearners(ctx: ProducerContext): Promise<string[]> {
-  // Caregivers are modelled as care-team links like the professionals; the
-  // same accepted-link rule applies.
-  const rows = await ctx.db
-    .select({ learnerId: learnerTeachers.learnerId })
-    .from(learnerTeachers)
-    .where(
-      and(
-        eq(learnerTeachers.teacherUserId, ctx.viewerUserId),
-        eq(learnerTeachers.status, "ACCEPTED"),
-      ),
-    );
-  return [...new Set(rows.map((r: any) => String(r.learnerId)))] as string[];
+  return accessibleLearners(ctx, CAREGIVER_ASSIGNMENTS_READ);
 }
 
 /**
@@ -572,19 +585,19 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
       .orderBy(roleTaskRequests.createdAt)
       .limit(100);
     // B12: the card (and its private note) only surfaces while the viewer
-    // CURRENTLY holds the receiving relationship — a recipient id on the
-    // row is routing, not authority.
-    const { loadViewerLearnerRelationships, recipientEligibleForKind } = await import(
-      "./task-request-eligibility.js"
-    );
-    const rel = await loadViewerLearnerRelationships(
+    // CURRENTLY holds the receiving authority — a recipient id on the row is
+    // routing, not authority. Decided canonically (C01 fix round 4, F3):
+    // tombstones, expiry and permission rows apply, a canonical-grant-only or
+    // caseload relationship keeps its card, and a lookup failure THROWS so the
+    // feed reports the kind `unavailable` instead of "no work".
+    const { decideTaskRequestRecipients } = await import("./task-request-eligibility.js");
+    const eligibility = await decideTaskRequestRecipients(
       ctx.db,
-      ctx.viewerUserId,
-      allRows.map((r: any) => String(r.learnerId)),
+      { sub: ctx.viewerUserId, tenantId: ctx.tenantId, role: ctx.role.toUpperCase() },
+      allRows.map((r: any) => ({ kind: String(r.kind), learnerId: String(r.learnerId) })),
     );
-    const rows = allRows.filter((row: any) =>
-      recipientEligibleForKind(kind, String(row.learnerId), rel),
-    );
+    if (!eligibility.ok) throw new Error(`task request eligibility ${eligibility.reason}`);
+    const rows = allRows.filter((row: any) => eligibility.eligible(kind, String(row.learnerId)));
     const tasks: RoleTask[] = rows.map((row: any) => ({
       id: `task-request:${row.id}`,
       kind,
@@ -691,6 +704,7 @@ export async function buildRoleTaskFeed(input: BuildFeedInput): Promise<RoleTask
 
   const ctx: ProducerContext = {
     db: input.db,
+    role: input.role,
     viewerUserId: input.viewerUserId,
     tenantId: input.tenantId,
     now,

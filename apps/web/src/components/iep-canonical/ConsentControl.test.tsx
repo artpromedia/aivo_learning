@@ -10,8 +10,31 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { ConsentControl } from "./ConsentControl";
 import type { ConsentWire } from "@/lib/api/iepCanonical";
+
+// The control's labels come from the catalog (D01: no hard-coded copy in the
+// named components) — the REAL translator over messages/en.json, throwing on
+// a missing key, so the assertions below read production `en` copy.
+vi.mock("next-intl", async () => {
+  const actual = await vi.importActual<typeof import("next-intl")>("next-intl");
+  const messages = (await import("../../../messages/en.json")).default;
+  return {
+    useTranslations: (ns?: string) =>
+      actual.createTranslator({
+        locale: "en",
+        messages: messages as never,
+        namespace: ns as never,
+        onError: (error) => {
+          throw error;
+        },
+        getMessageFallback: ({ namespace, key }) => {
+          throw new Error(`Missing i18n key: ${namespace}.${key}`);
+        },
+      }),
+  };
+});
+
+import { ConsentControl } from "./ConsentControl";
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;

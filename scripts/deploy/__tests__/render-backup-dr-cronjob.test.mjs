@@ -207,6 +207,7 @@ test("deploy-from-manifest --only ops-image: dry-run renders, missing prerequisi
     assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
     assert.match(r.stdout, new RegExp(`DRY-RUN \\[cronjob-manifest\\] backup-dr -> ${DIGEST} \\(namespace aivo-system\\)`));
     assert.match(r.stdout, /DRY-RUN \[prerequisites\] backup-dr requires: secret\/backup-dr-secrets secret\/backup-dr-receipt-signing configmap\/backup-dr-drill-config/);
+    assert.match(r.stdout, /DRY-RUN \[support-manifests\] backup-dr applies first: infra\/backup\/restore-verify-support\.yaml/);
     assert.equal(r.log, "", "dry-run never calls kubectl");
     // held: prerequisites absent → no apply, ::warning, exit 0 — the services
     // still deploy (the pipeline passes only: node-service,python-service,ops-image)
@@ -222,6 +223,16 @@ test("deploy-from-manifest --only ops-image: dry-run renders, missing prerequisi
     r = deployRun(dir, ["--manifest", mp, "--env", "production", "--only", "ops-image"], { SHIM_OBJECTS: "secret/backup-dr-secrets secret/backup-dr-receipt-signing configmap/backup-dr-drill-config" });
     assert.equal(r.status, 0, `${r.stdout}\n${r.stderr}`);
     assert.match(r.log, /^kubectl apply -n aivo-system -f \S+$/m);
+    // the COMMITTED support objects (SA, Role, RoleBinding, receipts PVC) are
+    // applied to the same namespace BEFORE the CronJob — a Job can never wedge
+    // on a missing ServiceAccount or an unbound PVC
+    const applies = r.log.split("\n").filter((l) => /^kubectl apply -n aivo-system -f /.test(l));
+    assert.equal(applies.length, 2, r.log);
+    assert.match(applies[0], /-f \S+\/infra\/backup\/restore-verify-support\.yaml$/);
+    assert.ok(!/restore-verify-support/.test(applies[1]), "the CronJob apply comes second");
+    const supportApplied = readFileSync(`${join(dir, "shim.log")}.applied-aivo-system-restore-verify-support.yaml`, "utf8");
+    assert.match(supportApplied, /kind: ServiceAccount\nmetadata:\n  name: backup-dr/);
+    assert.match(supportApplied, /kind: PersistentVolumeClaim\nmetadata:\n  name: backup-dr-receipts/);
     const applied = readFileSync(`${join(dir, "shim.log")}.applied`, "utf8");
     assert.ok(applied.includes(`image: ghcr.io/artpromedia/aivo-pgbackrest@${DIGEST}`));
     assert.ok(applied.includes(`name: RECOVERY_IMAGE_DIGEST, value: "${DIGEST}"`));
@@ -285,6 +296,18 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   assert.match(job, /--require-restore-drill/);
   assert.match(job, /--require-restore-signature/);
   assert.match(job, /--max-restore-age-hours 48/);
+  assert.match(job, /--max-restore-recovery-lag-hours 26/, "RPO bound enforced at promotion");
+  // the gate pins the recovered database and the required-table set to the
+  // CronJob template's OWN contract (RECOVERY_DB / REQUIRED_TABLES), so a
+  // manual Job overriding either publishes a receipt the gate refuses — and
+  // the two files can never drift apart
+  const gateDb = job.match(/--restore-db (\S+)/)?.[1];
+  const gateTables = job.match(/--restore-required-tables (\S+?)\)?\n/)?.[1];
+  assert.equal(gateDb, "aivo", "verify-restore-drill pins --restore-db");
+  assert.equal(gateTables, "tenants,learners,iep_profiles,audit_events", "verify-restore-drill pins --restore-required-tables");
+  const template = readFileSync(join(ROOT, "infra", "backup", "restore-verify-cronjob.yaml"), "utf8");
+  assert.equal(template.match(/\{ name: RECOVERY_DB, value: "([^"]+)" \}/)?.[1], gateDb, "CronJob RECOVERY_DB == gate --restore-db");
+  assert.deepEqual(template.match(/\{ name: REQUIRED_TABLES, value: "([^"]+)" \}/)?.[1]?.split(/\s+/), gateTables.split(","), "CronJob REQUIRED_TABLES == gate --restore-required-tables");
   assert.match(job, /RESTORE_RECEIPT_HMAC_KEY: \$\{\{ secrets\.BACKUP_DR_RECEIPT_HMAC_KEY \}\}/);
   assert.match(job, /node --test scripts\/ci\/__tests__\/restore-drill-gate\.test\.mjs/);
   assert.ok(!/continue-on-error/.test(job), "no tolerated failure");
@@ -301,8 +324,13 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   }
   const ci = readFileSync(join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
   assert.match(ci, /run: pnpm backup:restore:test/);
+  // the real drills are REQUIRED in CI (a missing binary is a failure, never
+  // a silent skip) and pgbackrest is installed for the CronJob's real path
+  const gateStep = ci.slice(ci.indexOf("Install pgBackRest for the real restore drill"), ci.indexOf("run: pnpm backup:restore:test"));
+  assert.match(gateStep, /apt-get install -y -qq pgbackrest/);
+  assert.match(gateStep, /AIVO_REQUIRE_RESTORE_DRILL_TESTS: "1"/);
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-  for (const t of ["verify-restore-fake.test.mjs", "restore-drill-gate.test.mjs", "render-backup-dr-cronjob.test.mjs", "verify-restore-real-postgres.test.mjs"]) {
+  for (const t of ["verify-restore-fake.test.mjs", "verify-restore-c08-probe.test.mjs", "verify-restore-c08-verify1-probe.test.mjs", "verify-restore-c08-verify2-probe.test.mjs", "verify-restore-c08-verify3-probe.test.mjs", "verify-restore-c08-verify4-probe.test.mjs", "verify-restore-c08-verify5-probe.test.mjs", "restore-drill-gate.test.mjs", "render-backup-dr-cronjob.test.mjs", "verify-restore-real-postgres.test.mjs", "verify-restore-pgbackrest-c08-probe.test.mjs"]) {
     assert.ok(pkg.scripts["backup:restore:test"].includes(t), t);
   }
 });
@@ -320,6 +348,13 @@ test("seam: the CronJob template + support objects are hardened (no envFrom, no 
   assert.match(TEMPLATE, /fsGroup: 1000/);
   assert.match(TEMPLATE, /runAsNonRoot: true/);
   assert.match(TEMPLATE, /backoffLimit: 0/);
+  // replay budget decoupled from the start wait and inside activeDeadlineSeconds
+  const start = Number(TEMPLATE.match(/name: RECOVERY_START_TIMEOUT, value: "(\d+)"/)[1]);
+  const replay = Number(TEMPLATE.match(/name: RECOVERY_REPLAY_TIMEOUT, value: "(\d+)"/)[1]);
+  const deadline = Number(TEMPLATE.match(/activeDeadlineSeconds: (\d+)/)[1]);
+  assert.ok(start > 300 && replay > 300 && start + replay < deadline, `start ${start} + replay ${replay} < deadline ${deadline}`);
+  // RPO time bound for the daily latest drill: 26h
+  assert.match(TEMPLATE, /name: RESTORE_MAX_RECOVERY_LAG_SECONDS, value: "93600"/);
   assert.match(TEMPLATE, /command: \["\/bin\/bash", "\/opt\/aivo\/backup\/verify-restore.sh"\]/, "script baked into the pinned image, not a mutable ConfigMap");
   for (const key of ["PGBACKREST_REPO1_S3_KEY", "PGBACKREST_REPO1_S3_KEY_SECRET", "PGBACKREST_REPO1_CIPHER_PASS", "PGBACKREST_REPO1_S3_BUCKET"]) {
     assert.match(TEMPLATE, new RegExp(`secretKeyRef: \\{ name: backup-dr-secrets, key: ${key} \\}`), key);
@@ -330,4 +365,8 @@ test("seam: the CronJob template + support objects are hardened (no envFrom, no 
   assert.match(support, /resourceNames: \["backup-restore-receipt"\]/);
   assert.ok(!/secrets/.test(support.split("kind: Role\n")[1].split("---")[0]), "the drill's Role grants no Secret access");
   assert.match(support, /kind: PersistentVolumeClaim\nmetadata:\n  name: backup-dr-receipts/);
+  // and the deploy path applies exactly that file before the CronJob
+  const c = REAL_COMPONENTS.components.find((x) => x.name === "backup-dr");
+  assert.deepEqual(c.supportManifests, ["infra/backup/restore-verify-support.yaml"]);
+  assert.ok(existsSync(join(ROOT, c.supportManifests[0])));
 });

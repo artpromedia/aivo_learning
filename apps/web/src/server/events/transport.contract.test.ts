@@ -382,7 +382,9 @@ describe("readiness before any attempt, and reconnect attempts under a live fall
     expect(js.status).toMatchObject({ attempted: false, required: "jetstream", active: null, state: "durable_degraded", meetsContract: false });
     expect(js.status.lastError).toMatch(/not initialised/);
     expect(js.problems).toHaveLength(1);
-    expect(js.problems[0]).toMatch(/^event_transport_required_mode_not_active: NATS_JETSTREAM=on.*not initialised/);
+    expect(js.status.errorCode).toBe("not_initialised");
+    expect(js.problems[0]).toMatch(/^event_transport_required_mode_not_active: NATS_JETSTREAM=on.*reason=not_initialised/);
+    expect(js.problems[0]).not.toMatch(/not initialised \(no connect/); // the free text stays out of the problem key
     const core = transportReadiness({ NATS_URL: "nats://fake:4222" });
     expect(core.status).toMatchObject({ required: "core_nats", meetsContract: false });
     expect(core.problems).toEqual([]);

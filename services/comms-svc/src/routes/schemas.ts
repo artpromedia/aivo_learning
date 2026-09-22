@@ -427,7 +427,12 @@ export const markInAppNotificationsReadSchema = {
 // C02: `accessState` / `accessEndedAt` / `accessEndedReason` are the member's
 // FROZEN seat as stored — "ended" once the service recorded that their
 // authority over the thread's learner ended, with the reason it proved
-// (access_revoked | access_expired | access_absent).
+// (access_revoked | access_expired). `accessEndedAt` is when that member's
+// AUTHORITY ended (their immutable cutoff; null when none is trustworthy),
+// never the instant the service recorded it. A reader whose own view is
+// bounded (an ended, suspended or pending seat) sees co-members' seats AS
+// THEY STOOD at their own boundary: an end recorded after it reads as
+// "current".
 const threadParticipant = {
   type: "object",
   required: ["id", "displayName", "role", "self", "accessState", "accessEndedAt", "accessEndedReason"],
@@ -444,10 +449,21 @@ const threadParticipant = {
 } as const;
 
 // C02 — the CALLER's access to a thread, on every thread-scoped response:
-//   state            current | suspended | ended
+//   state            current | suspended | pending | ended
 //   reason           null while current; access_suspended while paused;
-//                    access_revoked | access_expired | access_absent once ended
-//   endedAt          when the end was recorded on the caller's seat (ended only)
+//                    access_pending while the ledger holds an unanswered
+//                    invitation for the caller's relationship kind;
+//                    access_revoked | access_expired once a proven end is
+//                    recorded; access_absent when no relationship row exists
+//                    at all (fail-closed, re-evaluated every request, never
+//                    recorded)
+//   endedAt          when the caller's AUTHORITY ended — the proven cutoff
+//                    (the ledger's revoked_at / expires_at, or the pause the
+//                    relationship ended in) — never the instant the service
+//                    recorded it (that instant is whichever request observed
+//                    the end first, and a co-member's send would disclose
+//                    when a post-cutoff message landed). Null unless a proven
+//                    end with a trustworthy cutoff is recorded
 //   visibleThrough   the immutable cutoff: nothing created after it is ever
 //                    returned to this caller. Null while current (unbounded)
 //                    or when no trustworthy cutoff exists (then
@@ -458,7 +474,7 @@ const threadAccess = {
   required: ["state", "reason", "endedAt", "visibleThrough", "historyWithheld"],
   additionalProperties: false,
   properties: {
-    state: { type: "string", enum: ["current", "suspended", "ended"] },
+    state: { type: "string", enum: ["current", "suspended", "pending", "ended"] },
     reason: { type: ["string", "null"] },
     endedAt: { type: ["string", "null"] },
     visibleThrough: { type: ["string", "null"] },
@@ -485,8 +501,10 @@ const threadMessage = {
 //                             learner was ended by a person
 //   access_expired            …ran out
 //   access_absent             …no longer exists at all (C02: an absence is
-//                             reported as an absence, never as a revocation)
+//                             reported as an absence, never as a revocation,
+//                             and never recorded as an end)
 //   access_suspended          …is paused
+//   access_pending            …is an unanswered invitation in the ledger
 //   messaging_not_permitted   a current member whose seat carries no
 //                             messaging action towards the other members
 // Refusals of a member (everything but not_participant) also carry `access`.
@@ -499,7 +517,7 @@ const threadAccessRefusal = {
   ...errorResponse,
   properties: { error: { type: "string" }, access: threadAccess },
   description:
-    "Refused: not_participant | access_revoked | access_expired | access_absent | access_suspended | messaging_not_permitted — see the route notes.",
+    "Refused: not_participant | access_revoked | access_expired | access_absent | access_suspended | access_pending | messaging_not_permitted — see the route notes.",
 } as const;
 
 export const listThreadsSchema = {

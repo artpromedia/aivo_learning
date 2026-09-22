@@ -1888,7 +1888,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     return sessions.map((row: { sessionData: unknown }) => {
       const data = (row.sessionData as Record<string, unknown> | null) ?? null;
       if (!data) return row;
-      const shell = data.lessonShell as { lesson?: Lesson } | undefined;
+      const shell = data.lessonShell as { lesson?: Lesson; renderProfile?: { reducedChoices?: boolean } } | undefined;
       const lesson = shell?.lesson;
       return {
         ...row,
@@ -1896,7 +1896,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           ...data,
           ...(data.stagePlan ? { stagePlan: redactStagePlanForClient(data.stagePlan) } : {}),
           ...(shell && lesson && Array.isArray(lesson.steps)
-            ? { lessonShell: { ...shell, lesson: projectLessonForClient(lesson) } }
+            ? { lessonShell: { ...shell, lesson: projectLessonForClient(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) }) } }
             : {}),
         },
       };

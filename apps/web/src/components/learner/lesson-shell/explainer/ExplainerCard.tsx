@@ -53,7 +53,8 @@ export interface ExplainerCardProps {
   captionsLocked?: boolean;
   onBegin: () => void;
   onComplete: (stats: ExplainerPlayerStats) => void;
-  onSkip: (fromState: "offer" | "playing" | "paused") => void;
+  /** `positionBucket` (5 s) is the player's real playhead on an in-player skip; absent from the offer. */
+  onSkip: (fromState: "offer" | "playing" | "paused", positionBucket?: number) => void;
   onReplay: (kind: "full" | "10s" | "in_lesson") => void;
   onEvent: (eventType: string, payload: Record<string, unknown>) => void;
 }

@@ -34,12 +34,13 @@ import {
   classrooms,
   curriculumDocuments,
   curriculumVersions,
-  learnerTeachers,
   learners,
   schools,
   weeklyPlans,
 } from "@aivo/db";
 import { authenticateRequest, isUuid } from "../auth.js";
+import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
+import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -170,20 +171,24 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       );
     }
     if (scopeType === "LEARNER") {
-      const [link] = await db
-        .select({ id: learnerTeachers.id })
-        .from(learnerTeachers)
-        .innerJoin(learners, eq(learnerTeachers.learnerId, learners.id))
-        .where(
-          and(
-            eq(learnerTeachers.learnerId, scopeId),
-            eq(learnerTeachers.teacherUserId, claims.sub),
-            eq(learnerTeachers.status, "ACCEPTED"),
-            ...(claims.tenantId ? [eq(learners.tenantId, claims.tenantId)] : []),
-          ),
-        )
+      // Audit A01 (C01 fix round 3, F5): the CANONICAL teacher decision — a
+      // REVOKED / EXPIRED / SUSPENDED canonical grant tombstones the stale
+      // legacy learner_teachers row — plus the learner's tenant check. A
+      // lookup failure is "no authority" (fail closed).
+      if (!isUuid(scopeId) || !isUuid(claims.sub) || !isUuid(claims.tenantId ?? "")) return false;
+      let live = false;
+      try {
+        live = (await resolveTeacherLink(db, { sub: claims.sub, tenantId: String(claims.tenantId) }, scopeId)).allow;
+      } catch {
+        return false;
+      }
+      if (!live) return false;
+      const [learner] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, scopeId))
         .limit(1);
-      return Boolean(link);
+      return Boolean(learner && (!claims.tenantId || String(learner.tenantId) === String(claims.tenantId)));
     }
     return false;
   }
@@ -232,16 +237,25 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
     async (request, reply) => {
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      // Audit A01 (C01 fix round 3, F5): the directly-taught learners are the
+      // CANONICAL teacher decision (tombstone-aware), not ACCEPTED legacy rows,
+      // decided FIRST; a lookup failure is a closed read, never an empty (or
+      // classroom-only) context list.
+      let liveIds: string[];
+      try {
+        liveIds = await listTeacherLearnerIds(db, claims);
+      } catch {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+      }
       const ownClassrooms = await db
         .select({ classroom: classrooms, school: schools })
         .from(classrooms)
         .innerJoin(schools, eq(classrooms.schoolId, schools.id))
         .where(eq(classrooms.teacherId, claims.sub));
-      const links = await db
-        .select({ link: learnerTeachers, learner: learners })
-        .from(learnerTeachers)
-        .innerJoin(learners, eq(learnerTeachers.learnerId, learners.id))
-        .where(and(eq(learnerTeachers.teacherUserId, claims.sub), eq(learnerTeachers.status, "ACCEPTED")));
+      const learnerRows = liveIds.length
+        ? await db.select().from(learners).where(inArray(learners.id, liveIds))
+        : [];
+      const links = learnerRows.map((learner: any) => ({ learner }));
       return {
         contexts: [
           ...ownClassrooms

@@ -10,8 +10,9 @@ import {
   learners,
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
-import { GRADEBOOK_READ } from "../lib/learner-read-access.js";
+import { GRADEBOOK_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { listTeacherLearnerIds } from "../lib/policy.js";
 import { ifMatchToken, versionOf } from "./teacher-quizzes.js";
 import { getLearnersByLearnerIdGradebookSchema, getTeacherGradePolicySchema } from "./schemas.js";
 
@@ -40,18 +41,22 @@ function letterGrade(pct: number): string {
 export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
-  /** The teacher's roster (parent-invite ACCEPTED links + classroom enrollments), id+name. */
-  async function rosterLearners(teacherSub: string): Promise<{ id: string; name: string }[]> {
-    const links = await db
-      .select({ learnerId: learnerTeachers.learnerId })
-      .from(learnerTeachers)
-      .where(and(eq(learnerTeachers.teacherUserId, teacherSub), eq(learnerTeachers.status, "ACCEPTED")));
+  /**
+   * The teacher's roster (LIVE parent-invite relationships + classroom
+   * enrollments), id+name. Audit A01 (C01 fix round 2, F1): the invited half
+   * is the canonical, tombstone-aware teacher decision shared with the
+   * composite roster and the per-learner reads (`listTeacherLearnerIds`), not
+   * "an ACCEPTED learner_teachers row exists".
+   */
+  async function rosterLearners(teacher: { sub: string; tenantId: string }): Promise<{ id: string; name: string }[]> {
+    const teacherSub = teacher.sub;
+    const invited = await listTeacherLearnerIds(db, teacher);
     const enrolled = await db
       .select({ learnerId: classroomEnrollments.learnerId })
       .from(classroomEnrollments)
       .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
       .where(and(eq(classrooms.teacherId, teacherSub), isNull(classroomEnrollments.removedAt)));
-    const ids = Array.from(new Set([...links, ...enrolled].map((r) => r.learnerId)));
+    const ids = Array.from(new Set([...invited, ...enrolled.map((r) => r.learnerId)]));
     if (!ids.length) return [];
     const rows = await db.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, ids));
     const cleaned = (n: string) => (n ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -336,7 +341,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
       .limit(1);
     if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-    const roster = await rosterLearners(claims.sub);
+    const roster = await rosterLearners(claims);
     const scores = await db.select().from(gradeScores).where(eq(gradeScores.assignmentId, id));
     const byLearner = new Map(scores.map((s) => [s.learnerId, s]));
     return {
@@ -367,7 +372,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       return reply.code(403).send({ error: "assignment_closed" });
     }
     const body = (request.body || {}) as { scores?: { learnerId: string; pointsEarned: number | null; notes?: string }[] };
-    const rosterIds = new Set((await rosterLearners(claims.sub)).map((l) => l.id));
+    const rosterIds = new Set((await rosterLearners(claims)).map((l) => l.id));
     let saved = 0;
     for (const s of body.scores ?? []) {
       if (!isUuid(s.learnerId) || !rosterIds.has(s.learnerId)) continue; // only roster learners
@@ -420,9 +425,8 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "invalid learnerId" });
-    if (!(await verifyLearnerAccess(db, claims, learnerId, GRADEBOOK_READ))) {
-      return reply.code(403).send({ error: "Access denied" });
-    }
+    const readDecision = await verifyLearnerAccess(db, claims, learnerId, GRADEBOOK_READ);
+    if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
     // The learner's teachers: ACCEPTED invite links + classroom-enrollment owners.
     const links = await db
@@ -537,7 +541,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/grades", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const roster = await rosterLearners(claims.sub);
+    const roster = await rosterLearners(claims);
     const cats = await db
       .select()
       .from(gradeCategories)

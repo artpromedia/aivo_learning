@@ -75,11 +75,19 @@ export function deriveSessionChipState(args: {
   offline: boolean;
   status: string;
   resumedFlash: boolean;
+  /**
+   * D01 §1 (fix 6): an answer attempt the server has not confirmed yet
+   * (`isAttemptUnsynced(session.attemptSync)`) — the chip then reads the
+   * honest "saving" treatment with the "Saved · syncing" label, never a
+   * plain "Saved" beside an unsynced attempt (web-shell parity).
+   */
+  attemptUnsynced?: boolean;
 }): LessonSessionChipState {
   if (args.offline) return "offline";
   if (args.status === "saving") return "saving";
   if (args.status === "complete") return "complete";
   if (args.resumedFlash) return "resumed";
+  if (args.attemptUnsynced) return "saving";
   return "saved";
 }
 
@@ -92,7 +100,7 @@ const SESSION_CHIP_COLORS: Record<LessonSessionChipState, { fg: string; bg: stri
   complete: { fg: C.sessionCompleteFg, bg: C.sessionCompleteBg, border: C.sessionCompleteBorder },
 };
 
-export function SessionChip({ state }: { state: LessonSessionChipState }) {
+export function SessionChip({ state, label }: { state: LessonSessionChipState; label?: string }) {
   const t = useTranslations("learner.lesson");
   const colors = SESSION_CHIP_COLORS[state];
   return (
@@ -102,7 +110,9 @@ export function SessionChip({ state }: { state: LessonSessionChipState }) {
       testID="lesson-session-chip"
       style={[w.sessionChip, { backgroundColor: colors.bg, borderColor: colors.border }]}
     >
-      <Text style={[w.sessionChipText, { color: colors.fg }]}>{t(`session.${state}`)}</Text>
+      {/* `label` (web-shell parity): the state's own copy unless the screen
+          hands a more honest one for the same treatment ("Saved · syncing"). */}
+      <Text style={[w.sessionChipText, { color: colors.fg }]}>{label ?? t(`session.${state}`)}</Text>
     </View>
   );
 }
@@ -121,6 +131,8 @@ export interface LessonShellHeaderProps {
    * before the machine has one.
    */
   sessionState: LessonSessionChipState | null;
+  /** An honest label for the chip's treatment when the state's own copy is not the whole truth (web `sessionLabel`). */
+  sessionLabel?: string;
   onExit: () => void;
   exiting?: boolean;
   /** Production chrome slot (Focus status chip), kept beside the session chip. */
@@ -132,7 +144,7 @@ export interface LessonShellHeaderProps {
  * @aivo/lesson-shell identity, same source as web's tutor art) · name ·
  * subject pill + promise (wide only) · session chip · labeled Save & exit.
  */
-export function LessonShellHeader({ tutor, narrow, sessionState, onExit, exiting, children }: LessonShellHeaderProps) {
+export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, onExit, exiting, children }: LessonShellHeaderProps) {
   const t = useTranslations("learner.lesson");
   return (
     <View style={w.header}>
@@ -151,7 +163,7 @@ export function LessonShellHeader({ tutor, narrow, sessionState, onExit, exiting
         ) : null}
       </View>
       {children}
-      {sessionState ? <SessionChip state={sessionState} /> : null}
+      {sessionState ? <SessionChip state={sessionState} label={sessionLabel} /> : null}
       <ScanTarget onActivate={onExit} label={t("a11y.exitLesson")} radius={RADIUS.pill}>
         <Pressable
           onPress={onExit}

@@ -171,7 +171,7 @@ describe("fixture agent drives a full 3+2 session end to end", () => {
     const winSnap = snapshotAnswer(state);
     if (winSnap.kind !== "submit") throw new Error("expected a submit");
     expect(winSnap.response.value).toBe(5);
-    const win = applyVerdict(winSnap.state, "correct");
+    const win = applyVerdict(winSnap.state, "correct", { feedback: HERO.win });
     state = win.state;
     expect(win.verdict).toBe("correct");
     expect(state.phase).toBe("celebration");

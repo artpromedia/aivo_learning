@@ -7,6 +7,7 @@ import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
 import { getDb } from "@/server/db/client";
 import { getCrisisResources } from "@/server/brain/crisisResources";
 import { AcknowledgeNotice } from "./AcknowledgeNotice";
+import { SentenceWithTime } from "./LocalTime";
 import { loadSafetyNotice, type NoticeDelivery } from "./load";
 
 export const runtime = "nodejs";
@@ -70,33 +71,54 @@ export default async function SafetyNoticePage({ params }: Params) {
   }
 
   const learner = notice.learnerName ?? t("learnerFallback");
-  const opened = notice.openedAt
-    ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(notice.openedAt))
-    : null;
+  // "This safety review opened {when}." — the `{when}` slot is left for
+  // LocalTime, which renders the instant in UTC (zone named) on the server and
+  // in the guardian's own zone once hydrated. Formatting it here would print
+  // the SERVER's wall clock to a guardian in another zone (verify-2 F-4) — the
+  // same rule as the acknowledge island's "Recorded {when}." (F-1).
+  const openedTemplate = notice.openedAt ? t("opened", { when: "{when}" }) : null;
   const resources = getCrisisResources(locale);
   const channelLabel = (channel: string) =>
     channel === "email" ? t("channel.email") : channel === "push" ? t("channel.push") : channel === "sms" ? t("channel.sms") : channel;
-  // Each line is the caller's own safety_notifications.status, nothing more:
-  // queued/claimed → still on its way; accepted → the provider took it;
-  // delivered → the provider confirmed it; failed → it did not arrive;
-  // suppressed → cancelled before send, so it did not and will not arrive
-  // (same line as failed: this page is the notification); acknowledged →
-  // they already confirmed on this page.
-  const stateLine = (d: NoticeDelivery) => {
+  // Each line is the caller's own safety_notifications.status, nothing more
+  // (services/safety/status.ts vocabulary): queued/claimed → still on its
+  // way; accepted → the provider took it (not proof it arrived); delivered →
+  // the provider confirmed it; failed → it did not arrive; suppressed →
+  // cancelled before it was sent (never attempted — distinct from failed).
+  // Every line pairs a glyph with the sentence, so the state is never
+  // carried by styling alone.
+  //
+  // An `acknowledged` row is the recipient's own action, not a delivery
+  // fact: acknowledging rewrites `status` on every acknowledgeable row
+  // (services/safety/delivery.ts), so the line keeps stating how the
+  // channel actually did from the facts the acknowledgement does not erase
+  // (delivered_at → reached; sent_at → handed to the provider; a recorded
+  // failed ATTEMPT → could not reach; otherwise never sent — a row the drainer
+  // only ever held, attempt budget uncharged, is "never sent" too (verify-4
+  // F-3) — and it never will be now, the drainer claims only queued rows). The
+  // acknowledgement itself is
+  // shown once, in the done box below (D01 verify-3 F-2: delivered ≠
+  // acknowledged, per line too).
+  const stateLine = (d: NoticeDelivery): { glyph: string; text: string; state: string } => {
     const channel = channelLabel(d.channel);
     switch (d.status) {
       case "delivered":
-        return t("deliveredVia", { channel });
+        return { glyph: "✓", text: t("deliveredVia", { channel }), state: "delivered" };
       case "accepted":
       case "sent":
-        return t("stateAccepted", { channel });
+        return { glyph: "◐", text: t("stateAccepted", { channel }), state: "accepted" };
       case "failed":
+        return { glyph: "⚠", text: t("stateFailed", { channel }), state: "failed" };
       case "suppressed":
-        return t("stateFailed", { channel });
+        return { glyph: "⊘", text: t("stateSuppressed", { channel }), state: "suppressed" };
       case "acknowledged":
-        return t("stateAcknowledged", { channel });
+        if (d.deliveredAt !== null) return { glyph: "✓", text: t("deliveredVia", { channel }), state: "delivered" };
+        if (d.sentAt !== null) return { glyph: "◐", text: t("stateAccepted", { channel }), state: "accepted" };
+        if (d.hadFailure) return { glyph: "⚠", text: t("stateFailed", { channel }), state: "failed" };
+        return { glyph: "○", text: t("stateUnsent", { channel }), state: "unsent" };
+      case "claimed":
       default:
-        return t("stateQueued", { channel });
+        return { glyph: "◔", text: t("stateQueued", { channel }), state: "queued" };
     }
   };
 
@@ -105,7 +127,11 @@ export default async function SafetyNoticePage({ params }: Params) {
       <article className="mx-auto w-full max-w-2xl rounded-card border border-subtle bg-card p-6 shadow-card sm:p-9" data-testid="safety-notice">
         <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("eyebrow")}</p>
         <h1 className="mt-1 font-heading text-2xl font-bold text-ink">{t("title", { learner })}</h1>
-        {opened && <p className="mt-2 text-[14px] text-muted-strong">{t("opened", { when: opened })}</p>}
+        {openedTemplate && notice.openedAt && (
+          <p className="mt-2 text-[14px] text-muted-strong" data-testid="safety-notice-opened">
+            <SentenceWithTime template={openedTemplate} iso={notice.openedAt} locale={locale} testId="safety-notice-opened-time" />
+          </p>
+        )}
 
         <section aria-labelledby="safety-notice-steps" className="mt-6">
           <h2 id="safety-notice-steps" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
@@ -141,20 +167,51 @@ export default async function SafetyNoticePage({ params }: Params) {
             {t("deliveryTitle")}
           </h2>
           <ul className="mt-2 space-y-1 text-[14px] text-muted-strong" data-testid="safety-notice-deliveries">
-            {notice.deliveries.map((d, i) => (
-              <li key={`${d.channel}-${i}`}>{stateLine(d)}</li>
-            ))}
+            {notice.deliveries.map((d, i) => {
+              const line = stateLine(d);
+              return (
+                <li key={`${d.channel}-${i}`} className="flex gap-2 break-words" data-status={line.state}>
+                  <span aria-hidden="true" className="shrink-0 font-extrabold text-ink">{line.glyph}</span>
+                  <span>{line.text}</span>
+                </li>
+              );
+            })}
           </ul>
           {notice.contact && <p className="mt-1 text-[13px] text-muted-faint">{t("contactLine", { contact: notice.contact })}</p>}
         </section>
 
-        <div className="mt-7">
-          <AcknowledgeNotice
-            reviewId={notice.reviewId}
-            acknowledgedAt={notice.acknowledgedAt}
-            labels={{ button: t("ackButton"), working: t("ackWorking"), done: t("ackDone"), failed: t("ackFailed") }}
-          />
-        </div>
+        {/* The control is offered only when the route can honour it: a row of
+            the caller's is acknowledgeable or already acknowledged (load.ts).
+            A recipient whose only intent was cancelled before send has
+            nothing to acknowledge — no dead-end button. */}
+        {notice.acknowledgeable && (
+          <div className="mt-7">
+            <AcknowledgeNotice
+              reviewId={notice.reviewId}
+              acknowledgedAt={notice.acknowledgedAt}
+              locale={locale}
+              homeHref={homeHref}
+              // The same return-to sign-in a signed-out load gets, for a
+              // session that ends while the notice is open (ack route 401).
+              signInHref={`/signin?returnTo=${encodeURIComponent(noticePath(reviewId))}`}
+              labels={{
+                prompt: t("ackPrompt"),
+                button: t("ackButton"),
+                working: t("ackWorking"),
+                done: t("ackDone"),
+                // `{when}` is left for the island: the time is the server's
+                // acknowledged_at, known only once the route has answered.
+                doneAt: t("ackDoneAt", { when: "{when}" }),
+                failed: t("ackFailed"),
+                gone: t("ackGone"),
+                nothing: t("ackNothing"),
+                signedOut: t("ackSignedOut"),
+                signIn: t("ackSignIn"),
+                backHome: t("backHome"),
+              }}
+            />
+          </div>
+        )}
 
         <a href={homeHref} className="mt-6 inline-block text-[14px] font-extrabold text-primary underline-offset-2 hover:underline">
           {t("backHome")}

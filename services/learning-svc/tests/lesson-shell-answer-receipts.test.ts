@@ -422,3 +422,64 @@ test("two concurrent deliveries of the same attempt serialize: same receipt, one
   assert.equal(shell.state.outcomes.filter((o: any) => o.stepId === step.id).length, 1);
   assert.equal(shell.state.stars, before.state.stars + a.body.starsDelta, "stars credited once");
 });
+
+test("fix 1: attempt-key namespace — a reserved key is refused at the wire (400) and a pre-empted receipt slot is a 409 attempt_key_collision, never a retryable 500", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const prep = await prepare(fam);
+  assert.equal(prep.body.status, "ready", JSON.stringify(prep.body));
+  const sessionId = prep.body.sessionId;
+  const { step, correctIdx, wrongIdx } = await walkToScoredChoice(fam, sessionId, "ns");
+  const before = await storedShell(sessionId);
+
+  // (a) The wire schema refuses every key that could occupy a runtime slot —
+  //     answer AND support-event routes — before anything is written.
+  for (const key of ["Z:verdict", "X:scaffold", "k:stage", "k:adjust", "plain:colon", "with space"]) {
+    const r = await answer(fam, sessionId, { stepId: step.id, response: { choiceIndex: wrongIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: key });
+    assert.equal(r.status, 400, `${key}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.error, "invalid_answer");
+    const ev = await app.inject({
+      method: "POST",
+      url: `/api/learning/lesson-shell/${sessionId}/event`,
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+      payload: { eventType: "hint_requested", stepId: step.id, clientEventId: key },
+    });
+    assert.equal(ev.statusCode, 400, `event ${key}: ${ev.body}`);
+  }
+  assert.deepEqual((await storedShell(sessionId)).state, before.state, "nothing applied");
+  assert.equal((await eventRows(sessionId, step.id)).length, 0, "nothing recorded");
+
+  // (b) Defence in depth: the `<key>:verdict` slot is already taken by a
+  //     DIFFERENT event (a row that predates the namespace rule). The commit
+  //     must abort as a client-defect 409 — no attempt, no state change, no
+  //     `retryable: true` promise — and a fresh key must then land normally.
+  const { lessonShellEvents } = await import("@aivo/db");
+  await db.insert(lessonShellEvents).values({
+    lessonSessionId: sessionId, tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug: "nova",
+    eventType: "hint_requested", stepId: step.id, payload: {}, clientEventId: "D:verdict",
+  });
+  const collided = await answer(fam, sessionId, { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "D" });
+  assert.equal(collided.status, 409, JSON.stringify(collided.body));
+  assert.equal(collided.body.error, "attempt_key_collision");
+  assert.equal(collided.body.retryable, false);
+  assert.equal(collided.body.attemptKey, "D");
+  assert.equal(collided.body.slot, "D:verdict");
+  assert.deepEqual((await storedShell(sessionId)).state, before.state, "the aborted commit changed nothing");
+  const rows = await eventRows(sessionId, step.id);
+  assert.equal(rows.some((r) => r.clientEventId === "D"), false, "no attempt row under the colliding key");
+  assert.equal(rows.find((r) => r.clientEventId === "D:verdict")!.eventType, "hint_requested", "the pre-existing row is untouched");
+  // The same delivery again is the same refusal (deterministic, not flapping).
+  const again = await answer(fam, sessionId, { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "D" });
+  assert.equal(again.status, 409);
+
+  const fresh = await answer(fam, sessionId, { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "D2" });
+  assert.equal(fresh.status, 200, JSON.stringify(fresh.body));
+  assert.equal(fresh.body.result, "correct");
+  assert.equal(fresh.body.replayed, false);
+  assertReceiptShape(fresh.body.receipt, sessionId, step.id, "D2");
+  assert.equal(fresh.body.receipt.eventType, "answer_correct");
+  const resolved = await resolveReceiptLikeTutor(fam, fresh.body.receipt);
+  assert.equal(resolved?.id, fresh.body.receipt.receiptId, "the fresh receipt resolves to its verdict row");
+  const shell = await storedShell(sessionId);
+  assert.equal(shell.state.outcomes.filter((o: any) => o.stepId === step.id).length, 1, "exactly one attempt recorded");
+  assert.equal(shell.state.stars, before.state.stars + fresh.body.starsDelta, "credit once");
+});

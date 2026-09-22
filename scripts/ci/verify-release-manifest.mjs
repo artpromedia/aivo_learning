@@ -34,14 +34,22 @@
 //     REQUIRED kind=ops-image component must be pinned.
 //   - with --require-restore-drill (production promotion prerequisite):
 //     --restore-receipt <path> must be a FRESH (--max-restore-age-hours,
-//     default 48), PASSED, sha256-bound (and HMAC-verified when
+//     default 48), RPO-BOUNDED (--max-restore-recovery-lag-hours, default
+//     26: recovered through the newest archived WAL segment and the last
+//     replayed commit no older than the bound), PASSED, sha256-bound (and HMAC-verified when
 //     RESTORE_RECEIPT_HMAC_KEY / --restore-hmac-key-file is set; mandatory
 //     with --require-restore-signature) backup-restore-drill receipt whose
 //     image digest is the manifest's opsImages.backup-dr pin or the digest the
 //     cluster's CronJob runs (--restore-live-image-digest), carrying backup
 //     identity, recovered LSN/time, measured RTO/lag and required sentinel
-//     checks (scripts/ci/verify-restore-receipt.mjs). A missing receipt is a
-//     FAILURE — historical evidence is never assumed.
+//     checks (scripts/ci/verify-restore-receipt.mjs), and which verified the
+//     PINNED database (--restore-db, default aivo) and the PINNED table set
+//     (--restore-required-tables, default tenants,learners,iep_profiles,
+//     audit_events — the CronJob's REQUIRED_TABLES contract; every named
+//     table must be recorded non-empty, so a manual Job with RECOVERY_DB /
+//     REQUIRED_TABLES overridden cannot publish a weaker receipt that
+//     promotes). A missing receipt is a FAILURE — historical evidence is
+//     never assumed.
 //
 // Inputs (env or argv):
 //   --manifest <path>          (or env MANIFEST; default release/release-manifest.json)
@@ -61,7 +69,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadStoreContract } from "../check-mobile-store-identity.mjs";
-import { loadReceiptFiles, resolveHmacKey, verifyRestoreReceipt } from "./verify-restore-receipt.mjs";
+import { DEFAULT_MAX_RECOVERY_LAG_HOURS, DEFAULT_RECOVERY_DB, DEFAULT_REQUIRED_TABLES, loadReceiptFiles, parseTableList, resolveHmacKey, verifyRestoreReceipt } from "./verify-restore-receipt.mjs";
 
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
 const ZERO_DIGEST = `sha256:${"0".repeat(64)}`;
@@ -479,7 +487,22 @@ function main() {
       typeof args["restore-live-image-digest"] === "string" ? args["restore-live-image-digest"].trim() : "";
     const maxRestoreAge =
       typeof args["max-restore-age-hours"] === "string" ? Number(args["max-restore-age-hours"]) : 48;
+    // RPO bound (--max-restore-recovery-lag-hours): the drill's last replayed
+    // commit must be recent enough for the backup cadence — a fresh receipt
+    // over stale data is refused.
+    const maxRestoreLag =
+      typeof args["max-restore-recovery-lag-hours"] === "string"
+        ? Number(args["max-restore-recovery-lag-hours"])
+        : DEFAULT_MAX_RECOVERY_LAG_HOURS;
     const expectedStanza = typeof args["restore-stanza"] === "string" ? args["restore-stanza"] : "aivo";
+    // Pinned database + table set (C08): a flag given without a value pins an
+    // empty value, which the receipt verifier refuses — never the default.
+    const expectedRecoveryDb =
+      args["restore-db"] === undefined ? DEFAULT_RECOVERY_DB : typeof args["restore-db"] === "string" ? args["restore-db"] : "";
+    const restoreRequiredTables =
+      args["restore-required-tables"] === undefined
+        ? DEFAULT_REQUIRED_TABLES
+        : parseTableList(typeof args["restore-required-tables"] === "string" ? args["restore-required-tables"] : "");
     const pin = opsImages[RESTORE_DRILL_COMPONENT];
     if (!pin || typeof pin !== "object" || typeof pin.digest !== "string") {
       errors.push(
@@ -509,7 +532,10 @@ function main() {
         requireSignature: Boolean(args["require-restore-signature"]),
         acceptedImageDigests: accepted,
         expectedStanza,
+        expectedRecoveryDb,
+        requiredTables: restoreRequiredTables,
         maxAgeHours: maxRestoreAge,
+        maxRecoveryLagHours: maxRestoreLag,
       });
       for (const w of res.warnings) process.stderr.write(`WARN: restore drill: ${w}\n`);
       for (const e of res.errors) errors.push(`restore drill: ${e}`);
@@ -519,7 +545,11 @@ function main() {
           `restore drill: ${r.drillId ?? "?"} outcome=${r.outcome} backup=${r.backup?.label ?? "?"} ` +
           `lsn=${r.recovered?.lsn ?? "?"} lastReplay=${r.recovered?.lastReplayTimestamp ?? "?"} ` +
           `rto=${r.measured?.rtoSeconds ?? "?"}s lag=${r.measured?.recoveryLagSeconds ?? "?"}s ` +
-          `image=${r.image?.digest ?? "?"} generatedAt=${r.generatedAt ?? "?"}\n`;
+          `segment=${r.recovered?.lastReplayedWalSegment ?? "?"} archiveMax=${r.backup?.walArchiveMax ?? "?"} ` +
+          `target=${r.requestedTarget?.type === "time" ? r.requestedTarget.time : "latest"} ` +
+          `image=${r.image?.digest ?? "?"} db=${r.recoveryDb ?? "?"} ` +
+          `tables=${Array.isArray(r.checks?.requiredTables) ? r.checks.requiredTables.map((t) => t?.table).join(",") : "?"} ` +
+          `generatedAt=${r.generatedAt ?? "?"}\n`;
       }
     }
   }

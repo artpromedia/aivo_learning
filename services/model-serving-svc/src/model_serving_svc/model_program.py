@@ -226,7 +226,7 @@ CAMPAIGN_RUNNER_STATES: tuple[str, ...] = ("running", "checkpointed")
 #: ``track-b-pretrain`` is the canonical Track-B pipeline
 #: (aivo_ml.campaign, unchanged); ``qlora-adaptation`` is the governed
 #: QLoRA adaptation job (aivo_ml.adaptation_campaign) over an APPROVED
-#: track-a base and an ``sft`` manifest. Migration 0290 CHECKs the column.
+#: track-a base and an ``sft`` manifest. Migration 0295 CHECKs the column.
 CAMPAIGN_JOB_KINDS: tuple[str, ...] = ("track-b-pretrain", "qlora-adaptation")
 DEFAULT_CAMPAIGN_JOB_KIND = "track-b-pretrain"
 #: Config pins a ``qlora-adaptation`` draft must carry: the resolved

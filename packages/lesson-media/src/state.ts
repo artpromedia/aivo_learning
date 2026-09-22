@@ -27,7 +27,12 @@ export type ExplainerLedgerEvent =
   | { type: "played"; positionMs: number; at: string }
   | { type: "progress"; positionMs: number; at: string }
   | { type: "completed"; at: string }
-  | { type: "skipped"; at: string }
+  /**
+   * C03: a skip may carry the playhead it was taken from, so an honest
+   * "watched this far, then skipped" is recorded as progress and not as
+   * "never reached". Progress only ever moves forward on a skip.
+   */
+  | { type: "skipped"; at: string; positionMs?: number }
   | { type: "replayed"; at: string };
 
 const SETTLED: ReadonlySet<ExplainerPlaybackState> = new Set(["completed", "skipped"]);
@@ -50,7 +55,11 @@ export function applyExplainerLedgerEvent(ledger: ExplainerLedger, event: Explai
       // Completion outranks a later skip; skip after completion is a no-op.
       if (ledger.state === "completed") return ledger;
       if (ledger.state === "skipped") return ledger;
-      return { ...ledger, state: "skipped", skippedAt: ledger.skippedAt ?? event.at };
+      const progressMs =
+        typeof event.positionMs === "number" && event.positionMs > (ledger.progressMs ?? 0)
+          ? clampMs(event.positionMs)
+          : ledger.progressMs;
+      return { ...ledger, state: "skipped", skippedAt: ledger.skippedAt ?? event.at, progressMs };
     }
     case "replayed":
       // Replay is engagement, never a state regression.

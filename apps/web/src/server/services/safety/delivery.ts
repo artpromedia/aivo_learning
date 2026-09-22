@@ -39,7 +39,9 @@
  *      due rows moving. The lease outlives the timeout.
  *   5. RECEIPT VALIDATION. A 2xx with no verifiable message identity (empty,
  *      or an echo of our own idempotency key) is `unverified`: the row is
- *      re-queued with the same key, never described as accepted.
+ *      re-queued with the same key, never described as accepted. The same
+ *      rule applies to a takeover's `lookup` answer: `found: true` without a
+ *      verifiable id is treated as unknown (re-send under the same key).
  *   6. RECONCILIATION. A row left `claimed` past its lease (worker died
  *      between provider acceptance and the DB commit) is taken over by the
  *      next pass: the channel's `lookup(idempotencyKey)` — when the provider
@@ -47,7 +49,11 @@
  *      it is re-sent under the SAME key, which the provider de-duplicates.
  *      A DB write that fails right after provider acceptance is retried
  *      in-process and, if still failing, logged with the key and left to
- *      the same recovery.
+ *      the same recovery. A `claimed` row whose lease deadline is NULL —
+ *      the shape a rollback of migration 0064 followed by a roll-forward
+ *      leaves for a row that was in flight — is abandoned by definition
+ *      (no drainer path leaves `claimed` without a deadline) and is taken
+ *      over first (`NULLS FIRST`), under the same lookup-first rule.
  *   7. CURRENT AUTHORITY. After the claim and before the send the recipient's
  *      current responsibility for the learner is re-resolved
  *      (./authority.ts). Lost authority → `suppressed` with a reason code,
@@ -57,6 +63,24 @@
  *      guardian authority and could not be read) is a DEFERRAL, never a
  *      suppression and never a send: the row goes back to `queued` with a
  *      backoff and the attempt budget is not charged (result.authorityDeferred).
+ *      This re-resolution bypasses the web-side roster cache (`fresh`): the
+ *      send is decided on a roster fetched for it, never a cached one. The
+ *      recipient RECOMPUTE that follows a suppression (or a reconciled
+ *      takeover for an adult not confirmed authorized) is ONE DECISION WITH
+ *      IT ON ONE ROSTER: the send gate's answer carries the canonical
+ *      roster it consulted (authority.ts SafetyAuthority.roster) and the
+ *      recompute enqueues on that very roster (notify.ts
+ *      enqueueSafetyIntents { guardianRoster }) — no second network call,
+ *      so it can neither see a roster older than the send gate's (the cache
+ *      can hold one family-svc read BEFORE the custody change even though
+ *      this pod started that fetch later) nor fail where the send gate's
+ *      read succeeded. When the send gate had no canonical roster (the
+ *      self-contained topology; a takeover whose re-check was transient)
+ *      the recompute fetches fresh for itself. A definitive denial reached
+ *      while the roster was UNREADABLE (a counselor whose line is gone,
+ *      decided web-locally) is deferred like a transient one — the
+ *      suppression is certain but its recompute is not decidable yet, and
+ *      the two are not split. Nothing on the drainer's path reads the cache.
  *   8. LEASE CLOCK. Every claim stamps lease_expires_at from the wall clock
  *      AT THAT CLAIM (`clock()`), never from the moment the pass started: a
  *      row claimed late in a long pass still holds a live lease for its
@@ -69,6 +93,19 @@
  *      authority (notice and ack are still refused by the authority check,
  *      and the current adults are recomputed). "Suppressed — cancelled
  *      before send" is only ever written for a message that was not sent.
+ *      The lookup also runs BEFORE the attempt-budget check: a row abandoned
+ *      past its budget whose last attempt the provider accepted is recorded
+ *      as accepted, never relabelled `failed` (a replay of a `failed` row is
+ *      a NEW logical send under a new key — a second real message).
+ *  10. NO INTRA-PASS LOOP. Recomputing a case's recipients after a
+ *      suppression EXCLUDES the adult just suppressed (notify.ts
+ *      excludeRecipientIds), so it can never revive the row it cancelled.
+ *      Defence in depth: a pass remembers the row ids it processed; a claim
+ *      that returns one of them again (something re-queued it as due while
+ *      the pass ran) is released back to `queued` with a backoff — not
+ *      processed again this pass, counted in result.looped — so no future
+ *      disagreement can cost more than one claim per pass and other
+ *      learners' due rows are never starved.
  *
  * A channel that is not configured leaves the row "queued" with a recorded
  * lastError and a backoff — visible in the backlog, honestly undelivered —
@@ -76,15 +113,36 @@
  */
 import os from "node:os";
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { people } from "../../db/schema";
 import { appendAudit } from "../../core/audit";
-import { resolveSafetyAuthority, type SafetyAuthorityReason } from "./authority";
+import { resolveSafetyAuthority, type SafetyAuthority, type SafetyAuthorityReason } from "./authority";
 import { enqueueSafetyIntents } from "./notify";
+import { ACKNOWLEDGEABLE_STATUSES } from "./status";
+
+export { ACKNOWLEDGEABLE_STATUSES, isAcknowledgeableStatus } from "./status";
 
 export const MAX_SAFETY_ATTEMPTS = 8;
+
+/**
+ * `lastError` prefix a DEFERRED row carries (deferClaimedRow): the recipient's
+ * authority could not be decided, so the row went back to queued with the
+ * budget uncharged. The operator wire (services/trust/service.ts) reads the
+ * authority reason code after this prefix, so it is defined once here.
+ */
+export const SAFETY_AUTHORITY_DEFERRED_PREFIX = "authority deferred: ";
+
+/**
+ * The two other `lastError` texts a row carries when the drainer BOUNCED it
+ * back to `queued` without charging an attempt (finalizeNonAccepted
+ * `no_channel`; releaseReclaimedRow). The operator wire maps them to a hold
+ * reason code (`SafetyDelivery.holdReason`) instead of parsing prose, so
+ * they are defined once here (D01 verify-3 F-1).
+ */
+export const SAFETY_NO_CHANNEL_ERROR = "no safety delivery channel configured";
+export const SAFETY_REQUEUED_ERROR = "re-queued during the pass that processed it; deferred to the next pass";
 
 /** Exponential backoff: 30s, 60s, 2m … capped at 15m (safety alerts retry fast). */
 export function safetyBackoffMs(attempt: number): number {
@@ -173,7 +231,7 @@ export function isVerifiableReceipt(providerMessageId: unknown, idempotencyKey: 
 export const defaultSafetyChannel: SafetyChannelAdapter = {
   send: async (msg) => {
     const url = process.env.SAFETY_DELIVERY_WEBHOOK_URL;
-    if (!url) return { outcome: "no_channel", error: "no safety delivery channel configured" };
+    if (!url) return { outcome: "no_channel", error: SAFETY_NO_CHANNEL_ERROR };
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -298,6 +356,12 @@ export interface DrainResult {
    * unknown. Re-queued with a backoff; the attempt budget is not charged.
    */
   authorityDeferred: number;
+  /**
+   * Rows this pass claimed a SECOND time (something re-queued them as due
+   * while the pass ran): released back to queued with a backoff instead of
+   * being processed again — the intra-pass loop guard (contract item 10).
+   */
+  looped: number;
 }
 
 const emptyResult = (): DrainResult => ({
@@ -314,6 +378,7 @@ const emptyResult = (): DrainResult => ({
   unrecorded: 0,
   replacementsQueued: 0,
   authorityDeferred: 0,
+  looped: 0,
 });
 
 const T = s.safetyNotifications;
@@ -356,7 +421,9 @@ export async function claimDueSafetyNotification(
 }
 
 /**
- * Take over ONE abandoned claim (status = claimed, lease expired). The
+ * Take over ONE abandoned claim (status = claimed, lease expired — or lease
+ * deadline NULL, the shape migration 0064's down → up leaves for a row that
+ * was in flight at rollback time; nothing else ever writes that shape). The
  * attempt counter advances — an abandoned send attempt is still an attempt —
  * so a row that keeps being abandoned ends `failed`, honestly, rather than
  * looping forever. The idempotency key is unchanged: the takeover reconciles
@@ -381,10 +448,13 @@ export async function claimAbandonedSafetyNotification(
       and(
         eq(
           T.id,
-          sql`(SELECT "id" FROM "safety_notifications" WHERE "status" = 'claimed' AND "lease_expires_at" IS NOT NULL AND "lease_expires_at" < ${input.now.toISOString()}::timestamptz ORDER BY "lease_expires_at" ASC LIMIT 1 FOR UPDATE SKIP LOCKED)`,
+          sql`(SELECT "id" FROM "safety_notifications" WHERE "status" = 'claimed' AND ("lease_expires_at" IS NULL OR "lease_expires_at" < ${input.now.toISOString()}::timestamptz) ORDER BY "lease_expires_at" ASC NULLS FIRST LIMIT 1 FOR UPDATE SKIP LOCKED)`,
         ),
         eq(T.status, "claimed"),
-        lt(T.leaseExpiresAt, input.now),
+        // A `claimed` row with NO deadline is abandoned too (contract item 6):
+        // every drainer path that leaves a row `claimed` stamps a deadline, so
+        // a NULL one can only be the rollback / roll-forward shape.
+        or(isNull(T.leaseExpiresAt), lt(T.leaseExpiresAt, input.now)),
       ),
     )
     .returning();
@@ -490,11 +560,40 @@ interface PassContext {
   result: DrainResult;
 }
 
-/** Recompute the case's CURRENT recipients after one intent proved stale (suppressed, or sent to a since-removed adult). */
-async function recomputeRecipients(ctx: PassContext, row: s.SafetyNotificationRow): Promise<void> {
+/**
+ * Recompute the case's CURRENT recipients after one intent proved stale
+ * (suppressed, or sent to a since-removed adult — or, after a reconciled
+ * takeover, to an adult whose authority could not be confirmed).
+ */
+async function recomputeRecipients(
+  ctx: PassContext,
+  row: s.SafetyNotificationRow,
+  opts: {
+    /**
+     * Exclude the adult this row names (a suppression: the recompute must
+     * never revive the row it was triggered by, contract item 10 — their
+     * re-admission is a later replay's decision). False after a reconciled
+     * takeover whose authority answer was transient: nothing was decided
+     * about that adult, their row is `accepted` (which the enqueue never
+     * revives), so admitting them costs at most a benign replay audit.
+     */
+    excludeRecipient: boolean;
+    /**
+     * The canonical roster the send gate decided on (`SafetyAuthority.
+     * roster`): the recompute decides on the SAME roster — no second fetch
+     * (contract item 7). Absent (self-contained topology, or the roster was
+     * unreadable when a takeover re-checked) → fetched fresh for this call.
+     */
+    guardianRoster?: readonly string[];
+  },
+): Promise<void> {
   // The dedupe key guarantees one intent per adult per review, so an adult
   // who already holds a live row is untouched and no second case is opened.
-  // The original row keeps its evidence.
+  // The original row keeps its evidence. The recompute never reads the
+  // roster cache (enqueueSafetyIntents; contract item 7): the cache can hold
+  // an entry that a concurrent page load fetched later but family-svc read
+  // EARLIER than the send gate's — reading it here would exclude the
+  // suppressed adult from a pre-change roster and enqueue nobody.
   if (!row.reviewId) return;
   const replacements = await enqueueSafetyIntents(ctx.db, {
     tenantId: row.tenantId,
@@ -503,9 +602,15 @@ async function recomputeRecipients(ctx: PassContext, row: s.SafetyNotificationRo
     reviewId: row.reviewId,
     actorId: "safety-delivery",
     replacingNotificationId: row.id,
+    ...(opts.excludeRecipient ? { excludeRecipientIds: [row.recipientId] } : {}),
+    ...(opts.guardianRoster ? { guardianRoster: opts.guardianRoster } : {}),
   });
   ctx.result.replacementsQueued += replacements.length;
 }
+
+/** The canonical roster an authority answer was decided on, when it had one (else the recompute fetches for itself). */
+const canonicalRosterOf = (authority: SafetyAuthority): readonly string[] | undefined =>
+  authority.roster?.source === "canonical" ? authority.roster.guardianIds : undefined;
 
 /**
  * Defer a claimed row whose recipient's authority is UNKNOWN right now
@@ -520,7 +625,7 @@ async function deferClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, r
     .update(T)
     .set({
       status: "queued",
-      lastError: `authority deferred: ${reason}`,
+      lastError: `${SAFETY_AUTHORITY_DEFERRED_PREFIX}${reason}`,
       nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(row.attempts + 1)),
       leaseOwner: "",
       leaseExpiresAt: null,
@@ -532,8 +637,43 @@ async function deferClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, r
   else result.authorityDeferred += 1;
 }
 
-/** Suppress a claimed row whose recipient lost authority, then recompute the case's recipients. */
-async function suppressClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, reason: SafetyAuthorityReason): Promise<void> {
+/**
+ * Release a row this pass already processed once and has just claimed AGAIN
+ * (it was re-queued as due while the pass ran): back to queued with a
+ * backoff, attempt budget untouched, nothing sent. The next pass decides it
+ * afresh — one claim per row per pass is the ceiling (contract item 10).
+ */
+async function releaseReclaimedRow(ctx: PassContext, row: s.SafetyNotificationRow): Promise<void> {
+  const { db, workerId, result } = ctx;
+  const now = ctx.clock();
+  const done = await db
+    .update(T)
+    .set({
+      status: "queued",
+      lastError: SAFETY_REQUEUED_ERROR,
+      nextAttemptAt: new Date(now.getTime() + safetyBackoffMs(row.attempts + 1)),
+      leaseOwner: "",
+      leaseExpiresAt: null,
+      version: sql`${T.version} + 1`,
+    })
+    .where(stillMine(row, workerId))
+    .returning({ id: T.id });
+  if (done.length === 0) result.stale += 1;
+  else result.looped += 1;
+}
+
+/**
+ * Suppress a claimed row whose recipient lost authority, then recompute the
+ * case's recipients ON THE SAME ROSTER the suppression was decided on
+ * (`guardianRoster`, when the send gate had a canonical one): one decision,
+ * one roster, no second network call between the two.
+ */
+async function suppressClaimedRow(
+  ctx: PassContext,
+  row: s.SafetyNotificationRow,
+  reason: SafetyAuthorityReason,
+  guardianRoster: readonly string[] | undefined,
+): Promise<void> {
   const { db, workerId, result } = ctx;
   const now = ctx.clock();
   const done = await db
@@ -566,7 +706,7 @@ async function suppressClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow
     outcome: "Blocked",
     details: { notificationId: row.id, recipientRole: row.recipientRole, reason, reviewId: row.reviewId },
   });
-  await recomputeRecipients(ctx, row);
+  await recomputeRecipients(ctx, row, { excludeRecipient: true, guardianRoster });
 }
 
 async function finalizeNonAccepted(ctx: PassContext, row: s.SafetyNotificationRow, outcome: Exclude<ChannelOutcome, { outcome: "accepted" }>): Promise<void> {
@@ -686,17 +826,15 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
   const { db, adapter, requestTimeoutMs, result } = ctx;
   result.processed += 1;
 
-  if (row.attempts >= MAX_SAFETY_ATTEMPTS && takeover) {
-    await finalizeNonAccepted(ctx, row, { outcome: "transient", error: `lease abandoned ${row.attempts} times` });
-    return;
-  }
-
+  // The send gate never reads the roster cache (authority.ts, ROSTER CACHE):
+  // the external send is decided on a roster fetched for this decision.
   const resolveAuthority = () =>
     resolveSafetyAuthority(db, {
       tenantId: row.tenantId,
       learnerId: row.learnerId,
       personId: row.recipientId,
       expectedRole: row.recipientRole,
+      fresh: true,
     });
 
   // A takeover may already have been accepted by the provider: ask BEFORE
@@ -704,21 +842,58 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
   // recorded whatever the adult's authority is now; if that authority is
   // gone, the current adults are recomputed (notice/ack stay refused for the
   // removed adult by the authority check at those surfaces).
+  // This runs BEFORE the attempt-budget check (contract item 9): an
+  // acceptance the provider holds is a fact whatever the attempt count, and
+  // relabelling it `failed` would invite a replay under a new key.
+  // A lookup answer is held to the SAME receipt rule as a send (contract
+  // item 5): `found: true` with no verifiable provider message id (empty, or
+  // an echo of our own key) proves nothing and is treated as "unknown" — the
+  // row falls through to the normal takeover path and is re-sent under the
+  // same key, never recorded as accepted without a provider identity.
   if (takeover && adapter.lookup) {
     const known = await adapter.lookup(row.providerIdempotencyKey);
-    if (known.found === true) {
+    if (known.found === true && isVerifiableReceipt(known.providerMessageId, row.providerIdempotencyKey)) {
       await finalizeAccepted(ctx, row, known.providerMessageId, "lookup");
+      // The current adults are recomputed whenever this adult is NOT confirmed
+      // authorized — a definitive "no" AND a transient "unknown" (C09 fix
+      // round 7): the row is `accepted`, so there is no later pass to retry
+      // a skipped recompute in, and a transient answer must not cost the
+      // current guardian their notice. On a definitive answer the recompute
+      // reuses the roster this answer was decided on and excludes the adult;
+      // on a transient one it fetches for itself and excludes nobody (nothing
+      // was decided about them; their `accepted` row is never revived).
       const authority = await resolveAuthority();
-      if (!authority.authorized && !authority.transient) await recomputeRecipients(ctx, row);
+      if (!authority.authorized) {
+        await recomputeRecipients(ctx, row, { excludeRecipient: !authority.transient, guardianRoster: canonicalRosterOf(authority) });
+      }
       return;
     }
+  }
+
+  // Only a takeover the provider does NOT know about may exhaust the budget.
+  if (row.attempts >= MAX_SAFETY_ATTEMPTS && takeover) {
+    await finalizeNonAccepted(ctx, row, { outcome: "transient", error: `lease abandoned ${row.attempts} times` });
+    return;
   }
 
   // Current authority, re-resolved after the claim and before any network I/O.
   const authority = await resolveAuthority();
   if (!authority.authorized) {
-    if (authority.transient) await deferClaimedRow(ctx, row, authority.reason);
-    else await suppressClaimedRow(ctx, row, authority.reason);
+    if (authority.transient) {
+      await deferClaimedRow(ctx, row, authority.reason);
+    } else if (authority.roster?.source === "unavailable") {
+      // A definitive "no" for THIS adult (a counselor whose line is gone,
+      // decided web-locally) while the guardian roster could not be read: the
+      // suppression is certain, but the recipient recompute it triggers is
+      // not decidable now (it would fall back to the additive web mirror,
+      // which cannot know a guardian who has not signed in yet). Suppression
+      // and recompute are one decision on one roster (contract item 7), so
+      // the row is deferred as a whole — queued with a backoff, budget
+      // uncharged, nothing sent — and the next pass decides both together.
+      await deferClaimedRow(ctx, row, "canonical_unavailable");
+    } else {
+      await suppressClaimedRow(ctx, row, authority.reason, canonicalRosterOf(authority));
+    }
     return;
   }
   await db.update(T).set({ authorityCheckedAt: ctx.clock() }).where(stillMine(row, ctx.workerId));
@@ -777,6 +952,17 @@ export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions =
 
   let budget = limit;
   const takeBudget = () => (budget > 0 ? (budget -= 1, true) : false);
+  // Row ids this pass has already processed (contract item 10): a second
+  // claim of the same row is released, never processed twice in one pass.
+  const processedIds = new Set<string>();
+  const once = async (row: s.SafetyNotificationRow, takeover: boolean) => {
+    if (processedIds.has(row.id)) {
+      await releaseReclaimedRow(ctx, row);
+      return;
+    }
+    processedIds.add(row.id);
+    await processClaimedRow(ctx, row, takeover);
+  };
 
   // Phase 1: abandoned leases (a worker died mid-send) — reconcile or re-send
   // under the same idempotency key. One at a time per runner, claimed first.
@@ -789,7 +975,7 @@ export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions =
         return;
       }
       result.recovered += 1;
-      await processClaimedRow(ctx, row, true);
+      await once(row, true);
     }
   };
   // Phase 2: due queued rows.
@@ -800,7 +986,7 @@ export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions =
         budget += 1;
         return;
       }
-      await processClaimedRow(ctx, row, false);
+      await once(row, false);
     }
   };
 
@@ -811,9 +997,13 @@ export async function deliverDueSafetyNotifications(db: Db, opts: DrainOptions =
 
 export interface SafetyBacklog {
   queued: number;
+  /** Lease held, a worker is talking to the provider (in flight, not yet accepted). */
+  claimed: number;
   accepted: number;
   delivered: number;
   failed: number;
+  /** Cancelled before send after the adult lost current authority — never attempted, not a channel failure. */
+  suppressed: number;
   acknowledged: number;
   /** Unacknowledged past their escalation deadline — operators must act. */
   overdue: number;
@@ -823,19 +1013,22 @@ export interface SafetyBacklog {
  * Operator-visible backlog + overdue escalations. `tenantId` scopes the counts
  * to one tenant — the admin console must never count another district's cases;
  * omitting it keeps the fleet-wide view the drainer's own reporting uses.
- * `claimed` (in flight) counts as queued — not yet accepted; `suppressed`
- * counts as failed — that adult did not and will not receive it (its
- * replacement is its own row) and carries no escalation duty.
+ * `claimed` (in flight) and `suppressed` (cancelled before send: that adult did
+ * not and will not receive it, its replacement is its own row, and it carries
+ * no escalation duty) are counted as themselves (D01 §4), so the strip agrees
+ * with the per-row states beneath it; legacy `sent` still counts as queued.
  */
 export async function safetyDeliveryBacklog(db: Db, now: Date = new Date(), tenantId?: string): Promise<SafetyBacklog> {
   const cols = { status: T.status, escalationDueAt: T.escalationDueAt, acknowledgedAt: T.acknowledgedAt };
   const rows = tenantId ? await db.select(cols).from(T).where(eq(T.tenantId, tenantId)) : await db.select(cols).from(T);
-  const backlog: SafetyBacklog = { queued: 0, accepted: 0, delivered: 0, failed: 0, acknowledged: 0, overdue: 0 };
+  const backlog: SafetyBacklog = { queued: 0, claimed: 0, accepted: 0, delivered: 0, failed: 0, suppressed: 0, acknowledged: 0, overdue: 0 };
   for (const r of rows) {
-    if (r.status === "queued" || r.status === "sent" || r.status === "claimed") backlog.queued += 1;
+    if (r.status === "queued" || r.status === "sent") backlog.queued += 1;
+    else if (r.status === "claimed") backlog.claimed += 1;
     else if (r.status === "accepted") backlog.accepted += 1;
     else if (r.status === "delivered") backlog.delivered += 1;
-    else if (r.status === "failed" || r.status === "suppressed") backlog.failed += 1;
+    else if (r.status === "failed") backlog.failed += 1;
+    else if (r.status === "suppressed") backlog.suppressed += 1;
     else if (r.status === "acknowledged") backlog.acknowledged += 1;
     const resolved = r.status === "acknowledged" || r.status === "suppressed" || !!r.acknowledgedAt;
     if (!resolved && r.escalationDueAt && r.escalationDueAt.getTime() < now.getTime()) backlog.overdue += 1;
@@ -861,13 +1054,8 @@ export async function markSafetyDelivered(db: Db, tenantId: string, providerMess
     .where(and(eq(T.tenantId, tenantId), eq(T.providerMessageId, providerMessageId), eq(T.status, "acknowledged")));
 }
 
-/**
- * Statuses an acknowledgement may advance. A `suppressed` row was never sent
- * to that adult — cancelled before send — so there is nothing for them to
- * acknowledge; flipping it would describe a delivery that did not happen. A
- * replay that revives the row (notify.ts) makes it `queued` again first.
- */
-const ACKNOWLEDGEABLE_STATUSES = ["queued", "claimed", "sent", "accepted", "delivered", "failed"] as const;
+// Statuses an acknowledgement may advance: ./status.ts ACKNOWLEDGEABLE_STATUSES
+// (a `suppressed` row was never sent to that adult and cannot be acknowledged).
 
 /** A recipient opened the case via the authenticated link (system-side, by row id). */
 export async function acknowledgeSafetyNotification(db: Db, tenantId: string, id: string): Promise<void> {
@@ -896,9 +1084,36 @@ export async function acknowledgeSafetyNotificationsForRecipient(
   db: Db,
   input: { tenantId: string; reviewId: string; recipientId: string },
 ): Promise<s.SafetyNotificationRow[]> {
+  return (await acknowledgeSafetyNoticeForRecipient(db, input)).rows;
+}
+
+export interface AcknowledgeSafetyNoticeResult {
+  /** The caller's rows for the review after the update; empty = not an authorized recipient (or none). */
+  rows: s.SafetyNotificationRow[];
+  /** Rows this call advanced to `acknowledged`. */
+  changed: number;
+  /**
+   * The acknowledgement the caller's rows now carry (latest acknowledged_at
+   * across them — this call's, or an earlier idempotent one), or null when
+   * NOTHING is or could be acknowledged (e.g. only a suppressed row): the
+   * route must then not describe a success.
+   */
+  acknowledgedAt: Date | null;
+}
+
+/**
+ * The same acknowledge, reporting what actually happened so the route can
+ * answer truthfully: `acknowledgedAt` null with rows present means the
+ * caller is an authorized recipient whose rows are not acknowledgeable
+ * (never sent to them) — nothing changed, nothing to confirm.
+ */
+export async function acknowledgeSafetyNoticeForRecipient(
+  db: Db,
+  input: { tenantId: string; reviewId: string; recipientId: string },
+): Promise<AcknowledgeSafetyNoticeResult> {
   const own = and(eq(T.tenantId, input.tenantId), eq(T.reviewId, input.reviewId), eq(T.recipientId, input.recipientId));
   const mine = await db.select({ learnerId: T.learnerId, recipientRole: T.recipientRole }).from(T).where(own).limit(1);
-  if (mine.length === 0) return [];
+  if (mine.length === 0) return { rows: [], changed: 0, acknowledgedAt: null };
 
   const authority = await resolveSafetyAuthority(db, {
     tenantId: input.tenantId,
@@ -917,7 +1132,7 @@ export async function acknowledgeSafetyNotificationsForRecipient(
       outcome: "Blocked",
       details: { reviewId: input.reviewId, action: "acknowledge", reason: authority.reason },
     });
-    return [];
+    return { rows: [], changed: 0, acknowledgedAt: null };
   }
 
   const changed = await db
@@ -937,5 +1152,10 @@ export async function acknowledgeSafetyNotificationsForRecipient(
       details: { reviewId: input.reviewId, acknowledged: changed.length },
     });
   }
-  return db.select().from(T).where(own).orderBy(asc(T.createdAt));
+  const rows = await db.select().from(T).where(own).orderBy(asc(T.createdAt));
+  const acknowledgedAt = rows
+    .map((r) => r.acknowledgedAt)
+    .filter((d): d is Date => d instanceof Date)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+  return { rows, changed: changed.length, acknowledgedAt: acknowledgedAt ?? null };
 }

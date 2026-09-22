@@ -12,7 +12,7 @@
  * both read that null, so writing a copy would silently convert an inheriting learner into
  * one with an override the parent never set.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import {
   languageProfiles,
   learnerAccessGrants,
@@ -179,6 +179,9 @@ export class FamilyLearnerLanguageRepository implements LearnerLanguageRepositor
               eq(learnerAccessGrants.tenantId, this.opts.tenantId),
               eq(learnerAccessGrants.relationship, "guardian"),
               eq(learnerAccessGrants.status, "ACCEPTED"),
+              // A time-expired guardian grant is a tombstone (C01 fix round 3,
+              // F8) — the same `expires_at` rule the canonical resolver applies.
+              or(isNull(learnerAccessGrants.expiresAt), gt(learnerAccessGrants.expiresAt, new Date())),
             ),
           );
         const seen = new Set<string>();

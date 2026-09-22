@@ -494,9 +494,23 @@ jobs:
       # must reject absent/zero/mismatched pins and stale/failed/unsigned
       # receipts, and an ACTUAL isolated disposable Postgres restore (initdb →
       # pg_basebackup + WAL archive → PITR into the drill) must pass while a
-      # wrong target / missing sentinel / SQL error fails. Node builtins + the
-      # runner's PostgreSQL 16 binaries only.
-      - name: Backup restore-drill gates (C08 — safety, manifest pin, real restore)
+      # wrong target / missing sentinel / SQL error / WAL-archive gap fails;
+      # the CronJob's own path (RESTORE_SOURCE=pgbackrest) is driven through a
+      # REAL pgBackRest posix repository the same way. Node builtins + the
+      # runner's PostgreSQL 16 binaries + pgbackrest (installed here).
+      # AIVO_REQUIRE_RESTORE_DRILL_TESTS=1 turns any "prerequisite missing"
+      # skip into a FAILURE: this gate cannot go green without the actual
+      # restore drills having run.
+      - name: Install pgBackRest for the real restore drill
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pgbackrest
+          pgbackrest version
+          test -x /usr/lib/postgresql/16/bin/initdb
+          id postgres
+      - name: Backup restore-drill gates (C08 — safety, manifest pin, real restore incl. pgBackRest)
+        env:
+          AIVO_REQUIRE_RESTORE_DRILL_TESTS: "1"
         run: pnpm backup:restore:test
 
       - name: Upload release-gate evidence (always, incl. failures)

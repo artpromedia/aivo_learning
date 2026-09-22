@@ -24,14 +24,33 @@
  *              plan's version and a plan-less version at the table itself.
  *   journeys — the existing guardian (list → grant → revoke) and staff
  *              (request → list) flows still complete with the new field.
+ *   fix 1    — an `amendment` that binds no version (bare, or plan-only) is
+ *              refused (each material change needs its exact-change binding);
+ *              a version the plan already moved past is refused at request
+ *              time; a sibling's recommendation id and a random one produce
+ *              byte-identical refusals; the bound version's CONTENT is pinned
+ *              (0289) so an in-place draft edit makes the consent `stale`;
+ *              and a grant racing a version activation serializes on the
+ *              plan row, so it is refused as stale instead of committing
+ *              against a record that just changed.
+ *   fix 2    — the consumers OUTSIDE the decision route hold in the 0285
+ *              dirty-table window (FK `NOT VALID`, a legacy row of another
+ *              learner carrying this plan's id): the activation gate never
+ *              applies such a row to FB-CONSENT-SERVICES and folds same-kind
+ *              rows newest-first (an older grant + a newer revoke is no
+ *              grant); the family overview, the plan JSON export and the
+ *              parent package never list or carry it; and a grant racing an
+ *              in-place draft edit waits on the version row and is refused
+ *              as stale, never committed against drifted content.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
-import { auditEvents, learners, spedConsents, spedIepPlans, spedIepVersions, spedOutbox, users } from "@aivo/db";
+import { auditEvents, learners, spedConsents, spedIepPlans, spedIepVersions, spedOutbox, spedRecommendations, users } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { signJWT } from "@aivo/security";
-import { CONSENT_REFUSALS, CONSENT_REQUEST_REFERENCE_MESSAGES } from "../../lib/consent-binding.js";
+import { CONSENT_LINKED_RECOMMENDATION_MESSAGES, CONSENT_REFUSALS, CONSENT_REQUEST_REFERENCE_MESSAGES } from "../../lib/consent-binding.js";
 import { createDraftPlanAndVersion, createDraftVersion, seedIdentity, setupTestStack, type SeededIdentity, type TestStack } from "./helpers.js";
+import { withLegacyForeignConsent } from "./legacy-consent-fixture.js";
 
 let stack: TestStack | null = null;
 const skipReason = "AIVO_TEST_DATABASE_URL not set (no reachable Postgres) — see db-rollback-runbook.md";
@@ -450,5 +469,383 @@ describe("sped_consents structural ownership (migration 0285)", () => {
     expect(await pgCode({ planId: f.planA, versionId: f.versionA1 })).toBe("inserted");
     expect(await pgCode({ planId: f.planA })).toBe("inserted");
     expect(await pgCode({})).toBe("inserted");
+  }, 60_000);
+});
+
+describe("fix round 1 — exact-change binding, retired versions, recommendation refusals, content pin, decision serialization", () => {
+  it("refuses an amendment that binds no version — bare or plan-only — with the verbatim message, writing nothing; other kinds keep their plan-only / plan-less states", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const f = await seedFixture(stack);
+    const { identity } = f;
+    const before = await consentCount(stack, identity.learnerId);
+
+    const bare = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text." });
+    const planOnly = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text.", planId: f.planA });
+    for (const denied of [bare, planOnly]) {
+      expect(denied.status).toBe(400);
+      expect(denied.json.code).toBe("CONSENT_REFERENCE_INVALID");
+      expect(denied.json.error).toBe(CONSENT_REQUEST_REFERENCE_MESSAGES.amendmentUnbound);
+    }
+    expect(bare.body).toBe(planOnly.body);
+    expect(await consentCount(stack, identity.learnerId)).toBe(before);
+
+    // A system recommendation is NOT mandatory: a human-authored draft binds an amendment just as well …
+    const human = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Human-authored.", versionId: f.versionA1 });
+    expect(human.status, human.body).toBe(201);
+    expect(human.json.linkedRecommendationId).toBeNull();
+    expect(human.json.binding!.state).toBe("waiting");
+    // … and the non-amendment kinds are untouched by the rule.
+    const planOnlyServices = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "initial_services", consentText: "Services.", planId: f.planA });
+    const planless = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "records_release", consentText: "Records." });
+    expect(planOnlyServices.status, planOnlyServices.body).toBe(201);
+    expect(planless.status, planless.body).toBe(201);
+  }, 60_000);
+
+  it("refuses a request against a version the plan has already moved past — superseded, or a draft older than the active version — at request time", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const f = await seedFixture(stack);
+    const { identity } = f;
+    const before = await consentCount(stack, identity.learnerId);
+
+    // v2 becomes the active version; v1 is still a draft — the plan moved past it.
+    await stack.db.update(spedIepVersions).set({ state: "active", activatedAt: new Date() }).where(eq(spedIepVersions.id, f.versionA2));
+    await stack.db.update(spedIepPlans).set({ activeVersionId: f.versionA2 }).where(eq(spedIepPlans.id, f.planA));
+    const movedPast = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text.", planId: f.planA, versionId: f.versionA1 });
+    expect(movedPast.status).toBe(400);
+    expect(movedPast.json.code).toBe("CONSENT_REFERENCE_INVALID");
+    expect(movedPast.json.error).toBe(CONSENT_REQUEST_REFERENCE_MESSAGES.versionRetired);
+
+    // v1 explicitly superseded: same refusal, same body.
+    await stack.db.update(spedIepVersions).set({ state: "superseded", supersededAt: new Date() }).where(eq(spedIepVersions.id, f.versionA1));
+    const superseded = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text.", planId: f.planA, versionId: f.versionA1 });
+    expect(superseded.status).toBe(400);
+    expect(superseded.body).toBe(movedPast.body);
+    expect(await consentCount(stack, identity.learnerId)).toBe(before);
+
+    // The CURRENT version is still requestable — as is a newer draft (the pending amendment itself).
+    const current = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text.", planId: f.planA, versionId: f.versionA2 });
+    expect(current.status, current.body).toBe(201);
+    expect(current.json.binding).toEqual({ planId: f.planA, versionId: f.versionA2, versionNumber: 2, activeVersionId: f.versionA2, activeVersionNumber: 2, state: "waiting" });
+    const versionA3 = await createDraftVersion(stack.app, identity.caseManager.token, f.planA);
+    const newer = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text.", versionId: versionA3 });
+    expect(newer.status, newer.body).toBe(201);
+    expect(newer.json.binding!.state).toBe("waiting");
+  }, 60_000);
+
+  it("a sibling's same-tenant recommendation id and a random one produce byte-identical refusals (nothing written)", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const f = await seedFixture(stack);
+    const { identity } = f;
+    const before = await consentCount(stack, identity.learnerId);
+    const [siblingRec] = await stack.db
+      .insert(spedRecommendations)
+      .values({
+        tenantId: identity.tenantId,
+        districtId: identity.tenantId,
+        schoolId: identity.schoolId,
+        learnerId: f.learnerB,
+        planId: f.planB,
+        baseVersionId: f.versionB1,
+        baseVersionHash: `sha256:${crypto.randomUUID()}`,
+        origin: "team_member",
+        title: "Sibling's change",
+        rationale: "Sibling's evidence",
+        evidence: [],
+        sufficiency: "n/a",
+        materiality: "minor",
+        patches: [],
+        impact: "n/a",
+        requiredChain: [],
+        state: "open",
+        idempotencyKey: crypto.randomUUID(),
+        createdBy: identity.caseManager.id,
+      })
+      .returning({ id: spedRecommendations.id });
+
+    const sibling = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text.", linkedRecommendationId: siblingRec!.id });
+    const unknown = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Consent text.", linkedRecommendationId: crypto.randomUUID() });
+    for (const denied of [sibling, unknown]) {
+      expect(denied.status).toBe(400);
+      expect(denied.json.code).toBe("invalid_linked_recommendation");
+      expect(denied.json.error).toBe(CONSENT_LINKED_RECOMMENDATION_MESSAGES.notForLearner);
+    }
+    expect(sibling.body).toBe(unknown.body);
+    expect(sibling.body).not.toContain(siblingRec!.id);
+    expect(sibling.body).not.toContain(f.planB);
+    expect(await consentCount(stack, identity.learnerId)).toBe(before);
+  }, 60_000);
+
+  it("pins the bound version's CONTENT: an in-place draft edit after the request makes the consent stale on the wire, refuses the grant and still allows the decline", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const f = await seedFixture(stack);
+    const { identity } = f;
+    const [draftBefore] = await stack.db.select({ contentHash: spedIepVersions.contentHash }).from(spedIepVersions).where(eq(spedIepVersions.id, f.versionA1));
+
+    const grantable = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Grant me.", planId: f.planA, versionId: f.versionA1 });
+    const declinable = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Decline me.", planId: f.planA, versionId: f.versionA1 });
+    expect(grantable.status).toBe(201);
+    expect(declinable.status).toBe(201);
+    const [stored] = await stack.db.select({ hash: spedConsents.versionContentHash }).from(spedConsents).where(eq(spedConsents.id, grantable.json.id));
+    expect(stored!.hash).toBe(draftBefore!.contentHash);
+    expect((await listConsents(stack, identity.guardian.token, identity.learnerId)).rows.find((r) => r.id === grantable.json.id)!.binding!.state).toBe("waiting");
+
+    // Staff edit the draft in place (a section / goal / prescription edit rewrites the version's content hash — modelled here at the row).
+    await stack.db.update(spedIepVersions).set({ contentHash: `sha256:${crypto.randomUUID()}` }).where(eq(spedIepVersions.id, f.versionA1));
+
+    const { rows } = await listConsents(stack, identity.guardian.token, identity.learnerId);
+    expect(rows.find((r) => r.id === grantable.json.id)!.binding).toEqual({ planId: f.planA, versionId: f.versionA1, versionNumber: 1, activeVersionId: null, activeVersionNumber: null, state: "stale" });
+
+    const grant = await decide(stack, identity.guardian.token, grantable.json.id, "granted");
+    expect(grant.status).toBe(409);
+    expect(grant.json.code).toBe("CONSENT_BINDING_STALE");
+    expect(grant.json.error).toBe(CONSENT_REFUSALS.CONSENT_BINDING_STALE.message);
+    const [stillPending] = await stack.db.select().from(spedConsents).where(eq(spedConsents.id, grantable.json.id));
+    expect(stillPending!.state).toBe("pending");
+    expect(await decidedEvents(stack, grantable.json.id)).toHaveLength(0);
+
+    const decline = await decide(stack, identity.guardian.token, declinable.json.id, "declined");
+    expect(decline.status, decline.body).toBe(200);
+    expect(decline.json.state).toBe("declined");
+    expect(decline.json.binding!.state).toBeNull();
+  }, 60_000);
+
+  it("a grant racing a version activation serializes on the plan row: it waits for the activation and is then refused as stale, never committed against the retired version", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const f = await seedFixture(stack);
+    const { identity } = f;
+    const consent = await requestConsent(stack, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Race me.", planId: f.planA, versionId: f.versionA1 });
+    expect(consent.status).toBe(201);
+
+    // An activation transaction that has ALREADY superseded v1, activated v2
+    // and updated the plan head — but not yet committed (the shape of
+    // routes/versions.ts' activation and the apply saga's activate step).
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let locksTaken!: () => void;
+    const locked = new Promise<void>((resolve) => (locksTaken = resolve));
+    const activation = stack.db.transaction(async (tx) => {
+      await tx.update(spedIepVersions).set({ state: "active", activatedAt: new Date() }).where(eq(spedIepVersions.id, f.versionA2));
+      await tx.update(spedIepVersions).set({ state: "superseded", supersededAt: new Date() }).where(eq(spedIepVersions.id, f.versionA1));
+      await tx.update(spedIepPlans).set({ activeVersionId: f.versionA2 }).where(eq(spedIepPlans.id, f.planA));
+      locksTaken();
+      await held;
+    });
+    await locked;
+
+    // The guardian's grant arrives now. Under the old check-then-act path it
+    // would read v1 as current (the activation is uncommitted), then commit
+    // a grant bound to a version that is stale the instant the activation
+    // commits. Under the lock it blocks on the plan row instead.
+    let settled = false;
+    const grant = decide(stack, identity.guardian.token, consent.json.id, "granted").then((r) => {
+      settled = true;
+      return r;
+    });
+    await new Promise((r) => setTimeout(r, 750));
+    expect(settled).toBe(false);
+    const [whileHeld] = await stack.db.select({ state: spedConsents.state }).from(spedConsents).where(eq(spedConsents.id, consent.json.id));
+    expect(whileHeld!.state).toBe("pending");
+
+    release();
+    await activation;
+    const result = await grant;
+    expect(result.status, result.body).toBe(409);
+    expect(result.json.code).toBe("CONSENT_BINDING_STALE");
+    const [after] = await stack.db.select().from(spedConsents).where(eq(spedConsents.id, consent.json.id));
+    expect(after!.state).toBe("pending");
+    expect(await decidedEvents(stack, consent.json.id)).toHaveLength(0);
+    const { rows } = await listConsents(stack, identity.guardian.token, identity.learnerId);
+    expect(rows.find((r) => r.id === consent.json.id)!.binding!.state).toBe("stale");
+  }, 60_000);
+});
+
+/* ------------------------------ fix 2 (verify 1) ----------------------------- */
+
+interface ComplianceCheck {
+  ruleId: string;
+  passed: boolean;
+}
+
+/** `POST /plans/:id/activate { dryRun: true }` — the SAME checks the real activation evaluates; only the write is skipped. */
+async function activationCheck(s: TestStack, token: string, planId: string, ruleId: string): Promise<ComplianceCheck | undefined> {
+  const res = await s.app.inject({ method: "POST", url: `/api/iep/plans/${planId}/activate`, headers: { authorization: `Bearer ${token}` }, payload: { dryRun: true } });
+  expect(res.statusCode, res.body).toBe(200);
+  return (res.json().checks as ComplianceCheck[]).find((c) => c.ruleId === ruleId);
+}
+
+/** A consent row of the learner's OWN plan inserted straight into the table (the FKs admit it) with an explicit request time. */
+async function insertOwnConsent(s: TestStack, identity: SeededIdentity, kind: string, state: string, requestedAt: Date): Promise<string> {
+  const [row] = await s.db
+    .insert(spedConsents)
+    .values({
+      tenantId: identity.tenantId,
+      districtId: identity.tenantId,
+      schoolId: identity.schoolId,
+      learnerId: identity.learnerId,
+      planId: identity.planId!,
+      kind,
+      state,
+      consentText: `${kind} ${state} at ${requestedAt.toISOString()}`,
+      requestedAt,
+      requestedBy: identity.caseManager.id,
+      decidedByPersonId: state === "pending" ? null : identity.guardian.id,
+      decidedAt: state === "pending" ? null : requestedAt,
+      createdBy: identity.caseManager.id,
+    })
+    .returning({ id: spedConsents.id });
+  return row!.id;
+}
+
+describe("consent consumers outside the decision route — the learner's own rows only, in the 0285 dirty-table window too", () => {
+  it("activation gate: a legacy GRANTED initial_services consent of ANOTHER learner carrying this plan's id never satisfies FB-CONSENT-SERVICES, and same-kind rows fold newest-first", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const identity = await seedIdentity(s.db, { app: s.app });
+    const planId = identity.planId!;
+    await createDraftVersion(s.app, identity.caseManager.token, planId); // reason "initial" → the rule applies (initial activation)
+    const token = identity.caseManager.token;
+
+    expect((await activationCheck(s, token, planId, "FB-CONSENT-SERVICES"))?.passed).toBe(false);
+
+    // The documented dirty state: FK NOT VALID, another learner's granted row on this plan.
+    await withLegacyForeignConsent(
+      s.db,
+      {
+        tenantId: identity.tenantId,
+        districtId: identity.tenantId,
+        schoolId: identity.schoolId,
+        learnerId: crypto.randomUUID(),
+        planId,
+        kind: "initial_services",
+        state: "granted",
+        consentText: "Legacy row of another learner.",
+        requestedAt: new Date(),
+        requestedBy: identity.caseManager.id,
+        decidedByPersonId: identity.guardian.id,
+        decidedAt: new Date(),
+        createdBy: identity.caseManager.id,
+      },
+      async (legacyId) => {
+        // Precondition really holds: the row is in the table under this plan's id.
+        expect(await s.db.select({ id: spedConsents.id }).from(spedConsents).where(and(eq(spedConsents.planId, planId), eq(spedConsents.kind, "initial_services")))).toEqual([{ id: legacyId }]);
+        const check = await activationCheck(s, token, planId, "FB-CONSENT-SERVICES");
+        expect(check?.passed, JSON.stringify(check)).toBe(false);
+      },
+    );
+
+    // Ordering: the LATEST request per kind decides — older granted + newer revoked is no standing grant; a newer grant is.
+    const base = Date.now();
+    await insertOwnConsent(s, identity, "initial_services", "granted", new Date(base - 3 * 3_600_000));
+    expect((await activationCheck(s, token, planId, "FB-CONSENT-SERVICES"))?.passed).toBe(true);
+    await insertOwnConsent(s, identity, "initial_services", "revoked", new Date(base - 2 * 3_600_000));
+    expect((await activationCheck(s, token, planId, "FB-CONSENT-SERVICES"))?.passed).toBe(false);
+    await insertOwnConsent(s, identity, "initial_services", "granted", new Date(base - 1 * 3_600_000));
+    expect((await activationCheck(s, token, planId, "FB-CONSENT-SERVICES"))?.passed).toBe(true);
+  }, 90_000);
+
+  it("family overview, plan JSON export and parent package: a legacy PENDING consent of ANOTHER learner carrying this plan's id is neither listed nor carried; the learner's own consent still is", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const identity = await seedIdentity(s.db, { app: s.app });
+    const planId = identity.planId!;
+    const own = await requestConsent(s, identity.caseManager.token, identity.learnerId, { kind: "initial_evaluation", consentText: "Own request: we request your consent to evaluate.", planId });
+    expect(own.status, own.body).toBe(201);
+    const legacyText = "Legacy pending row of another learner — must never travel.";
+
+    const read = async () => {
+      const overview = await s.app.inject({ method: "GET", url: `/api/iep/family/${identity.learnerId}/overview`, headers: { authorization: `Bearer ${identity.guardian.token}` } });
+      expect(overview.statusCode, overview.body).toBe(200);
+      const planJson = await s.app.inject({ method: "GET", url: `/api/iep/plans/${planId}/export/json`, headers: { authorization: `Bearer ${identity.caseManager.token}` } });
+      expect(planJson.statusCode, planJson.body).toBe(200);
+      const parentPackage = await s.app.inject({ method: "GET", url: `/api/iep/learners/${identity.learnerId}/export/parent-package`, headers: { authorization: `Bearer ${identity.guardian.token}` } });
+      expect(parentPackage.statusCode, parentPackage.body).toBe(200);
+      return {
+        pendingIds: (overview.json().consentsPending as { id: string }[]).map((c) => c.id),
+        planJson: planJson.body,
+        planJsonConsentIds: (planJson.json().consents as { id: string }[]).map((c) => c.id),
+        parentPackage: parentPackage.body,
+        parentPackageConsentIds: (parentPackage.json().consents as { id: string }[]).map((c) => c.id),
+      };
+    };
+
+    await withLegacyForeignConsent(
+      s.db,
+      {
+        tenantId: identity.tenantId,
+        districtId: identity.tenantId,
+        schoolId: identity.schoolId,
+        learnerId: crypto.randomUUID(),
+        planId,
+        kind: "amendment",
+        state: "pending",
+        consentText: legacyText,
+        requestedAt: new Date(),
+        requestedBy: identity.caseManager.id,
+        createdBy: identity.caseManager.id,
+      },
+      async (legacyId) => {
+        expect((await s.db.select({ id: spedConsents.id }).from(spedConsents).where(eq(spedConsents.id, legacyId))).length).toBe(1);
+        const views = await read();
+        expect(views.pendingIds).toEqual([own.json.id]);
+        expect(views.planJsonConsentIds).toEqual([own.json.id]);
+        expect(views.parentPackageConsentIds).toEqual([own.json.id]);
+        for (const body of [views.planJson, views.parentPackage]) {
+          expect(body).not.toContain(legacyId);
+          expect(body).not.toContain(legacyText);
+        }
+      },
+    );
+  }, 90_000);
+
+  it("a grant racing an in-place draft edit waits on the version row and is then refused as stale — never committed against content that is no longer the pinned content", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const f = await seedFixture(s);
+    const { identity } = f;
+    const requested = await requestConsent(s, identity.caseManager.token, identity.learnerId, { kind: "amendment", consentText: "Race me.", planId: f.planA, versionId: f.versionA1 });
+    expect(requested.status, requested.body).toBe(201);
+    const consentId = requested.json.id;
+
+    // A section / goal / prescription edit that has rewritten v1's content
+    // hash (routes/version-sections.ts `refreshContentHash`: an UPDATE of
+    // sped_iep_versions and nothing else) — not yet committed.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let locksTaken!: () => void;
+    const locked = new Promise<void>((resolve) => (locksTaken = resolve));
+    const edit = s.db.transaction(async (tx) => {
+      await tx.update(spedIepVersions).set({ contentHash: `sha256:${crypto.randomUUID()}` }).where(eq(spedIepVersions.id, f.versionA1));
+      locksTaken();
+      await held;
+    });
+    await locked;
+
+    let settled = false;
+    const grant = decide(s, identity.guardian.token, consentId, "granted").then((r) => {
+      settled = true;
+      return r;
+    });
+    await new Promise((r) => setTimeout(r, 750));
+    const settledWhileEditInFlight = settled;
+    const [whileHeld] = await s.db.select({ state: spedConsents.state }).from(spedConsents).where(eq(spedConsents.id, consentId));
+
+    release();
+    await edit;
+    const result = await grant;
+    const [after] = await s.db.select().from(spedConsents).where(eq(spedConsents.id, consentId));
+    const [version] = await s.db.select({ contentHash: spedIepVersions.contentHash }).from(spedIepVersions).where(eq(spedIepVersions.id, f.versionA1));
+    const grantedAgainstDriftedContent = result.status === 200 && after!.state === "granted" && after!.versionContentHash !== version!.contentHash;
+    expect({ settledWhileEditInFlight, whileHeld: whileHeld!.state, status: result.status, code: result.json.code, state: after!.state, grantedAgainstDriftedContent }).toEqual({
+      settledWhileEditInFlight: false,
+      whileHeld: "pending",
+      status: 409,
+      code: "CONSENT_BINDING_STALE",
+      state: "pending",
+      grantedAgainstDriftedContent: false,
+    });
+    expect(result.json.error).toBe(CONSENT_REFUSALS.CONSENT_BINDING_STALE.message);
+    expect(await decidedEvents(s, consentId)).toHaveLength(0);
+    const { rows } = await listConsents(s, identity.guardian.token, identity.learnerId);
+    expect(rows.find((r) => r.id === consentId)!.binding!.state).toBe("stale");
   }, 60_000);
 });

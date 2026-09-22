@@ -153,16 +153,22 @@ describe("scene engine — snapshot → server verdict (never a local grade)", (
     expect(evaluateSceneAnswer(HERO, outcome.response)).toBe("incorrect");
   });
 
-  it("applyVerdict(correct) celebrates with the scene win copy", () => {
+  it("applyVerdict(correct) celebrates with the SERVER's feedback line (the wire scene carries no win copy)", () => {
     let state = working(projectSceneForClient(HERO));
+    expect("win" in state.scene).toBe(false);
     state = padInput(state, "5");
     const snap = snapshotAnswer(state);
     if (snap.kind !== "submit") throw new Error("expected a submit");
-    const outcome = applyVerdict(snap.state, "correct");
+    // The real answer route returns `feedback = step.feedbackRight = scene.win`.
+    const outcome = applyVerdict(snap.state, "correct", { feedback: HERO.win });
     expect(outcome.verdict).toBe("correct");
     expect(outcome.state.phase).toBe("celebration");
     expect(outcome.coach).toBe(HERO.win);
     expect(outcome.state.unverified).toBeNull();
+    // The server's line is rendered verbatim (the engine does not read authored copy off the wire scene) …
+    expect(applyVerdict(snap.state, "correct", { feedback: "Server says: five, nicely counted." }).coach).toBe("Server says: five, nicely counted.");
+    // … and without one (older runtime / offline replay) the theme pack's template speaks.
+    expect(applyVerdict(snap.state, "correct").coach.length).toBeGreaterThan(0);
   });
 
   it("applyVerdict(support) is the solve-together landing: celebration, credited as the server said", () => {
@@ -180,14 +186,17 @@ describe("scene engine — snapshot → server verdict (never a local grade)", (
     state = padInput(state, "4");
     const snap = snapshotAnswer(state);
     if (snap.kind !== "submit") throw new Error("expected a submit");
-    const outcome = applyVerdict(snap.state, "incorrect");
+    // Wrong #1: the server reveals hints[0] (= the scene's nudge) and records the hint level.
+    const outcome = applyVerdict(snap.state, "incorrect", { revealHint: HERO.nudge });
     expect(outcome.verdict).toBe("incorrect");
     expect(outcome.state.soft).toBe(true);
     expect(outcome.state.scaffoldOn).toBe(true);
     expect(outcome.state.entry).toBe("4"); // answer preserved
     expect(outcome.state.items[0].zone).toBe(0); // placement preserved
     expect(outcome.state.phase).toBe("working"); // retry is open
-    expect(outcome.coach).toBe(HERO.nudge); // wrong #1 → nudge
+    expect(outcome.coach).toBe(HERO.nudge); // wrong #1 → the SERVER's revealed nudge
+    expect(applyVerdict(snap.state, "incorrect", { revealHint: "Server hint." }).coach).toBe("Server hint."); // verbatim
+    expect(applyVerdict(snap.state, "incorrect").coach.length).toBeGreaterThan(0); // no server line → theme nudge
     const again = snapshotAnswer(padInput(padInput(outcome.state, "del"), "6"));
     if (again.kind !== "submit") throw new Error("expected a submit");
     const second = applyVerdict(again.state, "incorrect");
@@ -251,8 +260,11 @@ describe("scene engine — help ladder + show me", () => {
     const placed = placeItem(state, state.items[0].id, 3);
     if (placed.ok) state = placed.state;
 
-    const rung0 = helpRung(state, 0);
+    // Rung 0 speaks the line the SERVER returned for `hint_requested` (the stored scene's nudge).
+    const rung0 = helpRung(state, 0, HERO.nudge);
     expect(rung0.state.coach).toBe(HERO.nudge);
+    expect(helpRung(state, 0, "Server rung 0.").state.coach).toBe("Server rung 0."); // verbatim
+    expect(helpRung(state, 0).state.coach.length).toBeGreaterThan(0); // offline: theme nudge
     const rung1 = helpRung(rung0.state, 1);
     expect(rung1.state.scaffoldOn).toBe(true);
     const rung2 = helpRung(rung1.state, 2);

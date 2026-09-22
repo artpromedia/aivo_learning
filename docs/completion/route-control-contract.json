@@ -6,10 +6,10 @@
       "web": {
         "routes": 331,
         "apis": 268,
-        "controls": 652
+        "controls": 661
       },
       "platform-admin": {
-        "routes": 62,
+        "routes": 63,
         "apis": 14,
         "controls": 524
       },
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 407,
+      "routes": 408,
       "apis": 292,
       "screens": 86,
-      "controls": 1559
+      "controls": 1568
     }
   },
   "apps": {
@@ -1399,9 +1399,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -1511,9 +1511,9 @@
             },
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -1616,9 +1616,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -1678,6 +1678,20 @@
           "persona": "caregiver",
           "controls": [
             {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+              "auditWired": null
+            },
+            {
+              "name": "listCaseload",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/therapist/caseload",
+              "auditWired": null
+            },
+            {
               "name": "listConversations",
               "wire": "service",
               "store": "services/comms-svc",
@@ -1685,7 +1699,14 @@
               "auditWired": null
             },
             {
-              "name": "listMessages",
+              "name": "listStudentsForTeacher",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/teacher/students",
+              "auditWired": null
+            },
+            {
+              "name": "listThread",
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
@@ -1707,9 +1728,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -1819,9 +1840,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -1909,9 +1930,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -3901,9 +3922,9 @@
             },
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -3992,9 +4013,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -4034,9 +4055,9 @@
             },
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -4668,7 +4689,7 @@
               "auditWired": null
             },
             {
-              "name": "listMessages",
+              "name": "listThread",
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
@@ -4857,9 +4878,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -4913,9 +4934,9 @@
             },
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress",
               "auditWired": null
             },
             {
@@ -6012,6 +6033,20 @@
           "persona": "teacher",
           "controls": [
             {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+              "auditWired": null
+            },
+            {
+              "name": "listCaseload",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/therapist/caseload",
+              "auditWired": null
+            },
+            {
               "name": "listConversations",
               "wire": "service",
               "store": "services/comms-svc",
@@ -6019,7 +6054,14 @@
               "auditWired": null
             },
             {
-              "name": "listMessages",
+              "name": "listStudentsForTeacher",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/teacher/students",
+              "auditWired": null
+            },
+            {
+              "name": "listThread",
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
@@ -6517,6 +6559,20 @@
           "persona": "therapist",
           "controls": [
             {
+              "name": "getLearner",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+              "auditWired": null
+            },
+            {
+              "name": "listCaseload",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/therapist/caseload",
+              "auditWired": null
+            },
+            {
               "name": "listConversations",
               "wire": "service",
               "store": "services/comms-svc",
@@ -6524,7 +6580,14 @@
               "auditWired": null
             },
             {
-              "name": "listMessages",
+              "name": "listStudentsForTeacher",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/teacher/students",
+              "auditWired": null
+            },
+            {
+              "name": "listThread",
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages",
@@ -11358,6 +11421,12 @@
           ]
         },
         {
+          "route": "/platform/leads",
+          "file": "apps/platform-admin/src/app/platform/leads/page.tsx",
+          "persona": "operator",
+          "controls": []
+        },
+        {
           "route": "/platform/learners",
           "file": "apps/platform-admin/src/app/platform/learners/page.tsx",
           "persona": "operator",
@@ -14091,9 +14160,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress"
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress"
             },
             {
               "name": "getMasteryMap",
@@ -14627,9 +14696,9 @@
             },
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress"
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress"
             },
             {
               "name": "getLearner",
@@ -14804,7 +14873,7 @@
               "path": "/api/comms/threads?learnerId=${encodeURIComponent(learnerId)}"
             },
             {
-              "name": "listMessages",
+              "name": "listThread",
               "wire": "service",
               "store": "services/comms-svc",
               "path": "/api/comms/threads/${encodeURIComponent(cid)}/messages"
@@ -15014,9 +15083,9 @@
             },
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress"
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress"
             },
             {
               "name": "getIepTeam",
@@ -15142,9 +15211,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress"
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress"
             },
             {
               "name": "getMasteryMap",
@@ -15215,9 +15284,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress"
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress"
             },
             {
               "name": "getMasteryMap",
@@ -15252,9 +15321,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress"
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress"
             },
             {
               "name": "getMasteryMap",
@@ -15499,9 +15568,9 @@
           "controls": [
             {
               "name": "getIEPForLearner",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress"
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/iep/${encodeURIComponent(id)}/progress"
             },
             {
               "name": "getMasteryMap",

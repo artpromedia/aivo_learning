@@ -9,7 +9,9 @@
  * 200 {ok:true} when the contract holds; 503 with the problem KEYS (variable
  * names and dependency states only — never a secret value) when it does not.
  * C10: the declared event-transport mode is part of the contract — an explicit
- * JetStream requirement that is not bound refuses readiness.
+ * JetStream requirement that is not bound refuses readiness. The transport's
+ * reason is exposed as a stable code (`errorCode`); the broker's free-text
+ * error stays in the server log (this endpoint is unauthenticated).
  * `sha` binds the verdict to the exact deployed commit, same as /api/health.
  */
 import { NextResponse } from "next/server";
@@ -53,6 +55,10 @@ export async function GET(): Promise<NextResponse> {
   if (!ok) {
     console.error(`[ready] REFUSING READINESS: ${problems.join("; ")}`);
   }
+  if (transport.status.lastError && !transport.status.meetsContract) {
+    // Server log only — never on the wire.
+    console.error(`[ready] event transport ${transport.status.state} (${transport.status.errorCode ?? "unknown"}): ${transport.status.lastError}`);
+  }
   return NextResponse.json(
     {
       ok,
@@ -68,7 +74,7 @@ export async function GET(): Promise<NextResponse> {
         connected: transport.status.connected,
         boundSubjects: transport.status.boundSubjects,
         expectedSubjects: transport.status.expectedSubjects,
-        lastError: transport.status.lastError,
+        errorCode: transport.status.errorCode,
       },
       problems,
       warnings,

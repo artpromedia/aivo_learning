@@ -307,6 +307,28 @@ describe("propose_recommendation", () => {
     assert.deepEqual(result, { proposed: false, rejected: "cooldown", detail: "retry in 9 days" });
   });
 
+  it("(fix round 6) a thrown adapter call is ambiguous (transport: true) unless its status is one the service answers before filing anything", async () => {
+    const thrown = (status?: number) =>
+      makeDeps({
+        proposeRecommendation: async () => {
+          throw Object.assign(
+            new Error(`recommendation-svc propose returned ${status ?? "nothing (socket dropped)"}`),
+            status === undefined ? {} : { status },
+          );
+        },
+      }).deps;
+    const ambiguous = await executeWriteTool("propose_recommendation", GOOD_ARGS, CTX, thrown(503));
+    assert.equal(ambiguous.transport, true, JSON.stringify(ambiguous));
+    assert.equal(typeof ambiguous.error, "string");
+    assert.equal(typeof ambiguous.note, "string");
+    const noStatus = await executeWriteTool("propose_recommendation", GOOD_ARGS, CTX, thrown());
+    assert.equal(noStatus.transport, true, "a dropped connection / timeout carries no status: ambiguous");
+    for (const status of [400, 401, 404, 405]) {
+      const definitive = await executeWriteTool("propose_recommendation", GOOD_ARGS, CTX, thrown(status));
+      assert.deepEqual(definitive, { error: `recommendation-svc propose returned ${status}` }, `status ${status} is definitive: nothing landed, identity released`);
+    }
+  });
+
   it("requires decidable text", async () => {
     const { deps } = makeDeps();
     const result = await executeWriteTool(

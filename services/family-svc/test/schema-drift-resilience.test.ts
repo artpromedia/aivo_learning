@@ -161,12 +161,12 @@ test(
       "non-owner must still be denied",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id, PROGRESS_READ)).allow,
       true,
       "verifyLearnerAccess must not escape a schema error as a throw",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "PARENT" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "PARENT" }, learner.id, PROGRESS_READ)).allow,
       false,
       "verifyLearnerAccess stays fail-closed for strangers",
     );

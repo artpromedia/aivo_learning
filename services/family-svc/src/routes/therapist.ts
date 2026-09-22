@@ -1,7 +1,18 @@
 import { FastifyInstance, FastifyRequest } from "fastify";
 import { asc, eq, and, gte, inArray, lt, desc, sql } from "drizzle-orm";
-import { learnerTherapists, learnerTeachers, learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { learners, brainStates, iepGoals, therapyGoals, therapySessions } from "@aivo/db";
+import { authenticateRequest, isUuid, type AuthUser } from "../auth.js";
+import {
+  authorizeLearnerRead,
+  listCareTeamLearnerIds,
+  sendLearnerReadDenied,
+  IEP_GOALS_READ,
+  IEP_GOAL_CONTRIBUTE,
+  PROGRESS_READ,
+  THERAPIST_CASELOAD_READ,
+  THERAPY_GOALS_READ,
+  THERAPY_SESSIONS_READ,
+} from "../lib/learner-read-access.js";
 import {
   getRoleTasksSchema,
   getTherapistNotesDueCountSchema,
@@ -145,29 +156,75 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     });
   }
 
+  type CaseloadClaims = Pick<AuthUser, "sub" | "tenantId" | "role">;
+
+  /** Thrown by the caseload loaders when the relationship lookup fails; routes answer the uniform closed denial. */
+  class CaseloadUnavailable extends Error {}
+
+  /**
+   * The learner ids on the clinician's caseload, DECIDED under `policy`
+   * (audit A01 / C01 fix round 2, F2). This used to be "every learner with
+   * an ACCEPTED learner_therapists row" — no canonical grant, tombstone,
+   * expiry, permission or sensitivity — so a relationship the parent had
+   * revoked / suspended (or a grant that expired, or a zero-permission grant)
+   * still listed the learner, their IEP flag, mastery and the clinical
+   * therapy-session list while every per-learner read denied it. Now the
+   * canonical bulk decision (`listCareTeamLearnerIds` → the resolver's own
+   * grant entries: canonical grants with permissions, legacy links at the
+   * catalogue defaults, active caseload assignments, minus B11 tombstones)
+   * decides membership per surface; a lookup failure is a closed read, never
+   * an empty caseload. A clinician holding two accepted roles on one learner
+   * still yields ONE learner (the decision is per learner).
+   */
+  async function caseloadIdsUnder<K extends string>(
+    claims: CaseloadClaims,
+    policy: typeof THERAPY_SESSIONS_READ,
+    extras?: Record<K, typeof THERAPY_SESSIONS_READ>,
+  ) {
+    const access = await listCareTeamLearnerIds(db, claims, policy, extras);
+    if (!access.ok) throw new CaseloadUnavailable(access.reason);
+    return access;
+  }
+
+  /** Answer the uniform closed denial for a caseload lookup failure; rethrow anything else. */
+  function denyIfUnavailable(err: unknown, reply: any) {
+    if (err instanceof CaseloadUnavailable) {
+      return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+    }
+    throw err;
+  }
+
   /**
    * Bounded caseload read model (R19, 2026-09-17 recheck) — the therapist
    * mirror of the teacher roster fix (lib/teacher-roster.ts).
    *
    * The pre-fix loop ran SIX sequential queries PER learner over an
    * unbounded id list, and averaged missing mastery evidence to 0 — an
-   * unassessed child read as "0% · new". Now: seven flat statements
+   * unassessed child read as "0% · new". Now: bounded flat statements
    * regardless of caseload size (capped in SQL, truncation REPORTED), and
    * mastery uses the canonical measurement — no evidence is
    * `insufficient_evidence` with null pct/level, never zero ability.
+   *
+   * Membership is the canonical caseload decision (THERAPIST_CASELOAD_READ);
+   * each row's extras are tiered from the same grant facts — `hasIep` /
+   * `goalsCount` on IEP_GOALS_READ, `mastery` on PROGRESS_READ, today's
+   * sessions on THERAPY_SESSIONS_READ — and OMITTED (named in `withheld`)
+   * when the reader's authority does not cover them, never sent as a
+   * placeholder value.
    */
-  async function caseload(therapistSub: string, day: DayRange) {
-    const links = await db
-      .select({ learnerId: learnerTherapists.learnerId })
-      .from(learnerTherapists)
-      .where(and(eq(learnerTherapists.therapistUserId, therapistSub), eq(learnerTherapists.status, "ACCEPTED")));
-    // A clinician can hold MORE THAN ONE accepted link to the same learner —
-    // e.g. an SLP line and an OT line on the same care team. Without this
-    // dedupe that learner appeared twice in their own caseload, and every
-    // count derived from it (caseload size, active goals, sessions today)
-    // was inflated once per extra role.
-    const learnerIds = [...new Set(links.map((l) => l.learnerId))];
-    if (learnerIds.length === 0) return { rows: [], truncated: false, linkedTotal: 0 };
+  async function caseload(claims: CaseloadClaims, day: DayRange) {
+    const access = await caseloadIdsUnder(claims, THERAPIST_CASELOAD_READ, {
+      iep: IEP_GOALS_READ,
+      // The therapy-goal domain shown as `focus` is therapy-goal existence +
+      // content (C01 fix round 3, F6) — tiered on the goals policy.
+      goals: THERAPY_GOALS_READ,
+      mastery: PROGRESS_READ,
+      sessions: THERAPY_SESSIONS_READ,
+    });
+    const learnerIds = access.learnerIds;
+    const tiersFor = (learnerId: string) =>
+      access.extras.get(learnerId) ?? { iep: false, goals: false, mastery: false, sessions: false };
+    if (learnerIds.length === 0) return { rows: [], truncated: false, linkedTotal: 0, tiersFor };
 
     // Learners, ordered and CAPPED in SQL; one extra row detects truncation.
     const learnerRows = await db
@@ -179,7 +236,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const truncated = learnerRows.length > ROSTER_SCAN_LIMIT;
     const scoped = truncated ? learnerRows.slice(0, ROSTER_SCAN_LIMIT) : learnerRows;
     const ids = scoped.map((r) => String(r.id));
-    if (ids.length === 0) return { rows: [], truncated, linkedTotal: learnerIds.length };
+    if (ids.length === 0) return { rows: [], truncated, linkedTotal: learnerIds.length, tiersFor };
 
     const now = new Date();
     const [brainRows, goalCountRows, therapyGoalRows, lastSessionRows, todayRows] =
@@ -281,6 +338,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     }
 
     const rows = scoped.map((learner: any) => {
+      const tiers = tiersFor(String(learner.id));
       const brain = brainByLearner.get(String(learner.id));
       // No evidence is UNKNOWN, never 0% ability (R19).
       const mastery = brain
@@ -290,43 +348,78 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       const goalsCount = goalsByLearner.get(String(learner.id)) ?? 0;
       const name = (learner.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim();
       const lastAt = lastByLearner.get(String(learner.id)) ?? null;
-      const todaySessions = todayByLearner.get(String(learner.id)) ?? [];
+      const todaySessions = tiers.sessions ? (todayByLearner.get(String(learner.id)) ?? []) : [];
       const firstToday = todaySessions[0];
+      const withheld: string[] = [];
+      if (!tiers.iep) withheld.push("hasIep", "goalsCount");
+      if (!tiers.goals) withheld.push("focus");
+      if (!tiers.mastery) withheld.push("mastery", "masteryPct", "masteryLevel", "lastActive", "lastActiveAt");
+      if (!tiers.sessions) withheld.push("todaySessions", "todaySessionCount", "nextSession", "time");
       return {
         id: learner.id,
         name,
         initials: initials(name),
         avatarColor: COLORS[name.length % COLORS.length],
         // No therapy goal on file is NOT "Therapy" — say nothing rather than
-        // implying a focus nobody recorded.
-        focus: focusByLearner.get(String(learner.id))?.domain ?? null,
-        hasIep: goalsCount > 0,
-        masteryPct: measured ? Math.round(mastery.value!) : null,
-        masteryLevel: measured ? level(mastery.value!) : null,
-        /** The measurement with its provenance — render this, not a bare number. */
-        mastery,
-        lastActive: lastAt ? lastAt.toISOString().slice(0, 10) : null,
-        lastActiveAt: lastAt ? lastAt.toISOString() : null,
-        goalsCount,
-        /** EVERY session today, in order — not just the first. */
-        todaySessions,
-        todaySessionCount: todaySessions.length,
-        ...(firstToday
+        // implying a focus nobody recorded. Projected only when the reader's
+        // authority covers the therapy goals (THERAPY_GOALS_READ tier).
+        ...(tiers.goals ? { focus: focusByLearner.get(String(learner.id))?.domain ?? null } : {}),
+        ...(tiers.iep ? { hasIep: goalsCount > 0, goalsCount } : {}),
+        ...(tiers.mastery
           ? {
-              nextSession: `Today ${fmtTimeInZone(new Date(firstToday.startsAt), day.timeZone)}`,
-              time: fmtTimeInZone(new Date(firstToday.startsAt), day.timeZone),
+              masteryPct: measured ? Math.round(mastery.value!) : null,
+              masteryLevel: measured ? level(mastery.value!) : null,
+              /** The measurement with its provenance — render this, not a bare number. */
+              mastery,
+              lastActive: lastAt ? lastAt.toISOString().slice(0, 10) : null,
+              lastActiveAt: lastAt ? lastAt.toISOString() : null,
             }
           : {}),
+        ...(tiers.sessions
+          ? {
+              /** EVERY session today, in order — not just the first. */
+              todaySessions,
+              todaySessionCount: todaySessions.length,
+              ...(firstToday
+                ? {
+                    nextSession: `Today ${fmtTimeInZone(new Date(firstToday.startsAt), day.timeZone)}`,
+                    time: fmtTimeInZone(new Date(firstToday.startsAt), day.timeZone),
+                  }
+                : {}),
+            }
+          : {}),
+        ...(withheld.length ? { withheld } : {}),
       };
     });
-    return { rows, truncated, linkedTotal: learnerIds.length };
+    return { rows, truncated, linkedTotal: learnerIds.length, tiersFor };
+  }
+
+  /** `caseload`, answering the uniform closed denial on a lookup failure (null after replying). */
+  async function caseloadOr403(claims: CaseloadClaims, day: DayRange, reply: any) {
+    try {
+      return await caseload(claims, day);
+    } catch (err) {
+      denyIfUnavailable(err, reply);
+      return null;
+    }
+  }
+
+  /** The caseload ids under the sessions/notes policy, or null after the closed denial. */
+  async function caseloadIdsOr403(claims: CaseloadClaims, reply: any): Promise<string[] | null> {
+    try {
+      return await caseloadIds(claims);
+    } catch (err) {
+      denyIfUnavailable(err, reply);
+      return null;
+    }
   }
 
   app.get("/api/family/therapist/caseload", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const day = await viewerDay(request, claims.sub);
-    const facts = await caseload(claims.sub, day);
+    const facts = await caseloadOr403(claims, day, reply);
+    if (!facts) return;
     const query = (request.query ?? {}) as { pageSize?: string; cursor?: string };
     // Paged shape ONLY when asked for (D05 "support paged caseloads"): the
     // shipped clients read the plain array and keep doing so.
@@ -349,18 +442,23 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const day = await viewerDay(request, claims.sub);
-    const facts = await caseload(claims.sub, day);
-    return facts.rows.filter((s) => s.todaySessionCount > 0);
+    const facts = await caseloadOr403(claims, day, reply);
+    if (!facts) return;
+    return facts.rows.filter((s) => (s.todaySessionCount ?? 0) > 0);
   });
 
   app.get("/api/family/therapist/kpis", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const day = await viewerDay(request, claims.sub);
-    const facts = await caseload(claims.sub, day);
+    const facts = await caseloadOr403(claims, day, reply);
+    if (!facts) return;
     const c = facts.rows;
     const goals = c.reduce((a, s) => a + (s.goalsCount ?? 0), 0);
-    const ids = c.map((s) => s.id);
+    // Session counts derive ONLY from the rows whose sessions tier the
+    // reader's authority covers (C01 fix round 3, F6) — the same rule that
+    // withholds `todaySessions` on the row and the learner on /sessions.
+    const ids = c.filter((s) => facts.tiersFor(String(s.id)).sessions).map((s) => s.id);
     let sessionsToday = 0;
     let sessions30d = 0;
     let sessionsUpcoming = 0;
@@ -390,22 +488,27 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     ];
   });
 
-  async function caseloadIds(therapistSub: string): Promise<string[]> {
-    const links = await db.select({ learnerId: learnerTherapists.learnerId }).from(learnerTherapists).where(and(eq(learnerTherapists.therapistUserId, therapistSub), eq(learnerTherapists.status, "ACCEPTED")));
-    // Deduped for the same reason as caseload(): two accepted roles on one
-    // learner is one learner.
-    return [...new Set(links.map((l) => l.learnerId))];
+  /**
+   * The learners whose therapy sessions / session notes / session summaries
+   * the caller may read: the canonical caseload decided under
+   * THERAPY_SESSIONS_READ (see caseloadIdsUnder). Deduped per learner by
+   * construction.
+   */
+  async function caseloadIds(claims: CaseloadClaims): Promise<string[]> {
+    return (await caseloadIdsUnder(claims, THERAPY_SESSIONS_READ)).learnerIds;
   }
 
   // Therapy goals for a learner → frontend IEPGoal[] (listTherapyGoals).
+  // Audit A01 (C01 fix round 1, F2): decided per action by the canonical
+  // policy (THERAPY_GOALS_READ — `therapist.goals.view` / `caregiver.goals.view`,
+  // tombstone- and expiry-aware) instead of "an ACCEPTED learner_therapists
+  // row exists". PLATFORM_ADMIN, the owner and an active caseload keep it.
   app.get("/api/family/therapist/goals/:learnerId", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
-    const ids = await caseloadIds(claims.sub);
-    if (!ids.includes(learnerId) && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied" });
-    }
+    const decision = await authorizeLearnerRead(db, claims, learnerId, THERAPY_GOALS_READ);
+    if (!decision.allow) return sendLearnerReadDenied(reply, decision);
     const goalWhere = claims.role === "PLATFORM_ADMIN"
       ? eq(therapyGoals.learnerId, learnerId)
       : and(eq(therapyGoals.learnerId, learnerId), eq(therapyGoals.tenantId, claims.tenantId));
@@ -497,7 +600,8 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   app.get("/api/family/therapist/sessions", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const ids = await caseloadIds(claims.sub);
+    const ids = await caseloadIdsOr403(claims, reply);
+    if (!ids) return;
     if (ids.length === 0) return [];
     // Cursor-based history: `?before=<iso>` walks backwards, `?limit=` caps
     // the page. The pre-fix route returned a fixed newest-30 with no way to
@@ -591,6 +695,7 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
         sessionId: body.sessionId,
         expectedLearnerId: body.learnerId ?? null,
         authorUserId: claims.sub,
+        authorRole: claims.role,
         tenantId: claims.tenantId,
         body: body.body,
         state,
@@ -681,21 +786,29 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     }
     const isPlatformAdmin = role === "PLATFORM_ADMIN";
     const query = (request.query ?? {}) as { sessionId?: string; learnerId?: string; limit?: string };
-    const ids = isPlatformAdmin ? null : await caseloadIds(claims.sub);
+    const ids = isPlatformAdmin ? null : await caseloadIdsOr403(claims, reply);
+    if (!isPlatformAdmin && !ids) return;
     if (query.learnerId && ids && !ids.includes(query.learnerId)) {
-      return reply.code(403).send({ error: "Access denied" });
+      return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
     }
     if (query.sessionId) {
-      const [session] = await db
-        .select({ learnerId: therapySessions.learnerId })
-        .from(therapySessions)
-        .where(eq(therapySessions.id, query.sessionId))
-        .limit(1);
-      // An unknown session has no notes; an empty list reveals nothing new.
-      if (!session) return [];
-      if (ids && !ids.includes(session.learnerId)) {
-        return reply.code(403).send({ error: "Access denied" });
+      const [session] = isUuid(query.sessionId)
+        ? await db
+            .select({ learnerId: therapySessions.learnerId })
+            .from(therapySessions)
+            .where(eq(therapySessions.id, query.sessionId))
+            .limit(1)
+        : [];
+      // C01 fix round 4 (F4): a non-admin receives the ONE uniform denial for
+      // an unknown (or non-uuid) session id and for a real session off their
+      // caseload alike — the `200 []` that used to answer an unknown id told
+      // a clinician off the caseload which therapy-session ids exist (the
+      // /history sibling was closed the same way in round 3). PLATFORM_ADMIN
+      // (full authority, nothing to leak) keeps the empty list.
+      if (ids && (!session || !ids.includes(session.learnerId))) {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
       }
+      if (!session) return [];
       if (query.learnerId && query.learnerId !== session.learnerId) {
         // Conflicting filters fail closed: the caller's context has drifted
         // (e.g. a learner switch), so refuse rather than guess which one wins.
@@ -720,23 +833,33 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { sessionId } = request.params as { sessionId: string };
-    const [session] = await db
-      .select({ learnerId: therapySessions.learnerId })
-      .from(therapySessions)
-      .where(eq(therapySessions.id, sessionId))
-      .limit(1);
-    if (!session) return reply.code(404).send({ error: "session_not_found" });
-    const ids = await caseloadIds(claims.sub);
-    if (!ids.includes(session.learnerId) && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied" });
+    // Decide the caseload FIRST (C01 fix round 3, F7): a principal off the
+    // caseload receives the ONE uniform denial for an unknown session id and
+    // a real one alike — the 404 that used to precede the caseload check told
+    // a stranger which session ids exist. PLATFORM_ADMIN (full authority,
+    // nothing to leak) keeps the 404.
+    const isPlatformAdmin = claims.role === "PLATFORM_ADMIN";
+    const ids = isPlatformAdmin ? [] : await caseloadIdsOr403(claims, reply);
+    if (!ids) return;
+    const [session] = isUuid(sessionId)
+      ? await db
+          .select({ learnerId: therapySessions.learnerId })
+          .from(therapySessions)
+          .where(eq(therapySessions.id, sessionId))
+          .limit(1)
+      : [];
+    if (!isPlatformAdmin && (!session || !ids.includes(session.learnerId))) {
+      return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
     }
+    if (!session) return reply.code(404).send({ error: "session_not_found" });
     return sessionNoteHistory(db, sessionId);
   });
 
   app.get("/api/family/therapist/notes-due-count", { schema: getTherapistNotesDueCountSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const ids = await caseloadIds(claims.sub);
+    const ids = await caseloadIdsOr403(claims, reply);
+    if (!ids) return;
     if (ids.length === 0) return { count: 0 };
     const rows = await db
       .select({ sessionDate: therapySessions.sessionDate, notes: therapySessions.notes })
@@ -811,7 +934,8 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
   app.get("/api/family/therapist/reports", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const ids = await caseloadIds(claims.sub);
+    const ids = await caseloadIdsOr403(claims, reply);
+    if (!ids) return;
     const out = [];
     for (const learnerId of ids) {
       const [last] = await db
@@ -850,43 +974,13 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       throw err;
     }
 
-    // Caller must be the learner's parent, an ACCEPTED teacher, or an ACCEPTED
-    // therapist on the care team. PLATFORM_ADMIN bypasses for support flows.
-    if (claims.role !== "PLATFORM_ADMIN") {
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      let isOnTeam = isParent;
-      if (!isOnTeam) {
-        const [teacherLink] = await db
-          .select({ id: learnerTeachers.id })
-          .from(learnerTeachers)
-          .where(
-            and(
-              eq(learnerTeachers.learnerId, learnerId),
-              eq(learnerTeachers.teacherUserId, claims.sub),
-              eq(learnerTeachers.status, "ACCEPTED"),
-            ),
-          )
-          .limit(1);
-        isOnTeam = !!teacherLink;
-      }
-      if (!isOnTeam) {
-        const [therapistLink] = await db
-          .select({ id: learnerTherapists.id })
-          .from(learnerTherapists)
-          .where(
-            and(
-              eq(learnerTherapists.learnerId, learnerId),
-              eq(learnerTherapists.therapistUserId, claims.sub),
-              eq(learnerTherapists.status, "ACCEPTED"),
-            ),
-          )
-          .limit(1);
-        isOnTeam = !!therapistLink;
-      }
-      if (!isOnTeam) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
-    }
+    // Caller must hold the EXPLICIT contribution authority (IEP_GOAL_CONTRIBUTE,
+    // audit A01 / C01 fix round 3, F8): the parent-owner / co-parent, the
+    // canonical tombstone-aware teacher relationship, an active district
+    // caseload, or a therapist grant carrying the goals key — never "an
+    // ACCEPTED legacy row exists". PLATFORM_ADMIN keeps the support flow.
+    const decision = await authorizeLearnerRead(db, claims, learnerId, IEP_GOAL_CONTRIBUTE);
+    if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
     const body = (request.body ?? {}) as { goalText?: string; domain?: string };
     const [goal] = await db

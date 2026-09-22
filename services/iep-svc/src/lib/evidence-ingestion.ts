@@ -22,14 +22,23 @@
  * covers every `<key>:<goal>` row of a multi-goal observation) AND on the
  * normalized input — `input_fingerprint` (a pre-0283 row without one is
  * compared column by column). The family of a key is looked up BEFORE any
- * write, so a reused key with a different learner (A05 ownership), a
- * different payload or a different goal binding is refused, never silently
- * answered with the original row and never written as extra rows. A
- * legitimate replay returns the original scoped result (linked rows, or the
- * unlinked row + its task) and, when a historical row is missing its
- * recorded event, repairs it in the same transaction.
+ * write — under a transaction-scoped advisory lock on (tenant, producer
+ * key), so concurrent writers of one key are serialized whatever row shape
+ * they produce — so a reused key with a different learner (A05 ownership),
+ * a different payload or a different goal binding is refused, never
+ * silently answered with the original row and never written as extra rows.
+ * A legitimate replay returns the original scoped result (linked rows, or
+ * the unlinked row + its task) and, when a LIVE historical row is missing
+ * its recorded event, repairs it in the same transaction (a retired row is
+ * left to the reconciliation's `needsDecision` list — same policy). The
+ * replay is compared against the plan the family was RECORDED under — the
+ * IMMUTABLE `input_fingerprint_plan_id` (0292) the fingerprint was computed
+ * with, never the row's `plan_id`, which a human assignment may re-scope —
+ * so a plan archived or replaced between the request and its retry, or a
+ * cross-plan assignment of the row in between, does not turn the retry into
+ * a `no_active_plan` or payload-mismatch refusal.
  */
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   spedGoalObservations,
   spedGoals,
@@ -184,15 +193,22 @@ const sameList = (a: string[], b: string[]) => a.length === b.length && a.every(
 /**
  * Pre-0283 rows carry no fingerprint, but their stored columns ARE the
  * payload of record and can be compared field by field: the value triple
- * and normalized value (`real` columns — compare through `Math.fround`),
- * the observedAt instant, channel/support detail/access barriers, quality,
- * instrument/sourceKind/setting, observer role/id, skill refs (as a set),
- * the evidence artifact (structurally) and the RESOLVED plan id. Goal
- * binding is compared at family level (`legacyGoalBindingMatches`).
+ * and normalized value (`real` columns — compared at float32 on BOTH sides,
+ * see `num`), the observedAt instant, channel/support detail/access
+ * barriers, quality, instrument/sourceKind/setting, observer role/id, skill
+ * refs (as a set), the evidence artifact (structurally) and the RESOLVED
+ * plan id. Goal binding is compared at family level
+ * (`legacyGoalBindingMatches`).
  */
 function storedRowMatchesInput(row: StoredObservation, input: EvidenceInput, resolvedPlanId: string): boolean {
+  // `real` columns: Postgres stores float32 and (>= 12) prints it back as
+  // the SHORTEST decimal that round-trips (`62.1`, `0.3`), which the driver
+  // parses as a double — so `stored` is 62.1, not Math.fround(62.1)
+  // (62.099998...). Rounding only the given side refused every identical
+  // retry of a non-dyadic fraction as a "different payload"; both sides go
+  // through float32 so equality means "the same stored measurement".
   const num = (stored: number | null, given: number | undefined) =>
-    given === undefined ? stored === null : stored !== null && Math.fround(given) === stored;
+    given === undefined ? stored === null : stored !== null && Object.is(Math.fround(given), Math.fround(stored));
   const str = (stored: string | null, given: string | undefined) => (stored ?? null) === (given ?? null);
   return (
     row.planId === resolvedPlanId &&
@@ -245,28 +261,43 @@ export async function ingestEvidenceAtomically(db: Database, input: EvidenceInpu
   return db.transaction(async (tx) => ingestEvidence(tx, input));
 }
 
-async function loadActivePlanGoals(db: IngestionTx, tenantId: string, learnerId: string, planId?: string) {
+/**
+ * The plan an evidence write binds to, with its goals.
+ *
+ * - `planId` (explicit, from the caller) — must belong to the authorized
+ *   learner (A05, below), whatever its lifecycle state.
+ * - `replayPlanId` (C06, verify-round-2 N1 / round-3 Y1) — the plan the
+ *   key's EXISTING family was fingerprinted against (`recordedPlanIdOf`). A
+ *   retry is compared against the plan the original write resolved, not
+ *   against whatever plan is active NOW and not against the row's current
+ *   `plan_id`: after the learner's plan was archived (no active plan) or
+ *   replaced (a different active plan), or after a human re-scoped the row
+ *   onto a goal of the newer plan, an identical retry is still a replay of
+ *   the original row — it must never be refused as `no_active_plan` ("not
+ *   recorded" — it was) or as a payload mismatch (only the resolved plan id
+ *   differed). Bound to the learner like an explicit id; falls back to the
+ *   active plan if the stored id no longer resolves for this learner.
+ * - otherwise the learner's ACTIVE plan (a first write).
+ */
+async function loadActivePlanGoals(db: IngestionTx, tenantId: string, learnerId: string, planId?: string, replayPlanId?: string) {
   // A05 fix: an EXPLICIT planId must be proven to belong to the authorized
   // learner before its goals are loaded. Filtering by id+tenant alone let a
   // staffer authorized on child A pass child B's planId and mix B's
   // plan/version/goals into A's evidence write. We bind the query to the
   // learner AND double-check the returned row's learnerId (tenant-only RLS
   // cannot catch this same-tenant cross-child mix).
-  const [plan] = planId
-    ? await db
-        .select()
-        .from(spedIepPlans)
-        .where(
-          and(
-            eq(spedIepPlans.id, planId),
-            eq(spedIepPlans.tenantId, tenantId),
-            eq(spedIepPlans.learnerId, learnerId),
-          ),
-        )
-    : await db
-        .select()
-        .from(spedIepPlans)
-        .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId), eq(spedIepPlans.lifecycleState, "active")));
+  const byIdForLearner = (id: string) =>
+    db
+      .select()
+      .from(spedIepPlans)
+      .where(and(eq(spedIepPlans.id, id), eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId)));
+  const activeForLearner = () =>
+    db
+      .select()
+      .from(spedIepPlans)
+      .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId), eq(spedIepPlans.lifecycleState, "active")));
+  let [plan] = planId ? await byIdForLearner(planId) : replayPlanId ? await byIdForLearner(replayPlanId) : await activeForLearner();
+  if (!plan && !planId && replayPlanId) [plan] = await activeForLearner();
   if (planId && !plan) {
     // The plan id was supplied but does not resolve for THIS learner. It may
     // not exist, or it belongs to another child — either way, refuse without
@@ -302,6 +333,26 @@ async function loadActivePlanGoals(db: IngestionTx, tenantId: string, learnerId:
 }
 
 type ActivePlan = NonNullable<Awaited<ReturnType<typeof loadActivePlanGoals>>["plan"]>;
+
+/**
+ * The plan a family's replay is pinned to (C06 fix round 4, verify-round-3
+ * Y1). A fingerprinted row is compared against `input_fingerprint_plan_id`
+ * (0292): the plan its fingerprint was computed with, written once and never
+ * rewritten — unlike `plan_id`, which the assign-goal route re-scopes to the
+ * linked goal's plan (an unlinked row recorded under P1 and assigned to a
+ * goal of the learner's newer P2 keeps a P1 fingerprint under a P2 plan_id).
+ * Only a family with no fingerprint plan on record (pre-0283 rows compared
+ * column by column, or fingerprinted rows written before 0292 that the
+ * migration's backfill could not pin) falls back to the current `plan_id`,
+ * which for a legacy row is what the column comparison checks anyway.
+ */
+function recordedPlanIdOf(family: StoredObservation[]): string | undefined {
+  return (
+    family.find((r) => r.inputFingerprint && r.inputFingerprintPlanId)?.inputFingerprintPlanId ??
+    family.find((r) => r.planId)?.planId ??
+    undefined
+  );
+}
 
 /**
  * The FAMILY of a logical key: every non-correction row in the tenant whose
@@ -373,14 +424,22 @@ async function ensureUnlinkedTask(
 }
 
 /**
- * C06 replay repair: a goal-linked row whose recorded event never made it
- * (a pre-C06 split write, or a row a rolled-back reconciliation left
+ * C06 replay repair: a LIVE goal-linked row whose recorded event never made
+ * it (a pre-C06 split write, or a row a rolled-back reconciliation left
  * behind) gets its event NOW, in this transaction, from the STORED row —
  * ids only, never a value the retry might carry. The guarded update means
  * two concurrent replays cannot both enqueue.
+ *
+ * A retired row (excluded, or superseded by a correction) is NOT repaired
+ * here — the same policy as `observation-event-reconciliation.ts`, which
+ * lists such rows under `needsDecision` instead of announcing a retired
+ * observation as freshly `recorded`. The replay still returns the row (it
+ * is the original scoped result); only the late announcement is withheld
+ * until a human decides.
  */
 async function repairRecordedEvent(db: IngestionTx, row: StoredObservation, fallbackPlanId: string, correlationId?: string): Promise<void> {
   if (!row.goalId || row.recordedEventId) return;
+  if (row.excludedAt || row.supersededById) return;
   const repairedEventId = crypto.randomUUID();
   const [repaired] = await db
     .update(spedGoalObservations)
@@ -442,9 +501,12 @@ async function replayFamily(
   }
   if (unverified.length > 0 && !legacyGoalBindingMatches(family, input, resolution)) throw conflict();
   for (const row of unverified) {
+    // The stamp records the plan the fingerprint was computed with beside
+    // it, so a later re-scoping of `plan_id` cannot change what the next
+    // retry is compared against.
     await db
       .update(spedGoalObservations)
-      .set({ inputFingerprint: fingerprint })
+      .set({ inputFingerprint: fingerprint, inputFingerprintPlanId: plan.id })
       .where(and(eq(spedGoalObservations.id, row.id), isNull(spedGoalObservations.inputFingerprint)));
   }
 
@@ -494,14 +556,44 @@ async function replayFamily(
  * Replay identity is the LOGICAL key: the family of (tenant, producer key)
  * is loaded BEFORE any write (`loadFamily`, index-backed via the generated
  * `source_event_root`), so a reused key — whatever goals it resolves to
- * now — is either a verified replay or a refusal, never extra rows. Two
- * concurrent first writes are serialized by the (tenant, source_event_id)
- * unique index: the loser's insert returns nothing and it replays the
- * winner's committed family.
+ * now — is either a verified replay or a refusal, never extra rows.
+ *
+ * Concurrency: writers of one logical key are serialized by a transaction-
+ * scoped advisory lock on (tenant, producer key), taken as the FIRST
+ * statement below and released with the caller's commit/rollback. The
+ * (tenant, source_event_id) unique index alone is not enough: an explicit-
+ * goal or unlinked write stores the row key `k` while a multi-goal write
+ * stores `k:<goal>` per goal, so two concurrent first writes of DIFFERENT
+ * shapes never collide on it and would both commit (three rows for one
+ * source event). With the lock, the second writer's family lookup runs
+ * after the first writer's commit (READ COMMITTED) and is a verified replay
+ * or a 409 — never extra rows. Both entry points pass through here, so the
+ * human route and the internal consumer are serialized against each other
+ * too. The lock is keyed on the same value in every entry point and is the
+ * only lock this function takes, so it cannot deadlock with the consumer's
+ * claim row (the claim is taken before, never after, this lock).
  */
 export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Promise<EvidenceIngestionResult> {
-  const { plan, goals, activePlansByGoal } = await loadActivePlanGoals(db, input.tenantId, input.learnerId, input.planId);
+  await db.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${input.tenantId}:${input.sourceEventId}`}, 0))`);
+
+  // The family is consulted FIRST (under the lock): a reused key owned by
+  // another learner is refused before any plan is resolved (A05), and an
+  // owned family pins the plan the retry is compared against — the plan the
+  // original write fingerprinted (`input_fingerprint_plan_id`), not the one
+  // active now and not the row's current `plan_id` (see `recordedPlanIdOf`
+  // and `loadActivePlanGoals`).
+  const family = await loadFamily(db, input.tenantId, input.sourceEventId);
+  if (family.some((r) => r.learnerId !== input.learnerId)) {
+    throw new EvidenceOwnershipError("source_event_owner_mismatch", "sourceEventId is already in use for a different learner");
+  }
+  const replayPlanId = recordedPlanIdOf(family);
+
+  const { plan, goals, activePlansByGoal } = await loadActivePlanGoals(db, input.tenantId, input.learnerId, input.planId, replayPlanId);
   if (!plan) {
+    // Reachable for a FIRST write (empty family) — nothing is recorded — or,
+    // degenerately, for an owned family none of whose rows carries a plan id
+    // while the learner has no active plan: the retry cannot be compared
+    // against a plan, and nothing is written either way.
     return { linked: false, reason: "no_active_plan", taskId: null, observationId: null };
   }
   const fingerprint = evidenceInputFingerprint(input, plan.id);
@@ -514,13 +606,15 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
   };
   const resolution = resolveGoalLinks(evidence, goals, activePlansByGoal);
 
-  const family = await loadFamily(db, input.tenantId, input.sourceEventId);
   if (family.length > 0) return replayFamily(db, input, plan, resolution, fingerprint, family);
 
   const replayAfterConflict = async (): Promise<EvidenceIngestionResult> => {
-    // The (tenant, source_event_id) index refused our first row: a
-    // concurrent request committed this key between our family lookup and
-    // our insert. Replay its committed family under the same rules.
+    // Defensive: with the advisory lock above, another writer of THIS key
+    // cannot commit between our family lookup and our insert, so the
+    // (tenant, source_event_id) index can only refuse our first row for a
+    // row written outside the lock (a fixture, a migration, a row whose
+    // producer key merely ends in `:<our goal id>`). Replay whatever is
+    // committed under the same rules, or fail loudly — never write beside it.
     const committed = await loadFamily(db, input.tenantId, input.sourceEventId);
     if (committed.length === 0) {
       throw new Error(`sourceEventId ${input.sourceEventId} conflicted with a row outside its family; retry the request`);
@@ -558,8 +652,11 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
         evidenceArtifact: input.evidenceArtifact,
         sourceEventId: input.sourceEventId,
         // No recorded_event_id: an unlinked row has no goal to announce. The
-        // `assign-goal` route enqueues the event when a human links it.
+        // `assign-goal` route enqueues the event when a human links it (and
+        // may re-scope `plan_id` to the goal's plan — the fingerprint stays
+        // pinned to the plan it was computed with).
         inputFingerprint: fingerprint,
+        inputFingerprintPlanId: plan.id,
         createdBy: input.actorId,
         source: input.recordSource,
       })
@@ -615,6 +712,7 @@ export async function ingestEvidence(db: IngestionTx, input: EvidenceInput): Pro
         sourceEventId: perGoalSourceEventId,
         recordedEventId,
         inputFingerprint: fingerprint,
+        inputFingerprintPlanId: plan.id,
         createdBy: input.actorId,
         source: input.recordSource,
       })

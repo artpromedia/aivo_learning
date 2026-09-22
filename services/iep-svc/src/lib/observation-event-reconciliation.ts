@@ -43,7 +43,16 @@
  *   - Auditable: dry runs write nothing; an apply run stamps every enqueued
  *     envelope with `reconciliation: { runId }`, uses `reconcile:<runId>`
  *     as the correlation id, and appends one hash-chained `audit_events`
- *     row per tenant touched listing the observation ids.
+ *     row per repair IN THE SAME TRANSACTION as that repair (the guarded
+ *     pointer update, the enqueue when one is needed, and the audit row
+ *     commit together). A committed repair is therefore always on the
+ *     audit trail — a `bind_existing_event` repair, whose only change is
+ *     the pointer, is traceable to its run through that row — and an
+ *     audit-row failure rolls the repair back so it stays a candidate. A
+ *     mid-run failure surfaces as `ReconciliationApplyError`, which carries
+ *     the run id, the failed candidate and the committed (audited) subset,
+ *     so a partial run is fully correlatable; the untouched candidates
+ *     remain candidates for the next run.
  */
 import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { appendAudit, auditEvents, spedGoalObservations, spedOutbox, type Database } from "@aivo/db";
@@ -111,9 +120,54 @@ export interface ReconciliationApplyResult {
   bound: { observationId: string; eventId: string }[];
   /** Candidates whose guarded update matched nothing (repaired concurrently between plan and apply). */
   alreadyRepaired: string[];
-  /** One audit row per tenant touched; a failure here is reported, never hidden. */
+  /**
+   * One hash-chained `audit_events` row per committed repair, written in
+   * the repair's own transaction (so `auditRowIds.length` always equals
+   * `enqueued.length + bound.length`).
+   */
   auditRowIds: string[];
-  auditError: string | null;
+  /**
+   * Always `null`: the audit row commits with its repair or the repair rolls
+   * back, so there is no "repaired but unaudited" state to report. Kept so
+   * the report shape (and its readers) stay stable.
+   */
+  auditError: null;
+}
+
+/**
+ * Thrown by `applyObservationEventReconciliation` when a candidate's
+ * transaction fails. Everything in `partial` is committed AND audited (each
+ * repair carries its audit row); `failed` is the candidate whose transaction
+ * rolled back (untouched, still a candidate); the candidates after it were
+ * not attempted. `message` names the run id, the failed candidate and the
+ * committed count and ends with the underlying error's message.
+ */
+export class ReconciliationApplyError extends Error {
+  override readonly name = "ReconciliationApplyError";
+  readonly runId: string;
+  readonly partial: ReconciliationApplyResult;
+  readonly failed: { observationId: string; tenantId: string; action: ReconciliationAction; eventId: string };
+  readonly notAttempted: string[];
+  override readonly cause: unknown;
+
+  constructor(args: {
+    runId: string;
+    partial: ReconciliationApplyResult;
+    failed: { observationId: string; tenantId: string; action: ReconciliationAction; eventId: string };
+    notAttempted: string[];
+    cause: unknown;
+  }) {
+    const committed = args.partial.enqueued.length + args.partial.bound.length;
+    const causeMessage = args.cause instanceof Error ? args.cause.message : String(args.cause);
+    super(
+      `reconciliation run ${args.runId} failed on candidate ${args.failed.observationId} (${args.failed.action}) after ${committed} committed and audited repair(s), ${args.notAttempted.length} not attempted: ${causeMessage}`,
+    );
+    this.runId = args.runId;
+    this.partial = args.partial;
+    this.failed = args.failed;
+    this.notAttempted = args.notAttempted;
+    this.cause = args.cause;
+  }
 }
 
 export interface ReconciliationReport extends ReconciliationPlan {
@@ -295,10 +349,14 @@ export async function planObservationEventReconciliation(
 
 /**
  * Apply a plan. Each candidate is its own short transaction: the guarded
- * pointer update and (for a missing event) the outbox enqueue commit
- * together, mirroring the live path. A candidate whose guard no longer
- * matches (a live replay repaired it meanwhile) is reported, not retried.
- * `needsDecision` rows are never touched.
+ * pointer update, (for a missing event) the outbox enqueue AND the
+ * hash-chained audit row commit together, mirroring the live path. A
+ * candidate whose guard no longer matches (a live replay repaired it
+ * meanwhile) is reported, not retried, and gets no audit row (nothing was
+ * changed). `needsDecision` rows are never touched. A failure on any
+ * candidate stops the run and is rethrown as `ReconciliationApplyError`
+ * carrying the committed subset — every committed repair already has its
+ * audit row, the failed candidate is untouched.
  */
 export async function applyObservationEventReconciliation(
   db: Database,
@@ -313,92 +371,95 @@ export async function applyObservationEventReconciliation(
   };
   const correlationId = `reconcile:${plan.runId}`;
 
-  for (const c of plan.candidates) {
+  for (let i = 0; i < plan.candidates.length; i++) {
+    const c = plan.candidates[i]!;
     const eventId = c.action === "bind_existing_event" ? c.existingEventId! : crypto.randomUUID();
-    const outcome = await db.transaction(async (tx) => {
-      const [updated] = await tx
-        .update(spedGoalObservations)
-        .set({ recordedEventId: eventId })
-        .where(and(eq(spedGoalObservations.id, c.observationId), isNull(spedGoalObservations.recordedEventId)))
-        .returning({ id: spedGoalObservations.id });
-      if (!updated) return "already_repaired" as const;
-      if (c.action === "enqueue_missing_event") {
-        await enqueueOutboxEvent(tx, {
-          id: eventId,
-          eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
-          tenantId: c.tenantId,
-          learnerId: c.learnerId,
-          correlationId,
-          // Ids only — exactly the live payload plus the reconciliation
-          // marker. No value/score is read from the row or invented.
-          payload: {
-            observationId: c.observationId,
-            goalId: c.goalId,
-            planId: c.planId,
-            sourceEventId: c.sourceEventId,
-            reconciliation: { runId: plan.runId, reason: "historical_gap" },
-          },
-        });
-        return "enqueued" as const;
-      }
-      return "bound" as const;
-    });
-    if (outcome === "already_repaired") result.alreadyRepaired.push(c.observationId);
-    else if (outcome === "enqueued") result.enqueued.push({ observationId: c.observationId, eventId });
-    else result.bound.push({ observationId: c.observationId, eventId });
-  }
-
-  // One hash-chained audit row per tenant touched. A failure here is
-  // surfaced on the report (and fails the CLI) — the repairs above are
-  // already committed and must not be hidden by a missing audit row.
-  const touchedByTenant = new Map<string, { enqueued: string[]; bound: string[] }>();
-  for (const c of plan.candidates) {
-    const hit = result.enqueued.find((e) => e.observationId === c.observationId)
-      ? "enqueued"
-      : result.bound.find((b) => b.observationId === c.observationId)
-        ? "bound"
-        : null;
-    if (!hit) continue;
-    const bucket = touchedByTenant.get(c.tenantId) ?? { enqueued: [], bound: [] };
-    bucket[hit].push(c.observationId);
-    touchedByTenant.set(c.tenantId, bucket);
-  }
-  for (const [tenantId, bucket] of touchedByTenant) {
+    let outcome: { kind: "already_repaired" } | { kind: "enqueued" | "bound"; auditRowId: string };
     try {
-      const row = await appendAudit(db, "audit_events", auditEvents, {
-        tenantId,
-        userId: null,
-        onBehalfOfId: null,
-        eventType: "IEP_OBSERVATION_EVENT_RECONCILED",
-        resourceType: "sped_goal_observation",
-        resourceId: null,
-        details: {
-          runId: plan.runId,
-          correlationId,
-          enqueuedObservationIds: bucket.enqueued,
-          boundObservationIds: bucket.bound,
-          actor: "scripts/reconcile-observation-events.ts",
-        },
-        ipAddress: null,
-        userAgent: null,
+      outcome = await db.transaction(async (tx) => {
+        const [updated] = await tx
+          .update(spedGoalObservations)
+          .set({ recordedEventId: eventId })
+          .where(and(eq(spedGoalObservations.id, c.observationId), isNull(spedGoalObservations.recordedEventId)))
+          .returning({ id: spedGoalObservations.id });
+        if (!updated) return { kind: "already_repaired" as const };
+        if (c.action === "enqueue_missing_event") {
+          await enqueueOutboxEvent(tx, {
+            id: eventId,
+            eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
+            tenantId: c.tenantId,
+            learnerId: c.learnerId,
+            correlationId,
+            // Ids only — exactly the live payload plus the reconciliation
+            // marker. No value/score is read from the row or invented.
+            payload: {
+              observationId: c.observationId,
+              goalId: c.goalId,
+              planId: c.planId,
+              sourceEventId: c.sourceEventId,
+              reconciliation: { runId: plan.runId, reason: "historical_gap" },
+            },
+          });
+        }
+        // The audit row is part of THIS transaction (`appendAudit` opens a
+        // savepoint on the handle it is given and takes its chain lock for
+        // the rest of the transaction): the repair cannot commit without
+        // it, and it cannot outlive a rolled-back repair. Ids only.
+        const audit = await appendAudit(tx, "audit_events", auditEvents, {
+          tenantId: c.tenantId,
+          userId: null,
+          onBehalfOfId: null,
+          eventType: "IEP_OBSERVATION_EVENT_RECONCILED",
+          resourceType: "sped_goal_observation",
+          resourceId: c.observationId,
+          details: {
+            runId: plan.runId,
+            correlationId,
+            action: c.action,
+            observationId: c.observationId,
+            eventId,
+            enqueuedObservationIds: c.action === "enqueue_missing_event" ? [c.observationId] : [],
+            boundObservationIds: c.action === "bind_existing_event" ? [c.observationId] : [],
+            actor: "scripts/reconcile-observation-events.ts",
+          },
+          ipAddress: null,
+          userAgent: null,
+        });
+        return { kind: c.action === "enqueue_missing_event" ? ("enqueued" as const) : ("bound" as const), auditRowId: (audit as { id?: string }).id ?? "" };
       });
-      result.auditRowIds.push((row as { id?: string }).id ?? "");
-    } catch (err) {
-      result.auditError = `${result.auditError ? `${result.auditError}; ` : ""}tenant ${tenantId}: ${
-        err instanceof Error ? err.message : String(err)
-      }`;
+    } catch (cause) {
+      throw new ReconciliationApplyError({
+        runId: plan.runId,
+        partial: result,
+        failed: { observationId: c.observationId, tenantId: c.tenantId, action: c.action, eventId },
+        notAttempted: plan.candidates.slice(i + 1).map((n) => n.observationId),
+        cause,
+      });
     }
+    if (outcome.kind === "already_repaired") {
+      result.alreadyRepaired.push(c.observationId);
+      continue;
+    }
+    result.auditRowIds.push(outcome.auditRowId);
+    if (outcome.kind === "enqueued") result.enqueued.push({ observationId: c.observationId, eventId });
+    else result.bound.push({ observationId: c.observationId, eventId });
   }
   return result;
 }
 
-/** Plan, and — unless `dryRun` — apply. The report is the CLI's JSON output. */
+/**
+ * Plan, and — unless `dryRun` — apply. The report is the CLI's JSON output.
+ * `beforeApply` runs between the plan and the first write (the CLI uses it
+ * to print the run id before anything is committed). A failed apply rejects
+ * with `ReconciliationApplyError` (see there for the committed subset).
+ */
 export async function reconcileObservationEvents(
   db: Database,
-  opts: ReconciliationOptions & { dryRun: boolean },
+  opts: ReconciliationOptions & { dryRun: boolean; beforeApply?: (plan: ReconciliationPlan) => void | Promise<void> },
 ): Promise<ReconciliationReport> {
   const plan = await planObservationEventReconciliation(db, opts);
   if (opts.dryRun) return { ...plan, mode: "dry_run", applied: null };
+  await opts.beforeApply?.(plan);
   const applied = await applyObservationEventReconciliation(db, plan);
   return { ...plan, mode: "apply", applied };
 }

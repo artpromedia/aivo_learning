@@ -64,7 +64,7 @@ def test_track_b_rows_take_the_unchanged_pipeline(monkeypatch, tmp_path):
     client = FakeClient()
     assert run_campaign(_doc("track-b-pretrain"), client, tmp_path, tmp_path) == "completed"
     assert seen["campaign"]["job_kind"] == "track-b-pretrain"
-    # a row without a job kind (pre-0290) is the Track-B pipeline too
+    # a row without a job kind (pre-0295) is the Track-B pipeline too
     doc = _doc("track-b-pretrain")
     del doc["job_kind"]
     assert run_campaign(doc, client, tmp_path, tmp_path) == "completed"

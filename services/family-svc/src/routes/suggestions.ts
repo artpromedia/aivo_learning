@@ -1,10 +1,15 @@
 import { FastifyInstance } from "fastify";
-import { and, eq } from "drizzle-orm";
-import { brainRecommendations, learnerCaregivers } from "@aivo/db";
+import { brainRecommendations } from "@aivo/db";
 import type { ContributorRole, RecommendationSuggestedPayload } from "@aivo/events";
 import { EVENTS } from "@aivo/events";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import {
+  authorizeLearnerRead,
+  sendLearnerReadDenied,
+  SUGGESTION_CONTRIBUTE,
+  type LearnerReadDecision,
+} from "../lib/learner-read-access.js";
 import { getRealtimeBus } from "../realtime/bus.js";
 
 /**
@@ -45,26 +50,22 @@ export function contributorRoleFromClaims(role: string | undefined): Contributor
   }
 }
 
+/**
+ * Contributor authority, decided canonically under the EXPLICIT
+ * SUGGESTION_CONTRIBUTE policy (audit A01 / C01 fix round 4, F5): the
+ * parent-owner / co-parent, PLATFORM_ADMIN, a tombstone-surviving teacher
+ * relationship, an active district caseload, or a caregiver / therapist grant
+ * carrying the progress key. Previously an ACCEPTED legacy learner_caregivers
+ * row alone: a caregiver whose canonical grant the parent REVOKED kept
+ * proposing, and a canonical-grant-only caregiver could not propose at all.
+ * A lookup failure denies (`authorization_unavailable`), never allows.
+ */
 async function verifyContributorAccess(
   db: ReturnType<typeof import("@aivo/db").createDb>,
-  tenantId: string,
-  userId: string,
+  claims: Pick<AuthUser, "tenantId" | "sub" | "role" | "learnerId">,
   learnerId: string,
-  role?: string,
-): Promise<boolean> {
-  if (role === "PLATFORM_ADMIN") return true;
-  if (await verifyParentOwnership(db, tenantId, userId, learnerId)) return true;
-  const accepted = await db
-    .select()
-    .from(learnerCaregivers)
-    .where(
-      and(
-        eq(learnerCaregivers.learnerId, learnerId),
-        eq(learnerCaregivers.caregiverUserId, userId),
-        eq(learnerCaregivers.status, "ACCEPTED"),
-      ),
-    );
-  return accepted.length > 0;
+): Promise<LearnerReadDecision> {
+  return authorizeLearnerRead(db, claims, learnerId, SUGGESTION_CONTRIBUTE);
 }
 
 export async function registerSuggestionRoutes(app: FastifyInstance) {
@@ -86,10 +87,11 @@ export async function registerSuggestionRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "learnerId, title and rationale are required" });
     }
 
-    const hasAccess = await verifyContributorAccess(db, claims.tenantId, claims.sub, body.learnerId, claims.role);
-    if (!hasAccess) {
-      // Non-roster teacher / non-accepted caregiver cannot suggest.
-      return reply.status(403).send({ error: "Access denied" });
+    const access = await verifyContributorAccess(db, claims, body.learnerId);
+    if (!access.allow) {
+      // An ended / empty / unrelated relationship cannot suggest: the ONE
+      // uniform denial body (reason code, nothing about the learner).
+      return sendLearnerReadDenied(reply, access);
     }
 
     const recType = mapSuggestionType(body.suggestionType);

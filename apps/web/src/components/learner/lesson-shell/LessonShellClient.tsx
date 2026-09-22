@@ -37,6 +37,8 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { AgentSayBubble, AgentStatusLine } from "./AgentStatusLine";
 import { BreakOfferDialog } from "./BreakOfferDialog";
+import { AttemptSyncDiagnostic, AttemptSyncStatus } from "./AttemptSyncStatus";
+import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
 import { EndEarlyDialog } from "./EndEarlyDialog";
@@ -141,9 +143,24 @@ export interface LessonShellClientProps {
   whyLessonPanel?: boolean;
   /** Syllabus-sync WS11: launch this parent-approved holiday-plan item. */
   holidayPlanItemId?: string;
+  /**
+   * D01 §1: mount the infrastructure diagnostic (session / attempt /
+   * receipt / outbox identifiers). The SERVER page decides this from the
+   * viewer's role (`canSeeInfrastructureDiagnostics`: SUPPORT /
+   * PLATFORM_ADMIN only); a learner or family session never gets it.
+   */
+  infrastructureDiagnostics?: boolean;
 }
 
-export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false, whyLessonPanel = false, holidayPlanItemId }: LessonShellClientProps) {
+export function LessonShellClient({
+  learnerId,
+  tutorSlug,
+  mode = "lesson",
+  realSpeechCapture = false,
+  whyLessonPanel = false,
+  holidayPlanItemId,
+  infrastructureDiagnostics = false,
+}: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const router = useRouter();
   const speech = useSpeech();
@@ -192,6 +209,13 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // EMPTY durable outbox; queued work while online renders the honest
   // "Saved · syncing" treatment (SessionChip's amber "saving" triplet with
   // its own label) and never blocks the learner or fakes "synced".
+  // D01 §1 (fix 6, verify-5 F2): an answer attempt the server has not
+  // confirmed yet — awaiting the network, a retryable loss, or its resend on
+  // the wire — is unsynced work too, so the chip reads "Saved · syncing"
+  // beside the attempt card rather than a plain "✓ Saved" (the durable
+  // event log IS saved; the attempt is not synced). A refusal is not
+  // "syncing": the card's own alert carries it.
+  const attemptUnsynced = isAttemptUnsynced(view.attemptSync);
   const sessionState: SessionChipState = !view.online
     ? "offline"
     : view.status === "saving"
@@ -200,7 +224,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         ? "complete"
         : resumedFlash
           ? "resumed"
-          : view.syncState === "syncing"
+          : view.syncState === "syncing" || attemptUnsynced
             ? "saving"
             : "saved";
   const sessionChipLabel =
@@ -651,6 +675,31 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const isSpeakStep = step.kind === "speak";
   // Stage steps carry their own prompt card, coach and feedback treatment.
   const isStageStep = step.kind === "manipulate";
+  // C03: the scene renderers (Stage / band interfaces / code grid / rhythm
+  // pads) own the "sent, no verdict landed" state — awaiting verification
+  // with a resend of the same snapshot. The shell's answer-failure line
+  // stays off for them so a learner never reads two verdicts for one tap.
+  // D01 §1: the Stage owns only the OFFLINE awaiting state ("offline"); an
+  // online loss on a Stage step is the sync card's alert + "Try again" like
+  // every other step, and the Stage renders the verdict that resend lands
+  // (`hostVerdict`). Band / code / rhythm renderers keep their own resend.
+  const sceneOwnsAnswerFailure: SceneFailureOwnership =
+    isStageStep && !!step.scene
+      ? step.scene.bandActivity
+        ? true
+        : "offline"
+      : (step.kind === "order" || step.kind === "pads") &&
+          !!step.scene &&
+          (step.scene.primitive === "code" || step.scene.answer.kind === "echo");
+  // D01 §1: a DEFINITIVE refusal always renders on the sync card (with the
+  // shell's exit), so a self-retrying scene renderer must not keep offering
+  // its own "Send it again" into the same refusal beside it.
+  const attemptUnavailable =
+    view.attemptSync?.phase === "failed" && !view.attemptSync.retryable && !isAttemptKeyRefusal(view.attemptSync.code);
+  // D01 §1 (fix 4): the hook has a send of this step's attempt on the wire
+  // (its own reconnect resend of the work a self-retrying renderer holds
+  // as unverified) — the renderer locks its own send until it lands.
+  const attemptPending = view.attemptSync?.phase === "pending";
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
     startSweep(promptText.split(/\s+/).filter(Boolean).length);
@@ -786,17 +835,58 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           soundCue={sound.cue}
           speak={(text, opts) => view.readAloud(text, opts)}
           onLearnerEvent={view.stageEvent}
+          onStuck={view.stuck}
           explainerSlot={explainerSlot}
           responseMethod={view.responseMethod}
+          online={view.online}
+          hostVerdict={view.lastAnswer}
+          onDiscardUnverified={view.discardAttempt}
+          hostUnavailable={attemptUnavailable}
+          hostPending={attemptPending}
         />
       </div>
 
+      {/* D01 §1 / C04: the attempt's sync state — saved / awaiting check /
+          retryable failure / verified / unavailable — each from the server's
+          receipt and verdict fields alone, on EVERY step kind (parity with
+          the native stage). The scene renderers (C03) keep the offline
+          awaiting state for their scenes; a definitive refusal always lands
+          here with the shell's save-and-leave path as the only exit. */}
+      <AttemptSyncStatus
+        className="mt-4"
+        state={view.attemptSync}
+        tutorName={tutor.name}
+        online={view.online}
+        sceneOwnsFailure={sceneOwnsAnswerFailure}
+        reducedMotion={reducedMotion}
+        onRetry={() => void view.retryAnswer()}
+        onLeave={() => void handleExit()}
+      />
+
       {/* The hook reports a CODE, never a string: transport prose is not
-          kid-facing copy and an English literal is not translatable. */}
-      {view.errorCode && (
-        <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
-          {t(`session.error.${view.errorCode}`)}
-        </p>
+          kid-facing copy and an English literal is not translatable. The
+          answer code is rendered by the sync card above whenever the hook
+          reports the attempt's state; this line remains for a lost SAVE and
+          for an answer failure the sync state does not describe. Fix 5: the
+          card owns the answer whenever the hook describes the attempt AT ALL
+          (`pending` renders nothing on purpose — a resend on the wire is
+          never a second `role="alert"`, and never "Try again" with no button). */}
+      {view.errorCode &&
+        !(view.errorCode === "answer" && sceneOwnsAnswerFailure) &&
+        !(view.errorCode === "answer" && view.attemptSync != null) && (
+          <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
+            {t(`session.error.${view.errorCode}`)}
+          </p>
+        )}
+
+      {/* Operator-only (SUPPORT / PLATFORM_ADMIN, decided server-side):
+          identifiers for support, never rendered for a learner or family. */}
+      {infrastructureDiagnostics && (
+        <AttemptSyncDiagnostic
+          state={view.attemptSync}
+          sessionId={view.sessionId}
+          outboxPending={view.pendingSyncCount ?? 0}
+        />
       )}
 
       {(view.phase !== "idle" || view.feedback) && !isStageStep && (
@@ -1000,7 +1090,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         onOpenChange={setSupportOpen}
         wide={wideSupport}
         revealedHints={view.revealedHints}
-        hintsTotal={step.hints.length}
+        hintsTotal={step.hintCount ?? 0}
         onReadAloud={() => readAloudWithSweep(readText)}
         onAnotherWay={() => void view.anotherWay()}
         onHint={() => void view.stuck()}

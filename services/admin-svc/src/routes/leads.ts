@@ -329,8 +329,10 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     return { leads: rows, total: Number(totalRow.count), page, pageSize };
   });
 
-  // Sprint 11 — audited CSV export with the same status/search filters as
-  // the list endpoint. Streams up to 10k rows newest-first.
+  // Sprint 11 — audited CSV export with the same filters as the list endpoint
+  // (status/search, and C12's type/owner/handoff/reference — the audit row
+  // names every one of them, so a filtered export is never audited as an
+  // export of the whole queue). Streams up to 10k rows newest-first.
   app.get("/api/admin-svc/leads/export.csv", async (request, reply) => {
     const me = await requireLeadAccess(request, reply);
     if (!me) return;
@@ -349,7 +351,16 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
       resourceType: "leads",
       resourceId: null,
       tenantId: null,
-      details: { filters: { status: status ?? null, search: search ?? null } },
+      details: {
+        filters: {
+          status: status ?? null,
+          search: search ?? null,
+          type: q.type ?? null,
+          owner: q.owner ?? null,
+          handoff: q.handoff ?? null,
+          reference: q.reference ?? null,
+        },
+      },
       ipAddress: (request.headers["x-forwarded-for"] as string) || request.ip || null,
       userAgent: (request.headers["user-agent"] as string) || null,
     });

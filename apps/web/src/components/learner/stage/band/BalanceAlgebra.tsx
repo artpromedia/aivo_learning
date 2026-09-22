@@ -43,6 +43,14 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
 
   const [removed, setRemoved] = React.useState(0);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  // D01 §1: a verdict the HOST landed for the response this interface sent
+  // and never saw verified (the reconnect resend of the same attempt key)
+  // is shown here exactly as this interface's own landing would show it.
+  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  React.useEffect(() => {
+    if (ladder.hostLanding) setStatus(ladder.hostLanding.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLandingSeq]);
 
   const left = startLeft - removed;
   const right = startRight - removed;
@@ -65,17 +73,22 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
 
   const confirm = () => {
     if (locked || !xAlone) return;
+    const before = status;
     setStatus(t("checking"));
     void ladder.landed({ values: { x: right } }).then((landing) => {
-      if (landing === "right") setStatus(scene.win ?? scene.prompt);
-      else if (landing === "unverified") setStatus(t("unverified"));
+      if (landing === "dropped") {
+        setStatus(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
+      if (landing === "right") setStatus(ladder.serverFeedback() ?? scene.prompt);
+      else if (landing === "unverified") setStatus(ladder.unverifiedMessage);
       else setStatus(scene.oops ?? t("notYet"));
     });
   };
 
   const nudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   const pan = (units: number, hasX: boolean, side: "left" | "right") => (

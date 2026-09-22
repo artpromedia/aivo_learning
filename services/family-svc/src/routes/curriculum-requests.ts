@@ -24,6 +24,8 @@ import {
   users,
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import { resolveTeacherLink } from "../lib/policy.js";
+import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { SeatLimitError, withSeatReservation } from "../lib/collaboration-seats.js";
@@ -125,6 +127,19 @@ async function notifyParentOfRequest(
 export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
+  /**
+   * Is the caller's teacher relationship to the learner LIVE by the canonical
+   * decision (audit A01 / C01 fix round 3, F5)? `resolveTeacherLink` loads the
+   * canonical grant rows first — a REVOKED / EXPIRED / SUSPENDED (or
+   * time-expired) row tombstones the relationship — and only then honours an
+   * ACCEPTED legacy learner_teachers row. Throws on a lookup failure so the
+   * callers fail closed.
+   */
+  const liveTeacherRelationship = async (
+    claims: { sub: string; tenantId: string },
+    learnerId: string,
+  ): Promise<boolean> => (await resolveTeacherLink(db, claims, learnerId)).allow;
+
   /** Parent creates (or idempotently reuses) a curriculum request. */
   app.post("/api/learners/:learnerId/curriculum-requests", { schema: createCurriculumRequestSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
@@ -196,8 +211,18 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
     };
 
     if (teacherUserId) {
-      // Existing-teacher path: relationship must be ACCEPTED — a revoked or
-      // pending teacher never receives curriculum requests.
+      // Existing-teacher path: the relationship must be LIVE by the canonical
+      // teacher decision (C01 fix round 4, F5) — a revoked / expired /
+      // suspended canonical teacher grant tombstones a stale ACCEPTED
+      // learner_teachers row, and a pending or revoked legacy link never
+      // receives curriculum requests. The legacy row (when it exists) is kept
+      // as the request's `inviteId` attribution only.
+      let live: Awaited<ReturnType<typeof resolveTeacherLink>>;
+      try {
+        live = await resolveTeacherLink(db, { sub: teacherUserId, tenantId: String(learner.tenantId) }, learnerId);
+      } catch {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+      }
       const [rel] = await db
         .select({ id: learnerTeachers.id, status: learnerTeachers.status })
         .from(learnerTeachers)
@@ -207,12 +232,12 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
             eq(learnerTeachers.teacherUserId, teacherUserId),
           ),
         );
-      if (!rel || rel.status !== "ACCEPTED") {
+      if (!live.allow) {
         return reply
           .code(409)
-          .send({ error: "That teacher is not an accepted member of this learner's team" });
+          .send({ error: "That teacher is not an accepted member of this learner's team", code: live.reason });
       }
-      inviteId = rel.id;
+      inviteId = rel && rel.status === "ACCEPTED" ? rel.id : null;
       emailDelivery = { status: "sent" };
     } else if (teacherEmail) {
       // Invite path on the canonical rails: seat-checked, curriculum-only
@@ -388,7 +413,9 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
               eq(learnerTeachers.status, "ACCEPTED"),
             ),
           );
-        if (rel) {
+        // The legacy row is the invite record; the RELATIONSHIP is decided
+        // canonically (a tombstoned grant never links a request).
+        if (rel && (await liveTeacherRelationship(claims, row.learnerId))) {
           await db
             .update(curriculumRequests)
             .set({ teacherUserId: claims.sub, teacherEmail: null, inviteId: rel.id, updatedAt: new Date() })
@@ -406,19 +433,18 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
 
     const out = [];
     for (const row of rows) {
-      // The relationship must STILL be accepted — suspension/revocation
-      // hides the inbox entry immediately.
-      const [rel] = await db
-        .select({ status: learnerTeachers.status })
-        .from(learnerTeachers)
-        .where(
-          and(
-            eq(learnerTeachers.learnerId, row.learnerId),
-            eq(learnerTeachers.teacherUserId, claims.sub),
-            eq(learnerTeachers.status, "ACCEPTED"),
-          ),
-        );
-      if (!rel) continue;
+      // The relationship must STILL be live — suspension / revocation /
+      // expiry (canonical grant OR legacy row) hides the inbox entry
+      // immediately. Audit A01 (C01 fix round 3, F5): the canonical,
+      // tombstone-aware teacher decision, not "an ACCEPTED row exists"; a
+      // lookup failure is a closed inbox.
+      let live: boolean;
+      try {
+        live = await liveTeacherRelationship(claims, row.learnerId);
+      } catch {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+      }
+      if (!live) continue;
       const [learner] = await db
         .select({ name: learners.name, gradeLevel: learners.gradeLevel })
         .from(learners)
@@ -450,17 +476,16 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
     if (row.teacherUserId !== claims.sub || claims.role !== "TEACHER") {
       return reply.code(403).send({ error: "Not authorized for this request" });
     }
-    const [rel] = await db
-      .select({ id: learnerTeachers.id })
-      .from(learnerTeachers)
-      .where(
-        and(
-          eq(learnerTeachers.learnerId, row.learnerId),
-          eq(learnerTeachers.teacherUserId, claims.sub),
-          eq(learnerTeachers.status, "ACCEPTED"),
-        ),
-      );
-    if (!rel) return reply.code(403).send({ error: "Relationship is not active" });
+    // The relationship must be LIVE by the canonical decision (C01 fix round
+    // 3, F5/F8): a revoked / expired / suspended teacher cannot act on a
+    // request for a learner they can no longer read.
+    let relationship: Awaited<ReturnType<typeof resolveTeacherLink>>;
+    try {
+      relationship = await resolveTeacherLink(db, { sub: claims.sub, tenantId: claims.tenantId }, row.learnerId);
+    } catch {
+      return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+    }
+    if (!relationship.allow) return sendLearnerReadDenied(reply, relationship);
 
     const status = await effectiveStatus(db, row, claims.sub);
     const transitions: Record<string, { from: string[]; to: string; event: "CURRICULUM_REQUEST_ACCEPTED" | "CURRICULUM_REQUEST_DECLINED" }> = {

@@ -59,13 +59,28 @@ import {
 } from "@aivo/stage-engine";
 import { useReducedMotion } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import type { StageSoundControls } from "@/lib/lesson-shell/useStageSound";
 import { FOCUS_RING } from "../lesson-shell/identity";
 import { InkLayer } from "./InkLayer";
 import { StageWorlds } from "./worlds";
 
-/** What the Stage needs back from a submission: the server's verdict, or null when none landed. */
-export type SceneSubmitResult = Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null;
+/**
+ * What the Stage needs back from a submission: the server's verdict; null
+ * when the snapshot was sent and no verdict landed (awaiting verification);
+ * the not-sent sentinel when the host refused to send (a no-op: the board
+ * goes back to `working`, no offline copy).
+ */
+export type SceneSubmitResult =
+  | (Pick<AnswerResponse, "result" | "reveal" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>)
+  | AnswerNotSent
+  | null;
+
+/** One support rung the SERVER served for the current step. */
+export interface StuckSupport {
+  kind: string;
+  text: string;
+}
 
 export interface StageSceneProps {
   step: ClientStep;
@@ -92,18 +107,75 @@ export interface StageSceneProps {
   /** LearnerEvent stream (Session 4): persisted per session by the caller. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /**
+   * "I'm stuck" (C03): the SERVER's next support rung for this step
+   * (`hint_requested` → nextStuckSupport on the STORED step). It records the
+   * hint level the credit rule runs on and returns the stored scene's nudge
+   * / another way; the wire scene carries no such copy. Every help rung the
+   * Stage opens — including the auto-nudge after the first rejected drop —
+   * goes through it first.
+   */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+  /**
    * Render profile `reducedChoices` flag (design §5): choice answers render
    * only the scene's `answer.reduced` option-index subset when on.
    */
   reducedChoices?: boolean;
+  /**
+   * D01 §1: the host's connectivity. `false` → a lost response is the
+   * OFFLINE awaiting state this Stage owns (polite status, "back online",
+   * its own "Send it again"). `true` → a lost response is an ONLINE loss:
+   * the host's sync card carries the alert + "Try again", so this overlay
+   * is a short polite status with only "Change my answer". Absent (older
+   * hosts / tests) → the offline treatment as before.
+   */
+  online?: boolean;
+  /**
+   * D01 §1: the verdict the HOST landed for this step's last attempt (a
+   * "Try again" on the sync card, or the reconnect resend): applied to the
+   * board exactly like a verdict from this Stage's own submission, but only
+   * while the Stage is holding an unverified snapshot — a verdict the Stage
+   * already rendered from its own promise is never applied twice.
+   *
+   * Fix 8: `restored: true` marks the verdict of an attempt the host rebuilt
+   * from the device record after a tab restore and resent itself. No Stage
+   * instance holds that snapshot, so such a verdict is applied to the fresh
+   * board once the learner is working (deferred past the load / instruction
+   * beats, never skipping them) — the wrong-#1 nudge and the celebration
+   * line are then shown exactly as after a live check.
+   */
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>>; restored?: boolean } | null;
+  /**
+   * D01 §1: the learner walked away from the unverified snapshot ("Change
+   * my answer"): the host forgets the resend so neither "Try again" nor the
+   * reconnect sends work the learner abandoned.
+   */
+  onDiscardUnverified?: () => void;
 }
 
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
 const inkAssessor = new StubInkAssessor();
 
-export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak, onLearnerEvent, reducedChoices }: StageSceneProps) {
+export function StageScene({
+  scene,
+  tutor,
+  awaitingNext,
+  sound,
+  onSubmit,
+  speak,
+  onLearnerEvent,
+  onStuck,
+  reducedChoices,
+  online,
+  hostVerdict,
+  onDiscardUnverified,
+}: StageSceneProps) {
   const t = useTranslations("learner.lesson.stage");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
+  /** Latest state for async help requests (the server round trip outlives the closure). */
+  const stateRef = React.useRef(state);
+  stateRef.current = state;
+  /** One help request on the wire at a time. */
+  const helpPendingRef = React.useRef(false);
   const [reading, setReading] = React.useState(-1);
   const [inkOn, setInkOn] = React.useState(false);
   const [particles, setParticles] = React.useState<Array<Record<string, string>>>([]);
@@ -232,8 +304,12 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     if (oopsTimerRef.current) clearTimeout(oopsTimerRef.current);
     oopsTimerRef.current = setTimeout(() => setOopsToast(null), 2600);
     if (wrongDropsRef.current === 0) {
-      setState((s) => helpRung(s, 0).state);
-      emitEvent("scaffold_applied", { reason: "wrong_drop_auto_hint", rung: 0 });
+      // The auto-nudge is a hint like any other: the SERVER serves and
+      // records it (the wire scene has no nudge copy to show locally). C04:
+      // it rides the same `stage_help_request` learner event as a manual
+      // rung, flagged `auto` — never a client-written `scaffold_applied`,
+      // which is a runtime-owned receipt row the `/event` routes refuse.
+      void requestHelp(0, "wrong_drop_auto_hint");
     }
     wrongDropsRef.current += 1;
   };
@@ -376,17 +452,33 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       submittingRef.current = false;
     }
     if (!mountedRef.current) return;
+    if (isAnswerNotSent(verdict)) {
+      // The host refused to send (busy / already advanced): nothing was
+      // lost on the wire, so this is not the offline state — back to work.
+      setState((s) => resumeWorking(s));
+      return;
+    }
     if (!verdict) {
-      // Awaiting verification: saved here, never celebrated, never credited.
-      setState((s) => markUnverified(s, response, t("unverified")));
+      // Sent, no verdict landed: awaiting verification — the work stays on
+      // the board, nothing is celebrated or credited, same snapshot resent.
+      setState((s) => markUnverified(s, response, online === true ? t("unverifiedOnline") : t("unverified")));
       sound.cue("soft");
       return;
     }
+    renderLandedVerdict(verdict, attempts);
+  };
+
+  /** Render a landed verdict on the board — from this Stage's own submission or the host's resend. */
+  const renderLandedVerdict = (verdict: NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>>, attempts: number) => {
     emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
     const serverVerdict = toServerVerdict(verdict.result);
     const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
     setRevealedValue(revealed === undefined ? null : String(revealed));
-    setState((s) => applyVerdict(s, serverVerdict).state);
+    // The celebration line is the verdict's feedback (the scene's win, never
+    // on the wire); the wrong #1 nudge is the verdict's revealHint (the
+    // server recorded hint level 1 with it).
+    const copy = { feedback: verdict.feedback, revealHint: verdict.revealHint ?? null };
+    setState((s) => applyVerdict(s, serverVerdict, copy).state);
     if (serverVerdict === "incorrect") {
       sound.cue("soft");
       setTimeout(() => sound.cue("chime"), 700);
@@ -394,6 +486,58 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       celebrate();
     }
   };
+
+  // D01 §1: a verdict the HOST landed for the snapshot this Stage is holding
+  // as unverified (the sync card's "Try again", the reconnect resend of the
+  // same attempt key) renders exactly like one from the Stage's own
+  // submission. Applied once per attempt key, and only while an unverified
+  // snapshot is held — never over a verdict already rendered from this
+  // Stage's own promise.
+  const renderLandedVerdictRef = React.useRef(renderLandedVerdict);
+  renderLandedVerdictRef.current = renderLandedVerdict;
+  const appliedHostKeyRef = React.useRef<string | null>(null);
+  /**
+   * Fix 8: a RESTORED verdict that landed before the learner reached the
+   * board (the host resends a restored attempt the moment the tab is back
+   * online, usually during the load / instruction beats) waits here and is
+   * applied when the phase turns `working`, so the nudge or the celebration
+   * greets the learner on the board instead of being dropped.
+   */
+  const deferredRestoredVerdictRef = React.useRef<NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>> | null>(null);
+  const hostKey = hostVerdict?.attemptKey ?? null;
+  React.useEffect(() => {
+    if (!hostVerdict) {
+      // Advance / re-prepare cleared it: nothing restored is owed any more.
+      deferredRestoredVerdictRef.current = null;
+      return;
+    }
+    if (!hostKey || appliedHostKeyRef.current === hostKey) return;
+    appliedHostKeyRef.current = hostKey;
+    const held = stateRef.current;
+    if (held.phase === "awaiting" && held.unverified) {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    // Fix 8: the verdict of a restored attempt (no snapshot of this instance
+    // ever held it — the host resent it from the device record) is rendered
+    // on the fresh board: at once while working, or as soon as the learner
+    // gets there; never over a verdict already rendered from this Stage's
+    // own promise (an unmarked verdict on a board without a snapshot is one).
+    if (hostVerdict.restored !== true) return;
+    if (held.phase === "working") {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    if (held.phase === "loading" || held.phase === "instruction") deferredRestoredVerdictRef.current = hostVerdict.verdict;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKey]);
+  React.useEffect(() => {
+    if (state.phase !== "working" || !deferredRestoredVerdictRef.current) return;
+    const verdict = deferredRestoredVerdictRef.current;
+    deferredRestoredVerdictRef.current = null;
+    renderLandedVerdictRef.current(verdict, state.attempts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase]);
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || state.phase !== "working") return;
@@ -422,12 +566,46 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     void submitSnapshot(pending, state.helpUsed, state.attempts);
   };
 
-  const help = (rung: 0 | 1 | 2) => {
-    const result = helpRung(state, rung);
+  /** "Change my answer": back to work, and the host forgets the resend. */
+  const discardUnverified = () => {
+    setState((s) => resumeWorking(s));
+    onDiscardUnverified?.();
+  };
+
+  /**
+   * Open a help rung. The SERVER is asked first (`onStuck`): it records the
+   * rung where the credit rule runs and returns the stored scene's line —
+   * the nudge for rung 0, the another-way for rung 1 when authored. Without
+   * a served line (offline) the engine speaks the theme's generic nudge or
+   * the count-on strategy; the show-me walk (rung 2) is local by design.
+   * `autoReason` marks a rung the scene opened on the learner's behalf (the
+   * first wrong drop) on the learner-event stream.
+   */
+  const requestHelp = async (rung: 0 | 1 | 2, autoReason?: "wrong_drop_auto_hint") => {
+    if (helpPendingRef.current) return;
+    helpPendingRef.current = true;
+    let support: StuckSupport | null = null;
+    try {
+      support = (await onStuck?.()) ?? null;
+    } catch {
+      support = null;
+    } finally {
+      helpPendingRef.current = false;
+    }
+    if (!mountedRef.current) return;
+    const served =
+      rung === 0 && support?.kind === "hint"
+        ? support.text
+        : rung === 1 && support?.kind === "another_way"
+          ? support.text
+          : null;
+    const result = helpRung(stateRef.current, rung, served);
     setState(result.state);
-    sound.cue("tap");
-    touchIdle();
-    emitEvent("stage_help_request", { rung });
+    emitEvent("stage_help_request", {
+      rung,
+      served: support !== null,
+      ...(autoReason ? { auto: true, reason: autoReason } : {}),
+    });
     if (result.showMe) {
       result.showMe.moves.forEach((move, i) => {
         setTimeout(() => {
@@ -444,6 +622,12 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       const closing = result.showMe.closing;
       setTimeout(() => setState((s) => setCoach(s, closing)), 620 * result.showMe.moves.length + 750);
     }
+  };
+
+  const help = (rung: 0 | 1 | 2) => {
+    sound.cue("tap");
+    touchIdle();
+    void requestHelp(rung);
   };
 
   const checkDisabled = state.entry === "" && strokesRef.current.length === 0 && scene.answer.kind !== "placement";
@@ -637,25 +821,35 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
             </div>
           )}
 
-          {/* awaiting verification: in flight, or saved here until the server can check it */}
+          {/* awaiting verification: in flight, or saved here until the server can check it.
+              D01 §1: OFFLINE (online !== true) the Stage owns the state — "back online" copy and
+              its own "Send it again"; ONLINE the host's sync card is the alert + "Try again", so
+              this stays a short polite status with only "Change my answer" (one retry per tap). */}
           {state.phase === "awaiting" && (
-            <div className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-6 text-center" style={{ background: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)" }} data-testid="stage-awaiting">
+            <div
+              className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-6 text-center"
+              style={{ background: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)" }}
+              data-testid="stage-awaiting"
+              data-stage-awaiting={state.unverified ? (online === true ? "unverified-online" : "unverified-offline") : "checking"}
+            >
               <p role="status" aria-live="polite" className="font-heading text-[22px] font-semibold text-slate-900">
-                {state.unverified ? t("unverified") : t("checking")}
+                {state.unverified ? (online === true ? t("unverifiedOnline") : t("unverified")) : t("checking")}
               </p>
               {state.unverified && (
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {online !== true && (
+                    <button
+                      type="button"
+                      onClick={retryUnverified}
+                      className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
+                      style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                    >
+                      {t("retrySend")}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={retryUnverified}
-                    className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
-                    style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
-                  >
-                    {t("retrySend")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setState((s) => resumeWorking(s))}
+                    onClick={discardUnverified}
                     className={cn("h-12 rounded-pill bg-slate-100 px-5 text-[15px] font-extrabold text-slate-700", FOCUS_RING)}
                   >
                     {t("editAnswer")}

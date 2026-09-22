@@ -39,7 +39,7 @@ import { requireStaffOnLearner, type AuthClaims } from "../lib/authz.js";
 import { assertIepAction, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
-import { resumeApplySaga, toContractRecommendation, tryRunApplySaga, withChain } from "../lib/apply-saga-runner.js";
+import { ApplyChainNotHeldError, resumeApplySaga, toContractRecommendation, tryRunApplySaga, withChain } from "../lib/apply-saga-runner.js";
 import { computeRequiredChain } from "../domain/recommendations.js";
 import {
   createIepRecommendationSchema,
@@ -452,7 +452,24 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
       const access = await authorizeIepAction(req, reply, db, "plan.transition", { learnerId: sagaRow.learnerId, planId: sagaRow.planId });
       if (!access) return;
 
-      const result = await resumeApplySaga(db, sagaRow, req.id);
+      let result: Awaited<ReturnType<typeof resumeApplySaga>>;
+      try {
+        result = await resumeApplySaga(db, sagaRow, req.id);
+      } catch (err) {
+        // C07: the chain that admitted this saga no longer holds at apply
+        // time (e.g. the parent consent was revoked while the saga waited on
+        // signatures). Nothing was written; the saga stays parked and the
+        // operator is told which step is outstanding — never a silent 200.
+        if (err instanceof ApplyChainNotHeldError) {
+          await emitIepAudit({ db, request: req, eventType: "IEP_APPLY_SAGA_RESUMED", tenantId: sagaRow.tenantId, learnerId: sagaRow.learnerId, resourceId: sagaRow.id, resourceType: "sped_apply_saga", details: { state: sagaRow.state, refused: err.code, missingSteps: err.missingSteps } });
+          return reply.status(409).send({
+            error: "The amendment cannot be activated: a step of its required chain no longer holds (for example, the parent consent was revoked or no longer describes the current record).",
+            code: err.code,
+            missingSteps: err.missingSteps,
+          });
+        }
+        throw err;
+      }
       if (!result) return reply.status(404).send({ error: "Not found" });
 
       await emitIepAudit({ db, request: req, eventType: "IEP_APPLY_SAGA_RESUMED", tenantId: sagaRow.tenantId, learnerId: sagaRow.learnerId, resourceId: sagaRow.id, resourceType: "sped_apply_saga", details: { state: result.state } });

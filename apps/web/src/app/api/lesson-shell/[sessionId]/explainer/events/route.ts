@@ -10,10 +10,11 @@
  */
 import { and, eq } from "drizzle-orm";
 import { explainerEventRequestSchema } from "@aivo/lesson-media";
+import { ATTEMPT_KEY_INVALID_MESSAGE, isValidAttemptKey } from "@aivo/lesson-shell";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
-import { getShellSession, logShellEvent, saveShell, shellOf } from "@/server/services/lesson-shell/store";
+import { getShellSession, logShellEvent, saveShell, shellOf, withLockedShell } from "@/server/services/lesson-shell/store";
 import { applyLocalExplainerEvent } from "@/server/services/lesson-shell/explainer";
 import * as s from "@/server/db/schema";
 import { NextResponse } from "next/server";
@@ -38,6 +39,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       return fail("invalid_explainer_event", msg, 400);
     }
     const body = parsed.data;
+    // C04: on the web-local runtime this client key lands in the SAME
+    // (session, client_event_id) namespace of `web_lesson_shell_events` as
+    // every answer receipt row (learning-svc keeps its explainer events in
+    // their own table, so only this runtime shares the space). The attempt-
+    // key rule the answer / event / response-method routes enforce applies
+    // here too — `:` is reserved for the runtime's
+    // `<attemptKey>:verdict|scaffold|stage|adjust` rows, so a key such as
+    // `K:adjust` could otherwise pre-empt attempt K's continuation slot and
+    // turn its lost-response retry into a 409 (a second independent attempt
+    // once the hook rebinds). Refused BEFORE anything is read or written.
+    if (!isValidAttemptKey(body.clientEventId)) {
+      return fail("invalid_explainer_event", ATTEMPT_KEY_INVALID_MESSAGE, 400);
+    }
 
     const db = await getDb();
     const { sessionId } = await params;
@@ -46,39 +60,54 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
     if (!(await assertCanReadLearner(db, auth.actor, row.learnerId))) {
       return fail("FORBIDDEN", "No access to this learner", 403);
     }
-    const shellData = shellOf(row);
-    if (!shellData?.explainer) return fail("explainer_not_assigned", "No explainer assigned to this session", 409);
-    if (shellData.explainer.assetId !== body.explainerId) {
+    const preRead = shellOf(row);
+    if (!preRead?.explainer) return fail("explainer_not_assigned", "No explainer assigned to this session", 409);
+    if (preRead.explainer.assetId !== body.explainerId) {
       return fail("explainer_not_assigned", "Event references an asset not assigned to this session", 409);
     }
 
-    // Idempotency: the local event log is the ledger of record — a replayed
-    // clientEventId stores nothing and reports duplicate:true.
-    const [existing] = await db
-      .select({ id: s.webLessonShellEvents.id })
-      .from(s.webLessonShellEvents)
-      .where(
-        and(
-          eq(s.webLessonShellEvents.sessionId, sessionId),
-          eq(s.webLessonShellEvents.clientEventId, body.clientEventId),
-        ),
-      )
-      .limit(1);
-    const duplicate = Boolean(existing);
+    // C04: the ledger transition is computed from the row RE-READ UNDER THE
+    // LOCK and written in the same transaction, so an explainer event can
+    // never carry a stale copy of `session_data` (its shell state included)
+    // over an answer or support event that committed meanwhile.
+    const applied = await withLockedShell(db, sessionId, async (tx, locked) => {
+      const shellData = locked ? shellOf(locked) : null;
+      if (!locked || !shellData?.explainer || shellData.explainer.assetId !== body.explainerId) return null;
 
-    let explainer = shellData.explainer;
-    if (!duplicate) {
-      const payload = body.payload as Record<string, unknown>;
-      const positionBucket = typeof payload.positionBucket === "number" ? payload.positionBucket : null;
-      explainer = applyLocalExplainerEvent(
-        shellData.explainer,
-        body.eventType,
-        positionBucket != null ? positionBucket * 1000 : null,
-        new Date(),
-      );
-      if (explainer !== shellData.explainer) {
-        await saveShell(db, sessionId, { ...shellData, explainer });
+      // Idempotency: the local event log is the ledger of record — a replayed
+      // clientEventId stores nothing and reports duplicate:true.
+      const [existing] = await tx
+        .select({ id: s.webLessonShellEvents.id })
+        .from(s.webLessonShellEvents)
+        .where(
+          and(
+            eq(s.webLessonShellEvents.sessionId, sessionId),
+            eq(s.webLessonShellEvents.clientEventId, body.clientEventId),
+          ),
+        )
+        .limit(1);
+      const duplicate = Boolean(existing);
+
+      let explainer = shellData.explainer;
+      if (!duplicate) {
+        const payload = body.payload as Record<string, unknown>;
+        const positionBucket = typeof payload.positionBucket === "number" ? payload.positionBucket : null;
+        explainer = applyLocalExplainerEvent(
+          shellData.explainer,
+          body.eventType,
+          positionBucket != null ? positionBucket * 1000 : null,
+          new Date(),
+        );
+        if (explainer !== shellData.explainer) {
+          await saveShell(tx, sessionId, { ...shellData, explainer });
+        }
       }
+      return { duplicate, explainer };
+    });
+    if (!applied) return fail("explainer_not_assigned", "No explainer assigned to this session", 409);
+    const { duplicate, explainer } = applied;
+
+    if (!duplicate) {
       await logShellEvent(db, {
         sessionId,
         tenantId: row.tenantId,

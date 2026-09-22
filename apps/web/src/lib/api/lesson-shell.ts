@@ -14,8 +14,8 @@ import type {
   LessonExplainerDescriptor,
   PrepareLessonResponse,
   ResponseMethod,
+  ClientShellEventType,
   SessionSummary,
-  ShellEventType,
   TutorShellDefinition,
 } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
@@ -33,6 +33,22 @@ import { apiUrl, authHeaders } from "./wire/base";
  * failures mean the local mirror should answer.
  */
 export const SETUP_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
+
+/**
+ * The subset of SETUP_CODES that means "the service exists here but THIS
+ * response was lost" (the BFF proxy's own 502 when `fetch(learning-svc)`
+ * throws, or an upstream 502/503) as opposed to "not configured here"
+ * (`SERVICE_UNCONFIGURED`, where the local mirror IS the authority).
+ */
+export const TRANSIENT_SETUP_CODES = new Set(["SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
+
+/**
+ * What the local mirror answers for a resource it never owned: the envelope
+ * refusal of every first-party route (`fail("NOT_FOUND", …, 404)`) or a
+ * bare 404 (no such local route). D01 §1 (C04 contract): a lost response on
+ * a learning-svc session must stay the lost response it is.
+ */
+const FALLBACK_NOT_OWNED_CODES = new Set(["NOT_FOUND", "SVC_404"]);
 
 function err<T>(code: string, message: string): Result<T> {
   return { status: "error", error: { code, message, ref: `AIVO-LESSON-${code}` } };
@@ -91,12 +107,41 @@ export async function jsonCall<T>(
  * is simply not configured here". A real 4xx/409 is surfaced, never retried
  * locally: the two route trees answer the same contract, so a decline from
  * one is a decline.
+ *
+ * D01 §1 (C04): when the service is configured but the response was LOST
+ * (`TRANSIENT_SETUP_CODES`) and the local mirror answers "not found" for
+ * what the call names (a learning-svc session it never owned, a summary it
+ * never stored), the caller gets the PRIMARY's transient back — with the
+ * mirror's refusal under `details.fallback` for the operator diagnostic —
+ * never the mirror's 404. A transient is retryable with the same attempt
+ * key (the server replays the receipt it may well have committed); a 404
+ * would read as a definitive refusal and send the learner out of the
+ * lesson. Under `SERVICE_UNCONFIGURED` the mirror is the authority and its
+ * answer stands, 404 included.
  */
 export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string): Promise<Result<T>> {
   const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method);
   if (viaSvc.status === "success") return viaSvc;
   if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
-    return jsonCall<T>(localPath, body, method);
+    const viaLocal = await jsonCall<T>(localPath, body, method);
+    if (
+      viaLocal.status === "error" &&
+      viaLocal.error &&
+      TRANSIENT_SETUP_CODES.has(viaSvc.error.code) &&
+      FALLBACK_NOT_OWNED_CODES.has(viaLocal.error.code)
+    ) {
+      return {
+        status: "error",
+        error: {
+          ...viaSvc.error,
+          details: {
+            ...(viaSvc.error.details ?? {}),
+            fallback: { code: viaLocal.error.code, message: viaLocal.error.message },
+          },
+        },
+      };
+    }
+    return viaLocal;
   }
   return viaSvc;
 }
@@ -182,7 +227,8 @@ export function setLessonShellResponseMethod(
 }
 
 export interface ShellEventInput {
-  eventType: ShellEventType;
+  /** C04: the client-postable vocabulary only — the runtime-owned attempt/verdict/lifecycle rows are never posted by a client. */
+  eventType: ClientShellEventType;
   stepId?: string;
   payload?: Record<string, unknown>;
   clientEventId: string;
@@ -630,6 +676,8 @@ export interface ShellLedgerReteachEntry {
   at: string;
   /** null = the inserted re-check has not been answered yet. */
   passed: boolean | null;
+  /** C03: the re-check's pass was guided practice (the narrated item), never an independent pass. */
+  practice?: "guided";
 }
 
 export interface ShellLedgerSession {

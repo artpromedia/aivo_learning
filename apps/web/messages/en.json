@@ -2400,17 +2400,43 @@
         "pending": "Sending… not delivered yet",
         "failedTitle": "Not sent",
         "failedBody": "Your last message didn't send. Your draft is safe, retry when ready.",
+        "failedBodyClosed": "Your last message didn't send. Your draft is safe, but messaging is turned off for this conversation right now — the note below says why.",
         "retry": "Retry",
         "mismatchTitle": "Wrong conversation for this message",
-        "mismatchBody": "Nothing was sent: this conversation isn't about {child}. Your draft is safe, and the conversation list has been refreshed.",
+        "mismatchBody": "Nothing was sent: this conversation isn't about {child}. Your draft is safe, and the conversation list is being refreshed.",
         "expiredTitle": "Access to this conversation has ended",
         "expiredBody": "Your access to this conversation has expired. You can read history but can't send new messages.",
         "staleTitle": "May be out of date",
         "staleBody": "This conversation may be out of date. Refresh to load the latest messages before replying.",
+        "staleBodyClosed": "This conversation may be out of date. Refresh to load the latest messages.",
         "refresh": "Refresh",
         "rejectedBody": "Your message wasn't sent, and sending it again won't change that. Your draft is safe — refresh this conversation to see its current state.",
         "revokedTitle": "Access to this conversation was revoked",
-        "revokedBody": "The school or your family ended this connection, so new messages can't be sent here. You can still read the history."
+        "revokedBody": "Your access to this conversation was removed, so new messages can't be sent here. You can still read the history up to that point.",
+        "pausedTitle": "Messaging is paused for this conversation",
+        "pausedBody": "Your access to this learner is paused right now. You can read earlier messages, but new ones can't be sent until it's restored.",
+        "pendingTitle": "Your invitation is still waiting",
+        "pendingBody": "Your place on this learner's care team hasn't been accepted yet. You can read earlier messages, but can't send new ones until it is.",
+        "notPermittedTitle": "Messaging isn't included in your access",
+        "notPermittedBody": "You can read this conversation, but your access to this learner doesn't include sending messages.",
+        "composerOff": "Messaging is turned off",
+        "historyThrough": "Messages up to {when}. Nothing sent after that is shown here.",
+        "historyWithheldTitle": "Earlier messages aren't available here",
+        "historyWithheldBody": "We couldn't confirm when your access to this conversation ended, so its history isn't shown.",
+        "historyWithheldBodyPaused": "We couldn't confirm when your access to this conversation was paused, so its history isn't shown for now.",
+        "historyWithheldBodyPending": "We couldn't confirm when your invitation to this conversation began, so its history isn't shown for now.",
+        "historyWithheldBodyUnconfirmed": "We couldn't confirm this conversation's history for your access, so it isn't shown for now.",
+        "revokedBodyWithheld": "Your access to this conversation was removed, so new messages can't be sent here.",
+        "expiredBodyWithheld": "Your access to this conversation has expired, so new messages can't be sent here.",
+        "pausedBodyWithheld": "Your access to this learner is paused right now. New messages can't be sent until it's restored.",
+        "pendingBodyWithheld": "Your place on this learner's care team hasn't been accepted yet. New messages can't be sent until it is.",
+        "notPermittedBodyWithheld": "Your access to this learner doesn't include sending messages.",
+        "mismatchBodyUnnamed": "Nothing was sent: this conversation is no longer about the learner you opened it for. Your draft is safe and stays here.",
+        "mismatchNext": "To send it, open a conversation about {child}. To write to this conversation instead, clear the box and start a new message.",
+        "mismatchNextUnnamed": "To send it, open a conversation about that learner. To write to this conversation instead, clear the box and start a new message.",
+        "rowEnded": "Access ended",
+        "rowPaused": "Paused",
+        "rowPending": "Invitation pending"
       },
       "participants": {
         "participantsLabel": "Participants",
@@ -5661,9 +5687,10 @@
         "zoneEmpty": "empty",
         "zoneFilled": "filled",
         "checking": "Checking your answer…",
-        "unverified": "Saved on this device. We'll check it when you're back online.",
+        "unverified": "Not checked yet: we couldn't reach the server. Your work is still here. Send it again when you're back online.",
         "retrySend": "Send it again",
         "editAnswer": "Change my answer",
+        "unverifiedOnline": "Not checked yet. Your work is still here.",
         "revealedAnswer": "The answer is {value}",
         "band": {
           "a11yAddStep": "Add {dir} step",
@@ -5737,9 +5764,10 @@
           "xAlone": "x stands alone, x = {value}!",
           "yourTurn": "Your turn, play it back!",
           "checking": "Checking your answer…",
-          "unverified": "Saved on this device. We'll check it when you're back online.",
+          "unverified": "Not checked yet: we couldn't reach the server. Your work is still here. Send it again when you're back online.",
           "unverifiedLabel": "Not checked yet",
-          "retrySend": "Send it again"
+          "retrySend": "Send it again",
+          "unverifiedOnline": "Not checked yet: we couldn't sync it. Your work is still here. Send it again when you're ready."
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",
@@ -5908,6 +5936,31 @@
       },
       "hearWord": "Hear “{word}”",
       "languageFallback": "This lesson is in English right now. Your language is set to {language}.",
+      "attemptSync": {
+        "savedLabel": "Saved",
+        "savedBody": "Your answer is safely saved. You can keep going.",
+        "savedRetryBody": "Your answer is safely saved. Have another go when you're ready.",
+        "savedReplayedBody": "This answer was already saved. Nothing was counted twice.",
+        "awaitingLabel": "Awaiting check",
+        "awaitingBody": "Saved on this device. We'll confirm it once you're back online.",
+        "failedTitle": "Your work is safe. We couldn't sync it",
+        "failedBody": "We saved your answer here. Try again when you're ready.",
+        "retry": "Try again",
+        "verifiedLabel": "Verified · counts toward mastery",
+        "verifiedBody": "Checked and confirmed by {tutor}. Great work on this one.",
+        "diagnosticTitle": "Support diagnostic",
+        "diagnosticLine": "session={session} · attempt={attempt} · receipt={receipt} · outbox={outbox} · state={state} · last={code}",
+        "diagnosticNone": "none",
+        "savedPracticeLabel": "Saved · practice",
+        "savedPracticeBody": "Nice work! {tutor} showed you this one first, so it counts as practice.",
+        "awaitingMemoryBody": "Not checked yet. We'll confirm it once you're back online.",
+        "keyRefusedTitle": "We need to send this answer again",
+        "keyRefusedBody": "Nothing was counted twice. Try again to save it.",
+        "unavailableTitle": "We couldn't save this answer here",
+        "unavailableBody": "Answers you already saved are kept. Head back to your lessons and pick up from there.",
+        "leave": "Back to my lessons",
+        "awaitingRestoredBody": "Saved on this device. Checking it now."
+      },
       "responseMethod": {
         "title": "How do you want to answer?",
         "intro": "Pick any way. You can change it whenever you like.",
@@ -17206,10 +17259,10 @@
           },
           "duplicate": {
             "title": "Already received",
-            "body": "We received this request earlier and kept the original. The reference below is the same one; we reply within one business day."
+            "body": "We received this request earlier and kept the original. We didn't create a second one. The reference below is the same one; we reply within one business day."
           },
           "failed": {
-            "title": "Not sent.",
+            "title": "That didn't complete.",
             "body": "Your details are still here. Try again now, or in a moment.",
             "retry": "Try again"
           },
@@ -17220,7 +17273,22 @@
           "unavailable": {
             "title": "The intake is temporarily unavailable.",
             "body": "Nothing was sent and your details are kept. Try again in a moment, or email the team instead.",
+            "bodyUnreachable": "We couldn't confirm whether your request arrived, so your details are kept. Try again in a moment — if it did arrive, you'll get the original reference back — or email the team instead.",
             "emailFallback": "Prefer email? Write to us directly:"
+          },
+          "timeout": {
+            "title": "We couldn't reach the team just now.",
+            "body": "Your details are still here. Try again in a moment, or email us directly."
+          },
+          "conflict": {
+            "title": "This request changed",
+            "body": "Your edits don't match the request we already received under reference {ref}. Restore the original, or send the edited version as a new request.",
+            "bodyNoRef": "Your edits don't match the request we already received. Restore the original, or send the edited version as a new request.",
+            "bodyRestoreRefused": "That earlier version doesn't match either. The request we already have keeps the reference above; send this one as a new request.",
+            "bodyNoRestore": "Your edits don't match the request we already received under reference {ref}. That request keeps its reference; send this version as a new request.",
+            "bodyNoRefNoRestore": "Your edits don't match the request we already received. That request stays as it is; send this version as a new request.",
+            "restore": "Restore what I sent first",
+            "sendAsNew": "Send as new"
           },
           "noLearnerRecords": "No learner records are collected here. This form is for organizations only and never asks about a child.",
           "validation": {
@@ -17505,10 +17573,10 @@
           },
           "duplicate": {
             "title": "Already received",
-            "body": "We received this request earlier and kept the original. The reference below is the same one; we reply within one business day."
+            "body": "We received this request earlier and kept the original. We didn't create a second one. The reference below is the same one; we reply within one business day."
           },
           "failed": {
-            "title": "Not sent.",
+            "title": "That didn't complete.",
             "body": "Your details are still here. Try again now, or in a moment.",
             "retry": "Try again"
           },
@@ -17519,7 +17587,22 @@
           "unavailable": {
             "title": "The intake is temporarily unavailable.",
             "body": "Nothing was sent and your details are kept. Try again in a moment, or email the team instead.",
+            "bodyUnreachable": "We couldn't confirm whether your request arrived, so your details are kept. Try again in a moment — if it did arrive, you'll get the original reference back — or email the team instead.",
             "emailFallback": "Prefer email? Write to us directly:"
+          },
+          "timeout": {
+            "title": "We couldn't reach the team just now.",
+            "body": "Your details are still here. Try again in a moment, or email us directly."
+          },
+          "conflict": {
+            "title": "This request changed",
+            "body": "Your edits don't match the request we already received under reference {ref}. Restore the original, or send the edited version as a new request.",
+            "bodyNoRef": "Your edits don't match the request we already received. Restore the original, or send the edited version as a new request.",
+            "bodyRestoreRefused": "That earlier version doesn't match either. The request we already have keeps the reference above; send this one as a new request.",
+            "bodyNoRestore": "Your edits don't match the request we already received under reference {ref}. That request keeps its reference; send this version as a new request.",
+            "bodyNoRefNoRestore": "Your edits don't match the request we already received. That request stays as it is; send this version as a new request.",
+            "restore": "Restore what I sent first",
+            "sendAsNew": "Send as new"
           },
           "noLearnerRecords": "No learner records are collected here. This form is for organizations only and never asks about a child.",
           "validation": {
@@ -23166,16 +23249,52 @@
         "noRecipientAction": "Assign a guardian or counselor to this learner, then escalate to queue a new notification.",
         "outage": "A delivery channel failed — reach this learner's adults another way now.",
         "attempts": "Attempts: {count}",
-        "deadline": "Escalate to next adult by {time}",
+        "deadline": "Acknowledgment due by {time}",
         "roleGuardian": "Guardian",
         "roleCounselor": "Counselor",
         "channelEmail": "Email",
         "channelPush": "Push",
         "channelSms": "SMS",
-        "escalateQueued": "A counselor notification for this case is still in flight — escalating again would only queue a duplicate.",
+        "escalateQueued": "A counselor notification for this case is still in flight — escalating again changes nothing for this adult until that send settles.",
         "backlogScope": "Every notification in this district, including cases already closed.",
         "unknown": "No notification record is linked to this case",
-        "unknownAction": "This is not proof that nobody was told — a notification may exist without being linked here. Check this learner's safety notifications before escalating again, so you do not queue a duplicate."
+        "unknownAction": "This is not proof that nobody was told — a notification may exist without being linked here. Check this learner's safety notifications before escalating again, so you do not queue a duplicate.",
+        "claimed": "Claimed · sending",
+        "claimedStalled": "Claimed · stalled",
+        "suppressed": "Suppressed access",
+        "nextAction": "Next action:",
+        "deferredReason": "Held before sending because {reason} — check this learner's record.",
+        "holdReason": "Held before sending because {reason}.",
+        "suppressedReason": "Reason: {reason}.",
+        "next": {
+          "queued": "Waiting for a sender to claim it. Nothing to do yet.",
+          "retrying": "Attempt {count} did not go through — a retry is scheduled. If it stays here, reach this adult another way.",
+          "claimed": "Being sent now (attempt {count}). Wait for the provider's answer.",
+          "accepted": "The provider took it — awaiting delivery confirmation. Not proof this adult has it yet.",
+          "delivered": "Delivered — awaiting this adult's acknowledgment on the notice.",
+          "acknowledged": "This adult confirmed the check-in. No further action.",
+          "suppressed": "Cancelled before sending — this adult no longer has access to the learner. Current recipients were recomputed: confirm a current adult is listed here, or assign one.",
+          "overdue": "No acknowledgment by the deadline — reach this adult, or the next responsible adult, another way now. Escalate re-checks who is responsible and re-queues any failed send.",
+          "failed": "Not delivered (attempts: {count}) — reach this adult another way now, then escalate to queue a new attempt.",
+          "claimedStalled": "The sender stopped responding mid-send (attempt {count}) — another sender will take it over shortly. If it stays here, reach this adult another way.",
+          "deferred": "Nothing was sent yet — this adult's current access to the learner could not be confirmed. The sender will check again shortly. If it stays here, reach this adult another way now.",
+          "deferredAt": "Nothing was sent yet — this adult's current access to the learner could not be confirmed. The sender will check again at {time}. If it stays here, reach this adult another way now.",
+          "retryingAt": "Attempt {count} did not go through — the next try is scheduled for {time}. If it stays here, reach this adult another way.",
+          "held": "Nothing was sent yet — the sender could not send it and will try again shortly. If it stays here, reach this adult another way now.",
+          "heldAt": "Nothing was sent yet — the sender could not send it and will try again at {time}. If it stays here, reach this adult another way now."
+        },
+        "reason": {
+          "canonical_unavailable": "the family service could not confirm this learner's current guardians",
+          "no_channel": "no delivery channel is configured for this district — tell the platform team",
+          "requeued": "it was re-queued while the sender was already running",
+          "guardian_removed": "no longer a guardian of this learner",
+          "assignment_removed": "no longer assigned to this learner",
+          "assignment_archived": "the assignment was archived",
+          "assignment_revoked": "the assignment was revoked",
+          "learner_missing": "the learner record is no longer in this district",
+          "no_relationship": "no relationship with this learner",
+          "unknown": "access ended"
+        }
       },
       "confirmEscalateBodyNoRecipient": "This keeps the review for {learner} open and raises a crisis signal. No adult is assigned to this learner, so there is nobody for the system to notify — assign a guardian or counselor to reach someone. The decision is recorded in the audit log."
     },
@@ -24699,6 +24818,48 @@
         "decidedAt": "Decided {date}",
         "decisionFailed": "Your decision was not recorded.",
         "decisionDeniedHint": "The service refused this decision for your account. If decision rights have transferred to your student (at the age of majority), this decision is now theirs to make — your view of the plan continues either way. Your case manager can confirm which applies.",
+        "control": {
+          "kind": {
+            "initial_evaluation": "Consent to initial evaluation",
+            "reevaluation": "Consent to reevaluation",
+            "initial_services": "Consent to initial services",
+            "amendment": "Consent to amendment",
+            "records_release": "Consent to release records",
+            "excusal": "Consent to member excusal",
+            "medicaid_billing": "Consent to Medicaid billing"
+          },
+          "bindingNote": "For this specific change only — this consent is bound to one proposed change. It is never reused for a different proposal.",
+          "bindingNoteVersioned": "For this specific change only — this consent is bound to one proposed change and the plan version it was drafted against. It is never reused for a different proposal.",
+          "decisionGroup": "Decision for {kind}",
+          "grant": "Grant consent",
+          "decline": "Decline",
+          "revoke": "Revoke this consent",
+          "revokeReason": "Reason for revoking (required)",
+          "confirmRevoke": "Confirm revoke",
+          "cancel": "Cancel",
+          "state": {
+            "pending": "Pending",
+            "granted": "Granted",
+            "declined": "Declined",
+            "revoked": "Revoked",
+            "expired": "Expired",
+            "unknown": "Status not recognized"
+          }
+        },
+        "binding": {
+          "basePill": "Base version {version}",
+          "waitingPill": "Awaiting your decision",
+          "movedPill": "Plan has moved to v{version}",
+          "movedPillUnnumbered": "The plan has moved on",
+          "staleTitle": "This change was written against an earlier version",
+          "staleBody": "The plan has been updated since this request. To keep your decision accurate, review it against the current record.",
+          "staleReturn": "Go to the current record",
+          "staleRefresh": "Refresh this record",
+          "unreadableTitle": "The change isn't readable here",
+          "unreadableBody": "We can't show the linked change on this page. You can still read and decide the consent text below, which is the record that governs your decision.",
+          "unreadableCorrectionBody": "We can't show the linked change on this page. This request names a plan or version that isn't this learner's current record, so it can't be decided until the school team corrects it. The consent text below is the exact record it would govern.",
+          "unreadableDecidedBody": "We can't show what this consent was linked to on this page — it isn't part of this learner's current record. Your decision stands as recorded; a granted consent can still be withdrawn in writing."
+        },
         "footnote": "Giving consent here does not sign anything, and a signature never gives consent by itself. Signing is a separate step with its own page and its own record.",
         "change": {
           "title": "Exactly what you're deciding",
@@ -24744,6 +24905,7 @@
           "appliesToVersion": "Version {n} — the version this change was written against",
           "appliesToSupersededVersion": "Version {n} — not the current version; this plan is now on version {current}",
           "appliesToUnnumbered": "The plan version this change was written against",
+          "appliesToUnreadable": "The plan version this request names isn't readable here",
           "versionNumbered": "version {version}",
           "origins": {
             "iep_agent": "The school's IEP assistant — the school team decides whether it goes ahead",
@@ -25894,6 +26056,9 @@
     "stepUpRequired": "Please confirm it’s you to continue.",
     "supportRef": "Support reference: {ref}",
     "alreadyDecided": "This has already been decided. Reload to see the recorded decision.",
+    "consentDecisionDenied": "You can't decide this consent. Decision authority for this learner's consents belongs to someone else right now. If you believe this is not correct, contact the school team who manages this plan.",
+    "consentBindingStale": "The plan has been updated since this consent was requested, so this request no longer describes the current record. It can't be granted as-is; the school team needs to request consent again against the current plan.",
+    "consentReferenceInvalid": "This consent references a plan or version that is not this learner's current record. The school team must correct the request before it can be decided.",
     "detailsLabel": "Details from the file check",
     "versionChanged": "This plan changed after it was shown to you. Nothing was signed — review the new version, then sign.",
     "capabilityRequired": "Your account doesn't hold the permission this action needs. Ask your school administrator to grant it."
@@ -26110,7 +26275,15 @@
       "ackFailed": "We could not record that just now. Please try again.",
       "nothingHereTitle": "Nothing here for your account",
       "nothingHere": "There is nothing here for your account. If you followed a link from a notification, sign in with the account it was sent to.",
-      "backHome": "Back to your home"
+      "backHome": "Back to your home",
+      "stateSuppressed": "A {channel} notification to you was cancelled before it was sent — this page is your notification.",
+      "ackPrompt": "Confirming below tells the school team you have seen this. A delivered message alone does not.",
+      "ackDoneAt": "Recorded {when}.",
+      "ackGone": "This notice is no longer available to your account, so we could not record a check-in.",
+      "ackNothing": "There is nothing to record for your account on this notice.",
+      "ackSignedOut": "Your session ended before we could record that. Sign in again to record your check-in.",
+      "ackSignIn": "Sign in again",
+      "stateUnsent": "Nothing had been sent to you by {channel} when you confirmed — this page is your notification."
     }
   }
 }

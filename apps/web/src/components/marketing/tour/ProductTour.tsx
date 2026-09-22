@@ -6,6 +6,7 @@ import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { ChoiceGrid } from "@/components/learner/lesson-shell/ChoiceGrid";
 import { stepPromptText } from "@/components/learner/lesson-shell/identity";
 import { track } from "@/lib/marketing/analytics";
+import { TOUR_STEP_NUMBERS } from "@/lib/marketing/event-schema";
 import {
   buildTourFixture,
   TOUR_REVEAL,
@@ -100,9 +101,10 @@ export function ProductTour({ freePlan, signupHref, pricingHref, synthetic }: Pr
     track({ name: "product_tour_opened" });
   }, []);
 
-  // Numbers only: the step position, never what the step shows.
+  // Numbers only: the step position (1-based, from the schema's literal
+  // tuple so the event is typed 1..7), never what the step shows.
   React.useEffect(() => {
-    const step = active + 1;
+    const step = TOUR_STEP_NUMBERS[active];
     if (lastStepTracked.current === step) return;
     lastStepTracked.current = step;
     track({ name: "tour_step_viewed", step });

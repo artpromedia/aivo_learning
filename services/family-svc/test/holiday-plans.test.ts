@@ -477,18 +477,35 @@ test("caregivers read the plan but cannot mutate; other parents see nothing", { 
   });
   const plan = created.json();
 
-  const { users } = await import("@aivo/db");
+  // A caregiver the parent actually accepted onto the team (ACCEPTED
+  // learner_caregivers link → catalogue caregiver defaults incl.
+  // caregiver.schedule.view / assignments.view / dashboard.view) reads the
+  // plan read-only. The CAREGIVER role claim alone is NOT access (audit A01 /
+  // C01 fix round 5, F1) — see the no-relationship principal below.
+  const { users, learnerCaregivers } = await import("@aivo/db");
   const [caregiver] = await db
     .insert(users)
     .values({ tenantId: world.tenant.id, name: "Care Giver", role: "CAREGIVER", email: `${uniq("cg")}@test.local` } as any)
     .returning();
+  await db.insert(learnerCaregivers).values({
+    tenantId: world.tenant.id,
+    learnerId: world.learner.id,
+    caregiverEmail: caregiver.email,
+    caregiverUserId: caregiver.id,
+    invitedBy: world.parent.id,
+    status: "ACCEPTED",
+    acceptedAt: new Date(),
+  } as any);
   const cgHeaders = {
     authorization: `Bearer ${await tokenFor({ sub: caregiver.id, tenantId: world.tenant.id, role: "CAREGIVER" })}`,
     "content-type": "application/json",
   };
   const read = await app.inject({ method: "GET", url: `${base}/${plan.id}`, headers: cgHeaders });
-  assert.equal(read.statusCode, 200);
+  assert.equal(read.statusCode, 200, read.body);
   assert.equal(read.json().readOnly, true);
+  const list = await app.inject({ method: "GET", url: base, headers: cgHeaders });
+  assert.equal(list.statusCode, 200, list.body);
+  assert.equal(list.json().readOnly, true);
   const mutate = await app.inject({
     method: "POST",
     url: `${base}/${plan.id}/approve`,
@@ -497,10 +514,36 @@ test("caregivers read the plan but cannot mutate; other parents see nothing", { 
   });
   assert.equal(mutate.statusCode, 403);
 
-  // A different family's parent cannot even read.
+  // A CAREGIVER-role user of the same tenant with NO relationship to the
+  // learner reads nothing — and their denial for the real learner is the
+  // same body an unknown learner id produces (no existence clue).
+  const [noRelation] = await db
+    .insert(users)
+    .values({ tenantId: world.tenant.id, name: "No Relation", role: "CAREGIVER", email: `${uniq("nr")}@test.local` } as any)
+    .returning();
+  const nrHeaders = {
+    authorization: `Bearer ${await tokenFor({ sub: noRelation.id, tenantId: world.tenant.id, role: "CAREGIVER" })}`,
+    "content-type": "application/json",
+  };
+  const ghost = "00000000-0000-4000-8000-0000000000f1";
+  for (const suffix of ["", `/${plan.id}`, "/eligibility"]) {
+    const real = await app.inject({ method: "GET", url: `${base}${suffix}`, headers: nrHeaders });
+    assert.equal(real.statusCode, 403, `${suffix}: ${real.body}`);
+    assert.deepEqual(real.json(), { error: "Access denied", code: "policy.denied_no_grant" }, suffix);
+    const fake = await app.inject({
+      method: "GET",
+      url: `/api/family/learners/${ghost}/holiday-plans${suffix}`,
+      headers: nrHeaders,
+    });
+    assert.equal(fake.statusCode, real.statusCode, `${suffix}: status must not reveal existence`);
+    assert.deepEqual(fake.json(), real.json(), `${suffix}: body must not reveal existence`);
+  }
+
+  // A different family's parent cannot even read — same uniform denial.
   const stranger = await setupWorld(db);
   const strangerRead = await app.inject({ method: "GET", url: `${base}/${plan.id}`, headers: stranger.headers });
-  assert.ok([403, 404].includes(strangerRead.statusCode), String(strangerRead.statusCode));
+  assert.equal(strangerRead.statusCode, 403, strangerRead.body);
+  assert.deepEqual(strangerRead.json(), { error: "Access denied", code: "policy.denied_no_grant" });
 });
 
 test("first-class item move: atomic date change with window/cap/version validation (PA-GAP-8)", { skip: SKIP }, async () => {

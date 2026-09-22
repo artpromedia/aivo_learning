@@ -136,4 +136,34 @@ describe.skipIf(!URL_)("event_consumer_claims on real Postgres — concurrent wo
     expect(rows).toHaveLength(1);
     expect(effects).toBe(2); // both handlers ran, but only ONE effect committed
   });
+
+  it("rolling deploy (fix round 3): a LEGACY check-then-handle worker commits the offset while the new worker is inside its handler — the new worker's effect rolls back, one effect total", async () => {
+    let effects = 0;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    subscribeDurable(EVENTS.PROBE_RECORDED, "pg-legacy-race", async (tx, e) => {
+      await tx.insert(schema.eventLog).values({ tenantId: T, type: EVENTS.PROBE_RECORDED, source: "effect:pg-legacy-race", subjectId: e.subjectId, payload: {} });
+      effects++;
+      await gate; // the legacy worker on the other connection commits meanwhile
+    }, { baseDelayMs: 0, leaseMs: 60_000, maxAttempts: 1 });
+    const reg = getRegisteredConsumer("pg-legacy-race", EVENTS.PROBE_RECORDED)!;
+    const ev = event(`evt-pg-legacy-${Date.now()}`);
+    const modern = processDurableEvent(workerA, reg, ev);
+    await new Promise((r) => setTimeout(r, 150)); // A is inside its transaction, claim held, offset not yet written
+    // The legacy path (an older build): its own effect + the offset, no claim row.
+    await workerB.insert(schema.eventLog).values({ tenantId: T, type: EVENTS.PROBE_RECORDED, source: "effect:pg-legacy-race", subjectId: ev.subjectId, payload: {} });
+    await workerB.insert(schema.eventConsumerOffsets).values({ tenantId: T, consumerId: "pg-legacy-race", eventId: ev.id, eventType: ev.type });
+    release();
+    const outcome = await modern;
+    expect(outcome.status).toBe("skipped_processed"); // A observed the legacy offset at insert time and rolled back
+    expect(effects).toBe(1);
+    const rows = await workerA.select().from(schema.eventLog).where(and(eq(schema.eventLog.tenantId, T), eq(schema.eventLog.source, "effect:pg-legacy-race")));
+    expect(rows).toHaveLength(1); // the legacy effect only — A's write is gone
+    const [claim] = await workerA.select().from(schema.eventConsumerClaims).where(and(eq(schema.eventConsumerClaims.consumerId, "pg-legacy-race"), eq(schema.eventConsumerClaims.eventId, ev.id)));
+    expect(claim.status).toBe("processed");
+    expect(await workerA.select().from(schema.eventConsumerOffsets).where(and(eq(schema.eventConsumerOffsets.consumerId, "pg-legacy-race"), eq(schema.eventConsumerOffsets.eventId, ev.id)))).toHaveLength(1);
+    // A redelivery on either connection is a no-op.
+    expect(await processDurableEvent(workerB, reg, ev)).toEqual({ status: "skipped_processed" });
+    expect(effects).toBe(1);
+  });
 });

@@ -12,6 +12,7 @@
  * + difficulty_adjusted event) and the Free-plan usage snapshot.
  */
 import {
+  ANSWER_KEY_COLLISION,
   ANSWER_KEY_REUSED,
   ANSWER_NOT_SAVED,
   ATTEMPT_EVENT_SUFFIXES,
@@ -25,18 +26,18 @@ import {
   revealFor,
   scoreAnswer,
   verdictClientEventId,
-  workedExampleCandidate,
+  mayBeNarratedItem,
   type Step,
 } from "@aivo/lesson-shell";
-import { eq } from "drizzle-orm";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { logEvent } from "@/server/core/observability";
 import { getDb } from "@/server/db/client";
-import * as s from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
-import { getShellSession, saveShell, shellOf, usageSnapshotFor } from "@/server/services/lesson-shell/store";
+import { getShellSession, saveShell, shellOf, usageSnapshotFor, withLockedShell } from "@/server/services/lesson-shell/store";
 import {
+  ATTEMPT_EVENT_TYPE,
   AnswerReject,
+  ShellEventCollision,
   answerFaultPoint,
   answerInputDigest,
   answerReceiptFor,
@@ -98,12 +99,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
 
     let committed: AnswerCommit;
     try {
-      committed = await db.transaction(async (tx) => {
-        const [locked] = await tx
-          .select()
-          .from(s.webLessonShellSessions)
-          .where(eq(s.webLessonShellSessions.id, sessionId))
-          .for("update");
+      committed = await withLockedShell(db, sessionId, async (tx, locked) => {
         const current = locked ? shellOf(locked) : null;
         if (!locked || !current) throw new AnswerReject(409, "not_a_lesson_shell_session", "Not a lesson-shell session");
         const { lesson, state: prior } = current;
@@ -113,7 +109,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
         // 1. Replay by the durable attempt row: this key already committed.
         const priorAttempt = await findShellEvent(tx, sessionId, attemptKey);
         if (priorAttempt) {
+          // The key names a row that is NOT an attempt (an engagement event
+          // posted under it): no committed verdict to replay, no retry of
+          // this key can ever land — a client defect (409
+          // attempt_key_collision), never a retryable 500.
+          if (priorAttempt.eventType !== ATTEMPT_EVENT_TYPE) {
+            throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, priorAttempt);
+          }
           const priorDigest = (priorAttempt.payload as { inputDigest?: unknown } | null)?.inputDigest;
+          // C04 fix 4: only the answer transaction writes attempt rows, and
+          // every one carries the server's inputDigest. A `response_submitted`
+          // row WITHOUT one that the state does not name as applied was not
+          // written by a commit (a client-posted event that reached the log,
+          // or a direct write): there is no verdict to replay and nothing to
+          // "repair" a verdict from — a namespace collision (409
+          // attempt_key_collision, retryable: false), never a verdict for a
+          // step this server never scored and never a retryable 500.
+          if (typeof priorDigest !== "string" && prior.applied[step.id] !== attemptKey) {
+            throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, priorAttempt);
+          }
           if ((typeof priorDigest === "string" && priorDigest !== inputDigest) || (priorAttempt.stepId && priorAttempt.stepId !== step.id)) {
             throw new AnswerReject(409, ANSWER_KEY_REUSED, `attempt key ${attemptKey} was already used for a different response`);
           }
@@ -146,11 +160,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
           hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
         });
 
-        // C03: an answer on the step the explainer narrated ("The answer: …")
-        // is guided practice when the learner reached that narration — tagged
-        // on the outcome from the durable web-local ledger, never re-scored.
+        // C03: an answer on the ITEM the served explainer narrated ("The
+        // answer: …") — the narrated step or its reteach `~recheck` /
+        // `~reteach-guided` — is guided practice: the script was in the
+        // prepare payload, so the key was on the device whatever the client
+        // posted; the durable web-local ledger only upgrades the reason. Only
+        // keyed choice steps are ever read against the script. Never re-scored.
         const practice =
-          workedExampleCandidate(lesson)?.id === step.id && current.explainer
+          mayBeNarratedItem(step) && current.explainer
             ? classifyPracticeEvidence({
                 step,
                 narrated: narratedWorkedExample({ script: current.explainer.script }, lesson),
@@ -217,6 +234,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
           advance: outcome.advance,
           nextStepIndex: applied.nextStepIndex,
           completed: applied.completedLesson,
+          // D01 §1 / C03: the server's own practice classification travels
+          // with the verdict (and its receipt snapshot, so a replay is
+          // verbatim) — a client never derives mastery credit from
+          // `result`/`masteryDelta` alone; a guided pass is never credited.
+          practice: practice?.mode ?? null,
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,
@@ -275,7 +297,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
-            replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps) : null,
+            replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps, current.renderProfile) : null,
             usage: null,
             receipt: answerReceiptFor(sessionId, step.id, attemptKey, verdictRow),
             replayed: false,
@@ -284,6 +306,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       });
     } catch (err) {
       if (err instanceof AnswerReject) return fail(err.code, err.detail, err.status);
+      if (err instanceof ShellEventCollision) {
+        // The attempt-key namespace was pre-empted (a `<key>:verdict|…` slot
+        // already holds a different event): nothing was saved, and no retry
+        // of THIS key can ever land — a client defect, never a retryable 500.
+        logEvent({ level: "warn", msg: "lesson_shell.attempt_key_collision", sessionId, stepId: body.stepId, attemptKey, slot: err.requested.clientEventId });
+        return NextResponse.json(
+          {
+            status: "error",
+            error: {
+              code: ANSWER_KEY_COLLISION,
+              message: `attempt key ${attemptKey} collides with an existing event row (${err.requested.clientEventId}); use a fresh key`,
+              ref: `AIVO-409-${ANSWER_KEY_COLLISION}`,
+              retryable: false,
+              attemptKey,
+              stepId: body.stepId,
+            },
+          },
+          { status: 409 },
+        );
+      }
       // The commit failed: nothing was saved (state, attempt, receipt all
       // rolled back). Say so and name the attempt key the client must resend
       // — never a verdict for work that was not recorded.

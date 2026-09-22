@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser, getSession } from "@/lib/auth/session";
 import { getDb } from "@/server/db/client";
 import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
+import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync";
 import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShellClient";
 
 /**
@@ -34,12 +35,22 @@ export default async function TutorStagePage({
     const db = await getDb();
     speechCaptureConsented = await hasSpeechCaptureConsent(db, user.tenantId, user.id);
   }
+  // D01 §1: infrastructure diagnostics (session / attempt / receipt / outbox
+  // identifiers) render ONLY for SUPPORT / PLATFORM_ADMIN — decided here from
+  // the session's own role and, under "View As", the impersonating admin's
+  // role. A learner or family session never receives the flag.
+  const session = await getSession();
+  const infrastructureDiagnostics = canSeeInfrastructureDiagnostics({
+    role: user.role,
+    impersonatorRole: session?.impersonator?.role ?? null,
+  });
   return (
     <LessonShellClient
       learnerId={user.id}
       tutorSlug={tutorId}
       mode={mode === "homework" ? "homework" : "lesson"}
       realSpeechCapture={flags.stageRealSpeechCapture && speechCaptureConsented}
+      infrastructureDiagnostics={infrastructureDiagnostics}
       // Syllabus-sync S1: full "Same goal, different path" panel. Off (or no
       // server descriptor) → the legacy WhyLessonChip renders verbatim.
       whyLessonPanel={flags.whyLessonPanel}

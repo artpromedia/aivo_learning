@@ -118,7 +118,7 @@ deployed serving plane, and `servingPlaneStatus` stays BLOCKED_REAL_ENV.
   lane"); every artifact it writes is `lane: rehearsal` and the ladder stays HOLD
   (`evidence-rehearsal-only`). The real lane stops at `secret-absent:AIVO_RUNPOD_API_KEY` and
   the other named inputs (§3). Runbook: `OPERATOR_WORKFLOW_RUNBOOK.md`.
-- `aivo_ml.adaptation_campaign` (`job_kind = qlora-adaptation`, migration 0290): progress on the
+- `aivo_ml.adaptation_campaign` (`job_kind = qlora-adaptation`, migration 0295): progress on the
   heartbeat, remote checkpoints with readback as the resume identity, suspend on SIGTERM,
   candidate export as the canonical PEFT pair with remote readback before `candidate-ready`,
   idempotent completion; nothing has run on a GPU. Runbook: `QLORA_TRAINING_RUNBOOK.md` §6.6.

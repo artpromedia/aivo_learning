@@ -360,8 +360,8 @@ export const trainingCampaigns = pgTable(
     /** {"step":N,"dataIndex":N,"checkpointDigest":"sha256:…"} */
     checkpoint: jsonb("checkpoint"),
     /**
-     * C07 (0290) — the typed execution job a runner dispatches to:
-     * 'track-b-pretrain' (aivo_ml.campaign, every pre-0290 row) or
+      * C07 (0295) — the typed execution job a runner dispatches to:
+      * 'track-b-pretrain' (aivo_ml.campaign, every pre-0295 row) or
      * 'qlora-adaptation' (aivo_ml.adaptation_campaign). CHECKed in the migration.
      */
     jobKind: text("job_kind").default("track-b-pretrain"),

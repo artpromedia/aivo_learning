@@ -25,11 +25,20 @@
 --     same identity on the written rows, UNIQUE where set, so the writers
 --     themselves refuse a duplicate (ON CONFLICT DO NOTHING). Existing rows
 --     keep NULL: nothing is backfilled (no identity can be reconstructed).
+--   * Erasure: both ledgers are learner-keyed records. Their learner_id /
+--     session_id references CASCADE (and effects cascade from their
+--     decision), so a right-to-erasure delete of tutor_sessions / learners
+--     (learning-svc governance, identity-svc account deletion) never trips
+--     on them; learning-svc governance also deletes and counts them
+--     explicitly. claim_token on the effect row names the decision claim
+--     that started the effect, so the CURRENT holder of that claim can
+--     re-take its own interrupted (still pending) effect without waiting
+--     out the lease.
 CREATE TABLE IF NOT EXISTS "tutor_agent_decisions" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "tenant_id" uuid NOT NULL REFERENCES "tenants"("id"),
-  "learner_id" uuid NOT NULL REFERENCES "learners"("id"),
-  "session_id" uuid NOT NULL REFERENCES "tutor_sessions"("id"),
+  "learner_id" uuid NOT NULL REFERENCES "learners"("id") ON DELETE CASCADE,
+  "session_id" uuid NOT NULL REFERENCES "tutor_sessions"("id") ON DELETE CASCADE,
   "attempt_id" varchar(64) NOT NULL,
   "receipt_source" varchar(32) NOT NULL,
   "receipt_event_id" varchar(128) NOT NULL,
@@ -58,11 +67,12 @@ CREATE TABLE IF NOT EXISTS "tutor_agent_effects" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
   "effect_key" varchar(64) NOT NULL,
   "tenant_id" uuid NOT NULL REFERENCES "tenants"("id"),
-  "learner_id" uuid NOT NULL REFERENCES "learners"("id"),
-  "session_id" uuid NOT NULL REFERENCES "tutor_sessions"("id"),
+  "learner_id" uuid NOT NULL REFERENCES "learners"("id") ON DELETE CASCADE,
+  "session_id" uuid NOT NULL REFERENCES "tutor_sessions"("id") ON DELETE CASCADE,
   "attempt_id" varchar(64) NOT NULL,
   "receipt_event_id" varchar(128) NOT NULL,
-  "decision_id" uuid REFERENCES "tutor_agent_decisions"("id"),
+  "decision_id" uuid REFERENCES "tutor_agent_decisions"("id") ON DELETE CASCADE,
+  "claim_token" uuid NOT NULL,
   "position" integer NOT NULL,
   "tool" varchar(64) NOT NULL,
   "status" varchar(16) DEFAULT 'pending' NOT NULL,

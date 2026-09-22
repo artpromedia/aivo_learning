@@ -3,7 +3,7 @@ import { eq, and, desc } from "drizzle-orm";
 import { brainRecommendations, brainInsights } from "@aivo/db";
 import { callInternalService } from "@aivo/security";
 import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
-import { RECOMMENDATIONS_READ } from "../lib/learner-read-access.js";
+import { RECOMMENDATIONS_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { applyRecommendationEffect, EffectPayload } from "./recommendation-effects.js";
 import {
@@ -197,9 +197,8 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as LearnerId;
       // READ (C01): parent-owner, self, teacher link, caseload, or a grant
       // carrying `*.recommendations.view`. Responding (below) stays parent-only.
-      if (!(await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const { status } = request.query as QueryStatus;
 
@@ -400,9 +399,8 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      if (!(await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const allRecs = await db
         .select()
@@ -425,9 +423,8 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      if (!(await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, RECOMMENDATIONS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const pendingRecs = await db
         .select()

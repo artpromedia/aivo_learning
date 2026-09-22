@@ -553,6 +553,10 @@ done
 # component's FIXED namespace (components.json "namespace", e.g. aivo-system).
 # Selected by --only <name> or the kind "ops-image" (everything when --only is
 # empty). Operator-provisioned prerequisites HOLD it like any other component.
+# COMMITTED support objects (components.json "supportManifests": the
+# ServiceAccount / Role / RoleBinding / receipts PVC the CronJob's pods need)
+# are applied to the same namespace BEFORE the rendered CronJob, so a Job can
+# never wedge on a missing SA or an unbound PVC.
 # -----------------------------------------------------------------------------
 mapfile -t OPS_NAMES < <(jq -r '(.opsImages // {}) | keys[]' "${MANIFEST}")
 for name in "${OPS_NAMES[@]}"; do
@@ -583,9 +587,14 @@ for name in "${OPS_NAMES[@]}"; do
   declared="$(jq -r --arg n "${name}" \
     '.components[] | select(.name==$n) | (.deployPrerequisites // []) | map("\(.kind)/\(.name)") | join(" ")' \
     "${COMPONENTS_JSON}")"
+  supports="$(jq -r --arg n "${name}" '.components[] | select(.name==$n) | (.supportManifests // []) | join(" ")' "${COMPONENTS_JSON}")"
   if [ "${DRY_RUN}" -eq 1 ]; then
     echo "DRY-RUN [cronjob-manifest] ${name} -> ${digest} (namespace ${ops_ns})"
     [ -n "${declared}" ] && echo "DRY-RUN [prerequisites] ${name} requires: ${declared} (not checked without a cluster)"
+    [ -n "${supports}" ] && echo "DRY-RUN [support-manifests] ${name} applies first: ${supports}"
+    for support in ${supports}; do
+      [ -f "${REPO_ROOT}/${support}" ] || FAILURES+=("${name}: support manifest ${support} is missing from the checkout")
+    done
     rm -f "${rendered}"; DEPLOYED+=("${name}"); continue
   fi
   missing=""
@@ -598,6 +607,21 @@ for name in "${OPS_NAMES[@]}"; do
     HELD+=("${name} (missing ${missing})")
     rm -f "${rendered}"; continue
   fi
+  support_failed=0
+  for support in $(jq -r --arg n "${name}" '.components[] | select(.name==$n) | (.supportManifests // [])[]' "${COMPONENTS_JSON}"); do
+    case "${support}" in
+      infra/*.yaml|infra/*.yml) : ;;
+      *) FAILURES+=("${name}: support manifest '${support}' is not a committed infra/*.yaml path"); support_failed=1; break ;;
+    esac
+    if [ ! -f "${REPO_ROOT}/${support}" ]; then
+      FAILURES+=("${name}: support manifest ${support} is missing from the checkout"); support_failed=1; break
+    fi
+    echo ">>> cronjob-manifest support apply ${name}: ${support} (namespace ${ops_ns})"
+    if ! kubectl apply -n "${ops_ns}" -f "${REPO_ROOT}/${support}"; then
+      FAILURES+=("${name}: kubectl apply of support manifest ${support} failed"); support_failed=1; break
+    fi
+  done
+  if [ "${support_failed}" -ne 0 ]; then rm -f "${rendered}"; continue; fi
   echo ">>> cronjob-manifest apply ${name} (${digest}, namespace ${ops_ns})"
   if ! kubectl apply -n "${ops_ns}" -f "${rendered}"; then
     FAILURES+=("${name}: kubectl apply of the rendered CronJob failed")

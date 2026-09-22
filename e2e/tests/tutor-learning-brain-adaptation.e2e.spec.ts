@@ -14,7 +14,7 @@ import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
 test("supported profile morphs the render profile (same script, adapted rendering)", async ({ request }) => {
   const prep = await expectOk<{
     status: string;
-    renderProfile: { chunking: boolean; visualsFirst: boolean; breakReminders: boolean; supports: string[]; brainLine: string };
+    renderProfile: { chunking: boolean; visualsFirst: boolean; breakReminders: boolean; reducedChoices?: boolean; supports: string[]; brainLine: string };
     lesson: { steps: Array<{ kind: string; simplePrompt?: string; reduced?: number[]; chunks?: string[] }> };
   }>(
     await request.post("/api/lesson-shell/prepare", {
@@ -33,11 +33,17 @@ test("supported profile morphs the render profile (same script, adapted renderin
   expect(prep.renderProfile.brainLine).not.toMatch(/diagnos|iep|functioning|deficit/i);
 
   // The SAME script carries the morphing metadata the shell renders from:
-  // chunked teach cards, reduced choice subsets, simplified prompt variants.
+  // chunked teach cards and simplified prompt variants.
   const steps = prep.lesson.steps;
   expect(steps.some((s) => (s.chunks?.length ?? 0) > 1)).toBe(true);
-  expect(steps.some((s) => (s.reduced?.length ?? 0) > 0)).toBe(true);
   expect(steps.some((s) => Boolean(s.simplePrompt))).toBe(true);
+  // The reduced choice subset always contains the key, so it is an
+  // elimination hint for any learner whose render profile does not reduce
+  // choices. Liam's SUPPORTED profile floors chunking / visuals / breaks but
+  // not `reducedChoices`, so the subset must NOT travel to this learner (C03):
+  // the wire lesson carries it only for the accommodated learner.
+  expect(prep.renderProfile.reducedChoices).toBeFalsy();
+  expect(steps.every((s) => s.reduced === undefined)).toBe(true);
 });
 
 test("missing learning brain → explicit missing_brain state (no chat fallback)", async ({ request }) => {

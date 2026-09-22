@@ -38,7 +38,7 @@ printf 'pgbackrest %s\\n' "$*" >> "$FAKE_LOG"
 verb="\${@: -1}"
 for a in "$@"; do case "$a" in info) verb=info;; esac; done
 if [ "$verb" = "info" ]; then
-  echo '[{"name":"aivo","backup":[{"label":"20260921-010000F","type":"full","timestamp":{"start":1789000000,"stop":1789000100},"lsn":{"start":"0/2000028","stop":"0/2000100"}}]}]'
+  echo '[{"name":"aivo","archive":[{"database":{"id":1,"repo-key":1},"id":"16-1","max":"000000010000000000000003","min":"000000010000000000000001"}],"backup":[{"label":"20260921-010000F","type":"full","database":{"id":1,"repo-key":1},"timestamp":{"start":1789000000,"stop":1789000100},"lsn":{"start":"0/2000028","stop":"0/2000100"}}]}]'
   exit 0
 fi
 if [ "$verb" = "restore" ]; then
@@ -47,7 +47,7 @@ if [ "$verb" = "restore" ]; then
   for a in "$@"; do case "$a" in --pg1-path=*) pgdata="\${a#--pg1-path=}";; esac; done
   mkdir -p "$pgdata/global" "$pgdata/base" "$pgdata/pg_wal"
   echo 16 > "$pgdata/PG_VERSION"
-  printf 'START WAL LOCATION: 0/2000028 (file 000000010000000000000002)\\nLABEL: pgbackrest 20260921-010000F\\n' > "$pgdata/backup_label"
+  printf 'START WAL LOCATION: 0/2000028 (file 000000010000000000000002)\\nLABEL: pgBackRest backup started at 2026-09-21 01:00:00\\n' > "$pgdata/backup_label"
   exit 0
 fi
 exit 3
@@ -98,6 +98,8 @@ if [ -n "\${FAKE_PSQL_FAIL_ON:-}" ] && [[ "$sql" == *"$FAKE_PSQL_FAIL_ON"* ]]; t
 fi
 case "$sql" in
   *pg_is_in_recovery*) echo f;;
+  *pg_walfile_name*) echo "000000020000000000000003";;
+  *"::pg_lsn >= "*) echo t;;
   *pg_last_wal_replay_lsn*) echo "0/3000160";;
   *"pg_last_xact_replay_timestamp() AT TIME ZONE"*) echo "2026-09-21T03:59:58.000000Z";;
   *timeline_id*) echo 2;;

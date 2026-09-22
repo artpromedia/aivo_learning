@@ -30,8 +30,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ session
       status: row.status,
       tutorSlug: row.tutorSlug,
       mode: row.mode,
-      // Learner-facing read: the stored copy keeps its keys, the wire never does (A06).
-      lesson: projectLessonForClient(shellData.lesson),
+      // Learner-facing read: the stored copy keeps its keys, the wire never does
+      // (A06); reducedChoices subsets travel only under that render flag (C03).
+      lesson: projectLessonForClient(shellData.lesson, shellData.renderProfile),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),

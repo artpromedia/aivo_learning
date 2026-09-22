@@ -46,7 +46,7 @@ export function initShellState(input: {
   };
 }
 
-function clampPct(v: number): number {
+export function clampPct(v: number): number {
   return Math.max(0, Math.min(100, Math.round(v)));
 }
 
@@ -169,7 +169,7 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
 
   // ADAPT/RETEACH: an advancing answer on a pending re-check closes its
   // ledger entry with the independent-pass verdict (see reteach.ts).
-  next = settleRecheck(next, step.id, outcome.result);
+  next = settleRecheck(next, step.id, outcome.result, practice?.mode ?? null);
 
   return {
     state: {
@@ -195,7 +195,7 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
  * full lesson moves the estimate ~10–15 points. Scale so a lesson's total
  * possible delta lands in that band regardless of step count.
  */
-function masteryScale(lesson: Lesson): number {
+export function masteryScale(lesson: Lesson): number {
   const total = lesson.steps.reduce((sum, s) => sum + (s.masteryDelta ?? (isScoredKind(s.kind) ? 8 : 0)), 0);
   if (total <= 0) return 0;
   return Math.min(1, 15 / total);

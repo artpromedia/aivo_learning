@@ -44,6 +44,10 @@ export interface MemoryInsertInput {
    *  inserts ON CONFLICT (effect_key) DO NOTHING so a re-run never writes
    *  a second row. */
   effectKey: string;
+  /** C05 (fix round 3): the effect transaction handle (a drizzle `tx`) the
+   *  writer MUST insert through — the row commits with the fenced ledger
+   *  completion and rolls back when the decision claim was lost. */
+  effectTx: unknown;
 }
 
 export interface MemoryDeps {
@@ -90,6 +94,8 @@ export async function executeRememberTool(
     allowedKinds: readonly string[];
     /** C05: the server-issued identity of THIS call (orchestrator.runEffect). */
     effectKey: string;
+    /** C05 (fix round 3): the effect transaction handle (see MemoryInsertInput). */
+    effectTx: unknown;
   },
   deps: Pick<MemoryDeps, "insertMemory">,
 ): Promise<Record<string, unknown>> {
@@ -115,6 +121,7 @@ export async function executeRememberTool(
       content,
       expiresAt,
       effectKey: ctx.effectKey,
+      effectTx: ctx.effectTx,
     });
     return {
       remembered: true,

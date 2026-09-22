@@ -10,6 +10,7 @@
  * levels. Accommodation state travels only as boolean render flags.
  */
 import { z } from "zod";
+import { ATTEMPT_KEY_INVALID_MESSAGE, ATTEMPT_KEY_MAX_LENGTH, isValidAttemptKey } from "./answer-receipt.js";
 import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
@@ -302,20 +303,39 @@ export type Lesson = z.infer<typeof lessonSchema>;
 // because the server grades from them. The shapes below are what
 // `projectLessonForClient` returns and what every renderer (web, mobile) is
 // typed against: the same script with no `choices[].correct`, no non-scene
-// `answer`, no `masteryDelta`, and a `ClientSceneSpec` in place of the
-// stored scene (no keyed choice / target count / tolerance / expected
-// values / missing corner). A stored `Step` is assignable to `ClientStep`
-// (it has more), never the reverse — so a renderer that tries to read a
-// key is a compile error, and server helpers (`scoreAnswer`, `revealFor`,
-// `correctAnswerFor`) refuse a client step at the type level.
+// `answer`, no `masteryDelta`, a `ClientSceneSpec` in place of the stored
+// scene (no keyed choice / target count / tolerance / expected values /
+// missing corner, no win/nudge/another copy), and none of the scaffold copy
+// the server serves on demand: `hints` / `anotherWay` arrive through the
+// support ladder (`hint_requested` / `another_way_requested`, which record
+// the hint level the credit rule runs on) or on the wrong-answer verdict
+// (`revealHint` / `revealAnotherWay`), and `feedbackRight` arrives as the
+// verdict's `feedback`. The client keeps only what its UI needs to offer
+// the ladder: how many hint rungs exist and whether another way is authored.
+// A stored `Step` is assignable to `ClientStep` (it has more), never the
+// reverse — so a renderer that tries to read a key is a compile error, and
+// server helpers (`scoreAnswer`, `revealFor`, `correctAnswerFor`) refuse a
+// client step at the type level.
 
 /** A choice as the client sees it: label + emoji, never the key. */
 export type ClientChoice = Omit<Choice, "correct">;
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene"> & {
+/**
+ * Step copy the wire never carries before the answer (C03): each of these
+ * names or restates the keyed answer on part of the authored catalogue, and
+ * each has a server-served channel that charges for it.
+ */
+export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
+export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
+
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | StepServerHeldCopyField> & {
   choices?: ClientChoice[];
   subjects?: ClientChoice[];
   scene?: ClientSceneSpec;
+  /** How many hint rungs the server holds for this step (the ladder UI's total). */
+  hintCount?: number;
+  /** Whether an "another way" representation is authored (served on request, charged). */
+  hasAnotherWay?: boolean;
 };
 
 export type ClientLesson = Omit<Lesson, "steps"> & { steps: ClientStep[] };
@@ -443,9 +463,19 @@ export type ShellPhase = (typeof SHELL_PHASES)[number];
  * under `independent.supported` on adult surfaces and is emitted as a
  * supported observation to the mastery model, never as fresh independent
  * mastery of that same item.
+ *
+ * The classification rests on durable SERVER facts only, never on the
+ * client's playback self-report: once a script narrating the step's key was
+ * served to the session, the step is guided. The reason records how much
+ * the server can additionally say about delivery:
+ *   - `worked_example_narrated`: the server-owned playback ledger shows the
+ *     narration was reached (completed, or progress past the scene start);
+ *   - `worked_example_served`: the narrating script was served with the
+ *     session (the key was on the device) but the ledger cannot confirm the
+ *     learner reached it (no events, skipped early, not started).
  */
 export type PracticeEvidence = "independent" | "guided";
-export type PracticeGuidedReason = "worked_example_narrated";
+export type PracticeGuidedReason = "worked_example_narrated" | "worked_example_served";
 
 export interface StepOutcome {
   stepId: string;
@@ -518,6 +548,8 @@ export interface LessonShellState {
       at: string;
       recheckStepId: string;
       passed: boolean | null;
+      /** C03: the re-check's pass was guided practice (narrated item) — never an independent check. */
+      practice?: "guided";
     }>;
   };
 }
@@ -688,8 +720,12 @@ export const answerRequestSchema = z.object({
    * partner-assisted scanning earns exactly what the same answer earns by tap.
    */
   inputMode: z.enum(["tap", "type", "voice", "aac", "switch", "partner", "look"]).default("tap"),
-  /** Idempotency key: retried submissions must not double-score. */
-  clientEventId: z.string().min(1),
+  /**
+   * Idempotency key (the attempt key): retried submissions must not
+   * double-score. C04: validated against the attempt-key namespace — `:` is
+   * reserved for the runtime's `<key>:verdict|scaffold|stage|adjust` rows.
+   */
+  clientEventId: z.string().min(1).max(ATTEMPT_KEY_MAX_LENGTH).refine(isValidAttemptKey, { message: ATTEMPT_KEY_INVALID_MESSAGE }),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
@@ -746,6 +782,17 @@ export interface AnswerResponse {
   receipt?: AnswerReceipt | null;
   /** C04: true when this response replays a previously accepted attempt. */
   replayed?: boolean;
+  /**
+   * D01 §1 / C03: the server's own practice classification of THIS attempt
+   * (`StepOutcome.practice`), so a client never derives mastery credit from
+   * `result`/`masteryDelta` alone: `"guided"` marks a pass on the item the
+   * explainer narrated (counted as supported practice, never credited as
+   * independent mastery). Snapshotted on the verdict receipt row, so a
+   * replay carries it verbatim. Absent/null = independent (or an older
+   * runtime that predates the field, which never served guided practice
+   * on the wire either).
+   */
+  practice?: PracticeEvidence | null;
 }
 
 /**
@@ -826,11 +873,68 @@ export const SHELL_EVENT_TYPES = [
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
+/**
+ * C04: the members of SHELL_EVENT_TYPES only the lesson RUNTIME writes —
+ * the attempt / verdict / scaffold / stage / adjustment rows the answer
+ * transaction records under `<attemptKey>` and its `:verdict|:scaffold|
+ * :stage|:adjust` slots, and the session-lifecycle rows the prepare /
+ * pause / abandon / complete routes record. Those rows are correctness
+ * data (the tutor agent's decision record resolves its verdict receipt
+ * from them and counts attempts and scaffolds on a step from them), so
+ * they are never accepted from a client through the support-event route:
+ * a client-written `response_submitted` row would otherwise be a
+ * "committed attempt" the answer route replays, and a client-asserted
+ * verdict would drive the agent's decision. The stored vocabulary
+ * (SHELL_EVENT_TYPES) stays append-only; only the WIRE vocabulary of the
+ * `/event` routes is narrowed.
+ */
+export const RUNTIME_OWNED_SHELL_EVENT_TYPES = [
+  "lesson_started",
+  "stage_started",
+  "response_submitted",
+  "answer_correct",
+  "answer_incorrect",
+  "scaffold_applied",
+  "difficulty_adjusted",
+  "lesson_completed",
+  "lesson_abandoned",
+  "lesson_paused",
+  "lesson_resumed",
+] as const satisfies readonly ShellEventType[];
+export type RuntimeOwnedShellEventType = (typeof RUNTIME_OWNED_SHELL_EVENT_TYPES)[number];
+const RUNTIME_OWNED_SHELL_EVENT_TYPE_SET: ReadonlySet<string> = new Set(RUNTIME_OWNED_SHELL_EVENT_TYPES);
+export function isRuntimeOwnedShellEventType(eventType: unknown): eventType is RuntimeOwnedShellEventType {
+  return typeof eventType === "string" && RUNTIME_OWNED_SHELL_EVENT_TYPE_SET.has(eventType);
+}
+
+/** The event types a client may post through the support-event route: SHELL_EVENT_TYPES minus the runtime-owned ones. */
+export type ClientShellEventType = Exclude<ShellEventType, RuntimeOwnedShellEventType>;
+export const CLIENT_SHELL_EVENT_TYPES = SHELL_EVENT_TYPES.filter(
+  (eventType) => !RUNTIME_OWNED_SHELL_EVENT_TYPE_SET.has(eventType),
+) as unknown as readonly [ClientShellEventType, ...ClientShellEventType[]];
+const CLIENT_SHELL_EVENT_TYPE_SET: ReadonlySet<string> = new Set(CLIENT_SHELL_EVENT_TYPES);
+export function isClientShellEventType(eventType: unknown): eventType is ClientShellEventType {
+  return typeof eventType === "string" && CLIENT_SHELL_EVENT_TYPE_SET.has(eventType);
+}
+export const RUNTIME_OWNED_SHELL_EVENT_MESSAGE =
+  "eventType is recorded by the lesson runtime only (attempt, verdict, scaffold, stage, adjustment and session-lifecycle rows are written by the answer and session routes, never accepted from a client)";
+
 export const shellEventRequestSchema = z.object({
-  eventType: z.enum(SHELL_EVENT_TYPES),
+  /**
+   * Wire vocabulary of the `/event` routes: the client-postable types only.
+   * A runtime-owned type is refused (400 invalid_event) BEFORE anything is
+   * read or written, with a message naming the rule.
+   */
+  eventType: z.enum(CLIENT_SHELL_EVENT_TYPES, {
+    errorMap: (issue, ctx) =>
+      issue.code === z.ZodIssueCode.invalid_enum_value && isRuntimeOwnedShellEventType(ctx.data)
+        ? { message: RUNTIME_OWNED_SHELL_EVENT_MESSAGE }
+        : { message: ctx.defaultError },
+  }),
   stepId: z.string().optional(),
   payload: z.record(z.unknown()).default({}),
-  clientEventId: z.string().min(1),
+  /** Same namespace as the attempt key: an engagement event may never occupy a receipt row's slot. */
+  clientEventId: z.string().min(1).max(ATTEMPT_KEY_MAX_LENGTH).refine(isValidAttemptKey, { message: ATTEMPT_KEY_INVALID_MESSAGE }),
 });
 export type ShellEventRequest = z.infer<typeof shellEventRequestSchema>;
 

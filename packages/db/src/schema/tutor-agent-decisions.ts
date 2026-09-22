@@ -31,8 +31,14 @@
  * server-issued identity — sha256 over tenant, learner, attempt, receipt,
  * call position and tool — and the writers refuse to apply an identity a
  * second time: the stored result is returned instead.
+ *
+ * Both are learner-keyed records: learner_id / session_id cascade on delete
+ * (effects also cascade from their decision), so learner erasure through
+ * learning-svc governance or identity-svc account deletion never fails on
+ * them; governance additionally deletes and counts them explicitly.
  */
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -62,10 +68,10 @@ export const tutorAgentDecisions = pgTable(
       .references(() => tenants.id)
       .notNull(),
     learnerId: uuid("learner_id")
-      .references(() => learners.id)
+      .references(() => learners.id, { onDelete: "cascade" })
       .notNull(),
     sessionId: uuid("session_id")
-      .references(() => tutorSessions.id)
+      .references(() => tutorSessions.id, { onDelete: "cascade" })
       .notNull(),
     /** The authorized attempt the receipt belongs to: the lesson-shell
      *  session id the agent session was opened for (agent_state.lessonRunId),
@@ -115,25 +121,46 @@ export const tutorAgentEffects = pgTable(
       .references(() => tenants.id)
       .notNull(),
     learnerId: uuid("learner_id")
-      .references(() => learners.id)
+      .references(() => learners.id, { onDelete: "cascade" })
       .notNull(),
     sessionId: uuid("session_id")
-      .references(() => tutorSessions.id)
+      .references(() => tutorSessions.id, { onDelete: "cascade" })
       .notNull(),
     attemptId: varchar("attempt_id", { length: 64 }).notNull(),
     receiptEventId: varchar("receipt_event_id", { length: 128 }).notNull(),
-    decisionId: uuid("decision_id").references(() => tutorAgentDecisions.id),
-    /** 0-based ordinal of the effectful call within the turn. */
+    decisionId: uuid("decision_id").references(() => tutorAgentDecisions.id, { onDelete: "cascade" }),
+    /** The decision claim that started (or last re-took) this effect. The
+     *  CURRENT holder of that decision's claim may re-take a still-pending
+     *  effect of its own decision at once (interrupted writer/ledger step);
+     *  anyone may after the lease elapsed. */
+    claimToken: uuid("claim_token").notNull(),
+    /** 0-based ordinal of this TOOL's effectful calls within the turn
+     *  (per tool, not a global call ordinal: a retry whose model re-orders
+     *  its calls still meets the identity the crashed run filed under). */
     position: integer("position").notNull(),
     tool: varchar("tool", { length: 64 }).notNull(),
     /** pending | done | failed. */
     status: varchar("status", { length: 16 }).default("pending").notNull(),
     result: jsonb("result"),
+    /** C05 fix round 9 (migration 0294): set when the row was RE-TAKEN from
+     *  a state under which its outbound call may already have gone out (a
+     *  `pending` row an earlier holder never settled, or an ambiguous
+     *  transport failure); false for a fresh minting and for a re-take of a
+     *  definitive failure (nothing ever went out). The commit-time cap fence
+     *  reads it for the caller's OWN row: a possibly-landed re-take keeps
+     *  its first-minting priority over younger pending rows (so its re-send
+     *  resolves by the service's key replay); every other caller reserves
+     *  against every other pending outbound row whatever its age. */
+    possiblyLanded: boolean("possibly_landed").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (t) => [
     uniqueIndex("tutor_agent_effects_key_uq").on(t.effectKey),
     index("tutor_agent_effects_session_idx").on(t.sessionId, t.createdAt),
+    // C05 fix round 4 (migration 0293): every recovered claim reads its
+    // decision's ledger rows, and the cascade from tutor_agent_decisions
+    // deletes by it — neither should scan the whole ledger.
+    index("tutor_agent_effects_decision_idx").on(t.decisionId),
   ],
 );

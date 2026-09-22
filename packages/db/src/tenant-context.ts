@@ -38,6 +38,17 @@ export type TenantTransaction = Parameters<Parameters<Database["transaction"]>[0
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
+ * Whether `value` is an id `withTenantContext` accepts as `tenantId` /
+ * `opts.userId` (an RFC 4122 v1–v8, variant-1 UUID). Callers that thread a
+ * caller-supplied id (a JWT `sub`, say) into a tenant context check it with
+ * THIS predicate first, so a well-formed-but-foreign id is refused with a
+ * typed decision instead of the throw below surfacing as a 500.
+ */
+export function isTenantContextId(value: unknown): value is string {
+  return typeof value === "string" && UUID_RE.test(value);
+}
+
+/**
  * Run `fn` inside a transaction with `app.tenant_id` set for RLS.
  *
  * `opts.userId` additionally sets `app.user_id`, which the

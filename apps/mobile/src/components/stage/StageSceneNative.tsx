@@ -33,6 +33,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import * as Speech from "expo-speech";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import {
@@ -68,15 +69,53 @@ export interface StageSceneNativeProps {
   scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
-  /** Submit the raw snapshot for SERVER grading; resolves with the verdict (null = none landed). */
+  /** Submit the raw snapshot for SERVER grading; resolves with the verdict (null = sent, none landed; AnswerNotSent = refused, a no-op). */
   onAnswer: (
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null | void>;
+  ) => Promise<StageVerdict | AnswerNotSent | null | void>;
   /** LearnerEvent stream (same contract as web StageScene.onLearnerEvent):
    *  stage_* events persisted per session by the caller. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /**
+   * "I'm stuck" (C03, same contract as web StageScene.onStuck): the SERVER's
+   * next support rung — recorded server-side, returns the stored scene's
+   * nudge / another way. Every help rung asks it first.
+   */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+  /**
+   * D01 §1: the screen's connectivity (same contract as web StageScene.online).
+   * `false` → a lost response is the OFFLINE awaiting state this Stage owns
+   * (polite, "back online", its own "Send it again"); `true` → an ONLINE
+   * loss: the screen's sync card carries the alert + "Try again", so this
+   * overlay is a short polite status with only "Change my answer". Absent →
+   * the offline treatment as before.
+   */
+  online?: boolean;
+  /**
+   * D01 §1: the verdict the HOST landed for this step's last attempt (the
+   * sync card's "Try again", the reconnect resend): rendered exactly like a
+   * verdict from this Stage's own submission, only while an unverified
+   * snapshot is held, once per attempt key.
+   *
+   * Fix 8: `restored: true` marks the verdict of an attempt the host rebuilt
+   * from the device record after an app restart and resent itself — no Stage
+   * instance holds that snapshot, so it is applied to the fresh board once
+   * the learner is working (deferred past the load / instruction beats).
+   */
+  hostVerdict?: { attemptKey: string; verdict: StageVerdict; restored?: boolean } | null;
+  /** D01 §1: "Change my answer" — the host forgets the resend of the abandoned snapshot. */
+  onDiscardUnverified?: () => void;
+}
+
+/** The verdict fields the Stage renders (win = `feedback`, wrong #1 nudge = `revealHint`). */
+type StageVerdict = Pick<AnswerResponse, "result" | "reveal" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>;
+
+/** One support rung the SERVER served. */
+export interface StuckSupport {
+  kind: string;
+  text: string;
 }
 
 const DESIGN_W = 1280;
@@ -90,7 +129,7 @@ const WORLD_GRADIENTS: Record<string, [string, string, string, string]> = {
   dinosaurs: [C.successInkDeepest, C.successInkDeep, C.successInk, C.green],
 };
 
-export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: StageSceneNativeProps) {
+export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, onDiscardUnverified }: StageSceneNativeProps) {
   const t = useTranslations("learner.lesson");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   const [hostWidth, setHostWidth] = React.useState(0);
@@ -99,6 +138,8 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   const [reduceMotion, setReduceMotion] = React.useState(false);
   /** One snapshot on the wire at a time. */
   const submittingRef = React.useRef(false);
+  /** One help request on the wire at a time. */
+  const helpPendingRef = React.useRef(false);
   const mountedRef = React.useRef(true);
   React.useEffect(() => () => void (mountedRef.current = false), []);
   /** The value the server revealed on solve-together (rendered in the celebration). */
@@ -153,7 +194,7 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     async (response: SceneResponse, hintsUsed: number, attempts: number) => {
       if (submittingRef.current) return;
       submittingRef.current = true;
-      let verdict: Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null = null;
+      let verdict: StageVerdict | AnswerNotSent | null = null;
       try {
         verdict = (await onAnswer({ sceneResponse: response }, "tap", { hintsUsed })) ?? null;
       } catch {
@@ -162,18 +203,73 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
         submittingRef.current = false;
       }
       if (!mountedRef.current) return;
-      if (!verdict) {
-        // Awaiting verification: saved on this device, never celebrated.
-        setState((s) => markUnverified(s, response, t("stage.unverified")));
+      if (isAnswerNotSent(verdict)) {
+        // Refused by the host (busy / advanced): not offline — back to work.
+        setState((s) => resumeWorking(s));
         return;
       }
-      emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
-      const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
-      setRevealedValue(revealed === undefined ? null : String(revealed));
-      setState((s) => applyVerdict(s, toServerVerdict(verdict!.result)).state);
+      if (!verdict) {
+        // Sent, no verdict landed: awaiting verification — the work stays on
+        // the board, never celebrated or credited, same snapshot resent.
+        setState((s) => markUnverified(s, response, online === true ? t("stage.unverifiedOnline") : t("stage.unverified")));
+        return;
+      }
+      renderLandedVerdictRef.current(verdict, attempts);
     },
-    [emitEvent, onAnswer, t],
+    [emitEvent, onAnswer, t, online],
   );
+
+  /** Render a landed verdict on the board — from this Stage's own submission or the host's resend. */
+  const renderLandedVerdict = (landed: StageVerdict, attempts: number) => {
+    emitEvent("stage_answer_submit", { verdict: landed.result, attempts: attempts + 1 });
+    const revealed = landed.result === "support" ? landed.reveal?.sceneResponse?.value : undefined;
+    setRevealedValue(revealed === undefined ? null : String(revealed));
+    // Celebration line = the verdict's feedback (the scene's win, never on
+    // the wire); wrong #1 nudge = the verdict's revealHint (recorded server-side).
+    const copy = { feedback: landed.feedback, revealHint: landed.revealHint ?? null };
+    setState((s) => applyVerdict(s, toServerVerdict(landed.result), copy).state);
+  };
+  const renderLandedVerdictRef = React.useRef(renderLandedVerdict);
+  renderLandedVerdictRef.current = renderLandedVerdict;
+
+  // D01 §1: a verdict the HOST landed for the snapshot this Stage holds as
+  // unverified (the sync card's "Try again", the reconnect resend of the same
+  // attempt key) renders exactly like one from the Stage's own submission —
+  // once per attempt key, and only while an unverified snapshot is held.
+  // Fix 8: a RESTORED verdict (the host resent an attempt rebuilt from the
+  // device record; no snapshot of this instance) is applied to the fresh
+  // board — at once while working, else once the learner gets there (the
+  // load / instruction beats are never skipped) — same rule as web.
+  const appliedHostKeyRef = React.useRef<string | null>(null);
+  const deferredRestoredVerdictRef = React.useRef<StageVerdict | null>(null);
+  const hostKey = hostVerdict?.attemptKey ?? null;
+  React.useEffect(() => {
+    if (!hostVerdict) {
+      deferredRestoredVerdictRef.current = null;
+      return;
+    }
+    if (!hostKey || appliedHostKeyRef.current === hostKey) return;
+    appliedHostKeyRef.current = hostKey;
+    const held = stateRef.current;
+    if (held.phase === "awaiting" && held.unverified) {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    if (hostVerdict.restored !== true) return;
+    if (held.phase === "working") {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    if (held.phase === "loading" || held.phase === "instruction") deferredRestoredVerdictRef.current = hostVerdict.verdict;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKey]);
+  React.useEffect(() => {
+    if (state.phase !== "working" || !deferredRestoredVerdictRef.current) return;
+    const verdict = deferredRestoredVerdictRef.current;
+    deferredRestoredVerdictRef.current = null;
+    renderLandedVerdictRef.current(verdict, state.attempts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase]);
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || stateRef.current.phase !== "working") return;
@@ -189,6 +285,12 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     if (!pending || submittingRef.current) return;
     setState((s) => ({ ...s, coach: t("stage.checking") }));
     void submitSnapshot(pending, stateRef.current.helpUsed, stateRef.current.attempts);
+  };
+
+  /** "Change my answer": back to work, and the host forgets the resend. */
+  const discardUnverified = () => {
+    setState((s) => resumeWorking(s));
+    onDiscardUnverified?.();
   };
 
   const handleTapZone = (zoneIndex: number) => {
@@ -212,10 +314,28 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     setState((s) => selectItem(s, id));
   };
 
-  const help = (rung: 0 | 1 | 2) => {
-    const result = helpRung(stateRef.current, rung);
+  /**
+   * Open a help rung: the SERVER is asked first (records the rung, returns
+   * the stored scene's line — nudge for rung 0, another-way for rung 1);
+   * without a served line the engine speaks the theme nudge / strategy.
+   */
+  const help = async (rung: 0 | 1 | 2) => {
+    if (helpPendingRef.current) return;
+    helpPendingRef.current = true;
+    let support: StuckSupport | null = null;
+    try {
+      support = (await onStuck?.()) ?? null;
+    } catch {
+      support = null;
+    } finally {
+      helpPendingRef.current = false;
+    }
+    if (!mountedRef.current) return;
+    const served =
+      rung === 0 && support?.kind === "hint" ? support.text : rung === 1 && support?.kind === "another_way" ? support.text : null;
+    const result = helpRung(stateRef.current, rung, served);
     setState(result.state);
-    emitEvent("stage_help_request", { rung });
+    emitEvent("stage_help_request", { rung, served: support !== null });
     if (result.showMe) {
       result.showMe.moves.forEach((move, i) => {
         setTimeout(() => {
@@ -540,21 +660,26 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
         </View>
       ) : null}
 
-      {/* awaiting verification: in flight, or saved here until the server can check it */}
+      {/* awaiting verification: in flight, or saved here until the server can check it.
+          D01 §1: OFFLINE (online !== true) the Stage owns the state — "back online" copy and its
+          own "Send it again"; ONLINE the screen's sync card is the alert + "Try again", so this
+          stays a short polite status with only "Change my answer" (one retry per tap). */}
       {state.phase === "awaiting" ? (
         <View style={n.awaitingCard} testID="stage-awaiting">
           <Text style={n.awaitingText} accessibilityLiveRegion="polite">
-            {state.unverified ? t("stage.unverified") : t("stage.checking")}
+            {state.unverified ? (online === true ? t("stage.unverifiedOnline") : t("stage.unverified")) : t("stage.checking")}
           </Text>
           {state.unverified ? (
             <View style={n.ladderRow}>
-              <ScanTarget onActivate={retryUnverified} label={t("stage.retrySend")} radius={999}>
-                <Pressable onPress={retryUnverified} accessibilityRole="button" style={n.checkBtn} testID="stage-retry-send">
-                  <Text style={n.checkBtnText}>{t("stage.retrySend")}</Text>
-                </Pressable>
-              </ScanTarget>
-              <ScanTarget onActivate={() => setState((s) => resumeWorking(s))} label={t("stage.editAnswer")} radius={999}>
-                <Pressable onPress={() => setState((s) => resumeWorking(s))} accessibilityRole="button" style={n.ladderChip}>
+              {online !== true ? (
+                <ScanTarget onActivate={retryUnverified} label={t("stage.retrySend")} radius={999}>
+                  <Pressable onPress={retryUnverified} accessibilityRole="button" style={n.checkBtn} testID="stage-retry-send">
+                    <Text style={n.checkBtnText}>{t("stage.retrySend")}</Text>
+                  </Pressable>
+                </ScanTarget>
+              ) : null}
+              <ScanTarget onActivate={discardUnverified} label={t("stage.editAnswer")} radius={999}>
+                <Pressable onPress={discardUnverified} accessibilityRole="button" style={n.ladderChip} testID="stage-edit-answer">
                   <Text style={[n.ladderChipText, { color: tutor.color }]}>{t("stage.editAnswer")}</Text>
                 </Pressable>
               </ScanTarget>
@@ -578,10 +703,10 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
             const locked = rung > state.helpUsed;
             const operable = !(locked && rung !== 0);
             return (
-              <ScanTarget key={label} onActivate={() => help(rung as 0 | 1 | 2)} label={label} enabled={operable} radius={999}>
+              <ScanTarget key={label} onActivate={() => void help(rung as 0 | 1 | 2)} label={label} enabled={operable} radius={999}>
                 <Pressable
                   disabled={!operable}
-                  onPress={() => help(rung as 0 | 1 | 2)}
+                  onPress={() => void help(rung as 0 | 1 | 2)}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: !operable }}
                   style={[n.ladderChip, !operable && { opacity: 0.45 }]}

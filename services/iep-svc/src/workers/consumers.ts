@@ -22,6 +22,10 @@
  * can never be laundered into `{processed:false, reason:"duplicate"}`. The
  * claim key is namespaced `${tenantId}:${eventType}:${idempotencyKey}` so
  * one tenant's (or one producer stream's) key can never consume another's.
+ * Refusals the core decides INSIDE that transaction (`no_active_plan`,
+ * `payload_conflict`, `ownership_mismatch`) roll the claim back with it and
+ * are answered as `{processed:false, reason}` — see
+ * `processIncomingEvidenceEvent`.
  *
  * Contract note (flagged in the wave-1 report): as shipped today, neither
  * `AssessmentEvidencePayload` (assessment.canonical_completed) nor
@@ -38,9 +42,10 @@
 import type { FastifyInstance } from "fastify";
 import { EVENTS, subjectFor, type EventName } from "@aivo/events";
 import { matchesInternalServiceToken } from "@aivo/security";
+import { createLogger } from "@aivo/observability";
 import type { Database } from "@aivo/db";
 import { claimEvent } from "../lib/consumers.js";
-import { ingestEvidence } from "../lib/evidence-ingestion.js";
+import { EvidenceOwnershipError, EvidenceReplayConflictError, ingestEvidence } from "../lib/evidence-ingestion.js";
 import type { RealtimeBus } from "../realtime/bus.js";
 import { ingestIepInternalEventSchema } from "../routes/schemas.js";
 
@@ -93,18 +98,73 @@ function pickGoalId(payload: Record<string, unknown>): string | undefined {
 
 export interface ProcessResult {
   processed: boolean;
-  reason?: "duplicate" | "unsupported_event_type" | "missing_tenant_or_learner";
+  reason?:
+    | "duplicate"
+    | "unsupported_event_type"
+    | "missing_tenant_or_learner"
+    | "no_active_plan"
+    | "payload_conflict"
+    | "ownership_mismatch";
   ingestion?: Awaited<ReturnType<typeof ingestEvidence>>;
+}
+
+/** Minimal logger the consumer needs (the service's `@aivo/observability` logger satisfies it). */
+export interface ConsumerLog {
+  warn: (obj: Record<string, unknown>, msg?: string) => void;
+}
+
+/**
+ * The service's structured logger — NOT Fastify's `req.log`: `buildApp`
+ * mounts Fastify with `logger: false`, so a request logger would swallow
+ * the refusal line that ops must see.
+ */
+const serviceLog: ConsumerLog = createLogger("iep-svc");
+
+/**
+ * Thrown INSIDE the claim + ingestion transaction when the learner has no
+ * active IEP plan, so the transaction (and with it the consumer claim)
+ * rolls back. Never leaves `processIncomingEvidenceEvent`.
+ */
+class NoActivePlanRefusal extends Error {
+  constructor() {
+    super("learner has no active IEP plan");
+    this.name = "NoActivePlanRefusal";
+  }
 }
 
 /**
  * Process one inbound evidence event: deterministic refusals first (no
  * write), then claim + ingest in ONE transaction via the shared
  * evidence-ingestion core.
+ *
+ * `no_active_plan` (C06): a learner without an active IEP plan is NOT a
+ * deterministic refusal — the plan may be activated later — and ingestion
+ * writes nothing for it, so the claim must not be burned either: the
+ * transaction is rolled back and the result is `{processed:false,
+ * reason:"no_active_plan"}`. A later redelivery (or replay) of the same
+ * producer key, once a plan is active, does real work instead of being
+ * laundered into `duplicate`. The HTTP answer stays 200 (the producer's
+ * outbox has delivered it; most learners legitimately have no IEP, and a
+ * 4xx/5xx would only drive bounded retries into a dead letter) — the
+ * `reason` is the signal, and the un-burned claim is the guarantee.
+ *
+ * `payload_conflict` / `ownership_mismatch` (C06, verify-round-2 N2): the
+ * shared core refuses a producer key that is already recorded for this
+ * learner with a DIFFERENT payload (`EvidenceReplayConflictError`) or that
+ * belongs to ANOTHER learner (`EvidenceOwnershipError`). Both are
+ * deterministic — every redelivery of the same event would hit the same
+ * refusal — so they are not surfaced as a 500 (which the producer's outbox
+ * would retry with bounded backoff into its dead letter). The transaction is
+ * rolled back (nothing written, claim NOT burned — a corrected redelivery
+ * under the same key still gets to do real work), the refusal is logged at
+ * warn with the key and code (never the stored row), and the answer is
+ * `{processed:false, reason}` (200). Any other error (a Postgres failure, a
+ * malformed scope) still propagates as a 500 for the producer's retry.
  */
 export async function processIncomingEvidenceEvent(
   db: Database,
   event: IncomingEvidenceEvent,
+  log: ConsumerLog = serviceLog,
 ): Promise<ProcessResult> {
   // Deterministic refusals BEFORE any write: an event this deploy cannot
   // process must not burn its claim — a later deploy that supports the type
@@ -143,6 +203,44 @@ export async function processIncomingEvidenceEvent(
   // with every ingestion write (observation, unlinked task, outbox row), the
   // route 500s, and the producer's bounded-backoff redelivery retries the
   // whole unit. An event is never consumed before its effects commit.
+  try {
+    return await processInTransaction(db, event, { channel, supportDetail, occurredAt, payload });
+  } catch (err) {
+    if (err instanceof NoActivePlanRefusal) return { processed: false, reason: "no_active_plan" };
+    // Deterministic refusals from the shared core: the transaction (claim
+    // included) has rolled back; answer instead of failing so the producer
+    // does not retry an outcome that cannot change. Logged with the key and
+    // the stable code only — never the stored row or its values.
+    if (err instanceof EvidenceReplayConflictError || err instanceof EvidenceOwnershipError) {
+      const reason = err instanceof EvidenceReplayConflictError ? "payload_conflict" : "ownership_mismatch";
+      log.warn(
+        {
+          reason,
+          code: err.code,
+          eventType: event.eventType,
+          tenantId: event.tenantId,
+          learnerId: event.learnerId,
+          idempotencyKey: event.idempotencyKey,
+        },
+        "[iep-svc] evidence event refused by the ingestion core (claim not burned)",
+      );
+      return { processed: false, reason };
+    }
+    throw err;
+  }
+}
+
+async function processInTransaction(
+  db: Database,
+  event: IncomingEvidenceEvent,
+  derived: {
+    channel: "independent" | "supported";
+    supportDetail: string | undefined;
+    occurredAt: string | undefined;
+    payload: Record<string, unknown>;
+  },
+): Promise<ProcessResult> {
+  const { channel, supportDetail, occurredAt, payload } = derived;
   return db.transaction(async (tx) => {
     const claimKey = `${event.tenantId}:${event.eventType}:${event.idempotencyKey}`;
     const isNew = await claimEvent(tx, CONSUMER_NAME, claimKey);
@@ -179,6 +277,11 @@ export async function processIncomingEvidenceEvent(
       recordSource: "integration_sync",
     });
 
+    // Nothing was written for this learner (no active plan): roll the claim
+    // back with the (empty) unit so the key is still free for a redelivery
+    // once a plan is active. See the doc on `processIncomingEvidenceEvent`.
+    if (!ingestion.linked && ingestion.reason === "no_active_plan") throw new NoActivePlanRefusal();
+
     return { processed: true, ingestion };
   });
 }
@@ -197,9 +300,11 @@ export function registerInternalEventRoutes(app: FastifyInstance, db: Database):
       if (!body?.eventType || !body?.idempotencyKey) {
         return reply.status(400).send({ error: "eventType and idempotencyKey are required" });
       }
-      // No try/catch: an ingestion failure rolls back claim + writes together
+      // No try/catch: an ingestion FAILURE rolls back claim + writes together
       // and surfaces as a 500 — the producer outbox owns the bounded retry,
-      // and the redelivery is NOT a duplicate (nothing was claimed).
+      // and the redelivery is NOT a duplicate (nothing was claimed). A
+      // deterministic REFUSAL (payload conflict / ownership mismatch) is
+      // answered as `{processed:false, reason}` by the processor above.
       const result = await processIncomingEvidenceEvent(db, body);
       return reply.send(result);
     },

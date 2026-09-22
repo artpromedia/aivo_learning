@@ -79,6 +79,14 @@ const CODE_MESSAGE_KEY: Readonly<Record<string, string>> = Object.freeze({
   // declined for a reason the reader can act on.
   already_decided: "alreadyDecided",
   ALREADY_DECIDED: "alreadyDecided",
+  // IEP consent decisions (C07, iep-svc lib/consent-binding.ts
+  // CONSENT_REFUSALS): the service refuses with a guardian-facing sentence
+  // and a stable code; the `en` copy below is that sentence verbatim, so the
+  // page renders the refusal itself — localized, never softened into a
+  // success and never claiming which transferred-rights case applies.
+  CONSENT_DECISION_DENIED: "consentDecisionDenied",
+  CONSENT_BINDING_STALE: "consentBindingStale",
+  CONSENT_REFERENCE_INVALID: "consentReferenceInvalid",
   // The document changed under the signer. Safety-critical: the reader must
   // not be told "try again" for something they must re-READ first.
   version_hash_mismatch: "versionChanged",

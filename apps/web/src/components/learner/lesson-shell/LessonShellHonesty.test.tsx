@@ -15,13 +15,22 @@
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+// jsdom has no ResizeObserver; the Stage (rendered for the scene-step case) fits itself with one.
+(globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ClientStep, Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
+import { sceneToStep } from "../../../../../../packages/lesson-shell/src/scene-steps.js";
+import { projectStepForClient } from "../../../../../../packages/lesson-shell/src/answer-key.js";
+import { ALL_TUTORS_SCENES } from "@aivo/content-pack/scenes";
 
 vi.mock("next-intl", async () => {
   const nodeFs = await import("node:fs");
@@ -254,5 +263,21 @@ describe("lesson shell honesty: failures", () => {
     expect(alert.textContent).toContain("That did not save. Try again.");
     expect(host.textContent).not.toContain("Network error");
     expect(host.textContent).not.toContain("Request failed");
+  });
+
+  it("on a Stage (scene) step the answer-failure line stays off: the Stage owns the awaiting-verification state (C03)", () => {
+    // A failed scene submission is rendered ONCE, by the Stage ("Not checked
+    // yet … Send it again"), never as a second, contradicting shell banner.
+    const stored = sceneToStep(ALL_TUTORS_SCENES.find((s) => s.answer.kind === "choice")!, { id: "stage-1", stage: "show" });
+    const step = projectStepForClient(stored);
+    // A stored Step is assignable to the wire ClientStep, never the reverse.
+    const steps: ClientStep[] = [...lesson.steps];
+    steps.splice(guidedIndex, 1, step);
+    render(makeView({ lesson: { ...lesson, steps }, step, errorCode: "answer" }));
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(host.textContent).not.toContain("That did not save");
+    // Any other failure (a lost save) still surfaces on a Stage step.
+    render(makeView({ lesson: { ...lesson, steps }, step, errorCode: "save" }));
+    expect(host.querySelector('[role="alert"]')).toBeTruthy();
   });
 });

@@ -19,7 +19,9 @@ import { FastifyInstance, FastifyReply } from "fastify";
 import { eq, desc, gte, and } from "drizzle-orm";
 import { efSessionOutcomes } from "@aivo/db";
 import { enforceRateLimit } from "@aivo/rate-limit";
-import { authenticateRequest, verifyParentOwnership, verifyTeacherAccess } from "../auth.js";
+import { authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import { resolveTeacherLink } from "../lib/policy.js";
+import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { computeWhatsWorking, type SessionRow } from "../services/whats-working.js";
 import {
   getTeacherWhatsWorkingByLearnerIdSchema,
@@ -125,8 +127,19 @@ export async function registerWhatsWorkingRoutes(app: FastifyInstance) {
       if (!auth) return;
       if (!(await rateLimit(db, auth.sub, reply))) return;
       const { learnerId } = req.params as { learnerId: string };
-      const allowed = await verifyTeacherAccess(db, auth.tenantId, auth.sub, learnerId);
-      if (!allowed) return reply.code(403).send({ error: "Forbidden" });
+      // The canonical, tombstone-aware teacher decision with its reason in the
+      // ONE structured denial body (C01 fix round 3, F7) — a non-uuid input or
+      // a lookup failure is a closed read.
+      if (!isUuid(auth.tenantId) || !isUuid(auth.sub) || !isUuid(learnerId)) {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+      }
+      let decision: Awaited<ReturnType<typeof resolveTeacherLink>>;
+      try {
+        decision = await resolveTeacherLink(db, { sub: auth.sub, tenantId: auth.tenantId }, learnerId);
+      } catch {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+      }
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
       const q = (req.query ?? {}) as { windowDays?: string };
       const parsed = q.windowDays ? Number(q.windowDays) : NaN;

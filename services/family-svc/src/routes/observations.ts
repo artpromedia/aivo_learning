@@ -4,7 +4,7 @@ import { caregiverObservations } from "@aivo/db";
 import type { CaregiverObservationCreatedPayload, ContributorRole } from "@aivo/events";
 import { EVENTS } from "@aivo/events";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
-import { OBSERVATIONS_READ, OBSERVATION_CONTRIBUTE } from "../lib/learner-read-access.js";
+import { OBSERVATIONS_READ, OBSERVATION_CONTRIBUTE, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getObservationsSchema, observationsSchema, updateObservationSchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getRealtimeBus } from "../realtime/bus.js";
@@ -56,11 +56,10 @@ export async function registerObservationRoutes(app: FastifyInstance) {
     }
 
     // C01: per-action read — a grant must carry a progress/dashboard action
-    // (a zero-permission, expired or revoked link reads nothing).
-    const hasAccess = await verifyLearnerAccess(db, claims, learnerId, OBSERVATIONS_READ);
-    if (!hasAccess) {
-      return reply.status(403).send({ error: "Access denied" });
-    }
+    // (a zero-permission, expired or revoked link reads nothing). The denial
+    // carries the policy reason (uniform body, no learner field).
+    const readDecision = await verifyLearnerAccess(db, claims, learnerId, OBSERVATIONS_READ);
+    if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
     const obs = await db
       .select()
@@ -96,10 +95,8 @@ export async function registerObservationRoutes(app: FastifyInstance) {
     // checks in their own route files.
     // C01: the contributor set is declared EXPLICITLY (OBSERVATION_CONTRIBUTE),
     // never inherited from a read policy.
-    const hasAccess = await verifyLearnerAccess(db, claims, body.learnerId, OBSERVATION_CONTRIBUTE);
-    if (!hasAccess) {
-      return reply.status(403).send({ error: "Access denied" });
-    }
+    const writeDecision = await verifyLearnerAccess(db, claims, body.learnerId, OBSERVATION_CONTRIBUTE);
+    if (!writeDecision.allow) return sendLearnerReadDenied(reply, writeDecision);
 
     const tenantId = claims.tenantId || claims.sub;
 

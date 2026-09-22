@@ -50,7 +50,7 @@ import {
   learners,
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
-import { CURRICULUM_HUB_READ } from "../lib/learner-read-access.js";
+import { CURRICULUM_HUB_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
@@ -218,12 +218,15 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
     // grant carrying an assignments/resources action for — a CAREGIVER role
     // claim alone is not access, and neither is a scope-less or expired link
     // (the hub carries the canonical education context + school identity).
-    const allowed =
-      owns ||
-      claims.role === "PLATFORM_ADMIN" ||
-      (claims.role === "CAREGIVER" && (await verifyLearnerAccess(db, claims, learnerId, CURRICULUM_HUB_READ)));
-    if (!allowed) {
-      return reply.code(403).send({ error: "Not authorized" });
+    // The denial is the uniform learner-read body with the policy reason so
+    // a caregiver whose grant expired / was revoked learns that, not "not
+    // authorized" — and never a learner field.
+    if (!owns && claims.role !== "PLATFORM_ADMIN") {
+      const readDecision =
+        claims.role === "CAREGIVER"
+          ? await verifyLearnerAccess(db, claims, learnerId, CURRICULUM_HUB_READ)
+          : ({ allow: false, reason: "no_relationship" } as const);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
     }
 
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));

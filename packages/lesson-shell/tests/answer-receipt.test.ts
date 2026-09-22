@@ -44,3 +44,30 @@ describe("receipt keys", () => {
     expect(ANSWER_NOT_SAVED).toBe("answer_not_saved");
   });
 });
+
+describe("attempt-key namespace (C04 fix 1)", () => {
+  it("accepts the keys real clients mint and refuses anything that could pre-empt a receipt row", async () => {
+    const { isValidAttemptKey, ATTEMPT_KEY_MAX_LENGTH, ANSWER_KEY_COLLISION } = await import("../src/answer-receipt.js");
+    expect(isValidAttemptKey("2f1c9c2e-3c1b-4c4b-9c0e-1d2e3f4a5b6c")).toBe(true); // hook: crypto.randomUUID()
+    expect(isValidAttemptKey("evt-1758400000000-12345")).toBe(true); // hook fallback
+    expect(isValidAttemptKey("m-lz9k2a-3f8b1c2d")).toBe(true); // mobile
+    expect(isValidAttemptKey("a".repeat(ATTEMPT_KEY_MAX_LENGTH))).toBe(true);
+    for (const bad of ["", "Z:verdict", "X:scaffold", "k:stage", "k:adjust", "a:b", ":", "with space", "tab\tkey", "a".repeat(ATTEMPT_KEY_MAX_LENGTH + 1), 42, null, undefined]) {
+      expect(isValidAttemptKey(bad), JSON.stringify(bad)).toBe(false);
+    }
+    expect(ANSWER_KEY_COLLISION).toBe("attempt_key_collision");
+  });
+
+  it("both wire schemas (answer + support event) refuse a reserved key before any runtime sees it", async () => {
+    const { answerRequestSchema, shellEventRequestSchema } = await import("../src/types.js");
+    const answerOk = answerRequestSchema.safeParse({ stepId: "n5", response: { choiceIndex: 1 }, clientEventId: "evt-1" });
+    expect(answerOk.success).toBe(true);
+    for (const key of ["Z:verdict", "X:scaffold", "k:stage", "k:adjust", "plain:colon", "a".repeat(129)]) {
+      const r = answerRequestSchema.safeParse({ stepId: "n5", response: { choiceIndex: 1 }, clientEventId: key });
+      expect(r.success, key).toBe(false);
+      const e = shellEventRequestSchema.safeParse({ eventType: "hint_requested", clientEventId: key });
+      expect(e.success, key).toBe(false);
+    }
+    expect(shellEventRequestSchema.safeParse({ eventType: "hint_requested", clientEventId: "m-abc-def" }).success).toBe(true);
+  });
+});

@@ -10,7 +10,7 @@
 --              aivo_ml.campaign — every existing row) or 'qlora-adaptation'
 --              (the governed QLoRA adaptation job, aivo_ml.adaptation_campaign).
 --              CHECKed to that closed vocabulary; existing rows are backfilled
---              and the default keeps a pre-0290 writer on the Track-B path.
+--              and the default keeps a pre-0295 writer on the Track-B path.
 --   progress   the runner's last validated `aivo.campaign-progress/1` document
 --              (heartbeat / suspend / complete / fail): the finer phase
 --              (admitted, materializing, running, interrupted,

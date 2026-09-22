@@ -1436,7 +1436,7 @@ def _campaign_document(session: Any, campaign_id: str) -> dict[str, Any]:
     )
     doc = dict(campaign or {})
     if doc and not doc.get("job_kind"):
-        # C07: rows written before migration 0290 (or by a fake) are the
+        # C07: rows written before migration 0295 (or by a fake) are the
         # Track-B pipeline; the runner dispatches on this key.
         doc["job_kind"] = DEFAULT_CAMPAIGN_JOB_KIND
     doc["manifests"] = [dict(m) for m in manifests]

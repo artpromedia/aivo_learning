@@ -95,3 +95,23 @@ Each instance publishes to and bridges from NATS; downstream consumers subscribe
   connect timeout), and `createTransportFromEnv` keeps a still-connected previous transport's
   `active`/`connected` facts until the new attempt's result is known (a total failure records the
   error on the live fallback instead of reporting "nothing connected").
+- **Fix round 3 — the pre-C10 offsets ledger counts as processed** (`durable.ts`, migration
+  `0065_c10_legacy_offset_claims`): `acquireClaim` reads `event_consumer_offsets` FIRST — an offset
+  is written only inside a committed effect transaction (this build) or by the legacy
+  check-then-handle path, so its presence always means the effect happened, with or without a claim
+  row — and synthesises/converges a `processed` claim (attempts 0, empty token) for it. Inside the
+  effect transaction the offset is inserted, never tolerated: an existing row (a legacy worker on an
+  older build committing during a rolling deploy) rolls the effect back (`skipped_processed`), proven
+  on real Postgres with two connections. Migration 0065 backfills a `processed` claim for every
+  existing offset (envelope from the tenant's `event_log` row where present); its down file deletes
+  exactly that shape. Plain mode (`EVENTS_DURABLE_CONSUMERS=off`) records the offset best-effort so
+  flipping the switch back on never lets `reconcileUnclaimedEvents` repeat plain-mode work.
+- **Fix round 3 — nak with a delay** (`transport.ts`): a rejecting JetStream delivery is nak'd with
+  `jetStreamNakDelayMs(redeliveryCount)` — `EVENTS_JS_NAK_BASE_MS` (5 s) doubling per redelivery up
+  to `EVENTS_JS_NAK_MAX_MS` (30 s) — so a DB outage is no longer a network-speed redelivery loop.
+  No `max_deliver` is set (work is never dropped; the claim/reconcile sweeps keep it retryable).
+- **Fix round 3 — readiness carries a stable code, not broker text** (`transport.ts`, `/api/ready`):
+  `TransportStatus.errorCode` (`not_initialised | connect_failed | jetstream_unavailable |
+  bind_failed | disconnected | connection_error | lame_duck`) is paired with every `lastError`;
+  the readiness problem string says `reason=<code>` and the unauthenticated response exposes
+  `eventTransportStatus.errorCode` only. The free-text `lastError` is logged server-side.

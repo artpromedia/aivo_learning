@@ -9,11 +9,23 @@ import {
   brainInsights,
   teacherInsights,
   learners,
-  learnerTeachers,
-  learnerCaregivers,
   learnerTherapists,
 } from "@aivo/db";
-import { authenticateRequest, runScoped } from "../auth.js";
+import { authenticateRequest, runScoped, type AuthUser } from "../auth.js";
+import {
+  authorizeLearnerRead,
+  listReadableLearnerIds,
+  sendLearnerReadDenied,
+  GOAL_MEASUREMENT_CONTRIBUTE,
+  IEP_GOALS_READ,
+  RUBRIC_ASSESSMENT_CONTRIBUTE,
+  RUBRIC_STATE_READ,
+  TEACHER_INSIGHT_CONTRIBUTE,
+  THERAPY_GOAL_CONTRIBUTE,
+  THERAPY_GOALS_READ,
+  THERAPY_SESSION_CONTRIBUTE,
+  type LearnerReadPolicy,
+} from "../lib/learner-read-access.js";
 import {
   computeGoalProgressStates,
   validateMeasurementInput,
@@ -62,66 +74,35 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
   ).db;
 
   /**
-   * Resolve every learnerId visible to the caller via:
-   *   - parent ownership (`learners.parent_id`)
-   *   - accepted teacher / caregiver / therapist collaboration link
-   * PLATFORM_ADMIN sees the entire tenant catalogue.
+   * Audit A01 (C01 fix round 1, F2): every learnerId the caller may READ
+   * under `policy`. This used to union ACCEPTED legacy teacher / caregiver /
+   * therapist links with no canonical grant, permission key, tombstone,
+   * expiry or sensitivity check — a caregiver whose canonical grant the
+   * parent REVOKED still listed the child's IEP goal text through the stale
+   * link. Now: ownership, plus every candidate relationship decided by
+   * `authorizeLearnerRead` under the endpoint's policy (lib/learner-read-access).
+   * PLATFORM_ADMIN sees the entire tenant catalogue (unchanged).
    */
-  async function getAccessibleLearnerIds(
-    userSub: string,
-    role: string,
-    tenantId: string,
-  ): Promise<string[]> {
-    if (role === "PLATFORM_ADMIN") {
-      const rows = await runScoped(db, { tenantId, sub: userSub, role }, (tx) =>
-        tx.select({ id: learners.id }).from(learners).where(eq(learners.tenantId, tenantId)),
+  async function accessibleLearnerIds(
+    claims: AuthUser,
+    policy: LearnerReadPolicy,
+  ): Promise<{ ok: true; learnerIds: string[] } | { ok: false; reason: "authorization_unavailable" }> {
+    if (claims.role === "PLATFORM_ADMIN") {
+      const rows = await runScoped(db, claims, (tx) =>
+        tx.select({ id: learners.id }).from(learners).where(eq(learners.tenantId, claims.tenantId)),
       );
-      return rows.map((r) => r.id);
+      return { ok: true, learnerIds: rows.map((r) => r.id) };
     }
-    const ids = new Set<string>();
-    const ownedRows = await runScoped(db, { tenantId, sub: userSub, role }, (tx) =>
-      tx.select({ id: learners.id }).from(learners).where(eq(learners.parentId, userSub)),
-    );
-    for (const r of ownedRows) ids.add(r.id);
-
-    const teacherRows = await db
-      .select({ learnerId: learnerTeachers.learnerId })
-      .from(learnerTeachers)
-      .where(
-        and(eq(learnerTeachers.teacherUserId, userSub), eq(learnerTeachers.status, "ACCEPTED")),
-      );
-    for (const r of teacherRows) ids.add(r.learnerId);
-
-    const caregiverRows = await db
-      .select({ learnerId: learnerCaregivers.learnerId })
-      .from(learnerCaregivers)
-      .where(
-        and(
-          eq(learnerCaregivers.caregiverUserId, userSub),
-          eq(learnerCaregivers.status, "ACCEPTED"),
-        ),
-      );
-    for (const r of caregiverRows) ids.add(r.learnerId);
-
-    const therapistRows = await db
-      .select({ learnerId: learnerTherapists.learnerId })
-      .from(learnerTherapists)
-      .where(
-        and(
-          eq(learnerTherapists.therapistUserId, userSub),
-          eq(learnerTherapists.status, "ACCEPTED"),
-        ),
-      );
-    for (const r of therapistRows) ids.add(r.learnerId);
-
-    return Array.from(ids);
+    return listReadableLearnerIds(db, claims, policy);
   }
 
   app.get("/api/family/iep-goals", { schema: getIepGoalsSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
-    const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
+    const access = await accessibleLearnerIds(claims, IEP_GOALS_READ);
+    if (!access.ok) return sendLearnerReadDenied(reply, { allow: false, reason: access.reason });
+    const learnerIds = access.learnerIds;
     if (learnerIds.length === 0) return { goals: [] };
 
     const rows = await db
@@ -153,7 +134,9 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
+      const access = await accessibleLearnerIds(claims, THERAPY_GOALS_READ);
+      if (!access.ok) return sendLearnerReadDenied(reply, { allow: false, reason: access.reason });
+      const learnerIds = access.learnerIds;
       if (learnerIds.length === 0) return { goals: [] };
 
       const rows = await db
@@ -203,10 +186,9 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "learnerId and goalText are required" });
       }
 
-      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
-      if (!learnerIds.includes(learnerId)) {
-        return reply.code(403).send({ error: "Forbidden" });
-      }
+      // EXPLICIT write authority (lib/learner-read-access THERAPY_GOAL_CONTRIBUTE).
+      const decision = await authorizeLearnerRead(db, claims, learnerId, THERAPY_GOAL_CONTRIBUTE);
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
       const [row] = await db
         .insert(therapyGoals)
@@ -253,10 +235,9 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "learnerId and outcome are required" });
       }
 
-      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
-      if (!learnerIds.includes(learnerId)) {
-        return reply.code(403).send({ error: "Forbidden" });
-      }
+      // EXPLICIT write authority (lib/learner-read-access THERAPY_SESSION_CONTRIBUTE).
+      const decision = await authorizeLearnerRead(db, claims, learnerId, THERAPY_SESSION_CONTRIBUTE);
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
       // Resolve the caller's therapist link to this learner when they have one
       // (therapist_id is a nullable FK — parents/admins record with null).
@@ -335,10 +316,9 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "learnerId and insightText are required" });
       }
 
-      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
-      if (!learnerIds.includes(learnerId)) {
-        return reply.code(403).send({ error: "Forbidden" });
-      }
+      // EXPLICIT write authority (lib/learner-read-access TEACHER_INSIGHT_CONTRIBUTE).
+      const decision = await authorizeLearnerRead(db, claims, learnerId, TEACHER_INSIGHT_CONTRIBUTE);
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
       const domain = typeof body.domain === "string" && body.domain ? body.domain : null;
 
@@ -407,10 +387,9 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       .limit(1);
     if (!goal) return reply.code(404).send({ error: "goal not found" });
 
-    const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
-    if (!learnerIds.includes(goal.learnerId)) {
-      return reply.code(403).send({ error: "no access to this learner" });
-    }
+    // EXPLICIT write authority (lib/learner-read-access GOAL_MEASUREMENT_CONTRIBUTE).
+    const decision = await authorizeLearnerRead(db, claims, goal.learnerId, GOAL_MEASUREMENT_CONTRIBUTE);
+    if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
     const body = request.body ?? {};
     const issues = validateMeasurementInput(body);
@@ -487,10 +466,8 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params;
-      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
-      if (!learnerIds.includes(learnerId)) {
-        return reply.code(403).send({ error: "no access to this learner" });
-      }
+      const decision = await authorizeLearnerRead(db, claims, learnerId, THERAPY_GOALS_READ);
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
 
       const rows = await db
         .select()
@@ -527,10 +504,9 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params;
-    const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
-    if (!learnerIds.includes(learnerId)) {
-      return reply.code(403).send({ error: "no access to this learner" });
-    }
+    // EXPLICIT write authority (lib/learner-read-access RUBRIC_ASSESSMENT_CONTRIBUTE).
+    const decision = await authorizeLearnerRead(db, claims, learnerId, RUBRIC_ASSESSMENT_CONTRIBUTE);
+    if (!decision.allow) return sendLearnerReadDenied(reply, decision);
     const body = request.body ?? {};
     const issues = validateDimensionInput(body);
     if (!body.rubricId) issues.push("rubricId: required");
@@ -611,10 +587,8 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
       const { learnerId } = request.params;
-      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
-      if (!learnerIds.includes(learnerId)) {
-        return reply.code(403).send({ error: "no access to this learner" });
-      }
+      const decision = await authorizeLearnerRead(db, claims, learnerId, RUBRIC_STATE_READ);
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
       const rows = await db
         .select()
         .from(rubricAssessmentDimensions)

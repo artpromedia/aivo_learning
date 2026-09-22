@@ -9,6 +9,12 @@
  * never during `next build`, and never under NODE_ENV=test.
  */
 export async function register(): Promise<void> {
+  // The import MUST sit inside a `process.env.NEXT_RUNTIME === "nodejs"` block:
+  // Next inlines NEXT_RUNTIME per bundle, so the block is dead-code-eliminated
+  // from the Edge compilation. An early-return guard is not enough — webpack
+  // still resolves the dynamic import for the Edge bundle, where the server
+  // tree (db client → ratelimit → ioredis → node:stream) cannot be bundled,
+  // which broke `next build` and every `next dev` request.
   if (process.env.NEXT_RUNTIME === "nodejs") {
     if (process.env.NEXT_PHASE === "phase-production-build") return;
     const { startEagerTransportBoot } = await import("./server/events/eager-boot");

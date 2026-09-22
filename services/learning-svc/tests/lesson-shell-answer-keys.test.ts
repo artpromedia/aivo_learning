@@ -32,7 +32,9 @@ import {
   getTemplatesForTutor,
   projectSceneForClient,
   revealFor,
+  effectiveScaffolds,
   sceneKeyPaths,
+  stepCopyPaths,
   type ClientLesson,
   type ClientStep,
   type Lesson,
@@ -71,7 +73,7 @@ interface Family {
  * plan. `mastery`/`theta` steer the adaptation band (default on_grade); the
  * band decides which authored templates are exact matches for selection.
  */
-async function seedFamily(opts: { mastery?: number; theta?: number } = {}): Promise<Family> {
+async function seedFamily(opts: { mastery?: number; theta?: number; accommodations?: string[] } = {}): Promise<Family> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const mastery = opts.mastery ?? 0.62;
@@ -96,7 +98,7 @@ async function seedFamily(opts: { mastery?: number; theta?: number } = {}): Prom
     learnerId: learner.id,
     masteryLevels: { math: mastery },
     functioningLevelProfile: { level: "STANDARD" },
-    activeAccommodations: [],
+    activeAccommodations: opts.accommodations ?? [],
     curriculumAlignment: { grade_band: "3" },
     approvalStatus: "approved",
     version: 1,
@@ -210,7 +212,10 @@ function keyLeaks(value: unknown, path = ""): string[] {
       return SERVER_HELD_KEYS.has(k) ? [here, ...stepLevel(x, here)] : stepLevel(x, here);
     });
   };
-  return [...stepLevel(value, path), ...sceneKeyPaths(value, path)];
+  // C03 fix-3: the copy channels are scanned too — a step's feedbackRight /
+  // anotherWay / hints and a scene's win / nudge / another never precede the
+  // answer (they arrive on the verdict or through the server ladder).
+  return [...stepLevel(value, path), ...stepCopyPaths(value, path), ...sceneKeyPaths(value, path)];
 }
 
 /** A choice index the stored step marks wrong (the first one). */
@@ -249,8 +254,9 @@ test("prepare, resume and GET serve a keyless lesson while the stored row keeps 
   assert.deepEqual(keyLeaks(prep.body.lesson), [], "prepare wire lesson");
   assert.equal(prep.body.lesson.steps.length, stored.steps.length, "projection keeps every step");
   assert.deepEqual(prep.body.lesson.steps.map((s: Step) => s.id), stored.steps.map((s) => s.id));
-  // Scaffolds are not keys: the ladder still has hints to reveal.
-  assert.ok(prep.body.lesson.steps.some((s: Step) => s.hints.length > 0), "hints survive the projection");
+  // C03 fix-3: the scaffold LINES are server-served; the wire keeps the rung count for the ladder UI.
+  assert.ok(prep.body.lesson.steps.some((s: ClientStep) => (s.hintCount ?? 0) > 0), "hint counts survive the projection");
+  assert.ok(prep.body.lesson.steps.every((s: ClientStep) => !("hints" in s) && !("anotherWay" in s) && !("feedbackRight" in s)), "no scaffold copy on the wire");
 
   const got = await getSession(fam, sessionId);
   assert.equal(got.status, 200);
@@ -441,6 +447,8 @@ interface SceneRoute {
   kind: SceneAnswer["kind"];
   tutor: TutorKey;
   band?: { mastery: number; theta: number };
+  /** Brain-state accommodations (adaptation.ts ACCOMMODATION_FLAGS) for the seeded learner. */
+  accommodations?: string[];
 }
 
 /** One authored path per answer kind (see the template inventory in templates/*.ts). */
@@ -467,7 +475,7 @@ function routeTemplates(route: SceneRoute, band: "on_grade" | "above_grade") {
 async function prepareSceneRoute(route: SceneRoute) {
   const band = route.band ? "above_grade" : "on_grade";
   const { target, skip } = routeTemplates(route, band);
-  const fam = await seedFamily(route.band);
+  const fam = await seedFamily({ ...route.band, accommodations: route.accommodations });
   await seedRecentCompleted(fam, route.tutor, skip);
   const prep = await prepare(fam, { tutorSlug: route.tutor });
   assert.equal(prep.body.status, "ready", `${route.tutor}/${route.kind}: ${JSON.stringify(prep.body)}`);
@@ -502,6 +510,57 @@ function wireGuess(kind: SceneAnswer["kind"], wireScene: ClientStep["scene"]): S
       return {};
   }
 }
+
+/** Every path at which a `reduced` option-index subset appears (ordinary steps and choice scenes). */
+function reducedPaths(value: unknown, path = ""): string[] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => reducedPaths(v, `${path}[${i}]`));
+  if (!value || typeof value !== "object") return [];
+  const record = value as Record<string, unknown>;
+  const found: string[] = [];
+  if (Array.isArray(record.reduced)) found.push(`${path}.reduced`);
+  for (const [k, v] of Object.entries(record)) found.push(...reducedPaths(v, path ? `${path}.${k}` : k));
+  return found;
+}
+
+test("C03: reduced-choice subsets travel ONLY for a learner whose render profile has the reducedChoices accommodation (prepare/GET/resume)", { skip: SKIP }, async () => {
+  // nova.fractions-number-line.v1 authors `reduced` subsets on its mcq steps.
+  // A subset is guaranteed to contain the key, so for a learner without the
+  // accommodation it is an elimination hint and must not be served.
+  const route: SceneRoute = { kind: "count", tutor: "nova" };
+
+  const plain = await prepareSceneRoute(route);
+  const storedReduced = reducedPaths(plain.stored);
+  assert.ok(storedReduced.length > 0, "the served template authors reduced subsets (stored copy)");
+  assert.equal(plain.prep.body.renderProfile.reducedChoices, false, "no accommodation → flag off");
+  assert.deepEqual(reducedPaths(plain.prep.body.lesson), [], "no accommodation → no reduced subset on prepare");
+  const plainGot = await getSession(plain.fam, plain.sessionId);
+  assert.deepEqual(reducedPaths(plainGot.body.lesson), [], "no accommodation → none on GET");
+  const plainList = await listSessions(plain.fam, plain.fam.learnerToken);
+  for (const row of plainList.body) assert.deepEqual(reducedPaths(row.sessionData), [], "no accommodation → none on the session list");
+
+  const accommodated = await prepareSceneRoute({ ...route, accommodations: ["reduced_choices"] });
+  assert.equal(accommodated.prep.body.renderProfile.reducedChoices, true, "reduced_choices accommodation → flag on");
+  assert.deepEqual(
+    reducedPaths(accommodated.prep.body.lesson),
+    reducedPaths(accommodated.stored),
+    "accommodation → exactly the stored subsets travel (prepare)",
+  );
+  assert.deepEqual(keyLeaks(accommodated.prep.body.lesson), [], "…and still no key");
+  const accGot = await getSession(accommodated.fam, accommodated.sessionId);
+  assert.deepEqual(reducedPaths(accGot.body.lesson), reducedPaths(accommodated.stored), "accommodation → subsets on GET");
+  await advanceTo(accommodated.fam, accommodated.sessionId, "reduced", (s) => s.kind === "mcq");
+  const pause = await app.inject({
+    method: "POST",
+    url: `/api/learning/lesson-shell/${accommodated.sessionId}/pause`,
+    headers: { authorization: `Bearer ${accommodated.fam.parentToken}` },
+    payload: {},
+  });
+  assert.equal(pause.statusCode, 200);
+  const resumed = await prepare(accommodated.fam, { resumeSessionId: accommodated.sessionId });
+  assert.equal(resumed.body.status, "ready", JSON.stringify(resumed.body));
+  assert.deepEqual(reducedPaths(resumed.body.lesson), reducedPaths(accommodated.stored), "accommodation → subsets on resume");
+  assert.deepEqual(keyLeaks(resumed.body.lesson), []);
+});
 
 test("C03: every scene answer kind is served keyless on prepare/GET/resume/list while the stored row keeps the scene rule", { skip: SKIP }, async () => {
   for (const route of SCENE_ROUTES) {
@@ -616,4 +675,86 @@ test("C03: two wrong scene attempts reach solve-together; the reveal is revealFo
     // The reveal never leaks INTO the lesson: a fresh GET is still keyless.
     assert.deepEqual(keyLeaks((await getSession(fam, sessionId)).body.lesson), [], `${label}: GET after support`);
   }
+});
+
+/** POST a support event (hint_requested / another_way_requested) and return the server's rung. */
+async function supportEvent(fam: Family, sessionId: string, step: Pick<Step, "id">, eventType: string, clientEventId: string) {
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/learning/lesson-shell/${sessionId}/event`,
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+    payload: { eventType, stepId: step.id, clientEventId },
+  });
+  return { status: res.statusCode, body: res.json() as { accepted: boolean; support: { kind: string; text: string } | null } };
+}
+
+async function storedHintLevel(sessionId: string): Promise<number> {
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  return (row.sessionData as any).lessonShell.state.hintLevel as number;
+}
+
+test("C03 fix-3: scene copy never precedes the answer, and scene hint credit is SERVER-owned (hint_requested serves the stored nudge and records the level; a hint-free claim still lands at half credit)", { skip: SKIP }, async () => {
+  // The balance scene (above_grade nova): its authored win states "x = 4",
+  // its nudge / another are the scaffold copy the client used to hold.
+  const route = SCENE_ROUTES.find((r) => r.kind === "values")!;
+  const { fam, sessionId, storedStep, wireStep, wire } = await prepareSceneRoute(route);
+  const label = `${route.tutor}/${route.kind}/${storedStep.id}`;
+
+  // 1. The wire carries none of the copy — on the scene step or any step.
+  assert.deepEqual(keyLeaks({ steps: wire.steps }), [], `${label}: wire lesson`);
+  for (const field of ["win", "nudge", "another"]) assert.equal(field in (wireStep.scene as object), false, `${label}: scene.${field} on the wire`);
+  for (const field of ["feedbackRight", "anotherWay", "hints"]) assert.equal(field in wireStep, false, `${label}: ${field} on the wire`);
+  const served = effectiveScaffolds(storedStep);
+  assert.equal(wireStep.hintCount, served.hints.length, "the client keeps the rung count (the scene's nudge counts as a rung)");
+  assert.equal(wireStep.hasAnotherWay, Boolean(served.anotherWay), "…and whether another way exists");
+  assert.ok(storedStep.scene.win && storedStep.scene.nudge, `${label}: the stored scene authors win + nudge`);
+
+  // 2. "I'm stuck" on the scene step: the SERVER serves the stored nudge and
+  //    records hint level 1 — the client never had the line to show locally.
+  await advanceTo(fam, sessionId, `c03h-${route.kind}`, (s) => s.id === storedStep.id);
+  assert.equal(await storedHintLevel(sessionId), 0);
+  const hint = await supportEvent(fam, sessionId, storedStep, "hint_requested", `c03h-${route.kind}-hint`);
+  assert.equal(hint.status, 200, JSON.stringify(hint.body));
+  assert.deepEqual(hint.body.support, { kind: "hint", text: storedStep.scene.nudge }, `${label}: the served rung is the stored scene's nudge`);
+  assert.equal(await storedHintLevel(sessionId), 1, `${label}: the hint level is recorded server-side`);
+
+  // 3. A correct answer that CLAIMS hintsUsed 0 lands at half credit — the
+  //    server's own hint level is the floor, whatever the client reports —
+  //    and the win copy arrives only now, as the verdict's feedback.
+  const full = storedStep.masteryDelta ?? 8;
+  const right = await answer(fam, sessionId, storedStep, correctAnswerFor(storedStep) as Record<string, unknown>, `c03h-${route.kind}-right`, 0);
+  assert.equal(right.status, 200, JSON.stringify(right.body));
+  assert.equal(right.body.result, "correct");
+  assert.equal(right.body.masteryDelta, Math.round(full * 0.5), `${label}: half credit (server hint level 1), not the full ${full}`);
+  // The step's own feedbackRight wins over the scene's win when both are authored (`effectiveScaffolds`); either way it arrives only now.
+  assert.equal(right.body.feedback, served.feedbackRight, `${label}: the win copy is the verdict's feedback`);
+  assert.ok(served.feedbackRight && /x\s*=\s*4/.test(served.feedbackRight), "the copy that states x = 4 arrives AFTER the verdict, never before");
+
+  // 4. Another way is served — and charged — by the server too (fresh session).
+  const again = await prepareSceneRoute(route);
+  await advanceTo(again.fam, again.sessionId, `c03a-${route.kind}`, (s) => s.id === again.storedStep.id);
+  assert.ok(again.storedStep.scene.another, "the stored scene authors an another-way line");
+  const another = await supportEvent(again.fam, again.sessionId, again.storedStep, "another_way_requested", `c03a-${route.kind}-another`);
+  assert.equal(another.status, 200, JSON.stringify(another.body));
+  assert.deepEqual(another.body.support, { kind: "another_way", text: again.storedStep.scene.another });
+  assert.equal(await storedHintLevel(again.sessionId), 1, "another way is one charged rung");
+  // The event acts on the session's CURRENT step: a fresh session sits on
+  // its opening step, which authors no another-way → nothing served, nothing charged.
+  const third = await prepareSceneRoute(route);
+  const opening = third.stored.steps[0];
+  assert.equal(effectiveScaffolds(opening).anotherWay, undefined, `${opening.id} authors no another-way`);
+  const none = await supportEvent(third.fam, third.sessionId, opening, "another_way_requested", `c03a-${route.kind}-none`);
+  assert.equal(none.status, 200, JSON.stringify(none.body));
+  assert.equal(none.body.support, null);
+  assert.equal(await storedHintLevel(third.sessionId), 0);
+
+  // 5. Wrong #1 reveals the stored nudge on the verdict (the auto-hint the
+  //    renderers show) and records the level; the wire copy was never needed.
+  await advanceTo(third.fam, third.sessionId, `c03w-${route.kind}`, (s) => s.id === third.storedStep.id);
+  const miss = await answer(third.fam, third.sessionId, third.storedStep, { sceneResponse: wireGuess(route.kind, third.wireStep.scene) }, `c03w-${route.kind}-miss`);
+  assert.equal(miss.body.result, "incorrect", JSON.stringify(miss.body));
+  assert.equal(miss.body.revealHint, third.storedStep.scene.nudge, "wrong #1 reveals the stored nudge");
+  assert.equal(await storedHintLevel(third.sessionId), 1);
 });

@@ -3,6 +3,7 @@ import type { Db } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
 import { resolveSafetyAuthority } from "@/server/services/safety/authority";
+import { isAcknowledgeableStatus } from "@/server/services/safety/status";
 
 /**
  * What the recipient notice page (./page.tsx) is allowed to know, read in the
@@ -27,6 +28,27 @@ export interface NoticeDelivery {
   status: string;
   /** safety_notifications.acknowledged_at */
   acknowledgedAt: string | null;
+  /**
+   * The delivery FACTS the acknowledgement does not erase (D01 verify-3
+   * F-2): acknowledging rewrites `status` on every acknowledgeable row, so
+   * an `acknowledged` row can only say how the channel actually did through
+   * these — `delivered_at` (the provider confirmed it), `sent_at` (the
+   * provider accepted it), and whether an attempt failed. `hadFailure` is a
+   * boolean on purpose: the diagnostic text itself never leaves the server.
+   *
+   * "An attempt failed" is decided from the drainer's own attempt accounting
+   * (`attempts > 0` AND a recorded error), never from `last_error` alone
+   * (D01 verify-4 F-3): the drainer also writes a non-empty `last_error`
+   * when it merely HELD a row without handing anything to a provider —
+   * `deferClaimedRow` ("authority deferred: …"), `releaseReclaimedRow`,
+   * `finalizeNonAccepted` `no_channel` — and none of those charges an
+   * attempt. `attempts` advances only on a real provider outcome (or a lease
+   * takeover of a send that was genuinely started), so a row that was only
+   * ever held reads as never sent, not as "we could not reach you".
+   */
+  deliveredAt: string | null;
+  sentAt: string | null;
+  hadFailure: boolean;
 }
 
 export interface SafetyNotice {
@@ -42,6 +64,13 @@ export interface SafetyNotice {
   deliveries: NoticeDelivery[];
   /** Latest safety_notifications.acknowledged_at across the caller's rows, or null. */
   acknowledgedAt: string | null;
+  /**
+   * Whether the acknowledge action can succeed: some row of the caller's is
+   * in an acknowledgeable status (services/safety/status.ts) or is already
+   * acknowledged. False when their only rows were cancelled before send
+   * (`suppressed`) — the page then offers no control the route would refuse.
+   */
+  acknowledgeable: boolean;
 }
 
 export async function loadSafetyNotice(
@@ -55,6 +84,10 @@ export async function loadSafetyNotice(
       channel: s.safetyNotifications.channel,
       status: s.safetyNotifications.status,
       acknowledgedAt: s.safetyNotifications.acknowledgedAt,
+      deliveredAt: s.safetyNotifications.deliveredAt,
+      sentAt: s.safetyNotifications.sentAt,
+      attempts: s.safetyNotifications.attempts,
+      lastError: s.safetyNotifications.lastError,
     })
     .from(s.safetyNotifications)
     .where(
@@ -116,7 +149,13 @@ export async function loadSafetyNotice(
       channel: r.channel,
       status: r.status,
       acknowledgedAt: r.acknowledgedAt ? r.acknowledgedAt.toISOString() : null,
+      deliveredAt: r.deliveredAt ? r.deliveredAt.toISOString() : null,
+      sentAt: r.sentAt ? r.sentAt.toISOString() : null,
+      // A fact only — the drainer's diagnostic text stays here. A hold
+      // (attempt budget uncharged) is not a failed attempt: see NoticeDelivery.
+      hadFailure: r.attempts > 0 && r.lastError !== "",
     })),
     acknowledgedAt: acknowledged ? acknowledged.toISOString() : null,
+    acknowledgeable: !!acknowledged || mine.some((r) => r.status === "acknowledged" || isAcknowledgeableStatus(r.status)),
   };
 }

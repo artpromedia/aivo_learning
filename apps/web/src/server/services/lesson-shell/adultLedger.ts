@@ -39,6 +39,8 @@ export interface AdultLedgerReteachEntry {
   at: string;
   /** null = the inserted re-check has not been answered yet. */
   passed: boolean | null;
+  /** C03: the re-check's pass was guided practice (the narrated item) — never an independent pass. */
+  practice?: "guided";
 }
 
 export interface AdultLedgerSession {
@@ -123,6 +125,8 @@ export function projectAdultLedgerSession(
       diagnosis: entry.diagnosis,
       at: entry.at,
       passed: entry.passed,
+      // C03: a re-check passed on the explainer's narrated item is guided practice, not an independent pass.
+      ...(entry.practice === "guided" ? { practice: "guided" as const } : {}),
     })),
     acceptedAttempts,
     voiceFallbacks,

@@ -41,8 +41,11 @@ import { createHash } from "node:crypto";
 import {
   DEFAULT_DECISION_LEASE_MS,
   effectIdentityKey,
+  isAmbiguousExternalResult,
+  type AppliedEffect,
   type BaseAgentStore,
   type DecisionRecordStore,
+  type EffectApplyResult,
 } from "./decision-store.js";
 import { DOMAIN_TOOL_SCHEMAS } from "./tools.js";
 import { WRITE_TOOL_SCHEMAS } from "./write-tools.js";
@@ -202,11 +205,43 @@ export type TurnResult = TurnDecision | TurnInProgress;
 /** C05: per-turn effect-identity context (see `AgentOrchestrator.runEffect`). */
 interface EffectContext {
   decisionId: string;
+  /** The decision claim this turn holds (effects are re-takeable by the
+   *  claim's current holder, see decision-store `beginEffect`). */
+  claimToken: string;
   attemptId: string;
   receiptEventId: string;
   leaseMs: number;
-  /** Next call position (0-based ordinal of effectful calls this turn). */
-  next: number;
+  /** Next call position PER TOOL (0-based ordinal of this tool's effectful
+   *  calls this turn). Keyed per tool so a recovered turn whose model
+   *  re-orders its calls still meets the identity the crashed run used. */
+  next: Record<string, number>;
+  /** Effect keys already counted against `agent_state.writes` for this
+   *  turn: the crashed run's `done` rows a recovered claim seeded, and
+   *  every call this run counted. A replayed identity is never counted
+   *  twice; a genuinely new identity always is. */
+  counted: Set<string>;
+  /** Fix round 3: set when the ledger refused an effect because this
+   *  worker no longer holds the decision claim (its lease was recovered).
+   *  The tool loop stops at once and the turn reports in-progress without
+   *  another model call or effect. */
+  claimLost: boolean;
+}
+
+/**
+ * Which per-session write counter one effect result counts against — ONE
+ * rule for the live call and for a recovered claim's ledger seed. A
+ * validation error costs nothing; a memory or proposal counts only when
+ * the writer reports it landed.
+ */
+function countsAsWrite(
+  tool: string,
+  result: Record<string, unknown>,
+): "evidence" | "proposals" | "memories" | null {
+  if (result.error) return null;
+  if (tool === "file_evidence") return "evidence";
+  if (tool === "propose_recommendation" && result.proposed === true) return "proposals";
+  if (tool === MEMORY_TOOL && result.remembered === true) return "memories";
+  return null;
 }
 
 // ── Dependencies (injectable so the loop is unit-testable) ──────────────────
@@ -307,6 +342,12 @@ export interface OrchestratorDeps {
        *  learner, authorized attempt, receipt, position and tool). The
        *  writer must refuse to apply it twice. */
       effectKey: string;
+      /** C05 (fix round 3): the store's effect transaction handle (a
+       *  drizzle `tx`) for a database writer — the row insert MUST go
+       *  through it so it commits together with the fenced ledger
+       *  completion and rolls back when the decision claim was lost.
+       *  `null` for the external recommendation proposal. */
+      effectTx: unknown;
     },
   ): Promise<Record<string, unknown>>;
   /** Wave E (S12): the `remember` executor. `allowedKinds` carries the
@@ -321,6 +362,8 @@ export interface OrchestratorDeps {
       allowedKinds: readonly string[];
       /** C05: the server-issued identity of this call (see runWriteTool). */
       effectKey: string;
+      /** C05 (fix round 3): the effect transaction handle (see runWriteTool). */
+      effectTx: unknown;
     },
   ): Promise<Record<string, unknown>>;
   /** Wave E (S12): top-k unexpired memory retrieval for the turn context. */
@@ -403,6 +446,20 @@ export const WRITE_TOOLS: ReadonlySet<AgentToolId> = new Set([
 
 /** Per-session write caps (bounded agency — see agent/write-tools.ts). */
 export const WRITE_CAPS = { evidence: 5, proposals: 1, memories: 2 } as const;
+export type WriteCapCounter = keyof typeof WRITE_CAPS;
+/** The one payload a capped write tool is refused with — by the gate in
+ *  `executeTool` (counter as loaded) and by the commit-time fence in the
+ *  decision store (counter as CURRENT under the session lock, fix round 4). */
+export function capReachedRefusal(counter: WriteCapCounter): string {
+  switch (counter) {
+    case "evidence":
+      return `evidence cap reached (${WRITE_CAPS.evidence}/session) — decide without filing more`;
+    case "proposals":
+      return `proposal cap reached (${WRITE_CAPS.proposals}/session)`;
+    case "memories":
+      return `memory cap reached (${WRITE_CAPS.memories}/session) — decide without writing more`;
+  }
+}
 
 /** The memory tool id (Wave E S12) — offered only when the tutor's
  *  memoryPolicy allows it, a memory executor is wired, AND the session
@@ -641,6 +698,38 @@ function compactBrainSnapshot(brain: Record<string, unknown>): Record<string, un
 
 // ── The orchestrator ─────────────────────────────────────────────────────────
 
+/**
+ * C05: the model-facing summary of what a recovered decision already did.
+ * Names tools and counts only — never the learner text a memory or an
+ * evidence note carried (the structured tool_results carry the writers'
+ * own fixed-shape results).
+ */
+export function renderEffectsAlreadyApplied(
+  applied: readonly AppliedEffect[],
+  interrupted: readonly AppliedEffect[],
+): string | null {
+  if (applied.length === 0 && interrupted.length === 0) return null;
+  const tally = (rows: readonly AppliedEffect[]) => {
+    const counts = new Map<string, number>();
+    for (const r of rows) counts.set(r.tool, (counts.get(r.tool) ?? 0) + 1);
+    return [...counts.entries()].map(([tool, n]) => (n > 1 ? `${tool} ×${n}` : tool)).join(", ");
+  };
+  const lines = [
+    "EFFECTS ALREADY APPLIED FOR THIS STEP: a previous attempt at this very turn was interrupted before it could answer.",
+  ];
+  if (applied.length > 0) {
+    lines.push(
+      `Already filed and counted (their results are in TOOL RESULTS, flagged idempotent_replay): ${tally(applied)}. Do NOT file them again — decide with them in place.`,
+    );
+  }
+  if (interrupted.length > 0) {
+    lines.push(
+      `Interrupted before confirmation (may or may not have landed): ${tally(interrupted)}. If you still want that effect, request it again exactly once — it is settled at most once.`,
+    );
+  }
+  return lines.join("\n");
+}
+
 export class AgentOrchestrator {
   constructor(private readonly deps: OrchestratorDeps) {}
 
@@ -747,14 +836,23 @@ export class AgentOrchestrator {
         replayed: true,
       };
     }
-    if (claim.recovered) {
-      logger.warn("agent decision claim recovered from an expired lease", {
-        sessionId: input.sessionId,
-        decisionId,
-        attempts: claim.attempts,
-      });
-    }
     try {
+      // C05: a recovered claim re-runs the model, which may plan the step
+      // differently from the crashed run (re-ordered, fewer or more tool
+      // calls). The ledger already knows what that run applied: read it
+      // BEFORE deciding so the durable rows are counted against the caps
+      // exactly once and the model is told what this step already filed.
+      let recoveredEffects: AppliedEffect[] = [];
+      if (claim.recovered) {
+        recoveredEffects = await this.deps.store.listDecisionEffects(decisionId);
+        logger.warn("agent decision claim recovered from an expired lease", {
+          sessionId: input.sessionId,
+          decisionId,
+          attempts: claim.attempts,
+          effectsApplied: recoveredEffects.filter((e) => e.status === "done").length,
+          effectsInterrupted: recoveredEffects.filter((e) => e.status === "pending").length,
+        });
+      }
       return await this.decideClaimed({
         ...input,
         session,
@@ -765,6 +863,7 @@ export class AgentOrchestrator {
         claimToken,
         leaseMs,
         started,
+        recoveredEffects,
       });
     } catch (err) {
       // An unexpected throw releases the claim immediately so the retry
@@ -796,12 +895,31 @@ export class AgentOrchestrator {
     claimToken: string;
     leaseMs: number;
     started: number;
+    /** The ledger of a RECOVERED claim (empty for a fresh one). */
+    recoveredEffects: AppliedEffect[];
   }): Promise<TurnResult | { error: string; status: 403 | 404 | 409 }> {
     const now = this.deps.now ?? Date.now;
     const { session, state, consumedReceipts, decisionId, claimToken, started } = input;
     /** Counters as loaded — the finalize merges only this turn's DELTAS. */
     const loadedWrites = { ...state.writes };
     const loadedEnvelopeUsed = state.envelope.used;
+
+    // C05: a recovered claim's `done` effects are durable rows the crashed
+    // run never got to persist a count for (its finalize never committed).
+    // Count them into THIS turn's delta up front — whatever the retry's
+    // model then does — and remember their keys so a re-request that
+    // replays one of them is not counted a second time. Interrupted
+    // (`pending`) rows are not counted: whether they landed is unknown
+    // until the same identity is re-requested and settled by the
+    // idempotent writer.
+    const appliedBefore = input.recoveredEffects.filter((e) => e.status === "done");
+    const interruptedBefore = input.recoveredEffects.filter((e) => e.status === "pending");
+    const countedKeys = new Set<string>();
+    for (const effect of appliedBefore) {
+      countedKeys.add(effect.effectKey);
+      const counter = countsAsWrite(effect.tool, effect.result);
+      if (counter) state.writes[counter] += 1;
+    }
 
     // A07: re-resolve optional-memory consent LIVE against the canonical
     // ledger and overwrite the session's stored decision before any memory
@@ -968,11 +1086,22 @@ export class AgentOrchestrator {
           };
         },
       });
+      if (!fin.ok && fin.reason === "session_closed") {
+        // The session was closed (learner left / adult closed it) while
+        // this turn sat at the model: the finalize saw completed_at under
+        // the row lock and persisted nothing. Release the claim and answer
+        // exactly as the load-time check would have — the client's
+        // closed-session guard is then redundant, not load-bearing.
+        logger.warn("agent decision refused: session closed during the turn", {
+          sessionId: input.sessionId,
+          decisionId,
+        });
+        await this.deps.store
+          .failDecision({ decisionId, claimToken, error: "session closed during the turn" })
+          .catch(() => {});
+        return { error: "agent session is closed", status: 409 };
+      }
       if (!fin.ok) {
-        if (fin.reason === "session_closed") {
-          await this.deps.store.failDecision({ decisionId, claimToken, error: "agent session is closed" });
-          return { error: "agent session is closed", status: 409 };
-        }
         // Another replica recovered this claim while we were deciding (our
         // lease ran out) — or the session row is gone. Nothing of this
         // turn was persisted; report the honest in-progress state and let
@@ -1054,6 +1183,17 @@ export class AgentOrchestrator {
         // Stale context is still usable context — proceed without the refresh.
       }
     }
+    // C05: the recovered turn's model sees the crashed run's applied
+    // effects exactly as it would have seen its own tool results — flagged
+    // as replays — so it decides WITH them in place instead of repeating
+    // them; an interrupted one is named so it can be re-requested (same
+    // identity → settled once by the idempotent writer).
+    for (const effect of appliedBefore) {
+      toolResults.push({
+        name: effect.tool,
+        result: { ...effect.result, idempotent_replay: true, applied_before_recovery: true },
+      });
+    }
 
     const gradeBand =
       typeof brain.grade_band === "string" ? (brain.grade_band as string) : undefined;
@@ -1111,6 +1251,8 @@ export class AgentOrchestrator {
         personaContext = `${personaContext}\n\n${block}`;
       }
     }
+    const recoveryBlock = renderEffectsAlreadyApplied(appliedBefore, interruptedBefore);
+    if (recoveryBlock) personaContext = `${personaContext}\n\n${recoveryBlock}`;
 
     // Response language: honour the learner's stored instruction language
     // (brain-svc surfaces it as brain_context.language_profile) so the agentic
@@ -1139,16 +1281,29 @@ export class AgentOrchestrator {
     // bound to tenant, learner, authorized attempt, receipt and tool.
     const effects: EffectContext = {
       decisionId,
+      claimToken,
       attemptId: input.attemptId,
       receiptEventId: input.receipt?.eventId ?? `decision:${decisionId}`,
       leaseMs: input.leaseMs,
-      next: 0,
+      next: {},
+      counted: countedKeys,
+      claimLost: false,
     };
 
     // 4. Model loop with tool roundtrips (caps mirrored on the ai-svc side).
     let aiResult: AiTurnResult | null = null;
     let usedTokens = 0;
     for (let roundtrip = 0; roundtrip <= MAX_TOOL_ROUNDTRIPS; roundtrip += 1) {
+      if (roundtrip > 0) {
+        // C05 (fix round 3): heartbeat — a slow-but-alive turn that is
+        // making progress (tools ran, another roundtrip follows) keeps its
+        // receipt for one more lease; a dead worker's lease still lapses on
+        // time. Fenced on the claim: a lost claim is simply not extended
+        // (the ledger refuses its next effect and the finalize its commit).
+        await this.deps.store
+          .touchDecision(decisionId, claimToken, input.leaseMs)
+          .catch(() => false);
+      }
       try {
         aiResult = await this.deps.callAiTurn({
           tutor_key: state.tutorKey,
@@ -1205,6 +1360,27 @@ export class AgentOrchestrator {
             effects,
           }),
         });
+        if (effects.claimLost) break;
+      }
+      if (effects.claimLost) {
+        // C05 (fix round 3): the ledger refused an effect because another
+        // delivery recovered this receipt's claim. Nothing of this turn
+        // can commit (the finalize is fenced on the same token), so stop
+        // HERE — no further tool, no further model call, no effect — and
+        // report the honest in-progress state: the client's re-delivery
+        // meets the record that now owns the receipt.
+        logger.warn("agent decision claim lost during the tool loop", {
+          sessionId: input.sessionId,
+          decisionId,
+        });
+        return {
+          kind: "in_progress",
+          decisionId,
+          seq: state.seq,
+          rung: ladder.current(),
+          retryAfterMs: 250,
+          latencyMs: Math.max(0, Math.round(now() - started)),
+        };
       }
     }
 
@@ -1260,16 +1436,24 @@ export class AgentOrchestrator {
    * ledger (`beginEffect`) is consulted first: an identity already applied
    * returns its stored result — the model sees exactly what it would have
    * seen, and nothing is filed twice — and an identity another worker is
-   * applying right now is refused honestly instead of raced. The writers
-   * themselves enforce the same key on their rows (ON CONFLICT DO NOTHING).
+   * applying right now is refused honestly instead of raced. The writer
+   * then runs under the claim fence (`applyEffect`): a database writer
+   * inserts its row in the SAME short transaction as the fenced ledger
+   * completion (rolled back when the claim was lost); the external
+   * proposal re-checks the claim right before its POST and settles the
+   * ledger afterwards. A lost claim (fix round 3) runs no writer, counts
+   * nothing and stops the turn (`EffectContext.claimLost`).
    */
   private async runEffect(
     tool: string,
     ctx: { tenantId: string; sessionId: string; learnerId: string; effects: EffectContext },
-    run: (effectKey: string) => Promise<Record<string, unknown>>,
-  ): Promise<Record<string, unknown>> {
-    const position = ctx.effects.next;
-    ctx.effects.next += 1;
+    run: (effectKey: string, effectTx: unknown) => Promise<Record<string, unknown>>,
+    opts: { external: boolean; cap?: WriteCapCounter },
+  ): Promise<{ result: Record<string, unknown>; alreadyCounted: boolean }> {
+    // Per-tool position: the n-th `file_evidence` of this turn is the same
+    // identity whatever other tools the model calls around it.
+    const position = ctx.effects.next[tool] ?? 0;
+    ctx.effects.next[tool] = position + 1;
     const identity = {
       tenantId: ctx.tenantId,
       learnerId: ctx.learnerId,
@@ -1277,29 +1461,138 @@ export class AgentOrchestrator {
       attemptId: ctx.effects.attemptId,
       receiptEventId: ctx.effects.receiptEventId,
       decisionId: ctx.effects.decisionId,
+      claimToken: ctx.effects.claimToken,
       position,
       tool,
     };
     const effectKey = effectIdentityKey(identity);
+    const lost = (): { result: Record<string, unknown>; alreadyCounted: boolean } => {
+      ctx.effects.claimLost = true;
+      return {
+        result: {
+          error: "this step's decision was taken over by another delivery — nothing was applied; stop and decide nothing",
+        },
+        alreadyCounted: true,
+      };
+    };
     const begun = await this.deps.store.beginEffect(identity, effectKey, ctx.effects.leaseMs);
+    if (begun.status === "claim_lost") return lost();
     if (begun.status === "done") {
-      return { ...begun.result, idempotent_replay: true };
+      // Already applied (by the crashed run of this decision, or earlier in
+      // this turn's own ledger seed): the model sees the stored result; the
+      // cap counts it only if nothing counted it yet.
+      const alreadyCounted = ctx.effects.counted.has(effectKey);
+      ctx.effects.counted.add(effectKey);
+      return { result: { ...begun.result, idempotent_replay: true }, alreadyCounted };
     }
     if (begun.status === "pending") {
       return {
-        error: `this ${tool} effect is already being applied for this step — decide without repeating it`,
+        result: {
+          error: `this ${tool} effect is already being applied for this step — decide without repeating it`,
+        },
+        alreadyCounted: true,
       };
     }
-    let result: Record<string, unknown>;
+    const alreadyCounted = ctx.effects.counted.has(effectKey);
+    // Fix round 7 (verify-6 F1): a re-taken identity — whether the row it
+    // took over was `pending` (an earlier holder was handed it and never
+    // settled it) or `failed` (the fix round 5 rewind) — earns NO credit
+    // for a `duplicate_pending` refusal. A `pending` row proves only that
+    // the identity was handed out: the earlier POST may never have left
+    // (crash between mint and send), or may itself have been refused with
+    // its completion lost. recommendation-svc replays a repeated key
+    // BEFORE its pending rule, so had this identity's POST landed the
+    // re-send is answered 200 `idempotentReplay` naming OUR record (that
+    // path is what counts it); a 409 to the re-send is the service's
+    // verdict on a key it never filed, and the record it names is another
+    // proposal's. The refusal therefore reaches the model as a refusal on
+    // every path, counts nothing, and the session's proposal slot stays
+    // available. (`begun.retakenFrom` remains store telemetry only.)
+    let applied: EffectApplyResult;
     try {
-      result = await run(effectKey);
+      applied = await this.deps.store.applyEffect(
+        identity,
+        effectKey,
+        (effectTx) => run(effectKey, effectTx),
+        {
+          external: opts.external,
+          // Fix round 4: the per-session cap is enforced again WHERE THE
+          // EFFECT COMMITS (under the session row lock, counting the rows
+          // overlapping turns landed but have not merged yet) — the gate
+          // in executeTool reads the counter as loaded at the top of the
+          // turn and cannot see a concurrent turn's writes.
+          cap: opts.cap
+            ? {
+                counter: opts.cap,
+                limit: WRITE_CAPS[opts.cap],
+                refusal: capReachedRefusal(opts.cap),
+                counts: (t, r) => countsAsWrite(t, r) === opts.cap,
+              }
+            : undefined,
+        },
+      );
     } catch (err) {
+      // The writer (or its transaction) failed: nothing landed. Release the
+      // identity (fenced: only our own pending row flips to failed) so the
+      // model may request it again, and surface the failure as a payload.
       const message = err instanceof Error ? err.message : String(err);
-      await this.deps.store.completeEffect(effectKey, { error: message }, false).catch(() => {});
+      await this.deps.store
+        .completeEffect(effectKey, { error: message }, false, ctx.effects.claimToken)
+        .catch(() => false);
       throw err;
     }
-    await this.deps.store.completeEffect(effectKey, result, !result.error);
-    return result;
+    if (applied.status === "cap_reached") {
+      // The session reached the cap between the gate and the commit (an
+      // overlapping turn's write landed first): the writer never ran, the
+      // ledger row is settled as refused, the model is told exactly what
+      // the gate would have told it. Nothing counts.
+      return { result: { error: capReachedRefusal(opts.cap!) }, alreadyCounted: true };
+    }
+    if (applied.status === "claim_lost") {
+      if (applied.landed) {
+        logger.warn("agent external effect landed under a lost claim; left pending for the recovered holder", {
+          sessionId: ctx.sessionId,
+          decisionId: ctx.effects.decisionId,
+          tool,
+          effectKey,
+        });
+      }
+      return lost();
+    }
+    const result = applied.result;
+    if (opts.external && isAmbiguousExternalResult(result)) {
+      // Fix round 5 (verify-4 F1): the outbound call THREW (timeout /
+      // network) — it may have landed on the service. The ledger row is
+      // `failed`, but the identity is NOT abandoned: rewind the per-tool
+      // position so the model's next call of this tool re-takes the same
+      // row (`beginEffect` re-takes `failed` rows for the claim holder)
+      // and re-sends the SAME idempotency key — the service then replays
+      // the record it holds (landed → counted once) or creates it once
+      // (nothing landed). A fresh key for a different type can no longer
+      // go out beside a landed proposal. Nothing is counted here and the
+      // key is not marked counted, so the settled re-take counts exactly
+      // once; until then the cap fence reserves the slot (capCountLocked).
+      ctx.effects.next[tool] = position;
+      return { result, alreadyCounted: true };
+    }
+    ctx.effects.counted.add(effectKey);
+    if (opts.external && begun.retaken && result.idempotent_replay === true && typeof result.note !== "string") {
+      // Fix round 5 / 7: the re-take of an identity whose earlier attempt
+      // timed out (`failed`) or was interrupted before settling (`pending`)
+      // resolved to the record the service already held under this key —
+      // it had landed, and the service's key replay (200) is the ONLY
+      // evidence that counts it. Say so to the model — it may have
+      // re-requested with different arguments; the durable record is the
+      // earlier one.
+      return {
+        result: {
+          ...result,
+          note: "an earlier attempt of this call had already been filed; this is that record (nothing was filed twice)",
+        },
+        alreadyCounted,
+      };
+    }
+    return { result, alreadyCounted };
   }
 
   /** Execute one tool. Errors become payloads — a flaky instrument never
@@ -1374,58 +1667,62 @@ export class AgentOrchestrator {
               return { error: "this tutor's memory policy does not allow remembering" };
             }
             if (ctx.state.writes.memories >= WRITE_CAPS.memories) {
-              return {
-                error: `memory cap reached (${WRITE_CAPS.memories}/session) — decide without writing more`,
-              };
+              return { error: capReachedRefusal("memories") };
             }
-            const result = await this.runEffect(name, ctx, (effectKey) =>
-              this.deps.runMemoryTool!(args, {
-                tenantId: ctx.tenantId,
-                sessionId: ctx.sessionId,
-                learnerId: ctx.learnerId,
-                tutorKey: ctx.tutorKey,
-                allowedKinds: ctx.def.memoryPolicy.kinds,
-                effectKey,
-              }),
+            const { result, alreadyCounted } = await this.runEffect(
+              name,
+              ctx,
+              (effectKey, effectTx) =>
+                this.deps.runMemoryTool!(args, {
+                  tenantId: ctx.tenantId,
+                  sessionId: ctx.sessionId,
+                  learnerId: ctx.learnerId,
+                  tutorKey: ctx.tutorKey,
+                  allowedKinds: ctx.def.memoryPolicy.kinds,
+                  effectKey,
+                  effectTx,
+                }),
+              { external: false, cap: "memories" },
             );
-            if (!result.error && result.remembered === true) {
-              ctx.state.writes.memories += 1;
-            }
+            const counter = alreadyCounted ? null : countsAsWrite(name, result);
+            if (counter) ctx.state.writes[counter] += 1;
             return result;
           }
           // Wave E (S11): write tools — per-session caps enforced HERE so
           // the cap survives stateless turns via agent_state.writes.
           if (WRITE_TOOLS.has(name as AgentToolId) && this.deps.runWriteTool) {
             if (name === "file_evidence" && ctx.state.writes.evidence >= WRITE_CAPS.evidence) {
-              return {
-                error: `evidence cap reached (${WRITE_CAPS.evidence}/session) — decide without filing more`,
-              };
+              return { error: capReachedRefusal("evidence") };
             }
             if (
               name === "propose_recommendation" &&
               ctx.state.writes.proposals >= WRITE_CAPS.proposals
             ) {
-              return {
-                error: `proposal cap reached (${WRITE_CAPS.proposals}/session)`,
-              };
+              return { error: capReachedRefusal("proposals") };
             }
-            const result = await this.runEffect(name, ctx, (effectKey) =>
-              this.deps.runWriteTool!(name, args, {
-                tenantId: ctx.tenantId,
-                sessionId: ctx.sessionId,
-                learnerId: ctx.learnerId,
-                tutorKey: ctx.tutorKey,
-                observation: ctx.observation,
-                effectKey,
-              }),
+            const cap: WriteCapCounter | undefined =
+              name === "file_evidence" ? "evidence" : name === "propose_recommendation" ? "proposals" : undefined;
+            const { result, alreadyCounted } = await this.runEffect(
+              name,
+              ctx,
+              (effectKey, effectTx) =>
+                this.deps.runWriteTool!(name, args, {
+                  tenantId: ctx.tenantId,
+                  sessionId: ctx.sessionId,
+                  learnerId: ctx.learnerId,
+                  tutorKey: ctx.tutorKey,
+                  observation: ctx.observation,
+                  effectKey,
+                  effectTx,
+                }),
+              // The proposal is an outbound POST (external); evidence is a row.
+              { external: name === "propose_recommendation", cap },
             );
-            // Count only effective writes — a validation error costs nothing.
-            if (!result.error) {
-              if (name === "file_evidence") ctx.state.writes.evidence += 1;
-              if (name === "propose_recommendation" && result.proposed === true) {
-                ctx.state.writes.proposals += 1;
-              }
-            }
+            // Count only effective writes — a validation error costs
+            // nothing — and never an identity already counted (a replay of
+            // the crashed run's row that the recovery seeded).
+            const counter = alreadyCounted ? null : countsAsWrite(name, result);
+            if (counter) ctx.state.writes[counter] += 1;
             return result;
           }
           return { error: `tool "${name}" is not executable here` };

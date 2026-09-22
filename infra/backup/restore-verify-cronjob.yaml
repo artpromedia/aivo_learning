@@ -33,7 +33,9 @@
 #                                      that MUST survive a good restore, e.g.
 #                                      "tenants:id:<production tenant uuid>"
 #   infra/backup/restore-verify-support.yaml (ServiceAccount, Role,
-#   RoleBinding, receipts PVC) — apply once per cluster.
+#   RoleBinding, receipts PVC) — COMMITTED support objects, applied by
+#   deploy-from-manifest.sh before this CronJob on every deploy
+#   (ci/components.json supportManifests); a manual first apply is fine too.
 # =============================================================================
 apiVersion: batch/v1
 kind: CronJob
@@ -118,6 +120,11 @@ spec:
                 - { name: PGBACKREST_SPOOL_PATH, value: "/var/lib/aivo-restore/pgbackrest-spool" }
                 - { name: PGBACKREST_STANZA, value: "aivo" }
                 # ── drill contract ──
+                # RECOVERY_DB and REQUIRED_TABLES are PINNED by the promotion
+                # gate (deploy-production.yml verify-restore-drill: --restore-db
+                # / --restore-required-tables must equal these): a manual Job
+                # created from this CronJob with either overridden still drills
+                # for real, but its receipt is refused as promotion evidence.
                 - { name: RECOVERY_DB, value: "aivo" }
                 - { name: RECOVERY_PORT, value: "6543" }
                 - { name: RESTORE_SOURCE, value: "pgbackrest" }
@@ -139,6 +146,16 @@ spec:
                 - name: RESTORE_SENTINEL
                   valueFrom: { configMapKeyRef: { name: backup-dr-drill-config, key: RESTORE_SENTINEL } }
                 - { name: REQUIRED_TABLES, value: "tenants learners iep_profiles audit_events" }
+                # Budgets inside activeDeadlineSeconds (3600): pg_ctl start
+                # (reach consistency) and the decoupled replay-to-promote wait.
+                - { name: RECOVERY_START_TIMEOUT, value: "900" }
+                - { name: RECOVERY_REPLAY_TIMEOUT, value: "2400" }
+                # RPO time bound: the last replayed committed transaction must
+                # be < 26h old (the newest-archived-segment bound always
+                # applies as well). A manual Job created from this CronJob with
+                # RECOVERY_TARGET_TIME inherits it: a target older than 26h is
+                # refused, so a PITR drill can never replace a failed daily one.
+                - { name: RESTORE_MAX_RECOVERY_LAG_SECONDS, value: "93600" }
                 # Rendered from the SAME manifest field as the image pin.
                 - { name: RECOVERY_IMAGE_DIGEST, value: "__RELEASE_MANIFEST_BACKUP_DR_DIGEST__" }
                 - { name: RECOVERY_IMAGE_REPOSITORY, value: "ghcr.io/artpromedia/aivo-pgbackrest" }

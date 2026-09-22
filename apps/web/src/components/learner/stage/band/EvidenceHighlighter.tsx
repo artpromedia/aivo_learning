@@ -37,20 +37,33 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
   const [selected, setSelected] = React.useState(-1);
   const [tried, setTried] = React.useState<number[]>([]);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  // D01 §1: a verdict the HOST landed for the response this interface sent
+  // and never saw verified (the reconnect resend of the same attempt key)
+  // is shown here exactly as this interface's own landing would show it.
+  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  React.useEffect(() => {
+    if (ladder.hostLanding) setStatus(ladder.hostLanding.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLandingSeq]);
   const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const confirm = () => {
     if (selected < 0 || locked) return;
     const wrongMessage = scene.oops ?? t("missEvidence");
     const picked = selected;
+    const before = status;
     setStatus(t("checking"));
     void ladder.landed({ value: picked }, { wrongMessage }).then((landing) => {
+      if (landing === "dropped") {
+        setStatus(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
       if (landing === "right") {
-        setStatus(scene.win ?? scene.prompt);
+        setStatus(ladder.serverFeedback() ?? scene.prompt);
         return;
       }
       if (landing === "unverified") {
-        setStatus(t("unverified"));
+        setStatus(ladder.unverifiedMessage);
         return;
       }
       // The sentence they tried stays on the board, dimmed — never removed,
@@ -62,7 +75,7 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
 
   const nudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   return (

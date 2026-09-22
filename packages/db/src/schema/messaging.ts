@@ -18,6 +18,17 @@ export const messageThreads = pgTable(
     createdByUserId: uuid("created_by_user_id").notNull(),
     // Optional learner the conversation is about.
     learnerId: uuid("learner_id"),
+    /**
+     * C02 — the tenant of that learner, recorded when the thread is created
+     * (0291). A thread may be opened from another tenant by a cross-tenant
+     * care-team member, and `learners` carries RLS keyed on the tenant
+     * context; every later authority check therefore runs in the LEARNER's
+     * tenant context (`lib/recipients.ts` `inPolicyContext`) so the verdict
+     * cannot depend on which tenant opened the thread or on the database
+     * role. Null only for a learner-less thread (or a pre-0291 thread whose
+     * learner row was already gone at backfill time — refused as absent).
+     */
+    learnerTenantId: uuid("learner_tenant_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -35,11 +46,14 @@ export const messageThreads = pgTable(
  *                     caseload that `ended`)
  *   access_expired    the relationship ran out (grant `expires_at` passed, or
  *                     a row marked EXPIRED)
- *   access_absent     the member holds NO relationship row for the learner at
- *                     all (hard-deleted seat, unknown learner) — an absence is
- *                     reported as an absence, never dressed up as a revocation
+ *
+ * An ABSENCE (no relationship row for the learner at all, or no learner row)
+ * is reported on the wire as `access_absent` and refused, but it is never
+ * recorded here: the service cannot tell a hard delete from rows it may not
+ * see, and no ledger timestamp exists to freeze. The CHECK constraint (0284,
+ * tightened in 0290) admits only the two proven reasons.
  */
-export type MessageAccessEndedReason = "access_revoked" | "access_expired" | "access_absent";
+export type MessageAccessEndedReason = "access_revoked" | "access_expired";
 
 export const messageThreadParticipants = pgTable(
   "message_thread_participants",
@@ -53,7 +67,7 @@ export const messageThreadParticipants = pgTable(
      * C02 — frozen participant history. Once the service observes that this
      * member's authority over the thread's learner has ended, the three
      * columns below are written ONCE and never change again (a database
-     * trigger refuses any later change; see 0283). Membership is retained so
+     * trigger refuses any later change; see 0284). Membership is retained so
      * the history the member was part of stays theirs, but nothing created
      * after `visibilityCutoffAt` is ever exposed to them again — by list,
      * detail, preview, unread count, SSE, replay or reconnect.
@@ -92,6 +106,11 @@ export const messages = pgTable(
     threadId: uuid("thread_id").notNull(),
     senderUserId: uuid("sender_user_id").notNull(),
     body: text("body").notNull(),
+    // C02 — the send/revocation/delivery boundary. The DEFAULT is the
+    // transaction's START (`now()`); comms-svc stamps every message it
+    // inserts with `clock_timestamp()` — the INSERT instant, after every
+    // lock the send waited on — so a message committed after a revocation
+    // can never sit below the cutoff another request recorded meanwhile.
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => ({

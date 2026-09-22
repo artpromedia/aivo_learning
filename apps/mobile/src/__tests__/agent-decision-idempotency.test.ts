@@ -6,6 +6,7 @@ import path from "node:path";
 import {
   agentDecisionKey,
   createAgentDecisionApplier,
+  inProgressRetryDelayMs,
   judgeAgentDecision,
   type AgentDecisionApplyContext,
   type AgentDecisionLike,
@@ -16,6 +17,7 @@ import {
 import {
   agentDecisionKey as webAgentDecisionKey,
   createAgentDecisionApplier as webCreateAgentDecisionApplier,
+  inProgressRetryDelayMs as webInProgressRetryDelayMs,
   judgeAgentDecision as webJudgeAgentDecision,
 } from "../../../web/src/lib/lesson-shell/agentDecisionIdempotency.ts";
 
@@ -96,4 +98,30 @@ test("a lost-response retry causes ONE client action on mobile too (applier pari
   }
   assert.equal(mobileApplied, 3, "d-1 once, d-2 once, seq-3 once");
   assert.equal(mobileApplied, webApplied);
+});
+
+test("the in-progress re-delivery delay agrees with the web module (floor, hint, ceiling, malformed)", () => {
+  for (const retryAfterMs of [undefined, null, Number.NaN, -1, 0, 10, 250, 900, 4_999, 5_000, 30_000]) {
+    assert.equal(inProgressRetryDelayMs({ retryAfterMs }), webInProgressRetryDelayMs({ retryAfterMs }));
+  }
+  assert.equal(inProgressRetryDelayMs({ retryAfterMs: 900 }), 900);
+  assert.equal(inProgressRetryDelayMs({}), 250);
+  assert.equal(inProgressRetryDelayMs({ retryAfterMs: 30_000 }), 5_000);
+});
+
+test("the FINAL re-delivery's lease-remainder wait agrees with the web module (fix round 3)", () => {
+  for (const retryAfterMs of [undefined, 0, 100, 1_000, 10_000, 30_000, 10 * 60_000]) {
+    for (const attempt of [0, 1, 4, 5, 7, Number.NaN]) {
+      const budget = { attempt, maxAttempts: 5 };
+      assert.equal(
+        inProgressRetryDelayMs({ retryAfterMs }, budget),
+        webInProgressRetryDelayMs({ retryAfterMs }, budget),
+        JSON.stringify({ retryAfterMs, budget }),
+      );
+    }
+  }
+  // Non-final polls stay short; the final one waits out a 30s lease (+250ms).
+  assert.equal(inProgressRetryDelayMs({ retryAfterMs: 30_000 }, { attempt: 4, maxAttempts: 5 }), 5_000);
+  assert.equal(inProgressRetryDelayMs({ retryAfterMs: 30_000 }, { attempt: 5, maxAttempts: 5 }), 30_250);
+  assert.equal(inProgressRetryDelayMs({ retryAfterMs: 10 * 60_000 }, { attempt: 5, maxAttempts: 5 }), 60_000);
 });

@@ -15,23 +15,33 @@
  * per learner on top). A 300-learner roster was 1200+ sequential statements
  * per request, and nothing capped the response.
  *
- * This module replaces that with SIX flat statements regardless of roster
- * size: two link reads, one learner read (ordered + capped in SQL), one brain
- * state read, and two GROUP BY aggregates. The learner cap is detected rather
- * than silently applied, so a roster larger than the scan bound reports
- * `truncated` and the counting endpoints say their number is partial instead
- * of quietly reporting a wrong one.
+ * This module replaces that with SEVEN flat statements regardless of roster
+ * size: three link reads (the teacher's canonical teacher grants, the legacy
+ * invite links, the classroom enrollments), one learner read (ordered +
+ * capped in SQL), one brain state read, and two GROUP BY aggregates. The
+ * learner cap is detected rather than silently applied, so a roster larger
+ * than the scan bound reports `truncated` and the counting endpoints say
+ * their number is partial instead of quietly reporting a wrong one.
+ *
+ * Audit A01 (C01 fix round 2, F1): the invited half of the roster is DECIDED,
+ * not selected. It used to be "every ACCEPTED learner_teachers row", so a
+ * relationship the parent had revoked / suspended (or that time-expired) in
+ * the canonical `learner_access_grants` store still listed the learner —
+ * name, IEP flag, goal count, mastery, calendar — on the teacher's first
+ * screen while every per-learner read denied it. `listTeacherLearnerIds`
+ * (lib/policy.ts) applies the same tombstone rules as `resolveTeacherLink`,
+ * so the roster and the per-learner reads are one decision.
  */
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { asc, and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   brainStates,
   classroomEnrollments,
   classrooms,
   iepGoals,
-  learnerTeachers,
   learners,
   lessonSessions,
 } from "@aivo/db";
+import { listTeacherLearnerIds } from "./policy.js";
 import {
   insufficientEvidence,
   measureMastery,
@@ -97,24 +107,27 @@ export interface RosterFacts {
   linkedTotal: number;
 }
 
-/** Load every roster fact in six flat statements. */
+/**
+ * Load every roster fact in seven flat statements.
+ *
+ * `teacher` is the caller's claims (`sub` + `tenantId`); a bare user id is
+ * accepted for the roster's own unit tests and resolves without a tenant
+ * context (the relationship tables carry no RLS).
+ */
 export async function loadRosterFacts(
   db: any,
-  teacherUserId: string,
+  teacher: string | { sub: string; tenantId: string },
   now: Date = new Date(),
 ): Promise<RosterFacts> {
-  // 1 + 2. The two onboarding tracks. Kept separate (not UNIONed) precisely
-  // so the provenance below is derivable.
-  const [links, enrolled] = await Promise.all([
-    db
-      .select({ learnerId: learnerTeachers.learnerId })
-      .from(learnerTeachers)
-      .where(
-        and(
-          eq(learnerTeachers.teacherUserId, teacherUserId),
-          eq(learnerTeachers.status, "ACCEPTED"),
-        ),
-      ),
+  const user = typeof teacher === "string" ? { sub: teacher, tenantId: "" } : teacher;
+  const teacherUserId = user.sub;
+  // 1 + 2 + 3. The two onboarding tracks. Kept separate (not UNIONed)
+  // precisely so the provenance below is derivable. The invited track is the
+  // canonical, tombstone-aware teacher decision (two statements); the
+  // classroom track is the enrollment itself. A lookup failure propagates:
+  // the routes fail closed rather than serving a partial roster as whole.
+  const [invited, enrolled] = await Promise.all([
+    listTeacherLearnerIds(db, user, now),
     db
       .select({ learnerId: classroomEnrollments.learnerId })
       .from(classroomEnrollments)
@@ -122,7 +135,7 @@ export async function loadRosterFacts(
       .where(and(eq(classrooms.teacherId, teacherUserId), isNull(classroomEnrollments.removedAt))),
   ]);
 
-  const invitedIds = new Set<string>(links.map((r: any) => r.learnerId));
+  const invitedIds = new Set<string>(invited);
   const classroomIds = new Set<string>(enrolled.map((r: any) => r.learnerId));
   const allIds = new Set<string>([...invitedIds, ...classroomIds]);
   const linkedTotal = allIds.size;

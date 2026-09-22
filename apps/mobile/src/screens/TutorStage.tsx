@@ -14,6 +14,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
@@ -29,6 +30,8 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
+import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
+import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
   AgentOfferSheet,
@@ -151,6 +154,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   // step is active.
   const resolution = useLearnerPresentationResolution(learnerId, learner);
 
+  // The durable outbox depth (mirrored below): queued writes mean our API is
+  // unreachable, the native equivalent of "offline", and the only
+  // connectivity signal this app has (no NetInfo dependency).
+  const [queuedWrites, setQueuedWrites] = React.useState(0);
   const session = useLessonSession({
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
@@ -158,11 +165,21 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     holidayPlanItemId,
     enabled: Boolean(learnerId),
     speak,
+    // D01 §1: the screen's honest connectivity signal IS the hook's `online`
+    // on native, so a lost answer while writes are queued is "awaiting
+    // check" (resent with the same key when the outbox drains), never a
+    // failure the learner has to retry. A NetInfo-backed source would feed
+    // this same seam.
+    connectivity: { online: queuedWrites === 0 },
     // Explainer engagement events (ADR 0017): surface label + the durable
     // outbox fallback, so a dropped POST replays idempotently on flush.
     explainerSurface: tablet ? "tablet" : "phone",
     queueExplainerEvent: (sessionId, body) =>
       queueExplainerEvent(outbox, sessionId, body).then(() => flushOutbox()),
+    // C04: the pending attempt key survives an app kill + relaunch here too
+    // (no localStorage on native): the SecureStore-backed record, so the
+    // resubmission of the same work is still attempt #1 on the server.
+    pendingAttemptStore,
   });
 
   // W2 presentation from the D0 resolution. While a step is ACTIVE the mode
@@ -202,12 +219,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   React.useEffect(() => { startOutboxAutoFlush(); }, []);
 
   // Offline signal (design §3: offline is NOT a gate; W2 §8 chip). Two honest
-  // sources: the hook's navigator.onLine mirror (real on web builds; native
-  // has no such API and stays true) and the durable outbox depth, queued
-  // writes mean our API is unreachable, the native equivalent of "offline".
-  // While anything is queued this screen also keeps draining the outbox, so
-  // the banner's promise ("saves when we're back") is actively true here.
-  const [queuedWrites, setQueuedWrites] = React.useState(0);
+  // sources: the hook's `online` (on native the injected outbox-depth signal
+  // above; navigator.onLine on web builds) and the durable outbox depth,
+  // queued writes mean our API is unreachable, the native equivalent of
+  // "offline". While anything is queued this screen also keeps draining the
+  // outbox, so the banner's promise ("saves when we're back") is actively
+  // true here.
   React.useEffect(() => {
     let alive = true;
     const tick = () => {
@@ -225,6 +242,15 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     return () => { alive = false; clearInterval(iv); };
   }, []);
   const offline = session.online === false || queuedWrites > 0;
+  // D01 §1 (fix 2, R1): the reconnect resend lives in the shared hook for
+  // BOTH surfaces — when the injected signal (`queuedWrites === 0`) flips
+  // back online the hook itself resends, with the SAME attempt key, a
+  // waiting attempt (`awaiting`) or a retryable loss that landed while the
+  // outbox was still empty (`failed`, retryable, not a 409 key refusal); the
+  // server replays or commits ONE attempt. A server refusal (a 409 key
+  // refusal, a definitive 404 / 403 / 400) is never auto-resent: the card's
+  // own recovery decides. This screen no longer keeps a second copy of that
+  // rule, so one flip can never fire two resends.
   React.useEffect(() => {
     if (session.status === "inStep" && session.sessionId && session.lesson && learnerId) {
       void lessonCache
@@ -250,10 +276,15 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   }, [resumedFlash, session.stepIndex]);
   // The chip renders ONLY while a session is real, no resting-state claim
   // before prepare answers, and completeError explains itself in the body.
+  // D01 §1 (fix 6, verify-5 F2): an answer attempt the server has not
+  // confirmed yet (awaiting / retryable loss / its resend on the wire) keeps
+  // the chip on the honest "Saved · syncing" treatment beside the attempt
+  // card — never a plain "Saved" next to "we couldn't sync it" (web parity).
   const chipState: LessonSessionChipState | null =
     session.status === "inStep" || session.status === "saving" || session.status === "complete"
-      ? deriveSessionChipState({ offline, status: session.status, resumedFlash })
+      ? deriveSessionChipState({ offline, status: session.status, resumedFlash, attemptUnsynced: isAttemptUnsynced(session.attemptSync) })
       : null;
+  const chipLabel = chipState === "saving" && session.status !== "saving" ? t("session.syncing") : undefined;
 
   // W2 §4.7: the ONE consolidated Support control's open state.
   const [supportOpen, setSupportOpen] = React.useState(false);
@@ -451,6 +482,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         tutor={shellTutor}
         narrow={!tablet}
         sessionState={chipState}
+        sessionLabel={chipLabel}
         onExit={exitAndSave}
       >
         {/* Capability-accurate Focus status, renders only while protected. */}
@@ -577,6 +609,29 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       step.kind === "pads" ||
       step.kind === "ink" ||
       (step.kind === "order" && step.scene?.primitive === "code");
+    // C03: the native scene renderers (Stage / code grid / rhythm pads) own
+    // the "sent, no verdict landed" state (awaiting verification + resend),
+    // so the shell's answer-failure line stays off for them — one message
+    // per tap, same rule as web's LessonShellClient.
+    // Band-interface scenes still use the honest fallback card natively,
+    // which renders no awaiting state, so the shell line stays ON for them.
+    // D01 §1: the Stage owns only the OFFLINE awaiting state ("offline"); an
+    // online loss on a Stage step is the sync card's alert + "Try again", and
+    // the Stage renders the verdict that resend lands (`hostVerdict`).
+    const sceneOwnsAnswerFailure: SceneFailureOwnership =
+      step.kind === "manipulate" && !!step.scene && !step.scene.bandActivity
+        ? "offline"
+        : (step.kind === "order" && step.scene?.primitive === "code") ||
+          (step.kind === "pads" && step.scene?.answer.kind === "echo");
+    // D01 §1: a DEFINITIVE refusal always renders on the sync card (with the
+    // screen's exit), so a self-retrying scene renderer must not keep
+    // offering its own "Send it again" into the same refusal beside it.
+    const attemptUnavailable =
+      session.attemptSync?.phase === "failed" && !session.attemptSync.retryable && !isAttemptKeyRefusal(session.attemptSync.code);
+    // D01 §1 (fix 4): the hook has a send of this step's attempt on the wire
+    // (its own reconnect resend of the work a self-retrying renderer holds
+    // as unverified) — the renderer locks its own resend until it lands.
+    const attemptPending = session.attemptSync?.phase === "pending";
     const stepPrompt = session.renderProfile?.simplifiedCopy
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
@@ -610,15 +665,41 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onExit={exitAndSave}
         onVoiceUnsupported={session.voiceFallback}
         onLearnerEvent={session.stageEvent}
+        onStuck={session.stuck}
         explainerSlot={explainerSlot}
         promptInCard={!promptCard}
+        online={!offline}
+        hostVerdict={session.lastAnswer}
+        onDiscardUnverified={session.discardAttempt}
+        hostUnavailable={attemptUnavailable}
+        hostPending={attemptPending}
       />
     );
+    // D01 §1: the attempt's sync state (saved / awaiting check / retryable
+    // failure / verified), each from the server's receipt and verdict fields
+    // alone; the scene renderers keep the failure state for their scenes.
+    // Fix 5: the card owns the answer whenever the hook describes the attempt
+    // AT ALL — `pending` renders nothing on purpose, so a resend on the wire
+    // (the learner's retry or the reconnect's) is never a second assertive
+    // "did not save" beside a card that says nothing.
+    const attemptCardCoversFailure = !sceneOwnsAnswerFailure && session.attemptSync != null;
     const feedback = (
       <>
+        <AttemptSyncCard
+          state={session.attemptSync}
+          tutorName={tutorName}
+          offline={offline}
+          sceneOwnsFailure={sceneOwnsAnswerFailure}
+          onRetry={() => void session.retryAnswer()}
+          onLeave={exitAndSave}
+        />
         {/* The hook reports a CODE, never a string: a failed save/answer
-            surfaces through the shared learner.lesson.session.error.* keys. */}
-        {session.errorCode ? (
+            surfaces through the shared learner.lesson.session.error.* keys.
+            The answer code is carried by the sync card above whenever the
+            hook describes the attempt; this line stays for a lost SAVE. */}
+        {session.errorCode &&
+        !(session.errorCode === "answer" && sceneOwnsAnswerFailure) &&
+        !(session.errorCode === "answer" && attemptCardCoversFailure) ? (
           <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
             <Text style={s.sessionErrorText}>{t(`session.error.${session.errorCode}`)}</Text>
           </View>
@@ -781,7 +862,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         tutor={shellTutor}
         presentation={shellPresentation}
         revealedHints={session.revealedHints}
-        hintsTotal={session.step.hints.length}
+        hintsTotal={session.step.hintCount ?? 0}
         onClose={() => setSupportOpen(false)}
         onReadAloud={readCurrentAloud}
         onAnotherWay={() => void session.anotherWay()}

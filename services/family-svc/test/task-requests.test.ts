@@ -352,7 +352,7 @@ test("a request past its dueAt expires out of the feed and is persisted EXPIRED"
   await h.app.close();
 });
 
-test("cross-tenant learners read as not found", { skip: SKIP }, async () => {
+test("cross-tenant and unknown learners get the same uniform denial", { skip: SKIP }, async () => {
   const h = await seed();
   const { tenants, users, learners } = await import("@aivo/db");
   const { randomUUID } = await import("node:crypto");
@@ -367,8 +367,16 @@ test("cross-tenant learners read as not found", { skip: SKIP }, async () => {
   ]);
   await h.db.insert(learners).values({ id: otherLearner, tenantId: otherTenant, userId: otherLearnerUser, name: "O. Learner", parentId: otherParent });
 
+  // C01: a therapist without a live relationship gets ONE uniform denial —
+  // the same status and body whether the learner is in another tenant or
+  // does not exist at all — so the response carries no existence clue.
   const res = await createRequest(h, h.therapistToken, { learnerId: otherLearner });
-  assert.equal(res.statusCode, 404);
+  assert.equal(res.statusCode, 403);
+  assert.equal(res.json().error, "Access denied");
+  assert.equal(typeof res.json().code, "string");
+  const missing = await createRequest(h, h.therapistToken, { learnerId: randomUUID() });
+  assert.equal(missing.statusCode, 403);
+  assert.deepEqual(missing.json(), res.json());
   await h.teardown();
   await h.app.close();
 });

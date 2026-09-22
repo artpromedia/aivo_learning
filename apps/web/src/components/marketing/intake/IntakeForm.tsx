@@ -6,17 +6,50 @@ import { AlertCircle, Check, Clock, Info, Mail, RefreshCw, ShieldCheck } from "l
 import { FieldError } from "@/components/states/FieldError";
 import * as api from "@/lib/api";
 import { track } from "@/lib/marketing/analytics";
-import { ENQUIRY_ROLES, type EnquiryKind, type EnquiryRole } from "./enquiry-contract";
+import { ENQUIRY_CLIENT_TIMEOUT_MS, ENQUIRY_ROLES, type EnquiryKind, type EnquiryRole } from "./enquiry-contract";
 
 /**
- * Discovery / partner-enquiry intake island (D01 §1, M05). The band around it
- * is server-rendered; this form owns the honest state matrix — idle, field
- * validation, sending, received, duplicate, failed, rate-limited, unavailable —
- * each one a glyph plus text, never colour alone. One idempotency key is minted
- * per mounted form and resent on every retry, so a retry after a lost response
- * comes back as the ORIGINAL reference marked duplicate instead of a second
- * lead. A received request is a receipt, not a booking; email is the fallback
- * only while the pipeline itself is down. No field here asks about a learner.
+ * Discovery / partner-enquiry intake island (D01 §1 + §5, M05, C12). The band
+ * around it is server-rendered; this form owns the honest state matrix — idle,
+ * field validation, sending, received, duplicate, conflict, failed,
+ * rate-limited, timeout, unavailable — each one a glyph plus text, never
+ * colour alone. One idempotency key is minted per mounted form and resent on
+ * every retry, so a retry after a lost response comes back as the ORIGINAL
+ * reference marked duplicate instead of a second lead.
+ *
+ * Every terminal state renders from a server field, never from the click:
+ *   · received   — 2xx with `reference` (`duplicate=false`)
+ *   · duplicate  — 2xx with `reference` and `duplicate=true` (same key, same
+ *                  fingerprint → the original receipt; nothing was created)
+ *   · conflict   — 409 ENQUIRY_CONFLICT with `details.reference` (same key,
+ *                  CHANGED payload → the original is already in the queue; the
+ *                  visitor restores what this form sent first, or sends the
+ *                  edit under a fresh key; a 409 to the restore itself says
+ *                  "that version doesn't match either" and offers only Send
+ *                  as new — the client never guesses the server's original).
+ *                  A restore the server refused under a key is never offered
+ *                  again under that key: the form remembers the refused key,
+ *                  so a later edit + ordinary submit that 409s again renders
+ *                  the no-restore copy and Send as new only (the memory is
+ *                  dropped by Send as new and "send another", which move to a
+ *                  fresh key). The restore travels WITH the key the snapshot was sent
+ *                  under (never the form's current key), and "Send as new"
+ *                  mints its fresh key only once the draft is valid — so an
+ *                  invalid edit can never leave a live conflict banner over a
+ *                  rotated key, and a restore can never become a second lead.
+ *   · timeout    — COMMS_UNREACHABLE with `details.reason = "timeout"`, or the
+ *                  browser-side bound on the BFF wait (ENQUIRY_CLIENT_TIMEOUT_MS)
+ *   · unavailable— COMMS_UNCONFIGURED (503: nothing left the BFF, so the copy
+ *                  may say "nothing was sent") or COMMS_UNREACHABLE with any
+ *                  other reason (the BFF's fetch rejected — possibly AFTER the
+ *                  request was written, so the outcome is unknown and the copy
+ *                  says only that it could not be confirmed; the same-key
+ *                  retry returns the original receipt if it did land)
+ *   · rateLimited— RATE_LIMITED with `details.retryAfterSeconds`
+ *   · failed     — any other refusal; the draft stays
+ * A received request is a receipt, not a booking; email is the fallback only
+ * while the pipeline itself is down. The draft is never cleared by a failure.
+ * No field here asks about a learner.
  */
 
 const NS: Record<EnquiryKind, string> = {
@@ -39,9 +72,39 @@ type Phase =
   | { kind: "idle" }
   | { kind: "sending" }
   | { kind: "received"; reference: string | null; duplicate: boolean }
+  /**
+   * C12 409: the idempotency key already holds a DIFFERENT request.
+   * `reference` is the server's original receipt; `original` is the draft this
+   * form sent first under the key TOGETHER WITH that key (null when it cannot
+   * be restored here). The key rides along so a restore always replays under
+   * the key the snapshot was sent with, whatever the form's key is by then.
+   * `restoreRefused` is true when the 409 answered a restore: the version this
+   * form sent first is NOT the one the server holds either (possible after two
+   * unknown-outcome sends with edits between), so the copy says so and only
+   * "Send as new" is offered — the client never guesses a second time, and
+   * `original` stays null for every later 409 under that key (see
+   * `refusedRestoreKey`), so the refused replay is never re-offered.
+   */
+  | { kind: "conflict"; reference: string | null; original: SentDraft | null; restoreRefused: boolean }
   | { kind: "failed" }
   | { kind: "rateLimited"; seconds: number }
-  | { kind: "unavailable" };
+  /** Bounded wait elapsed (BFF `reason: "timeout"` or the browser-side bound). */
+  | { kind: "timeout" }
+  /**
+   * Pipeline down. `unconfigured` (503) is the only arm where the BFF KNOWS
+   * nothing left it; `unreachable` covers every other fetch rejection, where
+   * the request may already have been written — its copy claims no outcome.
+   */
+  | { kind: "unavailable"; reason: "unconfigured" | "unreachable" };
+
+/** A draft and the idempotency key it was sent under — inseparable on a restore. */
+interface SentDraft {
+  key: string;
+  draft: Draft;
+}
+
+/** Failure phases whose first action receives focus (D01: retry ≥44px, focused). */
+const FOCUS_PHASES = new Set<Phase["kind"]>(["failed", "rateLimited", "timeout", "unavailable", "conflict"]);
 
 const EMPTY: Draft = { name: "", email: "", organization: "", role: "", message: "" };
 
@@ -64,6 +127,7 @@ function validate(d: Draft): Errors {
   };
 }
 const hasErrors = (e: Errors) => Object.values(e).some(Boolean);
+const sameDraft = (a: Draft, b: Draft) => (Object.keys(EMPTY) as Field[]).every((f) => a[f].trim() === b[f].trim());
 
 const INPUT =
   "w-full rounded-input border-[1.5px] border-default bg-card px-3.5 font-body text-sm text-ink placeholder:text-muted focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:opacity-70 aria-[invalid=true]:border-red-500";
@@ -91,7 +155,32 @@ export function IntakeForm({
   const [hp, setHp] = React.useState("");
   const [idempotencyKey, setIdempotencyKey] = React.useState(mintIdempotencyKey);
   const started = React.useRef(false);
+  /** The draft first sent under the CURRENT key — what "Restore original" restores. */
+  const sentUnderKey = React.useRef<SentDraft | null>(null);
+  /**
+   * The key under which the server already REFUSED a restore of the snapshot.
+   * While the form is still on that key, no later 409 (an edit + ordinary
+   * submit, say) may offer that same replay again — the client already knows
+   * the answer. Cleared when the key moves on (Send as new, send another).
+   */
+  const refusedRestoreKey = React.useRef<string | null>(null);
+  /** The first action of the current failure banner; focus lands here once per failure. */
+  const focusRef = React.useRef<HTMLButtonElement | null>(null);
+  /** The receipt card: when the form unmounts on success, focus lands here instead of <body>. */
+  const receivedRef = React.useRef<HTMLDivElement | null>(null);
   const sending = phase.kind === "sending";
+
+  // Focus management (D01 §5): when a failure or conflict lands, keyboard and
+  // screen-reader users are taken to its first real action, not left on the
+  // now-disabled submit button. The banner itself is role="alert", so the copy
+  // is announced before focus moves.
+  React.useEffect(() => {
+    if (FOCUS_PHASES.has(phase.kind)) focusRef.current?.focus();
+    // On success the form element (and the focused submit button) unmounts; the
+    // receipt card is role="status" (announced) and takes focus so the
+    // keyboard journey ends on the receipt, not on document.body.
+    if (phase.kind === "received") receivedRef.current?.focus();
+  }, [phase]);
 
   const set =
     (field: Field) =>
@@ -108,24 +197,44 @@ export function IntakeForm({
     track({ name: "institutional_form_started" });
   };
 
-  const submit = async () => {
-    const next = validate(draft);
+  /**
+   * Send `d` under `key`. The draft and key are passed explicitly so "Restore
+   * original" (the snapshot, same key) and "Send as new" (the current draft,
+   * fresh key) do not race React state. `restoring` marks a replay of the
+   * snapshot, so a 409 to it renders as "that version doesn't match either".
+   */
+  const send = async (d: Draft, key: string, { restoring = false }: { restoring?: boolean } = {}) => {
+    const next = validate(d);
     setErrors(next);
     if (hasErrors(next)) return; // nothing leaves the browser until the draft is complete
     setPhase({ kind: "sending" });
-    const res = await api.submitEnquiry({
-      kind,
-      name: draft.name.trim(),
-      email: draft.email.trim(),
-      organization: draft.organization.trim(),
-      role: draft.role as EnquiryRole,
-      message: draft.message.trim() || undefined,
-      idempotencyKey,
-      hp,
-    });
+    if (sentUnderKey.current?.key !== key) sentUnderKey.current = { key, draft: d };
+    // Bounded wait (D01 §5: no infinite spinner). The BFF bounds the comms-svc
+    // hop; this bounds the BFF hop itself. The key is kept, so a retry after a
+    // timeout returns the original reference if the request did land.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ENQUIRY_CLIENT_TIMEOUT_MS);
+    const res = await api.submitEnquiry(
+      {
+        kind,
+        name: d.name.trim(),
+        email: d.email.trim(),
+        organization: d.organization.trim(),
+        role: d.role as EnquiryRole,
+        message: d.message.trim() || undefined,
+        idempotencyKey: key,
+        hp,
+      },
+      { signal: controller.signal },
+    );
+    clearTimeout(timer);
     if (res.status === "success" && res.data) {
       setPhase({ kind: "received", reference: res.data.reference ?? null, duplicate: res.data.duplicate === true });
       if (kind === "discovery") track({ name: "form_submitted", pilot: "undecided" });
+      return;
+    }
+    if (controller.signal.aborted) {
+      setPhase({ kind: "timeout" });
       return;
     }
     const code = res.error?.code;
@@ -135,16 +244,39 @@ export function IntakeForm({
       setPhase({ kind: "rateLimited", seconds: Math.ceil(retryAfter) });
       return;
     }
-    if (code === "COMMS_UNCONFIGURED" || code === "COMMS_UNREACHABLE") {
-      setPhase({ kind: "unavailable" });
+    if (code === "COMMS_UNREACHABLE" && details.reason === "timeout") {
+      setPhase({ kind: "timeout" });
+      return;
+    }
+    if (code === "COMMS_UNCONFIGURED") {
+      setPhase({ kind: "unavailable", reason: "unconfigured" }); // 503: the BFF never called comms — nothing was sent
+      return;
+    }
+    if (code === "COMMS_UNREACHABLE") {
+      // Any non-timeout fetch rejection (connection refused, reset after the
+      // request was written, DNS…): the BFF cannot say whether the lead was
+      // committed, so neither does the copy. The key is kept for the retry.
+      setPhase({ kind: "unavailable", reason: "unreachable" });
       return;
     }
     if (code === "ENQUIRY_CONFLICT") {
-      // C12 wire contract: the key already holds a DIFFERENT request. The
-      // correction path is a fresh key — the draft stays and the existing
-      // retry lands it as a new request. (Dedicated copy state: D01.)
-      setIdempotencyKey(mintIdempotencyKey());
-      setPhase({ kind: "failed" });
+      // C12 wire contract: the key already holds a DIFFERENT request, whose
+      // receipt is `details.reference`. Neither request is lost: the visitor
+      // can restore the original (same key → the server answers duplicate
+      // with that reference) or send the edit as a new request (fresh key).
+      const reference = typeof details.reference === "string" ? details.reference : null;
+      // A 409 to the restore itself: the server refused the snapshot under
+      // this key — remember that, so no later conflict under the same key
+      // offers the very replay the server already turned down.
+      if (restoring) refusedRestoreKey.current = key;
+      // Restorable only when the snapshot differs from what was just refused
+      // AND the server has not already refused it under this key: if the
+      // snapshot itself was refused (now or earlier), the server's original
+      // is not known here, and the honest offer is "send as new" alone.
+      const snap = sentUnderKey.current;
+      const original =
+        snap && snap.key === key && !sameDraft(snap.draft, d) && refusedRestoreKey.current !== key ? snap : null;
+      setPhase({ kind: "conflict", reference, original, restoreRefused: restoring });
       return;
     }
     if (code === "VALIDATION" && Array.isArray(details.fields)) {
@@ -159,12 +291,47 @@ export function IntakeForm({
     setPhase({ kind: "failed" });
   };
 
+  /** Submit / retry: the current draft under the current key. */
+  const submit = () => send(draft, idempotencyKey);
+
+  /**
+   * Conflict → restore what was first sent and replay it under the key it was
+   * SENT WITH (carried in the snapshot, never read from the form's state), so
+   * the server answers the original receipt marked duplicate — a second lead
+   * is impossible by construction. The form's key is realigned to that key so
+   * any later retry (a timeout on the restore, say) stays on the same receipt.
+   */
+  const restoreOriginal = (original: SentDraft) => {
+    setDraft(original.draft);
+    setErrors({});
+    setIdempotencyKey(original.key);
+    void send(original.draft, original.key, { restoring: true });
+  };
+
+  /**
+   * Conflict → the edited draft is a NEW request: fresh key, so the retry
+   * lands as one. The key is minted only once the draft is valid — an invalid
+   * edit sends nothing AND rotates nothing, so the conflict banner that stays
+   * on screen (with its restore action) still belongs to the key it names.
+   */
+  const sendAsNew = () => {
+    const next = validate(draft);
+    setErrors(next);
+    if (hasErrors(next)) return; // nothing leaves the browser, and the key does not move
+    const fresh = mintIdempotencyKey();
+    setIdempotencyKey(fresh);
+    refusedRestoreKey.current = null; // the refusal belonged to the key being left behind
+    void send(draft, fresh);
+  };
+
   const reset = () => {
     setDraft(EMPTY);
     setErrors({});
     setHp("");
     setPhase({ kind: "idle" });
     setIdempotencyKey(mintIdempotencyKey());
+    sentUnderKey.current = null;
+    refusedRestoreKey.current = null;
     started.current = false;
   };
 
@@ -174,11 +341,13 @@ export function IntakeForm({
     const duplicate = phase.duplicate;
     return (
       <div
+        ref={receivedRef}
+        tabIndex={-1}
         role="status"
         data-testid="intake-received"
         data-kind={kind}
         data-duplicate={duplicate ? "true" : "false"}
-        className={`rounded-card border p-6 shadow-card ${
+        className={`rounded-card border p-6 shadow-card outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:ring-offset-2 ${
           duplicate ? "border-violet-200 bg-violet-50" : "border-emerald-200 bg-emerald-50"
         }`}
       >
@@ -221,13 +390,15 @@ export function IntakeForm({
     );
   }
 
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void submit();
+  };
+
   return (
     <div data-testid="intake-form" data-kind={kind} data-phase={phase.kind} className="rounded-card border border-subtle bg-card p-6 shadow-card">
       <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
+        onSubmit={onSubmit}
         noValidate
         aria-busy={sending}
         className="flex flex-col gap-4"
@@ -334,16 +505,79 @@ export function IntakeForm({
 
         {phase.kind === "failed" ? (
           <StateBanner state="failed" tone="red" icon={<AlertCircle className="mt-0.5 size-[18px] shrink-0 text-red-600" aria-hidden />} title={t("failed.title")} body={t("failed.body")}>
-            <RetryButton label={t("failed.retry")} onClick={submit} />
+            <RetryButton label={t("failed.retry")} onClick={submit} buttonRef={focusRef} />
+          </StateBanner>
+        ) : null}
+        {phase.kind === "conflict" ? (
+          <StateBanner
+            state="conflict"
+            tone="red"
+            icon={<AlertCircle className="mt-0.5 size-[18px] shrink-0 text-red-600" aria-hidden />}
+            title={t("conflict.title")}
+            body={
+              // The copy invites a restore ONLY when the restore button is
+              // actually offered; otherwise it names the one honest action.
+              phase.restoreRefused
+                ? t("conflict.bodyRestoreRefused")
+                : phase.original
+                  ? phase.reference
+                    ? t("conflict.body", { ref: phase.reference })
+                    : t("conflict.bodyNoRef")
+                  : phase.reference
+                    ? t("conflict.bodyNoRestore", { ref: phase.reference })
+                    : t("conflict.bodyNoRefNoRestore")
+            }
+          >
+            {phase.reference ? (
+              <p data-testid="intake-conflict-reference" className="inline-flex max-w-full items-center rounded-input border border-subtle bg-card px-3 py-2 font-mono text-[13px] text-ink">
+                {t("received.reference", { ref: phase.reference })}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-2">
+              {phase.original ? (
+                <button
+                  type="button"
+                  ref={focusRef}
+                  data-testid="intake-restore-original"
+                  onClick={() => restoreOriginal(phase.original!)}
+                  className={SECONDARY}
+                >
+                  {t("conflict.restore")}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                ref={phase.original ? undefined : focusRef}
+                data-testid="intake-send-as-new"
+                onClick={sendAsNew}
+                className={SECONDARY}
+              >
+                <RefreshCw className="size-4" aria-hidden />
+                {t("conflict.sendAsNew")}
+              </button>
+            </div>
           </StateBanner>
         ) : null}
         {phase.kind === "rateLimited" ? (
           <StateBanner state="rateLimited" tone="amber" icon={<Clock className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />} title={t("rateLimited.title")} body={t("rateLimited.body", { seconds: phase.seconds })}>
-            <RetryButton label={t("failed.retry")} onClick={submit} />
+            <RetryButton label={t("failed.retry")} onClick={submit} buttonRef={focusRef} />
           </StateBanner>
         ) : null}
-        {phase.kind === "unavailable" ? (
-          <StateBanner state="unavailable" tone="amber" icon={<Mail className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />} title={t("unavailable.title")} body={t("unavailable.body")}>
+        {phase.kind === "timeout" || phase.kind === "unavailable" ? (
+          <StateBanner
+            state={phase.kind}
+            tone="amber"
+            icon={<Mail className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />}
+            title={phase.kind === "timeout" ? t("timeout.title") : t("unavailable.title")}
+            body={
+              phase.kind === "timeout"
+                ? t("timeout.body")
+                : phase.reason === "unconfigured"
+                  ? t("unavailable.body") // 503: the BFF verified nothing was sent
+                  : t("unavailable.bodyUnreachable") // fetch rejected: outcome unknown, no claim
+            }
+            reason={phase.kind === "unavailable" ? phase.reason : undefined}
+          >
             <p className="font-body text-[13px] text-ink">
               {t("unavailable.emailFallback")}{" "}
               <a
@@ -354,7 +588,7 @@ export function IntakeForm({
                 {fallbackEmail}
               </a>
             </p>
-            <RetryButton label={t("failed.retry")} onClick={submit} />
+            <RetryButton label={t("failed.retry")} onClick={submit} buttonRef={focusRef} />
           </StateBanner>
         ) : null}
 
@@ -383,19 +617,22 @@ function StateBanner({
   icon,
   title,
   body,
+  reason,
   children,
 }: {
-  state: "failed" | "rateLimited" | "unavailable";
+  state: "failed" | "conflict" | "rateLimited" | "timeout" | "unavailable";
   tone: "red" | "amber";
   icon: React.ReactNode;
   title: string;
   body: string;
+  /** The unavailable arm's server reason (`unconfigured` | `unreachable`), exposed for tests and analytics-free debugging. */
+  reason?: string;
   children?: React.ReactNode;
 }) {
   const tint = tone === "red" ? "border-red-200 bg-red-50" : "border-amber-300 bg-amber-50";
   const text = tone === "red" ? "text-red-700" : "text-amber-900";
   return (
-    <div role="alert" data-testid="intake-banner" data-state={state} className={`flex items-start gap-2.5 rounded-[14px] border px-4 py-3.5 ${tint}`}>
+    <div role="alert" data-testid="intake-banner" data-state={state} data-reason={reason} className={`flex items-start gap-2.5 rounded-[14px] border px-4 py-3.5 ${tint}`}>
       {icon}
       <div className={`flex min-w-0 flex-col gap-2.5 font-body text-[13px] leading-relaxed ${text}`}>
         <p>
@@ -407,10 +644,19 @@ function StateBanner({
   );
 }
 
-function RetryButton({ label, onClick }: { label: string; onClick: () => void | Promise<void> }) {
+function RetryButton({
+  label,
+  onClick,
+  buttonRef,
+}: {
+  label: string;
+  onClick: () => void | Promise<void>;
+  /** Receives focus when the failure lands (≥44px via `hit-target`). */
+  buttonRef?: React.Ref<HTMLButtonElement>;
+}) {
   return (
     <div>
-      <button type="button" data-testid="intake-retry" onClick={() => void onClick()} className={SECONDARY}>
+      <button type="button" ref={buttonRef} data-testid="intake-retry" onClick={() => void onClick()} className={SECONDARY}>
         <RefreshCw className="size-4" aria-hidden />
         {label}
       </button>

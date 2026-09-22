@@ -24,6 +24,9 @@
  *    learners.guardianIds now, a provider on a live (not archived/superseded,
  *    not revoked) service line now. The drainer re-checks the same rule
  *    before every send, and recomputes recipients when one is suppressed.
+ *    Every enqueue decides on a guardian roster fetched for it, or on the
+ *    roster the drainer's send gate has just decided on — never on the
+ *    per-pod roster cache (enqueueSafetyIntents).
  */
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
@@ -54,15 +57,23 @@ export function detailLinkFor(reviewId: string): string {
  * guardians (learners.guardianIds) plus the counselors assigned through a
  * live IEP service line — never an archived/superseded line, never a revoked
  * team relationship, never the whole tenant's therapist roster.
+ * `fresh: true` fetches the canonical guardian roster for this call instead
+ * of reading the per-pod roster cache (authority.ts, ROSTER CACHE);
+ * `guardianRoster` is a canonical roster the caller already decided on and
+ * replaces the fetch altogether. `guardianSource` says which one applied.
  */
 export async function resolveResponsibleAdults(
   db: Db,
   tenantId: string,
   learnerId: string,
-): Promise<{ recipients: ResponsibleAdult[]; learnerName: string }> {
-  const { learner, recipients } = await listCurrentResponsibleAdults(db, tenantId, learnerId);
+  opts: { fresh?: boolean; guardianRoster?: readonly string[] } = {},
+): Promise<{ recipients: ResponsibleAdult[]; learnerName: string; guardianSource: "canonical" | "mirror" | "mirror_fallback" }> {
+  const { learner, recipients, guardianSource } = await listCurrentResponsibleAdults(db, tenantId, learnerId, {
+    fresh: opts.fresh === true,
+    ...(opts.guardianRoster ? { guardianRoster: opts.guardianRoster } : {}),
+  });
   const learnerName = learner ? `${learner.firstName} ${learner.lastName}`.trim() : learnerId;
-  return { recipients, learnerName };
+  return { recipients, learnerName, guardianSource };
 }
 
 export interface CrisisNotifyInput {
@@ -93,6 +104,24 @@ export interface EnqueueSafetyIntentsInput extends CrisisNotifyInput {
    * notification so the replacement is traceable to its cause.
    */
   replacingNotificationId?: string;
+  /**
+   * Adults this call must NOT (re-)enqueue for. The drainer passes the
+   * recipient of the intent it just suppressed, so recomputing the case's
+   * recipients can never revive the very row it just cancelled (a revived
+   * row is due immediately and would be claimed again in the same pass).
+   * That adult is re-admitted only by a later crisis event / operator replay
+   * (notifyCrisis), i.e. at most once per replay, never in a loop.
+   */
+  excludeRecipientIds?: readonly string[];
+  /**
+   * A CANONICAL guardian roster the caller has already decided on — the
+   * drainer's send gate answer (`SafetyAuthority.roster`) — used in place of
+   * a fetch (C09 fix round 7). The suppression and the recompute it triggers
+   * are then one decision on one roster: the recompute cannot see a roster
+   * older than the send gate's, and cannot fail where the send gate's read
+   * succeeded. Absent → the roster is fetched fresh for this call.
+   */
+  guardianRoster?: readonly string[];
 }
 
 /**
@@ -101,9 +130,28 @@ export interface EnqueueSafetyIntentsInput extends CrisisNotifyInput {
  * SAFETY_CRISIS_DETECTED and by the drainer when a suppression means the
  * case's recipients must be recomputed. Never creates a duplicate case: the
  * (tenant, dedupe key) unique index makes one intent per adult per review.
+ *
+ * The recipient set is decided on a guardian roster FETCHED FOR THIS CALL
+ * (C09 fix round 6, authority.ts ROSTER CACHE) or handed in by a caller that
+ * just decided on it (`guardianRoster`, round 7): the per-pod cache is a
+ * disclosure-side convenience whose entry can be older-in-fact than the
+ * roster the drainer's send gate just acted on (family-svc serves concurrent
+ * requests in its own order), so a recompute that read it could exclude the
+ * adult it just suppressed and enqueue nobody — the current guardian would
+ * never receive the notice. Enqueues are rare (one per crisis event, one per
+ * suppression); the round trip is the price of deciding on the truth.
+ * `guardianSource` is written to the audit so a recompute that HAD to fall
+ * back to the web mirror (family-svc unreadable on its own read) is visible
+ * as such, never mistaken for a canonical answer.
  */
 export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsInput): Promise<s.SafetyNotificationRow[]> {
-  const { recipients, learnerName } = await resolveResponsibleAdults(db, input.tenantId, input.learnerId);
+  const current = await resolveResponsibleAdults(db, input.tenantId, input.learnerId, {
+    fresh: true,
+    ...(input.guardianRoster ? { guardianRoster: input.guardianRoster } : {}),
+  });
+  const excluded = new Set(input.excludeRecipientIds ?? []);
+  const recipients = current.recipients.filter((r) => !excluded.has(r.id));
+  const { learnerName } = current;
   const reviewId = input.reviewId ?? "";
   const eventKey = input.eventKey ?? reviewId;
 
@@ -127,7 +175,13 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
       resource: "safety/notification",
       subjectId: input.learnerId,
       outcome: "Blocked",
-      details: { reason: input.reason, reviewId, ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}) },
+      details: {
+        reason: input.reason,
+        reviewId,
+        guardianSource: current.guardianSource,
+        ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}),
+        ...(excluded.size > 0 ? { excluded: excluded.size } : {}),
+      },
     });
     return [];
   }
@@ -239,7 +293,9 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
       queued: created.length,
       requeued: requeued.length,
       replayed,
+      guardianSource: current.guardianSource,
       ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}),
+      ...(excluded.size > 0 ? { excluded: excluded.size } : {}),
     },
   });
   return [...created, ...requeued];

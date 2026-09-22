@@ -2516,11 +2516,6 @@
       "speakFallback": "Eu disse — tocar também conta",
       "sayItPractice": "Diga em voz alta — e quando tiver dito, toque no botão abaixo!",
       "stage": {
-        "checking": "Verificando sua resposta…",
-        "unverified": "Salvo neste dispositivo. Vamos verificar quando você estiver online novamente.",
-        "retrySend": "Enviar novamente",
-        "editAnswer": "Alterar minha resposta",
-        "revealedAnswer": "A resposta é {value}",
         "a11yDelete": "Apagar",
         "a11yEraser": "Borracha",
         "a11yHelp": "Ajuda",
@@ -2546,11 +2541,13 @@
         "tenFrame": "Quadro de dez — um ajudante",
         "zoneEmpty": "vazio",
         "zoneFilled": "ocupado",
+        "checking": "Verificando sua resposta…",
+        "unverified": "Ainda não verificado: não conseguimos falar com o servidor. Seu trabalho continua aqui. Envie de novo quando estiver online outra vez.",
+        "retrySend": "Enviar de novo",
+        "editAnswer": "Mudar minha resposta",
+        "unverifiedOnline": "Ainda não verificado. Seu trabalho continua aqui.",
+        "revealedAnswer": "A resposta é {value}",
         "band": {
-          "checking": "Verificando sua resposta…",
-          "unverified": "Salvo neste dispositivo. Vamos verificar quando você estiver online novamente.",
-          "unverifiedLabel": "Ainda não verificado",
-          "retrySend": "Enviar novamente",
           "a11yAddStep": "Adicionar passo {dir}",
           "a11yAngleControls": "Controles do ângulo",
           "a11yCodeGrid": "Grade do robô — a estrela está na coluna {x}, linha {y}",
@@ -2620,7 +2617,12 @@
           "winFallback": "É isso — você acertou em cheio.",
           "winLabel": "Você conseguiu",
           "xAlone": "x ficou sozinho — x = {value}!",
-          "yourTurn": "Sua vez — toque de volta!"
+          "yourTurn": "Sua vez — toque de volta!",
+          "checking": "Verificando sua resposta…",
+          "unverified": "Ainda não verificado: não conseguimos falar com o servidor. Seu trabalho continua aqui. Envie de novo quando estiver online outra vez.",
+          "unverifiedLabel": "Ainda não verificado",
+          "retrySend": "Enviar de novo",
+          "unverifiedOnline": "Ainda não verificado: não conseguimos sincronizar. Seu trabalho continua aqui. Envie de novo quando quiser."
         }
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",
@@ -2789,6 +2791,31 @@
       },
       "hearWord": "Ouvir “{word}”",
       "languageFallback": "Esta aula está em inglês por enquanto. Seu idioma está definido como {language}.",
+      "attemptSync": {
+        "savedLabel": "Salvo",
+        "savedBody": "Sua resposta está salva com segurança. Você pode continuar.",
+        "savedRetryBody": "Sua resposta está salva com segurança. Tente de novo quando quiser.",
+        "savedReplayedBody": "Esta resposta já estava salva. Nada foi contado duas vezes.",
+        "awaitingLabel": "Aguardando verificação",
+        "awaitingBody": "Salvo neste dispositivo. Vamos confirmar assim que você voltar a ficar on-line.",
+        "failedTitle": "Seu trabalho está seguro. Não conseguimos sincronizá-lo",
+        "failedBody": "Salvamos sua resposta aqui. Tente de novo quando quiser.",
+        "retry": "Tentar de novo",
+        "verifiedLabel": "Verificado · conta para o domínio",
+        "verifiedBody": "Verificado e confirmado por {tutor}. Ótimo trabalho!",
+        "diagnosticTitle": "Diagnóstico de suporte",
+        "diagnosticLine": "sessão={session} · tentativa={attempt} · recibo={receipt} · fila={outbox} · estado={state} · último={code}",
+        "diagnosticNone": "nenhum",
+        "savedPracticeLabel": "Salvo · prática",
+        "savedPracticeBody": "Bom trabalho! {tutor} mostrou esta para você primeiro, então ela conta como prática.",
+        "awaitingMemoryBody": "Ainda não verificado. Vamos confirmar assim que você voltar a ficar on-line.",
+        "keyRefusedTitle": "Precisamos enviar esta resposta de novo",
+        "keyRefusedBody": "Nada foi contado duas vezes. Tente de novo para salvá-la.",
+        "unavailableTitle": "Não conseguimos salvar esta resposta aqui",
+        "unavailableBody": "As respostas que você já salvou continuam guardadas. Volte para suas lições e continue de lá.",
+        "leave": "Voltar para minhas lições",
+        "awaitingRestoredBody": "Salvo neste dispositivo. Verificando agora."
+      },
       "responseMethod": {
         "title": "Como você quer responder?",
         "intro": "Escolha qualquer jeito. Você pode mudar quando quiser.",
@@ -4233,17 +4260,43 @@
         "pending": "Enviando… ainda não entregue",
         "failedTitle": "Não enviado",
         "failedBody": "Sua última mensagem não foi enviada. Seu rascunho está seguro, tente novamente quando quiser.",
+        "failedBodyClosed": "Sua última mensagem não foi enviada. Seu rascunho está seguro, mas as mensagens estão desativadas nesta conversa por enquanto — a nota abaixo explica o motivo.",
         "retry": "Tentar novamente",
         "mismatchTitle": "Conversa errada para esta mensagem",
-        "mismatchBody": "Nada foi enviado: esta conversa não é sobre {child}. Seu rascunho está seguro e a lista de conversas foi atualizada.",
+        "mismatchBody": "Nada foi enviado: esta conversa não é sobre {child}. Seu rascunho está seguro e a lista de conversas está sendo atualizada.",
         "expiredTitle": "Seu acesso a esta conversa terminou",
         "expiredBody": "Seu acesso a esta conversa expirou. Você pode ler o histórico, mas não enviar novas mensagens.",
         "staleTitle": "Pode estar desatualizado",
         "staleBody": "Esta conversa pode estar desatualizada. Atualize para carregar as mensagens mais recentes antes de responder.",
+        "staleBodyClosed": "Esta conversa pode estar desatualizada. Atualize para carregar as mensagens mais recentes.",
         "refresh": "Atualizar",
         "rejectedBody": "Sua mensagem não foi enviada, e enviá-la de novo não mudará isso. Seu rascunho está seguro — atualize esta conversa para ver o estado atual dela.",
         "revokedTitle": "Seu acesso a esta conversa foi revogado",
-        "revokedBody": "A escola ou sua família encerrou esse vínculo, então não é possível enviar novas mensagens aqui. Você ainda pode ler o histórico."
+        "revokedBody": "Seu acesso a esta conversa foi removido, então não é possível enviar novas mensagens aqui. Você ainda pode ler o histórico até esse momento.",
+        "pausedTitle": "As mensagens estão pausadas nesta conversa",
+        "pausedBody": "Seu acesso a este aluno está pausado no momento. Você pode ler as mensagens anteriores, mas não pode enviar novas até que ele seja restabelecido.",
+        "pendingTitle": "Seu convite ainda está aguardando",
+        "pendingBody": "Seu lugar na equipe de apoio deste aluno ainda não foi aceito. Você pode ler as mensagens anteriores, mas não pode enviar novas até que seja.",
+        "notPermittedTitle": "O envio de mensagens não está incluído no seu acesso",
+        "notPermittedBody": "Você pode ler esta conversa, mas seu acesso a este aluno não inclui o envio de mensagens.",
+        "composerOff": "As mensagens estão desativadas",
+        "historyThrough": "Mensagens até {when}. Nada enviado depois disso aparece aqui.",
+        "historyWithheldTitle": "As mensagens anteriores não estão disponíveis aqui",
+        "historyWithheldBody": "Não conseguimos confirmar quando seu acesso a esta conversa terminou, por isso o histórico não é exibido.",
+        "historyWithheldBodyPaused": "Não conseguimos confirmar quando seu acesso a esta conversa foi pausado, por isso o histórico não é exibido por enquanto.",
+        "historyWithheldBodyPending": "Não conseguimos confirmar quando seu convite para esta conversa começou, por isso o histórico não é exibido por enquanto.",
+        "historyWithheldBodyUnconfirmed": "Não conseguimos confirmar o histórico desta conversa para o seu acesso, por isso ele não é exibido por enquanto.",
+        "revokedBodyWithheld": "Seu acesso a esta conversa foi removido, então não é possível enviar novas mensagens aqui.",
+        "expiredBodyWithheld": "Seu acesso a esta conversa expirou, então não é possível enviar novas mensagens aqui.",
+        "pausedBodyWithheld": "Seu acesso a este aluno está pausado no momento. Não é possível enviar novas mensagens até que ele seja restabelecido.",
+        "pendingBodyWithheld": "Seu lugar na equipe de apoio deste aluno ainda não foi aceito. Não é possível enviar novas mensagens até que seja.",
+        "notPermittedBodyWithheld": "Seu acesso a este aluno não inclui o envio de mensagens.",
+        "mismatchBodyUnnamed": "Nada foi enviado: esta conversa não é mais sobre o aluno para o qual você a abriu. Seu rascunho está seguro e permanece aqui.",
+        "mismatchNext": "Para enviá-lo, abra uma conversa sobre {child}. Se preferir escrever nesta conversa, limpe o campo e comece uma nova mensagem.",
+        "mismatchNextUnnamed": "Para enviá-lo, abra uma conversa sobre esse aluno. Se preferir escrever nesta conversa, limpe o campo e comece uma nova mensagem.",
+        "rowEnded": "Acesso encerrado",
+        "rowPaused": "Pausado",
+        "rowPending": "Convite pendente"
       },
       "participants": {
         "participantsLabel": "Participantes",
@@ -13087,10 +13140,10 @@
           },
           "duplicate": {
             "title": "Já recebida",
-            "body": "Recebemos esta solicitação antes e mantivemos a original. A referência abaixo é a mesma; respondemos em até um dia útil."
+            "body": "Recebemos esta solicitação antes e mantivemos a original. Não criamos uma segunda. A referência abaixo é a mesma; respondemos em até um dia útil."
           },
           "failed": {
-            "title": "Não enviada.",
+            "title": "Não foi concluído.",
             "body": "Seus dados continuam aqui. Tente de novo agora ou daqui a pouco.",
             "retry": "Tentar de novo"
           },
@@ -13101,7 +13154,22 @@
           "unavailable": {
             "title": "O formulário está temporariamente indisponível.",
             "body": "Nada foi enviado e seus dados ficam guardados. Tente de novo daqui a pouco ou escreva para a equipe por e-mail.",
+            "bodyUnreachable": "Não conseguimos confirmar se a sua solicitação chegou, então seus dados ficam guardados. Tente de novo daqui a pouco (se ela chegou, você recebe a referência original de volta) ou escreva para a equipe por e-mail.",
             "emailFallback": "Prefere e-mail? Escreva diretamente para nós:"
+          },
+          "timeout": {
+            "title": "Não conseguimos falar com a equipe agora.",
+            "body": "Seus dados continuam aqui. Tente de novo daqui a pouco ou escreva diretamente para nós por e-mail."
+          },
+          "conflict": {
+            "title": "Esta solicitação mudou",
+            "body": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Restaure a original ou envie a versão editada como uma nova solicitação.",
+            "bodyNoRef": "Suas edições não correspondem à solicitação que já recebemos. Restaure a original ou envie a versão editada como uma nova solicitação.",
+            "bodyRestoreRefused": "Essa versão anterior também não corresponde. A solicitação que já temos mantém a referência acima; envie esta como uma nova solicitação.",
+            "bodyNoRestore": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Essa solicitação mantém a referência; envie esta versão como uma nova solicitação.",
+            "bodyNoRefNoRestore": "Suas edições não correspondem à solicitação que já recebemos. Essa solicitação permanece como está; envie esta versão como uma nova solicitação.",
+            "restore": "Restaurar o que enviei primeiro",
+            "sendAsNew": "Enviar como nova"
           },
           "noLearnerRecords": "Nenhum registro de aluno é coletado aqui. Este formulário é só para organizações e nunca pergunta sobre uma criança.",
           "validation": {
@@ -13386,10 +13454,10 @@
           },
           "duplicate": {
             "title": "Já recebida",
-            "body": "Recebemos esta solicitação antes e mantivemos a original. A referência abaixo é a mesma; respondemos em até um dia útil."
+            "body": "Recebemos esta solicitação antes e mantivemos a original. Não criamos uma segunda. A referência abaixo é a mesma; respondemos em até um dia útil."
           },
           "failed": {
-            "title": "Não enviada.",
+            "title": "Não foi concluído.",
             "body": "Seus dados continuam aqui. Tente de novo agora ou daqui a pouco.",
             "retry": "Tentar de novo"
           },
@@ -13400,7 +13468,22 @@
           "unavailable": {
             "title": "O formulário está temporariamente indisponível.",
             "body": "Nada foi enviado e seus dados ficam guardados. Tente de novo daqui a pouco ou escreva para a equipe por e-mail.",
+            "bodyUnreachable": "Não conseguimos confirmar se a sua solicitação chegou, então seus dados ficam guardados. Tente de novo daqui a pouco (se ela chegou, você recebe a referência original de volta) ou escreva para a equipe por e-mail.",
             "emailFallback": "Prefere e-mail? Escreva diretamente para nós:"
+          },
+          "timeout": {
+            "title": "Não conseguimos falar com a equipe agora.",
+            "body": "Seus dados continuam aqui. Tente de novo daqui a pouco ou escreva diretamente para nós por e-mail."
+          },
+          "conflict": {
+            "title": "Esta solicitação mudou",
+            "body": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Restaure a original ou envie a versão editada como uma nova solicitação.",
+            "bodyNoRef": "Suas edições não correspondem à solicitação que já recebemos. Restaure a original ou envie a versão editada como uma nova solicitação.",
+            "bodyRestoreRefused": "Essa versão anterior também não corresponde. A solicitação que já temos mantém a referência acima; envie esta como uma nova solicitação.",
+            "bodyNoRestore": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Essa solicitação mantém a referência; envie esta versão como uma nova solicitação.",
+            "bodyNoRefNoRestore": "Suas edições não correspondem à solicitação que já recebemos. Essa solicitação permanece como está; envie esta versão como uma nova solicitação.",
+            "restore": "Restaurar o que enviei primeiro",
+            "sendAsNew": "Enviar como nova"
           },
           "noLearnerRecords": "Nenhum registro de aluno é coletado aqui. Este formulário é só para organizações e nunca pergunta sobre uma criança.",
           "validation": {
@@ -23459,16 +23542,52 @@
         "noRecipientAction": "Designe um responsável ou orientador para este aluno e escale de novo para colocar uma nova notificação na fila.",
         "outage": "Um canal de entrega falhou — fale com os adultos deste aluno por outra via agora.",
         "attempts": "Tentativas: {count}",
-        "deadline": "Escalar para o próximo adulto até {time}",
+        "deadline": "Confirmação esperada até {time}",
         "roleGuardian": "Responsável",
         "roleCounselor": "Orientador",
         "channelEmail": "E-mail",
         "channelPush": "Notificação push",
         "channelSms": "SMS",
-        "escalateQueued": "Uma notificação ao conselheiro deste caso ainda está a caminho; voltar a escalar apenas criaria um duplicado.",
+        "escalateQueued": "Uma notificação ao conselheiro deste caso ainda está a caminho; voltar a escalar não muda nada para este adulto até que esse envio seja concluído.",
         "backlogScope": "Todas as notificações deste distrito, incluindo os casos já encerrados.",
         "unknown": "Nenhum registo de notificação está ligado a este caso",
-        "unknownAction": "Isto não prova que ninguém foi avisado — pode existir uma notificação sem estar ligada aqui. Consulte as notificações de segurança deste aluno antes de voltar a escalar, para não duplicar o envio."
+        "unknownAction": "Isto não prova que ninguém foi avisado — pode existir uma notificação sem estar ligada aqui. Consulte as notificações de segurança deste aluno antes de voltar a escalar, para não duplicar o envio.",
+        "claimed": "Assumido · enviando",
+        "claimedStalled": "Assumido · parado",
+        "suppressed": "Acesso suprimido",
+        "nextAction": "Próxima ação:",
+        "deferredReason": "Retido antes do envio porque {reason} — verifique o registro deste aluno.",
+        "holdReason": "Retido antes do envio porque {reason}.",
+        "suppressedReason": "Motivo: {reason}.",
+        "next": {
+          "queued": "Aguardando um remetente assumir o envio. Nada a fazer por enquanto.",
+          "retrying": "A tentativa {count} não foi concluída — uma nova tentativa está agendada. Se continuar aqui, contate este adulto por outro meio.",
+          "claimed": "Enviando agora (tentativa {count}). Aguarde a resposta do provedor.",
+          "accepted": "O provedor aceitou — aguardando a confirmação de entrega. Ainda não é prova de que este adulto recebeu.",
+          "delivered": "Entregue — aguardando a confirmação deste adulto no aviso.",
+          "acknowledged": "Este adulto confirmou o contato. Nenhuma outra ação necessária.",
+          "suppressed": "Cancelado antes do envio — este adulto não tem mais acesso ao aluno. Os destinatários atuais foram recalculados: confirme que um adulto atual aparece aqui ou atribua um.",
+          "overdue": "Sem confirmação até o prazo — contate este adulto, ou o próximo adulto responsável, por outro meio agora. Escalar verifica novamente quem é responsável e reenfileira qualquer envio que falhou.",
+          "failed": "Não entregue (tentativas: {count}) — contate este adulto por outro meio agora e depois escale para enfileirar uma nova tentativa.",
+          "claimedStalled": "O remetente parou de responder no meio do envio (tentativa {count}) — outro remetente assumirá em breve. Se continuar aqui, contate este adulto por outro meio.",
+          "deferred": "Nada foi enviado ainda — o acesso atual deste adulto ao aluno não pôde ser confirmado. O remetente verificará novamente em breve. Se continuar aqui, contate este adulto por outro meio agora.",
+          "deferredAt": "Nada foi enviado ainda — o acesso atual deste adulto ao aluno não pôde ser confirmado. O remetente verificará novamente às {time}. Se continuar aqui, contate este adulto por outro meio agora.",
+          "retryingAt": "A tentativa {count} não foi concluída — a próxima tentativa está agendada para {time}. Se continuar aqui, contate este adulto por outro meio.",
+          "held": "Nada foi enviado ainda — o remetente não conseguiu enviá-lo e tentará novamente em breve. Se continuar aqui, contate este adulto por outro meio agora.",
+          "heldAt": "Nada foi enviado ainda — o remetente não conseguiu enviá-lo e tentará novamente às {time}. Se continuar aqui, contate este adulto por outro meio agora."
+        },
+        "reason": {
+          "canonical_unavailable": "o serviço de famílias não conseguiu confirmar os responsáveis atuais deste aluno",
+          "no_channel": "nenhum canal de entrega está configurado para este distrito — avise a equipe da plataforma",
+          "requeued": "foi recolocado na fila enquanto o remetente já estava em execução",
+          "guardian_removed": "não é mais responsável por este aluno",
+          "assignment_removed": "não está mais atribuído a este aluno",
+          "assignment_archived": "a atribuição foi arquivada",
+          "assignment_revoked": "a atribuição foi revogada",
+          "learner_missing": "o registro do aluno não está mais neste distrito",
+          "no_relationship": "sem vínculo com este aluno",
+          "unknown": "o acesso terminou"
+        }
       },
       "confirmEscalateBodyNoRecipient": "Isto mantém a revisão de {learner} aberta e emite um sinal de crise. Não há nenhum adulto atribuído a este aluno, por isso o sistema não tem quem avisar — atribua um responsável ou um conselheiro para conseguir falar com alguém. A decisão fica registada no histórico de auditoria."
     },
@@ -24701,6 +24820,48 @@
         "decidedAt": "Decidido em {date}",
         "decisionFailed": "Sua decisão não foi registrada.",
         "decisionDeniedHint": "O serviço recusou esta decisão para a sua conta. Se os direitos de decisão foram transferidos para o seu estudante (na maioridade), esta decisão agora é dele — sua visão do plano continua de qualquer forma. Seu gestor de casos pode confirmar o que se aplica.",
+        "control": {
+          "kind": {
+            "initial_evaluation": "Consentimento para a avaliação inicial",
+            "reevaluation": "Consentimento para a reavaliação",
+            "initial_services": "Consentimento para os serviços iniciais",
+            "amendment": "Consentimento para a emenda",
+            "records_release": "Consentimento para a divulgação de registros",
+            "excusal": "Consentimento para a dispensa de um membro da equipe",
+            "medicaid_billing": "Consentimento para o faturamento ao Medicaid"
+          },
+          "bindingNote": "Somente para esta mudança específica — este consentimento está vinculado a uma única proposta de mudança. Ele nunca é reutilizado para outra proposta.",
+          "bindingNoteVersioned": "Somente para esta mudança específica — este consentimento está vinculado a uma única proposta de mudança e à versão do plano com base na qual foi redigido. Ele nunca é reutilizado para outra proposta.",
+          "decisionGroup": "Decisão sobre: {kind}",
+          "grant": "Conceder consentimento",
+          "decline": "Recusar",
+          "revoke": "Revogar este consentimento",
+          "revokeReason": "Motivo da revogação (obrigatório)",
+          "confirmRevoke": "Confirmar revogação",
+          "cancel": "Cancelar",
+          "state": {
+            "pending": "Pendente",
+            "granted": "Concedido",
+            "declined": "Recusado",
+            "revoked": "Revogado",
+            "expired": "Expirado",
+            "unknown": "Status não reconhecido"
+          }
+        },
+        "binding": {
+          "basePill": "Versão base {version}",
+          "waitingPill": "Aguardando sua decisão",
+          "movedPill": "O plano passou para a v{version}",
+          "movedPillUnnumbered": "O plano mudou desde então",
+          "staleTitle": "Esta mudança foi redigida sobre uma versão anterior",
+          "staleBody": "O plano foi atualizado desde este pedido. Para manter sua decisão precisa, revise-a em relação ao registro atual.",
+          "staleReturn": "Ir para o registro atual",
+          "staleRefresh": "Atualizar este registro",
+          "unreadableTitle": "A mudança não pode ser lida aqui",
+          "unreadableBody": "Não podemos mostrar a mudança vinculada nesta página. Você ainda pode ler e decidir sobre o texto do consentimento abaixo, que é o registro que rege sua decisão.",
+          "unreadableCorrectionBody": "Não podemos mostrar a mudança vinculada nesta página. Este pedido nomeia um plano ou versão que não é o registro atual deste estudante, então ele não pode ser decidido até que a equipe escolar o corrija. O texto do consentimento abaixo é o registro exato que ele regeria.",
+          "unreadableDecidedBody": "Não podemos mostrar nesta página aquilo a que este consentimento estava vinculado — não faz parte do registro atual deste estudante. Sua decisão permanece como foi registrada; um consentimento concedido ainda pode ser retirado por escrito."
+        },
         "footnote": "Dar consentimento aqui não assina nada, e uma assinatura nunca dá consentimento por si só. Assinar é um passo separado, com sua própria página e seu próprio registro.",
         "change": {
           "title": "Exatamente o que você está decidindo",
@@ -24746,6 +24907,7 @@
           "appliesToVersion": "Versão {n} — a versão sobre a qual esta mudança foi redigida",
           "appliesToSupersededVersion": "Versão {n} — não é a versão atual; este plano está agora na versão {current}",
           "appliesToUnnumbered": "A versão do plano sobre a qual esta mudança foi redigida",
+          "appliesToUnreadable": "A versão do plano nomeada neste pedido não pode ser lida aqui",
           "versionNumbered": "versão {version}",
           "origins": {
             "iep_agent": "O assistente de IEP da escola — a equipe escolar decide se segue adiante",
@@ -25896,6 +26058,9 @@
     "stepUpRequired": "Confirme a sua identidade para continuar.",
     "supportRef": "Referência de apoio: {ref}",
     "alreadyDecided": "Isto já foi decidido. Recarregue para ver a decisão registada.",
+    "consentDecisionDenied": "Você não pode decidir este consentimento. Neste momento, a autoridade para decidir sobre os consentimentos deste estudante pertence a outra pessoa. Se você acredita que isso não está correto, entre em contato com a equipe escolar que gerencia este plano.",
+    "consentBindingStale": "O plano foi atualizado desde que este consentimento foi solicitado, então este pedido já não descreve o registro atual. Ele não pode ser concedido como está; a equipe escolar precisa solicitar o consentimento novamente sobre o plano atual.",
+    "consentReferenceInvalid": "Este consentimento faz referência a um plano ou versão que não é o registro atual deste estudante. A equipe escolar precisa corrigir o pedido antes que ele possa ser decidido.",
     "detailsLabel": "Detalhes da verificação do ficheiro",
     "versionChanged": "Este plano mudou depois de lhe ser mostrado. Nada foi assinado — reveja a nova versão e depois assine.",
     "capabilityRequired": "A sua conta não tem a permissão necessária para esta ação. Peça-a à administração da escola."
@@ -26112,7 +26277,15 @@
       "ackFailed": "Não foi possível registrar agora. Tente novamente.",
       "nothingHereTitle": "Nada aqui para a sua conta",
       "nothingHere": "Não há nada aqui para a sua conta. Se você seguiu o link de uma notificação, entre com a conta para a qual ela foi enviada.",
-      "backHome": "Voltar ao seu início"
+      "backHome": "Voltar ao seu início",
+      "stateSuppressed": "Uma notificação por {channel} para você foi cancelada antes de ser enviada — esta página é a sua notificação.",
+      "ackPrompt": "Confirmar abaixo informa à equipe da escola que você viu isto. Uma mensagem entregue, por si só, não informa.",
+      "ackDoneAt": "Registrado em {when}.",
+      "ackGone": "Este aviso não está mais disponível para a sua conta, por isso não conseguimos registrar a confirmação.",
+      "ackNothing": "Não há nada para registrar para a sua conta neste aviso.",
+      "ackSignedOut": "Sua sessão terminou antes que pudéssemos registrar isso. Entre novamente para registrar sua confirmação.",
+      "ackSignIn": "Entrar novamente",
+      "stateUnsent": "Quando você confirmou, nada tinha sido enviado a você por {channel} — esta página é a sua notificação."
     }
   }
 }

@@ -62,7 +62,8 @@ export function ThreadBanner({
           type="button"
           onClick={onAction}
           className={cn(
-            "shrink-0 rounded-pill border px-3 py-1.5 text-[11.5px] font-extrabold",
+            // ≥44 px hit target (D01 a11y principles); the pill keeps its type size.
+            "min-h-11 shrink-0 rounded-pill border px-3.5 py-2 text-[11.5px] font-extrabold",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             skin.action,
           )}

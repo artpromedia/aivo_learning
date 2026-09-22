@@ -20,6 +20,8 @@
  */
 import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+// C03: the rail reads the WIRE lesson/step (vocab, scene speech word,
+// title) — the client shapes carry everything it needs and no key.
 import type { ClientLesson as Lesson, RenderProfile, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { speak } from "@mobile/speak";

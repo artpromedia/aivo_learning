@@ -29,24 +29,32 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { AnswerResponse, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 
 export interface InkCanvasNativeProps {
-  step: Step;
+  /** The WIRE step (C03: `ClientStep`, no key, no scene scoring rule). */
+  step: ClientStep;
   scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
   /** Already accommodation-resolved by the caller (simplifiedCopy aware). */
   prompt: string;
   largeText?: boolean;
+  /**
+   * Same seam as the other native stage renderers: the shell's `answer`
+   * resolves with the verdict, `null` when none landed, or the not-sent
+   * sentinel. Ink is unscored (`answer.kind === "none"`), so nothing here
+   * renders from it; the shell's own error line reports a failed save.
+   */
   onAnswer: (
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<AnswerResponse | null>;
+  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | AnswerNotSent | null | void>;
   /** LearnerEvent stream — same sink the other native stage primitives use. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }

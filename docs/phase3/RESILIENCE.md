@@ -45,18 +45,62 @@ with point-in-time recovery available across the retained window.
 1. **Preflight before any cleanup handler exists.** The dedicated scratch root
    (`RESTORE_SCRATCH_ROOT`) is canonicalised and validated — never `/` or a
    system directory, no symlink in any component, never a source/input path or
-   inside/containing one, never an existing cluster or nested inside one, owned
-   by the invoking uid. A refusal exits **without** calling `pg_ctl` or `rm` on
-   anything. The drill also refuses source connection credentials
-   (`DATABASE_URL`, `PGPASSWORD`, `PGHOST`, `STAGING_DB_*`) and the legacy
-   `RECOVERY_PGDATA` / `RECOVERY_SOCKET_DIR` overrides.
+   inside/containing one (every source path is compared **as spelled and
+   canonicalised** — a repository or WAL archive reached through a symlink or
+   spelled `/./` protects its real directory too), never an existing cluster or
+   nested inside one, owned by the invoking uid. A POSIX/CIFS pgBackRest repository
+   (`PGBACKREST_REPO<N>_PATH` / `repo<N>-path`, default `/var/lib/pgbackrest`)
+   is a protected source path like PGDATA; `repo<N>-path` / `repo<N>-type` /
+   `pg1-path` are read from **every** file pgBackRest itself reads, in its
+   resolution order — `PGBACKREST_CONFIG`, else
+   `PGBACKREST_CONFIG_PATH/pgbackrest.conf`, else
+   `/etc/pgbackrest/pgbackrest.conf`, else the legacy `/etc/pgbackrest.conf`
+   (Debian/Ubuntu package default), plus every `*.conf` in
+   `PGBACKREST_CONFIG_INCLUDE_PATH` (default `<config-path>/conf.d`) — so a
+   repository configured only there is protected too. A refusal exits **without** calling
+   `pg_ctl` or `rm` on anything. The drill also refuses source connection
+   credentials (`DATABASE_URL`, `PGPASSWORD`, `PGHOST`, `STAGING_DB_*`), the
+   legacy `RECOVERY_PGDATA` / `RECOVERY_SOCKET_DIR` overrides, and — with
+   `RESTORE_MAX_RECOVERY_LAG_SECONDS` set — a `RECOVERY_TARGET_TIME` older than
+   that bound (a point-in-time drill outside the RPO window is not evidence
+   about the current backups and can never stand in for a failed daily drill).
 2. Create ONE unique, token-owned drill directory beneath the root; only then
    install cleanup, which acts solely on that directory and stops solely the
    postmaster PID it launched.
 3. Restore the selected backup set (latest, or the newest set that precedes
    `RECOVERY_TARGET_TIME`) into the drill PGDATA with **read-only** repository
-   credentials, boot a throwaway Postgres on it, and wait until recovery is
-   complete (`pg_is_in_recovery() = false`).
+   credentials (tablespaces mapped into the drill directory), boot a throwaway
+   Postgres on it with a **drill-owned** `pg_hba.conf`/`pg_ident.conf` and
+   forced `data_directory`/`config_file`/socket/port/no-`external_pid_file`/
+   empty `archive_cleanup_command`+`recovery_end_command` options (the restored
+   cluster's configuration can never redirect it or run hooks against the
+   archive), and wait until recovery is complete (`pg_is_in_recovery() =
+   false`; `RECOVERY_REPLAY_TIMEOUT`, decoupled from the `pg_ctl` start wait).
+   The restored PGDATA may never point outside the drill directory: a base
+   backup carrying any symlink (the `pg_wal` link a `pg_basebackup --waldir`
+   backup carries points at the backup's own WAL directory) is refused before
+   a byte is copied, and after either restore source every symlink left in
+   the drill PGDATA must resolve inside the drill directory (pgBackRest's
+   mapped tablespace links do) or the drill fails before booting anything.
+   The pgBackRest restore itself is called with `--no-delta --no-link-all
+   --reset-link-map --reset-tablespace-map --reset-recovery-option` (explicit
+   command-line overrides beat a host `pgbackrest.conf` / `PGBACKREST_*` env
+   carrying `delta=y`, `link-all=y`, a `link-map`, a per-tablespace
+   `tablespace-map` — which would otherwise override `--tablespace-map-all`
+   and make pgBackRest write that tablespace's restored data outside the
+   drill directory — or a `recovery-option` such as a foreign
+   `restore_command`), so the isolation never rests on pgBackRest's own
+   "destination not empty" rule and `--tablespace-map-all` is the only
+   tablespace destination. A standby-taken base backup's
+   `standby.signal` is dropped from the drill copy (never from the input) so
+   the drill promotes from the archive instead of waiting as a standby.
+   **RPO is bounded, not just measured**: the backup's stop LSN must have been
+   replayed, a "latest" drill must have replayed through the newest archived
+   WAL segment known at drill start (a WAL-archive gap makes Postgres promote
+   silently short of it — that is a FAILURE), and every drill's last replayed
+   commit must be younger than `RESTORE_MAX_RECOVERY_LAG_SECONDS` (26 h in the
+   CronJob) — a PITR drill is bounded by the same window, not exempted by its
+   target.
 4. Verify the **recovered** database: migration journal present, spine tables
    `tenants`, `learners`, `iep_profiles`, `audit_events` exist and are
    non-empty, every **required sentinel row** (`RESTORE_SENTINEL`) is present
@@ -77,19 +121,39 @@ binds its image pin and `RECOVERY_IMAGE_DIGEST` from `manifest.opsImages.backup-
 absent, all-zero or mismatched pin; `deploy-from-manifest.sh` applies it with the
 backend (`--only … ops-image`). Production promotion (`deploy-production.yml`
 `verify-restore-drill`) reads the receipt back read-only and fails closed unless
-it is fresh (≤ 48 h), passed, hash- and signature-verified, and produced by the
-pinned image — no receipt, no promotion (bootstrap needs an explicit recorded
-`require_restore_drill=false` waiver). A green drill every morning **and** a
+it is fresh (≤ 48 h), passed, hash- and signature-verified, produced by the
+pinned image, and RPO-bounded (`--max-restore-recovery-lag-hours 26`; recovered
+through the archive end and the backup's stop LSN, re-derived from the receipt's
+own LSN/segment fields; a point-in-time receipt's target must itself lie inside
+that window), and verified the pinned database and table set (`--restore-db aivo
+--restore-required-tables tenants,learners,iep_profiles,audit_events` — the
+CronJob's own `RECOVERY_DB` / `REQUIRED_TABLES` contract, so a manual Job created
+from the CronJob with either overridden publishes a receipt the gate refuses) — no
+receipt, no promotion (bootstrap needs an explicit
+recorded `require_restore_drill=false` waiver). `deploy-from-manifest.sh`
+applies the committed support objects (`infra/backup/restore-verify-support.yaml`:
+ServiceAccount, Role, RoleBinding, receipts PVC) before the CronJob on every
+deploy, so a Job can never wedge on a missing ServiceAccount or PVC. A green drill every morning **and** a
 verified receipt at promotion time are the evidence the RTO above is real.
 
 Tests (`pnpm backup:restore:test`): the exact script against fake commands with a
 disposable existing cluster (refused, untouched, no `pg_ctl`/`rm`), symlink / root /
-nested / overlap refusals, invocation-owned cleanup only; the release-manifest pin
-and receipt gate (absent/zero/mismatched pins, stale/failed/unsigned receipts);
-and an **actual isolated disposable Postgres restore** (`initdb` →
+nested / overlap refusals (including a POSIX pgBackRest repository), symlinks inside
+a base backup or a restored PGDATA, invocation-owned cleanup only; the
+release-manifest pin and receipt gate (absent/zero/mismatched pins,
+stale/failed/unsigned receipts, stale data, old PITR targets);
+and two **actual isolated disposable Postgres restores**: `initdb` →
 `pg_basebackup` + WAL archive → the drill in `RESTORE_SOURCE=basebackup-archive`
-mode) that passes for latest and PITR and fails for a wrong target, a missing
-sentinel and SQL errors.
+mode (the source's HBA rejects local connections and names an
+`external_pid_file` outside the drill, so only a drill that ignores the restored
+configuration can pass; a second `pg_basebackup --waldir` backup with a symlinked
+`pg_wal` is refused and its WAL directory stays untouched), and `initdb` (+ a
+tablespace) → `pgbackrest backup` into
+a posix repository → the drill in `RESTORE_SOURCE=pgbackrest` mode (the
+CronJob's own path, real pgBackRest). Both pass for latest and PITR and fail
+for a wrong target, a missing sentinel, SQL errors and a **WAL-archive gap**
+(silent truncation). CI runs them with `AIVO_REQUIRE_RESTORE_DRILL_TESTS=1`, so
+a missing binary fails the gate instead of skipping it.
 
 ### Manual restore drill (run quarterly)
 
@@ -101,7 +165,11 @@ pgbackrest --stanza=aivo info
 kubectl -n aivo-system create job --from=cronjob/backup-restore-verify restore-drill-manual
 kubectl -n aivo-system logs -f job/restore-drill-manual
 #   point-in-time: add RECOVERY_TARGET_TIME="2026-06-21 09:00:00+00" (and a
-#   RESTORE_SENTINEL_ABSENT row written after it) to the Job's env.
+#   RESTORE_SENTINEL_ABSENT row written after it) to the Job's env. The
+#   target must lie inside the inherited RESTORE_MAX_RECOVERY_LAG_SECONDS
+#   window (26 h) — an older target is refused in preflight, and the
+#   promotion gate refuses such a receipt anyway: a manual PITR drill can
+#   never "green" a failed daily drill.
 
 # 3. Read the receipt the promotion gate will read, and verify it locally
 bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --out restore-drill

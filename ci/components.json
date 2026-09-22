@@ -725,6 +725,7 @@
       "deploy": "cronjob-manifest",
       "namespace": "aivo-system",
       "cronjobManifest": "infra/backup/restore-verify-cronjob.yaml",
+      "supportManifests": ["infra/backup/restore-verify-support.yaml"],
       "k8sDeployment": null,
       "ingressHost": null,
       "deployPrerequisites": [

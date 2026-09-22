@@ -874,9 +874,15 @@ jobs:
   # (read-only kubectl get) and fails closed unless it is fresh (<= 48h),
   # PASSED, byte-bound to its hash, signed with BACKUP_DR_RECEIPT_HMAC_KEY,
   # produced by the image the cluster's CronJob runs (or the image this release
-  # pins), and carries the real backup identity, recovered LSN/time, measured
-  # RTO/lag and required sentinel checks. No receipt == no promotion; nothing
-  # here assumes historical evidence. Bootstrap escape: require_restore_drill=
+  # pins), carries the real backup identity, recovered LSN/time, measured
+  # RTO/lag and required sentinel checks, AND is RPO-bounded: the recovery
+  # replayed through the newest archived WAL segment and its last replayed
+  # commit is <= 26h old (--max-restore-recovery-lag-hours; a fresh receipt
+  # over silently truncated data never promotes), and verified the PINNED
+  # database and table set (--restore-db aivo, --restore-required-tables:
+  # the CronJob's RECOVERY_DB / REQUIRED_TABLES contract — a manual Job that
+  # narrows them cannot publish a weaker receipt that promotes). No receipt == no promotion;
+  # nothing here assumes historical evidence. Bootstrap escape: require_restore_drill=
   # false with a mandatory recorded reason (the job never silently passes).
   # Binds the `production` Environment like every job that reads the cluster.
   # ---------------------------------------------------------------------------
@@ -951,7 +957,14 @@ jobs:
                 --restore-receipt restore-drill/receipt.json
                 --require-restore-signature
                 --max-restore-age-hours 48
-                --restore-stanza aivo)
+                --max-restore-recovery-lag-hours 26
+                --restore-stanza aivo
+                # The CronJob contract (RECOVERY_DB / REQUIRED_TABLES in
+                # infra/backup/restore-verify-cronjob.yaml): a manual Job with
+                # those overridden restores the real stanza but verifies less —
+                # its receipt is refused here.
+                --restore-db aivo
+                --restore-required-tables tenants,learners,iep_profiles,audit_events)
           if [ -n "${live}" ]; then
             args+=(--restore-live-image-digest "${live}")
           fi
@@ -965,7 +978,8 @@ jobs:
               console.log(`- drill: ${r.drillId} (${r.outcome}) generated ${r.generatedAt}`);
               console.log(`- backup: ${r.backup.label} (${r.backup.type}; ${r.backup.timestampStart} → ${r.backup.timestampStop})`);
               console.log(`- recovered: lsn ${r.recovered.lsn}, last replayed ${r.recovered.lastReplayTimestamp}, timeline ${r.recovered.timelineId}`);
-              console.log(`- measured: restore ${r.measured.restoreSeconds}s, boot ${r.measured.bootSeconds}s, verify ${r.measured.verifySeconds}s, RTO ${r.measured.rtoSeconds}s, recovery lag ${r.measured.recoveryLagSeconds}s`);
+              console.log(`- measured: restore ${r.measured.restoreSeconds}s, boot ${r.measured.bootSeconds}s, verify ${r.measured.verifySeconds}s, RTO ${r.measured.rtoSeconds}s, recovery lag ${r.measured.recoveryLagSeconds}s (bound 26h)`);
+              console.log(`- RPO: replayed through segment ${r.recovered.lastReplayedWalSegment} (archive max ${r.backup.walArchiveMax}, backup stop LSN ${r.backup.lsnStop}); archiveEndReached=${r.recovered.archiveEndReached}, backupStopLsnReached=${r.recovered.backupStopLsnReached}`);
               console.log(`- sentinels: ${r.checks.sentinels.map((s) => `${s.table}.${s.column}=${s.value} (${s.rows})`).join(", ")}`);
               console.log(`- image: ${r.image.digest}`);
             '

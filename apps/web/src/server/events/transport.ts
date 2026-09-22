@@ -224,8 +224,36 @@ export function jetStreamDurableName(prefix: string, subject: string): string {
  */
 interface JsMsg {
   readonly data: Uint8Array;
+  /** nats.js JsMsg.info — `redeliveryCount` is 1 on the first delivery. */
+  readonly info?: { redeliveryCount?: number };
   ack(): void;
-  nak?(delayMillis?: number): void;
+  /** nats.js JsMsg.nak(millis?) — a delay asks the server to wait before redelivering. */
+  nak?(millis?: number): void;
+}
+
+const clampInt = (raw: unknown, fallback: number, min: number, max: number): number => {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.floor(n)));
+};
+
+/**
+ * Redelivery delay for a nak'd JetStream message (C10 fix round 3). A bare `nak()` makes the
+ * server redeliver at once, so during a database outage every delivery (claim_persist_failed →
+ * bridge rejects → nak) spun at network speed per message for the whole outage. The delay is a
+ * bounded exponential backoff on the server's own redelivery count: base EVENTS_JS_NAK_BASE_MS
+ * (default 5 s) doubling per redelivery up to EVENTS_JS_NAK_MAX_MS (default 30 s). Work is never
+ * dropped — the durable claim / reconcile sweep keep it retryable regardless of the delay.
+ */
+export function jetStreamNakDelayMs(
+  redeliveryCount: number | undefined,
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const base = clampInt(env.EVENTS_JS_NAK_BASE_MS, 5_000, 250, 300_000);
+  const max = Math.max(base, clampInt(env.EVENTS_JS_NAK_MAX_MS, 30_000, 250, 3_600_000));
+  const count = Number.isFinite(redeliveryCount) ? Math.max(1, Math.floor(redeliveryCount as number)) : 1;
+  const exponent = Math.min(20, count - 1);
+  return Math.min(max, base * 2 ** exponent);
 }
 interface ConsumerOptsBuilder {
   durable(name: string): void;
@@ -377,9 +405,14 @@ export async function createNatsJetStreamTransport(
             await handler(m.data);
             m.ack();
           } catch (err) {
-            // Negative-ack so JetStream redelivers (the durable claim keeps the work retryable).
-            if (typeof m.nak === "function") m.nak(5_000);
-            console.error(`[events] jetstream handler for ${subject} failed; nak for redelivery:`, err);
+            // Negative-ack so JetStream redelivers (the durable claim keeps the work retryable)
+            // — WITH a bounded delay, so a rejecting consumer (DB outage) is not a hot loop.
+            const delayMs = jetStreamNakDelayMs(m.info?.redeliveryCount);
+            if (typeof m.nak === "function") m.nak(delayMs);
+            console.error(
+              `[events] jetstream handler for ${subject} failed; nak for redelivery in ${delayMs}ms (delivery #${m.info?.redeliveryCount ?? 1}):`,
+              err,
+            );
           }
         }
       })();
@@ -465,6 +498,20 @@ export type TransportState =
   | "durable_degraded"
   | "durable_disconnected";
 
+/**
+ * Stable, value-free reason code for a non-active durable transport (C10 fix round 3). This is
+ * what unauthenticated surfaces (/api/ready) expose; the free-text `lastError` (broker/JetStream
+ * API messages, stream/consumer names) stays in the server log only.
+ */
+export type TransportErrorCode =
+  | "not_initialised"
+  | "connect_failed"
+  | "jetstream_unavailable"
+  | "bind_failed"
+  | "disconnected"
+  | "connection_error"
+  | "lame_duck";
+
 export interface TransportStatus {
   /**
    * True once a connect was ATTEMPTED in this process (createTransportFromEnv
@@ -482,7 +529,10 @@ export interface TransportStatus {
   connected: boolean;
   boundSubjects: number;
   expectedSubjects: number;
+  /** Free text from the broker/client — SERVER LOG ONLY, never on an unauthenticated response. */
   lastError: string | null;
+  /** Stable reason code paired with `lastError`; safe to expose. */
+  errorCode: TransportErrorCode | null;
   updatedAt: string;
 }
 
@@ -498,12 +548,15 @@ const statusState = ((globalThis as { __aivoWebTransportStatus?: { status: Trans
     boundSubjects: 0,
     expectedSubjects: 0,
     lastError: null,
+    errorCode: null,
     updatedAt: new Date(0).toISOString(),
   },
 });
 
 function setStatus(patch: Partial<TransportStatus>): TransportStatus {
   const next: TransportStatus = { ...statusState.status, ...patch, updatedAt: new Date().toISOString() };
+  // A cleared error clears its code too (a stale code must never outlive its text).
+  if (patch.lastError === null && patch.errorCode === undefined) next.errorCode = null;
   next.meetsContract =
     next.required === "in_process"
       ? next.state === "in_process_default"
@@ -543,7 +596,7 @@ export function durableTransportRequested(env: Record<string, string | undefined
 export function markTransportBound(bound: number, expected: number): TransportStatus {
   const s = statusState.status;
   if (s.active === null) {
-    return setStatus({ state: "durable_degraded", boundSubjects: bound, expectedSubjects: expected, lastError: "no transport connected" });
+    return setStatus({ state: "durable_degraded", boundSubjects: bound, expectedSubjects: expected, lastError: "no transport connected", errorCode: "bind_failed" });
   }
   if (s.active !== s.required) {
     return setStatus({
@@ -551,6 +604,7 @@ export function markTransportBound(bound: number, expected: number): TransportSt
       boundSubjects: bound,
       expectedSubjects: expected,
       lastError: s.lastError ?? `required ${s.required} but ${s.active} is active`,
+      errorCode: s.errorCode ?? "jetstream_unavailable",
     });
   }
   if (bound < expected) {
@@ -559,6 +613,7 @@ export function markTransportBound(bound: number, expected: number): TransportSt
       boundSubjects: bound,
       expectedSubjects: expected,
       lastError: `only ${bound}/${expected} subscriptions bound`,
+      errorCode: "bind_failed",
     });
   }
   return setStatus({ state: "durable_active", connected: true, boundSubjects: bound, expectedSubjects: expected, lastError: null });
@@ -570,7 +625,7 @@ export function markTransportConnection(event: TransportConnectionEvent): Transp
   if (s.required === "in_process") return s;
   switch (event.type) {
     case "disconnect":
-      return setStatus({ state: "durable_disconnected", connected: false, lastError: event.detail ?? "disconnected" });
+      return setStatus({ state: "durable_disconnected", connected: false, lastError: event.detail ?? "disconnected", errorCode: "disconnected" });
     case "reconnect": {
       // The nats client re-establishes subscriptions itself on reconnect; the
       // contract holds again only if the active contract is the required one
@@ -587,9 +642,10 @@ export function markTransportConnection(event: TransportConnectionEvent): Transp
         state: event.type === "closed" ? "durable_degraded" : s.state,
         connected: event.type === "closed" ? false : s.connected,
         lastError: event.detail ?? event.type,
+        errorCode: event.type === "closed" ? "disconnected" : "connection_error",
       });
     case "ldm":
-      return setStatus({ lastError: `server entering lame-duck mode${event.detail ? `: ${event.detail}` : ""}` });
+      return setStatus({ lastError: `server entering lame-duck mode${event.detail ? `: ${event.detail}` : ""}`, errorCode: "lame_duck" });
     default:
       return s;
   }
@@ -599,7 +655,7 @@ export function markTransportConnection(event: TransportConnectionEvent): Transp
 export function markTransportFailure(err: unknown): TransportStatus {
   const s = statusState.status;
   if (s.required === "in_process") return s;
-  return setStatus({ state: "durable_degraded", lastError: err instanceof Error ? err.message : String(err) });
+  return setStatus({ state: "durable_degraded", lastError: err instanceof Error ? err.message : String(err), errorCode: "bind_failed" });
 }
 
 /**
@@ -629,13 +685,16 @@ export function transportReadiness(
       boundSubjects: 0,
       expectedSubjects: 0,
       lastError: "event transport not initialised (no connect attempted in this process yet)",
+      errorCode: "not_initialised",
     };
   }
   const problems: string[] = [];
   const warnings: string[] = [];
   if (status.required === "jetstream" && !status.meetsContract) {
+    // Problem KEYS and states only: the stable reason code, never the broker's free text
+    // (this string reaches the unauthenticated readiness response; see /api/ready).
     problems.push(
-      `event_transport_required_mode_not_active: NATS_JETSTREAM=on requires the JetStream transport to be bound (state=${status.state}, active=${status.active ?? "none"}${status.lastError ? `, error=${status.lastError}` : ""})`,
+      `event_transport_required_mode_not_active: NATS_JETSTREAM=on requires the JetStream transport to be bound (state=${status.state}, active=${status.active ?? "none"}${status.errorCode ? `, reason=${status.errorCode}` : ""})`,
     );
   } else if (status.required === "core_nats" && !status.meetsContract) {
     warnings.push(
@@ -657,6 +716,7 @@ export function _resetTransportStatusForTests(): void {
     boundSubjects: 0,
     expectedSubjects: 0,
     lastError: null,
+    errorCode: null,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -701,8 +761,8 @@ export async function createTransportFromEnv(options: CreateTransportOptions = {
   /** Total failure: nothing new connected. Keep a still-live previous transport's facts. */
   const recordFailure = (lastError: string): void => {
     const s = statusState.status;
-    if (s.active !== null && s.connected) setStatus({ state: "durable_degraded", lastError });
-    else setStatus({ active: null, state: "durable_degraded", connected: false, boundSubjects: 0, expectedSubjects: 0, lastError });
+    if (s.active !== null && s.connected) setStatus({ state: "durable_degraded", lastError, errorCode: "connect_failed" });
+    else setStatus({ active: null, state: "durable_degraded", connected: false, boundSubjects: 0, expectedSubjects: 0, lastError, errorCode: "connect_failed" });
   };
   try {
     const t = jetStream
@@ -726,6 +786,7 @@ export async function createTransportFromEnv(options: CreateTransportOptions = {
           boundSubjects: 0,
           expectedSubjects: 0,
           lastError: `jetstream required but only core NATS connected: ${jsError}`,
+          errorCode: "jetstream_unavailable",
         });
         console.error("[events] core NATS connected as FALLBACK; JetStream required → DURABLE DEGRADED (readiness refuses)");
         return t;

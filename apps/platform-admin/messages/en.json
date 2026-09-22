@@ -194,6 +194,7 @@
         "tenants": "Tenants & districts",
         "provision": "Provision",
         "pilots": "Pilots",
+        "leads": "Sales inbox",
         "seats": "Seat enforcement",
         "billing": "Global billing",
         "subscriptions": "Subscriptions",
@@ -390,5 +391,101 @@
         "unverified": "Unverified"
       }
     }
+  },
+  "leads": {
+    "title": "Sales inbox",
+    "subtitle": "Discovery calls and partner enquiries from the public site — one canonical lead per request, with its reference, owner, lifecycle and CRM handoff state. No learner data on this path.",
+    "filters": {
+      "label": "Filter enquiries",
+      "all": "All types",
+      "discovery": "Discovery",
+      "partner": "Partner",
+      "mine": "Assigned to me",
+      "attention": "Needs attention",
+      "clear": "Clear filters"
+    },
+    "count": "{count, plural, one {# enquiry} other {# enquiries}}",
+    "columns": {
+      "received": "Received",
+      "owner": "Owner",
+      "lifecycle": "Lifecycle",
+      "handoff": "CRM handoff"
+    },
+    "types": {
+      "discovery": "Discovery",
+      "partner": "Partner",
+      "contact": "Contact",
+      "demo": "Demo",
+      "waitlist": "Waitlist",
+      "newsletter": "Newsletter",
+      "unknown": "Other"
+    },
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "qualified": "Qualified",
+      "pilot": "Pilot",
+      "won": "Won",
+      "lost": "Lost",
+      "unknown": "Unknown stage"
+    },
+    "handoff": {
+      "not_requested": "Handoff not requested",
+      "pending": "Handoff queued",
+      "delivered": "Delivered to CRM",
+      "skipped": "CRM off · kept in queue",
+      "failed": "Delivery failed · retry queued",
+      "dead_letter": "Delivery needs attention",
+      "unknown": "Handoff state unknown",
+      "deliveredAt": "Delivered {when}",
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}"
+    },
+    "owner": {
+      "you": "You",
+      "unassigned": "Unassigned",
+      "assignToMe": "Assign to me"
+    },
+    "noReference": "No reference",
+    "lifecycle": {
+      "moveTo": "Move to",
+      "choose": "Choose a stage",
+      "apply": "Apply",
+      "final": "Final stage"
+    },
+    "retry": {
+      "action": "Retry handoff"
+    },
+    "notices": {
+      "retryQueued": "Retry queued — the next delivery cycle picks it up.",
+      "alreadyPending": "Already queued — nothing to resend.",
+      "alreadyDelivered": "The CRM already acknowledged this lead.",
+      "inFlight": "A delivery is in progress right now. Try again once it finishes.",
+      "invalidTransition": "This lead moved on since the page loaded. The list has been refreshed.",
+      "notFound": "This lead is no longer in the queue. The list has been refreshed.",
+      "actionFailed": "That didn't go through — we couldn't confirm the change. The list has been refreshed; try again if it still shows the old value."
+    },
+    "states": {
+      "loading": "Loading enquiries…",
+      "emptyTitle": "No enquiries yet",
+      "emptyBody": "New requests appear here the moment they're received.",
+      "noMatchTitle": "No enquiries match these filters",
+      "noMatchBody": "Clear the filters to see the whole queue.",
+      "unauthorizedTitle": "Not authorized",
+      "unauthorizedBody": "This inbox is limited to the sales team.",
+      "sessionExpiredTitle": "Your session ended",
+      "sessionExpiredBody": "Sign in again to keep working on the inbox. Nothing here was changed.",
+      "signInAgain": "Sign in again",
+      "unavailableTitle": "Temporarily unavailable",
+      "unavailableBody": "We can't load leads right now. Your data is safe — try again shortly.",
+      "retry": "Try again",
+      "attention": "{count, plural, one {# lead failed CRM handoff and is kept in this queue.} other {# leads failed CRM handoff and are kept in this queue.}}",
+      "attentionAction": "Show these leads",
+      "attentionUnknown": "The handoff summary couldn't be read, so failed handoffs may be missing from this view.",
+      "crmOff": "External CRM handoff is off. The internal queue keeps working and every lead stays here.",
+      "readOnly": "Read-only: you can see the queue but not change it.",
+      "showing": "Showing the newest {shown} of {total} enquiries — use the filters to narrow the rest."
+    },
+    "technicalDetails": "Technical details",
+    "footer": "Internal queue · works with the external CRM off · no learner data on this wire."
   }
 }

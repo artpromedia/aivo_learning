@@ -403,7 +403,10 @@ describe("current authority at send", () => {
     expect(again.processed).toBe(0);
     expect((await rowsFor("rev-revoke")).length).toBe(3);
     const backlog = await safetyDeliveryBacklog(db, new Date(Date.now() + 60 * 60_000), T);
-    expect(backlog.failed).toBe(1); // the suppressed intent, honestly not delivered to that adult
+    // The suppressed intent — honestly not delivered to that adult, and (D01 §4)
+    // counted as itself rather than as a channel failure.
+    expect(backlog.suppressed).toBe(1);
+    expect(backlog.failed).toBe(0);
     expect(backlog.overdue).toBe(2); // the two live intents, not the suppressed one
   });
 

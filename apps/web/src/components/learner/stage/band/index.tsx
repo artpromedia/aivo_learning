@@ -15,6 +15,7 @@
 import * as React from "react";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { AngleTool } from "./AngleTool";
 import { BalanceAlgebra } from "./BalanceAlgebra";
 import { BandSupportRail } from "./BandSupportRail";
@@ -22,7 +23,7 @@ import { CoordinatePlane } from "./CoordinatePlane";
 import { EvidenceHighlighter } from "./EvidenceHighlighter";
 import { FractionLine } from "./FractionLine";
 import { FunctionGrapher } from "./FunctionGrapher";
-import { useSupportLadder, type BandSubmitResult } from "./useSupportLadder";
+import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./useSupportLadder";
 
 export interface BandActivityProps {
   /** The wire scene (no expected values / tolerance / missing corner). */
@@ -41,10 +42,20 @@ export interface BandActivityProps {
   ) => Promise<BandSubmitResult | void> | BandSubmitResult | void;
   /** LearnerEvent stream sink (Session 4) — stage_help_request lives here. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /** "I'm stuck": the SERVER's next support rung for this step (records the hint level, returns the stored nudge / another way). */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+  /** D01 §1: the host's connectivity (online loss vs offline copy for an unverified response). */
+  online?: boolean;
+  /** D01 §1: the verdict the HOST landed for this step's last attempt (the reconnect resend of the same key; fix 9: `restored` when the host resent a restored attempt itself — applied to the fresh ladder). */
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>>; restored?: boolean } | null;
+  /** D01 §1: the host card shows the definitive refusal + exit; no "Send it again" into the same refusal. */
+  hostUnavailable?: boolean;
+  /** D01 §1 (fix 4): the host's own resend of this step's attempt is on the wire — interfaces and the rail's retry lock. */
+  hostPending?: boolean;
 }
 
-export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent }: BandActivityProps) {
-  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, sound });
+export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
+  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending });
   const props = { scene, tutor, awaitingNext, sound, ladder };
 
   const activity = (() => {
@@ -71,10 +82,10 @@ export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLe
   return (
     <div>
       {activity}
-      <BandSupportRail ladder={ladder} tutor={tutor} />
+      <BandSupportRail ladder={ladder} tutor={tutor} online={online} />
     </div>
   );
 }
 
-export type { BandFeedback, BandHelpCard, BandHelpRung, BandLanding, BandSubmitResult, SupportLadder } from "./useSupportLadder";
+export type { BandFeedback, BandHelpCard, BandHelpRung, BandHostLanding, BandLanding, BandSubmitResult, StuckSupport, SupportLadder } from "./useSupportLadder";
 export { useSupportLadder } from "./useSupportLadder";

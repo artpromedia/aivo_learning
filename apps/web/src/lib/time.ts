@@ -67,6 +67,18 @@ export function formatTime(iso: string, locale = "en"): string {
   return new Intl.DateTimeFormat(locale, { ...UTC, hour: "numeric", minute: "2-digit" }).format(d);
 }
 
+/**
+ * "May 30, 2025, 3:00 PM" — date + time in one Intl call, so the locale owns
+ * the punctuation between them (UTC, deterministic like the rest of this file).
+ * Used where an instant is the FACT being stated — a visibility cutoff — not
+ * a caption beside a bubble.
+ */
+export function formatDateTime(iso: string, locale = "en"): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, { ...UTC, dateStyle: "medium", timeStyle: "short" }).format(d);
+}
+
 /** "2 hours ago" / "last week" / "May 12" for older dates. */
 export function relativeTime(iso: string, locale = "en"): string {
   const then = new Date(iso).getTime();

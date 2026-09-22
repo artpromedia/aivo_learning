@@ -38,7 +38,7 @@ No deploy or publish was performed; synthetic fixtures only.
 | Cookie policy matches the rendered banner; `aivo.marketing.consent` + first-party analytics inventoried; not called anonymous; decline discards queued; withdraw stops sending | `content/legal/cookie.md`, `lib/marketing/analytics.ts` | `consent-behavior.test.ts` (10) |
 | Unmeasured academic outcomes carry no evidence badge (M07) | `primitives/StatusChip.tsx`, `trust/evidence` copy | `evidence-honesty.test.ts` (21) |
 | Terms match the catalog: Free $0/no-card/not-a-trial, per-learner, 14-day paid trial, household discount, add-ons, purchase-origin billing | `content/legal/terms.md` | `billing-entitlements/tests/terms-alignment.test.ts` (4) |
-| No child data / query strings in marketing payloads; collector-absent does not break the journey | `lib/marketing/analytics.ts` `sanitizeForMarketing` | `consent-behavior.test.ts` M-C4 block |
+| No child data / query strings in marketing payloads; collector-absent does not break the journey | `lib/marketing/analytics.ts` `toWirePayload` → `lib/marketing/event-schema.ts` `validateMarketingEvent` (shared closed runtime schema; `setAttribution` strips query/fragment and keeps only catalogued ids) | `consent-behavior.test.ts` M-C4 block; `collector-consent-network.test.ts`; `event-schema.test.ts` |
 | Publication metadata bound to document content (version/date/sha) | `content/legal/publication.ts` | `legal-publication-metadata.test.ts` (20) |
 | Public engine term = "Aivo Adaptive Learning Engine"; old name deprecated + gate-prohibited | `public-terminology`, `public-claims-registry` | `public-terminology` tests; `check-public-claims.mjs` |
 

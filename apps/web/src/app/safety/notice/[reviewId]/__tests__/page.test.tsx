@@ -58,6 +58,8 @@ let T: string;
 const OTHER = "tenant-notice-page-other";
 let reviewId: string;
 let asGuardian: string;
+let asSuppressedOnly: string;
+let asAcknowledgedMixed: string;
 let asCounselor: string;
 let asStranger: string;
 let asOtherTenant: string;
@@ -78,12 +80,14 @@ beforeAll(async () => {
   await db.insert(s.tenants).values({ id: OTHER, name: "Other", type: "district" }).onConflictDoNothing();
   await db
     .insert(s.learners)
-    .values({ id: "lrn-page", tenantId: T, firstName: "Ada", lastName: "Nwosu", grade: "Grade 4", guardianIds: ["ppl-page-g1"] })
+    .values({ id: "lrn-page", tenantId: T, firstName: "Ada", lastName: "Nwosu", grade: "Grade 4", guardianIds: ["ppl-page-g1", "ppl-page-g2", "ppl-page-g3"] })
     .onConflictDoNothing();
   await db
     .insert(s.people)
     .values([
       { id: "ppl-page-g1", tenantId: T, name: "Grace Nwosu", email: "grace@example.com", role: "parent" },
+      { id: "ppl-page-g2", tenantId: T, name: "Gus Nwosu", email: "gus@example.com", role: "parent" },
+      { id: "ppl-page-g3", tenantId: T, name: "Gia Nwosu", email: "gia@example.com", role: "parent" },
       { id: "ppl-page-c1", tenantId: T, name: "Counselor Cole", email: "cole@school.example", role: "therapist" },
     ])
     .onConflictDoNothing();
@@ -126,10 +130,41 @@ beforeAll(async () => {
       suppressedReason: "guardian_removed",
       lastError: "suppressed: guardian_removed",
     }),
-    intent("ppl-page-c1", "counselor", "email", "acknowledged", { acknowledgedAt: new Date("2026-09-21T09:30:00.000Z") }),
+    // Acknowledged from the notice after the email reached them: the ack
+    // rewrote `status`, the delivery facts (sent_at / delivered_at) remain.
+    intent("ppl-page-c1", "counselor", "email", "acknowledged", {
+      acknowledgedAt: new Date("2026-09-21T09:30:00.000Z"),
+      sentAt: new Date("2026-09-21T09:01:00.000Z"),
+      deliveredAt: new Date("2026-09-21T09:02:00.000Z"),
+    }),
+    // D01 §4: a claimed intent (lease held, a worker is talking to the
+    // provider) is honestly "still on its way" — never a delivery claim.
+    intent("ppl-page-c1", "counselor", "sms", "claimed", {
+      attempts: 1,
+      leaseOwner: "worker-a",
+      leaseExpiresAt: new Date(Date.now() + 60_000),
+      lastError: "channel timeout",
+    }),
+    // C09 fix 2: a guardian whose ONLY intent was cancelled before send and
+    // who has since regained authority — nothing of theirs is acknowledgeable.
+    intent("ppl-page-g2", "guardian", "email", "suppressed", {
+      suppressedAt: new Date("2026-09-21T09:05:00.000Z"),
+      suppressedReason: "guardian_removed",
+      lastError: "suppressed: guardian_removed",
+    }),
+    // D01 verify-3 F-2: a guardian who acknowledged while their three rows
+    // were in three different places — the ack rewrote every acknowledgeable
+    // row's status, so only the delivery facts can still say how each
+    // channel did: provider-accepted (sent_at only), failed (a recorded
+    // error), and never sent at all.
+    intent("ppl-page-g3", "guardian", "sms", "acknowledged", { acknowledgedAt: new Date("2026-09-21T09:40:00.000Z"), sentAt: new Date("2026-09-21T09:03:00.000Z") }),
+    intent("ppl-page-g3", "guardian", "push", "acknowledged", { acknowledgedAt: new Date("2026-09-21T09:40:00.000Z"), attempts: 2, lastError: "push token rejected: 410" }),
+    intent("ppl-page-g3", "guardian", "email", "acknowledged", { acknowledgedAt: new Date("2026-09-21T09:40:00.000Z") }),
   ]);
   const { sealSession } = await import("@/lib/auth/cookie-crypto");
   asGuardian = await sealSession({ userId: "ppl-page-g1", role: "parent", tenantId: T });
+  asSuppressedOnly = await sealSession({ userId: "ppl-page-g2", role: "parent", tenantId: T });
+  asAcknowledgedMixed = await sealSession({ userId: "ppl-page-g3", role: "parent", tenantId: T });
   asCounselor = await sealSession({ userId: "ppl-page-c1", role: "therapist", tenantId: T });
   asStranger = await sealSession({ userId: "ppl-page-stranger", role: "parent", tenantId: T });
   asOtherTenant = await sealSession({ userId: "ppl-page-g1", role: "parent", tenantId: OTHER });
@@ -143,6 +178,14 @@ describe("/safety/notice/[reviewId] — recipient", () => {
     expect(html).toContain('data-testid="safety-notice"');
     expect(html).toContain(esc(notice.title.replace("{learner}", "Ada Nwosu")));
     expect(html).toContain(esc(notice.opened.split("{when}")[0].trim()));
+    // "opened {when}" is a <time dateTime> rendered in UTC with the zone named
+    // on the server — never the server's wall clock passed off as the
+    // guardian's (verify-2 F-4); the browser re-renders it in their zone.
+    const opened = html.match(/<time dateTime="([^"]+)" data-testid="safety-notice-opened-time" data-zone="utc">([^<]+)<\/time>/);
+    expect(opened, "opened <time> element").not.toBeNull();
+    expect(opened![1]).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(opened![2]).toContain("UTC");
+    expect(html).not.toContain("{when}");
     expect(html).toContain(esc(notice.nextSteps.checkIn));
     expect(html).toContain(esc(notice.nextSteps.stay));
     expect(html).toContain(esc(notice.nextSteps.emergency));
@@ -154,10 +197,19 @@ describe("/safety/notice/[reviewId] — recipient", () => {
     // Delivery state, per own row: delivered email + failed sms, and the caller's own contact.
     expect(html).toContain(esc(notice.deliveredVia.replace("{channel}", notice.channel.email)));
     expect(html).toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.sms)));
-    // A suppressed (never sent) push intent reads as not arrived, never as "still on its way".
-    expect(html).toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.push)));
+    // A suppressed (never sent) push intent reads as cancelled before it was
+    // sent — its own state (D01 §4): neither "still on its way" nor the failed
+    // line, which describes an attempt that did not arrive.
+    expect(html).toContain(esc(notice.stateSuppressed.replace("{channel}", notice.channel.push)));
     expect(html).not.toContain(esc(notice.stateQueued.replace("{channel}", notice.channel.push)));
+    expect(html).not.toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.push)));
     expect(html).not.toContain("guardian_removed");
+    // Every delivery line pairs a glyph with the sentence and carries its state.
+    expect(html).toContain('data-status="delivered"');
+    expect(html).toContain('data-status="failed"');
+    expect(html).toContain('data-status="suppressed"');
+    // The prompt says delivered ≠ acknowledged before the control.
+    expect(html).toContain(esc(notice.ackPrompt));
     expect(html).toContain("grace@example.com");
     // The ack control, not the done state: nothing on this row is acknowledged yet.
     expect(html).toContain('data-testid="safety-notice-ack"');
@@ -178,18 +230,99 @@ describe("/safety/notice/[reviewId] — recipient", () => {
     expect(html).not.toContain("Counselor Cole");
   });
 
+  it("offers NO acknowledge control to a recipient whose only intent was cancelled before send (the route would refuse it)", async () => {
+    currentCookie = asSuppressedOnly;
+    const html = await render(reviewId);
+    // Authorized again: the page renders for them, with their own state line only.
+    expect(html).toContain('data-testid="safety-notice"');
+    expect(html).toContain(esc(notice.title.replace("{learner}", "Ada Nwosu")));
+    expect(html).toContain(esc(notice.stateSuppressed.replace("{channel}", notice.channel.email)));
+    expect(html).not.toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.email)));
+    expect(html).toContain("gus@example.com");
+    expect(html).not.toContain("guardian_removed");
+    // Neither the control nor the done state: there is nothing to acknowledge.
+    expect(html).not.toContain('data-testid="safety-notice-ack"');
+    expect(html).not.toContain('data-testid="safety-notice-ack-done"');
+    expect(html).not.toContain(esc(notice.ackButton));
+  });
+
   it("shows a counselor their own row and the staff line, already acknowledged from the row", async () => {
     currentCookie = asCounselor;
     const html = await render(reviewId);
     expect(html).toContain(esc(notice.title.replace("{learner}", "Ada Nwosu")));
     expect(html).toContain(esc(notice.counselorSelfLine));
     expect(html).not.toContain(esc(notice.counselorLine));
-    expect(html).toContain(esc(notice.stateAcknowledged.replace("{channel}", notice.channel.email)));
-    // Done state comes from safety_notifications.acknowledged_at on THEIR row.
+    // Their acknowledged email row keeps its delivery FACT on the line
+    // (delivered_at → "We reached you by email"); the acknowledgement is
+    // stated once, in the done box — delivered ≠ acknowledged, per line too
+    // (verify-3 F-2).
+    expect(html).toContain(esc(notice.deliveredVia.replace("{channel}", notice.channel.email)));
+    expect(html).toContain('data-status="delivered"');
+    expect(html).not.toContain(esc(notice.stateAcknowledged.replace("{channel}", notice.channel.email)));
+    expect(html).not.toContain('data-status="acknowledged"');
+    // The claimed sms intent is "still on its way" — a lease is not a delivery.
+    expect(html).toContain(esc(notice.stateQueued.replace("{channel}", notice.channel.sms)));
+    expect(html).toContain('data-status="queued"');
+    expect(html).not.toContain(esc(notice.deliveredVia.replace("{channel}", notice.channel.sms)));
+    expect(html).not.toContain("channel timeout");
+    expect(html).not.toContain("worker-a");
+    // Done state comes from safety_notifications.acknowledged_at on THEIR row,
+    // and the recorded-at line carries that server timestamp.
     expect(html).toContain('data-testid="safety-notice-ack-done"');
+    expect(html).toContain('data-testid="safety-notice-ack-done-at"');
+    expect(html).toContain("2026");
+    expect(html).not.toContain("{when}");
+    // The from-row done state is SSR'd in UTC (zone named) with the instant on
+    // <time dateTime>, so hydrating it in the counselor's zone cannot mismatch
+    // (verify-2 F-1; the hydration itself is proven in d01-safety-probe-ack-v2).
+    expect(html).toContain('<time dateTime="2026-09-21T09:30:00.000Z" data-testid="safety-notice-ack-done-time" data-zone="utc">');
+    expect(html).toMatch(/data-zone="utc">[^<]*9:30[^<]*UTC<\/time>/);
     expect(html).not.toContain('data-testid="safety-notice-ack"');
     expect(html).not.toContain("grace@example.com"); // the guardian's contact is not theirs
     expect(html).toContain('href="/therapist"');
+  });
+
+  // D01 verify-3 F-2 (minor): after an acknowledgement the "How we reached
+  // you" lines keep stating the delivery facts — a channel that never reached
+  // the adult is never described as the one they confirmed on.
+  it("after an acknowledgement, each line states how that channel actually did (accepted / failed / never sent), and the acknowledgement once, in the done box", async () => {
+    currentCookie = asAcknowledgedMixed;
+    const html = await render(reviewId);
+    expect(html).toContain(esc(notice.title.replace("{learner}", "Ada Nwosu")));
+    // sms: the provider accepted it (sent_at), nothing more is proven.
+    expect(html).toContain(esc(notice.stateAccepted.replace("{channel}", notice.channel.sms)));
+    expect(html).toContain('data-status="accepted"');
+    // push: an attempt failed (a recorded error) — "we could not reach you by push".
+    expect(html).toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.push)));
+    expect(html).toContain('data-status="failed"');
+    // email: never sent, and never will be now — not "still on its way".
+    expect(html).toContain(esc(notice.stateUnsent.replace("{channel}", notice.channel.email)));
+    expect(html).toContain('data-status="unsent"');
+    expect(html).not.toContain(esc(notice.stateQueued.replace("{channel}", notice.channel.email)));
+    // No line claims a channel is the one they confirmed on.
+    for (const channel of [notice.channel.sms, notice.channel.push, notice.channel.email]) {
+      expect(html).not.toContain(esc(notice.stateAcknowledged.replace("{channel}", channel)));
+      expect(html).not.toContain(esc(notice.deliveredVia.replace("{channel}", channel)));
+    }
+    expect(html).not.toContain('data-status="acknowledged"');
+    // The acknowledgement itself: once, from the server timestamp, no control.
+    expect(html).toContain('data-testid="safety-notice-ack-done"');
+    expect(html).toContain('<time dateTime="2026-09-21T09:40:00.000Z" data-testid="safety-notice-ack-done-time" data-zone="utc">');
+    expect(html).not.toContain('data-testid="safety-notice-ack"');
+    // The failure is a fact on the line, never its diagnostic text.
+    expect(html).not.toContain("push token rejected");
+    expect(html).not.toContain("410");
+    expect(html).toContain("gia@example.com");
+  });
+});
+
+describe("/safety/notice/[reviewId] — neutral page title", () => {
+  it("keeps the learner's name out of the browser title/history and out of search", async () => {
+    const { generateMetadata } = await import("../page");
+    const meta = await generateMetadata();
+    expect(meta.title).toBe(notice.pageTitle);
+    expect(String(meta.title)).not.toContain("Ada");
+    expect(meta.robots).toEqual({ index: false, follow: false });
   });
 });
 

@@ -445,8 +445,14 @@ test("KPIs count today's sessions with an UPPER bound, and report upcoming separ
   const { therapySessions } = await import("@aivo/db");
   const { randomUUID } = await import("node:crypto");
   const day = dayRangeInZone(new Date(), "America/New_York");
+  // The session "held today" must already be in the PAST at request time,
+  // whatever the wall clock says: a fixed 08:00 slot is still upcoming when
+  // the suite runs before 8am New York, which double-counted it under
+  // "Upcoming" and made this test time-of-day dependent. One minute ago,
+  // clamped to the clinician's day start, is always today and never upcoming.
+  const heldToday = new Date(Math.max(day.start.getTime(), Date.now() - 60_000));
   await h.db.insert(therapySessions).values([
-    { id: randomUUID(), tenantId: h.tenantId, learnerId: h.learnerId, therapistId: h.links.slp, sessionDate: new Date(day.start.getTime() + 8 * 3_600_000), duration: "45 min" },
+    { id: randomUUID(), tenantId: h.tenantId, learnerId: h.learnerId, therapistId: h.links.slp, sessionDate: heldToday, duration: "45 min" },
     { id: randomUUID(), tenantId: h.tenantId, learnerId: h.learnerId, therapistId: h.links.slp, sessionDate: new Date(day.start.getTime() + 20 * DAY), duration: "45 min" },
   ]);
   const res = await h.app.inject({ method: "GET", url: "/api/family/therapist/kpis", headers: auth(h) });

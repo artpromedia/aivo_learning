@@ -201,12 +201,25 @@ export function promptLine(scene: ClientSceneSpec, pack: StageThemePack): string
   return nativeCopy(scene, pack, scene.prompt) ?? themeCopy(pack.copy.prompt, sceneAddends(scene));
 }
 
-export function winLine(scene: ClientSceneSpec, pack: StageThemePack): string {
-  return nativeCopy(scene, pack, scene.win) ?? themeCopy(pack.copy.win, sceneAddends(scene));
+/**
+ * The celebration line. The scene's authored `win` never reaches the client
+ * before the answer (C03: it states the value for the band scenes); the
+ * SERVER delivers it as the verdict's `feedback`, which the host passes in.
+ * Without one (theme swapped away from the scene's native world, or an
+ * older runtime) the theme pack's own template speaks.
+ */
+export function winLine(scene: ClientSceneSpec, pack: StageThemePack, serverFeedback?: string | null): string {
+  return nativeCopy(scene, pack, serverFeedback ?? undefined) ?? themeCopy(pack.copy.win, sceneAddends(scene));
 }
 
-export function nudgeLine(scene: ClientSceneSpec, pack: StageThemePack): string {
-  return nativeCopy(scene, pack, scene.nudge) ?? themeCopy(pack.copy.nudge, sceneAddends(scene));
+/**
+ * The nudge line. The authored `nudge` is served by the SERVER only — as the
+ * wrong-answer verdict's `revealHint` or through `hint_requested` — which is
+ * also what records the hint level the credit rule runs on. The host passes
+ * the served text; without one the theme pack's generic nudge speaks.
+ */
+export function nudgeLine(scene: ClientSceneSpec, pack: StageThemePack, serverHint?: string | null): string {
+  return nativeCopy(scene, pack, serverHint ?? undefined) ?? themeCopy(pack.copy.nudge, sceneAddends(scene));
 }
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -327,18 +340,28 @@ export interface VerdictOutcome {
   coach: string;
 }
 
+/** The copy the SERVER attached to a verdict (the wire scene carries none of it). */
+export interface ServerVerdictCopy {
+  /** `AnswerResponse.feedback` — the scene's `win` on correct/accepted. */
+  feedback?: string | null;
+  /** `AnswerResponse.revealHint` — the scene's `nudge` on wrong #1 (hint level recorded server-side). */
+  revealHint?: string | null;
+}
+
 /**
  * Render the SERVER's verdict. correct / accepted / support → celebration
- * with the win copy (support is the solve-together landing: the learner
- * moves on, credited exactly as the server said). incorrect → attempts+1,
- * soft dim, scaffold arrives, nudge then count-on strategy; the learner's
- * work stays on the board and the scene returns to `working` for the retry.
+ * with the server's feedback line (support is the solve-together landing:
+ * the learner moves on, credited exactly as the server said). incorrect →
+ * attempts+1, soft dim, scaffold arrives, the server's revealed hint then
+ * the count-on strategy; the learner's work stays on the board and the
+ * scene returns to `working` for the retry. Nothing here reads authored
+ * win/nudge copy off the scene: the wire scene does not carry it (C03).
  */
-export function applyVerdict(state: SceneEngineState, verdict: ServerSceneVerdict): VerdictOutcome {
+export function applyVerdict(state: SceneEngineState, verdict: ServerSceneVerdict, copy: ServerVerdictCopy = {}): VerdictOutcome {
   const pack = getThemePack(state.themeKey);
   const scene = state.scene;
   if (verdict === "correct" || verdict === "accepted" || verdict === "support") {
-    const coach = winLine(scene, pack);
+    const coach = winLine(scene, pack, copy.feedback);
     return {
       state: { ...state, phase: "celebration", verdict, soft: false, coach, selectedId: null, unverified: null },
       verdict,
@@ -346,7 +369,7 @@ export function applyVerdict(state: SceneEngineState, verdict: ServerSceneVerdic
     };
   }
   const attempts = state.attempts + 1;
-  const coach = attempts === 1 ? nudgeLine(scene, pack) : strategyLine(scene);
+  const coach = attempts === 1 ? nudgeLine(scene, pack, copy.revealHint) : strategyLine(scene);
   return {
     state: { ...state, phase: "working", attempts, soft: true, scaffoldOn: true, verdict: "incorrect", coach, unverified: null },
     verdict: "incorrect",
@@ -394,16 +417,23 @@ export interface ShowMePlan {
  * Help ladder (nudge → strategy → show me). Rung 2 returns the show-me
  * plan: the host animates each move ~620 ms apart via `placeItem`, then
  * says the closing line — the learner still enters the answer themselves.
+ *
+ * `serverText` is the support line the SERVER returned for this rung
+ * (`hint_requested` → the stored scene's nudge / another way): the host asks
+ * the server first, so the hint level is recorded where the credit rule
+ * runs, and passes the text here. Without it (offline, or the server had no
+ * authored line for the rung) the theme's generic nudge / the count-on
+ * strategy speak — never authored copy read off the scene.
  */
-export function helpRung(state: SceneEngineState, rung: 0 | 1 | 2): { state: SceneEngineState; showMe?: ShowMePlan } {
+export function helpRung(state: SceneEngineState, rung: 0 | 1 | 2, serverText?: string | null): { state: SceneEngineState; showMe?: ShowMePlan } {
   const pack = getThemePack(state.themeKey);
   const scene = state.scene;
   const helpUsed = Math.max(state.helpUsed, rung + 1);
   if (rung === 0) {
-    return { state: { ...state, helpUsed, coach: nudgeLine(scene, pack) } };
+    return { state: { ...state, helpUsed, coach: nudgeLine(scene, pack, serverText) } };
   }
   if (rung === 1) {
-    return { state: { ...state, helpUsed, scaffoldOn: true, coach: strategyLine(scene) } };
+    return { state: { ...state, helpUsed, scaffoldOn: true, coach: serverText ?? strategyLine(scene) } };
   }
   const load = state.zones.map((z) => z.filled);
   const moves: Array<{ id: string; zone: number }> = [];
@@ -446,7 +476,8 @@ export function switchTheme(state: SceneEngineState, themeKey: StageThemePack["k
   const all = placedCount(state) >= placeableCount(state);
   const coach =
     state.phase === "celebration" || state.phase === "done"
-      ? winLine(state.scene, pack)
+      ? state.coach // the server's feedback line (or the previous theme's win) stays
+
       : all
         ? themeCopy(pack.copy.full, sceneAddends(state.scene))
         : greetLine(state.scene, pack);

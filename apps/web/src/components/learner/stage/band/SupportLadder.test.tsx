@@ -20,8 +20,9 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { BAND_SCENES, evaluateSceneAnswer, projectSceneForClient, sceneKeyPaths, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
-import { BandActivity, type BandSubmitResult } from "./index";
+import { nextStuckSupport, sceneToStep, type TutorShellIdentity } from "@aivo/lesson-shell";
+import { answerNotSent } from "@/lib/lesson-shell/answerOutcome";
+import { BandActivity, type BandSubmitResult, type StuckSupport } from "./index";
 
 // The real English catalog with a minimal {var} interpolator, the point
 // of these tests is that the learner sees finished sentences.
@@ -66,17 +67,35 @@ function stageSound() {
 /**
  * A fake SERVER (C03): grades the raw response against the STORED scene —
  * which the interface never sees, it renders `projectSceneForClient(scene)`
- * with no expected values / tolerance / missing corner — and answers with
- * the real ladder: wrong #1 → incorrect (retry), wrong #2 → support.
+ * with no expected values / tolerance / missing corner and (fix-3) no win /
+ * nudge / another copy — and answers with the real ladder: wrong #1 →
+ * incorrect + `revealHint` (the stored nudge, hint level recorded), wrong #2
+ * → support + `revealAnotherWay`; a right answer's `feedback` is the stored
+ * win. `onStuck` is the real `nextStuckSupport` over the stored step, sharing
+ * the hint level with the answer path like the real support-events route.
  */
-function fakeServer(stored: SceneSpec) {
+function fakeBackend(stored: SceneSpec) {
+  const step = sceneToStep(stored);
   let misses = 0;
-  return vi.fn(async ({ sceneResponse }: { sceneResponse: SceneResponse }): Promise<BandSubmitResult> => {
+  let hintLevel = 0;
+  const onSubmit = vi.fn(async ({ sceneResponse }: { sceneResponse: SceneResponse }): Promise<BandSubmitResult> => {
     const verdict = evaluateSceneAnswer(stored, sceneResponse);
-    if (verdict !== "incorrect") return { result: verdict, reveal: null, feedback: stored.win ?? "yes" };
+    if (verdict !== "incorrect") return { result: verdict, reveal: null, feedback: stored.win ?? "yes", revealHint: null, revealAnotherWay: null };
     misses += 1;
-    return misses >= 2 ? { result: "support", reveal: null, feedback: "together" } : { result: "incorrect", reveal: null, feedback: "again" };
+    hintLevel = Math.max(hintLevel, 1);
+    return misses >= 2
+      ? { result: "support", reveal: null, feedback: "together", revealHint: step.hints[Math.min(1, step.hints.length - 1)] ?? null, revealAnotherWay: step.anotherWay ?? null }
+      : { result: "incorrect", reveal: null, feedback: "again", revealHint: step.hints[0] ?? null, revealAnotherWay: null };
   });
+  const onStuck = vi.fn(async (): Promise<StuckSupport | null> => {
+    const support = nextStuckSupport(step, hintLevel);
+    hintLevel = Math.max(hintLevel, support.nextHintLevel);
+    return { kind: support.kind, text: support.text };
+  });
+  return { onSubmit, onStuck };
+}
+function fakeServer(stored: SceneSpec) {
+  return fakeBackend(stored).onSubmit;
 }
 
 /** Let the awaited server verdict land and React re-render. */
@@ -130,18 +149,25 @@ describe("FractionLine, miss #1 reveals the hint, miss #2 solves it together", (
   // 3/8 on an eighths line: nudge, another and win all authored.
   const scene = bandScene("band-fracline-eighths");
 
-  function mountFracline(onSubmit = fakeServer(scene), onLearnerEvent = vi.fn()) {
+  function mountFracline(onSubmit?: ReturnType<typeof fakeServer>, onLearnerEvent = vi.fn(), onStuck?: ReturnType<typeof fakeBackend>["onStuck"]) {
+    const backend = fakeBackend(scene);
+    const submit = onSubmit ?? backend.onSubmit;
+    const stuck = onStuck ?? backend.onStuck;
+    const wire = projectSceneForClient(scene);
+    // The interface never holds the copy it is about to show.
+    expect("nudge" in wire || "another" in wire || "win" in wire).toBe(false);
     render(
       <BandActivity
-        scene={projectSceneForClient(scene)}
+        scene={wire}
         tutor={tutor}
         awaitingNext={false}
         sound={stageSound()}
-        onSubmit={onSubmit}
+        onSubmit={submit}
         onLearnerEvent={onLearnerEvent}
+        onStuck={stuck}
       />,
     );
-    return { onSubmit, onLearnerEvent };
+    return { onSubmit: submit, onLearnerEvent, onStuck: stuck };
   }
 
   it("auto-reveals the scene's nudge on the first wrong check and keeps the retry open", async () => {
@@ -201,23 +227,34 @@ describe("FractionLine, miss #1 reveals the hint, miss #2 solves it together", (
     expect(text()).not.toContain(scene.nudge!);
   });
 
-  it("walks hint → another → encouragement on I'm stuck, emitting stage_help_request", async () => {
+  it("walks hint → another → encouragement on I'm stuck — every line SERVED by the server, emitting stage_help_request", async () => {
     const { onLearnerEvent } = mountFracline();
 
     act(() => buttonByText("I'm stuck").click());
     await flush();
     expect(text()).toContain(scene.nudge!);
-    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", { sceneId: scene.sceneId, rung: 0 });
+    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", expect.objectContaining({ sceneId: scene.sceneId, rung: 0, served: true }));
 
     act(() => buttonByText("I'm stuck").click());
     await flush();
     expect(text()).toContain(scene.another!);
-    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", { sceneId: scene.sceneId, rung: 1 });
+    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", expect.objectContaining({ sceneId: scene.sceneId, rung: 1 }));
 
     act(() => buttonByText("I'm stuck").click());
     await flush();
     expect(text()).toContain("Guessing is learning");
-    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", { sceneId: scene.sceneId, rung: 2 });
+    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", expect.objectContaining({ sceneId: scene.sceneId, rung: 2 }));
+  });
+
+  it("I'm stuck with no server rung (offline) shows encouragement only — never authored copy the interface does not have", async () => {
+    const onLearnerEvent = vi.fn();
+    mountFracline(undefined, onLearnerEvent, vi.fn(async () => null));
+    act(() => buttonByText("I'm stuck").click());
+    await flush();
+    expect(text()).not.toContain(scene.nudge!);
+    expect(text()).not.toContain(scene.another!);
+    expect(text()).toContain("Guessing is learning");
+    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", expect.objectContaining({ rung: 2, served: false }));
   });
 
   it("no verdict (offline) → awaiting verification: not a miss, not a win, retry offered", async () => {
@@ -227,12 +264,79 @@ describe("FractionLine, miss #1 reveals the hint, miss #2 solves it together", (
     act(() => buttonByText("Check").click());
     await flush();
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(text()).toContain("Saved on this device");
+    expect(text()).toContain("Not checked yet");
     expect(text()).not.toContain(scene.win!);
     expect(text()).not.toContain(scene.nudge!);
     act(() => buttonByText("Send it again").click());
     expect(onSubmit).toHaveBeenCalledTimes(2);
     expect(onSubmit).toHaveBeenLastCalledWith({ sceneResponse: { value: 3 } }, { hintsUsed: 0 });
+  });
+
+  it("solve-together renders the SERVER's revealed answer (the interface never had it)", async () => {
+    // A fake server whose support verdict carries the reveal the real answer
+    // route attaches (`revealFor(storedStep)` → the stored scene's key).
+    let misses = 0;
+    const onSubmit = vi.fn(async (): Promise<BandSubmitResult> => {
+      misses += 1;
+      return misses >= 2
+        ? { result: "support", reveal: { sceneResponse: { value: 3 } }, feedback: "together", revealHint: scene.nudge ?? null, revealAnotherWay: scene.another ?? null }
+        : { result: "incorrect", reveal: null, feedback: "again", revealHint: scene.nudge ?? null, revealAnotherWay: null };
+    });
+    mountFracline(onSubmit);
+    expect(text()).not.toContain("The answer is");
+
+    act(() => buttonByLabel("Tick 5 of 8").click());
+    await flush();
+    act(() => buttonByText("Check").click());
+    await flush();
+    // Wrong #1: no reveal yet.
+    expect(text()).not.toContain("The answer is");
+
+    act(() => buttonByLabel("Tick 6 of 8").click());
+    await flush();
+    act(() => buttonByText("Check").click());
+    await flush();
+    expect(text()).toContain(`Let's do it together, ${scene.another!}`);
+    expect(container.querySelector('[data-testid="band-revealed-answer"]')?.textContent).toBe("The answer is 3");
+  });
+
+  it("a second Check while the first is on the wire is dropped: never the offline copy, the real verdict lands", async () => {
+    let resolveFirst!: (v: BandSubmitResult) => void;
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<BandSubmitResult>((resolve) => {
+          resolveFirst = resolve;
+        }),
+    );
+    mountFracline(onSubmit);
+    act(() => buttonByLabel("Tick 3 of 8").click());
+    act(() => buttonByText("Check").click());
+    await flush();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    // The interface locks while pending; the ladder's own guard is what a
+    // racing second landing hits. Neither may render the offline state.
+    expect(buttonByText("Check").disabled).toBe(true);
+    expect(text()).toContain("Checking your answer");
+    expect(text()).not.toContain("Not checked yet");
+
+    // The win line is the verdict's feedback (the wire scene carries none).
+    act(() => resolveFirst({ result: "correct", reveal: null, feedback: scene.win! }));
+    await flush();
+    expect(text()).toContain(scene.win!);
+    expect(text()).not.toContain("Not checked yet");
+  });
+
+  it("a submission the host refused (not sent) is a no-op: no miss, no win, no offline copy", async () => {
+    const onSubmit = vi.fn(async () => answerNotSent("busy"));
+    mountFracline(onSubmit);
+    act(() => buttonByLabel("Tick 3 of 8").click());
+    act(() => buttonByText("Check").click());
+    await flush();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(text()).not.toContain("Not checked yet");
+    expect(text()).not.toContain(scene.win!);
+    expect(text()).not.toContain(scene.nudge!);
+    expect(buttonByText("Check").disabled).toBe(false);
   });
 
   it("does not re-offer the hint the learner already has after a miss", async () => {
@@ -246,7 +350,7 @@ describe("FractionLine, miss #1 reveals the hint, miss #2 solves it together", (
     act(() => buttonByText("I'm stuck").click());
     await flush();
 
-    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", { sceneId: scene.sceneId, rung: 1 });
+    expect(onLearnerEvent).toHaveBeenLastCalledWith("stage_help_request", expect.objectContaining({ sceneId: scene.sceneId, rung: 1 }));
     expect(text()).toContain(scene.another!);
   });
 });
@@ -265,6 +369,7 @@ describe("EvidenceHighlighter, the same ladder on a reading interface", () => {
         sound={stageSound()}
         onSubmit={onSubmit}
         onLearnerEvent={vi.fn()}
+        onStuck={fakeBackend(scene).onStuck}
       />,
     );
     return onSubmit;
@@ -319,7 +424,8 @@ describe("CoordinatePlane, a mis-tapped corner counts, but never completes the a
     });
 
   it("reveals the nudge on a wrong intersection, then solves the area together", async () => {
-    const onSubmit = fakeServer(scene);
+    const backend = fakeBackend(scene);
+    const onSubmit = backend.onSubmit;
     const wire = projectSceneForClient(scene);
     // The interface never learns the missing corner from the wire.
     expect(sceneKeyPaths({ scene: wire })).toEqual([]);
@@ -332,14 +438,18 @@ describe("CoordinatePlane, a mis-tapped corner counts, but never completes the a
         sound={stageSound()}
         onSubmit={onSubmit}
         onLearnerEvent={vi.fn()}
+        onStuck={backend.onStuck}
       />,
     );
 
-    // Half an answer: the miss counts and the hint arrives, but nothing is
-    // submitted, completion only ever goes through a judged response. The
-    // corner feedback is derived from the three GIVEN corners (stimulus).
+    // Half an answer: the miss counts and the hint arrives — from the
+    // SERVER, which records it — but nothing is submitted, completion only
+    // ever goes through a judged response. The corner feedback is derived
+    // from the three GIVEN corners (stimulus).
     clickEl(gridPoint(3, 3));
+    await flush();
     expect(onSubmit).not.toHaveBeenCalled();
+    expect(backend.onStuck).toHaveBeenCalledTimes(1);
     expect(text()).toContain(scene.nudge!);
 
     clickEl(gridPoint(5, 4));

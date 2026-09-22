@@ -177,7 +177,8 @@ test("c02 probe: a PENDING re-invite beside a live legacy link is not recorded a
   const pending = await h.read(threadId, h.tokens.teacherB);
   assert.equal(pending.statusCode, 200);
   assert.notEqual(pending.json().access.reason, "access_absent", "a pending invite is not an absent relationship");
-  assert.equal(pending.json().access.state, "suspended");
+  assert.equal(pending.json().access.state, "pending");
+  assert.equal(pending.json().access.reason, "access_pending");
   assert.equal((await h.send(threadId, h.tokens.teacherB, "still pending")).statusCode, 403);
   assert.equal((await h.seatOf(threadId, h.teacherB)).accessEndedAt, null);
 

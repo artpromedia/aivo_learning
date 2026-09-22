@@ -67,13 +67,15 @@ test("retired helper: verifyLearnerAccess requires a policy and decides per acti
   const zero = await claimsOf(fx.principals.zeroGrant.token);
   const academic = await claimsOf(fx.principals.academicGrant.token);
   const expired = await claimsOf(fx.principals.expiredGrant.token);
-  assert.equal(await verifyLearnerAccess(db, zero, fx.learnerId, PROGRESS_READ), false, "zero-permission grant");
-  assert.equal(await verifyLearnerAccess(db, expired, fx.learnerId, PROGRESS_READ), false, "expired grant");
-  assert.equal(await verifyLearnerAccess(db, academic, fx.learnerId, PROGRESS_READ), true, "academic grant reads progress");
-  assert.equal(await verifyLearnerAccess(db, academic, fx.learnerId, CLINICAL_PROFILE_READ), false, "academic grant is not clinical");
+  // C01 fix round 2 (F3): the helper returns the STRUCTURED decision (the
+  // Boolean is gone), so every caller sends the uniform { error, code } body.
+  assert.deepEqual(await verifyLearnerAccess(db, zero, fx.learnerId, PROGRESS_READ), { allow: false, reason: "policy.denied_no_grant" }, "zero-permission grant");
+  assert.deepEqual(await verifyLearnerAccess(db, expired, fx.learnerId, PROGRESS_READ), { allow: false, reason: "policy.denied_status_expired" }, "expired grant");
+  assert.equal((await verifyLearnerAccess(db, academic, fx.learnerId, PROGRESS_READ)).allow, true, "academic grant reads progress");
+  assert.equal((await verifyLearnerAccess(db, academic, fx.learnerId, CLINICAL_PROFILE_READ)).allow, false, "academic grant is not clinical");
   // The signature itself is the guard: a 3-argument call no longer compiles
   // (see the package typecheck) and, at runtime, an undefined policy denies.
-  assert.equal(await (verifyLearnerAccess as any)(db, academic, fx.learnerId), false, "missing policy fails closed");
+  assert.deepEqual(await (verifyLearnerAccess as any)(db, academic, fx.learnerId), { allow: false, reason: "authorization_unavailable" }, "missing policy fails closed");
 });
 
 test("authorization lookup failure denies (never a 500, never an allow)", { skip: SKIP }, async () => {

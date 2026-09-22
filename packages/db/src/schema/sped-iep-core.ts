@@ -518,6 +518,15 @@ export const spedGoalObservations = pgTable(
      * conflicting payload and is refused, never silently returned.
      */
     inputFingerprint: varchar("input_fingerprint", { length: 80 }),
+    /**
+     * C06 (0292): the plan id `input_fingerprint` was computed with (the plan
+     * resolved at the first write, or when a legacy row's fingerprint was
+     * stamped on a verified replay). Written once by the ingestion core and
+     * never rewritten — `plan_id` may be re-scoped by a human assignment
+     * (assign-goal onto a goal of the learner's newer plan), so a replay is
+     * compared against THIS plan, not the mutable `plan_id`.
+     */
+    inputFingerprintPlanId: uuid("input_fingerprint_plan_id"),
     excludedReason: text("excluded_reason"),
     excludedBy: uuid("excluded_by"),
     excludedAt: timestamp("excluded_at", { withTimezone: true }),

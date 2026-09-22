@@ -30,6 +30,12 @@ export interface LessonShellStepReceipt {
   lessonSessionId: string;
   stepId: string;
   clientEventId: string;
+  /** C04: the canonical receipt id the answer response returned — the
+   *  verdict row's own id (lesson_shell_events.id). Resolved by exact id
+   *  first (still scoped to tenant, learner and the session's run), the
+   *  (stepId, clientEventId) pair remains the fallback for clients and
+   *  runtimes without it. */
+  receiptId?: string;
 }
 
 export interface ObservationReceiptRef {
@@ -323,7 +329,7 @@ function isVerdictRow(row: ShellEventRow): boolean {
 export async function resolveLessonShellVerdict(
   db: any,
   scope: { tenantId: string; learnerId: string; lessonSessionId: string },
-  ref: { stepId: string; clientEventId: string },
+  ref: { stepId: string; clientEventId: string; receiptId?: string },
 ): Promise<LessonShellVerdict | null> {
   if (!UUID_RE.test(scope.lessonSessionId)) return null;
   if (!ref.stepId || !ref.clientEventId) return null;
@@ -348,10 +354,25 @@ export async function resolveLessonShellVerdict(
     )
     .sort((a, b) => asMs(a.createdAt) - asMs(b.createdAt));
 
-  const verdictIndex = rows.findIndex(
-    (row) =>
-      row.stepId === ref.stepId && row.clientEventId === ref.clientEventId && isVerdictRow(row),
-  );
+  // C04 contract: an exact receipt id names the verdict row directly (the
+  // rows are already scoped to tenant, learner and this run; the step must
+  // still match so an id cannot be pointed at another step's verdict). The
+  // (stepId, clientEventId) pair is the fallback — and the only path for
+  // clients that predate the receipt id.
+  const byReceiptId =
+    typeof ref.receiptId === "string" && ref.receiptId
+      ? rows.findIndex(
+          (row) =>
+            String(row.id) === ref.receiptId && row.stepId === ref.stepId && isVerdictRow(row),
+        )
+      : -1;
+  const verdictIndex =
+    byReceiptId >= 0
+      ? byReceiptId
+      : rows.findIndex(
+          (row) =>
+            row.stepId === ref.stepId && row.clientEventId === ref.clientEventId && isVerdictRow(row),
+        );
   if (verdictIndex < 0) return null;
   const verdict = rows[verdictIndex];
 

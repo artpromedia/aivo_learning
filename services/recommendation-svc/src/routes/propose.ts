@@ -16,6 +16,12 @@
  *   - COOLDOWN     — at most one proposal per (learner, type) per 14 days
  *     regardless of how the last one was decided; early retries get 429
  *     with the remaining days.
+ *   - IDEMPOTENCY  — (C05) tutor-svc sends the proposing tool call's
+ *     server-issued effect identity as `x-idempotency-key`. A repeated key
+ *     returns the record already filed under it (200, `idempotentReplay`)
+ *     instead of a second proposal or a `duplicate_pending` refusal, so a
+ *     crash + retry on the caller's side lands — and counts — exactly once.
+ *     The key is persisted on the record's evidence metadata.
  */
 import type { FastifyInstance } from "fastify";
 import {
@@ -65,6 +71,14 @@ export interface ProposeRouteDeps {
   now?: () => number;
 }
 
+/** The caller's idempotency key, when it is a sane single header value. */
+function readIdempotencyKey(raw: string | string[] | undefined): string | null {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 && trimmed.length <= 256 ? trimmed : null;
+}
+
 export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDeps = {}): void {
   const store = deps.store ?? defaultStore;
   const now = deps.now ?? Date.now;
@@ -105,6 +119,20 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
     }
 
     const existing = await store.listByLearner(body.learnerId);
+    // C05: a repeated idempotency key replays the record it already filed —
+    // checked BEFORE the pending/cooldown rules, which would otherwise refuse
+    // the caller's own landed proposal as a duplicate.
+    const idempotencyKey = readIdempotencyKey(request.headers["x-idempotency-key"]);
+    if (idempotencyKey) {
+      const replay = existing.find(
+        (r) =>
+          (r.tenantId === tenantId || !r.tenantId) &&
+          r.evidence.some((e) => e.metadata?.idempotencyKey === idempotencyKey),
+      );
+      if (replay) {
+        return reply.code(200).send({ recommendation: replay, tenantId, idempotentReplay: true });
+      }
+    }
     const sameType = existing.filter((r) => r.type === body.type);
     const pending = sameType.find((r) => r.status === "PENDING");
     if (pending) {
@@ -140,9 +168,11 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
             ? body.evidenceSummary.trim().slice(0, 400)
             : `Proposed by the ${body.tutorKey} tutor during a live session.`,
         occurredAt: createdAt,
-        metadata: body.sessionId
-          ? { sessionId: body.sessionId, tutorKey: body.tutorKey }
-          : { tutorKey: body.tutorKey },
+        metadata: {
+          ...(body.sessionId ? { sessionId: body.sessionId } : {}),
+          tutorKey: body.tutorKey,
+          ...(idempotencyKey ? { idempotencyKey } : {}),
+        },
       },
     ];
     const recommendation: ProfileRecommendation = {

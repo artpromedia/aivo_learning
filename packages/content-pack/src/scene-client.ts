@@ -17,9 +17,25 @@
  *     answer.tolerance        range   — evaluation-only band around the target
  *     answer.expected         values  — the named values the interface is judged on
  *     bandActivity.missing    coordplot — the corner the learner must find
+ *     win / nudge / another   copy    — post-verdict and hint copy. Authored
+ *                                       band copy states the value the fields
+ *                                       above hide ("x = 4. You solved…",
+ *                                       "(2, 4) placed", "…so m = 2"), so it
+ *                                       travels only where the server already
+ *                                       charges for it: `win` as the verdict's
+ *                                       `feedback`, `nudge`/`another` as the
+ *                                       `hint_requested` / wrong-answer reveal
+ *                                       (`revealHint` / `revealAnotherWay`),
+ *                                       which record the hint level server-side.
  *
  *   VISIBLE TEACHING TARGET / STIMULUS (kept, deliberately)
- *     answer.options/question/reduced  choice — what the chips render
+ *     answer.options/question  choice — what the chips render
+ *     answer.reduced           choice — ONLY for a learner whose render
+ *                                       profile has `reducedChoices` on: the
+ *                                       subset is guaranteed to contain the
+ *                                       key, so for anyone else it is a hint
+ *                                       (eliminate the options outside it)
+ *                                       and is stripped
  *     answer.pattern          echo    — the beat the learner HEARS then echoes;
  *                                       the whole activity is "listen, repeat"
  *     answer.target           range   — "make a 90° angle": the instruction
@@ -34,13 +50,23 @@
  */
 import type { SceneAnswer, SceneBandActivity, SceneSpec } from "./scene-spec.js";
 
+/** Per-learner projection switches (from the session's render profile). */
+export interface SceneProjectionOptions {
+  /**
+   * The learner's render profile has the reducedChoices accommodation on:
+   * the choice `reduced` subset travels. Off (the default): it is stripped —
+   * a subset guaranteed to contain the key eliminates options for free.
+   */
+  reducedChoices?: boolean;
+}
+
 /** The scene answer as a learner client sees it: shape + stimulus, no key. */
 export type ClientSceneAnswer =
   | {
       kind: "choice";
       options: Array<number | string>;
       question?: string;
-      /** Option-index subset under the reducedChoices render flag (keeps the correct option — the server guarantees it, the client never learns which). */
+      /** Option-index subset, present ONLY under the reducedChoices render flag (keeps the correct option — the server guarantees it, the client never learns which). */
       reduced?: number[];
     }
   | { kind: "count" }
@@ -58,17 +84,28 @@ export type ClientBandActivity =
   | Exclude<SceneBandActivity, { kind: "coordplot" }>
   | { kind: "coordplot"; given: Array<[number, number]> };
 
-export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity"> & {
+/**
+ * Scene copy that never precedes the answer on the wire: `win` is delivered
+ * as the verdict's `feedback`, `nudge` / `another` through the server's
+ * support ladder (`hint_requested` → `nextStuckSupport`, or the wrong-answer
+ * `revealHint` / `revealAnotherWay`), which also records the hint level the
+ * credit rule runs on. `greet` (the opening line) and `oops` (the miss line)
+ * stay: they are authored to name no value, and the copy scanners guard that.
+ */
+export const SCENE_SERVER_HELD_COPY_FIELDS = ["win", "nudge", "another"] as const;
+export type SceneServerHeldCopyField = (typeof SCENE_SERVER_HELD_COPY_FIELDS)[number];
+
+export type ClientSceneSpec = Omit<SceneSpec, "answer" | "bandActivity" | SceneServerHeldCopyField> & {
   answer: ClientSceneAnswer;
   bandActivity?: ClientBandActivity;
 };
 
 /** The stripped scene answer (pure; the stored answer is never mutated). */
-export function projectSceneAnswerForClient(answer: SceneAnswer): ClientSceneAnswer {
+export function projectSceneAnswerForClient(answer: SceneAnswer, opts: SceneProjectionOptions = {}): ClientSceneAnswer {
   switch (answer.kind) {
     case "choice": {
-      const { correct: _correct, ...rest } = answer;
-      return rest;
+      const { correct: _correct, reduced, ...rest } = answer;
+      return opts.reducedChoices && reduced ? { ...rest, reduced: [...reduced] } : rest;
     }
     case "count":
       return { kind: "count" };
@@ -100,13 +137,14 @@ function projectBandActivityForClient(activity: SceneBandActivity): ClientBandAc
 
 /**
  * The scene a learner client receives: identical to the stored spec except
- * that the scoring rule is reduced to its shape + visible stimulus. Apply it
- * at every wire exit (the lesson projection does, for every scene-backed
- * step); grade from the stored spec.
+ * that the scoring rule is reduced to its shape + visible stimulus and the
+ * post-verdict / hint copy (`win`, `nudge`, `another`) is held back for the
+ * verdict and the server ladder. Apply it at every wire exit (the lesson
+ * projection does, for every scene-backed step); grade from the stored spec.
  */
-export function projectSceneForClient(scene: SceneSpec): ClientSceneSpec {
-  const { answer, bandActivity, ...rest } = scene;
-  const projected: ClientSceneSpec = { ...rest, answer: projectSceneAnswerForClient(answer) };
+export function projectSceneForClient(scene: SceneSpec, opts: SceneProjectionOptions = {}): ClientSceneSpec {
+  const { answer, bandActivity, win: _win, nudge: _nudge, another: _another, ...rest } = scene;
+  const projected: ClientSceneSpec = { ...rest, answer: projectSceneAnswerForClient(answer, opts) };
   if (bandActivity) projected.bandActivity = projectBandActivityForClient(bandActivity);
   return projected;
 }
@@ -144,9 +182,12 @@ const ANSWER_KINDS: ReadonlySet<string> = new Set(Object.keys(SCENE_SERVER_HELD_
 
 /**
  * Deep scan of ANY value for scene scoring keys: every path at which a
- * server-held scene field appears. Kind-aware (a `range` answer's `target`
- * is a visible teaching target, a `count` answer's is the key), so a test
- * built on it neither exempts scene subtrees nor flags the stimulus.
+ * server-held scene field appears — the kind-aware answer fields, the
+ * coordplot's missing corner, and the scene's `win` / `nudge` / `another`
+ * copy (a scene spec is recognised by `sceneId` + `primitive`). Kind-aware
+ * (a `range` answer's `target` is a visible teaching target, a `count`
+ * answer's is the key), so a test built on it neither exempts scene
+ * subtrees nor flags the stimulus.
  */
 export function sceneKeyPaths(value: unknown, path = ""): string[] {
   if (Array.isArray(value)) return value.flatMap((v, i) => sceneKeyPaths(v, `${path}[${i}]`));
@@ -161,6 +202,13 @@ export function sceneKeyPaths(value: unknown, path = ""): string[] {
   }
   if (kind === "coordplot" && /(^|\.)bandActivity$/.test(path) && "missing" in record) {
     found.push(`${path}.missing`);
+  }
+  // A scene spec (sceneId + primitive) carrying its post-verdict / hint copy
+  // before the answer: the value the answer fields hide, in prose.
+  if (typeof record.sceneId === "string" && typeof record.primitive === "string") {
+    for (const field of SCENE_SERVER_HELD_COPY_FIELDS) {
+      if (field in record) found.push(`${path}.${field}`);
+    }
   }
   for (const [k, v] of Object.entries(record)) found.push(...sceneKeyPaths(v, path ? `${path}.${k}` : k));
   return found;

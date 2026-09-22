@@ -61,6 +61,14 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
 
   const [degrees, setDegrees] = React.useState(startDeg);
   const [coach, setCoach] = React.useState(scene.greet ?? scene.prompt);
+  // D01 §1: a verdict the HOST landed for the response this interface sent
+  // and never saw verified (the reconnect resend of the same attempt key)
+  // is shown here exactly as this interface's own landing would show it.
+  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  React.useEffect(() => {
+    if (ladder.hostLanding) setCoach(ladder.hostLanding.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLandingSeq]);
   const [soft, setSoft] = React.useState(false);
   const [wiggling, setWiggling] = React.useState(false);
   const [scale, setScale] = React.useState(0.5);
@@ -130,14 +138,20 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
   const runCheck = () => {
     if (locked) return;
     const wrongMessage = scene.oops ?? t("missAngle", { degrees, target });
+    const before = coach;
     setCoach(t("checking"));
     void ladder.landed({ value: degrees }, { wrongMessage }).then((landing) => {
+      if (landing === "dropped") {
+        setCoach(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
       if (landing === "right") {
-        if (scene.win) setCoach(scene.win);
+        const win = ladder.serverFeedback();
+        if (win) setCoach(win);
         return;
       }
       if (landing === "unverified") {
-        setCoach(t("unverified"));
+        setCoach(ladder.unverifiedMessage);
         return;
       }
       missTreatment(wrongMessage);
@@ -157,7 +171,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
 
   const giveNudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   // Ray geometry — matches the design math (angleX2/angleY2, arcPath, ticks).
@@ -291,7 +305,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
               >
                 {coach}
               </div>
-              {scene.nudge && !solved && (
+              {!solved && (
                 <button
                   type="button"
                   disabled={awaitingNext}

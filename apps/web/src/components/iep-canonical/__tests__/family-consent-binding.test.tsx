@@ -21,6 +21,29 @@ const listConsents = vi.fn();
 const decideConsent = vi.fn();
 const revokeConsent = vi.fn();
 
+vi.mock("next-intl", async () => {
+  const actual = await vi.importActual<typeof import("next-intl")>("next-intl");
+  const messages = (await import("../../../../messages/en.json")).default;
+  return {
+    useTranslations: (ns?: string) =>
+      actual.createTranslator({
+        locale: "en",
+        messages: messages as never,
+        namespace: ns as never,
+        onError: (error) => {
+          throw error;
+        },
+        getMessageFallback: ({ namespace, key }) => {
+          throw new Error(`Missing i18n key: ${namespace}.${key}`);
+        },
+      }),
+  };
+});
+vi.mock("next/link", () => ({
+  default: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) =>
+    React.createElement("a", { href, className }, children),
+}));
+
 vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
   return {

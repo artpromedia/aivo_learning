@@ -133,7 +133,8 @@ test("rewards: a stranger's token is denied (403, no data disclosed)", async () 
       headers: { authorization: `Bearer ${token}` },
     });
     assert.equal(res.statusCode, 403);
-    assert.deepEqual(res.json(), { error: "Access denied" });
+    // A non-uuid learner id can hold no relationship: the uniform body names that.
+    assert.deepEqual(res.json(), { error: "Access denied", code: "no_relationship" });
   } finally {
     await app.close();
   }

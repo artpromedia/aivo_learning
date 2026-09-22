@@ -32,13 +32,15 @@
  * verdict on the version binding — `waiting` / `stale` / `null` — so no
  * client re-derives that policy.
  */
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import {
+  spedConsents,
   spedIepPlans,
   spedIepVersions,
   spedRecommendations,
   type Database,
   type SpedConsentRow,
+  type SpedIepPlanRow,
 } from "@aivo/db";
 
 /**
@@ -366,6 +368,104 @@ export async function resolveConsentBindings(db: ConsentBindingDb, rows: SpedCon
     });
   }
   return out;
+}
+
+/* ------------------------- Plan-scoped consent reads ----------------------- */
+
+/**
+ * The consent rows of ONE plan that are provably the plan's learner's OWN —
+ * for every reader that used to take `plan_id` alone as proof of ownership
+ * (the activation gate, the family overview, the exports, the caseload
+ * action list). Scoped at the query by the plan's own tenant + learner + id
+ * AND re-resolved through `resolveConsentBindings`, so a legacy row of
+ * another learner carrying this plan's id (storable only while the 0285 FK
+ * is still `NOT VALID`, pending the quarantine) is never returned: it can
+ * neither satisfy an activation rule nor travel in an export. Newest
+ * request first (`requested_at`, then `created_at`), so "latest per kind"
+ * is a deterministic fold, not heap order.
+ *
+ * `lock: "share"` — for the APPLY step (the activation transaction): the
+ * rows are read `FOR SHARE`, so a decision or revoke on any of them (which
+ * takes the row `FOR UPDATE`) serializes with the apply. Whichever commits
+ * first is what the other one sees: a revoke that landed between the gate
+ * evaluation and the apply is read here as `revoked`, never applied over.
+ */
+export async function listOwnPlanConsents(
+  db: ConsentBindingDb,
+  plan: Pick<SpedIepPlanRow, "id" | "tenantId" | "learnerId">,
+  opts: { lock?: "share" } = {},
+): Promise<SpedConsentRow[]> {
+  return (await listOwnPlanConsentsResolved(db, plan, opts)).map((entry) => entry.row);
+}
+
+/** A plan's own consent row together with the resolver's verdict on its stored binding (`reference` is never `invalid` here). */
+export interface OwnPlanConsent {
+  row: SpedConsentRow;
+  binding: ConsentBindingResolution;
+}
+
+/**
+ * `listOwnPlanConsents`, keeping each row's binding resolution — for the
+ * APPLY step, which must judge a row by the resolver's verdict on its
+ * binding and not by its `state` column alone (`effectiveConsentState`).
+ */
+export async function listOwnPlanConsentsResolved(
+  db: ConsentBindingDb,
+  plan: Pick<SpedIepPlanRow, "id" | "tenantId" | "learnerId">,
+  opts: { lock?: "share" } = {},
+): Promise<OwnPlanConsent[]> {
+  const query = db
+    .select()
+    .from(spedConsents)
+    .where(and(eq(spedConsents.tenantId, plan.tenantId), eq(spedConsents.learnerId, plan.learnerId), eq(spedConsents.planId, plan.id)))
+    .orderBy(desc(spedConsents.requestedAt), desc(spedConsents.createdAt));
+  const rows: SpedConsentRow[] = opts.lock === "share" ? await query.for("share") : await query;
+  const bindings = await resolveConsentBindings(db, rows);
+  const out: OwnPlanConsent[] = [];
+  for (const row of rows) {
+    const binding = bindings.get(row.id);
+    if (!binding || binding.reference === "invalid") continue;
+    out.push({ row, binding });
+  }
+  return out;
+}
+
+/**
+ * The state a consent row EFFECTIVELY holds for the step that applies it —
+ * the SAME verdict the decision route (`consentDecisionRefusal`) and the
+ * recommendation saga's parent-consent step give: a `granted` row whose
+ * bound version is no longer the record the family was asked about
+ * (`isBindingStale`: retired, moved past, or its pinned content drifted) is
+ * reported as `"stale"`, never as a standing grant. With
+ * `applyingVersionId`, a grant bound to a DIFFERENT version than the one
+ * being applied is `"stale"` for that apply as well — the family consented
+ * to that version's content, not to another draft's. Plan-only rows (no
+ * version bound) carry no such pin and keep their state. Every other state
+ * (`pending`, `declined`, `revoked`, `expired`, …) is returned as stored.
+ */
+export function effectiveConsentState(entry: OwnPlanConsent, opts: { applyingVersionId?: string | null } = {}): string {
+  const { row, binding } = entry;
+  if (row.state !== "granted" || binding.reference !== "valid" || !binding.version) return row.state;
+  if (isBindingStale(binding)) return "stale";
+  if (opts.applyingVersionId && binding.version.id !== opts.applyingVersionId) return "stale";
+  return row.state;
+}
+
+/**
+ * The activation gate's `consentStateByKind`: the LATEST request of each
+ * kind decides that kind's state (an older grant followed by a newer revoke
+ * or re-request is not a standing grant), and that state is the EFFECTIVE
+ * one (`effectiveConsentState`) — a grant on a stale binding reads as
+ * `"stale"`, so `evaluateConsentRules` fails with a finding naming it.
+ * `rows` must be newest-first, as `listOwnPlanConsentsResolved` returns them.
+ */
+export function effectiveConsentStateByKind(
+  rows: readonly OwnPlanConsent[],
+  opts: { applyingVersionId?: string | null } = {},
+): Record<string, string | undefined> {
+  const byKind: Record<string, string | undefined> = {};
+  for (const entry of rows) if (!(entry.row.kind in byKind)) byKind[entry.row.kind] = effectiveConsentState(entry, opts);
+  return byKind;
 }
 
 /* ---------------------------- Decision authority --------------------------- */

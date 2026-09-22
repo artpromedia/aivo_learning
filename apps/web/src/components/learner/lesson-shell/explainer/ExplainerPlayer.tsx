@@ -61,9 +61,10 @@ export interface ExplainerPlayerProps {
   onComplete: (stats: ExplainerPlayerStats) => void;
   /**
    * Leave the preview for the lesson. Immediate: the player never asks the
-   * learner to confirm, and reports the state it was actually in.
+   * learner to confirm, and reports the state it was actually in plus the
+   * real playhead (5 s bucket) so the server ledger knows how far it got.
    */
-  onSkip: (fromState: "playing" | "paused") => void;
+  onSkip: (fromState: "playing" | "paused", positionBucket: number) => void;
   onEvent: (eventType: string, payload: Record<string, unknown>) => void;
 }
 
@@ -235,8 +236,8 @@ export function ExplainerPlayer({
   const skipToLesson = React.useCallback(() => {
     speechRef.current.cancel();
     setPlaying(false);
-    onSkip(playing ? "playing" : "paused");
-  }, [onSkip, playing]);
+    onSkip(playing ? "playing" : "paused", Math.floor(playheadMs / 5000) * 5);
+  }, [onSkip, playing, playheadMs]);
 
   /**
    * Read the transcript aloud. Audio only ever starts from this tap: the

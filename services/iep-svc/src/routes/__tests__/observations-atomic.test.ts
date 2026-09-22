@@ -35,7 +35,7 @@ import {
 import { EVENTS } from "@aivo/events";
 import { buildApp } from "../../index.js";
 import { planObservationEventReconciliation } from "../../lib/observation-event-reconciliation.js";
-import { createDraftVersion, seedIdentity, type SeededIdentity } from "./helpers.js";
+import { createDraftPlanAndVersion, createDraftVersion, seedIdentity, type SeededIdentity } from "./helpers.js";
 
 type App = Awaited<ReturnType<typeof buildApp>>;
 
@@ -491,7 +491,13 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
     const key = `c06-historical-${crypto.randomUUID()}`;
 
     // A pre-C06 row: goal-linked, no recorded_event_id, no fingerprint, and
-    // no outbox row anywhere for it.
+    // no outbox row anywhere for it. Its measurement is deliberately NON-
+    // dyadic (62.1 / 33.3 / 53.1 / 0.3): `real` columns come back from
+    // Postgres as the shortest round-trip decimal, so a comparison that
+    // rounds only the request side to float32 would refuse the identical
+    // retry (verify-round-1 finding V2).
+    const frac = { value: { raw: 62.1, numerator: 33.3, denominator: 53.1 }, normalizedValue: 0.3 };
+    const legacyBody = (extra: Record<string, unknown> = {}) => observationBody(scope, key, { ...frac, ...extra });
     const [legacy] = await db
       .insert(spedGoalObservations)
       .values({
@@ -509,7 +515,10 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
         observerRole: "special_education_teacher",
         setting: "resource room",
         channel: "independent",
-        valueRaw: 62,
+        valueRaw: frac.value.raw,
+        valueNumerator: frac.value.numerator,
+        valueDenominator: frac.value.denominator,
+        normalizedValue: frac.normalizedValue,
         quality: "high",
         observedAt: new Date("2026-09-10T14:00:00.000Z"),
         sourceEventId: key,
@@ -522,15 +531,19 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
     expect(await recordedEvents(db, key)).toHaveLength(0);
 
     // A pre-0283 row has no fingerprint, but its stored columns are the
-    // payload of record: a DIFFERENT measurement / time / channel / goal
-    // under its key is a conflict (409), gets no repaired event, and leaves
-    // the stored value alone.
+    // payload of record: a DIFFERENT measurement (integer or fractional) /
+    // normalized value / time / channel / goal / artifact under its key is
+    // a conflict (409), gets no repaired event, and leaves the stored value
+    // alone.
     for (const conflicting of [
-      observationBody(scope, key, { value: { raw: 70 } }),
-      observationBody(scope, key, { observedAt: "2026-09-11T14:00:00.000Z" }),
-      observationBody(scope, key, { channel: "supported", supportDetail: "verbal prompts" }),
-      observationBody(scope, key, { goalId: scope.goalM1.goalId }),
-      observationBody(scope, key, { evidenceArtifact: { evidenceId: crypto.randomUUID(), kind: "work_sample" } }),
+      legacyBody({ value: { raw: 70 } }),
+      legacyBody({ value: { ...frac.value, raw: 62.2 } }),
+      legacyBody({ value: { ...frac.value, denominator: 53.2 } }),
+      legacyBody({ normalizedValue: 0.31 }),
+      legacyBody({ observedAt: "2026-09-11T14:00:00.000Z" }),
+      legacyBody({ channel: "supported", supportDetail: "verbal prompts" }),
+      legacyBody({ goalId: scope.goalM1.goalId }),
+      legacyBody({ evidenceArtifact: { evidenceId: crypto.randomUUID(), kind: "work_sample" } }),
     ]) {
       const res = await postObservation(app, scope.identity.caseManager.token, conflicting);
       expect(res.statusCode, res.body).toBe(409);
@@ -539,11 +552,12 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
     }
     expect(await recordedEvents(db, key)).toHaveLength(0);
     const [untouched] = await observationRows(db, scope.identity.tenantId, key);
-    expect(untouched!.valueRaw).toBe(62);
+    expect(untouched!.valueRaw).toBeCloseTo(62.1, 5);
     expect(untouched!.recordedEventId).toBeNull();
     expect(untouched!.inputFingerprint).toBeNull();
 
-    const replay = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
+    // The IDENTICAL fractional payload is a replay, not a mismatch.
+    const replay = await postObservation(app, scope.identity.caseManager.token, legacyBody());
     expect(replay.statusCode, replay.body).toBe(200);
     const body = replay.json() as { observations: { id: string; recordedEventId: string; inputFingerprint: string }[] };
     expect(body.observations[0]!.id).toBe(legacy!.id);
@@ -558,11 +572,15 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
     // Repaired from the STORED row: no value in the payload, stored value unchanged.
     expect(envelopeOf(events[0]!).payload).not.toHaveProperty("value");
     const [after] = await observationRows(db, scope.identity.tenantId, key);
-    expect(after!.valueRaw).toBe(62);
+    expect(after!.valueRaw).toBeCloseTo(62.1, 5);
+    expect(after!.valueNumerator).toBeCloseTo(33.3, 5);
+    expect(after!.valueDenominator).toBeCloseTo(53.1, 5);
+    expect(after!.normalizedValue).toBeCloseTo(0.3, 5);
 
-    // A second replay is a pure read: still one event.
-    const again = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
-    expect(again.statusCode).toBe(200);
+    // A second replay is a pure read (now compared by the stamped
+    // fingerprint): still one event.
+    const again = await postObservation(app, scope.identity.caseManager.token, legacyBody());
+    expect(again.statusCode, again.body).toBe(200);
     expect(await recordedEvents(db, key)).toHaveLength(1);
   }, 30_000);
 
@@ -817,5 +835,298 @@ describe("POST /api/iep/observations — observation + recorded event commit tog
     expect(res.json().code).toBe("no_active_plan");
     await expectNothingWritten(db, scope.identity.tenantId, key);
     expect(await db.select().from(spedTasks).where(like(spedTasks.dedupeKey, `%${key}%`))).toHaveLength(0);
+  }, 30_000);
+
+  it("an identical retry after the learner's plan was ARCHIVED is a replay of the original scoped result (200, same row + event), never a 422", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+    const token = scope.identity.caseManager.token;
+    const key = `c06-archived-plan-${crypto.randomUUID()}`;
+    const unlinkedKey = `c06-archived-plan-unlinked-${crypto.randomUUID()}`;
+    const unlinkedBody = observationBody(scope, unlinkedKey, { skillRefs: [SKILL_NONE] });
+    delete (unlinkedBody as Record<string, unknown>).goalId;
+
+    const first = await postObservation(app, token, observationBody(scope, key));
+    expect(first.statusCode, first.body).toBe(200);
+    const original = (first.json() as { observations: { id: string; recordedEventId: string }[] }).observations[0]!;
+    const firstUnlinked = await postObservation(app, token, unlinkedBody);
+    expect(firstUnlinked.statusCode, firstUnlinked.body).toBe(200);
+    const originalUnlinked = firstUnlinked.json() as { observationId: string; taskId: string };
+
+    // The plan lifecycle moves on between the request and its retry.
+    await db.update(spedIepPlans).set({ lifecycleState: "archived" }).where(eq(spedIepPlans.id, scope.identity.planId!));
+
+    // Verify-round-2 N1: this used to answer 422 "the observation was not
+    // recorded" (it was). The retry is compared against the plan the row was
+    // RECORDED under and returns the original result — nothing new written.
+    const retry = await postObservation(app, token, observationBody(scope, key));
+    expect(retry.statusCode, retry.body).toBe(200);
+    const replayed = retry.json() as { linked: boolean; observations: { id: string; recordedEventId: string }[] };
+    expect(replayed.linked).toBe(true);
+    expect(replayed.observations.map((o) => o.id)).toEqual([original.id]);
+    expect(replayed.observations[0]!.recordedEventId).toBe(original.recordedEventId);
+    await expectOneLogicalObservation(db, scope.identity.tenantId, key, [scope.goalA.goalId]);
+
+    // The unlinked shape replays the same way: original observation + task ids.
+    const unlinkedRetry = await postObservation(app, token, unlinkedBody);
+    expect(unlinkedRetry.statusCode, unlinkedRetry.body).toBe(200);
+    expect(unlinkedRetry.json()).toMatchObject({ linked: false, observationId: originalUnlinked.observationId, taskId: originalUnlinked.taskId });
+    expect(await observationRows(db, scope.identity.tenantId, unlinkedKey)).toHaveLength(1);
+    expect(await db.select().from(spedTasks).where(like(spedTasks.dedupeKey, `%${unlinkedKey}%`))).toHaveLength(1);
+
+    // A DIFFERENT payload under the recorded key is still a conflict, not a
+    // "no plan" refusal — and still writes nothing.
+    const conflict = await postObservation(app, token, observationBody(scope, key, { value: { raw: 70 } }));
+    expect(conflict.statusCode, conflict.body).toBe(409);
+    expect(conflict.json().code).toBe("source_event_payload_mismatch");
+    await expectOneLogicalObservation(db, scope.identity.tenantId, key, [scope.goalA.goalId]);
+
+    // A genuinely NEW observation for a learner without an active plan is
+    // still refused (the 422 case above is unchanged).
+    const fresh = await postObservation(app, token, observationBody(scope, `c06-archived-plan-new-${crypto.randomUUID()}`));
+    expect(fresh.statusCode, fresh.body).toBe(422);
+    expect(fresh.json().code).toBe("no_active_plan");
+  }, 30_000);
+
+  it("an identical retry after the learner's plan was REPLACED by a new active plan is a replay of the original row, never a payload mismatch", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+    const token = scope.identity.caseManager.token;
+    const key = `c06-replaced-plan-${crypto.randomUUID()}`;
+    const multiKey = `c06-replaced-plan-multi-${crypto.randomUUID()}`;
+    const multiBody = observationBody(scope, multiKey, { skillRefs: [SKILL_SHARED] });
+    delete (multiBody as Record<string, unknown>).goalId;
+
+    const first = await postObservation(app, token, observationBody(scope, key));
+    expect(first.statusCode, first.body).toBe(200);
+    const original = (first.json() as { observations: { id: string; recordedEventId: string }[] }).observations[0]!;
+    const firstMulti = await postObservation(app, token, multiBody);
+    expect(firstMulti.statusCode, firstMulti.body).toBe(200);
+    const originalMultiIds = (firstMulti.json() as { observations: { id: string }[] }).observations.map((o) => o.id).sort();
+
+    // The old plan is archived and a NEW plan becomes the learner's active one.
+    await db.update(spedIepPlans).set({ lifecycleState: "archived" }).where(eq(spedIepPlans.id, scope.identity.planId!));
+    const [newPlan] = await db
+      .insert(spedIepPlans)
+      .values({
+        tenantId: scope.identity.tenantId,
+        districtId: scope.identity.tenantId,
+        schoolId: scope.identity.schoolId,
+        learnerId: scope.identity.learnerId,
+        lifecycleState: "active",
+        createdBy: scope.identity.schoolAdmin.id,
+        source: "human_entry",
+      })
+      .returning();
+    expect(newPlan!.id).not.toBe(scope.identity.planId);
+
+    // Verify-round-2 N1: the identical body used to be refused as 409
+    // `source_event_payload_mismatch` because only the RESOLVED plan id
+    // differed. The retry is bound to the plan the family was recorded under.
+    const retry = await postObservation(app, token, observationBody(scope, key));
+    expect(retry.statusCode, retry.body).toBe(200);
+    const replayed = retry.json() as { observations: { id: string; recordedEventId: string; planId: string }[] };
+    expect(replayed.observations.map((o) => o.id)).toEqual([original.id]);
+    expect(replayed.observations[0]!.recordedEventId).toBe(original.recordedEventId);
+    expect(replayed.observations[0]!.planId).toBe(scope.identity.planId);
+    await expectOneLogicalObservation(db, scope.identity.tenantId, key, [scope.goalA.goalId]);
+
+    // Multi-goal family under the replaced plan: both original rows, no extra
+    // rows against the new plan, still one event per row.
+    const multiRetry = await postObservation(app, token, multiBody);
+    expect(multiRetry.statusCode, multiRetry.body).toBe(200);
+    expect((multiRetry.json() as { observations: { id: string }[] }).observations.map((o) => o.id).sort()).toEqual(originalMultiIds);
+    await expectOneLogicalObservation(db, scope.identity.tenantId, multiKey, [scope.goalM1.goalId, scope.goalM2.goalId]);
+
+    // A conflicting payload is still refused; an explicit plan id that is not
+    // the recorded one is a different observation (409), nothing written.
+    for (const conflicting of [observationBody(scope, key, { value: { raw: 70 } }), observationBody(scope, key, { planId: newPlan!.id })]) {
+      const res = await postObservation(app, token, conflicting);
+      expect(res.statusCode, res.body).toBe(409);
+      expect(res.json().code).toBe("source_event_payload_mismatch");
+    }
+    await expectOneLogicalObservation(db, scope.identity.tenantId, key, [scope.goalA.goalId]);
+    expect(await observationRows(db, scope.identity.tenantId, key)).toHaveLength(1);
+  }, 30_000);
+
+  it("an identical retry after a human assigned the unlinked row to a goal of the learner's NEW plan (cross-plan assignment re-scopes plan_id) is a replay of the now-linked row, never a payload mismatch", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+    const token = scope.identity.caseManager.token;
+    const key = `c06-crossplan-assign-${crypto.randomUUID()}`;
+    const body = observationBody(scope, key, { skillRefs: [SKILL_NONE] });
+    delete (body as Record<string, unknown>).goalId;
+
+    const first = await postObservation(app, token, body);
+    expect(first.statusCode, first.body).toBe(200);
+    const original = first.json() as { linked: boolean; observationId: string; taskId: string };
+    expect(original.linked).toBe(false);
+    const [recorded] = await observationRows(db, scope.identity.tenantId, key);
+    expect(recorded!.planId).toBe(scope.identity.planId);
+    // 0292: the plan the fingerprint was computed with is recorded beside it.
+    expect(recorded!.inputFingerprintPlanId).toBe(scope.identity.planId);
+
+    // P1 archived; P2 stood up through the real plan/version routes, activated, with goal B.
+    await db.update(spedIepPlans).set({ lifecycleState: "archived" }).where(eq(spedIepPlans.id, scope.identity.planId!));
+    const p2 = await createDraftPlanAndVersion(app, token, scope.identity.learnerId);
+    await db.update(spedIepPlans).set({ activeVersionId: p2.versionId, lifecycleState: "active" }).where(eq(spedIepPlans.id, p2.planId));
+    const goalB = await seedGoalWithActivePlan(db, { ...scope.identity, planId: p2.planId }, p2.versionId, SKILL_A);
+
+    // The case manager resolves the unlinked evidence onto goal B of P2: the
+    // row is re-scoped to P2 (plan_id, version_id) and its event is enqueued.
+    const assigned = await app.inject({
+      method: "PATCH",
+      url: `/api/iep/observations/${original.observationId}/assign-goal`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { goalId: goalB.goalId },
+    });
+    expect(assigned.statusCode, assigned.body).toBe(200);
+    const { rows, events } = await expectOneLogicalObservation(db, scope.identity.tenantId, key, [goalB.goalId]);
+    expect(rows[0]!.id).toBe(original.observationId);
+    expect(rows[0]!.planId).toBe(p2.planId);
+    expect(rows[0]!.versionId).toBe(p2.versionId);
+    expect(envelopeOf(events[0]!).payload).toMatchObject({ planId: p2.planId, assigned: true });
+    // The fingerprint pin does NOT move with the assignment.
+    expect(rows[0]!.inputFingerprintPlanId).toBe(scope.identity.planId);
+    expect(rows[0]!.inputFingerprint).toBe(recorded!.inputFingerprint);
+
+    // Verify-round-3 Y1: the identical body used to be refused as 409
+    // `source_event_payload_mismatch` because the retry's fingerprint was
+    // recomputed with the row's CURRENT plan_id (P2) while the stored one
+    // was computed with P1. The retry is a replay of the now-linked row.
+    const retry = await postObservation(app, token, body);
+    expect(retry.statusCode, retry.body).toBe(200);
+    const replayed = retry.json() as {
+      linked: boolean;
+      observations: { id: string; goalId: string; planId: string; recordedEventId: string }[];
+    };
+    expect(replayed.linked).toBe(true);
+    expect(replayed.observations.map((o) => o.id)).toEqual([original.observationId]);
+    expect(replayed.observations[0]!.goalId).toBe(goalB.goalId);
+    expect(replayed.observations[0]!.planId).toBe(p2.planId);
+    expect(replayed.observations[0]!.recordedEventId).toBe(rows[0]!.recordedEventId);
+    await expectOneLogicalObservation(db, scope.identity.tenantId, key, [goalB.goalId]);
+    expect(await db.select().from(spedTasks).where(like(spedTasks.dedupeKey, `%${key}%`))).toHaveLength(1);
+
+    // A different payload under the key is still refused, and an explicit
+    // planId naming P2 is a different observation (the pin is P1) — nothing
+    // written either way.
+    for (const conflicting of [{ ...body, value: { raw: 70 } }, { ...body, planId: p2.planId }]) {
+      const res = await postObservation(app, token, conflicting);
+      expect(res.statusCode, res.body).toBe(409);
+      expect(res.json().code).toBe("source_event_payload_mismatch");
+    }
+    await expectOneLogicalObservation(db, scope.identity.tenantId, key, [goalB.goalId]);
+    expect(await observationRows(db, scope.identity.tenantId, key)).toHaveLength(1);
+
+    // The same request body for a genuinely NEW key is a first write against
+    // the ACTIVE plan (P2), unaffected by the pin of another family.
+    const freshKey = `c06-crossplan-fresh-${crypto.randomUUID()}`;
+    const fresh = await postObservation(app, token, { ...body, sourceEventId: freshKey });
+    expect(fresh.statusCode, fresh.body).toBe(200);
+    const [freshRow] = await observationRows(db, scope.identity.tenantId, freshKey);
+    expect(freshRow!.planId).toBe(p2.planId);
+    expect(freshRow!.inputFingerprintPlanId).toBe(p2.planId);
+  }, 30_000);
+
+  it("CONCURRENT first writes of DIFFERENT shapes under one key (explicit goal vs multi-goal, both on the route) commit exactly one logical observation: one 200, one 409, never three rows", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+    const token = scope.identity.caseManager.token;
+
+    // Verify-round-1 finding V1: the explicit-goal write stores row key `k`,
+    // the multi-goal write stores `k:M1` and `k:M2`, so the row-key unique
+    // index never serializes them; before the advisory lock both committed
+    // (3 of 8 attempts on this route). Repeat several times in both submit
+    // orders so a scheduling fluke cannot mask a regression.
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const key = `c06-race-${attempt}-${crypto.randomUUID()}`;
+      const explicitA = observationBody(scope, key);
+      const multi = observationBody(scope, key, { skillRefs: [SKILL_SHARED] });
+      delete (multi as Record<string, unknown>).goalId;
+      const requests = attempt % 2 === 0 ? [explicitA, multi] : [multi, explicitA];
+      const [x, y] = await Promise.all(requests.map((b) => postObservation(app!, token, b)));
+      const statuses = [x.statusCode, y.statusCode].sort();
+      expect(statuses, `attempt ${attempt}: ${x.body} | ${y.body}`).toEqual([200, 409]);
+      const refused = x.statusCode === 409 ? x : y;
+      expect(refused.json().code).toBe("source_event_payload_mismatch");
+
+      // Whichever shape won, the tables hold exactly that shape: one row per
+      // goal of the winner, one event per row, never both shapes.
+      const rows = await observationRows(db, scope.identity.tenantId, key);
+      const goals = rows.map((r) => r.goalId).sort();
+      const winnerIsExplicit = goals.length === 1;
+      expect(goals).toEqual(winnerIsExplicit ? [scope.goalA.goalId] : [scope.goalM1.goalId, scope.goalM2.goalId].sort());
+      await expectOneLogicalObservation(db, scope.identity.tenantId, key, winnerIsExplicit ? [scope.goalA.goalId] : [scope.goalM1.goalId, scope.goalM2.goalId]);
+    }
+  }, 60_000);
+
+  it("a legitimate replay of a RETIRED legacy row (excluded / superseded, no event) returns the row but does not announce it — same policy as the reconciliation's needsDecision", async (ctx) => {
+    if (!db || !app) return ctx.skip(skipReason);
+    const scope = await seedScope(db, app);
+    const legacyRow = (key: string) => ({
+      tenantId: scope.identity.tenantId,
+      districtId: scope.identity.tenantId,
+      schoolId: scope.identity.schoolId,
+      learnerId: scope.identity.learnerId,
+      planId: scope.identity.planId!,
+      versionId: scope.versionId,
+      goalId: scope.goalA.goalId,
+      measurementPlanId: scope.goalA.measurementPlanId,
+      measurementPlanVersion: 1,
+      sourceKind: "probe",
+      instrument: "CBM oral reading probe",
+      observerRole: "special_education_teacher",
+      setting: "resource room",
+      channel: "independent",
+      valueRaw: 62,
+      quality: "high",
+      observedAt: new Date("2026-09-10T14:00:00.000Z"),
+      sourceEventId: key,
+      createdBy: scope.identity.caseManager.id,
+      source: "human_entry" as const,
+    });
+
+    const excludedKey = `c06-retired-excluded-${crypto.randomUUID()}`;
+    const [excluded] = await db
+      .insert(spedGoalObservations)
+      .values({
+        ...legacyRow(excludedKey),
+        excludedAt: new Date("2026-09-12T09:00:00.000Z"),
+        excludedBy: scope.identity.caseManager.id,
+        excludedReason: "Probe administered under the wrong conditions.",
+      })
+      .returning();
+    const supersededKey = `c06-retired-superseded-${crypto.randomUUID()}`;
+    const [superseded] = await db
+      .insert(spedGoalObservations)
+      .values({ ...legacyRow(supersededKey), supersededById: crypto.randomUUID() })
+      .returning();
+
+    for (const [key, row, reason] of [
+      [excludedKey, excluded!, "excluded_without_event"],
+      [supersededKey, superseded!, "superseded_without_event"],
+    ] as const) {
+      const replay = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key));
+      expect(replay.statusCode, replay.body).toBe(200);
+      const body = replay.json() as { observations: { id: string; recordedEventId: string | null; inputFingerprint: string | null }[] };
+      // The original scoped result: the retired row itself ...
+      expect(body.observations.map((o) => o.id)).toEqual([row.id]);
+      // ... verified and stamped, but NOT announced as freshly recorded.
+      expect(body.observations[0]!.inputFingerprint).toMatch(/^sha256:[0-9a-f]{64}$/);
+      expect(body.observations[0]!.recordedEventId).toBeNull();
+      expect(await recordedEvents(db, key)).toHaveLength(0);
+
+      // A conflicting payload under the retired key is still refused.
+      const conflicting = await postObservation(app, scope.identity.caseManager.token, observationBody(scope, key, { value: { raw: 70 } }));
+      expect(conflicting.statusCode, conflicting.body).toBe(409);
+      expect(await recordedEvents(db, key)).toHaveLength(0);
+
+      // The reconciliation sees the same row the same way: a human decision,
+      // never a candidate the script would announce.
+      const plan = await planObservationEventReconciliation(db, { tenantId: scope.identity.tenantId });
+      expect(plan.candidates.find((c) => c.observationId === row.id)).toBeUndefined();
+      expect(plan.needsDecision.find((c) => c.observationId === row.id)?.reason).toBe(reason);
+    }
   }, 30_000);
 });

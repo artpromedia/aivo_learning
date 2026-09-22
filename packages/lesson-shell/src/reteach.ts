@@ -54,8 +54,14 @@ export interface ReteachEntry {
   at: string;
   /** The reassessment step inserted by the branch. */
   recheckStepId: string;
-  /** Set when the re-check lands: independent pass (correct) or not. */
+  /** Set when the re-check lands: passed (correct) or not. */
   passed: boolean | null;
+  /**
+   * C03: set when the re-check's pass was GUIDED practice — the item's key
+   * was narrated by the served explainer's worked example — so adult
+   * surfaces read "passed with the worked example", never "independently".
+   */
+  practice?: "guided";
 }
 
 export interface ContinuationPlan {
@@ -113,13 +119,16 @@ export function settleRecheck(
   state: LessonShellState,
   stepId: string,
   result: AnswerResult,
+  practice?: "guided" | "independent" | null,
 ): LessonShellState {
   if (!state.reteach?.entries.some((e) => e.recheckStepId === stepId && e.passed === null)) return state;
   return {
     ...state,
     reteach: {
       entries: state.reteach.entries.map((e) =>
-        e.recheckStepId === stepId && e.passed === null ? { ...e, passed: result === "correct" } : e,
+        e.recheckStepId === stepId && e.passed === null
+          ? { ...e, passed: result === "correct", ...(practice === "guided" ? { practice: "guided" as const } : {}) }
+          : e,
       ),
     },
   };

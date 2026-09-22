@@ -272,7 +272,12 @@ describe("3. insufficient-data blocks a trend — never a bare 0", () => {
 
 describe("4. consent — equal weight, server-confirmed (no optimistic UI)", () => {
   it("Grant and Decline are both real 44px+ buttons; the pill only flips after the server confirms", async () => {
-    mockListConsents.mockImplementation(() => success([CONSENT_PENDING]));
+    // The list read answers "pending" first; the re-read the screen issues
+    // after a confirmed decision (D01 fix round 2, mirroring the web pages)
+    // answers the decided row, as the server would.
+    mockListConsents
+      .mockImplementationOnce(() => success([CONSENT_PENDING]))
+      .mockImplementation(() => success([{ ...CONSENT_PENDING, state: "granted" }]));
     let resolveDecide: (v: unknown) => void = () => {};
     mockDecideConsent.mockImplementation(() => new Promise((resolve) => { resolveDecide = resolve; }));
 
@@ -298,7 +303,9 @@ describe("4. consent — equal weight, server-confirmed (no optimistic UI)", () 
   });
 
   it("Decline records the equal-weight decline decision the same way", async () => {
-    mockListConsents.mockImplementation(() => success([CONSENT_PENDING]));
+    mockListConsents
+      .mockImplementationOnce(() => success([CONSENT_PENDING]))
+      .mockImplementation(() => success([{ ...CONSENT_PENDING, state: "declined" }]));
     mockDecideConsent.mockImplementation(() => success({ ...CONSENT_PENDING, state: "declined" }));
 
     render(<AppProvider><ParentIepReviewCanonical learnerId="l-1" overview={CANON_FAMILY_OVERVIEW} reload={jest.fn()} /></AppProvider>);

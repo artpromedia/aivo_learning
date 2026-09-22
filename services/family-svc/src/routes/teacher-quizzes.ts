@@ -12,6 +12,7 @@ import {
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership, resolveLearnerRowId } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getLearnerQuizzesSchema, getTeacherQuizImpactSchema } from "./schemas.js";
 
 const QUESTION_TYPES = new Set(["multiple_choice", "true_false", "short_answer"]);
@@ -402,7 +403,9 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
         (await verifyTeacherAccess(db, claims.tenantId, claims.sub, learnerId)) ||
         (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId));
       if (!allowed) {
-        return reply.code(403).send({ error: "Not authorized to submit for this learner" });
+        // The ONE structured denial body (C01 fix round 3, F7): no learner
+        // field, a stable code the web transport can carry.
+        return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
       }
     }
 

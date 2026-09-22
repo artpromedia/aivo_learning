@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import { evaluateSceneAnswer } from "@aivo/content-pack/scene-answer";
 import {
   SCENE_SERVER_HELD_ANSWER_FIELDS,
+  SCENE_SERVER_HELD_COPY_FIELDS,
   SCENE_VISIBLE_TARGETS,
   sceneKeyPaths,
   type ClientSceneSpec,
@@ -28,14 +29,15 @@ import {
   projectStepForClient,
   projectStepsForClient,
   revealFor,
+  stepCopyPaths,
 } from "../src/answer-key.js";
-import { scoreAnswer } from "../src/score.js";
+import { effectiveScaffolds, scoreAnswer } from "../src/score.js";
 import { getTutorShell, HOMEWORK_SHELL, TUTOR_SHELLS } from "../src/registry.js";
 import { planContinuation } from "../src/reteach.js";
 import { initShellState } from "../src/machine.js";
 import { sceneToStep } from "../src/scene-steps.js";
 import { getAllTemplates, HOMEWORK_TEMPLATE } from "../src/templates/index.js";
-import { isScoredKind, type ClientLesson, type ClientStep, type Lesson, type Step } from "../src/types.js";
+import { STEP_SERVER_HELD_COPY_FIELDS, isScoredKind, type ClientLesson, type ClientStep, type Lesson, type Step } from "../src/types.js";
 
 const ALL_SCENES: SceneSpec[] = [...SEED_SCENES, ...ALL_TUTORS_SCENES, ...BAND_SCENES];
 const TEMPLATES = [...getAllTemplates(), HOMEWORK_TEMPLATE];
@@ -43,8 +45,10 @@ const SCENE_KINDS = Object.keys(SCENE_SERVER_HELD_ANSWER_FIELDS) as Array<SceneA
 
 /**
  * Deep scan for EVERY server-held field anywhere in a wire payload: the
- * step-level keys plus, inside scene subtrees, the kind-aware scene keys.
- * No subtree is skipped.
+ * step-level keys, the step's server-served scaffold copy (feedbackRight /
+ * anotherWay / hints — C03 fix-3) plus, inside scene subtrees, the
+ * kind-aware scene keys and the scene's win/nudge/another copy. No subtree
+ * is skipped.
  */
 function keyLeaks(value: unknown, path = ""): string[] {
   const stepLevel = (v: unknown, p: string): string[] => {
@@ -63,7 +67,7 @@ function keyLeaks(value: unknown, path = ""): string[] {
     }
     return found;
   };
-  return [...stepLevel(value, path), ...sceneKeyPaths(value, path)];
+  return [...stepLevel(value, path), ...stepCopyPaths(value, path), ...sceneKeyPaths(value, path)];
 }
 
 /** The scene steps every template serves, with their stored scene. */
@@ -86,12 +90,18 @@ describe("projectLessonForClient strips every server-held key, including inside 
         expect(step.subjects?.some((c) => "correct" in c) ?? false).toBe(false);
         expect("answer" in step).toBe(false);
         expect("masteryDelta" in step).toBe(false);
+        // C03 fix-3: scaffold copy is served on the verdict / by the ladder,
+        // never before the answer; the client keeps the rung count only.
+        for (const field of STEP_SERVER_HELD_COPY_FIELDS) expect(field in step, `${template.id}/${step.id}: ${field}`).toBe(false);
+        expect(typeof step.hintCount).toBe("number");
+        expect(typeof step.hasAnotherWay).toBe("boolean");
         if (step.scene) {
           sceneSteps += 1;
           for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS[step.scene.answer.kind]) {
             expect(field in step.scene.answer, `${template.id}/${step.id}: scene.answer.${field}`).toBe(false);
           }
           expect("missing" in (step.scene.bandActivity ?? {})).toBe(false);
+          for (const field of SCENE_SERVER_HELD_COPY_FIELDS) expect(field in step.scene, `${template.id}/${step.id}: scene.${field}`).toBe(false);
         }
         checked += 1;
       }
@@ -116,7 +126,7 @@ describe("projectLessonForClient strips every server-held key, including inside 
     for (const kind of SCENE_KINDS) expect(kindsSeen.has(kind), `no scene with answer kind "${kind}"`).toBe(true);
   });
 
-  it("keeps everything a renderer needs (ids, prompts, choices text, hints, scaffolds, scene stimulus, a11y)", () => {
+  it("keeps everything a renderer needs (ids, prompts, choices text, hint COUNT, scene stimulus, a11y) — scaffold copy itself is server-served", () => {
     for (const template of TEMPLATES) {
       const wire = projectLessonForClient(template.lesson);
       expect(wire.title).toBe(template.lesson.title);
@@ -127,22 +137,34 @@ describe("projectLessonForClient strips every server-held key, including inside 
         expect(step.kind).toBe(stored.kind);
         expect(step.stage).toBe(stored.stage);
         expect(step.prompt).toBe(stored.prompt);
-        expect(step.hints).toEqual(stored.hints);
-        expect(step.anotherWay).toBe(stored.anotherWay);
-        expect(step.feedbackRight).toBe(stored.feedbackRight);
+        // C03 fix-3: the ladder UI needs the rung count and whether another
+        // way exists; the lines themselves arrive from the server (charged).
+        // The count is what the SERVER will serve: the step's own rungs, else
+        // its scene's nudge / another (hand-authored scene steps carry `hints: []`).
+        const served = effectiveScaffolds(stored);
+        expect(step.hintCount).toBe(served.hints.length);
+        expect(step.hasAnotherWay).toBe(Boolean(served.anotherWay));
+        expect("hints" in step).toBe(false);
+        expect("anotherWay" in step).toBe(false);
+        expect("feedbackRight" in step).toBe(false);
         expect(step.micSeed).toBe(stored.micSeed);
         expect(step.isCheck).toBe(stored.isCheck);
         expect(step.noHintPenalty).toBe(stored.noHintPenalty);
         expect(step.items).toEqual(stored.items);
-        expect(step.reduced).toEqual(stored.reduced);
+        // `reduced` is an accommodation payload: absent unless the session's
+        // render profile has reducedChoices on (an index subset that is
+        // guaranteed to contain the key is an elimination hint otherwise).
+        expect(step.reduced, `${step.id}: reduced off the wire without the flag`).toBeUndefined();
+        expect(projectStepForClient(stored, { reducedChoices: true }).reduced).toEqual(stored.reduced);
         expect(step.visual).toEqual(stored.visual);
         expect(step.moves).toBe(stored.moves);
         expect((step.choices ?? []).map((c) => c.t)).toEqual((stored.choices ?? []).map((c) => c.t));
         expect((step.choices ?? []).map((c) => c.e)).toEqual((stored.choices ?? []).map((c) => c.e));
         if (stored.scene) {
           const scene = step.scene!;
-          // Everything but the scoring rule is byte-identical …
-          const { answer: sa, bandActivity: sb, ...storedRest } = stored.scene;
+          // Everything but the scoring rule and the server-served copy
+          // (win / nudge / another — C03 fix-3) is byte-identical …
+          const { answer: sa, bandActivity: sb, win: _w, nudge: _n, another: _a, ...storedRest } = stored.scene;
           const { answer: wa, bandActivity: wb, ...wireRest } = scene;
           expect(wireRest).toEqual(storedRest);
           // … the rule keeps its kind and its visible teaching target …
@@ -154,7 +176,9 @@ describe("projectLessonForClient strips every server-held key, including inside 
           }
           if (sa.kind === "choice" && wa.kind === "choice") {
             expect(wa.question).toBe(sa.question);
-            expect(wa.reduced).toEqual(sa.reduced);
+            expect(wa.reduced, `${step.id}: scene reduced off the wire without the flag`).toBeUndefined();
+            const accommodated = projectStepForClient(stored, { reducedChoices: true }).scene!.answer;
+            expect(accommodated.kind === "choice" ? accommodated.reduced : null).toEqual(sa.reduced);
           }
           // … and the band payload keeps its stimulus (points, claim, sentences, given corners).
           if (sb && sb.kind !== "coordplot") expect(wb).toEqual(sb);
@@ -257,7 +281,44 @@ describe("projectLessonForClient strips every server-held key, including inside 
     expect(wire(range).answer).toEqual({ kind: "range", target: (range.answer as { target: number }).target });
     expect(wire(count).answer).toEqual({ kind: "count" });
     expect(wire(values).answer).toEqual({ kind: "values" });
-    expect(Object.keys(wire(choice).answer).sort()).toEqual(["kind", "options", "question", "reduced"].filter((k) => k !== "question" || (choice.answer as { question?: string }).question !== undefined).sort());
+    expect(Object.keys(wire(choice).answer).sort()).toEqual(["kind", "options", "question"].filter((k) => k !== "question" || (choice.answer as { question?: string }).question !== undefined).sort());
+    // Under the reducedChoices accommodation the subset travels, and only then.
+    const accommodated = projectStepForClient(sceneToStep(choice), { reducedChoices: true }).scene!.answer;
+    expect(accommodated.kind === "choice" ? accommodated.reduced : null).toEqual((choice.answer as { reduced: number[] }).reduced);
+  });
+
+  it("reduced-choice subsets travel ONLY under the reducedChoices render flag — ordinary steps and scenes alike", () => {
+    // 177 authored subsets exist; each is guaranteed to contain the key, so
+    // for a learner WITHOUT the accommodation it would eliminate options.
+    let ordinary = 0;
+    let scenes = 0;
+    for (const template of TEMPLATES) {
+      const off = projectLessonForClient(template.lesson);
+      const on = projectLessonForClient(template.lesson, { reducedChoices: true });
+      template.lesson.steps.forEach((stored, i) => {
+        if (stored.reduced) {
+          ordinary += 1;
+          expect(off.steps[i].reduced, `${template.id}/${stored.id}`).toBeUndefined();
+          expect(on.steps[i].reduced, `${template.id}/${stored.id}`).toEqual(stored.reduced);
+        }
+        if (stored.scene?.answer.kind === "choice" && stored.scene.answer.reduced) {
+          scenes += 1;
+          const offAnswer = off.steps[i].scene!.answer;
+          const onAnswer = on.steps[i].scene!.answer;
+          expect("reduced" in offAnswer, `${template.id}/${stored.id}: scene`).toBe(false);
+          expect(onAnswer.kind === "choice" ? onAnswer.reduced : null).toEqual(stored.scene.answer.reduced);
+        }
+      });
+    }
+    for (const scene of ALL_SCENES) {
+      if (scene.answer.kind !== "choice" || !scene.answer.reduced) continue;
+      scenes += 1;
+      expect("reduced" in projectStepForClient(sceneToStep(scene)).scene!.answer, scene.sceneId).toBe(false);
+    }
+    expect(ordinary).toBeGreaterThan(20);
+    expect(scenes).toBeGreaterThan(0);
+    // The stored steps still carry theirs (the server renders the accommodation from them).
+    expect(TEMPLATES.some((t) => t.lesson.steps.some((s) => s.reduced))).toBe(true);
   });
 
   it("reteach replacementSteps for a scene-backed check are projected like the lesson (the re-check keeps no key)", () => {
@@ -289,7 +350,12 @@ describe("projectLessonForClient strips every server-held key, including inside 
     expect(recheck.scene?.answer).toEqual(scene.answer); // the stored branch keeps the key…
     const wire = projectStepsForClient(plan!.steps);
     expect(keyLeaks(wire)).toEqual([]); // …the wire branch does not
-    expect(wire.find((s) => s.id === "chk~recheck")!.scene!.answer).toEqual({ kind: "choice", options: (scene.answer as { options: unknown[] }).options, ...((scene.answer as { question?: string }).question ? { question: (scene.answer as { question?: string }).question } : {}), ...((scene.answer as { reduced?: number[] }).reduced ? { reduced: (scene.answer as { reduced?: number[] }).reduced } : {}) });
+    expect(wire.find((s) => s.id === "chk~recheck")!.scene!.answer).toEqual({ kind: "choice", options: (scene.answer as { options: unknown[] }).options, ...((scene.answer as { question?: string }).question ? { question: (scene.answer as { question?: string }).question } : {}) });
+    // …and under the reducedChoices accommodation the re-check keeps its subset (no key either way).
+    const accommodated = projectStepsForClient(plan!.steps, { reducedChoices: true });
+    expect(keyLeaks(accommodated)).toEqual([]);
+    const recheckAnswer = accommodated.find((s) => s.id === "chk~recheck")!.scene!.answer;
+    expect(recheckAnswer.kind === "choice" ? recheckAnswer.reduced : null).toEqual((scene.answer as { reduced?: number[] }).reduced);
   });
 });
 

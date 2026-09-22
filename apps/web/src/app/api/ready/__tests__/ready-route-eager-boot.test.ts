@@ -20,7 +20,7 @@ vi.mock("@/server/events/eager-boot", () => ({ awaitEagerTransportBoot: hoisted.
 type ReadyBody = {
   ok: boolean;
   eventTransport: string;
-  eventTransportStatus: { attempted: boolean; required: string; active: string | null; state: string; meetsContract: boolean; lastError: string | null };
+  eventTransportStatus: { attempted: boolean; required: string; active: string | null; state: string; meetsContract: boolean; errorCode: string | null; lastError?: unknown };
   problems: string[];
   warnings: string[];
 };
@@ -68,10 +68,11 @@ describe("GET /api/ready — fresh pod, declared JetStream", () => {
     expect(body.ok).toBe(false);
     expect(body.eventTransport).toBe("durable_degraded");
     expect(body.eventTransportStatus).toMatchObject({ attempted: false, required: "jetstream", active: null, meetsContract: false });
-    expect(body.eventTransportStatus.lastError).toMatch(/not initialised/);
+    expect(body.eventTransportStatus.errorCode).toBe("not_initialised");
+    expect(body.eventTransportStatus.lastError).toBeUndefined(); // free text never reaches the unauthenticated response
     expect(body.problems).toHaveLength(1);
     expect(body.problems[0]).toMatch(/^event_transport_required_mode_not_active: NATS_JETSTREAM=on/);
-    expect(body.problems[0]).toMatch(/not initialised/);
+    expect(body.problems[0]).toMatch(/reason=not_initialised/);
 
     // The boot (started by instrumentation or the previous probe) finishes: connected, bound.
     _setTransportStatusForTests({ required: "jetstream", active: "jetstream", state: "durable_active", connected: true, boundSubjects: 5, expectedSubjects: 5 });

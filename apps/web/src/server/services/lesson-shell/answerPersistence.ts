@@ -83,6 +83,24 @@ export function verdictEventTypeFor(result: AnswerResult): string {
         : "response_submitted";
 }
 
+/**
+ * The event types a `<attemptKey>:verdict` row can carry (one per scoring
+ * result; `response_submitted` is the "accepted" verdict of an unscored
+ * step). Any other row under a verdict slot — or any row other than a
+ * `response_submitted` attempt under the attempt key itself — is NOT a
+ * committed attempt: the replay lookup refuses it as a client defect (409
+ * attempt_key_collision), never a retryable 500 no retry of the same key
+ * can satisfy (C04 fix 2; mirrors learning-svc).
+ */
+export const VERDICT_EVENT_TYPES: ReadonlySet<string> = new Set(["answer_correct", "answer_incorrect", "scaffold_applied", "response_submitted"]);
+export const ATTEMPT_EVENT_TYPE = "response_submitted";
+/** The only event the runtime writes under `<attemptKey>:adjust` (a planned continuation). */
+export const ADJUST_EVENT_TYPE = "difficulty_adjusted";
+
+export function isVerdictEventType(eventType: string): boolean {
+  return VERDICT_EVENT_TYPES.has(eventType);
+}
+
 export function resultForVerdictRow(row: { eventType: string; payload: unknown }): AnswerResult {
   const snap = (row.payload ?? {}) as { result?: unknown };
   if (snap.result === "correct" || snap.result === "incorrect" || snap.result === "support" || snap.result === "accepted") {
@@ -124,10 +142,29 @@ export interface RecordedShellEvent extends ShellEventRow {
 }
 
 /**
+ * The (session, client_event_id) slot a required row needs already holds a
+ * DIFFERENT event (another type or step): the attempt-key namespace was
+ * pre-empted. The transaction aborts and the route answers 409
+ * `attempt_key_collision` — never a retryable 500, because no retry of the
+ * same key can ever land. Defence in depth behind the wire schema's
+ * namespace rule (`isValidAttemptKey`).
+ */
+export class ShellEventCollision extends Error {
+  constructor(
+    readonly requested: { eventType: string; stepId: string | null; clientEventId: string },
+    readonly existing: ShellEventRow,
+  ) {
+    super(`lesson_shell_event_collision:${requested.clientEventId}:${requested.eventType}!=${existing.eventType}`);
+    this.name = "ShellEventCollision";
+  }
+}
+
+/**
  * Insert one REQUIRED event row in the caller's transaction. A conflict on
- * (session, client_event_id) is the same attempt landing twice, so the
- * existing row is returned; any other failure propagates and rolls the
- * attempt back. Never catches.
+ * (session, client_event_id) is the same attempt landing twice ONLY when the
+ * existing row is the same event (type + step) — then it is returned; a
+ * different event under that key is a namespace collision (thrown). Any
+ * other failure propagates and rolls the attempt back. Never catches.
  */
 export async function recordShellEventStrict(tx: DbLike, args: ShellEventInsert): Promise<RecordedShellEvent> {
   const [inserted] = await tx
@@ -153,6 +190,9 @@ export async function recordShellEventStrict(tx: DbLike, args: ShellEventInsert)
   if (inserted) return { ...inserted, created: true };
   const existing = await findShellEvent(tx, args.sessionId, args.clientEventId);
   if (!existing) throw new Error(`lesson_shell_event_not_recorded:${args.eventType}:${args.clientEventId}`);
+  if (existing.eventType !== args.eventType || (existing.stepId ?? null) !== (args.stepId ?? null)) {
+    throw new ShellEventCollision({ eventType: args.eventType, stepId: args.stepId, clientEventId: args.clientEventId }, existing);
+  }
   return { ...existing, created: false };
 }
 
@@ -185,6 +225,7 @@ export type VerdictSnapshot = Pick<
   | "advance"
   | "nextStepIndex"
   | "completed"
+  | "practice"
 >;
 
 export interface AnswerCommit {
@@ -251,8 +292,29 @@ export async function replayCommittedAttempt(
 
   let attemptRow = await findShellEvent(tx, scope.sessionId, attemptKey);
   let verdictRow = await findShellEvent(tx, scope.sessionId, verdictClientEventId(attemptKey));
+  // C04 fix 2: a row under the attempt key that is not an attempt, or under
+  // the verdict slot that is not a verdict, is a namespace collision — never
+  // something to replay or "repair" from. Refused as a client defect.
+  if (attemptRow && attemptRow.eventType !== ATTEMPT_EVENT_TYPE) {
+    throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, attemptRow);
+  }
+  // C04 fix 4: an attempt row is a COMMITTED attempt only when this runtime
+  // wrote it — every row the answer transaction records carries the
+  // server's inputDigest — or when the state names the key as applied (a
+  // pre-C04 best-effort row). Any other `response_submitted` row under the
+  // key (a client-posted event that reached the log, a direct write) is a
+  // namespace collision: never replayed, never "repaired" into a verdict.
+  const serverWrittenAttempt = attemptRow ? typeof (attemptRow.payload as { inputDigest?: unknown } | null)?.inputDigest === "string" : false;
+  if (attemptRow && !serverWrittenAttempt && !appliedHere) {
+    throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, attemptRow);
+  }
+  if (verdictRow && !isVerdictEventType(verdictRow.eventType)) {
+    throw new ShellEventCollision({ eventType: "verdict", stepId: step.id, clientEventId: verdictClientEventId(attemptKey) }, verdictRow);
+  }
   if (!attemptRow || !verdictRow) {
-    const attemptResult = (attemptRow?.payload as { result?: unknown } | null)?.result;
+    // The repaired verdict comes from the server-owned stored outcome; an
+    // attempt row's own `result` is trusted only when the server wrote it.
+    const attemptResult = serverWrittenAttempt ? (attemptRow?.payload as { result?: unknown } | null)?.result : undefined;
     const known: AnswerResult | null =
       storedOutcome?.result ??
       (attemptResult === "correct" || attemptResult === "incorrect" || attemptResult === "support" || attemptResult === "accepted"
@@ -284,6 +346,8 @@ export async function replayCommittedAttempt(
         advance: result !== "incorrect",
         nextStepIndex: state.completedAt ? null : state.stepIndex,
         completed: Boolean(state.completedAt),
+        // D01 §1 / C03: the durable outcome's own classification, never re-derived.
+        practice: storedOutcome?.practice ?? null,
       };
       verdictRow = await recordShellEventStrict(tx, {
         ...scope,
@@ -299,8 +363,23 @@ export async function replayCommittedAttempt(
   const result = resultForVerdictRow(verdictRow);
   const stepIndex = lesson.steps.findIndex((st) => st.id === step.id);
   const adjustRow = await findShellEvent(tx, scope.sessionId, `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.adjust}`);
+  // C04 fix 3: only the continuation row THIS attempt's commit wrote may
+  // feed the replay — a foreign row under the `:adjust` slot is a namespace
+  // collision (409 attempt_key_collision), exactly like the verdict slot;
+  // never a continuation the original verdict did not carry.
+  if (adjustRow && adjustRow.eventType !== ADJUST_EVENT_TYPE) {
+    throw new ShellEventCollision(
+      { eventType: ADJUST_EVENT_TYPE, stepId: step.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.adjust}` },
+      adjustRow,
+    );
+  }
+  // Projected exactly like the original response (and learning-svc's
+  // replay): with the learner's render profile, so a reducedChoices
+  // continuation replays with the same `reduced` subsets it was served with.
   const replacementSteps =
-    adjustRow && stepIndex >= 0 && result !== "incorrect" ? projectStepsForClient(lesson.steps.slice(stepIndex + 1)) : null;
+    adjustRow && stepIndex >= 0 && result !== "incorrect"
+      ? projectStepsForClient(lesson.steps.slice(stepIndex + 1), current.renderProfile)
+      : null;
   return {
     fresh: false,
     state: null,
@@ -321,6 +400,9 @@ export async function replayCommittedAttempt(
       usage: null,
       receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
       replayed: true,
+      // D01 §1 / C03: the classification snapshotted with the verdict; for a
+      // pre-D01 row the durable outcome still carries it. Never re-derived.
+      practice: snap?.practice ?? storedOutcome?.practice ?? null,
     },
   };
 }

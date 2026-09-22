@@ -1,7 +1,7 @@
 import { getActor, ok, fail, guard } from "@/server/core/http";
 import { checkRateLimitPolicy, DEFAULT_LIMIT, DEFAULT_TENANT_LIMIT, DEFAULT_WINDOW_MS } from "@/server/core/ratelimit";
 import { getDb } from "@/server/db/client";
-import { acknowledgeSafetyNotificationsForRecipient } from "@/server/services/safety/delivery";
+import { acknowledgeSafetyNoticeForRecipient } from "@/server/services/safety/delivery";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,6 +18,12 @@ const BUCKET = "safety:notice:ack";
  * acknowledged. Anyone else — a non-recipient in the same tenant, a caller
  * from another tenant, a made-up id — gets the same 404 and no hint whether
  * the review exists. Idempotent: a repeat answers the same acknowledgedAt.
+ *
+ * Truthful (C09 fix round 2): `acknowledged: true` is answered ONLY with the
+ * safety_notifications.acknowledged_at the rows now carry. An authorized
+ * recipient whose rows cannot be acknowledged — a `suppressed` intent that
+ * was never sent to them (services/safety/status.ts) — changed nothing and
+ * gets 409 NOT_ACKNOWLEDGEABLE, never a success with a null timestamp.
  */
 export async function POST(_req: Request, { params }: { params: Promise<{ reviewId: string }> }) {
   return guard(async () => {
@@ -34,17 +40,15 @@ export async function POST(_req: Request, { params }: { params: Promise<{ review
     }
     const { reviewId } = await params;
     const db = await getDb();
-    const rows = await acknowledgeSafetyNotificationsForRecipient(db, {
+    const { rows, acknowledgedAt } = await acknowledgeSafetyNoticeForRecipient(db, {
       tenantId: actor.tenantId,
       reviewId,
       recipientId: actor.id,
     });
     if (rows.length === 0) return fail("NOT_FOUND", "Nothing here for your account", 404);
-    // safety_notifications.acknowledged_at — the latest across the caller's rows.
-    const acknowledgedAt = rows
-      .map((r) => r.acknowledgedAt)
-      .filter((d): d is Date => d instanceof Date)
-      .sort((a, b) => b.getTime() - a.getTime())[0];
-    return ok({ reviewId, acknowledged: true, acknowledgedAt: acknowledgedAt ? acknowledgedAt.toISOString() : null });
+    // safety_notifications.acknowledged_at — the latest across the caller's
+    // rows (this call's or an earlier one's). None = nothing was acknowledged.
+    if (!acknowledgedAt) return fail("NOT_ACKNOWLEDGEABLE", "There is nothing to acknowledge for your account on this notice", 409);
+    return ok({ reviewId, acknowledged: true, acknowledgedAt: acknowledgedAt.toISOString() });
   });
 }
