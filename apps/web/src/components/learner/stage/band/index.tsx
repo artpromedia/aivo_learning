@@ -22,7 +22,7 @@ import { CoordinatePlane } from "./CoordinatePlane";
 import { EvidenceHighlighter } from "./EvidenceHighlighter";
 import { FractionLine } from "./FractionLine";
 import { FunctionGrapher } from "./FunctionGrapher";
-import { useSupportLadder, type BandSubmitResult } from "./useSupportLadder";
+import { useSupportLadder, type BandSubmitResult, type StuckSupport } from "./useSupportLadder";
 
 export interface BandActivityProps {
   /** The wire scene (no expected values / tolerance / missing corner). */
@@ -41,10 +41,12 @@ export interface BandActivityProps {
   ) => Promise<BandSubmitResult | void> | BandSubmitResult | void;
   /** LearnerEvent stream sink (Session 4) — stage_help_request lives here. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /** "I'm stuck": the SERVER's next support rung for this step (records the hint level, returns the stored nudge / another way). */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
 }
 
-export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent }: BandActivityProps) {
-  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, sound });
+export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck }: BandActivityProps) {
+  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound });
   const props = { scene, tutor, awaitingNext, sound, ladder };
 
   const activity = (() => {
@@ -76,5 +78,5 @@ export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLe
   );
 }
 
-export type { BandFeedback, BandHelpCard, BandHelpRung, BandLanding, BandSubmitResult, SupportLadder } from "./useSupportLadder";
+export type { BandFeedback, BandHelpCard, BandHelpRung, BandLanding, BandSubmitResult, StuckSupport, SupportLadder } from "./useSupportLadder";
 export { useSupportLadder } from "./useSupportLadder";

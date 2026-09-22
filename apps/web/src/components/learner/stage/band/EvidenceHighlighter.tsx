@@ -45,8 +45,9 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
     const picked = selected;
     setStatus(t("checking"));
     void ladder.landed({ value: picked }, { wrongMessage }).then((landing) => {
+      if (landing === "dropped") return; // not sent (already pending): nothing to show
       if (landing === "right") {
-        setStatus(scene.win ?? scene.prompt);
+        setStatus(ladder.serverFeedback() ?? scene.prompt);
         return;
       }
       if (landing === "unverified") {
@@ -62,7 +63,7 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
 
   const nudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   return (

@@ -59,13 +59,28 @@ import {
 } from "@aivo/stage-engine";
 import { useReducedMotion } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import type { StageSoundControls } from "@/lib/lesson-shell/useStageSound";
 import { FOCUS_RING } from "../lesson-shell/identity";
 import { InkLayer } from "./InkLayer";
 import { StageWorlds } from "./worlds";
 
-/** What the Stage needs back from a submission: the server's verdict, or null when none landed. */
-export type SceneSubmitResult = Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null;
+/**
+ * What the Stage needs back from a submission: the server's verdict; null
+ * when the snapshot was sent and no verdict landed (awaiting verification);
+ * the not-sent sentinel when the host refused to send (a no-op: the board
+ * goes back to `working`, no offline copy).
+ */
+export type SceneSubmitResult =
+  | (Pick<AnswerResponse, "result" | "reveal" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>)
+  | AnswerNotSent
+  | null;
+
+/** One support rung the SERVER served for the current step. */
+export interface StuckSupport {
+  kind: string;
+  text: string;
+}
 
 export interface StageSceneProps {
   step: ClientStep;
@@ -92,6 +107,15 @@ export interface StageSceneProps {
   /** LearnerEvent stream (Session 4): persisted per session by the caller. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /**
+   * "I'm stuck" (C03): the SERVER's next support rung for this step
+   * (`hint_requested` → nextStuckSupport on the STORED step). It records the
+   * hint level the credit rule runs on and returns the stored scene's nudge
+   * / another way; the wire scene carries no such copy. Every help rung the
+   * Stage opens — including the auto-nudge after the first rejected drop —
+   * goes through it first.
+   */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+  /**
    * Render profile `reducedChoices` flag (design §5): choice answers render
    * only the scene's `answer.reduced` option-index subset when on.
    */
@@ -101,9 +125,14 @@ export interface StageSceneProps {
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
 const inkAssessor = new StubInkAssessor();
 
-export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak, onLearnerEvent, reducedChoices }: StageSceneProps) {
+export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak, onLearnerEvent, onStuck, reducedChoices }: StageSceneProps) {
   const t = useTranslations("learner.lesson.stage");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
+  /** Latest state for async help requests (the server round trip outlives the closure). */
+  const stateRef = React.useRef(state);
+  stateRef.current = state;
+  /** One help request on the wire at a time. */
+  const helpPendingRef = React.useRef(false);
   const [reading, setReading] = React.useState(-1);
   const [inkOn, setInkOn] = React.useState(false);
   const [particles, setParticles] = React.useState<Array<Record<string, string>>>([]);
@@ -232,7 +261,9 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     if (oopsTimerRef.current) clearTimeout(oopsTimerRef.current);
     oopsTimerRef.current = setTimeout(() => setOopsToast(null), 2600);
     if (wrongDropsRef.current === 0) {
-      setState((s) => helpRung(s, 0).state);
+      // The auto-nudge is a hint like any other: the SERVER serves and
+      // records it (the wire scene has no nudge copy to show locally).
+      void requestHelp(0);
       emitEvent("scaffold_applied", { reason: "wrong_drop_auto_hint", rung: 0 });
     }
     wrongDropsRef.current += 1;
@@ -376,8 +407,15 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       submittingRef.current = false;
     }
     if (!mountedRef.current) return;
+    if (isAnswerNotSent(verdict)) {
+      // The host refused to send (busy / already advanced): nothing was
+      // lost on the wire, so this is not the offline state — back to work.
+      setState((s) => resumeWorking(s));
+      return;
+    }
     if (!verdict) {
-      // Awaiting verification: saved here, never celebrated, never credited.
+      // Sent, no verdict landed: awaiting verification — the work stays on
+      // the board, nothing is celebrated or credited, same snapshot resent.
       setState((s) => markUnverified(s, response, t("unverified")));
       sound.cue("soft");
       return;
@@ -386,7 +424,11 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     const serverVerdict = toServerVerdict(verdict.result);
     const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
     setRevealedValue(revealed === undefined ? null : String(revealed));
-    setState((s) => applyVerdict(s, serverVerdict).state);
+    // The celebration line is the verdict's feedback (the scene's win, never
+    // on the wire); the wrong #1 nudge is the verdict's revealHint (the
+    // server recorded hint level 1 with it).
+    const copy = { feedback: verdict.feedback, revealHint: verdict.revealHint ?? null };
+    setState((s) => applyVerdict(s, serverVerdict, copy).state);
     if (serverVerdict === "incorrect") {
       sound.cue("soft");
       setTimeout(() => sound.cue("chime"), 700);
@@ -422,12 +464,34 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     void submitSnapshot(pending, state.helpUsed, state.attempts);
   };
 
-  const help = (rung: 0 | 1 | 2) => {
-    const result = helpRung(state, rung);
+  /**
+   * Open a help rung. The SERVER is asked first (`onStuck`): it records the
+   * rung where the credit rule runs and returns the stored scene's line —
+   * the nudge for rung 0, the another-way for rung 1 when authored. Without
+   * a served line (offline) the engine speaks the theme's generic nudge or
+   * the count-on strategy; the show-me walk (rung 2) is local by design.
+   */
+  const requestHelp = async (rung: 0 | 1 | 2) => {
+    if (helpPendingRef.current) return;
+    helpPendingRef.current = true;
+    let support: StuckSupport | null = null;
+    try {
+      support = (await onStuck?.()) ?? null;
+    } catch {
+      support = null;
+    } finally {
+      helpPendingRef.current = false;
+    }
+    if (!mountedRef.current) return;
+    const served =
+      rung === 0 && support?.kind === "hint"
+        ? support.text
+        : rung === 1 && support?.kind === "another_way"
+          ? support.text
+          : null;
+    const result = helpRung(stateRef.current, rung, served);
     setState(result.state);
-    sound.cue("tap");
-    touchIdle();
-    emitEvent("stage_help_request", { rung });
+    emitEvent("stage_help_request", { rung, served: support !== null });
     if (result.showMe) {
       result.showMe.moves.forEach((move, i) => {
         setTimeout(() => {
@@ -444,6 +508,12 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       const closing = result.showMe.closing;
       setTimeout(() => setState((s) => setCoach(s, closing)), 620 * result.showMe.moves.length + 750);
     }
+  };
+
+  const help = (rung: 0 | 1 | 2) => {
+    sound.cue("tap");
+    touchIdle();
+    void requestHelp(rung);
   };
 
   const checkDisabled = state.entry === "" && strokesRef.current.length === 0 && scene.answer.kind !== "placement";

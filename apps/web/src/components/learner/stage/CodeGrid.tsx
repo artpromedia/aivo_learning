@@ -20,6 +20,7 @@ import { STAGE_MOTION } from "@aivo/brand";
 import { codeGridOf, simulateCodePlan, type ClientSceneSpec, type CodeDirection, type CodeGrid as CodeGridSpec } from "@aivo/content-pack";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { FOCUS_RING, ringStyle } from "../lesson-shell/identity";
 
 export interface CodeGridProps {
@@ -36,7 +37,22 @@ export interface CodeGridProps {
   onSubmit: (
     response: { sceneResponse: Record<string, unknown> },
     opts: { hintsUsed: number },
-  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void> | void;
+  ) => Promise<CodeGridVerdict | AnswerNotSent | null | void> | void;
+  /**
+   * "I'm stuck" (C03): the SERVER's next support rung for this step — it
+   * records the hint level the credit rule runs on and returns the stored
+   * scene's nudge. The wire scene carries no nudge / another / win copy.
+   */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+}
+
+/** The verdict fields the grid renders (win = `feedback`, wrong = `revealHint`, together = `revealAnotherWay`). */
+export type CodeGridVerdict = Pick<AnswerResponse, "result" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>;
+
+/** One support rung the SERVER served. */
+export interface StuckSupport {
+  kind: string;
+  text: string;
 }
 
 type Dir = CodeDirection;
@@ -47,7 +63,7 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGridProps) {
+export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck }: CodeGridProps) {
   const t = useTranslations("learner.lesson.stage.band");
   // Board from the scene when authored (design: Pixel 4×4, start [0,3],
   // goal [2,1]); the shared default board otherwise — the very same one the
@@ -68,24 +84,33 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
     setCoachLine(t("checking"));
     void Promise.resolve(onSubmit({ sceneResponse: { plan: ran } }, { hintsUsed }))
       .then((verdict) => {
+        if (isAnswerNotSent(verdict)) {
+          // Refused by the host (busy / advanced): not offline, nothing to show.
+          setCoachLine(scene.prompt);
+          return;
+        }
         if (!verdict) {
-          // Awaiting verification: the plan stays; nothing is credited.
+          // Sent, no verdict landed: awaiting verification. The plan stays
+          // for editing or another run; nothing is credited.
           setCoachLine(t("unverified"));
           return;
         }
         if (verdict.result === "incorrect") {
-          // Bug framing: the plan needs a change — never "you failed".
-          setCoachLine(scene.oops || scene.nudge || scene.prompt);
+          // Bug framing: the plan needs a change — never "you failed". The
+          // nudge, when it arrives, is the SERVER's revealed hint.
+          setCoachLine(scene.oops || verdict.revealHint || scene.prompt);
           sound.cue("soft");
           return;
         }
         resolvedRef.current = true;
         if (verdict.result === "support") {
-          setCoachLine(scene.another ? t("solveTogether", { another: scene.another }) : t("solveTogetherPlain"));
+          const another = verdict.revealAnotherWay;
+          setCoachLine(another ? t("solveTogether", { another }) : t("solveTogetherPlain"));
           sound.cue("chime");
           return;
         }
-        setCoachLine(scene.win ?? verdict.feedback);
+        // The scene's win line is the verdict's feedback (never on the wire scene).
+        setCoachLine(verdict.feedback);
         sound.cue("win");
       })
       .catch(() => setCoachLine(t("unverified")));
@@ -129,10 +154,15 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
     });
   };
 
+  /** Ask the SERVER for the nudge: it records the rung, then returns the stored scene's line. */
   const nudge = () => {
-    if (scene.nudge) setCoachLine(scene.nudge);
-    setHintsUsed((h) => h + 1);
     sound.cue("tap");
+    setHintsUsed((h) => h + 1);
+    void Promise.resolve(onStuck?.())
+      .then((support) => {
+        if (support?.text) setCoachLine(support.text);
+      })
+      .catch(() => {});
   };
 
   return (

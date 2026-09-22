@@ -65,7 +65,8 @@ import type {
   FocusSessionsWire,
   LearnerFocusSessionWire,
 } from "./wire/focus";
-import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
+import { adaptConversations, adaptMessages, adaptNotifications, adaptThread, type ThreadsWire, type MessagesWire, type NotificationsWire, type ThreadRead } from "./wire/comms";
+export type { ThreadRead } from "./wire/comms";
 import {
   unreadableFeed as unreadableRoleTaskFeed,
   type RoleTaskFeed as RoleTaskFeedWire,
@@ -218,6 +219,11 @@ export const getLearner = async (id: ID): Promise<Result<Learner | undefined>> =
   const res = await viaService<LearnerDetailWire, Learner | undefined>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/detail`, adaptLearnerDetail, () => ok<Learner | undefined>(undefined));
   if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
+    // C01 fix round 1 (F5): an AUTHORITATIVE policy denial (the reader's grant
+    // expired / was revoked / suspended, or lacks the category) is the
+    // answer — the guardian-scoped local route would only replace its reason
+    // with a NOT_FOUND. Only setup states fall back.
+    if (isAuthoritativePolicyDenial(res)) return res;
     return call<Learner | undefined>(`/api/parent/learners/${encodeURIComponent(id)}`);
   }
   return res;
@@ -363,12 +369,16 @@ const SETUP_DEGRADE_CODES = ["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC
  * surfaced as the error it is — with `details.policy` — never flattened into
  * a "success" with an empty list. `policy.denied_no_grant` (no relationship
  * yet / grant not synced) keeps the setup-tolerant empty degrade.
+ * `authorization_unavailable` — family-svc could not DECIDE the read and
+ * failed closed — is not a setup state either: a read that could not be
+ * authorized must not render as "no data yet".
  */
 const AUTHORITATIVE_POLICY_DENIALS = [
   "policy.denied_status_expired",
   "policy.denied_status_revoked",
   "policy.denied_status_suspended",
   "policy.denied_sensitivity",
+  "authorization_unavailable",
 ];
 export function isAuthoritativePolicyDenial(res: Result<unknown>): boolean {
   if (res.status !== "error" || !res.error) return false;
@@ -403,40 +413,50 @@ export const getMasteryMap = (id: ID) =>
     "family", `/api/family/learners/${encodeURIComponent(id)}/mastery`,
     (w) => w, () => resolve<MasteryMap>(emptyMastery(id), emptyMastery(id))), () => emptyMastery(id));
 // Flipped → family-svc: real IEP goals (progress endpoint) + accommodations (profile endpoint).
+/** Family-svc IEP read outcomes that mean "no IEP available yet", not a broken read. */
+const IEP_SETUP_CODES = ["SVC_401", "SVC_403", "SVC_404"];
+/** Family-svc IEP read outcomes that are a SERVICE problem: empty IEP, flagged `degraded`. */
+const IEP_SERVICE_PROBLEM_CODES = ["SVC_502", "SVC_503", "SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE"];
 export const getIEPForLearner = async (id: ID): Promise<Result<IEP>> => {
-  try {
-    const auth = authHeaders();
-    const [pr, pf] = await Promise.all([
-      fetch(apiUrl(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/progress`), {
-        headers: { accept: "application/json", ...auth },
-      }),
-      fetch(apiUrl(`/api/bff/family/api/family/iep/${encodeURIComponent(id)}/profile`), {
-        headers: { accept: "application/json", ...auth },
-      }),
-    ]);
-    if ([401, 403, 404, 502, 503].includes(pr.status)) {
+  // Both reads go through the service transport so a family-svc policy denial
+  // keeps its stable reason on `error.details.policy` (C01 fix round 1, F3).
+  const [pr, pf] = await Promise.all([
+    viaService<IepProgressWire, IepProgressWire>(
+      "family", `/api/family/iep/${encodeURIComponent(id)}/progress`, (w) => w, () => ok<IepProgressWire>({ goals: [] })),
+    viaService<IepProfileWire, IepProfileWire | null>(
+      "family", `/api/family/iep/${encodeURIComponent(id)}/profile`, (w) => w, () => ok<IepProfileWire | null>(null)),
+  ]);
+  if (pr.status === "error" && pr.error) {
+    // An AUTHORITATIVE denial — the reader's grant expired / was revoked /
+    // suspended, or lacks the IEP category — is the answer for this reader.
+    // It is surfaced as the error it is (with `details.policy`), never
+    // flattened into a clean "no goals yet" success.
+    if (isAuthoritativePolicyDenial(pr)) return { status: "error", error: pr.error };
+    const code = pr.error.code;
+    if (IEP_SETUP_CODES.includes(code) || IEP_SERVICE_PROBLEM_CODES.includes(code)) {
       // A brand-new learner can exist in the web BFF/PGlite before family-svc has
-      // created IEP/progress/grant rows (403/404), the service can be unconfigured
-      // (503) or unreachable (502), or the forwarded token may not be accepted yet
-      // (401). None of these mean the parent's data is broken — an IEP simply
-      // isn't available yet. Keep the parent dashboard usable with the same empty
-      // learner-specific shape instead of surfacing AIVO-5XX-home. Service-side
-      // problems (502/503) additionally carry `degraded` so state-honest surfaces
-      // can say "unavailable" instead of presenting the empty IEP as a genuine
-      // no-goals-yet state (doc 13); setup states (401/403/404) stay clean.
-      const serviceProblem = pr.status === 502 || pr.status === 503;
-      return ok<IEP>({
-        learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [],
-        ...(serviceProblem ? { degraded: true as const } : {}),
-      });
+      // created IEP/progress/grant rows (policy.denied_no_grant 403 / 404), the
+      // service can be unconfigured/unreachable (502/503), or the forwarded token
+      // may not be accepted yet (401). None of these mean the parent's data is
+      // broken — an IEP simply isn't available yet. Keep the parent dashboard
+      // usable with the same empty learner-specific shape instead of surfacing
+      // AIVO-5XX-home. Service-side problems additionally carry `degraded` so
+      // state-honest surfaces can say "unavailable" instead of presenting the
+      // empty IEP as a genuine no-goals-yet state (doc 13); setup states stay clean.
+      const serviceProblem = IEP_SERVICE_PROBLEM_CODES.includes(code);
+      return {
+        status: "success",
+        data: {
+          learnerId: id, updatedAt: "", goals: [], accommodations: [], acceptedAccommodations: [],
+          ...(serviceProblem ? { degraded: true as const } : {}),
+        },
+      };
     }
-    if (!pr.ok) return { status: "error", error: { code: `SVC_${pr.status}`, message: "family IEP request failed", ref: `AIVO-SVC-${pr.status}` } };
-    const progress = (await pr.json()) as IepProgressWire;
-    const profile = pf.ok ? ((await pf.json()) as IepProfileWire) : null;
-    return { status: "success", data: buildIep(id, progress, profile) };
-  } catch {
-    return unavailable<IEP>("SERVICE_UNREACHABLE", "Family IEP service is unreachable.", "AIVO-SVC-502");
+    return { status: "error", error: { code, message: "family IEP request failed", ref: pr.error.ref } };
   }
+  if (pr.status !== "success") return { status: "error", error: { code: "SVC_PARSE", message: "family IEP request failed", ref: "AIVO-SVC-PARSE" } };
+  const profile = pf.status === "success" ? (pf.data ?? null) : null;
+  return { status: "success", data: buildIep(id, pr.data ?? { goals: [] }, profile) };
 };
 // Web BFF/PGlite: BrainProfile derived from the learner's brain_states (when an
 // AI brain exists) + their saved parent assessment — so Brain Review renders a
@@ -455,6 +475,9 @@ export const getBrainProfile = async (id: ID): Promise<Result<BrainProfile>> => 
   // the local route enforces its own tenant+guardian scope, so this stays
   // fail-closed for genuinely unauthorized callers.
   if (res.status === "error" && res.error && SETUP_DEGRADE_CODES.includes(res.error.code)) {
+    // C01: an authoritative policy denial (clinical sensitivity / ended
+    // grant) is surfaced as-is, never replaced by the local derive's answer.
+    if (isAuthoritativePolicyDenial(res)) return res;
     return call<BrainProfile>(`/api/brain/${encodeURIComponent(id)}/profile`);
   }
   return res;
@@ -1125,6 +1148,19 @@ export const listConversations = (learnerId?: ID) =>
   );
 export const listMessages = (cid: ID) =>
   viaService<MessagesWire, Message[]>("comms", `/api/comms/threads/${encodeURIComponent(cid)}/messages`, adaptMessages, () => resolve<Message[]>([], []));
+/**
+ * The same thread read, keeping the reader's `access` the service puts on it
+ * (C02; D01 §2). The messaging surfaces use this one so a seat that ended
+ * after the list read still closes the composer on open; `listMessages` stays
+ * for callers that want the rows alone. Same route, same bounded payload.
+ */
+export const listThread = (cid: ID) =>
+  viaService<MessagesWire, ThreadRead>(
+    "comms",
+    `/api/comms/threads/${encodeURIComponent(cid)}/messages`,
+    adaptThread,
+    () => resolve<ThreadRead>({ messages: [], access: null }, { messages: [], access: null }),
+  );
 /**
  * Send a message into a thread (comms-svc POST — real message persisted and
  * returned).
@@ -6125,8 +6161,8 @@ export const submitEnquiry = (input: {
   message?: string;
   idempotencyKey: string;
   hp?: string;
-}) =>
-  call<{ success: boolean; reference: string | null; duplicate: boolean }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input) });
+}, init?: { signal?: AbortSignal }) =>
+  call<{ success: boolean; reference: string | null; duplicate: boolean }>("/api/marketing/enquiry", { method: "POST", body: JSON.stringify(input), signal: init?.signal });
 
 // ---------- AIVO Pad waitlist + refundable deposits (design_handoff_aivo_pad) ----------
 // Public intake persists to the BFF's own store (no session): sign-up (409 = already on the

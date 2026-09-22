@@ -272,9 +272,26 @@ test("playing: the persistent skip lives in the player chrome, one tap, reports 
   const skip = screen.getByTestId("explainer-skip-persistent");
   expect(screen.getByText(/Skip to lesson/)).toBeTruthy();
   fireEvent.press(skip);
-  // One tap, no dialog, and the state it reports is the state it was in.
+  // One tap, no dialog, and the state it reports is the state it was in
+  // (nothing watched yet → playhead bucket 0).
   expect(h.onSkip).toHaveBeenCalledTimes(1);
-  expect(h.onSkip).toHaveBeenCalledWith("playing");
+  expect(h.onSkip).toHaveBeenCalledWith("playing", 0);
+});
+
+test("C03: an in-player skip reports the REAL playhead bucket, never a constant 0", () => {
+  jest.useFakeTimers();
+  const h = handlers();
+  const d = buildDescriptor();
+  expect(d.script!.totalDurationMs).toBeGreaterThan(20_000);
+  render(
+    <ExplainerCardNative explainer={d} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+  );
+  act(() => {
+    jest.advanceTimersByTime(12_000);
+  });
+  fireEvent.press(screen.getByTestId("explainer-skip-persistent"));
+  expect(h.onSkip).toHaveBeenCalledTimes(1);
+  expect(h.onSkip).toHaveBeenCalledWith("playing", 10);
 });
 
 test("paused: the same persistent skip reports 'paused'", () => {
@@ -293,7 +310,7 @@ test("paused: the same persistent skip reports 'paused'", () => {
   // Pause via the play/pause control, then skip.
   fireEvent.press(screen.getAllByLabelText("Pause")[0]);
   fireEvent.press(screen.getByTestId("explainer-skip-persistent"));
-  expect(h.onSkip).toHaveBeenCalledWith("paused");
+  expect(h.onSkip).toHaveBeenCalledWith("paused", 0);
 });
 
 test("playing: transcript opens as real text with the current line marked", () => {

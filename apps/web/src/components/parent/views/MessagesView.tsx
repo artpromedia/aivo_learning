@@ -1,61 +1,58 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Search, Send, Lock, Check, Star, Clock3 } from "lucide-react";
-import type { Conversation, ConversationParticipant, Message, Result } from "@/lib/contracts/types";
+import type { Conversation, Message, Result } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { formatTime } from "@/lib/time";
+import { formatDateTime, formatTime } from "@/lib/time";
+import {
+  BLOCK_COPY,
+  ROW_ACCESS_KEY,
+  blockReasonForAccess,
+  blockReasonForRefusal,
+  historyCutoff,
+  historyWithheld,
+  readPathAccess,
+  readPathDisagrees,
+  type ThreadAccessLike,
+  type ThreadBlockReason,
+} from "@/lib/messaging/threadAccess";
 import { Spinner } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
 import { ThreadBanner } from "./messages/ThreadBanner";
-import { classifySendFailure, threadSubject, type InboxScope, type ThreadSubject } from "./messages/threadScope";
+import { useParticipantsLine } from "./messages/participantsLine";
+import { useSubjectLabel } from "./messages/subjectLabel";
+import {
+  classifySendFailure,
+  refusalAccess,
+  refusalCode,
+  threadSubject,
+  type InboxScope,
+  type ThreadSubject,
+} from "./messages/threadScope";
 import { useStaleFallback } from "./messages/useStaleFallback";
 
 type Tab = "all" | "unread" | "archived";
 
-/** Localized label for what a thread is about — never a name we had to invent. */
-function useSubjectLabel(): (subject: ThreadSubject) => string {
-  const t = useTranslations("parent.messages");
-  return React.useCallback(
-    (subject: ThreadSubject) =>
-      subject.kind === "child"
-        ? t("about", { child: subject.name })
-        : subject.kind === "general"
-          ? t("scope.generalThread")
-          : t("scope.unresolvedChild"),
-    [t],
-  );
-}
+// Which reviewed copy closes the composer for each reason comms-svc can give
+// (D01 §2 / C02), and the row badge for it: `BLOCK_COPY` / `ROW_ACCESS_KEY`
+// from the shared decoder, so every inbox (this one, the role inboxes, the
+// Expo screen) tells revoked from expired with the same words.
 
-/**
- * "With: Ms. Rivera (teacher) · …" — the thread's OTHER members, from
- * `Conversation.participants` (comms-svc names them; `self` is the reader).
- * A member the service could not name is left out rather than shown as an
- * id, and a role it did not send gets no parenthetical. Null when there is
- * nobody to name, so no line is rendered at all.
- */
-function useParticipantsLine(): (participants: readonly ConversationParticipant[]) => string | null {
-  const t = useTranslations("parent.messages");
-  return React.useCallback(
-    (participants: readonly ConversationParticipant[]) => {
-      const names = participants
-        .filter((p) => !p.self && p.displayName)
-        .map((p) =>
-          p.role
-            ? t("participants.entry", { name: p.displayName, role: t(`participants.roles.${p.role}`) })
-            : (p.displayName as string),
-        );
-      return names.length > 0 ? t("participants.list", { list: names.join(" · ") }) : null;
-    },
-    [t],
-  );
-}
+// "about {child}" / "not about one child" / "about a learner not in your
+// list" — the shared `useSubjectLabel` (messages/subjectLabel.ts), the same
+// caption the role inboxes and the Expo screen render, never a name invented.
+
+// "With: Ms. Rivera (teacher) · …" — the thread's OTHER members — comes from
+// the shared `useParticipantsLine` (messages/participantsLine.ts), the same
+// line the role inboxes and the Expo screen render, so the recipient is named
+// with the same words in every state on every surface (D01 §2).
 
 export function MessagesView() {
   const t = useTranslations("parent.messages");
@@ -321,6 +318,11 @@ function ConvoRow({
   active: boolean;
   onClick: () => void;
 }) {
+  const t = useTranslations("parent.messages");
+  // C02: the reader's access to this thread as the list read reported it.
+  // A row the reader can read but not post to says so in the list, so an
+  // ended conversation is never mistaken for a live one before it is opened.
+  const rowAccess = blockReasonForAccess(convo.access);
   return (
     <button
       type="button"
@@ -345,6 +347,15 @@ function ConvoRow({
           <div className="truncate text-[11.5px] font-bold text-primary">{subjectLabel}</div>
         )}
         <div className="truncate text-[12.5px] text-muted">{convo.preview}</div>
+        {rowAccess && (
+          <div
+            data-row-access={rowAccess}
+            className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] font-bold text-muted-strong"
+          >
+            <Lock className="size-3 shrink-0" aria-hidden />
+            <span className="break-words">{t(`states.${ROW_ACCESS_KEY[rowAccess]}`)}</span>
+          </div>
+        )}
       </div>
       {convo.unread > 0 && (
         <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-pink-500 px-1.5 text-[10px] font-extrabold text-white">
@@ -356,27 +367,63 @@ function ConvoRow({
 }
 
 /**
+ * The child a held draft was composed FOR — `composedFor` (the name, for the
+ * banner) and `composedForId` (the destination intent the words were sent
+ * under), both snapshotted at send time. Set by a 409 and carried, unchanged,
+ * through every later refusal of the same words (a 403, a transport failure)
+ * so that no path back to a live composer can re-bind them to whichever child
+ * the row now names (verifier round-3 F1). It ends only when the parent
+ * clears the box, switches child/scope/thread, or the service accepts the
+ * words.
+ */
+type HeldPin = { composedFor: string; composedForId: string | null };
+
+/**
  * What the composer is currently able to say about the last send. Only
  * `pending` and the four failure arms exist — there is no "sent" phase,
  * because a sent message is a bubble the server returned, not a flag.
+ *
+ * Every arm that can be REACHED while a 409 pin is held (`failed`, `blocked`)
+ * carries that pin (`pinned`), so replacing the `mismatch` phase never drops
+ * it: Retry, and the transient reopen below, restore it.
  */
 type SendPhase =
   | { kind: "idle" }
   | { kind: "pending"; body: string }
-  | { kind: "failed"; body: string; retryable: boolean; detail: string }
+  | { kind: "failed"; body: string; retryable: boolean; detail: string; pinned: HeldPin | null }
   /**
-   * `composedFor` is snapshotted at send time — see `send()` below. The words
-   * themselves are already back in the composer by then (every failure arm
-   * shares one `setDraft(body)`), so the refusal carries only what the list
-   * re-read it triggers could otherwise rewrite.
+   * `composedFor` (the child's name, for the banner) and `composedForId` (the
+   * destination intent the words were sent under) are both snapshotted at
+   * send time — see `send()` below. The words themselves are already back in
+   * the composer by then (every failure arm shares one `setDraft(body)`), so
+   * the refusal carries only what the list re-read it triggers could
+   * otherwise rewrite. While this phase holds, a further Send is PINNED to
+   * `composedForId`: the retained draft is never re-bound to whichever child
+   * the re-read now says the thread is about (D01 §2 — a draft stays in its
+   * original authorized context). The phase ends when the parent clears the
+   * box, switches child/scope, or the service accepts the words.
    */
-  | { kind: "mismatch"; composedFor: string }
+  | { kind: "mismatch"; composedFor: string; composedForId: string | null }
   /**
-   * `reason` is the 403 body's `error` as `classifySendFailure` decoded it:
-   * `revoked` only when comms-svc said `access_revoked`; everything else it
-   * refuses a member for reads as `expired`.
+   * `reason` is the 403 body's `error` as `blockReasonForRefusal` decoded it
+   * (D01 §2 / C02): `revoked` only when comms-svc said `access_revoked`;
+   * `paused` / `pending` / `notPermitted` for the reasons it names; an
+   * expiry, an absence or a non-membership read as `expired` — never as a
+   * revocation (a 403 with no reason is not this arm at all).
+   *
+   * `access` is the `access` object comms-svc put ON THE 403 BODY
+   * (`403 { error, access }`), when it sent one: the same `visibleThrough` /
+   * `historyWithheld` the list row carries. Held here so the frozen-history
+   * cutoff is stated from the refusal itself, and not only once the list
+   * re-read the refusal triggers has succeeded — the row cannot say it while
+   * that re-read is failing (verifier F3).
+   *
+   * `pinned` is the 409 pin the refused words were under when this 403
+   * answered them (null when they were not pinned): the block does not
+   * release it, and a transient block that ends restores the `mismatch`
+   * phase from it rather than `idle`.
    */
-  | { kind: "blocked"; reason: "revoked" | "expired" };
+  | { kind: "blocked"; reason: ThreadBlockReason; access: ThreadAccessLike | null; pinned: HeldPin | null };
 
 function Thread({
   convo,
@@ -394,12 +441,17 @@ function Thread({
 }) {
   const t = useTranslations("parent.messages");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const errorText = useErrorText();
   const subjectLabel = useSubjectLabel();
   const participantsLine = useParticipantsLine();
-  const messages = useResult(() => api.listMessages(convo.id), [convo.id], { identity: convo.id });
-  const { data: history, stale: historyStale } = useStaleFallback(messages, convo.id);
-  const reloadMessages = messages.reload;
+  // The thread read carries the reader's `access` too (C02 puts it on
+  // `GET …/messages`; `listThread` keeps it) — see `readAccess` below.
+  const read = useResult(() => api.listThread(convo.id), [convo.id], { identity: convo.id });
+  const { data: heldRead, stale: historyStale } = useStaleFallback(read, convo.id);
+  const history = heldRead?.messages;
+  const readAccess = heldRead?.access ?? null;
+  const reloadMessages = read.reload;
 
   const [sent, setSent] = React.useState<Message[]>([]);
   const [draft, setDraft] = React.useState("");
@@ -408,6 +460,117 @@ function Thread({
   const composerRef = React.useRef<HTMLInputElement>(null);
   const bannerRef = React.useRef<HTMLDivElement>(null);
   const blockedBannerId = React.useId();
+
+  /**
+   * C02 — the READ path's own statement of the reader's access, weighed by
+   * the shared rule (`readPathAccess`): an END recorded on the thread ROW or
+   * on the thread READ is immutable and stands whatever the other says;
+   * otherwise the READ — the later of the two (issued after the list read on
+   * open, re-read with the list after every refusal, and re-read once more
+   * whenever a new row disagrees with it, below) — decides, so a paused row
+   * never closes the composer over a later read that says current, and a
+   * current row never keeps it open over a later read that says paused
+   * (verifier round-2 F2, round-3 F2). When the deciding statement says the
+   * seat is ended, paused or pending, the composer is closed from the moment
+   * the thread opens: the parent is told before they type, not after a
+   * refused send. Payloads without the field (an older service) claim
+   * nothing, and a send is left to answer as it always did.
+   */
+  const readPath = readPathAccess(convo.access, readAccess);
+  const accessBlock = blockReasonForAccess(readPath);
+  /**
+   * The two history facts come from the same deciding statement, else from
+   * the `access` object the refused send's own 403 body carried
+   * (`phase.access`). The cutoff is immutable server-side (C02), so the
+   * sources can only agree once both say the seat is not current; the
+   * fallback exists for the window in which neither the row nor the read
+   * says it yet because the re-reads after the refusal have not succeeded
+   * (or failed) — "history frozen at the cutoff" is then still said, from
+   * the server's own instant. A transient row's cutoff is not stated under
+   * a later read that says current: nothing after that instant is withheld.
+   */
+  const refusedAccess = phase.kind === "blocked" ? phase.access : null;
+  const withheld = historyWithheld(readPath) || historyWithheld(refusedAccess);
+  const cutoff = historyCutoff(readPath) ?? historyCutoff(refusedAccess);
+  // A refused send is the most recent thing the server said, so it wins;
+  // otherwise the thread row's own `access` closes the composer.
+  const blockedReason: ThreadBlockReason | null = phase.kind === "blocked" ? phase.reason : accessBlock;
+  const blocked = blockedReason !== null;
+  /**
+   * A list payload NEWER than the thread read (no read has arrived since it
+   * — a list-only re-read: after a 409, the list's own Refresh) that
+   * disagrees with the read on whether the reader may post (one says
+   * current, the other paused / pending; no end recorded) is answered by ONE
+   * re-read of the thread for that row payload, so the statement that
+   * decides is never older than the row it is weighed against. Once per row
+   * object: a service that keeps disagreeing with itself is not polled. A
+   * read that arrived after the row is already the newer statement and
+   * decides as it is.
+   */
+  const seenRow = React.useRef<Conversation | null>(null);
+  const readAtRow = React.useRef<typeof heldRead>(undefined);
+  const reconciledRow = React.useRef<Conversation | null>(null);
+  React.useEffect(() => {
+    if (seenRow.current !== convo) {
+      seenRow.current = convo;
+      readAtRow.current = heldRead; // the read this row payload arrived over
+    }
+    if (reconciledRow.current === convo) return;
+    if (heldRead !== readAtRow.current) return; // a read came after this row: it is the newer statement
+    if (!readPathDisagrees(convo.access, heldRead?.access)) return;
+    reconciledRow.current = convo;
+    reloadMessages();
+  }, [convo, heldRead, reloadMessages]);
+  /**
+   * The list row the last access refusal was answered against. A refusal is
+   * the server's most recent statement and wins over the row and the read;
+   * but a PAUSE or a waiting invitation is not an end, and a LATER list read
+   * that returns this thread `current` is then the newer statement — the
+   * refusal phase ends (draft intact, composer live; the 409 pin it carried,
+   * if any, restored as the `mismatch` phase, banner and all) and the
+   * transcript is re-read so its own `access` is as fresh (verifier F3). The
+   * LIST read is the statement this keys on — the one the row badge and the
+   * pane share; the thread read issued beside it is weighed by
+   * `readPathAccess` once the phase has ended, and while the two are coeval
+   * and disagree the closed reading stands (a Send would only be refused).
+   * An end (revoked, expired, not permitted) is immutable server-side and is
+   * never reopened by a row.
+   *
+   * "Later" is measured from the moment the refusal ARRIVED, not from the
+   * moment Send was clicked: `refusedRow` is set from `latestRow` — the row
+   * on screen when the 403 lands — rather than from the `send` closure's
+   * `convo`. A list read issued before the send (the re-read an accepted
+   * send or a 409 triggers) that resolves during the send's flight replaces
+   * the row with a fresh object, yet it is an OLDER statement than the
+   * refusal; keyed on the closure's row it would lift the block the instant
+   * the 403 landed, while the refusal's own re-reads were still in flight
+   * (verifier round-4 F1).
+   */
+  const latestRow = React.useRef(convo);
+  latestRow.current = convo;
+  const refusedRow = React.useRef<Conversation | null>(null);
+  React.useEffect(() => {
+    if (phase.kind !== "blocked") return;
+    if (phase.reason !== "paused" && phase.reason !== "pending") return;
+    if (convo === refusedRow.current) return; // no later read has returned the thread yet
+    if (convo.access?.state !== "current") return;
+    refusedRow.current = null;
+    setPhase(phase.pinned ? { kind: "mismatch", ...phase.pinned } : { kind: "idle" });
+    reloadMessages();
+  }, [convo, phase, reloadMessages]);
+  /**
+   * The 409 pin the words in the composer are under, whichever phase is
+   * holding it: a further Send (or Retry) posts with `composedForId`. The
+   * mismatch BANNER is the `mismatch` phase's own; a newer refusal's banner
+   * replaces it while that phase holds the pin (the closed box is explained
+   * by the access banner the input points at; a failed send by its own),
+   * and it returns with the phase when the block lifts or Retry is refused
+   * with a 409 again.
+   */
+  const heldPin: HeldPin | null =
+    phase.kind === "mismatch" ? { composedFor: phase.composedFor, composedForId: phase.composedForId }
+    : phase.kind === "blocked" || phase.kind === "failed" ? phase.pinned
+    : null;
 
   // Both halves are messages the SERVER persisted — the reloaded transcript and
   // the ones it handed back on send. Dedupe by id so a refresh that has already
@@ -423,11 +586,35 @@ function Thread({
 
   // The composer is where the words are, so that is where the keyboard returns
   // when a send fails. A blocked composer cannot take focus, so the banner
-  // explaining why takes it instead.
+  // explaining why takes it instead — also when a refused-but-live draft's
+  // composer is closed by the READ path (the 409's own list re-read returns
+  // the row ended, in the same render as the refusal or a later one): a
+  // disabled input silently refuses `focus()`, so the banner the input points
+  // at takes it (verifier round-4 F2). Each refusal moves the keyboard ONCE:
+  // a composer that closes later, while the refusal is still held, is the
+  // effect below (which moves nothing unless the keyboard is in the box).
+  const focusedFor = React.useRef<SendPhase | null>(null);
   React.useEffect(() => {
-    if (phase.kind === "failed" || phase.kind === "mismatch") composerRef.current?.focus();
-    else if (phase.kind === "blocked") bannerRef.current?.focus();
-  }, [phase]);
+    if (focusedFor.current === phase) return;
+    focusedFor.current = phase;
+    if (phase.kind === "blocked") bannerRef.current?.focus();
+    else if (phase.kind === "failed" || phase.kind === "mismatch") (blocked ? bannerRef : composerRef).current?.focus();
+  }, [phase, blocked]);
+
+  // The composer closing under the parent's focus from the read path while
+  // no refusal is held (they are typing; a list or thread read returns the
+  // seat ended / paused / pending) must not drop the keyboard on the floor:
+  // the input becomes `disabled` with focus in it (browsers either keep a
+  // dead active element or fall back to the body, firing no blur), so the
+  // banner takes it. A composer that never had focus — an ended thread just
+  // opened, focus in the list or the search box — moves nothing (A04).
+  const composerHasFocus = React.useRef(false);
+  React.useEffect(() => {
+    if (!blocked) return;
+    if (!composerHasFocus.current && document.activeElement !== composerRef.current) return;
+    composerHasFocus.current = false;
+    bannerRef.current?.focus();
+  }, [blocked]);
 
   // Anything but `idle` means words comms-svc has not accepted are still on
   // this screen, so the view must leave the selection alone (see `unsent`).
@@ -442,16 +629,32 @@ function Thread({
   const send = React.useCallback(
     async (text: string) => {
       const body = text.trim();
-      if (!body || phase.kind === "pending" || phase.kind === "blocked") return;
+      if (!body || phase.kind === "pending" || phase.kind === "blocked" || accessBlock !== null) return;
       /**
-       * The child this message is being composed FOR, captured BEFORE the
-       * request. The 409 arm re-reads the conversation list, and re-deriving
-       * the name after that read would let the banner name whichever child the
-       * thread turns out to be about — i.e. assert the opposite of what it
-       * exists to say. `convo.learnerId` (resolved into `subject`) is both the
-       * destination intent sent below and the name the refusal is about.
+       * The child this message is being composed FOR — id AND name — captured
+       * BEFORE the request. The 409 arm re-reads the conversation list, and
+       * re-deriving either after that read would let the banner name — or the
+       * next Send address — whichever child the thread turns out to be about,
+       * i.e. assert the opposite of what the refusal exists to say.
+       *
+       * Ordinarily the intent is the THREAD's learner (`convo.learnerId`,
+       * resolved into `subject`), which in the child-scoped list is the active
+       * child by construction. But while a refused draft is still held under
+       * a 409 pin (`heldPin` — the `mismatch` phase, or the pin a later
+       * `failed` / `blocked` phase carried through) the intent stays PINNED
+       * to the child the words were composed for, even though the row may
+       * now name another child: comms-svc refuses again (409) and the draft
+       * stays where it is until the parent moves it or clears the box. The
+       * client never re-binds retained words to a child they were not
+       * written for.
        */
-      const composedFor = subject.kind === "child" ? subject.name : tc("aLearner");
+      const pinned = heldPin;
+      const forLearnerId = pinned ? pinned.composedForId : (convo.learnerId ?? null);
+      const composedFor = pinned
+        ? pinned.composedFor
+        : subject.kind === "child"
+          ? subject.name
+          : tc("aLearner");
       // The pending bubble owns the words from here; every failure arm below
       // puts them straight back in the composer, so nothing typed is lost.
       setDraft("");
@@ -459,10 +662,9 @@ function Thread({
 
       let r: Result<Message>;
       try {
-        // The destination intent is the THREAD's learner, which in the
-        // child-scoped list is the active child by construction. comms-svc
-        // refuses with 409 learner_mismatch if the thread is not about them.
-        r = await api.sendMessage(convo.id, body, convo.learnerId ?? undefined);
+        // comms-svc refuses with 409 learner_mismatch if the thread is not
+        // about the learner named as the intent.
+        r = await api.sendMessage(convo.id, body, forLearnerId ?? undefined);
       } catch {
         r = { status: "error", error: { code: "SERVICE_UNREACHABLE", message: "" } };
       }
@@ -484,23 +686,50 @@ function Thread({
         // Nothing was appended and nothing was sent: comms-svc says this
         // thread is not about the learner the message was composed for, so
         // the list is re-read rather than trusted. The refusal carries the
-        // child's name with it, so that re-read cannot rewrite what it says.
-        setPhase({ kind: "mismatch", composedFor });
+        // child's name AND id with it, so that re-read can neither rewrite
+        // what it says nor redirect the next Send.
+        setPhase({ kind: "mismatch", composedFor, composedForId: forLearnerId });
         onListRefresh();
       } else if (failure === "revoked" || failure === "blocked") {
         // Which banner explains the disabled composer is the service's call:
-        // `access_revoked` is the relationship ended by a person; an expiry, a
-        // non-membership or a 403 with no reason all read as ended access.
-        setPhase({ kind: "blocked", reason: failure === "revoked" ? "revoked" : "expired" });
+        // `access_revoked` is the relationship ended by a person; a pause, a
+        // waiting invitation and a seat without the messaging action each
+        // have their own word; an expiry, an absence or a non-membership read
+        // as ended access, never as a revocation.
+        const reason = blockReasonForRefusal(refusalCode(r.error));
+        if (reason) {
+          // The 403 body's own `access` (with the cutoff) travels with the
+          // phase, so the frozen history is stated even if the re-reads below
+          // fail and the row keeps saying `current`. The row ON SCREEN as
+          // this refusal ARRIVES (`latestRow`, not the `convo` this closure
+          // captured at click time) is remembered, so only a list read that
+          // lands after the refusal can end a transient (paused / pending)
+          // phase. The 409 pin the words were under, if any, travels too: a
+          // block never releases it.
+          refusedRow.current = latestRow.current;
+          setPhase({ kind: "blocked", reason, access: refusalAccess(r.error), pinned });
+          // The list AND the thread are re-read together, so the row and the
+          // read carry the same fact (`access`) the refusal just proved and
+          // stay coeval (neither can then out-rank the other by age).
+          // `unsent` keeps the selection where it is.
+          reloadMessages();
+          onListRefresh();
+        } else {
+          // A 403 that names NO access reason (a role header, a gateway) is
+          // not a statement about the reader's access to this thread, so no
+          // access state — and no expiry — is claimed from it. It is a
+          // refusal repeating cannot fix: "not sent", draft kept, Refresh.
+          setPhase({ kind: "failed", body, retryable: false, detail: errorText(r.error, ""), pinned });
+        }
       } else {
-        setPhase({ kind: "failed", body, retryable: failure === "retryable", detail: errorText(r.error, "") });
+        // A transport failure or a refusal the service understood: the words
+        // stay (with their pin, so Retry re-sends them under the same child).
+        setPhase({ kind: "failed", body, retryable: failure === "retryable", detail: errorText(r.error, ""), pinned });
       }
     },
-    [convo.id, convo.learnerId, errorText, onListRefresh, phase.kind, reloadMessages, subject, tc],
+    [accessBlock, convo, errorText, heldPin, onListRefresh, phase.kind, reloadMessages, subject, tc],
   );
 
-  const blocked = phase.kind === "blocked";
-  const blockedReason = phase.kind === "blocked" ? phase.reason : null;
   // What the pane can truthfully say this thread is about. Once the newest
   // list read stops returning the thread, the child it used to name is no
   // longer confirmed by anything, so it is not re-asserted.
@@ -509,7 +738,7 @@ function Thread({
   // from `users` inside the thread's tenant (D03 §1). Rendered beside the
   // composer below, so it is in view the whole time the parent types.
   const withLine = participantsLine(convo.participants);
-  const transcriptFailed = messages.status === "error" && !historyStale;
+  const transcriptFailed = read.status === "error" && !historyStale;
 
   return (
     <>
@@ -531,9 +760,9 @@ function Thread({
 
       {/* messages */}
       <div className="flex-1 overflow-y-auto px-[18px] py-4">
-        {messages.status === "loading" && <div className="grid h-full place-items-center"><Spinner /></div>}
+        {read.status === "loading" && <div className="grid h-full place-items-center"><Spinner /></div>}
         {transcriptFailed && (
-          <ErrorState title={t("errorTitle")} onRetry={messages.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+          <ErrorState title={t("errorTitle")} onRetry={read.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {/* The history READ and what this session sent are separate truths. A
             transcript that failed to load neither erases a message comms-svc
@@ -541,14 +770,31 @@ function Thread({
             the composer stays live either way, so the pending bubble has to
             render outside the read's success branch or the parent's text
             vanishes between the click and the response. */}
-        {(messages.status === "success" ||
+        {(read.status === "success" ||
           historyStale ||
           thread.length > 0 ||
           phase.kind === "pending") && (
           <div className={cn("flex flex-col gap-3", transcriptFailed && "mt-4")}>
+            {/* C02 `historyWithheld`: the service returned NO history because
+                no trustworthy cutoff exists for this reader. That is an
+                explained state, not "no messages yet" — and not a day of
+                history to put a divider over. */}
+            {withheld && (
+              <div
+                role="status"
+                data-history="withheld"
+                className="rounded-2xl border border-dashed border-default bg-surface px-3.5 py-3 text-[13px] leading-relaxed text-muted"
+              >
+                <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-ink">
+                  <Lock className="size-3.5 shrink-0" aria-hidden />
+                  <span className="break-words">{t("states.historyWithheldTitle")}</span>
+                </div>
+                <p className="mt-0.5 break-words">{t("states.historyWithheldBody")}</p>
+              </div>
+            )}
             {/* No day divider over a transcript that did not load — there is
                 no day of history there to divide. */}
-            {!transcriptFailed && (
+            {!transcriptFailed && !withheld && (
               <div className="text-center text-[11px] font-extrabold text-muted-faint">{t("today")}</div>
             )}
             {thread.map((m) => (
@@ -579,6 +825,18 @@ function Thread({
                 </div>
               </div>
             )}
+            {/* C02 `visibleThrough`: the history above is frozen at the
+                reader's cutoff. Said in words, from the server's own instant,
+                so an ended conversation never looks merely quiet. */}
+            {cutoff && !withheld && (
+              <div
+                data-history="cutoff"
+                className="flex flex-wrap items-center justify-center gap-1.5 text-center text-[11px] font-bold text-muted"
+              >
+                <Lock className="size-3 shrink-0" aria-hidden />
+                <span className="break-words">{t("states.historyThrough", { when: formatDateTime(cutoff, locale) })}</span>
+              </div>
+            )}
             {convo.id === "tutor" && <HighlightsCard />}
             <div ref={endRef} />
           </div>
@@ -591,7 +849,7 @@ function Thread({
           title={t("states.staleTitle")}
           body={t("states.staleBody")}
           actionLabel={t("states.refresh")}
-          onAction={messages.reload}
+          onAction={read.reload}
         />
       )}
       {phase.kind === "failed" && (
@@ -607,7 +865,7 @@ function Thread({
             phase.retryable
               ? () => void send(phase.body)
               : () => {
-                  messages.reload();
+                  read.reload();
                   onListRefresh();
                 }
           }
@@ -620,18 +878,22 @@ function Thread({
           // The child the refused message was composed FOR, as captured at
           // send time — never re-read from the thread after the refresh.
           body={t("states.mismatchBody", { child: phase.composedFor })}
+          // The way out, in words: move the draft to that child's
+          // conversation, or clear the box to write to this one afresh.
+          // Send here stays pinned to the composed-for child meanwhile.
+          detail={t("states.mismatchNext", { child: phase.composedFor })}
           bannerRef={bannerRef}
         />
       )}
       {blockedReason && (
         <ThreadBanner
           id={blockedBannerId}
-          tone="danger"
+          tone={BLOCK_COPY[blockedReason].tone}
           // Revoked and expired are different facts with different copy: the
           // first was a person's decision, the second a date. Which one is
           // shown is decided by the reason comms-svc sent, never guessed.
-          title={blockedReason === "revoked" ? t("states.revokedTitle") : t("states.expiredTitle")}
-          body={blockedReason === "revoked" ? t("states.revokedBody") : t("states.expiredBody")}
+          title={t(`states.${BLOCK_COPY[blockedReason].key}Title`)}
+          body={t(`states.${BLOCK_COPY[blockedReason].key}Body`)}
           bannerRef={bannerRef}
         />
       )}
@@ -639,20 +901,23 @@ function Thread({
       {/* composer — the thread's subject line, the child it is about and who
           else is in it stay visible the whole time the parent types */}
       <div className="border-t border-subtle p-3.5">
+        {/* Only the subject line may be clipped; the child caption and the
+            recipients wrap, so at phone width a long "With: …" list is read
+            in full rather than cut by the pane's overflow (verifier F6). */}
         <div className="mb-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11.5px] font-bold text-muted-strong">
-          <span className="truncate text-ink">{convo.name}</span>
+          <span className="max-w-full truncate text-ink">{convo.name}</span>
           <span aria-hidden>·</span>
-          <span className="truncate text-primary">{aboutLabel}</span>
+          <span className="min-w-0 break-words text-primary">{aboutLabel}</span>
           {withLine && (
             <>
               <span aria-hidden>·</span>
-              <span role="group" aria-label={t("participants.participantsLabel")} className="truncate">
+              <span role="group" aria-label={t("participants.participantsLabel")} className="min-w-0 break-words">
                 {withLine}
               </span>
             </>
           )}
         </div>
-        <div className="flex items-center gap-2.5 rounded-[13px] border border-default bg-surface py-1.5 pe-1.5 ps-3.5">
+        <div className="flex items-center gap-2.5 rounded-[13px] border border-default bg-surface py-1 pe-1 ps-3.5">
           <input
             ref={composerRef}
             value={draft}
@@ -660,17 +925,37 @@ function Thread({
             // A disabled composer never sits there unexplained: it points at
             // the banner that says the access ended.
             aria-describedby={blocked ? blockedBannerId : undefined}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              // An emptied box holds no refused words any more: the pin (and
+              // the phase holding it — `mismatch`, or a `failed` that carried
+              // it) ends here, so whatever is typed next is a new message
+              // for the conversation as it is now labelled. This, a real
+              // child/scope/thread switch and an accepted send are the only
+              // ways a pin is released.
+              if (heldPin && e.target.value.trim() === "") setPhase({ kind: "idle" });
+            }}
             onKeyDown={(e) => e.key === "Enter" && void send(draft)}
-            placeholder={t("composer")}
+            // Whether the keyboard is in the box, so a composer that closes
+            // under it can hand the focus to the banner (see above).
+            onFocus={() => {
+              composerHasFocus.current = true;
+            }}
+            onBlur={() => {
+              composerHasFocus.current = false;
+            }}
+            // The field keeps its name; only the hint changes, so a closed
+            // composer says so in the box as well as in the banner.
+            placeholder={blocked ? t("states.composerOff") : t("composer")}
             aria-label={t("composer")}
-            className="h-9 flex-1 border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted-faint disabled:cursor-not-allowed disabled:opacity-60"
+            // ≥44 px hit target (D01 a11y principles).
+            className="h-11 flex-1 border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted-faint disabled:cursor-not-allowed disabled:opacity-60"
           />
           <button
             type="button"
             onClick={() => void send(draft)}
             disabled={phase.kind === "pending" || blocked}
-            className="inline-flex items-center gap-1.5 rounded-[10px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("send")} <Send className="size-[15px]" aria-hidden />
           </button>

@@ -32,10 +32,10 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { RefreshCw } from "lucide-react";
-import type { IepPatch } from "@aivo/iep-contracts";
 import { Pill } from "./Pill";
 import { AMENDMENT_DECISION_META, type AmendmentDecisionState } from "./tokens";
-import { editorSpecFor, readValue } from "./patch-editors";
+import { consentBindingView } from "@/lib/iep/consentBindingView";
+import { patchChangeRows } from "@/lib/iep/patchChangeRows";
 import type { BoundChangeWire, ConsentWire, RecommendationDetailWire } from "@/lib/api/iepCanonical";
 
 export interface AmendmentDecisionInput {
@@ -70,13 +70,26 @@ export function deriveAmendmentDecision({
   if (consent.state === "revoked") return "revoked";
   if (consent.state === "expired") return "expired";
 
-  // The version the change binds to — `sped_recommendations.base_version_id`
-  // when the wire carries the bound change (the exact version its patches
-  // were computed against), else `sped_consents.version_id` (the request
-  // route pins the two equal) — against the plan's current
-  // `active_version_id`. Unknown on either side is NOT staleness.
-  const boundVersionId = consent.boundChange?.baseVersionId ?? consent.versionId;
-  const stale = Boolean(activeVersionId) && Boolean(boundVersionId) && boundVersionId !== activeVersionId;
+  // C07: when the wire carries the server's `binding` verdict, staleness is
+  // ITS call (`binding.state === "stale"` — iep-svc describeConsentBinding:
+  // the plan moved past the bound version, the version was retired, or the
+  // pinned content drifted) and is never re-derived from ids here. A server
+  // that sent `binding: null` could not resolve the stored reference inside
+  // this learner's own record — that is "not readable", never "plan
+  // changed". Only a service older than the field (`undefined`) leaves the
+  // client comparison below in force.
+  const stale =
+    consent.binding !== undefined
+      ? consent.binding !== null && consent.binding.state === "stale"
+      : // The version the change binds to — `sped_recommendations.base_version_id`
+        // when the wire carries the bound change (the exact version its patches
+        // were computed against), else `sped_consents.version_id` (the request
+        // route pins the two equal) — against the plan's current
+        // `active_version_id`. Unknown on either side is NOT staleness.
+        (() => {
+          const boundVersionId = consent.boundChange?.baseVersionId ?? consent.versionId;
+          return Boolean(activeVersionId) && Boolean(boundVersionId) && boundVersionId !== activeVersionId;
+        })();
 
   if (consent.state === "granted") {
     if (recommendationState === "applied") return "applied";
@@ -133,46 +146,14 @@ const RECOMMENDATION_STATE_KEY: Record<BoundChangeWire["state"], string> = {
   withdrawn: "change.recommendationState.withdrawn",
 };
 
-/** One field of one typed patch, with the patch's OWN `from`/`to` values — never a re-derived guess. */
-export interface ChangeRow {
-  label: string;
-  from: string | null;
-  to: string;
-}
-
-function fmtPatchValue(value: unknown): string | null {
-  if (value === undefined || value === null) return null;
-  if (typeof value === "object") return JSON.stringify(value);
-  return String(value);
-}
-
 /**
- * The proposed change, read straight out of a recommendation's `patches`
- * via the canonical patch editor specs (`editorSpecFor` names the fields a
- * patch kind actually carries; `readValue` returns `undefined` for a path the
- * patch does not have). A patch kind this app cannot display field-by-field
- * falls back to the spec's own plain-language summary rather than raw JSON.
- * Shared by the family card and the staff picker so both print the same rows.
+ * The proposed change as from → to rows, read straight out of a
+ * recommendation's `patches`. The rule lives in the pure, platform-neutral
+ * `@/lib/iep/patchChangeRows` (D01 fix round 2) so the family card, the
+ * staff picker AND the mobile consent row print the same rows from the same
+ * wire field; re-exported here for the existing importers.
  */
-export function patchChangeRows(patch: IepPatch): ChangeRow[] {
-  const spec = editorSpecFor(patch);
-  if (spec.kind === "unsupported") return [{ label: spec.label, from: null, to: spec.summary }];
-  const paired: ChangeRow[] = [];
-  const unpaired: ChangeRow[] = [];
-  for (const field of spec.fields) {
-    const to = fmtPatchValue(readValue(patch, field.path));
-    if (to === null) continue;
-    if (field.path.startsWith("to.")) {
-      paired.push({ label: field.label, from: fmtPatchValue(readValue(patch, `from.${field.path.slice(3)}`)), to });
-    } else {
-      // An add_* patch has no prior value: it is reported as a new value, not
-      // as a change away from something that never existed.
-      unpaired.push({ label: field.label, from: null, to });
-    }
-  }
-  const rows = paired.length > 0 ? paired : unpaired;
-  return rows.length > 0 ? rows : [{ label: spec.label, from: null, to: spec.label }];
-}
+export { patchChangeRows, type ChangeRow } from "@/lib/iep/patchChangeRows";
 
 export interface AmendmentChangeCardProps {
   /** The `sped_consents` row being decided. */
@@ -199,14 +180,46 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
     activeVersionId: activeVersion?.id ?? null,
   });
 
-  // The version this consent binds to, and what this page can call it:
-  // `boundChange.baseVersionId` (else the consent row's own `versionId`)
-  // against the overview's active version; the NUMBER comes from
-  // `boundChange.baseVersionNumber`, or from the overview when the bound
-  // version IS the active one. Never a guess in between.
-  const boundVersionId = boundChange?.baseVersionId ?? (consent.versionId || null);
-  const isCurrentVersion = Boolean(boundVersionId && activeVersion && boundVersionId === activeVersion.id);
-  const boundVersionNumber = isCurrentVersion ? activeVersion!.versionNumber : (boundChange?.baseVersionNumber ?? null);
+  // C07 `binding` — the server's own resolution of the stored reference.
+  // `unreadable`: the reference did not resolve inside this learner's record,
+  // so no version number, plan reference or change handle is quoted from it
+  // (a foreign record's metadata never reaches the page); the verbatim text
+  // below still governs.
+  const bindingView = consentBindingView(consent);
+  const unreadable = bindingView.kind === "unreadable";
+  const binding = consent.binding ?? null;
+
+  // The version this consent binds to, and what this page can call it. With
+  // a server `binding`, its `versionId` / `versionNumber` / `activeVersion*`
+  // are the numbers (the base version the server pinned, and the plan's
+  // current one). Otherwise: `boundChange.baseVersionId` (else the consent
+  // row's own `versionId`) against the overview's active version; the NUMBER
+  // comes from `boundChange.baseVersionNumber`, or from the overview when
+  // the bound version IS the active one. Never a guess in between.
+  const boundVersionId = unreadable ? null : (binding?.versionId ?? boundChange?.baseVersionId ?? (consent.versionId || null));
+  const currentVersion: { id: string; versionNumber: number } | null =
+    binding?.activeVersionId && binding.activeVersionNumber !== null
+      ? { id: binding.activeVersionId, versionNumber: binding.activeVersionNumber }
+      : activeVersion;
+  // A server `stale` verdict on the SAME version id means the pinned content
+  // drifted in place (a draft edited after the request): the version is not
+  // reported as "the plan's current version" then, only as the one the change
+  // was written against.
+  const driftedInPlace = Boolean(binding && binding.state === "stale" && boundVersionId && binding.activeVersionId === boundVersionId);
+  const isCurrentVersion = !driftedInPlace && Boolean(boundVersionId && currentVersion && boundVersionId === currentVersion.id);
+  const boundVersionNumber = unreadable
+    ? null
+    : (binding?.versionNumber ?? (isCurrentVersion ? currentVersion!.versionNumber : (boundChange?.baseVersionNumber ?? null)));
+  // D01 fix round 2 (verify-1 F2): "not the current version; this plan is now
+  // on version N" says the plan MOVED PAST the request. With a server
+  // `binding` on the wire that sentence is used only when the server itself
+  // said `stale`. A bound version that differs from the active one under a
+  // `waiting` verdict (a later draft the request was written against, not yet
+  // active) or `state: null` is reported as "the version this change was
+  // written against" — the id comparison is never the client's call there.
+  // Only a service older than the field (`binding` undefined) keeps the
+  // client comparison, as in `deriveAmendmentDecision`.
+  const supersededByServer = binding !== null ? binding.state === "stale" && !driftedInPlace : true;
 
   const scopeVersion =
     boundVersionNumber === null
@@ -214,17 +227,19 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
       : isCurrentVersion
         ? t("change.versionCurrent", { version: boundVersionNumber })
         : t("change.versionNumbered", { version: boundVersionNumber });
-  const appliesTo = isCurrentVersion
-    ? t("change.appliesToCurrent", { version: activeVersion!.versionNumber })
-    : boundVersionNumber !== null && activeVersion
-      ? t("change.appliesToSupersededVersion", { n: boundVersionNumber, current: activeVersion.versionNumber })
-      : boundVersionNumber !== null
-        ? t("change.appliesToVersion", { n: boundVersionNumber })
-        : boundVersionId && activeVersion
-          ? t("change.appliesToSuperseded", { version: activeVersion.versionNumber })
-          : boundVersionId
-            ? t("change.appliesToUnnumbered")
-            : t("change.appliesToUnknown");
+  const appliesTo = unreadable
+    ? t("change.appliesToUnreadable")
+    : isCurrentVersion
+      ? t("change.appliesToCurrent", { version: currentVersion!.versionNumber })
+      : boundVersionNumber !== null && supersededByServer && currentVersion
+        ? t("change.appliesToSupersededVersion", { n: boundVersionNumber, current: currentVersion.versionNumber })
+        : boundVersionNumber !== null
+          ? t("change.appliesToVersion", { n: boundVersionNumber })
+          : boundVersionId && supersededByServer && currentVersion
+            ? t("change.appliesToSuperseded", { version: currentVersion.versionNumber })
+            : boundVersionId
+              ? t("change.appliesToUnnumbered")
+              : t("change.appliesToUnknown");
 
   const nextKey = nextActionKey(decision, boundChange?.state ?? null);
   const proposedOn = boundChange ? fmtDate(boundChange.createdAt) : null;
@@ -232,7 +247,11 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
 
   const rows: [string, string][] = [
     ...(learnerName ? ([[t("change.learner"), learnerName]] as [string, string][]) : []),
-    ...(consent.planId ? ([[t("change.plan"), t("change.planValue", { ref: shortRef(consent.planId) })]] as [string, string][]) : []),
+    // A plan reference the server could not resolve as this learner's own is
+    // not quoted (`unreadable`): nothing from a foreign record is shown.
+    ...(consent.planId && !unreadable
+      ? ([[t("change.plan"), t("change.planValue", { ref: shortRef(consent.planId) })]] as [string, string][])
+      : []),
     [t("change.appliesTo"), appliesTo],
     // `boundChange.origin` is the responsible source the wire records; with no
     // bound change readable, the row says so instead of naming someone.
@@ -241,8 +260,11 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
     // `boundChange.state` — where the school's own record says the change stands.
     ...(recommendationStateKey ? ([[t("change.changeStatus"), t(recommendationStateKey)]] as [string, string][]) : []),
     // `sped_consents.linked_recommendation_id` — the one handle on the change
-    // record a guardian can quote back to the team.
-    [t("change.reference"), t("change.referenceValue", { ref: shortRef(consent.linkedRecommendationId ?? "") })],
+    // record a guardian can quote back to the team (not when the server could
+    // not resolve the row's references as this learner's: `unreadable`).
+    ...(!unreadable
+      ? ([[t("change.reference"), t("change.referenceValue", { ref: shortRef(consent.linkedRecommendationId ?? "") })]] as [string, string][])
+      : []),
   ];
 
   return (
@@ -251,6 +273,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
       data-amendment-decision={decision}
       data-amendment-recommendation={consent.linkedRecommendationId ?? ""}
       data-amendment-change={boundChange ? "bound" : "unreadable"}
+      data-consent-binding={bindingView.kind}
       aria-label={t("change.title")}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -287,9 +310,21 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
                   patchChangeRows(patch).map((row, j) => (
                     <div key={`${i}-${j}`}>
                       <dt className="inline font-bold">{row.label}: </dt>
-                      <dd className="inline font-semibold">
-                        {row.from === null ? t("change.changeNew", { to: row.to }) : t("change.changeValue", { from: row.from, to: row.to })}
-                      </dd>
+                      {row.from === null ? (
+                        <dd className="inline font-semibold">{t("change.changeNew", { to: row.to })}</dd>
+                      ) : (
+                        // D01 §3: the exact from → to. The prior value is
+                        // marked-up as deleted text (`<del>`, line-through) and
+                        // the proposed one as inserted text (`<ins>`), with the
+                        // arrow as literal text — meaning by structure and words,
+                        // never by colour alone. The rendered text reads the same
+                        // as the catalog's `change.changeValue` ("{from} → {to}").
+                        <dd className="inline font-semibold" data-change-from={row.from} data-change-to={row.to}>
+                          <del className="text-muted line-through decoration-[1.5px]">{row.from}</del>
+                          <span> → </span>
+                          <ins className="font-extrabold text-ink no-underline">{row.to}</ins>
+                        </dd>
+                      )}
                     </div>
                   )),
                 )}
@@ -315,9 +350,13 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
               wire the school's change record is not readable from this account,
               so the card states that as a standing fact and points at the text
               that IS shown. */}
-          <p className="mt-2.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
-            {t("change.notReadable")}
-          </p>
+          <div className="mt-2.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
+            {/* C07 `binding: null` on a row that names a reference: the server
+                could not resolve it as this learner's own record. Said plainly,
+                with nothing quoted from that record. */}
+            {unreadable && <p className="font-extrabold text-ink">{t("binding.unreadableTitle")}</p>}
+            <p>{t("change.notReadable")}</p>
+          </div>
           <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.askTeam")}</p>
         </>
       )}
@@ -336,7 +375,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
         <button
           type="button"
           onClick={onRefresh}
-          className="mt-2.5 inline-flex min-h-[40px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <RefreshCw className="size-3.5" aria-hidden /> {t("status.refresh")}
         </button>

@@ -1,0 +1,223 @@
+/**
+ * Thread access states for the messaging surfaces (D01 §2, contract C02).
+ *
+ * comms-svc puts the READER's access to a thread on every thread-scoped
+ * response (`access` on the threads list, the thread read and the read
+ * marker) and names the same fact on a refused send (`403 { error }`). This
+ * module turns those two server statements into the one vocabulary the web
+ * inbox (`parent/views/MessagesView`) and the Expo screen
+ * (`apps/mobile/src/screens/Messages.tsx`) render — and nothing else: every
+ * arm below exists because comms-svc has a reason code for it, and no arm is
+ * inferred from anything the server did not send.
+ *
+ * Dependency-free on purpose: the mobile app's node suite imports this file
+ * by relative path (no `@/` alias resolution there), so it must not import
+ * anything but types.
+ *
+ * Server vocabulary (services/comms-svc/src/routes/messages.ts,
+ * lib/recipients.ts `accessWire` / `sendRefusalReason`):
+ *   access.state   current | suspended | pending | ended
+ *   access.reason  null | access_suspended | access_pending
+ *                  | access_revoked | access_expired | access_absent
+ *   403 error      access_revoked | access_expired | access_absent
+ *                  | access_suspended | access_pending
+ *                  | messaging_not_permitted | not_participant
+ */
+
+/**
+ * Why the composer is closed. Each value has its own reviewed copy:
+ *   revoked      — a person ended the relationship (`access_revoked`);
+ *   expired      — a date passed (`access_expired`), or — the honest fallback
+ *                  the design board names for "absence is all that is known" —
+ *                  no grant exists at all (`access_absent`, `not_participant`,
+ *                  or an `access.state === "ended"` whose reason is not one
+ *                  the client knows). Never rendered as a revocation, and
+ *                  never chosen for a 403 that names NO access reason: such a
+ *                  refusal (a role header, a gateway) is not an access fact and
+ *                  is left to the caller to render as a plain refusal.
+ *   paused       — the relationship is suspended (`access_suspended`): not an
+ *                  end, so neither "revoked" nor "expired" is said;
+ *   pending      — the ledger holds an unanswered invitation for the reader's
+ *                  relationship kind (`access_pending`);
+ *   notPermitted — the reader is a current member whose seat carries no
+ *                  messaging action (`messaging_not_permitted`).
+ */
+export type ThreadBlockReason = "revoked" | "expired" | "paused" | "pending" | "notPermitted";
+
+/**
+ * Which reviewed copy explains a closed composer for each reason, on every
+ * surface (parent inbox, role inboxes, the Expo screen). The key prefix
+ * selects `parent.messages.states.<key>Title` / `<key>Body`; the tone decides
+ * the banner's role: an END of access (a person's decision, a date, or a seat
+ * with no messaging action) is an alert (`danger`), a PAUSE or a waiting
+ * invitation is a status (`warn`) — what is shown is real, the ability is
+ * not gone. Revoked and expired are different facts and never share a line.
+ */
+export const BLOCK_COPY: Record<ThreadBlockReason, { key: string; tone: "danger" | "warn" }> = {
+  revoked: { key: "revoked", tone: "danger" },
+  expired: { key: "expired", tone: "danger" },
+  notPermitted: { key: "notPermitted", tone: "danger" },
+  paused: { key: "paused", tone: "warn" },
+  pending: { key: "pending", tone: "warn" },
+};
+
+/** The list row's glyph-and-word (`parent.messages.states.<key>`) for a thread the reader may read but not post to. */
+export const ROW_ACCESS_KEY: Record<ThreadBlockReason, string> = {
+  revoked: "rowEnded",
+  expired: "rowEnded",
+  notPermitted: "rowEnded",
+  paused: "rowPaused",
+  pending: "rowPending",
+};
+
+/** The `access` object as both clients' `Conversation` carries it. */
+export interface ThreadAccessLike {
+  state: "current" | "suspended" | "pending" | "ended";
+  reason: string | null;
+  endedAt?: string | null;
+  visibleThrough?: string | null;
+  historyWithheld?: boolean;
+}
+
+/**
+ * The reason a refused send (`403 { error }`) closes the composer for. Takes
+ * the body's `error` field (the transport keeps the body on `error.details`).
+ * Only called for a 403; the caller has already established the status.
+ *
+ * Returns null when the code is not one of comms-svc's seven access reasons
+ * (e.g. `Forbidden role` from the active-role header, or a gateway 403 with
+ * no body): nothing is then known about the reader's ACCESS, so no access
+ * state — and in particular no expiry — may be claimed from it. The caller
+ * renders such a refusal as a plain, non-retryable "not sent".
+ */
+export function blockReasonForRefusal(code: string | null | undefined): ThreadBlockReason | null {
+  switch (code) {
+    case "access_revoked":
+      return "revoked";
+    case "access_expired":
+    case "access_absent":
+    case "not_participant":
+      return "expired";
+    case "access_suspended":
+      return "paused";
+    case "access_pending":
+      return "pending";
+    case "messaging_not_permitted":
+      return "notPermitted";
+    default:
+      return null;
+  }
+}
+
+/**
+ * The `access` object comms-svc puts ON THE 403 BODY of a refused send
+ * (`403 { error, access }`, routes/messages.ts) — the transport keeps the
+ * whole body on `error.details`, so callers pass `error.details` here. It
+ * carries the same `visibleThrough` / `historyWithheld` the list row would,
+ * which lets a surface state the frozen-history cutoff the moment the send is
+ * refused, even when the list re-read that follows fails.
+ *
+ * Returns null unless the body carries an object whose `state` is one of the
+ * four the service defines: nothing is decoded from a body that did not say
+ * it, and a malformed field is treated as absent rather than as a state.
+ */
+export function accessFromRefusalBody(details: unknown): ThreadAccessLike | null {
+  if (!details || typeof details !== "object") return null;
+  const access = (details as { access?: unknown }).access;
+  if (!access || typeof access !== "object") return null;
+  const a = access as Record<string, unknown>;
+  if (a.state !== "current" && a.state !== "suspended" && a.state !== "pending" && a.state !== "ended") return null;
+  return {
+    state: a.state,
+    reason: typeof a.reason === "string" ? a.reason : null,
+    endedAt: typeof a.endedAt === "string" ? a.endedAt : null,
+    visibleThrough: typeof a.visibleThrough === "string" ? a.visibleThrough : null,
+    historyWithheld: a.historyWithheld === true,
+  };
+}
+
+/**
+ * The reason the READ path closes the composer for — from the `access`
+ * object comms-svc put on the thread — or null while the reader is current
+ * (or the payload predates the field, in which case nothing is claimed and a
+ * send is left to answer).
+ */
+export function blockReasonForAccess(access: ThreadAccessLike | null | undefined): ThreadBlockReason | null {
+  if (!access) return null;
+  switch (access.state) {
+    case "current":
+      return null;
+    case "suspended":
+      return "paused";
+    case "pending":
+      return "pending";
+    case "ended":
+      // The service has SAID the seat ended; a reason it did not name (or a
+      // newer code than this client knows) is still an end — the board's
+      // absence-only fallback, never a revocation.
+      return blockReasonForRefusal(access.reason) ?? "expired";
+    default:
+      return null;
+  }
+}
+
+/**
+ * Which of the two READ-path statements — the `access` object on the thread's
+ * LIST ROW and the one on the thread READ — the surfaces decide from
+ * (composer, cutoff, withheld note), on every surface (verifier round-3 F2).
+ *
+ * An END is immutable server-side (C02): whichever source says `ended`
+ * stands, whatever the other says, and the row is asked first so a row that
+ * recorded the end is never out-ranked by a read from before it. Otherwise
+ * the two can differ only by time, and the thread read is the later
+ * statement — it is issued after the list read on open, re-read together
+ * with the list after every refusal, and re-read once more whenever a new
+ * row payload disagrees with it — so a TRANSIENT row state (suspended /
+ * pending) yields to a read that says current, and a current row yields to
+ * a read that says suspended / pending. A read without the field (an older
+ * service, or not yet returned) leaves the row to decide; neither present
+ * claims nothing.
+ */
+export function readPathAccess(
+  row: ThreadAccessLike | null | undefined,
+  read: ThreadAccessLike | null | undefined,
+): ThreadAccessLike | null {
+  if (row?.state === "ended") return row;
+  if (read?.state === "ended") return read;
+  return read ?? row ?? null;
+}
+
+/**
+ * True when the row and the read disagree on whether the reader may post
+ * — one says current, the other says suspended / pending — and neither has
+ * recorded an end. The surfaces answer such a disagreement by re-reading the
+ * thread once for that row payload, so the statement that decides
+ * (`readPathAccess`) is never older than the row it is weighed against.
+ */
+export function readPathDisagrees(
+  row: ThreadAccessLike | null | undefined,
+  read: ThreadAccessLike | null | undefined,
+): boolean {
+  if (!row || !read) return false;
+  if (row.state === "ended" || read.state === "ended") return false;
+  return (row.state === "current") !== (read.state === "current");
+}
+
+/**
+ * True when the service returned NO history for this reader because no
+ * trustworthy cutoff exists (`historyWithheld`): the empty transcript is then
+ * an explained state, not "no messages yet".
+ */
+export function historyWithheld(access: ThreadAccessLike | null | undefined): boolean {
+  return access?.historyWithheld === true;
+}
+
+/**
+ * The instant the reader's view of the thread stops (`visibleThrough`) when
+ * their access is not current — the cutoff the frozen history is bounded by.
+ * Null while current, when withheld, or when the service sent none.
+ */
+export function historyCutoff(access: ThreadAccessLike | null | undefined): string | null {
+  if (!access || access.state === "current") return null;
+  return access.visibleThrough ?? null;
+}

@@ -20,6 +20,7 @@ import os from "node:os";
 import path from "node:path";
 import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack";
 import { SCENE_SERVER_HELD_ANSWER_FIELDS, projectSceneForClient, sceneKeyPaths } from "@aivo/content-pack";
+import { stepCopyPaths } from "@aivo/lesson-shell";
 import { correctAnswerFor, correctSceneResponse, getTemplatesForTutor, revealFor, type ClientLesson, type ClientStep, type Lesson, type Step } from "@aivo/lesson-shell";
 import type { SceneSpec } from "@aivo/content-pack";
 
@@ -46,6 +47,8 @@ function keyLeaks(step: ClientStep | Step): string[] {
   if (!step.scene && "answer" in step) leaks.push("answer");
   if ("masteryDelta" in step) leaks.push("masteryDelta");
   if (step.scene) leaks.push(...sceneKeyPaths({ scene: step.scene }));
+  // C03 fix-3: scaffold / post-verdict copy never precedes the answer either.
+  leaks.push(...stepCopyPaths(step));
   return leaks;
 }
 
@@ -308,7 +311,9 @@ describe("C03: scene-backed steps through the web-local runtime (PGlite)", () =>
     expectProjected(prepared.lesson!);
     expect(wireStep.scene).toEqual(projectSceneForClient(storedStep.scene));
     expect("target" in wireStep.scene!.answer).toBe(false);
-    expect(sceneKeyPaths({ scene: storedStep.scene })).toEqual(["scene.answer.target"]);
+    // The STORED scene carries the key and its win/nudge/another copy (C03 fix-3 scans both).
+    expect(sceneKeyPaths({ scene: storedStep.scene })).toContain("scene.answer.target");
+    expect(sceneKeyPaths({ scene: storedStep.scene })).toContain("scene.win");
 
     const got = await json(await getSession(sessionId));
     expectProjected(got.data!.lesson as Lesson);

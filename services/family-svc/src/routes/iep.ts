@@ -10,7 +10,7 @@ import {
   tutorSessions,
 } from "@aivo/db";
 import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
-import { IEP_GOALS_READ, IEP_PROFILE_READ } from "../lib/learner-read-access.js";
+import { IEP_GOALS_READ, IEP_PROFILE_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import {
   DAPE_LIBRARY,
   DAPE_CATEGORY_LABELS,
@@ -119,9 +119,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // an ACCEPTED teacher link (the accommodations a teacher implements), an
       // active caseload, or a caregiver/therapist grant carrying a
       // clinical-category permission. Academic-only grants are denied.
-      if (!(await verifyLearnerAccess(db, claims, learnerId, IEP_PROFILE_READ))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_PROFILE_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const profiles = await db
         .select()
@@ -165,9 +164,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // READ (C01): IEP goal progress requires the goals action
       // (`*.goals.view`) — a zero-permission or schedule-only grant does not
       // learn that goals exist.
-      if (!(await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
 

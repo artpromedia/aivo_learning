@@ -56,13 +56,14 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
     const wrongMessage = scene.oops ?? t("missLine");
     setStatus(t("checking"));
     void ladder.landed({ values: { m, b } }, { wrongMessage }).then((landing) => {
-      setStatus(landing === "right" ? (scene.win ?? scene.prompt) : landing === "unverified" ? t("unverified") : wrongMessage);
+      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? t("unverified") : wrongMessage);
     });
   };
 
   const nudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   const equation = `y = ${m}x ${b < 0 ? "−" : "+"} ${Math.abs(b)}`;

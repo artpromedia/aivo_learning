@@ -1,7 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, isNull, desc, inArray, sql } from "drizzle-orm";
 import {
-  learnerTeachers,
   learners,
   brainStates,
   iepGoals,
@@ -13,6 +12,12 @@ import {
   syllabusUploads,
 } from "@aivo/db";
 import { authenticateRequest, isUuid } from "../auth.js";
+import {
+  authorizeLearnerReadTiers,
+  sendLearnerReadDenied,
+  IEP_GOALS_READ,
+  REPORTS_READ,
+} from "../lib/learner-read-access.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
 import { extractSyllabusText, alignSyllabus, type SyllabusAlignmentEntry } from "../lib/syllabus-alignment.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -153,14 +158,41 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
    * learner on top, so one gradebook request on a 300-learner roster issued
    * over 1500 statements.
    */
-  async function rosterFacts(teacherSub: string, now: Date = new Date()): Promise<RosterFacts> {
-    return loadRosterFacts(db, teacherSub, now);
+  async function rosterFacts(teacher: { sub: string; tenantId: string }, now: Date = new Date()): Promise<RosterFacts> {
+    return loadRosterFacts(db, teacher, now);
+  }
+
+  /**
+   * The roster, or the uniform `authorization_unavailable` denial when the
+   * relationship lookup fails: a roster that cannot be DECIDED is not served
+   * as empty (which reads as "no students") nor as a 500 a client might
+   * retry around — it is a closed read. Returns null after replying.
+   */
+  async function rosterFactsOr403(
+    teacher: { sub: string; tenantId: string },
+    reply: any,
+  ): Promise<RosterFacts | null> {
+    try {
+      return await rosterFacts(teacher);
+    } catch {
+      sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+      return null;
+    }
   }
 
   /** Project the facts into roster rows, in the loader's stable (name, id) order. */
-  async function roster(teacherSub: string): Promise<RosterRow[]> {
-    const facts = await rosterFacts(teacherSub);
+  async function roster(teacher: { sub: string; tenantId: string }): Promise<RosterRow[]> {
+    const facts = await rosterFacts(teacher);
     return facts.learners.map(projectRosterRow);
+  }
+
+  /** `roster`, failing closed like `rosterFactsOr403`. */
+  async function rosterOr403(
+    teacher: { sub: string; tenantId: string },
+    reply: any,
+  ): Promise<RosterRow[] | null> {
+    const facts = await rosterFactsOr403(teacher, reply);
+    return facts ? facts.learners.map(projectRosterRow) : null;
   }
 
   /** Start of "today" in server time — the boundary for the Active-today KPI. */
@@ -184,7 +216,8 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const query = (request.query ?? {}) as { cursor?: string; limit?: string; page?: string };
-    const facts = await rosterFacts(claims.sub);
+    const facts = await rosterFactsOr403(claims, reply);
+    if (!facts) return;
     const rows = facts.learners.map(projectRosterRow);
     const paged = query.cursor !== undefined || query.limit !== undefined || query.page !== undefined;
     if (!paged) return rows;
@@ -194,7 +227,8 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/kpis", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const facts = await rosterFacts(claims.sub);
+    const facts = await rosterFactsOr403(claims, reply);
+    if (!facts) return;
     const students = facts.learners;
     const withIep = students.filter((s) => s.goalsCount > 0).length;
     // Averaged over the learners actually MEASURED, not over the roster: the
@@ -240,7 +274,8 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/attention-count", { schema: getTeacherAttentionCountSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const facts = await rosterFacts(claims.sub);
+    const facts = await rosterFactsOr403(claims, reply);
+    if (!facts) return;
     // Both D03 lists are "needs a look", so the badge counts both — but a
     // measured difficulty and a missing first assessment stay separable.
     const rows = facts.learners.map(projectRosterRow);
@@ -260,7 +295,8 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/report-kpis", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const facts = await rosterFacts(claims.sub);
+    const facts = await rosterFactsOr403(claims, reply);
+    if (!facts) return;
     const students = facts.learners;
     const avg = averageMastery(students.map((s) => s.mastery));
     return [
@@ -286,7 +322,8 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/reports", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const students = await roster(claims.sub);
+    const students = await rosterOr403(claims, reply);
+    if (!students) return;
     // Reports are generated on demand from live data — stamp them with the
     // learner's real last activity (or now for not-yet-active learners), not a
     // fabricated list-index date.
@@ -303,7 +340,8 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const query = (request.query ?? {}) as { cursor?: string; limit?: string; page?: string };
-    const facts = await rosterFacts(claims.sub);
+    const facts = await rosterFactsOr403(claims, reply);
+    if (!facts) return;
     const rows = facts.learners.map(projectRosterRow);
     // Page the learners FIRST, then read skills for just that page: the whole
     // gradebook used to be assembled for every learner on every request, one
@@ -385,24 +423,53 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   // Report data for a single learner (getTeacherReportData) → the real content the web renders
   // into a downloadable PDF (overall mastery + per-goal IEP progress). Authorized to the
   // teacher's own roster. Replaces the previous title/date-only client synthesis.
+  //
+  // Audit A01 (C01 fix rounds 1-2): the roster row is necessary but not
+  // sufficient. The read is decided by the canonical policy (REPORTS_READ,
+  // with the IEP rows tiered on IEP_GOALS_READ). Since the roster itself is
+  // now the canonical teacher decision (F1), a teacher whose relationship the
+  // parent REVOKED / SUSPENDED, or whose grant expired, is no longer on it —
+  // and is denied with THAT reason, the same one the per-learner reads give.
+  // The fall-through for a denied decision is keyed on the roster row's
+  // PROVENANCE (F4): a learner rostered through a classroom enrollment is
+  // read on the enrollment (the enrollment is the relationship; the district
+  // ends it by removing the enrollment); an invited-only row must carry an
+  // allowing decision, and its IEP tier is projected only when that decision
+  // covers it (`withheld` otherwise — never a placeholder "no IEP").
   app.get("/api/family/teacher/reports/:learnerId/data", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
-    const students = await roster(claims.sub);
+    const tiers = await authorizeLearnerReadTiers(db, claims, learnerId, REPORTS_READ, { iep: IEP_GOALS_READ });
+    const students = await rosterOr403(claims, reply);
+    if (!students) return;
     const onRoster = students.find((s) => s.id === learnerId);
-    if (!onRoster) return reply.code(403).send({ error: "Learner is not on your roster" });
+    if (!onRoster) {
+      // Not on the roster. An ended relationship names its reason (as every
+      // per-learner read does); anything else is the uniform no-relationship
+      // denial — the same body a non-existent learner id produces.
+      const reason =
+        !tiers.allow && tiers.decision.reason.startsWith("policy.denied_status_")
+          ? tiers.decision.reason
+          : ("no_relationship" as const);
+      return sendLearnerReadDenied(reply, { allow: false, reason });
+    }
+    const enrolled = onRoster.provisioning === "classroom" || onRoster.provisioning === "both";
+    if (!tiers.allow && !enrolled) return sendLearnerReadDenied(reply, tiers.decision);
+    const iepAllowed = tiers.allow ? tiers.extras.iep : enrolled;
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-    const goals = await db
-      .select({
-        domain: iepGoals.domain,
-        goalText: iepGoals.goalText,
-        currentProgress: iepGoals.currentProgress,
-        status: iepGoals.status,
-        targetCriteria: iepGoals.targetCriteria,
-      })
-      .from(iepGoals)
-      .where(eq(iepGoals.learnerId, learnerId));
+    const goals = iepAllowed
+      ? await db
+          .select({
+            domain: iepGoals.domain,
+            goalText: iepGoals.goalText,
+            currentProgress: iepGoals.currentProgress,
+            status: iepGoals.status,
+            targetCriteria: iepGoals.targetCriteria,
+          })
+          .from(iepGoals)
+          .where(eq(iepGoals.learnerId, learnerId))
+      : null;
     return {
       learnerId,
       learnerName: onRoster.name,
@@ -413,17 +480,24 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       // observation count so the document can state what it rests on.
       masteryPct: onRoster.mastery.value,
       mastery: onRoster.mastery,
-      hasIep: goals.length > 0,
       generatedAt: new Date().toISOString(),
-      goals: goals.map((g) => ({
-        domain: g.domain ?? "General",
-        goal: g.goalText,
-        // An unrecorded goal progress is UNKNOWN, not 0% progress toward a
-        // legally binding objective.
-        progress: g.currentProgress ?? null,
-        status: g.status ?? "active",
-        target: g.targetCriteria ?? null,
-      })),
+      // IEP existence and goal rows ride only on the IEP policy; when the
+      // reader's authority does not cover them they are OMITTED (never a
+      // placeholder "no IEP") and named in `withheld`.
+      ...(goals
+        ? {
+            hasIep: goals.length > 0,
+            goals: goals.map((g) => ({
+              domain: g.domain ?? "General",
+              goal: g.goalText,
+              // An unrecorded goal progress is UNKNOWN, not 0% progress toward a
+              // legally binding objective.
+              progress: g.currentProgress ?? null,
+              status: g.status ?? "active",
+              target: g.targetCriteria ?? null,
+            })),
+          }
+        : { withheld: ["hasIep", "goals"] }),
     };
   });
 
@@ -436,7 +510,8 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   app.get("/api/family/teacher/calendar", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const students = await roster(claims.sub);
+    const students = await rosterOr403(claims, reply);
+    if (!students) return;
     const nameById = new Map(students.map((s) => [s.id, s.name]));
     const events: { id: string; title: string; date: string; kind: "iep" | "lessons" | "meetings"; learnerId?: string }[] = [];
 

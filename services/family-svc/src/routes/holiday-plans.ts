@@ -17,6 +17,14 @@
  *
  * Read access mirrors the curriculum hub: the parent-owner has controls,
  * caregivers/PLATFORM_ADMIN read-only. Mutations are parent-owner only.
+ *
+ * The READ decision is the canonical learner-read policy (HOLIDAY_PLAN_READ,
+ * lib/learner-read-access.ts): parent-owner / co-parent / self / active
+ * caseload / PLATFORM_ADMIN via the fast paths, caregivers only through a
+ * LIVE grant carrying a schedule / assignments / dashboard key — never the
+ * CAREGIVER role claim alone (audit A01 / C01 fix round 5, F1). Denials are
+ * the one uniform `{ error, code }` body, identical for an unknown learner
+ * id, so no read confirms that a learner exists.
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
@@ -46,8 +54,13 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { enforceRateLimit } from "@aivo/rate-limit";
-import { authenticateRequest, isUuid, verifyParentOwnership, type AuthUser } from "../auth.js";
+import { authenticateRequest, isUuid, runScoped, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import {
+  authorizeLearnerRead,
+  HOLIDAY_PLAN_READ,
+  sendLearnerReadDenied,
+} from "../lib/learner-read-access.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
@@ -558,7 +571,10 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     owns: boolean;
   }
 
-  /** Authenticate + resolve the learner; readers = owner, caregiver, admin.
+  /** Authenticate + decide the learner READ canonically + resolve the learner
+   *  row. Readers = the HOLIDAY_PLAN_READ decision (parent-owner, co-parent,
+   *  self, active caseload, PLATFORM_ADMIN, a caregiver grant carrying a
+   *  schedule / assignments / dashboard key); a role claim is never access.
    *  The holidayPlans enterprise flag gates the whole family (409
    *  feature_disabled — the kill switch AIVO_KILL_HOLIDAY_PLANS works
    *  everywhere at once, and surfaces render their honest disabled state). */
@@ -577,16 +593,37 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       reply.code(400).send({ error: "Invalid learner id" });
       return null;
     }
-    const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!owns && !["PLATFORM_ADMIN", "CAREGIVER"].includes(claims.role)) {
-      reply.code(403).send({ error: "Not authorized" });
+    // Canonical decision FIRST (audit A01 / C01 fix round 5, F1): expired /
+    // revoked / zero-permission / removed relationships, strangers in any
+    // tenant and a lookup failure all fail closed with the uniform body.
+    const decision = await authorizeLearnerRead(db, claims, learnerId, HOLIDAY_PLAN_READ);
+    if (!decision.allow) {
+      sendLearnerReadDenied(reply, decision);
       return null;
     }
-    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+    // Tenant-scoped row read (RLS-safe on the app_runtime role). An absent
+    // row answers the SAME uniform denial as "no relationship" for every
+    // non-admin reader — the /detail rule — so an unknown learner id is
+    // indistinguishable from a real one the caller may not read. Platform
+    // staff hold full authority, so a plain 404 discloses nothing to them.
+    const [learner] = await runScoped(db, claims, (tx) =>
+      tx.select().from(learners).where(eq(learners.id, learnerId)).limit(1),
+    );
     if (!learner) {
-      reply.code(404).send({ error: "Learner not found" });
+      if (decision.via === "platform_admin") {
+        reply.code(404).send({ error: "Learner not found" });
+      } else {
+        sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+      }
       return null;
     }
+    // Mutation authority stays EXPLICIT and unchanged: the learners.parent_id
+    // owner only (a co-parent seat / guardian grant also decides `via:
+    // "owner"`, but plan changes remain the parent-owner's — `readOnly` for
+    // everyone else).
+    const owns =
+      decision.via === "owner" &&
+      (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId));
     return { claims, learner, owns };
   }
 

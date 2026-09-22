@@ -83,6 +83,11 @@ export interface EvidenceRowInput {
    *  ON CONFLICT (effect_key) DO NOTHING, so a re-run of the same identity
    *  (crash + retry, duplicate delivery) never files a second row. */
   effectKey: string;
+  /** C05 (fix round 3): the effect transaction handle (a drizzle `tx`).
+   *  The writer MUST insert through it: the row then commits together with
+   *  the fenced ledger completion and rolls back when the decision claim
+   *  was lost — a refused turn leaves no durable row. `null` in harnesses. */
+  effectTx: unknown;
 }
 
 export interface ProposeRecommendationInput {
@@ -110,7 +115,16 @@ export interface WriteToolDeps {
    *  with { rejected } so the model learns the rule. */
   proposeRecommendation(
     input: ProposeRecommendationInput,
-  ): Promise<{ id?: string; rejected?: string; detail?: string }>;
+  ): Promise<{
+    id?: string;
+    rejected?: string;
+    detail?: string;
+    /** 409 duplicate_pending: the PENDING record the service named. */
+    existingId?: string;
+    /** The service answered a repeated idempotency key with the record it
+     *  already holds (no second proposal was created). */
+    idempotentReplay?: boolean;
+  }>;
 }
 
 export interface WriteToolContext {
@@ -123,6 +137,9 @@ export interface WriteToolContext {
    *  bound to tenant, learner, authorized attempt, receipt, call position
    *  and tool. Rides onto the evidence row / the proposal request. */
   effectKey: string;
+  /** C05 (fix round 3): the effect transaction handle for the evidence
+   *  row (see EvidenceRowInput.effectTx); `null` for the proposal. */
+  effectTx: unknown;
 }
 
 export const WRITE_TOOL_SCHEMAS: Record<
@@ -207,6 +224,7 @@ export async function executeWriteTool(
           proposedMasteryDelta: delta,
           status: EVIDENCE_PROPOSAL_STATUS,
           effectKey: ctx.effectKey,
+          effectTx: ctx.effectTx,
         });
         const clampedNote =
           requested !== undefined && Number(requested) !== delta
@@ -261,9 +279,22 @@ export async function executeWriteTool(
           effectKey: ctx.effectKey,
         });
         if (result.rejected) {
-          return { proposed: false, rejected: result.rejected, detail: result.detail ?? "" };
+          return {
+            proposed: false,
+            rejected: result.rejected,
+            detail: result.detail ?? "",
+            // The pending record a `duplicate_pending` refusal names — the
+            // orchestrator counts it as THIS effect only on a re-taken
+            // identity (an earlier holder's POST already landed it).
+            ...(result.existingId ? { existing_id: result.existingId } : {}),
+          };
         }
-        return { proposed: true, recommendation_id: result.id ?? null, status: "PENDING" };
+        return {
+          proposed: true,
+          recommendation_id: result.id ?? null,
+          status: "PENDING",
+          ...(result.idempotentReplay ? { idempotent_replay: true } : {}),
+        };
       }
       default:
         return { error: `unknown write tool "${name}"` };

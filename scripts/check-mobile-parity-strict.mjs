@@ -231,10 +231,11 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "RoleReports:api.listReports",
   "RoleReports:api.getNotificationPreferences",
   // (B) Messages backs teacher/therapist/caregiver messages; each web page reads
-  // the same conversations/messages through a MessagesClient-style component that
-  // is imported but not name-matched by the single-hop follow.
+  // the same conversations/thread (`listThread` — the thread read WITH the
+  // reader's C02 `access`, D01 §2) through the shared RoleMessages component
+  // that is imported but not name-matched by the single-hop follow.
   "Messages:api.listConversations",
-  "Messages:api.listMessages",
+  "Messages:api.listThread",
   // (A) ParentHome backs /parent/{,home,learners}. The web home's plan-usage
   // quiet meter (PlanUsagePanel in ParentHomeV2) reads usage + entitlements;
   // the mobile board-1g home deliberately carries no plan meter. Mobile plan

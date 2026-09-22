@@ -5,6 +5,9 @@
  *   • every catalogued event validates with its exact fields (incl. the
  *     trust-document event, which the old denylist wrongly rejected);
  *   • missing / extra / too many fields, invalid enums, out-of-range ints;
+ *   • small closed integer ranges are literal tuples: the derived client type
+ *     is the literal union (compile-time, checked by tsc over this file) and
+ *     the runtime check is membership, not only min..max;
  *   • PII-shaped values under otherwise-allowed fields are invalid enums;
  *   • dynamic learner/IEP routes are not marketing routes;
  *   • PII-like field names are sensitive_field, and reasons never echo them;
@@ -17,6 +20,8 @@ import path from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   COMMON_OPTIONAL_FIELDS,
+  FORM_STEP_MAX,
+  FORM_STEP_NUMBERS,
   MARKETING_EVENTS,
   MARKETING_EVENT_NAMES,
   MARKETING_ROUTE_IDS,
@@ -28,11 +33,35 @@ import {
   SENSITIVE_KEY_RE,
   SIGNUP_PLACEMENTS,
   TOUR_STEP_MAX,
+  TOUR_STEP_NUMBERS,
   TRUST_DOCUMENTS,
   validateMarketingEvent,
   type FieldSpec,
+  type MarketingEvent,
   type MarketingEventName,
 } from "../event-schema";
+
+/* ── compile-time contract of the DERIVED client type (tsc --noEmit covers this file) ── */
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type FieldOf<N extends MarketingEventName, F extends string> = Extract<MarketingEvent, { name: N }> extends infer E
+  ? F extends keyof E
+    ? E[F]
+    : never
+  : never;
+const DERIVED_TYPE_CHECKS: [
+  Equal<FieldOf<"form_step_completed", "step">, 1 | 2>,
+  Equal<FieldOf<"tour_step_viewed", "step">, 1 | 2 | 3 | 4 | 5 | 6 | 7>,
+  Equal<FieldOf<"trial_extension_confirmed", "days">, number>,
+  Equal<FieldOf<"plan_selected", "plan">, "free" | "pro" | "premium" | "enterprise">,
+  Equal<FieldOf<"trust_document_requested", "document">, (typeof TRUST_DOCUMENTS)[number]>,
+] = [true, true, true, true, true];
+// @ts-expect-error — step 3 is outside the literal range 1 | 2
+const FORM_STEP_OUT_OF_RANGE: MarketingEvent = { name: "form_step_completed", step: 3 };
+// @ts-expect-error — step 8 is outside the literal range 1..7
+const TOUR_STEP_OUT_OF_RANGE: MarketingEvent = { name: "tour_step_viewed", step: 8 };
+// @ts-expect-error — a plain number is no longer assignable to a literal-tuple step
+const TOUR_STEP_PLAIN_NUMBER: MarketingEvent = { name: "tour_step_viewed", step: 1 as number };
+const FORM_STEP_IN_RANGE: MarketingEvent = { name: "form_step_completed", step: 2 };
 
 const CAMPAIGN = RECOGNIZED_CAMPAIGN_IDS[0];
 /** Synthetic sentinel strings — if any of these ever appears in a reason, the boundary leaked. */
@@ -158,6 +187,12 @@ describe("validateMarketingEvent — exact field contract", () => {
     expect(reasonOf(validateMarketingEvent({ name: "tour_step_viewed", step: Number.NaN }))).toBe("invalid_integer");
     expect(reasonOf(validateMarketingEvent({ name: "tour_step_viewed", step: "2" }))).toBe("invalid_type");
     expect(reasonOf(validateMarketingEvent({ name: "form_step_completed", step: 3 }))).toBe("invalid_integer");
+    expect(validateMarketingEvent(FORM_STEP_IN_RANGE)).toEqual({ ok: true, event: { name: "form_step_completed", step: 2 } });
+    // The compile-time rejects above are also runtime rejects (same schema row).
+    expect(reasonOf(validateMarketingEvent(FORM_STEP_OUT_OF_RANGE))).toBe("invalid_integer");
+    expect(reasonOf(validateMarketingEvent(TOUR_STEP_OUT_OF_RANGE))).toBe("invalid_integer");
+    expect(validateMarketingEvent(TOUR_STEP_PLAIN_NUMBER).ok).toBe(true);
+    expect(DERIVED_TYPE_CHECKS.every(Boolean)).toBe(true);
     expect(reasonOf(validateMarketingEvent({ name: "trial_extension_confirmed", days: 10_000 }))).toBe("invalid_integer");
     expect(reasonOf(validateMarketingEvent({ name: "account_verified", ts: 1e300 }))).toBe("invalid_integer");
     expect(reasonOf(validateMarketingEvent({ name: "account_verified", ts: -1 }))).toBe("invalid_integer");
@@ -272,6 +307,13 @@ describe("schema self-checks (the catalogs stay closed and honest)", () => {
       for (const [field, s] of [...Object.entries(spec.required), ...Object.entries(spec.optional), ...Object.entries(COMMON_OPTIONAL_FIELDS)]) {
         if (s.kind === "int") {
           expect(Number.isFinite(s.min) && Number.isFinite(s.max) && s.min <= s.max, `${name}.${field}`).toBe(true);
+          if (s.values) {
+            // A literal tuple is exact: contiguous integers whose ends ARE the bounds.
+            expect(s.values.length, `${name}.${field}`).toBeGreaterThan(0);
+            expect(Math.min(...s.values)).toBe(s.min);
+            expect(Math.max(...s.values)).toBe(s.max);
+            expect([...s.values]).toEqual(Array.from({ length: s.max - s.min + 1 }, (_, i) => s.min + i));
+          }
         } else {
           expect(s.values.length, `${name}.${field}`).toBeGreaterThan(0);
           for (const v of s.values) expect(v.length).toBeLessThanOrEqual(MAX_VALUE_LEN);
@@ -308,6 +350,13 @@ describe("schema self-checks (the catalogs stay closed and honest)", () => {
     const m = tour.match(/export const TOUR_STEPS = \[([^\]]+)\] as const/);
     expect(m).toBeTruthy();
     expect(m![1].split(",").filter((s) => s.trim()).length).toBe(TOUR_STEP_MAX);
+    // The literal tuples are exactly 1..MAX, and the schema rows use them (membership check at runtime).
+    expect([...TOUR_STEP_NUMBERS]).toEqual(Array.from({ length: TOUR_STEP_MAX }, (_, i) => i + 1));
+    expect([...FORM_STEP_NUMBERS]).toEqual(Array.from({ length: FORM_STEP_MAX }, (_, i) => i + 1));
+    expect(MARKETING_EVENTS.tour_step_viewed.required.step).toEqual({ kind: "int", min: 1, max: TOUR_STEP_MAX, values: TOUR_STEP_NUMBERS });
+    expect(MARKETING_EVENTS.form_step_completed.required.step).toEqual({ kind: "int", min: 1, max: FORM_STEP_MAX, values: FORM_STEP_NUMBERS });
+    // ProductTour derives the tracked step from the same tuple, so its call site is typed 1..7.
+    expect(tour).toContain("const step = TOUR_STEP_NUMBERS[active];");
 
     const dir = path.join(process.cwd(), "src/components/marketing");
     const placements = new Set<string>();

@@ -42,6 +42,7 @@ import {
   therapySessionNoteEntries,
   therapySessions,
 } from "@aivo/db";
+import { authorizeLearnerRead, SESSION_NOTE_CONTRIBUTE } from "./learner-read-access.js";
 
 export type NoteState = "draft" | "final" | "amended";
 export type NoteVisibility = "care_team" | "parent_visible";
@@ -71,6 +72,8 @@ export interface SaveSessionNoteInput {
    */
   expectedLearnerId?: string | null;
   authorUserId: string;
+  /** The author's verified role claim (PLATFORM_ADMIN holds every learner; see `allowAnyLearner`). */
+  authorRole?: string;
   tenantId: string;
   body: string;
   state: "draft" | "final";
@@ -112,11 +115,15 @@ function toEntry(row: Record<string, any>): SessionNoteEntry {
 }
 
 /**
- * The author's accepted care-team link for this learner, or null.
+ * The author's accepted legacy care-team link for this learner, or null.
  *
- * This is the authorization check AND the attribution: a therapist with no
- * accepted link may not write a note, and a note records which link the
- * author acted under.
+ * ATTRIBUTION only (audit A01 / C01 fix round 4, F5): a note records which
+ * legacy link the author acted under when one exists. The AUTHORIZATION is
+ * the canonical decision below (`SESSION_NOTE_CONTRIBUTE`), so an author
+ * whose only path is a canonical grant or a district caseload files with a
+ * null link id, and an author whose canonical relationship the parent
+ * revoked / suspended (or whose grant expired) is refused although this
+ * stale ACCEPTED row still exists.
  */
 async function acceptedLink(
   db: any,
@@ -172,10 +179,20 @@ export async function saveSessionNote(
     return { ok: false, code: "learner_mismatch", sessionLearnerId: session.learnerId };
   }
 
-  const linkId = await acceptedLink(db, input.authorUserId, session.learnerId);
   // Re-checked HERE, at submit time: a grant revoked while the note was being
   // typed must stop the write, not be trusted from whatever the client held.
-  if (!linkId && !opts.allowAnyLearner) return { ok: false, code: "not_authorized" };
+  // The decision is canonical (tombstones, expiry, permission rows — the same
+  // schedule/progress authority as the note READ); a lookup failure denies.
+  if (!opts.allowAnyLearner) {
+    const decision = await authorizeLearnerRead(
+      db,
+      { sub: input.authorUserId, tenantId: input.tenantId, role: input.authorRole ?? "" },
+      session.learnerId,
+      SESSION_NOTE_CONTRIBUTE,
+    );
+    if (!decision.allow) return { ok: false, code: "not_authorized" };
+  }
+  const linkId = await acceptedLink(db, input.authorUserId, session.learnerId);
 
   const visibility: NoteVisibility = input.visibility ?? "care_team";
   const structured = input.structured ?? {};

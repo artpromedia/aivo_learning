@@ -1,6 +1,11 @@
 /**
- * C01 verifier probe — refutation attempts against "fail closed on expired,
- * revoked, removed or conflicting grants" for EVERY mounted family read.
+ * C01 verifier probe (round 0) — kept as a REGRESSION suite after fix round 1:
+ * refutation attempts against "fail closed on expired, revoked, removed or
+ * conflicting grants" for EVERY mounted family read. Fix round 1 closed every
+ * case below (resolveTeacherLink / resolveGuardianSeat in lib/policy.ts, the
+ * per-endpoint policies in routes/family-goals.ts); the shared matrix in
+ * test/helpers/learner-read-matrix.ts carries the same principals on both the
+ * owner connection and the app_runtime RLS role.
  *
  * The C01 matrix (test/helpers/learner-read-matrix.ts) proves the tombstone
  * rule for the CAREGIVER relationship: a REVOKED canonical
@@ -58,14 +63,13 @@ const uniq = (p: string) => `${p}-${Date.now()}-${process.pid}-${++counter}`;
 
 async function bootstrap() {
   if (_shared) return _shared;
-  const { provisionTestDatabase, users, learnerTeachers, learnerAccessGrants, therapyGoals } = await import("@aivo/db");
+  const { provisionTestDatabase, users, learnerTeachers, learnerAccessGrants } = await import("@aivo/db");
   const { initKeys, signJWT } = await import("@aivo/security");
   await initKeys();
   const { db, teardown } = await provisionTestDatabase();
+  // seedMatrix seeds one IEP goal and one therapy goal, so both lists have
+  // something to disclose.
   const base = await seedMatrix(db);
-
-  // A therapy goal so /therapy-goals has something to disclose.
-  await db.insert(therapyGoals).values({ tenantId: base.tenantA, learnerId: base.learnerId, goalText: "Articulation /r/", domain: "speech" } as any);
 
   const teacherWith = async (name: string, grant: { status: string; expiresAt?: Date | null }) => {
     const [u] = await db

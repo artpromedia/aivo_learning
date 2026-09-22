@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   decideConsent,
   getCanonicalFamilyOverview,
@@ -10,11 +11,26 @@ import {
   type ConsentWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
+import { useErrorText } from "@/lib/errors/useErrorText";
+import { consentBindingView, refusalWarrantsReread } from "@/lib/iep/consentBindingView";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+// D01 §3 (C07) — this page is the "current record" the consent page's stale
+// state returns to, so it renders the SAME binding chrome (base version,
+// stale / unreadable notices, exact change) and the same refusal panel from
+// the same server fields; a refused decision is never swallowed here.
+import {
+  BindingNotice,
+  BindingPills,
+  DecisionErrorPanel,
+  consentVersionNumber,
+  mergeConsentRow,
+  type DecisionError,
+} from "@/components/family-iep/decide/ConsentBindingChrome";
 import { NotEnabledState } from "./NotEnabledState";
 import { ConsentControl } from "./ConsentControl";
+import { AmendmentChangeCard } from "./AmendmentChangeCard";
 import { Pill } from "./Pill";
 import { VersionBanner } from "./VersionBanner";
 import { CONSENT_STATE_META, DELIVERY_STATE_META } from "./tokens";
@@ -51,14 +67,31 @@ function PriorConsentRow({ consent }: { consent: ConsentWire }) {
  * (02-roles-and-permissions.md "Parent projection").
  */
 export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
+  const tc = useTranslations("familyIep.decide.consent");
+  const errorText = useErrorText();
   const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
   const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
   const [consents, setConsents] = React.useState<ConsentWire[] | null>(null);
   const [busyConsentId, setBusyConsentId] = React.useState<string | null>(null);
+  const [decisionError, setDecisionError] = React.useState<DecisionError | null>(null);
+  // In-flight lock (D01 fix round 2, verify-1 F4): checked and set
+  // synchronously before the await, so two submissions in ONE React batch —
+  // before `busyConsentId` re-renders — still make one request.
+  const inFlight = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     if (consentsResult.status === "success") setConsents(consentsResult.data ?? []);
   }, [consentsResult.status, consentsResult.data]);
+
+  // The safe return on THIS page is a re-read of the current record itself:
+  // `useResult.reload` keeps the rows mounted (no drop back to `loading`), so
+  // a half-written revoke reason inside `ConsentControl` survives.
+  const { reload: reloadConsents } = consentsResult;
+  const { reload: reloadOverview } = overviewResult;
+  const refreshChain = React.useCallback(() => {
+    reloadConsents();
+    reloadOverview();
+  }, [reloadConsents, reloadOverview]);
 
   if (overviewResult.status === "loading") return <div className="p-7"><Loading label="Loading your IEP…" /></div>;
 
@@ -73,34 +106,61 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
 
   const overview = overviewResult.data;
   if (!overview) return null;
+  const activeVersion = overview.version ? { id: overview.version.id, versionNumber: overview.version.versionNumber } : null;
 
-  async function onGrant(c: ConsentWire) {
-    setBusyConsentId(c.id);
-    const result = await decideConsent(c.id, "granted");
-    setBusyConsentId(null);
+  // A decision renders as made ONLY from the server's response row (merged so
+  // a field the response omits keeps the value already read); the chain is
+  // then re-read. A refusal is shown as the server's answer — reviewed copy
+  // for its code + the code — never softened into a recorded decision, and a
+  // refusal that changed the row's standing (plan moved, reference
+  // quarantined, another decision landed) re-reads the record too.
+  const applyServerRow = (row: ConsentWire) => {
+    setConsents((prev) => (prev ? prev.map((x) => (x.id === row.id ? mergeConsentRow(x, row) : x)) : prev));
+  };
+  const settle = (
+    c: ConsentWire,
+    result: Awaited<ReturnType<typeof decideConsent>> | Awaited<ReturnType<typeof revokeConsent>>,
+  ) => {
     if (result.status === "success" && result.data) {
-      setConsents((prev) => (prev ? prev.map((x) => (x.id === c.id ? result.data! : x)) : prev));
+      applyServerRow(result.data);
+      refreshChain();
+      return;
     }
+    const code = (result.status === "error" && result.error?.code) || "error";
+    const ref = result.status === "error" ? result.error?.ref : undefined;
+    setDecisionError({ consentId: c.id, code, ref, message: errorText(result.error, tc("decisionFailed")) });
+    if (refusalWarrantsReread(code)) refreshChain();
+  };
+  /** Runs ONE decision / revoke request at a time; the lock is released before the response is settled. */
+  async function submit<R>(c: ConsentWire, request: () => Promise<R>, onSettled: (result: R) => void) {
+    if (inFlight.current) return; // one decision in flight at a time
+    inFlight.current = c.id;
+    setDecisionError(null);
+    setBusyConsentId(c.id);
+    let result: R;
+    try {
+      result = await request();
+    } finally {
+      inFlight.current = null;
+      setBusyConsentId(null);
+    }
+    onSettled(result);
   }
-  async function onDecline(c: ConsentWire) {
-    setBusyConsentId(c.id);
-    const result = await decideConsent(c.id, "declined");
-    setBusyConsentId(null);
-    if (result.status === "success" && result.data) {
-      setConsents((prev) => (prev ? prev.map((x) => (x.id === c.id ? result.data! : x)) : prev));
-    }
+  async function onDecide(c: ConsentWire, decision: "granted" | "declined") {
+    await submit(c, () => decideConsent(c.id, decision), (result) => settle(c, result));
   }
   async function onRevoke(c: ConsentWire, reason: string) {
-    setBusyConsentId(c.id);
-    const result = await revokeConsent(c.id, reason);
-    setBusyConsentId(null);
-    if (result.status === "success" && result.data) {
-      setConsents((prev) => (prev ? prev.map((x) => (x.id === c.id ? result.data! : x)) : prev));
-    }
+    await submit(c, () => revokeConsent(c.id, reason), (result) => settle(c, result));
   }
 
   const pendingConsents = (consents ?? []).filter((c) => c.state === "pending");
   const priorConsents = (consents ?? []).filter((c) => c.state !== "pending");
+
+  /** The exact change an amendment consent decides (D03 §2 / A08), above the verbatim text. */
+  const boundChange = (c: ConsentWire) =>
+    c.linkedRecommendationId ? (
+      <AmendmentChangeCard consent={c} activeVersion={activeVersion} learnerName={overview.learnerName ?? null} onRefresh={refreshChain} />
+    ) : null;
 
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-5 p-5">
@@ -159,14 +219,24 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           </p>
         )}
         {pendingConsents.map((c) => (
-          <ConsentControl
-            key={c.id}
-            consent={c}
-            busy={busyConsentId === c.id}
-            onGrant={() => onGrant(c)}
-            onDecline={() => onDecline(c)}
-            onRevoke={(reason) => onRevoke(c, reason)}
-          />
+          <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
+            {/* C07 `binding` — base version + where the plan stands, from the server's verdict. */}
+            <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold text-muted">
+              <BindingPills view={consentBindingView(c)} fallbackVersion={consentVersionNumber(c, activeVersion)} pending />
+            </div>
+            {/* D01 §3 — a stale or unreadable reference is explained BEFORE the
+                decision. This page IS the current record, so the safe return
+                is a re-read, never a link back to itself. */}
+            <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} onRefresh={refreshChain} />
+            {boundChange(c)}
+            <ConsentControl
+              consent={c}
+              busy={busyConsentId === c.id}
+              onGrant={() => onDecide(c, "granted")}
+              onDecline={() => onDecide(c, "declined")}
+            />
+            {decisionError?.consentId === c.id && <DecisionErrorPanel error={decisionError} />}
+          </div>
         ))}
         {priorConsents.length > 0 && (
           <>
@@ -177,14 +247,17 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
               c.state === "granted" ? (
                 // A granted consent stays revocable — but it is still bound
                 // to the one change it was collected for.
-                <div key={c.id} className="flex flex-col gap-1.5">
+                <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
+                  <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} onRefresh={refreshChain} />
+                  {boundChange(c)}
                   <ConsentControl
                     consent={c}
                     busy={busyConsentId === c.id}
-                    onGrant={() => onGrant(c)}
-                    onDecline={() => onDecline(c)}
+                    onGrant={() => onDecide(c, "granted")}
+                    onDecline={() => onDecide(c, "declined")}
                     onRevoke={(reason) => onRevoke(c, reason)}
                   />
+                  {decisionError?.consentId === c.id && <DecisionErrorPanel error={decisionError} />}
                   <PriorConsentRow consent={c} />
                 </div>
               ) : (

@@ -367,6 +367,11 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
       // C06: the goal link and its recorded event commit together. The link
       // update is guarded on `goal_id IS NULL` so a concurrent assignment of
       // the same unlinked row cannot link it twice or enqueue two events.
+      // The goal may belong to a NEWER plan of the same learner than the one
+      // the row was recorded under: `plan_id` / `version_id` are re-scoped to
+      // the goal's plan, while `input_fingerprint_plan_id` (0292) is left
+      // untouched so an identical retry of the ORIGINAL request still
+      // replays this row instead of being refused as a payload mismatch.
       const recordedEventId = crypto.randomUUID();
       const updated = await db.transaction(async (tx) => {
         const [row] = await tx

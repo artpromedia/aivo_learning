@@ -7,7 +7,9 @@
  * decision authority. Grant and decline are the SAME code path with no
  * added friction for decline. Consent is never inferred from a signature
  * unless the exact signature cited establishes consent
- * (`linkedSignatureIssues`).
+ * (`linkedSignatureIssues`) — and was captured on THIS consent's own
+ * learner / plan / version (a sibling's or another plan's signature is
+ * refused exactly like an unknown id).
  *
  * Reference binding (C07): every `planId` / `versionId` /
  * `linkedRecommendationId` a request names — for EVERY consent kind — is
@@ -23,12 +25,17 @@
  * unstorable even if a future write path forgets.
  *
  * Decisions are check-and-act in ONE transaction: the consent row is locked
- * `FOR UPDATE` and the learner's plan rows `FOR SHARE` (a version
- * activation and a rights transfer both UPDATE the plan row, so they
- * serialize against the decision), and authority, replay state and the
+ * `FOR UPDATE`, then the bound version row AND the learner's plan rows `FOR
+ * SHARE` — in that order, the same consent → version → plan order the apply
+ * saga and the activation route write in, so no deadlock can form — (a
+ * version activation and a rights transfer both UPDATE the plan row; an
+ * in-place draft edit UPDATEs the version row's content hash — so each
+ * serializes against the decision), and authority, replay state and the
  * binding are resolved under those locks right before the UPDATE — no
  * window in which a grant can commit against a version that just became
- * stale or an authority that just moved.
+ * stale (retired, moved past, or edited) or an authority that just moved.
+ * A cited signature must also have signed the exact content the consent
+ * pins (`linked-signature-stale-content`).
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -184,14 +191,27 @@ export async function attachBoundChanges(db: ConsentBindingDb, rows: SpedConsent
 /** The transaction handle a decision runs in — the same query surface the canonical resolver takes. */
 type DecisionTx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
- * Lock the consent row (`FOR UPDATE`) and the learner's plan rows in the
- * consent's tenant (`FOR SHARE`) for the rest of the transaction. A version
- * activation (`routes/versions.ts`, the apply saga) and a rights transfer
- * (`routes/plans.ts`) both UPDATE the plan row, so either one landing
+ * Lock the consent row (`FOR UPDATE`), then the bound version row and the
+ * learner's plan rows in the consent's tenant (`FOR SHARE`) for the rest of
+ * the transaction. A version activation (`routes/versions.ts`, the apply
+ * saga) and a rights transfer (`routes/plans.ts`) both UPDATE the plan row,
+ * and an in-place draft edit UPDATEs the version row, so any of them landing
  * concurrently serializes against this decision: whichever commits first
  * is what the other one sees. Returns `null` for an unknown / other-tenant
  * consent (404, nothing locked).
+ *
+ * LOCK ORDER — consent → version → plan — is the ONE order every writer of
+ * these rows takes: the apply saga (`apply-saga-executors.ts#activateVersion`:
+ * consent `FOR SHARE` → UPDATE the versions → UPDATE the plan) and the
+ * activation route (`versions.ts`: the plan's consents `FOR SHARE` → UPDATE
+ * the versions → UPDATE the plan). Taking the plan rows BEFORE the version
+ * row here deadlocked with a saga holding the base version and about to
+ * update the plan (a guardian's grant answered 500, or the saga died as a
+ * durable `failed` row); with version-then-plan no side can hold what the
+ * other waits on.
  */
 async function lockConsentForDecision(tx: DecisionTx, id: string, tenantId: string): Promise<SpedConsentRow | null> {
   const [consent] = await tx
@@ -200,6 +220,19 @@ async function lockConsentForDecision(tx: DecisionTx, id: string, tenantId: stri
     .where(and(eq(spedConsents.id, id), eq(spedConsents.tenantId, tenantId)))
     .for("update");
   if (!consent) return null;
+  // The bound VERSION row first: a draft is edited in place (section / goal /
+  // prescription routes rewrite `sped_iep_versions.content_hash` and touch
+  // nothing else), so the content pin (0289) is only check-and-act if that
+  // row is held. An edit already in flight makes this wait until it commits
+  // (the pin is then read as drifted → `CONSENT_BINDING_STALE`); an edit
+  // arriving second blocks until the decision commits.
+  if (consent.versionId) {
+    await tx
+      .select({ id: spedIepVersions.id })
+      .from(spedIepVersions)
+      .where(eq(spedIepVersions.id, consent.versionId))
+      .for("share");
+  }
   await tx
     .select({ id: spedIepPlans.id })
     .from(spedIepPlans)
@@ -435,10 +468,35 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
         if (refusal) return { kind: "refused", consent, refusal, resolution };
 
         if (body.linkedSignatureId) {
-          const [sig] = await tx.select().from(spedSignatures).where(eq(spedSignatures.id, body.linkedSignatureId));
+          // The cited signature is a consent reference too (C07): it is
+          // looked up inside the consent's own tenant + learner, held `FOR
+          // SHARE` so a concurrent void serializes with this decision, and
+          // the domain rule then requires it to be captured on this
+          // consent's own plan / version. A sibling's or another plan's
+          // signature id (or a malformed one) reads exactly like an unknown
+          // id — nothing is written, nothing about it is confirmed.
+          const [sig] = UUID_RE.test(body.linkedSignatureId)
+            ? await tx
+                .select()
+                .from(spedSignatures)
+                .where(and(eq(spedSignatures.id, body.linkedSignatureId), eq(spedSignatures.tenantId, consent.tenantId), eq(spedSignatures.learnerId, consent.learnerId)))
+                .for("share")
+            : [];
           const issues = linkedSignatureIssues(
-            sig ? { consentEstablishing: sig.consentEstablishing, signerPersonId: sig.signerPersonId, validity: sig.validity as "valid" | "voided" } : null,
+            sig
+              ? {
+                  consentEstablishing: sig.consentEstablishing,
+                  signerPersonId: sig.signerPersonId,
+                  validity: sig.validity as "valid" | "voided",
+                  tenantId: sig.tenantId,
+                  learnerId: sig.learnerId,
+                  planId: sig.planId,
+                  versionId: sig.versionId,
+                  versionHash: sig.versionHash,
+                }
+              : null,
             claims.sub,
+            consent,
           );
           if (issues.length > 0) return { kind: "signature_rejected", consent, issues };
         }

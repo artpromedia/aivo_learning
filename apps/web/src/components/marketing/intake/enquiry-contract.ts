@@ -22,6 +22,15 @@ export const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9-]{8,64}$/;
 export const ENQUIRY_UPSTREAM_TIMEOUT_MS = 8_000;
 
 /**
+ * Bounded wait in the BROWSER for the BFF itself (D01 §5). The BFF bounds the
+ * comms-svc hop; this bounds the fetch to the BFF, so a stalled connection
+ * ends in the honest timeout state (draft kept, same idempotency key) and
+ * never in a spinner. Longer than the upstream bound so a slow-but-answered
+ * request is not cut off before the BFF has had its full window.
+ */
+export const ENQUIRY_CLIENT_TIMEOUT_MS = 15_000;
+
+/**
  * BFF error codes (C12). Idempotency is bound to a normalized request
  * fingerprint upstream: an exact replay of the same key answers the original
  * reference with `duplicate: true`; the same key with a CHANGED payload is

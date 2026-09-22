@@ -27,9 +27,14 @@ beforeAll(async () => {
 /** Plan-with-active-version fixture (same shape apply-saga-runner.test.ts seeds). */
 async function seedActivePlan(db: TestStack["db"]) {
   const tenantId = crypto.randomUUID();
+  const learnerId = crypto.randomUUID();
+  return activatePlanFor(db, tenantId, learnerId);
+}
+
+/** Activate an IEP plan for an EXISTING (tenant, learner) — the "plan activated later" step. */
+async function activatePlanFor(db: TestStack["db"], tenantId: string, learnerId: string) {
   const districtId = crypto.randomUUID();
   const schoolId = crypto.randomUUID();
-  const learnerId = crypto.randomUUID();
   const actorId = crypto.randomUUID();
 
   const [plan] = await db
@@ -136,6 +141,132 @@ describe("POST /api/iep/internal/events (durable evidence consumer)", () => {
       .from(spedGoalObservations)
       .where(and(eq(spedGoalObservations.tenantId, tenantId), eq(spedGoalObservations.sourceEventId, key)));
     expect(rows).toHaveLength(1);
+  }, 30_000);
+
+  it("does NOT burn the claim for a learner without an active plan: the same key does real work once a plan is activated later", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const tenantId = crypto.randomUUID();
+    const learnerId = crypto.randomUUID();
+    const key = `no-plan-${crypto.randomUUID()}`;
+    const body = {
+      eventType: EVENTS.MASTERY_UPDATED,
+      tenantId,
+      learnerId,
+      idempotencyKey: key,
+      payload: { newScore: 40 },
+    };
+
+    // No IEP plan yet: nothing is written AND nothing is claimed — the
+    // refusal is visible in the body, but the key stays free.
+    const first = await postEvent(stack.app, body);
+    expect(first.statusCode).toBe(200);
+    expect(first.json()).toEqual({ processed: false, reason: "no_active_plan" });
+    expect(await claimRowsContaining(stack.db, key)).toHaveLength(0);
+    expect(
+      await stack.db
+        .select()
+        .from(spedGoalObservations)
+        .where(and(eq(spedGoalObservations.tenantId, tenantId), eq(spedGoalObservations.sourceEventId, key))),
+    ).toHaveLength(0);
+
+    // The plan is activated afterwards; the redelivery of the SAME producer
+    // key is not laundered into "duplicate" — it ingests.
+    await activatePlanFor(stack.db, tenantId, learnerId);
+    const redelivered = await postEvent(stack.app, body);
+    expect(redelivered.statusCode).toBe(200);
+    expect(redelivered.json().processed).toBe(true);
+    expect(await claimRowsContaining(stack.db, key)).toHaveLength(1);
+    const rows = await stack.db
+      .select()
+      .from(spedGoalObservations)
+      .where(and(eq(spedGoalObservations.tenantId, tenantId), eq(spedGoalObservations.sourceEventId, key)));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.valueRaw).toBe(40);
+
+    // And now it IS a duplicate.
+    const again = await postEvent(stack.app, body);
+    expect(again.json()).toEqual({ processed: false, reason: "duplicate" });
+  }, 30_000);
+
+  it("answers a deterministic payload conflict / ownership mismatch as {processed:false, reason} (200), never a 500 the producer would retry — claim not burned, nothing written", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { tenantId, learnerId } = await seedActivePlan(stack.db);
+    const other = await activatePlanFor(stack.db, tenantId, crypto.randomUUID());
+    const key = `refusal-${crypto.randomUUID()}`;
+    const occurredAt = "2026-09-10T14:00:00.000Z";
+
+    const first = await postEvent(stack.app, {
+      eventType: EVENTS.MASTERY_UPDATED,
+      tenantId,
+      learnerId,
+      idempotencyKey: key,
+      occurredAt,
+      payload: { newScore: 40 },
+    });
+    expect(first.statusCode, first.body).toBe(200);
+    expect(first.json().processed).toBe(true);
+    expect(await claimRowsContaining(stack.db, key)).toHaveLength(1);
+
+    // Same producer key, same learner, a DIFFERENT payload under another
+    // event type (so the claim key differs and the core is reached). Verify-
+    // round-2 N2: this was a 500 (EvidenceReplayConflictError through the
+    // default handler) that every redelivery re-ran until the dead letter.
+    const conflicting = await postEvent(stack.app, {
+      eventType: EVENTS.ASSESSMENT_CANONICAL_COMPLETED,
+      tenantId,
+      learnerId,
+      idempotencyKey: key,
+      occurredAt,
+      payload: { canonicalSourceType: "teacher_assessments" },
+    });
+    expect(conflicting.statusCode, conflicting.body).toBe(200);
+    expect(conflicting.json()).toEqual({ processed: false, reason: "payload_conflict" });
+    // The refusal never echoes the stored row.
+    expect(conflicting.body).not.toContain("40");
+
+    // Same producer key for ANOTHER learner of the tenant (A05 ownership),
+    // again under an event type whose claim key is free.
+    const foreign = await postEvent(stack.app, {
+      eventType: EVENTS.ASSESSMENT_CANONICAL_COMPLETED,
+      tenantId,
+      learnerId: other.learnerId,
+      idempotencyKey: key,
+      occurredAt,
+      payload: { canonicalSourceType: "teacher_assessments" },
+    });
+    expect(foreign.statusCode, foreign.body).toBe(200);
+    expect(foreign.json()).toEqual({ processed: false, reason: "ownership_mismatch" });
+    expect(foreign.body).not.toContain(learnerId);
+
+    // Only the first delivery's claim exists; exactly one row (the first
+    // payload) for the key; the foreign learner got nothing.
+    const claims = await claimRowsContaining(stack.db, key);
+    expect(claims).toHaveLength(1);
+    expect(claims[0]!.eventId).toContain(EVENTS.MASTERY_UPDATED);
+    const rows = await stack.db
+      .select()
+      .from(spedGoalObservations)
+      .where(and(eq(spedGoalObservations.tenantId, tenantId), like(spedGoalObservations.sourceEventId, `${key}%`)));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.learnerId).toBe(learnerId);
+    expect(rows[0]!.valueRaw).toBe(40);
+    expect(rows[0]!.sourceKind).toBe("mastery_evidence");
+
+    // The refusal did not consume the key: an IDENTICAL redelivery under the
+    // conflicting event type is refused the same way (deterministic), while
+    // the original stream's redelivery is a true duplicate.
+    const again = await postEvent(stack.app, {
+      eventType: EVENTS.ASSESSMENT_CANONICAL_COMPLETED,
+      tenantId,
+      learnerId,
+      idempotencyKey: key,
+      occurredAt,
+      payload: { canonicalSourceType: "teacher_assessments" },
+    });
+    expect(again.json()).toEqual({ processed: false, reason: "payload_conflict" });
+    const dup = await postEvent(stack.app, { eventType: EVENTS.MASTERY_UPDATED, tenantId, learnerId, idempotencyKey: key, occurredAt, payload: { newScore: 40 } });
+    expect(dup.json()).toEqual({ processed: false, reason: "duplicate" });
+    expect(await claimRowsContaining(stack.db, key)).toHaveLength(1);
   }, 30_000);
 
   it("treats a true redelivery as a duplicate with exactly one observation row in effect", async (ctx) => {

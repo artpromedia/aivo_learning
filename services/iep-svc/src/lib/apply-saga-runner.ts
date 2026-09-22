@@ -38,7 +38,7 @@ import { runApplySaga, type SagaRecord } from "../domain/apply-saga.js";
 import { buildApplySagaExecutors } from "./apply-saga-executors.js";
 import type { AmendmentDbLike } from "./amendment.js";
 import { computeRequiredChain, isChainComplete, type ChainSatisfactionContext } from "../domain/recommendations.js";
-import { isBindingStale, resolveConsentBindings } from "./consent-binding.js";
+import { isBindingStale, resolveConsentBindings, type ConsentBindingDb } from "./consent-binding.js";
 
 /** Shape a `sped_recommendations` row into the contracts type the pure validator checks. */
 export function toContractRecommendation(row: SpedRecommendationRow): IepRecommendation {
@@ -69,12 +69,19 @@ export function toContractRecommendation(row: SpedRecommendationRow): IepRecomme
  *     base version — the exact content the family was told about.
  * Prior unrelated plan-level paperwork can never authorize a new amendment;
  * staff approval alone never satisfies a family-facing step.
+ *
+ * `lockConsent` (C07, apply time): read the consent row `FOR SHARE` so the
+ * verdict is computed under a lock INSIDE the apply transaction — a revoke
+ * or re-decision (which takes the row `FOR UPDATE`) then serializes with
+ * the apply instead of slipping in between the chain check and the write.
+ * Only meaningful when `db` is the apply transaction's handle.
  */
 export async function resolveChainContext(
-  db: Database,
+  db: ConsentBindingDb,
   recommendation: SpedRecommendationRow,
   staffApproved: boolean,
   resultingVersionId?: string | null,
+  opts: { lockConsent?: boolean } = {},
 ): Promise<ChainSatisfactionContext> {
   const [heldMeeting] = await db
     .select({ id: spedMeetings.id })
@@ -101,7 +108,7 @@ export async function resolveChainContext(
     }
   }
 
-  const [consent] = await db
+  const consentQuery = db
     .select()
     .from(spedConsents)
     .where(
@@ -123,15 +130,18 @@ export async function resolveChainContext(
     )
     .orderBy(desc(spedConsents.requestedAt))
     .limit(1);
-  // Apply-time re-verification through the SAME canonical resolver the
-  // request and decision routes use: the stored plan/version must resolve
-  // inside the consent's own tenant + learner (+ plan), and — until the
-  // change is applied — the bound base must still be the plan's current
-  // record with the content the family was asked about. The saga's own
-  // staleness_check re-checks the base id + hash again inside the apply
-  // transaction; this is the chain-level gate that decides whether the saga
-  // may start at all. Once applied, the base is superseded by design and
-  // the displayed chain keeps reporting the step as satisfied.
+  const [consent] = opts.lockConsent ? await consentQuery.for("share") : await consentQuery;
+  // Re-verification through the SAME canonical resolver the request and
+  // decision routes use: the stored plan/version must resolve inside the
+  // consent's own tenant + learner (+ plan), and — until the change is
+  // applied — the bound base must still be the plan's current record with
+  // the content the family was asked about. This verdict decides whether
+  // the saga may start at all AND (with `lockConsent`, through
+  // `assertChainHeldForApply`) is re-run under the row lock inside the apply
+  // transaction right before the change is written; the saga's own
+  // staleness_check re-checks the base id + hash there too. Once applied,
+  // the base is superseded by design and the displayed chain keeps
+  // reporting the step as satisfied.
   let parentConsentGranted = false;
   if (consent?.state === "granted") {
     const binding = (await resolveConsentBindings(db, [consent])).get(consent.id);
@@ -213,10 +223,51 @@ export async function saveSaga(db: Database | AmendmentDbLike, saga: SagaRecord)
 }
 
 /**
+ * Thrown INSIDE the apply transaction when the required chain no longer
+ * holds at apply time (C07): typically the parent consent was revoked, or
+ * its binding went stale, between the chain check that admitted the saga
+ * and the write that applies the change. The transaction rolls back —
+ * nothing is applied, no saga row is left behind.
+ */
+export class ApplyChainNotHeldError extends Error {
+  readonly code = "required_chain_not_held" as const;
+  constructor(
+    readonly recommendationId: string,
+    readonly missingSteps: string[],
+  ) {
+    super(`required chain no longer complete at apply time for recommendation ${recommendationId}: ${missingSteps.join(", ") || "(unknown step)"}`);
+    this.name = "ApplyChainNotHeldError";
+  }
+}
+
+/**
+ * Apply-time check-AND-act (C07): inside the apply transaction, re-resolve
+ * the whole required chain with the parent consent row locked `FOR SHARE`,
+ * and refuse to write the change when it no longer holds. A revoke that
+ * committed after the pre-transaction chain check is read here as
+ * `revoked`; a revoke arriving after this lock waits for the apply to
+ * commit. `signaturesComplete` is the saga's own `signature_wait` step and
+ * is treated as satisfied here exactly as the start gate does.
+ */
+async function assertChainHeldForApply(tx: ConsentBindingDb, recommendation: SpedRecommendationRow, resultingVersionId: string | null): Promise<void> {
+  const ctx = await resolveChainContext(tx, recommendation, true, resultingVersionId, { lockConsent: true });
+  const chain = computeRequiredChain(recommendation.materiality as RecommendationMateriality, { ...ctx, signaturesComplete: true });
+  if (!isChainComplete(chain)) {
+    throw new ApplyChainNotHeldError(
+      recommendation.id,
+      chain.filter((entry) => !entry.satisfied).map((entry) => entry.step),
+    );
+  }
+}
+
+/**
  * Run (or resume) the apply saga for a decided recommendation. Returns null
  * when the required chain is not yet complete — the saga simply does not
- * start. `retriggerPlanSagas` below is what re-attempts this once an
- * outstanding step (e.g. a later-granted parent consent) completes.
+ * start — and ALSO when the chain stopped holding between that check and
+ * the apply transaction's own locked re-check (nothing is written either
+ * way; the recommendation stays `decided`). `retriggerPlanSagas` below is
+ * what re-attempts this once an outstanding step (e.g. a later-granted
+ * parent consent) completes.
  */
 export async function tryRunApplySaga(
   db: Database,
@@ -266,6 +317,12 @@ export async function tryRunApplySaga(
         })
         .returning();
 
+      // The chain above was resolved OUTSIDE this transaction. Re-resolve it
+      // now, with the parent consent row locked, before a single step runs:
+      // a consent revoked in between is seen here and the apply is refused
+      // (the transaction — head row included — rolls back).
+      await assertChainHeldForApply(tx, recommendation, null);
+
       const executors = buildApplySagaExecutors({
         tx,
         recommendation,
@@ -307,6 +364,12 @@ export async function tryRunApplySaga(
       return finalRow!;
     });
   } catch (err) {
+    // The chain stopped holding at apply time (C07): the transaction rolled
+    // back before any step ran, nothing persisted, and this is the same
+    // "not yet complete" outcome as the pre-check — no failed run to
+    // record, and the decision stays re-triggerable once the family
+    // grants again.
+    if (err instanceof ApplyChainNotHeldError) return null;
     // The transaction rolled back (typically a Postgres error aborting it
     // mid-saga): nothing above persisted. Record the failure durably OUTSIDE
     // the aborted tx — a fresh 'failed' saga row bound to the decision — so
@@ -358,6 +421,12 @@ export async function resumeApplySaga(
 
   const effectivePatches = (decision.modifiedPatches ?? recommendation.patches) as unknown as IepPatch[];
   return db.transaction(async (tx) => {
+    // A resume may ACTIVATE (signature_wait's done branch): the chain that
+    // admitted the saga must still hold now, under the consent row lock —
+    // a consent revoked while the saga waited on signatures parks it here
+    // (`ApplyChainNotHeldError`, transaction rolled back) instead of
+    // activating the amendment over a withdrawn consent.
+    await assertChainHeldForApply(tx, recommendation, sagaRow.resultingVersionId ?? null);
     const executors = buildApplySagaExecutors({ tx, recommendation, decision, plan, effectivePatches, correlationId, now: () => new Date() });
     const saga = await loadSagaRecord(sagaRow);
     const next = await runApplySaga({ executors, saveJournal: (s) => saveSaga(tx, s), now: () => new Date().toISOString() }, saga);

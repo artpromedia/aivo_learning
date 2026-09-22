@@ -36,6 +36,43 @@
  *     adult. Counselor authority is web-local (IEP tables) in both
  *     topologies and is unaffected.
  *
+ * ROSTER CACHE (C09 fix round 4). The canonical roster call is the ONLY
+ * network round trip on the safety path, and the notice page makes one per
+ * load. So that a hammered page (or a large incident: hundreds of guardians
+ * opening notices while drain passes run) costs family-svc one call per
+ * learner per short window instead of one per load, successful rosters are
+ * kept in a small in-process cache for SAFETY_ROSTER_CACHE_MS (default
+ * 5 000 ms, `0` disables) and concurrent requests for the same learner share
+ * one in-flight fetch. Consequences, stated plainly:
+ *   - a revocation recorded in family-svc is honoured by the notice page and
+ *     the acknowledge of every pod within the cache window (≤ 5 s by
+ *     default) — far inside the drainer's 30 s deferral backoff;
+ *   - the SEND gate never reads the cache (`fresh: true`): the external
+ *     send, the one irreversible action, is decided on a roster fetched for
+ *     that decision — and that answer refreshes the cache, so the recipient
+ *     recompute that follows a suppression sees the same fresh roster;
+ *   - an unavailable answer is NEVER cached (a transient failure costs one
+ *     decision, not a window), and the cache is bounded in size.
+ * family-svc's route is key-gated and deliberately outside its per-IP
+ * limiter (services/family-svc/src/routes/internal-guardians.ts), so a burst
+ * of page loads can no longer make the roster answer 429 for the whole pod.
+ *
+ * ORDER OF RESOLUTION (C09 fix round 2) — the same in `resolveSafetyAuthority`
+ * and `listCurrentResponsibleAdults`, so the two can never disagree about an
+ * adult while the roster is unreadable (a disagreement made the drainer
+ * suppress a row the recompute immediately revived, in a loop):
+ *   1. counselor lines first — web-local, no network: a live, unrevoked
+ *      service line authorizes and the roster is NOT fetched (a hung
+ *      family-svc costs a counselor decision nothing);
+ *   2. then the guardian question, which is the only one that needs the
+ *      roster: canonical membership (or mirror membership when the web store
+ *      is the store of record) authorizes;
+ *   3. an UNREADABLE roster answers `canonical_unavailable` (transient) for
+ *      anyone the mirror lists or whose intent names them a guardian — BEFORE
+ *      any definitive counselor reason code, because "no longer a guardian"
+ *      cannot be known while the guardian authority is unreachable;
+ *   4. only then the definitive denials, most specific to the intent first.
+ *
  * Reason codes (also written to safety_notifications.suppressed_reason and
  * to the audit chain, never with learner text):
  *   guardian_current          authorized — current guardian of the learner
@@ -90,9 +127,15 @@ export interface SafetyAuthority {
  *   headers: x-internal-key: {INTERNAL_SERVICE_KEY}   (family-svc's existing
  *            internal-route pattern, routes/speech-buddy-consent.ts)
  *   200 { guardianIds: string[] }   — the CURRENT guardians (parent owner +
- *        live parent seats + live guardian grants); [] when the learner is
- *        unknown to family-svc or has none
+ *        live parent seats + live guardian grants, each one decided by
+ *        family-svc's canonical `resolveGuardianSeat`); [] when the learner
+ *        has none
+ *   404                             — the learner is unknown to family-svc in
+ *        that tenant: NOT "no guardians" but "not my learner" — read as
+ *        unavailable below (fail closed: deferred, visible as overdue)
  *   anything else                   — unavailable (fail closed)
+ *
+ * Served by services/family-svc/src/routes/internal-guardians.ts.
  *
  * Only ids leave this process: no learner name, no crisis text.
  */
@@ -104,11 +147,98 @@ export type CanonicalGuardianRoster =
 
 export const CANONICAL_ROSTER_TIMEOUT_MS = 5_000;
 
-export async function canonicalGuardianRoster(tenantId: string, learnerId: string): Promise<CanonicalGuardianRoster> {
+/** Default lifetime of a cached canonical roster (see the header, ROSTER CACHE). */
+export const CANONICAL_ROSTER_CACHE_MS_DEFAULT = 5_000;
+/** Upper bound on cached learners per process; the oldest entry is evicted beyond it. */
+export const CANONICAL_ROSTER_CACHE_MAX_ENTRIES = 5_000;
+
+/** SAFETY_ROSTER_CACHE_MS: a non-negative integer number of ms; `0` disables the cache; anything else → the default. */
+export function canonicalRosterCacheMs(): number {
+  const raw = process.env.SAFETY_ROSTER_CACHE_MS;
+  if (raw === undefined || raw.trim() === "") return CANONICAL_ROSTER_CACHE_MS_DEFAULT;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : CANONICAL_ROSTER_CACHE_MS_DEFAULT;
+}
+
+type CanonicalRoster = Extract<CanonicalGuardianRoster, { source: "canonical" }>;
+interface RosterCacheEntry {
+  roster: CanonicalRoster;
+  expiresAt: number;
+}
+
+// Process-local. Keyed by service base URL + tenant + learner, so a
+// reconfiguration can never serve another service's answer.
+const rosterCache = new Map<string, RosterCacheEntry>();
+const rosterInFlight = new Map<string, Promise<CanonicalGuardianRoster>>();
+
+/** Drops every cached roster and forgets in-flight coalescing (tests; a config change). */
+export function resetCanonicalRosterCache(): void {
+  rosterCache.clear();
+  rosterInFlight.clear();
+}
+
+/** Observability/tests: how many learners' rosters are cached right now. */
+export function canonicalRosterCacheSize(): number {
+  return rosterCache.size;
+}
+
+function rememberRoster(cacheKey: string, roster: CanonicalRoster, ttlMs: number, now: number): void {
+  if (ttlMs <= 0) return;
+  if (!rosterCache.has(cacheKey) && rosterCache.size >= CANONICAL_ROSTER_CACHE_MAX_ENTRIES) {
+    const oldest = rosterCache.keys().next().value;
+    if (oldest !== undefined) rosterCache.delete(oldest);
+  }
+  // Re-insert so Map iteration order stays "oldest first" for eviction.
+  rosterCache.delete(cacheKey);
+  rosterCache.set(cacheKey, { roster: { source: "canonical", guardianIds: [...roster.guardianIds] }, expiresAt: now + ttlMs });
+}
+
+/**
+ * The canonical roster for (tenant, learner). `fresh: true` (the drainer's
+ * send gate) never reads the cache and never joins an in-flight request:
+ * the answer is fetched for THIS decision. Every successful answer, fresh or
+ * not, refreshes the cache; an unavailable answer never enters it.
+ */
+export async function canonicalGuardianRoster(
+  tenantId: string,
+  learnerId: string,
+  opts: { fresh?: boolean } = {},
+): Promise<CanonicalGuardianRoster> {
   const base = serviceBaseUrl("family");
   if (!base) return { source: "mirror" };
   const key = process.env.INTERNAL_SERVICE_KEY;
   if (!key) return { source: "unavailable", error: "INTERNAL_SERVICE_KEY is not configured" };
+
+  const ttlMs = canonicalRosterCacheMs();
+  const cacheKey = `${base}|${tenantId}|${learnerId}`;
+  const now = Date.now();
+  if (!opts.fresh && ttlMs > 0) {
+    const hit = rosterCache.get(cacheKey);
+    if (hit && hit.expiresAt > now) return { source: "canonical", guardianIds: [...hit.roster.guardianIds] };
+    if (hit) rosterCache.delete(cacheKey);
+    const joined = rosterInFlight.get(cacheKey);
+    if (joined) return joined;
+  }
+
+  const request = fetchCanonicalGuardianRoster(base, key, tenantId, learnerId).then((roster) => {
+    if (roster.source === "canonical") rememberRoster(cacheKey, roster, ttlMs, Date.now());
+    return roster;
+  });
+  if (!opts.fresh && ttlMs > 0) {
+    rosterInFlight.set(cacheKey, request);
+    request.finally(() => {
+      if (rosterInFlight.get(cacheKey) === request) rosterInFlight.delete(cacheKey);
+    });
+  }
+  return request;
+}
+
+async function fetchCanonicalGuardianRoster(
+  base: string,
+  key: string,
+  tenantId: string,
+  learnerId: string,
+): Promise<CanonicalGuardianRoster> {
   try {
     const url = buildUpstreamUrl(
       base,
@@ -223,12 +353,22 @@ export async function listCurrentResponsibleAdults(
  * Does `personId` hold CURRENT safety responsibility for `learnerId` in
  * `tenantId`? Evaluated server-side from the authenticated tenant and the
  * learner the stored row names — never from the row's own recipient
- * membership. `expectedRole` (the row's recipient_role) only refines the
- * reason code when the answer is no.
+ * membership. `expectedRole` (the row's recipient_role) refines the reason
+ * code when the answer is no, and decides whether an unreadable roster is
+ * "unknown" (a guardian intent) or irrelevant (a counselor with no mirror
+ * membership). See the header for the order of resolution and, for
+ * `fresh`, the roster cache.
  */
 export async function resolveSafetyAuthority(
   db: Db,
-  input: { tenantId: string; learnerId: string; personId: string; expectedRole?: string },
+  input: {
+    tenantId: string;
+    learnerId: string;
+    personId: string;
+    expectedRole?: string;
+    /** Bypass the roster cache: the drainer's send gate (see the header, ROSTER CACHE). */
+    fresh?: boolean;
+  },
 ): Promise<SafetyAuthority> {
   if (!input.personId || !input.learnerId) return { authorized: false, role: null, reason: "no_relationship" };
   const [learner] = await db
@@ -237,31 +377,39 @@ export async function resolveSafetyAuthority(
     .where(and(eq(learners.tenantId, input.tenantId), eq(learners.id, input.learnerId)));
   if (!learner) return { authorized: false, role: null, reason: "learner_missing" };
 
-  // Guardianship: canonical roster when family-svc is configured (the web
-  // mirror is additive-only and cannot prove a revocation), the web store
-  // otherwise. An unavailable canonical roster grants nothing.
-  const roster = await canonicalGuardianRoster(input.tenantId, input.learnerId);
-  const mirrorMember = (learner.guardianIds ?? []).includes(input.personId);
-  if (roster.source === "canonical" ? roster.guardianIds.includes(input.personId) : roster.source === "mirror" && mirrorMember) {
-    return { authorized: true, role: "guardian", reason: "guardian_current" };
-  }
-
+  // 1. Counselor lines — web-local, decided before any network round trip.
   const mine = (await providerLines(db, input.tenantId, input.learnerId)).filter((l) => l.providerId === input.personId);
   const live = mine.filter((l) => !isEnded(l));
+  let liveButRevoked = false;
   if (live.length > 0) {
     const revoked = await revokedPairs(db, input.tenantId, [...new Set(live.map((l) => l.profileId))]);
     if (live.some((l) => !revoked.has(`${l.profileId}:${l.providerId}`))) {
       return { authorized: true, role: "counselor", reason: "counselor_active_service" };
     }
-    return { authorized: false, role: null, reason: "assignment_revoked" };
+    liveButRevoked = true;
   }
-  if (mine.length > 0) return { authorized: false, role: null, reason: "assignment_archived" };
-  // No counselor relationship. If the canonical roster could not be read,
-  // a claimed/mirrored guardian is neither confirmed nor refuted: say so.
+
+  // 2. Guardianship: canonical roster when family-svc is configured (the web
+  // mirror is additive-only and cannot prove a revocation), the web store
+  // otherwise. Fetched only now, when the guardian question decides.
+  const mirrorMember = (learner.guardianIds ?? []).includes(input.personId);
+  const roster = await canonicalGuardianRoster(input.tenantId, input.learnerId, { fresh: input.fresh === true });
+  if (roster.source === "canonical" ? roster.guardianIds.includes(input.personId) : roster.source === "mirror" && mirrorMember) {
+    return { authorized: true, role: "guardian", reason: "guardian_current" };
+  }
+
+  // 3. An unreadable roster neither confirms nor refutes a mirrored/claimed
+  // guardian: say "unknown" — before any definitive counselor code, so the
+  // drainer defers instead of suppressing an adult the recompute would keep.
   if (roster.source === "unavailable" && (mirrorMember || input.expectedRole === "guardian")) {
     return { authorized: false, role: null, reason: "canonical_unavailable", transient: true };
   }
+
+  // 4. Definitive denials, most specific to the intent first.
   if (input.expectedRole === "guardian") return { authorized: false, role: null, reason: "guardian_removed" };
+  if (liveButRevoked) return { authorized: false, role: null, reason: "assignment_revoked" };
+  if (mine.length > 0) return { authorized: false, role: null, reason: "assignment_archived" };
   if (input.expectedRole === "counselor") return { authorized: false, role: null, reason: "assignment_removed" };
+  if (mirrorMember) return { authorized: false, role: null, reason: "guardian_removed" };
   return { authorized: false, role: null, reason: "no_relationship" };
 }

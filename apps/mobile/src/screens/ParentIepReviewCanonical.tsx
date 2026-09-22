@@ -1,8 +1,23 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, AccessibilityInfo } from "react-native";
+import { View, Text, TextInput, Pressable, StyleSheet, AccessibilityInfo, Platform } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
+// D01 §3 / C07 — the SAME binding-view derivation the web consent page uses
+// (apps/web/src/lib/iep/consentBindingView.ts, resolved by the `@` alias like
+// `@/lib/errors/presentation` above): waiting / stale / unreadable / none come
+// from the server's `binding` verdict, never re-derived from ids here.
+import { consentBindingView, refusalWarrantsReread } from "@/lib/iep/consentBindingView";
+// The merge rule the web pages apply to a decision / revoke response row
+// (keeps a `binding` / `boundChange` the response omitted; pure).
+import { mergeConsentRow } from "@/lib/iep/consentBindingView";
+// D01 §3 (A08) — the exact change (from → to) of a bound amendment, read from
+// the consent row's own `boundChange.patches` by the SAME pure rule the web
+// `AmendmentChangeCard` prints; never re-derived here.
+import { patchChangeRows } from "@/lib/iep/patchChangeRows";
+// The ONE permission-denied policy (pure), shared with the web consent page:
+// `CONSENT_DECISION_DENIED`, `SVC_403`, `FORBIDDEN`, or the canonical 403 ref.
+import { isPermissionDenied } from "@/components/family-iep/decide/shared";
 import { Card, Pill } from "@mobile/components/ui";
 import { EmptyState, OfflineBanner, StaleChip, Loading, ErrorState } from "@mobile/components/StateKit";
 import { useData, present } from "@mobile/useData";
@@ -172,7 +187,21 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
             <ConsentRow
               key={c.id}
               consent={c}
-              onDecided={(next) => setConsents((prev) => (prev ? prev.map((x) => (x.id === c.id ? next : x)) : prev))}
+              // A decision renders as made ONLY from the server's response row,
+              // merged over the row on screen (`mergeConsentRow`: a `binding` /
+              // `boundChange` the response omits keeps the verdict the row was
+              // read with), and the list is then re-read — mirroring the web
+              // pages' `settle()` — so the server's post-decision verdict is
+              // what the row ends up showing, never an inference.
+              onDecided={(next) => {
+                setConsents((prev) => (prev ? prev.map((x) => (x.id === c.id ? mergeConsentRow(x, next) : x)) : prev));
+                r.reload();
+              }}
+              // The safe return on this screen IS the current record: re-read
+              // the consent list (rows stay mounted — the list renders from
+              // `consents` state, not from the loading branch — so a
+              // half-written revoke reason survives the refresh).
+              onRefresh={r.reload}
             />
           ))}
         </>
@@ -181,34 +210,94 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
   );
 }
 
-function ConsentRow({ consent, onDecided }: { consent: ConsentWire; onDecided: (next: ConsentWire) => void }) {
+/** A refused decision / revoke: the reviewed copy for the server's code, the code itself, and the support ref when the service sent one. */
+interface ConsentRefusal {
+  code: string;
+  message: string;
+  ref?: string;
+}
+
+function ConsentRow({
+  consent,
+  onDecided,
+  onRefresh,
+}: {
+  consent: ConsentWire;
+  onDecided: (next: ConsentWire) => void;
+  onRefresh: () => void;
+}) {
   const t = useTranslations("iep.parentReviewCanonical");
+  // Family consent copy shared with the web page (`familyIep.decide.consent`).
+  const tc = useTranslations("familyIep.decide.consent");
+  const errorText = useErrorText();
   const [busy, setBusy] = React.useState(false);
+  // In-flight lock (D01 fix round 2): a ref checked and set SYNCHRONOUSLY
+  // before the await, so a second press landing before `busy` re-renders the
+  // disabled buttons still makes one request. `busy` stays the rendered state.
+  const inFlight = React.useRef(false);
   const [revoking, setRevoking] = React.useState(false);
   const [revokeReason, setRevokeReason] = React.useState("");
+  const [refusal, setRefusal] = React.useState<ConsentRefusal | null>(null);
   const meta = CONSENT_STATE_META[consent.state] ?? CONSENT_STATE_META.pending;
   const kindLabel = CONSENT_KIND_LABEL[consent.kind] ?? consent.kind.replace(/_/g, " ");
+  // C07 `binding` — the server's verdict on the bound plan version.
+  const binding = consentBindingView(consent);
+  // A08 `boundChange` — the bound recommendation as the consent row itself
+  // carries it (title, its own patches' from → to, rationale, impact,
+  // evidence count), serialized by the server only when it is this learner's.
+  // `undefined` (older service) and `null` (unbound / foreign) read the same:
+  // not readable here.
+  const boundChange = consent.boundChange ?? null;
+  useAnnounceOnce(refusal ? `${refusal.message} ${refusal.code}` : null);
+
+  // A refusal is the server's answer, shown as such (message for its code +
+  // the code) — never softened into a recorded decision. A refusal that says
+  // the row's standing changed (plan moved, reference quarantined, another
+  // decision landed) re-reads the list so the row shows the current verdict.
+  const refuse = (res: { status: string; error?: { code?: string; ref?: string } }, fallback: string) => {
+    const code = (res.status === "error" && res.error?.code) || "error";
+    const ref = res.status === "error" ? res.error?.ref : undefined;
+    setRefusal({ code, ref, message: errorText(res.status === "error" ? res.error : undefined, fallback) });
+    if (refusalWarrantsReread(code)) onRefresh();
+  };
 
   // NEVER optimistic: the pill and every downstream affordance only change
   // once the server's success envelope comes back — a decision recorded
   // locally-only, ahead of the server, is exactly the dishonest state this
   // screen must never show for a legal consent record.
   const decide = async (decision: "granted" | "declined") => {
-    if (busy) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setRefusal(null);
     setBusy(true);
-    const res = await decideConsent(consent.id, decision);
-    setBusy(false);
+    let res: Awaited<ReturnType<typeof decideConsent>>;
+    try {
+      res = await decideConsent(consent.id, decision);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
     if (res.status === "success" && res.data) onDecided(res.data);
+    else refuse(res, tc("decisionFailed"));
   };
   const confirmRevoke = async () => {
-    if (busy || !revokeReason.trim()) return;
+    if (inFlight.current || !revokeReason.trim()) return;
+    inFlight.current = true;
+    setRefusal(null);
     setBusy(true);
-    const res = await revokeConsent(consent.id, revokeReason.trim());
-    setBusy(false);
+    let res: Awaited<ReturnType<typeof revokeConsent>>;
+    try {
+      res = await revokeConsent(consent.id, revokeReason.trim());
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
     if (res.status === "success" && res.data) {
       onDecided(res.data);
       setRevoking(false);
       setRevokeReason("");
+    } else {
+      refuse(res, tc("decisionFailed"));
     }
   };
 
@@ -218,7 +307,129 @@ function ConsentRow({ consent, onDecided }: { consent: ConsentWire; onDecided: (
         <Text style={s.bodyStrong}>{kindLabel}</Text>
         <Pill label={visualText(meta)} color={meta.text} bg={meta.bg} />
       </View>
-      <Text style={s.mutedNote}>{consent.consentText}</Text>
+
+      {/* Base version + where the plan stands — from `binding` only; a
+          reference the server did not resolve shows no number at all. */}
+      {binding.kind === "waiting" ? (
+        <View style={s.bindingRow}>
+          {binding.baseVersionNumber !== null ? (
+            <Pill label={tc("binding.basePill", { version: binding.baseVersionNumber })} color={C.primary} bg={C.primaryWash} />
+          ) : null}
+          {consent.state === "pending" ? <Pill label={`◑ ${tc("binding.waitingPill")}`} color={C.warnInk} bg={C.warnWash} /> : null}
+        </View>
+      ) : null}
+      {binding.kind === "stale" ? (
+        <>
+          <View style={s.bindingRow}>
+            {binding.baseVersionNumber !== null ? (
+              <Text style={s.bindingSuperseded}>{tc("binding.basePill", { version: binding.baseVersionNumber })}</Text>
+            ) : null}
+            <Pill
+              label={`◷ ${
+                binding.activeVersionNumber !== null
+                  ? tc("binding.movedPill", { version: binding.activeVersionNumber })
+                  : tc("binding.movedPillUnnumbered")
+              }`}
+              color={C.warnInk}
+              bg={C.warnWash}
+            />
+          </View>
+          {/* Explained before the decision, with a safe return: re-read the
+              current record. Never a silent apply — a grant against a stale
+              version is refused by the server (CONSENT_BINDING_STALE). */}
+          <View style={s.staleNotice}>
+            {/* One accessibility element for the explanation (so it is exposed
+                as a polite live region); the return button is a SIBLING, not
+                a child, so it stays individually focusable under VoiceOver /
+                TalkBack — an `accessible` container would swallow it. */}
+            <View accessible accessibilityRole="text" accessibilityLiveRegion="polite" testID="consent-stale-notice">
+              <Text style={s.staleTitle}>◷ {tc("binding.staleTitle")}</Text>
+              <Text style={s.staleBody}>{tc("binding.staleBody")}</Text>
+            </View>
+            <Pressable onPress={onRefresh} accessibilityRole="button" accessibilityLabel={tc("binding.staleRefresh")} style={s.staleReturnBtn}>
+              <Text style={s.staleReturnText}>{tc("binding.staleRefresh")} →</Text>
+            </Pressable>
+          </View>
+        </>
+      ) : null}
+      {binding.kind === "unreadable" ? (
+        <View style={s.unreadableNotice} accessibilityRole="text">
+          <Text style={s.unreadableTitle}>{tc("binding.unreadableTitle")}</Text>
+          <Text style={s.mutedNote}>{tc("binding.unreadableBody")}</Text>
+        </View>
+      ) : null}
+
+      {/* D01 §3 / A08 — for an amendment consent the EXACT change comes ABOVE
+          the verbatim text, from the row's own `boundChange`: the title and
+          each patch's own from → to under its canonical field label (the same
+          rows the web card prints, via the shared `patchChangeRows`). The prior
+          value is struck through AND the arrow is literal text, so the meaning
+          never rests on colour alone; the accessibility label reads the same
+          "{from} → {to}" sentence. A linked row whose change the server did not
+          serialize states that plainly (`unreadable` already carries its own
+          notice above) — the consent text below is what governs either way. */}
+      {consent.linkedRecommendationId ? (
+        boundChange ? (
+          <View style={s.changeBlock} testID="consent-bound-change">
+            <Text style={s.changeEyebrow}>{tc("change.proposedChange")}</Text>
+            <Text style={s.changeTitle}>{boundChange.title}</Text>
+            {boundChange.patches.length > 0 ? (
+              boundChange.patches.flatMap((patch, i) =>
+                patchChangeRows(patch).map((row, j) =>
+                  row.from === null ? (
+                    <Text key={`${i}-${j}`} style={s.changeRow}>
+                      <Text style={s.changeLabel}>{row.label}: </Text>
+                      {tc("change.changeNew", { to: row.to })}
+                    </Text>
+                  ) : (
+                    <Text
+                      key={`${i}-${j}`}
+                      style={s.changeRow}
+                      accessibilityLabel={`${row.label}: ${tc("change.changeValue", { from: row.from, to: row.to })}`}
+                      testID="consent-change-row"
+                    >
+                      <Text style={s.changeLabel}>{row.label}: </Text>
+                      <Text style={s.changeFrom} testID="consent-change-from">{row.from}</Text>
+                      <Text> → </Text>
+                      <Text style={s.changeTo}>{row.to}</Text>
+                    </Text>
+                  ),
+                ),
+              )
+            ) : (
+              <Text style={s.mutedNote}>{tc("change.changeNone")}</Text>
+            )}
+            <Text style={s.changeSubhead}>{tc("change.rationale")}</Text>
+            <Text style={s.body}>{boundChange.rationale}</Text>
+            <Text style={s.changeSubhead}>{tc("change.impact")}</Text>
+            <Text style={s.body}>{boundChange.impact}</Text>
+            <Text style={s.changeSubhead}>{tc("change.evidence")}</Text>
+            <Text style={s.body}>
+              {boundChange.evidenceCount > 0 ? tc("change.evidenceCount", { count: boundChange.evidenceCount }) : tc("change.evidenceNone")}
+            </Text>
+            <Text style={s.changeFooter}>{tc("change.fromRecord")}</Text>
+          </View>
+        ) : binding.kind !== "unreadable" ? (
+          <View style={s.unreadableNotice} accessibilityRole="text" testID="consent-change-not-readable">
+            <Text style={s.mutedNote}>{tc("change.notReadable")}</Text>
+            <Text style={s.mutedNote}>{tc("change.askTeam")}</Text>
+          </View>
+        ) : null
+      ) : null}
+
+      <Text style={s.mutedNote} testID="consent-text">{consent.consentText}</Text>
+
+      {refusal ? (
+        // `accessible` makes the panel an accessibility ELEMENT, so the
+        // `alert` role is actually exposed (VoiceOver / TalkBack, RNTL
+        // getByRole); the assertive live region re-announces on Android, and
+        // `useAnnounceOnce` above carries it on iOS, which has no live regions.
+        <View style={s.refusalPanel} accessible accessibilityRole="alert" accessibilityLiveRegion="assertive">
+          <Text style={s.refusalPanelText}>{refusal.message}</Text>
+          <Text style={s.refusalPanelCode}>{refusal.code}</Text>
+          {isPermissionDenied(refusal) ? <Text style={s.refusalPanelHint}>{tc("decisionDeniedHint")}</Text> : null}
+        </View>
+      ) : null}
 
       {consent.state === "pending" ? (
         <View style={s.decisionRow} accessibilityRole="none">
@@ -526,4 +737,28 @@ const s = StyleSheet.create({
   proposalStrike: { textDecorationLine: "line-through", fontWeight: "700", color: C.slateInk },
   proposalStrong: { fontWeight: "800", color: C.slateInk },
   proposalFooter: { fontSize: 11.5, fontWeight: "800", color: C.primary, marginTop: 4 },
+  // D01 §3 — consent binding states (C07 `binding`).
+  bindingRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 6, marginBottom: 6 },
+  bindingSuperseded: { fontSize: 11.5, fontWeight: "800", color: C.slateMuted, textDecorationLine: "line-through" },
+  staleNotice: { borderWidth: 1, borderColor: C.warnWashAmber, backgroundColor: C.warnWashCream, borderRadius: RADIUS.md, padding: 12, marginBottom: 8 },
+  staleTitle: { fontSize: 13, fontWeight: "800", color: C.warnInkDeep },
+  staleBody: { fontSize: 12.5, lineHeight: 18, color: C.warnInkDeepest, marginTop: 4 },
+  staleReturnBtn: { alignSelf: "flex-start", minHeight: 44, borderWidth: 1, borderColor: C.warnWashAmber, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, justifyContent: "center", marginTop: 8 },
+  staleReturnText: { fontSize: 12.5, fontWeight: "800", color: C.warnInkDeep },
+  unreadableNotice: { borderWidth: 1, borderColor: C.border, backgroundColor: C.slateBorderSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 4 },
+  unreadableTitle: { fontSize: 13, fontWeight: "800", color: C.slateInk },
+  // D01 §3 / A08 — the exact change (from → to) above the verbatim consent text.
+  changeBlock: { borderWidth: 1, borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 2 },
+  changeEyebrow: { fontSize: 10.5, fontWeight: "800", color: C.primaryDark, textTransform: "uppercase", letterSpacing: 0.4 },
+  changeTitle: { fontSize: 13.5, fontWeight: "800", color: C.slateInk, marginBottom: 4 },
+  changeRow: { fontSize: 12.5, lineHeight: 18, color: C.slateInk2, fontWeight: "600" },
+  changeLabel: { fontWeight: "700" },
+  changeFrom: { textDecorationLine: "line-through", color: C.slateMuted },
+  changeTo: { fontWeight: "800", color: C.slateInk },
+  changeSubhead: { fontSize: 10.5, fontWeight: "800", color: C.slateMuted, textTransform: "uppercase", letterSpacing: 0.4, marginTop: 8 },
+  changeFooter: { fontSize: 12, fontWeight: "700", color: C.slateMuted, marginTop: 8, lineHeight: 17 },
+  refusalPanel: { borderWidth: 1, borderColor: C.dangerInkDeep, backgroundColor: C.dangerWashWarm, borderRadius: RADIUS.md, padding: 12, marginTop: 10 },
+  refusalPanelText: { fontSize: 12.5, fontWeight: "700", color: C.dangerInkDeep },
+  refusalPanelCode: { fontSize: 11, color: C.dangerInkDeepest, marginTop: 2, fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace" },
+  refusalPanelHint: { fontSize: 12, lineHeight: 17, color: C.dangerInkDeepest, marginTop: 4 },
 });

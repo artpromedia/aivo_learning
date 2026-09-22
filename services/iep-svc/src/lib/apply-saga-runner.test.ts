@@ -29,8 +29,9 @@ import {
   spedTeamMemberships,
   type Database,
 } from "@aivo/db";
-import { retriggerPlanSagas } from "./apply-saga-runner.js";
+import { resolveChainContext, retriggerPlanSagas } from "./apply-saga-runner.js";
 import { computeVersionContentHash } from "./version-content.js";
+import { withLegacyForeignConsent } from "../routes/__tests__/legacy-consent-fixture.js";
 import { computeRequiredChain } from "../domain/recommendations.js";
 
 let db: Database | null = null;
@@ -491,5 +492,110 @@ describe("retriggerPlanSagas", () => {
     const again = await retriggerPlanSagas(db, f.plan.id);
     expect(again.started).toEqual([]);
     expect(await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id))).toHaveLength(1);
+  }, 30_000);
+  it("apply-time re-verifies the parent consent through the canonical resolver: a legacy granted row of ANOTHER learner carrying this plan's id never satisfies the step, nor does an own row whose pinned content drifted; the exact own consent does, and stays satisfied on the applied record", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    const f = await seedDecidedRecommendation({ materiality: "material", signatureRequired: false });
+    const [pwnNotice] = await db
+      .insert(spedNotices)
+      .values({ tenantId: f.tenantId, districtId: f.districtId, schoolId: f.schoolId, learnerId: f.learnerId, planId: f.plan.id, noticeType: "prior_written_notice", linkedRecommendationId: f.recommendation.id, deliveryState: "issued", issuedAt: new Date(), createdBy: f.actorId })
+      .returning();
+    await db.insert(spedPriorWrittenNotices).values({
+      tenantId: f.tenantId,
+      districtId: f.districtId,
+      schoolId: f.schoolId,
+      learnerId: f.learnerId,
+      noticeId: pwnNotice!.id,
+      planId: f.plan.id,
+      linkedRecommendationId: f.recommendation.id,
+      actionKind: "proposed",
+      actionDescription: "Add an accommodation",
+      explanation: "Evidence supports the change.",
+      proceduralSafeguardsStatement: "Safeguards were provided.",
+      issuingAgency: "Test District",
+      authorId: f.actorId,
+      createdBy: f.actorId,
+    });
+    await db.insert(spedMeetings).values({ tenantId: f.tenantId, districtId: f.districtId, schoolId: f.schoolId, learnerId: f.learnerId, planId: f.plan.id, meetingType: "amendment", purpose: "Amendment discussion", timezone: "UTC", status: "held", linkedRecommendationId: f.recommendation.id, createdBy: f.actorId });
+
+    // 1. The documented dirty-production state: 0285's plan/learner FK is
+    // still NOT VALID (left so by the migration on a table with historical
+    // violations, pending the hand-run quarantine), and a legacy GRANTED
+    // amendment consent of learner B carries plan A's id, this
+    // recommendation's link and its base version. Dropped, inserted and
+    // re-added NOT VALID in ONE transaction so no other writer ever sees the
+    // table unconstrained.
+    const learnerB = crypto.randomUUID();
+    await withLegacyForeignConsent(db, {
+      tenantId: f.tenantId,
+      districtId: f.districtId,
+      schoolId: f.schoolId,
+      learnerId: learnerB,
+      planId: f.plan.id,
+      versionId: f.versionId,
+      linkedRecommendationId: f.recommendation.id,
+      kind: "amendment",
+      state: "granted",
+      consentText: "Legacy row of another learner.",
+      requestedAt: new Date(),
+      requestedBy: f.actorId,
+      decidedByPersonId: f.actorId,
+      decidedAt: new Date(),
+      createdBy: f.actorId,
+    }, async (legacyId) => {
+      // The row has exactly the shape the OLD plan/kind/link/version match accepted.
+      const oldPredicate = await db
+        .select({ id: spedConsents.id })
+        .from(spedConsents)
+        .where(and(eq(spedConsents.planId, f.plan.id), eq(spedConsents.kind, "amendment"), eq(spedConsents.linkedRecommendationId, f.recommendation.id), eq(spedConsents.versionId, f.versionId), eq(spedConsents.state, "granted")));
+      expect(oldPredicate.map((r) => r.id)).toEqual([legacyId]);
+
+      const foreign = await retriggerPlanSagas(db, f.plan.id);
+      expect(foreign.started).toEqual([]);
+      expect(await db.select().from(spedApplySagas).where(eq(spedApplySagas.recommendationId, f.recommendation.id))).toHaveLength(0);
+      expect((await resolveChainContext(db, f.recommendation, true, null)).parentConsentGranted).toBe(false);
+
+      // 2. Learner A's OWN bound consent, but the content pinned at request
+      // time is not the base version's content any more — stale, not satisfied.
+      const [own] = await db
+        .insert(spedConsents)
+        .values({
+          tenantId: f.tenantId,
+          districtId: f.districtId,
+          schoolId: f.schoolId,
+          learnerId: f.learnerId,
+          planId: f.plan.id,
+          versionId: f.versionId,
+          versionContentHash: `sha256:${crypto.randomUUID()}`,
+          linkedRecommendationId: f.recommendation.id,
+          kind: "amendment",
+          state: "granted",
+          consentText: "We consent to the described amendment.",
+          requestedAt: new Date(Date.now() + 1000),
+          requestedBy: f.actorId,
+          decidedByPersonId: f.actorId,
+          decidedAt: new Date(),
+          createdBy: f.actorId,
+        })
+        .returning({ id: spedConsents.id });
+      const drifted = await retriggerPlanSagas(db, f.plan.id);
+      expect(drifted.started).toEqual([]);
+      expect((await resolveChainContext(db, f.recommendation, true, null)).parentConsentGranted).toBe(false);
+
+      // 3. The pin matches the base's content: the chain completes and (no
+      // signer required) the saga applies the change.
+      await db.update(spedConsents).set({ versionContentHash: f.baseHash }).where(eq(spedConsents.id, own!.id));
+      expect((await resolveChainContext(db, f.recommendation, true, null)).parentConsentGranted).toBe(true);
+      const started = await retriggerPlanSagas(db, f.plan.id);
+      expect(started.started).toHaveLength(1);
+      const [applied] = await db.select().from(spedRecommendations).where(eq(spedRecommendations.id, f.recommendation.id));
+      expect(applied!.state).toBe("applied");
+
+      // 4. Applied: the base is superseded by design — the displayed chain
+      // still reports the consent step as satisfied for the applied record.
+      const [base] = await db.select({ state: spedIepVersions.state }).from(spedIepVersions).where(eq(spedIepVersions.id, f.versionId));
+      expect(base!.state).toBe("superseded");
+      expect((await resolveChainContext(db, applied!, true, null)).parentConsentGranted).toBe(true);
+    });
   }, 30_000);
 });

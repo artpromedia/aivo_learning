@@ -14,6 +14,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
@@ -163,6 +164,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     explainerSurface: tablet ? "tablet" : "phone",
     queueExplainerEvent: (sessionId, body) =>
       queueExplainerEvent(outbox, sessionId, body).then(() => flushOutbox()),
+    // C04: the pending attempt key survives an app kill + relaunch here too
+    // (no localStorage on native): the SecureStore-backed record, so the
+    // resubmission of the same work is still attempt #1 on the server.
+    pendingAttemptStore,
   });
 
   // W2 presentation from the D0 resolution. While a step is ACTIVE the mode
@@ -577,6 +582,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       step.kind === "pads" ||
       step.kind === "ink" ||
       (step.kind === "order" && step.scene?.primitive === "code");
+    // C03: the native scene renderers (Stage / code grid / rhythm pads) own
+    // the "sent, no verdict landed" state (awaiting verification + resend),
+    // so the shell's answer-failure line stays off for them — one message
+    // per tap, same rule as web's LessonShellClient.
+    // Band-interface scenes still use the honest fallback card natively,
+    // which renders no awaiting state, so the shell line stays ON for them.
+    const sceneOwnsAnswerFailure =
+      (step.kind === "manipulate" && !!step.scene && !step.scene.bandActivity) ||
+      (step.kind === "order" && step.scene?.primitive === "code") ||
+      (step.kind === "pads" && step.scene?.answer.kind === "echo");
     const stepPrompt = session.renderProfile?.simplifiedCopy
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
@@ -610,6 +625,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onExit={exitAndSave}
         onVoiceUnsupported={session.voiceFallback}
         onLearnerEvent={session.stageEvent}
+        onStuck={session.stuck}
         explainerSlot={explainerSlot}
         promptInCard={!promptCard}
       />
@@ -618,7 +634,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       <>
         {/* The hook reports a CODE, never a string: a failed save/answer
             surfaces through the shared learner.lesson.session.error.* keys. */}
-        {session.errorCode ? (
+        {session.errorCode && !(session.errorCode === "answer" && sceneOwnsAnswerFailure) ? (
           <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
             <Text style={s.sessionErrorText}>{t(`session.error.${session.errorCode}`)}</Text>
           </View>
@@ -781,7 +797,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         tutor={shellTutor}
         presentation={shellPresentation}
         revealedHints={session.revealedHints}
-        hintsTotal={session.step.hints.length}
+        hintsTotal={session.step.hintCount ?? 0}
         onClose={() => setSupportOpen(false)}
         onReadAloud={readCurrentAloud}
         onAnotherWay={() => void session.anotherWay()}

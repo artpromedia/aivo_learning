@@ -368,3 +368,96 @@ describe("useLessonSession — deferred observation delivery (C04)", () => {
     expect(receipts[1]).toBe(receipts[0]);
   });
 });
+
+describe("useLessonSession — C04 fix 1: the attempt key survives a client restart", () => {
+  it("a fresh hook instance on the same session resends the key of the attempt whose response was lost, and clears it once the verdict lands", async () => {
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError).mockImplementationOnce(serverVerdict("correct"));
+    await mount();
+    expect(await answer({ choiceIndex: 1 })).toBeNull();
+    const lostKey = answerCalls()[0].clientEventId;
+
+    // App restart: unmount, then a brand-new hook instance resumes the same
+    // session (prepare returns "sess-1" again) on the same step.
+    act(() => root.unmount());
+    root = createRoot(host);
+    await mount();
+
+    const landed = await answer({ choiceIndex: 1 });
+    expect(landed).not.toBeNull();
+    expect(answerCalls()).toHaveLength(2);
+    expect(answerCalls()[1].clientEventId).toBe(lostKey); // the SAME attempt, not attempt #2
+    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull(); // spent
+
+    // A later attempt (verdict landed → next step) is a fresh key again.
+    api.answerLessonShellStep.mockImplementationOnce(serverVerdict("correct"));
+    act(() => view.next());
+    await settle();
+    await answer({ choiceIndex: 0 });
+    expect(answerCalls()[2].clientEventId).not.toBe(lostKey);
+  });
+
+  it("after a restart a DIFFERENT response is a new attempt, and a key spent elsewhere (409) is dropped from the device", async () => {
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError);
+    await mount();
+    expect(await answer({ choiceIndex: 1 })).toBeNull();
+    const lostKey = answerCalls()[0].clientEventId;
+    expect(JSON.parse(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")!)["sess-1"].clientEventId).toBe(lostKey);
+
+    act(() => root.unmount());
+    root = createRoot(host);
+    await mount();
+
+    api.answerLessonShellStep.mockResolvedValueOnce({ status: "error" as const, error: { code: "SVC_409", message: "idempotency_key_reused", ref: "x", details: { error: "idempotency_key_reused" } } });
+    expect(await answer({ choiceIndex: 1 })).toBeNull();
+    expect(answerCalls()[1].clientEventId).toBe(lostKey);
+    expect(window.localStorage.getItem("aivo.lesson-shell.pending-attempt.v1")).toBeNull();
+
+    api.answerLessonShellStep.mockImplementationOnce(serverVerdict("correct"));
+    await answer({ choiceIndex: 0 });
+    expect(answerCalls()[2].clientEventId).not.toBe(lostKey);
+  });
+
+  it("a 409 attempt_key_collision (receipt slot pre-empted) rebinds like a reused key", async () => {
+    api.answerLessonShellStep
+      .mockResolvedValueOnce({ status: "error" as const, error: { code: "attempt_key_collision", message: "collides", ref: "x", retryable: false } })
+      .mockImplementationOnce(serverVerdict("correct"));
+    await mount();
+    expect(await answer({ choiceIndex: 1 })).toBeNull();
+    await answer({ choiceIndex: 1 });
+    expect(answerCalls()).toHaveLength(2);
+    expect(answerCalls()[1].clientEventId).not.toBe(answerCalls()[0].clientEventId);
+  });
+});
+
+describe("useLessonSession — C04 fix 1: deferred observations back off on a server retry hint", () => {
+  it("a 429 carrying retryAfterMs is neither dropped nor retried before it is due, then flushes on reconnect under the same receipt", async () => {
+    api.answerLessonShellStep.mockImplementationOnce(serverVerdict("incorrect")).mockImplementationOnce(serverVerdict("correct"));
+    api.sendAgentObservation
+      .mockResolvedValueOnce({ status: "error" as const, error: { code: "SVC_429", message: "rate_limited", ref: "x", details: { retryAfterMs: 60_000 } } })
+      .mockResolvedValue(deterministic);
+    await mount();
+
+    await answer({ choiceIndex: 0 });
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(1);
+    const first = observations()[0].receipt.receiptId;
+
+    await answer({ choiceIndex: 1 });
+    await settle();
+    // Not due yet: only the NEW observation went out; the throttled one is kept.
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(2);
+    expect(observations()[1].receipt.receiptId).not.toBe(first);
+
+    const realNow = Date.now;
+    Date.now = () => realNow() + 61_000;
+    try {
+      await act(async () => {
+        window.dispatchEvent(new Event("online"));
+      });
+      await settle();
+    } finally {
+      Date.now = realNow;
+    }
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(3);
+    expect(observations()[2].receipt.receiptId).toBe(first);
+  });
+});

@@ -50,6 +50,7 @@ export interface BandSupportRailProps {
 
 export function BandSupportRail({ ladder, tutor }: BandSupportRailProps) {
   const t = useTranslations("learner.lesson.stage.band");
+  const tStage = useTranslations("learner.lesson.stage");
   const feedback = ladder.feedback;
 
   return (
@@ -81,6 +82,12 @@ export function BandSupportRail({ ladder, tutor }: BandSupportRailProps) {
             <p className="flex-1 text-[15px] font-extrabold leading-relaxed" style={{ color: TONE_SKIN[feedback.tone].color }}>
               <span className="sr-only">{t(TONE_LABEL[feedback.tone])}: </span>
               {feedback.message}
+              {feedback.tone === "support" && feedback.revealed ? (
+                // Solve-together: the SERVER's revealed answer, never a local one.
+                <span className="mt-1 block text-[14px] font-bold" data-testid="band-revealed-answer">
+                  {tStage("revealedAnswer", { value: feedback.revealed })}
+                </span>
+              ) : null}
             </p>
             {feedback.tone === "unverified" && feedback.retry && (
               <button

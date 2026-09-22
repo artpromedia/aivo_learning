@@ -67,8 +67,14 @@ export async function viaService<W, T>(
     // …). Keep it on the Result (`details.policy`) so callers can tell an
     // authoritative "access expired / not granted for this category" apart
     // from a setup-state 403; the SVC_<status> code is unchanged.
+    // `authorization_unavailable` (the relationship lookup itself failed —
+    // family-svc fails closed) is carried the same way: it must never read
+    // as "nothing here yet".
     const body = (await res.json().catch(() => null)) as { error?: unknown; code?: unknown } | null;
-    const policy = typeof body?.code === "string" && body.code.startsWith("policy.") ? body.code : undefined;
+    const policy =
+      typeof body?.code === "string" && (body.code.startsWith("policy.") || body.code === "authorization_unavailable")
+        ? body.code
+        : undefined;
     const message = typeof body?.error === "string" ? body.error : undefined;
     return serviceError<T>(svc, res.status, `SVC_${res.status}`, message, policy ? { policy } : undefined);
   }
@@ -145,7 +151,16 @@ export async function viaServiceWrite<W, T>(
                 ? "STATE_CHANGED"
                 : `SVC_${res.status}`;
       const message = typeof body.message === "string" ? body.message : typeof body.error === "string" ? body.error : undefined;
-      return serviceError<T>(svc, res.status, code, message, body);
+      // C01 (fix round 4): a learner-scoped WRITE that family-svc refuses on
+      // the canonical decision carries the same stable reason as the reads
+      // (`policy.*` / `authorization_unavailable`); keep it on
+      // `details.policy` beside the raw body so `isAuthoritativePolicyDenial`
+      // tells "your relationship ended" apart from any other 403.
+      const policy =
+        typeof body.code === "string" && (body.code.startsWith("policy.") || body.code === "authorization_unavailable")
+          ? body.code
+          : undefined;
+      return serviceError<T>(svc, res.status, code, message, policy ? { ...body, policy } : body);
     }
     return serviceError<T>(svc, res.status, `SVC_${res.status}`);
   }

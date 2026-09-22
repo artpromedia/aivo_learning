@@ -4,7 +4,7 @@ import {
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
   TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers,
   Radar, Library, RefreshCcw, GitCompare, Scale, Database, FlaskConical,
-  ShieldCheck, Ship, Route, BellRing, Bot, Megaphone, type LucideIcon,
+  ShieldCheck, Ship, Route, BellRing, Bot, Megaphone, Inbox, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -77,6 +77,9 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "tenants", href: "/platform/tenants", icon: Building2 },
       { navKey: "provision", href: "/platform/provision", icon: Wand2 },
       { navKey: "pilots", href: "/platform/pilots", icon: Rocket },
+      // Sales inbox (D01 §5 / C12): the public discovery + partner enquiry
+      // queue — reference, owner, lifecycle, CRM handoff state.
+      { navKey: "leads", href: "/platform/leads", icon: Inbox },
       { navKey: "seats", href: "/platform/seats", icon: Armchair },
       { navKey: "billing", href: "/platform/billing", icon: CreditCard },
       { navKey: "subscriptions", href: "/platform/subscriptions", icon: ReceiptText },

@@ -2,7 +2,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { learnerBadges, learnerMilestones, learnerStreaks, lessonSessions } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
-import { PROGRESS_READ } from "../lib/learner-read-access.js";
+import { PROGRESS_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getLearnersByLearnerIdRewardsSchema } from "./schemas.js";
 
 function toIso(value: unknown): string | undefined {
@@ -31,9 +31,8 @@ export async function registerRewardsRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
       const { learnerId } = request.params as { learnerId: string };
-      if (!(await verifyLearnerAccess(db, claims, learnerId, PROGRESS_READ))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, PROGRESS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const [streak] = await db
         .select()

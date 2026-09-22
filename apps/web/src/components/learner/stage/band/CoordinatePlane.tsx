@@ -81,13 +81,14 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
     const response = { values: { x: placed[0], y: placed[1], area: Number.parseInt(area, 10) } };
     setStatus(t("checking"));
     void ladder.landed(response, { wrongMessage: t("missArea") }).then((landing) => {
-      setStatus(landing === "right" ? (scene.win ?? scene.prompt) : landing === "unverified" ? t("unverified") : t("missArea"));
+      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? t("unverified") : t("missArea"));
     });
   };
 
   const nudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   return (

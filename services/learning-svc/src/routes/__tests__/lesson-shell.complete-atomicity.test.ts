@@ -164,6 +164,9 @@ function makeDb(opts: {
             const chain: any = {
               where: () => chain,
               orderBy: () => chain,
+              // C04: the completion claim re-reads the session row under
+              // SELECT … FOR UPDATE inside the transaction.
+              for: () => chain,
               limit: async () => rows,
               then: (resolve: (v: unknown) => void) => resolve(rows),
             };

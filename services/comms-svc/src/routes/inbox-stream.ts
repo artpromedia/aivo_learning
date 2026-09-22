@@ -116,11 +116,16 @@ export function registerInboxStreamRoutes(app: FastifyInstance, db: any, opts: I
 
   async function loadThread(threadId: string): Promise<ThreadRef | null> {
     const [t] = await db
-      .select({ id: messageThreads.id, tenantId: messageThreads.tenantId, learnerId: messageThreads.learnerId })
+      .select({
+        id: messageThreads.id,
+        tenantId: messageThreads.tenantId,
+        learnerId: messageThreads.learnerId,
+        learnerTenantId: messageThreads.learnerTenantId,
+      })
       .from(messageThreads)
       .where(eq(messageThreads.id, threadId))
       .limit(1);
-    return t ? { ...t, learnerId: t.learnerId ?? null } : null;
+    return t ? { ...t, learnerId: t.learnerId ?? null, learnerTenantId: t.learnerTenantId ?? null } : null;
   }
 
   async function auditAccessEnd(req: FastifyRequest, thread: ThreadRef, seat: ParticipantSeat, access: ThreadAccess) {

@@ -194,6 +194,7 @@
         "tenants": "Tenants y distritos",
         "provision": "Aprovisionar",
         "pilots": "Pilotos",
+        "leads": "Bandeja de ventas",
         "seats": "Control de plazas",
         "billing": "Facturación global",
         "subscriptions": "Suscripciones",
@@ -390,5 +391,101 @@
         "unverified": "Sin verificar"
       }
     }
+  },
+  "leads": {
+    "title": "Bandeja de ventas",
+    "subtitle": "Llamadas de descubrimiento y consultas de socios desde el sitio público: un lead canónico por solicitud, con su referencia, responsable, ciclo de vida y estado de entrega al CRM. Sin datos de estudiantes en esta ruta.",
+    "filters": {
+      "label": "Filtrar consultas",
+      "all": "Todos los tipos",
+      "discovery": "Descubrimiento",
+      "partner": "Socio",
+      "mine": "Asignadas a mí",
+      "attention": "Requieren atención",
+      "clear": "Quitar filtros"
+    },
+    "count": "{count, plural, one {# consulta} other {# consultas}}",
+    "columns": {
+      "received": "Recibida",
+      "owner": "Responsable",
+      "lifecycle": "Ciclo de vida",
+      "handoff": "Entrega al CRM"
+    },
+    "types": {
+      "discovery": "Descubrimiento",
+      "partner": "Socio",
+      "contact": "Contacto",
+      "demo": "Demostración",
+      "waitlist": "Lista de espera",
+      "newsletter": "Boletín",
+      "unknown": "Otro"
+    },
+    "status": {
+      "new": "Nueva",
+      "contacted": "Contactada",
+      "qualified": "Calificada",
+      "pilot": "Piloto",
+      "won": "Ganada",
+      "lost": "Perdida",
+      "unknown": "Etapa desconocida"
+    },
+    "handoff": {
+      "not_requested": "Entrega no solicitada",
+      "pending": "Entrega en cola",
+      "delivered": "Entregado al CRM",
+      "skipped": "CRM desactivado · se conserva en la cola",
+      "failed": "Entrega fallida · reintento en cola",
+      "dead_letter": "La entrega requiere atención",
+      "unknown": "Estado de entrega desconocido",
+      "deliveredAt": "Entregado {when}",
+      "attempts": "{count, plural, one {# intento} other {# intentos}}"
+    },
+    "owner": {
+      "you": "Tú",
+      "unassigned": "Sin asignar",
+      "assignToMe": "Asignármela"
+    },
+    "noReference": "Sin referencia",
+    "lifecycle": {
+      "moveTo": "Mover a",
+      "choose": "Elige una etapa",
+      "apply": "Aplicar",
+      "final": "Etapa final"
+    },
+    "retry": {
+      "action": "Reintentar la entrega"
+    },
+    "notices": {
+      "retryQueued": "Reintento en cola: el próximo ciclo de entrega lo procesará.",
+      "alreadyPending": "Ya está en cola: no hay nada que reenviar.",
+      "alreadyDelivered": "El CRM ya confirmó este lead.",
+      "inFlight": "Hay una entrega en curso ahora mismo. Inténtalo de nuevo cuando termine.",
+      "invalidTransition": "Este lead avanzó desde que se cargó la página. La lista se ha actualizado.",
+      "notFound": "Este lead ya no está en la cola. La lista se ha actualizado.",
+      "actionFailed": "No se pudo completar. Nada cambió; inténtalo de nuevo."
+    },
+    "states": {
+      "loading": "Cargando consultas…",
+      "emptyTitle": "Aún no hay consultas",
+      "emptyBody": "Las solicitudes nuevas aparecen aquí en cuanto se reciben.",
+      "noMatchTitle": "Ninguna consulta coincide con estos filtros",
+      "noMatchBody": "Quita los filtros para ver toda la cola.",
+      "unauthorizedTitle": "Sin autorización",
+      "unauthorizedBody": "Esta bandeja está limitada al equipo de ventas.",
+      "sessionExpiredTitle": "Tu sesión terminó",
+      "sessionExpiredBody": "Vuelve a iniciar sesión para seguir trabajando en la bandeja. Aquí no se cambió nada.",
+      "signInAgain": "Volver a iniciar sesión",
+      "unavailableTitle": "Temporalmente no disponible",
+      "unavailableBody": "No podemos cargar los leads ahora mismo. Tus datos están a salvo; inténtalo de nuevo en breve.",
+      "retry": "Intentar de nuevo",
+      "attention": "{count, plural, one {# lead falló en la entrega al CRM y se conserva en esta cola.} other {# leads fallaron en la entrega al CRM y se conservan en esta cola.}}",
+      "attentionAction": "Mostrar estos leads",
+      "attentionUnknown": "No se pudo leer el resumen de entregas, así que las entregas fallidas podrían faltar en esta vista.",
+      "crmOff": "La entrega al CRM externo está desactivada. La cola interna sigue funcionando y todos los leads permanecen aquí.",
+      "readOnly": "Solo lectura: puedes ver la cola pero no modificarla.",
+      "showing": "Se muestran las {shown} consultas más recientes de {total}; usa los filtros para acotar el resto."
+    },
+    "technicalDetails": "Detalles técnicos",
+    "footer": "Cola interna · funciona con el CRM externo desactivado · sin datos de estudiantes en esta conexión."
   }
 }

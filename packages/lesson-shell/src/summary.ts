@@ -48,7 +48,11 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   for (const r of state.reteach?.entries ?? []) {
     flags.push(
       r.passed === true
-        ? "Missed a check, was retaught another way, then passed it independently"
+        ? r.practice === "guided"
+          ? // C03: the re-asked item is the one the explainer narrated — the
+            // pass counts as guided practice, never as an independent check.
+            "Missed a check, was retaught another way, then passed it with the worked example's support"
+          : "Missed a check, was retaught another way, then passed it independently"
         : r.passed === false
           ? "Missed a check and was retaught another way — still working on it"
           : "Missed a check and was retaught another way",
@@ -80,7 +84,9 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   const supported = graded.filter(
     (o) => o.result === "support" || (o.result === "correct" && (o.hintsUsed > 0 || guided(o))),
   ).length;
-  const workedExampleSteps = graded.filter((o) => guided(o) && o.practiceReason === "worked_example_narrated").length;
+  const workedExampleSteps = graded.filter(
+    (o) => guided(o) && (o.practiceReason === "worked_example_narrated" || o.practiceReason === "worked_example_served"),
+  ).length;
   if (workedExampleSteps > 0) scaffoldsUsed.push({ name: "worked_example", count: workedExampleSteps });
 
   return {

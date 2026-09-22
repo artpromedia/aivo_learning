@@ -8,5 +8,5 @@ export default function TeacherMessagesPage() {
   // Teacher-scoped framing (the threads are already comms-svc-backed and scoped to the signed-in
   // teacher). Subtitle is English source-of-truth; lift to a teacher.messages key when teacher
   // copy is translated. (Was incorrectly reusing parent.messages with a hardcoded learner name.)
-  return <RoleMessages title={t("messages")} subtitle="Message the families of students in your class." accent="#0D9488" />;
+  return <RoleMessages title={t("messages")} subtitle="Message the families of students in your class." accent="#0D9488" role="teacher" />;
 }

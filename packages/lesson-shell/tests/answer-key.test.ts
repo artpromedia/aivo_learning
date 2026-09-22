@@ -18,6 +18,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evaluateSceneAnswer } from "@aivo/content-pack/scene-answer";
+import { SCENE_SERVER_HELD_ANSWER_FIELDS, SCENE_SERVER_HELD_COPY_FIELDS } from "@aivo/content-pack/scene-client";
 import { ALL_TUTORS_SCENES, BAND_SCENES, SEED_SCENES } from "@aivo/content-pack/scenes";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { correctAnswerFor, correctSceneResponse } from "../src/answer-key.js";
@@ -25,7 +26,7 @@ import { scoreAnswer } from "../src/score.js";
 import { getTutorShell, HOMEWORK_SHELL, TUTOR_SHELLS } from "../src/registry.js";
 import { getAllTemplates, HOMEWORK_TEMPLATE } from "../src/templates/index.js";
 import { sceneToStep } from "../src/scene-steps.js";
-import { STEP_KINDS } from "../src/types.js";
+import { STEP_KINDS, STEP_SERVER_HELD_COPY_FIELDS } from "../src/types.js";
 
 const ALL_SCENES: SceneSpec[] = [...SEED_SCENES, ...ALL_TUTORS_SCENES, ...BAND_SCENES];
 
@@ -123,5 +124,25 @@ describe("the one deliberate copy stays in sync", () => {
     );
     const missing = payloadKinds.filter((k) => !source.includes(`case "${k}":`));
     expect(missing, `e2e/utils/steps.ts is missing step kind(s): ${missing.join(", ")}`).toEqual([]);
+  });
+
+  it("scans scene subtrees for exactly the server-held fields the canonical projection strips (C03)", () => {
+    // The e2e black-box scanner (`wireStepKeyLeaks`) is what the deployed
+    // API journeys run over every wire step on prepare and on resume. It
+    // must carry the SAME per-kind table as `SCENE_SERVER_HELD_ANSWER_FIELDS`
+    // — a scene answer kind added with a new key, or a field renamed, has
+    // to land in both — and it must name the coordplot's missing corner.
+    const source = readFileSync(E2E_STEPS, "utf8");
+    for (const [kind, fields] of Object.entries(SCENE_SERVER_HELD_ANSWER_FIELDS)) {
+      const row = `${kind}: [${fields.map((f) => JSON.stringify(f)).join(", ")}]`;
+      expect(source, `e2e/utils/steps.ts SCENE_SERVER_HELD_ANSWER_FIELDS row "${row}"`).toContain(row);
+    }
+    expect(source).toContain('leaks.push("scene.bandActivity.missing")');
+    // C03 fix-3: the copy channels are scanned too — scene win/nudge/another
+    // and the step's feedbackRight/anotherWay/hints never precede the answer.
+    for (const field of SCENE_SERVER_HELD_COPY_FIELDS) expect(source).toContain(`leaks.push("scene.${field}")`);
+    for (const field of STEP_SERVER_HELD_COPY_FIELDS) expect(source).toContain(`leaks.push("${field}")`);
+    // And the pre-C03 exemption is gone for good.
+    expect(source).not.toMatch(/documented exception/);
   });
 });

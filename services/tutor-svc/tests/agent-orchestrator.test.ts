@@ -756,3 +756,203 @@ describe("parseObservation", () => {
     }
   });
 });
+
+describe("C05 (fix round 2): a recovered claim counts the crashed run's effects once — in-process adapter", () => {
+  function makeCrashHarness() {
+    const h = makeHarness({ writes: { evidence: 0, proposals: 0, memories: 0 } });
+    const writeCalls: string[] = [];
+    let script: AiTurnResult[] = [];
+    let crashAtFinalize = false;
+    const orchestrator = new AgentOrchestrator({
+      store: memoryDecisionStore({
+        async loadSession(id) {
+          const row = h.sessions.get(id);
+          return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
+        },
+        async saveAgentState(id, state) {
+          h.savedStates.push(structuredClone(state));
+          const row = h.sessions.get(id);
+          if (row) row.agentState = structuredClone(state);
+        },
+        async insertTrace(trace) {
+          h.traces.push(trace);
+        },
+      }),
+      callAiTurn: async (payload) => {
+        h.aiCalls.push(payload);
+        const next = script.shift();
+        if (!next) throw new Error("ai script exhausted");
+        return next;
+      },
+      fetchBrainContext: async () => ({}),
+      getCurriculumFocus: async () => null,
+      async runWriteTool(name) {
+        writeCalls.push(name);
+        return name === "file_evidence" ? { filed: true } : { proposed: true };
+      },
+      // The finalize reads the clock first: a throw there is a worker that
+      // died after its tool effects and before the final save.
+      now: () => {
+        if (crashAtFinalize && h.aiCalls.length > 0) {
+          crashAtFinalize = false;
+          throw new Error("synthetic crash: worker died before the final save");
+        }
+        return Date.now();
+      },
+    });
+    return {
+      h,
+      orchestrator,
+      writeCalls,
+      setScript: (s: AiTurnResult[]) => {
+        script = [...s];
+      },
+      crashNext: () => {
+        crashAtFinalize = true;
+      },
+    };
+  }
+  const evidenceCall: AiTurnResult = {
+    kind: "tool_request",
+    tool_calls: [{ name: "file_evidence", arguments: { kind: "observation", note: "note one" } }],
+    usage: { prompt_tokens: 50, completion_tokens: 5 },
+  };
+  const advance: AiTurnResult = { kind: "action", action: { kind: "advance" }, usage: {} };
+  const receipt = { source: "lesson_shell_step" as const, eventId: "verdict-c05-fix2" };
+  const run = (x: ReturnType<typeof makeCrashHarness>) =>
+    x.orchestrator.runTurn({
+      sessionId: SESSION,
+      learnerId: LEARNER,
+      observation: makeObservation({ recentMissStreak: 0 }),
+      receipt,
+      getDefinition: getTutorDefinition,
+    });
+
+  it("retry that does not re-request the tool: the durable effect is seeded into the counters and shown to the model", async () => {
+    const x = makeCrashHarness();
+    x.setScript([evidenceCall, advance, advance]);
+    x.crashNext();
+    await assert.rejects(run(x), /synthetic crash/);
+    assert.deepEqual(x.writeCalls, ["file_evidence"], "the effect landed before the crash");
+    assert.equal(x.h.savedStates.length, 0, "nothing persisted");
+
+    const result = await run(x);
+    assert.ok(!("error" in result) && result.kind === "action", JSON.stringify(result));
+    assert.equal(result.replayed, false);
+    assert.equal(result.seq, 1);
+    assert.deepEqual(x.writeCalls, ["file_evidence"], "the writer ran once across crash + retry");
+    const recoveredCall = x.h.aiCalls.at(-1)!;
+    const seeded = recoveredCall.tool_results as Array<{ name: string; result: Record<string, unknown> }>;
+    assert.deepEqual(seeded, [
+      { name: "file_evidence", result: { filed: true, idempotent_replay: true, applied_before_recovery: true } },
+    ]);
+    assert.ok(String(recoveredCall.persona_context).includes("Already filed and counted"));
+    assert.equal(x.h.savedStates.at(-1)?.writes.evidence, 1, "counted exactly once");
+    assert.equal(x.h.traces.length, 1);
+  });
+
+  it("retry that re-requests the same tool: replayed under the same identity, counted once, not twice", async () => {
+    const x = makeCrashHarness();
+    x.setScript([evidenceCall, advance, evidenceCall, advance]);
+    x.crashNext();
+    await assert.rejects(run(x), /synthetic crash/);
+    const result = await run(x);
+    assert.ok(!("error" in result) && result.kind === "action", JSON.stringify(result));
+    assert.deepEqual(x.writeCalls, ["file_evidence"], "the idempotent identity was NOT re-run");
+    const fedBack = x.h.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>;
+    assert.equal(fedBack[0].result.idempotent_replay, true);
+    assert.equal(x.h.savedStates.at(-1)?.writes.evidence, 1, "seeded once, replay not re-counted");
+  });
+});
+
+describe("C05 (fix round 3): a worker whose claim was recovered runs no writer and stops with in_progress — in-process adapter", () => {
+  const evidenceCall: AiTurnResult = {
+    kind: "tool_request",
+    tool_calls: [{ name: "file_evidence", arguments: { kind: "observation", note: "note one" } }],
+    usage: { prompt_tokens: 50, completion_tokens: 5 },
+  };
+  const advance: AiTurnResult = { kind: "action", action: { kind: "advance" }, usage: {} };
+
+  it("W1 in-process: the recoverer decides without tools; the late original asks for evidence, is refused, files nothing and answers in_progress", async () => {
+    const h = makeHarness({ writes: { evidence: 0, proposals: 0, memories: 0 } });
+    let clock = 1_000_000;
+    const writeCalls: string[] = [];
+    let gate: Promise<void> | null = null;
+    let release!: () => void;
+    // Per-worker scripts: A asks for evidence then advances; B advances at once.
+    const scripts: Record<string, AiTurnResult[]> = { A: [evidenceCall, advance], B: [advance] };
+    // ONE store (the shared truth) behind two workers of the same service.
+    const store = memoryDecisionStore(
+      {
+        async loadSession(id) {
+          const row = h.sessions.get(id);
+          return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
+        },
+        async saveAgentState(id, state) {
+          h.savedStates.push(structuredClone(state));
+          const row = h.sessions.get(id);
+          if (row) row.agentState = structuredClone(state);
+        },
+        async insertTrace(trace) {
+          h.traces.push(trace);
+        },
+      },
+      { now: () => clock },
+    );
+    const worker = (label: string) =>
+      new AgentOrchestrator({
+        store,
+        decisionLeaseMs: 1_000,
+        callAiTurn: async (payload) => {
+          h.aiCalls.push({ ...payload, worker: label });
+          if (label === "A" && gate) await gate;
+          const next = scripts[label]?.shift();
+          if (!next) throw new Error("ai script exhausted");
+          return next;
+        },
+        fetchBrainContext: async () => ({}),
+        getCurriculumFocus: async () => null,
+        async runWriteTool(name) {
+          writeCalls.push(`${label}:${name}`);
+          return { filed: true };
+        },
+        now: () => clock,
+      });
+    const receipt = { source: "lesson_shell_step" as const, eventId: "verdict-c05-fix3" };
+    const run = (o: AgentOrchestrator) =>
+      o.runTurn({
+        sessionId: SESSION,
+        learnerId: LEARNER,
+        observation: makeObservation({ recentMissStreak: 0 }),
+        receipt,
+        getDefinition: getTutorDefinition,
+      });
+
+    gate = new Promise<void>((r) => (release = r));
+    const a = run(worker("A"));
+    await new Promise((r) => setImmediate(r));
+    assert.equal(h.aiCalls.length, 1, "A is at the model");
+    // A's lease lapses; the retry B recovers the claim and decides at once.
+    clock += 2_000;
+    const b = await run(worker("B"));
+    assert.ok(!("error" in b) && b.kind === "action", JSON.stringify(b));
+    assert.equal(b.seq, 1);
+    assert.equal(h.traces.length, 1);
+    // A wakes with a lost claim and asks for the evidence effect.
+    release();
+    const late = await a;
+    assert.ok(!("error" in late), JSON.stringify(late));
+    assert.equal(late.kind, "in_progress");
+    assert.equal(late.decisionId, b.decisionId);
+    assert.deepEqual(writeCalls, [], "the refused worker ran NO writer");
+    assert.equal(h.aiCalls.length, 2, "A made no further model call after the refusal");
+    assert.equal(h.savedStates.length, 1, "only B's state was persisted");
+    assert.equal(h.traces.length, 1, "exactly one trace");
+    assert.deepEqual(h.savedStates[0].writes, { evidence: 0, proposals: 0, memories: 0 });
+    // A client retry replays B's decision verbatim.
+    const replay = await run(worker("C"));
+    assert.ok(!("error" in replay) && replay.kind === "action");
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.decisionId, b.decisionId);
+  });
+});

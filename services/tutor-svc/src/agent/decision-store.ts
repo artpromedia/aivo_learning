@@ -14,18 +14,29 @@
  *      lease expired without a decision (crashed worker).
  *   2. Runs the model and its tools with NO database transaction open.
  *      Every effectful tool call carries a server-issued identity
- *      (`effectIdentityKey`) that the effect ledger and the row writers
- *      enforce, so a re-run after a crash returns the stored result
- *      instead of filing the effect twice.
+ *      (`effectIdentityKey`, positioned PER TOOL) that the effect ledger
+ *      and the row writers enforce, so a re-run after a crash returns the
+ *      stored result instead of filing the effect twice. The ledger is
+ *      FENCED on the decision claim (fix round 3): minting, re-taking and
+ *      settling an identity require the caller to hold the decision's
+ *      current claim token, checked under a short lock on the decision
+ *      row; a database writer's row insert and its ledger completion
+ *      commit in that same short transaction, so a worker whose lease
+ *      was recovered leaves nothing durable behind and stops at once.
+ *      A RECOVERED claim first reads its decision's ledger
+ *      (`listDecisionEffects`): the crashed run's durable effects are
+ *      counted against the caps once and shown to the model as already
+ *      applied, whatever the retry's model then plans.
  *   3. FINALIZES in one short transaction: the session row is locked
  *      (SELECT … FOR UPDATE), the turn's deltas are merged onto the state
  *      that is CURRENT under the lock (seq = current + 1, counters added,
  *      ladder events replayed), the trace is inserted and the decision
  *      record flips to `decided` — only if this worker still holds the
- *      claim. Competing different-receipt turns therefore serialize at the
- *      finalize and neither loses the other's counters; an interrupted
- *      trace insert rolls the whole finalize back and the record stays
- *      recoverable.
+ *      claim AND the session is still open under that lock (a session
+ *      closed while the turn sat at the model persists nothing). Competing
+ *      different-receipt turns therefore serialize at the finalize and
+ *      neither loses the other's counters; an interrupted trace insert
+ *      rolls the whole finalize back and the record stays recoverable.
  *
  * `memoryDecisionStore` gives the unit harnesses (no Postgres) the same
  * contract over an in-process map; `makePgAgentStore` is what the route
@@ -33,15 +44,18 @@
  * come from the unique index, the lease columns and the row lock, which
  * hold across replicas.
  */
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { createHash, randomUUID } from "node:crypto";
 import { tutorAgentDecisions, tutorAgentEffects, tutorDecisionTraces, tutorSessions } from "@aivo/db";
+import { createLogger } from "@aivo/observability";
 import type {
   AgentSessionRow,
   AgentSessionState,
   DecisionTraceInput,
   StoredTurnDecision,
 } from "./orchestrator.js";
+
+const logger = createLogger("tutor-svc.agent.decision-store");
 
 // ── Tunables ─────────────────────────────────────────────────────────────────
 
@@ -115,7 +129,7 @@ export interface DecisionFinalizeInput {
 
 export type DecisionFinalizeResult =
   | { ok: true; seq: number; decision: StoredTurnDecision; traceId: string | null }
-  | { ok: false; reason: "claim_lost" | "session_missing" };
+  | { ok: false; reason: "claim_lost" | "session_missing" | "session_closed" };
 
 export interface DecisionFailInput {
   decisionId: string;
@@ -130,22 +144,110 @@ export interface EffectIdentity {
   attemptId: string;
   receiptEventId: string;
   decisionId: string;
+  /** The decision claim this worker holds. A still-pending effect of the
+   *  SAME decision is re-taken at once by the claim's CURRENT holder (the
+   *  writer or the ledger step was interrupted); a foreign pending effect
+   *  only after its lease elapsed. Not part of the identity key. */
+  claimToken: string;
+  /** 0-based ordinal of this TOOL's effectful calls within the turn — per
+   *  tool, not a global call ordinal, so a recovered turn whose model
+   *  re-orders its calls (memory first, then the same evidence) still meets
+   *  the identity the crashed run filed under. */
   position: number;
   tool: string;
 }
 
 export type EffectBeginResult =
-  | { status: "new" }
+  /** The identity is ours to apply now. `retaken` is true when a still
+   *  `pending` row of this decision (an interrupted earlier holder) or a
+   *  `failed` one was taken over — the writer may then meet a durable
+   *  effect the earlier holder already landed. */
+  | { status: "new"; retaken: boolean }
   | { status: "done"; result: Record<string, unknown> }
-  | { status: "pending" };
+  | { status: "pending" }
+  /** Fix round 3: the caller no longer holds the decision's CURRENT claim
+   *  (its lease was recovered, or the record was decided by the recoverer).
+   *  Nothing was minted; the caller must stop deciding. */
+  | { status: "claim_lost" };
+
+/** Result of applying one effect under the fence (`applyEffect`). */
+export type EffectApplyResult =
+  | { status: "done"; result: Record<string, unknown> }
+  /** The claim was lost before (or, for an external effect, after) the
+   *  writer ran. `landed` is true only for an EXTERNAL effect whose writer
+   *  returned before the fenced completion was refused — the effect exists
+   *  outside this database and stays `pending` on the ledger under the
+   *  stale token for the recovered holder to re-take. */
+  | { status: "claim_lost"; landed: boolean };
+
+export interface EffectApplyOptions {
+  /** `false` (default): the writer's row insert and the ledger completion
+   *  run in ONE short transaction fenced on the decision claim — when the
+   *  claim is gone the insert is rolled back and nothing durable remains.
+   *  `true`: the writer reaches an external service (an outbound POST);
+   *  the claim is re-checked immediately before it runs and the ledger
+   *  completion is fenced afterwards (the residual window is the POST's
+   *  own duration; the external service dedupes on the effect key). */
+  external?: boolean;
+}
+
+/** One ledger row of a decision, as the recovered turn reads it back. */
+export interface AppliedEffect {
+  effectKey: string;
+  tool: string;
+  position: number;
+  /** `done` landed with the stored result; `pending` was interrupted
+   *  between the writer and the ledger (it may or may not have landed —
+   *  the writers are idempotent per key, so re-requesting it settles it). */
+  status: "done" | "pending";
+  result: Record<string, unknown>;
+}
 
 /** The C05 half of the orchestrator's store contract. */
 export interface DecisionRecordStore {
   claimDecision(input: DecisionClaimInput): Promise<DecisionClaimResult>;
   finalizeDecision(input: DecisionFinalizeInput): Promise<DecisionFinalizeResult>;
   failDecision(input: DecisionFailInput): Promise<void>;
+  /** Mint (or re-take) the identity's ledger row — ONLY while the caller
+   *  holds the decision's current claim (`claim_lost` otherwise). */
   beginEffect(identity: EffectIdentity, key: string, leaseMs: number): Promise<EffectBeginResult>;
-  completeEffect(key: string, result: Record<string, unknown>, ok: boolean): Promise<void>;
+  /**
+   * Run the writer for an identity `beginEffect` handed out and settle the
+   * ledger row, fenced on the claim (see `EffectApplyOptions`). `run`
+   * receives the transaction handle (a drizzle `tx`; `null` for an
+   * external effect or the in-memory adapter) the writer must insert
+   * through so the row and its ledger completion commit together.
+   */
+  applyEffect(
+    identity: EffectIdentity,
+    key: string,
+    run: (tx: unknown) => Promise<Record<string, unknown>>,
+    opts?: EffectApplyOptions,
+  ): Promise<EffectApplyResult>;
+  /**
+   * Settle a `pending` ledger row. Fenced: only a row still `pending` —
+   * and, when `claimToken` is given, still owned by that claim — changes;
+   * a stale holder can neither overwrite the live holder's settled row
+   * nor re-label one it no longer owns. Resolves true when a row changed.
+   */
+  completeEffect(
+    key: string,
+    result: Record<string, unknown>,
+    ok: boolean,
+    claimToken?: string,
+  ): Promise<boolean>;
+  /**
+   * Heartbeat: extend the caller's lease by `leaseMs` from now — only while
+   * it still holds the claim. Resolves false when the claim is gone. The
+   * orchestrator calls it between model roundtrips so a slow-but-alive
+   * turn keeps its receipt; a dead worker's lease still lapses on time.
+   */
+  touchDecision(decisionId: string, claimToken: string, leaseMs: number): Promise<boolean>;
+  /** The effects a decision already applied (`done`) or left interrupted
+   *  (`pending`), oldest first; `failed` rows are omitted. A recovered
+   *  claim reads this BEFORE the model runs so the retry counts the
+   *  crashed run's durable rows and is told what this step already filed. */
+  listDecisionEffects(decisionId: string): Promise<AppliedEffect[]>;
 }
 
 /** The pre-C05 store surface (session read, state save, trace insert). */
@@ -157,16 +259,19 @@ export interface BaseAgentStore {
 
 /**
  * The server-issued identity of one effectful tool call: bound to the
- * tenant, learner, AUTHORIZED ATTEMPT, receipt, call position and tool. The
- * agent session id is deliberately NOT part of the key — a second agent
- * session opened on the same lesson run that somehow re-ran the same
+ * tenant, learner, AUTHORIZED ATTEMPT, receipt, PER-TOOL call position and
+ * tool. The agent session id is deliberately NOT part of the key — a second
+ * agent session opened on the same lesson run that somehow re-ran the same
  * receipt must dedupe against the first session's effects, not beside them.
+ * The position is the ordinal among calls of the SAME tool (v2): a crashed
+ * run's `file_evidence` at 0 and a retry's `file_evidence` at 0 are one
+ * identity however the retry's model interleaves its other calls.
  */
 export function effectIdentityKey(id: EffectIdentity): string {
   return createHash("sha256")
     .update(
       [
-        "tutor-agent-effect.v1",
+        "tutor-agent-effect.v2",
         id.tenantId,
         id.learnerId,
         id.attemptId,
@@ -195,6 +300,12 @@ interface MemoryEffectRow {
   status: "pending" | "done" | "failed";
   result: Record<string, unknown> | null;
   startedAt: number;
+  decisionId: string;
+  claimToken: string;
+  tool: string;
+  position: number;
+  /** Insertion order (the Postgres store orders by created_at). */
+  ordinal: number;
 }
 
 /**
@@ -212,7 +323,13 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
   const decisions = new Map<string, MemoryDecisionRow>();
   const byId = new Map<string, MemoryDecisionRow>();
   const effects = new Map<string, MemoryEffectRow>();
+  let effectOrdinal = 0;
   const keyOf = (tenantId: string, receiptEventId: string) => `${tenantId}:${receiptEventId}`;
+  /** Is `claimToken` the CURRENT, undecided claim of `decisionId`? */
+  const holdsClaim = (decisionId: string, claimToken: string): boolean => {
+    const row = byId.get(decisionId);
+    return Boolean(row && row.status === "in_progress" && row.claimToken === claimToken);
+  };
 
   const store: DecisionRecordStore = {
     async claimDecision(input) {
@@ -273,6 +390,7 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
       }
       const session = await base.loadSession(input.sessionId);
       if (!session) return { ok: false, reason: "session_missing" };
+      if (session.completedAt) return { ok: false, reason: "session_closed" };
       const merged = input.merge(session.agentState);
       await base.saveAgentState(input.sessionId, merged.state);
       await base.insertTrace(merged.trace);
@@ -287,24 +405,77 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
       row.status = "failed";
       row.leaseExpiresAt = now();
     },
-    async beginEffect(_identity, key, leaseMs) {
+    async beginEffect(identity, key, leaseMs) {
+      // Fix round 3: fenced on the decision claim — a worker whose lease
+      // was recovered (or whose record the recoverer already decided) may
+      // neither mint nor re-take an effect.
       const existing = effects.get(key);
-      if (!existing || existing.status === "failed") {
-        effects.set(key, { status: "pending", result: null, startedAt: now() });
-        return { status: "new" };
+      // A settled identity replays for any caller (a read applies nothing).
+      if (existing?.status === "done") return { status: "done", result: existing.result ?? {} };
+      if (!holdsClaim(identity.decisionId, identity.claimToken)) return { status: "claim_lost" };
+      const stamp = {
+        decisionId: identity.decisionId,
+        claimToken: identity.claimToken,
+        tool: identity.tool,
+        position: identity.position,
+      };
+      if (!existing) {
+        effectOrdinal += 1;
+        effects.set(key, { status: "pending", result: null, startedAt: now(), ordinal: effectOrdinal, ...stamp });
+        return { status: "new", retaken: false };
       }
-      if (existing.status === "done") return { status: "done", result: existing.result ?? {} };
-      if (existing.startedAt + leaseMs <= now()) {
-        existing.startedAt = now();
-        return { status: "new" };
+      // failed, pending under OUR decision (an interrupted earlier holder —
+      // we are the current one), or a foreign pending row past its lease.
+      const retakeable =
+        existing.status === "failed" ||
+        existing.decisionId === identity.decisionId ||
+        existing.startedAt + leaseMs <= now();
+      if (retakeable) {
+        Object.assign(existing, { status: "pending", startedAt: now(), ...stamp });
+        return { status: "new", retaken: true };
       }
       return { status: "pending" };
     },
-    async completeEffect(key, result, ok) {
+    async applyEffect(identity, key, run) {
+      if (!holdsClaim(identity.decisionId, identity.claimToken)) return { status: "claim_lost", landed: false };
+      const result = await run(null);
+      const settled = await store.completeEffect(key, result, !result.error, identity.claimToken);
+      if (settled) return { status: "done", result };
+      // The claim went while the writer ran. The Postgres store rolls a
+      // transactional writer back; the in-memory base cannot, so here every
+      // writer counts as landed (the harness fakes are external by nature).
+      return { status: "claim_lost", landed: true };
+    },
+    async completeEffect(key, result, ok, claimToken) {
       const existing = effects.get(key);
-      if (!existing) return;
+      if (!existing || existing.status !== "pending") return false;
+      if (
+        claimToken !== undefined &&
+        (existing.claimToken !== claimToken || !holdsClaim(existing.decisionId, claimToken))
+      ) {
+        return false;
+      }
       existing.status = ok ? "done" : "failed";
       existing.result = result;
+      return true;
+    },
+    async touchDecision(decisionId, claimToken, leaseMs) {
+      const row = byId.get(decisionId);
+      if (!row || row.status !== "in_progress" || row.claimToken !== claimToken) return false;
+      row.leaseExpiresAt = now() + leaseMs;
+      return true;
+    },
+    async listDecisionEffects(decisionId) {
+      return [...effects.entries()]
+        .filter(([, row]) => row.decisionId === decisionId && row.status !== "failed")
+        .sort((a, b) => a[1].ordinal - b[1].ordinal)
+        .map(([effectKey, row]) => ({
+          effectKey,
+          tool: row.tool,
+          position: row.position,
+          status: row.status as "done" | "pending",
+          result: row.result ?? {},
+        }));
     },
   };
   return Object.assign(Object.create(Object.getPrototypeOf(base)), base, store) as S & DecisionRecordStore;
@@ -324,7 +495,31 @@ export interface PgAgentStoreHooks {
   /** Test seam: runs INSIDE the finalize transaction right before the trace
    *  insert; throwing here simulates an interrupted trace insert. */
   beforeTraceInsert?: () => void | Promise<void>;
+  /** Test seam: runs right before the effect ledger row is completed —
+   *  INSIDE the writer's transaction for a transactional effect (throwing
+   *  rolls the writer's row back with it), after the outbound call for an
+   *  external one (throwing there simulates a worker that landed the
+   *  effect and then died / lost the database before recording it). */
+  beforeEffectComplete?: (effectKey: string) => void | Promise<void>;
+  /** Test seam: runs after `beginEffect` handed the identity out and
+   *  BEFORE `applyEffect` opens the writer's fence — the window in which a
+   *  competitor may recover this worker's lease. */
+  beforeEffectApply?: (effectKey: string) => void | Promise<void>;
 }
+
+/** Thrown inside an effect transaction to roll the writer's row back when
+ *  the caller's decision claim is no longer current. */
+class EffectClaimLostError extends Error {
+  constructor() {
+    super("tutor agent effect claim lost");
+  }
+}
+
+/** Bound on the claim's re-read loop (a competitor's row vanished or was
+ *  recovered between our insert and our read). Two re-reads settle every
+ *  legitimate race; more means the record is unreadable, and the request
+ *  fails loudly instead of spinning on the request path. */
+const MAX_CLAIM_REREADS = 2;
 
 function toStoredDecision(raw: unknown): StoredTurnDecision | null {
   if (!raw || typeof raw !== "object") return null;
@@ -397,8 +592,7 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
     };
   }
 
-  const records: DecisionRecordStore = {
-    async claimDecision(input) {
+  async function claimDecision(input: DecisionClaimInput, reread: number): Promise<DecisionClaimResult> {
       const id = randomUUID();
       const claimToken = randomUUID();
       const receiptEventId = input.receiptEventId ?? `decision:${id}`;
@@ -440,17 +634,26 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
       if (!existing) {
         // The winner's row vanished between the insert and the read (a
         // rolled-back competitor). One more attempt owns or replays it.
-        return records.claimDecision(input);
+        return claimAgain(input, reread, "the decision record vanished after the claim conflict");
       }
       const stored = toStoredDecision(existing.decision);
-      if (existing.status === "decided" && stored) {
-        return {
-          status: "decided",
-          decisionId: String(existing.id),
-          sessionId: String(existing.sessionId),
-          seq: typeof existing.seq === "number" ? existing.seq : stored.seq,
-          decision: stored,
-        };
+      if (existing.status === "decided") {
+        if (stored) {
+          return {
+            status: "decided",
+            decisionId: String(existing.id),
+            sessionId: String(existing.sessionId),
+            seq: typeof existing.seq === "number" ? existing.seq : stored.seq,
+            decision: stored,
+          };
+        }
+        // Decided, yet the stored decision is unreadable (a corrupted or
+        // future shape). It is neither replayable nor recoverable — a
+        // recovery would re-run a receipt whose trace and seq already
+        // exist — so the request fails explicitly rather than looping.
+        throw new Error(
+          `tutor agent decision record ${String(existing.id)} is decided but its decision is unreadable`,
+        );
       }
       const lease =
         existing.leaseExpiresAt instanceof Date
@@ -497,7 +700,21 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
         };
       }
       // Someone else recovered (or decided) it first — read the truth once more.
-      return records.claimDecision(input);
+      return claimAgain(input, reread, "the decision record was recovered by a competitor");
+  }
+
+  function claimAgain(input: DecisionClaimInput, reread: number, why: string): Promise<DecisionClaimResult> {
+    if (reread >= MAX_CLAIM_REREADS) {
+      return Promise.reject(
+        new Error(`tutor agent decision claim could not settle after ${reread} re-reads: ${why}`),
+      );
+    }
+    return claimDecision(input, reread + 1);
+  }
+
+  const records: DecisionRecordStore = {
+    claimDecision(input) {
+      return claimDecision(input, 0);
     },
 
     async finalizeDecision(input) {
@@ -509,6 +726,11 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
             .where(eq(tutorSessions.id, input.sessionId))
             .for("update")) as Array<Record<string, unknown>>;
           if (!locked) return { ok: false as const, reason: "session_missing" as const };
+          // The load-time closed check is re-made HERE, under the row lock:
+          // a close (F05 claim) that committed while this turn sat at the
+          // model must win — nothing of the turn is persisted on a closed
+          // session (no seq bump, no trace, no decided record).
+          if (locked.completedAt) return { ok: false as const, reason: "session_closed" as const };
           const merged = input.merge((locked.agentState as AgentSessionState | null) ?? null);
           await tx
             .update(tutorSessions)
@@ -566,57 +788,237 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
     },
 
     async beginEffect(identity, key, leaseMs) {
-      const inserted = (await db
-        .insert(tutorAgentEffects)
-        .values({
-          effectKey: key,
-          tenantId: identity.tenantId,
-          learnerId: identity.learnerId,
-          sessionId: identity.sessionId,
-          attemptId: identity.attemptId.slice(0, 64),
-          receiptEventId: identity.receiptEventId.slice(0, 128),
-          decisionId: identity.decisionId,
-          position: identity.position,
-          tool: identity.tool.slice(0, 64),
-          status: "pending",
-        })
-        .onConflictDoNothing({ target: tutorAgentEffects.effectKey })
-        .returning({ id: tutorAgentEffects.id })) as Array<{ id: string }>;
-      if (inserted.length > 0) return { status: "new" };
-      const [existing] = (await db
-        .select()
-        .from(tutorAgentEffects)
-        .where(eq(tutorAgentEffects.effectKey, key))
-        .limit(1)) as Array<Record<string, unknown>>;
-      if (!existing) return records.beginEffect(identity, key, leaseMs);
-      if (existing.status === "done") {
-        const result = existing.result;
-        return {
-          status: "done",
-          result: result && typeof result === "object" ? (result as Record<string, unknown>) : {},
-        };
-      }
-      // failed, or pending past the lease (a crashed worker): re-take it.
-      const retaken = (await db
-        .update(tutorAgentEffects)
-        .set({ status: "pending", createdAt: new Date(), decisionId: identity.decisionId })
-        .where(
-          and(
-            eq(tutorAgentEffects.effectKey, key),
-            sql`(${tutorAgentEffects.status} = 'failed' OR (${tutorAgentEffects.status} = 'pending' AND ${tutorAgentEffects.createdAt} <= now() - (${leaseMs}::int * interval '1 millisecond')))`,
-          ),
-        )
-        .returning({ id: tutorAgentEffects.id })) as Array<{ id: string }>;
-      return retaken.length > 0 ? { status: "new" } : { status: "pending" };
+      // Fix round 3: minting AND re-taking are fenced on the decision's
+      // CURRENT claim, in one short transaction that locks the decision
+      // row (SELECT … FOR UPDATE). A competitor's recovery of this lease
+      // waits for the commit; a worker whose lease was already recovered —
+      // or whose record the recoverer has decided — gets `claim_lost` and
+      // mints nothing. No model or network call runs under this lock.
+      return db.transaction(async (tx: any): Promise<EffectBeginResult> => {
+        // A settled identity replays for ANY caller — reading a stored
+        // result applies nothing and is what a late worker whose claim was
+        // recovered must see for an effect the recoverer already landed.
+        const [seen] = (await tx
+          .select()
+          .from(tutorAgentEffects)
+          .where(eq(tutorAgentEffects.effectKey, key))
+          .limit(1)) as Array<Record<string, unknown>>;
+        if (seen && seen.status === "done") return doneResult(seen);
+        if (!(await holdsClaimLocked(tx, identity.decisionId, identity.claimToken))) {
+          return { status: "claim_lost" };
+        }
+        const inserted = (await tx
+          .insert(tutorAgentEffects)
+          .values({
+            effectKey: key,
+            tenantId: identity.tenantId,
+            learnerId: identity.learnerId,
+            sessionId: identity.sessionId,
+            attemptId: identity.attemptId.slice(0, 64),
+            receiptEventId: identity.receiptEventId.slice(0, 128),
+            decisionId: identity.decisionId,
+            claimToken: identity.claimToken,
+            position: identity.position,
+            tool: identity.tool.slice(0, 64),
+            status: "pending",
+          })
+          .onConflictDoNothing({ target: tutorAgentEffects.effectKey })
+          .returning({ id: tutorAgentEffects.id })) as Array<{ id: string }>;
+        if (inserted.length > 0) return { status: "new", retaken: false };
+        const [existing] = (await tx
+          .select()
+          .from(tutorAgentEffects)
+          .where(eq(tutorAgentEffects.effectKey, key))
+          .limit(1)) as Array<Record<string, unknown>>;
+        if (!existing) {
+          // The conflicting row vanished under the lock — only a cascade
+          // delete (learner erasure mid-turn) can do that. Nothing to apply.
+          throw new Error(`tutor agent effect ${key} vanished after the ledger conflict`);
+        }
+        if (existing.status === "done") return doneResult(existing);
+        // Re-take: a `failed` row, a `pending` row of OUR decision (an
+        // interrupted earlier holder of this very claim — we are the
+        // current one, verified under the lock; the writers are idempotent
+        // per identity so re-running them files nothing twice), or a
+        // foreign pending row whose own lease elapsed.
+        const retaken = (await tx
+          .update(tutorAgentEffects)
+          .set({
+            status: "pending",
+            createdAt: new Date(),
+            completedAt: null,
+            decisionId: identity.decisionId,
+            claimToken: identity.claimToken,
+          })
+          .where(
+            and(
+              eq(tutorAgentEffects.effectKey, key),
+              sql`(${tutorAgentEffects.status} = 'failed' OR (${tutorAgentEffects.status} = 'pending' AND (${tutorAgentEffects.decisionId} = ${identity.decisionId} OR ${tutorAgentEffects.createdAt} <= now() - (${leaseMs}::int * interval '1 millisecond'))))`,
+            ),
+          )
+          .returning({ id: tutorAgentEffects.id })) as Array<{ id: string }>;
+        return retaken.length > 0 ? { status: "new", retaken: true } : { status: "pending" };
+      });
     },
 
-    async completeEffect(key, result, ok) {
-      await db
-        .update(tutorAgentEffects)
-        .set({ status: ok ? "done" : "failed", result, completedAt: new Date() })
-        .where(eq(tutorAgentEffects.effectKey, key));
+    async applyEffect(identity, key, run, opts = {}) {
+      if (hooks.beforeEffectApply) await hooks.beforeEffectApply(key);
+      if (opts.external) {
+        // An outbound call cannot join a database transaction: the claim
+        // is re-checked immediately before it and the ledger completion is
+        // fenced after it. The residual window is the call's own duration;
+        // the external service dedupes on the effect key it receives.
+        if (!(await isCurrentClaimHolder(identity.decisionId, identity.claimToken))) {
+          return { status: "claim_lost", landed: false };
+        }
+        const result = await run(null);
+        let settled: boolean;
+        try {
+          settled = await records.completeEffect(key, result, !result.error, identity.claimToken);
+        } catch (err) {
+          // The effect LANDED (the writer returned); losing the ledger step
+          // must not turn it into "nothing happened". The row stays pending
+          // under our claim: a retry of this decision re-takes it and the
+          // external service answers the same key with the same record.
+          logger.warn("agent effect landed but its ledger completion failed", {
+            decisionId: identity.decisionId,
+            tool: identity.tool,
+            effectKey: key,
+            error: err instanceof Error ? err.message : String(err),
+          });
+          return { status: "done", result };
+        }
+        return settled ? { status: "done", result } : { status: "claim_lost", landed: true };
+      }
+      // Transactional: the writer's row insert and the fenced ledger
+      // completion commit together under the decision row lock; a lost
+      // claim (or a failed completion) rolls the row back — nothing
+      // durable remains from a worker whose decision will be refused.
+      try {
+        return await db.transaction(async (tx: any): Promise<EffectApplyResult> => {
+          if (!(await holdsClaimLocked(tx, identity.decisionId, identity.claimToken))) {
+            throw new EffectClaimLostError();
+          }
+          const result = await run(tx);
+          if (hooks.beforeEffectComplete) await hooks.beforeEffectComplete(key);
+          const settled = await settleEffect(tx, key, result, !result.error, identity.claimToken);
+          if (!settled) throw new EffectClaimLostError();
+          return { status: "done", result };
+        });
+      } catch (err) {
+        if (err instanceof EffectClaimLostError) return { status: "claim_lost", landed: false };
+        throw err;
+      }
+    },
+
+    async completeEffect(key, result, ok, claimToken) {
+      if (hooks.beforeEffectComplete) await hooks.beforeEffectComplete(key);
+      return settleEffect(db, key, result, ok, claimToken);
+    },
+
+    async touchDecision(decisionId, claimToken, leaseMs) {
+      const rows = (await db
+        .update(tutorAgentDecisions)
+        .set({ leaseExpiresAt: new Date(Date.now() + leaseMs), updatedAt: new Date() })
+        .where(
+          and(
+            eq(tutorAgentDecisions.id, decisionId),
+            eq(tutorAgentDecisions.claimToken, claimToken),
+            eq(tutorAgentDecisions.status, "in_progress"),
+          ),
+        )
+        .returning({ id: tutorAgentDecisions.id })) as Array<{ id: string }>;
+      return rows.length > 0;
+    },
+
+    async listDecisionEffects(decisionId) {
+      // Filtered by the decision id only (the status filter is applied
+      // here) so the table-identity test fakes, which match rows on the
+      // bound parameters, serve the same rows the database does.
+      const rows = (await db
+        .select()
+        .from(tutorAgentEffects)
+        .where(eq(tutorAgentEffects.decisionId, decisionId))
+        .orderBy(asc(tutorAgentEffects.createdAt))) as Array<Record<string, unknown>>;
+      return rows
+        .filter((r) => r.status === "done" || r.status === "pending")
+        .map((r) => ({
+          effectKey: String(r.effectKey),
+          tool: String(r.tool),
+          position: Number(r.position) || 0,
+          status: r.status as "done" | "pending",
+          result:
+            r.result && typeof r.result === "object" ? (r.result as Record<string, unknown>) : {},
+        }));
     },
   };
+
+  async function isCurrentClaimHolder(decisionId: string, claimToken: string): Promise<boolean> {
+    const rows = (await db
+      .select({ id: tutorAgentDecisions.id })
+      .from(tutorAgentDecisions)
+      .where(
+        and(
+          eq(tutorAgentDecisions.id, decisionId),
+          eq(tutorAgentDecisions.claimToken, claimToken),
+          eq(tutorAgentDecisions.status, "in_progress"),
+        ),
+      )
+      .limit(1)) as Array<{ id: string }>;
+    return rows.length > 0;
+  }
+
+  function doneResult(row: Record<string, unknown>): EffectBeginResult {
+    const result = row.result;
+    return {
+      status: "done",
+      result: result && typeof result === "object" ? (result as Record<string, unknown>) : {},
+    };
+  }
+
+  /** The same question, INSIDE a transaction and with the decision row
+   *  locked, so a competitor's recovery serializes after this commit. */
+  async function holdsClaimLocked(tx: any, decisionId: string, claimToken: string): Promise<boolean> {
+    const rows = (await tx
+      .select({ id: tutorAgentDecisions.id })
+      .from(tutorAgentDecisions)
+      .where(
+        and(
+          eq(tutorAgentDecisions.id, decisionId),
+          eq(tutorAgentDecisions.claimToken, claimToken),
+          eq(tutorAgentDecisions.status, "in_progress"),
+        ),
+      )
+      .for("update")) as Array<{ id: string }>;
+    return rows.length > 0;
+  }
+
+  /**
+   * Settle one ledger row — only while it is still `pending`, and, when a
+   * claim token is given, only while that token is BOTH the row's holder
+   * and the decision's current claim. Resolves true when a row changed.
+   */
+  async function settleEffect(
+    handle: any,
+    key: string,
+    result: Record<string, unknown>,
+    ok: boolean,
+    claimToken: string | undefined,
+  ): Promise<boolean> {
+    const conditions = [eq(tutorAgentEffects.effectKey, key), eq(tutorAgentEffects.status, "pending")];
+    if (claimToken !== undefined) {
+      conditions.push(eq(tutorAgentEffects.claimToken, claimToken));
+      conditions.push(
+        sql`EXISTS (SELECT 1 FROM tutor_agent_decisions d WHERE d.id = ${tutorAgentEffects.decisionId} AND d.claim_token = ${tutorAgentEffects.claimToken} AND d.status = 'in_progress')`,
+      );
+    }
+    const rows = (await handle
+      .update(tutorAgentEffects)
+      .set({ status: ok ? "done" : "failed", result, completedAt: new Date() })
+      .where(and(...conditions))
+      .returning({ id: tutorAgentEffects.id })) as Array<{ id: string }>;
+    return rows.length > 0;
+  }
 
   return { ...base, ...records };
 }

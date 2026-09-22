@@ -194,6 +194,7 @@
         "tenants": "Tenants & Bezirke",
         "provision": "Bereitstellen",
         "pilots": "Pilotprojekte",
+        "leads": "Vertriebs-Posteingang",
         "seats": "Lizenzplatz-Durchsetzung",
         "billing": "Globale Abrechnung",
         "subscriptions": "Abonnements",
@@ -390,5 +391,101 @@
         "unverified": "Nicht verifiziert"
       }
     }
+  },
+  "leads": {
+    "title": "Vertriebs-Posteingang",
+    "subtitle": "Erstgespräche und Partneranfragen von der öffentlichen Website – ein kanonischer Lead pro Anfrage mit Referenz, Zuständigkeit, Lebenszyklus und CRM-Übergabestatus. Keine Lernendendaten auf diesem Weg.",
+    "filters": {
+      "label": "Anfragen filtern",
+      "all": "Alle Arten",
+      "discovery": "Erstgespräch",
+      "partner": "Partneranfrage",
+      "mine": "Mir zugewiesen",
+      "attention": "Braucht Aufmerksamkeit",
+      "clear": "Filter zurücksetzen"
+    },
+    "count": "{count, plural, one {# Anfrage} other {# Anfragen}}",
+    "columns": {
+      "received": "Eingegangen",
+      "owner": "Zuständig",
+      "lifecycle": "Lebenszyklus",
+      "handoff": "CRM-Übergabe"
+    },
+    "types": {
+      "discovery": "Erstgespräch",
+      "partner": "Partneranfrage",
+      "contact": "Kontaktanfrage",
+      "demo": "Vorführung",
+      "waitlist": "Warteliste",
+      "newsletter": "Newsletter-Anmeldung",
+      "unknown": "Sonstiges"
+    },
+    "status": {
+      "new": "Neu",
+      "contacted": "Kontaktiert",
+      "qualified": "Qualifiziert",
+      "pilot": "Pilotphase",
+      "won": "Gewonnen",
+      "lost": "Verloren",
+      "unknown": "Unbekannte Phase"
+    },
+    "handoff": {
+      "not_requested": "Übergabe nicht angefordert",
+      "pending": "Übergabe in Warteschlange",
+      "delivered": "An CRM übergeben",
+      "skipped": "CRM aus · in Warteschlange behalten",
+      "failed": "Übergabe fehlgeschlagen · erneuter Versuch eingeplant",
+      "dead_letter": "Übergabe braucht Aufmerksamkeit",
+      "unknown": "Übergabestatus unbekannt",
+      "deliveredAt": "Übergeben {when}",
+      "attempts": "{count, plural, one {# Versuch} other {# Versuche}}"
+    },
+    "owner": {
+      "you": "Sie",
+      "unassigned": "Nicht zugewiesen",
+      "assignToMe": "Mir zuweisen"
+    },
+    "noReference": "Keine Referenz",
+    "lifecycle": {
+      "moveTo": "Weiter zu",
+      "choose": "Phase wählen",
+      "apply": "Übernehmen",
+      "final": "Endphase"
+    },
+    "retry": {
+      "action": "Übergabe erneut versuchen"
+    },
+    "notices": {
+      "retryQueued": "Erneuter Versuch eingeplant – der nächste Zustellzyklus übernimmt ihn.",
+      "alreadyPending": "Bereits in der Warteschlange – nichts erneut zu senden.",
+      "alreadyDelivered": "Das CRM hat diesen Lead bereits bestätigt.",
+      "inFlight": "Gerade läuft eine Zustellung. Versuchen Sie es erneut, sobald sie abgeschlossen ist.",
+      "invalidTransition": "Dieser Lead ist seit dem Laden der Seite weitergegangen. Die Liste wurde aktualisiert.",
+      "notFound": "Dieser Lead ist nicht mehr in der Warteschlange. Die Liste wurde aktualisiert.",
+      "actionFailed": "Das hat nicht geklappt. Nichts wurde geändert – versuchen Sie es erneut."
+    },
+    "states": {
+      "loading": "Anfragen werden geladen…",
+      "emptyTitle": "Noch keine Anfragen",
+      "emptyBody": "Neue Anfragen erscheinen hier, sobald sie eingehen.",
+      "noMatchTitle": "Keine Anfrage passt zu diesen Filtern",
+      "noMatchBody": "Setzen Sie die Filter zurück, um die ganze Warteschlange zu sehen.",
+      "unauthorizedTitle": "Nicht berechtigt",
+      "unauthorizedBody": "Dieser Posteingang ist dem Vertriebsteam vorbehalten.",
+      "sessionExpiredTitle": "Ihre Sitzung ist beendet",
+      "sessionExpiredBody": "Melden Sie sich erneut an, um im Posteingang weiterzuarbeiten. Hier wurde nichts geändert.",
+      "signInAgain": "Erneut anmelden",
+      "unavailableTitle": "Vorübergehend nicht verfügbar",
+      "unavailableBody": "Leads können gerade nicht geladen werden. Ihre Daten sind sicher – versuchen Sie es in Kürze erneut.",
+      "retry": "Erneut versuchen",
+      "attention": "{count, plural, one {Bei # Lead ist die CRM-Übergabe fehlgeschlagen; er bleibt in dieser Warteschlange.} other {Bei # Leads ist die CRM-Übergabe fehlgeschlagen; sie bleiben in dieser Warteschlange.}}",
+      "attentionAction": "Diese Leads anzeigen",
+      "attentionUnknown": "Die Übergabe-Zusammenfassung konnte nicht gelesen werden; fehlgeschlagene Übergaben fehlen in dieser Ansicht möglicherweise.",
+      "crmOff": "Die Übergabe an das externe CRM ist ausgeschaltet. Die interne Warteschlange arbeitet weiter, und jeder Lead bleibt hier.",
+      "readOnly": "Nur Lesezugriff: Sie können die Warteschlange sehen, aber nicht ändern.",
+      "showing": "Die {shown} neuesten von {total} Anfragen werden angezeigt – grenzen Sie den Rest mit den Filtern ein."
+    },
+    "technicalDetails": "Technische Details",
+    "footer": "Interne Warteschlange · funktioniert auch mit ausgeschaltetem externem CRM · keine Lernendendaten auf dieser Leitung."
   }
 }

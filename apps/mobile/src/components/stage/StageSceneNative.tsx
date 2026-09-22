@@ -33,6 +33,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import * as Speech from "expo-speech";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import {
@@ -68,15 +69,30 @@ export interface StageSceneNativeProps {
   scene: ClientSceneSpec;
   tutor: TutorShellIdentity;
   awaitingNext: boolean;
-  /** Submit the raw snapshot for SERVER grading; resolves with the verdict (null = none landed). */
+  /** Submit the raw snapshot for SERVER grading; resolves with the verdict (null = sent, none landed; AnswerNotSent = refused, a no-op). */
   onAnswer: (
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null | void>;
+  ) => Promise<StageVerdict | AnswerNotSent | null | void>;
   /** LearnerEvent stream (same contract as web StageScene.onLearnerEvent):
    *  stage_* events persisted per session by the caller. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /**
+   * "I'm stuck" (C03, same contract as web StageScene.onStuck): the SERVER's
+   * next support rung — recorded server-side, returns the stored scene's
+   * nudge / another way. Every help rung asks it first.
+   */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+}
+
+/** The verdict fields the Stage renders (win = `feedback`, wrong #1 nudge = `revealHint`). */
+type StageVerdict = Pick<AnswerResponse, "result" | "reveal" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>;
+
+/** One support rung the SERVER served. */
+export interface StuckSupport {
+  kind: string;
+  text: string;
 }
 
 const DESIGN_W = 1280;
@@ -90,7 +106,7 @@ const WORLD_GRADIENTS: Record<string, [string, string, string, string]> = {
   dinosaurs: [C.successInkDeepest, C.successInkDeep, C.successInk, C.green],
 };
 
-export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: StageSceneNativeProps) {
+export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck }: StageSceneNativeProps) {
   const t = useTranslations("learner.lesson");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   const [hostWidth, setHostWidth] = React.useState(0);
@@ -99,6 +115,8 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   const [reduceMotion, setReduceMotion] = React.useState(false);
   /** One snapshot on the wire at a time. */
   const submittingRef = React.useRef(false);
+  /** One help request on the wire at a time. */
+  const helpPendingRef = React.useRef(false);
   const mountedRef = React.useRef(true);
   React.useEffect(() => () => void (mountedRef.current = false), []);
   /** The value the server revealed on solve-together (rendered in the celebration). */
@@ -153,7 +171,7 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     async (response: SceneResponse, hintsUsed: number, attempts: number) => {
       if (submittingRef.current) return;
       submittingRef.current = true;
-      let verdict: Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null = null;
+      let verdict: StageVerdict | AnswerNotSent | null = null;
       try {
         verdict = (await onAnswer({ sceneResponse: response }, "tap", { hintsUsed })) ?? null;
       } catch {
@@ -162,15 +180,25 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
         submittingRef.current = false;
       }
       if (!mountedRef.current) return;
+      if (isAnswerNotSent(verdict)) {
+        // Refused by the host (busy / advanced): not offline — back to work.
+        setState((s) => resumeWorking(s));
+        return;
+      }
       if (!verdict) {
-        // Awaiting verification: saved on this device, never celebrated.
+        // Sent, no verdict landed: awaiting verification — the work stays on
+        // the board, never celebrated or credited, same snapshot resent.
         setState((s) => markUnverified(s, response, t("stage.unverified")));
         return;
       }
       emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
       const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
       setRevealedValue(revealed === undefined ? null : String(revealed));
-      setState((s) => applyVerdict(s, toServerVerdict(verdict!.result)).state);
+      const landed = verdict;
+      // Celebration line = the verdict's feedback (the scene's win, never on
+      // the wire); wrong #1 nudge = the verdict's revealHint (recorded server-side).
+      const copy = { feedback: landed.feedback, revealHint: landed.revealHint ?? null };
+      setState((s) => applyVerdict(s, toServerVerdict(landed.result), copy).state);
     },
     [emitEvent, onAnswer, t],
   );
@@ -212,10 +240,28 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     setState((s) => selectItem(s, id));
   };
 
-  const help = (rung: 0 | 1 | 2) => {
-    const result = helpRung(stateRef.current, rung);
+  /**
+   * Open a help rung: the SERVER is asked first (records the rung, returns
+   * the stored scene's line — nudge for rung 0, another-way for rung 1);
+   * without a served line the engine speaks the theme nudge / strategy.
+   */
+  const help = async (rung: 0 | 1 | 2) => {
+    if (helpPendingRef.current) return;
+    helpPendingRef.current = true;
+    let support: StuckSupport | null = null;
+    try {
+      support = (await onStuck?.()) ?? null;
+    } catch {
+      support = null;
+    } finally {
+      helpPendingRef.current = false;
+    }
+    if (!mountedRef.current) return;
+    const served =
+      rung === 0 && support?.kind === "hint" ? support.text : rung === 1 && support?.kind === "another_way" ? support.text : null;
+    const result = helpRung(stateRef.current, rung, served);
     setState(result.state);
-    emitEvent("stage_help_request", { rung });
+    emitEvent("stage_help_request", { rung, served: support !== null });
     if (result.showMe) {
       result.showMe.moves.forEach((move, i) => {
         setTimeout(() => {
@@ -578,10 +624,10 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
             const locked = rung > state.helpUsed;
             const operable = !(locked && rung !== 0);
             return (
-              <ScanTarget key={label} onActivate={() => help(rung as 0 | 1 | 2)} label={label} enabled={operable} radius={999}>
+              <ScanTarget key={label} onActivate={() => void help(rung as 0 | 1 | 2)} label={label} enabled={operable} radius={999}>
                 <Pressable
                   disabled={!operable}
-                  onPress={() => help(rung as 0 | 1 | 2)}
+                  onPress={() => void help(rung as 0 | 1 | 2)}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: !operable }}
                   style={[n.ladderChip, !operable && { opacity: 0.45 }]}

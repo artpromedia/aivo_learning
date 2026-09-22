@@ -17,7 +17,14 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import enMessages from "../../../../messages/en.json";
-import type { Conversation, ConversationParticipant, Learner, Message } from "@/lib/contracts/types";
+import type { Conversation, ConversationAccess, ConversationParticipant, Learner, Message } from "@/lib/contracts/types";
+import { formatDateTime } from "@/lib/time";
+
+/** Long-translation pseudo-locale (D01): every string is stretched ~3× (German/Finnish-length labels). */
+const LONG = { on: false };
+const stretch = (s: string) => (LONG.on ? `${s} ${s.replace(/\s+/g, "-")} ${s}` : s);
+/** The active next-intl locale (`useLocale`), swapped per test to prove the cutoff instant follows it. */
+const LOCALE = { value: "en" };
 
 vi.mock("next-intl", () => {
   const lookup = (path: string): unknown =>
@@ -29,12 +36,13 @@ vi.mock("next-intl", () => {
         enMessages as Record<string, unknown>,
       );
   return {
+    useLocale: () => LOCALE.value,
     useTranslations: (ns?: string) => {
       const fn = (key: string, vals?: Record<string, unknown>) => {
         const full = ns ? `${ns}.${key}` : key;
         const raw = lookup(full);
         if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
-        return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+        return stretch(raw).replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
       };
       return fn;
     },
@@ -42,7 +50,7 @@ vi.mock("next-intl", () => {
 });
 
 const listConversations = vi.fn();
-const listMessages = vi.fn();
+const listThread = vi.fn();
 const sendMessage = vi.fn();
 
 vi.mock("@/lib/api", async () => {
@@ -50,7 +58,7 @@ vi.mock("@/lib/api", async () => {
   return {
     ...actual,
     listConversations: (...a: unknown[]) => listConversations(...a),
-    listMessages: (...a: unknown[]) => listMessages(...a),
+    listThread: (...a: unknown[]) => listThread(...a),
     sendMessage: (...a: unknown[]) => sendMessage(...a),
   };
 });
@@ -128,6 +136,8 @@ let root: Root | null = null;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  LONG.on = false;
+  LOCALE.value = "en";
   // jsdom has no layout, so the transcript's scroll-to-bottom is a no-op here.
   Element.prototype.scrollIntoView = vi.fn();
   learnerCtx = { status: "success", learners: [MIA, THEO], activeLearner: MIA };
@@ -138,7 +148,7 @@ beforeEach(() => {
         learnerId === MIA.id ? MIA_THREADS : learnerId === THEO.id ? THEO_THREADS : HOUSEHOLD,
     }),
   );
-  listMessages.mockResolvedValue({ status: "success", data: HISTORY });
+  listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: null } });
   sendMessage.mockResolvedValue({ status: "success", data: PERSISTED });
 });
 
@@ -179,8 +189,9 @@ const text = () => document.body.textContent ?? "";
 const buttons = () => [...document.body.querySelectorAll("button")] as HTMLButtonElement[];
 const byText = (label: string) =>
   buttons().find((b) => (b.textContent ?? "").trim() === label) ?? null;
+// The field's name is stretched too under the long-translation pseudo-locale.
 const composer = () =>
-  document.body.querySelector(`input[aria-label="${M.composer}"]`) as HTMLInputElement | null;
+  document.body.querySelector(`input[aria-label="${stretch(M.composer)}"]`) as HTMLInputElement | null;
 const persisted = () => [...document.body.querySelectorAll('[data-message-state="persisted"]')];
 const pendingBubble = () => document.body.querySelector('[data-message-state="pending"]');
 /**
@@ -227,10 +238,24 @@ const MISMATCH = {
     details: { error: "learner_mismatch", threadLearnerId: THEO.id },
   },
 };
-/** 403 with no reason — the pre-D03 body. Still read as ended access, never as a revocation. */
+/**
+ * 403 naming NONE of comms-svc's access reasons — the pre-D03 body, a role
+ * header refusal, a gateway. Says nothing about the reader's access, so it
+ * is never rendered as an access state (D01 fix-1 / verifier F2).
+ */
 const FORBIDDEN = {
   status: "error",
   error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-SVC-403", details: { error: "Forbidden" } },
+};
+/** comms-svc's active-role refusal (`routes/messages.ts`): `403 { error: "Forbidden role", code: "FORBIDDEN_ROLE" }`. */
+const FORBIDDEN_ROLE = {
+  status: "error",
+  error: {
+    code: "SVC_403",
+    message: "Forbidden role",
+    ref: "AIVO-SVC-403",
+    details: { error: "Forbidden role", code: "FORBIDDEN_ROLE" },
+  },
 };
 /** 403 — comms-svc proved from the caller's rows that the relationship was ended by a person. */
 const REVOKED = {
@@ -403,19 +428,31 @@ describe("MessagesView — destination intent", () => {
     expect(composer()!.value).toBe("Thank you!");
   });
 
-  it("REGRESSION: a 403 disables the composer with a reason, and history stays readable", async () => {
+  it("REGRESSION: a 403 that names NO access reason is a plain 'not sent' — never an expired (or any access) claim, composer left live, history readable", async () => {
     sendMessage.mockResolvedValueOnce(FORBIDDEN);
     await render();
+    const reads = listConversations.mock.calls.length;
     await compose("Thank you!");
     await settle();
 
-    expect(text()).toContain(M.states.expiredTitle);
-    expect(text()).toContain(M.states.expiredBody);
-    expect(composer()!.disabled).toBe(true);
-    expect(byText(M.send)!.disabled).toBe(true);
-    // Read access is untouched: the transcript is still there.
-    expect(text()).toContain("Mia read aloud for ten minutes today.");
+    // Nothing about the reader's ACCESS was said, so nothing is claimed.
+    for (const k of ["expiredTitle", "expiredBody", "revokedTitle", "pausedTitle", "pendingTitle", "notPermittedTitle"] as const) {
+      expect(text()).not.toContain(M.states[k]);
+    }
+    // A refusal repeating cannot fix: "not sent", neutral body, Refresh, no Retry.
+    expect(text()).toContain(M.states.failedTitle);
+    expect(text()).toContain(M.states.rejectedBody);
+    expect(byText(M.states.refresh)).toBeTruthy();
+    expect(byText(M.states.retry)).toBeNull();
+    // The composer stays live with the words in it; nothing was rendered as sent.
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(pendingBubble()).toBeNull();
     expect(persisted()).toHaveLength(1);
+    expect(text()).toContain("Mia read aloud for ten minutes today.");
+    // No access fact was proved, so the list is not re-read for one.
+    expect(listConversations.mock.calls.length).toBe(reads);
   });
 });
 
@@ -473,7 +510,7 @@ describe("MessagesView — send states from the real response", () => {
   });
 
   it("REGRESSION: the words in flight are visible even when the transcript failed to load", async () => {
-    listMessages.mockResolvedValue({
+    listThread.mockResolvedValue({
       status: "error",
       error: { code: "SVC_503", message: "comms request failed", ref: "AIVO-SVC-503" },
     });
@@ -521,7 +558,7 @@ describe("MessagesView — send states from the real response", () => {
   it("a failed re-read after a send degrades to stale, not to a blank transcript", async () => {
     await render();
     // The send succeeds; the refresh that follows it does not.
-    listMessages.mockResolvedValue({
+    listThread.mockResolvedValue({
       status: "error",
       error: { code: "SVC_503", message: "comms request failed", ref: "AIVO-SVC-503" },
     });
@@ -676,5 +713,1137 @@ describe("MessagesView — participants and ended access (D03 §1 / A03-A04)", (
     expect(text()).toContain(M.states.expiredTitle);
     expect(text()).not.toContain(M.states.revokedTitle);
     expect(composer()!.disabled).toBe(true);
+  });
+});
+
+/* ------------------------------------------------------------------------ */
+/* D01 §2 — access & draft safety, from the C02 wire                          */
+/* ------------------------------------------------------------------------ */
+
+/** The `access` object comms-svc puts on every thread-scoped response (C02). */
+const access = (
+  state: ConversationAccess["state"],
+  reason: string | null,
+  extra: Partial<ConversationAccess> = {},
+): ConversationAccess => ({ state, reason, endedAt: null, visibleThrough: null, historyWithheld: false, ...extra });
+
+const CUTOFF = "2026-09-20T09:30:00.000Z";
+/** A recorded end: the seat's own `revoked_at`, immutable, with the frozen history bounded by it. */
+const ROW_REVOKED = access("ended", "access_revoked", { endedAt: CUTOFF, visibleThrough: CUTOFF });
+const ROW_EXPIRED = access("ended", "access_expired", { endedAt: CUTOFF, visibleThrough: CUTOFF });
+/** No relationship row at all: refused and re-evaluated on every request, never recorded — and no cutoff, so the history is withheld. */
+const ROW_ABSENT = access("ended", "access_absent", { historyWithheld: true });
+const ROW_SUSPENDED = access("suspended", "access_suspended", { visibleThrough: CUTOFF });
+const ROW_PENDING = access("pending", "access_pending", { visibleThrough: CUTOFF });
+const ROW_CURRENT = access("current", null);
+
+const withAccess = (a: ConversationAccess): Conversation => ({ ...MIA_THREADS[0], access: a });
+
+/** 403 bodies comms-svc answers a send with — each names the reason it proved. */
+const refusal403 = (error: string) => ({
+  status: "error",
+  error: { code: "SVC_403", message: error, ref: "AIVO-SVC-403", details: { error } },
+});
+
+const banner = () => {
+  const id = composer()!.getAttribute("aria-describedby");
+  return id ? document.getElementById(id) : null;
+};
+// The title is the bold DIV; the bold SPAN before it is the aria-hidden glyph.
+const bannerTitle = () => banner()?.querySelector("div.font-extrabold") as HTMLElement | null;
+const bannerBody = () => banner()?.querySelector("p") as HTMLElement | null;
+const rowAccess = () => document.body.querySelector("[data-row-access]") as HTMLElement | null;
+
+async function pressEnter() {
+  await act(async () => {
+    composer()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
+  await settle();
+}
+
+describe("MessagesView — access states from the thread row (D01 §2 / C02)", () => {
+  it("REGRESSION: a row that says access_revoked opens with the composer closed, the revoked banner and the frozen history — before any send", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_REVOKED)] });
+    await render();
+
+    // The banner explains the closed composer, which points at it.
+    expect(banner()).toBeTruthy();
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(banner()!.textContent).toContain(M.states.revokedBody);
+    // A revocation is a person's decision — never described as an expiry.
+    expect(text()).not.toContain(M.states.expiredTitle);
+    expect(text()).not.toContain(M.states.expiredBody);
+    // Composer closed and saying so in the box; Send inert.
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.placeholder).toBe(M.states.composerOff);
+    expect(byText(M.send)!.disabled).toBe(true);
+    // History up to the cutoff stays readable, and the cutoff is stated from the server's own instant.
+    expect(text()).toContain("Mia read aloud for ten minutes today.");
+    expect(persisted()).toHaveLength(1);
+    const cut = document.body.querySelector('[data-history="cutoff"]');
+    expect(cut).toBeTruthy();
+    expect(cut!.textContent).toContain(M.states.historyThrough.replace("{when}", formatDateTime(CUTOFF)));
+    // Current child and recipients stay explicit in the closed state.
+    expect(composerContextRow().textContent).toContain(M.about.replace("{child}", "Mia"));
+    expect(composerContextRow().textContent).toContain(entry("Ms. Rivera", "teacher"));
+    // The list row says the same fact, glyph + word.
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("revoked");
+    expect(rowAccess()!.textContent).toContain(M.states.rowEnded);
+    // Opening a thread does not steal the keyboard (the A04 focus rules stand).
+    expect(document.activeElement).toBe(document.body);
+
+    // Nothing can be sent from a closed composer — by Enter or by click.
+    type(composer()!, "one more thing");
+    await pressEnter();
+    act(() => byText(M.send)!.click());
+    await settle();
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(pendingBubble()).toBeNull();
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("access_expired on the row renders the expired copy and never the revoked one", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_EXPIRED)] });
+    await render();
+
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(banner()!.textContent).toContain(M.states.expiredBody);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.revokedBody);
+    expect(composer()!.disabled).toBe(true);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("expired");
+    expect(rowAccess()!.textContent).toContain(M.states.rowEnded);
+    expect(document.body.querySelector('[data-history="cutoff"]')!.textContent).toContain(
+      M.states.historyThrough.replace("{when}", formatDateTime(CUTOFF)),
+    );
+  });
+
+  it("REGRESSION: access_absent is the honest fallback — expired copy, never revoked — and a withheld history is an explained state, not 'no messages'", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_ABSENT)] });
+    // With no trustworthy cutoff the service returns no history at all.
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: null } });
+    await render();
+
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(composer()!.disabled).toBe(true);
+
+    const withheld = document.body.querySelector('[data-history="withheld"]');
+    expect(withheld).toBeTruthy();
+    expect(withheld!.getAttribute("role")).toBe("status");
+    expect(withheld!.textContent).toContain(M.states.historyWithheldTitle);
+    expect(withheld!.textContent).toContain(M.states.historyWithheldBody);
+    // No cutoff line (there is no cutoff), no day divider over nothing, no
+    // "no messages yet" that would read as an empty inbox.
+    expect(document.body.querySelector('[data-history="cutoff"]')).toBeNull();
+    expect(text()).not.toContain(M.today);
+    expect(text()).not.toContain(M.emptyTitle);
+    expect(persisted()).toHaveLength(0);
+  });
+
+  it("a suspended seat is a pause, not an end: paused copy as a status, composer closed, no revoked/expired words", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_SUSPENDED)] });
+    await render();
+
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(banner()!.textContent).toContain(M.states.pausedBody);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.expiredTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.placeholder).toBe(M.states.composerOff);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(rowAccess()!.textContent).toContain(M.states.rowPaused);
+    // A pause bounds the view for now, and says so.
+    expect(document.body.querySelector('[data-history="cutoff"]')).toBeTruthy();
+  });
+
+  it("a pending invitation is read-only with its own copy", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_PENDING)] });
+    await render();
+
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pendingTitle);
+    expect(banner()!.textContent).toContain(M.states.pendingBody);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.expiredTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("pending");
+    expect(rowAccess()!.textContent).toContain(M.states.rowPending);
+  });
+
+  it("a current seat renders no banner, no badge and no cutoff — the field alone never closes anything", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    await render();
+
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(composer()!.placeholder).toBe(M.composer);
+    expect(rowAccess()).toBeNull();
+    expect(document.body.querySelector('[data-history="cutoff"]')).toBeNull();
+    expect(document.body.querySelector('[data-history="withheld"]')).toBeNull();
+    await compose("Thank you!");
+    await settle();
+    expect(sendMessage).toHaveBeenCalledWith("t-mia", "Thank you!", MIA.id);
+  });
+});
+
+describe("MessagesView — every 403 reason on send picks its own copy (D01 §2 / C02)", () => {
+  it.each([
+    ["access_revoked", "revoked", "alert", ["expiredTitle", "pausedTitle", "pendingTitle", "notPermittedTitle"]],
+    ["access_expired", "expired", "alert", ["revokedTitle", "pausedTitle", "pendingTitle", "notPermittedTitle"]],
+    ["access_absent", "expired", "alert", ["revokedTitle", "pausedTitle", "pendingTitle", "notPermittedTitle"]],
+    ["not_participant", "expired", "alert", ["revokedTitle", "pausedTitle", "pendingTitle", "notPermittedTitle"]],
+    ["access_suspended", "paused", "status", ["revokedTitle", "expiredTitle", "pendingTitle", "notPermittedTitle"]],
+    ["access_pending", "pending", "status", ["revokedTitle", "expiredTitle", "pausedTitle", "notPermittedTitle"]],
+    ["messaging_not_permitted", "notPermitted", "alert", ["revokedTitle", "expiredTitle", "pausedTitle", "pendingTitle"]],
+  ] as const)(
+    "REGRESSION: 403 %s → %s copy, composer closed, draft kept, focus on the banner, nothing rendered as sent",
+    async (code, key, role, others) => {
+      sendMessage.mockResolvedValueOnce(refusal403(code));
+      await render();
+      const before = persisted().length;
+      const reads = listConversations.mock.calls.length;
+
+      await compose("Thank you!");
+      await settle();
+
+      const titles = M.states as Record<string, string>;
+      expect(banner()).toBeTruthy();
+      expect(banner()!.getAttribute("role")).toBe(role);
+      expect(banner()!.textContent).toContain(titles[`${key}Title`]);
+      expect(banner()!.textContent).toContain(titles[`${key}Body`]);
+      for (const other of others) expect(text()).not.toContain(titles[other]);
+      // The composer cannot take focus, so the banner that explains it does.
+      expect(document.activeElement).toBe(banner());
+      expect(composer()!.disabled).toBe(true);
+      expect(composer()!.placeholder).toBe(M.states.composerOff);
+      expect(byText(M.send)!.disabled).toBe(true);
+      // The words stay where they were typed; nothing is shown as sent.
+      expect(composer()!.value).toBe("Thank you!");
+      expect(pendingBubble()).toBeNull();
+      expect(persisted()).toHaveLength(before);
+      // The list is re-read so the row carries the fact the refusal proved.
+      expect(listConversations.mock.calls.length).toBeGreaterThan(reads);
+      // History the parent was reading is untouched.
+      expect(text()).toContain("Mia read aloud for ten minutes today.");
+    },
+  );
+
+  it("a 403 refusal's own list re-read cannot take the banner, the draft or the selection away", async () => {
+    // After the refusal the child-scoped re-read returns the row as ENDED.
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: reads === 1 ? MIA_THREADS : [withAccess(ROW_REVOKED)] });
+    });
+    sendMessage.mockResolvedValueOnce(refusal403("access_revoked"));
+    await render();
+    await compose("Thank you!");
+    await settle();
+
+    expect(reads).toBeGreaterThan(1);
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(composer()!.value).toBe("Thank you!");
+    // The row and the banner now say the same thing, and the cutoff is stated.
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("revoked");
+    expect(document.body.querySelector('[data-history="cutoff"]')).toBeTruthy();
+  });
+});
+
+describe("MessagesView — draft preserved on learner mismatch (D01 §2)", () => {
+  it("REGRESSION: the mismatch banner is an alert, the draft stays in its original context, and a real child switch is the only thing that clears it", async () => {
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await render();
+    await compose("Could we review Mia's reading goal this week?");
+    await settle();
+
+    // role="alert", naming the child captured AT SEND TIME.
+    const alert = [...document.body.querySelectorAll('[role="alert"]')].find((el) =>
+      (el.textContent ?? "").includes(M.states.mismatchTitle),
+    );
+    expect(alert).toBeTruthy();
+    expect(alert!.textContent).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    // The words are back in the composer, which is live (not blocked) and focused.
+    expect(composer()!.value).toBe("Could we review Mia's reading goal this week?");
+    expect(composer()!.disabled).toBe(false);
+    expect(document.activeElement).toBe(composer());
+    expect(persisted()).toHaveLength(1);
+    expect(pendingBubble()).toBeNull();
+
+    // A real child switch remounts the composer: the draft is gone, and it
+    // never appears under — or is sent to — the other child's thread.
+    learnerCtx = { status: "success", learners: [MIA, THEO], activeLearner: THEO };
+    await rerender();
+    expect(text()).toContain("Mr. Lane");
+    expect(composer()!.value).toBe("");
+    expect(text()).not.toContain("Could we review Mia's reading goal this week?");
+    expect(text()).not.toContain(M.states.mismatchTitle);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+    expect(sendMessage).not.toHaveBeenCalledWith("t-theo", expect.anything(), expect.anything());
+  });
+});
+
+describe("MessagesView — long-translation check (D01)", () => {
+  it("D01 long-translation check: ~3× banner copy, the closed-composer hint and the row badge render in full and wrap", async () => {
+    LONG.on = true;
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_REVOKED)] });
+    await render();
+
+    const longTitle = stretch(M.states.revokedTitle);
+    const longBody = stretch(M.states.revokedBody);
+    expect(longTitle.length).toBeGreaterThan(M.states.revokedTitle.length * 2.5);
+    expect(bannerTitle()!.textContent).toContain(longTitle);
+    expect(bannerBody()!.textContent).toContain(longBody);
+    for (const el of [banner()!, bannerTitle()!, bannerBody()!]) {
+      expect(el.className).not.toMatch(/truncate|whitespace-nowrap|overflow-hidden/);
+    }
+    expect(banner()!.className).toContain("flex-wrap");
+    // The closed composer's hint carries the stretched string in full.
+    expect(composer()!.placeholder).toBe(stretch(M.states.composerOff));
+    // Send never clips its label; the row badge and the cutoff line may wrap.
+    expect(byText(stretch(M.send))!.className).not.toMatch(/whitespace-nowrap|truncate/);
+    expect(rowAccess()!.className).toContain("flex-wrap");
+    expect(rowAccess()!.textContent).toContain(stretch(M.states.rowEnded));
+    const cut = document.body.querySelector('[data-history="cutoff"]') as HTMLElement;
+    expect(cut.className).toContain("flex-wrap");
+    expect(cut.className).not.toMatch(/truncate|whitespace-nowrap/);
+  });
+});
+
+describe("MessagesView — the retained draft is never re-bound to another child (D01 fix-1 / verifier F1)", () => {
+  /**
+   * Household scope; Mia's thread is open. The send is refused with a 409 and
+   * the list re-read that follows now says the same thread is about THEO. The
+   * composer does not remount (same child, scope and conversation), so the
+   * parent's words are still in it under a pane relabelled "about Theo".
+   */
+  const moved = { ...MIA_THREADS[0], learnerId: THEO.id };
+  function movingHousehold() {
+    let householdReads = 0;
+    listConversations.mockImplementation((learnerId?: string) => {
+      if (learnerId) {
+        return Promise.resolve({ status: "success", data: learnerId === MIA.id ? MIA_THREADS : THEO_THREADS });
+      }
+      householdReads += 1;
+      return Promise.resolve({
+        status: "success",
+        data: householdReads === 1 ? HOUSEHOLD : [moved, ...THEO_THREADS, GENERAL],
+      });
+    });
+    return () => householdReads;
+  }
+  const intents = () => sendMessage.mock.calls.map((c) => c[2]);
+
+  it("REGRESSION (verifier §5.1): a second Send after the 409 carries the child the words were COMPOSED FOR — never the thread's new child — and is refused again", async () => {
+    const householdReads = movingHousehold();
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await compose("Could we review Mia's reading goal this week?");
+    await settle();
+    expect(householdReads()).toBeGreaterThan(1);
+    expect(aboutLabels("Theo").length).toBeGreaterThan(0);
+    expect(text()).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    // The way out is said in words, naming the composed-for child.
+    expect(text()).toContain(M.states.mismatchNext.replace("{child}", "Mia"));
+    expect(composer()!.value).toBe("Could we review Mia's reading goal this week?");
+
+    // A natural retry: the service (a 201 here, had the intent been Theo's)
+    // must never be asked to file Mia's words under Theo.
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await act(async () => {
+      byText(M.send)!.click();
+    });
+    await settle();
+
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(intents()).toEqual([MIA.id, MIA.id]);
+    for (const intent of intents()) expect(intent).not.toBe(THEO.id);
+    // Refused again: the draft is still here, still explained for Mia.
+    expect(composer()!.value).toBe("Could we review Mia's reading goal this week?");
+    expect(text()).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    expect(text()).not.toContain(M.states.mismatchBody.replace("{child}", "Theo"));
+    expect(persisted()).toHaveLength(1);
+    expect(pendingBubble()).toBeNull();
+  });
+
+  it("even edited words stay pinned while the refused draft is held; a 201 for them is rendered only from the row the server returned", async () => {
+    movingHousehold();
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await compose("Could we review Mia's reading goal?");
+    await settle();
+
+    type(composer()!, "Could we review Mia's reading goal? Thursday works.");
+    sendMessage.mockResolvedValueOnce({
+      status: "success",
+      data: { ...PERSISTED, id: "m-3", body: "Could we review Mia's reading goal? Thursday works." },
+    });
+    await act(async () => {
+      byText(M.send)!.click();
+    });
+    await settle();
+    expect(intents()).toEqual([MIA.id, MIA.id]);
+    expect(persisted()).toHaveLength(2);
+    expect(text()).not.toContain(M.states.mismatchTitle);
+  });
+
+  it("clearing the box ends the hold: the next message is a NEW composition for the conversation as it is now labelled", async () => {
+    movingHousehold();
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await compose("Could we review Mia's reading goal?");
+    await settle();
+    expect(text()).toContain(M.states.mismatchTitle);
+
+    // The parent empties the composer: no refused words remain, so the
+    // explanation goes with them and the pin is released.
+    type(composer()!, "");
+    await settle();
+    expect(text()).not.toContain(M.states.mismatchTitle);
+    expect(composer()!.value).toBe("");
+
+    // What is typed next is written under the "about Theo" label the pane
+    // now truthfully shows, and goes out under Theo's intent.
+    expect(aboutLabels("Theo").length).toBeGreaterThan(0);
+    await compose("Hi Ms. Rivera — about Theo's schedule.");
+    await settle();
+    expect(intents()).toEqual([MIA.id, THEO.id]);
+    expect(persisted()).toHaveLength(2);
+  });
+
+  it("the pin is per phase, not per thread: a real child switch still remounts the composer and sends nothing", async () => {
+    movingHousehold();
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await compose("Could we review Mia's reading goal?");
+    await settle();
+
+    learnerCtx = { status: "success", learners: [MIA, THEO], activeLearner: THEO };
+    await rerender();
+    expect(composer()!.value).toBe("");
+    expect(text()).not.toContain(M.states.mismatchTitle);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("MessagesView — a 403 naming no access reason (D01 fix-1 / verifier F2)", () => {
+  it("REGRESSION (verifier §5.2): comms-svc's active-role refusal (403 { error: 'Forbidden role', code: 'FORBIDDEN_ROLE' }) is not rendered as an expired conversation", async () => {
+    sendMessage.mockResolvedValueOnce(FORBIDDEN_ROLE);
+    await render();
+    await compose("Thank you!");
+    await settle();
+
+    expect(text()).not.toContain(M.states.expiredBody);
+    expect(text()).not.toContain(M.states.expiredTitle);
+    expect(text()).toContain(M.states.failedTitle);
+    expect(text()).toContain(M.states.rejectedBody);
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Thank you!");
+    // Focus returns to the words, as for any failed send.
+    expect(document.activeElement).toBe(composer());
+    // The row's own `access` still says current, and nothing contradicts it.
+    expect(rowAccess()).toBeNull();
+  });
+
+  it("the board's fallback is kept for the reasons the service NAMES: access_absent and not_participant still read as ended access", async () => {
+    sendMessage.mockResolvedValueOnce(refusal403("access_absent"));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(composer()!.disabled).toBe(true);
+  });
+});
+
+describe("MessagesView — the cutoff instant follows the active locale (D01 fix-1 / verifier F5)", () => {
+  it("renders `visibleThrough` with next-intl's locale, not a hard-coded English format", async () => {
+    LOCALE.value = "de";
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_REVOKED)] });
+    await render();
+    const cut = document.body.querySelector('[data-history="cutoff"]') as HTMLElement;
+    const de = formatDateTime(CUTOFF, "de");
+    const en = formatDateTime(CUTOFF, "en");
+    expect(de).not.toBe(en);
+    expect(cut.textContent).toContain(M.states.historyThrough.replace("{when}", de));
+    expect(cut.textContent).not.toContain(en);
+  });
+});
+
+describe("MessagesView — hit targets (D01 a11y principles, verifier F6)", () => {
+  it("the composer field and Send are ≥44 px tall by class", async () => {
+    await render();
+    expect(composer()!.className).toContain("h-11");
+    expect(byText(M.send)!.className).toContain("min-h-11");
+  });
+});
+
+/**
+ * comms-svc puts `access` ON THE 403 BODY of a refused send
+ * (`403 { error, access }`, routes/messages.ts); the transport keeps the
+ * whole body on `error.details`.
+ */
+const refusal403WithAccess = (error: string, a: ConversationAccess) => ({
+  status: "error",
+  error: { code: "SVC_403", message: error, ref: "AIVO-SVC-403", details: { error, access: a } },
+});
+const LIST_FAILED = { status: "error", error: { code: "SVC_503", message: "comms request failed", ref: "AIVO-SVC-503" } };
+
+describe("MessagesView — the cutoff is stated from the 403 body when the re-read cannot say it (fix-2 / verifier F3)", () => {
+  it("REGRESSION (verify-1 §5.3): 403 { access_revoked, access } whose list re-read FAILS — banner, closed composer, draft, stale banner AND the cutoff from the refusal's own `access`", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve(reads === 1 ? { status: "success", data: MIA_THREADS } : LIST_FAILED);
+    });
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_revoked", ROW_REVOKED));
+    await render();
+    expect(document.body.querySelector('[data-history="cutoff"]')).toBeNull();
+    await compose("Thank you!");
+    await settle();
+
+    expect(reads).toBeGreaterThan(1);
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(text()).toContain(M.states.staleTitle);
+    // The row still says `current` (its re-read failed), so no badge…
+    expect(rowAccess()).toBeNull();
+    // …but the frozen history is stated from the server's own instant on the 403 body.
+    const cut = document.body.querySelector('[data-history="cutoff"]') as HTMLElement | null;
+    expect(cut).toBeTruthy();
+    expect(cut!.textContent).toContain(M.states.historyThrough.replace("{when}", formatDateTime(CUTOFF, "en")));
+    // History the parent was reading is untouched; nothing rendered as sent.
+    expect(text()).toContain("Mia read aloud for ten minutes today.");
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("a 403 whose body says the history is WITHHELD renders the explained note, not a cutoff, before any re-read", async () => {
+    listConversations.mockImplementation(() => Promise.resolve(LIST_FAILED));
+    listConversations.mockResolvedValueOnce({ status: "success", data: MIA_THREADS });
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_absent", ROW_ABSENT));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(document.body.querySelector('[data-history="withheld"]')).toBeTruthy();
+    expect(document.body.querySelector('[data-history="cutoff"]')).toBeNull();
+  });
+
+  it("a 403 with NO `access` on the body still closes the composer; the cutoff waits for a row that states it (nothing invented)", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve(reads === 1 ? { status: "success", data: MIA_THREADS } : LIST_FAILED);
+    });
+    sendMessage.mockResolvedValueOnce(refusal403("access_revoked"));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(document.body.querySelector('[data-history="cutoff"]')).toBeNull();
+  });
+});
+
+describe("MessagesView — phone-width polish on the composer context row (fix-2 / verifier F6)", () => {
+  it("the child caption and the recipients wrap (min-w-0 break-words); only the subject line may truncate", async () => {
+    await render();
+    const row = composerContextRow();
+    const group = row.querySelector('[role="group"]') as HTMLElement;
+    expect(group.className).toContain("break-words");
+    expect(group.className).toContain("min-w-0");
+    expect(group.className).not.toMatch(/truncate|whitespace-nowrap/);
+    const about = [...row.querySelectorAll("span")].find(
+      (el) => (el.textContent ?? "").trim() === M.about.replace("{child}", "Mia"),
+    ) as HTMLElement;
+    expect(about.className).toContain("break-words");
+    expect(about.className).not.toMatch(/truncate|whitespace-nowrap/);
+    expect(row.className).toContain("flex-wrap");
+  });
+});
+
+/* ------------------------------------------------------------------------ */
+/* Fix round 3 — verifier F2 (thread read's access) / F3 (lifted pause)     */
+/* ------------------------------------------------------------------------ */
+
+const cutoffLine = () => document.body.querySelector('[data-history="cutoff"]') as HTMLElement | null;
+
+describe("MessagesView — the thread read's own `access` closes the composer (fix-3 / verifier F2)", () => {
+  it("REGRESSION (verify-2 §5.1): list row CURRENT, thread read access REVOKED → closed composer, revoked alert, cutoff from the read, child + recipients explicit, nothing sent", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_REVOKED } });
+    await render();
+    expect(text()).toContain(M.states.revokedTitle);
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.placeholder).toBe(M.states.composerOff);
+    expect(byText(M.send)!.disabled).toBe(true);
+    expect(cutoffLine()!.textContent).toContain(M.states.historyThrough.replace("{when}", formatDateTime(CUTOFF, "en")));
+    // The row said current, so no badge is invented for it; opening moved no focus.
+    expect(rowAccess()).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    expect(composerContextRow().textContent).toContain(M.about.replace("{child}", "Mia"));
+    expect(composerContextRow().textContent).toContain(entry("Ms. Rivera", "teacher"));
+    type(composer()!, "one more thing");
+    await pressEnter();
+    act(() => byText(M.send)!.click());
+    await settle();
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("a thread read whose access is SUSPENDED renders the paused status banner and the bounded-history line from the read", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_SUSPENDED } });
+    await render();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(cutoffLine()).toBeTruthy();
+    for (const k of ["revokedTitle", "expiredTitle"] as const) expect(text()).not.toContain(M.states[k]);
+  });
+
+  it("a thread read that WITHHOLDS the history renders the explained note (no cutoff, no TODAY) from the read alone", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: ROW_ABSENT } });
+    await render();
+    expect(document.body.querySelector('[data-history="withheld"]')).toBeTruthy();
+    expect(cutoffLine()).toBeNull();
+    expect(text()).not.toContain(M.today);
+    expect(text()).not.toContain(M.emptyTitle);
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+  });
+
+  it("control: a thread read with no `access` (older service) claims nothing", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    await render();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(cutoffLine()).toBeNull();
+  });
+});
+
+describe("MessagesView — a lifted pause / pending block reopens the composer when a LATER list read says current (fix-3 / verifier F3)", () => {
+  it("REGRESSION (verify-2 §5.2): 403 access_suspended, then every list read says CURRENT → paused banner and cutoff gone, composer live with the draft, transcript re-read; pane and row agree", async () => {
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED));
+    await render();
+    const threadReads = listThread.mock.calls.length;
+    await compose("Thank you!");
+    await settle();
+    expect(listConversations.mock.calls.length).toBeGreaterThan(1);
+    expect(rowAccess()).toBeNull();
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(cutoffLine()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(listThread.mock.calls.length).toBeGreaterThan(threadReads);
+    expect(persisted()).toHaveLength(1);
+    expect(pendingBubble()).toBeNull();
+  });
+
+  it("the same for a waiting invitation (403 access_pending → row current)", async () => {
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_pending", ROW_PENDING));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(text()).not.toContain(M.states.pendingTitle);
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Thank you!");
+  });
+
+  it("control: the re-read still says SUSPENDED → the pause stays and the row carries the badge", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: [withAccess(reads === 1 ? ROW_CURRENT : ROW_SUSPENDED)] });
+    });
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(cutoffLine()).toBeTruthy();
+  });
+
+  it("control: a FAILED re-read is not a later statement → the pause stays (cutoff from the 403 body, list stale)", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve(reads === 1 ? { status: "success", data: [withAccess(ROW_CURRENT)] } : LIST_FAILED);
+    });
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(cutoffLine()).toBeTruthy();
+    expect(text()).toContain(M.states.staleTitle);
+  });
+
+  it("an END is immutable: 403 access_revoked stays closed although every later row read says current", async () => {
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_revoked", ROW_REVOKED));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(listConversations.mock.calls.length).toBeGreaterThan(1);
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(cutoffLine()).toBeTruthy();
+  });
+});
+
+/**
+ * Fix round 4 (verify-3 F1): the 409 PIN survives every later refusal of the
+ * same words. Household scope; read 1 labels Mia's thread "about Mia", every
+ * later read labels it "about Theo" (fresh objects, as JSON parsing yields)
+ * and CURRENT — so if the pin were ever dropped, the next Send would derive
+ * its intent from the row and file Mia's words under Theo (the service would
+ * answer 201).
+ */
+const relabelledCurrent = () => {
+  let householdReads = 0;
+  listConversations.mockImplementation((learnerId?: string) => {
+    if (learnerId) return Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    householdReads += 1;
+    return Promise.resolve({
+      status: "success",
+      data: [{ ...withAccess(ROW_CURRENT), learnerId: householdReads === 1 ? MIA.id : THEO.id }],
+    });
+  });
+  return () => householdReads;
+};
+const intentsSent = () => sendMessage.mock.calls.map((c) => c[2]);
+const TRANSPORT_FAILED = { status: "error", error: { code: "SERVICE_UNREACHABLE", message: "" } };
+
+describe("MessagesView — the 409 pin survives a later refusal of the same words (fix-4 / verifier F1)", () => {
+  const DRAFT = "Could we review Mia's reading goal this week?";
+
+  it("REGRESSION (verify-3 §5.1): 409 (pinned to Mia) → 403 access_suspended → a later read says current → composer live with the draft, the mismatch banner BACK naming Mia, and the next Send still carries Mia — never Theo", async () => {
+    relabelledCurrent();
+    sendMessage
+      .mockResolvedValueOnce(MISMATCH)
+      .mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED))
+      .mockResolvedValueOnce({ status: "success", data: { ...PERSISTED, body: DRAFT } });
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+
+    await compose(DRAFT);
+    await settle();
+    expect(text()).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    expect(aboutLabels("Theo").length).toBeGreaterThan(0);
+    expect(intentsSent()).toEqual([MIA.id]);
+
+    // The pause: the newer refusal's banner replaces the mismatch one while the box is closed…
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intentsSent()).toEqual([MIA.id, MIA.id]);
+    // …and lifts on the later current read: draft intact, box live, the pin (and its banner) restored.
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe(DRAFT);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(text()).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    expect(document.activeElement).toBe(composer());
+
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intentsSent()).toEqual([MIA.id, MIA.id, MIA.id]);
+    expect(intentsSent()[2]).not.toBe(THEO.id);
+    // Accepted at last: the bubble is the row the server returned, the pin ends with it.
+    expect(persisted()).toHaveLength(2);
+    expect(composer()!.value).toBe("");
+    expect(text()).not.toContain(M.states.mismatchTitle);
+  });
+
+  it("control: 409 (pinned) → 403 access_revoked is an END — closed composer, revoked alert, draft intact, Enter and click send nothing, and every later current read leaves it closed", async () => {
+    relabelledCurrent();
+    sendMessage.mockResolvedValueOnce(MISMATCH).mockResolvedValueOnce(refusal403WithAccess("access_revoked", ROW_REVOKED));
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    await compose(DRAFT);
+    await settle();
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intentsSent()).toEqual([MIA.id, MIA.id]);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe(DRAFT);
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.mismatchTitle);
+    expect(cutoffLine()).toBeTruthy();
+    await pressEnter();
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(persisted()).toHaveLength(1);
+    expect(pendingBubble()).toBeNull();
+    expect(composer()!.disabled).toBe(true);
+  });
+
+  it("409 (pinned) → a transport failure → Retry re-sends the SAME words under Mia (never the relabelled row's Theo), and the 409 that answers brings the mismatch banner back", async () => {
+    relabelledCurrent();
+    sendMessage.mockResolvedValueOnce(MISMATCH).mockResolvedValueOnce(TRANSPORT_FAILED).mockResolvedValueOnce(MISMATCH);
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    await compose(DRAFT);
+    await settle();
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(text()).toContain(M.states.failedTitle);
+    expect(composer()!.value).toBe(DRAFT);
+    await act(async () => { byText(M.states.retry)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(3);
+    expect(sendMessage.mock.calls[2][1]).toBe(DRAFT);
+    expect(intentsSent()).toEqual([MIA.id, MIA.id, MIA.id]);
+    expect(text()).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("clearing the box while a failed send holds the pin releases it: the next words are a NEW message for the conversation as it is now labelled", async () => {
+    relabelledCurrent();
+    sendMessage
+      .mockResolvedValueOnce(MISMATCH)
+      .mockResolvedValueOnce(TRANSPORT_FAILED)
+      .mockResolvedValueOnce({ status: "success", data: { ...PERSISTED, id: "m-3", body: "Hi Ms. Rivera — about Theo's schedule." } });
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    await compose(DRAFT);
+    await settle();
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(text()).toContain(M.states.failedTitle);
+    type(composer()!, "");
+    await settle();
+    expect(text()).not.toContain(M.states.failedTitle);
+    expect(text()).not.toContain(M.states.mismatchTitle);
+    await compose("Hi Ms. Rivera — about Theo's schedule.");
+    await settle();
+    expect(intentsSent()).toEqual([MIA.id, MIA.id, THEO.id]);
+    expect(persisted()).toHaveLength(2);
+  });
+});
+
+/**
+ * Fix round 4 (verify-3 F2): the list row and the thread read are weighed by
+ * ONE rule — an end recorded on either is immutable; otherwise the thread
+ * read (the later statement: issued after the list read on open, re-read
+ * beside the list after every refusal, and re-read once more whenever a new
+ * row disagrees with it) decides. A paused row therefore never closes the
+ * composer, nor prints a cutoff, over a later read that says current and
+ * returns a message after that instant.
+ */
+const AFTER_CUTOFF: Message = { id: "m-9", conversationId: "t-mia", authorId: "u-rivera", mine: false, body: "Sent after the pause lifted.", sentAt: "2026-09-21T10:00:00.000Z" };
+
+describe("MessagesView — read-path precedence between the list row and the thread read (fix-4 / verifier F2)", () => {
+  it("REGRESSION (verify-3 §5.2): a SUSPENDED row over a LATER thread read that says current and returns a message after the row's cutoff → composer live, no banner, no cutoff beneath that message", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_SUSPENDED)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [...HISTORY, AFTER_CUTOFF], access: ROW_CURRENT } });
+    await render();
+    expect(text()).toContain(AFTER_CUTOFF.body);
+    expect(cutoffLine()).toBeNull();
+    expect(text()).not.toContain(M.states.historyThrough.replace("{when}", formatDateTime(CUTOFF, "en")));
+    expect(composer()!.disabled).toBe(false);
+    expect(banner()).toBeNull();
+    expect(text()).not.toContain(M.states.pausedTitle);
+    // The read came after the row: it is the newer statement as it is — nothing is re-read.
+    expect(listThread).toHaveBeenCalledTimes(1);
+  });
+
+  it("a row NEWER than the read (a list-only re-read after a 409) that disagrees with it is answered by exactly ONE thread re-read; when that still says current the read decides, and a service that keeps disagreeing with itself is not polled", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: [withAccess(reads === 1 ? ROW_CURRENT : ROW_SUSPENDED)] });
+    });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await render();
+    await compose("Thank you!");
+    await settle();
+    await settle();
+    await settle();
+    // The open (1) plus the one re-read the newer, disagreeing row triggered (2) — nothing more.
+    expect(listThread).toHaveBeenCalledTimes(2);
+    expect(reads).toBe(2);
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(composer()!.disabled).toBe(false);
+    expect(banner()).toBeNull();
+    expect(cutoffLine()).toBeNull();
+    expect(composer()!.value).toBe("Thank you!");
+  });
+
+  it("a current row over a later thread read that says SUSPENDED closes the composer with the paused status and the cutoff from the read (the read decides both ways)", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_SUSPENDED } });
+    await render();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(cutoffLine()).toBeTruthy();
+    // The read is the later statement; nothing is re-read.
+    expect(listThread).toHaveBeenCalledTimes(1);
+  });
+
+  it("control (verify-3 §5.3): an END on the row is immutable — a thread read that says current never reopens it, and the cutoff is the row's", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_REVOKED)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    await render();
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(cutoffLine()).toBeTruthy();
+    expect(listThread).toHaveBeenCalledTimes(1);
+  });
+
+  it("an END on the read is immutable too: a current row never keeps the composer open over a read that says revoked", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_REVOKED } });
+    await render();
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(cutoffLine()).toBeTruthy();
+  });
+
+  it("a refusal re-reads the thread ALONGSIDE the list, so the two stay coeval; while they still disagree after a 403 the closed reading stands", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: [withAccess(reads === 1 ? ROW_CURRENT : ROW_SUSPENDED)] });
+    });
+    // The thread stub keeps answering `current` (an older service state); the row and the refusal say paused.
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED));
+    await render();
+    const threadReads = listThread.mock.calls.length;
+    await compose("Thank you!");
+    await settle();
+    await settle();
+    expect(listThread.mock.calls.length).toBeGreaterThan(threadReads);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(document.activeElement).toBe(banner());
+    expect(cutoffLine()).toBeTruthy();
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+  });
+
+  it("after a 409 (a list-only re-read) a row that now says SUSPENDED is checked against a fresh thread read before the composer closes: the read confirms it → paused status beneath the mismatch alert, cutoff from the read", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: [withAccess(reads === 1 ? ROW_CURRENT : ROW_SUSPENDED)] });
+    });
+    let threadReads = 0;
+    listThread.mockImplementation(() => {
+      threadReads += 1;
+      return Promise.resolve({ status: "success", data: { messages: HISTORY, access: threadReads === 1 ? ROW_CURRENT : ROW_SUSPENDED } });
+    });
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await render();
+    await compose("Thank you!");
+    await settle();
+    await settle();
+    expect(threadReads).toBe(2);
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(cutoffLine()).toBeTruthy();
+  });
+});
+
+describe("MessagesView — a transient block ends only on a list read that lands AFTER the refusal (fix-5 / verifier round-4 F1)", () => {
+  /**
+   * Read 1 on open; read 2 is DEFERRED (the re-read an accepted send
+   * triggers — issued BEFORE the next send); every later read (the refusal's
+   * own re-reads) is `later`. Each payload is a fresh object, as the
+   * transport's JSON parse yields.
+   */
+  function listReads(list2: { promise: Promise<unknown> }, later: { promise: Promise<unknown> }) {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      if (reads === 1) return Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      if (reads === 2) return list2.promise;
+      return later.promise;
+    });
+    return () => reads;
+  }
+  function threadReads(later: { promise: Promise<unknown> }) {
+    let n = 0;
+    listThread.mockImplementation(() => {
+      n += 1;
+      return n === 1 ? Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }) : later.promise;
+    });
+    return () => n;
+  }
+
+  it("REGRESSION (verify-4 §5.1 A): a list read issued BEFORE the send (the one an accepted send triggers) that resolves during the send's flight is an OLDER statement — the 403 access_suspended stands: closed composer, paused status, draft kept, cutoff from the 403 body, focus on the banner", async () => {
+    const list2 = deferred<unknown>();
+    const laterLists = deferred<unknown>();
+    const laterThreads = deferred<unknown>();
+    const reads = listReads(list2, laterLists);
+    threadReads(laterThreads);
+    const send2 = deferred<unknown>();
+    sendMessage.mockResolvedValueOnce({ status: "success", data: PERSISTED }).mockImplementationOnce(() => send2.promise);
+    await render();
+
+    // Send #1 → 201: the pane re-reads the list (read 2) and the thread; both in flight.
+    await compose("Thank you!");
+    await settle();
+    expect(reads()).toBe(2);
+    expect(persisted()).toHaveLength(2);
+
+    // Send #2 while read 2 is still in flight.
+    await compose("Second message.");
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+
+    // The OLDER read resolves during send #2's flight: same row, fresh object, current.
+    await act(async () => { list2.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }); });
+    await settle();
+
+    // The service answers send #2: PAUSED — the newest statement; its own re-reads (read 3, thread 2) are in flight.
+    await act(async () => { send2.resolve(refusal403WithAccess("access_suspended", ROW_SUSPENDED)); });
+    await settle();
+    expect(reads()).toBe(3);
+    expect(composer()!.value).toBe("Second message.");
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(cutoffLine()).toBeTruthy();
+    expect(document.activeElement).toBe(banner());
+    expect(persisted()).toHaveLength(2);
+  });
+
+  it("the refusal's OWN list re-read — landing AFTER it and saying current — still ends the pause: composer live with the draft, banner and cutoff gone (the fix-3 rule stands)", async () => {
+    const list2 = deferred<unknown>();
+    const laterLists = deferred<unknown>();
+    const laterThreads = deferred<unknown>();
+    const reads = listReads(list2, laterLists);
+    threadReads(laterThreads);
+    const send2 = deferred<unknown>();
+    sendMessage.mockResolvedValueOnce({ status: "success", data: PERSISTED }).mockImplementationOnce(() => send2.promise);
+    await render();
+    await compose("Thank you!");
+    await settle();
+    await compose("Second message.");
+    await settle();
+    await act(async () => { list2.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }); });
+    await settle();
+    await act(async () => { send2.resolve(refusal403WithAccess("access_suspended", ROW_SUSPENDED)); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(reads()).toBe(3);
+
+    // Now the refusal's own re-reads land: the pause was lifted meanwhile.
+    await act(async () => {
+      laterThreads.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+      laterLists.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Second message.");
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(cutoffLine()).toBeNull();
+    expect(rowAccess()).toBeNull();
+  });
+});
+
+describe("MessagesView — a composer that closes under the parent's focus hands the keyboard to the banner (fix-5 / verifier round-4 F2)", () => {
+  const search = () => document.body.querySelector(`input[aria-label="${M.search}"]`) as HTMLInputElement | null;
+
+  it("REGRESSION (verify-4 §5.2 B): 409 (the keyboard returns to the composer) → the 409's list re-read returns the row REVOKED → composer closed, draft intact, mismatch still explained, focus on the revoked alert — not dropped on the body", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: [withAccess(reads === 1 ? ROW_CURRENT : ROW_REVOKED)] });
+    });
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await render();
+    await compose("Could we review Mia's reading goal this week?");
+    await settle();
+    expect(reads).toBe(2);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Could we review Mia's reading goal this week?");
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(document.activeElement).toBe(banner());
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("while TYPING (no refusal held): an accepted send's list re-read returns the row EXPIRED → the composer closes under the keyboard and the banner takes the focus", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: [withAccess(reads === 1 ? ROW_CURRENT : ROW_EXPIRED)] });
+    });
+    await render();
+    type(composer()!, "Thank you!");
+    act(() => composer()!.focus());
+    expect(document.activeElement).toBe(composer());
+    await act(async () => {
+      composer()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    await settle();
+    // The 201 is rendered from the row the server returned; the re-read then closed the composer.
+    expect(persisted()).toHaveLength(2);
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(document.activeElement).toBe(banner());
+  });
+
+  it("control: the keyboard elsewhere (the search box) when the row ends → the composer closes and nothing is stolen; opening an ended thread moves no focus either", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve({ status: "success", data: [withAccess(reads === 1 ? ROW_CURRENT : ROW_EXPIRED)] });
+    });
+    await render();
+    type(composer()!, "Thank you!");
+    act(() => search()!.focus());
+    expect(document.activeElement).toBe(search());
+    await act(async () => {
+      byText(M.send)!.click();
+    });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(document.activeElement).toBe(search());
+
+    // A fresh mount of an ended thread: no focus theft (A04).
+    await act(async () => root!.unmount());
+    root = null;
+    container?.remove();
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_EXPIRED)] });
+    await render();
+    expect(composer()!.disabled).toBe(true);
+    expect(document.activeElement).toBe(document.body);
   });
 });

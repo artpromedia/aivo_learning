@@ -366,6 +366,10 @@ export function parseObservation(raw: unknown): ParsedTurnObservation {
       lessonSessionId: r.lessonSessionId.slice(0, 64),
       stepId: r.stepId.slice(0, 200),
       clientEventId: r.clientEventId.slice(0, 200),
+      // C04: the canonical receipt id (verdict row id) when the client has it.
+      ...(typeof r.receiptId === "string" && r.receiptId
+        ? { receiptId: r.receiptId.slice(0, 64) }
+        : {}),
     },
   };
 }
@@ -427,7 +431,11 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
       // C05: the effect identity rides on the row and the UNIQUE partial
       // index (migration 0287) makes a re-run of the same identity a no-op —
       // the writer itself refuses the duplicate, not a check-then-insert.
-      await db
+      // Fix round 3: the insert goes through the store's effect transaction
+      // (`effectTx`) so the row commits together with the claim-fenced
+      // ledger completion and rolls back when the claim was lost.
+      const handle = (row.effectTx as typeof db | null | undefined) ?? db;
+      await handle
         .insert(tutorSessionEvidence)
         .values({
           tenantId: row.tenantId,
@@ -463,9 +471,18 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
         body: JSON.stringify(input),
         signal: AbortSignal.timeout(2_500),
       });
-      if (res.status === 201) {
-        const body = (await res.json()) as { recommendation?: { id?: string } };
-        return { id: body.recommendation?.id };
+      if (res.status === 201 || res.status === 200) {
+        // 201: created. 200 (fix round 3): the service already holds the
+        // record filed under this idempotency key — a re-sent identity
+        // (crash + retry) lands nothing twice and is reported as a replay.
+        const body = (await res.json()) as {
+          recommendation?: { id?: string };
+          idempotentReplay?: boolean;
+        };
+        return {
+          id: body.recommendation?.id,
+          ...(res.status === 200 || body.idempotentReplay === true ? { idempotentReplay: true } : {}),
+        };
       }
       // Policy refusals come back as structured rejections the model can
       // learn from; anything else is transport trouble → throw → { error }.
@@ -473,8 +490,13 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
         const body = (await res.json().catch(() => ({}))) as {
           error?: string;
           message?: string;
+          existingId?: string;
         };
-        return { rejected: body.error ?? `status_${res.status}`, detail: body.message ?? "" };
+        return {
+          rejected: body.error ?? `status_${res.status}`,
+          detail: body.message ?? "",
+          ...(typeof body.existingId === "string" && body.existingId ? { existingId: body.existingId } : {}),
+        };
       }
       throw new Error(`recommendation-svc propose returned ${res.status}`);
     },
@@ -487,7 +509,10 @@ export function makeMemoryDeps(db: any): MemoryDeps {
     async insertMemory(input) {
       // C05: same identity discipline as the evidence writer (0287 unique
       // partial index on effect_key): a re-run never writes a second memory.
-      await db
+      // Fix round 3: inserted through the store's effect transaction so the
+      // row commits with the claim-fenced ledger completion (or not at all).
+      const handle = (input.effectTx as typeof db | null | undefined) ?? db;
+      await handle
         .insert(tutorMemories)
         .values({
           tenantId: input.tenantId,

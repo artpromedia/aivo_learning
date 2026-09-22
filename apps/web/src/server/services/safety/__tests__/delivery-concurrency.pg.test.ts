@@ -28,6 +28,8 @@ import {
 } from "../delivery";
 
 const URL_ = process.env.DATABASE_URL;
+/** Shared by every C09 real-Postgres safety suite (see beforeAll). */
+const C09_PG_SUITE_LOCK = 7_090_901;
 const T = `tenant-c09-pg-${Date.now()}`;
 const LEARNER = `lrn-c09-${Date.now()}`;
 const GUARDIAN = `g-c09-${Date.now()}`;
@@ -42,6 +44,18 @@ describe.skipIf(!URL_)("safety_notifications lease/claim on real Postgres — co
     const postgres = (await import("postgres")).default;
     const { drizzle } = await import("drizzle-orm/postgres-js");
     const { migrate } = await import("drizzle-orm/postgres-js/migrator");
+    // Every real-Postgres safety suite shares this ONE database, and a
+    // drainer claims ANY due row regardless of tenant — so two suites running
+    // at once (vitest runs files in parallel workers) would drain each
+    // other's rows through the wrong channel. A session-level advisory lock
+    // serializes the suites; it is released in afterAll (or by the server
+    // when the session ends).
+    const lockClient = postgres(URL_!, { max: 1, onnotice: () => undefined });
+    await lockClient`select pg_advisory_lock(${C09_PG_SUITE_LOCK})`;
+    closers.push(async () => {
+      await lockClient`select pg_advisory_unlock(${C09_PG_SUITE_LOCK})`;
+      await lockClient.end({ timeout: 5 });
+    });
     const open = async (): Promise<Db> => {
       const client = postgres(URL_!, { max: 4, onnotice: () => undefined });
       closers.push(() => client.end({ timeout: 5 }));
@@ -202,5 +216,44 @@ describe.skipIf(!URL_)("safety_notifications lease/claim on real Postgres — co
     const [after] = await rowsFor(workerA, reviewId);
     expect(after.status).toBe("accepted");
     expect(after.providerMessageId).toBe("pm-1");
+  });
+
+  it("a claimed row with a NULL lease deadline (0064 rollback → roll-forward shape): two recoverers race, exactly one takeover, one send, and the alert leaves", async () => {
+    const reviewId = `rev-null-lease-${Date.now()}`;
+    await workerA.update(schema.learners).set({ guardianIds: [] }).where(eq(schema.learners.id, LEARNER)); // one recipient: the counselor
+    await notifyCrisis(workerA, { tenantId: T, learnerId: LEARNER, reason: "x", reviewId, eventKey: reviewId });
+    await workerA.update(schema.learners).set({ guardianIds: [GUARDIAN] }).where(eq(schema.learners.id, LEARNER));
+    const [queued] = await rowsFor(workerA, reviewId);
+    // What down → up leaves for a row that was in flight: status kept, lease
+    // bookkeeping gone (owner '', deadline NULL, key '' and epoch 1 by default).
+    await workerA
+      .update(schema.safetyNotifications)
+      .set({ status: "claimed", leaseOwner: "", leaseExpiresAt: null, providerIdempotencyKey: "", sendEpoch: 1, version: 0 })
+      .where(eq(schema.safetyNotifications.id, queued.id));
+
+    const lookups: string[] = [];
+    const ch = barrierChannel();
+    const adapter = { send: ch.send, lookup: async (key: string) => (lookups.push(key), { found: false as const }) };
+    const passA = deliverDueSafetyNotifications(workerA, { channel: adapter, workerId: "pg-a", limit: 1, concurrency: 1 });
+    const passB = deliverDueSafetyNotifications(workerB, { channel: adapter, workerId: "pg-b", limit: 1, concurrency: 1 });
+    await new Promise((r) => setTimeout(r, 400)); // both have tried the takeover; one is parked in the provider
+    expect(ch.calls).toHaveLength(1);
+    const [claimed] = await rowsFor(workerA, reviewId);
+    expect(claimed.status).toBe("claimed");
+    expect(["pg-a", "pg-b"]).toContain(claimed.leaseOwner);
+    expect(claimed.leaseExpiresAt).not.toBeNull();
+    ch.release();
+    const [a, b] = await Promise.all([passA, passB]);
+    expect(a.recovered + b.recovered).toBe(1);
+    expect(a.processed + b.processed).toBe(1);
+    expect(a.accepted + b.accepted).toBe(1);
+    expect(lookups).toEqual([`sn:${queued.id}:1`]); // lookup first, under the row's own key
+    expect(ch.calls).toHaveLength(1);
+    expect(ch.calls[0].idempotencyKey).toBe(`sn:${queued.id}:1`);
+    const [after] = await rowsFor(workerA, reviewId);
+    expect(after.status).toBe("accepted");
+    expect(after.providerMessageId).toBe("pm-1");
+    expect(after.leaseOwner).toBe("");
+    expect(after.attempts).toBe(1); // a takeover is an attempt
   });
 });

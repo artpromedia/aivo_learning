@@ -26,16 +26,18 @@
  *                                              the learner was ended by a person
  *   403 { error: "access_expired", access }    …ran out
  *   403 { error: "access_absent", access }     …no longer exists at all (an
- *                                              absence is not called a revocation)
+ *                                              absence is not called a revocation,
+ *                                              and is never recorded as an end)
  *   403 { error: "access_suspended", access }  …is paused
+ *   403 { error: "access_pending", access }    …is an unanswered invitation
  *   403 { error: "messaging_not_permitted" }   a current member whose seat
  *                                              carries no messaging action
  * Reads answer 200 with the cutoff-bound history and the same `access` object,
  * so a client can render the read-only state without a refused send.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, asc, desc, eq, gt, inArray, lte, ne } from "drizzle-orm";
-import { messageThreads, messageThreadParticipants, messages, users } from "@aivo/db";
+import { and, asc, desc, eq, gt, inArray, lte, ne, sql } from "drizzle-orm";
+import { learners, messageThreads, messageThreadParticipants, messages, users } from "@aivo/db";
 import {
   verifyJWT,
   checkActiveRole,
@@ -47,13 +49,16 @@ import { getRealtimeBus, subjects } from "../realtime/bus.js";
 import { emitCommsAudit } from "../lib/audit.js";
 import {
   accessWire,
+  inPolicyContext,
   inThreadContext,
+  isTenantContextId,
   messagingActionAllowed,
   newAuthorityCache,
   resolveMessagingAuthority,
   resolveThreadAccess,
   seatColumns,
   sendRefusalReason,
+  viewBoundary,
   visibleThrough,
   type AuthorityCache,
   type MessagingAuthority,
@@ -70,7 +75,18 @@ import {
   markThreadReadSchema,
 } from "./schemas.js";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * C02 — `messages.created_at` is the send/revocation/delivery boundary, so a
+ * message is stamped at the instant it is INSERTED (`clock_timestamp()`),
+ * after every lock the writing transaction waited on — not at the
+ * transaction's BEGIN, which is what the column's `DEFAULT now()`
+ * (`transaction_timestamp()`) would record. A send that opened its
+ * transaction, then waited on a relationship row while a revocation
+ * committed and another request froze the revoked member's seat at the
+ * ledger's stamp, would otherwise land a message OLDER than that cutoff:
+ * committed after the end, yet inside the frozen history for good.
+ */
+const MESSAGE_STAMP = sql`clock_timestamp()`;
 
 /**
  * One member of a thread as the list/read routes return it. `displayName` is
@@ -80,7 +96,15 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * message, so a client can list "the others" without knowing its own id.
  * `accessState` / `accessEndedAt` / `accessEndedReason` are the member's
  * FROZEN seat as stored (C02) — "ended" once the service recorded that their
- * authority over the learner ended, with the proved reason.
+ * authority over the learner ended, with the proved reason — presented AS IT
+ * STOOD at the reader's own view boundary when the reader's access is not
+ * current (a co-member's end recorded after that instant is metadata created
+ * after the reader's authority ended, and reads as "current").
+ * `accessEndedAt` is when the member's AUTHORITY ended (their immutable
+ * cutoff; null when no trustworthy one exists), never the instant the
+ * service recorded it — for the reader's own seat that instant is whichever
+ * request observed the end first, and a co-member's send would disclose when
+ * a post-cutoff message landed.
  * No email or phone is part of this shape.
  */
 interface ThreadParticipant {
@@ -148,6 +172,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         id: messageThreads.id,
         tenantId: messageThreads.tenantId,
         learnerId: messageThreads.learnerId,
+        learnerTenantId: messageThreads.learnerTenantId,
         subject: messageThreads.subject,
         createdAt: messageThreads.createdAt,
         lastMessageAt: messageThreads.lastMessageAt,
@@ -155,7 +180,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
       .from(messageThreads)
       .where(eq(messageThreads.id, threadId))
       .limit(1);
-    return t ? { ...t, learnerId: t.learnerId ?? null } : null;
+    return t ? { ...t, learnerId: t.learnerId ?? null, learnerTenantId: t.learnerTenantId ?? null } : null;
   }
 
   async function seatsOf(threadIds: string[]): Promise<ParticipantSeat[]> {
@@ -173,12 +198,17 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
    * Names come from `users` scoped to `tenantId` — the thread's tenant, which
    * the list route already equates with the caller's. Membership is fixed at
    * creation, so what a frozen member sees here is what they saw then, plus
-   * the recorded fact that a seat ended.
+   * the seat ends recorded UP TO their own view boundary (`boundaries`, per
+   * thread: `undefined` = unbounded, `null` = everything withheld, a Date =
+   * ends recorded at or before it). A co-member's end recorded after the
+   * reader's boundary is not disclosed — the seat reads as "current", the
+   * way it stood when the reader's view stopped.
    */
   async function participantsByThread(
     threadIds: string[],
     tenantId: string,
     callerId: string,
+    boundaries: Map<string, Date | null | undefined>,
     seats?: ParticipantSeat[],
   ): Promise<Map<string, ThreadParticipant[]>> {
     const out = new Map<string, ThreadParticipant[]>();
@@ -202,14 +232,21 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
     for (const r of rows) {
       const person = byId.get(r.userId);
       const list = out.get(r.threadId) ?? [];
+      const boundary = boundaries.get(r.threadId);
+      const disclosed =
+        r.accessEndedAt != null &&
+        (r.userId === callerId ||
+          boundary === undefined ||
+          (boundary !== null && r.accessEndedAt.getTime() <= boundary.getTime()));
       list.push({
         id: r.userId,
         displayName: person?.name ?? null,
         role: person?.role ?? null,
         self: r.userId === callerId,
-        accessState: r.accessEndedAt ? "ended" : "current",
-        accessEndedAt: r.accessEndedAt ? r.accessEndedAt.toISOString() : null,
-        accessEndedReason: r.accessEndedAt ? (r.accessEndedReason ?? "access_absent") : null,
+        accessState: disclosed ? "ended" : "current",
+        // The authority end (the cutoff), never the observation instant.
+        accessEndedAt: disclosed && r.visibilityCutoffAt ? r.visibilityCutoffAt.toISOString() : null,
+        accessEndedReason: disclosed ? (r.accessEndedReason ?? "access_absent") : null,
       });
       out.set(r.threadId, list);
     }
@@ -241,13 +278,17 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
    * The relationships of the thread's OTHER current members — what the
    * caller's messaging action is checked against. Seats whose authority has
    * ended are frozen on the way (so a revoked co-member's streams end before
-   * the next message lands) and excluded.
+   * the next message lands) and excluded. On the send path (`tx` + `lock`)
+   * the co-members' relationship rows are SHARE-locked too, so a co-member's
+   * revocation that is in flight commits strictly before this send — which
+   * then sees the tombstone and freezes their seat below the message — or
+   * strictly after it.
    */
   async function currentCounterparts(
     req: FastifyRequest,
     thread: ThreadRef,
     callerId: string,
-    opts: { cache?: AuthorityCache; tx?: any } = {},
+    opts: { cache?: AuthorityCache; tx?: any; lock?: boolean } = {},
   ): Promise<MessagingRelationship[]> {
     const out: MessagingRelationship[] = [];
     if (!thread.learnerId) return out;
@@ -273,7 +314,10 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
    *
    * C02: every row is bounded by the caller's access to that thread. An
    * ended seat's preview, unread count and `lastMessageAt` come from the
-   * messages at or before its cutoff only; a withheld seat shows none.
+   * messages at or before its cutoff only; a withheld seat shows none — and
+   * the ORDER of the list follows the bounded `lastMessageAt` the response
+   * carries, never the thread's real `last_message_at`: a thread's position
+   * must not tell a former member that it saw activity after their cutoff.
    */
   app.get("/api/comms/threads", { schema: listThreadsSchema, preHandler: requireAuth }, async (req) => {
     const user = (req as any).user;
@@ -297,20 +341,29 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
       .orderBy(desc(messageThreads.lastMessageAt));
 
     const seatByThread = new Map(myParts.map((p) => [p.threadId, p]));
+    const cache = newAuthorityCache();
+    const accessByThread = new Map<string, ThreadAccess>();
+    const boundaries = new Map<string, Date | null | undefined>();
+    for (const th of threads) {
+      const seat = seatByThread.get(th.id)!;
+      const access = await resolveThreadAccess(db, th, seat, { cache });
+      await auditAccessEnd(req, th, seat, access);
+      accessByThread.set(th.id, access);
+      boundaries.set(th.id, viewBoundary(access));
+    }
     // Every thread here is in the caller's tenant (filtered above), so that is
     // the tenant the members' names resolve in.
     const participants = await participantsByThread(
       threads.map((th) => th.id),
       user.tenantId,
       user.sub,
+      boundaries,
     );
 
-    const cache = newAuthorityCache();
-    const out = [];
+    const out: Array<{ id: string; lastMessageAt: Date; createdAt: Date; [k: string]: unknown }> = [];
     for (const th of threads) {
       const seat = seatByThread.get(th.id)!;
-      const access = await resolveThreadAccess(db, th, seat, { cache });
-      await auditAccessEnd(req, th, seat, access);
+      const access = accessByThread.get(th.id)!;
       const through = visibleThrough(access);
 
       let last: { body: string; senderUserId: string; createdAt: Date } | null = null;
@@ -342,6 +395,7 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         subject: th.subject,
         learnerId: th.learnerId ?? null,
         lastMessageAt,
+        createdAt: th.createdAt,
         unread,
         participantUserIds: members.map((m) => m.id),
         participants: members,
@@ -351,7 +405,16 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         access: accessWire(access),
       });
     }
-    return { threads: out };
+    // Newest first BY WHAT THE CALLER MAY SEE: the bounded `lastMessageAt`
+    // (a withheld thread sorts by its creation), then creation, then id so
+    // the order is total and stable.
+    out.sort(
+      (a, b) =>
+        b.lastMessageAt.getTime() - a.lastMessageAt.getTime() ||
+        b.createdAt.getTime() - a.createdAt.getTime() ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    );
+    return { threads: out.map(({ createdAt: _createdAt, ...row }) => row) };
   });
 
   // --- start a thread ----------------------------------------------------
@@ -371,6 +434,42 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
     const members = Array.from(new Set([user.sub, ...participants]));
 
     /**
+     * Thread + participants + first message are written atomically: a partial
+     * thread (created but unmembered, or membered without its opening message)
+     * can never be observed. For a learner-scoped thread this runs on the
+     * SAME transaction as the authority decision (below).
+     */
+    const insertThread = async (tx: any, learnerTenantId: string | null) => {
+      const [t] = await tx
+        .insert(messageThreads)
+        .values({ tenantId: user.tenantId, subject, createdByUserId: user.sub, learnerId, learnerTenantId })
+        .returning();
+      await tx
+        .insert(messageThreadParticipants)
+        .values(members.map((userId) => ({ threadId: t.id, userId })));
+      let fm = null;
+      if (firstBody) {
+        // Stamped at INSERT time (see the send path): after every lock this
+        // transaction waited on, never at its BEGIN.
+        [fm] = await tx
+          .insert(messages)
+          .values({ threadId: t.id, senderUserId: user.sub, body: firstBody, createdAt: MESSAGE_STAMP })
+          .returning();
+        await tx.update(messageThreads).set({ lastMessageAt: fm.createdAt }).where(eq(messageThreads.id, t.id));
+        await tx
+          .update(messageThreadParticipants)
+          .set({ lastReadAt: new Date() })
+          .where(
+            and(
+              eq(messageThreadParticipants.threadId, t.id),
+              eq(messageThreadParticipants.userId, user.sub),
+            ),
+          );
+      }
+      return { thread: t, firstMessage: fm };
+    };
+
+    /**
      * A03 / C02 — ESTABLISH care-team authority before creating the thread. A
      * client-supplied participant/learner list is never trusted:
      *  - a learner-scoped thread requires the CREATOR to hold CURRENT messaging
@@ -381,26 +480,44 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
      *  - a learner-less thread restricts recipients to real users in the
      *    creator's tenant (no cross-tenant participant injection).
      * Retained membership on a thread is not authority to add someone new.
+     *
+     * Creation with an opening message is a send, and shares the send path's
+     * boundary: the creator's and every recipient's relationship rows are
+     * SHARE-locked in the SAME transaction that inserts the thread, the seats
+     * and the opening message, so a revocation that is in flight commits
+     * strictly before (the creation is refused, nothing is written) or
+     * strictly after (the thread and its opening message precede the end).
      */
+    let created: { thread: any; firstMessage: any };
     if (learnerId) {
-      if (!UUID_RE.test(user.tenantId ?? "")) {
-        return reply.code(403).send({ error: "not_authorized_for_learner" });
+      // The creator's own tenant and subject must be ids the tenant context
+      // accepts: a token that carries anything else has no learner authority
+      // (a typed refusal, never a thrown 500).
+      if (!isTenantContextId(user.tenantId) || !isTenantContextId(user.sub)) {
+        return reply.code(403).send({ error: "not_authorized_for_learner", reason: "access_absent" });
       }
       const recipients = members.filter((id) => id !== user.sub);
       const decision = await inThreadContext(db, user.tenantId, user.sub, async (tx) => {
-        const creator = await resolveMessagingAuthority(tx, learnerId, user.sub);
+        const creator = await resolveMessagingAuthority(tx, learnerId, user.sub, { lock: true });
         if (creator.state !== "current") {
           return {
             status: 403,
             body: {
               error: "not_authorized_for_learner",
-              reason: creator.state === "suspended" ? "access_suspended" : creator.reason,
+              reason:
+                creator.state === "suspended"
+                  ? "access_suspended"
+                  : creator.state === "pending"
+                    ? "access_pending"
+                    : creator.state === "absent"
+                      ? "access_absent"
+                      : creator.reason,
             },
           };
         }
         const authorities = new Map<string, Extract<MessagingAuthority, { state: "current" }>>();
         for (const id of recipients) {
-          const r = await resolveMessagingAuthority(tx, learnerId, id);
+          const r = await resolveMessagingAuthority(tx, learnerId, id, { lock: true });
           if (r.state !== "current") {
             return {
               status: 403,
@@ -435,9 +552,24 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
             };
           }
         }
-        return null;
+        // The creator holds current authority, so the learner row is visible
+        // in this context (tenant isolation or the collaboration policy).
+        const [row] = await tx
+          .select({ tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, learnerId))
+          .limit(1);
+        if (!row) {
+          return { status: 403, body: { error: "not_authorized_for_learner", reason: "access_absent" } };
+        }
+        // The learner's tenant, recorded on the thread so every later
+        // authority check runs in that context (0291; see lib/recipients.ts).
+        return { status: 201, created: await insertThread(tx, row.tenantId as string) };
       });
-      if (decision) return reply.code(decision.status as 403).send(decision.body);
+      if (decision.status !== 201 || !decision.created) {
+        return reply.code(decision.status as 403).send(decision.body);
+      }
+      created = decision.created;
     } else {
       const rows = await db
         .select({ id: users.id })
@@ -451,38 +583,9 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
           detail: "recipients must be members of your organization",
         });
       }
+      created = await db.transaction((tx: any) => insertThread(tx, null));
     }
-
-    // Thread + participants + first message are written atomically: a partial
-    // thread (created but unmembered, or membered without its opening message)
-    // can never be observed.
-    const { thread, firstMessage } = await db.transaction(async (tx: any) => {
-      const [t] = await tx
-        .insert(messageThreads)
-        .values({ tenantId: user.tenantId, subject, createdByUserId: user.sub, learnerId })
-        .returning();
-      await tx
-        .insert(messageThreadParticipants)
-        .values(members.map((userId) => ({ threadId: t.id, userId })));
-      let fm = null;
-      if (firstBody) {
-        [fm] = await tx
-          .insert(messages)
-          .values({ threadId: t.id, senderUserId: user.sub, body: firstBody })
-          .returning();
-        await tx.update(messageThreads).set({ lastMessageAt: new Date() }).where(eq(messageThreads.id, t.id));
-        await tx
-          .update(messageThreadParticipants)
-          .set({ lastReadAt: new Date() })
-          .where(
-            and(
-              eq(messageThreadParticipants.threadId, t.id),
-              eq(messageThreadParticipants.userId, user.sub),
-            ),
-          );
-      }
-      return { thread: t, firstMessage: fm };
-    });
+    const { thread, firstMessage } = created;
 
     await emitCommsAudit({
       db,
@@ -538,7 +641,12 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
         if (through !== undefined) window.push(lte(messages.createdAt, through));
         rows = await db.select().from(messages).where(and(...window)).orderBy(asc(messages.createdAt));
       }
-      const participants = await participantsByThread([threadId], thread.tenantId, user.sub);
+      const participants = await participantsByThread(
+        [threadId],
+        thread.tenantId,
+        user.sub,
+        new Map([[threadId, viewBoundary(access)]]),
+      );
       const members = participants.get(threadId) ?? [];
       return {
         threadId,
@@ -584,18 +692,34 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
        * nothing in the request is consulted.
        *
        * The check, the co-members' freeze and the insert share ONE
-       * transaction, with SHARE locks on the caller's relationship rows: a
-       * revocation commits strictly before this send (and refuses it) or
-       * strictly after (and the message's `created_at` precedes the ledger's
-       * `revoked_at`, so the frozen seat still shows it). That is the defined
+       * transaction — in the LEARNER's tenant context, so the policy's
+       * learner read is visible whichever tenant opened the thread — with
+       * SHARE locks on the caller's AND every co-member's relationship rows:
+       * a revocation commits strictly before this send (the caller's refuses
+       * it; a co-member's freezes their seat with a cutoff strictly below
+       * this message's `created_at`, so neither polling nor the stream ever
+       * hands it to them) or strictly after (and the message precedes the
+       * end, so the frozen seat still shows it). That is the defined
        * boundary between send, revocation and delivery.
+       *
+       * The message is stamped at INSERT time — `clock_timestamp()`, after
+       * every lock above has been granted — never at the transaction's
+       * BEGIN (`now()`, the column default). A send that began before a
+       * revocation and then WAITED on a lock while the revocation committed
+       * and another request (a poll, a heartbeat, an access event) froze
+       * the co-member's seat at the ledger's stamp must land its message
+       * strictly after that cutoff: it was committed after the end, so it
+       * is not part of the frozen history. `created_at` > the revocation's
+       * commit ≥ the ledger's stamp ≥ the first writer's cutoff; and this
+       * send's own cap (`now() - 1 ms`, lib/recipients.ts) stays strictly
+       * below it, since `now()` ≤ `clock_timestamp()`.
        */
-      const outcome = await inThreadContext(db, thread.tenantId, user.sub, async (tx) => {
+      const outcome = await inPolicyContext(db, thread, user.sub, async (tx) => {
         const access = await resolveThreadAccess(db, thread, seat, { tx, lock: true });
         if (access.state !== "current") {
           return { status: 403 as const, body: { error: sendRefusalReason(access), access: accessWire(access) }, access };
         }
-        const counterparts = await currentCounterparts(req, thread, user.sub, { tx });
+        const counterparts = await currentCounterparts(req, thread, user.sub, { tx, lock: true });
         if (thread.learnerId && access.authority && !messagingActionAllowed(access.authority, counterparts)) {
           return {
             status: 403 as const,
@@ -629,11 +753,11 @@ export function registerMessageRoutes(app: FastifyInstance, db: any): void {
 
         const [message] = await tx
           .insert(messages)
-          .values({ threadId, senderUserId: user.sub, body: text })
+          .values({ threadId, senderUserId: user.sub, body: text, createdAt: MESSAGE_STAMP })
           .returning();
         await tx
           .update(messageThreads)
-          .set({ lastMessageAt: new Date() })
+          .set({ lastMessageAt: message.createdAt })
           .where(eq(messageThreads.id, threadId));
         await tx
           .update(messageThreadParticipants)

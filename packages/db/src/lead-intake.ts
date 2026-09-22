@@ -25,7 +25,7 @@
  * fields only, and `lead_submissions` has no learner column.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { contactSubmissions } from "./schema/comms.js";
 import { leadSubmissions } from "./schema/admin.js";
 import { adaptiveEventOutbox } from "./schema/main-brain.js";
@@ -455,37 +455,65 @@ export async function requeueLeadHandoff(
  * `delivered` lead never regresses. Run it from the same worker cycle as the
  * drain. `attempts` is the larger of the two counters — the row's counts
  * attempts the handler never saw.
+ *
+ * Locking: ONE transaction that first locks BOTH rows of every candidate
+ * (`SELECT … FOR UPDATE OF lead_submissions, adaptive_event_outbox`) and only
+ * then writes the leads it locked. A single `UPDATE … FROM` would lock the
+ * lead alone: blocked behind an operator retry (`requeueLeadHandoff`, which
+ * holds the lead while flipping the row back to `pending`), Postgres would
+ * re-check the lead's NEW version but keep the OUTBOX row from the statement
+ * snapshot (`dead_letter`) and write that onto a lead whose row is queued —
+ * the queue would list a queued handoff under dead_letter until the next
+ * cycle. With both rows locked the re-check sees both committed versions and
+ * the just-requeued lead drops out. Lock order is lead → row, the same order
+ * the retry takes them in (the drain claims rows with SKIP LOCKED and never
+ * waits on a row while holding a lead), so the two cannot deadlock.
  */
 export async function reconcileLeadHandoffMirrors(
-  dbLike: DbLike,
+  dbLike: TxDbLike,
   options: { now?: () => Date; log?: (o: object, m?: string) => void } = {},
 ): Promise<Array<{ leadId: string; handoffStatus: LeadHandoffStatus; outboxId: string }>> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const at = (options.now ?? (() => new Date()))();
-  const rows: Array<{ leadId: string; handoffStatus: string; outboxId: string }> = await db
-    .update(leadSubmissions)
-    .set({
-      handoffStatus: sql`${adaptiveEventOutbox.status}`,
-      handoffLastError: sql`COALESCE(${adaptiveEventOutbox.lastError}, 'outbox row ' || ${adaptiveEventOutbox.status} || ' without a recorded handler outcome')`,
-      // Raw sql params bypass the column's driver mapping: bind the ISO text, not the Date.
-      handoffLastAttemptAt: sql`COALESCE(${leadSubmissions.handoffLastAttemptAt}, ${at.toISOString()}::timestamp)`,
-      handoffAttempts: sql`GREATEST(${leadSubmissions.handoffAttempts}, ${adaptiveEventOutbox.attempts})`,
-      updatedAt: at,
-    })
-    .from(adaptiveEventOutbox)
-    .where(
-      and(
-        sql`${adaptiveEventOutbox.idempotencyKey} = ${LEAD_HANDOFF_KEY_PREFIX} || ${leadSubmissions.id}::text`,
-        sql`${adaptiveEventOutbox.status} IN ('failed', 'dead_letter')`,
-        eq(leadSubmissions.handoffStatus, "pending"),
-      ),
-    )
-    .returning({
-      leadId: leadSubmissions.id,
-      handoffStatus: adaptiveEventOutbox.status,
-      outboxId: adaptiveEventOutbox.id,
-    });
+  const rowOfLead = sql`${adaptiveEventOutbox.idempotencyKey} = ${LEAD_HANDOFF_KEY_PREFIX} || ${leadSubmissions.id}::text`;
+  const poisoned = and(
+    sql`${adaptiveEventOutbox.status} IN ('failed', 'dead_letter')`,
+    eq(leadSubmissions.handoffStatus, "pending"),
+  );
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const run = async (tx: any): Promise<Array<{ leadId: string; handoffStatus: string; outboxId: string }>> => {
+    // Lock lead AND row of every candidate; a candidate whose committed
+    // versions no longer match (retry flipped the row to pending) drops out.
+    const locked: Array<{ leadId: string }> = await tx
+      .select({ leadId: leadSubmissions.id })
+      .from(leadSubmissions)
+      .innerJoin(adaptiveEventOutbox, rowOfLead)
+      .where(poisoned)
+      .for("update", { of: [leadSubmissions, adaptiveEventOutbox] });
+    if (locked.length === 0) return [];
+    const ids = locked.map((c) => c.leadId);
+    // Same transaction, both rows locked: this statement's snapshot holds
+    // exactly the versions the locks were taken on.
+    return await tx
+      .update(leadSubmissions)
+      .set({
+        handoffStatus: sql`${adaptiveEventOutbox.status}`,
+        handoffLastError: sql`COALESCE(${adaptiveEventOutbox.lastError}, 'outbox row ' || ${adaptiveEventOutbox.status} || ' without a recorded handler outcome')`,
+        // Raw sql params bypass the column's driver mapping: bind the ISO text, not the Date.
+        handoffLastAttemptAt: sql`COALESCE(${leadSubmissions.handoffLastAttemptAt}, ${at.toISOString()}::timestamp)`,
+        handoffAttempts: sql`GREATEST(${leadSubmissions.handoffAttempts}, ${adaptiveEventOutbox.attempts})`,
+        updatedAt: at,
+      })
+      .from(adaptiveEventOutbox)
+      .where(and(rowOfLead, poisoned, inArray(leadSubmissions.id, ids)))
+      .returning({
+        leadId: leadSubmissions.id,
+        handoffStatus: adaptiveEventOutbox.status,
+        outboxId: adaptiveEventOutbox.id,
+      });
+  };
+  const rows = (await db.transaction(run)) as Array<{ leadId: string; handoffStatus: string; outboxId: string }>;
   if (rows.length > 0) {
     options.log?.(
       { event: "lead_intake.handoff_mirror_reconciled", count: rows.length, leadIds: rows.map((r) => r.leadId) },

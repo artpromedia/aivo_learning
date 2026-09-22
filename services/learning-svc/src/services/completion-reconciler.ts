@@ -35,7 +35,7 @@ import {
   lessonSessions,
   lessonSessionSummaries,
 } from "@aivo/db";
-import { buildSessionSummary, getTutorShell, type LessonShellState } from "@aivo/lesson-shell";
+import { buildSessionSummary, getTutorShell, splitIndependentEvidence, type LessonShellState } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
   familySubjectKey,
@@ -128,13 +128,17 @@ function shellOf(row: { sessionData: unknown }): ShellData | null {
   return data?.lessonShell ?? null;
 }
 
-/** The graded outcome slice the completion path derives every effect from. */
+/**
+ * The graded outcome slice the completion path derives every effect from —
+ * the SAME independent-evidence rule the completion route applies (C03):
+ * `graded` for the observation stream (each row carries `supported`),
+ * `independent` (graded minus guided practice) for the mastery fold, the
+ * recommendation movements and the scaffold evidence, `correct` counting
+ * independent correct outcomes only.
+ */
 function gradedOf(state: LessonShellState) {
-  const graded = state.outcomes.filter(
-    (o) => o.result === "correct" || o.result === "incorrect" || o.result === "support",
-  );
-  const correct = graded.filter((o) => o.result === "correct").length;
-  return { graded, correct };
+  const { graded, independent, correct, guided } = splitIndependentEvidence(state.outcomes);
+  return { graded, independent, correct, guided };
 }
 
 /** Expected outbox keys for one completed shell session, honoring the same
@@ -195,8 +199,8 @@ async function scanGaps(
     const shell = shellOf(row);
     if (!shell?.state?.outcomes) continue;
     shells.set(row.id, shell);
-    const { graded } = gradedOf(shell.state);
-    const keys = expectedOutboxKeys(row, graded.length);
+    const { independent } = gradedOf(shell.state);
+    const keys = expectedOutboxKeys(row, independent.length);
     expectedBySession.set(row.id, keys);
     allKeys.push(...keys);
   }
@@ -305,7 +309,7 @@ async function backfillSession(
 ): Promise<{ signals: number; observations: number; folds: number; scaffolds: number; summaries: number }> {
   const { row, shell } = gap;
   const state = shell.state;
-  const { graded, correct } = gradedOf(state);
+  const { graded, independent, correct } = gradedOf(state);
   const familyKey = familySubjectKey(row.subject);
   const subjectKey = canonicalSubjectKey(row.subject) ?? undefined;
   const completedAt = row.completedAt ?? new Date();
@@ -313,9 +317,10 @@ async function backfillSession(
   const applied = { signals: 0, observations: 0, folds: 0, scaffolds: 0, summaries: 0 };
 
   // Same fallback fold the completion route applies when the owner's
-  // projection is unavailable: durable evidence only, never invented.
+  // projection is unavailable: durable INDEPENDENT evidence only, never
+  // invented, never a guided pass (C03).
   const masteryUpdates: Record<string, number> = {
-    [familyKey]: foldSubjectMastery(state.masteryStart / 100, graded.length ? correct / graded.length : 0.5),
+    [familyKey]: foldSubjectMastery(state.masteryStart / 100, independent.length ? correct / independent.length : 0.5),
   };
   const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, after]) => ({
     skillId: skill,
@@ -325,17 +330,21 @@ async function backfillSession(
   }));
 
   const savedMastery = (shell.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
-  const perSkill = new Map<string, { correct: number; n: number }>();
+  const perSkill = new Map<string, { correct: number; n: number; guided: number }>();
   for (const o of graded) {
     const key = o.skillCode || shell.lesson.skillCode;
-    const cur = perSkill.get(key) ?? { correct: 0, n: 0 };
-    cur.n += 1;
-    if (o.result === "correct") cur.correct += 1;
+    const cur = perSkill.get(key) ?? { correct: 0, n: 0, guided: 0 };
+    if (o.practice === "guided") {
+      cur.guided += 1; // scaffolded work: counted, never credited
+    } else {
+      cur.n += 1;
+      if (o.result === "correct") cur.correct += 1;
+    }
     perSkill.set(key, cur);
   }
 
   if (missing.has(`mastery-signals:${row.id}`)) {
-    const signalMovements: MasteryMovement[] = [...perSkill.entries()].map(([skill, s]) => {
+    const signalMovements: MasteryMovement[] = [...perSkill.entries()].filter(([, s]) => s.n > 0).map(([skill, s]) => {
       const beforeSkill = (savedMastery[skill] ?? state.masteryStart) / 100;
       return {
         skillId: skill,
@@ -425,20 +434,20 @@ async function backfillSession(
     applied.observations += 1;
   }
 
-  if (graded.length > 0 && missing.has(masteryFoldCommandKey(row.id, projectionSubjectKeys(row.subject).projectionKey))) {
+  if (independent.length > 0 && missing.has(masteryFoldCommandKey(row.id, projectionSubjectKeys(row.subject).projectionKey))) {
     const fold = await proposeSessionMasteryToBrainState(db, log, {
       tenantId: row.tenantId,
       learnerId: row.learnerId,
       sessionId: row.id,
       subject: row.subject,
       topic: shell.lesson.title,
-      correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" },
+      correctness: { correct, attempted: independent.length, ratio: correct / independent.length, source: "lesson_shell" },
       observedAt: completedAt,
     });
     if (fold?.command.enqueued) applied.folds += 1;
   }
 
-  if (graded.length > 0 && missing.has(scaffoldCommandKey(row.id))) {
+  if (independent.length > 0 && missing.has(scaffoldCommandKey(row.id))) {
     const [brainNow] = await db
       .select({ id: brainStates.id, scaffoldLevels: brainStates.scaffoldLevels })
       .from(brainStates)
@@ -450,9 +459,10 @@ async function backfillSession(
         skillCode,
         attempted: s.n,
         correct: s.correct,
-        supports: graded.filter(
+        supports: independent.filter(
           (o) => (o.skillCode || shell.lesson.skillCode) === skillCode && o.result === "support",
         ).length,
+        guided: s.guided,
       }));
       const { next } = applyScaffoldEvidence(
         (brainNow.scaffoldLevels ?? {}) as ScaffoldLevels,

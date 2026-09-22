@@ -11,7 +11,6 @@ import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   spedComplianceResults,
-  spedConsents,
   spedExcusals,
   spedGoals,
   spedIepPlans,
@@ -31,9 +30,11 @@ import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { assembleVersionContent, computeVersionContentHash } from "../lib/version-content.js";
 import { evaluateImplementationCoverage, LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
+import { effectiveConsentStateByKind, listOwnPlanConsentsResolved } from "../lib/consent-binding.js";
 import { validateTransition } from "../domain/lifecycle.js";
 import { ensureFederalBaselinePackSeeded } from "../lib/compliance-pack-seed.js";
 import {
+  evaluateConsentRules,
   evaluateFederalBaseline,
   type ComplianceFinding,
   type EvaluateVersionInput,
@@ -336,13 +337,17 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         }
       }
 
-      const consentRows = await db.select().from(spedConsents).where(eq(spedConsents.planId, planId));
-      const consentStateByKind: Record<string, string | undefined> = {};
-      for (const c of consentRows) {
-        // Latest by requestedAt wins per kind.
-        const prior = consentStateByKind[c.kind];
-        if (!prior) consentStateByKind[c.kind] = c.state;
-      }
+      // The consents that may satisfy this activation (FB-CONSENT-*) are the
+      // plan's learner's OWN (C07): scoped by tenant + learner + plan and
+      // re-resolved through the canonical resolver, so a legacy row of
+      // another learner carrying this plan's id never clears the gate —
+      // `initial_services` is APPLIED here, and the apply must re-verify the
+      // binding just as the recommendation saga does. Rows come newest-first;
+      // the latest request per kind decides that kind's state — the
+      // EFFECTIVE state: a grant whose bound version is stale (retired,
+      // moved past, content edited after the family granted) or is not the
+      // version being activated reads as `stale`, never as a standing grant.
+      const consentStateByKind = effectiveConsentStateByKind(await listOwnPlanConsentsResolved(db, plan), { applyingVersionId: latestVersion.id });
 
       const evalInput: EvaluateVersionInput = {
         applicability,
@@ -479,6 +484,20 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       }
 
       const result = await db.transaction(async (tx) => {
+        // Apply-time check-AND-act for the consent rules (C07): the gate
+        // above evaluated FB-CONSENT-* OUTSIDE this transaction. Re-read the
+        // plan's own consent rows here `FOR SHARE` (a decision / revoke holds
+        // them `FOR UPDATE`, so it serializes with this activation) and
+        // re-evaluate the same rules on what is committed NOW, with the same
+        // effective-state verdict as the gate. A consent revoked in between,
+        // or whose binding went stale, is seen — the plan is never activated on it.
+        const lockedConsentStateByKind = effectiveConsentStateByKind(await listOwnPlanConsentsResolved(tx, plan, { lock: "share" }), { applyingVersionId: latestVersion.id });
+        const consentRecheck = evaluateConsentRules({ ...evalInput, consentStateByKind: lockedConsentStateByKind });
+        const consentNoLongerPassing = consentRecheck.filter((c) => c.severity === "blocking" && !c.passed);
+        if (consentNoLongerPassing.length > 0) {
+          return { conflict: "consent_changed" as const, failedChecks: consentNoLongerPassing };
+        }
+
         const [priorActive] = await tx
           .select()
           .from(spedIepVersions)
@@ -598,6 +617,24 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
 
       if (!result) {
         return reply.status(409).send({ error: "Plan lifecycle changed concurrently — retry.", code: "conflict" });
+      }
+      if ("conflict" in result && result.conflict) {
+        // Nothing was written (the transaction only read under its locks).
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_VERSION_ACTIVATION_BLOCKED",
+          tenantId: plan.tenantId,
+          learnerId: plan.learnerId,
+          resourceId: planId,
+          details: { dryRun: false, canActivate: false, reason: result.conflict, failedChecks: result.failedChecks.map((c) => c.ruleId) },
+        });
+        return reply.status(409).send({
+          error: "A consent this activation depends on changed while the activation was being applied — re-run the activation check.",
+          code: "conflict",
+          reason: result.conflict,
+          checks: result.failedChecks,
+        });
       }
 
       await emitIepAudit({

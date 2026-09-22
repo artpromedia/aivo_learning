@@ -12,7 +12,18 @@
  *     requested for is dropped (stale_step): nothing revealed, nothing
  *     announced;
  *  3. a decision that lands after the agent session closed is dropped
- *     (closed_session).
+ *     (closed_session);
+ *  4. (fix round 1) the server's 202 `in_progress` is not terminal: the
+ *     observation stays deferred and is re-delivered after retryAfterMs
+ *     under the SAME receipt, and the replay it then receives is applied
+ *     exactly once;
+ *  5. an observation the server keeps answering `in_progress` is retried
+ *     within the deferred-observation attempt budget, then dropped;
+ *  6. (fix round 3) a claim whose worker died is held for its WHOLE lease:
+ *     the short polls exhaust the budget before the lease lapses, so the
+ *     FINAL re-delivery waits out the server's lease remainder — it lands
+ *     after the lease expired, recovers the claim and applies the decision
+ *     it then receives exactly once.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -82,6 +93,19 @@ const scaffold = (decisionId: string, replayed = false) =>
     latencyMs: 5,
     decisionId,
     replayed,
+  });
+
+const inProgress = (decisionId: string, retryAfterMs: number) =>
+  ok({
+    kind: "in_progress",
+    action: null,
+    effect: null,
+    reason: null,
+    rung: "full",
+    seq: 0,
+    latencyMs: 1,
+    decisionId,
+    retryAfterMs,
   });
 
 const incorrectVerdict = ok({
@@ -261,5 +285,125 @@ describe("useLessonSession — C05 once-only decision application", () => {
     await flush();
     expect(view.revealedHints).toEqual([]);
     expect(view.agentStatus).toBeNull();
+  });
+
+  it("(4) a 202 in_progress keeps the observation deferred; it is re-delivered under the same receipt and the replay applies once", async () => {
+    api.answerLessonShellStep.mockResolvedValue(incorrectVerdict);
+    // Delivery #1 finds another delivery holding the claim (202, retry in
+    // 10ms → clamped to the 250ms floor); delivery #2 receives the replay.
+    api.sendAgentObservation
+      .mockResolvedValueOnce(inProgress("d-4", 10))
+      .mockResolvedValueOnce(scaffold("d-4", true));
+    await mountAndPrepare();
+
+    await act(async () => {
+      await view.answer({ choiceIndex: 0 }, "tap");
+    });
+    await flush();
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(1);
+    // Nothing applied on the in-progress state.
+    expect(view.revealedHints).toEqual([]);
+    expect(view.agentStatus).toBeNull();
+
+    // The re-delivery lands after the clamped delay.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    await flush();
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(2);
+    const first = api.sendAgentObservation.mock.calls[0][2].observation.receipt;
+    const second = api.sendAgentObservation.mock.calls[1][2].observation.receipt;
+    expect(second).toEqual(first);
+    expect(view.revealedHints).toEqual(["Count up from 3."]);
+    expect(view.agentStatus?.kind).toBe("insert_scaffold");
+    const appliedAt = view.agentStatus!.appliedAt;
+
+    // A later duplicate of the same decision (e.g. a flush) applies nothing.
+    api.sendAgentObservation.mockResolvedValueOnce(scaffold("d-4", true));
+    await act(async () => {
+      await view.answer({ choiceIndex: 0 }, "tap");
+    });
+    await flush();
+    expect(view.revealedHints).toEqual(["Count up from 3."]);
+    expect(view.agentStatus?.appliedAt).toBe(appliedAt);
+  });
+
+  it("(5) an observation the server keeps answering in_progress is retried within the attempt budget, then dropped", async () => {
+    api.answerLessonShellStep.mockResolvedValue(incorrectVerdict);
+    api.sendAgentObservation.mockResolvedValue(inProgress("d-5", 0));
+    await mountAndPrepare();
+
+    await act(async () => {
+      await view.answer({ choiceIndex: 0 }, "tap");
+    });
+    await flush();
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(1);
+    // 5 more attempts at the 250ms floor, then the poison guard drops it.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 2_000));
+    });
+    await flush();
+    // attempts 0..5 → six deliveries in total, never a seventh.
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(6);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(api.sendAgentObservation).toHaveBeenCalledTimes(6);
+    expect(view.revealedHints).toEqual([]);
+    expect(view.agentStatus).toBeNull();
+  });
+
+  it("(6) a claim held for the whole 30s lease is recovered by the FINAL re-delivery, which waits out the lease remainder", async () => {
+    api.answerLessonShellStep.mockResolvedValue(incorrectVerdict);
+    // The holder died right after claiming: every delivery until the 30s
+    // lease expires is answered 202 with the lease REMAINDER as the hint
+    // (deliveries at 0, 5, 10, 15, 20s); the sixth, landing after 30s,
+    // recovers the claim and serves the decision.
+    api.sendAgentObservation
+      .mockResolvedValueOnce(inProgress("d-6", 30_000))
+      .mockResolvedValueOnce(inProgress("d-6", 25_000))
+      .mockResolvedValueOnce(inProgress("d-6", 20_000))
+      .mockResolvedValueOnce(inProgress("d-6", 15_000))
+      .mockResolvedValueOnce(inProgress("d-6", 10_000))
+      .mockResolvedValueOnce(scaffold("d-6"));
+    await mountAndPrepare();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await act(async () => {
+        await view.answer({ choiceIndex: 0 }, "tap");
+      });
+      await flush();
+      expect(api.sendAgentObservation).toHaveBeenCalledTimes(1);
+      // Four short polls at the 5s ceiling: deliveries 2..5 at 5, 10, 15, 20s.
+      for (const expected of [2, 3, 4, 5]) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(5_000);
+        });
+        expect(api.sendAgentObservation).toHaveBeenCalledTimes(expected);
+      }
+      expect(view.revealedHints).toEqual([]);
+      // The final wait honours the 10s remainder (+ margin): nothing is
+      // delivered at 25s, where the old budget would have ended.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(9_000);
+      });
+      expect(api.sendAgentObservation).toHaveBeenCalledTimes(5);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_500);
+      });
+      await flush();
+      expect(api.sendAgentObservation).toHaveBeenCalledTimes(6);
+      const receipts = api.sendAgentObservation.mock.calls.map((c) => c[2].observation.receipt);
+      expect(new Set(receipts.map((r) => JSON.stringify(r))).size).toBe(1);
+      expect(view.revealedHints).toEqual(["Count up from 3."]);
+      expect(view.agentStatus?.kind).toBe("insert_scaffold");
+      // Nothing further: the entry was consumed by the served decision.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60_000);
+      });
+      expect(api.sendAgentObservation).toHaveBeenCalledTimes(6);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

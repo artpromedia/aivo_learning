@@ -219,7 +219,9 @@ describe("revocation after enqueue, adult still signed in", () => {
     expect(replacement!.learnerName).toBe("Ada Nwosu");
     expect(replacement!.recipientRole).toBe("guardian");
     expect(replacement!.contact).toBe("nia@example.com");
-    expect(replacement!.deliveries).toEqual([{ channel: "email", status: "accepted", acknowledgedAt: null }]);
+    expect(replacement!.deliveries).toEqual([
+      { channel: "email", status: "accepted", acknowledgedAt: null, deliveredAt: null, sentAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/), hadFailure: false },
+    ]);
     expect(JSON.stringify(replacement)).not.toContain(SECRET_REASON);
     expect(JSON.stringify(replacement)).not.toContain("grace@example.com");
 

@@ -50,6 +50,12 @@ export interface SessionSkillEvidence {
   correct: number;
   /** Solve-together ("support") outcomes on this skill this session. */
   supports: number;
+  /**
+   * C03: guided-practice outcomes on this skill (the explainer narrated the
+   * item's key). Counted in neither `attempted` nor `correct` — scaffolded
+   * work is evidence of support, never of independent mastery.
+   */
+  guided?: number;
 }
 
 /**

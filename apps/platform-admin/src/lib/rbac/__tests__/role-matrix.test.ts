@@ -32,6 +32,10 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   tenants: { super: "M", finance: "R", sales: "M", marketing: "R", support: "R", care: "R" },
   provision: { super: "M", sales: "M" },
   pilots: { super: "M" },
+  // Sales inbox (D01 §5 / C12): the public enquiry queue. Manage for the two
+  // families admin-svc's requireLeadAccess admits — PLATFORM_ADMIN and SALES —
+  // and nobody else (org admins never browse unrelated business leads).
+  leads: { super: "M", sales: "M" },
   learners: { super: "M", security: "R", support: "R", care: "R" },
   billing: { super: "M", finance: "M", sales: "R" },
   subscriptions: { super: "M", finance: "M", sales: "R" },

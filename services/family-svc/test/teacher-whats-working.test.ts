@@ -8,13 +8,17 @@ const LEARNER = "22222222-2222-2222-8222-222222222222";
 
 /** Fake drizzle handle: Sprint 14 routes reads through withTenantContext,
  *  so the fake also implements `transaction` handing back a tx whose
- *  `execute` absorbs SET LOCAL and whose select-chain resolves to `rows`. */
+ *  `execute` absorbs SET LOCAL and whose select-chain resolves to `rows`.
+ *  Drizzle query builders are thenables, so the chain resolves to `rows`
+ *  both at `.limit()` and when awaited directly (the C01 canonical teacher
+ *  decision reads the grant + link rows without a limit). */
 function fakeDb(rows: unknown[]) {
   const chain: any = {
     select: () => chain,
     from: () => chain,
     where: () => chain,
     limit: async () => rows,
+    then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => Promise.resolve(rows).then(resolve, reject),
     execute: async () => ({}),
   };
   chain.transaction = async (fn: (tx: unknown) => Promise<unknown>) => fn(chain);
@@ -42,6 +46,17 @@ describe("verifyTeacherAccess", () => {
   it("returns true when an ACCEPTED learner_teachers row exists", async () => {
     const db = fakeDb([{ id: "lt_1", status: "ACCEPTED" }]);
     assert.equal(await verifyTeacherAccess(db, TENANT, TEACHER, LEARNER), true);
+  });
+
+  it("returns false when the only rows are a REVOKED / EXPIRED / SUSPENDED relationship (C01 tombstones)", async () => {
+    for (const row of [
+      { id: "g_1", status: "REVOKED", relationship: "parent_invited_teacher" },
+      { id: "g_2", status: "EXPIRED", relationship: "parent_invited_teacher" },
+      { id: "g_3", status: "SUSPENDED", relationship: "parent_invited_teacher" },
+      { id: "g_4", status: "ACCEPTED", relationship: "parent_invited_teacher", expiresAt: new Date(Date.now() - 1000) },
+    ]) {
+      assert.equal(await verifyTeacherAccess(fakeDb([row]), TENANT, TEACHER, LEARNER), false, JSON.stringify(row));
+    }
   });
 
   it("returns false when no link row is found", async () => {

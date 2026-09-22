@@ -40,6 +40,28 @@ function countingDb(db: any): { db: any; count: () => number } {
       // `select` starts one statement; the builder it returns is untouched, so
       // awaiting it still runs exactly one query.
       if (prop === "select" && typeof value === "function") return wrap(value);
+      // The canonical teacher decision runs its two statements inside a
+      // transaction (tenant context); count those too, so the bound below is
+      // the REAL statement count, not the count outside transactions.
+      if (prop === "transaction" && typeof value === "function") {
+        return function (this: any, fn: (tx: any) => Promise<unknown>, ...rest: any[]) {
+          return value.call(target, (tx: any) => {
+            const txProxy = new Proxy(tx, {
+              get(t, p) {
+                const v = (t as any)[p];
+                if (p === "select" && typeof v === "function") {
+                  return function (this: any, ...args: any[]) {
+                    n += 1;
+                    return v.apply(t, args);
+                  };
+                }
+                return typeof v === "function" ? v.bind(t) : v;
+              },
+            });
+            return fn(txProxy);
+          }, ...rest);
+        };
+      }
       return typeof value === "function" ? value.bind(target) : value;
     },
   });
@@ -136,7 +158,10 @@ test(
 
     // Pre-fix this was 2 + 4N: 14 statements for 3 learners, 74 for 18.
     assert.equal(withThree, withEighteen, "query count must not scale with learners");
-    assert.equal(withEighteen, 6, "two link reads + learners + brain states + two aggregates");
+    // C01 fix round 2: the invited track is the canonical teacher decision
+    // (two statements: canonical teacher grants + legacy links) instead of one
+    // legacy-link select — still flat in the roster size.
+    assert.equal(withEighteen, 7, "three link reads + learners + brain states + two aggregates");
     await h.teardown();
   },
 );

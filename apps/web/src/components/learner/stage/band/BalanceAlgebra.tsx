@@ -67,7 +67,8 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
     if (locked || !xAlone) return;
     setStatus(t("checking"));
     void ladder.landed({ values: { x: right } }).then((landing) => {
-      if (landing === "right") setStatus(scene.win ?? scene.prompt);
+      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      if (landing === "right") setStatus(ladder.serverFeedback() ?? scene.prompt);
       else if (landing === "unverified") setStatus(t("unverified"));
       else setStatus(scene.oops ?? t("notYet"));
     });
@@ -75,7 +76,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
 
   const nudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   const pan = (units: number, hasX: boolean, side: "left" | "right") => (

@@ -29,9 +29,30 @@ export interface ParentLearnerAccess {
   allowed: boolean;
   /** The learner record when one could be resolved (local roster or family-svc detail). */
   learner: Learner | null;
+  /**
+   * The stable family-svc policy reason when the canonical per-learner read
+   * denied the caller (`policy.denied_status_expired`, `policy.denied_status_revoked`,
+   * `policy.denied_no_grant`, `no_relationship`, `authorization_unavailable`) —
+   * an ended co-parent relationship is a permission state, not "not found".
+   */
+  reason?: string;
 }
 
 const DENIED: ParentLearnerAccess = { allowed: false, learner: null };
+
+/** The structured denial every family-svc learner read sends (lib/learner-read-access.ts sendLearnerReadDenied). */
+const POLICY_DENIAL_RE = /^(policy\.denied_[a-z_]+|no_relationship|authorization_unavailable)$/;
+
+async function policyDenialReason(res: Response): Promise<string | null> {
+  if (res.status !== 403) return null;
+  try {
+    const body = (await res.json()) as { code?: unknown } | null;
+    const code = body && typeof body.code === "string" ? body.code : null;
+    return code && POLICY_DENIAL_RE.test(code) ? code : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function resolveParentLearnerAccess(
   actor: { id: string; tenantId?: string },
@@ -99,8 +120,16 @@ export async function resolveParentLearnerAccess(
       { headers },
     );
     if (res.ok) return { allowed: true, learner: (await res.json()) as Learner };
+    // The canonical per-learner read is authoritative (audit A01 / C01 fix
+    // round 5, F2): a structured policy denial — an expired / revoked /
+    // scope-less co-parent grant, or an authorization lookup failure —
+    // means the caller may NOT read this learner, whatever the grant list
+    // said. Surface the reason instead of "allowed, learner unknown".
+    const reason = await policyDenialReason(res);
+    if (reason) return { allowed: false, learner: null, reason };
   } catch {
-    // Access is confirmed; the detail read failing shouldn't lock the page.
+    // Access is confirmed; a transport failure on the detail read shouldn't
+    // lock the page.
   }
   return { allowed: true, learner: null };
 }

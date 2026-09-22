@@ -5,30 +5,51 @@
  * their "you are not alone" behaviour (design package
  * `Band Activities 6-12.dc.html`, `miss()` / `landed()` / `support()`):
  *
- *  - miss #1  → the scene's `nudge` auto-arrives as a 💡 hint card and the
- *               retry stays open. No penalty framing, no red, no timer.
- *  - miss #2  → solve-together: the scene's `another` arrives as
+ *  - miss #1  → the nudge auto-arrives as a 💡 hint card and the retry
+ *               stays open. No penalty framing, no red, no timer.
+ *  - miss #2  → solve-together: the another-way line arrives as
  *               "Let's do it together — {another}" with the 🤝 together
  *               tone, and the activity completes so the learner moves on.
- *  - right    → ⭐ the scene's `win`; after two misses it lands in the
- *               together tone instead ("Together we got it. {win}").
+ *  - right    → ⭐ the win line; after two misses it lands in the together
+ *               tone instead ("Together we got it. {win}").
  *  - I'm stuck → walks 💡 hint → 🔄 another → 💜 encouragement.
+ *
+ * Every one of those lines comes from the SERVER (C03 fix-3). The wire
+ * scene carries no `nudge` / `another` / `win` — for the band scenes that
+ * copy states the expected value — so: the win is the verdict's
+ * `feedback`; the auto-nudge after a wrong check is the verdict's
+ * `revealHint` (the server recorded hint level 1 with it); solve-together's
+ * another-way is the verdict's `revealAnotherWay`; and "I'm stuck" asks the
+ * server (`onStuck` → `hint_requested`), which records the rung before it
+ * returns the stored scene's line. Hint CREDIT therefore rests on
+ * server-recorded hint levels, not on the `hintsUsed` this hook reports.
  *
  * Correctness is the SERVER's (C03). The interface renders a
  * `ClientSceneSpec` — no expected values, no tolerance, no missing corner —
  * so `landed` submits the raw response and renders the verdict that comes
  * back: `incorrect` → miss #1 (retry, no advance), `support` → solve-together
  * (quarter credit, advance), `correct`/`accepted` → the win. No verdict
- * (offline / transport failure) → the work is shown as awaiting
- * verification: never a win, never a miss, retry offered.
+ * (sent, offline / transport failure) → the work is shown as awaiting
+ * verification: never a win, never a miss, retry offered. A submission the
+ * host REFUSED (another one still in flight, step already advanced) is
+ * `dropped`: a no-op, never the offline copy. Solve-together renders the
+ * server's `reveal` (the answer the stored scene holds) — the interface
+ * never had it.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
-import type { AnswerResponse } from "@aivo/lesson-shell";
+import type { AnswerResponse, AnswerReveal } from "@aivo/lesson-shell";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 
 /** The three rungs of the "I'm stuck" walk (design `stuck()`). */
 export type BandHelpRung = "hint" | "another" | "encourage";
+
+/** One support rung the SERVER served (`nextStuckSupport` kind + the stored step's text). */
+export interface StuckSupport {
+  kind: string;
+  text: string;
+}
 
 export interface BandHelpCard {
   rung: BandHelpRung;
@@ -46,13 +67,26 @@ export interface BandFeedback {
   canNext: boolean;
   /** unverified only: resend the same response. */
   retry?: () => void;
+  /** support only: the SERVER's revealed answer, formatted for the learner (null = nothing to reveal). */
+  revealed?: string | null;
 }
 
-/** What the server said about a landed response, from the interface's point of view. */
-export type BandLanding = "right" | "wrong" | "unverified";
+/**
+ * What happened to a landed response, from the interface's point of view:
+ * the server said right / wrong; it was sent and no verdict landed
+ * (`unverified`); or the host refused to send it (`dropped` — a no-op).
+ */
+export type BandLanding = "right" | "wrong" | "unverified" | "dropped";
 
-/** The verdict a submission resolves with (null = none landed). */
-export type BandSubmitResult = Pick<AnswerResponse, "result" | "reveal" | "feedback"> | null;
+/**
+ * The verdict a submission resolves with (null = sent, none landed;
+ * AnswerNotSent = refused). `revealHint` / `revealAnotherWay` are the
+ * server's wrong-answer scaffolds (the stored scene's nudge / another way).
+ */
+export type BandSubmitResult =
+  | (Pick<AnswerResponse, "result" | "reveal" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>)
+  | AnswerNotSent
+  | null;
 
 export interface SupportLadder {
   /** Help revealed so far, in arrival order. */
@@ -66,8 +100,13 @@ export interface SupportLadder {
   resolved: boolean;
   /** True while a response is on the wire awaiting the server's verdict: interfaces lock. */
   pending: boolean;
-  /** "I'm stuck": hint → another → encouragement. Emits stage_help_request. */
-  stuck: () => void;
+  /**
+   * "I'm stuck": asks the SERVER for the next rung (hint → another →
+   * encouragement) and shows what it returned. Emits stage_help_request.
+   */
+  stuck: () => Promise<void>;
+  /** The server's feedback line of the last landed verdict (the scene's win on a right answer), or null. */
+  serverFeedback: () => string | null;
   /**
    * A wrong move that is not a whole answer (a mis-tapped grid point).
    * Counts an attempt and auto-reveals the hint, but never completes the
@@ -76,7 +115,8 @@ export interface SupportLadder {
   miss: (message?: string) => void;
   /**
    * Submit a scene response for SERVER grading, then run the ladder from
-   * the verdict. Resolves "right" / "wrong" / "unverified" (no verdict).
+   * the verdict. Resolves "right" / "wrong" / "unverified" (sent, no
+   * verdict) / "dropped" (not sent: already pending or resolved).
    */
   landed: (response: SceneResponse, opts?: { wrongMessage?: string }) => Promise<BandLanding>;
 }
@@ -88,6 +128,13 @@ export interface UseSupportLadderInput {
     opts: { hintsUsed: number },
   ) => Promise<BandSubmitResult | void> | BandSubmitResult | void;
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /**
+   * The SERVER's next support rung for this step (`hint_requested`): records
+   * the hint level where credit is computed and returns the stored scene's
+   * nudge / another way. Absent or resolving null (offline) → encouragement
+   * only, never authored copy the interface does not have.
+   */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
   sound?: { cue: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void };
 }
 
@@ -95,7 +142,33 @@ const RUNG_ICON: Record<BandHelpRung, string> = { hint: "💡", another: "🔄",
 /** Rung index on the learner-event stream, matching StageScene's help(). */
 const RUNG_INDEX: Record<BandHelpRung, number> = { hint: 0, another: 1, encourage: 2 };
 
-export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: UseSupportLadderInput): SupportLadder {
+/**
+ * The server's solve-together reveal as one learner-readable string, in the
+ * scene's own terms: an evidence pick becomes the sentence it names, named
+ * values read "x = 5, y = 4, area = 12", a plan reads its steps. Null when
+ * the verdict carried nothing to reveal.
+ */
+export function formatSceneReveal(scene: ClientSceneSpec, reveal: AnswerReveal | null | undefined): string | null {
+  const response = reveal?.sceneResponse;
+  if (!response) return null;
+  if (response.value !== undefined) {
+    if (scene.bandActivity?.kind === "evidence" && typeof response.value === "number") {
+      const sentence = scene.bandActivity.sentences[response.value];
+      if (sentence !== undefined) return sentence;
+    }
+    return String(response.value);
+  }
+  if (response.values && Object.keys(response.values).length > 0) {
+    return Object.entries(response.values)
+      .map(([name, value]) => `${name} = ${String(value)}`)
+      .join(", ");
+  }
+  if (Array.isArray(response.plan) && response.plan.length > 0) return response.plan.join(" ");
+  if (Array.isArray(response.echoed) && response.echoed.length > 0) return response.echoed.join(" ");
+  return null;
+}
+
+export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound }: UseSupportLadderInput): SupportLadder {
   const t = useTranslations("learner.lesson.stage.band");
 
   const [cards, setCards] = React.useState<BandHelpCard[]>([]);
@@ -113,6 +186,10 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
   const resolvedRef = React.useRef(false);
   const cardsRef = React.useRef<BandHelpCard[]>([]);
   const shownRef = React.useRef<Record<BandHelpRung, boolean>>({ hint: false, another: false, encourage: false });
+  /** One "I'm stuck" request on the wire at a time. */
+  const stuckPendingRef = React.useRef(false);
+  /** The server's feedback line of the last landed verdict. */
+  const feedbackRef = React.useRef<string | null>(null);
 
   const emit = React.useCallback(
     (type: string, payload: Record<string, string | number | boolean> = {}) => {
@@ -122,86 +199,124 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
   );
 
   /**
-   * Reveal one rung. A rung the scene never authored is skipped (marked
-   * shown) so the walk keeps moving instead of dead-ending on a tap.
-   * Returns the rung actually revealed.
+   * Show one rung the SERVER served (or the local encouragement, which is
+   * not help and never charges). The same line is never carded twice.
    */
-  const reveal = React.useCallback(
-    (from: BandHelpRung): BandHelpRung => {
-      const shown = shownRef.current;
-      const order: BandHelpRung[] = ["hint", "another", "encourage"];
-      const text: Record<BandHelpRung, string | undefined> = {
-        hint: scene.nudge,
-        another: scene.another,
-        encourage: t("stuckEncourage"),
-      };
-      for (let i = order.indexOf(from); i < order.length; i++) {
-        const rung = order[i];
-        const line = text[rung];
-        shown[rung] = true;
-        if (!line) continue; // a rung the scene never authored: keep walking
-        if (rung === "encourage" && cardsRef.current.some((c) => c.rung === "encourage")) return "encourage";
-        const card: BandHelpCard = { rung, icon: RUNG_ICON[rung], text: line };
-        cardsRef.current = [...cardsRef.current, card];
-        setCards(cardsRef.current);
-        // Encouragement is not help — it never charges a hint.
-        if (rung !== "encourage") {
-          hintsRef.current += 1;
-          setHintsUsed(hintsRef.current);
-        }
-        return rung;
+  const addCard = React.useCallback(
+    (rung: BandHelpRung, text: string): void => {
+      shownRef.current[rung] = true;
+      if (cardsRef.current.some((c) => c.text === text)) return;
+      const card: BandHelpCard = { rung, icon: RUNG_ICON[rung], text };
+      cardsRef.current = [...cardsRef.current, card];
+      setCards(cardsRef.current);
+      if (rung !== "encourage") {
+        hintsRef.current += 1;
+        setHintsUsed(hintsRef.current);
       }
-      return "encourage";
     },
-    [scene.another, scene.nudge, t],
+    [],
   );
 
-  const stuck = React.useCallback(() => {
-    if (resolvedRef.current) return;
-    const shown = shownRef.current;
-    const next: BandHelpRung = !shown.hint ? "hint" : !shown.another ? "another" : "encourage";
-    const revealed = reveal(next);
+  /** Ask the server for its next rung; null when nothing was served. */
+  const requestServerRung = React.useCallback(async (): Promise<StuckSupport | null> => {
+    if (!onStuck) return null;
+    try {
+      return (await onStuck()) ?? null;
+    } catch {
+      return null;
+    }
+  }, [onStuck]);
+
+  /** Map a served rung onto the ladder's cards. */
+  const rungOf = (support: StuckSupport | null): BandHelpRung =>
+    support?.kind === "hint" ? "hint" : support?.kind === "another_way" ? "another" : "encourage";
+
+  const stuck = React.useCallback(async () => {
+    if (resolvedRef.current || stuckPendingRef.current) return;
+    stuckPendingRef.current = true;
     sound?.cue("tap");
-    emit("stage_help_request", { rung: RUNG_INDEX[revealed] });
-  }, [emit, reveal, sound]);
+    try {
+      // The SERVER decides the rung (its ladder walks hint → another way →
+      // encouragement over the STORED step) and records it before answering.
+      const support = await requestServerRung();
+      if (resolvedRef.current) return;
+      const rung = rungOf(support);
+      addCard(rung, rung === "encourage" ? t("stuckEncourage") : support!.text);
+      emit("stage_help_request", { rung: RUNG_INDEX[rung], served: support !== null });
+    } finally {
+      stuckPendingRef.current = false;
+    }
+  }, [addCard, emit, requestServerRung, sound, t]);
+
+  /**
+   * The nudge arrives on its own after the first miss — the learner never
+   * has to ask for the thing they already needed. `servedHint` is the
+   * verdict's `revealHint` (a wrong CHECK: the server already recorded hint
+   * level 1); a mis-tap that never reached the server asks it instead.
+   */
+  const autoHint = React.useCallback(
+    (servedHint?: string | null) => {
+      if (shownRef.current.hint) return;
+      if (servedHint) {
+        addCard("hint", servedHint);
+        emit("scaffold_applied", { reason: "wrong_answer_auto_hint", rung: 0 });
+        return;
+      }
+      shownRef.current.hint = true; // one request per activity
+      void requestServerRung().then((support) => {
+        if (resolvedRef.current || !support || support.kind !== "hint") return;
+        addCard("hint", support.text);
+        emit("scaffold_applied", { reason: "wrong_answer_auto_hint", rung: 0 });
+      });
+    },
+    [addCard, emit, requestServerRung],
+  );
 
   const miss = React.useCallback(
-    (message?: string) => {
+    (message?: string, servedHint?: string | null) => {
       if (resolvedRef.current) return;
       attemptsRef.current += 1;
       setAttempts(attemptsRef.current);
-      // The scene's nudge arrives on its own after the first miss — the
-      // learner never has to ask for the thing they already needed.
-      if (!shownRef.current.hint) {
-        reveal("hint");
-        emit("scaffold_applied", { reason: "wrong_answer_auto_hint", rung: 0 });
-      }
+      autoHint(servedHint);
       setFeedback({ tone: "miss", icon: "🌱", message: message ?? scene.oops ?? t("notYet"), canNext: false });
       sound?.cue("soft");
     },
-    [emit, reveal, scene.oops, sound, t],
+    [autoHint, scene.oops, sound, t],
   );
 
-  /** Solve-together: the alternate representation, then completion (the server's call). */
-  const solveTogether = React.useCallback(() => {
-    attemptsRef.current += 1;
-    setAttempts(attemptsRef.current);
-    if (!shownRef.current.hint) reveal("hint");
-    if (!shownRef.current.another) reveal("another");
-    resolvedRef.current = true;
-    setResolved(true);
-    setFeedback({
-      tone: "support",
-      icon: "🤝",
-      message: scene.another ? t("solveTogether", { another: scene.another }) : t("solveTogetherPlain"),
-      canNext: true,
-    });
-    sound?.cue("chime");
-  }, [reveal, scene.another, sound, t]);
+  /**
+   * Solve-together: the SERVER's alternate representation
+   * (`revealAnotherWay`), the SERVER's revealed answer (the interface
+   * renders a keyless scene, so this is the only way it ever learns either),
+   * then completion (the server's call).
+   */
+  const solveTogether = React.useCallback(
+    (verdict: { reveal?: AnswerReveal | null; revealHint?: string | null; revealAnotherWay?: string | null }) => {
+      attemptsRef.current += 1;
+      setAttempts(attemptsRef.current);
+      if (verdict.revealHint && !shownRef.current.hint) addCard("hint", verdict.revealHint);
+      const another = verdict.revealAnotherWay ?? null;
+      if (another && !shownRef.current.another) addCard("another", another);
+      resolvedRef.current = true;
+      setResolved(true);
+      setFeedback({
+        tone: "support",
+        icon: "🤝",
+        message: another ? t("solveTogether", { another }) : t("solveTogetherPlain"),
+        canNext: true,
+        revealed: formatSceneReveal(scene, verdict.reveal),
+      });
+      sound?.cue("chime");
+    },
+    [addCard, scene, sound, t],
+  );
 
   const landed = React.useCallback(
     async (response: SceneResponse, opts?: { wrongMessage?: string }): Promise<BandLanding> => {
-      if (resolvedRef.current || pendingRef.current) return "unverified";
+      // Already landed, or a response is still on the wire: this one is
+      // dropped — the first request is in flight (and online), so the
+      // offline copy would be a lie.
+      if (resolvedRef.current || pendingRef.current) return "dropped";
       pendingRef.current = true;
       setPending(true);
       // The raw response goes up — every check, not only a winning one —
@@ -216,9 +331,11 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
         pendingRef.current = false;
         setPending(false);
       }
+      if (isAnswerNotSent(verdict)) return "dropped";
       if (!verdict) {
-        // Awaiting verification: saved here, checked when the server can be
-        // reached. Not a miss, not a win, nothing credited.
+        // Sent, no verdict landed: awaiting verification. The response stays
+        // on the board; "Send it again" resends it. Not a miss, not a win,
+        // nothing credited.
         setFeedback({
           tone: "unverified",
           icon: "📡",
@@ -235,7 +352,9 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
       if (ok) {
         resolvedRef.current = true;
         setResolved(true);
-        const win = scene.win ?? t("winFallback");
+        // The scene's win line arrives as the verdict's feedback (never on the wire scene).
+        feedbackRef.current = verdict.feedback || null;
+        const win = verdict.feedback || t("winFallback");
         // Two misses in: this was a team effort and the copy says so.
         const together = attemptsRef.current >= 2;
         setFeedback({
@@ -248,12 +367,14 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, sound }: Use
         return "right";
       }
 
-      if (verdict.result === "support") solveTogether();
-      else miss(opts?.wrongMessage);
+      if (verdict.result === "support") solveTogether(verdict);
+      else miss(opts?.wrongMessage, verdict.revealHint);
       return "wrong";
     },
-    [emit, miss, onSubmit, scene, solveTogether, sound, t],
+    [emit, miss, onSubmit, solveTogether, sound, t],
   );
 
-  return { cards, feedback, attempts, hintsUsed, resolved, pending, stuck, miss, landed };
+  const serverFeedback = React.useCallback(() => feedbackRef.current, []);
+
+  return { cards, feedback, attempts, hintsUsed, resolved, pending, stuck, miss, landed, serverFeedback };
 }

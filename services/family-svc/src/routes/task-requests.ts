@@ -10,10 +10,20 @@
  *
  * Every operation binds verified relationships — a supplied recipient or
  * learner id is not authority:
- *   - the REQUESTER must hold a live relationship to the learner (parent of
- *     record, ACCEPTED teacher link, or ACCEPTED therapist link);
- *   - the RECIPIENT must hold the receiving relationship for the kind;
- *   - withdraw is the requester's, complete is the recipient's.
+ *   - the REQUESTER must hold a LIVE team relationship to the learner,
+ *     decided canonically under the explicit TASK_REQUEST_CONTRIBUTE policy
+ *     (parent-owner / co-parent, tombstone-surviving teacher relationship,
+ *     active district caseload, therapist grant with the progress key);
+ *   - the RECIPIENT must currently hold the receiving authority the kind
+ *     requires (OBSERVATION_REQUEST_RECEIVE / IEP_INPUT_REQUEST_RECEIVE —
+ *     the authority to make the requested contribution), decided the same
+ *     way at creation, on every read and at completion
+ *     (lib/task-request-eligibility.ts; audit A01 / C01 fix round 4, F3+F5:
+ *     previously "an ACCEPTED legacy link row exists", so an ended canonical
+ *     relationship kept reading and writing);
+ *   - withdraw is the requester's, complete is the recipient's;
+ *   - an authorization lookup failure fails CLOSED (403
+ *     `authorization_unavailable`), never an empty list or a write.
  *
  * Lifecycle: REQUESTED → COMPLETED | WITHDRAWN | EXPIRED (expiry is derived
  * from dueAt at read time and persisted lazily). Creation is idempotent on
@@ -22,20 +32,17 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, gte, inArray } from "drizzle-orm";
-import {
-  caregiverObservations,
-  iepGoals,
-  learnerCaregivers,
-  learnerTeachers,
-  learnerTherapists,
-  learners,
-  roleTaskRequests,
-} from "@aivo/db";
+import { caregiverObservations, iepGoals, learners, roleTaskRequests } from "@aivo/db";
 import { authenticateRequest } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
-  loadViewerLearnerRelationships,
-  recipientEligibleForKind,
+  authorizeLearnerRead,
+  sendLearnerReadDenied,
+  TASK_REQUEST_CONTRIBUTE,
+} from "../lib/learner-read-access.js";
+import {
+  decideTaskRequestRecipient,
+  decideTaskRequestRecipients,
 } from "../lib/task-request-eligibility.js";
 
 // Typed envelopes for the api-client drift gate (check:openapi-coverage);
@@ -79,60 +86,27 @@ function isUuid(s: unknown): s is string {
 export async function registerTaskRequestRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: any }).db;
 
-  /** Live requester-side relationship to the learner (any team role). */
-  async function requesterHasAuthority(userId: string, learner: any): Promise<boolean> {
-    if (String(learner.parentId ?? "") === userId) return true;
-    const [teacher] = await db
-      .select({ id: learnerTeachers.id })
-      .from(learnerTeachers)
-      .where(
-        and(
-          eq(learnerTeachers.learnerId, learner.id),
-          eq(learnerTeachers.teacherUserId, userId),
-          eq(learnerTeachers.status, "ACCEPTED"),
-        ),
-      )
-      .limit(1);
-    if (teacher) return true;
-    const [therapist] = await db
-      .select({ id: learnerTherapists.id })
-      .from(learnerTherapists)
-      .where(
-        and(
-          eq(learnerTherapists.learnerId, learner.id),
-          eq(learnerTherapists.therapistUserId, userId),
-          eq(learnerTherapists.status, "ACCEPTED"),
-        ),
-      )
-      .limit(1);
-    return Boolean(therapist);
+  /**
+   * Live requester-side authority to the learner (any team role), decided
+   * canonically under the EXPLICIT write policy. A lookup failure is a
+   * structured denial (`authorization_unavailable`), never an allow.
+   */
+  async function requesterDecision(claims: any, learnerId: string) {
+    return authorizeLearnerRead(db, claims, learnerId, TASK_REQUEST_CONTRIBUTE);
   }
 
-  /** The RECEIVING relationship each kind requires. */
-  async function recipientHasRole(
-    kind: TaskRequestKind,
-    userId: string,
-    learner: any,
-  ): Promise<boolean> {
-    if (kind === "observation_requested") {
-      // An observation is a caregiver/parent contribution.
-      if (String(learner.parentId ?? "") === userId) return true;
-      const [caregiver] = await db
-        .select({ id: learnerCaregivers.id })
-        .from(learnerCaregivers)
-        .where(
-          and(
-            eq(learnerCaregivers.learnerId, learner.id),
-            eq(learnerCaregivers.caregiverUserId, userId),
-            eq(learnerCaregivers.status, "ACCEPTED"),
-          ),
-        )
-        .limit(1);
-      return Boolean(caregiver);
-    }
-    // iep_input_requested: any live team member can be asked for input;
-    // therapists are the primary audience (their feed carries the kind).
-    return requesterHasAuthority(userId, learner);
+  /**
+   * The RECEIVING authority each kind requires, for the addressed recipient
+   * (only their user id is known at creation; the canonical decision keys on
+   * the (user, learner) relationship facts, not on a role claim).
+   */
+  async function recipientDecision(kind: TaskRequestKind, recipientUserId: string, learner: any) {
+    return decideTaskRequestRecipient(
+      db,
+      { sub: recipientUserId, tenantId: String(learner.tenantId), role: "" },
+      kind,
+      String(learner.id),
+    );
   }
 
   app.post(
@@ -172,19 +146,28 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: "dueAt must be an ISO timestamp" });
     }
 
+    // The requester's authority is decided FIRST, on the supplied id, so a
+    // principal without a live relationship gets the one uniform denial
+    // whether or not the learner exists (audit A01 / C01 fix round 5, F3:
+    // previously "404 Learner not found" preceded the 403 — an existence
+    // clue to a same-tenant stranger).
+    const requester = await requesterDecision(claims, body.learnerId);
+    if (!requester.allow) return sendLearnerReadDenied(reply, requester);
     const [learner] = await db
       .select()
       .from(learners)
       .where(eq(learners.id, body.learnerId))
       .limit(1);
-    // Out-of-tenant and unknown learners read identically: not found.
+    // Out-of-tenant and unknown learners read identically. Platform staff
+    // hold full authority, so a plain 404 discloses nothing to them; every
+    // other requester gets the same body a missing relationship produces.
     if (!learner || String(learner.tenantId) !== String(claims.tenantId)) {
-      return reply.code(404).send({ error: "Learner not found" });
+      if (requester.via === "platform_admin") return reply.code(404).send({ error: "Learner not found" });
+      return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
     }
-    if (!(await requesterHasAuthority(claims.sub, learner))) {
-      return reply.code(403).send({ error: "You are not on this learner's team" });
-    }
-    if (!(await recipientHasRole(kind, body.recipientUserId, learner))) {
+    const recipient = await recipientDecision(kind, body.recipientUserId, learner);
+    if (!recipient.allow) {
+      if (recipient.reason === "authorization_unavailable") return sendLearnerReadDenied(reply, recipient);
       return reply
         .code(400)
         .send({ error: "recipient does not hold the receiving role for this learner" });
@@ -315,13 +298,15 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
       }
 
       // B12: the recipient id on the row is routing, not authority — the
-      // CURRENT relationship to the learner is rechecked at completion.
-      const rel = await loadViewerLearnerRelationships(db, claims.sub, [String(row.learnerId)]);
-      if (!recipientEligibleForKind(row.kind as TaskRequestKind, String(row.learnerId), rel)) {
-        return reply
-          .code(403)
-          .send({ error: "You no longer hold the receiving role for this learner" });
-      }
+      // CURRENT receiving authority to the learner is re-decided canonically
+      // at completion (tombstones, expiry and permission rows included).
+      const receiving = await decideTaskRequestRecipient(
+        db,
+        claims,
+        row.kind as TaskRequestKind,
+        String(row.learnerId),
+      );
+      if (!receiving.allow) return sendLearnerReadDenied(reply, receiving);
 
       // B12: completion must reference the REAL domain contribution it
       // claims — a bare status flip cannot succeed.
@@ -425,7 +410,7 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
         tags: ["TaskRequests"],
         operationId: "listTaskRequests",
         summary: "The viewer's task requests — received by default, ?box=sent for asked",
-        response: { 200: LIST_ENVELOPE },
+        response: { 200: LIST_ENVELOPE, 403: ERROR },
       },
     },
     async (request, reply) => {
@@ -444,16 +429,19 @@ export async function registerTaskRequestRoutes(app: FastifyInstance) {
       .limit(200);
     if (box === "sent") return { requests: rows };
     // B12: a received request (its private note included) is readable only
-    // while the viewer CURRENTLY holds the receiving relationship to the
-    // learner — a revoked caregiver/therapist loses the cards immediately.
-    const rel = await loadViewerLearnerRelationships(
+    // while the viewer CURRENTLY holds the receiving authority to the
+    // learner — decided canonically, so a revoked / expired / zero-permission
+    // relationship loses the cards immediately and a canonical-grant-only or
+    // caseload relationship keeps them. A lookup failure closes the list.
+    const eligibility = await decideTaskRequestRecipients(
       db,
-      claims.sub,
-      rows.map((r: any) => String(r.learnerId)),
+      claims,
+      rows.map((r: any) => ({ kind: String(r.kind), learnerId: String(r.learnerId) })),
     );
+    if (!eligibility.ok) return sendLearnerReadDenied(reply, { allow: false, reason: eligibility.reason });
     return {
       requests: rows.filter((r: any) =>
-        recipientEligibleForKind(r.kind as TaskRequestKind, String(r.learnerId), rel),
+        eligibility.eligible(r.kind as TaskRequestKind, String(r.learnerId)),
       ),
     };
   });

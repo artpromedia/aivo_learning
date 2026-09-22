@@ -156,9 +156,17 @@ export type AppDownloadSurface = (typeof APP_DOWNLOAD_SURFACES)[number];
 export const TRUST_DOCUMENTS = ["dpa", "security", "subprocessors", "accessibility"] as const;
 export type TrustDocument = (typeof TRUST_DOCUMENTS)[number];
 
-/** Product-tour steps (ProductTour.TOUR_STEPS has 7 entries; the schema test pins the count). */
+/**
+ * Product-tour step numbers (ProductTour.TOUR_STEPS has 7 entries; the schema
+ * test pins the count and the contiguity). Spelled out as a literal tuple so
+ * the derived client type is `1 | … | 7`, not `number`.
+ */
+export const TOUR_STEP_NUMBERS = [1, 2, 3, 4, 5, 6, 7] as const;
+export type TourStepNumber = (typeof TOUR_STEP_NUMBERS)[number];
 export const TOUR_STEP_MAX = 7;
-/** Institutional intake has two steps. */
+/** Institutional intake has two steps — literal tuple for the same reason. */
+export const FORM_STEP_NUMBERS = [1, 2] as const;
+export type FormStepNumber = (typeof FORM_STEP_NUMBERS)[number];
 export const FORM_STEP_MAX = 2;
 /** A trial extension is a small number of days. */
 export const TRIAL_EXTENSION_DAYS_MAX = 90;
@@ -172,10 +180,18 @@ export interface EnumSpec<V extends readonly string[] = readonly string[]> {
   readonly kind: "enum";
   readonly values: V;
 }
-export interface IntSpec {
+/**
+ * Bounded integer. `V` is the derived client type: `number` for an open range
+ * built with `int(min, max)`, or the literal union of a small closed range
+ * built with `intOf([1, 2] as const)` — so callers keep compile-time precision
+ * (e.g. `step: 1 | 2`) while the server applies the same runtime bound.
+ */
+export interface IntSpec<V extends number = number> {
   readonly kind: "int";
   readonly min: number;
   readonly max: number;
+  /** Present for a small closed range: the exact values (runtime checks membership, not only min..max). */
+  readonly values?: readonly V[];
 }
 /** Attribution ids are enums too, but rejected with their own reason code. */
 export interface AttributionSpec<V extends readonly string[] = readonly string[]> {
@@ -187,12 +203,19 @@ export type FieldValue<S> = S extends EnumSpec<infer V>
   ? V[number]
   : S extends AttributionSpec<infer V>
     ? V[number]
-    : S extends IntSpec
-      ? number
+    : S extends IntSpec<infer V>
+      ? V
       : never;
 
 const en = <const V extends readonly string[]>(values: V): EnumSpec<V> => ({ kind: "enum", values });
-const int = (min: number, max: number): IntSpec => ({ kind: "int", min, max });
+const int = (min: number, max: number): IntSpec<number> => ({ kind: "int", min, max });
+/** A small closed integer range spelled out, so the derived client type is its literal union. */
+const intOf = <const V extends readonly [number, ...number[]]>(values: V): IntSpec<V[number]> => ({
+  kind: "int",
+  min: Math.min(...values),
+  max: Math.max(...values),
+  values,
+});
 const attribution = <const V extends readonly string[]>(values: V): AttributionSpec<V> => ({ kind: "attribution", values });
 
 type FieldMap = Readonly<Record<string, FieldSpec>>;
@@ -226,7 +249,7 @@ export const MARKETING_EVENTS = {
   campaign_source: evt({ campaign: attribution(RECOGNIZED_CAMPAIGN_IDS) }),
   partner_referral_source: evt({ partner: attribution(RECOGNIZED_PARTNER_IDS) }),
   product_tour_opened: evt(),
-  tour_step_viewed: evt({ step: int(1, TOUR_STEP_MAX) }),
+  tour_step_viewed: evt({ step: intOf(TOUR_STEP_NUMBERS) }),
   pricing_viewed: evt({ surface: en(["family", "institutional", "hub"]) }),
   plan_selected: evt({ plan: en(PLAN_SLUGS) }),
   institutional_pilot_viewed: evt(),
@@ -246,7 +269,7 @@ export const MARKETING_EVENTS = {
   referral_converted: evt(),
   // Institutional conversion
   institutional_form_started: evt(),
-  form_step_completed: evt({ step: int(1, FORM_STEP_MAX) }),
+  form_step_completed: evt({ step: intOf(FORM_STEP_NUMBERS) }),
   form_submitted: evt({ pilot: en(PILOT_TYPES) }),
   discovery_scheduled: evt(),
   pilot_type_selected: evt({ pilot: en(PILOT_TYPES) }),
@@ -357,6 +380,7 @@ function checkValue(spec: FieldSpec, value: unknown): RejectionReason | null {
   if (spec.kind === "int") {
     if (typeof value !== "number") return "invalid_type";
     if (!Number.isInteger(value) || value < spec.min || value > spec.max) return "invalid_integer";
+    if (spec.values && !(spec.values as readonly number[]).includes(value)) return "invalid_integer";
     return null;
   }
   if (typeof value !== "string") return "invalid_type";

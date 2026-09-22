@@ -8,7 +8,7 @@ import {
   brainStates,
 } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
-import { BRAIN_CORRECTION_SUBMIT, CLINICAL_PROFILE_READ } from "../lib/learner-read-access.js";
+import { BRAIN_CORRECTION_SUBMIT, CLINICAL_PROFILE_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getLearnersByLearnerIdBrainCorrectionsSchema,
@@ -164,9 +164,8 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as { learnerId: string };
       // C01: the correction ledger embeds the brain-profile anchor — a
       // clinical read, gated exactly like GET /brain.
-      if (!(await verifyLearnerAccess(db, claims, learnerId, CLINICAL_PROFILE_READ))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, CLINICAL_PROFILE_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const anchor = await resolveBrainProfileAnchor(db, learnerId);
 
@@ -225,9 +224,8 @@ export async function registerBrainCorrectionRoutes(app: FastifyInstance) {
       // C01: EXPLICIT write authority (BRAIN_CORRECTION_SUBMIT) — never the
       // read union. Proposing a correction requires the clinical read scope;
       // the profile the tutors teach from changes only on parent review.
-      if (!(await verifyLearnerAccess(db, claims, learnerId, BRAIN_CORRECTION_SUBMIT))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, BRAIN_CORRECTION_SUBMIT);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const body = (request.body ?? {}) as {
         fieldPath?: unknown;

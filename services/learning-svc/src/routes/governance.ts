@@ -17,6 +17,8 @@ import {
   tutorDecisionTraces,
   tutorSessionEvidence,
   tutorMemories,
+  tutorAgentDecisions,
+  tutorAgentEffects,
   adaptiveLessonPlans,
   adaptiveMasteryEvidence,
   adaptiveExplainabilityEvents,
@@ -49,7 +51,15 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
 
       // Wave E (S9-S12): agent child tables reference tutor_sessions by FK —
       // they must go first or the tutor_sessions delete violates constraints.
-      const [traces, evidence, memories] = await Promise.all([
+      // C05: the decision record and effect ledger (migration 0287) are
+      // learner-keyed too; the effects reference their decision, so they go
+      // first. (Their FKs also cascade — this makes the erasure explicit and
+      // counted.)
+      const agentEffects = await db
+        .delete(tutorAgentEffects)
+        .where(eq(tutorAgentEffects.learnerId, uid))
+        .returning({ id: tutorAgentEffects.id });
+      const [traces, evidence, memories, agentDecisions] = await Promise.all([
         db
           .delete(tutorDecisionTraces)
           .where(eq(tutorDecisionTraces.learnerId, uid))
@@ -62,6 +72,10 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           .delete(tutorMemories)
           .where(eq(tutorMemories.learnerId, uid))
           .returning({ id: tutorMemories.id }),
+        db
+          .delete(tutorAgentDecisions)
+          .where(eq(tutorAgentDecisions.learnerId, uid))
+          .returning({ id: tutorAgentDecisions.id }),
       ]);
 
       // GL-A2-5: explainer assignments key on the SESSION id, so collect the
@@ -181,6 +195,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           tutor_decision_traces: traces.length,
           tutor_session_evidence: evidence.length,
           tutor_memories: memories.length,
+          tutor_agent_decisions: agentDecisions.length,
+          tutor_agent_effects: agentEffects.length,
           adaptive_lesson_plans: adaptivePlans.length,
           adaptive_mastery_evidence: masteryEvidence.length,
           adaptive_explainability_events: explainability.length,
@@ -197,7 +213,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
       if (!db) return { counts: {}, bundle: {} };
       const uid = req.subjectId;
 
-      const [runs, sessions, paths, gradebook, tutorSess, evidence, memories] =
+      const [runs, sessions, paths, gradebook, tutorSess, evidence, memories, agentDecisions, agentEffects] =
         await Promise.all([
           db.select().from(lessonRuns).where(eq(lessonRuns.learnerId, uid)),
           db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, uid)),
@@ -206,6 +222,9 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           db.select().from(tutorSessions).where(eq(tutorSessions.learnerId, uid)),
           db.select().from(tutorSessionEvidence).where(eq(tutorSessionEvidence.learnerId, uid)),
           db.select().from(tutorMemories).where(eq(tutorMemories.learnerId, uid)),
+          // C05: the learner's decision records and effect ledger rows.
+          db.select().from(tutorAgentDecisions).where(eq(tutorAgentDecisions.learnerId, uid)),
+          db.select().from(tutorAgentEffects).where(eq(tutorAgentEffects.learnerId, uid)),
         ]);
 
       return {
@@ -217,6 +236,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           tutor_sessions: tutorSess.length,
           tutor_session_evidence: evidence.length,
           tutor_memories: memories.length,
+          tutor_agent_decisions: agentDecisions.length,
+          tutor_agent_effects: agentEffects.length,
         },
         bundle: {
           lesson_runs: runs,
@@ -226,6 +247,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           tutor_sessions: tutorSess,
           tutor_session_evidence: evidence,
           tutor_memories: memories,
+          tutor_agent_decisions: agentDecisions,
+          tutor_agent_effects: agentEffects,
         },
       };
     },

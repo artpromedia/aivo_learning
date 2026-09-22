@@ -64,9 +64,19 @@ type BoundedRead = { ok: true; text: string } | { ok: false; reason: TransportRe
 async function readBounded(req: Request, max: number): Promise<BoundedRead> {
   const body = req.body;
   if (!body) return { ok: false, reason: "empty_body" };
-  const reader = body.getReader();
+  // A body already consumed or locked by an upstream reader (server-side
+  // misuse, e.g. a wrapper that called req.text() first) cannot be read
+  // again; `getReader()` would throw. Same constant 4xx as any other
+  // unreadable stream — this function never throws.
+  if (req.bodyUsed || body.locked) return { ok: false, reason: "unreadable_body" };
   const chunks: Uint8Array[] = [];
   let total = 0;
+  let reader: ReadableStreamDefaultReader<Uint8Array>;
+  try {
+    reader = body.getReader();
+  } catch {
+    return { ok: false, reason: "unreadable_body" };
+  }
   try {
     for (;;) {
       const { done, value } = await reader.read();

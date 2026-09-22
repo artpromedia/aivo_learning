@@ -456,6 +456,13 @@
       "when": 1788500000064,
       "tag": "0064_c09_safety_delivery_lease",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1788500000065,
+      "tag": "0065_c10_legacy_offset_claims",
+      "breakpoints": true
     }
   ]
 }

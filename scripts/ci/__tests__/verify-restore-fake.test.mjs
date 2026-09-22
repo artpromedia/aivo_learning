@@ -25,6 +25,28 @@
 //     receipt verifies with scripts/ci/verify-restore-receipt.mjs
 //   - PITR: the backup set preceding the target is selected (--set, --type=time)
 //     and a future target is refused
+//   - the pgbackrest "latest" argv carries NO --target-action (pgBackRest
+//     rejects it without a recovery target — the CronJob default would never
+//     have restored); PITR carries --type=time --target --target-action
+//   - RPO is bounded: a recovery that stops before the newest archived WAL
+//     segment (WAL-archive gap), before the backup's stop LSN, or whose last
+//     replayed commit is older than RESTORE_MAX_RECOVERY_LAG_SECONDS FAILS
+//   - the receipt store is validated FIRST: a cluster directory / a symlink /
+//     a Postgres data location offered as RESTORE_RECEIPT_DIR is refused with
+//     NOTHING written anywhere
+//   - the recovery postmaster is started with drill-owned pg_hba/pg_ident and
+//     forced data_directory/config_file/socket/port options (never the
+//     restored cluster's); archive_cleanup_command / recovery_end_command
+//     are forced empty
+//   - a PITR drill is bounded too: RECOVERY_TARGET_TIME older than
+//     RESTORE_MAX_RECOVERY_LAG_SECONDS is refused in preflight and the lag
+//     bound applies to every drill
+//   - a POSIX/CIFS pgBackRest repository (env or config file) is a protected
+//     source path
+//   - a base backup carrying a symlink (pg_basebackup --waldir pg_wal link)
+//     is refused before a byte is copied; a restored symlink (pgbackrest)
+//     resolving outside the drill directory fails before boot, one mapped
+//     into it (tablespace-map-all) is allowed
 //
 // Run: node --test scripts/ci/__tests__/verify-restore-fake.test.mjs
 // =============================================================================
@@ -68,9 +90,11 @@ verb="\${@: -1}"
 for a in "$@"; do case "$a" in info) verb=info;; esac; done
 if [ "$verb" = "info" ]; then
   cat <<JSON
-[{"name":"aivo","backup":[
- {"label":"20260919-010000F","type":"full","timestamp":{"start":\${FAKE_TS1:-1789000000},"stop":\${FAKE_TS1_STOP:-1789000100}},"lsn":{"start":"0/2000028","stop":"0/2000100"}},
- {"label":"20260920-010000F_20260921-020000I","type":"incr","timestamp":{"start":\${FAKE_TS2:-1789090000},"stop":\${FAKE_TS2_STOP:-1789090100}},"lsn":{"start":"0/3000028","stop":"0/3000100"}}
+[{"name":"aivo","archive":[
+ {"database":{"id":1,"repo-key":1},"id":"16-1","max":"\${FAKE_ARCHIVE_MAX:-000000010000000000000003}","min":"000000010000000000000001"}
+],"backup":[
+ {"label":"20260919-010000F","type":"full","database":{"id":1,"repo-key":1},"timestamp":{"start":\${FAKE_TS1:-1789000000},"stop":\${FAKE_TS1_STOP:-1789000100}},"lsn":{"start":"0/2000028","stop":"0/2000100"}},
+ {"label":"20260920-010000F_20260921-020000I","type":"incr","database":{"id":1,"repo-key":1},"timestamp":{"start":\${FAKE_TS2:-1789090000},"stop":\${FAKE_TS2_STOP:-1789090100}},"lsn":{"start":"0/3000028","stop":"0/3000100"}}
 ]}]
 JSON
   exit 0
@@ -82,8 +106,20 @@ if [ "$verb" = "restore" ]; then
   [ -n "$pgdata" ] || exit 2
   mkdir -p "$pgdata/global" "$pgdata/base" "$pgdata/pg_wal"
   echo 16 > "$pgdata/PG_VERSION"
-  printf 'START WAL LOCATION: 0/3000028 (file 000000010000000000000003)\\nCHECKPOINT LOCATION: 0/3000060\\nBACKUP METHOD: streamed\\nSTART TIME: 2026-09-21 01:00:00 UTC\\nLABEL: pgbackrest 20260920-010000F_20260921-020000I\\n' > "$pgdata/backup_label"
+  printf 'START WAL LOCATION: 0/3000028 (file 000000010000000000000003)\\nCHECKPOINT LOCATION: 0/3000060\\nBACKUP METHOD: streamed\\nSTART TIME: 2026-09-21 01:00:00 UTC\\nLABEL: pgBackRest backup started at 2026-09-21 01:00:00\\n' > "$pgdata/backup_label"
   echo "# restored" > "$pgdata/postgresql.auto.conf"
+  if [ -n "\${FAKE_PGBACKREST_LINK:-}" ]; then
+    # a restored pg_tblspc link: "mapped" = where --tablespace-map-all points
+    # (inside the drill dir, as real pgBackRest does); anything else = that path
+    mkdir -p "$pgdata/pg_tblspc"
+    map=""
+    for a in "$@"; do case "$a" in --tablespace-map-all=*) map="\${a#--tablespace-map-all=}";; esac; done
+    if [ "$FAKE_PGBACKREST_LINK" = "mapped" ]; then
+      mkdir -p "$map/16385"; ln -s "$map/16385" "$pgdata/pg_tblspc/16385"
+    else
+      ln -s "$FAKE_PGBACKREST_LINK" "$pgdata/pg_tblspc/16385"
+    fi
+  fi
   exit 0
 fi
 exit 3
@@ -112,6 +148,7 @@ case "$verb" in
     disown "$pid" 2>/dev/null || true
     printf '%s\\n%s\\n' "$pid" "$pgdata" > "$pgdata/postmaster.pid"
     printf '%s\\n' "$pid" >> "$FAKE_LOG.pids"
+    [ -f "$pgdata/../pg_hba.conf" ] && cp "$pgdata/../pg_hba.conf" "$FAKE_LOG.hba"
     exit 0;;
   stop)
     if [ -f "$pgdata/postmaster.pid" ]; then
@@ -142,6 +179,8 @@ if [ -n "\${FAKE_PSQL_FAIL_ON:-}" ] && [[ "$sql" == *"$FAKE_PSQL_FAIL_ON"* ]]; t
 fi
 case "$sql" in
   *pg_is_in_recovery*) echo f;;
+  *pg_walfile_name*) echo "\${FAKE_PSQL_WAL_SEGMENT:-000000020000000000000003}";;
+  *"::pg_lsn >= "*) echo "\${FAKE_PSQL_LSN_STOP_REACHED:-t}";;
   *pg_last_wal_replay_lsn*) echo "0/3000160";;
   *"pg_last_xact_replay_timestamp() AT TIME ZONE"*) echo "\${FAKE_PSQL_REPLAY_TS:-2026-09-21T03:59:58.000000Z}";;
   *timeline_id*) echo 2;;
@@ -391,7 +430,37 @@ test("a scratch root overlapping a source/input path (declared, backup dir, rece
     assert.match(r.stderr, /overlaps a protected source\/input path/);
     assert.ok(existsSync(join(bb, "PG_VERSION")));
     assert.ok(!/^(pg_ctl|rm) /m.test(r.log));
+    // a POSIX pgBackRest repository IS the backup input: inside it (env)
+    const repo = join(base, "repo");
+    mkdirSync(join(repo, "backup", "aivo"), { recursive: true });
+    r = run(base, { PGBACKREST_REPO1_TYPE: "posix", PGBACKREST_REPO1_PATH: repo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${repo}'`));
+    assert.ok(!existsSync(join(repo, "scratch")), "nothing created inside the repository");
+    // … the default repo type is posix (PGBACKREST_REPO1_TYPE unset) …
+    r = run(base, { PGBACKREST_REPO1_PATH: repo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /overlaps a protected source\/input path/);
+    // … containing it …
+    r = run(base, { PGBACKREST_REPO1_TYPE: "cifs", PGBACKREST_REPO1_PATH: join(base, "scratch3", "repo"), RESTORE_SCRATCH_ROOT: join(base, "scratch3") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /overlaps a protected source\/input path/);
+    assert.ok(!existsSync(join(base, "scratch3")));
+    // … and from the pgBackRest config file (repo1-path / pg1-path), located by PGBACKREST_CONFIG
+    const conf = join(base, "pgbackrest.conf");
+    writeFileSync(conf, `[global]\nrepo1-path=${repo}\n\n[aivo]\npg1-path=${join(base, "pg1")}\n`);
+    r = run(base, { PGBACKREST_CONFIG: conf, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${repo}'`));
+    r = run(base, { PGBACKREST_CONFIG: conf, RESTORE_SCRATCH_ROOT: join(base, "pg1", "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${join(base, "pg1")}'`));
+    // an object-store repository has no local path to protect: the same root is accepted past that check
+    r = run(base, { PGBACKREST_REPO1_TYPE: "s3", PGBACKREST_REPO1_PATH: repo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(!/^(pg_ctl|rm) /m.test(r.log.split("\n").filter((l) => !l.includes(join(repo, "scratch"))).join("\n")), "no pg_ctl/rm outside the accepted drill");
   } finally {
+    killLeftoverPids(base);
     rmSync(base, { recursive: true, force: true });
   }
 });
@@ -640,6 +709,16 @@ test("a passing drill writes a hashed + HMAC-signed receipt outside scratch, pub
     assert.equal(rec.recovered.lsn, "0/3000160");
     assert.equal(rec.recovered.inRecovery, false);
     assert.equal(rec.recovered.timelineId, "2");
+    // F3: the backup_label identity is the real pgBackRest shape, and the set
+    // label still comes from `pgbackrest info` (never from backup_label)
+    assert.equal(rec.backup.backupLabelFile.label, "pgBackRest backup started at 2026-09-21 01:00:00");
+    // RPO evidence: archive extent + recovered segment + bounds reached
+    assert.equal(rec.backup.walArchiveMax, "000000010000000000000003");
+    assert.equal(rec.backup.walArchiveMin, "000000010000000000000001");
+    assert.equal(rec.recovered.lastReplayedWalSegment, "000000020000000000000003");
+    assert.equal(rec.recovered.archiveEndReached, true);
+    assert.equal(rec.recovered.backupStopLsnReached, true);
+    assert.equal(rec.measured.maxRecoveryLagSeconds, null);
     assert.equal(rec.measured.recoveryLagSeconds, 42);
     assert.ok(rec.measured.rtoSeconds > 0 && rec.measured.restoreSeconds >= 0 && rec.measured.bootSeconds >= 0 && rec.measured.verifySeconds >= 0);
     assert.equal(rec.checks.migrationJournal, true);
@@ -664,8 +743,28 @@ test("a passing drill writes a hashed + HMAC-signed receipt outside scratch, pub
     assert.equal(body.data["receipt.hmac"], hmac);
     const curlLine = r.log.split("\ncurl ")[1] ?? "";
     assert.ok(curlLine.includes("-X PATCH") && curlLine.includes("--cacert") && curlLine.includes("application/apply-patch+yaml"), "curl PATCH with CA + SSA content type");
-    // the drill never used a mutable/unsafe restore: --set + promote, no --delta
-    assert.match(r.log, /pgbackrest --stanza=aivo --pg1-path=\S+\/pgdata --set=20260920-010000F_20260921-020000I --target-action=promote --type=default restore/);
+    // the drill never used a mutable/unsafe restore: --set, tablespaces mapped
+    // into the drill dir, delta / link-all / every link-map / every
+    // per-tablespace tablespace-map / every recovery-option EXPLICITLY
+    // disabled on the command line (a host pgbackrest.conf or PGBACKREST_*
+    // env carrying delta=y, link-all=y, link-map=pg_wal=…,
+    // tablespace-map=<oid>=… — which beats tablespace-map-all for that
+    // tablespace — or recovery-option=restore_command=… must never reach
+    // the restore) — and NO --target-action without a target (pgBackRest
+    // ERROR [031] otherwise: the CronJob default could never pass)
+    const restoreLine = r.log.split("\n").find((l) => /^pgbackrest .* restore$/.test(l));
+    assert.match(restoreLine, /^pgbackrest --stanza=aivo --pg1-path=\S+\/drill-[^ ]+\/pgdata --set=20260920-010000F_20260921-020000I --tablespace-map-all=\S+\/drill-[^ ]+\/tblspc --no-delta --no-link-all --reset-link-map --reset-tablespace-map --reset-recovery-option --type=default restore$/);
+    assert.ok(!restoreLine.includes("--target-action"), restoreLine);
+    // the recovery postmaster is started with drill-owned auth + forced paths
+    const startLine = r.log.split("\n").find((l) => /^pg_ctl .* start$/.test(l));
+    const drillDir = startLine.match(/-D (\S+)\/pgdata/)[1];
+    for (const opt of [`config_file=${drillDir}/pgdata/postgresql.conf`, `data_directory=${drillDir}/pgdata`, `hba_file=${drillDir}/pg_hba.conf`, `ident_file=${drillDir}/pg_ident.conf`, "external_pid_file=", "listen_addresses=", "archive_mode=off", "primary_conninfo=", "archive_cleanup_command=", "recovery_end_command=", `unix_socket_directories=${drillDir}/sock`, "logging_collector=off", "ssl=off"]) {
+      assert.ok(startLine.includes(`-c '${opt}'`), `${opt} forced on the postmaster command line:\n${startLine}`);
+    }
+    const hba = readFileSync(`${join(base, "fake.log")}.hba`, "utf8");
+    assert.match(hba, /^local all postgres trust$/m);
+    assert.match(hba, /^local all all reject$/m);
+    assert.match(hba, /^host all all 0\.0\.0\.0\/0 reject$/m);
     // the independent verifier accepts it (signature required) …
     const ok = spawnSync(
       "node",
@@ -710,7 +809,8 @@ test("PITR: the newest backup set that precedes the target is selected and the r
       RESTORE_SENTINEL_ABSENT: "tenants:id:absent-after-target",
     });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.log, /pgbackrest --stanza=aivo --pg1-path=\S+ --set=20260919-010000F --target-action=promote --type=time --target=2026-09-20 12:00:00\+00 restore/);
+    assert.match(r.log, /pgbackrest --stanza=aivo --pg1-path=\S+ --set=20260919-010000F --tablespace-map-all=\S+\/tblspc --no-delta --no-link-all --reset-link-map --reset-tablespace-map --reset-recovery-option --type=time --target=2026-09-20 12:00:00\+00 --target-action=promote restore/);
+    assert.equal(latestReceipt(base).json.recovered.archiveEndReached, null, "the archive-end bound applies to latest drills only");
     const rec = latestReceipt(base).json;
     assert.equal(rec.requestedTarget.type, "time");
     assert.equal(rec.requestedTarget.time, target);
@@ -762,6 +862,212 @@ test("a recovery instance that fails to start (e.g. unreachable PITR target) fai
     assert.deepEqual(readdirSync(join(base, "scratch")), []);
   } finally {
     killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// ── RPO bound ────────────────────────────────────────────────────────────────
+
+test("a WAL-archive gap (recovery stopped before the newest archived segment) fails a latest drill", () => {
+  const base = fresh();
+  try {
+    // archive holds …0003, recovery stopped in …0002 (restore_command failed
+    // mid-chain; Postgres promoted silently)
+    const r = run(base, { FAKE_PSQL_WAL_SEGMENT: "000000020000000000000002" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /WAL-archive gap: recovery stopped in segment 000000020000000000000002 but the archive holds segments up to 000000010000000000000003/);
+    const rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "failed");
+    assert.equal(rec.recovered.archiveEndReached, false);
+    assert.equal(rec.recovered.lastReplayedWalSegment, "000000020000000000000002");
+    assert.deepEqual(readdirSync(join(base, "scratch")), [], "drill dir removed");
+    // a higher archive max than the recovered segment is the same gap
+    const r2 = run(base, { FAKE_ARCHIVE_MAX: "000000010000000000000009" });
+    assert.equal(r2.status, 1);
+    assert.match(r2.stderr, /WAL-archive gap/);
+    // recovered beyond the archive max known at start (segments archived
+    // during the drill) is fine
+    const r3 = run(base, { FAKE_ARCHIVE_MAX: "000000010000000000000002" });
+    assert.equal(r3.status, 0, r3.stderr);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a recovered LSN before the backup's stop LSN (consistency point not reached) fails the drill", () => {
+  const base = fresh();
+  try {
+    const r = run(base, { FAKE_PSQL_LSN_STOP_REACHED: "f" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /recovered LSN 0\/3000160 is before the backup's stop LSN 0\/3000100 — the restored cluster never reached the backup's consistency point/);
+    assert.equal(latestReceipt(base).json.recovered.backupStopLsnReached, false);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a recovery lag above RESTORE_MAX_RECOVERY_LAG_SECONDS fails a latest drill (RPO time bound); a PITR drill is bounded too (target inside the window, lag bound applies)", () => {
+  const base = fresh();
+  try {
+    // measured lag is 42s (fake); bound 10s → fail
+    let r = run(base, { RESTORE_MAX_RECOVERY_LAG_SECONDS: "10" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /recovery lag 42s exceeds RESTORE_MAX_RECOVERY_LAG_SECONDS=10: .* RPO bound violated/);
+    const rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "failed");
+    assert.equal(rec.measured.recoveryLagSeconds, 42);
+    assert.equal(rec.measured.maxRecoveryLagSeconds, 10);
+    // bound 60s → pass, bound recorded in the receipt
+    r = run(base, { RESTORE_MAX_RECOVERY_LAG_SECONDS: "60" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(latestReceipt(base).json.measured.maxRecoveryLagSeconds, 60);
+    // a malformed bound is refused, never silently ignored
+    r = run(base, { RESTORE_MAX_RECOVERY_LAG_SECONDS: "26h" });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /RESTORE_MAX_RECOVERY_LAG_SECONDS '26h' is not a whole number of seconds/);
+    // PITR is NOT exempt. A target inside the window with an in-bound lag passes …
+    const pgTs = (ms) => `${new Date(ms).toISOString().slice(0, 10)} ${new Date(ms).toISOString().slice(11, 19)}+00`;
+    r = run(base, { RESTORE_MAX_RECOVERY_LAG_SECONDS: "3600", RECOVERY_TARGET_TIME: pgTs(Date.now() - 600_000) });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(latestReceipt(base).json.recovered.targetReached, true);
+    assert.equal(latestReceipt(base).json.requestedTarget.type, "time");
+    // … a target OLDER than the bound is refused in preflight (no restore, no pg_ctl, nothing created) …
+    writeFileSync(join(base, "fake.log"), "");
+    r = run(base, { RESTORE_MAX_RECOVERY_LAG_SECONDS: "3600", RECOVERY_TARGET_TIME: pgTs(Date.now() - 2 * 86_400_000) });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /RECOVERY_TARGET_TIME '.*' is \d+s old, older than RESTORE_MAX_RECOVERY_LAG_SECONDS=3600: .* RPO bound violated/);
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+    assert.ok(!/^(pgbackrest .* restore|pg_ctl|rm) /m.test(r.log), `refused before any restore:\n${r.log}`);
+    assert.deepEqual(existsSync(join(base, "scratch")) ? readdirSync(join(base, "scratch")) : [], []);
+    // … and a target inside the window does not lift the lag bound (measured lag 42s > 10s)
+    r = run(base, { RESTORE_MAX_RECOVERY_LAG_SECONDS: "10", RECOVERY_TARGET_TIME: pgTs(Date.now() - 5_000) });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /recovery lag 42s exceeds RESTORE_MAX_RECOVERY_LAG_SECONDS=10: .* RPO bound violated/);
+    assert.equal(latestReceipt(base).json.requestedTarget.type, "time");
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// ── restored symlinks never point outside the drill directory ───────────────
+
+function baseBackupFixture(dir) {
+  mkdirSync(join(dir, "global"), { recursive: true });
+  mkdirSync(join(dir, "base"), { recursive: true });
+  mkdirSync(join(dir, "pg_tblspc"), { recursive: true });
+  writeFileSync(join(dir, "PG_VERSION"), "16\n");
+  writeFileSync(join(dir, "postgresql.conf"), "max_connections = 100\n");
+  writeFileSync(join(dir, "backup_label"), "START WAL LOCATION: 0/2000028 (file 000000010000000000000002)\nCHECKPOINT LOCATION: 0/2000060\nSTART TIME: 2026-09-21 01:00:00 UTC\nLABEL: pg_basebackup base backup\n");
+  writeFileSync(join(dir, "backup_manifest"), JSON.stringify({ "WAL-Ranges": [{ Timeline: 1, "Start-LSN": "0/2000028", "End-LSN": "0/3000100" }] }));
+}
+
+test("basebackup-archive: a base backup carrying a symlink (pg_basebackup --waldir pg_wal link, or any nested link) is refused before a byte is copied; the link target is never written", () => {
+  const base = fresh();
+  try {
+    const archive = join(base, "wal-archive");
+    mkdirSync(archive);
+    writeFileSync(join(archive, "000000010000000000000003"), "wal bytes\n");
+    // 1) pg_wal -> the backup's own WAL directory (an input)
+    const waldir = join(base, "backup-waldir");
+    mkdirSync(waldir, { mode: 0o700 });
+    writeFileSync(join(waldir, "keep"), "must stay untouched\n");
+    const backup = join(base, "backup");
+    baseBackupFixture(backup);
+    symlinkSync(waldir, join(backup, "pg_wal"));
+    const before = snapshot(waldir);
+    let r = run(base, { RESTORE_SOURCE: "basebackup-archive", RESTORE_BASEBACKUP_DIR: backup, RESTORE_WAL_ARCHIVE_DIR: archive });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`the base backup carries a symlink \\(${join(backup, "pg_wal")}\\) — a restored link would make the recovery instance write outside the drill directory`));
+    assert.equal(snapshot(waldir), before, "the symlink target was written");
+    assert.ok(!existsSync(join(waldir, "archive_status")));
+    assert.ok(!/^pg_ctl /m.test(r.log), "nothing was booted");
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+    // only the invocation-owned drill dir was removed (the link itself was never copied)
+    assert.deepEqual(readdirSync(join(base, "scratch")), []);
+    // 2) a nested link deeper in the tree (pg_stat -> a live directory)
+    const backup2 = join(base, "backup2");
+    baseBackupFixture(backup2);
+    mkdirSync(join(backup2, "pg_wal"));
+    const live = join(base, "live-dir");
+    mkdirSync(live);
+    symlinkSync(live, join(backup2, "base", "pg_stat_link"));
+    r = run(base, { RESTORE_SOURCE: "basebackup-archive", RESTORE_BASEBACKUP_DIR: backup2, RESTORE_WAL_ARCHIVE_DIR: archive });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /the base backup carries a symlink \(.*pg_stat_link\)/);
+    assert.deepEqual(readdirSync(live), []);
+    // 3) the same backup without any link restores (control: the refusal is the link, not the layout)
+    rmSync(join(backup2, "base", "pg_stat_link"));
+    r = run(base, { RESTORE_SOURCE: "basebackup-archive", RESTORE_BASEBACKUP_DIR: backup2, RESTORE_WAL_ARCHIVE_DIR: archive });
+    assert.equal(r.status, 0, r.stderr);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("pgbackrest: a restored symlink resolving outside the drill directory fails the drill before boot; a tablespace link mapped INTO the drill directory is allowed", () => {
+  const base = fresh();
+  try {
+    const outside = join(base, "live-tablespace");
+    mkdirSync(outside);
+    let r = run(base, { FAKE_PGBACKREST_LINK: outside });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`restored PGDATA carries a symlink \\(\\S+/pg_tblspc/16385 -> ${outside}\\) that resolves outside the drill directory`));
+    assert.ok(!/^pg_ctl /m.test(r.log), "the instance was never booted on a PGDATA that points outside the drill dir");
+    assert.deepEqual(readdirSync(outside), [], "the link target was never written");
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+    assert.deepEqual(readdirSync(join(base, "scratch")), [], "only the invocation-owned drill dir was removed");
+    // mapped into the drill dir (what --tablespace-map-all makes real pgBackRest do): allowed
+    r = run(base, { FAKE_PGBACKREST_LINK: "mapped" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /RESTORE VERIFICATION PASSED/);
+    assert.deepEqual(readdirSync(join(base, "scratch")), []);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+// ── receipt store validation (before anything is written) ────────────────────
+
+test("an unsafe RESTORE_RECEIPT_DIR (cluster dir, inside a cluster, symlink, Postgres data location) is refused with NOTHING written", () => {
+  const base = fresh();
+  try {
+    const cluster = join(base, "live-cluster");
+    fixtureCluster(cluster);
+    const before = snapshot(cluster);
+    const target = join(base, "real-receipts");
+    mkdirSync(target);
+    const link = join(base, "linked-receipts");
+    symlinkSync(target, link);
+    for (const [dir, re] of [
+      [cluster, /RESTORE_RECEIPT_DIR .* is \(or is inside\) a Postgres cluster directory/],
+      [join(cluster, "receipts"), /RESTORE_RECEIPT_DIR .* is \(or is inside\) a Postgres cluster directory/],
+      [link, /RESTORE_RECEIPT_DIR .* has a symlink in its path/],
+      ["/var/lib/postgresql/16/main/receipts", /is inside the Postgres data location '\/var\/lib\/postgresql'/],
+      ["/var/lib", /is \/ or a system directory/],
+      ["relative/receipts", /must be an absolute, normalised path/],
+    ]) {
+      const r = run(base, { RESTORE_RECEIPT_DIR: dir });
+      assert.equal(r.status, 1, dir);
+      assert.match(r.stderr, /REFUSED \(nothing written\)/, dir);
+      assert.match(r.stderr, re, dir);
+      assert.ok(!/^(pg_ctl|rm) /m.test(r.log), dir);
+      assert.ok(!existsSync(join(base, "scratch")), `${dir}: no scratch root created`);
+    }
+    assert.equal(snapshot(cluster), before, "the cluster offered as receipt dir is byte-for-byte and mtime unchanged");
+    assert.ok(!existsSync(join(cluster, "receipts")), "nothing created inside the cluster");
+    assert.deepEqual(readdirSync(target), [], "the symlink target received no receipt");
+    assert.ok(!existsSync(join(base, "receipts")), "not even the default receipt dir was touched");
+    // and the PGDATA / pgBackRest pg-path of THIS host are protected too
+    const r = run(base, { RESTORE_RECEIPT_DIR: join(base, "pgdata-host", "receipts"), PGDATA: join(base, "pgdata-host") });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /is inside the Postgres data location/);
+    assert.ok(!existsSync(join(base, "pgdata-host")));
+  } finally {
     rmSync(base, { recursive: true, force: true });
   }
 });

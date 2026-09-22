@@ -95,7 +95,8 @@ test("recognition: a stranger's token is denied before any row is read", async (
     const token = await tokenFor({ sub: "someone-else", role: "PARENT", tenantId: "tenant-demo" });
     const res = await app.inject({ method: "GET", url, headers: { authorization: `Bearer ${token}` } });
     assert.equal(res.statusCode, 403);
-    assert.deepEqual(res.json(), { error: "Access denied" });
+    // A non-uuid learner id can hold no relationship: the uniform body names that.
+    assert.deepEqual(res.json(), { error: "Access denied", code: "no_relationship" });
   } finally {
     await app.close();
   }

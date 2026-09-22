@@ -8,14 +8,17 @@
  * where numerator/denominator lives, hop arcs count the hops from zero,
  * and a check confirms the pick.
  *
- * Correctness is the scene's deterministic answer rule, run by the shared
- * support ladder (`useSupportLadder` → `evaluateSceneAnswer`). Never
- * heuristic, never a model.
+ * Correctness is the SERVER's (C03): the shared support ladder
+ * (`useSupportLadder.landed`) submits the raw response and renders the
+ * verdict that comes back — this interface renders a `ClientSceneSpec`
+ * with no target, no tolerance and no win/nudge copy, and never judges.
+ * Never heuristic, never a model.
  *
  * Wrong = soft treatment only: a motion-safe wiggle on the tapped tick,
  * the scene's `oops` copy in the one aria-live status line, work stays on
- * the board, retry allowed. Miss #1 auto-reveals the scene's nudge and
- * miss #2 opens solve-together — both live on the host's support rail.
+ * the board, retry allowed. Miss #1 auto-reveals the SERVER's nudge
+ * (`revealHint`) and miss #2 opens solve-together with the SERVER's
+ * another-way and revealed answer — both live on the host's support rail.
  * No red, no timers, no buzzers.
  */
 import * as React from "react";
@@ -82,8 +85,9 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
     const wrongMessage = scene.oops ?? t("missTick", { index: selected, total: denominator });
     setStatus(t("checking"));
     void ladder.landed({ value: selected }, { wrongMessage }).then((landing) => {
+      if (landing === "dropped") return; // not sent (already pending): nothing to show
       if (landing === "right") {
-        setStatus(scene.win ?? scene.prompt);
+        setStatus(ladder.serverFeedback() ?? scene.prompt);
         return;
       }
       if (landing === "unverified") {
@@ -105,7 +109,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
 
   const askNudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   return (
@@ -276,17 +280,16 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
             >
               {t("hopsCounted", { count: hops })}
             </span>
-            {scene.nudge && (
-              <button
-                type="button"
-                disabled={locked}
-                onClick={askNudge}
-                className={cn("h-12 rounded-pill bg-white px-5 font-heading font-semibold", quiet ? "text-[15px]" : "text-[17px]", FOCUS_RING)}
-                style={{ ...ringStyle(tutor.color), color: tutor.color, opacity: locked ? 0.55 : 1 }}
-              >
-                {t("hint")}
-              </button>
-            )}
+            {/* "Hint" always offers the SERVER ladder (the wire scene carries no nudge to gate on). */}
+            <button
+              type="button"
+              disabled={locked}
+              onClick={askNudge}
+              className={cn("h-12 rounded-pill bg-white px-5 font-heading font-semibold", quiet ? "text-[15px]" : "text-[17px]", FOCUS_RING)}
+              style={{ ...ringStyle(tutor.color), color: tutor.color, opacity: locked ? 0.55 : 1 }}
+            >
+              {t("hint")}
+            </button>
             <button
               type="button"
               disabled={selected < 0 || locked}

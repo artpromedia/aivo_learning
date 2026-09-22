@@ -233,6 +233,112 @@ test("a member whose relationship rows are GONE is refused as access_absent — 
   assert.equal(created.statusCode, 403);
   assert.equal(created.json().error, "not_authorized_for_learner");
   assert.equal(created.json().reason, "access_absent");
+  // Fix round 1 (F2): an absence is a fail-closed decision, not a PROVEN end.
+  // Nothing is written to the seat (the service cannot tell a hard delete
+  // from rows it may not see, and no ledger timestamp exists to freeze) and
+  // the wire says so (`endedAt` null); the verdict is re-evaluated on every
+  // request, so restoring the relationship restores the member.
+  assert.equal(refused.json().access.endedAt, null, "nothing recorded");
+  const seat = await h.seatOf(threadId, h.ids.teacher);
+  assert.equal(seat.accessEndedAt, null, "an absence is never frozen");
+  assert.equal(seat.accessEndedReason, null);
+  await h.db.insert(h.db0.learnerTeachers).values({
+    tenantId: h.tenantId, learnerId: h.learnerId, teacherEmail: "t@t.test", teacherUserId: h.ids.teacher, invitedBy: h.ids.parent,
+    status: "ACCEPTED", acceptedAt: new Date(),
+  } as any);
+  const restored = await h.send(threadId, h.tokens.teacher, "the row is back");
+  assert.equal(restored.statusCode, 201, restored.body);
+  assert.equal((await h.read(threadId, h.tokens.teacher)).json().access.state, "current");
+  // …whereas a tombstone appearing later freezes the seat with ITS cutoff.
+  const revokedAt = new Date();
+  await h.setTeacher({ status: "REVOKED", revokedAt });
+  const tombstoned = await h.send(threadId, h.tokens.teacher, "x");
+  assert.equal(tombstoned.statusCode, 403);
+  assert.equal(tombstoned.json().error, "access_revoked");
+  assert.equal((await h.seatOf(threadId, h.ids.teacher)).visibilityCutoffAt.getTime(), revokedAt.getTime());
+  await h.done();
+});
+
+test("a PENDING re-invite beside a live legacy link is transient: refused as access_pending, bounded at the invitation, never frozen — accepted, the member posts again", { skip: SKIP }, async () => {
+  const h = await seed();
+  const threadId = await h.openThread([h.ids.teacher]);
+  assert.equal((await h.send(threadId, h.tokens.teacher, "before the re-invite")).statusCode, 201);
+  await sleep(20);
+  // The parent invites the already-linked teacher again through the ledger
+  // (family-svc access-grants invite path). Canonical precedence: the
+  // PENDING row covers the teacher kind, so the legacy link is not consulted
+  // — but an unanswered invitation is not an end.
+  const [grant] = await h.db
+    .insert(h.db0.learnerAccessGrants)
+    .values({
+      tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.ids.parent, userId: h.ids.teacher,
+      relationship: "parent_invited_teacher", invitationSource: "parent_invited", status: "PENDING",
+    } as any)
+    .returning();
+  await sleep(20);
+  assert.equal((await h.send(threadId, h.tokens.parent, "while the invite is open")).statusCode, 201);
+
+  const refused = await h.send(threadId, h.tokens.teacher, "may I?");
+  assert.equal(refused.statusCode, 403);
+  assert.equal(refused.json().error, "access_pending");
+  assert.deepEqual(ended(refused.json().access.state, refused.json().access.reason), ended("pending", "access_pending"));
+  assert.equal(new Date(refused.json().access.visibleThrough).getTime(), grant.createdAt.getTime(), "bounded at the invitation");
+  const detail = await h.read(threadId, h.tokens.teacher);
+  assert.equal(detail.statusCode, 200);
+  assert.deepEqual(
+    detail.json().messages.map((m: any) => m.body),
+    ["Hello from home", "before the re-invite"],
+    "nothing created after the invitation is shown while it is open",
+  );
+  const row = (await h.list(h.tokens.teacher)).json().threads.find((t: any) => t.id === threadId);
+  assert.equal(row.lastMessage.body, "before the re-invite");
+  assert.equal(row.access.state, "pending");
+  const seat = await h.seatOf(threadId, h.ids.teacher);
+  assert.equal(seat.accessEndedAt, null, "an open invitation is never recorded as an end");
+  // The teacher cannot open a new thread about the learner while it is open.
+  const created = await h.create(h.tokens.teacher, { subject: "x", participantUserIds: [h.ids.parent], learnerId: h.learnerId });
+  assert.equal(created.statusCode, 403);
+  assert.equal(created.json().reason, "access_pending");
+
+  // Accepted: current again, everything visible, the seat untouched.
+  const { eq } = await import("drizzle-orm");
+  await h.db.update(h.db0.learnerAccessGrants).set({ status: "ACCEPTED", acceptedAt: new Date() } as any).where(eq(h.db0.learnerAccessGrants.id, grant.id));
+  const ok = await h.send(threadId, h.tokens.teacher, "accepted");
+  assert.equal(ok.statusCode, 201, ok.body);
+  const after = await h.read(threadId, h.tokens.teacher);
+  assert.equal(after.json().access.state, "current");
+  assert.equal(after.json().messages.length, 4);
+  assert.equal((await h.seatOf(threadId, h.ids.teacher)).accessEndedAt, null);
+  await h.done();
+});
+
+test("a DECLINED / CANCELLED / DRAFT ledger row covers nothing: it neither hides a live legacy link nor a legacy tombstone", { skip: SKIP }, async () => {
+  const h = await seed();
+  const { eq } = await import("drizzle-orm");
+  const threadId = await h.openThread([h.ids.teacher]);
+  const [grant] = await h.db
+    .insert(h.db0.learnerAccessGrants)
+    .values({
+      tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.ids.parent, userId: h.ids.teacher,
+      relationship: "parent_invited_teacher", invitationSource: "parent_invited", status: "DECLINED",
+    } as any)
+    .returning();
+  for (const status of ["DECLINED", "CANCELLED", "DRAFT"]) {
+    await h.db.update(h.db0.learnerAccessGrants).set({ status } as any).where(eq(h.db0.learnerAccessGrants.id, grant.id));
+    const res = await h.send(threadId, h.tokens.teacher, `current under ${status}`);
+    assert.equal(res.statusCode, 201, `${status}: ${res.body}`);
+    assert.equal((await h.seatOf(threadId, h.ids.teacher)).accessEndedAt, null, `${status}: not frozen`);
+  }
+  // The same rows do not hide a legacy REVOKED row: the end is proved, with
+  // the legacy cutoff, not reported as an absence.
+  const revokedAt = new Date();
+  await h.setTeacher({ status: "REVOKED", revokedAt });
+  const refused = await h.send(threadId, h.tokens.teacher, "x");
+  assert.equal(refused.statusCode, 403);
+  assert.equal(refused.json().error, "access_revoked");
+  const seat = await h.seatOf(threadId, h.ids.teacher);
+  assert.equal(seat.accessEndedReason, "access_revoked");
+  assert.equal(seat.visibilityCutoffAt.getTime(), revokedAt.getTime());
   await h.done();
 });
 
@@ -536,5 +642,204 @@ test("concurrent observers of one revocation record ONE end — the first writer
       .filter(Boolean),
   );
   assert.deepEqual([...cutoffs], [revokedAt.toISOString()]);
+  await h.done();
+});
+
+// ─── the guardian two-store rule (fix round 2, F1) ────────────────────────
+
+/**
+ * family-svc `resolveGuardianSeat`: the ledger's guardian grants and the
+ * `learner_parents` seats must AGREE — an ended or suspended row in EITHER
+ * store fails the read closed even when the other store still shows an
+ * accepted row. The product's co-parent flows produce exactly that shape:
+ * the guardian-and-pin-help invite creates the ledger invitation ALONGSIDE a
+ * learner_parents seat, and the team page's DELETE /team/members/:id revokes
+ * the SEAT alone (REVOKED + revokedAt), never the ledger grant.
+ */
+test("guardian two-store rule: a REVOKED / EXPIRED / SUSPENDED learner_parents seat vetoes a live guardian ledger grant, a CANCELLED seat does not, and the ledger's tombstone vetoes a live seat", { skip: SKIP }, async () => {
+  const h = await seed();
+  const { eq, and } = await import("drizzle-orm");
+  // The co-parent holds BOTH rows after accepting the invite.
+  const [grant] = await h.db
+    .insert(h.db0.learnerAccessGrants)
+    .values({
+      tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.ids.parent, userId: h.ids.coParent,
+      relationship: "guardian", invitationSource: "parent_invited", status: "ACCEPTED", acceptedAt: new Date(),
+    } as any)
+    .returning();
+  const setSeat = (patch: Record<string, unknown>) =>
+    h.db
+      .update(h.db0.learnerParents)
+      .set(patch as any)
+      .where(and(eq(h.db0.learnerParents.learnerId, h.learnerId), eq(h.db0.learnerParents.userId, h.ids.coParent)));
+  const setGrant = (patch: Record<string, unknown>) =>
+    h.db.update(h.db0.learnerAccessGrants).set(patch as any).where(eq(h.db0.learnerAccessGrants.id, grant.id));
+
+  // Both live: the co-parent messages.
+  const threadId = await h.openThread([h.ids.coParent]);
+  assert.equal((await h.send(threadId, h.tokens.coParent, "both rows live")).statusCode, 201);
+
+  // A CANCELLED seat is an invitation that never became a relationship —
+  // family-svc cancels PENDING seats — so it vetoes nothing.
+  await setSeat({ status: "CANCELLED" });
+  assert.equal((await h.send(threadId, h.tokens.coParent, "seat cancelled, grant live")).statusCode, 201);
+  await setSeat({ status: "ACCEPTED" });
+
+  // A SUSPENDED seat pauses (the grant is still ACCEPTED): no sends, nothing
+  // recorded — a pause is not an end.
+  const suspendedAt = new Date();
+  await setSeat({ status: "SUSPENDED", suspendedAt });
+  const paused = await h.send(threadId, h.tokens.coParent, "x");
+  assert.equal(paused.statusCode, 403);
+  assert.equal(paused.json().error, "access_suspended");
+  assert.equal((await h.seatOf(threadId, h.ids.coParent)).accessEndedAt, null);
+  await setSeat({ status: "ACCEPTED", suspendedAt: null });
+  assert.equal((await h.send(threadId, h.tokens.coParent, "restored")).statusCode, 201);
+  await sleep(20);
+
+  // What the team page writes for a removed co-parent: the seat REVOKED with
+  // revokedAt; the ledger grant untouched. Authority ends at the seat's
+  // revokedAt, the seat freezes, later messages are hidden, no new thread.
+  const revokedAt = new Date();
+  await setSeat({ status: "REVOKED", revokedAt });
+  await sleep(20);
+  assert.equal((await h.send(threadId, h.tokens.parent, "private — after the removal")).statusCode, 201);
+  const refused = await h.send(threadId, h.tokens.coParent, "still here?");
+  assert.equal(refused.statusCode, 403, refused.body);
+  assert.equal(refused.json().error, "access_revoked");
+  assert.equal(new Date(refused.json().access.visibleThrough).getTime(), revokedAt.getTime(), "the cutoff is the seat's revokedAt");
+  const detail = await h.read(threadId, h.tokens.coParent);
+  assert.deepEqual(detail.json().messages.map((m: any) => m.body), ["Hello from home", "both rows live", "seat cancelled, grant live", "restored"]);
+  assert.equal(detail.body.includes("private"), false);
+  const listed = (await h.list(h.tokens.coParent)).json().threads.find((t: any) => t.id === threadId);
+  assert.equal(listed.lastMessage.body, "restored");
+  assert.equal(listed.access.state, "ended");
+  const created = await h.create(h.tokens.coParent, { subject: "x", participantUserIds: [h.ids.parent], learnerId: h.learnerId });
+  assert.equal(created.statusCode, 403, "a removed co-parent cannot open a new thread about the learner");
+  assert.equal(created.json().reason, "access_revoked");
+  const seat = await h.seatOf(threadId, h.ids.coParent);
+  assert.equal(seat.accessEndedReason, "access_revoked");
+  assert.equal(seat.visibilityCutoffAt.getTime(), revokedAt.getTime());
+  // …and the parent cannot add them as a recipient either.
+  const asRecipient = await h.create(h.tokens.parent, { subject: "x", participantUserIds: [h.ids.coParent], learnerId: h.learnerId });
+  assert.equal(asRecipient.statusCode, 403);
+  assert.equal(asRecipient.json().error, "recipient_not_on_care_team");
+
+  // An EXPIRED seat beside a live grant: expired authority, cutoff = the
+  // seat's expires_at (a fresh thread, since the first seat is frozen).
+  const expiresAt = new Date(Date.now() - 60_000);
+  await setSeat({ status: "ACCEPTED", revokedAt: null });
+  const second = await h.openThread([h.ids.coParent]);
+  await setSeat({ status: "EXPIRED", expiresAt });
+  const expired = await h.send(second, h.tokens.coParent, "x");
+  assert.equal(expired.statusCode, 403);
+  assert.equal(expired.json().error, "access_expired");
+  assert.equal(new Date(expired.json().access.visibleThrough).getTime(), expiresAt.getTime());
+
+  // The other direction: the ledger's guardian tombstone vetoes a live seat.
+  await setSeat({ status: "ACCEPTED", expiresAt: null });
+  const third = await h.openThread([h.ids.coParent]);
+  const grantRevokedAt = new Date();
+  await setGrant({ status: "REVOKED", revokedAt: grantRevokedAt });
+  const byLedger = await h.send(third, h.tokens.coParent, "x");
+  assert.equal(byLedger.statusCode, 403);
+  assert.equal(byLedger.json().error, "access_revoked");
+  assert.equal(new Date(byLedger.json().access.visibleThrough).getTime(), grantRevokedAt.getTime());
+  await h.done();
+});
+
+test("guardian two-store rule: the kind ended at the EARLIEST veto in either store — a later seat revocation does not extend a cutoff the ledger's revocation already fixed", { skip: SKIP }, async () => {
+  const h = await seed();
+  const { eq, and } = await import("drizzle-orm");
+  const T1 = new Date(Date.now() - 3600 * 1000);
+  const T2 = new Date(Date.now() - 60 * 1000);
+  // The ledger revoked the co-parent an hour ago; the seat lived on (the two
+  // paths are independent writes) until the team page revoked it a minute
+  // ago. Canonical: denied from T1 — every message between T1 and T2 was
+  // sent while the co-parent had no authority.
+  const threadId = await h.openThread([h.ids.coParent]);
+  await h.db.insert(h.db0.learnerAccessGrants).values({
+    tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.ids.parent, userId: h.ids.coParent,
+    relationship: "guardian", invitationSource: "parent_invited", status: "REVOKED", revokedAt: T1,
+  } as any);
+  await h.db
+    .update(h.db0.learnerParents)
+    .set({ status: "REVOKED", revokedAt: T2 } as any)
+    .where(and(eq(h.db0.learnerParents.learnerId, h.learnerId), eq(h.db0.learnerParents.userId, h.ids.coParent)));
+  const refused = await h.send(threadId, h.tokens.coParent, "x");
+  assert.equal(refused.statusCode, 403);
+  assert.equal(refused.json().error, "access_revoked");
+  assert.equal(new Date(refused.json().access.visibleThrough).getTime(), T1.getTime(), "the earliest guardian veto");
+  const detail = await h.read(threadId, h.tokens.coParent);
+  assert.deepEqual(detail.json().messages, [], "the opening message (sent after T1) is not shown");
+  assert.equal(detail.json().access.historyWithheld, false, "bounded, not withheld: the cutoff is proven");
+  await h.done();
+});
+
+// ─── the cutoff is the LATEST end across kinds (fix round 2, F2) ──────────
+
+test("an older uncovered tombstone of another kind does not become the cutoff of a seat granted later: the cutoff is the latest proven end", { skip: SKIP }, async () => {
+  const h = await seed();
+  const { eq } = await import("drizzle-orm");
+  // Last month the parent-invited link ended (legacy REVOKED at T1).
+  const T1 = new Date(Date.now() - 30 * 24 * 3600 * 1000);
+  await h.setTeacher({ status: "REVOKED", revokedAt: T1 });
+  // This term the district assigned the same teacher (ledger district_teacher
+  // — a different kind, so the old tombstone stays uncovered beside it).
+  const [grant] = await h.db.insert(h.db0.learnerAccessGrants).values({
+    tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.ids.parent, userId: h.ids.teacher,
+    relationship: "district_teacher", invitationSource: "district", status: "ACCEPTED", acceptedAt: new Date(),
+  } as any).returning();
+  const threadId = await h.openThread([h.ids.teacher]);
+  assert.equal((await h.send(threadId, h.tokens.teacher, "reply from the district seat")).statusCode, 201);
+  await sleep(20);
+  const T4 = new Date();
+  await h.db.update(h.db0.learnerAccessGrants).set({ status: "REVOKED", revokedAt: T4 } as any).where(eq(h.db0.learnerAccessGrants.id, grant.id));
+  await sleep(20);
+  assert.equal((await h.send(threadId, h.tokens.parent, "after the district revoked")).statusCode, 201);
+
+  const detail = await h.read(threadId, h.tokens.teacher);
+  assert.equal(detail.json().access.state, "ended");
+  assert.equal(detail.json().access.reason, "access_revoked");
+  assert.equal(new Date(detail.json().access.visibleThrough).getTime(), T4.getTime(), "the end of the district authority, not the month-old tombstone");
+  assert.deepEqual(detail.json().messages.map((m: any) => m.body), ["Hello from home", "reply from the district seat"]);
+  assert.equal(detail.json().access.historyWithheld, false);
+  const seat = await h.seatOf(threadId, h.ids.teacher);
+  assert.equal(seat.visibilityCutoffAt.getTime(), T4.getTime());
+  // Any UNTIMED ended outcome still withholds: nothing is guessed.
+  const other = await h.openThread([h.ids.therapist]);
+  await h.db
+    .update(h.db0.learnerTherapists)
+    .set({ status: "REVOKED", revokedAt: null } as any)
+    .where(eq(h.db0.learnerTherapists.therapistUserId, h.ids.therapist));
+  await h.db.insert(h.db0.caseloadAssignments).values({
+    tenantId: h.tenantId, therapistUserId: h.ids.therapist, learnerId: h.learnerId, organizationId: h.randomUUID(),
+    assignedBy: h.ids.parent, status: "ended", endedAt: new Date(),
+  } as any);
+  const withheld = await h.read(other, h.tokens.therapist);
+  assert.equal(withheld.json().access.historyWithheld, true);
+  assert.deepEqual(withheld.json().messages, []);
+  await h.done();
+});
+
+// ─── a foreign subject is refused, never a 500 (fix round 2, F5) ──────────
+
+test("a JWT sub that is a UUID but not one the tenant context accepts is refused with a typed 403 on creation, and lists nothing", { skip: SKIP }, async () => {
+  const h = await seed();
+  const nil = "00000000-0000-0000-0000-000000000000";
+  const token = await tokenFor({ sub: nil, role: "PARENT", tenantId: h.tenantId });
+  const created = await h.create(token, { subject: "x", participantUserIds: [h.ids.teacher], learnerId: h.learnerId, body: "hi" });
+  assert.equal(created.statusCode, 403, created.body);
+  assert.equal(created.json().error, "not_authorized_for_learner");
+  assert.equal(created.json().reason, "access_absent");
+  const listed = await h.list(token);
+  assert.equal(listed.statusCode, 200);
+  assert.deepEqual(listed.json().threads, []);
+  // A household thread opened by such a subject is listed without a 500 too.
+  const household = await h.create(token, { subject: "office", participantUserIds: [h.ids.stranger], body: "hi" });
+  assert.equal(household.statusCode, 201, household.body);
+  const again = await h.list(token);
+  assert.equal(again.statusCode, 200, again.body);
+  assert.equal(again.json().threads.length, 1);
   await h.done();
 });

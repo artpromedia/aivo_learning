@@ -498,6 +498,44 @@ test("a failed save/answer surfaces as the shared session.error.* code line, nev
   expect(screen.getByText(msg("learner.lesson.session.error.answer"), Q)).toBeTruthy();
 });
 
+test("C03: on a native scene renderer the answer-failure line stays off (the renderer owns 'not checked yet'); the band fallback keeps it", async () => {
+  // Rhythm pads: RhythmPadsNative renders the sent-but-unverified state
+  // itself ("Not checked yet … Send it again"), so the shell must not add a
+  // second, contradicting line for the same tap.
+  const PADS_STEP = {
+    id: "st-9", kind: "pads", stage: "practice",
+    prompt: "Echo the beat",
+    hints: [],
+    scene: {
+      sceneId: "cadence-echo-test", tutor: "cadence", band: "k5", theme: "cadence-world", skill: "Rhythm",
+      primitive: "pads", prompt: "Listen, then play it back.",
+      answer: { kind: "echo", pattern: [0, 1] },
+      scaffolds: [],
+    },
+  };
+  mockView = viewAt({ step: PADS_STEP, errorCode: "answer" });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByText("Listen, then play it back.", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-session-error", Q)).toBeNull();
+  expect(screen.queryByText(msg("learner.lesson.session.error.answer"), Q)).toBeNull();
+  // A lost SAVE is not the renderer's to report: the line stays.
+  mockView = viewAt({ step: PADS_STEP, errorCode: "save" });
+  screen.rerender(<TutorStage />);
+  expect(screen.getByTestId("lesson-session-error", Q)).toBeTruthy();
+
+  // The band fallback card (no native interface yet) has no awaiting
+  // state, so a failed answer there still surfaces through the shell.
+  const BAND_STEP = {
+    id: "st-10", kind: "manipulate", stage: "practice",
+    prompt: "Balance the scale",
+    hints: [],
+    scene: { primitive: "balance", prompt: "Balance it", bandActivity: { kind: "balance" }, answer: { kind: "values" } },
+  };
+  mockView = viewAt({ step: BAND_STEP, errorCode: "answer" });
+  screen.rerender(<TutorStage />);
+  expect(screen.getByTestId("lesson-session-error", Q)).toBeTruthy();
+});
+
 // ---------------------------------------------------------------------------
 // A06: the lesson a learner client receives carries NO answer key. Verdict
 // styling follows the PHASE the server set plus the learner's own pick, the
@@ -607,9 +645,9 @@ test("A06 order: the right order lists reveal.order on solve-together, and nothi
 });
 
 test("A06 scene fallback (values): one honest action submits an EMPTY scene response, never the expected values", async () => {
-  // A band interface whose manipulation needs the full Stage; the scene
-  // block (and its answer rule) stays on the wire by documented exception,
-  // and the fallback must not read it.
+  // A band interface whose manipulation needs the full Stage. The fixture
+  // deliberately carries a rule the wire never does (C03 strips it), to
+  // prove the fallback never reads it even if it were there.
   const BAND_STEP = {
     id: "st-7", kind: "manipulate", stage: "practice",
     prompt: "Balance the scale",

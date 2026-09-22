@@ -194,6 +194,7 @@
         "tenants": "Tenants et districts",
         "provision": "Provisionner",
         "pilots": "Pilotes",
+        "leads": "Boîte de réception commerciale",
         "seats": "Contrôle des licences",
         "billing": "Facturation globale",
         "subscriptions": "Abonnements",
@@ -390,5 +391,101 @@
         "unverified": "Non vérifiée"
       }
     }
+  },
+  "leads": {
+    "title": "Boîte de réception commerciale",
+    "subtitle": "Appels de découverte et demandes de partenariat issus du site public : un lead canonique par demande, avec sa référence, son responsable, son cycle de vie et l'état de transmission au CRM. Aucune donnée d'apprenant sur ce parcours.",
+    "filters": {
+      "label": "Filtrer les demandes",
+      "all": "Tous les types",
+      "discovery": "Découverte",
+      "partner": "Partenaire",
+      "mine": "Attribuées à moi",
+      "attention": "À traiter",
+      "clear": "Effacer les filtres"
+    },
+    "count": "{count, plural, one {# demande} other {# demandes}}",
+    "columns": {
+      "received": "Reçue le",
+      "owner": "Responsable",
+      "lifecycle": "Cycle de vie",
+      "handoff": "Transmission CRM"
+    },
+    "types": {
+      "discovery": "Découverte",
+      "partner": "Partenaire",
+      "contact": "Prise de contact",
+      "demo": "Démonstration",
+      "waitlist": "Liste d'attente",
+      "newsletter": "Lettre d'information",
+      "unknown": "Autre"
+    },
+    "status": {
+      "new": "Nouveau",
+      "contacted": "Contacté",
+      "qualified": "Qualifié",
+      "pilot": "Pilote",
+      "won": "Gagné",
+      "lost": "Perdu",
+      "unknown": "Étape inconnue"
+    },
+    "handoff": {
+      "not_requested": "Transmission non demandée",
+      "pending": "Transmission en file d'attente",
+      "delivered": "Transmis au CRM",
+      "skipped": "CRM désactivé · conservé dans la file",
+      "failed": "Transmission échouée · nouvel essai en file",
+      "dead_letter": "Transmission à traiter",
+      "unknown": "État de transmission inconnu",
+      "deliveredAt": "Transmis le {when}",
+      "attempts": "{count, plural, one {# tentative} other {# tentatives}}"
+    },
+    "owner": {
+      "you": "Vous",
+      "unassigned": "Non attribué",
+      "assignToMe": "Me l'attribuer"
+    },
+    "noReference": "Sans référence",
+    "lifecycle": {
+      "moveTo": "Passer à",
+      "choose": "Choisir une étape",
+      "apply": "Appliquer",
+      "final": "Étape finale"
+    },
+    "retry": {
+      "action": "Relancer la transmission"
+    },
+    "notices": {
+      "retryQueued": "Nouvel essai en file d'attente : le prochain cycle de transmission s'en charge.",
+      "alreadyPending": "Déjà en file d'attente : rien à renvoyer.",
+      "alreadyDelivered": "Le CRM a déjà accusé réception de ce lead.",
+      "inFlight": "Une transmission est en cours. Réessayez lorsqu'elle sera terminée.",
+      "invalidTransition": "Ce lead a évolué depuis le chargement de la page. La liste a été actualisée.",
+      "notFound": "Ce lead n'est plus dans la file d'attente. La liste a été actualisée.",
+      "actionFailed": "L'action n'a pas abouti. Rien n'a changé : réessayez."
+    },
+    "states": {
+      "loading": "Chargement des demandes…",
+      "emptyTitle": "Aucune demande pour le moment",
+      "emptyBody": "Les nouvelles demandes apparaissent ici dès leur réception.",
+      "noMatchTitle": "Aucune demande ne correspond à ces filtres",
+      "noMatchBody": "Effacez les filtres pour voir toute la file d'attente.",
+      "unauthorizedTitle": "Non autorisé",
+      "unauthorizedBody": "Cette boîte de réception est réservée à l'équipe commerciale.",
+      "sessionExpiredTitle": "Votre session a pris fin",
+      "sessionExpiredBody": "Reconnectez-vous pour continuer à travailler dans la boîte de réception. Rien n'a été modifié ici.",
+      "signInAgain": "Se reconnecter",
+      "unavailableTitle": "Temporairement indisponible",
+      "unavailableBody": "Impossible de charger les leads pour le moment. Vos données sont en sécurité : réessayez dans un instant.",
+      "retry": "Réessayer",
+      "attention": "{count, plural, one {# lead a échoué à la transmission CRM et reste conservé dans cette file.} other {# leads ont échoué à la transmission CRM et restent conservés dans cette file.}}",
+      "attentionAction": "Afficher ces leads",
+      "attentionUnknown": "Le récapitulatif des transmissions n'a pas pu être lu ; des transmissions échouées peuvent manquer dans cette vue.",
+      "crmOff": "La transmission au CRM externe est désactivée. La file interne continue de fonctionner et chaque lead reste ici.",
+      "readOnly": "Lecture seule : vous pouvez consulter la file d'attente, mais pas la modifier.",
+      "showing": "Affichage des {shown} demandes les plus récentes sur {total} — utilisez les filtres pour cibler le reste."
+    },
+    "technicalDetails": "Détails techniques",
+    "footer": "File interne · fonctionne même avec le CRM externe désactivé · aucune donnée d'apprenant sur ce flux."
   }
 }

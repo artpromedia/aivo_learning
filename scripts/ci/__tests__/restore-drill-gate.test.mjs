@@ -15,10 +15,16 @@
 //               fails on: stale, future, outcome failed, sha mismatch, wrong
 //               HMAC key, unsigned + --require-signature, missing sidecar,
 //               image digest not accepted (manifest pin OR live digest),
-//               zero digest, wrong stanza, empty sentinels, sentinel not
+//               zero digest, wrong stanza, wrong recoveryDb / a weaker
+//               required-table set than the gate pins (a manual Job with
+//               RECOVERY_DB / REQUIRED_TABLES overridden), empty sentinels, sentinel not
 //               found, must-be-absent sentinel present, PITR target not
 //               reached, rto 0, orphans/gaps, credentials present, missing
-//               receipt
+//               receipt, and the RPO bound: stale replay (lag above
+//               --max-recovery-lag-hours, or derived from the receipt's own
+//               timestamps), WAL-archive gap (recovered segment < archive
+//               max / archiveEndReached false), recovered LSN before the
+//               backup's stop LSN / backupStopLsnReached false
 //   gate      : verify-release-manifest.mjs --require-restore-drill end-to-
 //               end (pass; missing receipt; stale; unsigned with
 //               --require-restore-signature; manifest without the pin)
@@ -124,9 +130,9 @@ function referenceReceipt(over = {}) {
     recoveryDb: "aivo",
     restoreSource: "pgbackrest",
     requestedTarget: { type: "latest", time: null },
-    backup: { label: "20260921-010000F", type: "full", timestampStart: "2026-09-21T01:00:00Z", timestampStop: "2026-09-21T01:04:00Z", lsnStart: "5/1A000028", lsnStop: "5/1A0F0000", manifestSha256: null, backupLabelFile: { label: "pgbackrest 20260921-010000F", startWal: "5/1A000028", startTime: "2026-09-21 01:00:00 UTC", checkpoint: "5/1A000060" } },
-    recovered: { lsn: "5/1B2C3D40", lastReplayTimestamp: "2026-09-21T03:58:11.123456Z", timelineId: "2", promotedAt: "2026-09-21T04:06:10Z", inRecovery: false, targetReached: null, secondsBeforeTarget: null },
-    measured: { drillStartedAt: "2026-09-21T04:00:00Z", restoreSeconds: 240.5, bootSeconds: 120.2, verifySeconds: 9.7, rtoSeconds: 360.7, totalSeconds: 371.1, recoveryLagSeconds: 469 },
+    backup: { label: "20260921-010000F", type: "full", timestampStart: "2026-09-21T01:00:00Z", timestampStop: "2026-09-21T01:04:00Z", lsnStart: "5/1A000028", lsnStop: "5/1A0F0000", manifestSha256: null, walArchiveMin: "000000010000000500000001", walArchiveMax: "00000001000000050000001B", backupLabelFile: { label: "pgBackRest backup started at 2026-09-21 01:00:00", startWal: "5/1A000028", startTime: "2026-09-21 01:00:00 UTC", checkpoint: "5/1A000060" } },
+    recovered: { lsn: "5/1B2C3D40", lastReplayTimestamp: "2026-09-21T03:58:11.123456Z", timelineId: "2", lastReplayedWalSegment: "00000002000000050000001B", backupStopLsnReached: true, archiveEndReached: true, promotedAt: "2026-09-21T04:06:10Z", inRecovery: false, targetReached: null, secondsBeforeTarget: null },
+    measured: { drillStartedAt: "2026-09-21T04:00:00Z", restoreSeconds: 240.5, bootSeconds: 120.2, verifySeconds: 9.7, rtoSeconds: 360.7, totalSeconds: 371.1, recoveryLagSeconds: 469, maxRecoveryLagSeconds: 93600 },
     checks: {
       migrationJournal: true,
       requiredTables: [
@@ -268,8 +274,30 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
     ["pitr not reached", pack(referenceReceipt({ requestedTarget: { type: "time", time: "2026-09-21 03:00:00+00" }, recovered: { targetReached: false, secondsBeforeTarget: -4 } })), {}, /targetReached is false/],
     ["rto zero", pack(referenceReceipt({ measured: { rtoSeconds: 0 } })), {}, /rtoSeconds is not a positive measurement/],
     ["no lag", pack(referenceReceipt({ measured: { recoveryLagSeconds: null } })), {}, /recoveryLagSeconds is not a measurement/],
+    // ── RPO bound: a FRESH, signed, passed receipt over STALE data ──
+    ["stale replay (51 days)", pack(referenceReceipt({ recovered: { lastReplayTimestamp: "2026-08-01T04:00:00Z" }, measured: { recoveryLagSeconds: 4406400 } })), {}, /RPO bound violated: receipt.measured.recoveryLagSeconds 4406400 \(1224.0h.*exceeds 26h/],
+    ["stale replay, measured lag lies", pack(referenceReceipt({ recovered: { lastReplayTimestamp: "2026-08-01T04:00:00Z" } })), {}, /RPO bound violated: last replayed commit 2026-08-01T04:00:00Z is 1224.1h before promotion/],
+    ["lag above a tighter bound", pack(referenceReceipt()), { maxRecoveryLagHours: 0.1 }, /recoveryLagSeconds 469 .*exceeds 0.1h/],
+    ["wal-archive gap (segment)", pack(referenceReceipt({ recovered: { lastReplayedWalSegment: "000000020000000500000019" } })), {}, /WAL-archive gap: recovery stopped in segment 000000020000000500000019 but the archive held segments up to 00000001000000050000001B/],
+    ["wal-archive gap (flag)", pack(referenceReceipt({ recovered: { archiveEndReached: false } })), {}, /archiveEndReached is false/],
+    ["no archive max", pack(referenceReceipt({ backup: { walArchiveMax: null } })), {}, /walArchiveMax is not a WAL segment name/],
+    ["no recovered segment", pack(referenceReceipt({ recovered: { lastReplayedWalSegment: null } })), {}, /lastReplayedWalSegment is not a WAL segment name/],
+    ["lsn before backup stop", pack(referenceReceipt({ recovered: { lsn: "5/1A0E0000" } })), {}, /recovered.lsn 5\/1A0E0000 is before receipt.backup.lsnStop 5\/1A0F0000/],
+    ["no backup stop lsn", pack(referenceReceipt({ backup: { lsnStop: "" } })), {}, /backup.lsnStop is not a WAL location/],
+    ["stop lsn flag false", pack(referenceReceipt({ recovered: { backupStopLsnReached: false } })), {}, /backupStopLsnReached is false/],
     ["no journal", pack(referenceReceipt({ checks: { migrationJournal: false } })), {}, /migrationJournal is not true/],
     ["empty table", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 0 }] } })), {}, /not recorded as non-empty/],
+    // ── pinned database + table set (a manual Job with RECOVERY_DB /
+    //    REQUIRED_TABLES overridden restores the real stanza but verifies
+    //    less — refused by the gate's OWN pins, which default to the CronJob
+    //    contract and are never taken from the receipt) ──
+    ["wrong recovery db", pack(referenceReceipt({ recoveryDb: "postgres" })), {}, /receipt.recoveryDb "postgres" != expected "aivo"/],
+    ["weaker table set", pack(referenceReceipt({ checks: { requiredTables: [{ table: "anything", rows: 1 }] } })), {}, /pinned required table set not verified: tenants, learners, iep_profiles, audit_events missing from receipt.checks.requiredTables \(recorded non-empty: anything\)/],
+    ["one pinned table dropped", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 812 }, { table: "learners", rows: 30412 }, { table: "iep_profiles", rows: 2104 }] } })), {}, /pinned required table set not verified: audit_events missing/],
+    ["pinned table recorded empty", pack(referenceReceipt({ checks: { requiredTables: [{ table: "tenants", rows: 812 }, { table: "learners", rows: 30412 }, { table: "iep_profiles", rows: 2104 }, { table: "audit_events", rows: 0 }] } })), {}, /pinned required table set not verified: audit_events missing/],
+    ["pinned table set empty", pack(referenceReceipt()), { requiredTables: [] }, /required-tables must name at least one table/],
+    ["pinned table name invalid", pack(referenceReceipt()), { requiredTables: ["tenants", "audit_events; drop"] }, /required-tables carries invalid table names: \["audit_events; drop"\]/],
+    ["pinned recovery db empty", pack(referenceReceipt()), { expectedRecoveryDb: "" }, /recovery-db must be a non-empty database name/],
     ["no sentinels", pack(referenceReceipt({ checks: { sentinels: [] } })), {}, /sentinels is empty/],
     ["sentinel not found", pack(referenceReceipt({ checks: { sentinels: [{ table: "tenants", column: "id", value: "x", rows: 0, found: false }] } })), {}, /required sentinel .* not found/],
     ["absent sentinel present", pack(referenceReceipt({ checks: { sentinelsAbsent: [{ table: "tenants", column: "id", value: "b", rows: 1, found: true }] } })), {}, /must-be-absent sentinel .* is present/],
@@ -284,10 +312,80 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
     assert.equal(res.ok, false, `${label} must fail`);
     assert.ok(res.errors.some((e) => re.test(e)), `${label}: expected ${re} in ${JSON.stringify(res.errors)}`);
   }
+  // The verify-2 scenario end to end: a fresh, signed, PASSED, RPO-bounded
+  // receipt from `kubectl create job --from=cronjob/backup-restore-verify`
+  // with RECOVERY_DB=postgres REQUIRED_TABLES=anything overridden — refused
+  // on BOTH pins with the library DEFAULTS (no caller has to remember the
+  // flags), and the errors name the override.
+  const weaker = verifyRestoreReceipt({ ...pack(referenceReceipt({ recoveryDb: "postgres", checks: { requiredTables: [{ table: "anything", rows: 1 }], sentinels: [{ table: "tenants", column: "name", value: "Tenant One", rows: 1, found: true }] } })), ...okArgs });
+  assert.equal(weaker.ok, false, "a weaker-but-fresh receipt promoted");
+  assert.equal(weaker.errors.length, 2, weaker.errors.join("; "));
+  assert.match(weaker.errors[0], /receipt.recoveryDb "postgres" != expected "aivo".*RECOVERY_DB overridden on a manual Job/);
+  assert.match(weaker.errors[1], /pinned required table set not verified.*REQUIRED_TABLES overridden on a manual Job/);
+  // a receipt that verified MORE than the pinned set is fine (superset), the
+  // pins are configurable, and null disables the table pin EXPLICITLY only
+  assert.equal(verifyRestoreReceipt({ ...pack(referenceReceipt()), ...okArgs, requiredTables: ["tenants"] }).ok, true);
+  assert.equal(verifyRestoreReceipt({ ...pack(referenceReceipt({ recoveryDb: "aivo_blue" })), ...okArgs, expectedRecoveryDb: "aivo_blue" }).ok, true);
+  const extra = verifyRestoreReceipt({ ...pack(referenceReceipt()), ...okArgs, requiredTables: ["tenants", "lesson_runs"] });
+  assert.equal(extra.ok, false);
+  assert.ok(extra.errors.some((e) => /pinned required table set not verified: lesson_runs missing/.test(e)), extra.errors.join("; "));
+  assert.equal(verifyRestoreReceipt({ ...pack(referenceReceipt({ checks: { requiredTables: [{ table: "anything", rows: 1 }] } })), ...okArgs, requiredTables: null }).ok, true, "null disables the pinned set explicitly");
   // unsigned receipt without requirement: hash-only with a warning (never silent)
   const soft = verifyRestoreReceipt({ ...pack(referenceReceipt(), { sign: false }), ...okArgs, hmacKey: null, requireSignature: false });
   assert.equal(soft.ok, true);
   assert.match(soft.warnings.join(" "), /unsigned/);
+  // RPO bound scoping: a PITR receipt is exempt from the archive-end /
+  // segment bound (its target is intentionally in the past) but NOT from the
+  // time bound: the target itself must lie inside the window, its last
+  // replayed commit must be as fresh as a latest drill's, and the backup's
+  // stop LSN must still have been reached.
+  const nowMs = Date.now();
+  const pgTs = (ms) => `${new Date(ms).toISOString().slice(0, 10)} ${new Date(ms).toISOString().slice(11, 19)}+00`;
+  const pitrTargetMs = nowMs - 3 * 3_600_000; // 1h before generatedAt (now - 2h)
+  const pitr = referenceReceipt({
+    requestedTarget: { type: "time", time: pgTs(pitrTargetMs) },
+    recovered: { lastReplayTimestamp: new Date(pitrTargetMs - 2_000).toISOString(), promotedAt: new Date(nowMs - 2.5 * 3_600_000).toISOString(), targetReached: true, secondsBeforeTarget: 2, archiveEndReached: null, lastReplayedWalSegment: "000000020000000500000012" },
+    measured: { recoveryLagSeconds: 1800 },
+  });
+  assert.equal(verifyRestoreReceipt({ ...pack(pitr), ...okArgs }).ok, true, "PITR: a target inside the RPO window is legitimate evidence");
+  const pitrShort = verifyRestoreReceipt({ ...pack(referenceReceipt({ ...pitr, recovered: { ...pitr.recovered, lsn: "5/1A000100", backupStopLsnReached: false } })), ...okArgs });
+  assert.equal(pitrShort.ok, false);
+  assert.ok(pitrShort.errors.some((e) => /before receipt.backup.lsnStop/.test(e)), pitrShort.errors.join("; "));
+  // a fresh, signed, PASSED PITR receipt whose target is 60 days old is NOT
+  // promotion evidence (it would let a manual PITR job replace a failed daily drill)
+  const oldTargetMs = nowMs - 60 * 86_400_000;
+  const pitrOld = referenceReceipt({ ...pitr, requestedTarget: { type: "time", time: pgTs(oldTargetMs) }, recovered: { ...pitr.recovered, lastReplayTimestamp: new Date(oldTargetMs - 2_000).toISOString() }, measured: { ...pitr.measured, recoveryLagSeconds: 60 * 86_400 } });
+  const oldRes = verifyRestoreReceipt({ ...pack(pitrOld), ...okArgs });
+  assert.equal(oldRes.ok, false, "a 60-day-old PITR target passed as fresh evidence");
+  assert.ok(oldRes.errors.some((e) => /RPO bound violated: PITR target .* is 143\d\.\dh old at receipt time/.test(e)), oldRes.errors.join("; "));
+  // … even when every lag field is made to look fresh (only the target is old)
+  const pitrOldLies = referenceReceipt({ ...pitr, requestedTarget: { type: "time", time: pgTs(oldTargetMs) } });
+  const liesRes = verifyRestoreReceipt({ ...pack(pitrOldLies), ...okArgs });
+  assert.equal(liesRes.ok, false);
+  assert.deepEqual(liesRes.errors.filter((e) => /PITR target/.test(e)).length, 1, liesRes.errors.join("; "));
+  // … or when the target is inside the window but the last replayed commit is not (quiet/dead archiving)
+  const pitrStaleReplay = referenceReceipt({ ...pitr, recovered: { ...pitr.recovered, lastReplayTimestamp: new Date(nowMs - 40 * 3_600_000).toISOString() }, measured: { ...pitr.measured, recoveryLagSeconds: 40 * 3600 } });
+  const staleRes = verifyRestoreReceipt({ ...pack(pitrStaleReplay), ...okArgs });
+  assert.equal(staleRes.ok, false);
+  assert.ok(staleRes.errors.some((e) => /RPO bound violated: receipt.measured.recoveryLagSeconds 144000/.test(e)), staleRes.errors.join("; "));
+  assert.ok(staleRes.errors.some((e) => /RPO bound violated: last replayed commit .* before promotion/.test(e)), staleRes.errors.join("; "));
+  // an unparseable target cannot be bounded → refused, never assumed fresh
+  const pitrBad = referenceReceipt({ ...pitr, requestedTarget: { type: "time", time: "yesterday-ish" } });
+  const badRes = verifyRestoreReceipt({ ...pack(pitrBad), ...okArgs });
+  assert.equal(badRes.ok, false);
+  assert.ok(badRes.errors.some((e) => /requestedTarget.time is unparseable/.test(e)), badRes.errors.join("; "));
+  // Postgres timestamp spellings all parse (space separator, +00, microseconds, UTC, ISO)
+  for (const t of [pgTs(pitrTargetMs), `${pgTs(pitrTargetMs).slice(0, 19)}.123456+00`, `${pgTs(pitrTargetMs).slice(0, 19)} UTC`, new Date(pitrTargetMs).toISOString(), `${pgTs(pitrTargetMs).slice(0, 19)}+0000`]) {
+    const res = verifyRestoreReceipt({ ...pack(referenceReceipt({ ...pitr, requestedTarget: { type: "time", time: t } })), ...okArgs });
+    assert.equal(res.ok, true, `${t}: ${res.errors.join("; ")}`);
+  }
+  // the time bound can be disabled explicitly (null) for PITR as for latest — the stop-LSN bound never is
+  assert.equal(verifyRestoreReceipt({ ...pack(pitrOld), ...okArgs, maxRecoveryLagHours: null }).ok, true);
+  // the lag bound can be disabled explicitly (null) but the segment bound never is
+  const noTimeBound = verifyRestoreReceipt({ ...pack(referenceReceipt({ measured: { recoveryLagSeconds: 4406400 }, recovered: { lastReplayTimestamp: "2026-08-01T04:00:00Z" } })), ...okArgs, maxRecoveryLagHours: null });
+  assert.equal(noTimeBound.ok, true);
+  const gapNoTimeBound = verifyRestoreReceipt({ ...pack(referenceReceipt({ recovered: { lastReplayedWalSegment: "000000020000000500000019", archiveEndReached: false } })), ...okArgs, maxRecoveryLagHours: null });
+  assert.equal(gapNoTimeBound.ok, false);
 });
 
 // ── gate: verify-release-manifest.mjs --require-restore-drill ───────────────
@@ -296,11 +394,54 @@ test("production gate: --require-restore-drill passes only with a fresh signed r
   const f = buildFixture();
   try {
     const receiptPath = writeReceipt(join(f.dir, "restore-drill"), pack(referenceReceipt()));
-    const base = ["--require-restore-drill", "--restore-receipt", receiptPath, "--require-restore-signature", "--max-restore-age-hours", "48", "--restore-stanza", "aivo"];
+    // exactly what deploy-production.yml passes (the seam test pins the workflow to these)
+    const base = ["--require-restore-drill", "--restore-receipt", receiptPath, "--require-restore-signature", "--max-restore-age-hours", "48", "--restore-stanza", "aivo", "--restore-db", "aivo", "--restore-required-tables", "tenants,learners,iep_profiles,audit_events"];
     let v = verify(f, base, { RESTORE_RECEIPT_HMAC_KEY: KEY });
     assert.equal(v.status, 0, v.stderr);
     assert.match(v.stdout, /backup restore-drill receipt verified/);
     assert.match(v.stdout, /restore drill: 20260921T040000Z-42-abcdef012345 outcome=passed backup=20260921-010000F lsn=5\/1B2C3D40/);
+    assert.match(v.stdout, /archiveMax=00000001000000050000001B target=latest image=sha256:d{64} db=aivo tables=tenants,learners,iep_profiles,audit_events generatedAt=/, "the summary names the requested target (latest vs a PITR time), the database and the verified table set");
+    assert.match(v.stdout, /segment=00000002000000050000001B archiveMax=00000001000000050000001B/);
+    // pinned database / table set through the gate: a manual Job's weaker
+    // receipt (RECOVERY_DB=postgres, REQUIRED_TABLES=anything) is refused with
+    // the workflow's flags AND with no flags at all (fail-closed defaults)
+    const weaker = writeReceipt(join(f.dir, "weaker"), pack(referenceReceipt({ recoveryDb: "postgres", checks: { requiredTables: [{ table: "anything", rows: 1 }] } })));
+    for (const flags of [base.slice(3), base.slice(3, 8)]) {
+      v = verify(f, [...base.slice(0, 2), weaker, ...flags], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+      assert.equal(v.status, 1, `a weaker-but-fresh receipt promoted with flags ${flags.join(" ")}`);
+      assert.match(v.stderr, /restore drill: receipt.recoveryDb "postgres" != expected "aivo"/);
+      assert.match(v.stderr, /restore drill: pinned required table set not verified: tenants, learners, iep_profiles, audit_events missing/);
+    }
+    v = verify(f, [...base.slice(0, 8), "--restore-db", "postgres", ...base.slice(10)], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1, "the reference receipt (db aivo) must not satisfy a gate pinning another database");
+    assert.match(v.stderr, /receipt.recoveryDb "aivo" != expected "postgres"/);
+    v = verify(f, [...base.slice(0, 10), "--restore-required-tables", "tenants,learners,iep_profiles,audit_events,lesson_runs"], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /pinned required table set not verified: lesson_runs missing/);
+    v = verify(f, [...base.slice(0, 10), "--restore-required-tables", "tenants"], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 0, `a superset of the pinned tables verifies:\n${v.stderr}`);
+    // a flag given without a value pins an EMPTY value and is refused (never the default)
+    v = verify(f, [...base.slice(0, 10), "--restore-required-tables", "--restore-db", "aivo"], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /required-tables must name at least one table/);
+    v = verify(f, [...base.slice(0, 8), "--restore-db", ...base.slice(10)], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /recovery-db must be a non-empty database name/);
+    // RPO bound through the gate: a FRESH signed passed receipt over stale
+    // data is refused, at the default bound and at an explicit one
+    const staleData = writeReceipt(join(f.dir, "stale-data"), pack(referenceReceipt({ recovered: { lastReplayTimestamp: "2026-08-01T04:00:00Z" }, measured: { recoveryLagSeconds: 4406400 } })));
+    v = verify(f, [...base.slice(0, 2), staleData, ...base.slice(3)], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1, "stale recovered data must not promote");
+    assert.match(v.stderr, /restore drill: RPO bound violated: receipt.measured.recoveryLagSeconds 4406400/);
+    v = verify(f, [...base, "--max-restore-recovery-lag-hours", "26"], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 0, v.stderr);
+    v = verify(f, [...base, "--max-restore-recovery-lag-hours", "0.05"], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /exceeds 0.05h/);
+    const gap = writeReceipt(join(f.dir, "gap"), pack(referenceReceipt({ recovered: { lastReplayedWalSegment: "000000020000000500000010", archiveEndReached: false } })));
+    v = verify(f, [...base.slice(0, 2), gap, ...base.slice(3)], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /WAL-archive gap/);
 
     // receipt produced by the image the CronJob currently runs (previous release)
     const livePath = writeReceipt(join(f.dir, "live"), pack(referenceReceipt({ image: { digest: LIVE_DIGEST } })));

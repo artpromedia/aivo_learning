@@ -120,6 +120,11 @@
           "type": "string",
           "description": "cronjob-manifest only: repo-relative template whose __RELEASE_MANIFEST_*__ tokens scripts/deploy/render-backup-dr-cronjob.mjs binds from manifest.opsImages.<name> (absent/zero/mismatched pins refused)."
         },
+        "supportManifests": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^infra/.+\\.ya?ml$" },
+          "description": "cronjob-manifest only: COMMITTED, release-independent objects the CronJob needs (ServiceAccount, Role/RoleBinding, PVC) that scripts/deploy/deploy-from-manifest.sh applies to the component's namespace BEFORE the rendered CronJob — so a Job can never wedge on a missing SA/PVC. Operator-provisioned secrets/configmaps stay in deployPrerequisites."
+        },
         "helmChart": { "type": "string" },
         "overlayBase": { "type": "string" },
         "kustomizeImageName": { "type": "string" },

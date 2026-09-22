@@ -87,9 +87,12 @@ export function shellOf(row: { sessionData: unknown }): ShellSessionData | null 
   return data && data.lesson && data.state ? data : null;
 }
 
+/** A drizzle transaction handle of the web-local database. */
+export type ShellTx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
 /** Persist the shell payload; `active_seconds` tracks state.activeMs (the Free weekly ledger). */
 export async function saveShell(
-  db: Db | Parameters<Parameters<Db["transaction"]>[0]>[0],
+  db: Db | ShellTx,
   sessionId: string,
   shell: ShellSessionData,
   extra?: Partial<{ status: string; completedAt: Date }>,
@@ -103,6 +106,34 @@ export async function saveShell(
       ...(extra ?? {}),
     })
     .where(eq(s.webLessonShellSessions.id, sessionId));
+}
+
+/**
+ * C04 (fix 2): EVERY writer of a session's shell payload — answer, support
+ * event, response method, pause, resume, explainer ledger, completion —
+ * runs inside one transaction and re-reads the row under
+ * `SELECT … FOR UPDATE` BEFORE it computes the new shell. A writer that read
+ * the row unlocked and wrote the whole `session_data` back could carry a
+ * stale copy over an answer that committed in between (the attempt row and
+ * its verdict receipt survived while the state forgot the attempt). PGlite
+ * serializes on its single connection in dev/test; the production
+ * postgres-js pool (client.ts) does not, so the lock is what keeps state and
+ * receipt one record there. `fn` receives the locked row (null when gone);
+ * whatever it returns is the transaction's result.
+ */
+export async function withLockedShell<T>(
+  db: Db,
+  sessionId: string,
+  fn: (tx: ShellTx, locked: s.WebLessonShellSession | null) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    const [locked] = await tx
+      .select()
+      .from(s.webLessonShellSessions)
+      .where(eq(s.webLessonShellSessions.id, sessionId))
+      .for("update");
+    return fn(tx, locked ?? null);
+  });
 }
 
 /**
@@ -531,10 +562,20 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
 
   if (input.resumeSessionId) {
     const row = candidates.find((r) => r.id === input.resumeSessionId) ?? resumable;
-    if (row) {
-      const data = shellOf(row)!;
-      const resumed: ShellSessionData = { ...data, state: resumeShell(data.state, now) };
-      await saveShell(db, row.id, resumed, { status: "in_progress" });
+    // C04: the resume write re-reads the row under the lock so it can never
+    // carry the candidate list's stale copy over a concurrent answer or
+    // support-event commit; a row that vanished meanwhile falls through to
+    // a fresh prepare like an unknown id.
+    const resumed = row
+      ? await withLockedShell(db, row.id, async (tx, locked) => {
+          const data = locked ? shellOf(locked) : null;
+          if (!locked || !data) return null;
+          const next: ShellSessionData = { ...data, state: resumeShell(data.state, now) };
+          await saveShell(tx, row.id, next, { status: "in_progress" });
+          return next;
+        })
+      : null;
+    if (row && resumed) {
       await logShellEvent(db, {
         sessionId: row.id,
         tenantId,
@@ -550,7 +591,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         localExplainersEnabled() && resumed.explainer ? localExplainerDescriptor(resumed.explainer) : null;
       return state("ready", {
         sessionId: row.id,
-        lesson: projectLessonForClient(resumed.lesson),
+        lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
         stepIndex: resumed.state.stepIndex,
         renderProfile: resumed.renderProfile,
         shellState: pickShellState(resumed.state),
@@ -708,8 +749,9 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     sessionId: session.id,
     // The stored lesson (sessionData.lesson) keeps every answer key because
     // the answer route grades from it; the learner client only ever receives
-    // the projection (A06). Same rule on resume and GET.
-    lesson: projectLessonForClient(composed.lesson),
+    // the projection (A06). Same rule on resume and GET. The render profile
+    // decides per learner whether the reducedChoices subsets travel (C03).
+    lesson: projectLessonForClient(composed.lesson, adaptation.renderProfile),
     stepIndex: 0,
     renderProfile: adaptation.renderProfile,
     shellState: pickShellState(shellState),
@@ -758,13 +800,32 @@ export async function foldShellMasteryIntoBrain(
     sessionId: string;
     state: LessonShellState;
   },
-): Promise<{ skill: string; before: number; after: number } | null> {
+): Promise<{
+  skill: string;
+  before: number;
+  after: number;
+  independentGraded: number;
+  independentCorrect: number;
+  guidedSteps: number;
+  supportedSteps: number;
+} | null> {
   const graded = args.state.outcomes.filter(
     (o) => o.result === "correct" || o.result === "incorrect" || o.result === "support",
   );
   if (graded.length === 0) return null;
-  const correct = args.state.outcomes.filter((o) => o.result === "correct").length;
-  const ratio = correct / graded.length;
+  // C03 (remediation ledger A06 slice 2): a GUIDED pass — the step whose key
+  // the served explainer narrated ("The answer: …") — is not independent
+  // evidence of the skill. It neither credits nor penalises mastery here
+  // (it is excluded from the ratio on both sides), exactly as learning-svc
+  // emits it as a supported observation; the counts travel on the event so
+  // every downstream consumer (IEP progress sync, recommendations, egress)
+  // can tell independent evidence from guided/supported work.
+  const guidedSteps = graded.filter((o) => o.practice === "guided").length;
+  const supportedSteps = graded.filter((o) => o.result === "support").length;
+  const independent = graded.filter((o) => o.practice !== "guided");
+  if (independent.length === 0) return null; // nothing independent happened: no mastery claim at all
+  const independentCorrect = independent.filter((o) => o.result === "correct").length;
+  const ratio = independentCorrect / independent.length;
 
   const [brain] = await db
     .select()
@@ -800,10 +861,22 @@ export async function foldShellMasteryIntoBrain(
       before,
       after: levels[key],
       sourceEventId: args.sessionId,
+      independentGraded: independent.length,
+      independentCorrect,
+      guidedSteps,
+      supportedSteps,
     },
   });
 
-  return { skill: key, before, after: levels[key] };
+  return {
+    skill: key,
+    before,
+    after: levels[key],
+    independentGraded: independent.length,
+    independentCorrect,
+    guidedSteps,
+    supportedSteps,
+  };
 }
 
 // ---------------------------------------------------------------------------

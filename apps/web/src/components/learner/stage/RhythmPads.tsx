@@ -15,6 +15,7 @@ import { STAGE_MOTION, STAGE_PAD_FREQS } from "@aivo/brand";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { FOCUS_RING, ringStyle } from "../lesson-shell/identity";
 
 export interface RhythmPadsProps {
@@ -34,7 +35,22 @@ export interface RhythmPadsProps {
   onSubmit: (
     response: { sceneResponse: Record<string, unknown> },
     opts: { hintsUsed: number },
-  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void> | void;
+  ) => Promise<RhythmPadsVerdict | AnswerNotSent | null | void> | void;
+  /**
+   * "I'm stuck" (C03): the SERVER's next support rung for this step — it
+   * records the hint level the credit rule runs on and returns the stored
+   * scene's nudge. The wire scene carries no nudge / another / win copy.
+   */
+  onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+}
+
+/** The verdict fields the pads render (win = `feedback`, wrong = `revealHint`). */
+export type RhythmPadsVerdict = Pick<AnswerResponse, "result" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>;
+
+/** One support rung the SERVER served. */
+export interface StuckSupport {
+  kind: string;
+  text: string;
 }
 
 /** A resolved pad voice: face, learner-visible name, tone frequency. */
@@ -51,7 +67,7 @@ const FALLBACK_PADS = [
   { emoji: "🔔", key: "padBell" },
 ] as const;
 
-export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: RhythmPadsProps) {
+export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuck }: RhythmPadsProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const pattern = React.useMemo(
     () => (scene.answer.kind === "echo" ? scene.answer.pattern : []),
@@ -78,8 +94,44 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
   const [wrongPad, setWrongPad] = React.useState(-1);
   const [hintsUsed, setHintsUsed] = React.useState(0);
   const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
+  /** An echo that was sent and got no verdict: kept on the board, resent on demand. */
+  const [unverified, setUnverified] = React.useState<number[] | null>(null);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<number[]>([]);
+
+  /** The full echo is the raw snapshot; the server decides and credits. */
+  const submitEcho = (echo: number[]) => {
+    submittedRef.current = true;
+    setUnverified(null);
+    setCoachLine(t("checking"));
+    void Promise.resolve(onSubmit({ sceneResponse: { echoed: echo } }, { hintsUsed }))
+      .then((verdict) => {
+        if (isAnswerNotSent(verdict)) {
+          // Refused by the host (busy / advanced): not offline; the echo stays.
+          submittedRef.current = false;
+          setCoachLine(scene.prompt);
+          return;
+        }
+        if (!verdict) {
+          // Sent, no verdict landed: awaiting verification, never a win. The
+          // echo stays lit on the board and "Send it again" resends it.
+          setUnverified(echo);
+          setCoachLine(t("unverified"));
+          return;
+        }
+        // Wrong: the oops line, else the SERVER's revealed nudge. Right: the
+        // scene's win line arrives as the verdict's feedback.
+        setCoachLine(verdict.result === "incorrect" ? scene.oops || verdict.revealHint || scene.prompt : verdict.feedback);
+        if (verdict.result === "incorrect") {
+          submittedRef.current = false;
+          setEchoed([]);
+        }
+      })
+      .catch(() => {
+        setUnverified(echo);
+        setCoachLine(t("unverified"));
+      });
+  };
 
   React.useEffect(
     () => () => timersRef.current.forEach((id) => window.clearTimeout(id)),
@@ -118,46 +170,26 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
     if (pattern[position] === pad) {
       const next = [...echoed, pad];
       setEchoed(next);
-      if (next.length === pattern.length) {
-        submittedRef.current = true;
-        setCoachLine(t("checking"));
-        // The full echo is the raw snapshot; the server decides and credits.
-        void Promise.resolve(onSubmit({ sceneResponse: { echoed: next } }, { hintsUsed }))
-          .then((verdict) => {
-            if (!verdict) {
-              // No verdict landed: awaiting verification, never a win. The
-              // learner can play it back again, which resubmits.
-              submittedRef.current = false;
-              setEchoed([]);
-              setCoachLine(t("unverified"));
-              return;
-            }
-            setCoachLine(verdict.result === "incorrect" ? scene.oops || scene.nudge || scene.prompt : scene.win ?? verdict.feedback);
-            if (verdict.result === "incorrect") {
-              submittedRef.current = false;
-              setEchoed([]);
-            }
-          })
-          .catch(() => {
-            submittedRef.current = false;
-            setEchoed([]);
-            setCoachLine(t("unverified"));
-          });
-      }
+      if (next.length === pattern.length) submitEcho(next);
       return;
     }
     // Wrong order: gentle wiggle, oops copy, replay, reset — never red.
     setWrongPad(pad);
     window.setTimeout(() => setWrongPad(-1), STAGE_MOTION.wrongWiggleMs);
-    setCoachLine(scene.oops || scene.nudge || scene.prompt);
+    setCoachLine(scene.oops || scene.prompt);
     setEchoed([]);
     timersRef.current.push(window.setTimeout(playPattern, 900));
   };
 
+  /** Ask the SERVER for the nudge: it records the rung, then returns the stored scene's line. */
   const nudge = () => {
-    if (scene.nudge) setCoachLine(scene.nudge);
-    setHintsUsed((h) => h + 1);
     sound.cue("tap");
+    setHintsUsed((h) => h + 1);
+    void Promise.resolve(onStuck?.())
+      .then((support) => {
+        if (support?.text) setCoachLine(support.text);
+      })
+      .catch(() => {});
   };
 
   return (
@@ -197,6 +229,19 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
           </button>
         ))}
       </div>
+      {unverified && (
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            disabled={awaitingNext}
+            onClick={() => submitEcho(unverified)}
+            className={cn("h-11 rounded-pill px-5 text-[14px] font-extrabold text-white disabled:opacity-60", FOCUS_RING)}
+            style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+          >
+            {t("retrySend")}
+          </button>
+        </div>
+      )}
       <div className="mt-5 flex justify-center gap-2.5">
         <button
           type="button"

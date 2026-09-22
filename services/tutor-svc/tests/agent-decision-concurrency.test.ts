@@ -25,7 +25,27 @@
  *      side effects; an expired one is recovered under the same id;
  *   5. a SECOND agent session on the same lesson run presenting the same
  *      receipt replays the first session's decision — no new effect, no
- *      new trace, its own state untouched.
+ *      new trace, its own state untouched;
+ *   7. (fix round 1) an effect whose LEDGER completion is lost after the
+ *      writer filed the row: the turn still counts it (the model is not
+ *      told "nothing happened"), and if the worker then dies the retry
+ *      re-takes its own pending effect AT ONCE under the recovered claim
+ *      — one row, counted once, no wait for the lease.
+ *   8. (fix round 2) a RECOVERED claim reads its decision's ledger before
+ *      the model runs: the crashed run's durable effects are counted
+ *      against the caps exactly once and handed to the model as already
+ *      applied, whatever the retry's model plans (no re-request, a
+ *      re-ordered re-request, or a repeated one); effect identities are
+ *      positioned PER TOOL so a re-ordered retry meets the same key.
+ *   9. (fix round 3) the effect ledger and the writers are FENCED on the
+ *      decision claim: a database effect's row insert and its ledger
+ *      completion commit in one short transaction (a lost completion
+ *      rolls the row back — 7a), a claim recovered between the ledger
+ *      mint and the writer runs NO writer and the turn stops with 202
+ *      (9a), a slow-but-alive turn heartbeats its lease between model
+ *      roundtrips (9b); the external proposal (7b) re-POSTs a re-taken
+ *      identity under the same idempotency key and the service answers
+ *      with the record it already holds — one proposal, counted once.
  *
  * Skipped without DATABASE_URL (CI's DB-backed job provides the migrated
  * Postgres). Nothing here is a process-local mutex: the guarantees come
@@ -54,9 +74,16 @@ interface Harness {
   aiCalls: Array<Record<string, unknown>>;
   scripts: Map<string, Script>;
   gate: { promise: Promise<void>; release: () => void } | null;
-  /** Test seams: crash before the finalize (via `now`) / inside it. */
-  crash: { beforeFinalize: boolean; inTraceInsert: boolean };
-  proposals: Array<{ idempotencyKey: string | undefined; body: Record<string, unknown> }>;
+  /** Test seams: crash before the finalize (via `now`) / inside it / at
+   *  the effect ledger completion (the writer already filed the row). */
+  crash: { beforeFinalize: boolean; inTraceInsert: boolean; inEffectComplete: boolean };
+  /** Test seam (fix round 3): runs after the ledger mint, before the writer
+   *  fence — where a competitor may recover this worker's lease. */
+  beforeEffectApply: ((effectKey: string) => Promise<void>) | null;
+  /** Every outbound proposal, with the status the fake service answered. The
+   *  fake honours `x-idempotency-key` the way recommendation-svc does since
+   *  fix round 3: a repeated key returns the record it already holds (200). */
+  proposals: Array<{ idempotencyKey: string | undefined; body: Record<string, unknown>; status: number }>;
   teardown: () => Promise<void>;
 }
 
@@ -72,16 +99,25 @@ async function bootstrap(): Promise<Harness> {
   // The recommendation-svc URL is read at module load: a local fake must be
   // listening BEFORE the route module is imported.
   const proposals: Harness["proposals"] = [];
+  const recordByKey = new Map<string, string>();
   const recSvc: Server = createServer((req, res) => {
     let raw = "";
     req.on("data", (c) => (raw += c));
     req.on("end", () => {
-      proposals.push({
-        idempotencyKey: req.headers["x-idempotency-key"] as string | undefined,
-        body: JSON.parse(raw || "{}"),
-      });
+      const idempotencyKey = req.headers["x-idempotency-key"] as string | undefined;
+      const body = JSON.parse(raw || "{}") as Record<string, unknown>;
+      const existing = idempotencyKey ? recordByKey.get(idempotencyKey) : undefined;
+      if (existing) {
+        proposals.push({ idempotencyKey, body, status: 200 });
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ recommendation: { id: existing }, idempotentReplay: true }));
+        return;
+      }
+      const id = `rec-${proposals.length + 1}`;
+      if (idempotencyKey) recordByKey.set(idempotencyKey, id);
+      proposals.push({ idempotencyKey, body, status: 201 });
       res.writeHead(201, { "content-type": "application/json" });
-      res.end(JSON.stringify({ recommendation: { id: `rec-${proposals.length}` } }));
+      res.end(JSON.stringify({ recommendation: { id } }));
     });
   });
   await new Promise<void>((r) => recSvc.listen(0, "127.0.0.1", r));
@@ -121,7 +157,8 @@ async function bootstrap(): Promise<Harness> {
     aiCalls: [],
     scripts: new Map(),
     gate: null,
-    crash: { beforeFinalize: false, inTraceInsert: false },
+    crash: { beforeFinalize: false, inTraceInsert: false, inEffectComplete: false },
+    beforeEffectApply: null,
     proposals,
     teardown: async () => {
       await new Promise<void>((r) => recSvc.close(() => r()));
@@ -140,6 +177,19 @@ async function bootstrap(): Promise<Harness> {
           if (harness.crash.inTraceInsert) {
             harness.crash.inTraceInsert = false;
             throw new Error("synthetic crash: trace insert interrupted");
+          }
+        },
+        beforeEffectComplete: () => {
+          if (harness.crash.inEffectComplete) {
+            harness.crash.inEffectComplete = false;
+            throw new Error("synthetic crash: effect ledger completion lost");
+          }
+        },
+        beforeEffectApply: async (effectKey) => {
+          const seam = harness.beforeEffectApply;
+          if (seam) {
+            harness.beforeEffectApply = null;
+            await seam(effectKey);
           }
         },
       }),
@@ -581,6 +631,328 @@ describe("C05 — decision records, atomic claims and effect identities (real Po
     assert.equal(fresh.statusCode, 200, fresh.body);
     assert.equal(fresh.json().seq, 1);
     assert.equal(fresh.json().replayed, false);
+  });
+
+  it("(7a) a lost ledger completion inside the evidence writer's transaction rolls the row back: nothing durable, nothing counted, the model is told and its re-request files once", async () => {
+    const hz = h!;
+    const { sessionId, lessonRunId } = await openSession(hz);
+    await seedMiss(hz, lessonRunId, "sL");
+    const evidence = () => toolTurn("file_evidence", { kind: "observation", note: "Needed the number line." });
+    hz.scripts.set("sL", [evidence(), evidence(), SCAFFOLD]);
+    hz.aiCalls = [];
+    hz.crash.inEffectComplete = true;
+    const res = await postTurn(hz, sessionId, observation(lessonRunId, "sL"));
+    assert.equal(res.statusCode, 200, res.body);
+    // Fix round 3: the row insert and the ledger completion are ONE short
+    // transaction — losing the completion rolls the row back, so the
+    // model is told the truth (nothing landed) instead of "filed".
+    const firstFedBack = hz.aiCalls[1]!.tool_results as Array<{ result: Record<string, unknown> }>;
+    assert.equal(firstFedBack[0].result.filed, undefined, "the rolled-back effect is not reported as filed");
+    assert.match(String(firstFedBack[0].result.error), /ledger completion lost/);
+    // Its re-request is the next identity of this tool (position 1) and lands once.
+    const secondFedBack = hz.aiCalls[2]!.tool_results as Array<{ result: Record<string, unknown> }>;
+    assert.equal(secondFedBack[0].result.filed, true);
+    assert.equal(secondFedBack[0].result.idempotent_replay, undefined);
+    assert.equal((await evidenceRows(hz, sessionId)).length, 1, "exactly the re-requested row is durable");
+    const state = await loadState(hz, sessionId);
+    assert.equal(state.writes.evidence, 1, "the rolled-back effect was not counted; the landed one once");
+    assert.equal(state.seq, 1);
+    const effects = (await effectRows(hz, sessionId)).sort((a, b) => Number(a.position) - Number(b.position));
+    assert.deepEqual(
+      effects.map((e) => [e.position, e.status]),
+      [
+        [0, "failed"],
+        [1, "done"],
+      ],
+    );
+  });
+
+  it("(7b) external effect: proposal POSTed, ledger completion lost, worker died before the finalize — the retry re-takes its OWN pending effect at once, re-POSTs under the same key, the service replays its record: ONE proposal, counted once", async () => {
+    const hz = h!;
+    const { sessionId, lessonRunId } = await openSession(hz);
+    await seedMiss(hz, lessonRunId, "sP");
+    const propose = () =>
+      toolTurn("propose_recommendation", {
+        type: "tutor_strategy_change",
+        title: "Use counting-on strategy",
+        parent_summary: "Nova noticed counting up from the larger number helps this learner.",
+        proposed_value: { strategy: "count_on" },
+      });
+    hz.scripts.set("sP", [propose(), SCAFFOLD, propose(), SCAFFOLD]);
+    hz.aiCalls = [];
+    const before = hz.proposals.length;
+    hz.crash.inEffectComplete = true;
+    hz.crash.beforeFinalize = true;
+    const obs = observation(lessonRunId, "sP");
+    const crashed = await postTurn(hz, sessionId, obs);
+    assert.equal(crashed.statusCode, 500, "the worker died: no decision was served");
+    assert.equal(hz.proposals.length, before + 1, "the proposal left (201) before the crash");
+    assert.equal(hz.proposals[before].status, 201);
+    const [pendingEffect] = await effectRows(hz, sessionId);
+    assert.equal(pendingEffect.status, "pending", "its ledger row was never completed");
+    const [rec] = await decisions(hz, sessionId);
+    assert.equal(rec.status, "failed");
+    assert.equal(pendingEffect.claimToken, rec.claimToken, "the pending effect names the dead claim");
+    assert.equal((await traces(hz, sessionId)).length, 0);
+
+    // The retry arrives INSIDE the effect lease (no waiting it out): the
+    // recovered claim owns the decision, so it re-takes the pending effect
+    // and re-runs the writer under the SAME idempotency key; the service
+    // answers with the record it already holds (200) — no second proposal.
+    const retry = await postTurn(hz, sessionId, obs);
+    assert.equal(retry.statusCode, 200, retry.body);
+    const body = retry.json() as Record<string, unknown>;
+    assert.equal(body.kind, "action");
+    assert.equal(body.decisionId, rec.id);
+    assert.equal(body.seq, 1);
+    const outbound = hz.proposals.slice(before);
+    assert.deepEqual(outbound.map((p) => p.status), [201, 200], "one created, the re-POST replayed");
+    assert.ok(outbound.every((p) => p.idempotencyKey === `tutor-propose:${pendingEffect.effectKey}`));
+    const [effect] = await effectRows(hz, sessionId);
+    assert.equal(effect.status, "done");
+    const [after] = await decisions(hz, sessionId);
+    assert.equal(after.status, "decided");
+    assert.equal(effect.claimToken, after.claimToken, "re-taken under the recovered claim");
+    assert.notEqual(effect.claimToken, pendingEffect.claimToken);
+    const fedBack = hz.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>;
+    assert.equal(fedBack[0].result.proposed, true);
+    assert.equal(fedBack[0].result.idempotent_replay, true, "the model learns its proposal already landed");
+    assert.equal(fedBack[0].result.recommendation_id, "rec-1".replace("1", String(before + 1)));
+    assert.equal(fedBack[0].result.error, undefined, "the model was NOT told the effect is 'already being applied'");
+    const state = await loadState(hz, sessionId);
+    assert.equal(state.writes.proposals, 1, "counted exactly once");
+    assert.equal(state.seq, 1);
+    assert.equal((await traces(hz, sessionId)).length, 1);
+  });
+
+  it("(9a) claim recovered between the ledger mint and the writer: the writer never runs, nothing durable, the turn stops with 202; the recoverer settles the interrupted identity once", async () => {
+    const hz = h!;
+    const { tutorAgentDecisions } = hz.tables;
+    const { sessionId, lessonRunId } = await openSession(hz);
+    await seedMiss(hz, lessonRunId, "s9a");
+    const evidence = () => toolTurn("file_evidence", { kind: "observation", note: "Counted on fingers to reach the answer." });
+    hz.scripts.set("s9a", [evidence(), evidence(), SCAFFOLD]);
+    hz.aiCalls = [];
+    let originalToken = "";
+    let recoveredToken = "";
+    // In the window between `beginEffect` and the writer fence, a
+    // competitor recovers the lease (exactly what claimDecision does).
+    hz.beforeEffectApply = async () => {
+      const [rec] = await decisions(hz, sessionId);
+      originalToken = String(rec.claimToken);
+      recoveredToken = crypto.randomUUID();
+      await hz.db
+        .update(tutorAgentDecisions)
+        .set({ claimToken: recoveredToken, attempts: 2, leaseExpiresAt: new Date(Date.now() + 30_000) })
+        .where(eq(tutorAgentDecisions.id, rec.id as string));
+    };
+    const obs = observation(lessonRunId, "s9a");
+    const lost = await postTurn(hz, sessionId, obs);
+    assert.equal(lost.statusCode, 202, `a worker whose claim was lost must not decide: ${lost.body}`);
+    assert.equal(lost.json().kind, "in_progress");
+    assert.equal(hz.aiCalls.length, 1, "the tool loop stopped: no further model call");
+    assert.equal((await evidenceRows(hz, sessionId)).length, 0, "the writer never ran — nothing durable");
+    const [minted] = await effectRows(hz, sessionId);
+    assert.equal(minted.status, "pending", "the mint stays pending under the stale token for the recoverer");
+    assert.equal(minted.claimToken, originalToken);
+    const [rec] = await decisions(hz, sessionId);
+    assert.equal(rec.status, "in_progress");
+    assert.equal(rec.claimToken, recoveredToken, "the record belongs to the recoverer");
+    assert.equal((await traces(hz, sessionId)).length, 0);
+    assert.equal((await loadState(hz, sessionId)).seq, 0);
+
+    // The recoverer's own worker never finished either (its lease lapses);
+    // the next delivery recovers again, sees the interrupted identity,
+    // re-takes it when its model asks, files it ONCE and counts it once.
+    await hz.db
+      .update(tutorAgentDecisions)
+      .set({ leaseExpiresAt: new Date(Date.now() - 1_000) })
+      .where(eq(tutorAgentDecisions.id, rec.id as string));
+    const decided = await postTurn(hz, sessionId, obs);
+    assert.equal(decided.statusCode, 200, decided.body);
+    assert.equal(decided.json().seq, 1);
+    assert.equal((await evidenceRows(hz, sessionId)).length, 1);
+    const [settled] = await effectRows(hz, sessionId);
+    assert.equal(settled.status, "done");
+    assert.notEqual(settled.claimToken, originalToken);
+    const state = await loadState(hz, sessionId);
+    assert.equal(state.writes.evidence, 1);
+    assert.deepEqual((await traces(hz, sessionId)).map((t) => t.seq), [1]);
+    const [final] = await decisions(hz, sessionId);
+    assert.equal(final.status, "decided");
+    assert.equal(final.attempts, 3);
+  });
+
+  it("(9b) a slow-but-alive turn heartbeats its lease between model roundtrips (fenced on its claim)", async () => {
+    const hz = h!;
+    const { tutorAgentDecisions } = hz.tables;
+    const { sessionId, lessonRunId } = await openSession(hz);
+    await seedMiss(hz, lessonRunId, "s9b");
+    hz.scripts.set("s9b", [toolTurn("file_evidence", { kind: "observation", note: "Needed the number line." }), SCAFFOLD]);
+    hz.aiCalls = [];
+    hz.gate = deferred();
+    const gate = hz.gate;
+    const turn = postTurn(hz, sessionId, observation(lessonRunId, "s9b"));
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(hz.aiCalls.length, 1, "at the model (roundtrip 0)");
+    const [claimed] = await decisions(hz, sessionId);
+    const leaseAtClaim = (claimed.leaseExpiresAt as Date).getTime();
+    await new Promise((r) => setTimeout(r, 200));
+    hz.gate = null;
+    gate.release();
+    const res = await turn;
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(hz.aiCalls.length, 2, "one tool roundtrip followed");
+    const [after] = await decisions(hz, sessionId);
+    assert.equal(after.status, "decided");
+    const leaseAfter = (after.leaseExpiresAt as Date).getTime();
+    assert.ok(
+      leaseAfter - leaseAtClaim >= 300,
+      `the lease was extended before roundtrip 1 (claim +${leaseAfter - leaseAtClaim}ms)`,
+    );
+    // The heartbeat is fenced: a claim this worker no longer holds is not extended.
+    const { makePgAgentStore } = await import("../src/agent/decision-store.js");
+    const store = makePgAgentStore(hz.db);
+    assert.equal(await store.touchDecision(String(after.id), crypto.randomUUID(), 30_000), false);
+    const [untouched] = await decisions(hz, sessionId);
+    assert.equal((untouched.leaseExpiresAt as Date).getTime(), leaseAfter);
+    void tutorAgentDecisions;
+  });
+
+  it("(8a) recovered claim whose model decides WITHOUT re-requesting: the crashed run's effects are counted once and shown to the model as already applied", async () => {
+    const hz = h!;
+    const { sessionId, lessonRunId } = await openSession(hz, { withMemory: true });
+    await seedMiss(hz, lessonRunId, "s8a");
+    // Crashed run: evidence, then memory, then died before the finalize.
+    // Retry: the model answers at once (no tool calls at all).
+    hz.scripts.set("s8a", [
+      toolTurn("file_evidence", { kind: "observation", note: "Counted on fingers to reach the answer." }),
+      toolTurn("remember", { kind: "strategy_preference", content: "Counting up from the bigger number helps." }),
+      SCAFFOLD,
+      SCAFFOLD,
+    ]);
+    hz.aiCalls = [];
+    hz.crash.beforeFinalize = true;
+    const obs = observation(lessonRunId, "s8a");
+    assert.equal((await postTurn(hz, sessionId, obs)).statusCode, 500, "the worker died before the final save");
+    assert.equal((await evidenceRows(hz, sessionId)).length, 1);
+    assert.equal((await memoryRows(hz, sessionId)).length, 1);
+    assert.deepEqual(
+      (await loadState(hz, sessionId)).writes,
+      { evidence: 0, proposals: 0, memories: 0 },
+      "nothing was counted: the crashed run never finalized",
+    );
+    const modelCallsBefore = hz.aiCalls.length;
+
+    const retry = await postTurn(hz, sessionId, obs);
+    assert.equal(retry.statusCode, 200, retry.body);
+    assert.equal(retry.json().seq, 1);
+    assert.equal(hz.aiCalls.length, modelCallsBefore + 1, "the retry decided in one model call");
+    // The recovered turn's FIRST model call carried the applied effects as
+    // replayed tool results plus a context block naming them.
+    const recoveredCall = hz.aiCalls.at(-1)!;
+    const seeded = recoveredCall.tool_results as Array<{ name: string; result: Record<string, unknown> }>;
+    assert.deepEqual(
+      seeded.map((r) => [r.name, r.result.idempotent_replay, r.result.applied_before_recovery]),
+      [
+        ["file_evidence", true, true],
+        ["remember", true, true],
+      ],
+    );
+    assert.equal(seeded[0].result.filed, true);
+    assert.equal(seeded[1].result.remembered, true);
+    const persona = String(recoveredCall.persona_context);
+    assert.ok(persona.includes("EFFECTS ALREADY APPLIED FOR THIS STEP"), persona.slice(-400));
+    assert.ok(persona.includes("file_evidence, remember"), persona.slice(-400));
+    // The recovery block is the LAST block: it names tools and counts only.
+    // (The memory's content does reach the context — through the consented
+    // S12 retrieval block, exactly as on any turn — never through this one.)
+    const recoveryBlock = persona.slice(persona.indexOf("EFFECTS ALREADY APPLIED FOR THIS STEP"));
+    assert.ok(!recoveryBlock.includes("Counting up from the bigger number"), "no learner memory text in the recovery block");
+    // Durable rows unchanged; the counters now equal them.
+    assert.equal((await evidenceRows(hz, sessionId)).length, 1);
+    assert.equal((await memoryRows(hz, sessionId)).length, 1);
+    const state = await loadState(hz, sessionId);
+    assert.equal(state.writes.evidence, 1, "the crashed run's evidence row is counted against the cap");
+    assert.equal(state.writes.memories, 1, "the crashed run's memory row is counted against the cap");
+    assert.equal(state.seq, 1);
+    assert.equal((await traces(hz, sessionId)).length, 1);
+    const ledger = (await effectRows(hz, sessionId)).map((e) => [e.tool, e.position, e.status]).sort();
+    assert.deepEqual(ledger, [
+      ["file_evidence", 0, "done"],
+      ["remember", 0, "done"],
+    ]);
+  });
+
+  it("(8b) per-tool positions: the same tool twice around another tool in ONE turn is two identities of that tool (0, 1) and one of the other (0)", async () => {
+    const hz = h!;
+    const { sessionId, lessonRunId } = await openSession(hz, { withMemory: true });
+    await seedMiss(hz, lessonRunId, "s8b");
+    hz.scripts.set("s8b", [
+      toolTurn("file_evidence", { kind: "observation", note: "First observation." }),
+      toolTurn("remember", { kind: "strategy_preference", content: "Counting up from the bigger number helps." }),
+      toolTurn("file_evidence", { kind: "observation", note: "Second, different observation." }),
+      SCAFFOLD,
+    ]);
+    hz.aiCalls = [];
+    const obs = observation(lessonRunId, "s8b");
+    const res = await postTurn(hz, sessionId, obs);
+    assert.equal(res.statusCode, 200, res.body);
+    const ledger = (await effectRows(hz, sessionId)).map((e) => [e.tool, e.position, e.status]).sort();
+    assert.deepEqual(ledger, [
+      ["file_evidence", 0, "done"],
+      ["file_evidence", 1, "done"],
+      ["remember", 0, "done"],
+    ]);
+    assert.equal((await evidenceRows(hz, sessionId)).length, 2, "two distinct evidence effects in one turn");
+    assert.equal((await memoryRows(hz, sessionId)).length, 1);
+    const state = await loadState(hz, sessionId);
+    assert.deepEqual(state.writes, { evidence: 2, proposals: 0, memories: 1 });
+    const keys = new Set((await effectRows(hz, sessionId)).map((e) => e.effectKey));
+    assert.equal(keys.size, 3, "three distinct identities");
+  });
+
+  it("(8c) recovered claim whose model re-requests the crashed tool TWICE: the first meets the crashed identity (replayed, not re-counted), the second is a genuinely new effect", async () => {
+    const hz = h!;
+    const { sessionId, lessonRunId } = await openSession(hz);
+    await seedMiss(hz, lessonRunId, "s8c");
+    hz.scripts.set("s8c", [
+      toolTurn("file_evidence", { kind: "observation", note: "Counted on fingers to reach the answer." }),
+      SCAFFOLD,
+      // retry: memory-less session, so only evidence — twice, interleaved with a read tool.
+      toolTurn("get_skill_position", {}),
+      toolTurn("file_evidence", { kind: "observation", note: "Counted on fingers to reach the answer." }),
+      toolTurn("file_evidence", { kind: "observation", note: "Then tried the number line." }),
+      SCAFFOLD,
+    ]);
+    hz.aiCalls = [];
+    hz.crash.beforeFinalize = true;
+    const obs = observation(lessonRunId, "s8c");
+    assert.equal((await postTurn(hz, sessionId, obs)).statusCode, 500);
+    assert.equal((await evidenceRows(hz, sessionId)).length, 1);
+
+    const retry = await postTurn(hz, sessionId, obs);
+    assert.equal(retry.statusCode, 200, retry.body);
+    const calls = hz.aiCalls.slice(-4);
+    const fed = (i: number) => (calls[i].tool_results as Array<{ name: string; result: Record<string, unknown> }>)[0];
+    assert.equal(fed(0).name, "file_evidence", "the recovered turn's first call was pre-seeded with the applied effect");
+    assert.equal(fed(0).result.applied_before_recovery, true);
+    assert.equal(fed(2).name, "file_evidence");
+    assert.equal(fed(2).result.idempotent_replay, true, "the first re-request met the crashed run's identity");
+    assert.equal(fed(3).name, "file_evidence");
+    assert.equal(fed(3).result.idempotent_replay, undefined, "the second is a new identity");
+    assert.equal(fed(3).result.filed, true);
+    const rows = await evidenceRows(hz, sessionId);
+    assert.equal(rows.length, 2, "one replayed + one new evidence row");
+    const ledger = (await effectRows(hz, sessionId)).map((e) => [e.tool, e.position, e.status]).sort();
+    assert.deepEqual(ledger, [
+      ["file_evidence", 0, "done"],
+      ["file_evidence", 1, "done"],
+    ]);
+    const state = await loadState(hz, sessionId);
+    assert.equal(state.writes.evidence, rows.length, "the cap counter equals the durable rows: seeded once, replay not re-counted, new call counted");
+    assert.equal(state.seq, 1);
+    assert.equal((await traces(hz, sessionId)).length, 1);
   });
 
   it("(6) closed session: a replayable receipt on a closed session is refused, nothing is applied or persisted", async () => {

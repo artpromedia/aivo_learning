@@ -15,7 +15,7 @@ import { appendAudit, queryAudit, verifyAuditChain } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { buildVpat, renderVpatMarkdown } from "./vpat";
-import { safetyDeliveryBacklog } from "../safety/delivery";
+import { SAFETY_AUTHORITY_DEFERRED_PREFIX, SAFETY_NO_CHANNEL_ERROR, SAFETY_REQUEUED_ERROR, safetyDeliveryBacklog } from "../safety/delivery";
 import { type ExportArtifact, toCsv, slug, stampDate } from "../../core/export";
 import type { TrustSafetyData, EnterpriseKpi, AuditRow, SafetyReview, SafetyDelivery, SafetyDeliveryEvidence, SafetyDeliveryStatus } from "@/lib/contracts/types";
 
@@ -24,18 +24,43 @@ const compact = (n: number): string =>
 const hhmmss = (d: Date) => d.toTimeString().slice(0, 8);
 
 /**
- * `safety_notifications.status` → the five states the operator view separates
- * (D03 §3). The pre-A09 `sent` value claimed a send with no provider receipt,
- * so it counts as QUEUED here — the same conservative mapping
- * `safetyDeliveryBacklog` uses, so the backlog strip and the rows agree and
- * neither ever rounds an unproven attempt up into a delivery. C09's
- * `claimed` (in flight, not yet accepted) is queued too; `suppressed` (the
- * adult lost current authority before the send, `lastError` carries the
- * reason code) is FAILED for that adult — it did not and will not arrive —
- * and its replacement intent is its own row.
+ * `safety_notifications.status` → the states the operator view separates
+ * (D03 §3, D01 §4). The pre-A09 `sent` value claimed a send with no provider
+ * receipt, so it counts as QUEUED here — the same conservative mapping
+ * `safetyDeliveryBacklog` uses for its counts, so the strip never rounds an
+ * unproven attempt up into a delivery. C09's `claimed` (lease held, in
+ * flight) and `suppressed` (the adult lost current authority before the
+ * send; `suppressedReason` carries the reason code) cross the wire as
+ * themselves so the operator can tell "being sent now" from "waiting" and
+ * "cancelled — access ended" from "provider rejected" (D01 §4). Any other
+ * value is queued: never a delivery claim.
  */
 const deliveryStatus = (raw: string): SafetyDeliveryStatus =>
-  raw === "accepted" || raw === "delivered" || raw === "failed" || raw === "acknowledged" ? raw : raw === "suppressed" ? "failed" : "queued";
+  raw === "claimed" || raw === "accepted" || raw === "delivered" || raw === "failed" || raw === "suppressed" || raw === "acknowledged" ? raw : "queued";
+
+/**
+ * Why a `queued` row is HELD (`SafetyDelivery.holdReason`, D01 §4 / verify-3
+ * F-1): the drainer claimed it and put it back to queued WITHOUT charging an
+ * attempt, so the honest operator instruction is neither "waiting for a
+ * sender — nothing to do yet" nor "attempt n did not go through". The
+ * drainer records why only in `lastError` (services/safety/delivery.ts), so
+ * the code is derived here, once, from the drainer's own exported texts:
+ *   - `authority deferred: <code>` (deferClaimedRow) → the authority code
+ *     (the same value `deferredReason` carries);
+ *   - the no-channel text (finalizeNonAccepted `no_channel`) → `no_channel`;
+ *   - the loop-guard text (releaseReclaimedRow) → `requeued`;
+ *   - any other diagnostic on a never-attempted row that the drainer
+ *     scheduled a retry for (a channel adapter's own no-channel wording) →
+ *     `unknown`, with `lastError` left on the wire for the row to quote.
+ * Only a queued row can be held; a claimed row is being decided afresh.
+ */
+const holdReasonOf = (n: { status: SafetyDeliveryStatus; attempts: number; lastError: string; nextAttemptAt: Date | null }, deferredReason: string): string => {
+  if (n.status !== "queued") return "";
+  if (deferredReason !== "") return deferredReason;
+  if (n.lastError === SAFETY_NO_CHANNEL_ERROR) return "no_channel";
+  if (n.lastError === SAFETY_REQUEUED_ERROR) return "requeued";
+  return n.attempts === 0 && n.lastError !== "" && n.nextAttemptAt !== null ? "unknown" : "";
+};
 
 export async function getTrustSafety(db: Db, actor: Actor): Promise<TrustSafetyData> {
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_trust", resource: "trust" });
@@ -88,11 +113,15 @@ export async function getTrustSafety(db: Db, actor: Actor): Promise<TrustSafetyD
     ? await db
         .select({
           reviewId: s.safetyNotifications.reviewId,
+          recipientId: s.safetyNotifications.recipientId,
           recipientRole: s.safetyNotifications.recipientRole,
           channel: s.safetyNotifications.channel,
           status: s.safetyNotifications.status,
           attempts: s.safetyNotifications.attempts,
           lastError: s.safetyNotifications.lastError,
+          nextAttemptAt: s.safetyNotifications.nextAttemptAt,
+          suppressedReason: s.safetyNotifications.suppressedReason,
+          leaseExpiresAt: s.safetyNotifications.leaseExpiresAt,
           escalationDueAt: s.safetyNotifications.escalationDueAt,
           deliveredAt: s.safetyNotifications.deliveredAt,
           acknowledgedAt: s.safetyNotifications.acknowledgedAt,
@@ -102,27 +131,58 @@ export async function getTrustSafety(db: Db, actor: Actor): Promise<TrustSafetyD
         // Stable order so the operator's rows do not reshuffle between polls.
         .orderBy(asc(s.safetyNotifications.createdAt), asc(s.safetyNotifications.id))
     : [];
+  // D01 §4: each row names the responsible adult. The display name is the
+  // tenant's own people row for the recipient (staff or guardian — an adult,
+  // never the learner); a recipient whose person row is gone renders by role.
+  const personName = new Map(people.map((p) => [p.id, p.name] as const));
   const deliveriesByReview = new Map<string, SafetyDelivery[]>();
   for (const n of notifications) {
     const list = deliveriesByReview.get(n.reviewId) ?? [];
     const status = deliveryStatus(n.status);
+    const deferredReason = status === "queued" && n.lastError.startsWith(SAFETY_AUTHORITY_DEFERRED_PREFIX) ? n.lastError.slice(SAFETY_AUTHORITY_DEFERRED_PREFIX.length) : "";
     list.push({
       recipientRole: n.recipientRole === "counselor" ? "counselor" : "guardian",
+      recipientName: personName.get(n.recipientId) ?? "",
       channel: n.channel,
       status,
       attempts: n.attempts,
       // Channel/provider diagnostic only (delivery.ts writes no learner text); clipped for the row.
       lastError: n.lastError.slice(0, 120),
+      nextAttemptAt: n.nextAttemptAt?.toISOString() ?? null,
+      // The authority reason code (services/safety/authority.ts) — a code, never learner text.
+      suppressedReason: status === "suppressed" ? n.suppressedReason : "",
+      // A queued row the drainer HELD because the recipient's authority could
+      // not be decided (deferClaimedRow: `lastError = "authority deferred: <code>"`,
+      // budget uncharged, backoff). Put on the wire as a server fact so the
+      // operator row does not read "nothing to do yet" beside its own
+      // diagnostic (D01 verify-2 F-2). Only a queued row can be held; once it
+      // is claimed again the drainer is deciding it afresh.
+      deferredReason,
+      // The generic hold (the authority deferral above, or a bounce the
+      // drainer did not charge an attempt for: no channel configured, the
+      // intra-pass loop guard) — a server fact, never a string the UI parses
+      // (D01 verify-3 F-1).
+      holdReason: holdReasonOf({ status, attempts: n.attempts, lastError: n.lastError, nextAttemptAt: n.nextAttemptAt }, deferredReason),
       escalationDueAt: n.escalationDueAt?.toISOString() ?? null,
       deliveredAt: n.deliveredAt?.toISOString() ?? null,
       acknowledgedAt: n.acknowledgedAt?.toISOString() ?? null,
       // safety_notifications.escalation_due_at vs the SERVER clock: a browser
       // running slow must not be able to hide an escalation that is already due.
+      // A suppressed intent was never sent to that adult and carries no
+      // escalation duty (same rule as safetyDeliveryBacklog).
       overdue:
         status !== "acknowledged" &&
+        status !== "suppressed" &&
         n.acknowledgedAt === null &&
         n.escalationDueAt !== null &&
         n.escalationDueAt.getTime() < now.getTime(),
+      // safety_notifications.lease_expires_at vs the SERVER clock (D01 §4): a
+      // claimed row whose lease has lapsed is an abandoned send awaiting the
+      // recovery pass, not "being sent now". A claimed row with NO deadline is
+      // abandoned by the drainer's own rule too (claimAbandonedSafetyNotification
+      // takes it over; every live path stamps a deadline — verify-2 F-3). The
+      // lease owner itself stays server-side. Only a claimed row can carry it.
+      leaseExpired: status === "claimed" && (n.leaseExpiresAt === null || n.leaseExpiresAt.getTime() < now.getTime()),
     });
     deliveriesByReview.set(n.reviewId, list);
   }

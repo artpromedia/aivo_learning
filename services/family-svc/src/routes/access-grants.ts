@@ -184,6 +184,14 @@ async function recordStatusChange(
     toStatus,
     actorUserId,
     reason: reason ?? null,
+    // Stamped by the application, not the column's DEFAULT now():
+    // `occurred_at` is a `timestamp` WITHOUT time zone, and a database
+    // default stores the SESSION's local wall time, while an app-written
+    // instant is stored — and read back — as UTC whatever the session's
+    // TimeZone. comms-svc (C02) derives an immutable visibility cutoff from
+    // the SUSPENDED transition here (the pause a revoked grant ended in),
+    // so the stamp must be an instant, not a wall time.
+    occurredAt: new Date(),
   });
 }
 

@@ -42,7 +42,7 @@ import {
   type AuthUser,
 } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
-import { ACCOMMODATION_REQUESTS_READ } from "../lib/learner-read-access.js";
+import { ACCOMMODATION_REQUESTS_READ, sendLearnerReadDenied, type LearnerReadDecision } from "../lib/learner-read-access.js";
 import {
   accommodationChangeRequestSchema,
   cancelAccommodationChangeRequestByIdSchema,
@@ -145,13 +145,13 @@ function isSettingsField(field: string): field is keyof typeof SETTINGS_KEY_BY_R
  * the union for nobody: it only ever admits the learner whose own row the
  * token resolves to.
  */
-async function canReadRequests(db: any, claims: AuthUser, learnerId: string): Promise<boolean> {
+async function canReadRequests(db: any, claims: AuthUser, learnerId: string): Promise<LearnerReadDecision> {
   // C01: accommodation requests are support metadata — clinical-category
   // grants, teacher links, caseloads, owner/self. Not an ordinary academic read.
-  if (await verifyLearnerAccess(db, claims, learnerId, ACCOMMODATION_REQUESTS_READ)) return true;
-  if (claims.role !== "LEARNER") return false;
+  const decision = await verifyLearnerAccess(db, claims, learnerId, ACCOMMODATION_REQUESTS_READ);
+  if (decision.allow || claims.role !== "LEARNER") return decision;
   const self = await resolveLearnerRowId(db, claims);
-  return !!self && self === learnerId;
+  return self && self === learnerId ? { allow: true, via: "self" } : decision;
 }
 
 function toIso(value: unknown): string | null {
@@ -315,9 +315,8 @@ export async function registerAccommodationRequestRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
       const { learnerId } = request.params as { learnerId: string };
-      if (!(await canReadRequests(db, claims, learnerId))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await canReadRequests(db, claims, learnerId);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const rows: RequestRow[] = await db
         .select(REQUEST_COLUMNS)

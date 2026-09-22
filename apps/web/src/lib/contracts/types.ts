@@ -377,9 +377,18 @@ export interface Conversation {
   access?: ConversationAccess;
 }
 export interface ConversationAccess {
-  state: "current" | "suspended" | "ended";
-  /** null | access_suspended | access_revoked | access_expired | access_absent */
+  state: "current" | "suspended" | "pending" | "ended";
+  /**
+   * null | access_suspended | access_pending | access_revoked | access_expired
+   * | access_absent (no relationship row at all: refused, never recorded)
+   */
   reason: string | null;
+  /**
+   * When the reader's AUTHORITY ended — the proven cutoff (the ledger's
+   * revoked_at / expires_at, or the pause the relationship ended in), never
+   * the instant the service recorded it. Null otherwise (including an
+   * absence, and an ended seat whose history is withheld).
+   */
   endedAt: ISODate | null;
   /** The immutable visibility cutoff; null while current or when the history is withheld. */
   visibleThrough: ISODate | null;
@@ -1491,27 +1500,61 @@ export interface ComplianceCert {
 }
 /** A09 delivery lifecycle as the operator may see it (`safety_notifications.status`,
  *  with the legacy `sent` folded into `queued` — never upgraded to a claim). */
-export type SafetyDeliveryStatus = "queued" | "accepted" | "delivered" | "failed" | "acknowledged";
+/**
+ * `safety_notifications.status` as the operator sees it (C09 vocabulary,
+ * services/safety/status.ts). `claimed` = a worker holds the lease and is
+ * talking to the provider; `suppressed` = cancelled before send because the
+ * adult lost current authority (`suppressedReason` carries the reason code).
+ * The legacy `sent` value is folded into `queued` (no provider receipt).
+ * "overdue" is never a status: it is derived per row (`overdue`).
+ */
+export type SafetyDeliveryStatus = "queued" | "claimed" | "accepted" | "delivered" | "failed" | "suppressed" | "acknowledged";
 /**
  * One per-recipient delivery INTENT (a `safety_notifications` row), the only
  * evidence the operator view is allowed to treat as "an adult was reached"
- * (D03 §3). The message CONTENT — subject, body, reason, recipient identity —
- * never crosses this wire; only who-by-role, over what channel, and how far
- * the attempt actually got.
+ * (D03 §3). The message CONTENT — subject, body, reason — never crosses this
+ * wire; only who (the responsible adult's display name and role — D01 §4),
+ * over what channel, and how far the attempt actually got.
  */
 export interface SafetyDelivery {
   recipientRole: "guardian" | "counselor";
+  /** people.name of the responsible adult in this tenant; "" when the person row is gone. */
+  recipientName: string;
   channel: string;
   status: SafetyDeliveryStatus;
   attempts: number;
   /** Short provider/channel diagnostic. Never learner text. */
   lastError: string;
+  /** safety_notifications.next_attempt_at — when a queued retry is due; null when due now or not scheduled. */
+  nextAttemptAt: string | null;
+  /** services/safety/authority.ts reason code on a `suppressed` row; "" otherwise. */
+  suppressedReason: string;
+  /** A `queued` row the drainer HELD before sending because the recipient's
+   *  authority could not be decided right now (services/safety/delivery.ts
+   *  deferClaimedRow: budget uncharged, backoff scheduled): the authority
+   *  reason code (today `canonical_unavailable`). "" on every other row,
+   *  including a queued row waiting on an ordinary retry. */
+  deferredReason: string;
+  /** Why a `queued` row is HELD — the drainer touched it and put it back
+   *  without charging an attempt, so it is neither "waiting for a sender"
+   *  nor a retry of a failed attempt. `""` when not held. Otherwise the
+   *  authority reason code (same value as `deferredReason`), `"no_channel"`
+   *  (no delivery channel configured — services/safety/delivery.ts
+   *  finalizeNonAccepted), `"requeued"` (released by the intra-pass loop
+   *  guard — releaseReclaimedRow), or `"unknown"` (bounced with a
+   *  diagnostic the wire does not recognise; `lastError` carries it). */
+  holdReason: string;
   escalationDueAt: string | null;
   deliveredAt: string | null;
   acknowledgedAt: string | null;
   /** Decided on the SERVER clock: `escalation_due_at` passed with no
    *  acknowledgement. A skewed browser must never be able to hide it. */
   overdue: boolean;
+  /** Decided on the SERVER clock: a `claimed` row whose `lease_expires_at` has
+   *  passed — or carries no lease deadline at all — is the drainer's own
+   *  definition of an abandoned send (claimAbandonedSafetyNotification): the
+   *  recovery pass will take the row over. Always false on any other status. */
+  leaseExpired: boolean;
 }
 /**
  * What the database can PROVE about one review's notification attempts — three
@@ -1525,7 +1568,13 @@ export interface SafetyDelivery {
 export type SafetyDeliveryEvidence = "recorded" | "noRecipients" | "unknown";
 /** Operator backlog across the tenant's delivery intents (safety/delivery.ts `SafetyBacklog`). */
 export interface SafetyBacklog {
-  queued: number; accepted: number; delivered: number; failed: number; acknowledged: number;
+  queued: number;
+  /** Lease held — in flight, not yet accepted (D01 §4: counted as itself, not as queued). */
+  claimed: number;
+  accepted: number; delivered: number; failed: number;
+  /** Cancelled before send after authority loss (D01 §4: counted as itself, not as failed). */
+  suppressed: number;
+  acknowledged: number;
   /** Unacknowledged past their escalation deadline. */
   overdue: number;
 }

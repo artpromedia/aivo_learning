@@ -159,7 +159,18 @@ export function withDecisionTables(
                     const lease = r.leaseExpiresAt instanceof Date ? r.leaseExpiresAt.getTime() : 0;
                     return r.status === "failed" || (r.status === "in_progress" && lease <= now);
                   }
-                  if (table === tutorAgentEffects && values.status === "pending") return r.status === "failed";
+                  if (table === tutorAgentEffects && values.status === "pending") {
+                    // failed, or pending under OUR decision while we hold its
+                    // current claim (the Postgres store checks the holder).
+                    return (
+                      r.status === "failed" ||
+                      (r.status === "pending" &&
+                        r.decisionId === values.decisionId &&
+                        state.decisionRows.some(
+                          (d) => d.id === values.decisionId && d.claimToken === values.claimToken && d.status === "in_progress",
+                        ))
+                    );
+                  }
                   return true;
                 });
                 for (const r of eligible) {

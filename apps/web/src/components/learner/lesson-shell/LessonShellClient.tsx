@@ -651,6 +651,15 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const isSpeakStep = step.kind === "speak";
   // Stage steps carry their own prompt card, coach and feedback treatment.
   const isStageStep = step.kind === "manipulate";
+  // C03: the scene renderers (Stage / band interfaces / code grid / rhythm
+  // pads) own the "sent, no verdict landed" state — awaiting verification
+  // with a resend of the same snapshot. The shell's answer-failure line
+  // stays off for them so a learner never reads two verdicts for one tap.
+  const sceneOwnsAnswerFailure =
+    (isStageStep && !!step.scene) ||
+    ((step.kind === "order" || step.kind === "pads") &&
+      !!step.scene &&
+      (step.scene.primitive === "code" || step.scene.answer.kind === "echo"));
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
     startSweep(promptText.split(/\s+/).filter(Boolean).length);
@@ -786,6 +795,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           soundCue={sound.cue}
           speak={(text, opts) => view.readAloud(text, opts)}
           onLearnerEvent={view.stageEvent}
+          onStuck={view.stuck}
           explainerSlot={explainerSlot}
           responseMethod={view.responseMethod}
         />
@@ -793,7 +803,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
       {/* The hook reports a CODE, never a string: transport prose is not
           kid-facing copy and an English literal is not translatable. */}
-      {view.errorCode && (
+      {view.errorCode && !(view.errorCode === "answer" && sceneOwnsAnswerFailure) && (
         <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
           {t(`session.error.${view.errorCode}`)}
         </p>
@@ -1000,7 +1010,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         onOpenChange={setSupportOpen}
         wide={wideSupport}
         revealedHints={view.revealedHints}
-        hintsTotal={step.hints.length}
+        hintsTotal={step.hintCount ?? 0}
         onReadAloud={() => readAloudWithSweep(readText)}
         onAnotherWay={() => void view.anotherWay()}
         onHint={() => void view.stuck()}

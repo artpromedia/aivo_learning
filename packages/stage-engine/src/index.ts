@@ -104,6 +104,7 @@ export {
   type ScenePhase,
   type SceneZoneView,
   type ServerSceneVerdict,
+  type ServerVerdictCopy,
   type ShowMePlan,
   type SnapshotOutcome,
   type VerdictOutcome,

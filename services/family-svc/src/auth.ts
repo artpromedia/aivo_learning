@@ -2,7 +2,6 @@ import { FastifyRequest, FastifyReply } from "fastify";
 import { eq, and } from "drizzle-orm";
 import {
   learners,
-  learnerTeachers,
   withTenantContext,
   withoutTenantContext,
   type TenantTransaction,
@@ -18,7 +17,12 @@ import {
 // Cyclic by design (learner-read-access imports the primitives below); both
 // sides only touch the other's bindings inside function bodies, so ESM
 // evaluation order is irrelevant.
-import { canReadLearner, type LearnerReadPolicy } from "./lib/learner-read-access.js";
+import {
+  authorizeLearnerRead,
+  type LearnerReadDecision,
+  type LearnerReadPolicy,
+} from "./lib/learner-read-access.js";
+import { resolveTeacherLink } from "./lib/policy.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -165,10 +169,16 @@ export async function resolveLearnerRowId(
 }
 
 /**
- * True iff `userSub` is a teacher with an ACCEPTED link to `learnerId` in
- * `learner_teachers`. Mirrors the connected-access check used by
- * assessment-svc so a teacher can read the same brain/EF-derived insights a
- * parent sees, gated on the invite they accepted rather than ownership.
+ * True iff `userSub` holds a LIVE teacher relationship to `learnerId`.
+ *
+ * Audit A01 (C01 fix round 1): this used to answer on the legacy
+ * `learner_teachers` row alone, so a parent who REVOKED / SUSPENDED the
+ * teacher's canonical `learner_access_grants` row (or whose grant
+ * time-expired) left the teacher reading through the stale link. It now
+ * delegates to `resolveTeacherLink` (./lib/policy.ts), which applies the
+ * canonical tombstone rules before honouring an ACCEPTED legacy link. Every
+ * caller (whats-working, teacher-quizzes, the learner-read fast path) gets
+ * the same decision. Lookup failure is a deny.
  */
 export async function verifyTeacherAccess(
   db: ReturnType<typeof import("@aivo/db").createDb>,
@@ -180,20 +190,8 @@ export async function verifyTeacherAccess(
     return false;
   }
   try {
-    return await withTenantContext(db, tenantId, async (tx) => {
-      const [row] = await tx
-        .select({ id: learnerTeachers.id })
-        .from(learnerTeachers)
-        .where(
-          and(
-            eq(learnerTeachers.learnerId, learnerId),
-            eq(learnerTeachers.teacherUserId, userSub),
-            eq(learnerTeachers.status, "ACCEPTED"),
-          ),
-        )
-        .limit(1);
-      return !!row;
-    });
+    const decision = await resolveTeacherLink(db, { sub: userSub, tenantId }, learnerId);
+    return decision.allow;
   } catch {
     return false;
   }
@@ -213,6 +211,13 @@ export async function verifyTeacherAccess(
  * `(db, claims, learnerId, …)` shape so existing call sites (and the source
  * locks that pin them) migrate by naming a policy.
  *
+ * C01 fix round 2 (F3): the Boolean is retired for good — this returns the
+ * STRUCTURED decision, so every caller sends the uniform denial body
+ * (`sendLearnerReadDenied`: `{ error, code: <policy reason> }`) and the web
+ * layer can tell "access expired / revoked / wrong category" apart from "no
+ * relationship yet". A lookup failure is `authorization_unavailable`
+ * (denied), never a throw.
+ *
  * Still not a mutation gate: routes keep explicit write authority (parent
  * ownership, or an explicitly named write policy constant).
  */
@@ -221,8 +226,12 @@ export async function verifyLearnerAccess(
   claims: Pick<AuthUser, "tenantId" | "sub" | "role" | "learnerId">,
   learnerId: string,
   policy: LearnerReadPolicy,
-): Promise<boolean> {
-  return canReadLearner(db, claims, learnerId, policy);
+): Promise<LearnerReadDecision> {
+  try {
+    return await authorizeLearnerRead(db, claims, learnerId, policy);
+  } catch {
+    return { allow: false, reason: "authorization_unavailable" };
+  }
 }
 
 /**

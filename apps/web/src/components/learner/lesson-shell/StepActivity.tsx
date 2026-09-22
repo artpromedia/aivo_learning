@@ -3,7 +3,8 @@
 import * as React from "react";
 import type { AnswerRequest, AnswerResponse, AnswerReveal, ClientLesson, ClientStep, RenderProfile, ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
-import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import type { StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { CodeGrid } from "../stage/CodeGrid";
 import { InkPanel } from "../stage/InkPanel";
 import { RhythmPads } from "../stage/RhythmPads";
@@ -29,17 +30,19 @@ export interface StepActivityProps {
   reveal?: AnswerReveal | null;
   /**
    * Submit a raw response for SERVER grading. Resolves with the verdict the
-   * server returned, or null when no verdict landed (transport failure /
-   * offline): scene renderers use it to render correctness, credited success
-   * and solve-together from the server only (C03), and to mark unverified
-   * work as awaiting verification instead of celebrating it.
+   * server returned, or null when the response was sent and no verdict
+   * landed (transport failure / offline): scene renderers use it to render
+   * correctness, credited success and solve-together from the server only
+   * (C03), and to mark unverified work as awaiting verification instead of
+   * celebrating it. `AnswerNotSent` means the hook refused to send (busy /
+   * step advanced): a no-op, never the offline state.
    */
   onAnswer: (
     response: Record<string, unknown>,
     /** The shared wire enum, so a new response method can never be refused here. */
     inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
-  ) => Promise<AnswerResponse | null>;
+  ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * How the learner chose to answer this session (D1). Absent = they have not
    * chosen, and every step offers exactly what it already offered.
@@ -61,6 +64,13 @@ export interface StepActivityProps {
   speak?: (text: string, opts?: { lang?: string }) => void;
   /** LearnerEvent stream sink (Session 4). */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /**
+   * "I'm stuck" for scene renderers (C03): asks the SERVER for the next
+   * support rung of the current step (`hint_requested`), which records the
+   * hint level the credit rule runs on and returns the stored scene's nudge
+   * / another-way line. The wire scene carries no such copy of its own.
+   */
+  onStuck?: () => Promise<StuckSupport | null>;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
   explainerSlot?: React.ReactNode;
 }
@@ -78,6 +88,7 @@ export function StepActivity({
   awaitingNext,
   reveal,
   onAnswer,
+  onStuck,
   onNext,
   onExit,
   onVoiceUnsupported,
@@ -168,6 +179,7 @@ export function StepActivity({
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
             onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
+            onStuck={onStuck}
           />
         );
       }
@@ -179,6 +191,7 @@ export function StepActivity({
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
             onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
+            onStuck={onStuck}
           />
         );
       }
@@ -209,6 +222,7 @@ export function StepActivity({
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
             onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
             onLearnerEvent={onLearnerEvent}
+            onStuck={onStuck}
           />
         );
       }
@@ -222,6 +236,7 @@ export function StepActivity({
           onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
           speak={speak}
           onLearnerEvent={onLearnerEvent}
+          onStuck={onStuck}
           reducedChoices={!!renderProfile?.reducedChoices}
         />
       );

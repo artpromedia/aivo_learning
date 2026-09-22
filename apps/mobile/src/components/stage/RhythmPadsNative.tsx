@@ -9,6 +9,7 @@ import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, ART } from "@mobile/theme";
@@ -21,7 +22,9 @@ export interface RhythmPadsNativeProps {
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void>;
+  ) => Promise<(Pick<AnswerResponse, "result" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>) | AnswerNotSent | null | void>;
+  /** "I'm stuck" (C03): the SERVER's next rung — recorded server-side, returns the stored scene's nudge. */
+  onStuck?: () => Promise<{ kind: string; text: string } | null | void> | { kind: string; text: string } | null | void;
   /** LearnerEvent stream (same payload shapes as web's StageScene emitter):
    *  each echo tap logs stage_tap_count — a wrong-order tap resets locally
    *  (replay, never a server miss), so the tap stream is the durable
@@ -36,7 +39,7 @@ const PADS = [
 ] as const;
 const BEAT_MS = 520;
 
-export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: RhythmPadsNativeProps) {
+export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck }: RhythmPadsNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const pattern = React.useMemo(
     () => (scene.answer.kind === "echo" ? scene.answer.pattern : []),
@@ -47,6 +50,8 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   const [echoed, setEchoed] = React.useState<number[]>([]);
   const [hintsUsed, setHintsUsed] = React.useState(0);
   const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
+  /** An echo that was sent and got no verdict: kept on the board, resent on demand. */
+  const [unverified, setUnverified] = React.useState<number[] | null>(null);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const onLearnerEventRef = React.useRef(onLearnerEvent);
@@ -93,46 +98,61 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     if (pattern[position] === pad) {
       const next = [...echoed, pad];
       setEchoed(next);
-      if (next.length === pattern.length) {
-        submittedRef.current = true;
-        setCoachLine(t("checking"));
-        // The full echo is the raw snapshot; the SERVER decides and credits.
-        void Promise.resolve(onAnswer({ sceneResponse: { echoed: next } }, "tap", { hintsUsed }))
-          .then((verdict) => {
-            if (!verdict) {
-              // Awaiting verification: never a win; play it back again to resend.
-              submittedRef.current = false;
-              setEchoed([]);
-              setCoachLine(t("unverified"));
-              return;
-            }
-            if (verdict.result === "incorrect") {
-              submittedRef.current = false;
-              setEchoed([]);
-              setCoachLine(scene.oops || scene.nudge || scene.prompt);
-              return;
-            }
-            setCoachLine(scene.win ?? verdict.feedback);
-          })
-          .catch(() => {
-            submittedRef.current = false;
-            setEchoed([]);
-            setCoachLine(t("unverified"));
-          });
-      }
+      if (next.length === pattern.length) submitEcho(next);
       return;
     }
-    setCoachLine(scene.oops || scene.nudge || scene.prompt);
+    setCoachLine(scene.oops || scene.prompt);
     setEchoed([]);
     timersRef.current.push(setTimeout(playPattern, 900));
   };
 
+  /** The full echo is the raw snapshot; the SERVER decides and credits. */
+  const submitEcho = (echo: number[]) => {
+    submittedRef.current = true;
+    setUnverified(null);
+    setCoachLine(t("checking"));
+    void Promise.resolve(onAnswer({ sceneResponse: { echoed: echo } }, "tap", { hintsUsed }))
+      .then((verdict) => {
+        if (isAnswerNotSent(verdict)) {
+          // Refused by the host (busy / advanced): not offline; the echo stays.
+          submittedRef.current = false;
+          setCoachLine(scene.prompt);
+          return;
+        }
+        if (!verdict) {
+          // Sent, no verdict landed: awaiting verification, never a win. The
+          // echo stays on the board and "Send it again" resends it.
+          setUnverified(echo);
+          setCoachLine(t("unverified"));
+          return;
+        }
+        if (verdict.result === "incorrect") {
+          submittedRef.current = false;
+          setEchoed([]);
+          // The nudge, when it arrives, is the SERVER's revealed hint.
+          setCoachLine(scene.oops || verdict.revealHint || scene.prompt);
+          return;
+        }
+        // The scene's win line is the verdict's feedback (never on the wire scene).
+        setCoachLine(verdict.feedback);
+      })
+      .catch(() => {
+        setUnverified(echo);
+        setCoachLine(t("unverified"));
+      });
+  };
+
   const askHint = () => {
-    if (scene.nudge) setCoachLine(scene.nudge);
     setHintsUsed((h) => h + 1);
-    // One-rung ladder natively — always the nudge (rung 0), same
-    // payload shape as the web Stage's help emitter.
-    emitEvent("stage_help_request", { rung: 0 });
+    // One-rung ladder natively — always the nudge (rung 0), same payload
+    // shape as the web Stage's help emitter. The SERVER serves and records
+    // it (the wire scene carries no nudge copy).
+    void Promise.resolve(onStuck?.())
+      .then((support) => {
+        if (support?.text) setCoachLine(support.text);
+        emitEvent("stage_help_request", { rung: 0, served: Boolean(support) });
+      })
+      .catch(() => emitEvent("stage_help_request", { rung: 0, served: false }));
   };
 
   return (
@@ -187,6 +207,21 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
           </Pressable>
         </ScanTarget>
       </View>
+      {unverified ? (
+        <View style={r.actionsRow}>
+          <ScanTarget onActivate={() => submitEcho(unverified)} label={t("retrySend")} enabled={!awaitingNext} radius={999}>
+            <Pressable
+              disabled={awaitingNext}
+              onPress={() => submitEcho(unverified)}
+              accessibilityRole="button"
+              style={[r.hearBtn, { backgroundColor: tutor.color }, awaitingNext && { opacity: 0.6 }]}
+              testID="pads-retry-send"
+            >
+              <Text style={r.hearBtnText}>{t("retrySend")}</Text>
+            </Pressable>
+          </ScanTarget>
+        </View>
+      ) : null}
     </View>
   );
 }

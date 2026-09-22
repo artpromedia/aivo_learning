@@ -29,7 +29,6 @@ import {
   curriculumObjectiveStandards,
   curriculumVersionUnits,
   curriculumVersions,
-  learnerTeachers,
   learners,
   parentNotifications,
   publishCurriculumVersion,
@@ -37,6 +36,8 @@ import {
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { authenticateRequest, isUuid } from "../auth.js";
+import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
+import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   CURRICULUM_MAX_BYTES,
@@ -169,7 +170,13 @@ async function versionDetail(db: any, versionId: string) {
   return out;
 }
 
-/** ACCEPTED-relationship gate for a set of learners; returns bad ids. */
+/**
+ * Live-relationship gate for a set of assignment-target learners; returns
+ * bad ids. Audit A01 (C01 fix round 3, F5/F8): the CANONICAL teacher decision
+ * (`resolveTeacherLink` — a REVOKED / EXPIRED / SUSPENDED canonical grant
+ * tombstones the stale legacy row) instead of "an ACCEPTED learner_teachers
+ * row exists". A lookup failure marks the learner unauthorized (fail closed).
+ */
 async function unauthorizedLearners(
   db: any,
   teacherId: string,
@@ -178,17 +185,13 @@ async function unauthorizedLearners(
 ): Promise<string[]> {
   const bad: string[] = [];
   for (const learnerId of learnerIds) {
-    const [rel] = await db
-      .select({ id: learnerTeachers.id })
-      .from(learnerTeachers)
-      .where(
-        and(
-          eq(learnerTeachers.learnerId, learnerId),
-          eq(learnerTeachers.teacherUserId, teacherId),
-          eq(learnerTeachers.status, "ACCEPTED"),
-        ),
-      );
-    if (!rel) {
+    let live = false;
+    try {
+      live = (await resolveTeacherLink(db, { sub: teacherId, tenantId }, learnerId)).allow;
+    } catch {
+      live = false;
+    }
+    if (!live) {
       bad.push(learnerId);
       continue;
     }
@@ -1025,24 +1028,35 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     return { archived: true };
   });
 
-  /** Learners the teacher may assign to (ACCEPTED relationships only). */
+  /**
+   * The teacher's LIVE learner relationships, decided canonically
+   * (audit A01 / C01 fix round 3, F5): `listTeacherLearnerIds` applies the
+   * same revoked / expired / suspended tombstones as every per-learner
+   * teacher read, so an ended relationship lists nothing here. Throws on a
+   * lookup failure — the routes fail closed instead of serving an empty (or
+   * partial) list as the whole answer.
+   */
+  const liveLearnerIds = async (claims: { sub: string; tenantId: string }): Promise<string[]> =>
+    listTeacherLearnerIds(db, claims);
+  const closedOnFailure = (reply: any) =>
+    sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+
+  /** Learners the teacher may assign to (live canonical relationships only). */
   app.get("/api/teacher/curriculum/assignable-learners", { schema: listAssignableCurriculumLearnersSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
-    const rels = await db
-      .select({ learnerId: learnerTeachers.learnerId })
-      .from(learnerTeachers)
-      .where(
-        and(eq(learnerTeachers.teacherUserId, claims.sub), eq(learnerTeachers.status, "ACCEPTED")),
-      );
-    const out = [];
-    for (const rel of rels) {
-      const [learner] = await db
-        .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel })
-        .from(learners)
-        .where(eq(learners.id, rel.learnerId));
-      if (learner) out.push(learner);
+    let learnerIds: string[];
+    try {
+      learnerIds = await liveLearnerIds(claims);
+    } catch {
+      return closedOnFailure(reply);
     }
+    const out = learnerIds.length
+      ? await db
+          .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel })
+          .from(learners)
+          .where(inArray(learners.id, learnerIds))
+      : [];
     const rooms = await db
       .select({ id: classrooms.id, name: classrooms.name, gradeLevel: classrooms.gradeLevel, subject: classrooms.subject })
       .from(classrooms)
@@ -1068,13 +1082,13 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { subject, on } = request.query as { subject: string; on?: string };
 
-    const rels = await db
-      .select({ learnerId: learnerTeachers.learnerId })
-      .from(learnerTeachers)
-      .where(and(eq(learnerTeachers.teacherUserId, claims.sub), eq(learnerTeachers.status, "ACCEPTED")));
-    const learnerIds: string[] = [
-      ...new Set<string>(rels.map((r: { learnerId: string }) => String(r.learnerId))),
-    ].slice(0, 40);
+    let rels: string[];
+    try {
+      rels = await liveLearnerIds(claims);
+    } catch {
+      return closedOnFailure(reply);
+    }
+    const learnerIds: string[] = [...new Set<string>(rels.map((id) => String(id)))].slice(0, 40);
 
     const brainBase = process.env.BRAIN_SVC_URL || "http://localhost:8010";
     const serviceToken = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";

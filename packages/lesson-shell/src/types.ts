@@ -10,6 +10,7 @@
  * levels. Accommodation state travels only as boolean render flags.
  */
 import { z } from "zod";
+import { ATTEMPT_KEY_INVALID_MESSAGE, ATTEMPT_KEY_MAX_LENGTH, isValidAttemptKey } from "./answer-receipt.js";
 import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
@@ -302,20 +303,39 @@ export type Lesson = z.infer<typeof lessonSchema>;
 // because the server grades from them. The shapes below are what
 // `projectLessonForClient` returns and what every renderer (web, mobile) is
 // typed against: the same script with no `choices[].correct`, no non-scene
-// `answer`, no `masteryDelta`, and a `ClientSceneSpec` in place of the
-// stored scene (no keyed choice / target count / tolerance / expected
-// values / missing corner). A stored `Step` is assignable to `ClientStep`
-// (it has more), never the reverse — so a renderer that tries to read a
-// key is a compile error, and server helpers (`scoreAnswer`, `revealFor`,
-// `correctAnswerFor`) refuse a client step at the type level.
+// `answer`, no `masteryDelta`, a `ClientSceneSpec` in place of the stored
+// scene (no keyed choice / target count / tolerance / expected values /
+// missing corner, no win/nudge/another copy), and none of the scaffold copy
+// the server serves on demand: `hints` / `anotherWay` arrive through the
+// support ladder (`hint_requested` / `another_way_requested`, which record
+// the hint level the credit rule runs on) or on the wrong-answer verdict
+// (`revealHint` / `revealAnotherWay`), and `feedbackRight` arrives as the
+// verdict's `feedback`. The client keeps only what its UI needs to offer
+// the ladder: how many hint rungs exist and whether another way is authored.
+// A stored `Step` is assignable to `ClientStep` (it has more), never the
+// reverse — so a renderer that tries to read a key is a compile error, and
+// server helpers (`scoreAnswer`, `revealFor`, `correctAnswerFor`) refuse a
+// client step at the type level.
 
 /** A choice as the client sees it: label + emoji, never the key. */
 export type ClientChoice = Omit<Choice, "correct">;
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene"> & {
+/**
+ * Step copy the wire never carries before the answer (C03): each of these
+ * names or restates the keyed answer on part of the authored catalogue, and
+ * each has a server-served channel that charges for it.
+ */
+export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
+export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
+
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | StepServerHeldCopyField> & {
   choices?: ClientChoice[];
   subjects?: ClientChoice[];
   scene?: ClientSceneSpec;
+  /** How many hint rungs the server holds for this step (the ladder UI's total). */
+  hintCount?: number;
+  /** Whether an "another way" representation is authored (served on request, charged). */
+  hasAnotherWay?: boolean;
 };
 
 export type ClientLesson = Omit<Lesson, "steps"> & { steps: ClientStep[] };
@@ -443,9 +463,19 @@ export type ShellPhase = (typeof SHELL_PHASES)[number];
  * under `independent.supported` on adult surfaces and is emitted as a
  * supported observation to the mastery model, never as fresh independent
  * mastery of that same item.
+ *
+ * The classification rests on durable SERVER facts only, never on the
+ * client's playback self-report: once a script narrating the step's key was
+ * served to the session, the step is guided. The reason records how much
+ * the server can additionally say about delivery:
+ *   - `worked_example_narrated`: the server-owned playback ledger shows the
+ *     narration was reached (completed, or progress past the scene start);
+ *   - `worked_example_served`: the narrating script was served with the
+ *     session (the key was on the device) but the ledger cannot confirm the
+ *     learner reached it (no events, skipped early, not started).
  */
 export type PracticeEvidence = "independent" | "guided";
-export type PracticeGuidedReason = "worked_example_narrated";
+export type PracticeGuidedReason = "worked_example_narrated" | "worked_example_served";
 
 export interface StepOutcome {
   stepId: string;
@@ -518,6 +548,8 @@ export interface LessonShellState {
       at: string;
       recheckStepId: string;
       passed: boolean | null;
+      /** C03: the re-check's pass was guided practice (narrated item) — never an independent check. */
+      practice?: "guided";
     }>;
   };
 }
@@ -688,8 +720,12 @@ export const answerRequestSchema = z.object({
    * partner-assisted scanning earns exactly what the same answer earns by tap.
    */
   inputMode: z.enum(["tap", "type", "voice", "aac", "switch", "partner", "look"]).default("tap"),
-  /** Idempotency key: retried submissions must not double-score. */
-  clientEventId: z.string().min(1),
+  /**
+   * Idempotency key (the attempt key): retried submissions must not
+   * double-score. C04: validated against the attempt-key namespace — `:` is
+   * reserved for the runtime's `<key>:verdict|scaffold|stage|adjust` rows.
+   */
+  clientEventId: z.string().min(1).max(ATTEMPT_KEY_MAX_LENGTH).refine(isValidAttemptKey, { message: ATTEMPT_KEY_INVALID_MESSAGE }),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
@@ -830,7 +866,8 @@ export const shellEventRequestSchema = z.object({
   eventType: z.enum(SHELL_EVENT_TYPES),
   stepId: z.string().optional(),
   payload: z.record(z.unknown()).default({}),
-  clientEventId: z.string().min(1),
+  /** Same namespace as the attempt key: an engagement event may never occupy a receipt row's slot. */
+  clientEventId: z.string().min(1).max(ATTEMPT_KEY_MAX_LENGTH).refine(isValidAttemptKey, { message: ATTEMPT_KEY_INVALID_MESSAGE }),
 });
 export type ShellEventRequest = z.infer<typeof shellEventRequestSchema>;
 

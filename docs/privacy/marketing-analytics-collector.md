@@ -38,7 +38,8 @@ four public trust resources (`dpa`, `security`, `subprocessors`,
 Rejections carry a constant reason code (`unknown_event`, `unknown_field`,
 `sensitive_field`, `missing_field`, `invalid_enum`, `invalid_integer`,
 `invalid_attribution`, `invalid_type`, `oversized_value`, `too_many_fields`,
-`not_an_object`; transport: `bad_json`, `empty_body`, `payload_too_large`).
+`not_an_object`; transport: `bad_json`, `empty_body`, `unreadable_body`,
+`payload_too_large`).
 No client-supplied key or value is ever placed in a response, a log line or
 a counter label.
 
@@ -83,7 +84,8 @@ The only aggregation that exists is **in-process, bounded counters**
 (`recordMarketingCollectorOutcome` / `getMarketingCollectorMetrics` in
 `observability.ts`): accepted total and per event name, rejected total and per
 reason code. Labels are drawn only from the schema's event names and the
-constant reason codes; the label maps are capped at 64 keys. They are exposed
+constant reason codes; the label maps are capped at 64 labels plus an `_other` overflow
+bucket that absorbs anything beyond them. They are exposed
 on `GET /api/health` as `marketingCollector`, are per replica, and reset on
 process restart.
 
@@ -114,10 +116,31 @@ with no length header is never buffered whole). All failures are non-throwing
 - `apps/web/src/lib/marketing/__tests__/collector-consent-network.test.ts` —
   consent deny/allow/withdraw at the network boundary, replayed into the route.
 
-## Operational evidence not produced in this repository
+## Operational evidence
 
 A deployed synthetic event receipt (a `200 {"ok":true,"received":true}` from a
 running environment) and a matching stdout line / `/api/health`
 `marketingCollector` increment on that replica are environment evidence. They
-were not captured here and remain **unverified** until run against a deployed
-build.
+cannot be produced by the hermetic suites above and remain **unverified**
+until the gated staging spec below has run against a deployed build.
+
+The evidence is produced by `e2e/tests/staging/marketing-collector.spec.ts`
+(Playwright project `staging-chromium`, the lane `deploy-staging.yml` runs
+before stamping `staging-certified-<sha>`). It posts the synthetic event
+`{"name":"trust_document_requested","document":"dpa"}` and asserts the
+`200 {ok:true,received:true}` receipt; re-reads `GET /api/health` (up to
+`E2E_HEALTH_READ_ATTEMPTS`, default 6, because the counters are per replica)
+until `marketingCollector.acceptedByEvent.trust_document_requested >= 1`,
+bound to the deployed commit through `data.sha === E2E_EXPECT_SHA`; and posts
+one invalid-enum event carrying a sentinel to assert `400 Event rejected:
+invalid_enum` with the sentinel absent from both the response and the health
+counters. It self-skips without `E2E_BASE_URL`; under
+`E2E_REQUIRE_STAGING_CREDS=1` (certification mode) a missing target is a hard
+failure, so the lane cannot certify a build that never exercised the
+collector.
+
+The stdout `marketing_event` line is an **operator read**: the spec is
+black-box and cannot see pod stdout. When the spec passes, read the
+`{"msg":"marketing_event","event":{"name":"trust_document_requested","document":"dpa",…}}`
+line from the container logs of the replica that took the POST and record it
+alongside the spec's JSON report.

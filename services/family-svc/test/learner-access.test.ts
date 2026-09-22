@@ -126,17 +126,17 @@ test(
 
     // Direct helper checks.
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: caregiver.id, role: "CAREGIVER" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: caregiver.id, role: "CAREGIVER" }, learner.id, PROGRESS_READ)).allow,
       true,
       "accepted caregiver link must grant read access",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "CAREGIVER" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: stranger.id, role: "CAREGIVER" }, learner.id, PROGRESS_READ)).allow,
       false,
       "a stranger must NOT gain read access",
     );
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: parent.id, role: "PARENT" }, learner.id, PROGRESS_READ)).allow,
       true,
       "parent-owner keeps read access",
     );
@@ -198,7 +198,7 @@ test(
       .returning();
     // A01/C01: an ACCEPTED row alone is not a read — it must CARRY the action.
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ)).allow,
       false,
       "an ACCEPTED grant with no permission keys must fail closed",
     );
@@ -209,7 +209,7 @@ test(
     } as any);
 
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ)).allow,
       true,
       "ACCEPTED access grant carrying the progress action must allow reads",
     );
@@ -220,7 +220,7 @@ test(
       .where(eq(learnerAccessGrants.id, grant.id));
 
     assert.equal(
-      await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ),
+      (await verifyLearnerAccess(db, { tenantId, sub: therapist.id, role: "THERAPIST" }, learner.id, PROGRESS_READ)).allow,
       false,
       "a REVOKED grant must fail closed",
     );
@@ -486,6 +486,97 @@ test(
     assert.ok(
       grant!.permissions.includes("caregiver.progress.view"),
       "synthesized grant carries the catalogue-default caregiver permissions",
+    );
+  },
+);
+
+test(
+  "effective permissions: a time-expired ACCEPTED grant is an EXPIRED tombstone (not an ACCEPTED grant) and suppresses its legacy fallback — C01 fix round 5, F2",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { learnerAccessGrants, accessGrantPermissions, learnerCaregivers } = await import("@aivo/db");
+    const { resolveEffectivePermissions } = await import("../src/lib/policy.js");
+    const { authorizeLearnerRead, LEARNER_DETAIL_READ } = await import("../src/lib/learner-read-access.js");
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+
+    // (a) A co-parent whose ACCEPTED `guardian` grant lapsed 60s ago, still
+    //     carrying a permission key: the per-learner read denies it as
+    //     expired, and the effective wire must agree — no ACCEPTED guardian.
+    const coParent = await mkUser("PARENT", "acc-coparent-expired");
+    const [guardian] = await db
+      .insert(learnerAccessGrants)
+      .values({
+        tenantId,
+        learnerId: learner.id,
+        grantedBy: parent.id,
+        userId: coParent.id,
+        relationship: "guardian",
+        invitationSource: "parent_invited",
+        status: "ACCEPTED",
+        expiresAt: new Date(Date.now() - 60_000),
+      } as any)
+      .returning();
+    await db
+      .insert(accessGrantPermissions)
+      .values({ grantId: guardian.id, permissionKey: "caregiver.dashboard.view", grantedBy: parent.id } as any);
+    const coClaims = { sub: coParent.id, tenantId, role: "PARENT" };
+    assert.deepEqual(await authorizeLearnerRead(db, coClaims, learner.id, LEARNER_DETAIL_READ), {
+      allow: false,
+      reason: "policy.denied_status_expired",
+    });
+    const eff = await resolveEffectivePermissions(db, coClaims, learner.id);
+    assert.deepEqual(eff.grants, [], `an expired guardian grant must not be reported: ${JSON.stringify(eff.grants)}`);
+    // The mounted wire the web co-parent path (resolveParentLearnerAccess) reads.
+    const coToken = await tokenFor({ sub: coParent.id, tenantId, role: "PARENT", email: coParent.email });
+    const wire = await app.inject({
+      method: "GET",
+      url: `/api/access/learner/${learner.id}/effective`,
+      headers: { authorization: `Bearer ${coToken}` },
+    });
+    assert.equal(wire.statusCode, 200, wire.body);
+    assert.deepEqual(wire.json().grants, []);
+    // A future expiry (or none) is still live — the same row evaluated "before" it lapsed.
+    const before = await resolveEffectivePermissions(db, coClaims, learner.id, new Date(Date.now() - 120_000));
+    assert.equal(before.grants.length, 1);
+    assert.equal(before.grants[0].status, "ACCEPTED");
+    assert.deepEqual(before.grants[0].permissions, ["caregiver.dashboard.view"]);
+
+    // (b) A caregiver whose ACCEPTED canonical grant lapsed while an ACCEPTED
+    //     legacy learner_caregivers link remains: the lapsed canonical row
+    //     tombstones the relationship, so the legacy bridge must NOT
+    //     resurrect catalogue-default scope.
+    const caregiver = await mkUser("CAREGIVER", "acc-cg-expired");
+    const [cgGrant] = await db
+      .insert(learnerAccessGrants)
+      .values({
+        tenantId,
+        learnerId: learner.id,
+        grantedBy: parent.id,
+        userId: caregiver.id,
+        relationship: "caregiver",
+        invitationSource: "parent_invited",
+        status: "ACCEPTED",
+        expiresAt: new Date(Date.now() - 60_000),
+      } as any)
+      .returning();
+    await db
+      .insert(accessGrantPermissions)
+      .values({ grantId: cgGrant.id, permissionKey: "caregiver.progress.view", grantedBy: parent.id } as any);
+    await db.insert(learnerCaregivers).values({
+      tenantId,
+      learnerId: learner.id,
+      caregiverEmail: caregiver.email,
+      caregiverUserId: caregiver.id,
+      invitedBy: parent.id,
+      status: "ACCEPTED",
+      acceptedAt: new Date(),
+    } as any);
+    const cgEff = await resolveEffectivePermissions(db, { sub: caregiver.id, tenantId }, learner.id);
+    assert.deepEqual(
+      cgEff.grants.filter((g) => g.relationship === "caregiver"),
+      [],
+      `a lapsed canonical caregiver grant must tombstone the legacy link: ${JSON.stringify(cgEff.grants)}`,
     );
   },
 );

@@ -412,10 +412,22 @@ describe("ExplainerCard, persistent skip (board 2g)", () => {
     const skip = buttonWithText("skipToLesson", playerRoot());
     expect(skip).toBeDefined();
     act(() => skip!.click());
-    // One tap, no confirmation step of any kind.
+    // One tap, no confirmation step of any kind; nothing watched yet → bucket 0.
     expect(h.onSkip).toHaveBeenCalledTimes(1);
-    expect(h.onSkip).toHaveBeenCalledWith("playing");
+    expect(h.onSkip).toHaveBeenCalledWith("playing", 0);
     expect(host!.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("C03: an in-player skip reports the REAL playhead bucket, never a constant 0", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const { h, script } = renderPlaying();
+    // Watch 12 s of a longer preview, then leave: the skip carries bucket 10
+    // (5 s buckets) so the server ledger records how far the learner got.
+    expect(script.totalDurationMs).toBeGreaterThan(20_000);
+    act(() => vi.advanceTimersByTime(12_000));
+    act(() => buttonWithText("skipToLesson", playerRoot())!.click());
+    expect(h.onSkip).toHaveBeenCalledTimes(1);
+    expect(h.onSkip).toHaveBeenCalledWith("playing", 10);
   });
 
   it("reports the paused state honestly when the learner pauses first", () => {
@@ -425,7 +437,7 @@ describe("ExplainerCard, persistent skip (board 2g)", () => {
     const pause = allButtons(player).find((b) => b.getAttribute("aria-label") === "pause")!;
     act(() => pause.click());
     act(() => buttonWithText("skipToLesson", playerRoot())!.click());
-    expect(h.onSkip).toHaveBeenCalledWith("paused");
+    expect(h.onSkip).toHaveBeenCalledWith("paused", 0);
   });
 
   it("offer keeps its own one-tap skip, so both states are one tap from the lesson", () => {

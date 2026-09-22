@@ -1,19 +1,26 @@
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Check, X, Undo2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Pill } from "./Pill";
 import { CONSENT_STATE_META } from "./tokens";
 import type { ConsentWire } from "@/lib/api/iepCanonical";
 
-const CONSENT_KIND_LABEL: Record<string, string> = {
-  initial_evaluation: "Consent to initial evaluation",
-  reevaluation: "Consent to reevaluation",
-  initial_services: "Consent to initial services",
-  amendment: "Consent to amendment",
-  records_release: "Consent to release records",
-  excusal: "Consent to member excusal",
-  medicaid_billing: "Consent to Medicaid billing",
-};
+/**
+ * The consent kinds this control has reviewed copy for
+ * (`familyIep.decide.consent.control.kind.*`, translated in every catalog).
+ * A kind the catalog does not know renders as its raw wire value rather
+ * than as a guessed label.
+ */
+const CONSENT_KINDS_WITH_LABEL = new Set([
+  "initial_evaluation",
+  "reevaluation",
+  "initial_services",
+  "amendment",
+  "records_release",
+  "excusal",
+  "medicaid_billing",
+]);
 
 // Identical classes on both buttons — same size, weight, and border on
 // EVERY state so grant/decline carry equal visual weight (04-components.md
@@ -33,10 +40,14 @@ export interface ConsentControlProps {
 }
 
 export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: ConsentControlProps) {
+  // All copy through next-intl (D01 handoff rule: no hard-coded copy in the
+  // named components) — shared by the family consent page and the plan's
+  // current record, so both surfaces name the controls identically.
+  const t = useTranslations("familyIep.decide.consent.control");
   const [revokeReason, setRevokeReason] = React.useState("");
   const [revoking, setRevoking] = React.useState(false);
   const meta = CONSENT_STATE_META[consent.state] ?? CONSENT_STATE_META.pending;
-  const kindLabel = CONSENT_KIND_LABEL[consent.kind] ?? consent.kind;
+  const kindLabel = CONSENT_KINDS_WITH_LABEL.has(consent.kind) ? t(`kind.${consent.kind}`) : consent.kind;
 
   return (
     <div className="rounded-input border border-default bg-card p-4">
@@ -51,14 +62,12 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
           against — it never doubles as approval for anything else. */}
       {consent.linkedRecommendationId && (
         <p className="mt-1.5 rounded-md bg-[#FAF8FE] px-2.5 py-1.5 text-[12px] font-bold text-[#5B21B6]" data-consent-binding={consent.linkedRecommendationId}>
-          For this specific change only — this consent is bound to one proposed change
-          {consent.versionId ? " and the plan version it was drafted against" : ""}. It is never reused
-          for a different proposal.
+          {consent.versionId ? t("bindingNoteVersioned") : t("bindingNote")}
         </p>
       )}
 
       {consent.state === "pending" && (
-        <div className="mt-3.5 flex flex-col gap-2 sm:flex-row" role="group" aria-label={`Decision for ${kindLabel}`}>
+        <div className="mt-3.5 flex flex-col gap-2 sm:flex-row" role="group" aria-label={t("decisionGroup", { kind: kindLabel })}>
           <button
             type="button"
             className={cn(decisionButtonBase, "border-emerald-600 text-emerald-700 hover:bg-emerald-50")}
@@ -66,7 +75,7 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
             onClick={() => void onGrant()}
             disabled={busy}
           >
-            <Check className="size-4" aria-hidden /> Grant consent
+            <Check className="size-4" aria-hidden /> {t("grant")}
           </button>
           <button
             type="button"
@@ -75,7 +84,7 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
             onClick={() => void onDecline()}
             disabled={busy}
           >
-            <X className="size-4" aria-hidden /> Decline
+            <X className="size-4" aria-hidden /> {t("decline")}
           </button>
         </div>
       )}
@@ -88,12 +97,12 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
               className="inline-flex items-center gap-1.5 text-[12.5px] font-extrabold text-muted underline decoration-dotted underline-offset-2 hover:text-ink"
               onClick={() => setRevoking(true)}
             >
-              <Undo2 className="size-3.5" aria-hidden /> Revoke this consent
+              <Undo2 className="size-3.5" aria-hidden /> {t("revoke")}
             </button>
           ) : (
             <div className="rounded-md border border-default bg-surface p-3">
               <label htmlFor={`revoke-reason-${consent.id}`} className="block text-[12px] font-bold text-ink-2">
-                Reason for revoking (required)
+                {t("revokeReason")}
               </label>
               <textarea
                 id={`revoke-reason-${consent.id}`}
@@ -109,14 +118,14 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
                   disabled={!revokeReason.trim() || busy}
                   onClick={() => void onRevoke(revokeReason.trim())}
                 >
-                  Confirm revoke
+                  {t("confirmRevoke")}
                 </button>
                 <button
                   type="button"
                   className="rounded-input border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-muted"
                   onClick={() => setRevoking(false)}
                 >
-                  Cancel
+                  {t("cancel")}
                 </button>
               </div>
             </div>

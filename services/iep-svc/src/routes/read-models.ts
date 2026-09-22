@@ -45,6 +45,7 @@ import { FEDERAL_BASELINE_PACK } from "../domain/compliance/packs/federal-baseli
 import { cadencePeriodDays, suppressSmallCohort, wordedProgressStatus, type CohortCount } from "../domain/read-models.js";
 import { resolveActiveTimelineRules } from "../lib/active-compliance.js";
 import { assembleVersionContent } from "../lib/version-content.js";
+import { listOwnPlanConsents } from "../lib/consent-binding.js";
 import { toIdeaEvent } from "./idea-events.js";
 import {
   getIepCaseloadActionsSchema,
@@ -252,7 +253,10 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       }
 
       const [consentsPending, notices, meetings] = await Promise.all([
-        db.select({ id: spedConsents.id, kind: spedConsents.kind, requestedAt: spedConsents.requestedAt }).from(spedConsents).where(and(eq(spedConsents.planId, plan.id), eq(spedConsents.state, "pending"))),
+        // The learner's OWN pending consents (C07): tenant + learner + plan
+        // scoped and re-resolved, never `plan_id` alone — a legacy row of
+        // another learner is not this family's decision to see or make.
+        listOwnPlanConsents(db, plan).then((rows) => rows.filter((c) => c.state === "pending").map((c) => ({ id: c.id, kind: c.kind, requestedAt: c.requestedAt }))),
         db.select({ id: spedNotices.id, noticeType: spedNotices.noticeType, deliveryState: spedNotices.deliveryState, issuedAt: spedNotices.issuedAt }).from(spedNotices).where(eq(spedNotices.learnerId, learnerId)).orderBy(desc(spedNotices.createdAt)).limit(10),
         // Deliberately EXCLUDES `notes`/`decisions`/`unresolvedIssues` — team-internal fields.
         db.select({ id: spedMeetings.id, meetingType: spedMeetings.meetingType, status: spedMeetings.status, agreedTime: spedMeetings.agreedTime, purpose: spedMeetings.purpose }).from(spedMeetings).where(eq(spedMeetings.planId, plan.id)).orderBy(desc(spedMeetings.createdAt)).limit(10),
@@ -786,10 +790,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
           });
         }
 
-        const pendingConsents = await db
-          .select()
-          .from(spedConsents)
-          .where(and(eq(spedConsents.planId, plan.id), eq(spedConsents.state, "pending")));
+        const pendingConsents = (await listOwnPlanConsents(db, plan)).filter((c) => c.state === "pending");
         for (const consent of pendingConsents) {
           actions.push({
             learnerId: plan.learnerId,

@@ -11,6 +11,8 @@
  *     under allowed names, dynamic learner routes, PII-like field names;
  *   • oversized declared body → 413; oversized CHUNKED body with no
  *     content-length → 413 with the stream cancelled early (never fully read);
+ *   • a body already locked or consumed upstream → 400 unreadable_body, never
+ *     a thrown TypeError (the route contract is "never throws");
  *   • nothing a rejected request carried — key or value — reaches the sink,
  *     the response body or the aggregate counters;
  *   • bounded aggregate counters count by event name / reason code only.
@@ -255,6 +257,40 @@ describe("POST /api/marketing/collect — bounded body reads", () => {
     expect(pulled).toBeLessThanOrEqual(Math.ceil((4 * 1024) / CHUNK) + 2);
     expect(pulled).toBeLessThan(TOTAL_CHUNKS);
     expect(sinkText()).not.toContain("SSSS"); // no chunk content in the sink
+  });
+
+  it("a body already LOCKED or CONSUMED by an upstream reader → 400 unreadable_body, never a throw", async () => {
+    const build = () =>
+      new Request(URL_, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": IP },
+        body: JSON.stringify({ name: "plan_selected", plan: "free", marker: "SENTINEL_locked_body" }),
+      });
+
+    // Locked: another reader holds the stream. getReader() would throw
+    // "Invalid state: ReadableStream is locked" if called again.
+    const locked = build();
+    const held = locked.body!.getReader();
+    expect(locked.body!.locked).toBe(true);
+    const lockedRes = await POST(locked); // must resolve, not reject
+    expect(lockedRes.status).toBe(400);
+    expect((await json(lockedRes)).error).toMatchObject({ code: "EVENT_REJECTED", message: "Event rejected: unreadable_body" });
+    held.releaseLock();
+
+    // Consumed: the body was already fully read (e.g. a wrapper called req.text()).
+    const consumed = build();
+    await consumed.text();
+    expect(consumed.bodyUsed).toBe(true);
+    const consumedRes = await POST(consumed);
+    expect(consumedRes.status).toBe(400);
+    expect((await json(consumedRes)).error?.message).toBe("Event rejected: unreadable_body");
+
+    // Both are counted under the constant reason; no error text, stack or
+    // body content reaches the sink.
+    expect(sinkLines("marketing_event_rejected").map((l) => l.reason)).toEqual(["unreadable_body", "unreadable_body"]);
+    expect(getMarketingCollectorMetrics().rejectedByReason.unreadable_body).toBe(2);
+    expect(sinkText()).not.toContain("SENTINEL_locked_body");
+    expect(sinkText()).not.toMatch(/Invalid state|locked|TypeError/);
   });
 
   it("a chunked body under the cap is read and validated normally", async () => {

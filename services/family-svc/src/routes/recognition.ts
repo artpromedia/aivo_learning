@@ -34,7 +34,7 @@ import {
   verifyLearnerAccess,
   type AuthUser,
 } from "../auth.js";
-import { PROGRESS_READ } from "../lib/learner-read-access.js";
+import { PROGRESS_READ, sendLearnerReadDenied, type LearnerReadDecision } from "../lib/learner-read-access.js";
 import { getLearnersByLearnerIdRecognitionSchema } from "./schemas.js";
 
 /** The closed set of things a win can be about. */
@@ -106,11 +106,11 @@ export async function canReadLearnerRecognition(
   db: any,
   claims: AuthUser,
   learnerId: string,
-): Promise<boolean> {
-  if (await verifyLearnerAccess(db, claims, learnerId, PROGRESS_READ)) return true;
-  if (claims.role !== "LEARNER") return false;
+): Promise<LearnerReadDecision> {
+  const decision = await verifyLearnerAccess(db, claims, learnerId, PROGRESS_READ);
+  if (decision.allow || claims.role !== "LEARNER") return decision;
   const self = await resolveLearnerRowId(db, claims);
-  return !!self && self === learnerId;
+  return self && self === learnerId ? { allow: true, via: "self" } : decision;
 }
 
 function toIso(value: unknown): string | null {
@@ -152,9 +152,8 @@ export async function registerRecognitionRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
       const { learnerId } = request.params as { learnerId: string };
-      if (!(await canReadLearnerRecognition(db, claims, learnerId))) {
-        return reply.code(403).send({ error: "Access denied" });
-      }
+      const readDecision = await canReadLearnerRecognition(db, claims, learnerId);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const badges = await db
         .select({ badgeKey: learnerBadges.badgeKey, earnedAt: learnerBadges.earnedAt })

@@ -194,6 +194,7 @@
         "tenants": "租户与学区",
         "provision": "开通",
         "pilots": "试点",
+        "leads": "销售收件箱",
         "seats": "席位管控",
         "billing": "全局账务",
         "subscriptions": "订阅",
@@ -390,5 +391,101 @@
         "unverified": "未验证"
       }
     }
+  },
+  "leads": {
+    "title": "销售收件箱",
+    "subtitle": "来自公开网站的探索通话与合作伙伴咨询：每个请求对应一条规范的销售线索，包含参考编号、负责人、生命周期和 CRM 交接状态。此路径不涉及任何学习者数据。",
+    "filters": {
+      "label": "筛选咨询",
+      "all": "全部类型",
+      "discovery": "探索通话",
+      "partner": "合作伙伴",
+      "mine": "分配给我的",
+      "attention": "需要关注",
+      "clear": "清除筛选"
+    },
+    "count": "{count, plural, other {# 条咨询}}",
+    "columns": {
+      "received": "接收时间",
+      "owner": "负责人",
+      "lifecycle": "生命周期",
+      "handoff": "CRM 交接"
+    },
+    "types": {
+      "discovery": "探索通话",
+      "partner": "合作伙伴",
+      "contact": "联系请求",
+      "demo": "演示申请",
+      "waitlist": "候补名单",
+      "newsletter": "邮件订阅",
+      "unknown": "其他"
+    },
+    "status": {
+      "new": "新线索",
+      "contacted": "已联系",
+      "qualified": "已确认资格",
+      "pilot": "试点中",
+      "won": "已赢单",
+      "lost": "已流失",
+      "unknown": "阶段未知"
+    },
+    "handoff": {
+      "not_requested": "未请求交接",
+      "pending": "交接已排队",
+      "delivered": "已交接至 CRM",
+      "skipped": "CRM 已关闭 · 保留在队列中",
+      "failed": "交接失败 · 已排队重试",
+      "dead_letter": "交接需要关注",
+      "unknown": "交接状态未知",
+      "deliveredAt": "已于 {when} 交接",
+      "attempts": "{count, plural, other {已尝试 # 次}}"
+    },
+    "owner": {
+      "you": "你",
+      "unassigned": "未分配",
+      "assignToMe": "分配给我"
+    },
+    "noReference": "无参考编号",
+    "lifecycle": {
+      "moveTo": "推进到",
+      "choose": "选择阶段",
+      "apply": "应用",
+      "final": "最终阶段"
+    },
+    "retry": {
+      "action": "重试交接"
+    },
+    "notices": {
+      "retryQueued": "已排队重试，下一个投递周期会处理。",
+      "alreadyPending": "已在队列中，无需重新发送。",
+      "alreadyDelivered": "CRM 已确认收到这条线索。",
+      "inFlight": "当前正在投递中，请在完成后再试。",
+      "invalidTransition": "自页面加载后这条线索已推进。列表已刷新。",
+      "notFound": "这条线索已不在队列中。列表已刷新。",
+      "actionFailed": "操作未成功。没有任何更改，请重试。"
+    },
+    "states": {
+      "loading": "正在加载咨询…",
+      "emptyTitle": "暂无咨询",
+      "emptyBody": "新请求一经收到就会显示在这里。",
+      "noMatchTitle": "没有符合这些筛选条件的咨询",
+      "noMatchBody": "清除筛选以查看整个队列。",
+      "unauthorizedTitle": "未授权",
+      "unauthorizedBody": "此收件箱仅限销售团队使用。",
+      "sessionExpiredTitle": "你的会话已结束",
+      "sessionExpiredBody": "请重新登录以继续处理收件箱。这里没有任何更改。",
+      "signInAgain": "重新登录",
+      "unavailableTitle": "暂时不可用",
+      "unavailableBody": "目前无法加载线索。你的数据是安全的，请稍后再试。",
+      "retry": "重试",
+      "attention": "{count, plural, other {# 条线索的 CRM 交接失败，已保留在此队列中。}}",
+      "attentionAction": "查看这些线索",
+      "attentionUnknown": "无法读取交接汇总，因此此视图可能缺少失败的交接。",
+      "crmOff": "外部 CRM 交接已关闭。内部队列照常运行，所有线索都保留在这里。",
+      "readOnly": "只读：你可以查看队列，但不能更改。",
+      "showing": "当前显示最新的 {shown} 条咨询（共 {total} 条）——请使用筛选条件缩小其余范围。"
+    },
+    "technicalDetails": "技术详情",
+    "footer": "内部队列 · 外部 CRM 关闭时同样可用 · 此链路不涉及学习者数据。"
   }
 }

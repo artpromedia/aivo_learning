@@ -630,6 +630,8 @@ export interface ShellLedgerReteachEntry {
   at: string;
   /** null = the inserted re-check has not been answered yet. */
   passed: boolean | null;
+  /** C03: the re-check's pass was guided practice (the narrated item), never an independent pass. */
+  practice?: "guided";
 }
 
 export interface ShellLedgerSession {

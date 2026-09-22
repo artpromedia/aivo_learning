@@ -146,7 +146,11 @@ test("session-only read by a therapist NOT on that learner's team is refused", {
   const res = await list(h, h.otherToken, `?sessionId=${h.sessionB1}`);
   assert.equal(res.statusCode, 403);
   const body = res.json() as Record<string, unknown>;
-  assert.deepEqual(Object.keys(body), ["error"], "a refusal carries no note data");
+  // C01: the ONE structured denial every learner read sends — the stable
+  // policy reason beside `error`, and nothing about the note or the learner.
+  assert.deepEqual(Object.keys(body).sort(), ["code", "error"], "a refusal carries no note data");
+  assert.equal(body.code, "no_relationship");
+  assert.ok(!res.body.includes("note about learner"), "a refusal carries no note body");
   await h.teardown();
   await h.app.close();
 });
@@ -213,9 +217,23 @@ test("conflicting learner/session filters fail closed", { skip: SKIP }, async ()
 test("an unknown session lists no notes and reveals nothing", { skip: SKIP }, async () => {
   const h = await seed();
   const { randomUUID } = await import("node:crypto");
-  const res = await list(h, h.token, `?sessionId=${randomUUID()}`);
-  assert.equal(res.statusCode, 200);
-  assert.deepEqual(res.json(), []);
+  // C01 fix round 4 (F4): for a non-admin an UNKNOWN session id answers the
+  // same uniform denial as a real session off the caller's caseload — the
+  // `200 []` this test used to pin let a clinician off the caseload tell a
+  // real therapy-session id (403) from a fake one (200). No note data, no
+  // existence clue, in either direction.
+  const unknown = await list(h, h.token, `?sessionId=${randomUUID()}`);
+  const offCaseload = await list(h, h.otherToken, `?sessionId=${h.sessionB1}`);
+  const unknownForOther = await list(h, h.otherToken, `?sessionId=${randomUUID()}`);
+  for (const res of [unknown, offCaseload, unknownForOther]) {
+    assert.equal(res.statusCode, 403);
+    assert.deepEqual(res.json(), { error: "Access denied", code: "no_relationship" });
+  }
+  assert.equal(offCaseload.body, unknownForOther.body, "real-vs-unknown session ids are indistinguishable");
+  // A non-uuid id is closed the same way (never reaches the query).
+  const junk = await list(h, h.token, `?sessionId=not-a-session`);
+  assert.equal(junk.statusCode, 403);
+  assert.deepEqual(junk.json(), { error: "Access denied", code: "no_relationship" });
   await h.teardown();
   await h.app.close();
 });

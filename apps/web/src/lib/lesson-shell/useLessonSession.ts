@@ -14,6 +14,7 @@
 import * as React from "react";
 import {
   AGENT_ACTION_STATUS_KEYS,
+  ANSWER_KEY_COLLISION,
   ANSWER_KEY_REUSED,
   applySwitchModality,
   canonicalAnswerInput,
@@ -35,6 +36,13 @@ import {
   type SwitchModalityRefusal,
   type TutorShellIdentity,
 } from "@aivo/lesson-shell";
+import {
+  createLocalStoragePendingAttemptStore,
+  readPendingAttemptSafely,
+  writePendingAttemptSafely,
+  type PendingAttempt,
+  type PendingAttemptStore,
+} from "./pendingAttemptStore";
 import { normalizeStageBeats } from "@/lib/tutor-stage/beatAdapter";
 import {
   answerLessonShellStep,
@@ -66,7 +74,8 @@ import {
   type CurriculumContext,
   type SyncState,
 } from "@/lib/lesson-shell/readiness";
-import { createAgentDecisionApplier } from "@/lib/lesson-shell/agentDecisionIdempotency";
+import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
+import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
 export type LessonShellStatus =
@@ -84,6 +93,17 @@ export type LessonShellStatus =
   | "error";
 
 export type StepPhase = "idle" | "right" | "wrong" | "support" | "accepted";
+
+/**
+ * One support rung the SERVER served for the current step (C03): the kind
+ * `nextStuckSupport` chose ("hint" | "another_way" | "show_me" | "encourage")
+ * and its text, read from the STORED step. Scene renderers speak it; the
+ * wire scene/step carries no nudge / another / hints copy of its own.
+ */
+export interface StuckSupport {
+  kind: string;
+  text: string;
+}
 
 /**
  * Closed vocabulary for the learner-visible failures this machine can report.
@@ -285,7 +305,7 @@ export interface LessonSessionActions {
      */
     inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
-  ) => Promise<AnswerResponse | null>;
+  ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Choose how to answer this session. Adding or switching is ALWAYS allowed
    * and applies immediately; the server write only decides whether the choice
@@ -295,8 +315,21 @@ export interface LessonSessionActions {
    */
   setResponseMethod: (method: ResponseMethod) => Promise<void>;
   next: () => void;
-  stuck: () => Promise<void>;
-  anotherWay: () => Promise<void>;
+  /**
+   * "I'm stuck": the SERVER's next support rung for the current step
+   * (`hint_requested` → nextStuckSupport on the STORED step), which also
+   * records the hint level the credit rule runs on. Resolves with the rung
+   * so scene renderers (Stage, band interfaces, code grid, pads) can speak
+   * it — the wire scene carries no nudge/another copy (C03). Null when
+   * nothing was served (offline, no session, or no authored rung).
+   */
+  stuck: () => Promise<StuckSupport | null>;
+  /**
+   * "Another way": the SERVER's alternate representation for the current
+   * step (`another_way_requested`, LIVE), charged as one support rung. The
+   * wire step only says whether one exists (`hasAnotherWay`).
+   */
+  anotherWay: () => Promise<StuckSupport | null>;
   readAloud: (text: string, opts?: { lang?: string }) => void;
   startBreak: () => Promise<void>;
   endBreak: () => Promise<void>;
@@ -328,8 +361,12 @@ export interface LessonSessionActions {
   beginExplainer: () => void;
   /** The final scene settled (≥95%), persist completion, show "You're ready". */
   completeExplainer: (stats: { watchedPct: number; speedUsed: number; captionsOn: boolean }) => void;
-  /** Skip, a neutral, first-class path. Persisted; never blocks the lesson. */
-  skipExplainer: (fromState: "offer" | "playing" | "paused") => void;
+  /**
+   * Skip, a neutral, first-class path. Persisted; never blocks the lesson.
+   * `positionBucket` is the player's real playhead (5 s buckets) so the
+   * server ledger records how far an honest "watched, then skipped" got.
+   */
+  skipExplainer: (fromState: "offer" | "playing" | "paused", positionBucket?: number) => void;
   /** Watch again after completion/skip (never re-blocks anything). */
   replayExplainer: (kind: "full" | "10s" | "in_lesson") => void;
   /** Leave the player without a settled outcome (back to the offer card). */
@@ -362,24 +399,78 @@ interface DeferredObservation {
   /** The shell step index the observation was sent for (applier guard). */
   stepIndex: number;
   attempts: number;
+  /** Earliest re-delivery (ms epoch) when the server asked us to back off
+   *  (429 / 503 with a retry hint); absent = due at the next flush. */
+  notBefore?: number;
 }
 /** Deferred observations kept per hook (oldest evicted beyond this). */
 const DEFERRED_OBSERVATION_MAX = 16;
-/** Network retries per observation before it is dropped (poison guard). */
+/** Transient-failure retries per observation before it is dropped (poison guard). */
 const DEFERRED_OBSERVATION_MAX_ATTEMPTS = 5;
+/** Longest back-off a server retry hint can impose on a deferred observation. */
+const DEFERRED_OBSERVATION_MAX_BACKOFF_MS = 5 * 60 * 1000;
 function deferredObservationKey(entry: DeferredObservation): string {
   const r = entry.observation.receipt;
   return `${entry.agent.agentSessionId}:${r.lessonSessionId}:${r.stepId}:${r.receiptId ?? r.clientEventId}`;
 }
 
-/** The server refused this attempt key because it already names a DIFFERENT
- *  committed attempt (both runtimes: 409 idempotency_key_reused). */
+/**
+ * C04 (fix 1): how a FAILED observation delivery is disposed of. The
+ * transport (lib/api/lesson-shell `jsonCall`) reports a thrown fetch as
+ * `NETWORK`, a BFF that could not reach the service as
+ * `SERVICE_UNREACHABLE`, and every HTTP failure as `SVC_<status>`. A dead
+ * socket, a gateway 502/503/504, the tutor service restarting or failing
+ * its own write (5xx) and a 429 are all TRANSIENT: the observation carries
+ * a receipt the server dedupes its decision on and the applier is once per
+ * decisionId, so re-delivery is safe and dropping it loses the agent
+ * observation. A definitive refusal (403, 404, 422 unverified_observation,
+ * any other 4xx, a mis-configured BFF) is dropped — the server said no and
+ * would say no again. `retryAfterMs` is honoured when a body carries one.
+ */
+export function observationFailureDisposition(
+  error: { code?: string; details?: unknown } | undefined,
+): { transient: boolean; retryAfterMs: number | null } {
+  const code = error?.code ?? "";
+  const status = code.startsWith("SVC_") ? Number(code.slice(4)) : NaN;
+  const transient = code === "NETWORK" || code === "SERVICE_UNREACHABLE" || status === 429 || (status >= 500 && status <= 599);
+  if (!transient) return { transient: false, retryAfterMs: null };
+  const details = (error?.details ?? null) as { retryAfterMs?: unknown; error?: { retryAfterMs?: unknown } | unknown } | null;
+  const hinted =
+    typeof details?.retryAfterMs === "number"
+      ? details.retryAfterMs
+      : typeof (details?.error as { retryAfterMs?: unknown } | undefined)?.retryAfterMs === "number"
+        ? ((details!.error as { retryAfterMs: number }).retryAfterMs)
+        : null;
+  const retryAfterMs =
+    hinted !== null && Number.isFinite(hinted) && hinted > 0 ? Math.min(DEFERRED_OBSERVATION_MAX_BACKOFF_MS, Math.floor(hinted)) : null;
+  return { transient: true, retryAfterMs };
+}
+
+/** The server refused this attempt key for good: it already names a
+ *  DIFFERENT committed attempt (409 idempotency_key_reused) or its receipt
+ *  slot is pre-empted (409 attempt_key_collision). Either way no retry of
+ *  that key can ever land, so the next submission mints a fresh one. */
 function isAttemptKeyReused(error: { code?: string; message?: string; details?: unknown } | undefined): boolean {
   if (!error) return false;
-  if (error.code === ANSWER_KEY_REUSED || error.message === ANSWER_KEY_REUSED) return true;
+  const spent = (v: unknown) => v === ANSWER_KEY_REUSED || v === ANSWER_KEY_COLLISION;
+  if (spent(error.code) || spent(error.message)) return true;
   const details = error.details as { error?: unknown } | undefined;
-  return details?.error === ANSWER_KEY_REUSED;
+  return spent(details?.error);
 }
+
+// ---- C04 (fix 1 + fix 3): the pending attempt survives a client restart ---
+// The attempt key must outlive the hook instance: after a lost `incorrect`
+// response and an app restart, resume lands on the same step and the
+// learner resubmits the same work — that is STILL attempt #1, so the same
+// key must go out (the server replays the committed verdict, never scores
+// a second attempt). The record lives in a `PendingAttemptStore`
+// (./pendingAttemptStore): the web default is one small per-session record
+// in localStorage; a runtime without localStorage (the mobile super-app,
+// which consumes this same module) injects its own adapter through
+// `options.pendingAttemptStore` (SecureStore-backed on device). Absent /
+// blocked storage degrades to the in-memory key, never throws. Cleared the
+// moment a verdict lands.
+const DEFAULT_PENDING_ATTEMPT_STORE: PendingAttemptStore = createLocalStoragePendingAttemptStore();
 
 function eid(): string {
   try {
@@ -830,6 +921,16 @@ export function useLessonSession(options: {
    * Absence means best-effort only, never fabricated success either way.
    */
   queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
+  /**
+   * C04: where the pending attempt key is remembered across a client
+   * restart, so a resubmission of the same work after a lost response is
+   * STILL the same attempt (the server replays, never scores twice).
+   * Default: window.localStorage. A runtime without localStorage (the
+   * mobile super-app) injects its own adapter — see
+   * createKeyValuePendingAttemptStore in ./pendingAttemptStore. A failing
+   * store degrades to the in-memory key and never throws.
+   */
+  pendingAttemptStore?: PendingAttemptStore;
 }): LessonSessionView & LessonSessionActions {
   const {
     learnerId,
@@ -841,6 +942,7 @@ export function useLessonSession(options: {
     explainerSurface = "web",
     queueExplainerEvent,
     holidayPlanItemId,
+    pendingAttemptStore,
   } = options;
 
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
@@ -895,7 +997,11 @@ export function useLessonSession(options: {
    *  attempt resends the SAME key, so the server replays the committed
    *  verdict + receipt instead of scoring a second attempt. Cleared when a
    *  verdict lands; rebound only for a genuinely different attempt. */
-  const pendingAttemptRef = React.useRef<{ stepId: string; input: string; clientEventId: string } | null>(null);
+  const pendingAttemptRef = React.useRef<PendingAttempt | null>(null);
+  // The device record behind the in-memory key (C04 fix 3: injectable so a
+  // runtime without localStorage keeps the attempt across an app restart).
+  const pendingStoreRef = React.useRef<PendingAttemptStore>(pendingAttemptStore ?? DEFAULT_PENDING_ATTEMPT_STORE);
+  pendingStoreRef.current = pendingAttemptStore ?? DEFAULT_PENDING_ATTEMPT_STORE;
   /** C04: agent observations whose delivery died on the network, keyed by
    *  receipt. Retried on reconnect and before the next observation; the
    *  server keys its decision on the receipt and the applier on the
@@ -1044,49 +1150,83 @@ export function useLessonSession(options: {
     async (entry: DeferredObservation): Promise<void> => {
       const key = deferredObservationKey(entry);
       const deferred = deferredObservationsRef.current;
-      const defer = () => {
-        const attempts = entry.attempts + 1;
-        deferred.delete(key);
-        if (attempts > DEFERRED_OBSERVATION_MAX_ATTEMPTS) return;
-        deferred.set(key, { ...entry, attempts });
-        while (deferred.size > DEFERRED_OBSERVATION_MAX) {
-          const oldest = deferred.keys().next().value;
-          if (oldest === undefined) break;
-          deferred.delete(oldest);
+      // C05: the server's explicit 202 `in_progress` (another delivery of
+      // this receipt still holds the decision claim) is NOT terminal — the
+      // observation stays deferred and is re-delivered after the server's
+      // retryAfterMs (clamped), within the same attempt budget, until the
+      // committed decision replays under its stable id. One durable effect,
+      // ONE client action, also for the "transport gave up, server didn't"
+      // path. Every iteration is one delivery of the current entry.
+      for (let current = entry; ; ) {
+        const defer = (retryAfterMs: number | null = null): DeferredObservation | null => {
+          const attempts = current.attempts + 1;
+          deferred.delete(key);
+          if (attempts > DEFERRED_OBSERVATION_MAX_ATTEMPTS) return null;
+          const next: DeferredObservation = { ...current, attempts };
+          if (retryAfterMs !== null) next.notBefore = Date.now() + retryAfterMs;
+          else delete next.notBefore;
+          deferred.set(key, next);
+          while (deferred.size > DEFERRED_OBSERVATION_MAX) {
+            const oldest = deferred.keys().next().value;
+            if (oldest === undefined) break;
+            deferred.delete(oldest);
+          }
+          return next;
+        };
+        let result: Awaited<ReturnType<typeof sendAgentObservation>>;
+        try {
+          result = await sendAgentObservation(current.agent.sessionRoute, current.agent.agentSessionId, {
+            learnerId,
+            observation: current.observation,
+          });
+        } catch {
+          defer();
+          return;
         }
-      };
-      let result: Awaited<ReturnType<typeof sendAgentObservation>>;
-      try {
-        result = await sendAgentObservation(entry.agent.sessionRoute, entry.agent.agentSessionId, {
-          learnerId,
-          observation: entry.observation,
-        });
-      } catch {
-        defer();
+        if (result.status !== "success" || !result.data) {
+          // C04 fix 1: every TRANSIENT failure (dead socket, unreachable
+          // service, 5xx, 429) keeps the observation deferred under the
+          // same receipt; a definitive refusal drops it.
+          const disposition = observationFailureDisposition(result.error);
+          if (disposition.transient) defer(disposition.retryAfterMs);
+          else deferred.delete(key);
+          return;
+        }
+        const decision = result.data;
+        if (decision.kind === "in_progress") {
+          const next = defer();
+          if (!next) return;
+          // C05 fix round 3: the budget's FINAL re-delivery waits out the
+          // holder's lease remainder so a dead worker's claim is recovered.
+          await new Promise<void>((resolve) =>
+            setTimeout(
+              resolve,
+              inProgressRetryDelayMs(decision, { attempt: next.attempts, maxAttempts: DEFERRED_OBSERVATION_MAX_ATTEMPTS }),
+            ),
+          );
+          // A flush (reconnect / next observation) may have re-delivered or
+          // replaced this entry meanwhile — then that delivery owns it.
+          if (deferred.get(key) !== next) return;
+          current = next;
+          continue;
+        }
+        deferred.delete(key);
+        // C05: apply a decision at most ONCE per stable decisionId (a
+        // lost-response retry or duplicate delivery replays the same id),
+        // never for a step the learner already left, never for an agent
+        // session that is no longer the open one. Refusals apply nothing.
+        agentDecisionApplierRef.current.applyOnce(
+          decision,
+          {
+            agentSessionId: current.agent.agentSessionId,
+            sentForStepIndex: current.stepIndex,
+            currentStepIndex: stepIndexRef.current,
+            sessionOpen: agentRef.current?.agentSessionId === current.agent.agentSessionId,
+          },
+          () => applyAgentAction(decision),
+        );
         return;
       }
-      if (result.status !== "success" || !result.data) {
-        if (result.error?.code === "NETWORK") defer();
-        else deferred.delete(key);
-        return;
-      }
-      deferred.delete(key);
-      // C05: apply a decision at most ONCE per stable decisionId (a
-      // lost-response retry or duplicate delivery replays the same id),
-      // never for a step the learner already left, never for an agent
-      // session that is no longer the open one, and never the server's
-      // explicit in-progress state. Refusals apply nothing at all.
-      const decision = result.data;
-      agentDecisionApplierRef.current.applyOnce(
-        decision,
-        {
-          agentSessionId: entry.agent.agentSessionId,
-          sentForStepIndex: entry.stepIndex,
-          currentStepIndex: stepIndexRef.current,
-          sessionOpen: agentRef.current?.agentSessionId === entry.agent.agentSessionId,
-        },
-        () => applyAgentAction(decision),
-      );
     },
     [applyAgentAction, learnerId],
   );
@@ -1095,7 +1235,10 @@ export function useLessonSession(options: {
    *  a new observation so deliveries stay ordered per session). */
   const flushDeferredObservations = React.useCallback(async (): Promise<void> => {
     if (deferredFlushInFlightRef.current) return;
-    const pending = [...deferredObservationsRef.current.values()];
+    // An entry the server asked us to back off from (retryAfterMs) stays
+    // deferred until it is due; it is neither dropped nor hammered.
+    const now = Date.now();
+    const pending = [...deferredObservationsRef.current.values()].filter((e) => e.notBefore === undefined || e.notBefore <= now);
     if (pending.length === 0) return;
     deferredFlushInFlightRef.current = true;
     try {
@@ -1454,6 +1597,7 @@ export function useLessonSession(options: {
     lastVerdictRef.current = null;
     // C04: an attempt belongs to the step it was made on.
     pendingAttemptRef.current = null;
+    if (sessionId) void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
       return;
@@ -1467,7 +1611,11 @@ export function useLessonSession(options: {
 
   const answer = React.useCallback(
     async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number }) => {
-      if (!sessionId || !step || busyRef.current || awaitingNext) return null;
+      // C03: a refused send is NOT "no verdict landed" — the renderer gets
+      // the not-sent sentinel (a no-op), never the offline state (null).
+      if (!sessionId || !step) return answerNotSent("no_session");
+      if (awaitingNext) return answerNotSent("awaiting_next");
+      if (busyRef.current) return answerNotSent("busy");
       busyRef.current = true;
       try {
         // One attempt key for the whole verdict: the answer request carries
@@ -1479,12 +1627,19 @@ export function useLessonSession(options: {
         // scores a second attempt. A different response is a new attempt
         // and mints a new key.
         const input = canonicalAnswerInput({ stepId: step.id, response });
-        const pendingAttempt = pendingAttemptRef.current;
+        // C04 fix 1: a fresh hook instance (app restart / remount after a
+        // lost response) rebinds to the attempt this session remembered on
+        // the device, so the resubmission of the same work is still the
+        // same attempt on the server.
+        const pendingAttempt = pendingAttemptRef.current ?? (await readPendingAttemptSafely(pendingStoreRef.current, sessionId));
         const clientEventId =
           pendingAttempt && pendingAttempt.stepId === step.id && pendingAttempt.input === input
             ? pendingAttempt.clientEventId
             : eid();
         pendingAttemptRef.current = { stepId: step.id, input, clientEventId };
+        // Remembered BEFORE the request leaves: the lost-response window
+        // opens the moment it is sent, and a restart inside it must find it.
+        await writePendingAttemptSafely(pendingStoreRef.current, sessionId, pendingAttemptRef.current);
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
           response,
@@ -1500,7 +1655,10 @@ export function useLessonSession(options: {
           // retried, and neither is scored twice. The one exception is the
           // server refusing the key as already spent on a different attempt:
           // that key can never land, so the next submission is a fresh one.
-          if (isAttemptKeyReused(result.error)) pendingAttemptRef.current = null;
+          if (isAttemptKeyReused(result.error)) {
+            pendingAttemptRef.current = null;
+            void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
+          }
           // A raw transport message ("Network error") is not kid-facing copy,
           // which is why only a CODE leaves this hook.
           setErrorCode("answer");
@@ -1509,6 +1667,7 @@ export function useLessonSession(options: {
           return null;
         }
         pendingAttemptRef.current = null;
+        void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
         const verdict: AnswerResponse = result.data;
         setErrorCode(null);
         setStars(verdict.stars);
@@ -1594,8 +1753,8 @@ export function useLessonSession(options: {
     advanceTo(pending.nextIndex, pending.completed);
   }, [advanceTo]);
 
-  const stuck = React.useCallback(async () => {
-    if (!sessionId || !step) return;
+  const stuck = React.useCallback(async (): Promise<StuckSupport | null> => {
+    if (!sessionId || !step) return null;
     // Deliberately LIVE (not durable-queued): the server's response carries
     // the next support rung the learner sees right now. Replaying a queued
     // hint_requested later would advance the server ladder invisibly and
@@ -1613,7 +1772,9 @@ export function useLessonSession(options: {
       else if (support.kind === "show_me") setShowMeText(support.text);
       else if (support.kind === "encourage") setEncouragement(support.text);
       else setRevealedHints((prev) => (prev.includes(support.text) ? prev : [...prev, support.text]));
+      return { kind: support.kind, text: support.text };
     }
+    return null;
   }, [sessionId, step]);
 
   /**
@@ -1639,16 +1800,24 @@ export function useLessonSession(options: {
     [sessionId],
   );
 
-  const anotherWay = React.useCallback(async () => {
-    if (!step) return;
-    if (step.anotherWay) setAnotherWayText(step.anotherWay);
-    if (sessionId) {
-      void sendLessonShellEventDurable(sessionId, {
-        eventType: "another_way_requested",
-        stepId: step.id,
-        clientEventId: eid(),
-      });
+  const anotherWay = React.useCallback(async (): Promise<StuckSupport | null> => {
+    if (!sessionId || !step) return null;
+    // C03 fix-3: the alternate representation is SERVED by the server from
+    // the stored step (the wire step carries `hasAnotherWay` only) and
+    // charged as one support rung, so — like `stuck` — this is LIVE, never
+    // durable-queued: a replay later would charge a rung nobody saw.
+    const result = await sendLessonShellEvent(sessionId, {
+      eventType: "another_way_requested",
+      stepId: step.id,
+      clientEventId: eid(),
+    });
+    if (result.status === "success" && result.data?.support) {
+      const support = result.data.support;
+      setHintsUsedTotal((h) => h + 1);
+      setAnotherWayText(support.text);
+      return { kind: support.kind, text: support.text };
     }
+    return null;
   }, [sessionId, step]);
 
   const readAloud = React.useCallback(
@@ -1822,9 +1991,12 @@ export function useLessonSession(options: {
   );
 
   const skipExplainer = React.useCallback(
-    (fromState: "offer" | "playing" | "paused") => {
+    (fromState: "offer" | "playing" | "paused", positionBucket = 0) => {
       setExplainerView("settled");
-      sendExplainerEventSafe("explainer_skipped", { fromState, positionBucket: 0 });
+      // C03: the REAL playhead bucket travels with the skip (offer skips are
+      // at 0 by construction), never a constant 0 that reads as "unreached".
+      const bucket = Number.isFinite(positionBucket) ? Math.max(0, Math.floor(positionBucket)) : 0;
+      sendExplainerEventSafe("explainer_skipped", { fromState, positionBucket: bucket });
     },
     [sendExplainerEventSafe],
   );

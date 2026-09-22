@@ -18,6 +18,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { evaluateSceneAnswer, projectSceneForClient, type ClientSceneSpec, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import { answerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { StageScene, type SceneSubmitResult } from "./StageScene";
 
 // StageScene's own strings are chrome (labels, aria); echoing keys keeps
@@ -112,18 +113,25 @@ function fakeServer(stored: SceneSpec) {
   let attempts = 0;
   return vi.fn(async ({ sceneResponse }: { sceneResponse: SceneResponse }): Promise<SceneSubmitResult> => {
     const verdict = evaluateSceneAnswer(stored, sceneResponse);
-    if (verdict !== "incorrect") return { result: verdict, reveal: null, feedback: stored.win ?? "yes" };
+    // A right answer's `feedback` is the stored scene's win (fix-3: the wire
+    // scene no longer carries it); wrong #1 reveals the stored nudge.
+    if (verdict !== "incorrect") return { result: verdict, reveal: null, feedback: stored.win ?? "yes", revealHint: null, revealAnotherWay: null };
     attempts += 1;
     return attempts >= 2
-      ? { result: "support", reveal: { sceneResponse: { value: (stored.answer as { correct: number }).correct } }, feedback: "together" }
-      : { result: "incorrect", reveal: null, feedback: "try again" };
+      ? { result: "support", reveal: { sceneResponse: { value: (stored.answer as { correct: number }).correct } }, feedback: "together", revealHint: null, revealAnotherWay: stored.another ?? null }
+      : { result: "incorrect", reveal: null, feedback: "try again", revealHint: stored.nudge ?? null, revealAnotherWay: null };
   });
 }
 
 /** Renders the WIRE scene (projected, keyless) and walks it loading → instruction → working. */
-function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; onSubmit?: ReturnType<typeof vi.fn> } = {}) {
-  const scene: ClientSceneSpec = projectSceneForClient(stored);
+function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; onSubmit?: ReturnType<typeof vi.fn>; onStuck?: ReturnType<typeof vi.fn> } = {}) {
+  // The wire scene is projected per learner: the `reduced` subset travels
+  // only under the reducedChoices render flag (C03), so the test projects
+  // exactly as the server would for this learner.
+  const scene: ClientSceneSpec = projectSceneForClient(stored, { reducedChoices: Boolean(opts.reducedChoices) });
   expect("correct" in scene.answer).toBe(false);
+  expect("win" in scene || "nudge" in scene || "another" in scene).toBe(false);
+  if (!opts.reducedChoices) expect("reduced" in scene.answer).toBe(false);
   act(() =>
     root.render(
       <StageScene
@@ -133,6 +141,7 @@ function renderWorking(stored: SceneSpec, opts: { reducedChoices?: boolean; onSu
         awaitingNext={false}
         sound={{ cue: () => {}, count: () => {} }}
         onSubmit={opts.onSubmit ?? vi.fn()}
+        onStuck={opts.onStuck}
         reducedChoices={opts.reducedChoices}
       />,
     ),
@@ -258,6 +267,61 @@ describe("StageScene choice answers", () => {
     expect(container.textContent).toContain("revealedAnswer");
     const big = container.querySelector(".text-\\[110px\\]");
     expect(big?.textContent).toBe("5");
+  });
+
+  it("a submission the host refused (not sent) goes back to working: no awaiting overlay, no offline copy", async () => {
+    const onSubmit = vi.fn(async () => answerNotSent("busy"));
+    renderWorking(choiceScene(), { onSubmit });
+    act(() => chipByText("5").click());
+    const check = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.textContent === "check",
+    )!;
+    act(() => check.click());
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('[data-testid="stage-awaiting"]')).toBeNull();
+    expect(container.textContent).not.toContain("unverified");
+    expect(container.textContent).not.toContain(choiceScene().win!);
+    // The board is back in `working`: the same check can be sent again.
+    const checkAgain = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
+      (b) => b.textContent === "check",
+    )!;
+    expect(checkAgain.disabled).toBe(false);
+    act(() => checkAgain.click());
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  it("the help ladder asks the SERVER first: rung 0 speaks the served nudge (the wire scene has none); offline it speaks the theme's generic nudge", async () => {
+    const stored = choiceScene({ nudge: "Server nudge: count the astronauts one by one." });
+    const onStuck = vi.fn(async () => ({ kind: "hint", text: stored.nudge! }));
+    renderWorking(stored, { onStuck });
+    expect(container.textContent).not.toContain(stored.nudge!);
+    const rung0 = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent?.includes("ladderNudge"))!;
+    act(() => rung0.click());
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(onStuck).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain(stored.nudge!);
+
+    // Offline: nothing served → the theme pack's generic nudge, never the authored line.
+    act(() => root.unmount());
+    root = createRoot(container);
+    const offline = vi.fn(async () => null);
+    renderWorking(stored, { onStuck: offline });
+    const rung0b = Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent?.includes("ladderNudge"))!;
+    act(() => rung0b.click());
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(offline).toHaveBeenCalledTimes(1);
+    expect(container.textContent).not.toContain(stored.nudge!);
   });
 
   it("no verdict (offline) → awaiting verification: no celebration, the same snapshot can be resent", async () => {

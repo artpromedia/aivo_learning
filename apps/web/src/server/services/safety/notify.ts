@@ -93,6 +93,15 @@ export interface EnqueueSafetyIntentsInput extends CrisisNotifyInput {
    * notification so the replacement is traceable to its cause.
    */
   replacingNotificationId?: string;
+  /**
+   * Adults this call must NOT (re-)enqueue for. The drainer passes the
+   * recipient of the intent it just suppressed, so recomputing the case's
+   * recipients can never revive the very row it just cancelled (a revived
+   * row is due immediately and would be claimed again in the same pass).
+   * That adult is re-admitted only by a later crisis event / operator replay
+   * (notifyCrisis), i.e. at most once per replay, never in a loop.
+   */
+  excludeRecipientIds?: readonly string[];
 }
 
 /**
@@ -103,7 +112,10 @@ export interface EnqueueSafetyIntentsInput extends CrisisNotifyInput {
  * (tenant, dedupe key) unique index makes one intent per adult per review.
  */
 export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsInput): Promise<s.SafetyNotificationRow[]> {
-  const { recipients, learnerName } = await resolveResponsibleAdults(db, input.tenantId, input.learnerId);
+  const current = await resolveResponsibleAdults(db, input.tenantId, input.learnerId);
+  const excluded = new Set(input.excludeRecipientIds ?? []);
+  const recipients = current.recipients.filter((r) => !excluded.has(r.id));
+  const { learnerName } = current;
   const reviewId = input.reviewId ?? "";
   const eventKey = input.eventKey ?? reviewId;
 
@@ -127,7 +139,12 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
       resource: "safety/notification",
       subjectId: input.learnerId,
       outcome: "Blocked",
-      details: { reason: input.reason, reviewId, ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}) },
+      details: {
+        reason: input.reason,
+        reviewId,
+        ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}),
+        ...(excluded.size > 0 ? { excluded: excluded.size } : {}),
+      },
     });
     return [];
   }
@@ -240,6 +257,7 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
       requeued: requeued.length,
       replayed,
       ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}),
+      ...(excluded.size > 0 ? { excluded: excluded.size } : {}),
     },
   });
   return [...created, ...requeued];

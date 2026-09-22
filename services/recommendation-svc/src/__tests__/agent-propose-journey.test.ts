@@ -134,6 +134,45 @@ describe("agent propose → parent approve journey", () => {
     ]);
   });
 
+  it("replays the record it already holds for a repeated x-idempotency-key (C05 tutor-svc effect identity) — one proposal, never duplicate_pending", async () => {
+    const key = "tutor-propose:" + "a".repeat(64);
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token", "x-idempotency-key": key },
+      payload: proposeBody(),
+    });
+    expect(first.statusCode).toBe(201);
+    const created = (first.json() as { recommendation: { id: string; evidence: Array<{ metadata?: Record<string, unknown> }> } })
+      .recommendation;
+    expect(created.evidence[0].metadata?.idempotencyKey).toBe(key);
+
+    // The caller crashed after the POST landed and re-sends the SAME identity.
+    const again = await app.inject({
+      method: "POST",
+      url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token", "x-idempotency-key": key },
+      payload: proposeBody(),
+    });
+    expect(again.statusCode).toBe(200);
+    const replayed = again.json() as { recommendation: { id: string }; idempotentReplay?: boolean };
+    expect(replayed.recommendation.id).toBe(created.id);
+    expect(replayed.idempotentReplay).toBe(true);
+
+    // Exactly one PENDING record exists; a DIFFERENT identity of the same
+    // type still meets the pending dedupe (the learner+type rule stands).
+    const list = await app.inject({ method: "GET", url: `/api/recommendations/learner/${LEARNER}?status=PENDING` });
+    expect((list.json() as { recommendations: Array<{ id: string }> }).recommendations).toHaveLength(1);
+    const other = await app.inject({
+      method: "POST",
+      url: "/api/recommendations/propose",
+      headers: { "x-service-token": "aivo-internal-dev-token", "x-idempotency-key": "tutor-propose:" + "b".repeat(64) },
+      payload: proposeBody(),
+    });
+    expect(other.statusCode).toBe(409);
+    expect((other.json() as { error: string; existingId: string }).existingId).toBe(created.id);
+  });
+
   it("dedupes against an existing PENDING of the same type", async () => {
     const first = await app.inject({
       method: "POST",

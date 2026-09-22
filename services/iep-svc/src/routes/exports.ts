@@ -29,7 +29,6 @@ import {
   spedAssistiveTechnology,
   spedCompliancePacks,
   spedComplianceResults,
-  spedConsents,
   spedExcusals,
   spedGoalObservations,
   spedGoals,
@@ -58,6 +57,7 @@ import { requireDistrictScope, requireGuardianOnLearner } from "../lib/authz.js"
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit, type IepAuditEventType } from "../lib/audit.js";
 import { assembleVersionContent } from "../lib/version-content.js";
+import { listOwnPlanConsents } from "../lib/consent-binding.js";
 import { wordedProgressStatus } from "../domain/read-models.js";
 import {
   exportIepGoalProgressCsvSchema,
@@ -129,7 +129,9 @@ async function buildPlanExportBundle(db: Database, plan: SpedIepPlanRow) {
     db.select().from(spedServiceDeliveries).where(eq(spedServiceDeliveries.planId, plan.id)),
     db.select().from(spedMeetings).where(eq(spedMeetings.planId, plan.id)),
     db.select().from(spedNotices).where(eq(spedNotices.planId, plan.id)),
-    db.select().from(spedConsents).where(eq(spedConsents.planId, plan.id)),
+    // The plan's learner's OWN consents (C07), re-resolved — a legacy row of
+    // another learner carrying this plan's id never travels in an export.
+    listOwnPlanConsents(db, plan),
     db.select().from(spedSignatures).where(eq(spedSignatures.planId, plan.id)),
     db.select().from(spedTeamMemberships).where(eq(spedTeamMemberships.planId, plan.id)),
     db.select().from(spedRecommendations).where(eq(spedRecommendations.planId, plan.id)),
@@ -281,7 +283,7 @@ export function registerExportsRoutes(app: FastifyInstance, db: Database): void 
       }
 
       const [consents, notices, signatureStatuses] = await Promise.all([
-        db.select({ id: spedConsents.id, kind: spedConsents.kind, state: spedConsents.state, requestedAt: spedConsents.requestedAt, decidedAt: spedConsents.decidedAt }).from(spedConsents).where(eq(spedConsents.planId, plan.id)),
+        listOwnPlanConsents(db, plan).then((rows) => rows.map((c) => ({ id: c.id, kind: c.kind, state: c.state, requestedAt: c.requestedAt, decidedAt: c.decidedAt }))),
         db.select({ id: spedNotices.id, noticeType: spedNotices.noticeType, deliveryState: spedNotices.deliveryState, issuedAt: spedNotices.issuedAt, deliveredAt: spedNotices.deliveredAt }).from(spedNotices).where(eq(spedNotices.learnerId, learnerId)).orderBy(desc(spedNotices.createdAt)).limit(25),
         plan.activeVersionId
           ? db.select({ id: spedSignatures.id, signerRole: spedSignatures.signerRole, intent: spedSignatures.intent, validity: spedSignatures.validity, signedAt: spedSignatures.signedAt }).from(spedSignatures).where(eq(spedSignatures.versionId, plan.activeVersionId))

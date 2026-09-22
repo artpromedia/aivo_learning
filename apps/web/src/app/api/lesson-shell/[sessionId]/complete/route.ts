@@ -21,6 +21,7 @@ import {
   logShellEvent,
   saveShell,
   shellOf,
+  withLockedShell,
 } from "@/server/services/lesson-shell/store";
 import { NextResponse } from "next/server";
 import * as s from "@/server/db/schema";
@@ -39,15 +40,27 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
     if (!(await assertCanReadLearner(db, auth.actor, row.learnerId))) {
       return fail("FORBIDDEN", "No access to this learner", 403);
     }
-    const shellData = shellOf(row);
-    if (!shellData) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
+    if (!shellOf(row)) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
 
-    const alreadyCompleted = row.status === "completed";
     const now = new Date();
-    const state = tickClock(
-      shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() },
-      now,
-    );
+    // C04: the completion stamp is computed from the row RE-READ UNDER THE
+    // LOCK and written in the same transaction (withLockedShell), so a
+    // support event that committed meanwhile survives in the final state,
+    // and a concurrent second completion sees the claimed row (idempotent
+    // replay of the summary, never a second fold).
+    const claimed = await withLockedShell(db, sessionId, async (tx, locked) => {
+      const shell = locked ? shellOf(locked) : null;
+      if (!locked || !shell) return null;
+      const alreadyCompleted = locked.status === "completed";
+      const state = tickClock(shell.state.completedAt ? shell.state : { ...shell.state, completedAt: now.toISOString() }, now);
+      if (!alreadyCompleted) {
+        // 1. Session row: completed + final state (active_seconds = the usage ledger's final word).
+        await saveShell(tx, sessionId, { ...shell, state }, { status: "completed", completedAt: now });
+      }
+      return { shellData: shell, state, alreadyCompleted };
+    });
+    if (!claimed) return fail("not_a_lesson_shell_session", "Not a lesson-shell session", 409);
+    const { shellData, state, alreadyCompleted } = claimed;
 
     const mode = row.mode === "homework" ? "homework" : "lesson";
     const shellDef = getTutorShell(mode === "homework" ? "homework" : row.tutorSlug)!;
@@ -87,8 +100,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
     };
 
     if (!alreadyCompleted) {
-      // 1. Session row: completed + final state (active_seconds = the usage ledger's final word).
-      await saveShell(db, sessionId, { ...shellData, state }, { status: "completed", completedAt: now });
+      // 1. Session row: claimed completed + final state inside the locked
+      //    transaction above.
 
       // 2. Mastery evidence → web-local brain store (existing writer seam).
       let fold: Awaited<ReturnType<typeof foldShellMasteryIntoBrain>> = null;

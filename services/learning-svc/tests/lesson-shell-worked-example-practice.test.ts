@@ -12,9 +12,12 @@
  *      summary counts it under `independent.supported` (every OTHER graded
  *      step, e.g. the keyed warm-up, stays solo) with `worked_example`
  *      listed among the scaffolds;
- *   3. explainer skipped before the narration → the same answer stays
- *      independent, nothing tagged, no scaffold listed;
- *   4. any other keyed step stays independent whatever the ledger says.
+ *   3. explainer skipped at the offer (the client's word is all the server
+ *      has) → the same answer is STILL guided: the narrating script travelled
+ *      in the prepare payload, so the key was on the device. The reason
+ *      records that delivery is unconfirmed (`worked_example_served`), the
+ *      summary still counts it supported with the scaffold listed;
+ *   4. flag off (no explainer served at all) → independent, no ledger read.
  *
  * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
  */
@@ -195,7 +198,7 @@ test("explainer completed → the narrated step's correct answer is guided pract
   assert.equal(summary.explainerOutcome, "watched");
 });
 
-test("explainer skipped before the narration → the same answer stays independent", { skip: SKIP }, async () => {
+test("explainer skipped at the offer → the narrated step is STILL guided (served, delivery unconfirmed), never solo", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const prep = await prepare(fam);
   assert.equal(prep.body.status, "ready", JSON.stringify(prep.body));
@@ -216,14 +219,55 @@ test("explainer skipped before the narration → the same answer stays independe
   assert.equal(verdict.result, "correct");
   const { outcomes } = await storedShell(sessionId);
   const outcome = outcomes.find((o) => o.stepId === narrated.id)!;
-  assert.equal(outcome.practice, undefined, "never narrated → independent");
-  assert.equal(outcome.practiceReason, undefined);
+  // The client said "skipped at the offer"; the server only knows the script
+  // narrating this step was served. That is not fresh independent evidence.
+  assert.equal(outcome.practice, "guided", "served narration → guided whatever the client reported");
+  assert.equal(outcome.practiceReason, "worked_example_served");
+  for (const o of outcomes) if (o.stepId !== narrated.id) assert.equal(o.practice, undefined, `${o.stepId} stays independent`);
 
-  const graded = outcomes.filter((o) => o.result === "correct").length;
+  const gradedOthers = outcomes.filter((o) => o.result === "correct" && o.stepId !== narrated.id).length;
   const summary = await complete(fam, sessionId);
-  assert.deepEqual(summary.independent, { solo: graded, supported: 0 });
-  assert.equal((summary.scaffoldsUsed ?? []).some((s: any) => s.name === "worked_example"), false);
+  assert.deepEqual(summary.independent, { solo: gradedOthers, supported: 1 });
+  assert.ok((summary.scaffoldsUsed ?? []).some((s: any) => s.name === "worked_example" && s.count === 1), JSON.stringify(summary.scaffoldsUsed));
   assert.equal(summary.explainerOutcome, "skipped");
+});
+
+test("a skip posted with the REAL playhead past the worked example → ledger progress recorded, reason upgraded to narrated", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const prep = await prepare(fam);
+  assert.equal(prep.body.status, "ready", JSON.stringify(prep.body));
+  const sessionId = prep.body.sessionId as string;
+  const ex = prep.body.explainer;
+  const { lesson } = await storedShell(sessionId);
+  const narrated = workedExampleCandidate(lesson)!;
+
+  // The worked example's timeline offset, from the SERVED script.
+  let fromMs = 0;
+  for (const sc of ex.script.scenes as Array<{ kind: string; durationMs: number }>) {
+    if (sc.kind === "worked_example") break;
+    fromMs += sc.durationMs;
+  }
+  const bucket = Math.ceil(fromMs / 5000) * 5; // what the player posts (5 s buckets) once past the scene start
+
+  // Exactly what the fixed clients post: play from 0, watch through the
+  // worked example, then skip — the skip now carries the real playhead.
+  for (const [eventType, payload, id] of [
+    ["explainer_played", { positionBucket: 0, variant: "standard", surface: "web" }, "we-pos-play"],
+    ["explainer_skipped", { fromState: "playing", positionBucket: bucket, surface: "web" }, "we-pos-skip"],
+  ] as const) {
+    const r = await inject(fam, "POST", `/api/learning/lesson-shell/${sessionId}/explainer/events`, { eventType, explainerId: ex.explainerId, payload, clientEventId: id });
+    assert.equal(r.status, 200, `${eventType}: ${JSON.stringify(r.body)}`);
+  }
+  const fetched = await inject(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer`);
+  assert.equal(fetched.status, 200, JSON.stringify(fetched.body));
+  assert.equal(fetched.body.explainer.playback.state, "skipped");
+  assert.equal(fetched.body.explainer.playback.progressMs, bucket * 1000, "the skip position is recorded as progress");
+
+  await playThrough(fam, sessionId, narrated, "we-pos");
+  const { outcomes } = await storedShell(sessionId);
+  const outcome = outcomes.find((o) => o.stepId === narrated.id)!;
+  assert.equal(outcome.practice, "guided");
+  assert.equal(outcome.practiceReason, "worked_example_narrated", "the ledger now proves the narration was reached");
 });
 
 test("flag off (no explainer at all): the candidate step is independent and the answer route needs no ledger", { skip: SKIP }, async () => {

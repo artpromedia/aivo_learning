@@ -313,3 +313,56 @@ describe("C04 web-local: canonical receipts on original and replayed answers", (
     expect(cRetry.stars).toBe(c.stars);
   });
 });
+
+describe("C04 fix 1 web-local: attempt-key namespace", () => {
+  it("refuses a reserved key at the wire (400, answer + event) and answers a pre-empted receipt slot with 409 attempt_key_collision, never a retryable 500", async () => {
+    const sessionId = await freshSession();
+    const { step, correctIdx, wrongIdx } = await walkToScoredChoice(sessionId, "ns");
+    const before = await storedShell(sessionId);
+    const { POST: postEvent } = await import("../../app/api/lesson-shell/[sessionId]/event/route");
+
+    for (const key of ["Z:verdict", "X:scaffold", "k:stage", "k:adjust", "plain:colon", "with space"]) {
+      const r = await postAnswer(sessionId, { stepId: step.id, response: { choiceIndex: wrongIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: key });
+      expect(r.status, `${key}: ${JSON.stringify(r.body)}`).toBe(400);
+      expect(r.body.error?.code).toBe("invalid_answer");
+      const ev = await postEvent(
+        new Request(`http://localhost/api/lesson-shell/${sessionId}/event`, {
+          method: "POST",
+          body: JSON.stringify({ eventType: "hint_requested", stepId: step.id, clientEventId: key }),
+        }),
+        { params: Promise.resolve({ sessionId }) },
+      );
+      expect(ev.status, `event ${key}`).toBe(400);
+    }
+    expect((await storedShell(sessionId)).state).toEqual(before.state);
+    expect(await eventRows(sessionId, step.id)).toHaveLength(0);
+
+    // Defence in depth: the `<key>:verdict` slot already holds a DIFFERENT
+    // event (a row that predates the namespace rule) → 409, nothing written,
+    // no retry promise; a fresh key then lands and its receipt resolves.
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    await (await getDb())
+      .insert(s.webLessonShellEvents)
+      .values({ tenantId: T, sessionId, learnerId: LEARNER, tutorSlug: "nova", eventType: "hint_requested", stepId: step.id, payload: {}, clientEventId: "D:verdict" });
+    const collided = await postAnswer(sessionId, { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "D" });
+    expect(collided.status, JSON.stringify(collided.body)).toBe(409);
+    expect(collided.body.error).toMatchObject({ code: "attempt_key_collision", retryable: false, attemptKey: "D" });
+    expect((await storedShell(sessionId)).state).toEqual(before.state);
+    const rows = await eventRows(sessionId, step.id);
+    expect(rows.some((r) => r.clientEventId === "D")).toBe(false);
+    expect(rows.find((r) => r.clientEventId === "D:verdict")?.eventType).toBe("hint_requested");
+    expect((await postAnswer(sessionId, { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "D" })).status).toBe(409);
+
+    const fresh = await postAnswer(sessionId, { stepId: step.id, response: { choiceIndex: correctIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "D2" });
+    expect(fresh.status, JSON.stringify(fresh.body)).toBe(200);
+    expect(fresh.body.data!.result).toBe("correct");
+    expect(fresh.body.data!.replayed).toBe(false);
+    const receipt = expectReceipt(fresh.body.data!.receipt, sessionId, step.id, "D2");
+    expect(receipt.eventType).toBe("answer_correct");
+    expect((await resolveReceipt(receipt))?.id).toBe(receipt.receiptId);
+    const shell = await storedShell(sessionId);
+    expect(shell.state.outcomes.filter((o: any) => o.stepId === step.id)).toHaveLength(1);
+    expect(shell.state.stars).toBe(before.state.stars + fresh.body.data!.starsDelta);
+  });
+});

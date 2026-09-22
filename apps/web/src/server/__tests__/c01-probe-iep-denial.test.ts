@@ -1,5 +1,6 @@
 /**
- * C01 verifier probe — the restricted adult's OTHER family reads.
+ * C01 verifier probe (round 0) — kept as a REGRESSION suite after fix round 1:
+ * the restricted adult's OTHER family reads.
  *
  * family-read-policy-bff.test.ts pins that listReports / listSessions /
  * getActivityFeed carry an authoritative policy denial (expired / revoked /

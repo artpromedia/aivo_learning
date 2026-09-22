@@ -29,6 +29,7 @@ import {
   type DecisionTraceInput,
   type LessonObservation,
 } from "../src/agent/orchestrator.js";
+import { memoryDecisionStore } from "../src/agent/decision-store.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 
@@ -105,7 +106,9 @@ function makeHarness(tutorKey: string, level: TutorFunctioningLevel): Harness {
     completedAt: null,
   };
   const orchestrator = new AgentOrchestrator({
-    store: {
+    // C05: the orchestrator claims a decision record per turn; the
+    // in-process adapter gives the harness that contract without Postgres.
+    store: memoryDecisionStore({
       async loadSession() {
         return { ...row, agentState: structuredClone(agentState) };
       },
@@ -115,7 +118,7 @@ function makeHarness(tutorKey: string, level: TutorFunctioningLevel): Harness {
       async insertTrace(trace) {
         traces.push(trace);
       },
-    },
+    }),
     async callAiTurn(payload) {
       aiCalls.push(payload);
       const next = script.shift();

@@ -195,7 +195,9 @@ describe("getTrustSafety — per-recipient delivery evidence on the wire", () =>
     // queued: the counselor push, the legacy "sent", and the UNLINKED intent —
     // the strip counts every intent in the tenant, which is why it is labelled
     // as district-wide rather than as this queue's totals.
-    expect(safetyDelivery).toEqual({ queued: 3, accepted: 1, delivered: 1, failed: 1, acknowledged: 1, overdue: 1 });
+    // No claimed or suppressed intent in this fixture — since D01 §4 each is
+    // its own count (d01-safety-delivery-wire.test.ts covers those rows).
+    expect(safetyDelivery).toEqual({ queued: 3, claimed: 0, accepted: 1, delivered: 1, failed: 1, suppressed: 0, acknowledged: 1, overdue: 1 });
   });
 
   it("never lets the notification subject/body/recipient reach the operator", async () => {
@@ -206,8 +208,30 @@ describe("getTrustSafety — per-recipient delivery evidence on the wire", () =>
     expect(json).not.toContain("ppl-guardian");
     for (const r of wire.reviewQueue) {
       for (const d of r.deliveries) {
+        // Lifecycle columns plus, since D01 §4, the responsible adult's display
+        // name (people.name — never the learner), the scheduled retry time,
+        // the authority reason code of a suppressed row, the hold reason of a
+        // queued row the drainer deferred, the generic hold code of a queued
+        // row the drainer bounced without charging an attempt, and the server's lease-expired
+        // verdict on a claimed row (never the lease owner). Nothing else.
         expect(Object.keys(d).sort()).toEqual(
-          ["acknowledgedAt", "attempts", "channel", "deliveredAt", "escalationDueAt", "lastError", "overdue", "recipientRole", "status"],
+          [
+            "acknowledgedAt",
+            "attempts",
+            "channel",
+            "deferredReason",
+            "deliveredAt",
+            "escalationDueAt",
+            "holdReason",
+            "lastError",
+            "leaseExpired",
+            "nextAttemptAt",
+            "overdue",
+            "recipientName",
+            "recipientRole",
+            "status",
+            "suppressedReason",
+          ],
         );
       }
     }

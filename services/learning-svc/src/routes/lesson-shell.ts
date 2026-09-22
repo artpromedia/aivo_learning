@@ -35,9 +35,12 @@ import {
 } from "@aivo/db";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
 import {
+  ANSWER_KEY_COLLISION,
   ANSWER_KEY_REUSED,
   ANSWER_NOT_SAVED,
   ATTEMPT_EVENT_SUFFIXES,
+  ATTEMPT_KEY_INVALID_MESSAGE,
+  isValidAttemptKey,
   answerRequestSchema,
   applyAnswer,
   buildSessionSummary,
@@ -49,11 +52,14 @@ import {
   composeLesson,
   deriveAdaptationProfile,
   detectHomeworkTutor,
+  effectiveScaffolds,
   endBreak,
   getTutorShell,
+  independentMasteryEstimate,
   initShellState,
   isResumable,
   listTutorShells,
+  mayBeNarratedItem,
   narratedWorkedExample,
   nextStuckSupport,
   pauseForExit,
@@ -68,10 +74,10 @@ import {
   scoreAnswer,
   selectLesson,
   shellEventRequestSchema,
+  splitIndependentEvidence,
   startBreak,
   summaryAudienceForRole,
   tickClock,
-  workedExampleCandidate,
   HOMEWORK_SHELL,
   type Lesson,
   type LessonShellState,
@@ -96,9 +102,13 @@ import {
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import {
+  ADJUST_EVENT_TYPE,
+  ATTEMPT_EVENT_TYPE,
+  ShellEventCollision,
   answerFaultPoint,
   answerInputDigest,
   findShellEvent,
+  isVerdictEventType,
   recordShellEventStrict,
   resultForVerdictRow,
   verdictEventTypeFor,
@@ -347,6 +357,39 @@ async function saveShell(db: any, sessionId: string, row: { sessionData: unknown
       ...(extra ?? {}),
     })
     .where(eq(lessonSessions.id, sessionId));
+}
+
+/** The session row as every shell writer sees it under the row lock. */
+interface LockedSessionRow {
+  id: string;
+  learnerId: string;
+  status: string;
+  sessionData: unknown;
+}
+
+/**
+ * C04 (fix 2): EVERY writer of `session_data.lessonShell` — answer, support
+ * event, response method, pause, resume, completion claim — runs inside one
+ * transaction and re-reads the row under `SELECT … FOR UPDATE` BEFORE it
+ * computes the new shell. A writer that read the row unlocked and wrote the
+ * whole blob back could carry a stale copy over an answer that committed in
+ * between (the attempt row and its verdict receipt survived while the state
+ * forgot the attempt: the learner was stuck on 409 step_out_of_order and the
+ * next key recorded a second independent attempt). Under the lock the
+ * read-modify-write is serialized against the answer commit, so state and
+ * receipt stay one record. `fn` receives the locked row (null when it is
+ * gone) and its shell (null when the row is not a lesson-shell session);
+ * whatever `fn` returns is the transaction's result.
+ */
+async function withLockedShell<T>(
+  db: any,
+  sessionId: string,
+  fn: (tx: any, locked: LockedSessionRow | null, shell: ShellSessionData["lessonShell"] | null) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx: any) => {
+    const [locked] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId)).for("update");
+    return fn(tx, (locked as LockedSessionRow | undefined) ?? null, locked ? shellOf(locked) : null);
+  });
 }
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -671,10 +714,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // open another. An unknown id now falls through to a fresh prepare,
       // which is the honest answer to "that saved lesson is gone".
       const row = candidates.find((r: any) => r.id === body.resumeSessionId);
-      if (row) {
-        const s = shellOf(row)!;
-        const resumed = { ...s, state: resumeShell(s.state, now) };
-        await saveShell(db, row.id, row, resumed, { status: "IN_PROGRESS" });
+      // C04: the resume write re-reads the row under the lock so it can never
+      // carry the candidate list's stale copy over a concurrent answer or
+      // support-event commit; a row that vanished meanwhile falls through
+      // to a fresh prepare like an unknown id.
+      const resumed = row
+        ? await withLockedShell(db, row.id, async (tx, locked, s) => {
+            if (!locked || !s) return null;
+            const next = { ...s, state: resumeShell(s.state, now) };
+            await saveShell(tx, row.id, locked, next, { status: "IN_PROGRESS" });
+            return next;
+          })
+        : null;
+      if (row && resumed) {
         await logShellEvent(db, {
           sessionId: row.id, tenantId, learnerId, tutorSlug,
           eventType: "lesson_resumed", payload: { stepIndex: resumed.state.stepIndex },
@@ -695,7 +747,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         return state("ready", {
           sessionId: row.id,
-          lesson: projectLessonForClient(resumed.lesson),
+          lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -1645,7 +1697,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // The stored lesson (sessionData.lessonShell.lesson) keeps every answer
       // key because the answer route grades from it; the learner client only
       // ever receives the projection (A06). Same rule on resume and GET.
-      lesson: projectLessonForClient(composed.lesson),
+      // The render profile decides per learner whether the reducedChoices
+      // subsets travel (C03): they are an accommodation, not a hint.
+      lesson: projectLessonForClient(composed.lesson, adaptation.renderProfile),
       stepIndex: 0,
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
@@ -1710,9 +1764,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     let committed: AnswerCommit;
     try {
-      committed = await db.transaction(async (tx: any) => {
-        const [locked] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId)).for("update");
-        const current = locked ? shellOf(locked) : null;
+      committed = await withLockedShell(db, sessionId, async (tx, locked, current) => {
         if (!locked || !current) throw new AnswerReject(409, { error: "not_a_lesson_shell_session" });
         const { lesson, state: prior } = current;
         const step = lesson.steps.find((s) => s.id === body.stepId);
@@ -1721,6 +1773,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // 1. Replay by the durable attempt row: this key already committed.
         const priorAttempt = await findShellEvent(tx, sessionId, attemptKey);
         if (priorAttempt) {
+          // The key names a row that is NOT an attempt (an engagement event
+          // posted under it): there is no committed verdict to replay and no
+          // retry of this key can ever land — a client defect (409
+          // attempt_key_collision), never a retryable 500.
+          if (priorAttempt.eventType !== ATTEMPT_EVENT_TYPE) {
+            throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, priorAttempt);
+          }
           const priorDigest = (priorAttempt.payload as { inputDigest?: unknown } | null)?.inputDigest;
           if (typeof priorDigest === "string" && priorDigest !== inputDigest) {
             throw new AnswerReject(409, { error: ANSWER_KEY_REUSED, attemptKey, stepId: step.id });
@@ -1864,7 +1923,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
-            replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps) : null,
+            replacementSteps: replacementSteps ? projectStepsForClient(replacementSteps, current.renderProfile) : null,
             usage: null,
             receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
             replayed: false,
@@ -1873,6 +1932,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
     } catch (err) {
       if (err instanceof AnswerReject) return reply.code(err.status).send(err.body);
+      if (err instanceof ShellEventCollision) {
+        // The attempt-key namespace was pre-empted (a `<key>:verdict|…` slot
+        // already holds a different event): nothing was saved, and no retry
+        // of THIS key can ever land — a client defect, never a retryable 500.
+        request.log.warn(
+          { event: "lesson_shell.attempt_key_collision", sessionId, stepId: body.stepId, attemptKey, slot: err.requested.clientEventId },
+          "lesson-shell attempt key collides with an existing event row; client must mint a fresh key",
+        );
+        return reply.code(409).send({ error: ANSWER_KEY_COLLISION, retryable: false, attemptKey, stepId: body.stepId, slot: err.requested.clientEventId });
+      }
       // The commit failed: nothing was saved (state, attempt, receipt all
       // rolled back). Say so, and name the attempt key the client must
       // resend — never a verdict for work that was not recorded.
@@ -1884,12 +1953,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
 
     // Weekly-pool heartbeat for metered sessions (no-op on unlimited plans).
+    // Only a FRESH commit is learner time; a replay of an already-committed
+    // attempt never touches metering (parity with the web-local runtime,
+    // whose usage snapshot is likewise gated on `committed.fresh`).
     let usageSnapshot: { remainingSeconds: number | null; exhausted: boolean } | null = null;
-    try {
-      const hb = await heartbeatUsageForLessonSession(db, { lessonSessionId: sessionId, expectedLearnerId: row.learnerId });
-      if (hb) usageSnapshot = { remainingSeconds: (hb as any).remainingSeconds ?? null, exhausted: Boolean((hb as any).exhausted) };
-    } catch {
-      /* metering must never block the learner */
+    if (committed.fresh) {
+      try {
+        const hb = await heartbeatUsageForLessonSession(db, { lessonSessionId: sessionId, expectedLearnerId: row.learnerId });
+        if (hb) usageSnapshot = { remainingSeconds: (hb as any).remainingSeconds ?? null, exhausted: Boolean((hb as any).exhausted) };
+      } catch {
+        /* metering must never block the learner */
+      }
     }
 
     if (committed.fresh && committed.state) {
@@ -1921,46 +1995,73 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
     if (!access) return;
-    const shellData = shellOf(row);
-    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
-    const now = new Date();
-    let state = shellData.state;
-    let supportText: string | null = null;
-    let supportKind: string | null = null;
+    // C04: the transition is computed from the row RE-READ UNDER THE LOCK and
+    // written in the same transaction, so an event the client's outbox
+    // flushes while an answer commits can never carry a pre-answer copy of
+    // the state over that committed attempt. The engagement row itself stays
+    // best-effort, after the commit.
+    const applied = await withLockedShell(db, sessionId, async (tx, locked, shellData) => {
+      if (!locked || !shellData) return null;
+      const now = new Date();
+      let state = shellData.state;
+      let supportText: string | null = null;
+      let supportKind: string | null = null;
 
-    switch (body.eventType) {
-      case "break_started":
-        state = startBreak(state, now);
-        break;
-      case "break_ended":
-        state = endBreak(state, now);
-        break;
-      case "hint_requested": {
-        const step = shellData.lesson.steps[state.stepIndex];
-        if (step) {
-          const support = nextStuckSupport(step, state.hintLevel);
-          supportText = support.text;
-          supportKind = support.kind;
-          if (support.nextHintLevel > state.hintLevel) state = recordHint(state, now, support.nextHintLevel);
-          else state = tickClock(state, now);
+      switch (body.eventType) {
+        case "break_started":
+          state = startBreak(state, now);
+          break;
+        case "break_ended":
+          state = endBreak(state, now);
+          break;
+        case "hint_requested": {
+          const step = shellData.lesson.steps[state.stepIndex];
+          if (step) {
+            const support = nextStuckSupport(step, state.hintLevel);
+            supportText = support.text;
+            supportKind = support.kind;
+            if (support.nextHintLevel > state.hintLevel) state = recordHint(state, now, support.nextHintLevel);
+            else state = tickClock(state, now);
+          }
+          break;
         }
-        break;
+        case "another_way_requested": {
+          // C03 fix-3: the alternate representation is SERVED here from the
+          // stored step (the wire step carries `hasAnotherWay` only) and
+          // charged as one support rung — the same rule the stuck ladder
+          // applies when it reaches the another-way rung — so the credit the
+          // answer route computes rests on server-recorded hint levels.
+          const step = shellData.lesson.steps[state.stepIndex];
+          // The step's own line, else its scene's (`effectiveScaffolds`).
+          const anotherWay = step ? effectiveScaffolds(step).anotherWay : undefined;
+          if (anotherWay) {
+            supportText = anotherWay;
+            supportKind = "another_way";
+            state = recordHint(state, now, state.hintLevel + 1);
+          } else {
+            state = tickClock(state, now);
+          }
+          break;
+        }
+        case "read_aloud_requested":
+        case "explain_again_requested":
+        case "voice_fallback_used":
+        case "chat_message":
+          state = tickClock(state, now);
+          break;
+        default:
+          state = tickClock(state, now);
       }
-      case "read_aloud_requested":
-      case "explain_again_requested":
-      case "another_way_requested":
-      case "voice_fallback_used":
-      case "chat_message":
-        state = tickClock(state, now);
-        break;
-      default:
-        state = tickClock(state, now);
-    }
 
-    await saveShell(db, sessionId, row, { ...shellData, state });
+      await saveShell(tx, sessionId, locked, { ...shellData, state });
+      return { state, supportText, supportKind, tutorSlug: shellData.tutorSlug };
+    });
+    if (!applied) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    const { state, supportText, supportKind } = applied;
     await logShellEvent(db, {
-      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: applied.tutorSlug,
       eventType: body.eventType, stepId: body.stepId ?? null, clientEventId: body.clientEventId,
       payload: body.payload,
     });
@@ -1991,27 +2092,42 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         allowed: RESPONSE_METHODS,
       });
     }
+    // C04: this client key lands in the SAME (session, client_event_id)
+    // namespace as every answer receipt row, so the attempt-key rule the
+    // answer and event routes enforce applies here too — `:` is reserved
+    // for the runtime's `<attemptKey>:verdict|scaffold|stage|adjust` rows.
+    // The route schema refuses it at the wire; this keeps the rule even if
+    // the schema is ever loosened. Nothing is read or written past here.
+    if (rawBody.clientEventId != null && !isValidAttemptKey(rawBody.clientEventId)) {
+      return reply.code(400).send({ error: "invalid_event", code: "invalid_event", message: ATTEMPT_KEY_INVALID_MESSAGE });
+    }
 
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
     if (!access) return;
-    const shellData = shellOf(row);
-    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
-    const now = new Date();
-    const from = shellData.state.responseMethod ?? null;
     const next = method as ResponseMethod;
-    const nextState: LessonShellState = { ...tickClock(shellData.state, now), responseMethod: next };
-    await saveShell(db, sessionId, row, { ...shellData, state: nextState });
+    // C04: computed from the locked row, written in the same transaction
+    // (see withLockedShell) — never a stale copy over a concurrent answer.
+    const changed = await withLockedShell(db, sessionId, async (tx, locked, shellData) => {
+      if (!locked || !shellData) return null;
+      const now = new Date();
+      const from = shellData.state.responseMethod ?? null;
+      const nextState: LessonShellState = { ...tickClock(shellData.state, now), responseMethod: next };
+      await saveShell(tx, sessionId, locked, { ...shellData, state: nextState });
+      return { from, tutorSlug: shellData.tutorSlug };
+    });
+    if (!changed) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     await logShellEvent(db, {
       sessionId,
       tenantId: access.tenantId,
       learnerId: row.learnerId,
-      tutorSlug: shellData.tutorSlug,
+      tutorSlug: changed.tutorSlug,
       eventType: "response_method_changed",
       clientEventId: typeof rawBody.clientEventId === "string" ? rawBody.clientEventId : null,
-      payload: { from, to: next },
+      payload: { from: changed.from, to: next },
     });
     return { accepted: true, method: next };
   });
@@ -2023,12 +2139,19 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
     if (!access) return;
-    const shellData = shellOf(row);
-    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
-    const state = pauseForExit(shellData.state, new Date());
-    await saveShell(db, sessionId, row, { ...shellData, state });
+    if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    // C04: paused from the locked row, in one transaction — an answer that
+    // commits meanwhile is exactly what the saved (resumable) session keeps.
+    const paused = await withLockedShell(db, sessionId, async (tx, locked, shellData) => {
+      if (!locked || !shellData) return null;
+      const state = pauseForExit(shellData.state, new Date());
+      await saveShell(tx, sessionId, locked, { ...shellData, state });
+      return { state, tutorSlug: shellData.tutorSlug };
+    });
+    if (!paused) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    const { state } = paused;
     await logShellEvent(db, {
-      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+      sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: paused.tutorSlug,
       eventType: "lesson_paused", payload: { stepIndex: state.stepIndex },
     });
     return { accepted: true, resumableUntil: new Date(Date.parse(state.startedAt) + 7 * 24 * 60 * 60 * 1000).toISOString() };
@@ -2250,8 +2373,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
       // ---- Pure derivations + read-only queries, kept OUTSIDE the
       // transaction so the claim's row lock never spans them (F05).
-      const graded = state.outcomes.filter((o) => o.result === "correct" || o.result === "incorrect" || o.result === "support");
-      const correct = state.outcomes.filter((o) => o.result === "correct").length;
+      // C03 (A06 slice 2): progress evidence is INDEPENDENT evidence. A guided
+      // pass — the item whose key the served explainer narrated — is excluded
+      // from the fold on both sides, exactly as the web-local runtime does
+      // (`foldShellMasteryIntoBrain`) and as the summary's solo/supported
+      // split does; the guided count travels beside the support count.
+      const evidence = splitIndependentEvidence(state.outcomes);
+      const { graded, independent, correct } = evidence;
       const familyKey = familySubjectKey(row.subject);
       const subjectKey = canonicalSubjectKey(row.subject) ?? undefined;
 
@@ -2279,15 +2407,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // known-strong skills, and the REAL placement profile — an empty
       // currentProfile made every upward/stretch trigger unreachable.
       const savedMastery = (shellData.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
-      const perSkill = new Map<string, { correct: number; n: number }>();
+      const perSkill = new Map<string, { correct: number; n: number; guided: number }>();
       for (const o of graded) {
         const key = o.skillCode || shellData.lesson.skillCode;
-        const cur = perSkill.get(key) ?? { correct: 0, n: 0 };
-        cur.n += 1;
-        if (o.result === "correct") cur.correct += 1;
+        const cur = perSkill.get(key) ?? { correct: 0, n: 0, guided: 0 };
+        if (o.practice === "guided") {
+          cur.guided += 1; // scaffolded work: counted, never credited
+        } else {
+          cur.n += 1;
+          if (o.result === "correct") cur.correct += 1;
+        }
         perSkill.set(key, cur);
       }
-      const signalMovements: MasteryMovement[] = [...perSkill.entries()].map(([skill, s]) => {
+      // A skill whose only work this session was guided moves nothing.
+      const signalMovements: MasteryMovement[] = [...perSkill.entries()].filter(([, s]) => s.n > 0).map(([skill, s]) => {
         const beforeSkill = (savedMastery[skill] ?? state.masteryStart) / 100;
         return {
           skillId: skill,
@@ -2303,9 +2436,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           skillCode,
           attempted: s.n,
           correct: s.correct,
-          supports: graded.filter(
+          supports: independent.filter(
             (o) => (o.skillCode || shellData.lesson.skillCode) === skillCode && o.result === "support",
           ).length,
+          guided: s.guided,
         }),
       );
       // Snapshot peers from durable session evidence: the best masteryAfter
@@ -2435,15 +2569,38 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // same deterministic idempotency keys. Losing the claim race means a
       // concurrent complete already committed the effects exactly once.
       const txOut = await db.transaction(async (tx: any) => {
+        // C04: the claim writes the shell RE-READ UNDER THE LOCK (stamped
+        // completed), never the copy read unlocked at the top of the route,
+        // so a support event that committed meanwhile survives. An answer
+        // that landed meanwhile changed the outcomes this summary was built
+        // from: the claim is refused as stale (409 session_changed,
+        // retryable) and the client's retry rebuilds it from current state.
+        const [lockedRow] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId)).for("update");
+        const lockedShell = lockedRow ? shellOf(lockedRow) : null;
+        if (!lockedRow || !lockedShell) return { claimed: false as const };
+        if (
+          lockedShell.state.outcomes.length !== shellData.state.outcomes.length ||
+          JSON.stringify(lockedShell.state.applied) !== JSON.stringify(shellData.state.applied)
+        ) {
+          return { claimed: false as const, stale: true as const };
+        }
+        const finalState = tickClock(
+          lockedShell.state.completedAt ? lockedShell.state : { ...lockedShell.state, completedAt: now.toISOString() },
+          now,
+        );
         const claimedRows = await tx
           .update(lessonSessions)
           .set({
             status: "COMPLETED",
             completedAt: now,
             durationSeconds,
-            masteryAfter: { [shellData.lesson.skillCode]: state.masteryEst },
+            // Durable progress evidence (the sequencer's snapshot peers read
+            // it): the estimate replayed over INDEPENDENT outcomes only. The
+            // learner-facing `state.masteryEst` (credited live by the
+            // verdicts, guided pass included) stays in the shell state.
+            masteryAfter: { [shellData.lesson.skillCode]: independentMasteryEstimate(shellData.lesson, state) },
             xpEarned: state.stars * 10,
-            sessionData: { ...(row.sessionData as Record<string, unknown>), lessonShell: { ...shellData, state } },
+            sessionData: { ...(lockedRow.sessionData as Record<string, unknown>), lessonShell: { ...lockedShell, state: finalState } },
           })
           .where(and(eq(lessonSessions.id, sessionId), ne(lessonSessions.status, "COMPLETED")))
           .returning({ id: lessonSessions.id });
@@ -2454,21 +2611,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // the local result is only this service's projection of the
         // expected movement.
         let subjectAfter: number | null = null;
-        if (graded.length > 0) {
+        // Independent evidence only: a session whose graded work was all
+        // guided practice makes no mastery claim (no fold proposed).
+        if (independent.length > 0) {
           const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
             sessionId,
             subject: row.subject,
             topic: shellData.lesson.title,
-            correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" },
+            correctness: { correct, attempted: independent.length, ratio: correct / independent.length, source: "lesson_shell" },
             observedAt: now,
           });
           subjectAfter = fold?.subjectAfter ?? null;
           request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
         }
         const masteryUpdates: Record<string, number> = {
-          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, graded.length ? correct / graded.length : 0.5),
+          [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, independent.length ? correct / independent.length : 0.5),
         };
 
         // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
@@ -2483,9 +2642,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lessonSessionId: sessionId,
           decisionId: decision?.id ?? null,
           outcomeKind: "completed",
-          rewardSignals: graded.length > 0 ? [{ kind: "mastery-gain", value: Math.max(-1, Math.min(1, after - before)) }] : [],
+          rewardSignals: independent.length > 0 ? [{ kind: "mastery-gain", value: Math.max(-1, Math.min(1, after - before)) }] : [],
           evidence: {
             graded: graded.length,
+            independent: independent.length,
+            guided: evidence.guided,
             correct,
             skillCode: shellData.lesson.skillCode,
             masteryBefore: before,
@@ -2705,6 +2866,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return { claimed: true as const };
       });
 
+      if (!txOut.claimed && "stale" in txOut && txOut.stale) {
+        request.log.warn({ event: "lesson_shell.complete_stale", sessionId }, "an answer committed while the completion was being built; client retries");
+        return reply.code(409).send({ error: "session_changed", retryable: true, sessionId });
+      }
+
       if (txOut.claimed) {
         // Holiday-plan item completion (WS3 rule F): AFTER the committed
         // claim, never on an aborted one. Idempotent per (item, session); a
@@ -2797,7 +2963,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: projectLessonForClient(shellData.lesson),
+      lesson: projectLessonForClient(shellData.lesson, shellData.renderProfile),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),
@@ -2880,10 +3046,16 @@ function mostDegradedAgentTier(
 /**
  * C03 (remediation ledger A06 slice 2): an answer on the step whose keyed
  * answer the pre-lesson explainer narrated ("The answer: …") is GUIDED
- * practice when the learner reached that narration. Decided from durable
- * server state only (the stored script + the server-owned playback
- * ledger); read only for the one candidate step, never re-scored, and
- * never fatal to the answer route.
+ * practice whenever a script narrating it was assigned to this session —
+ * the script travels in the prepare payload, so the key was on the device
+ * whatever the client later posts. Decided from durable server state only
+ * (the stored assignment + script; the server-owned playback ledger can only
+ * upgrade the reason to "narrated", never turn the item independent); read
+ * only for KEYED choice steps (the only kind ever narrated — or, after an
+ * ADAPT/RETEACH branch, derived from the narrated item as `~recheck` /
+ * `~reteach-guided`; the classification follows the ITEM, fix-3), never
+ * re-scored, and never fatal to the answer route (a DB failure here aborts
+ * the enclosing transaction anyway).
  */
 async function practiceEvidenceFor(
   db: any,
@@ -2891,7 +3063,7 @@ async function practiceEvidenceFor(
   lesson: Lesson,
   step: Step,
 ): Promise<ReturnType<typeof classifyPracticeEvidence>> {
-  if (workedExampleCandidate(lesson)?.id !== step.id) return null;
+  if (!mayBeNarratedItem(step)) return null;
   try {
     const explainer = await getExplainerForSession(db, { lessonSessionId: sessionId, visualsFirst: false });
     if (!explainer) return null;
@@ -2994,6 +3166,16 @@ async function replayCommittedAttempt(
 
   let attemptRow = await findShellEvent(tx, scope.sessionId, attemptKey);
   let verdictRow = await findShellEvent(tx, scope.sessionId, verdictClientEventId(attemptKey));
+  // C04 fix 2: a row under the attempt key that is not an attempt, or under
+  // the verdict slot that is not a verdict, is a namespace collision — never
+  // something to replay or "repair" from. Refused as a client defect (409
+  // attempt_key_collision), never a retryable 500 no retry can satisfy.
+  if (attemptRow && attemptRow.eventType !== ATTEMPT_EVENT_TYPE) {
+    throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, attemptRow);
+  }
+  if (verdictRow && !isVerdictEventType(verdictRow.eventType)) {
+    throw new ShellEventCollision({ eventType: "verdict", stepId: step.id, clientEventId: verdictClientEventId(attemptKey) }, verdictRow);
+  }
   if (!attemptRow || !verdictRow) {
     const attemptResult = (attemptRow?.payload as { result?: unknown } | null)?.result;
     const result: AnswerResult =
@@ -3041,8 +3223,20 @@ async function replayCommittedAttempt(
   // A continuation committed with this attempt: the client that lost the
   // response never saw the replacement steps, so hand it the stored ones.
   const adjustRow = await findShellEvent(tx, scope.sessionId, `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.adjust}`);
+  // C04 fix 3: only the continuation row THIS attempt's commit wrote may
+  // feed the replay — a foreign row under the `:adjust` slot is a namespace
+  // collision (409 attempt_key_collision), exactly like the verdict slot;
+  // never a continuation the original verdict did not carry.
+  if (adjustRow && adjustRow.eventType !== ADJUST_EVENT_TYPE) {
+    throw new ShellEventCollision(
+      { eventType: ADJUST_EVENT_TYPE, stepId: step.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.adjust}` },
+      adjustRow,
+    );
+  }
   const replacementSteps =
-    adjustRow && stepIndex >= 0 && result !== "incorrect" ? projectStepsForClient(lesson.steps.slice(stepIndex + 1)) : null;
+    adjustRow && stepIndex >= 0 && result !== "incorrect"
+      ? projectStepsForClient(lesson.steps.slice(stepIndex + 1), current.renderProfile)
+      : null;
   return {
     fresh: false,
     state: null,

@@ -14,6 +14,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { codeGridOf, simulateCodePlan, type CodeDirection } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
+import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
@@ -28,10 +29,12 @@ export interface CodeGridNativeProps {
     response: Record<string, unknown>,
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
-  ) => Promise<Pick<AnswerResponse, "result" | "feedback"> | null | void>;
+  ) => Promise<(Pick<AnswerResponse, "result" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>) | AnswerNotSent | null | void>;
   /** LearnerEvent stream (same payload shapes as web's StageScene emitter):
    *  every run logs stage_answer_submit with the SERVER's verdict. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /** "I'm stuck" (C03): the SERVER's next rung — recorded server-side, returns the stored scene's nudge. */
+  onStuck?: () => Promise<{ kind: string; text: string } | null | void> | { kind: string; text: string } | null | void;
 }
 
 type Dir = CodeDirection;
@@ -43,7 +46,7 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: CodeGridNativeProps) {
+export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck }: CodeGridNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
   // The scene's authored board, else the shared default — the very board
   // the server simulates the submitted plan on ([col,row], origin top-left).
@@ -72,23 +75,32 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
     setCoachLine(t("checking"));
     void Promise.resolve(onAnswer({ sceneResponse: { plan: ran } }, "tap", { hintsUsed }))
       .then((verdict) => {
+        if (isAnswerNotSent(verdict)) {
+          // Refused by the host (busy / advanced): not offline, nothing to show.
+          setCoachLine(scene.prompt);
+          return;
+        }
         if (!verdict) {
-          // Awaiting verification: the plan stays; nothing is credited.
+          // Sent, no verdict landed: awaiting verification. The plan stays
+          // for editing or another run; nothing is credited.
           setCoachLine(t("unverified"));
           return;
         }
         attemptsRef.current += 1;
         emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attemptsRef.current });
         if (verdict.result === "incorrect") {
-          setCoachLine(scene.oops || scene.nudge || scene.prompt);
+          // The nudge, when it arrives, is the SERVER's revealed hint.
+          setCoachLine(scene.oops || verdict.revealHint || scene.prompt);
           return;
         }
         resolvedRef.current = true;
         if (verdict.result === "support") {
-          setCoachLine(scene.another ? t("solveTogether", { another: scene.another }) : t("solveTogetherPlain"));
+          const another = verdict.revealAnotherWay;
+          setCoachLine(another ? t("solveTogether", { another }) : t("solveTogetherPlain"));
           return;
         }
-        setCoachLine(scene.win ?? verdict.feedback);
+        // The scene's win line is the verdict's feedback (never on the wire scene).
+        setCoachLine(verdict.feedback);
       })
       .catch(() => setCoachLine(t("unverified")));
   };
@@ -120,11 +132,16 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
   };
 
   const askHint = () => {
-    if (scene.nudge) setCoachLine(scene.nudge);
     setHintsUsed((h) => h + 1);
-    // One-rung ladder natively — always the nudge (rung 0), same
-    // payload shape as the web Stage's help emitter.
-    emitEvent("stage_help_request", { rung: 0 });
+    // One-rung ladder natively — always the nudge (rung 0), same payload
+    // shape as the web Stage's help emitter. The SERVER serves and records
+    // it (the wire scene carries no nudge copy).
+    void Promise.resolve(onStuck?.())
+      .then((support) => {
+        if (support?.text) setCoachLine(support.text);
+        emitEvent("stage_help_request", { rung: 0, served: Boolean(support) });
+      })
+      .catch(() => emitEvent("stage_help_request", { rung: 0, served: false }));
   };
 
   return (

@@ -80,7 +80,14 @@ export function newestFirst<T>(rows: T[], iso: (row: T) => string | null | undef
 export function isPermissionDenied(error: { code: string; ref?: string } | undefined): boolean {
   if (!error) return false;
   if (error.code === "IEP_CANONICAL_NOT_ENABLED") return false;
-  return error.code === "SVC_403" || error.code === "FORBIDDEN" || error.ref === "AIVO-IEP-CANONICAL-403";
+  // C07: a consent decision / revoke by an actor without CURRENT decision
+  // authority answers 403 `CONSENT_DECISION_DENIED` (iep-svc CONSENT_REFUSALS).
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "CONSENT_DECISION_DENIED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
 }
 
 /**

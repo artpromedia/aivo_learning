@@ -194,6 +194,7 @@
         "tenants": "Tenants e distritos",
         "provision": "Provisionar",
         "pilots": "Pilotos",
+        "leads": "Caixa de entrada de vendas",
         "seats": "Controle de assentos",
         "billing": "Faturamento global",
         "subscriptions": "Assinaturas",
@@ -390,5 +391,101 @@
         "unverified": "Não verificada"
       }
     }
+  },
+  "leads": {
+    "title": "Caixa de entrada de vendas",
+    "subtitle": "Chamadas de descoberta e consultas de parceiros vindas do site público: um lead canônico por solicitação, com referência, responsável, ciclo de vida e estado de entrega ao CRM. Nenhum dado de aluno neste caminho.",
+    "filters": {
+      "label": "Filtrar consultas",
+      "all": "Todos os tipos",
+      "discovery": "Descoberta",
+      "partner": "Parceiro",
+      "mine": "Atribuídas a mim",
+      "attention": "Precisam de atenção",
+      "clear": "Limpar filtros"
+    },
+    "count": "{count, plural, one {# consulta} other {# consultas}}",
+    "columns": {
+      "received": "Recebida",
+      "owner": "Responsável",
+      "lifecycle": "Ciclo de vida",
+      "handoff": "Entrega ao CRM"
+    },
+    "types": {
+      "discovery": "Descoberta",
+      "partner": "Parceiro",
+      "contact": "Contato",
+      "demo": "Demonstração",
+      "waitlist": "Lista de espera",
+      "newsletter": "Boletim",
+      "unknown": "Outro"
+    },
+    "status": {
+      "new": "Nova",
+      "contacted": "Contatada",
+      "qualified": "Qualificada",
+      "pilot": "Piloto",
+      "won": "Ganha",
+      "lost": "Perdida",
+      "unknown": "Etapa desconhecida"
+    },
+    "handoff": {
+      "not_requested": "Entrega não solicitada",
+      "pending": "Entrega na fila",
+      "delivered": "Entregue ao CRM",
+      "skipped": "CRM desligado · mantido na fila",
+      "failed": "Falha na entrega · nova tentativa na fila",
+      "dead_letter": "A entrega precisa de atenção",
+      "unknown": "Estado de entrega desconhecido",
+      "deliveredAt": "Entregue {when}",
+      "attempts": "{count, plural, one {# tentativa} other {# tentativas}}"
+    },
+    "owner": {
+      "you": "Você",
+      "unassigned": "Sem responsável",
+      "assignToMe": "Atribuir a mim"
+    },
+    "noReference": "Sem referência",
+    "lifecycle": {
+      "moveTo": "Mover para",
+      "choose": "Escolha uma etapa",
+      "apply": "Aplicar",
+      "final": "Etapa final"
+    },
+    "retry": {
+      "action": "Tentar a entrega de novo"
+    },
+    "notices": {
+      "retryQueued": "Nova tentativa na fila: o próximo ciclo de entrega cuida dela.",
+      "alreadyPending": "Já está na fila: nada a reenviar.",
+      "alreadyDelivered": "O CRM já confirmou este lead.",
+      "inFlight": "Há uma entrega em andamento agora. Tente de novo quando ela terminar.",
+      "invalidTransition": "Este lead avançou desde que a página foi carregada. A lista foi atualizada.",
+      "notFound": "Este lead não está mais na fila. A lista foi atualizada.",
+      "actionFailed": "Não foi possível concluir. Nada mudou; tente de novo."
+    },
+    "states": {
+      "loading": "Carregando consultas…",
+      "emptyTitle": "Nenhuma consulta ainda",
+      "emptyBody": "Novas solicitações aparecem aqui assim que são recebidas.",
+      "noMatchTitle": "Nenhuma consulta corresponde a estes filtros",
+      "noMatchBody": "Limpe os filtros para ver toda a fila.",
+      "unauthorizedTitle": "Não autorizado",
+      "unauthorizedBody": "Esta caixa de entrada é restrita à equipe de vendas.",
+      "sessionExpiredTitle": "Sua sessão terminou",
+      "sessionExpiredBody": "Entre novamente para continuar trabalhando na caixa de entrada. Nada foi alterado aqui.",
+      "signInAgain": "Entrar novamente",
+      "unavailableTitle": "Temporariamente indisponível",
+      "unavailableBody": "Não conseguimos carregar os leads agora. Seus dados estão seguros; tente de novo em instantes.",
+      "retry": "Tentar de novo",
+      "attention": "{count, plural, one {# lead falhou na entrega ao CRM e está mantido nesta fila.} other {# leads falharam na entrega ao CRM e estão mantidos nesta fila.}}",
+      "attentionAction": "Mostrar estes leads",
+      "attentionUnknown": "Não foi possível ler o resumo de entregas, então entregas com falha podem estar faltando nesta visão.",
+      "crmOff": "A entrega ao CRM externo está desligada. A fila interna continua funcionando e todos os leads permanecem aqui.",
+      "readOnly": "Somente leitura: você pode ver a fila, mas não alterá-la.",
+      "showing": "Mostrando as {shown} consultas mais recentes de {total} — use os filtros para restringir o restante."
+    },
+    "technicalDetails": "Detalhes técnicos",
+    "footer": "Fila interna · funciona com o CRM externo desligado · nenhum dado de aluno nesta conexão."
   }
 }

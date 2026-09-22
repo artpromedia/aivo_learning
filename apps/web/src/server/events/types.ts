@@ -117,6 +117,13 @@ export interface AivoEvent<T = Record<string, unknown>> {
 // Representative payload shapes
 export interface MasteryUpdatedPayload {
   learnerId: string; subject: string; skill: string; before: number; after: number;
+  /**
+   * C03 independence channel (lesson-shell source only; absent on older events
+   * and other sources): how much of the graded work behind `after` was the
+   * learner's OWN. `guidedSteps` (answer narrated beforehand) and
+   * `supportedSteps` (solve-together) are never independent evidence.
+   */
+  independentGraded?: number; independentCorrect?: number; guidedSteps?: number; supportedSteps?: number;
 }
 export interface ProbeRecordedPayload {
   learnerId: string; seriesId: string; subject: string; score: number; week: number;

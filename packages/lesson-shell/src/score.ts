@@ -154,8 +154,33 @@ export function isGradedStep(step: Step, shell: Pick<TutorShellDefinition, "scor
   return true;
 }
 
+/**
+ * The scaffold copy the SERVER serves for a step (C03 fix-3). Authored
+ * template scene steps carry `hints: []` and rely on their scene's
+ * `nudge` / `another` / `win` — copy the band ladder used to show
+ * client-side. Since that copy no longer travels on the wire, the server's
+ * own ladder (`scoreAnswer` reveals, `nextStuckSupport`,
+ * `another_way_requested`) falls back to the STORED scene's lines when the
+ * step authors none of its own. Steps built by `sceneToStep` already carry
+ * them; this makes hand-authored scene steps behave identically.
+ */
+export function effectiveScaffolds(step: Pick<Step, "hints" | "anotherWay" | "feedbackRight" | "scene">): {
+  hints: string[];
+  anotherWay: string | undefined;
+  feedbackRight: string | undefined;
+} {
+  const scene = step.scene;
+  return {
+    hints: step.hints.length > 0 ? step.hints : scene?.nudge ? [scene.nudge] : [],
+    anotherWay: step.anotherWay ?? scene?.another,
+    feedbackRight: step.feedbackRight ?? scene?.win,
+  };
+}
+
 export function scoreAnswer(input: ScoreInput): ScoreOutcome {
-  const { step, shell, answer, priorAttempts, hintsUsed } = input;
+  const { shell, answer, priorAttempts, hintsUsed } = input;
+  // The server's scaffold copy: the step's own lines, else its scene's.
+  const step: Step = { ...input.step, ...effectiveScaffolds(input.step) };
   const fullDelta = step.masteryDelta ?? (step.isCheck ? DEFAULT_DELTA + 4 : DEFAULT_DELTA);
 
   if (!isGradedStep(step, shell)) {
@@ -255,11 +280,13 @@ function showMeText(step: Step): string | null {
  * help-credit rules apply) → courage to guess for steps with nothing to
  * show. Every reveal increments hintsUsed (the runtime records the event).
  */
-export function nextStuckSupport(step: Step, hintLevel: number): {
+export function nextStuckSupport(stored: Step, hintLevel: number): {
   kind: "hint" | "another_way" | "show_me" | "encourage";
   text: string;
   nextHintLevel: number;
 } {
+  // The server's scaffold copy: the step's own lines, else its scene's.
+  const step: Step = { ...stored, ...effectiveScaffolds(stored) };
   if (hintLevel < step.hints.length) {
     return { kind: "hint", text: step.hints[hintLevel], nextHintLevel: hintLevel + 1 };
   }

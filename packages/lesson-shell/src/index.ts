@@ -21,6 +21,7 @@ export * from "./summary.js";
 export * from "./scene-steps.js";
 export * from "./answer-key.js";
 export * from "./practice-evidence.js";
+export * from "./progress-evidence.js";
 export * from "./answer-receipt.js";
 // C03: the scene client/server contract rides along on the lesson-runtime
 // import surface, so a service that grades scenes (learning-svc) and a
@@ -39,6 +40,7 @@ export {
 } from "@aivo/content-pack/scene-answer";
 export {
   SCENE_SERVER_HELD_ANSWER_FIELDS,
+  SCENE_SERVER_HELD_COPY_FIELDS,
   SCENE_VISIBLE_TARGETS,
   projectSceneAnswerForClient,
   projectSceneForClient,
@@ -47,6 +49,8 @@ export {
   type ClientSceneAnswer,
   type ClientSceneAnswerKind,
   type ClientSceneSpec,
+  type SceneProjectionOptions,
+  type SceneServerHeldCopyField,
 } from "@aivo/content-pack/scene-client";
 export type { SceneAnswer, SceneSpec } from "@aivo/content-pack/scene-spec";
 export * from "./homework-journey.js";

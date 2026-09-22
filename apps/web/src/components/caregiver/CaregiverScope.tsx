@@ -70,6 +70,16 @@ export function useCaregiverScope(): CaregiverScopeValue {
   return v;
 }
 
+/**
+ * The scope when the caller is inside the caregiver area, null otherwise.
+ * For a component shared across role apps (the role inboxes) that must call
+ * its hooks unconditionally: outside the provider there is no caregiver
+ * authority to read, and null says so instead of throwing.
+ */
+export function useOptionalCaregiverScope(): CaregiverScopeValue | null {
+  return React.useContext(Ctx);
+}
+
 /** Permission-aware gate. False ⇒ render <PermissionDenied/> or a banner. */
 export function useCaregiverGate(key: string): boolean {
   const { effective } = useCaregiverScope();

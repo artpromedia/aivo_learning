@@ -1,0 +1,299 @@
+/**
+ * D01 §2 — messaging access & draft safety on the Expo screen (contract C02).
+ *
+ * The native `Messages` thread renders the SAME server facts the web inbox
+ * renders — `Conversation.access` from the list read and `403 { error }` from
+ * a refused send — through the ONE shared decoder
+ * (`apps/web/src/lib/messaging/threadAccess.ts`) and the same reviewed copy
+ * (`parent.messages.states.*`, read from the shared catalogs). These cases
+ * pin (a) the decoder's vocabulary, code for code, against comms-svc's
+ * reason set, (b) that the screen wires the decoder and never invents a
+ * "sent" state from a click, and (c) that every catalog key the screen
+ * renders exists in English and in all nine other locales with identical
+ * ICU placeholders.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import {
+  accessFromRefusalBody,
+  blockReasonForAccess,
+  blockReasonForRefusal,
+  historyCutoff,
+  historyWithheld,
+  readPathAccess,
+  readPathDisagrees,
+} from "../../../web/src/lib/messaging/threadAccess.ts";
+import { participantsLine } from "../../../web/src/lib/messaging/participantsLine.ts";
+import { threadLearnersFromNamed, threadLearnersFromRoster } from "../../../web/src/lib/messaging/threadLearners.ts";
+
+// Anchored to this file so the suite runs identically from the repo root and from apps/mobile.
+const read = (rel: string) => readFileSync(new URL(`../../../../${rel}`, import.meta.url), "utf8");
+
+/** comms-svc's 403 `error` set on send / stream (services/comms-svc/src/routes/messages.ts header). */
+const REFUSALS = {
+  access_revoked: "revoked",
+  access_expired: "expired",
+  access_absent: "expired",
+  not_participant: "expired",
+  access_suspended: "paused",
+  access_pending: "pending",
+  messaging_not_permitted: "notPermitted",
+} as const;
+
+test("every 403 reason comms-svc can answer a send with maps to exactly one copy arm — revoked never equals expired", () => {
+  for (const [code, reason] of Object.entries(REFUSALS)) {
+    assert.equal(blockReasonForRefusal(code), reason, code);
+  }
+  // A 403 naming NO access reason says nothing about access: no arm at all
+  // (D01 fix-1 / verifier F2) — the screens render a plain "not sent".
+  assert.equal(blockReasonForRefusal(null), null);
+  assert.equal(blockReasonForRefusal(undefined), null);
+  assert.equal(blockReasonForRefusal("Forbidden role"), null, "comms-svc's active-role refusal is not an access state");
+  assert.equal(blockReasonForRefusal("Forbidden"), null);
+  assert.notEqual(blockReasonForRefusal("access_revoked"), blockReasonForRefusal("access_expired"));
+  assert.notEqual(blockReasonForRefusal("access_absent"), "revoked");
+  // The comms-svc source still names every code the decoder knows.
+  const routes = read("services/comms-svc/src/routes/messages.ts");
+  for (const code of Object.keys(REFUSALS)) assert.match(routes, new RegExp(`"${code}"`), `comms-svc no longer answers ${code}`);
+});
+
+test("the read path closes the composer only from the `access` object the service sent", () => {
+  assert.equal(blockReasonForAccess(undefined), null, "a payload without the field claims nothing");
+  assert.equal(blockReasonForAccess(null), null);
+  assert.equal(blockReasonForAccess({ state: "current", reason: null }), null);
+  assert.equal(blockReasonForAccess({ state: "ended", reason: "access_revoked" }), "revoked");
+  assert.equal(blockReasonForAccess({ state: "ended", reason: "access_expired" }), "expired");
+  assert.equal(blockReasonForAccess({ state: "ended", reason: "access_absent" }), "expired");
+  assert.equal(blockReasonForAccess({ state: "suspended", reason: "access_suspended" }), "paused");
+  assert.equal(blockReasonForAccess({ state: "pending", reason: "access_pending" }), "pending");
+  // The service SAID the seat ended; a reason this client does not know is
+  // still an end — the board's absence-only fallback, never a revocation.
+  assert.equal(blockReasonForAccess({ state: "ended", reason: null }), "expired");
+  assert.equal(blockReasonForAccess({ state: "ended", reason: "some_newer_code" }), "expired");
+});
+
+test("withheld history and the cutoff come from the server fields alone", () => {
+  assert.equal(historyWithheld(undefined), false);
+  assert.equal(historyWithheld({ state: "ended", reason: "access_absent", historyWithheld: true }), true);
+  assert.equal(historyWithheld({ state: "ended", reason: "access_revoked", historyWithheld: false }), false);
+  const at = "2026-09-20T09:30:00.000Z";
+  // A current reader has no cutoff even if a value is present.
+  assert.equal(historyCutoff({ state: "current", reason: null, visibleThrough: at }), null);
+  assert.equal(historyCutoff({ state: "ended", reason: "access_revoked", visibleThrough: at }), at);
+  assert.equal(historyCutoff({ state: "suspended", reason: "access_suspended", visibleThrough: at }), at);
+  assert.equal(historyCutoff({ state: "ended", reason: "access_absent", visibleThrough: null }), null);
+});
+
+test("the read path weighs the list row against the thread read by one rule: ends are immutable, otherwise the later (read) statement decides (fix-4 / verifier F2)", () => {
+  const at = "2026-09-20T09:30:00.000Z";
+  const current = { state: "current" as const, reason: null };
+  const suspended = { state: "suspended" as const, reason: "access_suspended", visibleThrough: at };
+  const pending = { state: "pending" as const, reason: "access_pending", visibleThrough: at };
+  const revoked = { state: "ended" as const, reason: "access_revoked", visibleThrough: at };
+  // An END recorded on either source stands, whatever the other says (the row first).
+  assert.equal(readPathAccess(revoked, current), revoked);
+  assert.equal(readPathAccess(current, revoked), revoked);
+  assert.equal(readPathAccess(suspended, revoked), revoked);
+  assert.equal(readPathAccess(revoked, suspended), revoked);
+  // A TRANSIENT row yields to a later read that says current — no cutoff is then stated…
+  assert.equal(readPathAccess(suspended, current), current);
+  assert.equal(readPathAccess(pending, current), current);
+  assert.equal(blockReasonForAccess(readPathAccess(suspended, current)), null);
+  assert.equal(historyCutoff(readPathAccess(suspended, current)), null);
+  // …and a current row yields to a later read that says paused / pending.
+  assert.equal(readPathAccess(current, suspended), suspended);
+  assert.equal(blockReasonForAccess(readPathAccess(current, pending)), "pending");
+  // A read without the field leaves the row to decide; neither present claims nothing.
+  assert.equal(readPathAccess(suspended, null), suspended);
+  assert.equal(readPathAccess(suspended, undefined), suspended);
+  assert.equal(readPathAccess(null, current), current);
+  assert.equal(readPathAccess(null, null), null);
+  assert.equal(readPathAccess(undefined, undefined), null);
+  // The surfaces re-read the thread ONCE when a new row disagrees with the read on the transient axis only.
+  assert.equal(readPathDisagrees(suspended, current), true);
+  assert.equal(readPathDisagrees(current, pending), true);
+  assert.equal(readPathDisagrees(current, current), false);
+  assert.equal(readPathDisagrees(suspended, pending), false, "both closed: nothing to settle");
+  assert.equal(readPathDisagrees(revoked, current), false, "an end is not re-litigated");
+  assert.equal(readPathDisagrees(current, revoked), false);
+  assert.equal(readPathDisagrees(suspended, null), false, "no read yet: nothing to weigh");
+  assert.equal(readPathDisagrees(null, current), false);
+});
+
+test("the `access` object on a refused send's 403 body is decoded only when the body carries a well-formed one (fix-2 / verifier F1, F3)", () => {
+  const at = "2026-09-20T09:30:00.000Z";
+  // Exactly what comms-svc answers: `403 { error, access }`, kept whole on `error.details`.
+  const details = { error: "access_revoked", access: { state: "ended", reason: "access_revoked", endedAt: at, visibleThrough: at, historyWithheld: false } };
+  const decoded = accessFromRefusalBody(details);
+  assert.deepEqual(decoded, { state: "ended", reason: "access_revoked", endedAt: at, visibleThrough: at, historyWithheld: false });
+  assert.equal(historyCutoff(decoded), at, "the cutoff is stated from the refusal itself");
+  assert.equal(blockReasonForAccess(decoded), "revoked");
+  // A withheld history on the body reads as withheld, never as a cutoff.
+  const withheld = accessFromRefusalBody({ error: "access_absent", access: { state: "ended", reason: "access_absent", endedAt: null, visibleThrough: null, historyWithheld: true } });
+  assert.equal(historyWithheld(withheld), true);
+  assert.equal(historyCutoff(withheld), null);
+  // Nothing is decoded from a body that did not carry one, or carried junk.
+  assert.equal(accessFromRefusalBody(undefined), null);
+  assert.equal(accessFromRefusalBody(null), null);
+  assert.equal(accessFromRefusalBody({ error: "Forbidden role", code: "FORBIDDEN_ROLE" }), null, "the role-header refusal carries no access");
+  assert.equal(accessFromRefusalBody({ error: "access_revoked", access: "ended" }), null);
+  assert.equal(accessFromRefusalBody({ error: "access_revoked", access: { state: "gone" } }), null, "an unknown state is not a state");
+  // Malformed optional fields are treated as absent, not guessed.
+  assert.deepEqual(accessFromRefusalBody({ access: { state: "current", reason: 4, visibleThrough: 1 } }), {
+    state: "current", reason: null, endedAt: null, visibleThrough: null, historyWithheld: false,
+  });
+});
+
+test("the recipients line names the thread's OTHER members with the shared copy, and nobody it cannot name (fix-2 / verifier F4)", () => {
+  const en = JSON.parse(read("apps/web/messages/en.json")) as Record<string, unknown>;
+  const pm = (en.parent as Record<string, unknown>).messages as Record<string, unknown>;
+  const lookup = (path: string): unknown => path.split(".").reduce<unknown>((acc, k) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[k] : undefined), pm);
+  const t = (key: string, vals?: Record<string, string>) => {
+    const raw = lookup(key);
+    assert.equal(typeof raw, "string", `missing parent.messages.${key}`);
+    return (raw as string).replace(/\{(\w+)\}/g, (_, n: string) => vals?.[n] ?? `{${n}}`);
+  };
+  const members = [
+    { displayName: "Pat Chen", role: "parent", self: true },
+    { displayName: "Ms. Rivera", role: "teacher", self: false },
+    { displayName: "Dr. Okafor", role: null, self: false },
+    { displayName: null, role: "staff", self: false },
+  ];
+  assert.equal(participantsLine(members, t), "With: Ms. Rivera (teacher) · Dr. Okafor");
+  assert.equal(participantsLine([], t), null, "no 'With:' over nobody");
+  assert.equal(participantsLine(undefined, t), null);
+  assert.equal(participantsLine([{ displayName: "Pat Chen", role: "parent", self: true }], t), null, "the reader is not a recipient");
+  // The screen renders it through the same module the web inboxes use.
+  const src = read("apps/mobile/src/screens/Messages.tsx");
+  assert.match(src, /from "@\/lib\/messaging\/participantsLine"/);
+  assert.match(src, /participantsLine\(convo\.participants, tp\)/);
+  assert.match(read("apps/web/src/components/shell/RoleMessages.tsx"), /useParticipantsLine/);
+  assert.match(read("apps/web/src/components/parent/views/MessagesView.tsx"), /useParticipantsLine/);
+});
+
+test("the native thread decodes access through the ONE shared module and the shared copy namespace, and never chooses a word from a status line", () => {
+  // Structural pins only. Everything BEHAVIOURAL (closed composer, roles,
+  // hint, focus, intent pinning, unknown-403 copy, locale on the cutoff) is
+  // asserted on the RENDERED screen by the jest-expo component suites
+  // `components/d01-messaging-probe.test.tsx` and
+  // `components/messages-draft-safety.test.tsx` (D01 fix-1 / verifier F4).
+  const src = read("apps/mobile/src/screens/Messages.tsx");
+  assert.match(src, /from "@\/lib\/messaging\/threadAccess"/, "the shared decoder, not a native copy of it");
+  assert.match(src, /useTranslations\("parent\.messages\.states"\)/, "the shared reviewed copy");
+  assert.match(src, /blockReasonForRefusal\(refusalCode\(/, "a 403's reason is decoded from the body, never the status");
+  // fix-2 / verifier F1: a refused send re-reads the list (so the row and a
+  // re-opened thread carry the fact), and the 403 body's `access` travels
+  // with the refusal (so the cutoff is stated at once).
+  assert.match(src, /access: refusalAccess\(err\)/);
+  assert.match(src, /onListRefresh\(\);/);
+  assert.match(src, /threads\.data\?\.find\(\(c\) => c\.id === open\.id\) \?\? open/, "the open thread renders from the newest list row");
+  // A bubble is appended ONLY from the row the server returned — one setSent, guarded by res.data.
+  const appends = src.match(/setSent\(\(e\) => \[\.\.\.e, /g) ?? [];
+  assert.equal(appends.length, 1);
+  assert.match(src, /if \(res\.status === "success" && res\.data\) \{\s*const msg = res\.data;\s*setSent\(\(e\) => \[\.\.\.e, msg\]\)/);
+  // fix-3 / verifier F1: the child is named from the reader's OWN roster
+  // (`useThreadLearners`, by relationship) through the web inbox's
+  // `threadSubject` rule and the shared `subjectLabel` copy — on the rows and
+  // under the subject — and the mismatch banner names that child only when
+  // the roster did (`composedFor`), else the unnamed copy; never an id.
+  assert.match(src, /from "@mobile\/lib\/useThreadLearners"/);
+  assert.match(src, /subjectLabel\(threadSubject\(c, learners\), tp\)/, "every list row says whose thread it is");
+  assert.match(src, /const aboutLabel = subjectLabel\(subject, tp\)/);
+  assert.match(src, /testID="messages-about"/);
+  assert.match(src, /refusal\.composedFor \? ts\("mismatchBody", \{ child: refusal\.composedFor \}\) : ts\("mismatchBodyUnnamed"\)/);
+  // fix-4 / verifier F1: a 403 that answers pinned words carries the pin
+  // through the block, the intent is taken from the pin whichever refusal
+  // holds it, and a lifted block restores the mismatch refusal from it.
+  assert.match(src, /setRefusal\(\{ kind: "blocked", reason, access: refusalAccess\(err\), pinned \}\)/, "a block carries the pin");
+  assert.match(src, /const pinned = heldPin;\s*const forLearnerId = pinned \? pinned\.composedForId : \(convo\.learnerId \?\? null\)/, "the intent is the pin's");
+  assert.match(src, /setRefusal\(refusal\.pinned \? \{ kind: "mismatch", \.\.\.refusal\.pinned \} : null\)/, "a lifted block restores the pin");
+  // fix-5 / verifier round-4 F1: "later" is measured from the refusal's
+  // ARRIVAL — the row remembered is the one on screen then (`latestRow`),
+  // never the `convo` the send closure captured at press time.
+  assert.match(src, /const latestRow = React\.useRef\(convo\);\s*latestRow\.current = convo;/, "the row on screen is tracked");
+  assert.match(src, /refusedRow\.current = latestRow\.current;/, "the 403 arm remembers the row on screen at arrival");
+  assert.doesNotMatch(src, /refusedRow\.current = convo;/, "never the closure's row");
+  // fix-5 / verifier round-4 F2 (mobile parity): a composer closed from the
+  // read path over a held 409 lands the accessibility focus on the ACCESS
+  // banner, and a composer closed under the reader's focus with no refusal
+  // held hands it to that banner rather than losing it (`findNodeHandle`
+  // yields no tag under the test renderer, so the rule is pinned here and
+  // its rendered state asserted in `components/messages-later-read-and-focus.test.tsx`).
+  assert.match(src, /findNodeHandle\(refusal\.kind === "blocked" \|\| blocked \? bannerRef\.current : mismatchRef\.current\)/, "a closed composer's refusal lands on the access banner");
+  assert.match(src, /if \(!blocked \|\| !inputHasFocus\.current\) return;\s*inputHasFocus\.current = false;\s*const tag = findNodeHandle\(bannerRef\.current\);\s*if \(tag\) AccessibilityInfo\.setAccessibilityFocus\(tag\);/, "a composer closed under focus hands it to the banner");
+  assert.match(src, /onFocus=\{\(\) => \{\s*inputHasFocus\.current = true;/, "the input reports focus");
+  assert.match(src, /onBlur=\{\(\) => \{\s*inputHasFocus\.current = false;/, "…and blur");
+  // fix-3 / verifier F2: the thread READ's own `access` is read too — and
+  // (fix-4 / verifier F2) weighed against the row by the ONE shared rule.
+  assert.match(src, /api\.listThread\(cid\)/);
+  assert.match(src, /readPathAccess\(convo\.access, readAccess\)/);
+  assert.match(src, /readPathDisagrees\(convo\.access, latestRead\?\.access\)/, "a newer, disagreeing row is answered by a thread re-read");
+  assert.doesNotMatch(src, /blockReasonForAccess\(convo\.access\) \?\?/, "the row no longer out-ranks a later read by position");
+  // fix-3 / verifier F4: two independent banners; the closed composer's hint is the ACCESS one.
+  assert.match(src, /testID="messages-banner-mismatch"/);
+  assert.match(src, /testID=\{`messages-banner-\$\{blockedBanner\.id\}`\}/);
+  assert.match(src, /accessibilityHint=\{blocked && blockedBanner \? `\$\{blockedBanner\.title\}\. \$\{blockedBanner\.body\}` : undefined\}/);
+  // Nothing is closed by guesswork: no revoked/expired word is chosen from a status line.
+  assert.doesNotMatch(src, /SVC_403|"403"/);
+});
+
+test("the reader's roster is reshaped into thread learners without inventing a name (fix-3 / verifier F1)", () => {
+  assert.deepEqual(threadLearnersFromRoster([{ id: "l-1", name: "Mia Chen" }, { id: "l-2", name: "  " }]), [{ id: "l-1", firstName: "Mia Chen" }]);
+  assert.deepEqual(threadLearnersFromRoster(undefined), []);
+  const nameFor = (id: string) => (id === "l-1" ? "Mia Chen" : null);
+  assert.deepEqual(threadLearnersFromNamed(["l-1", "l-2"], nameFor), [{ id: "l-1", firstName: "Mia Chen" }], "an unnamed learner is left out, never shown as an id");
+  // The native hook resolves by relationship: one request per role, never the parent roster for a teacher.
+  const hook = read("apps/mobile/src/lib/useThreadLearners.ts");
+  assert.match(hook, /case "parent":\s*return mapResult\(await api\.listLearnersForParent\(userId\)/);
+  assert.match(hook, /case "caregiver":[\s\S]*listCaregiverLearners\(\)[\s\S]*api\.getLearner\(g\.learnerId\)/);
+  assert.match(hook, /case "teacher":\s*return mapResult\(await api\.listStudentsForTeacher\(\)/);
+  assert.match(hook, /case "therapist":\s*return mapResult\(await api\.listCaseload\(\)/);
+  assert.doesNotMatch(hook, /useGuardianLearners\(/, "no roster call is made for a role that has no such list");
+});
+
+test("every catalog key the native thread renders exists in English and in all nine locales with identical ICU placeholders", () => {
+  const locales = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
+  const catalogs = Object.fromEntries(
+    locales.map((l) => [l, JSON.parse(read(`apps/web/messages/${l}.json`)) as Record<string, unknown>]),
+  );
+  const states = (l: string) =>
+    ((catalogs[l].parent as Record<string, unknown>).messages as Record<string, unknown>).states as Record<string, string>;
+  const keys = [
+    "revokedTitle", "revokedBody", "expiredTitle", "expiredBody",
+    "pausedTitle", "pausedBody", "pendingTitle", "pendingBody",
+    "notPermittedTitle", "notPermittedBody", "mismatchTitle", "mismatchBody", "mismatchBodyUnnamed",
+    "mismatchNext", "mismatchNextUnnamed", "rejectedBody",
+    "composerOff", "historyThrough", "historyWithheldTitle", "historyWithheldBody",
+    "rowEnded", "rowPaused", "rowPending",
+  ];
+  const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
+  for (const k of keys) {
+    const en = states("en")[k];
+    assert.equal(typeof en, "string", `en missing parent.messages.states.${k}`);
+    assert.ok(en.trim().length > 0, `en empty ${k}`);
+    for (const l of locales) {
+      const v = states(l)[k];
+      assert.equal(typeof v, "string", `${l} missing parent.messages.states.${k}`);
+      assert.ok(v.trim().length > 0, `${l} empty ${k}`);
+      assert.equal(placeholders(v), placeholders(en), `${l} ${k} placeholders differ`);
+    }
+  }
+  // Revoked and expired are different facts with different words, in every locale.
+  for (const l of locales) {
+    assert.notEqual(states(l).revokedTitle, states(l).expiredTitle, `${l} revoked/expired title identical`);
+    assert.notEqual(states(l).revokedBody, states(l).expiredBody, `${l} revoked/expired body identical`);
+  }
+  // The screen renders keys through the shared namespace, and the mobile-only namespace still carries what it did.
+  const src = read("apps/mobile/src/screens/Messages.tsx");
+  assert.match(src, /useTranslations\("parent\.messages\.states"\)/);
+  const mobile = ((catalogs.en.mobile as Record<string, unknown>).pages as Record<string, unknown>).messages as Record<string, string>;
+  for (const k of ["title", "sub", "sendFailed", "composerPlaceholder", "send"]) assert.equal(typeof mobile[k], "string", k);
+  // The child caption keys (`parent.messages.about`, `scope.*`) exist in every locale with the same placeholder.
+  for (const l of locales) {
+    const pm = (catalogs[l].parent as Record<string, unknown>).messages as Record<string, unknown>;
+    assert.equal(placeholders(pm.about as string), "child", `${l} parent.messages.about`);
+    const scope = pm.scope as Record<string, string>;
+    for (const k of ["generalThread", "unresolvedChild", "unlistedThread"]) assert.ok((scope[k] ?? "").trim().length > 0, `${l} scope.${k}`);
+  }
+});

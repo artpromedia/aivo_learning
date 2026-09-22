@@ -42,7 +42,8 @@ export interface ExplainerCardNativeProps {
   tablet?: boolean;
   onBegin: () => void;
   onComplete: (stats: { watchedPct: number; speedUsed: number; captionsOn: boolean }) => void;
-  onSkip: (fromState: "offer" | "playing" | "paused") => void;
+  /** `positionBucket` (5 s) is the player's real playhead on an in-player skip; absent from the offer. */
+  onSkip: (fromState: "offer" | "playing" | "paused", positionBucket?: number) => void;
   onReplay: (kind: "full" | "10s" | "in_lesson") => void;
   onEvent: (eventType: string, payload: Record<string, unknown>) => void;
 }
@@ -345,10 +346,11 @@ function ExplainerPlayerNative({
     });
   }, [script]);
 
-  // The state skip reports is the state the player was ACTUALLY in.
+  // The state skip reports is the state the player was ACTUALLY in, with
+  // the real playhead bucket (C03) so the ledger records how far it got.
   const skipNow = React.useCallback(() => {
-    onSkip(playing && !done ? "playing" : "paused");
-  }, [onSkip, playing, done]);
+    onSkip(playing && !done ? "playing" : "paused", Math.floor(playheadMs / 5000) * 5);
+  }, [onSkip, playing, done, playheadMs]);
 
   return (
     <View accessibilityLabel={t("a11yPlayer", { tutor: tutor.name })}>

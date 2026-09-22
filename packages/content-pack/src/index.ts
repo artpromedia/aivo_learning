@@ -183,6 +183,7 @@ export {
 // every renderer types its scene as `ClientSceneSpec`.
 export {
   SCENE_SERVER_HELD_ANSWER_FIELDS,
+  SCENE_SERVER_HELD_COPY_FIELDS,
   SCENE_VISIBLE_TARGETS,
   projectSceneAnswerForClient,
   projectSceneForClient,
@@ -191,6 +192,8 @@ export {
   type ClientSceneAnswer,
   type ClientSceneAnswerKind,
   type ClientSceneSpec,
+  type SceneProjectionOptions,
+  type SceneServerHeldCopyField,
 } from "./scene-client.js";
 
 export {

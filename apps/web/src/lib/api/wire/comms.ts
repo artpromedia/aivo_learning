@@ -39,7 +39,9 @@ export interface ThreadParticipantWire {
   /**
    * C02 — the member's FROZEN seat as comms-svc stores it: "ended" once the
    * service recorded that their authority over the thread's learner ended,
-   * with the reason it proved. Absent from a service that predates it.
+   * with the reason it proved — presented as it stood at the READER's own
+   * boundary when the reader's access is not current. Absent from a service
+   * that predates it.
    */
   accessState?: "current" | "ended";
   accessEndedAt?: string | null;
@@ -48,9 +50,14 @@ export interface ThreadParticipantWire {
 
 /**
  * C02 — the READER's access to a thread, on every thread-scoped response.
- * `state` is current | suspended | ended; `reason` is null while current,
- * `access_suspended` while paused, and access_revoked | access_expired |
- * access_absent once ended. `visibleThrough` is the immutable cutoff (nothing
+ * `state` is current | suspended | pending | ended; `reason` is null while
+ * current, `access_suspended` while paused, `access_pending` while the
+ * ledger holds an unanswered invitation for the reader's relationship kind,
+ * and access_revoked | access_expired | access_absent once ended (absent =
+ * no relationship row at all; refused and re-evaluated on every request,
+ * never recorded, so `endedAt` is null). `endedAt` is when the reader's
+ * AUTHORITY ended (the proven cutoff), never when the service recorded it.
+ * `visibleThrough` is the immutable cutoff (nothing
  * created after it is ever returned to this reader); null while current, or
  * — with `historyWithheld` true — when no trustworthy cutoff exists and the
  * service returns no history at all. The list/detail payloads are ALREADY
@@ -58,7 +65,7 @@ export interface ThreadParticipantWire {
  * design slice renders.
  */
 export interface ThreadAccessWire {
-  state: "current" | "suspended" | "ended";
+  state: "current" | "suspended" | "pending" | "ended";
   reason: string | null;
   endedAt: string | null;
   visibleThrough: string | null;
@@ -163,6 +170,23 @@ export function adaptMessages(w: MessagesWire): Message[] {
     body: m.body,
     sentAt: m.createdAt,
   }));
+}
+
+/**
+ * The thread read WITH the reader's access (D01 §2, verifier F2): comms-svc
+ * puts `access` on `GET …/:threadId/messages` too (`routes/messages.ts`), and
+ * `adaptMessages` — kept as it is for every other caller — drops it. The
+ * messaging surfaces read this shape instead, so a seat that ended between
+ * the list read and the thread open closes the composer from the thread's
+ * own statement rather than from the next refused send. `access` is null for
+ * a payload that predates the field (nothing is then claimed).
+ */
+export interface ThreadRead {
+  messages: Message[];
+  access: ConversationAccess | null;
+}
+export function adaptThread(w: MessagesWire): ThreadRead {
+  return { messages: adaptMessages(w), access: w.access ? adaptAccess(w.access) : null };
 }
 
 export interface NotificationsWire {

@@ -18,14 +18,33 @@
 //   - freshness: generatedAt within --max-age-hours and not in the future
 //   - identity: image.digest is a real sha256 (never all-zero) and is one of
 //     the accepted digests (the release manifest's backup-dr pin and/or the
-//     digest the cluster's CronJob actually runs); stanza matches
+//     digest the cluster's CronJob actually runs); stanza matches; the
+//     recovered database (receipt.recoveryDb) is the one the gate pins
+//     (--recovery-db, default "aivo") — a drill of another database in the
+//     same stanza is not evidence about the application's data
 //   - evidence: backup label present, recovered LSN + last-replay timestamp +
 //     timeline present, inRecovery false, measured RTO > 0 and recovery lag
-//     >= 0, migration journal present, every required table non-empty, at
+//     >= 0, migration journal present, every required table non-empty AND
+//     every table the gate pins (--required-tables, default tenants,
+//     learners, iep_profiles, audit_events — the CronJob's REQUIRED_TABLES
+//     contract) recorded non-empty (a manual Job that narrows
+//     REQUIRED_TABLES cannot publish a weaker-but-accepted receipt), at
 //     least one REQUIRED sentinel and every sentinel found, every
 //     must-be-absent sentinel absent, 0 orphan learners, 0 audit-chain gaps,
 //     a PITR target (when requested) reached, and NO source connection
 //     credentials present during the drill
+//   - RPO bound (not just measured): recovered.lsn >= backup.lsnStop (the
+//     backup's consistency point was replayed); for a "latest" drill the
+//     recovered WAL segment is >= backup.walArchiveMax (the newest archived
+//     segment known when the drill started — a WAL-archive gap makes
+//     Postgres promote silently short of it, which the drill records as
+//     archiveEndReached=false and this verifier re-derives from the segment
+//     names); for EVERY drill recoveryLagSeconds (and promotedAt -
+//     lastReplayTimestamp, re-derived) <= --max-recovery-lag-hours (default
+//     26: the daily cadence plus slack); and a PITR drill's requestedTarget
+//     .time must itself lie inside that window (generatedAt - target <=
+//     bound) — an arbitrarily old target is not evidence about the current
+//     backups and can never stand in for a failed daily drill.
 //
 // Nothing here fabricates evidence: an absent receipt is an error, not a pass.
 //
@@ -33,7 +52,8 @@
 //   node scripts/ci/verify-restore-receipt.mjs --receipt <path>
 //     [--sha256 <path>] [--hmac <path>] [--hmac-key-file <path>]
 //     [--require-signature] [--image-digest sha256:…]... [--stanza aivo]
-//     [--max-age-hours 48]
+//     [--recovery-db aivo] [--required-tables tenants,learners,iep_profiles,audit_events]
+//     [--max-age-hours 48] [--max-recovery-lag-hours 26]
 // =============================================================================
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -45,6 +65,47 @@ export const ZERO_DIGEST = `sha256:${"0".repeat(64)}`;
 export const RECEIPT_KIND = "aivo-restore-drill-receipt";
 const LSN_RE = /^[0-9A-F]{1,8}\/[0-9A-F]{1,8}$/i;
 const HEX64_RE = /^[0-9a-f]{64}$/;
+const WAL_SEGMENT_RE = /^[0-9A-F]{24}$/;
+// Postgres-style timestamps as operators pass them to RECOVERY_TARGET_TIME
+// ("2026-09-19 03:00:00+00", "2026-09-19 03:00:00.123456+00", "… UTC", ISO).
+const PG_TS_RE = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?)\s*(Z|UTC|[+-]\d{2}(?::?\d{2})?)?$/i;
+
+/** Parse a Postgres/ISO timestamp to epoch ms; NaN when unparseable. A missing zone is read as UTC. */
+export function parsePgTimestamp(value) {
+  if (typeof value !== "string") return NaN;
+  const m = PG_TS_RE.exec(value.trim());
+  if (!m) return Date.parse(value);
+  let tz = m[3] ?? "Z";
+  if (/^utc$/i.test(tz)) tz = "Z";
+  else if (/^[+-]\d{2}$/.test(tz)) tz = `${tz}:00`;
+  else if (/^[+-]\d{4}$/.test(tz)) tz = `${tz.slice(0, 3)}:${tz.slice(3)}`;
+  return Date.parse(`${m[1]}T${m[2]}${tz}`);
+}
+export const DEFAULT_MAX_RECOVERY_LAG_HOURS = 26;
+// The CronJob contract (infra/backup/restore-verify-cronjob.yaml RECOVERY_DB /
+// REQUIRED_TABLES): what a receipt must have verified to count as evidence
+// about the application's data. Pinned here so a manual Job created from the
+// CronJob with those env vars overridden can never publish a weaker receipt
+// that the gate accepts.
+export const DEFAULT_RECOVERY_DB = "aivo";
+export const DEFAULT_REQUIRED_TABLES = Object.freeze(["tenants", "learners", "iep_profiles", "audit_events"]);
+const TABLE_NAME_RE = /^[a-z_][a-z0-9_]*$/;
+
+/** Parse a comma/space-separated table list ("a,b c") into a de-duplicated array. */
+export function parseTableList(value) {
+  if (typeof value !== "string") return [];
+  return [...new Set(value.split(/[\s,]+/).map((t) => t.trim()).filter(Boolean))];
+}
+
+/** Compare two WAL locations "X/Y"; returns <0, 0, >0 (null when malformed). */
+export function compareLsn(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || !LSN_RE.test(a) || !LSN_RE.test(b)) return null;
+  const [ah, al] = a.split("/").map((x) => BigInt(`0x${x}`));
+  const [bh, bl] = b.split("/").map((x) => BigInt(`0x${x}`));
+  const av = (ah << 32n) | al;
+  const bv = (bh << 32n) | bl;
+  return av < bv ? -1 : av > bv ? 1 : 0;
+}
 
 function safeEqualHex(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
@@ -65,7 +126,10 @@ function safeEqualHex(a, b) {
  * @param {boolean} p.requireSignature
  * @param {string[]} p.acceptedImageDigests   digests the receipt may name
  * @param {string} p.expectedStanza
+ * @param {string} [p.expectedRecoveryDb]     the database the drill must have verified (default "aivo")
+ * @param {string[]|null} [p.requiredTables]  tables the receipt must record non-empty (default the CronJob's four; null disables explicitly, [] is an error)
  * @param {number|null} p.maxAgeHours
+ * @param {number|null} [p.maxRecoveryLagHours] RPO time bound for "latest" drills (null disables)
  * @param {number} [p.now]                    epoch ms (tests)
  */
 export function verifyRestoreReceipt({
@@ -76,7 +140,10 @@ export function verifyRestoreReceipt({
   requireSignature = false,
   acceptedImageDigests = [],
   expectedStanza = "aivo",
+  expectedRecoveryDb = DEFAULT_RECOVERY_DB,
+  requiredTables = DEFAULT_REQUIRED_TABLES,
   maxAgeHours = 48,
+  maxRecoveryLagHours = DEFAULT_MAX_RECOVERY_LAG_HOURS,
   now = Date.now(),
 }) {
   const errors = [];
@@ -166,6 +233,14 @@ export function verifyRestoreReceipt({
     }
   }
   if (receipt.stanza !== expectedStanza) err(`receipt.stanza ${JSON.stringify(receipt.stanza)} != expected ${JSON.stringify(expectedStanza)}`);
+  // The recovered DATABASE is pinned too: a drill of "postgres" (or any other
+  // database in the stanza) restores the same backup for real but verifies
+  // nothing about the application's data.
+  if (typeof expectedRecoveryDb !== "string" || expectedRecoveryDb.trim() === "") {
+    err(`recovery-db must be a non-empty database name, got ${JSON.stringify(expectedRecoveryDb)}`);
+  } else if (receipt.recoveryDb !== expectedRecoveryDb) {
+    err(`receipt.recoveryDb ${JSON.stringify(receipt.recoveryDb)} != expected ${JSON.stringify(expectedRecoveryDb)} — the drill verified a different database than the one this gate pins (RECOVERY_DB overridden on a manual Job?)`);
+  }
 
   // --- evidence -------------------------------------------------------------
   const backup = receipt.backup ?? {};
@@ -184,7 +259,69 @@ export function verifyRestoreReceipt({
   }
   const m = receipt.measured ?? {};
   if (!(typeof m.rtoSeconds === "number" && Number.isFinite(m.rtoSeconds) && m.rtoSeconds > 0)) err(`receipt.measured.rtoSeconds is not a positive measurement: ${JSON.stringify(m.rtoSeconds)}`);
-  if (!(typeof m.recoveryLagSeconds === "number" && Number.isFinite(m.recoveryLagSeconds) && m.recoveryLagSeconds >= 0)) err(`receipt.measured.recoveryLagSeconds is not a measurement: ${JSON.stringify(m.recoveryLagSeconds)}`);
+  const lagOk = typeof m.recoveryLagSeconds === "number" && Number.isFinite(m.recoveryLagSeconds) && m.recoveryLagSeconds >= 0;
+  if (!lagOk) err(`receipt.measured.recoveryLagSeconds is not a measurement: ${JSON.stringify(m.recoveryLagSeconds)}`);
+
+  // --- RPO bound ------------------------------------------------------------
+  // Consistency point: the backup's stop LSN must have been replayed.
+  if (typeof backup.lsnStop !== "string" || !LSN_RE.test(backup.lsnStop)) {
+    err(`receipt.backup.lsnStop is not a WAL location: ${JSON.stringify(backup.lsnStop)} — the consistency point the recovery had to reach is unknown`);
+  } else if (typeof rec.lsn === "string" && LSN_RE.test(rec.lsn)) {
+    const cmp = compareLsn(rec.lsn, backup.lsnStop);
+    if (cmp === null || cmp < 0) err(`receipt.recovered.lsn ${rec.lsn} is before receipt.backup.lsnStop ${backup.lsnStop} — the restored cluster never reached the backup's consistency point`);
+  }
+  if (rec.backupStopLsnReached !== true) err(`receipt.recovered.backupStopLsnReached is ${JSON.stringify(rec.backupStopLsnReached)} — the drill did not prove the backup's stop LSN was replayed`);
+  if (target.type === "latest") {
+    // Newest archived segment must have been replayed through (WAL-archive
+    // gap → silent promote short of it). Re-derived from the segment names,
+    // never trusted from the flag alone; timelines differ, so compare the
+    // 16-hex segment id after the 8-hex timeline prefix.
+    const max = backup.walArchiveMax;
+    const seg = rec.lastReplayedWalSegment;
+    if (typeof max !== "string" || !WAL_SEGMENT_RE.test(max)) {
+      err(`receipt.backup.walArchiveMax is not a WAL segment name: ${JSON.stringify(max)} — the archive extent the recovery had to reach is unknown`);
+    } else if (typeof seg !== "string" || !WAL_SEGMENT_RE.test(seg)) {
+      err(`receipt.recovered.lastReplayedWalSegment is not a WAL segment name: ${JSON.stringify(seg)}`);
+    } else if (seg.slice(8) < max.slice(8)) {
+      err(`WAL-archive gap: recovery stopped in segment ${seg} but the archive held segments up to ${max} — the recovered data is silently truncated`);
+    }
+    if (rec.archiveEndReached !== true) err(`receipt.recovered.archiveEndReached is ${JSON.stringify(rec.archiveEndReached)} — the drill did not prove it replayed through the newest archived WAL segment`);
+  }
+  // Time bound — EVERY drill: the last replayed commit must be recent enough
+  // for the backup cadence (a 51-day-old lastReplayTimestamp is not
+  // "recovered"). A PITR drill is NOT exempt: its target must lie inside the
+  // same window, otherwise a manual / misconfigured point-in-time drill at any
+  // old target would overwrite a failed daily drill with fresh "evidence".
+  if (maxRecoveryLagHours !== null) {
+    if (!Number.isFinite(maxRecoveryLagHours) || maxRecoveryLagHours <= 0) {
+      err(`max-recovery-lag-hours must be a positive number, got ${JSON.stringify(maxRecoveryLagHours)}`);
+    } else {
+      const boundMs = maxRecoveryLagHours * 3_600_000;
+      if (lagOk && m.recoveryLagSeconds > maxRecoveryLagHours * 3600) {
+        err(`RPO bound violated: receipt.measured.recoveryLagSeconds ${m.recoveryLagSeconds} (${(m.recoveryLagSeconds / 3600).toFixed(1)}h; last replayed commit ${rec.lastReplayTimestamp}) exceeds ${maxRecoveryLagHours}h — the recovered data is stale (WAL-archive gap or dead archiving)`);
+      }
+      // Belt and braces: the lag is also re-derived from the timestamps the
+      // drill recorded (promotedAt - lastReplayTimestamp), so a receipt whose
+      // measured lag does not match its own evidence is refused.
+      const promoted = Date.parse(rec.promotedAt ?? "");
+      const lastReplay = Date.parse(rec.lastReplayTimestamp ?? "");
+      if (!Number.isNaN(promoted) && !Number.isNaN(lastReplay)) {
+        const derivedHours = (promoted - lastReplay) / 3_600_000;
+        if (derivedHours > maxRecoveryLagHours) err(`RPO bound violated: last replayed commit ${rec.lastReplayTimestamp} is ${derivedHours.toFixed(1)}h before promotion at ${rec.promotedAt} (bound ${maxRecoveryLagHours}h)`);
+      }
+      if (target.type === "time") {
+        const targetMs = parsePgTimestamp(target.time);
+        if (Number.isNaN(targetMs)) {
+          err(`receipt.requestedTarget.time is unparseable: ${JSON.stringify(target.time)} — a PITR target that cannot be bounded is not promotion evidence`);
+        } else if (!Number.isNaN(generated)) {
+          const targetAgeHours = (generated - targetMs) / 3_600_000;
+          if (generated - targetMs > boundMs) {
+            err(`RPO bound violated: PITR target ${target.time} is ${targetAgeHours.toFixed(1)}h old at receipt time ${receipt.generatedAt} (bound ${maxRecoveryLagHours}h) — a point-in-time drill outside the RPO window proves nothing about the current backups and cannot stand in for a latest drill`);
+          }
+        }
+      }
+    }
+  }
   for (const f of ["restoreSeconds", "bootSeconds", "verifySeconds"]) {
     if (!(typeof m[f] === "number" && Number.isFinite(m[f]) && m[f] >= 0)) err(`receipt.measured.${f} missing`);
   }
@@ -194,6 +331,22 @@ export function verifyRestoreReceipt({
   if (tables.length === 0) err("receipt.checks.requiredTables is empty — no spine table was verified");
   for (const t of tables) {
     if (!t || typeof t.table !== "string" || !(typeof t.rows === "number" && t.rows > 0)) err(`required table ${JSON.stringify(t?.table)} is not recorded as non-empty (rows=${JSON.stringify(t?.rows)})`);
+  }
+  // The gate's OWN table set: every pinned table must appear in the receipt
+  // as non-empty. The receipt's list is what the drill's REQUIRED_TABLES env
+  // said; a manual Job narrowing it to one arbitrary table is refused here.
+  if (requiredTables !== null) {
+    if (!Array.isArray(requiredTables) || requiredTables.length === 0) {
+      err(`required-tables must name at least one table (got ${JSON.stringify(requiredTables)}) — pass null to disable the pinned set explicitly, never an empty list`);
+    } else {
+      const bad = requiredTables.filter((t) => typeof t !== "string" || !TABLE_NAME_RE.test(t));
+      if (bad.length > 0) err(`required-tables carries invalid table names: ${JSON.stringify(bad)}`);
+      const verified = new Set(tables.filter((t) => t && typeof t.table === "string" && typeof t.rows === "number" && t.rows > 0).map((t) => t.table));
+      const missing = requiredTables.filter((t) => typeof t === "string" && TABLE_NAME_RE.test(t) && !verified.has(t));
+      if (missing.length > 0) {
+        err(`pinned required table set not verified: ${missing.join(", ")} missing from receipt.checks.requiredTables (recorded non-empty: ${[...verified].join(", ") || "none"}) — the drill checked a weaker table set than this gate requires (REQUIRED_TABLES overridden on a manual Job?)`);
+      }
+    }
   }
   const sentinels = Array.isArray(checks.sentinels) ? checks.sentinels : [];
   if (sentinels.length === 0) err("receipt.checks.sentinels is empty — a drill without a REQUIRED sentinel proves nothing about which data came back");
@@ -270,13 +423,22 @@ function main() {
     process.exit(1);
   }
   const maxAge = typeof args["max-age-hours"] === "string" ? Number(args["max-age-hours"]) : 48;
+  const maxLag = typeof args["max-recovery-lag-hours"] === "string" ? Number(args["max-recovery-lag-hours"]) : DEFAULT_MAX_RECOVERY_LAG_HOURS;
+  // A flag given without a value (--recovery-db / --required-tables followed
+  // by another flag) pins an empty value, which verifyRestoreReceipt refuses —
+  // never silently the default.
+  const recoveryDb = args["recovery-db"] === undefined ? DEFAULT_RECOVERY_DB : typeof args["recovery-db"] === "string" ? args["recovery-db"] : "";
+  const requiredTables = args["required-tables"] === undefined ? DEFAULT_REQUIRED_TABLES : parseTableList(typeof args["required-tables"] === "string" ? args["required-tables"] : "");
   const res = verifyRestoreReceipt({
     ...files,
     hmacKey,
     requireSignature: Boolean(args["require-signature"]),
     acceptedImageDigests: args["image-digest"],
     expectedStanza: typeof args.stanza === "string" ? args.stanza : "aivo",
+    expectedRecoveryDb: recoveryDb,
+    requiredTables,
     maxAgeHours: maxAge,
+    maxRecoveryLagHours: maxLag,
   });
   for (const w of res.warnings) process.stderr.write(`WARN: ${w}\n`);
   if (res.receipt) {
@@ -284,7 +446,8 @@ function main() {
     process.stdout.write(
       `restore drill ${r.drillId ?? "?"}: outcome=${r.outcome} backup=${r.backup?.label ?? "?"} lsn=${r.recovered?.lsn ?? "?"} ` +
         `lastReplay=${r.recovered?.lastReplayTimestamp ?? "?"} rto=${r.measured?.rtoSeconds ?? "?"}s lag=${r.measured?.recoveryLagSeconds ?? "?"}s ` +
-        `image=${r.image?.digest ?? "?"} generatedAt=${r.generatedAt ?? "?"}\n`
+        `segment=${r.recovered?.lastReplayedWalSegment ?? "?"} archiveMax=${r.backup?.walArchiveMax ?? "?"} ` +
+        `image=${r.image?.digest ?? "?"} db=${r.recoveryDb ?? "?"} tables=${Array.isArray(r.checks?.requiredTables) ? r.checks.requiredTables.map((t) => t?.table).join(",") : "?"} generatedAt=${r.generatedAt ?? "?"}\n`
     );
   }
   if (!res.ok) {
@@ -292,7 +455,7 @@ function main() {
     for (const e of res.errors) process.stderr.write(`  - ${e}\n`);
     process.exit(1);
   }
-  process.stdout.write("OK: restore drill receipt verified (fresh, passed, hash-bound, identity-bound).\n");
+  process.stdout.write("OK: restore drill receipt verified (fresh, passed, hash-bound, identity-bound, RPO-bounded).\n");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

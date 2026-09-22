@@ -37,6 +37,20 @@ import {
   type InviteStatus,
 } from "../lib/contribution-status.js";
 import { type AuthUser, authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import {
+  authorizeLearnerRead,
+  authorizeLearnerReadTiers,
+  listCareTeamLearnerIds,
+  sendLearnerReadDenied,
+  CLINICAL_PROFILE_READ,
+  IEP_GOALS_READ,
+  IEP_PROFILE_READ,
+  INSIGHT_CONTRIBUTE,
+  LEARNER_DETAIL_READ,
+  PROGRESS_READ,
+  THERAPY_GOALS_READ,
+} from "../lib/learner-read-access.js";
+import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
 import { acceptAccessInvitation } from "./access-grants.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
@@ -1071,59 +1085,26 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       // Track which relationship authorized the insight so the brain
       // builder (Sprint 4) can weight a perspective by its author's role.
-      let authorRole = "parent";
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent) {
-        const teacherMatch = await db
-          .select()
-          .from(learnerTeachers)
-          .where(
-            and(
-              eq(learnerTeachers.learnerId, learnerId),
-              eq(learnerTeachers.teacherUserId, claims.sub),
-              eq(learnerTeachers.status, "ACCEPTED"),
-            ),
-          );
-        const caregiverMatch = await db
-          .select()
-          .from(learnerCaregivers)
-          .where(
-            and(
-              eq(learnerCaregivers.learnerId, learnerId),
-              eq(learnerCaregivers.caregiverUserId, claims.sub),
-              eq(learnerCaregivers.status, "ACCEPTED"),
-            ),
-          );
-        const therapistMatch = await db
-          .select()
-          .from(learnerTherapists)
-          .where(
-            and(
-              eq(learnerTherapists.learnerId, learnerId),
-              eq(learnerTherapists.therapistUserId, claims.sub),
-              eq(learnerTherapists.status, "ACCEPTED"),
-            ),
-          );
-
-        if (
-          teacherMatch.length === 0 &&
-          caregiverMatch.length === 0 &&
-          therapistMatch.length === 0 &&
-          claims.role !== "PLATFORM_ADMIN"
-        ) {
-          return reply
-            .code(403)
-            .send({ error: "You must be a parent or accepted team member to submit insights" });
-        }
-        authorRole =
-          teacherMatch.length > 0
+      // Audit A01 (C01 fix round 3, F8): the contributor set is the
+      // canonical, tombstone-aware decision (INSIGHT_CONTRIBUTE), not the
+      // union of ACCEPTED legacy links — a relationship the parent ended
+      // cannot keep authoring insights it can no longer read.
+      const decision = await authorizeLearnerRead(db, claims, learnerId, INSIGHT_CONTRIBUTE);
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
+      const authorRole =
+        decision.via === "owner" || decision.via === "self"
+          ? "parent"
+          : decision.via === "teacher"
             ? "teacher"
-            : caregiverMatch.length > 0
-              ? "caregiver"
-              : therapistMatch.length > 0
-                ? "therapist"
+            : decision.via === "caseload"
+              ? "therapist"
+              : decision.via === "grant"
+                ? claims.role === "TEACHER"
+                  ? "teacher"
+                  : claims.role === "THERAPIST"
+                    ? "therapist"
+                    : "caregiver"
                 : (claims.role?.toLowerCase() ?? "collaborator");
-      }
 
       const body = request.body as InsightBody;
       if (!body.insightText) return reply.code(400).send({ error: "insightText is required" });
@@ -1170,21 +1151,14 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { learnerId } = request.params as LearnerId;
 
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      const teacherMatch = await db
-        .select()
-        .from(learnerTeachers)
-        .where(
-          and(
-            eq(learnerTeachers.learnerId, learnerId),
-            eq(learnerTeachers.teacherUserId, claims.sub),
-            eq(learnerTeachers.status, "ACCEPTED"),
-          ),
-        );
-
-      if (!isParent && teacherMatch.length === 0 && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied — teacher or parent role required" });
-      }
+      // Audit A01 (C01 fix round 3, F2): the teacher-scoped brain view carries
+      // the active accommodations (support metadata) beside mastery, so it is
+      // the IEP-profile read — decided canonically (owner / co-parent, the
+      // tombstone-aware teacher relationship, an active caseload, or a
+      // clinical-category grant), never on an ACCEPTED legacy link alone.
+      const decision = await authorizeLearnerRead(db, claims, learnerId, IEP_PROFILE_READ);
+      if (!decision.allow) return sendLearnerReadDenied(reply, decision);
+      const isParent = decision.via === "owner" || decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
       if (brain.length === 0) return { brainState: null };
@@ -1226,21 +1200,15 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { learnerId } = request.params as LearnerId;
 
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      const caregiverMatch = await db
-        .select()
-        .from(learnerCaregivers)
-        .where(
-          and(
-            eq(learnerCaregivers.learnerId, learnerId),
-            eq(learnerCaregivers.caregiverUserId, claims.sub),
-            eq(learnerCaregivers.status, "ACCEPTED"),
-          ),
-        );
-
-      if (!isParent && caregiverMatch.length === 0 && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied — caregiver or parent role required" });
-      }
+      // Audit A01 (C01 fix round 3, F2): a progress summary decided
+      // canonically (PROGRESS_READ — permission-carrying, tombstone- and
+      // expiry-aware); the accommodation COUNT is support metadata and rides
+      // only on the clinical policy — omitted (named in `withheld`) otherwise.
+      const tiered = await authorizeLearnerReadTiers(db, claims, learnerId, PROGRESS_READ, {
+        accommodations: CLINICAL_PROFILE_READ,
+      });
+      if (!tiered.allow) return sendLearnerReadDenied(reply, tiered.decision);
+      const isParent = tiered.decision.via === "owner" || tiered.decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
       if (brain.length === 0) return { summary: null };
@@ -1277,9 +1245,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         summary: {
           overallMastery: avgMastery,
           subjectCount: subjects.length,
-          activeAccommodationCount: ((state.activeAccommodations as unknown[]) || []).length,
+          ...(tiered.extras.accommodations
+            ? { activeAccommodationCount: ((state.activeAccommodations as unknown[]) || []).length }
+            : {}),
           activeTutorCount: ((state.activeTutors as unknown[]) || []).length,
         },
+        ...(tiered.extras.accommodations ? {} : { withheld: ["activeAccommodationCount"] }),
         readOnly: true,
       };
     },
@@ -1294,28 +1265,36 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { learnerId } = request.params as LearnerId;
 
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      const therapistMatch = await db
-        .select()
-        .from(learnerTherapists)
-        .where(
-          and(
-            eq(learnerTherapists.learnerId, learnerId),
-            eq(learnerTherapists.therapistUserId, claims.sub),
-            eq(learnerTherapists.status, "ACCEPTED"),
-          ),
-        );
-
-      if (!isParent && therapistMatch.length === 0 && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied — therapist or parent role required" });
-      }
+      // Audit A01 (C01 fix round 3, F1 — blocking): this view is the CLINICAL
+      // brain state (functioning-level / sensory / disability signals / IEP
+      // profile). It used to be served on an ACCEPTED learner_therapists row
+      // alone — no canonical grant, tombstone, expiry, permission key,
+      // sensitivity category or caseload — so a revoked / expired /
+      // zero-permission therapist read it while the canonical /brain read
+      // denied them, and the district caseload clinician was refused. Now the
+      // same decision as /api/family/learners/:id/brain (CLINICAL_PROFILE_READ:
+      // owner / co-parent, active caseload, clinical-category grant), with the
+      // IEP goals tiered on IEP_GOALS_READ and the therapy goals on
+      // THERAPY_GOALS_READ — omitted (named in `withheld`), never a
+      // placeholder, when the reader's authority does not cover them.
+      const tiered = await authorizeLearnerReadTiers(db, claims, learnerId, CLINICAL_PROFILE_READ, {
+        iepGoals: IEP_GOALS_READ,
+        therapyGoals: THERAPY_GOALS_READ,
+      });
+      if (!tiered.allow) return sendLearnerReadDenied(reply, tiered.decision);
+      const isParent = tiered.decision.via === "owner" || tiered.decision.via === "self";
 
       const brain = await db.select().from(brainStates).where(eq(brainStates.learnerId, learnerId));
-      const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
-      const tGoals = await db
-        .select()
-        .from(therapyGoals)
-        .where(eq(therapyGoals.learnerId, learnerId));
+      const goals = tiered.extras.iepGoals
+        ? await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId))
+        : null;
+      const tGoals = tiered.extras.therapyGoals
+        ? await db.select().from(therapyGoals).where(eq(therapyGoals.learnerId, learnerId))
+        : null;
+      const withheld = [
+        ...(tiered.extras.iepGoals ? [] : ["iepGoals"]),
+        ...(tiered.extras.therapyGoals ? [] : ["therapyGoals"]),
+      ];
 
       // ADR 0042 §5 — a therapist (not the parent) reading a child's profile is
       // a FERPA cross-role disclosure. This view exposes disabilitySignals + IEP
@@ -1346,8 +1325,9 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               version: state.version,
             }
           : null,
-        iepGoals: goals,
-        therapyGoals: tGoals,
+        ...(goals ? { iepGoals: goals } : {}),
+        ...(tGoals ? { therapyGoals: tGoals } : {}),
+        ...(withheld.length ? { withheld } : {}),
         hipaaScoped: true,
         readOnly: true,
       };
@@ -1361,53 +1341,29 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
 
-      const userId = claims.sub;
-
-      const teacherRows = await db
-        .select({
-          learnerId: learnerTeachers.learnerId,
-        })
-        .from(learnerTeachers)
-        .where(
-          and(eq(learnerTeachers.status, "ACCEPTED"), eq(learnerTeachers.teacherUserId, userId)),
-        );
-
-      const caregiverRows = await db
-        .select({
-          learnerId: learnerCaregivers.learnerId,
-        })
-        .from(learnerCaregivers)
-        .where(
-          and(
-            eq(learnerCaregivers.status, "ACCEPTED"),
-            eq(learnerCaregivers.caregiverUserId, userId),
-          ),
-        );
-
-      const therapistRows = await db
-        .select({
-          learnerId: learnerTherapists.learnerId,
-        })
-        .from(learnerTherapists)
-        .where(
-          and(
-            eq(learnerTherapists.status, "ACCEPTED"),
-            eq(learnerTherapists.therapistUserId, userId),
-          ),
-        );
-
-      const learnerIds = new Set<string>();
-      for (const r of [...teacherRows, ...caregiverRows, ...therapistRows]) {
-        learnerIds.add(r.learnerId);
-      }
+      // Audit A01 (C01 fix round 3, F4): the caller's connected learners are
+      // the CANONICAL care-team decision (listCareTeamLearnerIds over the
+      // resolver's own grant facts — canonical grants with permissions,
+      // legacy links at the catalogue defaults, active caseloads, minus the
+      // revoked / expired / suspended tombstones), not the union of ACCEPTED
+      // legacy links. The functioning level is clinical and is projected only
+      // when the reader also holds the clinical policy for that learner;
+      // otherwise it is omitted (never a placeholder). A lookup failure is a
+      // closed read, never an empty list.
+      const access = await listCareTeamLearnerIds(db, claims, LEARNER_DETAIL_READ, {
+        functioningLevel: CLINICAL_PROFILE_READ,
+      });
+      if (!access.ok) return sendLearnerReadDenied(reply, { allow: false, reason: access.reason });
+      const learnerIds = new Set<string>(access.learnerIds);
 
       if (learnerIds.size === 0) return [];
 
       interface ConnectedLearnerDto {
         id: string;
         name: string;
-        functioningLevel: string | null;
+        functioningLevel?: string | null;
         gradeLevel: string | null;
+        withheld?: string[];
       }
 
       const results: ConnectedLearnerDto[] = [];
@@ -1417,10 +1373,11 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       for (const lid of learnerIds) {
         const learner = learnerRowsById.find((l) => l.id === lid);
         if (learner) {
+          const clinical = access.extras.get(lid)?.functioningLevel === true;
           results.push({
             id: learner.id,
             name: learner.name,
-            functioningLevel: learner.functioningLevel,
+            ...(clinical ? { functioningLevel: learner.functioningLevel } : { withheld: ["functioningLevel"] }),
             gradeLevel: learner.gradeLevel,
           });
         }
@@ -2620,19 +2577,19 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (enrolledClassroom) {
           classroomId = enrolledClassroom.id;
         } else {
-          const [link] = await db
-            .select({ id: learnerTeachers.id })
-            .from(learnerTeachers)
-            .where(
-              and(
-                eq(learnerTeachers.learnerId, learnerId),
-                eq(learnerTeachers.teacherUserId, teacherUserId),
-                eq(learnerTeachers.status, "ACCEPTED"),
-              ),
-            )
-            .limit(1);
-          if (!link) {
-            return reply.code(403).send({ error: "Teacher is not assigned to this learner" });
+          // C01 fix round 4 (F5): the invited-teacher track is the CANONICAL
+          // teacher decision — a REVOKED / EXPIRED / SUSPENDED canonical
+          // teacher grant tombstones the stale ACCEPTED learner_teachers row,
+          // so an ended relationship cannot invite parents onto the learner;
+          // a lookup failure fails closed.
+          let link: Awaited<ReturnType<typeof resolveTeacherLink>>;
+          try {
+            link = await resolveTeacherLink(db, { sub: teacherUserId, tenantId: String(learner.tenantId) }, learnerId);
+          } catch {
+            return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+          }
+          if (!link.allow) {
+            return reply.code(403).send({ error: "Teacher is not assigned to this learner", code: link.reason });
           }
         }
       }
@@ -2907,6 +2864,19 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     }
     const teacherUserId = claims.sub;
 
+    // Parent-invite path — the CANONICAL teacher decision (audit A01 / C01
+    // fix round 3, F3), decided FIRST: `listTeacherLearnerIds` applies the same
+    // revoked / expired / suspended tombstones as every per-learner teacher
+    // read, so a relationship the parent ended never puts the learner (name,
+    // grade, parent e-mail) back on this screen. A lookup failure is a closed
+    // read: the classroom half is never served as the whole roster.
+    let liveInvited: Set<string>;
+    try {
+      liveInvited = new Set<string>(await listTeacherLearnerIds(db, claims));
+    } catch {
+      return sendLearnerReadDenied(reply, { allow: false, reason: "authorization_unavailable" });
+    }
+
     // Classroom path.
     const classroomRows = await scoped(claims, (tx) =>
       tx
@@ -2923,19 +2893,34 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .where(and(eq(classrooms.teacherId, teacherUserId), isNull(classroomEnrollments.removedAt))),
     );
 
-    // Parent-invite path.
-    const inviteRows = await db
-      .select({
-        learnerId: learnerTeachers.learnerId,
-        classroomId: learnerTeachers.classroomId,
-      })
-      .from(learnerTeachers)
-      .where(
-        and(
-          eq(learnerTeachers.teacherUserId, teacherUserId),
-          eq(learnerTeachers.status, "ACCEPTED"),
-        ),
-      );
+    // The legacy row only supplies the classroom hint for a LIVE relationship.
+    const legacyRows = liveInvited.size
+      ? await db
+          .select({
+            learnerId: learnerTeachers.learnerId,
+            classroomId: learnerTeachers.classroomId,
+          })
+          .from(learnerTeachers)
+          .where(
+            and(
+              eq(learnerTeachers.teacherUserId, teacherUserId),
+              eq(learnerTeachers.status, "ACCEPTED"),
+              inArray(learnerTeachers.learnerId, Array.from(liveInvited)),
+            ),
+          )
+      : [];
+    const classroomHint = new Map<string, string | null>();
+    for (const r of legacyRows) {
+      if (!classroomHint.get(r.learnerId)) classroomHint.set(r.learnerId, r.classroomId ?? null);
+    }
+    const inviteRows = Array.from(liveInvited, (learnerId) => ({
+      learnerId,
+      classroomId: classroomHint.get(learnerId) ?? null,
+    }));
+    // The functioning level is a CLINICAL field. No teacher relationship
+    // carries the clinical policy (/detail withholds it from every teacher),
+    // so the roster projects it only for PLATFORM_ADMIN's full authority.
+    const projectFunctioningLevel = claims.role === "PLATFORM_ADMIN";
 
     const merged = new Map<
       string,
@@ -3008,7 +2993,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         learnerId: l.id,
         learnerName: l.name,
         gradeLevel: l.gradeLevel,
-        functioningLevel: l.functioningLevel,
+        ...(projectFunctioningLevel ? { functioningLevel: l.functioningLevel } : { withheld: ["functioningLevel"] }),
         source: m.source,
         classroomId: m.classroomId,
         classroomName: m.classroomName,

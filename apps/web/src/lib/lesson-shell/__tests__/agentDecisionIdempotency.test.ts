@@ -6,10 +6,15 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  IN_PROGRESS_FINAL_RETRY_MAX_MS,
+  IN_PROGRESS_LEASE_MARGIN_MS,
+  IN_PROGRESS_RETRY_MAX_MS,
+  IN_PROGRESS_RETRY_MIN_MS,
   MAX_REMEMBERED_DECISIONS_PER_SESSION,
   MAX_REMEMBERED_SESSIONS,
   agentDecisionKey,
   createAgentDecisionApplier,
+  inProgressRetryDelayMs,
   judgeAgentDecision,
   type AgentDecisionApplyContext,
   type AgentDecisionLike,
@@ -166,5 +171,48 @@ describe("createAgentDecisionApplier", () => {
     }
     expect(applier.has("evict-0", decision())).toBe(false);
     expect(applier.has(`evict-${MAX_REMEMBERED_SESSIONS}`, decision())).toBe(true);
+  });
+});
+
+describe("inProgressRetryDelayMs (fix round 3: the FINAL attempt waits out the lease)", () => {
+  const budget = (attempt: number, maxAttempts = 5) => ({ attempt, maxAttempts });
+  it("non-final attempts poll within the ceiling whatever the lease remainder is", () => {
+    expect(inProgressRetryDelayMs({ retryAfterMs: 30_000 }, budget(1))).toBe(IN_PROGRESS_RETRY_MAX_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 30_000 }, budget(4))).toBe(IN_PROGRESS_RETRY_MAX_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 900 }, budget(2))).toBe(900);
+  });
+  it("the final attempt honours the whole lease remainder plus the margin, so the last re-delivery lands after the lease expired", () => {
+    expect(inProgressRetryDelayMs({ retryAfterMs: 30_000 }, budget(5))).toBe(30_000 + IN_PROGRESS_LEASE_MARGIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 10_000 }, budget(5))).toBe(10_000 + IN_PROGRESS_LEASE_MARGIN_MS);
+    // Past the budget (defensive) is final too.
+    expect(inProgressRetryDelayMs({ retryAfterMs: 10_000 }, budget(7))).toBe(10_000 + IN_PROGRESS_LEASE_MARGIN_MS);
+  });
+  it("the final attempt never waits less than a normal poll, never longer than the final ceiling", () => {
+    expect(inProgressRetryDelayMs({ retryAfterMs: 0 }, budget(5))).toBe(IN_PROGRESS_RETRY_MIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 100 }, budget(5))).toBe(Math.max(IN_PROGRESS_RETRY_MIN_MS, 100 + IN_PROGRESS_LEASE_MARGIN_MS));
+    expect(inProgressRetryDelayMs({ retryAfterMs: 1_000 }, budget(5))).toBe(1_000 + IN_PROGRESS_LEASE_MARGIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 10 * 60_000 }, budget(5))).toBe(IN_PROGRESS_FINAL_RETRY_MAX_MS);
+    expect(inProgressRetryDelayMs({}, budget(5))).toBe(IN_PROGRESS_RETRY_MIN_MS);
+  });
+  it("a malformed budget behaves like no budget", () => {
+    expect(inProgressRetryDelayMs({ retryAfterMs: 30_000 }, { attempt: Number.NaN, maxAttempts: 5 })).toBe(IN_PROGRESS_RETRY_MAX_MS);
+  });
+});
+
+describe("inProgressRetryDelayMs (fix round 1: 202 is not terminal)", () => {
+  it("honours the server's retryAfterMs inside [floor, ceiling]", () => {
+    expect(inProgressRetryDelayMs({ retryAfterMs: 900 })).toBe(900);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 1_234.7 })).toBe(1_234);
+  });
+  it("never hammers below the floor and never waits out a whole lease", () => {
+    expect(inProgressRetryDelayMs({ retryAfterMs: 0 })).toBe(IN_PROGRESS_RETRY_MIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 10 })).toBe(IN_PROGRESS_RETRY_MIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: 30_000 })).toBe(IN_PROGRESS_RETRY_MAX_MS);
+  });
+  it("a missing or malformed hint waits the floor", () => {
+    expect(inProgressRetryDelayMs({})).toBe(IN_PROGRESS_RETRY_MIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: null })).toBe(IN_PROGRESS_RETRY_MIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: Number.NaN })).toBe(IN_PROGRESS_RETRY_MIN_MS);
+    expect(inProgressRetryDelayMs({ retryAfterMs: -5 })).toBe(IN_PROGRESS_RETRY_MIN_MS);
   });
 });

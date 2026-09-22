@@ -14,31 +14,89 @@
  *
  * Since audit A06 the wire lesson carries NO answer key: `choices[].correct`,
  * non-scene `step.answer` and `masteryDelta` are stripped before a learner
- * client (or this suite) ever sees them. `correctResponseFor` therefore only
- * knows the right answer for scene-backed steps and acknowledgement kinds;
- * for scored mcq/guided/exit/order/pads steps the specs read the key from the
- * gated fixture through `stepAnswerer` below, and fall back to this copy
- * (which then scores wrong and follows the honest ladder) when the fixture
- * is dark.
+ * client (or this suite) ever sees them, and since C03 the same is true of
+ * the scene scoring rule (`scene.answer.correct` / `target` (count) /
+ * `tolerance` / `expected` and `bandActivity.missing` are server-held;
+ * `projectSceneForClient` in @aivo/content-pack is the canonical split).
+ * `correctResponseFor` therefore only knows the right answer where the wire
+ * legitimately carries a VISIBLE teaching target (an echo pattern the
+ * learner hears, a range's named target, a placement's zones, a goal's
+ * board) and for acknowledgement kinds; for every keyed step — scored
+ * mcq/guided/exit/order/pads AND keyed scenes (choice / count / values) —
+ * the specs read the key from the gated fixture through `stepAnswerer`
+ * below, and fall back to this copy (which then scores wrong and follows
+ * the honest ladder) when the fixture is dark.
  */
 
+/**
+ * The scene answer AS IT TRAVELS: shape + visible stimulus only. The
+ * optional `correct` / `target` (count) / `tolerance` / `expected` members
+ * are SERVER-HELD keys that must never be present; they are typed here so
+ * `wireStepKeyLeaks` can name them, never so an answer can be read off them.
+ */
 type SceneAnswer =
   | { kind: "none" }
-  | { kind: "choice"; options: Array<number | string>; correct: number | string }
-  | { kind: "count"; target: number }
+  | {
+      kind: "choice";
+      options: Array<number | string>;
+      question?: string;
+      reduced?: number[];
+      /** SERVER-HELD (C03): present on the wire == a leak. */
+      correct?: number | string;
+    }
+  | {
+      kind: "count";
+      /** SERVER-HELD (C03): present on the wire == a leak. */
+      target?: number;
+    }
   | { kind: "placement" }
   | { kind: "echo"; pattern: number[] }
   | { kind: "goal" }
-  | { kind: "range"; target: number; tolerance: number }
-  | { kind: "values"; expected: Record<string, number | string> };
+  | {
+      kind: "range";
+      /** Visible teaching target ("make a 90° angle"): kept on the wire on purpose. */
+      target: number;
+      /** SERVER-HELD (C03): present on the wire == a leak. */
+      tolerance?: number;
+    }
+  | {
+      kind: "values";
+      /** SERVER-HELD (C03): present on the wire == a leak. */
+      expected?: Record<string, number | string>;
+    };
 
 export interface LessonScene {
   answer: SceneAnswer;
+  /** SERVER-HELD copy (C03 fix-3): the win / nudge / another lines state the value for the band scenes; present on the wire == a leak. */
+  win?: string;
+  nudge?: string;
+  another?: string;
   sources?: Array<{ label: string; category: string }>;
   zones?: Array<{ label: string; accepts: string; capacity?: number }>;
   /** Code scenes: the authored board ([col,row], origin top-left); absent = the shared 5×4 default. */
   code?: { grid?: { w: number; h: number; start: [number, number]; goal: [number, number] } };
+  /** 6–12 band payloads; a coordplot's `missing` corner is SERVER-HELD (C03). */
+  bandActivity?: { kind: string; missing?: unknown };
 }
+
+/**
+ * Field names that are a scoring key INSIDE a scene answer, per kind — the
+ * one deliberate copy of `SCENE_SERVER_HELD_ANSWER_FIELDS` in
+ * packages/content-pack/src/scene-client.ts (the lesson-shell answer-key
+ * suite reads this file's source and fails when the two tables differ).
+ * Kind-aware on purpose: a `range` answer's `target` is the visible
+ * instruction, a `count` answer's `target` is the key.
+ */
+const SCENE_SERVER_HELD_ANSWER_FIELDS: Record<SceneAnswer["kind"], readonly string[]> = {
+  choice: ["correct"],
+  count: ["target"],
+  placement: [],
+  echo: [],
+  range: ["tolerance"],
+  values: ["expected"],
+  goal: [],
+  none: [],
+};
 
 /**
  * Since C03 a goal scene is graded from the RAW PLAN (the server simulates
@@ -63,10 +121,18 @@ export interface LessonStep {
   stage?: string;
   /** `correct` is a SERVER-HELD key: absent on the wire since A06. */
   choices?: Array<{ t?: string; correct?: boolean }>;
+  /** SERVER-HELD scaffold copy (C03 fix-3): served on the verdict / through the support ladder; present on the wire == a leak. */
+  feedbackRight?: string;
+  anotherWay?: string;
+  hints?: string[];
+  /** What the wire carries instead: the rung count and whether another way exists. */
+  hintCount?: number;
+  hasAnotherWay?: boolean;
   /** Non-scene order/pads key: absent on the wire since A06. */
   answer?: number[];
   micSeed?: string;
   moves?: number;
+  /** The wire scene: stimulus + affordances; its scoring rule is server-held (C03). */
   scene?: LessonScene;
 }
 
@@ -86,13 +152,19 @@ function correctPlacements(scene: LessonScene): number[] {
   });
 }
 
+/**
+ * The response for a scene derived from what is ON THE WIRE. Kinds whose
+ * key is server-held (choice / count / values) degrade to an honest first
+ * guess — never a read of a leaked key, which `wireStepKeyLeaks` reports
+ * as a test failure instead — and score wrong through the real ladder.
+ */
 function sceneResponseFor(scene: LessonScene): Record<string, unknown> {
   const answer = scene.answer;
   switch (answer.kind) {
     case "choice":
-      return { value: answer.correct };
+      return { value: answer.options[0] };
     case "count":
-      return { value: answer.target };
+      return { value: 0 };
     case "echo":
       return { echoed: [...answer.pattern] };
     case "goal":
@@ -100,7 +172,7 @@ function sceneResponseFor(scene: LessonScene): Record<string, unknown> {
     case "range":
       return { value: answer.target };
     case "values":
-      return { values: { ...answer.expected } };
+      return { values: {} };
     case "placement":
       return { placements: correctPlacements(scene) };
     case "none":
@@ -111,10 +183,11 @@ function sceneResponseFor(scene: LessonScene): Record<string, unknown> {
 
 /**
  * The correct (or accepted) response for a step, as the shell client would
- * submit it, derived from what is ON THE WIRE. Scene-backed steps and
- * acknowledgement kinds are fully answerable; a projected scored step (no
- * `correct` / `answer` key) degrades to `{ choiceIndex: 0 }` / `{ order: [] }`
- * and scores honestly, it is never faked right.
+ * submit it, derived from what is ON THE WIRE. Acknowledgement kinds and
+ * scenes with a visible target (echo / range / placement / goal / none) are
+ * fully answerable; a projected scored step (no `correct` / `answer` key)
+ * degrades to `{ choiceIndex: 0 }` / `{ order: [] }`, a keyed scene to its
+ * first option / zero / no values — and scores honestly, never faked right.
  */
 export function correctResponseFor(step: LessonStep): Record<string, unknown> {
   if (step.scene) return { sceneResponse: sceneResponseFor(step.scene) };
@@ -268,14 +341,36 @@ export async function submitStep(
 }
 
 /**
- * Black-box A06 check for a wire step: no answer key travels with it. Scene
- * blocks are the documented exception (the Stage grades client-side first
- * and the server re-checks), so `scene.answer` is not inspected here.
+ * Black-box A06 / C03 check for a wire step: no answer key travels with it,
+ * and the scene subtree is scanned like everything else — there is no
+ * exception for `scene.answer` any more (the Stage no longer grades
+ * client-side; every check submits a raw snapshot and renders the server
+ * verdict). Kind-aware, mirroring `sceneKeyPaths` in @aivo/content-pack:
+ * a server-held field of the scene's answer kind, or a coordplot's
+ * `bandActivity.missing`, is a leak; the visible stimulus is not.
  */
 export function wireStepKeyLeaks(step: LessonStep & { masteryDelta?: unknown }): string[] {
   const leaks: string[] = [];
   if ((step.choices ?? []).some((c) => "correct" in c)) leaks.push("choices[].correct");
   if (!step.scene && "answer" in step && step.answer !== undefined) leaks.push("answer");
   if ("masteryDelta" in step && step.masteryDelta !== undefined) leaks.push("masteryDelta");
+  // Scaffold copy is served on the verdict (`feedback`) or through the
+  // support ladder (`hint_requested` / `another_way_requested`), never
+  // before the answer — 73 authored lines name exactly the correct choice.
+  if ("feedbackRight" in step) leaks.push("feedbackRight");
+  if ("anotherWay" in step) leaks.push("anotherWay");
+  if ("hints" in step) leaks.push("hints");
+  const scene = step.scene;
+  if (scene) {
+    const answer = (scene.answer ?? {}) as { kind?: string } & Record<string, unknown>;
+    const kind = typeof answer.kind === "string" ? answer.kind : "";
+    const held = (SCENE_SERVER_HELD_ANSWER_FIELDS as Record<string, readonly string[]>)[kind] ?? [];
+    for (const field of held) if (field in answer) leaks.push(`scene.answer.${field}`);
+    if (scene.bandActivity?.kind === "coordplot" && "missing" in scene.bandActivity) leaks.push("scene.bandActivity.missing");
+    // The scene's post-verdict / hint copy states the value the fields above hide (band scenes).
+    if ("win" in scene) leaks.push("scene.win");
+    if ("nudge" in scene) leaks.push("scene.nudge");
+    if ("another" in scene) leaks.push("scene.another");
+  }
   return leaks;
 }

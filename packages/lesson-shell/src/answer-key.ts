@@ -18,9 +18,9 @@
  */
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { expandedSources, expandedZones, shortestCodePlan, type SceneResponse } from "@aivo/content-pack/scene-answer";
-import { projectSceneForClient } from "@aivo/content-pack/scene-client";
-import { correctChoiceIndexes, type RawAnswer } from "./score.js";
-import type { AnswerReveal, ClientLesson, ClientStep, Lesson, Step } from "./types.js";
+import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/content-pack/scene-client";
+import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
+import { STEP_SERVER_HELD_COPY_FIELDS, type AnswerReveal, type ClientLesson, type ClientStep, type Lesson, type Step } from "./types.js";
 
 /**
  * A correct placement: every non-distractor source goes to the first zone
@@ -140,16 +140,36 @@ export function correctAnswerFor(step: Step): RawAnswer {
 //                       submits the raw interaction snapshot and renders the
 //                       server verdict; local engine feedback is uncredited.
 //
+// Held back since C03 fix-3 (each restates the key on part of the catalogue
+// — 52 `feedbackRight`, 17 `anotherWay`, 4 `hints[]` name exactly the correct
+// choice; the band scenes' `win`/`nudge`/`another` state the expected value):
+//   feedbackRight                       arrives as the verdict's `feedback`
+//   hints / anotherWay                  arrive through the server ladder
+//                                       (`hint_requested` → nextStuckSupport,
+//                                       `another_way_requested`), or on the
+//                                       wrong-answer verdict (`revealHint` /
+//                                       `revealAnotherWay`); both record the
+//                                       hint level the credit rule runs on.
+//                                       The client keeps `hintCount` and
+//                                       `hasAnotherWay` for its ladder UI.
+//   scene.win / nudge / another         same channels (`sceneToStep` maps
+//                                       them to feedbackRight / hints /
+//                                       anotherWay on the stored step)
+//
 // Deliberately KEPT, with the reason each is not a key leak:
-//   hints / anotherWay / feedbackRight  scaffolds the ladder reveals in order;
-//                                       a scaffold is not the answer
 //   micSeed                             the modelled utterance for speak steps:
 //                                       it is the STIMULUS ("hear the model")
 //                                       and the caption line, and speak steps
 //                                       are gently matched, never keyed
 //   isCheck / noHintPenalty / tones     render + credit-rule metadata
-//   scene.answer.options/question/      what the choice chips render
-//     reduced
+//   scene.answer.options/question       what the choice chips render
+//   reduced / scene.answer.reduced      ONLY when the session's render profile
+//                                       has `reducedChoices` on (the
+//                                       accommodation that renders the
+//                                       subset). The subset is guaranteed to
+//                                       contain the key, so for every other
+//                                       learner it is an elimination hint and
+//                                       is stripped (C03 F3).
 //   scene.answer.pattern (echo)         the beat the learner HEARS, then echoes:
 //                                       the visible teaching target of a
 //                                       listen-and-repeat activity
@@ -165,14 +185,55 @@ export function correctAnswerFor(step: Step): RawAnswer {
 // client step at the type level. A stored `Step` is assignable to a
 // `ClientStep`, never the reverse.
 
-/** One step with every server-held key removed. */
-export function projectStepForClient(step: Step): ClientStep {
-  const { answer: _answer, masteryDelta: _masteryDelta, choices, subjects, scene, ...rest } = step;
-  const projected: ClientStep = { ...rest };
+/**
+ * Per-learner projection switches. Pass the session's render profile (or
+ * the one flag): the projection runs at every wire exit where the profile
+ * is known — prepare, resume, GET, the session list, `replacementSteps`.
+ */
+export type ClientProjectionOptions = SceneProjectionOptions;
+
+/** One step with every server-held key — and every server-served copy field — removed. */
+export function projectStepForClient(step: Step, opts: ClientProjectionOptions = {}): ClientStep {
+  const {
+    answer: _answer,
+    masteryDelta: _masteryDelta,
+    feedbackRight: _feedbackRight,
+    anotherWay,
+    hints,
+    choices,
+    subjects,
+    scene,
+    reduced,
+    ...rest
+  } = step;
+  // The ladder UI counts the rungs the SERVER will serve (the step's own,
+  // else its scene's — see `effectiveScaffolds`).
+  const served = effectiveScaffolds({ hints, anotherWay, feedbackRight: undefined, scene });
+  const projected: ClientStep = { ...rest, hintCount: served.hints.length, hasAnotherWay: Boolean(served.anotherWay) };
   if (choices) projected.choices = choices.map(({ correct: _correct, ...choice }) => choice);
   if (subjects) projected.subjects = subjects.map(({ correct: _correct, ...subject }) => subject);
-  if (scene) projected.scene = projectSceneForClient(scene);
+  if (reduced && opts.reducedChoices) projected.reduced = [...reduced];
+  if (scene) projected.scene = projectSceneForClient(scene, opts);
   return projected;
+}
+
+/**
+ * Deep scan of ANY wire value for step-level copy the server holds back
+ * (`feedbackRight`, `anotherWay`, `hints`), on every object that is a step
+ * (string `id` + string `kind`). The companion of `sceneKeyPaths`: the deep
+ * payload tests run both over every wire exit, so a scaffold line that names
+ * the key can never precede the answer again.
+ */
+export function stepCopyPaths(value: unknown, path = ""): string[] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => stepCopyPaths(v, `${path}[${i}]`));
+  if (!value || typeof value !== "object") return [];
+  const record = value as Record<string, unknown>;
+  const found: string[] = [];
+  if (typeof record.id === "string" && typeof record.kind === "string") {
+    for (const field of STEP_SERVER_HELD_COPY_FIELDS) if (field in record) found.push(path ? `${path}.${field}` : field);
+  }
+  for (const [k, v] of Object.entries(record)) found.push(...stepCopyPaths(v, path ? `${path}.${k}` : k));
+  return found;
 }
 
 /**
@@ -181,13 +242,13 @@ export function projectStepForClient(step: Step): ClientStep {
  * it at EVERY wire exit (prepare, resume, GET, the session list,
  * `replacementSteps`); grade from the stored copy.
  */
-export function projectLessonForClient(lesson: Lesson): ClientLesson {
-  return { ...lesson, steps: lesson.steps.map(projectStepForClient) };
+export function projectLessonForClient(lesson: Lesson, opts: ClientProjectionOptions = {}): ClientLesson {
+  return { ...lesson, steps: lesson.steps.map((step) => projectStepForClient(step, opts)) };
 }
 
 /** `replacementSteps` projection for the answer route. */
-export function projectStepsForClient(steps: Step[]): ClientStep[] {
-  return steps.map(projectStepForClient);
+export function projectStepsForClient(steps: Step[], opts: ClientProjectionOptions = {}): ClientStep[] {
+  return steps.map((step) => projectStepForClient(step, opts));
 }
 
 /**

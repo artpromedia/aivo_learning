@@ -132,8 +132,10 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
     const wrongMessage = scene.oops ?? t("missAngle", { degrees, target });
     setCoach(t("checking"));
     void ladder.landed({ value: degrees }, { wrongMessage }).then((landing) => {
+      if (landing === "dropped") return; // not sent (already pending): nothing to show
       if (landing === "right") {
-        if (scene.win) setCoach(scene.win);
+        const win = ladder.serverFeedback();
+        if (win) setCoach(win);
         return;
       }
       if (landing === "unverified") {
@@ -157,7 +159,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
 
   const giveNudge = () => {
     if (locked) return;
-    ladder.stuck();
+    void ladder.stuck();
   };
 
   // Ray geometry — matches the design math (angleX2/angleY2, arcPath, ticks).
@@ -291,7 +293,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
               >
                 {coach}
               </div>
-              {scene.nudge && !solved && (
+              {!solved && (
                 <button
                   type="button"
                   disabled={awaitingNext}

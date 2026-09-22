@@ -405,7 +405,16 @@ function makeFakeDb(opts: {
                       return r.status === "failed" || (r.status === "in_progress" && lease <= now);
                     }
                     if (table === tutorAgentEffects && values.status === "pending") {
-                      return r.status === "failed";
+                      // failed, or pending under OUR decision while we hold
+                      // its current claim (the Postgres store checks the holder).
+                      return (
+                        r.status === "failed" ||
+                        (r.status === "pending" &&
+                          r.decisionId === values.decisionId &&
+                          decisionRows.some(
+                            (d) => d.id === values.decisionId && d.claimToken === values.claimToken && d.status === "in_progress",
+                          ))
+                      );
                     }
                     return true;
                   });
@@ -1293,6 +1302,72 @@ describe("POST /turn — server-graded receipt (A06)", () => {
     assert.equal(aiCalls.length, 1);
     assert.equal(captured.traceInserts.length, 1);
     assert.equal(captured.decisionInserts.length, 0, "recovery re-claims, it does not mint");
+  });
+
+  it("(f5) a decided record whose stored decision is unreadable fails the request explicitly — no model call, no spin", { timeout: 5_000 }, async () => {
+    const app = makeApp({
+      sessionRow,
+      captured,
+      aiScript: [SCAFFOLD_TURN],
+      lessonShellEventRows: missOnStep(),
+      aiCalls,
+      decisionRows: [
+        {
+          id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+          tenantId: TENANT,
+          learnerId: LEARNER,
+          sessionId: SESSION,
+          attemptId: LESSON_RUN,
+          receiptSource: "lesson_shell_step",
+          receiptEventId: VERDICT_EVENT_ID,
+          status: "decided",
+          claimToken: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          leaseExpiresAt: new Date(Date.now() - 1_000),
+          attempts: 1,
+          seq: 1,
+          // A corrupted / future shape: not replayable, not recoverable.
+          decision: { kind: "bogus" },
+        },
+      ],
+    });
+    const res = await postTurn(app);
+    assert.equal(res.statusCode, 500, res.body);
+    assert.equal(aiCalls.length, 0, "no model call");
+    assert.equal(captured.traceInserts.length, 0);
+    assert.equal(captured.decisionInserts.length, 0);
+  });
+
+  it("(f6) C04 receipt id: the observation's receiptId resolves the verdict row by exact id; a foreign or unknown id falls back to (stepId, clientEventId)", async () => {
+    // Exact id, even when the clientEventId pair alone would NOT match.
+    let app = turnApp(missOnStep());
+    let res = await postTurn(app, {
+      ...OBSERVATION,
+      receipt: { ...RECEIPT, clientEventId: "not-the-pair", receiptId: VERDICT_EVENT_ID },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(captured.traceInserts.length, 1);
+    // An id that names ANOTHER step's verdict is ignored (the step must
+    // match); the pair resolves the intended row instead.
+    captured.traceInserts.length = 0;
+    (sessionRow.agentState as Record<string, unknown>).consumedReceipts = [];
+    app = turnApp([
+      ...missOnStep(),
+      shellEvent("response_submitted", "evt-other", { stepId: "step-other", at: "2026-09-01T11:00:00.000Z" }),
+      shellEvent("answer_correct", "evt-other:verdict", { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", stepId: "step-other", at: "2026-09-01T11:00:00.100Z" }),
+    ]);
+    res = await postTurn(app, {
+      ...OBSERVATION,
+      receipt: { ...RECEIPT, receiptId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(captured.traceInserts.length, 1);
+    // Neither an unknown id nor the pair → unverified, as before.
+    app = turnApp(missOnStep());
+    res = await postTurn(app, {
+      ...OBSERVATION,
+      receipt: { ...RECEIPT, clientEventId: "nope", receiptId: "99999999-9999-4999-8999-999999999999" },
+    });
+    assert.equal(res.statusCode, 422, res.body);
   });
 
   it("a legacy agent state without consumedReceipts still takes its first receipt exactly once", async () => {

@@ -602,8 +602,15 @@ export const setLessonShellResponseMethodSchema = {
         type: "string",
         enum: ["tap", "voice", "type", "move", "aac", "switch", "partner", "look"],
       },
-      /** Offline-replay idempotency key, same convention as the event route. */
-      clientEventId: { type: "string" },
+      /**
+       * Offline-replay idempotency key, same convention as the event route.
+       * C04: it shares the (session, client_event_id) namespace with every
+       * answer receipt row, so the attempt-key rule applies here too — `:`
+       * is reserved for the runtime's `<attemptKey>:verdict|scaffold|stage|
+       * adjust` rows (ATTEMPT_KEY_PATTERN in @aivo/lesson-shell). Refused
+       * at the wire before anything is written.
+       */
+      clientEventId: { type: "string", minLength: 1, maxLength: 128, pattern: "^[^\\s:]{1,128}$" },
     },
   },
   response: {
