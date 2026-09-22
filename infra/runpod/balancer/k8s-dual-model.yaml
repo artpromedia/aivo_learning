@@ -7,19 +7,35 @@
 # -----------------------------------------------------------------------------
 # Same design as k8s.yaml (the aivo-educore balancer): the pods carry
 # app.aivo.dev/role: model-runtime, so the gateway's default-deny egress
-# policy already allows gateway → balancer:8000 and egress.py's in-cluster
+# policy already allows gateway → balancer:9090 and egress.py's in-cluster
 # default allows the .svc.cluster.local hostnames — no allowlist entry, no
-# NetworkPolicy amendment. Each balancer holds ONLY its own pool's pod path
-# secrets (Vault-sourced via ESO, never a static Secret):
+# NetworkPolicy amendment. Each balancer holds ONLY its own pool's upstream
+# tokens and expected identity (C09, balancer.py): upstreams are bare
+# ORIGINS of the Pod ingress on 9090 (never a /t/<token> path — refused at
+# start), the hop credential is the x-aivo-runtime-token header from
+# AIVO_BALANCER_UPSTREAM_TOKEN_<NAME>, the gateway presents
+# AIVO_BALANCER_INBOUND_TOKEN and the C04 drain caller AIVO_BALANCER_ADMIN_TOKEN.
+# Vault-sourced via ESO, never a static Secret:
 #   vault kv put secret/aivo-prod/model-plane \
-#     AIVO_BALANCER_UPSTREAMS_TUTOR="a=https://<tutor-a>-8000.proxy.runpod.net/t/<token>,b=https://<tutor-b>-8000.proxy.runpod.net/t/<token>" \
-#     AIVO_BALANCER_UPSTREAMS_REASONER="a=https://<reasoner-a>-8000.proxy.runpod.net/t/<token>,b=https://<reasoner-b>-8000.proxy.runpod.net/t/<token>"
+#     AIVO_BALANCER_UPSTREAMS_TUTOR="a=https://<tutor-a>-9090.proxy.runpod.net,b=https://<tutor-b>-9090.proxy.runpod.net" \
+#     AIVO_BALANCER_UPSTREAMS_REASONER="a=https://<reasoner-a>-9090.proxy.runpod.net,b=https://<reasoner-b>-9090.proxy.runpod.net" \
+#     AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_A=… AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_B=… \
+#     AIVO_BALANCER_UPSTREAM_TOKEN_REASONER_A=… AIVO_BALANCER_UPSTREAM_TOKEN_REASONER_B=… \
+#     AIVO_BALANCER_INBOUND_TOKEN_TUTOR=… AIVO_BALANCER_INBOUND_TOKEN_REASONER=… \
+#     AIVO_BALANCER_ADMIN_TOKEN_TUTOR=… AIVO_BALANCER_ADMIN_TOKEN_REASONER=…
 #
 # Gateway env once this is applied (ai-svc reaches the pools through the
 # gateway only — docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md):
 #   AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090
+#   AIVO_MODEL_RUNTIME_AIVO_TUTOR_TOKEN=<AIVO_BALANCER_INBOUND_TOKEN_TUTOR>
 #   AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:9090
+#   AIVO_MODEL_RUNTIME_AIVO_REASONER_TOKEN=<AIVO_BALANCER_INBOUND_TOKEN_REASONER>
 #   AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090/replica/b
+#
+# Bridge verification (read-only, names/status only), per replica:
+#   python3 infra/runpod/scripts/verify_bridge.py --url https://<tutor-a>-9090.proxy.runpod.net \
+#     --expected-artifact-digest sha256:ee5ed13e… --expected-model-id aivo-tutor \
+#     --token-env AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_A
 #
 # Apply: kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
 # =============================================================================
@@ -41,6 +57,42 @@ spec:
       remoteRef:
         key: aivo-prod/model-plane
         property: AIVO_BALANCER_UPSTREAMS_TUTOR
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_A
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_A
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_B
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_B
+    - secretKey: AIVO_BALANCER_INBOUND_TOKEN
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_INBOUND_TOKEN_TUTOR
+    - secretKey: AIVO_BALANCER_ADMIN_TOKEN
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_ADMIN_TOKEN_TUTOR
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-runtime-balancer-tutor-identity
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: aivo-runtime-balancer-tutor
+    app.kubernetes.io/part-of: aivo-platform
+data:
+  # C09: the EXPECTED identity of this pool. The balancer serves ONLY replicas
+  # whose /healthz names exactly this (others are quarantined) and refuses to
+  # start on a HOLD marker. The C01 compiler renders the real values from the
+  # registered binding; until then this is the deliberate HOLD state
+  # (same convention as the aivo-ali-binding-* ConfigMaps).
+  AIVO_BALANCER_EXPECTED_MODEL_ID: "aivo-tutor"
+  AIVO_BALANCER_EXPECTED_MODEL_VERSION: "<set-me:modelVersion — the registered binding's version>"
+  AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST: "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+  AIVO_BALANCER_EXPECTED_STAGE: "<set-me:stage — shadow | canary | production, the binding's>"
+  AIVO_BALANCER_EXPECTED_POOL: "default-tutoring"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -79,8 +131,15 @@ spec:
           ports:
             - containerPort: 9090
           envFrom:
+            # AIVO_BALANCER_UPSTREAMS (bare origins) + AIVO_BALANCER_UPSTREAM_TOKEN_<NAME>
+            # (the ingress token per replica) + AIVO_BALANCER_INBOUND_TOKEN (what the
+            # gateway presents; comma-separated current,next during a rotation) +
+            # AIVO_BALANCER_ADMIN_TOKEN (the C04 drain caller) — Vault-sourced via ESO.
             - secretRef:
                 name: aivo-runtime-balancer-tutor-upstreams
+            # C09: the pool's expected identity (quarantine anything else).
+            - configMapRef:
+                name: aivo-runtime-balancer-tutor-identity
           resources:
             requests: { cpu: 50m, memory: 64Mi }
             limits: { memory: 256Mi }
@@ -179,6 +238,42 @@ spec:
       remoteRef:
         key: aivo-prod/model-plane
         property: AIVO_BALANCER_UPSTREAMS_REASONER
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_A
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAM_TOKEN_REASONER_A
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_B
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAM_TOKEN_REASONER_B
+    - secretKey: AIVO_BALANCER_INBOUND_TOKEN
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_INBOUND_TOKEN_REASONER
+    - secretKey: AIVO_BALANCER_ADMIN_TOKEN
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_ADMIN_TOKEN_REASONER
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-runtime-balancer-reasoner-identity
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: aivo-runtime-balancer-reasoner
+    app.kubernetes.io/part-of: aivo-platform
+data:
+  # C09: the EXPECTED identity of this pool. The balancer serves ONLY replicas
+  # whose /healthz names exactly this (others are quarantined) and refuses to
+  # start on a HOLD marker. The C01 compiler renders the real values from the
+  # registered binding; until then this is the deliberate HOLD state
+  # (same convention as the aivo-ali-binding-* ConfigMaps).
+  AIVO_BALANCER_EXPECTED_MODEL_ID: "aivo-reasoner"
+  AIVO_BALANCER_EXPECTED_MODEL_VERSION: "<set-me:modelVersion — the registered binding's version>"
+  AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST: "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+  AIVO_BALANCER_EXPECTED_STAGE: "<set-me:stage — shadow | canary | production, the binding's>"
+  AIVO_BALANCER_EXPECTED_POOL: "advanced-reasoning"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -217,8 +312,15 @@ spec:
           ports:
             - containerPort: 9090
           envFrom:
+            # AIVO_BALANCER_UPSTREAMS (bare origins) + AIVO_BALANCER_UPSTREAM_TOKEN_<NAME>
+            # (the ingress token per replica) + AIVO_BALANCER_INBOUND_TOKEN (what the
+            # gateway presents; comma-separated current,next during a rotation) +
+            # AIVO_BALANCER_ADMIN_TOKEN (the C04 drain caller) — Vault-sourced via ESO.
             - secretRef:
                 name: aivo-runtime-balancer-reasoner-upstreams
+            # C09: the pool's expected identity (quarantine anything else).
+            - configMapRef:
+                name: aivo-runtime-balancer-reasoner-identity
           resources:
             requests: { cpu: 50m, memory: 64Mi }
             limits: { memory: 256Mi }

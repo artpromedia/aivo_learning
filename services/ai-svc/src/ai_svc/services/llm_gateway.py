@@ -223,6 +223,62 @@ def _declaring_pool_invoke(traffic_data_class: str):
     return call
 
 
+#: C11 — a learner-safe fallback message when the plane's refusal carries none.
+_TERMINAL_REFUSAL_MESSAGE = (
+    "I can't help with that request. Let's try a different question about your lesson."
+)
+
+
+def _terminal_refusal_result(
+    model: str,
+    refusal: dict,
+    *,
+    route: list[dict],
+    tenant_id: str | None,
+    preferred_model: str | None,
+    system_prompt: str,
+    prompt_version: str | None,
+) -> dict:
+    """The gateway result for a TERMINAL self-hosted refusal (C11): the
+    plane's guardrail refused or declared the ask unsupported/ungrounded,
+    so the learner receives the plane's own safe message and the prompt is
+    NEVER re-sent to a hosted provider (``fallback: none`` is honoured, not
+    retried). Same result shape as a served answer, marked ``refused``."""
+    route.append({"model": model, "outcome": "self_hosted_refused"})
+    content = str(refusal.get("message") or _TERMINAL_REFUSAL_MESSAGE)
+    reason_codes = [str(c) for c in (refusal.get("reasonCodes") or [])]
+    return {
+        "content": content,
+        "model": model,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cost_cents": 0,
+        "cache_hit": False,
+        "cache_read_tokens": 0,
+        "self_hosted": True,
+        "refused": True,
+        "refusal_state": str(refusal.get("state") or "refused"),
+        "refusal_reason_codes": reason_codes,
+        "deployment_id": None,
+        "artifact_digest": None,
+        "serving_stage": None,
+        "receipt_id": emit_routing_receipt(
+            tenant_id=tenant_id,
+            requested_model=preferred_model,
+            served_model=model,
+            route=route,
+            system_prompt=system_prompt,
+            response_content=content,
+            prompt_tokens=0,
+            completion_tokens=0,
+            cost_cents=0,
+            cache_hit=False,
+            prompt_version=prompt_version,
+        ),
+    }
+
+
 def _render_legacy_plane_prompt(system_prompt: str, turns: list[dict]) -> str:
     """Flat-prompt rendering for the legacy self-hosted branches — the
     legacy-plane twin of ``routing/orchestrator.build_payload``.
@@ -425,6 +481,17 @@ async def _generate_completion_legacy(
             self_hosted = await _declaring_invoke(_traffic_class)(
                 model, plane_payload, tenant_id=tenant_id
             )
+            if self_hosted is not None and self_hosted.get("terminalRefusal"):
+                # C11: a guardrail refusal is terminal — never the hosted cascade.
+                return _terminal_refusal_result(
+                    model,
+                    self_hosted,
+                    route=route,
+                    tenant_id=tenant_id,
+                    preferred_model=preferred_model,
+                    system_prompt=system_prompt,
+                    prompt_version=prompt_version,
+                )
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 # Structural extraction (matches the ADR 0024 path): the
@@ -633,6 +700,17 @@ async def _generate_chat_completion_legacy(
             self_hosted = await _declaring_invoke(_traffic_class)(
                 model, chat_payload, tenant_id=tenant_id
             )
+            if self_hosted is not None and self_hosted.get("terminalRefusal"):
+                # C11: a guardrail refusal is terminal — never the hosted cascade.
+                return _terminal_refusal_result(
+                    model,
+                    self_hosted,
+                    route=route,
+                    tenant_id=tenant_id,
+                    preferred_model=preferred_model,
+                    system_prompt=system_text,
+                    prompt_version=prompt_version,
+                )
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 content, _usage = extract_text(self_hosted.get("output"))

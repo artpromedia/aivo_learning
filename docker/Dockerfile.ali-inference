@@ -1,4 +1,19 @@
-# Aivo ALI inference image (Prompt 03, WS4).
+# Aivo ALI inference image (Prompt 03, WS4; C08 supervised startup).
+#
+# Process contract (C08): the default command is the SUPERVISOR
+# (ml/runtime/supervisor.py), the one signed entrypoint RunPod Pods and the
+# k8s process contract share. It takes EVERY input from the C01-rendered
+# aivo.release-target/1 document at /etc/aivo/release-target.json (mounted by
+# the deployer; the environment may only supply the secret VALUES the
+# document names, e.g. the ingress token under endpoint.authRef) and, in
+# order: static preflight (startup_validation --phase static; fail -> exit 3,
+# nothing started), verified + sealed cache (exit 4), vLLM on 127.0.0.1:8000
+# with the hardened argv, startup deadline (exit 5), the authenticated ingress
+# (ml/runtime/ingress.py, 0.0.0.0:<endpoint.ingressPort>, /invoke + /healthz +
+# /ping only), live verification (real smoke / egress / public-access probes)
+# before readiness, then supervision (child death -> exit 7; SIGTERM -> drain
+# -> exit 0; a fresh pid file refuses a repeated start, exit 6). The raw vLLM
+# port never leaves loopback; there is no unauthenticated startup.
 #
 # Supply-chain posture, all enforced here rather than described elsewhere:
 #   * pinned BASE IMAGE BY DIGEST (never a tag, never `latest`);
@@ -94,12 +109,15 @@ USER 10001:10001
 # baked into this image (a public image must never carry model weights).
 VOLUME ["/models"]
 
-# The runtime binds LOOPBACK only — the reverse proxy is the sole ingress.
-EXPOSE 8000
+# vLLM binds LOOPBACK only (8000 is never published); the authenticated
+# Aivo ingress on 9090 is the sole declared port on a RunPod Pod (behind the
+# RunPod HTTP proxy or a TLS-terminated public TCP port). On k8s the ingress
+# binds 127.0.0.1:8080 behind the mTLS runtime-proxy sidecar instead.
+EXPOSE 9090
 
-# The readiness gate runs the 15-step startup validation; a failed step
-# prevents readiness (the k8s readinessProbe reads its exit code).
+# Readiness is the ingress /healthz (200 only after identity + live probes);
+# liveness is /ping. The kubelet / RunPod probes read those, not a shell.
 HEALTHCHECK NONE
 
 ENTRYPOINT ["/bin/sh", "-c", "exec \"$@\"", "--"]
-CMD ["python3", "-c", "print('use the k8s/RunPod command: startup_validation then vllm serve')"]
+CMD ["python3", "-m", "supervisor", "--release-target", "/etc/aivo/release-target.json"]

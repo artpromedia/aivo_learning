@@ -1,4 +1,14 @@
-"""AIVO runtime-contract adapter for a vLLM pod (infra/runpod).
+"""RETIRED (C08/C09, 2026-09-22): the path-secret adapter lane.
+
+``main()`` refuses to start (exit 2) — the ONE supported entrypoint is the
+canonical signed image (docker/Dockerfile.ali-inference, ``python3 -m
+supervisor``) whose ingress (ml/runtime/ingress.py) authenticates with the
+``x-aivo-runtime-token`` header or mutual TLS, never a ``/t/<token>`` path.
+The pure functions below stay importable ONLY so
+ml/tests/test_dual_model_runtime.py can keep asserting redaction parity
+with ml/runtime/adapter.py; see infra/runpod/serving/README.md.
+
+Original description follows.
 
 The model-serving gateway speaks ONE runtime contract
 (ml/src/aivo_ml/runtime.py): POST /invoke {"prompt" | "messages",
@@ -45,7 +55,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from typing import Any
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -374,25 +384,25 @@ class Handler(BaseHTTPRequestHandler):
             )
 
 
+RETIREMENT_NOTICE = (
+    "infra/runpod/serving is retired; use the canonical image "
+    "docker/Dockerfile.ali-inference (CMD: python3 -m supervisor --release-target "
+    "/etc/aivo/release-target.json). See infra/runpod/serving/README.md"
+)
+
+
 def main() -> int:
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)  # pod port, gated by PREFIX
-    logger.info(
+    """Refuse to serve: the path-secret lane is retired (exit 2)."""
+    logger.error(
         json.dumps(
             {
-                "event": "adapter-serving",
-                **_identity(),
-                "port": PORT,
-                "authenticated": bool(TOKEN),
+                "event": "refusing-to-start",
+                "reason": "serving-lane-retired",
+                "detail": RETIREMENT_NOTICE,
             }
         )
     )
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
-    return 0
+    return 2
 
 
 if __name__ == "__main__":

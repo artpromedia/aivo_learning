@@ -1,22 +1,20 @@
-# AIVO Runpod runtime image: vLLM + the runtime-contract adapter
-# (infra/runpod/serving). Build with the vLLM tag PINNED — `latest` is only
-# the default so the build fails toward a decision, not silently drifting:
+# RETIRED (C08/C09, 2026-09-22): the path-secret serving lane.
 #
-#   docker build --build-arg VLLM_TAG=v0.29.0 \
-#     -t <registry>/aivo-runtime-vllm:<tag> infra/runpod/serving/
+# This image no longer serves: its entrypoint (start.sh) refuses to start
+# with exit 2 and points at the canonical signed image. Build the supported
+# image instead:
 #
-# Floor: vLLM >= v0.17.0 — the first release whose model registry carries the
-# Qwen3_5(Moe)ForConditionalGeneration architectures of the ADR 0024 pools
-# (v0.8.5 .. v0.16.0 cannot load them). start.sh and fleet.json speak the
-# v0.29.0 flag vocabulary (--no-enable-log-requests, --limit-mm-per-prompt.image=N);
-# keep VLLM_TAG in step with ml/runtime/vllm_config.py PINNED_VLLM_TAG.
+#   docker build -f docker/Dockerfile.ali-inference -t aivo-ali-inference .
+#   # CMD: python3 -m supervisor --release-target /etc/aivo/release-target.json
+#
+# Kept so an old template that still names this Dockerfile builds something
+# that dies loudly rather than silently serving through the retired
+# /t/<token> contract. See infra/runpod/serving/README.md.
 ARG VLLM_TAG=latest
 FROM vllm/vllm-openai:${VLLM_TAG}
 
 COPY adapter.py start.sh /app/
 RUN chmod +x /app/start.sh
 
-# The base image's entrypoint IS the OpenAI server; replace it with the
-# supervised pair (vLLM on loopback, adapter on the exposed port).
-EXPOSE 8000
+# No port is exposed: nothing here listens.
 ENTRYPOINT ["/bin/bash", "/app/start.sh"]

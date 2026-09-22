@@ -144,6 +144,45 @@ object and source revision. Extract only after matching that digest, into
 a new Pod directory; retain the previous tree and qualification evidence.
 An uploaded archive is not Pod qualification or release authorization.
 
+### 4b. Supervised inference startup and the real-GPU qualification (C08/C09)
+
+The inference Pod's command is the image CMD — `python3 -m supervisor
+--release-target /etc/aivo/release-target.json` — nothing else (no
+`startup_validation then vllm serve` hand-off, no `start.sh`). Inputs: the
+compiled release target (C01) and the signed snapshot document, mounted
+read-only; the ingress token as the RunPod secret `endpoint.authRef` names
+(`{{ RUNPOD_SECRET_… }}` → env; an unresolved reference refuses to start);
+port **9090** exposed (HTTP proxy or TLS TCP), 8000 never. Readiness =
+`GET /healthz` 200 with the token; liveness = `GET /ping`.
+
+Real-GPU cold-start / restart qualification — **run only when authorized;
+nothing is recorded until then**:
+
+```bash
+# on the Pod (authorized budgeted run; the pod id and token never leave the shell)
+unset HISTFILE; set +o history
+export AIVO_RUNTIME_INGRESS_TOKEN=…            # the value the release target names
+T0=$(date +%s)
+python3 -m supervisor --release-target /etc/aivo/release-target.json \
+  --run-dir /var/run/aivo --startup-deadline-seconds 900 --ready-deadline-seconds 600 \
+  > /var/run/aivo/supervisor.log 2>&1 &
+until [ -f /var/run/aivo/ready ]; do sleep 5; kill -0 %1 || { echo "supervisor exited: $(tail -1 /var/run/aivo/supervisor.log)"; break; }; done
+echo "cold-start-seconds=$(( $(date +%s) - T0 ))"
+curl -s -H "x-aivo-runtime-token: $AIVO_RUNTIME_INGRESS_TOKEN" http://127.0.0.1:9090/healthz \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps({k: d[k] for k in ("status","modelId","modelVersion","artifactDigest","bundleDigest","stage","readiness","loadedRuntime")}, indent=1))'
+python3 /opt/aivo/infra/runpod/scripts/verify_bridge.py --pod-side --ingress-port 9090 --raw-port 8000
+# restart drill: SIGTERM drains and exits 0; a second start while the pid file is fresh is refused (exit 6)
+T1=$(date +%s); kill -TERM %1; wait %1; echo "drain-exit=$? drain-seconds=$(( $(date +%s) - T1 ))"
+T2=$(date +%s); python3 -m supervisor --release-target /etc/aivo/release-target.json --run-dir /var/run/aivo > /var/run/aivo/supervisor-2.log 2>&1 &
+until [ -f /var/run/aivo/ready ]; do sleep 5; kill -0 %1 || break; done; echo "restart-seconds=$(( $(date +%s) - T2 ))"
+# evidence (redacted: names/status only): /var/run/aivo/startup-static.json, startup-report.json,
+# supervisor*.log, the pod-side bridge record; then the cluster-side bridge record (RUNTIME_NETWORK_BRIDGE.md §3)
+```
+
+Record `cold-start-seconds`, `drain-seconds`, `restart-seconds`, the
+`/healthz` identity and the two bridge records as the qualification
+evidence. A local FakeEngine run is never this receipt.
+
 ## 5. Secrets (names only — never values) and principals (CC-03)
 
 | Principal | Secret names |

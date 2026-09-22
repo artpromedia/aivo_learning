@@ -149,7 +149,7 @@ def verify_document_signature(
         issues.append(f"unknown-signature-alg:{signature.get('alg')!r}")
     version = signature.get("keyVersion")
     key = ring.keys.get(version) if isinstance(version, int) else None
-    if key is None:
+    if key is None or not isinstance(version, int):
         issues.append(f"unknown-key-version:{version!r}")
         return issues
     issues.extend(ring.signature_policy_issues(version, str(signature.get("signedAt") or "")))

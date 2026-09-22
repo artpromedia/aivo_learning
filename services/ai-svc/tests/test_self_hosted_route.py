@@ -256,3 +256,97 @@ async def test_retry_seconds_zero_disables_the_back_off(monkeypatch):
     assert await route.try_self_hosted("aivo-educore", {}) is None
     assert route.routing_counters()["attempted"] == 2
     assert route.routing_counters()["suppressed"] == 0
+
+
+# ── C11: guardrail refusals are TERMINAL — never re-sent to a hosted provider ──
+
+
+@pytest.mark.asyncio
+async def test_guardrail_refusal_is_terminal_and_never_falls_back(monkeypatch):
+    _configure(monkeypatch)
+    _stub_post(
+        monkeypatch,
+        _Resp(
+            422,
+            {
+                "unavailable": {
+                    "state": "refused",
+                    "capabilityId": "model-serving.invoke.aivo-educore",
+                    "reasonCodes": ["privacy.cross_learner_request"],
+                    "fallback": "none",
+                    "message": "I can't share information about another learner.",
+                    "guardrail": {"kind": "aivo.guardrail-receipt/1"},
+                }
+            },
+        ),
+    )
+    result = await route.try_self_hosted("aivo-educore", {"prompt": "x"})
+    assert result is not None and result["terminalRefusal"] is True
+    assert result["state"] == "refused"
+    assert result["reasonCodes"] == ["privacy.cross_learner_request"]
+    assert result["message"] == "I can't share information about another learner."
+    assert result["output"] is None
+    # A refusal is the plane's served decision: no fallback, no breaker.
+    assert route.routing_counters() == {
+        "attempted": 1, "served": 1, "fell_back": 0, "suppressed": 0,
+        "halted_skips": 0, "not_in_rollout": 0,
+    }
+    again = await route.try_self_hosted("aivo-educore", {"prompt": "x"})
+    assert again is not None and again["terminalRefusal"] is True
+
+
+@pytest.mark.asyncio
+async def test_guardrail_unavailable_reason_codes_are_terminal_too(monkeypatch):
+    """A grounding decision (`grounding.references_required`) rides on the 503
+    unavailable envelope; its reason-code prefix makes it terminal."""
+    _configure(monkeypatch)
+    _stub_post(
+        monkeypatch,
+        _Resp(
+            503,
+            {
+                "unavailable": {
+                    "state": "unavailable",
+                    "reasonCodes": ["grounding.references_required"],
+                    "fallback": "none",
+                    "message": "I don't have the lesson material for that question yet.",
+                }
+            },
+        ),
+    )
+    result = await route.try_self_hosted("aivo-educore", {"prompt": "x"})
+    assert result is not None and result["terminalRefusal"] is True
+    assert result["state"] == "unavailable"
+    assert route.routing_counters()["fell_back"] == 0
+
+
+@pytest.mark.asyncio
+async def test_ordinary_unavailable_envelopes_still_fall_back(monkeypatch):
+    """No deployment / runtime unreachable keep the documented hosted fallback."""
+    _configure(monkeypatch)
+    _stub_post(
+        monkeypatch,
+        _Resp(
+            503,
+            {
+                "unavailable": {
+                    "state": "unavailable",
+                    "reasonCodes": ["no-active-traffic-deployment:aivo-educore"],
+                    "fallback": "none",
+                }
+            },
+        ),
+    )
+    assert await route.try_self_hosted("aivo-educore", {"prompt": "x"}) is None
+    assert route.routing_counters()["fell_back"] == 1
+
+
+def test_is_terminal_refusal_classifies_only_guardrail_envelopes():
+    assert route.is_terminal_refusal({"state": "refused", "fallback": "none"})
+    assert route.is_terminal_refusal({"state": "unsupported", "fallback": "none"})
+    assert route.is_terminal_refusal(
+        {"state": "unavailable", "reasonCodes": ["tools.write_not_permitted"], "fallback": "none"}
+    )
+    assert not route.is_terminal_refusal({"state": "unavailable", "reasonCodes": ["kill-switch"]})
+    assert not route.is_terminal_refusal({"state": "refused", "fallback": "hosted"})
+    assert not route.is_terminal_refusal("not-an-envelope")

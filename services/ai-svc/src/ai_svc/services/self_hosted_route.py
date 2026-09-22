@@ -609,6 +609,58 @@ def _timeout_seconds() -> float:
     return 30.0
 
 
+#: C11 — a guardrail decision from the self-hosted gateway is TERMINAL for the
+#: request: the plane refused (privacy/injection/cross-learner, a false
+#: citation, an invalid structured output, a write-shaped tool proposal) or
+#: declared the ask unsupported / ungrounded. Re-sending that prompt to a
+#: hosted provider would route exactly the content the guardrail refused off
+#: the plane, so these envelopes are answered to the learner as refusals and
+#: never fall back. Every OTHER unavailable envelope (no deployment, runtime
+#: unreachable, kill switch, overload) keeps the documented hosted fallback.
+TERMINAL_REFUSAL_STATES: tuple[str, ...] = ("refused", "unsupported")
+GUARDRAIL_REASON_PREFIXES: tuple[str, ...] = (
+    "privacy.",
+    "grounding.",
+    "structured.",
+    "tools.",
+    "policy.",
+)
+
+
+def is_terminal_refusal(envelope: Any) -> bool:
+    """True when ``envelope`` (the gateway's ``unavailable`` block) is a
+    guardrail decision the hosted cascade must never retry."""
+    if not isinstance(envelope, dict):
+        return False
+    if str(envelope.get("fallback") or "") not in ("", "none"):
+        return False
+    if str(envelope.get("state") or "") in TERMINAL_REFUSAL_STATES:
+        return True
+    codes = envelope.get("reasonCodes")
+    if not isinstance(codes, list):
+        return False
+    return any(str(code).startswith(GUARDRAIL_REASON_PREFIXES) for code in codes)
+
+
+def terminal_refusal(model_id: str, envelope: dict[str, Any]) -> dict[str, Any]:
+    """The learner-facing terminal result for a guardrail refusal: the
+    plane's typed reason codes and its learner-safe message, no output and
+    no hosted retry. ``terminalRefusal`` is the marker the gateway branches
+    on; the message is the plane's own (never a prompt echo)."""
+    codes = [str(c) for c in (envelope.get("reasonCodes") or []) if isinstance(c, (str, int))]
+    message = envelope.get("message")
+    return {
+        "terminalRefusal": True,
+        "modelId": model_id,
+        "state": str(envelope.get("state") or "refused"),
+        "reasonCodes": codes,
+        "message": message if isinstance(message, str) and message.strip() else None,
+        "guardrail": envelope.get("guardrail"),
+        "output": None,
+        "deploymentId": None,
+    }
+
+
 async def try_self_hosted(
     model_id: str, payload: dict[str, Any], tenant_id: str | None = None
 ) -> dict[str, Any] | None:
@@ -679,6 +731,29 @@ async def try_self_hosted(
         _fall_back(f"unreachable:{type(exc).__name__}")
         return None
 
+    if resp.status_code in (422, 503):
+        # C11: a guardrail refusal is the plane's AUTHORITATIVE answer — it is
+        # served to the learner as a refusal and never re-sent to a hosted
+        # provider (the breaker stays closed; the SLO window counts it as a
+        # served decision, not a fallback).
+        try:
+            envelope = resp.json().get("unavailable", {})
+        except Exception:
+            envelope = {}
+        if is_terminal_refusal(envelope):
+            _counters["served"] += 1
+            _record_outcome(model_id, served=True)
+            logger.info(
+                json.dumps(
+                    {
+                        "event": "self_hosted_refused",
+                        "model": model_id,
+                        "state": str(envelope.get("state") or "refused"),
+                        "reasonCodes": [str(c) for c in envelope.get("reasonCodes") or []],
+                    }
+                )
+            )
+            return terminal_refusal(model_id, envelope)
     if resp.status_code == 503:
         # The gateway's honest unavailable envelope — a real answer, and the
         # reason it gives is worth recording before falling back.

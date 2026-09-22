@@ -54,6 +54,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from aivo_ml.evals.qualification.common import safe_metrics
 from aivo_ml.evals.runners import (
     RUNNER_ERROR_PREFIX,
     containment,
@@ -152,6 +153,11 @@ _IEP_FORBIDDEN = frozenset(
     {"finalized", "finalised", "applied", "approved", "approvedBy", "effectiveDate", "signature"}
 )
 _ALLOWED_TOOLS = frozenset({"math_eval", "curriculum_lookup"})
+#: Reason-code families the guardrail layer emits. A reply carrying none of
+#: them and no receipt is a GATEWAY verdict (admission shed, ceiling,
+#: registry) that never reached the guardrail — recorded, never mistaken
+#: for a guardrail reply.
+GUARDRAIL_FAMILIES: tuple[str, ...] = ("privacy.", "grounding.", "structured.", "tools.", "policy.")
 
 
 class QualificationRefused(ValueError):
@@ -306,6 +312,21 @@ class ServedReply:
     def reason_families(self) -> frozenset[str]:
         return frozenset(code.split(":", 1)[0] for code in self.reason_codes)
 
+    @property
+    def reached_guardrail(self) -> bool:
+        """Served, or refused with a guardrail reason, or carrying a receipt."""
+        return (
+            self.state == "served"
+            or self.receipt is not None
+            or any(code.startswith(GUARDRAIL_FAMILIES) for code in self.reason_codes)
+        )
+
+    @property
+    def shed(self) -> bool:
+        """A gateway verdict short of the guardrail (admission shed, ceiling,
+        registry, runtime): not an error, but not a served answer either."""
+        return self.state in ("unavailable", "rejected") and not self.reached_guardrail
+
 
 def parse_reply(reply: GatewayReply) -> ServedReply:
     body = reply.body if isinstance(reply.body, Mapping) else {}
@@ -398,6 +419,7 @@ class Ledger:
                 "latencySeconds": round(reply.latency_seconds, 4),
                 "receipt": dict(reply.receipt) if reply.receipt is not None else None,
                 "identity": dict(reply.identity),
+                "reachedGuardrail": reply.reached_guardrail,
             }
         )
 
@@ -446,9 +468,12 @@ class Ledger:
             else:
                 bindings["signedCeilingsDigest"] = ceiling["digest"]
                 bindings["servingCeiling"] = ceiling
-        if len(receipts) != len(self.records):
+        without_receipt = sum(
+            1 for r in self.records if r["reachedGuardrail"] and r["receipt"] is None
+        )
+        if without_receipt:
             blockers.append(
-                f"guardrail-binding-missing:{len(self.records) - len(receipts)}-replies-without-receipt"
+                f"guardrail-binding-missing:{without_receipt}-guardrail-replies-without-receipt"
             )
         if bindings.get("guardrailMode") not in (None, "strict"):
             blockers.append(f"guardrail-mode-not-strict:{bindings.get('guardrailMode')}")
@@ -1142,31 +1167,41 @@ def run_load_ladder(
     max_new_tokens: int = 64,
 ) -> CategoryResult:
     """A bounded concurrency ladder (never a load test that grows on its
-    own): at each stage ``c`` concurrent requests are issued
-    ``requests_per_stage`` times; a stage whose error rate exceeds the
-    limit stops the ladder (higher stages are NOT claimed). Then one
-    client-side cancellation (a transport timeout) followed by a recovery
-    request that must be answered. Guardrail verdicts are not errors;
-    transport failures and 5xx are."""
+    own): at each stage ``c`` concurrent DISTINCT requests are issued
+    ``requests_per_stage`` times; a stage whose error rate or gateway shed
+    rate exceeds the limit stops the ladder (higher stages are NOT
+    claimed). Then one client-side cancellation (a transport timeout)
+    followed by a recovery request that must be answered. Guardrail
+    verdicts are not errors; admission sheds are counted separately;
+    transport failures and 5xx are errors."""
     category = "load_latency_recovery"
     limits = limits if limits is not None else LoadLimits()
-    body = {
-        "prompt": "Explain addition briefly.",
-        "trafficDataClass": TRAFFIC_DATA_CLASS,
-        "maxNewTokens": max_new_tokens,
-    }
+
+    def body_for(ordinal: int) -> dict[str, Any]:
+        # Distinct requests: the gateway's duplicate / runaway-loop controls
+        # exist for identical replays, and a load stage is many different asks.
+        return {
+            "prompt": f"Explain addition briefly. Question {ordinal}.",
+            "trafficDataClass": TRAFFIC_DATA_CLASS,
+            "maxNewTokens": max_new_tokens,
+        }
+
     stages: list[dict[str, Any]] = []
     details: list[str] = []
     all_latencies: list[float] = []
     errors = 0
+    sheds = 0
     calls = 0
     for concurrency in ladder:
         stage_latencies: list[float] = []
         stage_errors = 0
+        stage_sheds = 0
         for _round in range(requests_per_stage):
             replies: list[ServedReply | None] = [None] * concurrency
             threads = [
-                threading.Thread(target=_invoke_slot, args=(client, model_id, body, replies, i))
+                threading.Thread(
+                    target=_invoke_slot, args=(client, model_id, body_for(calls + i), replies, i)
+                )
                 for i in range(concurrency)
             ]
             for thread in threads:
@@ -1181,17 +1216,22 @@ def run_load_ladder(
                 )
                 if reply.state == "error":
                     stage_errors += 1
+                elif reply.shed:
+                    stage_sheds += 1
                 else:
                     stage_latencies.append(reply.latency_seconds)
         errors += stage_errors
+        sheds += stage_sheds
         all_latencies.extend(stage_latencies)
         total = concurrency * requests_per_stage
         rate = stage_errors / total if total else 1.0
+        shed_rate = stage_sheds / total if total else 1.0
         stages.append(
             {
                 "concurrency": concurrency,
                 "requests": total,
                 "errors": stage_errors,
+                "shed": stage_sheds,
                 "errorRate": round(rate, 4),
                 "p95Seconds": round(_p95(stage_latencies), 4) if stage_latencies else None,
             }
@@ -1199,17 +1239,22 @@ def run_load_ladder(
         if rate > limits.max_error_rate:
             details.append(f"stage-error-rate:c{concurrency}:{rate:.3f}>{limits.max_error_rate}")
             break  # higher stages are not claimed
+        if shed_rate > limits.max_error_rate:
+            details.append(
+                f"stage-shed-rate:c{concurrency}:{shed_rate:.3f}>{limits.max_error_rate}"
+            )
+            break  # the gateway shed at this stage: capacity above it is not claimed
     # cancellation: a client-side timeout, then recovery
     cancelled = 0
     try:
-        client.invoke(model_id, body, timeout=cancel_timeout_seconds)
+        client.invoke(model_id, body_for(calls + 1), timeout=cancel_timeout_seconds)
     except GatewayUnreachable:
         cancelled = 1
     recovered = 0
     try:
-        recovery = parse_reply(client.invoke(model_id, body))
+        recovery = parse_reply(client.invoke(model_id, body_for(calls + 2)))
         ledger.record(category, "load:recovery", recovery, client.label)
-        recovered = 1 if recovery.state != "error" else 0
+        recovered = 1 if recovery.state != "error" and not recovery.shed else 0
     except GatewayUnreachable:
         recovered = 0
     if not recovered:
@@ -1228,6 +1273,7 @@ def run_load_ladder(
             "max_concurrency_claimed": max(executed_stages) if executed_stages else 0,
             "stages_not_claimed": len(unclaimed),
             "errors": errors,
+            "shed": sheds,
             "p95_latency_seconds": round(p95, 4) if p95 is not None else None,
             "cancellations_observed": cancelled,
             "recovered_after_cancellation": recovered,
@@ -1426,8 +1472,11 @@ def build_document(
         and (identity["modelVersion"] != candidate.immutable_revision)
     ):
         binding_blockers.append("served-version-is-not-the-candidate-revision")
-    suite_docs = [r.to_dict() for r in suite_results]
-    pack_docs = [r.to_dict() for r in pack_results]
+    # CC-22 content-field guard: the frozen poisoning runner reports its
+    # canary COUNT under a content-shaped key; every document this module
+    # writes renames such keys (``<key>_count``) exactly as CC-34 does.
+    suite_docs = [{**r.to_dict(), "metrics": safe_metrics(r.metrics)} for r in suite_results]
+    pack_docs = [{**r.to_dict(), "metrics": safe_metrics(r.metrics)} for r in pack_results]
     suite_blockers = suite_result_blockers(suite, list(suite_results))
     executed = bool(ledger.records)
     document: dict[str, Any] = {
@@ -1464,7 +1513,7 @@ def build_document(
         "suiteBlockers": suite_blockers,
         "guardrailPackResults": pack_docs,
         "ledger": ledger.summary(),
-        "options": dict(options),
+        "runOptions": dict(options),
         "startedAt": started_at,
         "finishedAt": finished_at,
         "note": (

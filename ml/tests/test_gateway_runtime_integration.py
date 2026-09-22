@@ -199,3 +199,165 @@ def test_proxy_self_check_refuses_the_pre_c09_raw_contract():
         check=False,
     )
     assert result.returncode == 0 and json.loads(result.stdout)["selfCheck"] == "ok"
+
+
+# ── The Hetzner → RunPod bridge probes (ml/runtime/bridge.py) ────────────
+
+
+def test_bridge_helpers_refuse_path_secrets_and_plain_http_off_cluster():
+    sys.path.insert(0, str(HERE.parents[0] / "runtime"))
+    import bridge
+
+    assert bridge.runpod_proxy_url("abc123") == "https://abc123-9090.proxy.runpod.net"
+    with pytest.raises(ValueError, match="alphanumeric"):
+        bridge.runpod_proxy_url("abc/../etc")
+    assert bridge.endpoint_issues("https://abc-9090.proxy.runpod.net") == []
+    assert bridge.endpoint_issues("http://a.aivo-model-serving.svc.cluster.local:9090") == []
+    assert any(
+        i.startswith("path-secret-refused")
+        for i in bridge.endpoint_issues("https://x.proxy.runpod.net/t/secret")
+    )
+    assert any(
+        i.startswith("https-required-off-cluster")
+        for i in bridge.endpoint_issues("http://x.proxy.runpod.net")
+    )
+    assert any(
+        i == "userinfo-refused" for i in bridge.endpoint_issues("https://u:p@x.proxy.runpod.net")
+    )
+
+
+def test_cluster_side_bridge_verification_against_the_real_ingress(chain):
+    sys.path.insert(0, str(HERE.parents[0] / "runtime"))
+    import bridge
+
+    assert tk.wait_until(lambda: tk.http(chain["proxy"] + "/health")[0] == 200, 60)
+    target = bridge.BridgeTarget(
+        url=chain["ingress"],
+        expected_artifact_digest=tk.WEIGHTS,
+        expected_model_id="aivo-tutor",
+        expected_model_version="1.0.0+test",
+        expected_stage="shadow",
+        token=tk.TOKEN,
+    )
+    record = bridge.verify_bridge(target)
+    by_name = {c["check"]: c for c in record["checks"]}
+    assert record["kind"] == "aivo.bridge-verification/1" and record["side"] == "cluster-side"
+    assert record["status"] == "pass", record
+    for name in (
+        "dns-resolves",
+        "tcp-connects",
+        "ping-200",
+        "healthz-without-token-refused",
+        "healthz-with-token-200",
+        "identity-matches",
+        "raw-path-refused",
+    ):
+        assert by_name[name]["status"] == "pass", by_name[name]
+    assert "tls-verifies" not in by_name  # plain http on loopback: nothing to verify
+    assert tk.TOKEN not in json.dumps(record)  # names and statuses only
+
+    wrong = bridge.verify_bridge(
+        bridge.BridgeTarget(
+            url=chain["ingress"], expected_artifact_digest="sha256:" + "9" * 64, token=tk.TOKEN
+        )
+    )
+    assert wrong["status"] == "fail"
+    assert {c["check"]: c["detail"] for c in wrong["checks"]}[
+        "identity-matches"
+    ] == "artifactDigest-mismatch"
+
+    no_token = bridge.verify_bridge(
+        bridge.BridgeTarget(url=chain["ingress"], expected_artifact_digest=tk.WEIGHTS)
+    )
+    assert (
+        no_token["status"] == "fail"
+    )  # the token-less healthz is refused, so the identity check cannot pass
+    checks = {c["check"]: c for c in no_token["checks"]}
+    assert checks["credential-present"]["status"] == "blocked_real_env"
+
+    unreachable = bridge.verify_bridge(
+        bridge.BridgeTarget(
+            url=f"http://127.0.0.1:{tk.free_port()}", expected_artifact_digest=tk.WEIGHTS, token="t"
+        )
+    )
+    assert unreachable["status"] == "blocked_real_env"
+    assert {c["check"]: c["status"] for c in unreachable["checks"]}[
+        "tcp-connects"
+    ] == "blocked_real_env"
+
+
+def test_pod_side_binding_record_uses_the_kernel_listener_tables(monkeypatch):
+    sys.path.insert(0, str(HERE.parents[0] / "runtime"))
+    import bridge
+    import smoke
+
+    tables = {9090: ["0.0.0.0"], 8000: ["127.0.0.1"]}
+    monkeypatch.setattr(smoke, "listeners_on_port", lambda port, *a, **k: tables.get(port, []))
+    record = bridge.pod_side_binding(9090, 8000)
+    assert record["status"] == "pass" and record["side"] == "pod-side"
+    tables[8000] = ["0.0.0.0"]
+    assert bridge.pod_side_binding(9090, 8000)["status"] == "fail"
+    tables[9090] = ["127.0.0.1"]
+    assert bridge.pod_side_binding(9090, 8000, expect_public_ingress=True)["status"] == "fail"
+    tables[8000] = ["127.0.0.1"]
+    assert (
+        bridge.pod_side_binding(8080, 8000, expect_public_ingress=False)["status"] == "fail"
+    )  # nothing on 8080
+    monkeypatch.setattr(smoke, "listeners_on_port", lambda *a, **k: None)
+    assert bridge.pod_side_binding(9090, 8000)["status"] == "blocked_real_env"
+
+
+def test_verify_bridge_cli_exit_codes(chain, tmp_path):
+    import subprocess
+
+    script = HERE.parents[1] / "infra" / "runpod" / "scripts" / "verify_bridge.py"
+    env = tk.child_env(AIVO_BALANCER_UPSTREAM_TOKEN=tk.TOKEN)
+    assert tk.wait_until(lambda: tk.http(chain["proxy"] + "/health")[0] == 200, 60)
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--url",
+            chain["ingress"],
+            "--expected-artifact-digest",
+            tk.WEIGHTS,
+            "--expected-model-id",
+            "aivo-tutor",
+            "--out",
+            str(tmp_path / "record.json"),
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    record = json.loads((tmp_path / "record.json").read_text())
+    assert record["status"] == "pass" and record["tokenEnv"] == "AIVO_BALANCER_UPSTREAM_TOKEN"
+    assert tk.TOKEN not in (tmp_path / "record.json").read_text()
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--url",
+            f"http://127.0.0.1:{tk.free_port()}",
+            "--expected-artifact-digest",
+            tk.WEIGHTS,
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 2
+    result = subprocess.run(
+        [sys.executable, str(script), "--pod-side", "--ingress-port", "1", "--raw-port", "2"],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode in (1, 2) and '"side": "pod-side"' in result.stdout

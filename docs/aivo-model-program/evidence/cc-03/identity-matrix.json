@@ -167,12 +167,12 @@
       "released-shards": {
         "classId": "released-shards",
         "digestParam": "sha256",
-        "pattern": "^released-shards/(?P<dataset>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<manifest_sha256>[0-9a-f]{64})/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+        "pattern": "^released-shards/(?:(?P<family>[A-Za-z0-9][A-Za-z0-9._-]*)/)?(?P<dataset>[A-Za-z0-9][A-Za-z0-9._-]*)/(?P<manifest_sha256>[0-9a-f]{64})/(?P<sha256>[0-9a-f]{64})/(?P<filename>[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
         "prefix": "released-shards/",
         "readers": [
           "aivo-model-training-rw"
         ],
-        "template": "released-shards/{dataset}/{manifest_sha256}/{sha256}/{filename}",
+        "template": "released-shards/{family}/{dataset}/{manifest_sha256}/{sha256}/{filename}",
         "writeOnce": true,
         "writers": [
           "aivo-model-training-rw"

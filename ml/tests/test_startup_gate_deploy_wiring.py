@@ -42,6 +42,9 @@ REQUIRED_FLAGS: tuple[str, ...] = (
 )
 REQUIRED_APPROVAL_STATE = "approved_for_adaptation"
 READ_ONLY_MIRROR = "/models"
+#: C08: the init container may only run the STATIC phase (no engine exists
+#: yet); the live probes run inside the aivo-ingress container.
+REQUIRED_PHASE = "static"
 
 
 def _startup_validation_containers(pod_spec: dict[str, Any]) -> list[dict[str, Any]]:
@@ -131,6 +134,9 @@ def gate_wiring_issues(manifest_text: str) -> list[str]:
             doc_path = _flag_value(args, "--snapshot-document")
             if doc_path is not None:
                 issues.extend(_approval_mount_issues(name, container, pod_spec, doc_path))
+            phase = _flag_value(args, "--phase")
+            if phase != REQUIRED_PHASE:
+                issues.append(f"{name}:phase-not-static:{phase or '<missing>'}")
     return issues
 
 
@@ -157,6 +163,8 @@ spec:
             - --required-approval-state=approved_for_adaptation
             - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
             - --served-model-name=aivo-educore
+            - --phase=static
+            - --report-file=/var/run/aivo/startup-static.json
           env:
             - name: AIVO_DEPLOYMENT_ID
               valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: deploymentId } }
@@ -269,6 +277,16 @@ def test_wired_manifest_has_no_issues():
             ),
             "aivo-ali-inference-a:no-startup-validation-init-container",
         ),
+        # C08: an init container that runs the live steps before the engine
+        # exists (no --phase, or phase all/live) is the pre-C08 ordering bug.
+        (
+            ("            - --phase=static\n", ""),
+            "aivo-ali-inference-a:phase-not-static:<missing>",
+        ),
+        (
+            ("--phase=static", "--phase=all"),
+            "aivo-ali-inference-a:phase-not-static:all",
+        ),
     ],
     ids=lambda v: v if isinstance(v, str) else "mutate",
 )
@@ -315,6 +333,56 @@ def test_checked_in_manifest_is_the_one_the_gate_runs_from():
 
 def test_checked_in_inference_manifest_wires_the_gate():
     assert gate_wiring_issues(INFERENCE_MANIFEST.read_text()) == []
+
+
+def _ingress_containers(pod_spec: dict[str, Any]) -> list[dict[str, Any]]:
+    return [c for c in pod_spec.get("containers") or [] if c.get("name") == "aivo-ingress"]
+
+
+@pytest.mark.parametrize(
+    "manifest", [INFERENCE_MANIFEST, DUAL_MODEL_MANIFEST], ids=lambda p: p.name
+)
+def test_checked_in_manifests_run_the_live_phase_inside_the_ingress(manifest: Path):
+    """C08/C09: the init container is static-only; every Deployment runs the
+    aivo-ingress container (loopback 8080, --live-verify, the static report
+    from the shared run volume, the release target mounted read-only) and
+    the runtime-proxy forwards ONLY the gateway contract to it."""
+    documents = [d for d in yaml.safe_load_all(manifest.read_text()) if isinstance(d, dict)]
+    configmaps = {d["metadata"]["name"] for d in documents if d.get("kind") == "ConfigMap"}
+    for deployment in (d for d in documents if d.get("kind") == "Deployment"):
+        name = deployment["metadata"]["name"]
+        pod_spec = deployment["spec"]["template"]["spec"]
+        init = _startup_validation_containers(pod_spec)[0]
+        init_args = [str(a) for a in init.get("args") or []]
+        assert _flag_value(init_args, "--phase") == "static", name
+        report = _flag_value(init_args, "--report-file")
+        assert report == "/var/run/aivo/startup-static.json", name
+        assert any(m["name"] == "run" for m in init["volumeMounts"]), name
+        ingress = _ingress_containers(pod_spec)
+        assert len(ingress) == 1, name
+        args = [str(a) for a in ingress[0].get("args") or []]
+        assert "--live-verify" in args and "--allow-unauthenticated-loopback" not in args, name
+        assert _flag_value(args, "--bind") == "127.0.0.1:8080", name
+        assert _flag_value(args, "--engine-url") == "http://127.0.0.1:8000", name
+        assert _flag_value(args, "--static-report") == report, name
+        assert _flag_value(args, "--release-target") == "/etc/aivo/release-target.json", name
+        assert _flag_value(args, "--replica") == name, name
+        env = {e["name"] for e in ingress[0].get("env") or []}
+        assert {"AIVO_RUNTIME_INGRESS_TOKEN", "AIVO_TRAINING_RECEIPT_KEY_V1"} <= env, name
+        mounts = {m["mountPath"]: m for m in ingress[0]["volumeMounts"]}
+        assert mounts["/etc/aivo/release-target.json"]["readOnly"] is True, name
+        assert mounts["/models"]["readOnly"] is True, name
+        volumes = {v["name"]: v for v in pod_spec["volumes"]}
+        target_cm = volumes["release-target"]["configMap"]["name"]
+        assert target_cm == f"aivo-ali-release-target-{name.removeprefix('aivo-ali-inference-')}"
+        assert target_cm in configmaps, name
+        proxy = next(c for c in pod_spec["containers"] if c["name"] == "runtime-proxy")
+        proxy_env = {e["name"]: e.get("value") for e in proxy["env"]}
+        assert proxy_env["AIVO_UPSTREAM"] == "http://127.0.0.1:8080", name
+        assert proxy_env["AIVO_ALLOWED_PATHS"] == "/invoke,/healthz", name
+        assert "AIVO_UPSTREAM_TOKEN" in proxy_env, name
+        # the raw engine port is never a proxy upstream any more
+        assert "8000" not in str(proxy_env["AIVO_UPSTREAM"]), name
 
 
 # ── ADR 0024: the dual-model pool manifest runs the same gate ─────────────

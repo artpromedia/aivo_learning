@@ -219,7 +219,8 @@ def validate_policy_document(raw: Any) -> list[str]:
         return ["policy-not-an-object"]
     if raw.get("kind") != POLICY_KIND:
         issues.append(f"policy-kind:{raw.get('kind')!r}!={POLICY_KIND}")
-    if not isinstance(raw.get("policyVersion"), int) or raw.get("policyVersion") < 1:
+    policy_version = raw.get("policyVersion")
+    if not isinstance(policy_version, int) or policy_version < 1:
         issues.append("policy-version-not-a-positive-int")
     keyrings = raw.get("keyrings")
     if not isinstance(keyrings, dict) or not keyrings:

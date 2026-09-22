@@ -64,13 +64,23 @@ kubectl -n aivo-model-serving create configmap aivo-ali-snapshot-approval-tutor-
   --from-file=snapshot.approved.json=<ledger export> --dry-run=client -o yaml | kubectl apply -f -
 # … tutor-b, reasoner-a, reasoner-b
 
-# RunPod alternative: fleet + per-pool balancers
+# per-replica release targets + ingress tokens (C08/C09): the C01 compiler renders
+# aivo-ali-release-target-<replica> (HOLD stubs are committed); the ingress token
+# Secret aivo-ali-ingress-auth-<pool> (key: token) comes from Vault/ESO, never a file
+kubectl -n aivo-model-serving get configmap -l aivo.dev/pool | grep release-target
+
+# RunPod alternative: fleet + per-pool balancers (bridge verified read-only first —
+# docs/aivo-model-program/RUNTIME_NETWORK_BRIDGE.md §3)
 node infra/runpod/provision.mjs plan && node infra/runpod/provision.mjs apply
+python3 infra/runpod/scripts/verify_bridge.py --url https://<tutor-a>-9090.proxy.runpod.net \
+  --expected-artifact-digest sha256:… --expected-model-id aivo-tutor --token-env AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_A
 kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
 
-# gateway (Helm values already list the pool proxy Services in AIVO_MODEL_EGRESS_ALLOWLIST)
-AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-ali-inference-tutor-a.aivo-model-serving.svc.cluster.local:9090
-AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-ali-inference-reasoner-a.aivo-model-serving.svc.cluster.local:9090
+# gateway: ONE balancer URL per pool on 9090 (values-<env>-model-serving-svc.yaml
+# carries them); the hop token AIVO_MODEL_RUNTIME_<ID>_TOKEN arrives via the
+# gateway's ESO Secret, never a values file. A URL is reachability, never a stage.
+AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090
+AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:9090
 
 # ai-svc
 AIVO_SELF_HOSTED_MODELS=aivo-tutor,aivo-reasoner   # the pools are self-hosted models
@@ -95,6 +105,9 @@ curl -H "X-Internal-Auth: $INTERNAL_AI_TOKEN" "$AI_SVC/api/ai/routing/review-que
 # offline routing evaluation (machine-readable report)
 cd services/ai-svc && python -m ai_svc.routing.evaluation \
   --corpus tests/fixtures/dual_model_eval_corpus.json --out /tmp/routing-evaluation.json
+
+# pool identity as served (the balancer's aggregate: eligible replicas only)
+curl -s http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090/healthz | jq '{status, modelId, modelVersion, artifactDigest, stage, pool, eligible, upstreams: (.upstreams | map_values(.eligibility))}'
 
 # gates
 node scripts/ci/check-model-serving-manifests.mjs

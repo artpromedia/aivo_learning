@@ -139,16 +139,21 @@ infra/runpod/
                     inventory/compile/check-target), release_target.py
   deployments/      the typed templates (source examples; never edited by tooling)
   release-targets/  generated aivo.release-target/1 outputs (git-ignored)
-  serving/
-    Dockerfile      vLLM base + the AIVO runtime-contract adapter
-    adapter.py      stdlib-only /invoke ⇄ vLLM translator, pinned identity,
-                    path-secret auth on the public proxy
-    start.sh        boots vLLM (127.0.0.1:8001) then the adapter (:8000)
+  serving/          RETIRED (C08/C09): the path-secret adapter lane; start.sh
+                    and adapter.py exit 2 and point at the canonical image
+                    (serving/README.md). The supported Pod entrypoint is
+                    docker/Dockerfile.ali-inference → ml/runtime/supervisor.py
+                    (static gate → sealed cache → vLLM on loopback →
+                    authenticated ingress on 9090 → live probes → readiness)
   balancer/
-    balancer.py     in-cluster least-inflight balancer + failover for the
-                    replica pair; /replica/<name> passthrough for shadow
+    balancer.py     in-cluster least-inflight balancer + failover for ONE
+                    pool's replicas; asserts the pool's expected identity on
+                    every probe and response (quarantine), token on both hops,
+                    /admin/upstreams/<name>/drain|resume, /replica/<name>
+                    passthrough for shadow
     Dockerfile      python-slim image
     k8s.yaml        Deployment + Service + NetworkPolicy + ExternalSecret
+  scripts/verify_bridge.py   read-only Hetzner→RunPod bridge verification
 ```
 
 Related pieces elsewhere:
@@ -164,31 +169,37 @@ Related pieces elsewhere:
 - `infra/k8s/base/model-serving-networkpolicy-runpod.yaml` — ONLY for the
   direct-wiring fallback below; the balanced path does not need it.
 
-## The runtime contract on a Runpod pod
+## The runtime contract on a RunPod pod (C08/C09)
 
-The gateway posts `{"prompt", "maxNewTokens"?, "temperature"?}` to
-`AIVO_MODEL_RUNTIME_<ID>_URL` + `/invoke` and expects
-`{"text", "modelId", "modelVersion", "artifactDigest", "bundleDigest",
-"usage"}` (see `ml/src/aivo_ml/runtime.py`). vLLM speaks OpenAI routes,
-not this contract, so each pod runs `serving/adapter.py` in front of a
-local vLLM: the adapter owns port 8000 (the only exposed port), translates
-`/invoke` to the local `/v1/chat/completions`, and stamps the identity
-fields from env. It **refuses to start** without `AIVO_MODEL_ID`,
-`AIVO_MODEL_VERSION` and `AIVO_ARTIFACT_DIGEST` — attribution is never
-fabricated. The digest is the one `aivo_ml.import_base` computed for the
-exact snapshot being served; the same value goes on the deployment
-binding, so provenance holds end to end.
+The gateway posts the Aivo request (`messages`/`prompt`, bounds,
+`responseSchema`, `images`, `runtimeOptions.thinking`) to
+`AIVO_MODEL_RUNTIME_<ID>_URL` + `/invoke` and expects `{"text", "modelId",
+"modelVersion", "artifactDigest", "bundleDigest", "deploymentId", "stage",
+"finishReason", "reasoningRedacted", "thinkingMode", "usage", "attribution"}`;
+`GET /healthz` is the aligned identity DTO (`modelId`, `modelVersion`,
+`artifactDigest`, `bundleDigest`, `deploymentId`, `stage`, `pool`,
+`modalities`, `limits`, `loadedRuntime`, `readiness{static,live,ready}`,
+`checks[]`). vLLM speaks OpenAI routes, not this contract, so each pod runs
+the **canonical signed image** (`docker/Dockerfile.ali-inference`) whose
+CMD is `python3 -m supervisor --release-target /etc/aivo/release-target.json`
+(`ml/runtime/supervisor.py`): the static startup gate, the sealed-cache
+check, vLLM on `127.0.0.1:8000`, then the authenticated ingress
+(`ml/runtime/ingress.py`) on **9090** — the only exposed port — which
+live-verifies through its own listener before it flips readiness. The
+digests in `/healthz` and on every response are the ones the startup gate
+**verified from bytes**, never echoed from env; the same values go on the
+deployment binding, so provenance holds end to end.
 
-**Auth on the public proxy.** Runpod's HTTP proxy
-(`https://<podId>-8000.proxy.runpod.net`) is internet-reachable and
-runtime calls carry no auth header, so the adapter requires a path secret
-when `AIVO_RUNTIME_TOKEN` is set: it serves only under `/t/<token>/…`
-(plus unauthenticated liveness at `/ping`) and answers 404 elsewhere.
-Trade-off, stated plainly: a path secret can appear in proxy access logs;
-it is the strongest option that needs zero gateway code change, the
-tokens live only in Vault (below), and rotation is a pod-env + Vault
-edit. If the fleet grows, replace the proxy hop with WireGuard and the
-adapter does not change.
+**Auth on the public proxy.** RunPod's HTTP proxy
+(`https://<podId>-9090.proxy.runpod.net`) is internet-reachable, so the
+ingress requires the `x-aivo-runtime-token` header (the value the release
+target's `endpoint.authRef` names — a RunPod secret injected as env;
+comma-separated `current,next` during a rotation) or mutual TLS on a
+public TCP port with ingress-terminated TLS. There is **no path secret and
+no unauthenticated startup** (`ingress-auth-required`). What RunPod private
+networking, UDP, projected tokens and NetworkPolicy do and do not provide,
+and the read-only bridge verification, are in
+`docs/aivo-model-program/RUNTIME_NETWORK_BRIDGE.md`.
 
 ## Gateway wiring — the balanced path (recommended)
 
@@ -200,28 +211,44 @@ ends in `.svc.cluster.local`:
   — **no amendment**;
 - `egress.py`'s in-cluster default allows the URL — **no
   `AIVO_MODEL_EGRESS_ALLOWLIST` entry**;
-- the balancer is the single, reviewable egress point to Runpod and the
-  only holder of the pod path secrets (Vault-sourced via the
-  ExternalSecret in `balancer/k8s.yaml`).
+- the balancer is the single, reviewable egress point to RunPod and the
+  only holder of the upstream tokens (Vault-sourced via the ExternalSecret
+  in `balancer/k8s.yaml`); it serves ONLY replicas whose `/healthz` names
+  the pool's expected identity (the `-identity` ConfigMap) and quarantines
+  the rest.
 
 ```
-# Vault (seed once; rotate by editing — ESO + reloader do the rest):
+# Vault (seed once; rotate by editing — ESO + reloader do the rest). Upstreams
+# are bare ORIGINS on the ingress port 9090 — a /t/<token> path is refused:
+unset HISTFILE; set +o history
 vault kv put secret/aivo-prod/model-plane \
-  AIVO_BALANCER_UPSTREAMS="a=https://<pod-a>-8000.proxy.runpod.net/t/<tok>,b=https://<pod-b>-8000.proxy.runpod.net/t/<tok>"
+  AIVO_BALANCER_UPSTREAMS="a=https://<pod-a>-9090.proxy.runpod.net,b=https://<pod-b>-9090.proxy.runpod.net" \
+  AIVO_BALANCER_UPSTREAM_TOKEN_A=… AIVO_BALANCER_UPSTREAM_TOKEN_B=… \
+  AIVO_BALANCER_INBOUND_TOKEN=… AIVO_BALANCER_ADMIN_TOKEN=…
+
+# Verify the bridge (read-only, names/status only) before the gateway dials it:
+python3 infra/runpod/scripts/verify_bridge.py --url https://<pod-a>-9090.proxy.runpod.net \
+  --expected-artifact-digest sha256:… --expected-model-id aivo-educore --token-env AIVO_BALANCER_UPSTREAM_TOKEN_A
 
 kubectl apply -f infra/runpod/balancer/k8s.yaml
 
-# Gateway env:
-AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000
-AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000/replica/b
+# Gateway env (the token is the balancer's inbound token, from the gateway's Secret):
+AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090
+AIVO_MODEL_RUNTIME_AIVO_EDUCORE_TOKEN=…
+AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090/replica/b
 ```
 
-Traffic spreads least-inflight across both cards and fails over between
-them; `/replica/a|b/…` addresses one card directly (the shadow URL above,
-release verification, ops). `/healthz` reports each replica's identity,
-in-flight count and a `mixedArtifacts` flag — two replicas serving
-different digests is a release in progress or a mistake, visible either
-way.
+Traffic spreads least-inflight across the eligible cards and fails over
+between them (idempotent retry on connect failure / 5xx only; the caller's
+`x-aivo-deadline-ms` is propagated and honoured; a disconnected client is
+cancelled, not failed over); `/replica/a|b/…` addresses one card directly
+(the shadow URL above, release verification, ops). `/healthz` reports the
+aggregate `status` — `ok`, `degraded-redundancy` (one eligible of two),
+`no-capacity`, `mixed-identity` — the top-level identity of the eligible
+replicas only, and each replica's `eligibility` (`eligible`, `withdrawn`,
+`quarantined:<reason>`, `unhealthy:<reason>`). `POST
+/admin/upstreams/<name>/drain|resume` (`x-aivo-balancer-admin-token`) is the
+drain lever C04 calls.
 
 **Direct-wiring fallback** (no cluster between gateway and Runpod, e.g. a
 dev environment): point the runtime URL straight at a pod proxy URL, set
@@ -236,17 +263,20 @@ is the production shape.
 `fleet.json` also declares `aivo-tutor-a/b` (Qwen3.5-35B-A3B official FP8, the
 default tutoring pool) and `aivo-reasoner-a/b` (Qwen3.8-27B bf16, the advanced
 reasoning pool) on NVIDIA A100 80GB PCIe — one card per pod, one pod per model,
-never co-located. Every pod pins `AIVO_VLLM_MODEL_REVISION` (a 40-hex commit;
-`start.sh` refuses to boot without it) and carries the pool's runtime bounds
-verbatim from `ml/runtime/pool_profiles.py` (thinking modes, output ceiling,
-image ceiling). Their `AIVO_ARTIFACT_DIGEST` stays `<set-me:…>` until the
-acquisition ladders are signed, so `provision.mjs apply` refuses them by design.
+never co-located. Every pod pins `AIVO_VLLM_MODEL_REVISION` (a 40-hex commit)
+and carries the pool's runtime bounds verbatim from
+`ml/runtime/pool_profiles.py` (thinking modes, output ceiling, image
+ceiling); the supervised entrypoint takes them from the compiled release
+target. Their `AIVO_ARTIFACT_DIGEST` stays `<set-me:…>` until the acquisition
+ladders are signed, so `provision.mjs apply` refuses them by design.
 
-One balancer per pool fronts each pair (`infra/runpod/balancer/k8s-dual-model.yaml`):
+One balancer per pool fronts each pair (`infra/runpod/balancer/k8s-dual-model.yaml`),
+on the plane's 9090 convention (helm values carry these already):
 
 ```
-AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:8000
-AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:8000
+AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090
+AIVO_MODEL_RUNTIME_AIVO_REASONER_URL=http://aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:9090
+AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL=http://aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090/replica/b
 ```
 
 Runbook: `docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md`.

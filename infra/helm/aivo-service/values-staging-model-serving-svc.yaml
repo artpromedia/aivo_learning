@@ -103,6 +103,21 @@ env:
   # staging keeps serving while the identity path is soaked. Once set, a
   # passed sunset fails closed for static callers (static-token-sunset).
   MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: ""
+  # C09 — per-pool runtime URLs (ADR 0024): ONE balancer per pool
+  # (infra/runpod/balancer/k8s-dual-model.yaml) on the plane's proxy port
+  # 9090, in this namespace; egress.py's in-cluster default admits the
+  # .svc.cluster.local host, so no AIVO_MODEL_EGRESS_ALLOWLIST change. The
+  # balancer serves ONLY replicas whose /healthz names the pool's expected
+  # identity; the gateway refuses a response whose digest / version / stage
+  # is not the binding's. The hop token AIVO_MODEL_RUNTIME_<ID>_TOKEN (= the
+  # balancer's AIVO_BALANCER_INBOUND_TOKEN) is a SECRET: it is NOT set here —
+  # it arrives through the ESO-materialized runtime Secret (externalSecrets
+  # / aivo-common-env), never a values file. The tutor/reasoner pools remain
+  # under their signed serving ceilings; a URL is reachability, never a stage.
+  AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL: "http://aivo-runtime-balancer-tutor.aivo-staging.svc.cluster.local:9090"
+  AIVO_MODEL_RUNTIME_AIVO_REASONER_URL: "http://aivo-runtime-balancer-reasoner.aivo-staging.svc.cluster.local:9090"
+  AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL: "http://aivo-runtime-balancer-tutor.aivo-staging.svc.cluster.local:9090/replica/b"
+  AIVO_MODEL_SHADOW_RUNTIME_AIVO_REASONER_URL: "http://aivo-runtime-balancer-reasoner.aivo-staging.svc.cluster.local:9090/replica/b"
   # Trust document (issuers + JWKS + grants) mounted from the OPERATOR-GENERATED
   # ConfigMap `model-serving-workload-trust` (trust.json, jwks.json,
   # github-jwks.json — never committed; shape in

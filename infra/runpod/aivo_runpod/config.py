@@ -432,8 +432,13 @@ OBJECT_KEY_LAYOUT: dict[str, ObjectKeyClass] = {
     ),
     "released-shards": _cls(
         "released-shards",
-        "released-shards/{dataset}/{manifest_sha256}/{sha256}/{filename}",
-        rf"released-shards/(?P<dataset>{_SEG})/(?P<manifest_sha256>{_HEX64})/"
+        # C05: the release families (model_serving_svc.model_program
+        # RELEASE_FAMILY_KEY_PREFIXES) write a FAMILY segment first —
+        # released-shards/aivo-educore-sft/<dataset>/<manifest>/<sha>/<file> —
+        # so the committed 0.2.2 receipt keys resolve; the family-less form
+        # stays valid for the qualification probes that pre-date the families.
+        "released-shards/{family}/{dataset}/{manifest_sha256}/{sha256}/{filename}",
+        rf"released-shards/(?:(?P<family>{_SEG})/)?(?P<dataset>{_SEG})/(?P<manifest_sha256>{_HEX64})/"
         rf"(?P<sha256>{_HEX64})/(?P<filename>{_PATHSEG})",
         "sha256",
         writers=(_T,),
@@ -1075,11 +1080,11 @@ def validate_deployment_set(configs: list[DeploymentConfig]) -> list[str]:
     for holders in (volumes[k] for k in sorted(volumes)):
         if len(holders) < 2:
             continue
-        names = ",".join(sorted(h[0] for h in holders))
+        holder_names = ",".join(sorted(h[0] for h in holders))
         if any(h[2] == "rw" for h in holders):
-            issues.append(f"shared-rw-network-volume:{names}")
+            issues.append(f"shared-rw-network-volume:{holder_names}")
         elif len({h[1] for h in holders}) > 1:
-            issues.append(f"shared-network-volume-across-workloads:{names}")
+            issues.append(f"shared-network-volume-across-workloads:{holder_names}")
     return issues
 
 

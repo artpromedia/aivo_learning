@@ -22,24 +22,21 @@ from __future__ import annotations
 import json
 import sys
 import types
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from aivo_ml.acquisition.receipts import sign_document
-from aivo_ml.receipts import SigningKeyring
-from aivo_ml.training.preflight import (
-    EnvironmentProbe,
-    PreflightCheck,
-    PreflightReport,
-    RunPins,
-)
 from aivo_ml.training.qlora import GovernedRunInputs, QLoRAConfig, run_qlora
 
 torch = pytest.importorskip("torch")
 
+ML_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ML_ROOT / "tests" / "fixtures" / "release"))
+
 import test_adapter_training_loop as loop  # noqa: E402
-from test_qlora_training_admission import admitted_snapshot, registry_record  # noqa: E402
+from release_testkit import KEYRING  # noqa: E402 - the governed fixture's keyring
+from test_train_qlora_cli_admission import GovernedFixture, governed_fixture  # noqa: E402
 
 from aivo_ml.training import adapter_run, qlora  # noqa: E402
 from aivo_ml.training.adapter_run import (  # noqa: E402
@@ -52,41 +49,24 @@ from aivo_ml.training.adapter_run import (  # noqa: E402
 # honest no-CUDA evidence must hold beside the qualification Pod's A100 too.
 pytestmark = pytest.mark.usefixtures("no_cuda")
 
-KEYRING = SigningKeyring(keys={1: "envelope-test-key"}, active_version=1)
-DIGEST_D = "sha256:" + "d" * 64
-DIGEST_B = "sha256:" + "b" * 64
+#: C05/C06: the envelope now runs only on the FULL governed scope — a
+#: sealed materialization of a released dataset, a toy snapshot acquired
+#: through the real path and bound to its signed document, a CPU-fixture
+#: recipe with a signed compatibility receipt and the immutable campaign
+#: request. One fixture per test directory; ``_config`` / ``_run_inputs``
+#: keep their historical shape on top of it.
+_FIXTURES: dict[str, GovernedFixture] = {}
 
 
-def _dataset_receipt() -> dict:
-    payload = {
-        "kind": "dataset-receipt",
-        "datasetName": "aivo-ali-sft-pedagogy",
-        "outcome": "released",
-        "datasetManifestDigest": DIGEST_D,
-    }
-    return {**payload, "signature": sign_document(payload, "test", KEYRING)}
+def _governed(tmp_path: Path) -> GovernedFixture:
+    key = str(tmp_path)
+    if key not in _FIXTURES:
+        _FIXTURES[key] = governed_fixture(tmp_path / "governed", tokenizer=loop._tokenizer())
+    return _FIXTURES[key]
 
 
 def _config(tmp_path: Path, **overrides) -> QLoRAConfig:
-    values = dict(  # noqa: C408
-        adapter_name="aivo-ali-pedagogy-v0.1",
-        architecture_family="qwen3_5",
-        base_snapshot_dir="/models/tiny",
-        base_weights_digest=DIGEST_B,
-        base_approval_state="approved_for_adaptation",
-        dataset_manifest_digest=DIGEST_D,
-        dataset_receipt=_dataset_receipt(),
-        lora_r=4,
-        lora_alpha=8,
-        lora_dropout=0.0,
-        learning_rate=5e-3,
-        batch_size=4,
-        gradient_accumulation=2,
-        sequence_length=48,
-        output_dir=str(tmp_path / "adapters"),
-    )
-    values.update(overrides)
-    return QLoRAConfig(**values)
+    return replace(_governed(tmp_path).config, output_dir=str(tmp_path / "adapters"), **overrides)
 
 
 def _plan(config: QLoRAConfig, **overrides):
@@ -107,39 +87,12 @@ def _plan(config: QLoRAConfig, **overrides):
     return loop._plan(**values)
 
 
-def _all_pass_preflight() -> PreflightReport:
-    """A SYNTHETIC all-PASS report: the preflight checks themselves are
-    proven in test_adapter_training_preflight.py; here only the envelope
-    behind ``mayExecute`` is under test."""
-    return PreflightReport(
-        checks=[PreflightCheck("synthetic-all-pass", "PASS")],
-        pins=RunPins.from_dict({"seed": 20260828, "tokenizerDigest": "sha256:" + "e" * 64}),
-        environment=EnvironmentProbe(
-            torch_version=torch.__version__,
-            cuda_version=None,
-            cuda_available=False,
-            gpu_name=None,
-            git_sha="unknown",
-            container_digest="not-recorded:test",
-            installed={},
-        ),
-    )
-
-
 def _run_inputs(config: QLoRAConfig, plan=None) -> GovernedRunInputs:
-    return GovernedRunInputs(
-        plan=plan or _plan(config),
-        preflight=_all_pass_preflight(),
-        train_examples=loop.TRAIN,
-        validation_examples=loop.VALIDATION,
-        heldout=loop.HELDOUT,
-        tokenizer=loop._tokenizer(),
-        # CC-29: the entry point recomputes training_admission from these
-        # before any training work; the synthetic PASS report above is not
-        # taken on trust.
-        registry_record=registry_record(),
-        snapshot_document=admitted_snapshot(KEYRING, DIGEST_B),
-    )
+    """The governed run inputs (sealed materialization, admitted snapshot
+    document, recipe + compatibility receipt, campaign request, synthetic
+    all-PASS preflight) — with another plan when a test drifts it."""
+    fixture = _governed(Path(config.output_dir).parent)
+    return replace(fixture.run_inputs, plan=plan or fixture.run_inputs.plan)
 
 
 class HeadlessToyVLM(loop.ToyVLM):
@@ -167,6 +120,15 @@ class NarrowVocabToyVLM(loop.ToyVLM):
         self.lm_head = torch.nn.Linear(loop.HIDDEN, loop.VOCAB - 10, bias=False)
 
 
+def _as_loaded(model, attn: str = "eager"):
+    """What ``from_pretrained`` under the recipe's loader kwargs leaves on a
+    model and ``apply_recipe`` reads back: the config (KV cache flag,
+    attention implementation) and the 4-bit flag."""
+    model.config = types.SimpleNamespace(use_cache=True, _attn_implementation=attn)
+    model.is_loaded_in_4bit = True
+    return model
+
+
 def _fresh_bf16_base(factory=loop.ToyVLM):
     """The double hands over the BASE (adapters are attached by
     get_peft_model): bf16 with a uint8 frozen parameter — the dtype shape of
@@ -177,7 +139,7 @@ def _fresh_bf16_base(factory=loop.ToyVLM):
     fresh.model.language_model.quant_absmax = torch.nn.Parameter(
         torch.randint(0, 255, (37,), dtype=torch.uint8), requires_grad=False
     )
-    return fresh
+    return _as_loaded(fresh)
 
 
 @pytest.fixture
@@ -214,7 +176,11 @@ def stubbed_import_surface(monkeypatch):
         @staticmethod
         def from_pretrained(directory, **kwargs):
             assert kwargs["local_files_only"] is True and kwargs["trust_remote_code"] is False
+            # the recipe's loader kwargs reach the loader exactly
             assert kwargs["quantization_config"].load_in_4bit is True
+            assert kwargs["quantization_config"].bnb_4bit_quant_type == "nf4"
+            assert kwargs["dtype"] is torch.bfloat16
+            assert kwargs["attn_implementation"] == "eager" and kwargs["device_map"] == "cpu"
             return _fresh_bf16_base()
 
     class AutoModelForCausalLM:
@@ -254,7 +220,11 @@ def _assert_run_inputs_on(receipt: dict, plan) -> None:
     assert receipt["trainingAdmission"]["admitted"] is True
     assert receipt["trainingAdmission"]["status"] == "PASS"
     assert receipt["pins"]["seed"] == 20260828
-    assert receipt["heldOutGroups"] == loop.HELDOUT.to_dict()
+    # held-out groups come from the release's own split, never from a file
+    assert receipt["heldOutGroups"]["sourceDocumentIds"]
+    assert receipt["materializedInputsDigest"] and receipt["campaignRequestDigest"]
+    assert receipt["recipeId"] == "qwen3_5/bf16/cpu-fixture"
+    assert receipt["inputsAdmission"] == "materialized"
     assert receipt["signature"] is not None
 
 
@@ -308,7 +278,7 @@ def test_target_module_refusal_and_dependency_block_carry_the_run_inputs(
     monkeypatch.setattr(
         transformers.AutoModelForImageTextToText,
         "from_pretrained",
-        staticmethod(lambda directory, **kwargs: loop.ToyWithoutMlp()),
+        staticmethod(lambda directory, **kwargs: _as_loaded(loop.ToyWithoutMlp())),
     )
     config = _config(tmp_path)
     run_inputs = _run_inputs(config)
@@ -551,6 +521,19 @@ def test_the_envelope_completes_a_bf16_toy_through_the_loop_and_receipts_the_ada
     assert run_receipt["metrics"]["sliceValidation"]["beforeBasis"] == "measured-before-step-0"
     assert run_receipt["metrics"]["sliceValidation"]["preAdaptationBaseline"] is True
     assert adapter_run.verify_run_artifacts(run_dir, KEYRING) == []
+    # C05/C06: the run receipt is bound to the sealed inputs, the campaign
+    # request, the recipe (every option read back) and the snapshot binding
+    fixture = _governed(tmp_path)
+    assert run_receipt["materializedInputsDigest"] == fixture.materialization.digest
+    assert run_receipt["campaignRequestDigest"] == fixture.request.digest()
+    assert run_receipt["recipeId"] == fixture.recipe.recipe_id
+    assert run_receipt["snapshotBinding"]["ok"] is True
+    assert run_receipt["appliedRecipe"]["ok"] is True
+    assert run_receipt["appliedRecipe"]["applied"]["useCache"] is False
+    assert run_receipt["appliedRecipe"]["applied"]["quantization"] == "nf4"
+    assert receipt["snapshotBinding"]["weightsDigest"] == config.base_weights_digest
+    assert receipt["appliedRecipe"]["applied"]["attentionBackend"] == "eager"
+    assert receipt["heldOutGroups"] == fixture.materialization.heldout.to_dict()
 
     # Reviewer P2 (round 2): the same run id again, without --resume-from,
     # is refused by the loop and receipted by the envelope; the completed

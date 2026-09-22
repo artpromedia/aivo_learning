@@ -339,6 +339,7 @@ def test_every_object_class_renders_a_valid_write_once_key():
     parts = {
         "raw-sources": {"source_id": "ck12-flexbooks", "sha256": HEX64, "filename": "book.pdf"},
         "released-shards": {
+            "family": "aivo-educore-sft",
             "dataset": "aivo-ali-sft-pedagogy",
             "manifest_sha256": HEX64,
             "sha256": HEX64,

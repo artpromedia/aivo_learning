@@ -27,7 +27,7 @@ checks, artifact/model-version attribution, shadow routing and rollback.
 | Allowlisted preloaded adapters only | Each requires a recorded `sha256:` digest |
 | Aivo generation defaults | `--generation-config vllm` required |
 | Explicit bounds | `--max-model-len`, `--max-num-batched-tokens`, `--max-num-seqs`, `AIVO_MAX_OUTPUT_TOKENS` |
-| No public runtime | Loopback bind enforced; Service exposes only the proxy :9090; CI refuses a Service on :8000 |
+| No public runtime | Loopback bind enforced; the pod's only door is the authenticated Aivo ingress (`ml/runtime/ingress.py`: `/invoke`, `/healthz`, `/ping`; k8s: `127.0.0.1:8080` behind the mTLS runtime-proxy on :9090, whose allowlist is `/invoke,/healthz`; RunPod: `0.0.0.0:9090` with the token header / mTLS); the raw `/v1/*` routes are refused by the proxy at start (`raw-runtime-path-allowed`); CI refuses a Service on :8000 |
 | No outbound network after init | `AIVO_RUNTIME_EGRESS_DISABLED=1` + default-deny NetworkPolicy with **no** internet egress rule |
 | No raw learner content in logs | `--no-enable-log-requests` (vLLM removed `--disable-log-requests`; `--enable-log-requests` is a forbidden arg); adapter never echoes the prompt |
 | API key is not the sole control | `API_KEY_IS_SOLE_CONTROL = False`; layered with mTLS/proxy + NetworkPolicy + loopback |
@@ -455,6 +455,37 @@ delete/rename of a referenced target. Re-running the migration is a no-op
 Rollback: `pnpm --filter @aivo/db run db:migrate:down` (drops the guards,
 keeps the ledger and the quarantine as audit facts).
 
+## 10a. Supervised startup, two-phase readiness and the served-path probes (C08/C09)
+
+The canonical inference image's CMD is `python3 -m supervisor --release-target
+/etc/aivo/release-target.json` (`ml/runtime/supervisor.py`). Every input comes
+from the C01-rendered `aivo.release-target/1` document; the environment may
+only supply the secret VALUES it names (`endpoint.authRef`). Order, each step
+fail-closed before anything else starts: static preflight (exit 3) → verified,
+sealed cache (exit 4) → vLLM on `127.0.0.1:8000` under a startup deadline
+(exit 5) → the authenticated ingress → live verification → supervision (child
+death exit 7; SIGTERM drains then exit 0; a fresh pid file refuses a repeated
+start, exit 6).
+
+The startup gate now has two phases (`startup_validation.py --phase`):
+
+| Phase | Steps | Runs where | Needs |
+|---|---|---|---|
+| `static` | 0–6, 13, 15 (binding pins, container identity, snapshot / adapter / weights bytes, offline load, tokenizer, dynamic-LoRA posture, bundle) | k8s init container (`--phase=static --report-file=/var/run/aivo/startup-static.json`); the supervisor before any child | the cache, the signed approval document; **no server** |
+| `live` | 7–12, 14, 16 (the five smoke probes, no hosted egress, raw public access blocked, the signed receipt) | inside the `aivo-ingress` container (`--live-verify`, merges `--static-report`); the supervisor's ingress child | the running engine + the ingress listener |
+
+A step the phase did not attempt is recorded as **`deferred`** — a fifth
+result value, never a pass; a report with a deferred step is not ready. The
+live probes are real (`ml/runtime/smoke.py`): synthetic inputs
+(`smoke_inputs.json`) through the ingress `/invoke` on loopback with reply
+checks (schema parses, hint does not leak the answer, tool call bounded,
+multimodal answers an inline image), a real TCP connect attempt to
+`api.openai.com:443` / `api.anthropic.com:443` / a canary that must be
+refused, and a kernel-table check that 8000 listens on loopback only plus an
+unauthenticated request that must be refused. Nothing substitutes a passing
+callback. `/healthz` (200 only when ready) carries `readiness{static,live,ready}`
+and `checks[]` with the failing step's detail; `/ping` is liveness only.
+
 ## 11. Weight supply chain at Pod startup (CC-10)
 
 A replica may open a weight set only after `ml/runtime/startup_validation.py`
@@ -480,7 +511,7 @@ receipt records the blockers.
 Operator invocation on the Pod (readiness gate; non-zero exit blocks READY):
 
 ```bash
-PYTHONPATH=/opt/aivo/ml python -m startup_validation \
+PYTHONPATH=/opt/aivo/ml/runtime python -m startup_validation --phase static \
   --deployment-id "$AIVO_DEPLOYMENT_ID" --replica "$HOSTNAME" \
   --snapshot-dir /models/<provider>/<org>/<name>/<revision> \
   --weights-digest "sha256:<weightsDigest from the snapshot document>" \

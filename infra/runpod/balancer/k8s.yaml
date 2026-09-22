@@ -7,19 +7,35 @@
 # Why in-cluster: the pods carry app.aivo.dev/role: model-runtime, and the
 # gateway's helm-values egress policy (values-<env>-model-serving-svc.yaml)
 # allows gateway → balancer:9090 on exactly that label — the balancer is the
-# single, reviewable egress point to Runpod, and the only holder of the pod
-# path secrets (inside its upstream URLs). It listens on 9090, the plane's
-# proxy-port convention (raw runtime port 8000 is refused by the render gate).
+# single, reviewable egress point to RunPod and the only holder of the
+# upstream tokens. It listens on 9090, the plane's proxy-port convention (raw
+# runtime port 8000 is refused by the render gate).
+#
+# C09 contract (balancer.py): upstreams are bare ORIGINS of the Pod ingress
+# on 9090 (the RunPod HTTP proxy hostname, or a TLS-terminated public TCP
+# port) — never a /t/<token> path (refused at start: upstream-url-carries-
+# path); the hop credential is the x-aivo-runtime-token header from
+# AIVO_BALANCER_UPSTREAM_TOKEN_<NAME>; the gateway presents
+# AIVO_BALANCER_INBOUND_TOKEN (its AIVO_MODEL_RUNTIME_<ID>_TOKEN); the C04
+# drain caller presents AIVO_BALANCER_ADMIN_TOKEN. The pool's EXPECTED
+# identity comes from the -identity ConfigMap below; replicas that report
+# anything else are quarantined and /healthz says so.
 #
 # Gateway env once this is applied:
 #   AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090
+#   AIVO_MODEL_RUNTIME_AIVO_EDUCORE_TOKEN=<the inbound token, from the gateway's Secret>
 #   AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090/replica/b
 #
-# The upstream map is SECRET material (it embeds each pod's path token) and
-# is Vault-sourced via ESO — never a static Secret (repo rule). Seed the
-# Vault document before applying:
+# The upstream map + tokens are SECRET material, Vault-sourced via ESO —
+# never a static Secret (repo rule). Seed the Vault document before applying
+# (names shown; values never in a shell history — `unset HISTFILE` first):
 #   vault kv put secret/aivo-prod/model-plane \
-#     AIVO_BALANCER_UPSTREAMS="a=https://<pod-a>-8000.proxy.runpod.net/t/<token>,b=https://<pod-b>-8000.proxy.runpod.net/t/<token>"
+#     AIVO_BALANCER_UPSTREAMS="a=https://<pod-a>-9090.proxy.runpod.net,b=https://<pod-b>-9090.proxy.runpod.net" \
+#     AIVO_BALANCER_UPSTREAM_TOKEN_A=… AIVO_BALANCER_UPSTREAM_TOKEN_B=… \
+#     AIVO_BALANCER_INBOUND_TOKEN=… AIVO_BALANCER_ADMIN_TOKEN=…
+# Verify the bridge read-only before pointing the gateway at it:
+#   python3 infra/runpod/scripts/verify_bridge.py --url https://<pod-a>-9090.proxy.runpod.net \
+#     --expected-artifact-digest sha256:… --expected-model-id aivo-educore --token-env AIVO_BALANCER_UPSTREAM_TOKEN_A
 #
 # Apply: kubectl apply -f infra/runpod/balancer/k8s.yaml
 # =============================================================================
@@ -41,6 +57,42 @@ spec:
       remoteRef:
         key: aivo-prod/model-plane
         property: AIVO_BALANCER_UPSTREAMS
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_A
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAM_TOKEN_A
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_B
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_UPSTREAM_TOKEN_B
+    - secretKey: AIVO_BALANCER_INBOUND_TOKEN
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_INBOUND_TOKEN
+    - secretKey: AIVO_BALANCER_ADMIN_TOKEN
+      remoteRef:
+        key: aivo-prod/model-plane
+        property: AIVO_BALANCER_ADMIN_TOKEN
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-runtime-balancer-identity
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: aivo-runtime-balancer
+    app.kubernetes.io/part-of: aivo-platform
+data:
+  # C09: the EXPECTED identity of this pool. The balancer serves ONLY replicas
+  # whose /healthz names exactly this (others are quarantined) and refuses to
+  # start on a HOLD marker. The C01 compiler renders the real values from the
+  # registered binding; until then this is the deliberate HOLD state
+  # (same convention as the aivo-ali-binding-* ConfigMaps).
+  AIVO_BALANCER_EXPECTED_MODEL_ID: "aivo-educore"
+  AIVO_BALANCER_EXPECTED_MODEL_VERSION: "<set-me:modelVersion — the registered binding's version>"
+  AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST: "<set-me:artifactDigest — the registered binding's artifact digest>"
+  AIVO_BALANCER_EXPECTED_STAGE: "<set-me:stage — shadow | canary | production, the binding's>"
+  AIVO_BALANCER_EXPECTED_POOL: "aivo-educore"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -79,8 +131,15 @@ spec:
           ports:
             - containerPort: 9090
           envFrom:
+            # AIVO_BALANCER_UPSTREAMS (bare origins) + AIVO_BALANCER_UPSTREAM_TOKEN_<NAME>
+            # (the ingress token per replica) + AIVO_BALANCER_INBOUND_TOKEN (what the
+            # gateway presents; comma-separated current,next during a rotation) +
+            # AIVO_BALANCER_ADMIN_TOKEN (the C04 drain caller) — Vault-sourced via ESO.
             - secretRef:
                 name: aivo-runtime-balancer-upstreams
+            # C09: the pool's expected identity (quarantine anything else).
+            - configMapRef:
+                name: aivo-runtime-balancer-identity
           resources:
             requests: { cpu: 50m, memory: 64Mi }
             limits: { memory: 256Mi }

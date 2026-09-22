@@ -72,7 +72,7 @@
         "readers": ["aivo-model-training-rw"]
       },
       "released-shards": {
-        "template": "released-shards/{dataset}/{manifest_sha256}/{sha256}/{filename}",
+        "template": "released-shards/{family}/{dataset}/{manifest_sha256}/{sha256}/{filename}",
         "writeOnce": true,
         "writers": ["aivo-model-training-rw"],
         "readers": ["aivo-model-training-rw"]

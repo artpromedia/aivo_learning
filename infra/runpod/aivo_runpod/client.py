@@ -250,7 +250,7 @@ class FakeRunPodClient:
             self.fail_next_create = False
             raise RunPodUnavailable("simulated control-plane failure")
         if idempotency_key in self._by_key:
-            return normalize_pod_record(self.pods[self._by_key[idempotency_key]])
+            return normalize_pod_record(self.pods[self._by_key[idempotency_key]]) or {}
         self._counter += 1
         pod_id = f"fake-pod-{self._counter:04d}"
         gpu = spec.get("gpuTypeId")

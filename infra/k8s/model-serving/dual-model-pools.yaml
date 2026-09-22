@@ -423,6 +423,10 @@ spec:
             - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
             - --served-model-name=aivo-tutor
             - --vision
+            # C08: the STATIC phase only (bytes, posture, approval chain) — the
+            # live probes run inside aivo-ingress once the engine exists.
+            - --phase=static
+            - --report-file=/var/run/aivo/startup-static.json
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-tutor } }]
           env:
             - name: AIVO_DEPLOYMENT_ID
@@ -451,6 +455,7 @@ spec:
             - { name: model-cache, mountPath: /models, readOnly: true }
             - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
             - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
           image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
@@ -500,12 +505,59 @@ spec:
             - { name: tmp, mountPath: /tmp }
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
+        - name: aivo-ingress
+          # C08/C09: the authenticated Aivo ingress (ml/runtime/ingress.py) on
+          # LOOPBACK 8080 behind the mTLS runtime-proxy. It binds the static
+          # report the init container wrote (/var/run/aivo/startup-static.json),
+          # runs the LIVE startup phase (real smoke / egress / public-access
+          # probes) through its own listener, and answers /healthz 200 only
+          # when identity + every check pass; /invoke is the gateway contract.
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          command: [python3, -m, ingress]
+          args:
+            - --release-target=/etc/aivo/release-target.json
+            - --bind=127.0.0.1:8080
+            - --engine-url=http://127.0.0.1:8000
+            - --replica=aivo-ali-inference-tutor-a
+            - --run-dir=/var/run/aivo
+            - --snapshot-dir=/models/current
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --static-report=/var/run/aivo/startup-static.json
+            - --live-verify
+          envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-tutor } }]
+          env:
+            # The hop credential (endpoint.authRef) — a Vault/ESO-sourced Secret,
+            # never committed; the proxy sends the same value on its probes.
+            - name: AIVO_RUNTIME_INGRESS_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-tutor, key: token } }
+            # Serving principal's OWN signing key (aivo-model-inference-ro): the
+            # live phase signs the deployment receipt. Never the training key.
+            - name: AIVO_TRAINING_RECEIPT_KEY_V1
+              valueFrom: { secretKeyRef: { name: aivo-serving-signing, key: receiptKeyV1 } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "200m", memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
+            - { name: release-target, mountPath: /etc/aivo/release-target.json, subPath: release-target.json, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
         - name: runtime-proxy
           image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
-            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
-            - { name: AIVO_ALLOWED_PATHS, value: "/v1/chat/completions,/v1/completions" }
+            # C09: the proxy fronts the Aivo INGRESS (loopback 8080), never the
+            # raw engine; only the gateway contract is forwarded and the pod
+            # token rides on the proxy's own health probe.
+            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8080" }
+            - { name: AIVO_ALLOWED_PATHS, value: "/invoke,/healthz" }
+            - name: AIVO_UPSTREAM_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-tutor, key: token } }
             - { name: AIVO_MAX_QUEUE_DEPTH, value: "64" }
             - { name: AIVO_MAX_CONCURRENCY, value: "32" }
           securityContext:
@@ -525,6 +577,10 @@ spec:
           configMap:
             name: aivo-ali-snapshot-approval-tutor-a
             items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
+        - name: release-target
+          configMap:
+            name: aivo-ali-release-target-tutor-a
+            items: [{ key: release-target.json, path: release-target.json }]
         - { name: tmp, emptyDir: {} }
         - { name: run, emptyDir: {} }
         - { name: shm, emptyDir: { medium: Memory, sizeLimit: 16Gi } }
@@ -610,6 +666,10 @@ spec:
             - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
             - --served-model-name=aivo-tutor
             - --vision
+            # C08: the STATIC phase only (bytes, posture, approval chain) — the
+            # live probes run inside aivo-ingress once the engine exists.
+            - --phase=static
+            - --report-file=/var/run/aivo/startup-static.json
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-tutor } }]
           env:
             - name: AIVO_DEPLOYMENT_ID
@@ -638,6 +698,7 @@ spec:
             - { name: model-cache, mountPath: /models, readOnly: true }
             - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
             - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
           image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
@@ -687,12 +748,59 @@ spec:
             - { name: tmp, mountPath: /tmp }
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
+        - name: aivo-ingress
+          # C08/C09: the authenticated Aivo ingress (ml/runtime/ingress.py) on
+          # LOOPBACK 8080 behind the mTLS runtime-proxy. It binds the static
+          # report the init container wrote (/var/run/aivo/startup-static.json),
+          # runs the LIVE startup phase (real smoke / egress / public-access
+          # probes) through its own listener, and answers /healthz 200 only
+          # when identity + every check pass; /invoke is the gateway contract.
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          command: [python3, -m, ingress]
+          args:
+            - --release-target=/etc/aivo/release-target.json
+            - --bind=127.0.0.1:8080
+            - --engine-url=http://127.0.0.1:8000
+            - --replica=aivo-ali-inference-tutor-b
+            - --run-dir=/var/run/aivo
+            - --snapshot-dir=/models/current
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --static-report=/var/run/aivo/startup-static.json
+            - --live-verify
+          envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-tutor } }]
+          env:
+            # The hop credential (endpoint.authRef) — a Vault/ESO-sourced Secret,
+            # never committed; the proxy sends the same value on its probes.
+            - name: AIVO_RUNTIME_INGRESS_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-tutor, key: token } }
+            # Serving principal's OWN signing key (aivo-model-inference-ro): the
+            # live phase signs the deployment receipt. Never the training key.
+            - name: AIVO_TRAINING_RECEIPT_KEY_V1
+              valueFrom: { secretKeyRef: { name: aivo-serving-signing, key: receiptKeyV1 } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "200m", memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
+            - { name: release-target, mountPath: /etc/aivo/release-target.json, subPath: release-target.json, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
         - name: runtime-proxy
           image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
-            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
-            - { name: AIVO_ALLOWED_PATHS, value: "/v1/chat/completions,/v1/completions" }
+            # C09: the proxy fronts the Aivo INGRESS (loopback 8080), never the
+            # raw engine; only the gateway contract is forwarded and the pod
+            # token rides on the proxy's own health probe.
+            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8080" }
+            - { name: AIVO_ALLOWED_PATHS, value: "/invoke,/healthz" }
+            - name: AIVO_UPSTREAM_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-tutor, key: token } }
             - { name: AIVO_MAX_QUEUE_DEPTH, value: "64" }
             - { name: AIVO_MAX_CONCURRENCY, value: "32" }
           securityContext:
@@ -712,6 +820,10 @@ spec:
           configMap:
             name: aivo-ali-snapshot-approval-tutor-b
             items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
+        - name: release-target
+          configMap:
+            name: aivo-ali-release-target-tutor-b
+            items: [{ key: release-target.json, path: release-target.json }]
         - { name: tmp, emptyDir: {} }
         - { name: run, emptyDir: {} }
         - { name: shm, emptyDir: { medium: Memory, sizeLimit: 16Gi } }
@@ -797,6 +909,10 @@ spec:
             - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
             - --served-model-name=aivo-reasoner
             - --vision
+            # C08: the STATIC phase only (bytes, posture, approval chain) — the
+            # live probes run inside aivo-ingress once the engine exists.
+            - --phase=static
+            - --report-file=/var/run/aivo/startup-static.json
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-reasoner } }]
           env:
             - name: AIVO_DEPLOYMENT_ID
@@ -825,6 +941,7 @@ spec:
             - { name: model-cache, mountPath: /models, readOnly: true }
             - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
             - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
           image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
@@ -873,12 +990,59 @@ spec:
             - { name: tmp, mountPath: /tmp }
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
+        - name: aivo-ingress
+          # C08/C09: the authenticated Aivo ingress (ml/runtime/ingress.py) on
+          # LOOPBACK 8080 behind the mTLS runtime-proxy. It binds the static
+          # report the init container wrote (/var/run/aivo/startup-static.json),
+          # runs the LIVE startup phase (real smoke / egress / public-access
+          # probes) through its own listener, and answers /healthz 200 only
+          # when identity + every check pass; /invoke is the gateway contract.
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          command: [python3, -m, ingress]
+          args:
+            - --release-target=/etc/aivo/release-target.json
+            - --bind=127.0.0.1:8080
+            - --engine-url=http://127.0.0.1:8000
+            - --replica=aivo-ali-inference-reasoner-a
+            - --run-dir=/var/run/aivo
+            - --snapshot-dir=/models/current
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --static-report=/var/run/aivo/startup-static.json
+            - --live-verify
+          envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-reasoner } }]
+          env:
+            # The hop credential (endpoint.authRef) — a Vault/ESO-sourced Secret,
+            # never committed; the proxy sends the same value on its probes.
+            - name: AIVO_RUNTIME_INGRESS_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-reasoner, key: token } }
+            # Serving principal's OWN signing key (aivo-model-inference-ro): the
+            # live phase signs the deployment receipt. Never the training key.
+            - name: AIVO_TRAINING_RECEIPT_KEY_V1
+              valueFrom: { secretKeyRef: { name: aivo-serving-signing, key: receiptKeyV1 } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "200m", memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
+            - { name: release-target, mountPath: /etc/aivo/release-target.json, subPath: release-target.json, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
         - name: runtime-proxy
           image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
-            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
-            - { name: AIVO_ALLOWED_PATHS, value: "/v1/chat/completions,/v1/completions" }
+            # C09: the proxy fronts the Aivo INGRESS (loopback 8080), never the
+            # raw engine; only the gateway contract is forwarded and the pod
+            # token rides on the proxy's own health probe.
+            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8080" }
+            - { name: AIVO_ALLOWED_PATHS, value: "/invoke,/healthz" }
+            - name: AIVO_UPSTREAM_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-reasoner, key: token } }
             - { name: AIVO_MAX_QUEUE_DEPTH, value: "32" }
             - { name: AIVO_MAX_CONCURRENCY, value: "16" }
           securityContext:
@@ -898,6 +1062,10 @@ spec:
           configMap:
             name: aivo-ali-snapshot-approval-reasoner-a
             items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
+        - name: release-target
+          configMap:
+            name: aivo-ali-release-target-reasoner-a
+            items: [{ key: release-target.json, path: release-target.json }]
         - { name: tmp, emptyDir: {} }
         - { name: run, emptyDir: {} }
         - { name: shm, emptyDir: { medium: Memory, sizeLimit: 16Gi } }
@@ -983,6 +1151,10 @@ spec:
             - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
             - --served-model-name=aivo-reasoner
             - --vision
+            # C08: the STATIC phase only (bytes, posture, approval chain) — the
+            # live probes run inside aivo-ingress once the engine exists.
+            - --phase=static
+            - --report-file=/var/run/aivo/startup-static.json
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-reasoner } }]
           env:
             - name: AIVO_DEPLOYMENT_ID
@@ -1011,6 +1183,7 @@ spec:
             - { name: model-cache, mountPath: /models, readOnly: true }
             - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
             - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
           image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
@@ -1059,12 +1232,59 @@ spec:
             - { name: tmp, mountPath: /tmp }
             - { name: run, mountPath: /var/run/aivo }
             - { name: shm, mountPath: /dev/shm }
+        - name: aivo-ingress
+          # C08/C09: the authenticated Aivo ingress (ml/runtime/ingress.py) on
+          # LOOPBACK 8080 behind the mTLS runtime-proxy. It binds the static
+          # report the init container wrote (/var/run/aivo/startup-static.json),
+          # runs the LIVE startup phase (real smoke / egress / public-access
+          # probes) through its own listener, and answers /healthz 200 only
+          # when identity + every check pass; /invoke is the gateway contract.
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          command: [python3, -m, ingress]
+          args:
+            - --release-target=/etc/aivo/release-target.json
+            - --bind=127.0.0.1:8080
+            - --engine-url=http://127.0.0.1:8000
+            - --replica=aivo-ali-inference-reasoner-b
+            - --run-dir=/var/run/aivo
+            - --snapshot-dir=/models/current
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --static-report=/var/run/aivo/startup-static.json
+            - --live-verify
+          envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds-reasoner } }]
+          env:
+            # The hop credential (endpoint.authRef) — a Vault/ESO-sourced Secret,
+            # never committed; the proxy sends the same value on its probes.
+            - name: AIVO_RUNTIME_INGRESS_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-reasoner, key: token } }
+            # Serving principal's OWN signing key (aivo-model-inference-ro): the
+            # live phase signs the deployment receipt. Never the training key.
+            - name: AIVO_TRAINING_RECEIPT_KEY_V1
+              valueFrom: { secretKeyRef: { name: aivo-serving-signing, key: receiptKeyV1 } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "200m", memory: 256Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: model-cache, mountPath: /models, readOnly: true }
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
+            - { name: release-target, mountPath: /etc/aivo/release-target.json, subPath: release-target.json, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            - { name: run, mountPath: /var/run/aivo }
         - name: runtime-proxy
           image: ghcr.io/artpromedia/aivo-runtime-proxy@sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286
           ports: [{ name: proxy, containerPort: 9090 }]
           env:
-            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8000" }
-            - { name: AIVO_ALLOWED_PATHS, value: "/v1/chat/completions,/v1/completions" }
+            # C09: the proxy fronts the Aivo INGRESS (loopback 8080), never the
+            # raw engine; only the gateway contract is forwarded and the pod
+            # token rides on the proxy's own health probe.
+            - { name: AIVO_UPSTREAM, value: "http://127.0.0.1:8080" }
+            - { name: AIVO_ALLOWED_PATHS, value: "/invoke,/healthz" }
+            - name: AIVO_UPSTREAM_TOKEN
+              valueFrom: { secretKeyRef: { name: aivo-ali-ingress-auth-reasoner, key: token } }
             - { name: AIVO_MAX_QUEUE_DEPTH, value: "32" }
             - { name: AIVO_MAX_CONCURRENCY, value: "16" }
           securityContext:
@@ -1084,6 +1304,10 @@ spec:
           configMap:
             name: aivo-ali-snapshot-approval-reasoner-b
             items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
+        - name: release-target
+          configMap:
+            name: aivo-ali-release-target-reasoner-b
+            items: [{ key: release-target.json, path: release-target.json }]
         - { name: tmp, emptyDir: {} }
         - { name: run, emptyDir: {} }
         - { name: shm, emptyDir: { medium: Memory, sizeLimit: 16Gi } }
@@ -1169,3 +1393,303 @@ spec:
     matchLabels:
       app.kubernetes.io/name: aivo-ali-inference
       aivo.dev/pool: advanced-reasoning
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-release-target-tutor-a
+  namespace: aivo-model-serving
+  labels:
+    aivo.dev/pool: default-tutoring
+data:
+  # C08/C09 release target STUB — the aivo.release-target/1 document the
+  # C01 compiler renders from verified resources replaces this whole
+  # ConfigMap. The HOLD markers here follow the aivo-ali-binding-* convention
+  # (PLACEHOLDER deploymentId, all-zero digest): the ingress refuses the
+  # document (deploymentId:placeholder, unresolved markers) and
+  # `check-model-serving-manifests.mjs --deployable` refuses the apply. The
+  # flat keys below exist for that gate; the ingress reads release-target.json.
+  deploymentId: "dep-aivo-tutor-PLACEHOLDER-shadow"
+  tokenizerDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  release-target.json: |
+    {
+      "kind": "aivo.release-target/1",
+      "image": {
+        "repository": "ghcr.io/artpromedia/aivo-ali-inference",
+        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+      },
+      "modelId": "aivo-tutor",
+      "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
+      "digests": {
+        "weights": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+        "tokenizer": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "manifest": "sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d",
+        "bundle": null
+      },
+      "snapshotPath": "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e",
+      "stage": "shadow",
+      "pool": "default-tutoring",
+      "gpu": {
+        "profile": "a100-pcie-80gb",
+        "dataCenterId": "<set-me:dataCenterId>"
+      },
+      "storageBindings": [
+        {
+          "role": "model-cache",
+          "claimName": "aivo-model-cache-tutor",
+          "mountPath": "/models",
+          "readOnly": true
+        }
+      ],
+      "endpoint": {
+        "ingressPort": 8080,
+        "authRef": "AIVO_RUNTIME_INGRESS_TOKEN",
+        "tlsRef": null
+      },
+      "bounds": {
+        "AIVO_POOL": "default-tutoring",
+        "AIVO_MAX_MODEL_LEN": "32768",
+        "AIVO_MAX_NUM_BATCHED_TOKENS": "16384",
+        "AIVO_MAX_NUM_SEQS": "32",
+        "AIVO_MAX_OUTPUT_TOKENS": "2048",
+        "AIVO_MAX_PROMPT_CHARS": "98304",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "non_thinking",
+        "AIVO_REASONING_PARSER": "qwen3",
+        "AIVO_QUANTIZATION": "fp8",
+        "AIVO_GPU_MEMORY_UTILIZATION": "0.9",
+        "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
+        "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "sourceSha": "<set-me:sourceSha>",
+      "deploymentId": "dep-aivo-tutor-PLACEHOLDER-shadow"
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-release-target-tutor-b
+  namespace: aivo-model-serving
+  labels:
+    aivo.dev/pool: default-tutoring
+data:
+  # C08/C09 release target STUB — the aivo.release-target/1 document the
+  # C01 compiler renders from verified resources replaces this whole
+  # ConfigMap. The HOLD markers here follow the aivo-ali-binding-* convention
+  # (PLACEHOLDER deploymentId, all-zero digest): the ingress refuses the
+  # document (deploymentId:placeholder, unresolved markers) and
+  # `check-model-serving-manifests.mjs --deployable` refuses the apply. The
+  # flat keys below exist for that gate; the ingress reads release-target.json.
+  deploymentId: "dep-aivo-tutor-PLACEHOLDER-shadow"
+  tokenizerDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  release-target.json: |
+    {
+      "kind": "aivo.release-target/1",
+      "image": {
+        "repository": "ghcr.io/artpromedia/aivo-ali-inference",
+        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+      },
+      "modelId": "aivo-tutor",
+      "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
+      "digests": {
+        "weights": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+        "tokenizer": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "manifest": "sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d",
+        "bundle": null
+      },
+      "snapshotPath": "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e",
+      "stage": "shadow",
+      "pool": "default-tutoring",
+      "gpu": {
+        "profile": "a100-pcie-80gb",
+        "dataCenterId": "<set-me:dataCenterId>"
+      },
+      "storageBindings": [
+        {
+          "role": "model-cache",
+          "claimName": "aivo-model-cache-tutor",
+          "mountPath": "/models",
+          "readOnly": true
+        }
+      ],
+      "endpoint": {
+        "ingressPort": 8080,
+        "authRef": "AIVO_RUNTIME_INGRESS_TOKEN",
+        "tlsRef": null
+      },
+      "bounds": {
+        "AIVO_POOL": "default-tutoring",
+        "AIVO_MAX_MODEL_LEN": "32768",
+        "AIVO_MAX_NUM_BATCHED_TOKENS": "16384",
+        "AIVO_MAX_NUM_SEQS": "32",
+        "AIVO_MAX_OUTPUT_TOKENS": "2048",
+        "AIVO_MAX_PROMPT_CHARS": "98304",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "non_thinking",
+        "AIVO_REASONING_PARSER": "qwen3",
+        "AIVO_QUANTIZATION": "fp8",
+        "AIVO_GPU_MEMORY_UTILIZATION": "0.9",
+        "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
+        "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "sourceSha": "<set-me:sourceSha>",
+      "deploymentId": "dep-aivo-tutor-PLACEHOLDER-shadow"
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-release-target-reasoner-a
+  namespace: aivo-model-serving
+  labels:
+    aivo.dev/pool: advanced-reasoning
+data:
+  # C08/C09 release target STUB — the aivo.release-target/1 document the
+  # C01 compiler renders from verified resources replaces this whole
+  # ConfigMap. The HOLD markers here follow the aivo-ali-binding-* convention
+  # (PLACEHOLDER deploymentId, all-zero digest): the ingress refuses the
+  # document (deploymentId:placeholder, unresolved markers) and
+  # `check-model-serving-manifests.mjs --deployable` refuses the apply. The
+  # flat keys below exist for that gate; the ingress reads release-target.json.
+  deploymentId: "dep-aivo-reasoner-PLACEHOLDER-shadow"
+  tokenizerDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  release-target.json: |
+    {
+      "kind": "aivo.release-target/1",
+      "image": {
+        "repository": "ghcr.io/artpromedia/aivo-ali-inference",
+        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+      },
+      "modelId": "aivo-reasoner",
+      "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
+      "digests": {
+        "weights": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+        "tokenizer": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "manifest": "sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547",
+        "bundle": null
+      },
+      "snapshotPath": "snapshots/qwen3.8-27b/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "stage": "shadow",
+      "pool": "advanced-reasoning",
+      "gpu": {
+        "profile": "a100-pcie-80gb",
+        "dataCenterId": "<set-me:dataCenterId>"
+      },
+      "storageBindings": [
+        {
+          "role": "model-cache",
+          "claimName": "aivo-model-cache-reasoner",
+          "mountPath": "/models",
+          "readOnly": true
+        }
+      ],
+      "endpoint": {
+        "ingressPort": 8080,
+        "authRef": "AIVO_RUNTIME_INGRESS_TOKEN",
+        "tlsRef": null
+      },
+      "bounds": {
+        "AIVO_POOL": "advanced-reasoning",
+        "AIVO_MAX_MODEL_LEN": "65536",
+        "AIVO_MAX_NUM_BATCHED_TOKENS": "16384",
+        "AIVO_MAX_NUM_SEQS": "16",
+        "AIVO_MAX_OUTPUT_TOKENS": "4096",
+        "AIVO_MAX_PROMPT_CHARS": "196608",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "thinking",
+        "AIVO_REASONING_PARSER": "qwen3",
+        "AIVO_QUANTIZATION": "",
+        "AIVO_GPU_MEMORY_UTILIZATION": "0.92",
+        "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
+        "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "sourceSha": "<set-me:sourceSha>",
+      "deploymentId": "dep-aivo-reasoner-PLACEHOLDER-shadow"
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-release-target-reasoner-b
+  namespace: aivo-model-serving
+  labels:
+    aivo.dev/pool: advanced-reasoning
+data:
+  # C08/C09 release target STUB — the aivo.release-target/1 document the
+  # C01 compiler renders from verified resources replaces this whole
+  # ConfigMap. The HOLD markers here follow the aivo-ali-binding-* convention
+  # (PLACEHOLDER deploymentId, all-zero digest): the ingress refuses the
+  # document (deploymentId:placeholder, unresolved markers) and
+  # `check-model-serving-manifests.mjs --deployable` refuses the apply. The
+  # flat keys below exist for that gate; the ingress reads release-target.json.
+  deploymentId: "dep-aivo-reasoner-PLACEHOLDER-shadow"
+  tokenizerDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  release-target.json: |
+    {
+      "kind": "aivo.release-target/1",
+      "image": {
+        "repository": "ghcr.io/artpromedia/aivo-ali-inference",
+        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+      },
+      "modelId": "aivo-reasoner",
+      "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
+      "digests": {
+        "weights": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+        "tokenizer": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "manifest": "sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547",
+        "bundle": null
+      },
+      "snapshotPath": "snapshots/qwen3.8-27b/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "stage": "shadow",
+      "pool": "advanced-reasoning",
+      "gpu": {
+        "profile": "a100-pcie-80gb",
+        "dataCenterId": "<set-me:dataCenterId>"
+      },
+      "storageBindings": [
+        {
+          "role": "model-cache",
+          "claimName": "aivo-model-cache-reasoner",
+          "mountPath": "/models",
+          "readOnly": true
+        }
+      ],
+      "endpoint": {
+        "ingressPort": 8080,
+        "authRef": "AIVO_RUNTIME_INGRESS_TOKEN",
+        "tlsRef": null
+      },
+      "bounds": {
+        "AIVO_POOL": "advanced-reasoning",
+        "AIVO_MAX_MODEL_LEN": "65536",
+        "AIVO_MAX_NUM_BATCHED_TOKENS": "16384",
+        "AIVO_MAX_NUM_SEQS": "16",
+        "AIVO_MAX_OUTPUT_TOKENS": "4096",
+        "AIVO_MAX_PROMPT_CHARS": "196608",
+        "AIVO_MAX_IMAGES": "4",
+        "AIVO_MAX_IMAGE_BYTES": "4194304",
+        "AIVO_THINKING_MODES": "non_thinking,thinking",
+        "AIVO_DEFAULT_THINKING_MODE": "thinking",
+        "AIVO_REASONING_PARSER": "qwen3",
+        "AIVO_QUANTIZATION": "",
+        "AIVO_GPU_MEMORY_UTILIZATION": "0.92",
+        "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
+        "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "sourceSha": "<set-me:sourceSha>",
+      "deploymentId": "dep-aivo-reasoner-PLACEHOLDER-shadow"
+    }

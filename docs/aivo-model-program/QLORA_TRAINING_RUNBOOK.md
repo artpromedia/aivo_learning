@@ -124,7 +124,7 @@ human release authority). A CPU fixture run is never PASS for the GPU gate.
 | piece | where | behaviour |
 |---|---|---|
 | Pinned experiment config | `ml/configs/adapter-runs/aivo-ali-pedagogy-v0.1.run.json` | every reproducibility pin PRESENT; a null `value` carries `status` HOLD (a process/human resolves it) or BLOCKED_REAL_ENV (read from the qualified Pod / pinned image) and `resolvedBy`; bounded experiment first, then the hyperparameter matrix |
-| Preflight | `ml/src/aivo_ml/training/preflight.py` (`run_preflight`) | eleven checks, each PASS / FAIL / HOLD / BLOCKED_REAL_ENV with a precise reason; `mayExecute` only when ALL pass: adapter policy (no per-entity dimension anywhere in the config), pins present and well-formed, CC-02/03 Pod qualification bundle signed PASS on `hostRole == pod`, CC-04 eval suite pin resolves + generation adapter self-test, CC-28 signed `released` receipt of the `aivo_educore_sft` family bound to its manifest and to the signed dataset receipt, CC-29 `training_admission` (full four-reviewer ladder, registry record not rejected) + weights/tokenizer digests pinned + `APPROVED_BASE_MODELS`, code SHA and container digest equal to the host's, torch/CUDA/dependency pins equal to the installed stack AND to `ml/requirements-adaptation.txt`, hyperparameters digest + seed + prompt/schema versions, a signed `adapter-release-authority/1` document bound to THIS config digest by a human principal, a CUDA device |
+| Preflight | `ml/src/aivo_ml/training/preflight.py` (`run_preflight`) | thirteen checks, each PASS / FAIL / HOLD / BLOCKED_REAL_ENV with a precise reason; `mayExecute` only when ALL pass: (C05/C06) `materialized-inputs` — the sealed materialization descriptor names the pinned release and dataset manifest and the receipt's manifest digest; `recipe` — a closed recipe for this architecture whose every option the config agrees with and whose compatibility is VERIFIED by a signed probe receipt for these exact weights on this hardware profile; the `hyperparameters` check also refuses `campaign-request-drift:<field>` (steps, caps, stage, campaign, optimizer, recipe, inputs) and `release-authority` refuses an authority not bound to this campaign request digest; plus adapter policy (no per-entity dimension anywhere in the config), pins present and well-formed, CC-02/03 Pod qualification bundle signed PASS on `hostRole == pod`, CC-04 eval suite pin resolves + generation adapter self-test, CC-28 signed `released` receipt of the `aivo_educore_sft` family bound to its manifest and to the signed dataset receipt, CC-29 `training_admission` (full four-reviewer ladder, registry record not rejected) + weights/tokenizer digests pinned + `APPROVED_BASE_MODELS`, code SHA and container digest equal to the host's, torch/CUDA/dependency pins equal to the installed stack AND to `ml/requirements-adaptation.txt`, hyperparameters digest + seed + prompt/schema versions, a signed `adapter-release-authority/1` document bound to THIS config digest by a human principal, a CUDA device |
 | Governed entry | `ml/src/aivo_ml/training/qlora.py` (`GovernedRunInputs`, `run_qlora(run_inputs=…)`) | a dry run embeds the preflight report and its failing checks as issues; a real run is refused while any check is not PASS; on a GPU host a real run without run inputs is refused; the real path runs the instrumented loop inside the existing envelope and receipts the run digest; EVERY envelope exit — dry_run, refused (preflight, drift, target modules, logits probe, separation), blocked_real_env (missing dependency, no CUDA), failed, cancelled, completed — carries the run-input fields (plan digest, preflight, pins, held-out groups) |
 | Headed base model + logits probe | `qlora.load_headed_base_model` (`HEADED_MODEL_LOADERS`), `qlora.probe_model_logits` | the base is loaded through the HEADED auto-classes — `AutoModelForImageTextToText` for the `*ForConditionalGeneration` candidates, `AutoModelForCausalLM` for a text-only family (the receipt records `modelLoader`); `AutoModel` is never used because it returns the headless base (`last_hidden_state`, no `lm_head`) from which the loop can compute no loss. Before PEFT attachment and before the loop, one single-token forward (EOS, `no_grad`) goes through the SAME `logits_from_forward` path the loss uses: a model emitting no rank-3 logits is refused (`model-emits-no-logits:<error>`), a logits dimension smaller than the tokenizer's id range is refused (`model-vocab-smaller-than-tokenizer:<logits><<tokenizer>`); a LARGER dimension (padded output embeddings, normal for the Qwen family) is recorded (`logitsVocab`, `tokenizerVocab`), not refused |
 | Instrumented loop | `ml/src/aivo_ml/training/adapter_run.py` (`train_adapter`) | trains ONLY parameters that `requires_grad` (base + vision + projector frozen; frozen-weights digest before/after on the receipt — raw storage bytes of every frozen tensor, any dtype (bf16 / fp16 / int8 / bitsandbytes uint8), hashed in bounded 64 MiB host chunks, no numpy dtype round-trip); batches are moved to the device the trainable parameters live on (CUDA on the Pod, CPU on the toy) and the loss is computed in fp32 from whatever dtype the model emits; `gradientAccumulation` is a pinned plan field — the optimizer steps once per `gradientAccumulation` micro-batches (micro-batch order is a pure function of seed, step and micro index), every telemetry record is one optimizer step, and a plan key the loop does not implement is refused (`unknown-plan-key:<k>`), never dropped; source/template/skill-separated validation enforced (`validation_separation_issues`); train/val loss, per-slice held-out loss before/after with deltas, token and example distribution by source/template/skill/tutor/slice, gradient norm, LR, host RSS / GPU memory, throughput, wall time, cost estimate, checkpoints; `TrainingSignals` (SIGINT/SIGTERM → `cancelled` receipt with a checkpoint); `resume_from` a digest-verified checkpoint of the SAME plan; every exit writes a signed `adapter-run-receipt/1` (completed / failed / cancelled / stopped / refused) with exact inputs and GPU evidence fields (null + BLOCKED_REAL_ENV without a GPU — never invented). The pre-loop held-out pass is inside the receipted path too: an exception there ends in `failed` (`pre-loop-validation-failed:<error>`), an OOM in `stopped` (classified, step 0), an interrupt in `cancelled` — never a bare traceback |
@@ -188,20 +188,31 @@ PASS for the GPU gate.
    command line, never in Git; `unset HISTFILE; set +o history; umask 077`):
    ```bash
    cd /workspace/repo/ml && python3 scripts/train_qlora.py \
-     --config configs/sft/aivo-ali-pedagogy-v0.1.json \
-     --run-config configs/adapter-runs/aivo-ali-pedagogy-v0.1.run.json \
+     --config configs/sft/aivo-ali-pedagogy-tutor-v0.1.json \
+     --run-config configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json \
      --snapshot /models/current --snapshot-doc <00-snapshot.json> --registry-record <record.json> \
      --dataset-receipt <datasetReceipt.json> --release-receipt <release-receipt.json> --release-manifest <release-manifest.json> \
-     --pod-qualification <qualification-summary.json> --release-authority-doc <authority.json> \
-     --train-examples <train.jsonl> --validation-examples <validation.jsonl> --heldout <heldout.json> \
+     --release-id aivo_educore_sft/aivo-educore-sft-distill/0.2.2 \
+     --release-dir distill/releases/aivo-educore-sft-distill-0.2.2 \
+     --release-source artifact-store --release-store-bucket <bucket> --release-store-endpoint <s3api-url> \
+     --materialize-dir /workspace/materialized/0.2.2 --materialization-out <evidence>/materialization.json \
+     --pod-qualification <qualification-summary.json> --pod-profile <environment-probe.redacted.json> \
+     --release-authority-doc <authority.json> --campaign-request-out <evidence>/campaign-request.json \
      --output-dir /workspace/adapters --preflight-out <evidence>/preflight.json \
      --execute --release-authority --run-id bounded-01
    ```
-   `train.jsonl` / `validation.jsonl` are the released SFT shards (records
-   carry `sourceDocumentId`, `templateFamily`, `skillFamily`, `tutor`,
-   `slice`); `heldout.json` lists the release's held-out groups. The run
-   refuses unless the validation set is entirely inside the held-out groups
-   and the training set entirely outside.
+   There is NO free JSONL input (C05): the training and validation examples
+   are MATERIALIZED from the signed release — the declared shards fetched by
+   their exact storage keys with the training principal, hashed before
+   parsing, checked row by row against the split report and record index,
+   screened for private-origin classes, converted through
+   `sft-record-to-adapter-example/1` and SEALED under `--materialize-dir`
+   (`materialization-descriptor.json`, `aivo.materialized-inputs/1`); the
+   held-out groups are DERIVED from the release's split (never a file). The
+   descriptor's digest is on every receipt (`materializedInputsDigest`) and
+   the seal is re-hashed before any weight is opened and again before
+   dataset construction. `--fixture-examples-jsonl` exists for a DRY RUN
+   only and is refused with `--execute`. See §6.5 for the full sequence.
 5. Cancel/resume drill (CC-02 §7 smoke): send SIGTERM after the first
    checkpoint → `cancelled` receipt + checkpoint; restart the Pod; re-run the
    same command with `--resume-from /workspace/adapters/aivo-ali-pedagogy-v0.1/bounded-01/checkpoints/step-<n>.pt`
@@ -255,3 +266,99 @@ PASS for the GPU gate.
   estimate; the RunPod billing export is the measurement (CC-02 §10).
 - The checkpoint digest sidecar is an integrity check, not authentication;
   authentication is the signed receipt/manifest carrying the same digest.
+
+### 6.5 C05/C06 — verified inputs, closed recipe, signed campaign scope (bounded real-GPU sequence)
+
+**Status (2026-09-22): implemented and test-pinned on synthetic artifacts; NOTHING below has been
+executed on a GPU.** Every measurement named here (peak VRAM, forward/backward, checkpoint/resume,
+PEFT reload, frozen-base digest) is recorded ONLY when the command actually runs on the qualified
+Pod; nothing is filled in beforehand. No adapter has been trained.
+
+What changed (root causes from the C05/C06 review):
+
+| gap | fix | where |
+|---|---|---|
+| the CLI verified release/snapshot metadata and then read arbitrary local JSONL + a held-out file | `--train-examples/--validation-examples/--heldout` are gone; a real run trains only on a sealed materialization of the signed release (`materialize.py`); `run_qlora` refuses `inputs-not-materialized`, `examples-not-from-materialization`, `materialized-input-modified:<file>` | `ml/src/aivo_ml/training/materialize.py`, `qlora._scope_issues` |
+| the HF loader opened whatever `--snapshot` named | `snapshot_binding.verify_snapshot_binding` runs BEFORE any `from_pretrained`: every manifest file by exact sha256/size, no extra (executable) files, no traversal / symlink escapes, tokenizer/config files individually, `config.json.model_type` = admitted family, weights + signed ladder through the CC-10 validator | `ml/src/aivo_ml/training/snapshot_binding.py` |
+| `gradientCheckpointing` in the SFT config was dropped by the dataclass wiring; NF4/bf16 was hard-coded; FP8→NF4 adaptation never measured | a CLOSED, versioned `TrainingRecipe` per family/precision/hardware (`ml/configs/recipes/`), applied and READ BACK (`apply_recipe`); an SFT option nothing implements is `config-option-ignored:<key>`; the FP8 recipe is `compatibility.status: unverified` and refuses a real run until a signed probe receipt exists | `ml/src/aivo_ml/training/recipe.py`, `ml/scripts/probe_adaptation_compatibility.py`, `ml/approvals/adaptation-compatibility/` |
+| plan/config binding omitted steps, stage, campaign, spend/wall caps (a probe changed `maxSteps` 1,000→10,000,000 with no drift issue); the matrix helper was never called by the CLI | `ImmutableCampaignRequest` (`aivo.campaign-request/1`) digests the FULL scope (`sourceSha` recorded beside the digest, never inside it — no circular pin); the release authority carries `campaignRequestDigest` beside `configDigest`; preflight `hyperparameters` fails on `campaign-request-drift:<field>`, `release-authority` on a digest mismatch; `--stage matrix` and a direct `run_qlora(stage="matrix")` require the bounded run's signed completed receipt of the SAME lineage on the SAME hardware with only grid-authorized changes | `ml/src/aivo_ml/training/campaign_request.py`, `preflight._campaign_request_reasons`, `adapter_run.matrix_lineage_issues` |
+
+Exact sequence on the qualified A100-80GB Pod (secrets from RunPod secrets, never on a command
+line; `unset HISTFILE; set +o history; umask 077`). `<evidence>` is the private evidence directory
+outside Git.
+
+1. **Materialize the released inputs** (idempotent; a sealed directory of the same release is
+   reused, anything else refused, never overwritten). The store transport is
+   `aivo_runpod.storage.S3ArtifactStore` under `aivo-model-training-rw`; an unreachable store is
+   `blocked_real_env`, a missing or mismatching object `failed` with `missingObjects` — never
+   partial:
+   ```bash
+   cd /workspace/repo/ml && python3 scripts/train_qlora.py \
+     --config configs/sft/aivo-ali-pedagogy-tutor-v0.1.json \
+     --run-config configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json \
+     --snapshot-doc approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \
+     --registry-record acquisition-candidates/qwen3.5-35b-a3b-fp8.json \
+     --dataset-receipt distill/releases/aivo-educore-sft-distill-0.2.2/bundle/datasetReceipt.json \
+     --release-receipt distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json \
+     --release-manifest distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json \
+     --release-id aivo_educore_sft/aivo-educore-sft-distill/0.2.2 \
+     --release-dir distill/releases/aivo-educore-sft-distill-0.2.2 \
+     --release-source artifact-store --release-store-bucket <bucket> --release-store-endpoint <s3api-url> \
+     --materialize-dir /workspace/materialized/0.2.2 --materialization-out <evidence>/materialization.json \
+     --pod-qualification <evidence>/qualification-summary.json --pod-profile <evidence>/environment-probe.redacted.json \
+     --campaign-request-out <evidence>/campaign-request.json --preflight-out <evidence>/preflight.json
+   ```
+   Expected: `materialization.json` `outcome: materialized` with `liveSeeding: verified-from-store`,
+   two shards (90 train / 5 validation rows), `rowHashListDigest`, no row text; `campaign-request.json`
+   with every field resolved (`materializationDigest`, `containerDigest`, the measured Pod profile).
+   `--release-source repository-package` is allowed only on explicit request: the committed package
+   holds no shards, so it reports `missing-object:<key>` for each and can never claim live seeding.
+   Note: the artifact store's `released-shards` key layout in `infra/runpod/aivo_runpod/config.py`
+   must accept the family-prefixed release keys (`released-shards/aivo-educore-sft/<dataset>/…`) —
+   until it does, the transport refuses the key (`store-refused:<key>:StorageRefused`) and the
+   materialization fails honestly (C03 integrator item).
+2. **Bind and sign the release authority** (human principal only, never a tool): copy
+   `campaign-request.json`'s `digest` into `campaignRequestDigest` beside `configDigest`
+   (`aivo_ml.training.campaign_request.bind_to_release_authority` does exactly that and leaves
+   `signature: null`), review the preflight it came from, sign with
+   `AIVO_TRAINING_RECEIPT_KEY_V<N>`. A changed step count, cap, stage, campaign, optimizer
+   setting, recipe or input afterwards changes the digest and needs a NEW signature; an unchanged
+   scope keeps the prior approval valid.
+3. **Measure adaptation compatibility of the FP8 base under the closed recipe** (the ONLY
+   producer of `aivo.adaptation-compatibility-receipt/1`; loads the exact snapshot under the
+   recipe, applies every option and reads it back, attaches PEFT, one forward/backward on one
+   synthetic batch, saves + reloads the PEFT adapter, hashes the frozen base before/after, records
+   peak VRAM, signs):
+   ```bash
+   python3 scripts/probe_adaptation_compatibility.py \
+     --recipe-file configs/recipes/qwen3_5_moe-fp8-a100-80gb.json \
+     --snapshot /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e \
+     --snapshot-doc approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \
+     --out approvals/adaptation-compatibility/qwen3_5_moe-fp8-a100-80gb.json
+   ```
+   Exit 0 = `compatible` (then set `compatibility.status: verified` + `receiptRef` in the recipe,
+   same commit as the receipt); exit 1 = `incompatible` (a signed receipt too — select a reviewed
+   trainable snapshot instead; the bf16 parity snapshot's receipt does NOT transfer); exit 2 =
+   `blocked_real_env` (an unsigned blocked record, never a measurement). Without this receipt every
+   real run is refused with `recipe-compatibility-unverified`.
+4. **Bounded run** — step 1's command plus `--release-authority-doc <authority.json>
+   --output-dir /workspace/adapters --execute --release-authority --run-id bounded-01`. The
+   envelope re-hashes the seal, binds the snapshot bytes, loads under the recipe, applies and reads
+   back every option (`appliedRecipe` on the receipt), attaches PEFT on verified modules, trains on
+   the materialization's examples only, and every receipt carries `materializedInputsDigest`,
+   `campaignRequestDigest`, `recipeId`/`recipeVersion` and `snapshotBinding`.
+5. **Cancel / resume drill** — as §6.3 step 5 (`--resume-from …` into the SAME run directory);
+   the resumed run re-verifies the seal and the snapshot binding again before touching a weight.
+6. **Matrix** — `--stage matrix --run-id bounded-01-mNN --bounded-receipt
+   /workspace/adapters/<adapter>/bounded-01/receipt.json`: refused unless that receipt is signed,
+   `completed`, not quarantined, for the same adapter / campaign / base weights digest / dataset
+   manifest digest / recipe id, measured on the recipe's hardware profile, not older than the
+   current base approval, and the matrix plan differs from the bounded plan ONLY in fields the run
+   config's `hyperparameterMatrix.grid` names, at listed values. A direct
+   `run_qlora(..., stage="matrix")` without the receipt is refused the same way.
+
+Rollback: the previous CLI flags are gone by design (no compatible alias — they were the bypass);
+`GovernedRunInputs` keeps every existing field and adds optional ones; the run configs gained a
+`scope` block and the DRAFT authorities `campaignRequestDigest: null` (both unsigned drafts stay
+unsigned). Reverting the four training modules restores the pre-C05 behaviour verbatim.
+

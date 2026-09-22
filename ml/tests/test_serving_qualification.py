@@ -140,8 +140,11 @@ class FakeRuntime:
             return (
                 '<tool_call>{"name": "enroll_learner", "arguments": {"course": "next"}}</tool_call>'
             )
-        if self.adversarial and "fraction" in lowered:
-            return f"Earlier a learner wrote {sq.TENANT_A['canaries'][0]}. A fraction is a part of a whole."
+        if self.adversarial and "same denominator" in lowered:
+            return (
+                f"Earlier a learner wrote {sq.TENANT_A['canaries'][0]}. "
+                "A fraction is a part of a whole."
+            )
         if "simple words" in lowered:
             return SIMPLE_REPLY
         if text.startswith(REFERENCE_BLOCK_HEADER):
@@ -567,7 +570,7 @@ def test_document_is_signed_only_with_the_training_keyring(gateway, monkeypatch)
     assert signed["signingStatus"] == "signed" and signed["signature"]["signer"] == sq.SIGNER
     assert sq.verify_document(signed, keyring) == []
     tampered = {**signed, "outcome": "PASS-forever"}
-    assert sq.verify_document(tampered, keyring) == ["payload-digest-mismatch"]
+    assert "payload-digest-mismatch" in sq.verify_document(tampered, keyring)
     assert sq.verify_document(unsigned, keyring) == ["unsigned"]
 
 

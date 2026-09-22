@@ -303,7 +303,7 @@ def test_bind_to_release_authority_keeps_null_signatures_null():
 def test_preflight_refuses_the_probe_that_changed_steps_and_caps_without_drift(green):
     """The exact red-team probe: ``maxSteps`` 1,000 → 10,000,000 plus every
     cap, unchanged elsewhere — no drift issue before, FAIL now."""
-    _config_, inputs = green
+    _, inputs = green
     report = run_preflight(inputs)
     assert _statuses(report)["hyperparameters"] == "PASS", _reasons(report, "hyperparameters")
     assert _statuses(report)["release-authority"] == "PASS", _reasons(report, "release-authority")

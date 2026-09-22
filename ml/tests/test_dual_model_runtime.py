@@ -624,12 +624,31 @@ def test_runpod_fleet_pins_revisions_and_mirrors_the_pool_bounds(profiles):
             assert pods[f"aivo-{short}-{replica}"]["gpuCount"] == 1
 
 
-def test_pod_start_script_refuses_a_floating_revision():
+def test_pod_serving_lane_is_retired_and_points_at_the_canonical_image(monkeypatch):
+    """C08/C09: the path-secret adapter lane (vLLM :8001 + /t/<token> adapter
+    on :8000) is retired. start.sh and adapter.main() exit 2 with a pointer to
+    the canonical signed image whose entrypoint is the supervisor; the pure
+    redaction functions stay importable for the parity tests above."""
+    import subprocess
+
     text = START_SH.read_text()
-    assert "AIVO_VLLM_MODEL_REVISION:?" in text
-    assert '--revision "${AIVO_VLLM_MODEL_REVISION}"' in text
-    assert "^[0-9a-f]{40}$" in text
-    assert "--reasoning-parser" in text and "--limit-mm-per-prompt" in text
+    assert "serving-lane-retired" in text and "python3 -m supervisor" in text
+    assert "exit 2" in text
+    assert "--revision" not in text  # nothing here launches an engine any more
+    result = subprocess.run(
+        ["/bin/bash", str(START_SH)], capture_output=True, text=True, timeout=30, check=False
+    )
+    assert result.returncode == 2 and "serving-lane-retired" in result.stderr
+    pod = _load_pod_adapter(monkeypatch)
+    assert pod.main() == 2
+    dockerfile = (REPO_ROOT / "infra" / "runpod" / "serving" / "Dockerfile").read_text()
+    assert "RETIRED" in dockerfile and "EXPOSE" not in dockerfile
+    canonical = (REPO_ROOT / "docker" / "Dockerfile.ali-inference").read_text()
+    assert (
+        'CMD ["python3", "-m", "supervisor", "--release-target", "/etc/aivo/release-target.json"]'
+        in canonical
+    )
+    assert "EXPOSE 9090" in canonical and "EXPOSE 8000" not in canonical
 
 
 # ── Load-test matrix: the pool axis ─────────────────────────────────────

@@ -23,3 +23,9 @@ carrying a learner/student/tenant/family/school/
 district dimension is refused; the training entry point defaults to dry
 run; a real run requires the release-authority flag, a signed released
 dataset receipt, and a base snapshot at `approved_for_adaptation`.
+
+C06: every `training.*` option reaches the loader or is refused —
+`gradientCheckpointing` is applied (and read back) through the closed
+recipe in `ml/configs/recipes/` and must agree with it
+(`recipe-config-disagree:<key>`); an unknown `training` key is refused
+(`config-option-ignored:<key>`) rather than silently dropped.
