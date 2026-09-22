@@ -1781,6 +1781,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, priorAttempt);
           }
           const priorDigest = (priorAttempt.payload as { inputDigest?: unknown } | null)?.inputDigest;
+          // C04 fix 4: only the answer transaction writes attempt rows, and
+          // every one carries the server's inputDigest. A `response_submitted`
+          // row WITHOUT one that the state does not name as applied was not
+          // written by a commit (a client-posted event that reached the log,
+          // or a direct write): there is no verdict to replay and nothing to
+          // "repair" a verdict from — a namespace collision (409
+          // attempt_key_collision, retryable: false), never a verdict for a
+          // step this server never scored and never a retryable 500.
+          if (typeof priorDigest !== "string" && prior.applied[step.id] !== attemptKey) {
+            throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, priorAttempt);
+          }
           if (typeof priorDigest === "string" && priorDigest !== inputDigest) {
             throw new AnswerReject(409, { error: ANSWER_KEY_REUSED, attemptKey, stepId: step.id });
           }
@@ -1880,7 +1891,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // D01 §1 / C03: a guided pass (the item the explainer narrated) is
           // counted, never credited — the client reads it from here, never
           // from `result`/`masteryDelta`; the snapshot makes a replay verbatim.
-          practice: practice ?? null,
+          practice: practice?.mode ?? null,
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,
@@ -3182,11 +3193,23 @@ async function replayCommittedAttempt(
   if (attemptRow && attemptRow.eventType !== ATTEMPT_EVENT_TYPE) {
     throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, attemptRow);
   }
+  // C04 fix 4: an attempt row is a COMMITTED attempt only when this runtime
+  // wrote it — every row the answer transaction records carries the
+  // server's inputDigest — or when the state names the key as applied (a
+  // pre-C04 best-effort row). Any other `response_submitted` row under the
+  // key (a client-posted event that reached the log, a direct write) is a
+  // namespace collision: never replayed, never "repaired" into a verdict.
+  const serverWrittenAttempt = attemptRow ? typeof (attemptRow.payload as { inputDigest?: unknown } | null)?.inputDigest === "string" : false;
+  if (attemptRow && !serverWrittenAttempt && !appliedHere) {
+    throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, attemptRow);
+  }
   if (verdictRow && !isVerdictEventType(verdictRow.eventType)) {
     throw new ShellEventCollision({ eventType: "verdict", stepId: step.id, clientEventId: verdictClientEventId(attemptKey) }, verdictRow);
   }
   if (!attemptRow || !verdictRow) {
-    const attemptResult = (attemptRow?.payload as { result?: unknown } | null)?.result;
+    // The repaired verdict comes from the server-owned stored outcome; an
+    // attempt row's own `result` is trusted only when the server wrote it.
+    const attemptResult = serverWrittenAttempt ? (attemptRow?.payload as { result?: unknown } | null)?.result : undefined;
     const result: AnswerResult =
       storedOutcome?.result ??
       (attemptResult === "correct" || attemptResult === "incorrect" || attemptResult === "support" || attemptResult === "accepted"

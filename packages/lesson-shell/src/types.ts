@@ -873,8 +873,64 @@ export const SHELL_EVENT_TYPES = [
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 
+/**
+ * C04: the members of SHELL_EVENT_TYPES only the lesson RUNTIME writes —
+ * the attempt / verdict / scaffold / stage / adjustment rows the answer
+ * transaction records under `<attemptKey>` and its `:verdict|:scaffold|
+ * :stage|:adjust` slots, and the session-lifecycle rows the prepare /
+ * pause / abandon / complete routes record. Those rows are correctness
+ * data (the tutor agent's decision record resolves its verdict receipt
+ * from them and counts attempts and scaffolds on a step from them), so
+ * they are never accepted from a client through the support-event route:
+ * a client-written `response_submitted` row would otherwise be a
+ * "committed attempt" the answer route replays, and a client-asserted
+ * verdict would drive the agent's decision. The stored vocabulary
+ * (SHELL_EVENT_TYPES) stays append-only; only the WIRE vocabulary of the
+ * `/event` routes is narrowed.
+ */
+export const RUNTIME_OWNED_SHELL_EVENT_TYPES = [
+  "lesson_started",
+  "stage_started",
+  "response_submitted",
+  "answer_correct",
+  "answer_incorrect",
+  "scaffold_applied",
+  "difficulty_adjusted",
+  "lesson_completed",
+  "lesson_abandoned",
+  "lesson_paused",
+  "lesson_resumed",
+] as const satisfies readonly ShellEventType[];
+export type RuntimeOwnedShellEventType = (typeof RUNTIME_OWNED_SHELL_EVENT_TYPES)[number];
+const RUNTIME_OWNED_SHELL_EVENT_TYPE_SET: ReadonlySet<string> = new Set(RUNTIME_OWNED_SHELL_EVENT_TYPES);
+export function isRuntimeOwnedShellEventType(eventType: unknown): eventType is RuntimeOwnedShellEventType {
+  return typeof eventType === "string" && RUNTIME_OWNED_SHELL_EVENT_TYPE_SET.has(eventType);
+}
+
+/** The event types a client may post through the support-event route: SHELL_EVENT_TYPES minus the runtime-owned ones. */
+export type ClientShellEventType = Exclude<ShellEventType, RuntimeOwnedShellEventType>;
+export const CLIENT_SHELL_EVENT_TYPES = SHELL_EVENT_TYPES.filter(
+  (eventType) => !RUNTIME_OWNED_SHELL_EVENT_TYPE_SET.has(eventType),
+) as unknown as readonly [ClientShellEventType, ...ClientShellEventType[]];
+const CLIENT_SHELL_EVENT_TYPE_SET: ReadonlySet<string> = new Set(CLIENT_SHELL_EVENT_TYPES);
+export function isClientShellEventType(eventType: unknown): eventType is ClientShellEventType {
+  return typeof eventType === "string" && CLIENT_SHELL_EVENT_TYPE_SET.has(eventType);
+}
+export const RUNTIME_OWNED_SHELL_EVENT_MESSAGE =
+  "eventType is recorded by the lesson runtime only (attempt, verdict, scaffold, stage, adjustment and session-lifecycle rows are written by the answer and session routes, never accepted from a client)";
+
 export const shellEventRequestSchema = z.object({
-  eventType: z.enum(SHELL_EVENT_TYPES),
+  /**
+   * Wire vocabulary of the `/event` routes: the client-postable types only.
+   * A runtime-owned type is refused (400 invalid_event) BEFORE anything is
+   * read or written, with a message naming the rule.
+   */
+  eventType: z.enum(CLIENT_SHELL_EVENT_TYPES, {
+    errorMap: (issue, ctx) =>
+      issue.code === z.ZodIssueCode.invalid_enum_value && isRuntimeOwnedShellEventType(ctx.data)
+        ? { message: RUNTIME_OWNED_SHELL_EVENT_MESSAGE }
+        : { message: ctx.defaultError },
+  }),
   stepId: z.string().optional(),
   payload: z.record(z.unknown()).default({}),
   /** Same namespace as the attempt key: an engagement event may never occupy a receipt row's slot. */

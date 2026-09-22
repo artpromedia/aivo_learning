@@ -117,6 +117,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
             throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, priorAttempt);
           }
           const priorDigest = (priorAttempt.payload as { inputDigest?: unknown } | null)?.inputDigest;
+          // C04 fix 4: only the answer transaction writes attempt rows, and
+          // every one carries the server's inputDigest. A `response_submitted`
+          // row WITHOUT one that the state does not name as applied was not
+          // written by a commit (a client-posted event that reached the log,
+          // or a direct write): there is no verdict to replay and nothing to
+          // "repair" a verdict from — a namespace collision (409
+          // attempt_key_collision, retryable: false), never a verdict for a
+          // step this server never scored and never a retryable 500.
+          if (typeof priorDigest !== "string" && prior.applied[step.id] !== attemptKey) {
+            throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, priorAttempt);
+          }
           if ((typeof priorDigest === "string" && priorDigest !== inputDigest) || (priorAttempt.stepId && priorAttempt.stepId !== step.id)) {
             throw new AnswerReject(409, ANSWER_KEY_REUSED, `attempt key ${attemptKey} was already used for a different response`);
           }
@@ -227,7 +238,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
           // with the verdict (and its receipt snapshot, so a replay is
           // verbatim) — a client never derives mastery credit from
           // `result`/`masteryDelta` alone; a guided pass is never credited.
-          practice: practice ?? null,
+          practice: practice?.mode ?? null,
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,

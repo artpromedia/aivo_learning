@@ -842,7 +842,13 @@ function Thread({
             {!transcriptFailed && !withheld && (
               <div className="text-center text-[11px] font-extrabold text-muted-faint">{t("today")}</div>
             )}
-            {thread.map((m) => (
+            {/* While the deciding statement WITHHOLDS the history, nothing is
+                rendered as a message — not a row an earlier 201 handed back
+                this session, not a transcript held through a failed re-read:
+                the note says the history is not shown, so the screen shows
+                none (verifier round-8 F1). The pending bubble below is not
+                history and keeps rendering. */}
+            {!withheld && thread.map((m) => (
               <div key={m.id} data-message-state="persisted" className={cn("flex", m.mine ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(

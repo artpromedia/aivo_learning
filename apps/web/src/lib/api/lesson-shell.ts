@@ -14,8 +14,8 @@ import type {
   LessonExplainerDescriptor,
   PrepareLessonResponse,
   ResponseMethod,
+  ClientShellEventType,
   SessionSummary,
-  ShellEventType,
   TutorShellDefinition,
 } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
@@ -182,7 +182,8 @@ export function setLessonShellResponseMethod(
 }
 
 export interface ShellEventInput {
-  eventType: ShellEventType;
+  /** C04: the client-postable vocabulary only — the runtime-owned attempt/verdict/lifecycle rows are never posted by a client. */
+  eventType: ClientShellEventType;
   stepId?: string;
   payload?: Record<string, unknown>;
   clientEventId: string;

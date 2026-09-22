@@ -126,6 +126,7 @@ const VERIFIED: AttemptSyncState = {
   recordedAt: "2026-09-22T00:00:00.000Z",
   replayed: false,
   credited: true,
+  guided: false,
   advance: true,
 };
 

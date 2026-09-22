@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  DEFINITIVE_ANSWER_REFUSALS,
   answerFailureCode,
   answerFailureRetryable,
   attemptSyncDiagnostic,
@@ -12,6 +13,7 @@ import {
   attemptSyncFromVerdict,
   attemptSyncPresentation,
   canSeeInfrastructureDiagnostics,
+  isAttemptKeyRefusal,
 } from "../attemptSync";
 
 const ATTEMPT = { attemptKey: "k-1", stepId: "n5", retries: 0 };
@@ -36,6 +38,15 @@ describe("attemptSyncFromVerdict", () => {
   it("carries the server's replayed flag verbatim", () => {
     expect(attemptSyncFromVerdict({ result: "correct", masteryDelta: 8, advance: true, replayed: true, receipt: receipt("answer_correct") }, ATTEMPT)).toMatchObject({ replayed: true });
   });
+
+  it("F3: never credits a pass the server classified as guided practice (C03), whatever result/eventType/masteryDelta say", () => {
+    const narrated = { result: "correct", masteryDelta: 8, advance: true, practice: "guided" as const, receipt: receipt("answer_correct") };
+    expect(attemptSyncFromVerdict(narrated, ATTEMPT)).toMatchObject({ phase: "committed", credited: false, guided: true, receiptId: "row-1" });
+    // The classification is the server's field alone: absent / null / "independent" credit as before.
+    for (const practice of [undefined, null, "independent"] as const) {
+      expect(attemptSyncFromVerdict({ ...narrated, practice }, ATTEMPT)).toMatchObject({ credited: true, guided: false });
+    }
+  });
 });
 
 describe("attemptSyncFromFailure", () => {
@@ -54,6 +65,24 @@ describe("attemptSyncFromFailure", () => {
     expect(answerFailureRetryable({ code: "SVC_404", message: "x" })).toBe(false);
     expect(answerFailureRetryable({ code: "SVC_503", message: "x" })).toBe(true);
     expect(answerFailureRetryable({ code: "SVC_429", message: "x" })).toBe(true);
+  });
+
+  it("F1: the web-local envelope (no status prefix) is classified from the runtime's own reason codes and its top-level retryable", () => {
+    for (const code of DEFINITIVE_ANSWER_REFUSALS) {
+      expect(answerFailureRetryable({ code, message: "x" }), code).toBe(false);
+    }
+    expect(answerFailureRetryable({ code: "NOT_FOUND", message: "Session not found" })).toBe(false);
+    expect(answerFailureRetryable({ code: "FORBIDDEN", message: "No access to this learner" })).toBe(false);
+    expect(answerFailureRetryable({ code: "step_out_of_order", message: "x" })).toBe(false);
+    // The web-local 409 / 500 bodies carry `retryable` on the error itself.
+    expect(answerFailureRetryable({ code: "attempt_key_collision", message: "x", retryable: false })).toBe(false);
+    expect(answerFailureRetryable({ code: "answer_not_saved", message: "x", retryable: true })).toBe(true);
+    // A code the runtimes never send stays retryable (a transport we cannot classify is a loss, not a refusal).
+    expect(answerFailureRetryable({ code: "SOMETHING_NEW", message: "x" })).toBe(true);
+    expect(isAttemptKeyRefusal("idempotency_key_reused")).toBe(true);
+    expect(isAttemptKeyRefusal("attempt_key_collision")).toBe(true);
+    expect(isAttemptKeyRefusal("NOT_FOUND")).toBe(false);
+    expect(isAttemptKeyRefusal(null)).toBe(false);
   });
 });
 
@@ -74,8 +103,48 @@ describe("attemptSyncPresentation", () => {
     expect(attemptSyncPresentation({ phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "NETWORK", retryable: true }, { sceneOwnsFailure: true })).toBeNull();
   });
 
+  it("F1: a definitive refusal is 'unavailable' — alert, no retry, the exit action — never offline, never scene-owned", () => {
+    const refused = { phase: "failed" as const, ...ATTEMPT, savedOnDevice: false, code: "NOT_FOUND", retryable: false };
+    const p = attemptSyncPresentation(refused);
+    expect(p).toMatchObject({ tone: "unavailable", role: "alert", glyph: "✕", labelKey: "unavailableTitle", bodyKey: "unavailableBody", retry: false, leave: true, pulse: false });
+    expect(attemptSyncPresentation(refused, { offline: true })).toMatchObject({ tone: "unavailable" });
+    expect(attemptSyncPresentation(refused, { sceneOwnsFailure: true })).toMatchObject({ tone: "unavailable" });
+    expect(attemptSyncPresentation(refused, { sceneOwnsFailure: "offline", offline: true })).toMatchObject({ tone: "unavailable" });
+  });
+
+  it("F1: a 409 key refusal keeps the alert + retry (a fresh key goes out) under its own honest copy", () => {
+    for (const code of ["idempotency_key_reused", "attempt_key_collision"]) {
+      const p = attemptSyncPresentation({ phase: "failed", ...ATTEMPT, savedOnDevice: false, code, retryable: false });
+      expect(p, code).toMatchObject({ tone: "failed", role: "alert", labelKey: "keyRefusedTitle", bodyKey: "keyRefusedBody", retry: true, leave: false });
+      // The server answered: a native outbox depth does not turn it into "awaiting".
+      expect(attemptSyncPresentation({ phase: "failed", ...ATTEMPT, savedOnDevice: false, code, retryable: false }, { offline: true })).toMatchObject({ tone: "failed", labelKey: "keyRefusedTitle" });
+    }
+  });
+
+  it("F2: sceneOwnsFailure 'offline' hands the scene only the offline awaiting state; the online loss is the card's", () => {
+    const lost = { phase: "failed" as const, ...ATTEMPT, savedOnDevice: true, code: "NETWORK", retryable: true };
+    expect(attemptSyncPresentation(lost, { sceneOwnsFailure: "offline" })).toMatchObject({ tone: "failed", role: "alert", retry: true });
+    expect(attemptSyncPresentation(lost, { sceneOwnsFailure: "offline", offline: true })).toBeNull();
+    expect(attemptSyncPresentation({ phase: "awaiting", ...ATTEMPT, savedOnDevice: true, code: "NETWORK" }, { sceneOwnsFailure: "offline" })).toBeNull();
+    // `true` keeps the C03 rule for code / rhythm / band renderers: every recoverable failure is theirs.
+    expect(attemptSyncPresentation(lost, { sceneOwnsFailure: true })).toBeNull();
+    expect(attemptSyncPresentation({ ...lost, code: "attempt_key_collision", retryable: false }, { sceneOwnsFailure: true })).toBeNull();
+  });
+
+  it("F5: awaiting claims 'Saved on this device' only when the device record was read back", () => {
+    expect(attemptSyncPresentation({ phase: "awaiting", ...ATTEMPT, savedOnDevice: true, code: "NETWORK" })).toMatchObject({ bodyKey: "awaitingBody" });
+    expect(attemptSyncPresentation({ phase: "awaiting", ...ATTEMPT, savedOnDevice: false, code: "NETWORK" })).toMatchObject({ tone: "awaiting", bodyKey: "awaitingMemoryBody" });
+    expect(attemptSyncPresentation({ phase: "failed", ...ATTEMPT, savedOnDevice: false, code: "NETWORK", retryable: true }, { offline: true })).toMatchObject({ tone: "awaiting", bodyKey: "awaitingMemoryBody" });
+  });
+
+  it("F3: a committed guided pass reads 'Saved · practice' (no pulse), and a replayed one keeps the practice label with the replayed body", () => {
+    const base = { phase: "committed" as const, ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", credited: false, guided: true, advance: true };
+    expect(attemptSyncPresentation({ ...base, replayed: false })).toMatchObject({ tone: "saved", role: "status", labelKey: "savedPracticeLabel", bodyKey: "savedPracticeBody", pulse: false, retry: false });
+    expect(attemptSyncPresentation({ ...base, replayed: true })).toMatchObject({ tone: "saved", labelKey: "savedPracticeLabel", bodyKey: "savedReplayedBody", pulse: false });
+  });
+
   it("committed → saved (with the honest body) or verified (pulse) from `credited` alone", () => {
-    const base = { phase: "committed" as const, ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t" };
+    const base = { phase: "committed" as const, ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", guided: false };
     expect(attemptSyncPresentation({ ...base, replayed: false, credited: true, advance: true })).toMatchObject({ tone: "verified", role: "status", pulse: true, retry: false });
     expect(attemptSyncPresentation({ ...base, replayed: false, credited: false, advance: true })).toMatchObject({ tone: "saved", bodyKey: "savedBody", pulse: false });
     expect(attemptSyncPresentation({ ...base, replayed: false, credited: false, advance: false })).toMatchObject({ tone: "saved", bodyKey: "savedRetryBody" });

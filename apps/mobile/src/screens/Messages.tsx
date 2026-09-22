@@ -458,7 +458,10 @@ function Thread({
                 <Text style={s.noteBody}>{ts("historyWithheldBody")}</Text>
               </View>
             ) : null}
-            {[...msgs, ...sent.filter((m) => !msgs.some((h) => h.id === m.id))].map((m) => (
+            {/* While the deciding statement WITHHOLDS the history, nothing is
+                rendered as a message — not a row an earlier 201 handed back this
+                session, not a held transcript (verifier round-8 F1). */}
+            {withheld ? null : [...msgs, ...sent.filter((m) => !msgs.some((h) => h.id === m.id))].map((m) => (
               <View key={m.id} style={[s.bubble, m.mine ? s.mine : s.theirs]}>
                 <Text style={[s.bubbleText, m.mine && { color: "#fff" }]}>{m.body}</Text>
               </View>

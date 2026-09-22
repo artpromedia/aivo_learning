@@ -298,11 +298,23 @@ export async function replayCommittedAttempt(
   if (attemptRow && attemptRow.eventType !== ATTEMPT_EVENT_TYPE) {
     throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, attemptRow);
   }
+  // C04 fix 4: an attempt row is a COMMITTED attempt only when this runtime
+  // wrote it — every row the answer transaction records carries the
+  // server's inputDigest — or when the state names the key as applied (a
+  // pre-C04 best-effort row). Any other `response_submitted` row under the
+  // key (a client-posted event that reached the log, a direct write) is a
+  // namespace collision: never replayed, never "repaired" into a verdict.
+  const serverWrittenAttempt = attemptRow ? typeof (attemptRow.payload as { inputDigest?: unknown } | null)?.inputDigest === "string" : false;
+  if (attemptRow && !serverWrittenAttempt && !appliedHere) {
+    throw new ShellEventCollision({ eventType: ATTEMPT_EVENT_TYPE, stepId: step.id, clientEventId: attemptKey }, attemptRow);
+  }
   if (verdictRow && !isVerdictEventType(verdictRow.eventType)) {
     throw new ShellEventCollision({ eventType: "verdict", stepId: step.id, clientEventId: verdictClientEventId(attemptKey) }, verdictRow);
   }
   if (!attemptRow || !verdictRow) {
-    const attemptResult = (attemptRow?.payload as { result?: unknown } | null)?.result;
+    // The repaired verdict comes from the server-owned stored outcome; an
+    // attempt row's own `result` is trusted only when the server wrote it.
+    const attemptResult = serverWrittenAttempt ? (attemptRow?.payload as { result?: unknown } | null)?.result : undefined;
     const known: AnswerResult | null =
       storedOutcome?.result ??
       (attemptResult === "correct" || attemptResult === "incorrect" || attemptResult === "support" || attemptResult === "accepted"

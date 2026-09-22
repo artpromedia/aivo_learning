@@ -2344,3 +2344,132 @@ describe("MessagesView — the composer while a send is in flight (fix-7 / verif
     });
   });
 });
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 9 — verifier round-8 F1: a withheld history shows NO bubble      */
+/* ------------------------------------------------------------------------- */
+
+/** C02 withholds the history entirely when no trustworthy cutoff exists — for an end and for a pause alike. */
+const ROW_REVOKED_WITHHELD = access("ended", "access_revoked", { historyWithheld: true });
+const ROW_SUSPENDED_WITHHELD = access("suspended", "access_suspended", { historyWithheld: true });
+const withheldNote = () => document.body.querySelector('[data-history="withheld"]') as HTMLElement | null;
+function holdOnce<T>() {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((res) => { resolve = res; });
+  return { promise, resolve };
+}
+
+describe("MessagesView — a withheld history renders NO bubble beneath the note (fix-9 / verifier round-8 F1)", () => {
+  it("REGRESSION (verify-8 probe P3 twin): a row comms-svc returned on a 201 this session is not rendered once the deciding statement withholds the history — note, closed composer and draft stand; nothing else is shown as a message", async () => {
+    sendMessage
+      .mockResolvedValueOnce({ status: "success", data: PERSISTED })
+      .mockResolvedValueOnce(refusal403WithAccess("access_revoked", ROW_REVOKED_WITHHELD));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(persisted()).toHaveLength(2);
+    // The seat then ends WITHOUT a trustworthy cutoff: every later read returns no history and `historyWithheld`.
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_REVOKED_WITHHELD)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: [], access: ROW_REVOKED_WITHHELD } }));
+    await compose("One more thing.");
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("One more thing.");
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    const note = withheldNote();
+    expect(note).not.toBeNull();
+    expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldBody);
+    expect(cutoffLine()).toBeNull();
+    expect(text()).not.toContain(M.today);
+    expect(text()).not.toContain(M.emptyTitle);
+    // "its history isn't shown" — so nothing is: not the 201 row, not the pre-end history.
+    expect(persisted()).toHaveLength(0);
+    expect(text()).not.toContain("Thank you!");
+    expect(text()).not.toContain("Mia read aloud for ten minutes today.");
+    expect(pendingBubble()).toBeNull();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    // Child + recipients stay explicit while nothing is shown.
+    expect(composerContextRow().textContent).toContain(M.about.replace("{child}", "Mia"));
+    expect(composerContextRow().textContent).toContain(entry("Ms. Rivera", "teacher"));
+  });
+
+  it("a 403 whose body WITHHOLDS while both re-reads FAIL: the transcript held through the failure is not rendered under the note either (stale banner still offered, draft kept)", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return Promise.resolve(reads === 1 ? { status: "success", data: MIA_THREADS } : LIST_FAILED);
+    });
+    let threadReads = 0;
+    listThread.mockImplementation(() => {
+      threadReads += 1;
+      return Promise.resolve(threadReads === 1 ? { status: "success", data: { messages: HISTORY, access: ROW_CURRENT } } : LIST_FAILED);
+    });
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_absent", ROW_ABSENT));
+    await render();
+    expect(persisted()).toHaveLength(1);
+    await compose("Thank you!");
+    await settle();
+    expect(reads).toBeGreaterThan(1);
+    expect(threadReads).toBeGreaterThan(1);
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(withheldNote()).toBeTruthy();
+    expect(cutoffLine()).toBeNull();
+    expect(text()).toContain(M.states.staleTitle);
+    // The held pre-end transcript is real, but the deciding statement withholds it: nothing shown as a message.
+    expect(persisted()).toHaveLength(0);
+    expect(text()).not.toContain("Mia read aloud for ten minutes today.");
+    expect(text()).not.toContain(M.today);
+  });
+
+  it("a withheld PAUSE that lifts: nothing was thrown away, only not shown — the later current read brings the transcript (incl. this session's 201 row, deduped) back with a live composer", async () => {
+    sendMessage
+      .mockResolvedValueOnce({ status: "success", data: PERSISTED })
+      .mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED_WITHHELD));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(persisted()).toHaveLength(2);
+    // The refusal's own re-reads are held in flight: the 403 body decides meanwhile.
+    const list = holdOnce<unknown>();
+    const read = holdOnce<unknown>();
+    listConversations.mockImplementationOnce(() => list.promise as Promise<never>);
+    listThread.mockImplementationOnce(() => read.promise as Promise<never>);
+    await compose("One more thing.");
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(withheldNote()).toBeTruthy();
+    expect(cutoffLine()).toBeNull();
+    expect(persisted()).toHaveLength(0);
+    expect(text()).not.toContain("Thank you!");
+    // The pause lifts: the list says current and the thread read returns the bounded history.
+    await act(async () => {
+      list.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      read.resolve({ status: "success", data: { messages: [...HISTORY, PERSISTED], access: ROW_CURRENT } });
+    });
+    await settle();
+    expect(withheldNote()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("One more thing.");
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(persisted()).toHaveLength(2);
+    expect(text()).toContain("Thank you!");
+    expect(text()).toContain("Mia read aloud for ten minutes today.");
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+  });
+
+  it("control: a withheld read from the start (empty transcript) still renders the note alone; a current read renders every row", async () => {
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: [], access: ROW_ABSENT } });
+    await render();
+    expect(withheldNote()).toBeTruthy();
+    expect(persisted()).toHaveLength(0);
+    expect(text()).not.toContain(M.emptyTitle);
+  });
+});

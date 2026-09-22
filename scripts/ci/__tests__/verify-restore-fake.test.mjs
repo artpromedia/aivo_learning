@@ -182,7 +182,9 @@ case "$sql" in
   *pg_walfile_name*) echo "\${FAKE_PSQL_WAL_SEGMENT:-000000020000000000000003}";;
   *"::pg_lsn >= "*) echo "\${FAKE_PSQL_LSN_STOP_REACHED:-t}";;
   *pg_last_wal_replay_lsn*) echo "0/3000160";;
-  *"pg_last_xact_replay_timestamp() AT TIME ZONE"*) echo "\${FAKE_PSQL_REPLAY_TS:-2026-09-21T03:59:58.000000Z}";;
+  # Default replay stamp: 42 s before now (the fake lag below), never a fixed
+  # date — a constant ages past the receipt's RPO bound (26 h) within a day.
+  *"pg_last_xact_replay_timestamp() AT TIME ZONE"*) echo "\${FAKE_PSQL_REPLAY_TS:-$(date -u -d '-42 seconds' +%Y-%m-%dT%H:%M:%S.000000Z)}";;
   *timeline_id*) echo 2;;
   *"now() - pg_last_xact_replay_timestamp"*) echo 42;;
   *"::timestamptz - pg_last_xact_replay_timestamp"*) echo "\${FAKE_PSQL_BEFORE_TARGET:-5}";;

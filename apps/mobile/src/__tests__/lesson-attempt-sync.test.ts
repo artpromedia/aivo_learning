@@ -26,9 +26,11 @@ import {
   attemptSyncFromVerdict,
   attemptSyncPresentation,
   canSeeInfrastructureDiagnostics,
+  isAttemptKeyRefusal,
   type AnswerFailureEvidence,
   type AnswerVerdictEvidence,
   type AttemptSyncState,
+  type SceneFailureOwnership,
 } from "../lib/attemptSync.ts";
 import {
   answerFailureCode as webAnswerFailureCode,
@@ -38,6 +40,7 @@ import {
   attemptSyncFromVerdict as webAttemptSyncFromVerdict,
   attemptSyncPresentation as webAttemptSyncPresentation,
   canSeeInfrastructureDiagnostics as webCanSeeInfrastructureDiagnostics,
+  isAttemptKeyRefusal as webIsAttemptKeyRefusal,
 } from "../../../web/src/lib/lesson-shell/attemptSync.ts";
 
 // Anchored to this file so the suite runs identically from the repo root and from apps/mobile.
@@ -63,30 +66,37 @@ const receipt = (eventType: string, receiptId = "row-1") => ({ receiptId, stepId
 test("received/saved and verified are decided ONLY from the server's fields, identically on both platforms", () => {
   const results = ["correct", "incorrect", "support", "accepted"];
   const eventTypes = ["answer_correct", "answer_incorrect", "scaffold_applied", "response_submitted"];
+  const practices = [undefined, null, "independent", "guided"] as const;
   for (const result of results) {
     for (const eventType of eventTypes) {
       for (const masteryDelta of [0, 4, 8]) {
         for (const withReceipt of [true, false]) {
           for (const replayed of [true, false, undefined]) {
             for (const advance of [true, false]) {
-              const verdict: AnswerVerdictEvidence = {
-                result,
-                masteryDelta,
-                advance,
-                replayed,
-                receipt: withReceipt ? receipt(eventType) : null,
-              };
-              const m = attemptSyncFromVerdict(verdict, ATTEMPT);
-              assert.deepEqual(m, webAttemptSyncFromVerdict(verdict, ATTEMPT), JSON.stringify(verdict));
-              if (!withReceipt) {
-                assert.equal(m, null, "no receipt → no claim at all");
-                continue;
+              for (const practice of practices) {
+                const verdict: AnswerVerdictEvidence = {
+                  result,
+                  masteryDelta,
+                  advance,
+                  replayed,
+                  practice,
+                  receipt: withReceipt ? receipt(eventType) : null,
+                };
+                const m = attemptSyncFromVerdict(verdict, ATTEMPT);
+                assert.deepEqual(m, webAttemptSyncFromVerdict(verdict, ATTEMPT), JSON.stringify(verdict));
+                if (!withReceipt) {
+                  assert.equal(m, null, "no receipt → no claim at all");
+                  continue;
+                }
+                assert.ok(m && m.phase === "committed");
+                assert.equal(m.receiptId, "row-1");
+                assert.equal(m.replayed, replayed === true);
+                // F3: the server's own classification is the only thing that can withhold credit from a correct pass.
+                const guided = practice === "guided";
+                assert.equal(m.guided, guided, JSON.stringify(verdict));
+                const shouldCredit = !guided && result === "correct" && eventType === "answer_correct" && masteryDelta > 0;
+                assert.equal(m.credited, shouldCredit, JSON.stringify(verdict));
               }
-              assert.ok(m && m.phase === "committed");
-              assert.equal(m.receiptId, "row-1");
-              assert.equal(m.replayed, replayed === true);
-              const shouldCredit = result === "correct" && eventType === "answer_correct" && masteryDelta > 0;
-              assert.equal(m.credited, shouldCredit, JSON.stringify(verdict));
             }
           }
         }
@@ -106,6 +116,12 @@ const FAILURES: Array<[string, AnswerFailureEvidence | undefined]> = [
   ["429", { code: "SVC_429", message: "x" }],
   ["404", { code: "SVC_404", message: "not_found", details: { error: "session_not_found" } }],
   ["bare", undefined],
+  // The web-local runtime's envelope: the reason code IS `code`, no status prefix; `retryable` on the error.
+  ["local-404", { code: "NOT_FOUND", message: "Session not found" }],
+  ["local-403", { code: "FORBIDDEN", message: "No access to this learner" }],
+  ["local-409-cursor", { code: "step_out_of_order", message: "x" }],
+  ["local-collision", { code: "attempt_key_collision", message: "x", retryable: false }],
+  ["local-not-saved", { code: "answer_not_saved", message: "x", retryable: true }],
 ];
 
 test("a lost response is awaiting offline and a retryable failure online — code, retryability and phase agree with the web module", () => {
@@ -126,22 +142,39 @@ test("a lost response is awaiting offline and a retryable failure online — cod
   assert.equal(answerFailureRetryable(FAILURES[2][1]), true);
   assert.equal(answerFailureRetryable(FAILURES[3][1]), false, "the server's retryable:false is honoured");
   assert.equal(answerFailureRetryable(FAILURES[6][1]), false, "a 4xx that names no retryability is not retryable");
+  // F1: the web-local envelope is classified from the runtime's own reason codes / top-level retryable.
+  assert.equal(answerFailureRetryable(FAILURES[8][1]), false, "NOT_FOUND is definitive");
+  assert.equal(answerFailureRetryable(FAILURES[9][1]), false, "FORBIDDEN is definitive");
+  assert.equal(answerFailureRetryable(FAILURES[10][1]), false, "step_out_of_order is definitive");
+  assert.equal(answerFailureRetryable(FAILURES[11][1]), false, "the web-local collision's own retryable:false");
+  assert.equal(answerFailureRetryable(FAILURES[12][1]), true, "the web-local answer_not_saved's own retryable:true");
+  assert.equal(isAttemptKeyRefusal("attempt_key_collision"), webIsAttemptKeyRefusal("attempt_key_collision"));
+  assert.equal(isAttemptKeyRefusal("idempotency_key_reused"), true);
+  assert.equal(isAttemptKeyRefusal("NOT_FOUND"), false);
 });
 
-test("presentation: pending renders nothing, no tone renders success without the server's fields, failure is the ONE alert with a retry", () => {
+test("presentation: pending renders nothing, no tone renders success without the server's fields, a recoverable failure is the ONE alert with a retry, a definitive refusal the ONE alert with the exit", () => {
   const states: Array<AttemptSyncState | null> = [
     null,
     { phase: "pending", ...ATTEMPT },
     { phase: "awaiting", ...ATTEMPT, savedOnDevice: true, code: "NETWORK" },
+    { phase: "awaiting", ...ATTEMPT, savedOnDevice: false, code: "NETWORK" },
     { phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "NETWORK", retryable: true },
+    { phase: "failed", ...ATTEMPT, savedOnDevice: false, code: "answer_not_saved", retryable: true },
     { phase: "failed", ...ATTEMPT, savedOnDevice: false, code: "attempt_key_collision", retryable: false },
-    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_incorrect", recordedAt: "t", replayed: false, credited: false, advance: false },
-    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: true, credited: false, advance: true },
-    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "scaffold_applied", recordedAt: "t", replayed: false, credited: false, advance: true },
-    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: false, credited: true, advance: true },
+    { phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "idempotency_key_reused", retryable: true },
+    { phase: "failed", ...ATTEMPT, savedOnDevice: false, code: "NOT_FOUND", retryable: false },
+    { phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "forbidden", retryable: false },
+    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_incorrect", recordedAt: "t", replayed: false, credited: false, guided: false, advance: false },
+    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: true, credited: false, guided: false, advance: true },
+    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "scaffold_applied", recordedAt: "t", replayed: false, credited: false, guided: false, advance: true },
+    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: false, credited: true, guided: false, advance: true },
+    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: false, credited: false, guided: true, advance: true },
+    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: true, credited: false, guided: true, advance: true },
   ];
+  const ownerships: SceneFailureOwnership[] = [true, "offline", false];
   for (const state of states) {
-    for (const sceneOwnsFailure of [true, false]) {
+    for (const sceneOwnsFailure of ownerships) {
       for (const offline of [true, false]) {
         const p = attemptSyncPresentation(state, { sceneOwnsFailure, offline });
         assert.deepEqual(p, webAttemptSyncPresentation(state, { sceneOwnsFailure, offline }), JSON.stringify({ state, sceneOwnsFailure, offline }));
@@ -153,29 +186,65 @@ test("presentation: pending renders nothing, no tone renders success without the
           assert.ok(p);
           assert.equal(p.role, "status");
           assert.equal(p.retry, false);
+          assert.equal(p.leave, false);
           assert.equal(p.tone, state.credited ? "verified" : "saved");
           assert.equal(p.pulse, state.credited);
-          if (!state.credited) {
+          if (state.guided) {
+            // F3: a guided pass is saved practice, never "counts toward mastery".
+            assert.equal(p.labelKey, "savedPracticeLabel");
+            assert.equal(p.bodyKey, state.replayed ? "savedReplayedBody" : "savedPracticeBody");
+          } else if (!state.credited) {
+            assert.equal(p.labelKey, "savedLabel");
             assert.equal(p.bodyKey, state.replayed ? "savedReplayedBody" : state.advance ? "savedBody" : "savedRetryBody");
           }
           continue;
         }
-        if (sceneOwnsFailure) {
-          assert.equal(p, null, "the scene renderer owns the failure: one message per tap");
+        const keyRefusal = state.phase === "failed" && isAttemptKeyRefusal(state.code);
+        const definitive = state.phase === "failed" && !keyRefusal && !state.retryable;
+        if (definitive) {
+          // F1: the server answered for good — never offline, never the scene's, never a same-key loop.
+          assert.ok(p, "a definitive refusal always renders");
+          assert.equal(p.tone, "unavailable");
+          assert.equal(p.role, "alert");
+          assert.equal(p.retry, false);
+          assert.equal(p.leave, true);
+          assert.equal(p.glyph, "✕");
           continue;
         }
-        assert.ok(p);
-        assert.notEqual(p.tone, "verified");
-        assert.notEqual(p.tone, "saved");
+        if (sceneOwnsFailure === true) {
+          assert.equal(p, null, "the scene renderer owns every recoverable failure: one message per tap");
+          continue;
+        }
+        if (keyRefusal) {
+          if (sceneOwnsFailure === "offline" && offline) {
+            assert.equal(p, null);
+            continue;
+          }
+          assert.ok(p);
+          assert.equal(p.tone, "failed");
+          assert.equal(p.role, "alert");
+          assert.equal(p.retry, true, "a fresh key goes out on retry");
+          assert.equal(p.labelKey, "keyRefusedTitle");
+          continue;
+        }
         if (state.phase === "awaiting" || offline) {
+          if (sceneOwnsFailure === "offline") {
+            assert.equal(p, null, "the Stage owns the offline awaiting state");
+            continue;
+          }
+          assert.ok(p);
           assert.equal(p.tone, "awaiting");
           assert.equal(p.role, "status");
           assert.equal(p.retry, false, "no retry button while offline: the reconnect resends the same key");
           assert.equal(p.glyph, "◔", "a static glyph, never a spinner");
+          // F5: the device claim only when the record was read back.
+          assert.equal(p.bodyKey, state.savedOnDevice ? "awaitingBody" : "awaitingMemoryBody");
         } else {
+          assert.ok(p);
           assert.equal(p.tone, "failed");
           assert.equal(p.role, "alert");
           assert.equal(p.retry, true);
+          assert.equal(p.labelKey, "failedTitle");
         }
       }
     }
@@ -186,7 +255,7 @@ test("the operator diagnostic and its role gate agree with the web module, and t
   const states: Array<AttemptSyncState | null> = [
     null,
     { phase: "failed", ...ATTEMPT, savedOnDevice: true, code: "answer_not_saved", retryable: true },
-    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: true, credited: true, advance: true },
+    { phase: "committed", ...ATTEMPT, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: true, credited: true, guided: false, advance: true },
   ];
   for (const state of states) {
     const ctx = { sessionId: "sess-1", outboxPending: 2 };
@@ -211,8 +280,28 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   assert.match(stage, /onRetry=\{\(\) => void session\.retryAnswer\(\)\}/);
   assert.match(stage, /sceneOwnsFailure=\{sceneOwnsAnswerFailure\}/, "the scene renderers keep their own awaiting state (C03)");
   assert.match(stage, /offline=\{offline\}/, "the screen's honest offline signal decides awaiting vs failed");
-  // The reconnect resends the waiting attempt through the hook (same key), never a new answer() with a fresh key.
-  assert.match(stage, /if \(attemptSyncPhase !== "awaiting" && attemptSyncPhase !== "failed"\) return;\s*void retryAnswerRef\.current\(\);/);
+  // F1: the exit for a definitive refusal is the screen's save-and-leave path.
+  assert.match(stage, /onLeave=\{exitAndSave\}/);
+  // F6: the reconnect resends ONLY a waiting attempt or a retryable loss (same key) — never a server refusal.
+  assert.match(
+    stage,
+    /attemptSync\?\.phase === "awaiting" \|\| \(attemptSync\?\.phase === "failed" && attemptSync\.retryable && !isAttemptKeyRefusal\(attemptSync\.code\)\)/,
+  );
+  assert.match(stage, /if \(!attemptSyncResendableRef\.current\) return;\s*void retryAnswerRef\.current\(\);/);
+  assert.doesNotMatch(stage, /attemptSyncPhase !== "awaiting" && attemptSyncPhase !== "failed"/);
+  // F2: the Stage owns only the OFFLINE awaiting state; the online loss is the card's, and the Stage renders
+  // the verdict the host's resend lands (`hostVerdict`), discarding the resend on "Change my answer".
+  assert.match(stage, /step\.kind === "manipulate" && !!step\.scene && !step\.scene\.bandActivity\s*\?\s*"offline"/);
+  assert.match(stage, /online=\{!offline\}/);
+  assert.match(stage, /hostVerdict=\{session\.lastAnswer\}/);
+  assert.match(stage, /onDiscardUnverified=\{session\.discardAttempt\}/);
+  const shell = read("apps/mobile/src/components/lessonShell.tsx");
+  assert.match(shell, /online=\{props\.online\}\s*hostVerdict=\{props\.hostVerdict\}\s*onDiscardUnverified=\{props\.onDiscardUnverified\}/);
+  const scene = read("apps/mobile/src/components/stage/StageSceneNative.tsx");
+  assert.match(scene, /online === true \? t\("stage\.unverifiedOnline"\) : t\("stage\.unverified"\)/);
+  assert.match(scene, /\{online !== true \? \(\s*<ScanTarget onActivate=\{retryUnverified\}/, "the Stage's own resend only offline: one retry per tap");
+  assert.match(scene, /if \(held\.phase !== "awaiting" \|\| !held\.unverified\) return;\s*renderLandedVerdictRef\.current\(hostVerdict\.verdict, held\.attempts\);/);
+  assert.match(scene, /const discardUnverified = \(\) => \{\s*setState\(\(s\) => resumeWorking\(s\)\);\s*onDiscardUnverified\?\.\(\);/);
   // The legacy one-line answer error does not double up with the card.
   assert.match(stage, /!\(session\.errorCode === "answer" && attemptCardCoversFailure\)/);
   // The card: role=alert only for the failure; polite otherwise; a ≥44pt retry; reader focus moves to it.
@@ -221,6 +310,10 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   assert.match(card, /minHeight: 44/);
   assert.match(card, /minWidth: 44/);
   assert.match(card, /AccessibilityInfo\.setAccessibilityFocus\(tag\)/);
+  // F1: the unavailable state's exit is a real ≥44pt control that takes the reader's focus, rendered only from the mapper.
+  assert.match(card, /testID="attempt-sync-leave"/);
+  assert.match(card, /tone === "failed" \? retryRef\.current : tone === "unavailable" \? leaveRef\.current : null/);
+  assert.match(card, /presentation\.leave && onLeave/);
   // The pulse dot is hidden from readers and static (no Animated import at all).
   assert.match(card, /testID="attempt-sync-pulse"/);
   assert.doesNotMatch(card, /Animated/);
@@ -248,6 +341,14 @@ const KEYS = [
   "diagnosticTitle",
   "diagnosticLine",
   "diagnosticNone",
+  "savedPracticeLabel",
+  "savedPracticeBody",
+  "awaitingMemoryBody",
+  "keyRefusedTitle",
+  "keyRefusedBody",
+  "unavailableTitle",
+  "unavailableBody",
+  "leave",
 ] as const;
 
 function placeholders(s: string): string[] {
@@ -271,7 +372,18 @@ test("every attemptSync copy key exists in all ten catalogs with identical ICU p
     assert.notEqual(c.savedLabel, c.verifiedLabel, locale);
     assert.notEqual(c.awaitingLabel, c.savedLabel, locale);
     assert.notEqual(c.failedTitle, c.savedBody, locale);
+    // F1 / F3 / F5: the new states stay distinct from the ones they must never be confused with.
+    assert.notEqual(c.unavailableTitle, c.failedTitle, locale);
+    assert.notEqual(c.keyRefusedTitle, c.failedTitle, locale);
+    assert.notEqual(c.savedPracticeLabel, c.verifiedLabel, locale);
+    assert.notEqual(c.savedPracticeLabel, c.savedLabel, locale);
+    assert.notEqual(c.awaitingMemoryBody, c.awaitingBody, locale);
+    // F2: the Stage's online copy exists in every catalog and never claims "back online".
+    const stageCopy = (JSON.parse(read(`apps/web/messages/${locale}.json`)) as { learner: { lesson: { stage: Record<string, string> } } }).learner.lesson.stage;
+    assert.equal(typeof stageCopy.unverifiedOnline, "string", `${locale}: stage.unverifiedOnline`);
+    assert.notEqual(stageCopy.unverifiedOnline, stageCopy.unverified, locale);
   }
+  assert.deepEqual(placeholders(catalogs.en.savedPracticeBody), ["tutor"]);
   assert.deepEqual(placeholders(catalogs.en.verifiedBody), ["tutor"]);
   assert.deepEqual(placeholders(catalogs.en.diagnosticLine), ["attempt", "code", "outbox", "receipt", "session", "state"]);
 });
