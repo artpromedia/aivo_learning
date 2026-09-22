@@ -457,10 +457,57 @@ test("a scratch root overlapping a source/input path (declared, backup dir, rece
     r = run(base, { PGBACKREST_CONFIG: conf, RESTORE_SCRATCH_ROOT: join(base, "pg1", "scratch") });
     assert.equal(r.status, 1, r.stderr);
     assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${join(base, "pg1")}'`));
+    // … from EVERY file pgBackRest itself reads, not only PGBACKREST_CONFIG (C08 verify-4 F1;
+    // resolution verified on pgBackRest 2.50). Distinct keys/sections per file — pgBackRest
+    // refuses the same key set twice in one section, so a real layout never repeats one.
+    //   PGBACKREST_CONFIG_PATH=<dir> → <dir>/pgbackrest.conf …
+    const cfgDir = join(base, "cfgpath");
+    mkdirSync(join(cfgDir, "conf.d"), { recursive: true });
+    writeFileSync(join(cfgDir, "pgbackrest.conf"), `[global]\nrepo1-path=${repo}\n`);
+    r = run(base, { PGBACKREST_CONFIG_PATH: cfgDir, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${repo}'`));
+    assert.ok(!existsSync(join(repo, "scratch")), "config-path: nothing created inside the repository");
+    //   … plus <dir>/conf.d/*.conf merged on top: a pg1-path only there, and a SECOND local
+    //   repository (repo2) only there — pgBackRest restores from whichever repoN is configured
+    const pg1FromConfd = join(base, "pg1-from-confd");
+    const repo2 = join(base, "repo2");
+    mkdirSync(join(repo2, "backup", "aivo"), { recursive: true });
+    writeFileSync(join(cfgDir, "conf.d", "20-stanza.conf"), `[aivo]\npg1-path=${pg1FromConfd}\n\n[global]\nrepo2-type=posix\nrepo2-path=${repo2}\n`);
+    r = run(base, { PGBACKREST_CONFIG_PATH: cfgDir, RESTORE_SCRATCH_ROOT: join(pg1FromConfd, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${pg1FromConfd}'`));
+    r = run(base, { PGBACKREST_CONFIG_PATH: cfgDir, RESTORE_SCRATCH_ROOT: join(repo2, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${repo2}'`));
+    assert.ok(!existsSync(join(repo2, "scratch")), "conf.d repo2: nothing created inside the repository");
+    //   PGBACKREST_CONFIG_INCLUDE_PATH=<dir>/*.conf with an explicit base file that names no repository
+    const baseOnly = join(base, "base-only.conf");
+    writeFileSync(baseOnly, "[global]\nrepo1-retention-full=2\n");
+    const inc = join(base, "include.d");
+    mkdirSync(inc, { recursive: true });
+    writeFileSync(join(inc, "10-repo.conf"), `[global]\nrepo1-path=${repo}\n`);
+    r = run(base, { PGBACKREST_CONFIG: baseOnly, PGBACKREST_CONFIG_INCLUDE_PATH: inc, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${repo}'`));
+    assert.ok(!existsSync(join(repo, "scratch")), "include path: nothing created inside the repository");
+    assert.ok(!/^(pg_ctl|rm) /m.test(r.log), "no pg_ctl/rm on any of the config-layout refusals");
     // an object-store repository has no local path to protect: the same root is accepted past that check
     r = run(base, { PGBACKREST_REPO1_TYPE: "s3", PGBACKREST_REPO1_PATH: repo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
     assert.equal(r.status, 0, r.stderr);
     assert.ok(!/^(pg_ctl|rm) /m.test(r.log.split("\n").filter((l) => !l.includes(join(repo, "scratch"))).join("\n")), "no pg_ctl/rm outside the accepted drill");
+    // … and an object-store repository declared ONLY in an include file (repo3-type=s3) has no local
+    // path to protect either (its repo-path is a key prefix): a root under that prefix is accepted past
+    // the check while repo1/repo2/pg1-path from the same config-path layout stay protected (above)
+    const s3Prefix = join(base, "s3-prefix");
+    mkdirSync(s3Prefix, { recursive: true });
+    writeFileSync(join(cfgDir, "conf.d", "30-s3.conf"), `[global]\nrepo3-type=s3\nrepo3-path=${s3Prefix}\n`);
+    r = run(base, { PGBACKREST_CONFIG_PATH: cfgDir, RESTORE_SCRATCH_ROOT: join(s3Prefix, "scratch") });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(
+      !/^(pg_ctl|rm) /m.test(r.log.split("\n").filter((l) => !l.includes(join(repo, "scratch")) && !l.includes(join(s3Prefix, "scratch"))).join("\n")),
+      "no pg_ctl/rm outside the two accepted drills"
+    );
   } finally {
     killLeftoverPids(base);
     rmSync(base, { recursive: true, force: true });

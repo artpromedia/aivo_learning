@@ -42,6 +42,28 @@ export interface RhythmPadsProps {
    * scene's nudge. The wire scene carries no nudge / another / win copy.
    */
   onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+  /**
+   * D01 §1: the host's connectivity. `true` → a lost response is an ONLINE
+   * loss and the coach line says so ("we couldn't sync it … when you're
+   * ready"); otherwise the offline copy ("back online"). Absent (older
+   * hosts / tests) → the offline copy as before.
+   */
+  online?: boolean;
+  /**
+   * D01 §1: the verdict the HOST landed for this step's last attempt (the
+   * hook's reconnect resend of the same attempt key). Rendered exactly
+   * like a verdict from the pads' own submission, but only while the pads
+   * hold an unverified echo — a verdict already rendered from their own
+   * promise is never applied twice, and each attempt key is applied once.
+   */
+  hostVerdict?: { attemptKey: string; verdict: RhythmPadsVerdict } | null;
+  /**
+   * D01 §1: the host's sync card shows the DEFINITIVE refusal (the server
+   * owning the session answered and will answer the same way again) with
+   * the shell's exit; the pads then keep the echo on the board but offer
+   * no "Send it again" into the same refusal.
+   */
+  hostUnavailable?: boolean;
 }
 
 /** The verdict fields the pads render (win = `feedback`, wrong = `revealHint`). */
@@ -67,8 +89,9 @@ const FALLBACK_PADS = [
   { emoji: "🔔", key: "padBell" },
 ] as const;
 
-export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuck }: RhythmPadsProps) {
+export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuck, online, hostVerdict, hostUnavailable }: RhythmPadsProps) {
   const t = useTranslations("learner.lesson.stage.band");
+  const tStage = useTranslations("learner.lesson.stage");
   const pattern = React.useMemo(
     () => (scene.answer.kind === "echo" ? scene.answer.pattern : []),
     [scene.answer],
@@ -99,15 +122,42 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<number[]>([]);
 
-  /** The full echo is the raw snapshot; the server decides and credits. */
-  const submitEcho = (echo: number[]) => {
+  // D01 §1: what "not checked yet" says depends on WHY — an online loss
+  // invites a resend now, an offline one waits for the connection, and a
+  // definitive refusal (the card's "unavailable" + exit) offers no resend.
+  const unverifiedCopy = hostUnavailable ? tStage("unverifiedOnline") : online === true ? t("unverifiedOnline") : t("unverified");
+  React.useEffect(() => {
+    if (unverified) setCoachLine(unverifiedCopy);
+  }, [unverified, unverifiedCopy]);
+
+  /** Render a landed verdict — from the pads' own submission or the host's resend of the same echo. */
+  const renderVerdict = (verdict: RhythmPadsVerdict) => {
+    setUnverified(null);
+    // Wrong: the oops line, else the SERVER's revealed nudge. Right: the
+    // scene's win line arrives as the verdict's feedback.
+    setCoachLine(verdict.result === "incorrect" ? scene.oops || verdict.revealHint || scene.prompt : verdict.feedback);
+    if (verdict.result === "incorrect") {
+      submittedRef.current = false;
+      setEchoed([]);
+    }
+  };
+
+  /** The full echo is the raw snapshot; the server decides and credits. `resend`: "Send it again" of the held echo. */
+  const submitEcho = (echo: number[], resend = false) => {
     submittedRef.current = true;
     setUnverified(null);
     setCoachLine(t("checking"));
     void Promise.resolve(onSubmit({ sceneResponse: { echoed: echo } }, { hintsUsed }))
       .then((verdict) => {
         if (isAnswerNotSent(verdict)) {
-          // Refused by the host (busy / advanced): not offline; the echo stays.
+          // Refused by the host (busy / advanced): not offline; the echo
+          // stays. A resend the host refused because ITS resend of the same
+          // echo is still on the wire keeps the echo unverified, so the
+          // verdict that resend lands is rendered here (`hostVerdict`).
+          if (resend) {
+            setUnverified(echo);
+            return;
+          }
           submittedRef.current = false;
           setCoachLine(scene.prompt);
           return;
@@ -116,22 +166,36 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
           // Sent, no verdict landed: awaiting verification, never a win. The
           // echo stays lit on the board and "Send it again" resends it.
           setUnverified(echo);
-          setCoachLine(t("unverified"));
+          setCoachLine(unverifiedCopy);
           return;
         }
-        // Wrong: the oops line, else the SERVER's revealed nudge. Right: the
-        // scene's win line arrives as the verdict's feedback.
-        setCoachLine(verdict.result === "incorrect" ? scene.oops || verdict.revealHint || scene.prompt : verdict.feedback);
-        if (verdict.result === "incorrect") {
-          submittedRef.current = false;
-          setEchoed([]);
-        }
+        renderVerdict(verdict);
       })
       .catch(() => {
         setUnverified(echo);
-        setCoachLine(t("unverified"));
+        setCoachLine(unverifiedCopy);
       });
   };
+
+  // D01 §1: a verdict the HOST landed for the echo these pads are holding as
+  // unverified (the hook's reconnect resend of the same attempt key) renders
+  // exactly like one from the pads' own submission — once per attempt key,
+  // and only while an unverified echo is held (never over a verdict already
+  // rendered from the pads' own promise, never while their own resend is on
+  // the wire, since `submitEcho` clears the held echo first).
+  const renderVerdictRef = React.useRef(renderVerdict);
+  renderVerdictRef.current = renderVerdict;
+  const unverifiedRef = React.useRef(unverified);
+  unverifiedRef.current = unverified;
+  const appliedHostKeyRef = React.useRef<string | null>(null);
+  const hostKey = hostVerdict?.attemptKey ?? null;
+  React.useEffect(() => {
+    if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
+    appliedHostKeyRef.current = hostKey;
+    if (!unverifiedRef.current) return;
+    renderVerdictRef.current(hostVerdict.verdict);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKey]);
 
   React.useEffect(
     () => () => timersRef.current.forEach((id) => window.clearTimeout(id)),
@@ -229,12 +293,12 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
           </button>
         ))}
       </div>
-      {unverified && (
+      {unverified && !hostUnavailable && (
         <div className="mt-4 flex justify-center">
           <button
             type="button"
             disabled={awaitingNext}
-            onClick={() => submitEcho(unverified)}
+            onClick={() => submitEcho(unverified, true)}
             className={cn("h-11 rounded-pill px-5 text-[14px] font-extrabold text-white disabled:opacity-60", FOCUS_RING)}
             style={{ background: tutor.color, ...ringStyle(tutor.color) }}
           >

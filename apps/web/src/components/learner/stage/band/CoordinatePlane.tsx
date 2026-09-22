@@ -56,6 +56,14 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
   const [placed, setPlaced] = React.useState<[number, number] | null>(null);
   const [area, setArea] = React.useState("");
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  // D01 §1: a verdict the HOST landed for the response this interface sent
+  // and never saw verified (the reconnect resend of the same attempt key)
+  // is shown here exactly as this interface's own landing would show it.
+  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  React.useEffect(() => {
+    if (ladder.hostLanding) setStatus(ladder.hostLanding.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLandingSeq]);
   const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const px = (x: number) => 30 + x * CELL;
@@ -82,7 +90,7 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
     setStatus(t("checking"));
     void ladder.landed(response, { wrongMessage: t("missArea") }).then((landing) => {
       if (landing === "dropped") return; // not sent (already pending): nothing to show
-      setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? t("unverified") : t("missArea"));
+      setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? ladder.unverifiedMessage : t("missArea"));
     });
   };
 

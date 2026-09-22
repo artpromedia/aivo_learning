@@ -82,6 +82,12 @@ export interface StepActivityProps {
   hostVerdict?: { attemptKey: string; verdict: AnswerResponse } | null;
   /** D01 §1 (Stage steps): the learner abandoned the unverified snapshot ("Change my answer"). */
   onDiscardUnverified?: () => void;
+  /**
+   * D01 §1 (self-retrying scene renderers): the host's sync card is showing
+   * a DEFINITIVE refusal with the shell's exit, so the renderer offers no
+   * resend of its own into the same refusal.
+   */
+  hostUnavailable?: boolean;
 }
 
 /**
@@ -113,6 +119,7 @@ export function StepActivity({
   online,
   hostVerdict,
   onDiscardUnverified,
+  hostUnavailable,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
   // The chosen method renames the mode only where it truly describes how the
@@ -192,6 +199,10 @@ export function StepActivity({
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
             onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
             onStuck={onStuck}
+            online={online}
+            hostVerdict={hostVerdict}
+            hostUnavailable={hostUnavailable}
+            onDiscardUnverified={onDiscardUnverified}
           />
         );
       }
@@ -204,6 +215,9 @@ export function StepActivity({
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
             onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
             onStuck={onStuck}
+            online={online}
+            hostVerdict={hostVerdict}
+            hostUnavailable={hostUnavailable}
           />
         );
       }
@@ -235,6 +249,9 @@ export function StepActivity({
             onSubmit={(response, opts) => onAnswer(response, pickMode, opts)}
             onLearnerEvent={onLearnerEvent}
             onStuck={onStuck}
+            online={online}
+            hostVerdict={hostVerdict}
+            hostUnavailable={hostUnavailable}
           />
         );
       }

@@ -123,6 +123,12 @@ export interface StepActivityProps {
   hostVerdict?: { attemptKey: string; verdict: AnswerResponse } | null;
   /** D01 §1 (Stage steps): the learner abandoned the unverified snapshot ("Change my answer"). */
   onDiscardUnverified?: () => void;
+  /**
+   * D01 §1 (self-retrying scene renderers): the sync card is showing a
+   * DEFINITIVE refusal with the screen's exit, so the renderer offers no
+   * resend of its own into the same refusal.
+   */
+  hostUnavailable?: boolean;
 }
 
 /** The card-internal prompt line, honoring the W2 PromptCard suppression. */
@@ -166,6 +172,10 @@ export function StepActivity(rawProps: StepActivityProps) {
             onAnswer={props.onAnswer}
             onLearnerEvent={props.onLearnerEvent}
             onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            hostUnavailable={props.hostUnavailable}
+            onDiscardUnverified={props.onDiscardUnverified}
           />
         );
       }
@@ -207,6 +217,9 @@ export function StepActivity(rawProps: StepActivityProps) {
             onAnswer={props.onAnswer}
             onLearnerEvent={props.onLearnerEvent}
             onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            hostUnavailable={props.hostUnavailable}
           />
         );
       }

@@ -54,6 +54,14 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
   const [selected, setSelected] = React.useState(-1);
   const [wrongTick, setWrongTick] = React.useState(-1);
   const [status, setStatus] = React.useState<string>(() => scene.greet ?? scene.prompt);
+  // D01 §1: a verdict the HOST landed for the response this interface sent
+  // and never saw verified (the reconnect resend of the same attempt key)
+  // is shown here exactly as this interface's own landing would show it.
+  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  React.useEffect(() => {
+    if (ladder.hostLanding) setStatus(ladder.hostLanding.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLandingSeq]);
   const wrongTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(
@@ -91,7 +99,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
         return;
       }
       if (landing === "unverified") {
-        setStatus(t("unverified"));
+        setStatus(ladder.unverifiedMessage);
         return;
       }
       missTreatment(wrongMessage, selected);

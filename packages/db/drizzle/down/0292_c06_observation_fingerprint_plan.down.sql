@@ -9,8 +9,22 @@
 -- each fingerprint was computed with (the observation rows, their `plan_id`,
 -- `input_fingerprint` and outbox events are untouched); the migrate-down
 -- runner exports those rows to JSONL first (destructive-exports.json), so the
--- rollback is lossless by default. Without the column the ingestion core
--- falls back to pinning a replay to the row's current `plan_id` — the
--- pre-0292 behaviour (a cross-plan-assigned row's identical retry answers
--- 409 again; nothing is ever written on that path).
+-- rollback is lossless by default, and re-applying 0292 re-derives the pin
+-- from `plan_id` (exact for every row that was never cross-plan-assigned).
+--
+-- ROLLBACK PREREQUISITE (operator instruction — there is NO runtime
+-- fallback): roll this column back ONLY together with the pre-0292 build of
+-- iep-svc, or after deploying a build that does not select/insert
+-- `input_fingerprint_plan_id`. The build that ships with 0292 enumerates the
+-- column in every observation read and write (drizzle `select()` lists every
+-- schema column, and both ingestion inserts set it), so dropping the column
+-- under that build fails BOTH ingestion entry points — every
+-- POST /api/iep/observations answers 500 and every
+-- POST /api/iep/internal/events for a supported type rolls back (claim not
+-- burned) — and the assign-goal / exclude / correct routes fail on their
+-- initial select. Verified by execution on a template copy (C06 fix round 5):
+-- after this file, `db.select().from(spedGoalObservations)` fails with
+-- "column input_fingerprint_plan_id does not exist" (SQLSTATE 42703); the
+-- failure happens before any write, so nothing is half-committed, but there
+-- is no degraded mode. 0283 and 0288 carry the same code<->column coupling.
 ALTER TABLE "sped_goal_observations" DROP COLUMN IF EXISTS "input_fingerprint_plan_id";

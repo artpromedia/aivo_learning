@@ -31,7 +31,7 @@ import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
-import { type SceneFailureOwnership } from "@mobile/lib/attemptSync";
+import { isAttemptKeyRefusal, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
   AgentOfferSheet,
@@ -617,6 +617,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         ? "offline"
         : (step.kind === "order" && step.scene?.primitive === "code") ||
           (step.kind === "pads" && step.scene?.answer.kind === "echo");
+    // D01 §1: a DEFINITIVE refusal always renders on the sync card (with the
+    // screen's exit), so a self-retrying scene renderer must not keep
+    // offering its own "Send it again" into the same refusal beside it.
+    const attemptUnavailable =
+      session.attemptSync?.phase === "failed" && !session.attemptSync.retryable && !isAttemptKeyRefusal(session.attemptSync.code);
     const stepPrompt = session.renderProfile?.simplifiedCopy
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
@@ -656,6 +661,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         online={!offline}
         hostVerdict={session.lastAnswer}
         onDiscardUnverified={session.discardAttempt}
+        hostUnavailable={attemptUnavailable}
       />
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable

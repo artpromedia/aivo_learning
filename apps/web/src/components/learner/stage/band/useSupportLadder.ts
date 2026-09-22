@@ -88,10 +88,33 @@ export type BandSubmitResult =
   | AnswerNotSent
   | null;
 
+/**
+ * D01 §1: a verdict the HOST landed for the response this ladder was holding
+ * as unverified (the hook's reconnect resend of the same attempt key), run
+ * through the ladder exactly like the interface's own landing. `seq` grows
+ * per application so an interface effect can react once; `message` is the
+ * line the interface's own `.then` would have shown (the server's win, else
+ * the miss copy it handed to `landed`).
+ */
+export interface BandHostLanding {
+  seq: number;
+  landing: Extract<BandLanding, "right" | "wrong">;
+  message: string;
+}
+
 export interface SupportLadder {
   /** Help revealed so far, in arrival order. */
   cards: BandHelpCard[];
   feedback: BandFeedback | null;
+  /**
+   * D01 §1: the "not checked yet" line for the CURRENT situation — an online
+   * loss invites a resend now, an offline one waits for the connection, a
+   * definitive refusal (the host card's "unavailable" + exit) offers none.
+   * Interfaces show it as their status for an `unverified` landing.
+   */
+  unverifiedMessage: string;
+  /** D01 §1: the last verdict the HOST landed for a held unverified response (see `BandHostLanding`). */
+  hostLanding: BandHostLanding | null;
   /** Wrong submissions so far (drives the miss → solve-together step). */
   attempts: number;
   /** Rungs revealed that count as help (encouragement never does). */
@@ -136,6 +159,26 @@ export interface UseSupportLadderInput {
    */
   onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
   sound?: { cue: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void };
+  /**
+   * D01 §1: the host's connectivity. `true` → a lost response is an ONLINE
+   * loss and the unverified copy says so; otherwise the offline copy
+   * ("back online"). Absent (older hosts / tests) → the offline copy.
+   */
+  online?: boolean;
+  /**
+   * D01 §1: the verdict the HOST landed for this step's last attempt (the
+   * hook's reconnect resend of the same attempt key). Applied through the
+   * ladder exactly like the interface's own landing, once per attempt key,
+   * and only while an unverified response is held and no resend of the
+   * ladder's own is on the wire.
+   */
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>> } | null;
+  /**
+   * D01 §1: the host's sync card shows the DEFINITIVE refusal with the
+   * shell's exit; the unverified banner then offers no "Send it again"
+   * into the same refusal.
+   */
+  hostUnavailable?: boolean;
 }
 
 const RUNG_ICON: Record<BandHelpRung, string> = { hint: "💡", another: "🔄", encourage: "💜" };
@@ -168,8 +211,9 @@ export function formatSceneReveal(scene: ClientSceneSpec, reveal: AnswerReveal |
   return null;
 }
 
-export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound }: UseSupportLadderInput): SupportLadder {
+export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable }: UseSupportLadderInput): SupportLadder {
   const t = useTranslations("learner.lesson.stage.band");
+  const tStage = useTranslations("learner.lesson.stage");
 
   const [cards, setCards] = React.useState<BandHelpCard[]>([]);
   const [feedback, setFeedback] = React.useState<BandFeedback | null>(null);
@@ -190,6 +234,10 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
   const stuckPendingRef = React.useRef(false);
   /** The server's feedback line of the last landed verdict. */
   const feedbackRef = React.useRef<string | null>(null);
+  /** D01 §1: the response sent and never verified (the host's resend may still land its verdict). */
+  const unverifiedRef = React.useRef<{ response: SceneResponse; opts?: { wrongMessage?: string } } | null>(null);
+  const [hostLanding, setHostLanding] = React.useState<BandHostLanding | null>(null);
+  const hostSeqRef = React.useRef(0);
 
   const emit = React.useCallback(
     (type: string, payload: Record<string, string | number | boolean> = {}) => {
@@ -318,41 +366,10 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
     [addCard, scene, sound, t],
   );
 
-  const landed = React.useCallback(
-    async (response: SceneResponse, opts?: { wrongMessage?: string }): Promise<BandLanding> => {
-      // Already landed, or a response is still on the wire: this one is
-      // dropped — the first request is in flight (and online), so the
-      // offline copy would be a lie.
-      if (resolvedRef.current || pendingRef.current) return "dropped";
-      pendingRef.current = true;
-      setPending(true);
-      // The raw response goes up — every check, not only a winning one —
-      // and the SERVER's ladder (wrong#1 → retry, wrong#2 → support) is
-      // what the learner is shown. Nothing is judged here.
-      let verdict: BandSubmitResult = null;
-      try {
-        verdict = (await onSubmit({ sceneResponse: response }, { hintsUsed: hintsRef.current })) ?? null;
-      } catch {
-        verdict = null;
-      } finally {
-        pendingRef.current = false;
-        setPending(false);
-      }
-      if (isAnswerNotSent(verdict)) return "dropped";
-      if (!verdict) {
-        // Sent, no verdict landed: awaiting verification. The response stays
-        // on the board; "Send it again" resends it. Not a miss, not a win,
-        // nothing credited.
-        setFeedback({
-          tone: "unverified",
-          icon: "📡",
-          message: t("unverified"),
-          canNext: false,
-          retry: () => void landed(response, opts),
-        });
-        sound?.cue("soft");
-        return "unverified";
-      }
+  /** Run the ladder from a landed verdict — the interface's own, or the host's resend of the same response. */
+  const applyVerdict = React.useCallback(
+    (verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>>, opts?: { wrongMessage?: string }): Extract<BandLanding, "right" | "wrong"> => {
+      unverifiedRef.current = null;
       const ok = verdict.result !== "incorrect" && verdict.result !== "support";
       emit("stage_answer_submit", { verdict: verdict.result, attempts: attemptsRef.current + (ok ? 0 : 1) });
 
@@ -378,10 +395,94 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
       else miss(opts?.wrongMessage, verdict.revealHint);
       return "wrong";
     },
-    [emit, miss, onSubmit, solveTogether, sound, t],
+    [emit, miss, solveTogether, sound, t],
   );
+
+  const landed = React.useCallback(
+    async (response: SceneResponse, opts?: { wrongMessage?: string }): Promise<BandLanding> => {
+      // Already landed, or a response is still on the wire: this one is
+      // dropped — the first request is in flight (and online), so the
+      // offline copy would be a lie.
+      if (resolvedRef.current || pendingRef.current) return "dropped";
+      pendingRef.current = true;
+      setPending(true);
+      // D01 §1: a resend of the held unverified response — remembered so a
+      // host refusal ("busy": the host's own resend of it is on the wire)
+      // keeps holding it for the verdict that resend lands.
+      const resendOfHeld = unverifiedRef.current?.response === response;
+      unverifiedRef.current = null;
+      // The raw response goes up — every check, not only a winning one —
+      // and the SERVER's ladder (wrong#1 → retry, wrong#2 → support) is
+      // what the learner is shown. Nothing is judged here.
+      let verdict: BandSubmitResult = null;
+      try {
+        verdict = (await onSubmit({ sceneResponse: response }, { hintsUsed: hintsRef.current })) ?? null;
+      } catch {
+        verdict = null;
+      } finally {
+        pendingRef.current = false;
+        setPending(false);
+      }
+      if (isAnswerNotSent(verdict)) {
+        if (resendOfHeld && !resolvedRef.current) unverifiedRef.current = { response, opts };
+        return "dropped";
+      }
+      if (!verdict) {
+        // Sent, no verdict landed: awaiting verification. The response stays
+        // on the board; "Send it again" resends it. Not a miss, not a win,
+        // nothing credited. The copy is decided at render time from the
+        // host's connectivity (see `feedback` below).
+        unverifiedRef.current = { response, opts };
+        setFeedback({
+          tone: "unverified",
+          icon: "📡",
+          message: t("unverified"),
+          canNext: false,
+          retry: () => void landed(response, opts),
+        });
+        sound?.cue("soft");
+        return "unverified";
+      }
+      return applyVerdict(verdict, opts);
+    },
+    [applyVerdict, onSubmit, sound, t],
+  );
+
+  // D01 §1: what "not checked yet" says depends on WHY — an online loss
+  // invites a resend now, an offline one waits for the connection, and a
+  // definitive refusal (the host card's "unavailable" + exit) offers none.
+  const unverifiedMessage = hostUnavailable ? tStage("unverifiedOnline") : online === true ? t("unverifiedOnline") : t("unverified");
+  const presentedFeedback = React.useMemo<BandFeedback | null>(() => {
+    if (!feedback || feedback.tone !== "unverified") return feedback;
+    return { ...feedback, message: unverifiedMessage, retry: hostUnavailable ? undefined : feedback.retry };
+  }, [feedback, hostUnavailable, unverifiedMessage]);
+
+  // D01 §1: a verdict the HOST landed for the response this ladder is
+  // holding as unverified (the hook's reconnect resend of the same attempt
+  // key) runs through the ladder exactly like the interface's own landing —
+  // once per attempt key, only while an unverified response is held, never
+  // while the ladder's own resend is on the wire (`landed` releases the held
+  // response first), never after the activity resolved.
+  const applyVerdictRef = React.useRef(applyVerdict);
+  applyVerdictRef.current = applyVerdict;
+  const appliedHostKeyRef = React.useRef<string | null>(null);
+  const hostKey = hostVerdict?.attemptKey ?? null;
+  React.useEffect(() => {
+    if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
+    appliedHostKeyRef.current = hostKey;
+    const held = unverifiedRef.current;
+    if (!held || pendingRef.current || resolvedRef.current) return;
+    const landing = applyVerdictRef.current(hostVerdict.verdict, held.opts);
+    hostSeqRef.current += 1;
+    setHostLanding({
+      seq: hostSeqRef.current,
+      landing,
+      message: landing === "right" ? feedbackRef.current ?? scene.prompt : held.opts?.wrongMessage ?? scene.oops ?? t("notYet"),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKey]);
 
   const serverFeedback = React.useCallback(() => feedbackRef.current, []);
 
-  return { cards, feedback, attempts, hintsUsed, resolved, pending, stuck, miss, landed, serverFeedback };
+  return { cards, feedback: presentedFeedback, unverifiedMessage, hostLanding, attempts, hintsUsed, resolved, pending, stuck, miss, landed, serverFeedback };
 }

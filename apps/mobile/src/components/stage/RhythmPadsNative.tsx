@@ -30,7 +30,30 @@ export interface RhythmPadsNativeProps {
    *  (replay, never a server miss), so the tap stream is the durable
    *  evidence of the echo work. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /**
+   * D01 §1: the screen's connectivity. `true` → a lost response is an ONLINE
+   * loss and the coach line says so ("we couldn't sync it … when you're
+   * ready"); otherwise the offline copy ("back online"). Absent → offline copy.
+   */
+  online?: boolean;
+  /**
+   * D01 §1: the verdict the HOST landed for this step's last attempt (the
+   * shared hook's reconnect resend of the same attempt key). Rendered exactly
+   * like a verdict from the pads' own submission, but only while the pads
+   * hold an unverified echo — once per attempt key, never over a verdict
+   * already rendered from their own promise.
+   */
+  hostVerdict?: { attemptKey: string; verdict: RhythmPadsNativeVerdict } | null;
+  /**
+   * D01 §1: the sync card shows the DEFINITIVE refusal with the screen's
+   * exit; the pads keep the echo on the board but offer no "Send it again"
+   * into the same refusal.
+   */
+  hostUnavailable?: boolean;
 }
+
+/** The verdict fields the pads render (win = `feedback`, wrong = `revealHint`). */
+export type RhythmPadsNativeVerdict = Pick<AnswerResponse, "result" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>;
 
 const PADS = [
   { emoji: "🥁", key: "padDrum" },
@@ -39,8 +62,9 @@ const PADS = [
 ] as const;
 const BEAT_MS = 520;
 
-export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck }: RhythmPadsNativeProps) {
+export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable }: RhythmPadsNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
+  const tStage = useTranslations("learner.lesson.stage");
   const pattern = React.useMemo(
     () => (scene.answer.kind === "echo" ? scene.answer.pattern : []),
     [scene.answer],
@@ -106,15 +130,44 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     timersRef.current.push(setTimeout(playPattern, 900));
   };
 
-  /** The full echo is the raw snapshot; the SERVER decides and credits. */
-  const submitEcho = (echo: number[]) => {
+  // D01 §1: what "not checked yet" says depends on WHY — an online loss
+  // invites a resend now, an offline one waits for the connection, and a
+  // definitive refusal (the card's "unavailable" + exit) offers no resend.
+  const unverifiedCopy = hostUnavailable ? tStage("unverifiedOnline") : online === true ? t("unverifiedOnline") : t("unverified");
+  React.useEffect(() => {
+    if (unverified) setCoachLine(unverifiedCopy);
+  }, [unverified, unverifiedCopy]);
+
+  /** Render a landed verdict — from the pads' own submission or the host's resend of the same echo. */
+  const renderVerdict = (verdict: RhythmPadsNativeVerdict) => {
+    setUnverified(null);
+    if (verdict.result === "incorrect") {
+      submittedRef.current = false;
+      setEchoed([]);
+      // The nudge, when it arrives, is the SERVER's revealed hint.
+      setCoachLine(scene.oops || verdict.revealHint || scene.prompt);
+      return;
+    }
+    // The scene's win line is the verdict's feedback (never on the wire scene).
+    setCoachLine(verdict.feedback);
+  };
+
+  /** The full echo is the raw snapshot; the SERVER decides and credits. `resend`: "Send it again" of the held echo. */
+  const submitEcho = (echo: number[], resend = false) => {
     submittedRef.current = true;
     setUnverified(null);
     setCoachLine(t("checking"));
     void Promise.resolve(onAnswer({ sceneResponse: { echoed: echo } }, "tap", { hintsUsed }))
       .then((verdict) => {
         if (isAnswerNotSent(verdict)) {
-          // Refused by the host (busy / advanced): not offline; the echo stays.
+          // Refused by the host (busy / advanced): not offline; the echo
+          // stays. A resend the host refused because ITS resend of the same
+          // echo is still on the wire keeps the echo unverified, so the
+          // verdict that resend lands is rendered here (`hostVerdict`).
+          if (resend) {
+            setUnverified(echo);
+            return;
+          }
           submittedRef.current = false;
           setCoachLine(scene.prompt);
           return;
@@ -123,24 +176,36 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
           // Sent, no verdict landed: awaiting verification, never a win. The
           // echo stays on the board and "Send it again" resends it.
           setUnverified(echo);
-          setCoachLine(t("unverified"));
+          setCoachLine(unverifiedCopy);
           return;
         }
-        if (verdict.result === "incorrect") {
-          submittedRef.current = false;
-          setEchoed([]);
-          // The nudge, when it arrives, is the SERVER's revealed hint.
-          setCoachLine(scene.oops || verdict.revealHint || scene.prompt);
-          return;
-        }
-        // The scene's win line is the verdict's feedback (never on the wire scene).
-        setCoachLine(verdict.feedback);
+        renderVerdict(verdict);
       })
       .catch(() => {
         setUnverified(echo);
-        setCoachLine(t("unverified"));
+        setCoachLine(unverifiedCopy);
       });
   };
+
+  // D01 §1: a verdict the HOST landed for the echo these pads are holding as
+  // unverified (the hook's reconnect resend of the same attempt key) renders
+  // exactly like one from the pads' own submission — once per attempt key,
+  // and only while an unverified echo is held (never over a verdict already
+  // rendered from the pads' own promise, never while their own resend is on
+  // the wire, since `submitEcho` clears the held echo first).
+  const renderVerdictRef = React.useRef(renderVerdict);
+  renderVerdictRef.current = renderVerdict;
+  const unverifiedRef = React.useRef(unverified);
+  unverifiedRef.current = unverified;
+  const appliedHostKeyRef = React.useRef<string | null>(null);
+  const hostKey = hostVerdict?.attemptKey ?? null;
+  React.useEffect(() => {
+    if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
+    appliedHostKeyRef.current = hostKey;
+    if (!unverifiedRef.current) return;
+    renderVerdictRef.current(hostVerdict.verdict);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKey]);
 
   const askHint = () => {
     setHintsUsed((h) => h + 1);
@@ -207,12 +272,12 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
           </Pressable>
         </ScanTarget>
       </View>
-      {unverified ? (
+      {unverified && !hostUnavailable ? (
         <View style={r.actionsRow}>
-          <ScanTarget onActivate={() => submitEcho(unverified)} label={t("retrySend")} enabled={!awaitingNext} radius={999}>
+          <ScanTarget onActivate={() => submitEcho(unverified, true)} label={t("retrySend")} enabled={!awaitingNext} radius={999}>
             <Pressable
               disabled={awaitingNext}
-              onPress={() => submitEcho(unverified)}
+              onPress={() => submitEcho(unverified, true)}
               accessibilityRole="button"
               style={[r.hearBtn, { backgroundColor: tutor.color }, awaitingNext && { opacity: 0.6 }]}
               testID="pads-retry-send"

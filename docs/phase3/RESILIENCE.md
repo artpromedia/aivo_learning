@@ -47,8 +47,15 @@ with point-in-time recovery available across the retained window.
    system directory, no symlink in any component, never a source/input path or
    inside/containing one, never an existing cluster or nested inside one, owned
    by the invoking uid. A POSIX/CIFS pgBackRest repository
-   (`PGBACKREST_REPO1_PATH` / `repo1-path`, default `/var/lib/pgbackrest`) is a
-   protected source path like PGDATA. A refusal exits **without** calling
+   (`PGBACKREST_REPO<N>_PATH` / `repo<N>-path`, default `/var/lib/pgbackrest`)
+   is a protected source path like PGDATA; `repo<N>-path` / `repo<N>-type` /
+   `pg1-path` are read from **every** file pgBackRest itself reads, in its
+   resolution order — `PGBACKREST_CONFIG`, else
+   `PGBACKREST_CONFIG_PATH/pgbackrest.conf`, else
+   `/etc/pgbackrest/pgbackrest.conf`, else the legacy `/etc/pgbackrest.conf`
+   (Debian/Ubuntu package default), plus every `*.conf` in
+   `PGBACKREST_CONFIG_INCLUDE_PATH` (default `<config-path>/conf.d`) — so a
+   repository configured only there is protected too. A refusal exits **without** calling
    `pg_ctl` or `rm` on anything. The drill also refuses source connection
    credentials (`DATABASE_URL`, `PGPASSWORD`, `PGHOST`, `STAGING_DB_*`), the
    legacy `RECOVERY_PGDATA` / `RECOVERY_SOCKET_DIR` overrides, and — with

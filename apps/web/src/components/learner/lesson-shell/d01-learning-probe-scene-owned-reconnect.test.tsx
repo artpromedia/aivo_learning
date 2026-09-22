@@ -241,7 +241,10 @@ describe("D01 learning probe — scene-owned retry vs the hook's reconnect resen
     await echoPattern();
     expect(answerCalls()).toHaveLength(1);
     // The renderer owns the loss: its own unverified state + resend; the shell card renders nothing.
-    expect(text()).toContain(S.unverified);
+    // Fix 3: an ONLINE loss reads the online copy ("we couldn't sync it … when you're ready"), never
+    // "when you're back online" (this assertion was updated from `S.unverified`, disclosed in fix-3).
+    expect(text()).toContain(S.unverifiedOnline);
+    expect(text()).not.toContain(S.unverified);
     expect(sendAgainButton()).toBeTruthy();
     expect(sync()).toBeNull();
     expect(host.querySelector('[role="alert"]')).toBeNull();
@@ -258,6 +261,7 @@ describe("D01 learning probe — scene-owned retry vs the hook's reconnect resen
     // The pads rendered the verdict the resend landed and the retry is gone.
     expect(sendAgainButton()).toBeNull();
     expect(text()).not.toContain(S.unverified);
+    expect(text()).not.toContain(S.unverifiedOnline);
     expect(sync()?.dataset.attemptSync).toBe("saved");
   });
 
@@ -297,6 +301,7 @@ describe("D01 learning probe — scene-owned retry vs the hook's reconnect resen
       text(),
       "the pads still read 'Not checked yet … Send it again' next to a card that says the answer was saved",
     ).not.toContain(S.unverified);
+    expect(text()).not.toContain(S.unverifiedOnline);
     expect(sendAgainButton(), "the pads' 'Send it again' is still live after the verdict landed").toBeNull();
   });
 

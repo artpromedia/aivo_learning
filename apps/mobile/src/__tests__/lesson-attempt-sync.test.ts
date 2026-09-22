@@ -329,6 +329,57 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   assert.match(scene, /const discardUnverified = \(\) => \{\s*setState\(\(s\) => resumeWorking\(s\)\);\s*onDiscardUnverified\?\.\(\);/);
   // The legacy one-line answer error does not double up with the card.
   assert.match(stage, /!\(session\.errorCode === "answer" && attemptCardCoversFailure\)/);
+  // Fix 3 (verify-2 F1): the self-retrying native renderers (rhythm pads, code grid) get the seam the
+  // Stage received in fix 1 — the screen passes `online` / `hostVerdict` / `hostUnavailable` through the
+  // native StepActivity; each renderer applies a host-landed verdict ONCE per attempt key and only while
+  // it holds an unverified submission (so the hook's reconnect resend never leaves a stale "Send it
+  // again" that would score the same work under a second key), picks the online copy for an online
+  // loss, and offers no resend into a definitive refusal.
+  assert.match(stage, /hostUnavailable=\{attemptUnavailable\}/);
+  assert.match(
+    stage,
+    /const attemptUnavailable =\s*session\.attemptSync\?\.phase === "failed" && !session\.attemptSync\.retryable && !isAttemptKeyRefusal\(session\.attemptSync\.code\);/,
+  );
+  assert.match(shell, /hostUnavailable\?: boolean;/);
+  assert.match(
+    shell,
+    /<CodeGridNative[\s\S]*?online=\{props\.online\}\s*hostVerdict=\{props\.hostVerdict\}\s*hostUnavailable=\{props\.hostUnavailable\}\s*onDiscardUnverified=\{props\.onDiscardUnverified\}/,
+  );
+  assert.match(
+    shell,
+    /<RhythmPadsNative[\s\S]*?online=\{props\.online\}\s*hostVerdict=\{props\.hostVerdict\}\s*hostUnavailable=\{props\.hostUnavailable\}/,
+  );
+  for (const [name, source] of [
+    ["RhythmPadsNative", read("apps/mobile/src/components/stage/RhythmPadsNative.tsx")],
+    ["CodeGridNative", read("apps/mobile/src/components/stage/CodeGridNative.tsx")],
+  ] as const) {
+    assert.match(source, /hostVerdict\?: \{ attemptKey: string; verdict: /, `${name}: hostVerdict prop`);
+    assert.match(source, /hostUnavailable\?: boolean;/, `${name}: hostUnavailable prop`);
+    assert.match(
+      source,
+      /const unverifiedCopy = hostUnavailable \? tStage\("unverifiedOnline"\) : online === true \? t\("unverifiedOnline"\) : t\("unverified"\);/,
+      `${name}: the copy follows the cause (definitive refusal / online loss / offline loss)`,
+    );
+    assert.match(
+      source,
+      /if \(!hostVerdict \|\| !hostKey \|\| appliedHostKeyRef\.current === hostKey\) return;\s*appliedHostKeyRef\.current = hostKey;\s*if \(!unverifiedRef\.current\) return;\s*renderVerdictRef\.current\(hostVerdict\.verdict\);/,
+      `${name}: a host-landed verdict is applied once per key and only while an unverified submission is held`,
+    );
+    assert.match(source, /if \(rerun\) \{|if \(resend\) \{/, `${name}: a host-refused resend keeps the submission unverified for the host's verdict`);
+  }
+  const padsNative = read("apps/mobile/src/components/stage/RhythmPadsNative.tsx");
+  assert.match(padsNative, /\{unverified && !hostUnavailable \? \(/, "pads: no 'Send it again' into a definitive refusal");
+  assert.match(padsNative, /onPress=\{\(\) => submitEcho\(unverified, true\)\}/);
+  const codeNative = read("apps/mobile/src/components/stage/CodeGridNative.tsx");
+  assert.match(codeNative, /disabled=\{awaitingNext \|\| running \|\| plan\.length === 0 \|\| !!hostUnavailable\}/, "code grid: Go closed under a definitive refusal");
+  assert.match(codeNative, /if \(rerun && appliedHostKeyRef\.current !== hostKeyAtRun\) return;\s*submitPlan\(ran, rerun\);/, "code grid: a rerun overlapping the host's resend never submits a second time");
+  assert.match(codeNative, /const discardUnverified = \(\) => \{\s*if \(!unverifiedRef\.current\) return;\s*setUnverified\(null\);\s*setCoachLine\(scene\.prompt\);\s*onDiscardUnverified\?\.\(\);/, "code grid: editing the unverified plan forgets the resend");
+  // The web renderers carry the same seam (the two platforms agree on the rule).
+  for (const file of ["apps/web/src/components/learner/stage/RhythmPads.tsx", "apps/web/src/components/learner/stage/CodeGrid.tsx", "apps/web/src/components/learner/stage/band/useSupportLadder.ts"]) {
+    const web = read(file);
+    assert.match(web, /appliedHostKeyRef\.current = hostKey;/, `${file}: once per key`);
+    assert.match(web, /hostUnavailable \? tStage\("unverifiedOnline"\) : online === true \? t\("unverifiedOnline"\) : t\("unverified"\)/, `${file}: copy per cause`);
+  }
   // The card: role=alert only for the failure; polite otherwise; a ≥44pt retry; reader focus moves to it.
   assert.match(card, /accessibilityRole=\{presentation\.role === "alert" \? "alert" : undefined\}/);
   assert.match(card, /accessibilityLiveRegion=\{presentation\.role === "alert" \? "assertive" : "polite"\}/);
@@ -404,9 +455,16 @@ test("every attemptSync copy key exists in all ten catalogs with identical ICU p
     assert.notEqual(c.savedPracticeLabel, c.savedLabel, locale);
     assert.notEqual(c.awaitingMemoryBody, c.awaitingBody, locale);
     // F2: the Stage's online copy exists in every catalog and never claims "back online".
-    const stageCopy = (JSON.parse(read(`apps/web/messages/${locale}.json`)) as { learner: { lesson: { stage: Record<string, string> } } }).learner.lesson.stage;
+    const stageCopy = (JSON.parse(read(`apps/web/messages/${locale}.json`)) as { learner: { lesson: { stage: Record<string, string> & { band: Record<string, string> } } } }).learner.lesson.stage;
     assert.equal(typeof stageCopy.unverifiedOnline, "string", `${locale}: stage.unverifiedOnline`);
     assert.notEqual(stageCopy.unverifiedOnline, stageCopy.unverified, locale);
+    // Fix 3: the self-retrying renderers' online copy exists in every catalog, distinct from the offline
+    // copy and from the Stage's short status (it still invites the resend), with no placeholders.
+    assert.equal(typeof stageCopy.band.unverifiedOnline, "string", `${locale}: stage.band.unverifiedOnline`);
+    assert.ok(stageCopy.band.unverifiedOnline.trim().length > 0, locale);
+    assert.notEqual(stageCopy.band.unverifiedOnline, stageCopy.band.unverified, locale);
+    assert.notEqual(stageCopy.band.unverifiedOnline, stageCopy.unverifiedOnline, locale);
+    assert.deepEqual(placeholders(stageCopy.band.unverifiedOnline), []);
   }
   assert.deepEqual(placeholders(catalogs.en.savedPracticeBody), ["tutor"]);
   assert.deepEqual(placeholders(catalogs.en.verifiedBody), ["tutor"]);

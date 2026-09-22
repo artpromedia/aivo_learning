@@ -14,6 +14,12 @@
  *                activated on a revoked consent (409 `conflict`, nothing
  *                written). Control: the same fixture without the revoke
  *                activates (200), so the refusal is the consent re-check.
+ *                The transaction then HOLDS the version row (`FOR UPDATE`)
+ *                and requires the content hash the gate validated: an
+ *                in-place draft edit still IN FLIGHT (uncommitted) makes
+ *                the activation wait and refuse (409 `content_changed`,
+ *                nothing written) instead of activating the plan on
+ *                content nobody signed or consented to (C07 fix 5).
  *   resume     — a MATERIAL recommendation whose saga parked in
  *                `waiting_signatures` after the consent was granted; the
  *                family revokes; `POST /sagas/:id/resume` re-verifies the
@@ -309,6 +315,61 @@ describe("activation applies the initial_services consent check-AND-act", () => 
     // A fresh grant lets the activation go through again (nothing was left half-applied).
     const again = await requestConsent(s, f.identity.caseManager.token, f.identity.learnerId, { kind: "initial_services", consentText: "We ask again for your consent to begin the services in this IEP.", planId: f.planId });
     expect((await decide(s, f.identity.guardian.token, again, "granted")).statusCode).toBe(200);
+    const second = await s.app.inject({ method: "POST", url: `/api/iep/plans/${f.planId}/activate`, headers: auth(f.identity.caseManager.token), payload: {} });
+    expect(second.statusCode, second.body).toBe(200);
+    expect(await planSnapshot(s, f.planId, f.versionId)).toEqual({ lifecycleState: "active", activeVersionId: f.versionId, versionState: "active", activatedEvents: 1 });
+  }, 90_000);
+
+  it("a draft edit IN FLIGHT during the activation transaction (its UPDATE of the version's content hash uncommitted) makes the activation wait on the version row and refuse: 409 conflict / content_changed, nothing written; the re-signed content activates afterwards (C07 fix 5)", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const f = await seedActivatablePlan(s);
+    const [before] = await s.db.select({ contentHash: spedIepVersions.contentHash }).from(spedIepVersions).where(eq(spedIepVersions.id, f.versionId));
+
+    // Exactly what routes/version-sections.ts does in ONE transaction: insert
+    // a typed row, recompute + UPDATE the version's content hash — held open
+    // (uncommitted) while the activation runs. The fixture's consent is
+    // plan-only (no content pin), so nothing in the consent re-check can see
+    // this edit: only the version row held inside the transaction can.
+    let releaseEdit!: () => void;
+    const editHeld = new Promise<void>((resolve) => (releaseEdit = resolve));
+    let editApplied!: (hash: string) => void;
+    const applied = new Promise<string>((resolve) => (editApplied = resolve));
+    const edit = s.db.transaction(async (tx) => {
+      await tx.insert(spedPresentLevels).values({ tenantId: f.identity.tenantId, districtId: f.identity.tenantId, schoolId: f.identity.schoolId, learnerId: f.identity.learnerId, planId: f.planId, versionId: f.versionId, createdBy: f.identity.caseManager.id, source: "human_entry", area: "mathematics", narrative: "Edited while the activation was in flight: computes multi-digit sums with regrouping errors." });
+      const hash = await computeVersionContentHash(tx, f.versionId);
+      await tx.update(spedIepVersions).set({ contentHash: hash }).where(eq(spedIepVersions.id, f.versionId));
+      editApplied(hash);
+      await editHeld;
+    });
+    const drifted = await applied;
+    expect(drifted).not.toBe(before!.contentHash);
+
+    // The gate reads the committed hash (signature valid for it, consent
+    // granted — nothing there can stop it); the transaction then waits on
+    // the version row it is about to activate, and nothing is written.
+    const activation = s.app.inject({ method: "POST", url: `/api/iep/plans/${f.planId}/activate`, headers: auth(f.identity.caseManager.token), payload: {} });
+    expect(await waitForLockWait(s, "sped_iep_versions"), "activation did not block on the version row it is about to activate").toBe(true);
+    expect(await planSnapshot(s, f.planId, f.versionId)).toEqual({ lifecycleState: "approved", activeVersionId: null, versionState: "draft", activatedEvents: 0 });
+
+    releaseEdit();
+    await edit;
+    const res = await activation;
+    expect(res.statusCode, res.body).toBe(409);
+    expect(res.json()).toMatchObject({ code: "conflict", reason: "content_changed", checks: [] });
+    expect(await planSnapshot(s, f.planId, f.versionId)).toEqual({ lifecycleState: "approved", activeVersionId: null, versionState: "draft", activatedEvents: 0 });
+    const [after] = await s.db.select({ contentHash: spedIepVersions.contentHash }).from(spedIepVersions).where(eq(spedIepVersions.id, f.versionId));
+    expect(after!.contentHash).toBe(drifted);
+
+    // No signature is valid for the edited content, so the gate itself now
+    // refuses (WAVE1-SIGNATURES-VALID) — the drift was never applied over…
+    const unsigned = await s.app.inject({ method: "POST", url: `/api/iep/plans/${f.planId}/activate`, headers: auth(f.identity.caseManager.token), payload: {} });
+    expect(unsigned.statusCode, unsigned.body).toBe(200);
+    expect(unsigned.json().canActivate).toBe(false);
+    expect((unsigned.json().checks as { ruleId: string; passed: boolean; severity: string }[]).filter((c) => c.severity === "blocking" && !c.passed).map((c) => c.ruleId)).toEqual(["WAVE1-SIGNATURES-VALID"]);
+    // …and once the edited content is signed, the activation goes through
+    // (nothing was left half-applied by the refused attempt).
+    await s.db.insert(spedSignatures).values({ tenantId: f.identity.tenantId, districtId: f.identity.tenantId, schoolId: f.identity.schoolId, learnerId: f.identity.learnerId, createdBy: f.identity.caseManager.id, source: "human_entry", planId: f.planId, versionId: f.versionId, versionHash: drifted, signerPersonId: f.identity.caseManager.id, signerRole: "case_manager", authorityBasis: "sped_team_memberships:test", intent: "approval", consentEstablishing: false, signedText: "I approve this IEP as edited.", signatureKind: "typed", typedName: "Test Case Manager", signedAt: new Date(), validity: "valid" });
     const second = await s.app.inject({ method: "POST", url: `/api/iep/plans/${f.planId}/activate`, headers: auth(f.identity.caseManager.token), payload: {} });
     expect(second.statusCode, second.body).toBe(200);
     expect(await planSnapshot(s, f.planId, f.versionId)).toEqual({ lifecycleState: "active", activeVersionId: f.versionId, versionState: "active", activatedEvents: 1 });

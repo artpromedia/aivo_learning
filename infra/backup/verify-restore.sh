@@ -56,9 +56,15 @@
 #     source every symlink left in the drill PGDATA must resolve inside the
 #     drill directory (pgBackRest's mapped tablespace links do), else the
 #     drill fails before booting anything.
-#   * A POSIX/CIFS pgBackRest repository (PGBACKREST_REPO1_PATH, repo1-path,
+#   * A POSIX/CIFS pgBackRest repository (PGBACKREST_REPO<N>_PATH, repo<N>-path,
 #     or pgBackRest's default /var/lib/pgbackrest) is a protected source path
 #     like PGDATA: the scratch root may never equal, contain or live inside it.
+#     repo<N>-path / repo<N>-type / pg1-path are read from EVERY file
+#     pgBackRest itself reads, in its resolution order: PGBACKREST_CONFIG,
+#     else PGBACKREST_CONFIG_PATH/pgbackrest.conf, else
+#     /etc/pgbackrest/pgbackrest.conf, else the legacy /etc/pgbackrest.conf
+#     (Debian/Ubuntu default), plus every *.conf in
+#     PGBACKREST_CONFIG_INCLUDE_PATH (default <config-path>/conf.d).
 #
 # Evidence contract:
 #   * Restores a SELECTED backup set (the latest, or the newest set that ends
@@ -540,30 +546,90 @@ validate_target_time() {
   fi
 }
 
-pgbackrest_conf_value() { # key → value from the pgBackRest config file (any section), if readable
-  local conf="${PGBACKREST_CONFIG:-/etc/pgbackrest/pgbackrest.conf}"
-  [ -r "$conf" ] || return 0
-  sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$conf" | sed 's/[[:space:]]*$//'
+# pgbackrest_conf_files — every configuration file pgBackRest ITSELF reads, in
+# its own resolution order (mirrors pgBackRest 2.x config loading; verified
+# against pgBackRest 2.50's effective option line for each layout):
+#   base file: PGBACKREST_CONFIG when set; else PGBACKREST_CONFIG_PATH/
+#     pgbackrest.conf when config-path is set; else /etc/pgbackrest/
+#     pgbackrest.conf; else the LEGACY /etc/pgbackrest.conf (the Debian/Ubuntu
+#     package's default location), which pgBackRest reads only when neither
+#     config nor config-path is set and the primary file is absent.
+#   include dir: PGBACKREST_CONFIG_INCLUDE_PATH when set; else
+#     PGBACKREST_CONFIG_PATH/conf.d when config-path is set; else
+#     /etc/pgbackrest/conf.d — every *.conf inside it is merged on top.
+# Reading only ONE file (the previous version) let a repo1-path / pg1-path
+# that pgBackRest resolves from config-path, an include path or the legacy
+# file escape the protected-path check, so a scratch root INSIDE the backup
+# repository was accepted and the drill restored the cluster into it.
+pgbackrest_conf_files() {
+  local conf inc f
+  if [ -n "${PGBACKREST_CONFIG:-}" ]; then conf="$PGBACKREST_CONFIG"
+  elif [ -n "${PGBACKREST_CONFIG_PATH:-}" ]; then conf="$PGBACKREST_CONFIG_PATH/pgbackrest.conf"
+  elif [ -e /etc/pgbackrest/pgbackrest.conf ]; then conf=/etc/pgbackrest/pgbackrest.conf
+  else conf=/etc/pgbackrest.conf; fi
+  inc="${PGBACKREST_CONFIG_INCLUDE_PATH:-${PGBACKREST_CONFIG_PATH:-/etc/pgbackrest}/conf.d}"
+  printf '%s\n' "$conf"
+  for f in "$inc"/*.conf; do [ -f "$f" ] && printf '%s\n' "$f"; done
+  return 0
+}
+
+pgbackrest_conf_value() { # key (literal or sed BRE) → every value of it from every file pgBackRest reads (any section)
+  local f
+  while IFS= read -r f; do
+    [ -r "$f" ] || continue
+    sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$f" | sed 's/[[:space:]]*$//'
+  done < <(pgbackrest_conf_files)
+  return 0
+}
+
+pgbackrest_repo_numbers() { # every repository number N named by env (PGBACKREST_REPO<N>_*) or config (repo<N>-*); always 1
+  local f
+  {
+    echo 1
+    compgen -v PGBACKREST_REPO 2>/dev/null | sed -n 's/^PGBACKREST_REPO\([0-9]\{1,3\}\)_[A-Z0-9_]*$/\1/p'
+    while IFS= read -r f; do
+      [ -r "$f" ] || continue
+      sed -n 's/^[[:space:]]*repo\([0-9]\{1,3\}\)-[a-z0-9-]*[[:space:]]*=.*/\1/p' "$f"
+    done < <(pgbackrest_conf_files)
+  } | sort -un
+  return 0
+}
+
+pgbackrest_local_repo_paths() { # every POSIX/CIFS repository path pgBackRest could restore FROM (env + every config file)
+  # A POSIX/CIFS pgBackRest repository lives on a local path — it is the
+  # backup input itself and must never host the drill. pgBackRest's default
+  # repo type IS posix and its default repo path is /var/lib/pgbackrest; env
+  # beats config, and pgBackRest uses whichever repoN is configured (a host
+  # `repo` option or a lone repo2 selects it), so EVERY repository counts.
+  local n type_var path_var env_type conf_types local_repo
+  for n in $(pgbackrest_repo_numbers); do
+    type_var="PGBACKREST_REPO${n}_TYPE"; path_var="PGBACKREST_REPO${n}_PATH"
+    env_type="${!type_var:-}"
+    local_repo=0
+    if [ -n "$env_type" ]; then
+      case "$env_type" in posix|cifs) local_repo=1 ;; esac
+    else
+      conf_types="$(pgbackrest_conf_value "repo${n}-type")"
+      if [ -z "$conf_types" ]; then local_repo=1
+      elif printf '%s\n' "$conf_types" | grep -qx 'posix\|cifs'; then local_repo=1
+      fi
+    fi
+    [ "$local_repo" = 1 ] || continue
+    [ -n "${!path_var:-}" ] && printf '%s\n' "${!path_var}"
+    pgbackrest_conf_value "repo${n}-path"
+    printf '%s\n' /var/lib/pgbackrest
+  done
+  return 0
 }
 
 source_paths() { # every path the scratch root must never equal/contain/live in
-  local p repo_type
+  local p
   local -a extra
   printf '%s\n' /var/lib/postgresql /var/lib/pgsql
   [ -n "${PGDATA:-}" ] && printf '%s\n' "$PGDATA"
   [ -n "${PGBACKREST_PG1_PATH:-}" ] && printf '%s\n' "$PGBACKREST_PG1_PATH"
   pgbackrest_conf_value pg1-path
-  # A POSIX/CIFS pgBackRest repository lives on a local path — it is the
-  # backup input itself and must never host the drill. pgBackRest's default
-  # repo type IS posix and its default repo path is /var/lib/pgbackrest.
-  repo_type="${PGBACKREST_REPO1_TYPE:-$(pgbackrest_conf_value repo1-type | head -n1)}"
-  case "${repo_type:-posix}" in
-    posix|cifs)
-      if [ -n "${PGBACKREST_REPO1_PATH:-}" ]; then printf '%s\n' "$PGBACKREST_REPO1_PATH"; fi
-      pgbackrest_conf_value repo1-path
-      printf '%s\n' /var/lib/pgbackrest
-      ;;
-  esac
+  pgbackrest_local_repo_paths
   [ -n "$RESTORE_BASEBACKUP_DIR" ] && printf '%s\n' "$RESTORE_BASEBACKUP_DIR"
   [ -n "$RESTORE_WAL_ARCHIVE_DIR" ] && printf '%s\n' "$RESTORE_WAL_ARCHIVE_DIR"
   printf '%s\n' "$RESTORE_RECEIPT_DIR"

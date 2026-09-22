@@ -35,7 +35,35 @@ export interface CodeGridNativeProps {
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /** "I'm stuck" (C03): the SERVER's next rung — recorded server-side, returns the stored scene's nudge. */
   onStuck?: () => Promise<{ kind: string; text: string } | null | void> | { kind: string; text: string } | null | void;
+  /**
+   * D01 §1: the screen's connectivity. `true` → a lost response is an ONLINE
+   * loss and the coach line says so ("we couldn't sync it … when you're
+   * ready"); otherwise the offline copy ("back online"). Absent → offline copy.
+   */
+  online?: boolean;
+  /**
+   * D01 §1: the verdict the HOST landed for this step's last attempt (the
+   * shared hook's reconnect resend of the same attempt key). Rendered exactly
+   * like a verdict from the grid's own run, but only while the grid holds an
+   * unverified plan — once per attempt key, never over a verdict already
+   * rendered from its own promise.
+   */
+  hostVerdict?: { attemptKey: string; verdict: CodeGridNativeVerdict } | null;
+  /**
+   * D01 §1: the sync card shows the DEFINITIVE refusal with the screen's
+   * exit; "Go" then stays closed so a run cannot loop into the same refusal.
+   */
+  hostUnavailable?: boolean;
+  /**
+   * D01 §1: the learner edited the plan that was sent and never verified:
+   * the host forgets the resend so neither "Try again" nor the reconnect
+   * sends a plan the learner walked away from.
+   */
+  onDiscardUnverified?: () => void;
 }
+
+/** The verdict fields the grid renders (win = `feedback`, wrong = `revealHint`, together = `revealAnotherWay`). */
+export type CodeGridNativeVerdict = Pick<AnswerResponse, "result" | "feedback"> & Partial<Pick<AnswerResponse, "revealHint" | "revealAnotherWay">>;
 
 type Dir = CodeDirection;
 const STEP_MS = 420;
@@ -46,8 +74,9 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck }: CodeGridNativeProps) {
+export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, onDiscardUnverified }: CodeGridNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
+  const tStage = useTranslations("learner.lesson.stage");
   // The scene's authored board, else the shared default — the very board
   // the server simulates the submitted plan on ([col,row], origin top-left).
   const grid = codeGridOf(scene);
@@ -68,51 +97,115 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
     [scene.sceneId],
   );
 
+  /** A plan that was sent and got no verdict: kept on the board, the same run resends it. */
+  const [unverified, setUnverified] = React.useState<Dir[] | null>(null);
+
   React.useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
 
-  /** Send the raw plan; render whatever the SERVER says. */
-  const submitPlan = (ran: Dir[]) => {
+  // D01 §1: what "not checked yet" says depends on WHY — an online loss
+  // invites another run now, an offline one waits for the connection, and a
+  // definitive refusal (the card's "unavailable" + exit) offers no rerun.
+  const unverifiedCopy = hostUnavailable ? tStage("unverifiedOnline") : online === true ? t("unverifiedOnline") : t("unverified");
+  React.useEffect(() => {
+    if (unverified) setCoachLine(unverifiedCopy);
+  }, [unverified, unverifiedCopy]);
+
+  /** Render a landed verdict — from the grid's own run or the host's resend of the same plan. */
+  const renderVerdict = (verdict: CodeGridNativeVerdict) => {
+    setUnverified(null);
+    attemptsRef.current += 1;
+    emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attemptsRef.current });
+    if (verdict.result === "incorrect") {
+      // The nudge, when it arrives, is the SERVER's revealed hint.
+      setCoachLine(scene.oops || verdict.revealHint || scene.prompt);
+      return;
+    }
+    resolvedRef.current = true;
+    if (verdict.result === "support") {
+      const another = verdict.revealAnotherWay;
+      setCoachLine(another ? t("solveTogether", { another }) : t("solveTogetherPlain"));
+      return;
+    }
+    // The scene's win line is the verdict's feedback (never on the wire scene).
+    setCoachLine(verdict.feedback);
+  };
+
+  /** Send the raw plan; render whatever the SERVER says. `rerun`: this run resends a plan held as unverified. */
+  const submitPlan = (ran: Dir[], rerun = false) => {
+    setUnverified(null);
     setCoachLine(t("checking"));
     void Promise.resolve(onAnswer({ sceneResponse: { plan: ran } }, "tap", { hintsUsed }))
       .then((verdict) => {
         if (isAnswerNotSent(verdict)) {
-          // Refused by the host (busy / advanced): not offline, nothing to show.
+          // Refused by the host (busy / advanced): not offline, nothing to
+          // show. A rerun the host refused because ITS resend of the same
+          // plan is still on the wire keeps the plan unverified, so the
+          // verdict that resend lands is rendered here (`hostVerdict`).
+          if (rerun) {
+            setUnverified(ran);
+            return;
+          }
           setCoachLine(scene.prompt);
           return;
         }
         if (!verdict) {
           // Sent, no verdict landed: awaiting verification. The plan stays
           // for editing or another run; nothing is credited.
-          setCoachLine(t("unverified"));
+          setUnverified(ran);
+          setCoachLine(unverifiedCopy);
           return;
         }
-        attemptsRef.current += 1;
-        emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attemptsRef.current });
-        if (verdict.result === "incorrect") {
-          // The nudge, when it arrives, is the SERVER's revealed hint.
-          setCoachLine(scene.oops || verdict.revealHint || scene.prompt);
-          return;
-        }
-        resolvedRef.current = true;
-        if (verdict.result === "support") {
-          const another = verdict.revealAnotherWay;
-          setCoachLine(another ? t("solveTogether", { another }) : t("solveTogetherPlain"));
-          return;
-        }
-        // The scene's win line is the verdict's feedback (never on the wire scene).
-        setCoachLine(verdict.feedback);
+        renderVerdict(verdict);
       })
-      .catch(() => setCoachLine(t("unverified")));
+      .catch(() => {
+        setUnverified(ran);
+        setCoachLine(unverifiedCopy);
+      });
+  };
+
+  // D01 §1: a verdict the HOST landed for the plan this grid is holding as
+  // unverified (the hook's reconnect resend of the same attempt key) renders
+  // exactly like one from the grid's own run — once per attempt key, and only
+  // while an unverified plan is held (never over a verdict already rendered
+  // from the grid's own promise, never while its own rerun is on the wire,
+  // since `submitPlan` clears the held plan first).
+  const renderVerdictRef = React.useRef(renderVerdict);
+  renderVerdictRef.current = renderVerdict;
+  const unverifiedRef = React.useRef(unverified);
+  unverifiedRef.current = unverified;
+  const appliedHostKeyRef = React.useRef<string | null>(null);
+  const hostKey = hostVerdict?.attemptKey ?? null;
+  React.useEffect(() => {
+    if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
+    appliedHostKeyRef.current = hostKey;
+    if (!unverifiedRef.current) return;
+    renderVerdictRef.current(hostVerdict.verdict);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKey]);
+
+  /** Editing a plan that was sent and never verified is "change my answer": the host forgets the resend. */
+  const discardUnverified = () => {
+    if (!unverifiedRef.current) return;
+    setUnverified(null);
+    setCoachLine(scene.prompt);
+    onDiscardUnverified?.();
   };
 
   const run = () => {
-    if (awaitingNext || running || plan.length === 0 || resolvedRef.current) return;
+    if (awaitingNext || running || plan.length === 0 || resolvedRef.current || hostUnavailable) return;
     setRunning(true);
     setRobo([grid.start[0], grid.start[1]]);
     setCoachLine(t("running"));
     // The robot walks the shared simulation's path (uncredited feedback);
     // the plan itself is what goes to the server.
     const ran = [...plan];
+    // D01 §1: a rerun of a plan held as unverified. If the HOST's resend of
+    // that same plan lands while the robot is still walking, its verdict is
+    // rendered by the host seam above and this run must NOT submit again —
+    // the hook has released the attempt key by then, so a second send would
+    // be scored as a second attempt.
+    const rerun = unverifiedRef.current !== null;
+    const hostKeyAtRun = appliedHostKeyRef.current;
     const { path } = simulateCodePlan(scene, ran);
     ran.forEach((_dir, i) => {
       timersRef.current.push(
@@ -122,7 +215,8 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
             timersRef.current.push(
               setTimeout(() => {
                 setRunning(false);
-                submitPlan(ran);
+                if (rerun && appliedHostKeyRef.current !== hostKeyAtRun) return;
+                submitPlan(ran, rerun);
               }, STEP_MS),
             );
           }
@@ -167,7 +261,11 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
         <Text style={c.planLabel}>{t("planLabel")}</Text>
         {plan.map((dir, i) => {
           const meta = DIRS.find((d) => d.dir === dir)!;
-          const removeStep = () => { if (!awaitingNext && !running) setPlan((p) => p.filter((_, j) => j !== i)); };
+          const removeStep = () => {
+            if (awaitingNext || running) return;
+            discardUnverified();
+            setPlan((p) => p.filter((_, j) => j !== i));
+          };
           return (
             <ScanTarget
               key={`${i}-${dir}`}
@@ -192,7 +290,11 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
       <View style={c.controlsRow}>
         {DIRS.map((d) => {
           const full = plan.length >= 12;
-          const addStep = () => { if (!awaitingNext && !running && !full) setPlan((p) => [...p, d.dir]); };
+          const addStep = () => {
+            if (awaitingNext || running || full) return;
+            discardUnverified();
+            setPlan((p) => [...p, d.dir]);
+          };
           return (
             <ScanTarget
               key={d.dir}
@@ -213,12 +315,12 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
             </ScanTarget>
           );
         })}
-        <ScanTarget onActivate={run} label={t("go")} enabled={!awaitingNext && !running && plan.length > 0} radius={999}>
+        <ScanTarget onActivate={run} label={t("go")} enabled={!awaitingNext && !running && plan.length > 0 && !hostUnavailable} radius={999}>
           <Pressable
-            disabled={awaitingNext || running || plan.length === 0}
+            disabled={awaitingNext || running || plan.length === 0 || !!hostUnavailable}
             onPress={run}
             accessibilityRole="button"
-            style={[c.goBtn, { backgroundColor: tutor.color }, (awaitingNext || running || plan.length === 0) && { opacity: 0.5 }]}
+            style={[c.goBtn, { backgroundColor: tutor.color }, (awaitingNext || running || plan.length === 0 || hostUnavailable) && { opacity: 0.5 }]}
           >
             <Text style={c.goBtnText}>▶ {t("go")}</Text>
           </Pressable>

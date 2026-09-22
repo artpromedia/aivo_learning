@@ -490,12 +490,34 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         // them `FOR UPDATE`, so it serializes with this activation) and
         // re-evaluate the same rules on what is committed NOW, with the same
         // effective-state verdict as the gate. A consent revoked in between,
-        // or whose binding went stale, is seen — the plan is never activated on it.
+        // or whose binding went stale (an edit COMMITTED since the gate), is
+        // seen — the plan is never activated on it.
         const lockedConsentStateByKind = effectiveConsentStateByKind(await listOwnPlanConsentsResolved(tx, plan, { lock: "share" }), { applyingVersionId: latestVersion.id });
         const consentRecheck = evaluateConsentRules({ ...evalInput, consentStateByKind: lockedConsentStateByKind });
         const consentNoLongerPassing = consentRecheck.filter((c) => c.severity === "blocking" && !c.passed);
         if (consentNoLongerPassing.length > 0) {
           return { conflict: "consent_changed" as const, failedChecks: consentNoLongerPassing };
+        }
+
+        // Then HOLD the version being activated (`FOR UPDATE`, consent →
+        // version → plan — the order every writer of these rows takes) and
+        // require it to be the record the gate validated: the content hash
+        // the signature was checked against and the consent pins were
+        // compared with, still a draft. The consent re-check above read the
+        // version's hash without a lock, so an in-place draft edit that is
+        // IN FLIGHT (its UPDATE of `content_hash` uncommitted — the section
+        // / goal / prescription routes touch nothing else) is invisible to
+        // it; this lock waits for that edit to commit and then reads the
+        // drifted hash, so the plan is never activated on content the
+        // family did not consent to and nobody signed. An edit arriving
+        // second waits for this activation to commit.
+        const [heldVersion] = await tx
+          .select({ contentHash: spedIepVersions.contentHash, state: spedIepVersions.state })
+          .from(spedIepVersions)
+          .where(eq(spedIepVersions.id, latestVersion.id))
+          .for("update");
+        if (!heldVersion || heldVersion.contentHash !== latestVersion.contentHash || heldVersion.state !== "draft") {
+          return { conflict: "content_changed" as const, failedChecks: [] as typeof consentNoLongerPassing };
         }
 
         const [priorActive] = await tx
@@ -630,7 +652,10 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
           details: { dryRun: false, canActivate: false, reason: result.conflict, failedChecks: result.failedChecks.map((c) => c.ruleId) },
         });
         return reply.status(409).send({
-          error: "A consent this activation depends on changed while the activation was being applied — re-run the activation check.",
+          error:
+            result.conflict === "content_changed"
+              ? "The version's content changed while the activation was being applied — re-run the activation check against the current draft."
+              : "A consent this activation depends on changed while the activation was being applied — re-run the activation check.",
           code: "conflict",
           reason: result.conflict,
           checks: result.failedChecks,

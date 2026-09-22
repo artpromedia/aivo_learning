@@ -38,7 +38,7 @@ import { Loading } from "@/components/states/Loading";
 import { AgentSayBubble, AgentStatusLine } from "./AgentStatusLine";
 import { BreakOfferDialog } from "./BreakOfferDialog";
 import { AttemptSyncDiagnostic, AttemptSyncStatus } from "./AttemptSyncStatus";
-import type { SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
+import { isAttemptKeyRefusal, type SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
 import { EndEarlyDialog } from "./EndEarlyDialog";
@@ -684,6 +684,11 @@ export function LessonShellClient({
       : (step.kind === "order" || step.kind === "pads") &&
           !!step.scene &&
           (step.scene.primitive === "code" || step.scene.answer.kind === "echo");
+  // D01 §1: a DEFINITIVE refusal always renders on the sync card (with the
+  // shell's exit), so a self-retrying scene renderer must not keep offering
+  // its own "Send it again" into the same refusal beside it.
+  const attemptUnavailable =
+    view.attemptSync?.phase === "failed" && !view.attemptSync.retryable && !isAttemptKeyRefusal(view.attemptSync.code);
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
     startSweep(promptText.split(/\s+/).filter(Boolean).length);
@@ -825,6 +830,7 @@ export function LessonShellClient({
           online={view.online}
           hostVerdict={view.lastAnswer}
           onDiscardUnverified={view.discardAttempt}
+          hostUnavailable={attemptUnavailable}
         />
       </div>
 

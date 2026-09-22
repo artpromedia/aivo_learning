@@ -15,6 +15,7 @@
 import * as React from "react";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { AngleTool } from "./AngleTool";
 import { BalanceAlgebra } from "./BalanceAlgebra";
 import { BandSupportRail } from "./BandSupportRail";
@@ -43,10 +44,16 @@ export interface BandActivityProps {
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /** "I'm stuck": the SERVER's next support rung for this step (records the hint level, returns the stored nudge / another way). */
   onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
+  /** D01 §1: the host's connectivity (online loss vs offline copy for an unverified response). */
+  online?: boolean;
+  /** D01 §1: the verdict the HOST landed for this step's last attempt (the reconnect resend of the same key). */
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>> } | null;
+  /** D01 §1: the host card shows the definitive refusal + exit; no "Send it again" into the same refusal. */
+  hostUnavailable?: boolean;
 }
 
-export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck }: BandActivityProps) {
-  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound });
+export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable }: BandActivityProps) {
+  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable });
   const props = { scene, tutor, awaitingNext, sound, ladder };
 
   const activity = (() => {
@@ -78,5 +85,5 @@ export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLe
   );
 }
 
-export type { BandFeedback, BandHelpCard, BandHelpRung, BandLanding, BandSubmitResult, StuckSupport, SupportLadder } from "./useSupportLadder";
+export type { BandFeedback, BandHelpCard, BandHelpRung, BandHostLanding, BandLanding, BandSubmitResult, StuckSupport, SupportLadder } from "./useSupportLadder";
 export { useSupportLadder } from "./useSupportLadder";

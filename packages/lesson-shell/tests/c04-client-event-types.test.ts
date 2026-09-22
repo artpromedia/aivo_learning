@@ -8,9 +8,11 @@
  * vocabulary stays append-only and untouched.
  */
 import { describe, it, expect } from "vitest";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  shellEventLiteralsOnLine,
+  scanShippedShellEventLiterals,
+  shippedShellEventSites,
+} from "./helpers/shipped-shell-event-sites.js";
 import {
   CLIENT_SHELL_EVENT_TYPES,
   RUNTIME_OWNED_SHELL_EVENT_TYPES,
@@ -26,59 +28,37 @@ const LIFECYCLE = ["lesson_started", "lesson_completed", "lesson_abandoned", "le
 
 /**
  * Every shell event type the SHIPPED clients post through `/event`, derived
- * from the real emit sites rather than a hand-written list (verify-4 F1: a
+ * from the real emit sites rather than a hand-written list (verify-3 F1: a
  * list omitted the three `scaffold_applied` emits the band ladder and the
- * stage scene posted on every auto hint). Client code = the shared hook and
- * its transport (`apps/web/src/lib`), the web learner components
- * (`apps/web/src/components`) and the mobile app (`apps/mobile/src`) — the
- * web-local server (`apps/web/src/server`, `app/api`) writes runtime-owned
- * rows by design and is out of scope. Both sinks are scanned: the direct
- * `eventType: "…"` posts and the learner-event stream (`emit("…")`,
- * `emitEvent("…")`, `onLearnerEvent…("…")`) the hook forwards to `/event`.
- * Only literals in the STORED vocabulary count (other `eventType:` literals
- * belong to other channels, e.g. explainer or beat events).
+ * stage scene posted on every auto hint). The scanner lives in
+ * `./helpers/shipped-shell-event-sites.ts` (shared with the verify-4 probe so
+ * the guard and the probe cannot drift). It sees EVERY sink into `/event`
+ * (verify-4 F1 — fix 4 saw only the first two): the direct `eventType: "…"`
+ * posts including both branches of a conditional literal, the learner-event
+ * stream (`emit("…")`, `emitEvent("…")`, `onLearnerEvent…("…")`) the hook
+ * forwards, and the hook's public `stageEvent("…")` called directly by
+ * shipped screens/components. Only literals in the STORED vocabulary count
+ * for the wire assertion (other `eventType:` literals belong to other
+ * channels, e.g. explainer or beat events); the learner-event sinks are
+ * additionally held to the stored vocabulary itself (see the last test).
  */
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const CLIENT_ROOTS = ["apps/web/src/lib", "apps/web/src/components", "apps/mobile/src"] as const;
-const SKIP_DIRS = new Set(["__tests__", "node_modules", "dist", ".next"]);
-const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/;
-const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
-const SHELL_EVENT_LITERAL = /(?:\beventType:\s*|\b(?:emit|emitEvent|onLearnerEvent(?:Ref\.current)?)\??\.?\(\s*)["'`]([a-z_]+)["'`]/g;
 const STORED: ReadonlySet<string> = new Set(SHELL_EVENT_TYPES);
 
-function walk(dir: string, out: string[]): string[] {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) walk(full, out);
-    } else if (SOURCE_FILE.test(entry.name) && !TEST_FILE.test(entry.name)) {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
-/** shell event type → the `file:line` sites that post it. */
-function shippedShellEventSites(): Map<string, string[]> {
-  const sites = new Map<string, string[]>();
-  for (const root of CLIENT_ROOTS) {
-    const dir = path.join(REPO_ROOT, root);
-    if (!fs.existsSync(dir)) throw new Error(`client root missing: ${dir} (the scan must see every shipped emit site)`);
-    for (const file of walk(dir, [])) {
-      const lines = fs.readFileSync(file, "utf8").split("\n");
-      lines.forEach((line, i) => {
-        for (const match of line.matchAll(SHELL_EVENT_LITERAL)) {
-          const type = match[1]!;
-          if (!STORED.has(type)) continue;
-          const list = sites.get(type) ?? [];
-          list.push(`${path.relative(REPO_ROOT, file)}:${i + 1}`);
-          sites.set(type, list);
-        }
-      });
-    }
-  }
-  return sites;
-}
+/**
+ * Learner-event sinks that hand a type OUTSIDE the stored vocabulary to the
+ * hook. Neither runtime has ever accepted these (a server 400 dropped by the
+ * `void` at HEAD; refused by the hook guard with a dev warning since fix 4),
+ * so they are NOT C04 regressions — but they are exactly the silent-loss
+ * class this guard exists for, so each one is named here with its owner and
+ * pinned to its file. A new type, or the same type from a new file, fails.
+ * The owner closes an entry by appending the type to SHELL_EVENT_TYPES
+ * (append-only is allowed) or by no longer posting it.
+ */
+const KNOWN_OUT_OF_VOCABULARY_LEARNER_SINKS: ReadonlyArray<{ type: string; file: string; owner: string }> = [
+  // The presym cause-effect tile (pre-existing at HEAD 7718f65e:605 / :429; D01/C03 own the tile).
+  { type: "presym_cause_effect", file: "apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx", owner: "D01/C03 presym tile" },
+  { type: "presym_cause_effect", file: "apps/mobile/src/screens/TutorStage.tsx", owner: "D01/C03 presym tile" },
+];
 
 describe("C04 fix 4: client vs runtime-owned shell event vocabularies", () => {
   it("partitions SHELL_EVENT_TYPES exactly, in stored order, without touching the stored vocabulary", () => {
@@ -126,19 +106,73 @@ describe("C04 fix 4: client vs runtime-owned shell event vocabularies", () => {
     const sites = shippedShellEventSites();
     const shipped = [...sites.keys()].sort();
 
-    // The scan must be looking at the real clients: the hook's own posts, the
-    // learner-event stream of the web stage AND of the mobile stage, and a
-    // mobile screen's direct post.
-    expect(shipped).toEqual(expect.arrayContaining(["hint_requested", "stage_help_request", "stage_answer_submit", "emergency_assist_used"]));
-    expect(sites.get("stage_help_request")?.some((s) => s.startsWith("apps/web/src/components/")), "web stage emits").toBe(true);
-    expect(sites.get("stage_help_request")?.some((s) => s.startsWith("apps/mobile/src/")), "mobile stage emits").toBe(true);
+    // The scan must be looking at the real clients, through EVERY sink: the
+    // hook's own posts, the learner-event stream of the web stage AND of the
+    // mobile stage, a mobile screen's direct `eventType:` post, the hook's
+    // `stageEvent("…")` called directly by a web component and by a mobile
+    // screen, and BOTH branches of WhyLessonPanel's conditional literal.
+    expect(shipped).toEqual(
+      expect.arrayContaining(["hint_requested", "stage_help_request", "stage_answer_submit", "emergency_assist_used", "why_lesson_opened", "why_lesson_closed"]),
+    );
+    expect(sites.get("stage_help_request")?.some((s) => s.startsWith("apps/web/src/components/learner/stage/")), "web stage emits").toBe(true);
+    expect(sites.get("stage_help_request")?.some((s) => s.startsWith("apps/mobile/src/components/stage/")), "mobile stage emits").toBe(true);
     expect(sites.get("hint_requested")?.some((s) => s.startsWith("apps/web/src/lib/lesson-shell/")), "hook posts").toBe(true);
+    expect(
+      sites.get("stage_answer_submit")?.some((s) => s.startsWith("apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx:")),
+      "direct view.stageEvent(\"…\") sink in a web component",
+    ).toBe(true);
+    expect(
+      sites.get("stage_help_request")?.some((s) => s.startsWith("apps/mobile/src/screens/TutorStage.tsx:")),
+      "direct session.stageEvent(\"…\") sink in a mobile screen",
+    ).toBe(true);
+    const whyLesson = "apps/web/src/components/learner/lesson-shell/WhyLessonPanel.tsx:";
+    expect(sites.get("why_lesson_opened")?.some((s) => s.startsWith(whyLesson)), "conditional literal, first branch").toBe(true);
+    expect(sites.get("why_lesson_closed")?.some((s) => s.startsWith(whyLesson)), "conditional literal, second branch").toBe(true);
 
     const refused = shipped.filter((t) => !isClientShellEventType(t)).map((t) => `${t} ← ${sites.get(t)!.join(", ")}`);
     expect(refused, "shipped emits of a runtime-owned type: the /event routes of BOTH runtimes answer 400 invalid_event for these").toEqual([]);
     for (const eventType of shipped) {
       const parsed = shellEventRequestSchema.safeParse({ eventType, clientEventId: "k-1", payload: { rung: 0, auto: true } });
       expect(parsed.success, `${eventType} ← ${sites.get(eventType)!.join(", ")}`).toBe(true);
+    }
+  });
+
+  it("the scanner recognises every shipped sink shape on a line (and ignores non-literal / prose forms)", () => {
+    const types = (line: string) => shellEventLiteralsOnLine(line).map((l) => `${l.sink}:${l.type}`);
+    // Direct durable posts, incl. both branches of a conditional literal.
+    expect(types('      eventType: "hint_requested",')).toEqual(["eventType:hint_requested"]);
+    expect(types('      eventType: next ? "why_lesson_opened" : "why_lesson_closed",')).toEqual(["eventType:why_lesson_opened", "eventType:why_lesson_closed"]);
+    // The learner-event stream shapes.
+    expect(types('    emit("scaffold_applied", { reason: "wrong_answer_auto_hint", rung: 0 });')).toEqual(["learnerSink:scaffold_applied"]);
+    expect(types('      emitEvent("scaffold_applied", { reason: "wrong_drop_auto_hint", rung: 0 });')).toEqual(["learnerSink:scaffold_applied"]);
+    expect(types('    onLearnerEvent?.("stage_help_request", { rung, served: support !== null });')).toEqual(["learnerSink:stage_help_request"]);
+    expect(types('  onLearnerEventRef.current?.("stage_answer_submit", payload);')).toEqual(["learnerSink:stage_answer_submit"]);
+    // The hook's direct stageEvent("…") sink — web component and mobile screen forms.
+    expect(types('                  view.stageEvent("stage_answer_submit", {')).toEqual(["learnerSink:stage_answer_submit"]);
+    expect(types('      session.stageEvent("stage_help_request", { aac: kind });')).toEqual(["learnerSink:stage_help_request"]);
+    expect(types('          onTileEvent={(payload) => view.stageEvent("presym_cause_effect", payload)}')).toEqual(["learnerSink:presym_cause_effect"]);
+    // A future runtime-owned literal in any of these shapes is caught.
+    expect(types('      session.stageEvent("response_submitted", { result: "correct" });')).toEqual(["learnerSink:response_submitted"]);
+    // Non-literal forwarding and prose are not sites.
+    expect(types('        eventType: type,')).toEqual([]);
+    expect(types('      (type: string, payload: Record<string, string | number | boolean>) => {')).toEqual([]);
+    expect(types(' * refuses them (a client copy of scaffold_applied used to double-count).')).toEqual([]);
+  });
+
+  it("every literal a shipped learner-event sink hands to the hook is in the STORED vocabulary, except the named pre-existing exceptions", () => {
+    const outOfVocabulary = scanShippedShellEventLiterals().filter((s) => s.sink === "learnerSink" && !STORED.has(s.type));
+    const unexpected = outOfVocabulary
+      .filter((s) => !KNOWN_OUT_OF_VOCABULARY_LEARNER_SINKS.some((k) => k.type === s.type && k.file === s.file))
+      .map((s) => `${s.site}:${s.type}`)
+      .sort();
+    expect(
+      unexpected,
+      "learner-event sinks posting a type outside SHELL_EVENT_TYPES: neither runtime accepts it and the hook guard drops it (silently in production) — append it to the vocabulary or stop posting it",
+    ).toEqual([]);
+    // The exceptions stay pinned to their files: when an owner closes one,
+    // the entry above is removed rather than left to hide a new site.
+    for (const known of KNOWN_OUT_OF_VOCABULARY_LEARNER_SINKS) {
+      expect(STORED.has(known.type), `${known.type} is now stored vocabulary — remove its exception`).toBe(false);
     }
   });
 

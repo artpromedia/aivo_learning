@@ -39,6 +39,14 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
   const [m, setM] = React.useState(1);
   const [b, setB] = React.useState(0);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
+  // D01 §1: a verdict the HOST landed for the response this interface sent
+  // and never saw verified (the reconnect resend of the same attempt key)
+  // is shown here exactly as this interface's own landing would show it.
+  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  React.useEffect(() => {
+    if (ladder.hostLanding) setStatus(ladder.hostLanding.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLandingSeq]);
   const locked = ladder.resolved || awaitingNext || ladder.pending;
 
   const px = (x: number) => (x + RANGE) * CELL + 20;
@@ -57,7 +65,7 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
     setStatus(t("checking"));
     void ladder.landed({ values: { m, b } }, { wrongMessage }).then((landing) => {
       if (landing === "dropped") return; // not sent (already pending): nothing to show
-      setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? t("unverified") : wrongMessage);
+      setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? ladder.unverifiedMessage : wrongMessage);
     });
   };
 

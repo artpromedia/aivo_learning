@@ -61,6 +61,14 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
 
   const [degrees, setDegrees] = React.useState(startDeg);
   const [coach, setCoach] = React.useState(scene.greet ?? scene.prompt);
+  // D01 §1: a verdict the HOST landed for the response this interface sent
+  // and never saw verified (the reconnect resend of the same attempt key)
+  // is shown here exactly as this interface's own landing would show it.
+  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  React.useEffect(() => {
+    if (ladder.hostLanding) setCoach(ladder.hostLanding.message);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostLandingSeq]);
   const [soft, setSoft] = React.useState(false);
   const [wiggling, setWiggling] = React.useState(false);
   const [scale, setScale] = React.useState(0.5);
@@ -139,7 +147,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
         return;
       }
       if (landing === "unverified") {
-        setCoach(t("unverified"));
+        setCoach(ladder.unverifiedMessage);
         return;
       }
       missTreatment(wrongMessage);

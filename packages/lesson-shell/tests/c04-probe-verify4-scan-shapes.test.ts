@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SHELL_EVENT_TYPES, isClientShellEventType } from "../src/index.js";
+import { shippedShellEventSiteKeys } from "./helpers/shipped-shell-event-sites.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const CLIENT_ROOTS = ["apps/web/src/lib", "apps/web/src/components", "apps/mobile/src"] as const;
@@ -30,8 +31,14 @@ const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/;
 const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const STORED: ReadonlySet<string> = new Set(SHELL_EVENT_TYPES);
 
-/** Verbatim from c04-client-event-types.test.ts (fix 4). */
-const NARROW = /(?:\beventType:\s*|\b(?:emit|emitEvent|onLearnerEvent(?:Ref\.current)?)\??\.?\(\s*)["'`]([a-z_]+)["'`]/g;
+/**
+ * The guard's REAL scan (fix 5): `c04-client-event-types.test.ts` derives its
+ * shipped list from `./helpers/shipped-shell-event-sites.ts`, so this probe
+ * compares the wider scan against the scanner the guard actually runs — a
+ * verbatim copy of fix 4's regex (which this constant used to be) could
+ * drift from the guard and prove nothing about it.
+ */
+const narrowScan = (): Set<string> => shippedShellEventSiteKeys();
 /** The same, plus the hook's direct `stageEvent("…")` sink and any literal after `eventType:` on the line (conditional form). */
 const WIDE = /(?:\beventType:[^"'`\n]*|\b(?:emit|emitEvent|onLearnerEvent(?:Ref\.current)?|stageEvent)\??\.?\(\s*)["'`]([a-z_]+)["'`]/g;
 
@@ -69,7 +76,7 @@ function scan(re: RegExp, storedOnly: boolean): Set<string> {
 
 describe("C04 verify-4 probe: the derived shipped-client scan sees every sink into /event", () => {
   it("the fix-4 scan already sees every stored-vocabulary literal a wider scan (direct stageEvent(\"…\") callers, conditional eventType literals) finds", () => {
-    const narrow = scan(NARROW, true);
+    const narrow = narrowScan();
     const wide = scan(WIDE, true);
     const missed = [...wide].filter((s) => !narrow.has(s)).sort();
     expect(missed, "shipped /event sinks the fix-4 derived scan does not see (a future runtime-owned type here would pass the package test)").toEqual([]);
