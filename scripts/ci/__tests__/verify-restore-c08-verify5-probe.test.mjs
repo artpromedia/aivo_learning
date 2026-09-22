@@ -116,9 +116,15 @@ function realRepoSpelling(base, spelled) {
   if (!REAL_PGBACKREST) return null;
   const lock = join(base, "pgb-lock");
   mkdirSync(lock, { recursive: true });
+  // An explicit, empty config file: without one pgBackRest reads the host's
+  // /etc/pgbackrest.conf, which the distro package ships as postgres:postgres
+  // 0640 — unreadable for the unprivileged CI runner user (FileOpenError, rc 41)
+  // and nothing to do with the spelling under test.
+  const conf = join(base, "pgb-empty.conf");
+  writeFileSync(conf, "");
   const r = spawnSync(
     REAL_PGBACKREST,
-    ["--stanza=aivo", "--repo1-type=posix", `--repo1-path=${spelled}`, "--log-level-console=debug", "--log-level-file=off", "--log-level-stderr=off", `--lock-path=${lock}`, "info"],
+    [`--config=${conf}`, "--stanza=aivo", "--repo1-type=posix", `--repo1-path=${spelled}`, "--log-level-console=debug", "--log-level-file=off", "--log-level-stderr=off", `--lock-path=${lock}`, "info"],
     { encoding: "utf8", env: cleanEnv() }
   );
   const line = `${r.stdout}\n${r.stderr}`.split("\n").find((l) => l.includes("info command begin")) ?? "";

@@ -1807,3 +1807,486 @@ describe("RoleMessages — a later END supersedes a transient / not-permitted re
     expect(toast).not.toHaveBeenCalled();
   });
 });
+
+// ── fix-14 (verifier round-13 F1, F2) ────────────────────────────────────────
+const PAUSED_LATER = access("suspended", "access_suspended", { visibleThrough: END_AT });
+const PENDING_LATER = access("pending", "access_pending", { visibleThrough: END_AT });
+const searchBox = () => document.body.querySelector(`input[aria-label="${M.search}"]`) as HTMLInputElement;
+
+/** Type + Send refused with `code` and the 403 body's own `access`; the refusal's re-reads are DEFERRED (the 403 lands first). */
+async function refuseDeferred(code: string, body: ConversationAccess) {
+  listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(CURRENT)] }));
+  listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }));
+  await render();
+  type(composer()!, "Hi there");
+  sendMessage.mockResolvedValueOnce(refusal403(code, { access: body }));
+  let resolveList!: (v: unknown) => void;
+  let resolveThread!: (v: unknown) => void;
+  const list = new Promise<unknown>((res) => { resolveList = res; });
+  const thread = new Promise<unknown>((res) => { resolveThread = res; });
+  listConversations.mockImplementationOnce(() => list);
+  listThread.mockImplementationOnce(() => thread);
+  await act(async () => { byText(M.send)!.click(); });
+  await settle();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+  expect(composer()!.disabled).toBe(true);
+  expect(document.activeElement).toBe(banner());
+  return { resolveList, resolveThread };
+}
+
+function expectPausedStands(rowToo = true) {
+  const b = banner();
+  expect(b).not.toBeNull();
+  expect(b!.getAttribute("role")).toBe("status");
+  expect(b!.textContent).toContain(M.states.pausedTitle);
+  expect(bannerBodyText()).toBe(M.states.pausedBody);
+  expect(text()).not.toContain(M.states.pendingTitle);
+  expect(text()).not.toContain(M.states.pendingBody);
+  expect(text()).not.toContain(M.states.revokedTitle);
+  if (rowToo) expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+  expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+  expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+  expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+  expect(composerSubject()!.textContent).toBe(about("Mia Chen"));
+  expect(composer()!.disabled).toBe(true);
+  expect(composer()!.value).toBe("Hi there");
+  expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+  expect(toast).not.toHaveBeenCalled();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+}
+
+async function refreshLandsCurrent() {
+  listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(CURRENT)] }));
+  listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }));
+  await act(async () => { buttonIn(listPaneEl(), M.states.refresh)!.click(); });
+  await settle();
+  expect(banner()).toBeNull();
+  expect(composer()!.disabled).toBe(false);
+  expect(composer()!.value).toBe("Hi there");
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+}
+
+describe("RoleMessages — a replaced refusal steals no keyboard (fix-14 / verifier round-13 F1)", () => {
+  it("REGRESSION (verify-13 probe Q-AA1 twin): 403 access_suspended, the teacher Tabs to the search box while the re-reads are in flight, the re-reads land ended/access_revoked — revoked alert, child explicit, no toast, and the keyboard stays in the search box", async () => {
+    const reReads = await refuseDeferred("access_suspended", PAUSED_STAMPED);
+    act(() => { searchBox().focus(); });
+    expect(document.activeElement).toBe(searchBox());
+    await act(async () => {
+      reReads.resolveList({ status: "success", data: [convo(REVOKED_LATER)] });
+      reReads.resolveThread({ status: "success", data: { messages: HISTORY, access: REVOKED_LATER } });
+    });
+    await settle();
+    expectRevokedEndStands();
+    expect(document.activeElement).toBe(searchBox());
+  });
+
+  it("the same for a TRANSIENT replacement (thread read lands suspended, list re-read failed): paused status, keyboard left in the search box, and the later current lift leaves it there; the control with the keyboard on the banner keeps it there and hands it to the reopened composer on the lift", async () => {
+    let reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    act(() => { searchBox().focus(); });
+    await act(async () => {
+      reReads.resolveList(LIST_FAILED);
+      reReads.resolveThread({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } });
+    });
+    await settle();
+    expectPausedStands(false);
+    expect(document.activeElement).toBe(searchBox());
+    await refreshLandsCurrent();
+    expect(document.activeElement).toBe(searchBox());
+    act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    vi.clearAllMocks();
+    sendMessage.mockReset();
+    listConversations.mockReset();
+    listThread.mockReset();
+    listStudentsForTeacher.mockResolvedValue({ status: "success", data: ROSTER });
+    reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    const before = banner();
+    await act(async () => {
+      reReads.resolveList(LIST_FAILED);
+      reReads.resolveThread({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } });
+    });
+    await settle();
+    expectPausedStands(false);
+    expect(banner()).toBe(before);
+    expect(document.activeElement).toBe(banner());
+    await refreshLandsCurrent();
+    expect(document.activeElement).toBe(composer());
+  });
+});
+
+describe("RoleMessages — the newest TRANSIENT statement replaces a held transient refusal (fix-14 / verifier round-13 F2)", () => {
+  it("REGRESSION (verify-13 probe Q-AA3 twin): 403 access_pending, re-reads FAIL, Refresh lands row + read suspended — paused status with pausedBody, row 'Paused', the pause's own cutoff, child explicit, no toast, the keyboard still on the banner", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(banner()!.textContent).toContain(M.states.pendingTitle);
+    expect(document.activeElement).toBe(banner());
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(PAUSED_LATER)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } }));
+    await act(async () => { buttonIn(listPaneEl(), M.states.refresh)!.click(); });
+    await settle();
+    expectPausedStands();
+    expect(document.activeElement).toBe(banner());
+  });
+
+  it("the other direction (a PAUSED refusal whose own re-reads land pending) renders the pending status with the invitation copy and the pending statement's stamp; an END beside a pending row still wins; and a held messaging_not_permitted is NOT replaced by a later paused row (declared)", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [convo(PENDING_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: PENDING_LATER } },
+    });
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pendingTitle);
+    expect(bannerBodyText()).toBe(M.states.pendingBody);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("pending");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(document.activeElement).toBe(banner());
+    const reset = async () => {
+      act(() => root!.unmount());
+      root = null;
+      container?.remove();
+      container = null;
+      vi.clearAllMocks();
+      sendMessage.mockReset();
+      listConversations.mockReset();
+      listThread.mockReset();
+      listStudentsForTeacher.mockResolvedValue({ status: "success", data: ROSTER });
+    };
+    await reset();
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [convo(PENDING_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: REVOKED_LATER } },
+    });
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.pendingTitle);
+    await reset();
+    await refuseThen("messaging_not_permitted", CURRENT, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(banner()!.textContent).toContain(M.states.notPermittedTitle);
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(PAUSED_LATER)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } }));
+    await act(async () => { buttonIn(listPaneEl(), M.states.refresh)!.click(); });
+    await settle();
+    expect(banner()!.textContent).toContain(M.states.notPermittedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ── fix-15 (verifier round-14 F1, F2) ────────────────────────────────────────
+const listRowEl = () => (document.body.querySelector("[data-row-subject]") as HTMLElement | null)?.closest("button") as HTMLButtonElement | null;
+const listSpinnerEl = () => {
+  const pane = listPaneEl() as HTMLElement | null;
+  return pane ? pane.querySelector(".animate-spin") : (document.body.querySelector(".max-h-\\[420px\\] .animate-spin"));
+};
+
+describe("RoleMessages — a later ROW of the other transient kind beside a later read that says current follows the row (fix-15 / verifier round-14 F1)", () => {
+  it("REGRESSION (verify-14 AB4 twin on the role inbox): 403 access_suspended, the re-reads land the row PENDING beside a CURRENT read — pending status with pendingBody beside the row badge 'pending', the pending statement's stamp, child explicit, no toast, one thread re-read, nothing loops", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [convo(PENDING_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: CURRENT } },
+    });
+    await settle();
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("status");
+    expect(b!.textContent).toContain(M.states.pendingTitle);
+    expect(bannerBodyText()).toBe(M.states.pendingBody);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(text()).not.toContain(M.states.pausedBody);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("pending");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(composerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+    expect(document.activeElement).toBe(b);
+    const threadReads = listThread.mock.calls.length;
+    await settle();
+    await settle();
+    expect(listThread.mock.calls.length).toBe(threadReads);
+    expect(banner()!.textContent).toContain(M.states.pendingTitle);
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the mirror (pending refusal, row PAUSED beside a CURRENT read) follows the row with the keyboard left in the search box; the SAME kind beside a current read replaces nothing", async () => {
+    const reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    act(() => { searchBox().focus(); });
+    await act(async () => {
+      reReads.resolveList({ status: "success", data: [convo(PAUSED_LATER)] });
+      reReads.resolveThread({ status: "success", data: { messages: HISTORY, access: CURRENT } });
+    });
+    await settle();
+    await settle();
+    expectPausedStands();
+    expect(document.activeElement).toBe(searchBox());
+    act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    vi.clearAllMocks();
+    sendMessage.mockReset();
+    listConversations.mockReset();
+    listThread.mockReset();
+    listStudentsForTeacher.mockResolvedValue({ status: "success", data: ROSTER });
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [convo(PAUSED_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: CURRENT } },
+    });
+    await settle();
+    await settle();
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(cutoffLine()!.textContent).not.toContain(formatDateTime(END_AT, "en"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("RoleMessages — the list pane renders from what is HELD, so a Refresh over a FAILED list read blanks nothing (fix-15 / verifier round-14 F2)", () => {
+  it("REGRESSION (verify-14 probe Q-AB4 twin): pending refusal, re-reads FAIL, the teacher Tabs to a list row, Refresh with the list read in flight — the SAME row stays mounted and focused, nothing spins, the stale banner stays until the server answers; the reload landing paused replaces the refusal without stealing the keyboard", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(banner()!.textContent).toContain(M.states.pendingTitle);
+    expect(buttonIn(listPaneEl(), M.states.refresh)).not.toBeNull();
+    const row = listRowEl();
+    expect(row).not.toBeNull();
+    act(() => { row!.focus(); });
+    expect(document.activeElement).toBe(row);
+    const list = holdOnce<unknown>();
+    listConversations.mockImplementationOnce(() => list.promise);
+    await act(async () => { buttonIn(listPaneEl(), M.states.refresh)!.click(); });
+    await settle();
+    expect(listRowEl()).toBe(row);
+    expect(document.activeElement).toBe(row);
+    expect(listSpinnerEl()).toBeNull();
+    expect((listPaneEl() as HTMLElement).textContent).toContain(M.states.staleTitle);
+    expect(buttonIn(listPaneEl(), M.states.refresh)).not.toBeNull();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    await act(async () => { list.resolve({ status: "success", data: [convo(PAUSED_LATER)] }); });
+    await settle();
+    await settle();
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect((listPaneEl() as HTMLElement).textContent).not.toContain(M.states.staleTitle);
+    expect(listRowEl()).toBe(row);
+    expect(document.activeElement).toBe(row);
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the Refresh button keeps the keyboard through the reload it launched (mounted in flight; the same element when the read fails again); a reload that succeeds takes the banner away and the row landing current lifts the refusal with the draft", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    const refresh = buttonIn(listPaneEl(), M.states.refresh)!;
+    act(() => { refresh.focus(); });
+    const first = holdOnce<unknown>();
+    listConversations.mockImplementationOnce(() => first.promise);
+    await act(async () => { refresh.click(); });
+    await settle();
+    expect(buttonIn(listPaneEl(), M.states.refresh)).toBe(refresh);
+    expect(document.activeElement).toBe(refresh);
+    expect(listRowEl()).not.toBeNull();
+    expect(listSpinnerEl()).toBeNull();
+    await act(async () => { first.resolve(LIST_FAILED); });
+    await settle();
+    expect(buttonIn(listPaneEl(), M.states.refresh)).toBe(refresh);
+    expect(document.activeElement).toBe(refresh);
+    expect(banner()!.textContent).toContain(M.states.pendingTitle);
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(CURRENT)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }));
+    await act(async () => { refresh.click(); });
+    await settle();
+    expect((listPaneEl() as HTMLElement).textContent).not.toContain(M.states.staleTitle);
+    expect(buttonIn(listPaneEl(), M.states.refresh)).toBeNull();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ── fix-16 (verifier round-15 F1, F2) ────────────────────────────────────────
+describe("RoleMessages — a coeval CURRENT row beside a read of the other transient kind is the lift's, and the read path then decides (fix-16 / verifier round-15 F1)", () => {
+  it("REGRESSION (verify-15 Q-AC1 twin on the role inbox): 403 access_suspended, the re-reads land in ONE render the row CURRENT beside a PENDING read — lifted; the composer closes from the newer read (pending status, no badge, the read's stamp, child explicit, no toast) with exactly ONE thread re-read; that re-read landing current reopens the composer with the draft and the keyboard", async () => {
+    const reReads = await refuseDeferred("access_suspended", PAUSED_STAMPED);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    const threadReadsBefore = listThread.mock.calls.length;
+    const reconcile = holdOnce<unknown>();
+    listThread.mockImplementationOnce(() => reconcile.promise);
+    await act(async () => {
+      reReads.resolveList({ status: "success", data: [convo(CURRENT)] });
+      reReads.resolveThread({ status: "success", data: { messages: HISTORY, access: PENDING_LATER } });
+    });
+    await settle();
+    await settle();
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    const b = banner();
+    expect(b).not.toBeNull();
+    expect(b!.getAttribute("role")).toBe("status");
+    expect(b!.textContent).toContain(M.states.pendingTitle);
+    expect(bannerBodyText()).toBe(M.states.pendingBody);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(text()).not.toContain(M.states.pausedBody);
+    expect(rowAccess()).toBeNull();
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(composerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+    expect(document.activeElement).toBe(b);
+    await act(async () => { reconcile.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }); });
+    await settle();
+    await settle();
+    expect(banner()).toBeNull();
+    expect(cutoffLine()).toBeNull();
+    expect(rowAccess()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(document.activeElement).toBe(composer());
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the mirror (pending refusal, row CURRENT beside a PAUSED read in one render) is lifted and closed from the read until its one re-read lands current; the keyboard moved to the search box meanwhile stays there", async () => {
+    const reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    act(() => { searchBox().focus(); });
+    const threadReadsBefore = listThread.mock.calls.length;
+    const reconcile = holdOnce<unknown>();
+    listThread.mockImplementationOnce(() => reconcile.promise);
+    await act(async () => {
+      reReads.resolveList({ status: "success", data: [convo(CURRENT)] });
+      reReads.resolveThread({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } });
+    });
+    await settle();
+    await settle();
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    expectPausedStands(false);
+    expect(rowAccess()).toBeNull();
+    expect(document.activeElement).toBe(searchBox());
+    await act(async () => { reconcile.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }); });
+    await settle();
+    await settle();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(document.activeElement).toBe(searchBox());
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("RoleMessages — the stale banner's Refresh landing a SUCCESSFUL list hands a dropped keyboard to the list container, after the thread pane's own handoffs (fix-16 / verifier round-15 F2)", () => {
+  it("REGRESSION (verify-15 AC3 twin on the role inbox): no refusal held (a 409's list re-read FAILED, the box then cleared); Tab to Refresh, press it, the reload succeeds — the banner and its button leave and the keyboard lands on the list container (named, tabIndex -1), not on <body>; with the keyboard in the search box instead, it stays there", async () => {
+    // The role inbox re-reads the list only on a refusal: a 409 whose re-read fails shows the stale banner; clearing the
+    // box ends the mismatch, so no refusal is held when Refresh is pressed.
+    await render();
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    listConversations.mockImplementationOnce(() => Promise.resolve(LIST_FAILED));
+    await compose("Of course!");
+    await settle();
+    expect(text()).toContain(M.states.mismatchTitle);
+    type(composer()!, "");
+    expect(text()).not.toContain(M.states.mismatchTitle);
+    const pane = listPaneEl() as HTMLElement;
+    const refresh = buttonIn(pane, M.states.refresh);
+    expect(refresh).not.toBeNull();
+    act(() => { refresh!.focus(); });
+    expect(document.activeElement).toBe(refresh);
+    await act(async () => { refresh!.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(pane, M.states.refresh)).toBeNull();
+    expect(pane.textContent).not.toContain(M.states.staleTitle);
+    expect(document.activeElement).toBe(pane);
+    expect(pane.getAttribute("aria-label")).toBe(M.scope.listLabel);
+    expect(pane.getAttribute("tabindex")).toBe("-1");
+    expect(composer()!.disabled).toBe(false);
+    expect(listRowEl()).not.toBeNull();
+    // Again with the keyboard in the search box: a Refresh pressed with the mouse steals nothing.
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    listConversations.mockImplementationOnce(() => Promise.resolve(LIST_FAILED));
+    await compose("And thanks.");
+    await settle();
+    type(composer()!, "");
+    const again = buttonIn(pane, M.states.refresh);
+    expect(again).not.toBeNull();
+    act(() => { searchBox().focus(); });
+    await act(async () => { again!.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(pane, M.states.refresh)).toBeNull();
+    expect(document.activeElement).toBe(searchBox());
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("the thread pane's handoffs come first: with a refusal held and the keyboard on Refresh, a reload landing the row CURRENT lifts it and the keyboard goes to the reopened composer; one landing the OTHER kind parks it on the access banner; the SAME kind again gives it to the list container", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    let refresh = buttonIn(listPaneEl(), M.states.refresh)!;
+    act(() => { refresh.focus(); });
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(CURRENT)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }));
+    await act(async () => { refresh.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(listPaneEl(), M.states.refresh)).toBeNull();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(document.activeElement).toBe(composer());
+    for (const [row, expectation] of [
+      [PAUSED_LATER, "banner"],
+      [PENDING_LATER, "list"],
+    ] as const) {
+      act(() => root!.unmount());
+      root = null;
+      container?.remove();
+      container = null;
+      vi.clearAllMocks();
+      sendMessage.mockReset();
+      listConversations.mockReset();
+      listThread.mockReset();
+      listStudentsForTeacher.mockResolvedValue({ status: "success", data: ROSTER });
+      await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+      refresh = buttonIn(listPaneEl(), M.states.refresh)!;
+      act(() => { refresh.focus(); });
+      listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(row)] }));
+      await act(async () => { refresh.click(); });
+      await settle();
+      await settle();
+      expect(buttonIn(listPaneEl(), M.states.refresh)).toBeNull();
+      expect(composer()!.disabled).toBe(true);
+      expect(composer()!.value).toBe("Hi there");
+      if (expectation === "banner") {
+        expect(banner()!.textContent).toContain(M.states.pausedTitle);
+        expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+        expect(document.activeElement).toBe(banner());
+      } else {
+        expect(banner()!.textContent).toContain(M.states.pendingTitle);
+        expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+        expect(document.activeElement).toBe(listPaneEl());
+      }
+      expect(toast).not.toHaveBeenCalled();
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+    }
+  });
+});

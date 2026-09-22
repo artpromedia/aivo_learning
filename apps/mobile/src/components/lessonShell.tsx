@@ -119,8 +119,8 @@ export interface StepActivityProps {
    * the awaiting state, online the sync card owns the alert + retry.
    */
   online?: boolean;
-  /** D01 §1 (Stage steps): the verdict the host landed for the current step's last attempt. */
-  hostVerdict?: { attemptKey: string; verdict: AnswerResponse } | null;
+  /** D01 §1 (Stage steps): the verdict the host landed for the current step's last attempt (fix 8: `restored` when the host resent a restored attempt itself). */
+  hostVerdict?: { attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null;
   /** D01 §1 (Stage steps): the learner abandoned the unverified snapshot ("Change my answer"). */
   onDiscardUnverified?: () => void;
   /**

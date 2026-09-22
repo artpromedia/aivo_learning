@@ -3048,3 +3048,672 @@ describe("MessagesView — a later END supersedes a transient / not-permitted re
     expect(text()).not.toContain(M.states.expiredTitle);
   });
 });
+
+// ── fix-14 (verifier round-13 F1, F2) ────────────────────────────────────────
+const PAUSED_LATER = access("suspended", "access_suspended", { visibleThrough: END_AT });
+const PENDING_LATER = access("pending", "access_pending", { visibleThrough: END_AT });
+const searchBox = () => document.body.querySelector(`input[aria-label="${M.search}"]`) as HTMLInputElement;
+
+/** Type + Send refused with `code` and the 403 body's own `access`; the refusal's re-reads are DEFERRED (the 403 lands first). */
+async function refuseDeferred(code: string, body: ConversationAccess) {
+  listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+  listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+  await render();
+  type(composer()!, "Hi there");
+  sendMessage.mockResolvedValueOnce(refusal403WithAccess(code, body));
+  const list = deferred<unknown>();
+  const thread = deferred<unknown>();
+  listConversations.mockImplementationOnce(() => list.promise);
+  listThread.mockImplementationOnce(() => thread.promise);
+  await act(async () => { byText(M.send)!.click(); });
+  await settle();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+  expect(composer()!.disabled).toBe(true);
+  // The refusal itself parked the keyboard on the banner (the tabled rule) — once.
+  expect(document.activeElement).toBe(banner());
+  return { list, thread };
+}
+
+/** Everything the pane must say once the newest read-path statement is a PAUSE stamped at END_AT (`rowToo`: the list row carries it as well). */
+function expectPausedStands(rowToo = true) {
+  const b = banner();
+  expect(b).not.toBeNull();
+  expect(b!.getAttribute("role")).toBe("status");
+  expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+  expect(bannerBody()!.textContent).toBe(M.states.pausedBody);
+  expect(text()).not.toContain(M.states.pendingTitle);
+  expect(text()).not.toContain(M.states.pendingBody);
+  expect(text()).not.toContain(M.states.revokedTitle);
+  expect(text()).not.toContain(M.states.expiredTitle);
+  if (rowToo) expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+  expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+  expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+  expect(withheldNote()).toBeNull();
+  expect(persisted()).toHaveLength(1);
+  expect(composer()!.disabled).toBe(true);
+  expect(composer()!.value).toBe("Hi there");
+  expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+}
+
+/** The list pane's Refresh lands the row current and the thread re-read (the row now disagrees with the paused read) current: the pause lifts. */
+async function refreshLandsCurrent() {
+  listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+  listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+  await act(async () => { buttonIn(listPane(), M.states.refresh)!.click(); });
+  await settle();
+  expect(banner()).toBeNull();
+  expect(composer()!.disabled).toBe(false);
+  expect(composer()!.value).toBe("Hi there");
+  expect(cutoffLine()).toBeNull();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+}
+
+describe("MessagesView — a replaced refusal steals no keyboard (fix-14 / verifier round-13 F1)", () => {
+  it("REGRESSION (verify-13 probe AA1 twin): 403 access_suspended, the parent Tabs to the search box while the re-reads are in flight, the re-reads land ended/access_revoked — the revoked alert renders and the keyboard stays in the search box", async () => {
+    const reReads = await refuseDeferred("access_suspended", PAUSED_STAMPED);
+    act(() => { searchBox().focus(); });
+    expect(document.activeElement).toBe(searchBox());
+    await act(async () => {
+      reReads.list.resolve({ status: "success", data: [withAccess(REVOKED_LATER)] });
+      reReads.thread.resolve({ status: "success", data: { messages: HISTORY, access: REVOKED_LATER } });
+    });
+    await settle();
+    expectRevokedEndStands();
+    expect(document.activeElement).toBe(searchBox());
+  });
+
+  it("the same for a TRANSIENT replacement: 403 access_pending, keyboard moved to the search box, the thread re-read lands suspended (the list re-read failed) — paused status renders, the keyboard stays where the parent put it; and the later current lift leaves it there too", async () => {
+    const reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    act(() => { searchBox().focus(); });
+    await act(async () => {
+      reReads.list.resolve(LIST_FAILED);
+      reReads.thread.resolve({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } });
+    });
+    await settle();
+    expectPausedStands(false);
+    expect(text()).toContain(M.states.staleTitle);
+    expect(document.activeElement).toBe(searchBox());
+    // The pause lifts: the composer reopens with the draft; the keyboard is NOT pulled out of the search box.
+    await refreshLandsCurrent();
+    expect(document.activeElement).toBe(searchBox());
+  });
+
+  it("control (AA2 twin): the keyboard LEFT on the banner stays on that same element through the replacement — and a lift after a replacement still hands it to the reopened composer, because it was still where this code parked it", async () => {
+    const reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    const before = banner();
+    await act(async () => {
+      reReads.list.resolve(LIST_FAILED);
+      reReads.thread.resolve({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } });
+    });
+    await settle();
+    expectPausedStands(false);
+    expect(banner()).toBe(before);
+    expect(document.activeElement).toBe(banner());
+    await refreshLandsCurrent();
+    expect(document.activeElement).toBe(composer());
+  });
+
+  it("a FRESH refusal still parks the keyboard once, wherever it was: a lifted pause, the parent sends again from the search box, and the new 403 moves the keyboard to the banner", async () => {
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", PAUSED_STAMPED));
+    await render();
+    type(composer()!, "Hi there");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    // Lifted by the refusal's own re-reads (the row says current again).
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    act(() => { searchBox().focus(); });
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_pending", PENDING_STAMPED));
+    listConversations.mockImplementationOnce(() => Promise.resolve(LIST_FAILED));
+    listThread.mockImplementationOnce(() => Promise.resolve(LIST_FAILED));
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(document.activeElement).toBe(banner());
+  });
+});
+
+describe("MessagesView — the newest TRANSIENT statement replaces a held transient refusal (fix-14 / verifier round-13 F2)", () => {
+  it("REGRESSION (verify-13 probe AA4 twin): 403 access_pending, re-reads FAIL, the invitation is accepted and the grant then paused, Refresh lands row + read suspended — the pane says paused (status, pausedBody), the row 'Paused', the cutoff is the pause's instant; nothing says 'hasn't been accepted yet'; the draft stays, the keyboard stays on the banner", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(document.activeElement).toBe(banner());
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(PAUSED_LATER)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } }));
+    await act(async () => { buttonIn(listPane(), M.states.refresh)!.click(); });
+    await settle();
+    expectPausedStands();
+    expect(document.activeElement).toBe(banner());
+  });
+
+  it("the list row ALONE landing suspended over a held pending refusal (the thread re-read failing) replaces it — row first; the transcript's own Refresh landing current does not lift it (the lift keys on the list row, unchanged)", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    listConversations.mockImplementationOnce(() => Promise.resolve({ status: "success", data: [withAccess(PAUSED_LATER)] }));
+    listThread.mockImplementationOnce(() => Promise.resolve(LIST_FAILED));
+    await act(async () => { buttonIn(listPane(), M.states.refresh)!.click(); });
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.pausedBody);
+    expect(text()).not.toContain(M.states.pendingTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    // The transcript's re-read failed, so its stale note offers Refresh; the list pane's does not (its read succeeded).
+    expect(buttonIn(listPane(), M.states.refresh)).toBeNull();
+    const refresh = buttons().find((b) => (b.textContent ?? "").trim() === M.states.refresh && !listPane().contains(b));
+    expect(refresh).toBeTruthy();
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+    await act(async () => { refresh!.click(); });
+    await settle();
+    // The transcript's Refresh re-reads the THREAD only; the lift keys on the LIST row (the unchanged fix-3 rule), so the
+    // replaced pause stands beside the paused row — closed, draft kept, nothing sent (the lift on a list read that lands
+    // current is proved above, in the F1 twins).
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the other direction: a PAUSED refusal whose OWN re-reads land pending (row and read) renders the pending status with the invitation copy and the pending statement's stamp, row 'Invitation pending'", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(PENDING_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: PENDING_LATER } },
+    });
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.pendingBody);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(text()).not.toContain(M.states.pausedBody);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("pending");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+    expect(document.activeElement).toBe(b);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the thread read ALONE (the list re-read failed and keeps saying current) landing pending over a held pause replaces it too — the read is the later statement", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: LIST_FAILED,
+      thread: { status: "success", data: { messages: HISTORY, access: PENDING_LATER } },
+    });
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.pendingBody);
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+  });
+
+  it("an END still outranks the transient axis: re-reads that land a PENDING row beside a REVOKED read render the revoked alert, never the invitation copy", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(PENDING_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: REVOKED_LATER } },
+    });
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerTitle()!.textContent).toBe(M.states.revokedTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.revokedBody);
+    expect(text()).not.toContain(M.states.pendingTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+  });
+
+  it("control — the SAME reason again replaces nothing: a pause refusal whose re-reads land the same pause keeps its own phase (no further thread read), and a held messaging_not_permitted is NOT replaced by a later paused row (an action verdict is a different fact — declared; the row badge says paused, the composer stays closed)", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(PAUSED_STAMPED)] },
+      thread: { status: "success", data: { messages: HISTORY, access: PAUSED_STAMPED } },
+    });
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+    const threadReads = listThread.mock.calls.length;
+    await settle();
+    expect(listThread.mock.calls.length).toBe(threadReads);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    vi.clearAllMocks();
+    sendMessage.mockReset();
+    listConversations.mockReset();
+    listThread.mockReset();
+    await refuseThen("messaging_not_permitted", ROW_CURRENT, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(bannerTitle()!.textContent).toBe(M.states.notPermittedTitle);
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(PAUSED_LATER)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } }));
+    await act(async () => { buttonIn(listPane(), M.states.refresh)!.click(); });
+    await settle();
+    expect(bannerTitle()!.textContent).toBe(M.states.notPermittedTitle);
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ── fix-15 (verifier round-14 F1, F2) ────────────────────────────────────────
+const listRowIn = (scope: ParentNode = listPane()) =>
+  ([...scope.querySelectorAll("button")] as HTMLButtonElement[]).find((b) => (b.textContent ?? "").includes("Ms. Rivera")) ?? null;
+const listSpinner = () => listPane().querySelector(".animate-spin");
+
+/** Everything the pane must say once the newest read-path ROW is a waiting invitation stamped at END_AT beside a read that says current. */
+function expectPendingRowStands() {
+  const b = banner();
+  expect(b).not.toBeNull();
+  expect(b!.getAttribute("role")).toBe("status");
+  expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+  expect(bannerBody()!.textContent).toBe(M.states.pendingBody);
+  expect(text()).not.toContain(M.states.pausedTitle);
+  expect(text()).not.toContain(M.states.pausedBody);
+  expect(text()).not.toContain(M.states.revokedTitle);
+  expect(text()).not.toContain(M.states.expiredTitle);
+  expect(rowAccess()!.getAttribute("data-row-access")).toBe("pending");
+  expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+  expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+  expect(withheldNote()).toBeNull();
+  expect(persisted()).toHaveLength(1);
+  expect(composer()!.disabled).toBe(true);
+  expect(composer()!.value).toBe("Hi there");
+  expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+}
+
+describe("MessagesView — a later ROW of the other transient kind beside a later read that says current follows the row (fix-15 / verifier round-14 F1)", () => {
+  it("REGRESSION (verify-14 probe AB4 twin): 403 access_suspended, the refusal's own re-reads land the row PENDING beside a read that says CURRENT — the pane says 'Invitation pending' (status, pendingBody) beside the row badge 'pending', with the pending statement's own stamp; nothing says paused; the disagreeing row triggers ONE thread re-read and nothing loops", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(PENDING_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: ROW_CURRENT } },
+    });
+    await settle();
+    expectPendingRowStands();
+    expect(document.activeElement).toBe(banner());
+    // The row disagreed with the read, so the thread was re-read once for that row payload (it lands current again);
+    // the replaced refusal is measured from that row from here on, so nothing re-reads or replaces again.
+    const threadReads = listThread.mock.calls.length;
+    await settle();
+    await settle();
+    expect(listThread.mock.calls.length).toBe(threadReads);
+    expectPendingRowStands();
+    // Enter and click are inert on the closed box: nothing is sent.
+    await pressEnter();
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the mirror: a held PENDING refusal whose re-reads land the row PAUSED beside a CURRENT read follows the row (paused status, pausedBody, the pause's stamp, row 'Paused') — and, with the keyboard moved to the search box meanwhile, steals nothing", async () => {
+    const reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    act(() => { searchBox().focus(); });
+    await act(async () => {
+      reReads.list.resolve({ status: "success", data: [withAccess(PAUSED_LATER)] });
+      reReads.thread.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    });
+    await settle();
+    await settle();
+    expectPausedStands();
+    expect(document.activeElement).toBe(searchBox());
+  });
+
+  it("control: a newer row of the SAME kind beside a current read replaces nothing — the refusal keeps its own stamp and stays closed (the current-lift keys on the row, which is not current); and an END on the row beside a current read still wins", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(PAUSED_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: ROW_CURRENT } },
+    });
+    await settle();
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(cutoffLine()!.textContent).not.toContain(formatDateTime(END_AT, "en"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+    act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    vi.clearAllMocks();
+    sendMessage.mockReset();
+    listConversations.mockReset();
+    listThread.mockReset();
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(REVOKED_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: ROW_CURRENT } },
+    });
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerTitle()!.textContent).toBe(M.states.revokedTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.revokedBody);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("revoked");
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+  });
+});
+
+describe("MessagesView — the list pane renders from what is HELD, so a Refresh over a FAILED list read blanks nothing (fix-15 / verifier round-14 F2)", () => {
+  it("REGRESSION (verify-14 probe AB5 twin): pending refusal, re-reads FAIL, the parent Tabs to a list row, Refresh with the list read in flight — the held row stays mounted (no spinner) and keeps the keyboard; the stale banner and its Refresh stay until the server answers; the reload landing paused replaces the refusal without stealing the keyboard from the row", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(buttonIn(listPane(), M.states.refresh)).not.toBeNull();
+    const row = listRowIn();
+    expect(row).not.toBeNull();
+    act(() => { row!.focus(); });
+    expect(document.activeElement).toBe(row);
+    const list = deferred<unknown>();
+    listConversations.mockImplementationOnce(() => list.promise);
+    await act(async () => { buttonIn(listPane(), M.states.refresh)!.click(); });
+    await settle();
+    // In flight: the held list is still on screen — the SAME row element, focused — and nothing spins over it.
+    expect(listRowIn()).toBe(row);
+    expect(document.activeElement).toBe(row);
+    expect(listSpinner()).toBeNull();
+    expect(listPane().textContent).toContain(M.states.staleTitle);
+    expect(buttonIn(listPane(), M.states.refresh)).not.toBeNull();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    // The reload lands the row paused: the transient replacement (fix 14) — the keyboard stays on the row.
+    await act(async () => { list.resolve({ status: "success", data: [withAccess(PAUSED_LATER)] }); });
+    await settle();
+    await settle();
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(listPane().textContent).not.toContain(M.states.staleTitle);
+    expect(listRowIn()).toBe(row);
+    expect(document.activeElement).toBe(row);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the Refresh button itself keeps the keyboard through the reload it launched: it stays mounted while the read is in flight, the SAME element keeps the keyboard when the read fails again, and only the server's answer takes the banner away", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    const refresh = buttonIn(listPane(), M.states.refresh)!;
+    act(() => { refresh.focus(); });
+    expect(document.activeElement).toBe(refresh);
+    const first = deferred<unknown>();
+    listConversations.mockImplementationOnce(() => first.promise);
+    await act(async () => { refresh.click(); });
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBe(refresh);
+    expect(document.activeElement).toBe(refresh);
+    expect(listRowIn()).not.toBeNull();
+    expect(listSpinner()).toBeNull();
+    // The reload fails again: the banner and its button are the same elements; the keyboard is still on the button.
+    await act(async () => { first.resolve(LIST_FAILED); });
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBe(refresh);
+    expect(document.activeElement).toBe(refresh);
+    expect(listRowIn()).not.toBeNull();
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    // A reload that succeeds takes the stale banner away; the row landing current lifts the refusal with the draft.
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+    await act(async () => { refresh.click(); });
+    await settle();
+    expect(listPane().textContent).not.toContain(M.states.staleTitle);
+    expect(buttonIn(listPane(), M.states.refresh)).toBeNull();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(listRowIn()).not.toBeNull();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("control: an ordinary refresh over a SUCCESSFUL list (the re-read an accepted send triggers) shows no stale banner and keeps the rows while it is in flight; a FIRST load still spins with nothing held", async () => {
+    // First load: nothing held → the spinner, no rows, no stale banner.
+    const firstList = deferred<unknown>();
+    listConversations.mockImplementationOnce(() => firstList.promise);
+    await render();
+    expect(listSpinner()).not.toBeNull();
+    expect(listRowIn()).toBeNull();
+    expect(listPane().textContent).not.toContain(M.states.staleTitle);
+    await act(async () => { firstList.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }); });
+    await settle();
+    expect(listSpinner()).toBeNull();
+    const row = listRowIn();
+    expect(row).not.toBeNull();
+    act(() => { row!.click(); });
+    await settle();
+    // An accepted send re-reads the list: the rows stay, nothing spins, no stale banner during the ordinary refresh.
+    sendMessage.mockResolvedValueOnce({ status: "success", data: PERSISTED });
+    const reread = deferred<unknown>();
+    listConversations.mockImplementationOnce(() => reread.promise);
+    await compose("Thank you!");
+    await settle();
+    expect(listRowIn()).toBe(row);
+    expect(listSpinner()).toBeNull();
+    expect(listPane().textContent).not.toContain(M.states.staleTitle);
+    await act(async () => { reread.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }); });
+    await settle();
+    expect(listPane().textContent).not.toContain(M.states.staleTitle);
+    expect(listRowIn()).not.toBeNull();
+  });
+});
+
+// ── fix-16 (verifier round-15 F1, F2) ────────────────────────────────────────
+describe("MessagesView — a coeval CURRENT row beside a read of the other transient kind is the lift's, and the read path then decides (fix-16 / verifier round-15 F1)", () => {
+  it("REGRESSION (verify-15 probe AC1 twin): 403 access_suspended, the re-reads land in ONE render the row CURRENT beside a read that says PENDING — the refusal lifts; the composer closes honestly from the newer READ (pending status, no row badge, the read's stamp, draft kept) with exactly ONE thread re-read for the disagreeing row; that re-read landing current reopens the composer with the draft and the keyboard", async () => {
+    const reReads = await refuseDeferred("access_suspended", PAUSED_STAMPED);
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    const threadReadsBefore = listThread.mock.calls.length;
+    // The disagreeing row's own thread re-read is DEFERRED, so the read-path reading in between can be observed.
+    const reconcile = deferred<unknown>();
+    listThread.mockImplementationOnce(() => reconcile.promise);
+    await act(async () => {
+      reReads.list.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      reReads.thread.resolve({ status: "success", data: { messages: HISTORY, access: PENDING_LATER } });
+    });
+    await settle();
+    await settle();
+    // ONE thread re-read: the reconcile effect's, for this row payload — the lift issues no second one.
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    // The read path's word, not the refusal's: the newer read says pending (status), the row says current (no badge).
+    const b = banner();
+    expect(b).not.toBeNull();
+    expect(b!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.pendingBody);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(text()).not.toContain(M.states.pausedBody);
+    expect(rowAccess()).toBeNull();
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(withheldNote()).toBeNull();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+    expect(document.activeElement).toBe(b);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+    // The reconcile re-read lands current: both statements agree, the composer reopens with the draft and the keyboard.
+    await act(async () => { reconcile.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }); });
+    await settle();
+    await settle();
+    expect(banner()).toBeNull();
+    expect(cutoffLine()).toBeNull();
+    expect(rowAccess()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(document.activeElement).toBe(composer());
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the mirror: a held PENDING refusal, the row CURRENT beside a PAUSED read in one render — lifted; the read path closes with the paused status (no badge) until the one re-read lands current; the keyboard moved to the search box meanwhile stays there throughout", async () => {
+    const reReads = await refuseDeferred("access_pending", PENDING_STAMPED);
+    act(() => { searchBox().focus(); });
+    const threadReadsBefore = listThread.mock.calls.length;
+    const reconcile = deferred<unknown>();
+    listThread.mockImplementationOnce(() => reconcile.promise);
+    await act(async () => {
+      reReads.list.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      reReads.thread.resolve({ status: "success", data: { messages: HISTORY, access: PAUSED_LATER } });
+    });
+    await settle();
+    await settle();
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    expectPausedStands(false);
+    expect(rowAccess()).toBeNull();
+    expect(document.activeElement).toBe(searchBox());
+    await act(async () => { reconcile.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }); });
+    await settle();
+    await settle();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(document.activeElement).toBe(searchBox());
+    expect(listThread.mock.calls.length).toBe(threadReadsBefore + 1);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("control: the thread read ALONE landing pending over a held pause (the list re-read FAILS, the row unchanged) still replaces it — the row did not change, so nothing lifts; a later list payload landing current then lifts it with the draft", async () => {
+    const reReads = await refuseDeferred("access_suspended", PAUSED_STAMPED);
+    await act(async () => {
+      reReads.list.resolve(LIST_FAILED);
+      reReads.thread.resolve({ status: "success", data: { messages: HISTORY, access: PENDING_LATER } });
+    });
+    await settle();
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(rowAccess()).toBeNull();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+    await act(async () => { buttonIn(listPane(), M.states.refresh)!.click(); });
+    await settle();
+    await settle();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("MessagesView — the stale banner's Refresh landing a SUCCESSFUL list hands a dropped keyboard to the list container, after the thread pane's own handoffs (fix-16 / verifier round-15 F2)", () => {
+  /** Tear the tree and the mocks down between the arms of one test (a function, so the narrowing of `container` does not carry over). */
+  function resetTree() {
+    if (root) act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    vi.clearAllMocks();
+    sendMessage.mockReset();
+    listConversations.mockReset();
+    listThread.mockReset();
+  }
+  it("REGRESSION (verify-15 probe AC3 twin): no refusal held; an accepted send whose list re-read FAILS shows the stale banner; the parent Tabs to Refresh and presses it; the reload succeeds — the banner and its button leave and the keyboard lands on the list container (named 'Conversations'), not on <body>", async () => {
+    await render();
+    sendMessage.mockResolvedValueOnce({ status: "success", data: PERSISTED });
+    listConversations.mockImplementationOnce(() => Promise.resolve(LIST_FAILED));
+    await compose("Thank you!");
+    await settle();
+    const refresh = buttonIn(listPane(), M.states.refresh);
+    expect(refresh).not.toBeNull();
+    act(() => { refresh!.focus(); });
+    expect(document.activeElement).toBe(refresh);
+    await act(async () => { refresh!.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBeNull();
+    expect(listPane().textContent).not.toContain(M.states.staleTitle);
+    expect(document.activeElement).toBe(listPane());
+    expect(listPane().getAttribute("aria-label")).toBe(M.scope.listLabel);
+    expect(listPane().getAttribute("tabindex")).toBe("-1");
+    expect(composer()!.disabled).toBe(false);
+    expect(listRowIn()).not.toBeNull();
+  });
+
+  it("nothing is stolen: the same successful reload with the keyboard in the search box (Refresh clicked, not focused) leaves it there; and while the reload is in flight, or when it FAILS again, the keyboard stays on the Refresh button (fix-15) — the list rule waits for the success", async () => {
+    await render();
+    sendMessage.mockResolvedValueOnce({ status: "success", data: PERSISTED });
+    listConversations.mockImplementationOnce(() => Promise.resolve(LIST_FAILED));
+    await compose("Thank you!");
+    await settle();
+    const refresh = buttonIn(listPane(), M.states.refresh)!;
+    act(() => { refresh.focus(); });
+    const first = deferred<unknown>();
+    listConversations.mockImplementationOnce(() => first.promise);
+    await act(async () => { refresh.click(); });
+    await settle();
+    expect(document.activeElement).toBe(refresh);
+    await act(async () => { first.resolve(LIST_FAILED); });
+    await settle();
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBe(refresh);
+    expect(document.activeElement).toBe(refresh);
+    // The parent moves to the search box, then presses Refresh with the mouse: the reload succeeds, the keyboard stays put.
+    act(() => { searchBox().focus(); });
+    await act(async () => { refresh.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBeNull();
+    expect(document.activeElement).toBe(searchBox());
+  });
+
+  it("the thread pane's handoffs come first: with a refusal held and the keyboard on Refresh, a reload landing the row CURRENT lifts the refusal and the keyboard goes to the reopened composer; one landing the OTHER transient kind parks it on the access banner; one landing the SAME kind (no thread-side event) gives it to the list container", async () => {
+    // (a) the lift → the composer.
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    let refresh = buttonIn(listPane(), M.states.refresh)!;
+    act(() => { refresh.focus(); });
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+    await act(async () => { refresh.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBeNull();
+    expect(banner()).toBeNull();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Hi there");
+    expect(document.activeElement).toBe(composer());
+    // (b) the replacement → the access banner.
+    resetTree();
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    refresh = buttonIn(listPane(), M.states.refresh)!;
+    act(() => { refresh.focus(); });
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(PAUSED_LATER)] }));
+    await act(async () => { refresh.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBeNull();
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(document.activeElement).toBe(banner());
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    // (c) the same kind again → nothing on the thread side owns it → the list container.
+    resetTree();
+    await refuseThen("access_pending", PENDING_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    refresh = buttonIn(listPane(), M.states.refresh)!;
+    act(() => { refresh.focus(); });
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(PENDING_LATER)] }));
+    await act(async () => { refresh.click(); });
+    await settle();
+    await settle();
+    expect(buttonIn(listPane(), M.states.refresh)).toBeNull();
+    expect(bannerTitle()!.textContent).toBe(M.states.pendingTitle);
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(document.activeElement).toBe(listPane());
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});

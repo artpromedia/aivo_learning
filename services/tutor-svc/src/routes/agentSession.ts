@@ -498,7 +498,10 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
           ...(typeof body.existingId === "string" && body.existingId ? { existingId: body.existingId } : {}),
         };
       }
-      throw new Error(`recommendation-svc propose returned ${res.status}`);
+      // Fix round 6: the status rides on the error so the write-tool layer
+      // can tell a definitive refusal (auth / routing / request shape —
+      // nothing filed) from an outcome the service alone knows.
+      throw Object.assign(new Error(`recommendation-svc propose returned ${res.status}`), { status: res.status });
     },
   };
 }

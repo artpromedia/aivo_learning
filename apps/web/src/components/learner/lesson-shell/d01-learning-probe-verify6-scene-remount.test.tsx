@@ -13,10 +13,14 @@
  *      nothing is claimed, no alert; back online the hook resends the SAME
  *      key by itself, ONE distinct key, the card ends "verified" only from
  *      the receipt.
- *  P1b (verify-6 F1, minor — expected RED until fixed) after that restore the
- *      awaiting state must be VISIBLE somewhere (card or scene); today the
- *      card yields to the scene and the scene holds no snapshot, so the
- *      learner sees a silent fresh board while the hook waits.
+ *  P1b (verify-6 F1, minor — RED until fix 7, GREEN since) after that restore
+ *      the awaiting state must be VISIBLE somewhere (card or scene); before
+ *      fix 7 the card yielded to the scene and the scene held no snapshot,
+ *      so the learner saw a silent fresh board while the hook waited. Fix 7
+ *      marks the hydrated attempt `restored` and the card presents it
+ *      whatever the scene's ownership (no renderer can own a snapshot it
+ *      never made); the assertion is unchanged, the card's copy is now
+ *      asserted too (disclosed in D01-learning-fix-7.md).
  *  P2  Double activation of "Try again" (keyboard repeat / double tap):
  *      exactly ONE resend goes out (the hook's busy guard), same key.
  */
@@ -299,9 +303,16 @@ describe("verify-6 probe — P1: a scene-owned (Stage) attempt across a tab rest
     await mountStage();
     await settle();
     // Invariants whatever is visible: nothing sent offline, nothing claimed, no alert.
+    // (Fix 7: the card now presents the restored attempt as "Awaiting check — Saved on
+    // this device…", the handoff's own awaiting copy, so "nothing claimed" is asserted
+    // on the card's tone and the saved / verified claims themselves, not on the bare
+    // word "Saved" — disclosed in D01-learning-fix-7.md.)
     expect(answerCalls(), "offline: nothing is sent by the restored instance").toHaveLength(1);
+    expect(sync()?.dataset.attemptSync ?? null).not.toBe("saved");
+    expect(sync()?.dataset.attemptSync ?? null).not.toBe("verified");
+    expect(sync()?.dataset.receiptId).toBeUndefined();
     expect(text()).not.toContain(M.verifiedLabel);
-    expect(text()).not.toContain(M.savedLabel);
+    expect(text()).not.toContain(M.savedBody);
     expect(alerts()).toHaveLength(0);
 
     // Back online: the hook resends the SAME key by itself (no tap), one attempt, verified from the receipt.
@@ -323,7 +334,7 @@ describe("verify-6 probe — P1: a scene-owned (Stage) attempt across a tab rest
   });
 });
 
-describe("verify-6 probe — P1b (verify-6 F1, minor; expected RED until fixed): the awaiting state is VISIBLE after a restore on a scene-owned step", () => {
+describe("verify-6 probe — P1b (verify-6 F1, minor; RED until fix 7): the awaiting state is VISIBLE after a restore on a scene-owned step", () => {
   it("restore (still offline) on a Stage step: the learner can see 'Awaiting check' / 'Saved on this device' somewhere — the card or the scene — not a silent fresh board", async () => {
     api.answerLessonShellStep.mockResolvedValueOnce(NETWORK);
     await mountStage();
@@ -340,17 +351,25 @@ describe("verify-6 probe — P1b (verify-6 F1, minor; expected RED until fixed):
     root = createRoot(host);
     await mountStage();
     await settle();
-    // The hook re-presents the attempt as `awaiting` (fix 6), but on a scene-owned
-    // step the card yields to the scene (`sceneOwnsFailure`) while the scene holds
-    // no snapshot after a remount — so nothing on the page says the work is waiting.
-    // The handoff's "Awaiting verification" row must be visible to the learner here.
+    // The hook re-presents the attempt as `awaiting` (fix 6); before fix 7, on a
+    // scene-owned step the card yielded to the scene (`sceneOwnsFailure`) while the
+    // scene held no snapshot after a remount — so nothing on the page said the work
+    // was waiting. The handoff's "Awaiting verification" row must be visible here.
     const cardTone = sync()?.dataset.attemptSync ?? null;
     const overlay = stageAwaiting()?.dataset.stageAwaiting ?? null;
     const awaitingCopyVisible = text().includes(M.awaitingLabel) || text().includes(S.unverified);
     expect(
       { cardTone, overlay, awaitingCopyVisible },
-      "expected RED until fixed: no awaiting indication after a scene-owned restore",
+      "RED before fix 7: no awaiting indication after a scene-owned restore",
     ).toSatisfy((v: { cardTone: string | null; overlay: string | null; awaitingCopyVisible: boolean }) => v.cardTone === "awaiting" || v.overlay !== null || v.awaitingCopyVisible);
+    // Fix 7: it is the CARD that presents the restored attempt (the scene holds nothing),
+    // with the handoff's copy, as a polite status, no retry, no alert.
+    expect(cardTone).toBe("awaiting");
+    expect(sync()?.getAttribute("role")).toBe("status");
+    expect(sync()?.textContent).toContain(M.awaitingLabel);
+    expect(sync()?.textContent).toContain(M.awaitingBody);
+    expect(retryButton()).toBeNull();
+    expect(overlay).toBeNull();
     expect(answerCalls()).toHaveLength(1);
     expect(alerts()).toHaveLength(0);
   });

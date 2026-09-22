@@ -192,3 +192,72 @@ describe("isAttemptUnsynced (fix 6 — the header chip's honest 'Saved · syncin
     ).toBe(false);
   });
 });
+
+describe("restored attempt (fix 7 — verify-6 F1: no renderer can own a snapshot it never made)", () => {
+  const restoredAwaiting = { phase: "awaiting" as const, ...ATTEMPT, savedOnDevice: true, code: null, restored: true };
+  const restoredFailed = { phase: "failed" as const, ...ATTEMPT, retries: 1, savedOnDevice: true, code: "NETWORK", retryable: true, restored: true };
+
+  it("the card presents a restored awaiting attempt whatever the scene's ownership (Stage 'offline', code grid / pads / band `true`)", () => {
+    for (const sceneOwnsFailure of [true, "offline", false] as const) {
+      expect(attemptSyncPresentation(restoredAwaiting, { sceneOwnsFailure, offline: true })).toMatchObject({
+        tone: "awaiting",
+        role: "status",
+        glyph: "◔",
+        labelKey: "awaitingLabel",
+        bodyKey: "awaitingBody",
+        retry: false,
+        leave: false,
+        pulse: false,
+      });
+    }
+    // Control: the same state WITHOUT the mark still yields to the renderer that holds the snapshot.
+    expect(attemptSyncPresentation({ ...restoredAwaiting, restored: undefined }, { sceneOwnsFailure: "offline", offline: true })).toBeNull();
+    expect(attemptSyncPresentation({ ...restoredAwaiting, restored: undefined }, { sceneOwnsFailure: true, offline: true })).toBeNull();
+  });
+
+  it("a restored attempt presented while ONLINE says 'Checking it now', never 'once you're back online'; offline keeps the device-save promise", () => {
+    expect(attemptSyncPresentation(restoredAwaiting, { offline: false })).toMatchObject({ tone: "awaiting", bodyKey: "awaitingRestoredBody" });
+    expect(attemptSyncPresentation(restoredAwaiting, { sceneOwnsFailure: true, offline: false })).toMatchObject({ tone: "awaiting", bodyKey: "awaitingRestoredBody" });
+    expect(attemptSyncPresentation(restoredAwaiting, { offline: true })).toMatchObject({ tone: "awaiting", bodyKey: "awaitingBody" });
+    // A restored attempt always came from the device record, but the body rule stays honest if it ever did not.
+    expect(attemptSyncPresentation({ ...restoredAwaiting, savedOnDevice: false }, { offline: false })).toMatchObject({ bodyKey: "awaitingMemoryBody" });
+    // An ordinary (not restored) awaiting attempt is unchanged.
+    expect(attemptSyncPresentation({ ...restoredAwaiting, restored: undefined }, { offline: false })).toMatchObject({ bodyKey: "awaitingBody" });
+  });
+
+  it("the hook's own resend of a restored attempt that is lost ONLINE renders the card's alert + 'Try again' even on a self-retrying scene; offline it reads awaiting", () => {
+    expect(attemptSyncPresentation(restoredFailed, { sceneOwnsFailure: true, offline: false })).toMatchObject({ tone: "failed", role: "alert", retry: true, labelKey: "failedTitle" });
+    expect(attemptSyncPresentation(restoredFailed, { sceneOwnsFailure: "offline", offline: false })).toMatchObject({ tone: "failed", role: "alert", retry: true });
+    expect(attemptSyncPresentation(restoredFailed, { sceneOwnsFailure: true, offline: true })).toMatchObject({ tone: "awaiting", bodyKey: "awaitingBody", retry: false });
+    expect(attemptSyncPresentation(restoredFailed, { sceneOwnsFailure: "offline", offline: true })).toMatchObject({ tone: "awaiting", bodyKey: "awaitingBody" });
+    // Control: without the mark the self-retrying renderer owns the online loss and the Stage the offline one.
+    expect(attemptSyncPresentation({ ...restoredFailed, restored: undefined }, { sceneOwnsFailure: true, offline: false })).toBeNull();
+    expect(attemptSyncPresentation({ ...restoredFailed, restored: undefined }, { sceneOwnsFailure: "offline", offline: true })).toBeNull();
+    // A key refusal / definitive refusal keep their own copy — the mark changes nothing there.
+    expect(attemptSyncPresentation({ ...restoredFailed, code: "attempt_key_collision", retryable: false }, { sceneOwnsFailure: true })).toMatchObject({ labelKey: "keyRefusedTitle", retry: true });
+    expect(attemptSyncPresentation({ ...restoredFailed, code: "session_not_found", retryable: false }, { sceneOwnsFailure: true, offline: true })).toMatchObject({ tone: "unavailable", leave: true });
+  });
+
+  it("attemptSyncFromFailure carries the mark only when the hook says so, and never onto an ordinary attempt's shape", () => {
+    const err = { code: "NETWORK", message: "Network error" };
+    expect(attemptSyncFromFailure(err, { ...ATTEMPT, online: false, savedOnDevice: true, restored: true })).toEqual({
+      phase: "awaiting",
+      attemptKey: "k-1",
+      stepId: "n5",
+      retries: 0,
+      savedOnDevice: true,
+      code: "NETWORK",
+      restored: true,
+    });
+    expect(attemptSyncFromFailure(err, { ...ATTEMPT, online: true, savedOnDevice: true, restored: true })).toMatchObject({ phase: "failed", retryable: true, restored: true });
+    expect(attemptSyncFromFailure(err, { ...ATTEMPT, online: true, savedOnDevice: true, restored: false })).not.toHaveProperty("restored");
+    expect(attemptSyncFromFailure(err, { ...ATTEMPT, online: false, savedOnDevice: true })).not.toHaveProperty("restored");
+  });
+
+  it("a restored attempt is unsynced like any other (the header chip reads 'Saved · syncing') and the diagnostic ignores the mark", () => {
+    expect(isAttemptUnsynced(restoredAwaiting)).toBe(true);
+    expect(isAttemptUnsynced(restoredFailed)).toBe(true);
+    expect(isAttemptUnsynced({ phase: "pending", ...ATTEMPT, retries: 1, restored: true })).toBe(true);
+    expect(attemptSyncDiagnostic(restoredAwaiting, { sessionId: "sess-1", outboxPending: 0 })).toEqual({ session: "sess-1", attempt: "k-1", receipt: "", outbox: 0, state: "awaiting", code: "" });
+  });
+});

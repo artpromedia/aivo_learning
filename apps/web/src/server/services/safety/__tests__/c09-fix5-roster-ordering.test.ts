@@ -161,12 +161,13 @@ describe("newer wins — ordered by fetch start, never by completion", () => {
     });
     expect(res).toMatchObject({ suppressed: 1, replacementsQueued: 1, accepted: 1 });
     expect(calls).toEqual(["greg@test.local"]);
-    // The slow page fetch, then three fresh fetches by the drainer, none of
+    // The slow page fetch, then two fresh fetches by the drainer, neither of
     // them joining the parked page request (C09 fix round 6): guardian-1's
-    // send gate, the recipient recompute after the suppression, and the
-    // replacement's send gate.
+    // send gate and the replacement's send gate. The recipient recompute
+    // after the suppression reuses the send gate's roster (C09 fix round 7)
+    // and fetches nothing.
     const afterDrain = fetches;
-    expect(afterDrain).toBe(4);
+    expect(afterDrain).toBe(3);
 
     // … then the slow page fetch completes with the OLD roster.
     slow.release(json({ guardianIds: [GUARDIAN] }));

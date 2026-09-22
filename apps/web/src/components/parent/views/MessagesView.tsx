@@ -21,6 +21,7 @@ import {
   historyWithheldBodyKey,
   readPathAccess,
   readPathDisagrees,
+  transientSupersedingRefusal,
   type ThreadAccessLike,
   type ThreadBlockReason,
 } from "@/lib/messaging/threadAccess";
@@ -95,6 +96,23 @@ export function MessagesView() {
   const inboxIdentity = `${scope}:${activeLearnerId ?? ""}`;
   const { data: held, stale: listStale } = useStaleFallback(convos, inboxIdentity);
   const list = React.useMemo(() => held ?? [], [held]);
+  /**
+   * The list pane renders from what is HELD for this identity, not from the
+   * hook's status (verifier round-14 F2): `useResult.reload` keeps its state
+   * only over a SUCCESS, so the Refresh the stale banner offers over a FAILED
+   * re-read drops the hook to `loading` for the reload's round-trip — and a
+   * pane keyed on the status unmounted every row into a spinner although the
+   * list was still held, dropping a row the parent had Tabbed to (or the
+   * Refresh button itself) onto `<body>`. The spinner and the error state
+   * are for a list that has nothing to show; held rows stay mounted through
+   * a reload. The stale banner stays while that reload is in flight
+   * (`listReloading`) — what is on screen is still the held list, possibly
+   * out of date, and the button that launched the reload keeps the keyboard
+   * until the server answers — and never shows during an ordinary refresh
+   * over a successful list (the hook keeps `success` there).
+   */
+  const listHeld = held !== undefined;
+  const listReloading = convos.status === "loading" && listHeld;
 
   /**
    * True while the open thread's composer is holding words comms-svc has not
@@ -153,6 +171,35 @@ export function MessagesView() {
     settledSubject.current = subject;
     if (previous !== null && previous !== subject) listRef.current?.focus();
   }, [activeLearnerId, scope, learnersStatus]);
+
+  // …and the list pane's own case (verifier round-15 F2): the stale banner's
+  // Refresh lands a SUCCESSFUL list, so the banner and the button that
+  // launched the reload unmount — with the keyboard on that button it drops
+  // onto `<body>`, and the next Tab would start from the top of the
+  // document. The thread pane's handoffs get first pick, in the commit that
+  // FOLLOWS (a lift hands the keyboard to the reopened composer, a
+  // replacement parks it on the access banner — both act on the phase the
+  // lift effect sets in the commit the list lands in), so the list pane only
+  // notes the drop here and, one commit later, gives the keyboard to the list
+  // container — the target the child / scope switch already uses — when
+  // nobody else took it (the `Thread` child's effects run before this
+  // component's in every commit). Nothing is stolen: a keyboard anywhere but
+  // `<body>` is left where it is, both times.
+  const staleShown = listStale || listReloading;
+  const staleWasShown = React.useRef(staleShown);
+  const [reloadDrop, setReloadDrop] = React.useState(0);
+  React.useEffect(() => {
+    const was = staleWasShown.current;
+    staleWasShown.current = staleShown;
+    if (!was || staleShown) return;
+    if (document.activeElement !== document.body) return;
+    setReloadDrop((n) => n + 1);
+  }, [staleShown]);
+  React.useEffect(() => {
+    if (reloadDrop === 0) return;
+    if (document.activeElement !== document.body) return;
+    listRef.current?.focus();
+  }, [reloadDrop]);
 
   /**
    * The conversation the thread pane shows. Normally whichever row the latest
@@ -242,8 +289,9 @@ export function MessagesView() {
           </div>
 
           {/* A refresh that failed over a list we already have: what is below
-              is real, just possibly older than the server's. */}
-          {listStale && (
+              is real, just possibly older than the server's — also while the
+              reload that banner launched is still in flight. */}
+          {(listStale || listReloading) && (
             <ThreadBanner
               tone="warn"
               title={t("states.staleTitle")}
@@ -254,20 +302,20 @@ export function MessagesView() {
           )}
 
           <div className="flex-1 overflow-y-auto">
-            {convos.status === "loading" && (
+            {convos.status === "loading" && !listHeld && (
               <div className="grid h-full place-items-center"><Spinner /></div>
             )}
-            {convos.status === "error" && !listStale && (
+            {convos.status === "error" && !listHeld && (
               <div className="p-4">
                 <ErrorState onRetry={convos.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
               </div>
             )}
-            {(convos.status === "success" || listStale) && visible.length === 0 && (
+            {(convos.status === "success" || listHeld) && visible.length === 0 && (
               <div className="p-4">
                 <EmptyState title={t("emptyTitle")} body={t("emptyBody")} variant="compact" />
               </div>
             )}
-            {(convos.status === "success" || listStale) &&
+            {(convos.status === "success" || listHeld) &&
               visible.map((c) => (
                 <ConvoRow
                   key={c.id}
@@ -594,13 +642,35 @@ function Thread({
       setPhase({ kind: "blocked", reason: blockReasonForAccess(end) ?? "expired", access: end, pinned: phase.pinned });
       return;
     }
+    // …and the OTHER transient state (verifier round-13 F2): a `pending`
+    // refusal followed by a newer row / read that says `suspended` (the
+    // invitation accepted, the grant then paused), or a `paused` one by
+    // `pending`, is REPLACED the same way — the newest statement decides —
+    // so the pane never keeps "hasn't been accepted yet" beside a row that
+    // says "Paused". The replaced refusal is measured from THIS statement
+    // (`refusedRow` / `refusedRead` re-recorded), so the same row cannot
+    // supersede twice; the same reason again keeps the refusal's own
+    // `access` (`transientSupersedingRefusal` returns null).
+    const next = transientSupersedingRefusal(phase.reason, laterRow, laterRead);
+    if (next) {
+      refusedRow.current = latestRow.current;
+      refusedRead.current = latestRead.current;
+      setPhase({ kind: "blocked", reason: blockReasonForAccess(next) ?? phase.reason, access: next, pinned: phase.pinned });
+      return;
+    }
     if (phase.reason !== "paused" && phase.reason !== "pending") return;
     if (convo === refusedRow.current) return; // no later read has returned the thread yet
     if (convo.access?.state !== "current") return;
     refusedRow.current = null;
     refusedRead.current = undefined;
     setPhase(phase.pinned ? { kind: "mismatch", ...phase.pinned } : { kind: "idle" });
-    reloadMessages();
+    // The transcript is re-read so its own `access` is as fresh as the row —
+    // unless the reconcile effect above already re-read it for THIS row
+    // payload (the row landed `current` in the same render as a newer read
+    // that disagrees with it — verifier round-15 F1): that read is in flight
+    // or has landed, and a second request would only abort it. One re-read
+    // per row payload; the read path decides the composer meanwhile.
+    if (reconciledRow.current !== convo) reloadMessages();
   }, [convo, heldRead, readPath, phase, reloadMessages]);
   /**
    * The 409 pin the words in the composer are under, whichever phase is
@@ -657,10 +727,26 @@ function Thread({
 
   const focusedFor = React.useRef<SendPhase | null>(null);
   React.useEffect(() => {
-    if (focusedFor.current === phase) return;
+    const prev = focusedFor.current;
+    if (prev === phase) return;
     focusedFor.current = phase;
-    if (phase.kind === "blocked") parkOnBanner();
-    else if (phase.kind === "failed" || phase.kind === "mismatch") {
+    if (phase.kind === "blocked") {
+      // A `blocked` phase following a `blocked` phase is never a fresh
+      // refusal (`send` is inert while blocked): it is the held refusal
+      // REPLACED by a newer read-path statement (an end, or the other
+      // transient state — the lift effect above), i.e. a row / read landing,
+      // not a refusal. That moves the keyboard only when it is still where
+      // this code parked it (the banner) or nowhere (the banner element
+      // remounted under it); a reader who moved it elsewhere meanwhile — Tab
+      // to the search box, a list row — keeps it there. The banner is a live
+      // region and announces the new statement without focus (verifier
+      // round-13 F1: nothing is stolen).
+      if (prev?.kind !== "blocked") parkOnBanner();
+      else {
+        const active = document.activeElement;
+        if (!active || active === document.body || active === bannerRef.current) parkOnBanner();
+      }
+    } else if (phase.kind === "failed" || phase.kind === "mismatch") {
       if (blocked) parkOnBanner();
       else composerRef.current?.focus();
     }

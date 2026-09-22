@@ -331,6 +331,77 @@ export function endSupersedingRefusal(
 }
 
 /**
+ * Whether a refused send's reason is on the TRANSIENT axis — a pause or a
+ * waiting invitation — the two states comms-svc can move a seat between
+ * (an invitation accepted and the grant then paused; a pause lifted into a
+ * seat whose invitation is re-issued) and can lift to `current`. A refusal
+ * that names an end yields to nothing; `notPermitted` is an action verdict
+ * on a CURRENT seat, not a seat state, so a later `suspended` / `pending`
+ * row says nothing about the missing action and is kept out of this rule
+ * (the C02 `canSend` contract note stands; a later END supersedes it,
+ * `endSupersedingRefusal`).
+ */
+export function refusalOnTransientAxis(reason: ThreadBlockReason | null | undefined): boolean {
+  return reason === "paused" || reason === "pending";
+}
+
+/**
+ * The TRANSIENT statement that supersedes a held transient refusal, or null
+ * while the refusal stands (verifier round-13 F2). A `paused` refusal is
+ * followed by a list row or a thread read NEWER than the refusal (the
+ * callers pass only those; an older one as null) that says `pending`, and
+ * a `pending` refusal by one that says `suspended` — weighed as
+ * `readPathAccess` weighs them (an end first; otherwise the thread read,
+ * the later statement, over the row). The same reason again (the refusal's own re-reads landing the
+ * pause it named) supersedes nothing: the refusal keeps its own `access`
+ * (its stamp, its withheld flag) and the callers do not re-run. Called
+ * AFTER `endSupersedingRefusal` (an end always wins) and BEFORE the
+ * current-lift, so the three exits read as one rule: the newest read-path
+ * statement decides — end / the other transient state / current.
+ *
+ * When the weighed statement is OFF the axis — the newer read says
+ * `current` — but the newer ROW is on it and of the other kind (a held
+ * pause whose re-reads land the row `pending` beside a read that says
+ * `current`: a pause lifted into a re-issued invitation, accepted between
+ * the two reads), the row is followed (verifier round-14 F1). The row is
+ * the statement the row badge shows and the current-lift keys on, and it is
+ * not `current`, so nothing else would move the pane: without this arm it
+ * kept the refusal's own word — a state NEITHER read-path statement named —
+ * beside a badge that contradicted it. While the two coeval re-reads
+ * disagree the CLOSED reading stands (a Send would only be refused), so the
+ * pane says what the row says and a later `current` row lifts it. A newer
+ * row of the SAME kind beside a `current` read still replaces nothing (the
+ * refusal keeps its own stamp), and a newer read that says `current` over an
+ * UNCHANGED row is the current-lift's to weigh (it keys on the row).
+ */
+export function transientSupersedingRefusal(
+  refusedReason: ThreadBlockReason | null | undefined,
+  laterRow: ThreadAccessLike | null | undefined,
+  laterRead: ThreadAccessLike | null | undefined,
+): ThreadAccessLike | null {
+  if (!refusalOnTransientAxis(refusedReason)) return null;
+  // A newer ROW that says `current` is the current-lift's to weigh (it keys
+  // on the row): this rule never consumes it. The read path then decides
+  // the composer from the newer read on its own (verifier round-15 F1).
+  if (laterRow?.state === "current") return null;
+  const later = readPathAccess(laterRow, laterRead);
+  if (!later) return null;
+  let statement: ThreadAccessLike = later;
+  let next = blockReasonForAccess(later);
+  if (next === null && laterRow) {
+    // The weighed statement is `current` (an end never decodes to null):
+    // the newer ROW, when it names the other transient state, decides.
+    const rowReason = blockReasonForAccess(laterRow);
+    if (refusalOnTransientAxis(rowReason) && rowReason !== refusedReason) {
+      statement = laterRow;
+      next = rowReason;
+    }
+  }
+  if (!refusalOnTransientAxis(next) || next === refusedReason) return null;
+  return statement;
+}
+
+/**
  * True when the service returned NO history for this reader because no
  * trustworthy cutoff exists (`historyWithheld`): the empty transcript is then
  * an explained state, not "no messages yet".

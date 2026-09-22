@@ -2059,6 +2059,13 @@
       "when": 1788000200059,
       "tag": "0293_c05_tutor_agent_effects_decision_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 294,
+      "version": "7",
+      "when": 1788000200060,
+      "tag": "0294_c05_tutor_agent_effects_possibly_landed",
+      "breakpoints": true
     }
   ]
 }

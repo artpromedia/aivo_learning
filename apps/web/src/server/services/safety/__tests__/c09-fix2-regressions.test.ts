@@ -228,10 +228,13 @@ describe("reason precedence — the code names what the intent lost", () => {
     vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
     vi.stubGlobal("fetch", async () => json({ error: "down" }, 503));
     await db.insert(s.iepTeamMembers).values({ tenantId: T, profileId: liveProfileId, learnerId: LEARNER, personId: COUNSELOR, role: "counselor", active: false });
+    // The answer carries the roster it consulted (C09 fix round 7): here the
+    // unreadable one, so the drainer knows the recompute is not decidable yet.
     expect(await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: COUNSELOR, expectedRole: "counselor" })).toEqual({
       authorized: false,
       role: null,
       reason: "assignment_revoked",
+      roster: { source: "unavailable", error: "family-svc answered 503" },
     });
     await db.update(s.learners).set({ guardianIds: [GUARDIAN, COUNSELOR] }).where(eq(s.learners.id, LEARNER));
     expect(await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: COUNSELOR, expectedRole: "counselor" })).toMatchObject({

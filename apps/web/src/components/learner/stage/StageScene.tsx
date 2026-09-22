@@ -135,8 +135,15 @@ export interface StageSceneProps {
    * board exactly like a verdict from this Stage's own submission, but only
    * while the Stage is holding an unverified snapshot — a verdict the Stage
    * already rendered from its own promise is never applied twice.
+   *
+   * Fix 8: `restored: true` marks the verdict of an attempt the host rebuilt
+   * from the device record after a tab restore and resent itself. No Stage
+   * instance holds that snapshot, so such a verdict is applied to the fresh
+   * board once the learner is working (deferred past the load / instruction
+   * beats, never skipping them) — the wrong-#1 nudge and the celebration
+   * line are then shown exactly as after a live check.
    */
-  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>> } | null;
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>>; restored?: boolean } | null;
   /**
    * D01 §1: the learner walked away from the unverified snapshot ("Change
    * my answer"): the host forgets the resend so neither "Try again" nor the
@@ -489,15 +496,48 @@ export function StageScene({
   const renderLandedVerdictRef = React.useRef(renderLandedVerdict);
   renderLandedVerdictRef.current = renderLandedVerdict;
   const appliedHostKeyRef = React.useRef<string | null>(null);
+  /**
+   * Fix 8: a RESTORED verdict that landed before the learner reached the
+   * board (the host resends a restored attempt the moment the tab is back
+   * online, usually during the load / instruction beats) waits here and is
+   * applied when the phase turns `working`, so the nudge or the celebration
+   * greets the learner on the board instead of being dropped.
+   */
+  const deferredRestoredVerdictRef = React.useRef<NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>> | null>(null);
   const hostKey = hostVerdict?.attemptKey ?? null;
   React.useEffect(() => {
-    if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
+    if (!hostVerdict) {
+      // Advance / re-prepare cleared it: nothing restored is owed any more.
+      deferredRestoredVerdictRef.current = null;
+      return;
+    }
+    if (!hostKey || appliedHostKeyRef.current === hostKey) return;
     appliedHostKeyRef.current = hostKey;
     const held = stateRef.current;
-    if (held.phase !== "awaiting" || !held.unverified) return;
-    renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+    if (held.phase === "awaiting" && held.unverified) {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    // Fix 8: the verdict of a restored attempt (no snapshot of this instance
+    // ever held it — the host resent it from the device record) is rendered
+    // on the fresh board: at once while working, or as soon as the learner
+    // gets there; never over a verdict already rendered from this Stage's
+    // own promise (an unmarked verdict on a board without a snapshot is one).
+    if (hostVerdict.restored !== true) return;
+    if (held.phase === "working") {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    if (held.phase === "loading" || held.phase === "instruction") deferredRestoredVerdictRef.current = hostVerdict.verdict;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hostKey]);
+  React.useEffect(() => {
+    if (state.phase !== "working" || !deferredRestoredVerdictRef.current) return;
+    const verdict = deferredRestoredVerdictRef.current;
+    deferredRestoredVerdictRef.current = null;
+    renderLandedVerdictRef.current(verdict, state.attempts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase]);
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || state.phase !== "working") return;

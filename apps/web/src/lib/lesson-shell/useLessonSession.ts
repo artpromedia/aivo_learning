@@ -236,8 +236,15 @@ export interface LessonSessionView {
    * verdict a HOST resend (`retryAnswer`, the reconnect) landed for the same
    * snapshot. Cleared on advance and re-prepare. Never a claim by itself: the
    * sync card reads `attemptSync`, not this.
+   *
+   * Fix 8: `restored: true` when the verdict landed for an attempt the hook
+   * rebuilt from the device record after a tab restore / app restart and
+   * resent ITSELF (the fix-7 mark carried through) — no renderer of this
+   * instance ever held that snapshot, so the Stage applies such a verdict
+   * to its fresh board instead of waiting for a snapshot it will never hold.
+   * Absent on every verdict of a live send.
    */
-  lastAnswer: { attemptKey: string; verdict: AnswerResponse } | null;
+  lastAnswer: { attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null;
   /**
    * The agent open response's typed brain-profile state (tutor-svc F06a),
    * or null while unknown (no agent advertised, open unanswered, or an
@@ -1079,8 +1086,8 @@ export function useLessonSession(options: {
    *  awaiting on prepare/resume, so the reconnect effect below re-evaluates
    *  its resend rule without a connectivity flip (the hook mounted online). */
   const [attemptResendTick, setAttemptResendTick] = React.useState(0);
-  /** D01 §1: the last landed verdict of the current step, keyed by its attempt key. */
-  const [lastAnswer, setLastAnswer] = React.useState<{ attemptKey: string; verdict: AnswerResponse } | null>(null);
+  /** D01 §1: the last landed verdict of the current step, keyed by its attempt key (fix 8: `restored` when it landed for a restored attempt the hook resent itself). */
+  const [lastAnswer, setLastAnswer] = React.useState<{ attemptKey: string; verdict: AnswerResponse; restored?: boolean } | null>(null);
   /** Render-assigned mirror of `online` for the async answer path. */
   const onlineRef = React.useRef(true);
   onlineRef.current = online;
@@ -1108,6 +1115,11 @@ export function useLessonSession(options: {
    *  attempt it remembered has been overtaken by live work in the meantime
    *  (render-assigned refs are stale until React commits; this one is not). */
   const attemptEpochRef = React.useRef(0);
+  /** D01 §1 (fix 7): set by `retryAnswer` for the one `answer()` call it
+   *  makes, so the hook's OWN resend of a restored attempt (the reconnect,
+   *  the card's "Try again") keeps the `restored` mark, while a renderer's
+   *  own send of the same work — it then holds the snapshot again — drops it. */
+  const hookResendRef = React.useRef(false);
   const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
   const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
@@ -1616,6 +1628,9 @@ export function useLessonSession(options: {
             retries: 0,
             savedOnDevice: true,
             code: null,
+            // Fix 7: no renderer of this instance holds the snapshot, so the
+            // card presents this attempt whatever the scene's ownership.
+            restored: true,
           });
           setAttemptResendTick((n) => n + 1);
         });
@@ -1827,6 +1842,10 @@ export function useLessonSession(options: {
 
   const answer = React.useCallback(
     async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number }) => {
+      // Fix 7: consumed on entry whatever happens next, so the mark never
+      // leaks onto a later send.
+      const hookResend = hookResendRef.current;
+      hookResendRef.current = false;
       // C03: a refused send is NOT "no verdict landed" — the renderer gets
       // the not-sent sentinel (a no-op), never the offline state (null).
       if (!sessionId || !step) return answerNotSent("no_session");
@@ -1879,6 +1898,12 @@ export function useLessonSession(options: {
         lastAnswerArgsRef.current = { response, inputMode, opts };
         const previousSync = attemptSyncRef.current;
         const retries = previousSync && previousSync.attemptKey === clientEventId ? previousSync.retries + 1 : 0;
+        // D01 §1 (fix 7): an attempt rebuilt from the device record (no scene
+        // renderer holds its snapshot) keeps its mark across the hook's OWN
+        // resends of the same key, so the card keeps presenting it whatever
+        // the scene's ownership; a renderer sending the same work itself
+        // holds the snapshot again, and a fresh attempt never carries it.
+        const restored = hookResend && !!previousSync && previousSync.attemptKey === clientEventId && previousSync.restored === true;
         const savedOnDevice =
           (await readPendingAttemptSafely(pendingStoreRef.current, sessionId))?.clientEventId === clientEventId;
         // D01 §1 (fix 5): "Change my answer" landed while this send was still
@@ -1897,7 +1922,7 @@ export function useLessonSession(options: {
         // being sent (the failure branch re-sets the code if this send is
         // lost too; a landed verdict clears it as before).
         setErrorCode((code) => (code === "answer" ? null : code));
-        setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries });
+        setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries, ...(restored ? { restored: true } : {}) });
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
           response,
@@ -1927,6 +1952,7 @@ export function useLessonSession(options: {
               retries,
               online: onlineRef.current,
               savedOnDevice: savedOnDevice && !isAttemptKeyReused(result.error),
+              restored,
             }),
           );
           // Answers are never silently queued: the verdict drives the UI, so
@@ -1968,7 +1994,10 @@ export function useLessonSession(options: {
         // D01 §1: "saved" / "verified" only from the receipt and verdict
         // fields the server returned (null when this runtime sent none).
         setAttemptSync(attemptSyncFromVerdict(verdict, { attemptKey: clientEventId, stepId: step.id, retries }));
-        setLastAnswer({ attemptKey: clientEventId, verdict });
+        // Fix 8: the verdict of a restored attempt the hook resent ITSELF
+        // carries the mark, so a Stage holding no snapshot (a tab restore /
+        // app restart) still renders it; a live send's verdict never does.
+        setLastAnswer({ attemptKey: clientEventId, verdict, ...(restored ? { restored: true } : {}) });
         setStars(verdict.stars);
         setMasteryEst(verdict.masteryEst);
         if (verdict.usage) {
@@ -2052,6 +2081,9 @@ export function useLessonSession(options: {
     const args = lastAnswerArgsRef.current;
     const sync = attemptSyncRef.current;
     if (!args || !sync || (sync.phase !== "failed" && sync.phase !== "awaiting")) return answerNotSent("no_session");
+    // Fix 7: the hook's own resend keeps a restored attempt's mark (consumed
+    // on entry by `answer()`).
+    hookResendRef.current = true;
     return answer(args.response, args.inputMode, args.opts);
   }, [answer]);
 

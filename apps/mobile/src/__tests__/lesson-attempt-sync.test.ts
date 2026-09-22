@@ -327,7 +327,8 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   const scene = read("apps/mobile/src/components/stage/StageSceneNative.tsx");
   assert.match(scene, /online === true \? t\("stage\.unverifiedOnline"\) : t\("stage\.unverified"\)/);
   assert.match(scene, /\{online !== true \? \(\s*<ScanTarget onActivate=\{retryUnverified\}/, "the Stage's own resend only offline: one retry per tap");
-  assert.match(scene, /if \(held\.phase !== "awaiting" \|\| !held\.unverified\) return;\s*renderLandedVerdictRef\.current\(hostVerdict\.verdict, held\.attempts\);/);
+  // (fix 8 reshaped the effect: the held-snapshot branch now applies and returns first, then the restored branch.)
+  assert.match(scene, /if \(held\.phase === "awaiting" && held\.unverified\) \{\s*renderLandedVerdictRef\.current\(hostVerdict\.verdict, held\.attempts\);\s*return;\s*\}/);
   assert.match(scene, /const discardUnverified = \(\) => \{\s*setState\(\(s\) => resumeWorking\(s\)\);\s*onDiscardUnverified\?\.\(\);/);
   // The legacy one-line answer error does not double up with the card.
   assert.match(stage, /!\(session\.errorCode === "answer" && attemptCardCoversFailure\)/);
@@ -490,8 +491,8 @@ test("fix 5 (verify-4 F1/F2): a resend on the wire is never a second 'did not sa
   // it; a landed verdict clears it as before).
   assert.match(
     hook,
-    /setErrorCode\(\(code\) => \(code === "answer" \? null : code\)\);\s*setAttemptSync\(\{ phase: "pending", attemptKey: clientEventId, stepId: step\.id, retries \}\);/,
-    "the pending state starts with no stale answer failure",
+    /setErrorCode\(\(code\) => \(code === "answer" \? null : code\)\);\s*setAttemptSync\(\{ phase: "pending", attemptKey: clientEventId, stepId: step\.id, retries, \.\.\.\(restored \? \{ restored: true \} : \{\}\) \}\);/,
+    "the pending state starts with no stale answer failure (fix 7: and carries a restored attempt's mark)",
   );
   // F2 (shared hook): every discard bumps a generation; `answer()` snapshots it on entry and, after
   // the awaited device record (real SecureStore I/O on the device) and before `pending`, treats a
@@ -508,7 +509,7 @@ test("fix 5 (verify-4 F1/F2): a resend on the wire is never a second 'did not sa
   // The check sits AFTER the device read-back and BEFORE the pending state (the window it closes).
   const readBack = hook.indexOf("(await readPendingAttemptSafely(pendingStoreRef.current, sessionId))?.clientEventId === clientEventId;");
   const genCheck = hook.indexOf("if (discardGenRef.current !== discardGen) {");
-  const pendingSet = hook.indexOf('setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries });');
+  const pendingSet = hook.indexOf('setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries, ...(restored ? { restored: true } : {}) });');
   assert.ok(readBack >= 0 && genCheck > readBack && pendingSet > genCheck, "generation check between the device read-back and the pending state");
 });
 
@@ -588,12 +589,158 @@ test("fix 6 (verify-5 F1/F2/F3): focus continuity after a recovery, the honest h
   // A definitive refusal is remembered ON the record (the key stays bound — C04's rebind probe holds).
   assert.match(hook, /else if \(!answerFailureRetryable\(result\.error\) && pendingAttemptRef\.current\) \{\s*(\/\/[^\n]*\n\s*)*pendingAttemptRef\.current = \{ \.\.\.pendingAttemptRef\.current, refused: true \};/);
   assert.match(store, /refused\?: boolean;/);
-  assert.match(hook, /setAttemptSync\(\{\s*phase: "awaiting",\s*attemptKey: record\.clientEventId,\s*stepId: record\.stepId,\s*retries: 0,\s*savedOnDevice: true,\s*code: null,\s*\}\);\s*setAttemptResendTick\(\(n\) => n \+ 1\);/);
+  assert.match(
+    hook,
+    /setAttemptSync\(\{\s*phase: "awaiting",\s*attemptKey: record\.clientEventId,\s*stepId: record\.stepId,\s*retries: 0,\s*savedOnDevice: true,\s*code: null,\s*(\/\/[^\n]*\n\s*)*restored: true,\s*\}\);\s*setAttemptResendTick\(\(n\) => n \+ 1\);/,
+    "the hydrated attempt is re-presented as awaiting, saved on device, and (fix 7) marked restored",
+  );
   assert.match(hook, /void retryAnswerRef\.current\(\);\s*\}, \[online, attemptResendTick\]\);/, "the reconnect rule re-runs on hydration");
   // The epoch is bumped by every send, advance and re-prepare.
   assert.match(hook, /try \{\s*(\/\/[^\n]*\n\s*)*attemptEpochRef\.current \+= 1;/, "answer() bumps the epoch on entry");
   assert.match(hook, /pendingAttemptRef\.current = null;\s*attemptEpochRef\.current \+= 1;/, "advanceTo bumps it");
   assert.match(hook, /discardedKeyRef\.current = null;\s*attemptEpochRef\.current \+= 1;/, "the re-prepare reset bumps it");
+});
+
+test("fix 7 (verify-6 F1): an attempt rebuilt from the device record is presented by the card whatever the scene's ownership — no renderer can own a snapshot it never made — identically on both platforms", () => {
+  const base = { attemptKey: "k-1", stepId: "s-1" };
+  const restoredAwaiting: AttemptSyncState = { phase: "awaiting", ...base, retries: 0, savedOnDevice: true, code: null, restored: true };
+  const restoredFailed: AttemptSyncState = { phase: "failed", ...base, retries: 1, savedOnDevice: true, code: "NETWORK", retryable: true, restored: true };
+  const restoredKeyRefused: AttemptSyncState = { phase: "failed", ...base, retries: 1, savedOnDevice: false, code: "attempt_key_collision", retryable: false, restored: true };
+  const restoredUnavailable: AttemptSyncState = { phase: "failed", ...base, retries: 1, savedOnDevice: true, code: "session_not_found", retryable: false, restored: true };
+  const plainAwaiting: AttemptSyncState = { phase: "awaiting", ...base, retries: 0, savedOnDevice: true, code: null };
+  const plainFailed: AttemptSyncState = { phase: "failed", ...base, retries: 1, savedOnDevice: true, code: "NETWORK", retryable: true };
+  const ownerships: SceneFailureOwnership[] = [true, "offline", false];
+  for (const sceneOwnsFailure of ownerships) {
+    for (const offline of [true, false]) {
+      for (const state of [restoredAwaiting, restoredFailed, restoredKeyRefused, restoredUnavailable, plainAwaiting, plainFailed]) {
+        assert.deepEqual(
+          attemptSyncPresentation(state, { sceneOwnsFailure, offline }),
+          webAttemptSyncPresentation(state, { sceneOwnsFailure, offline }),
+          JSON.stringify({ state, sceneOwnsFailure, offline }),
+        );
+      }
+      const label = JSON.stringify({ sceneOwnsFailure, offline });
+      // A restored awaiting attempt is ALWAYS the card's: polite status, static glyph, no retry; the body is the
+      // device-save promise offline and "checking it now" online (never "once you're back online" to a learner online).
+      const a = attemptSyncPresentation(restoredAwaiting, { sceneOwnsFailure, offline });
+      assert.ok(a, `restored awaiting renders for ${label}`);
+      assert.equal(a.tone, "awaiting");
+      assert.equal(a.role, "status");
+      assert.equal(a.glyph, "◔");
+      assert.equal(a.retry, false);
+      assert.equal(a.bodyKey, offline ? "awaitingBody" : "awaitingRestoredBody", label);
+      // The hook's own resend of a restored attempt, lost ONLINE, is the card's alert + retry even on a self-retrying scene;
+      // offline it reads awaiting.
+      const f = attemptSyncPresentation(restoredFailed, { sceneOwnsFailure, offline });
+      assert.ok(f, `restored failed renders for ${label}`);
+      if (offline) {
+        assert.equal(f.tone, "awaiting", label);
+        assert.equal(f.bodyKey, "awaitingBody", label);
+      } else {
+        assert.equal(f.tone, "failed", label);
+        assert.equal(f.role, "alert", label);
+        assert.equal(f.retry, true, label);
+        assert.equal(f.labelKey, "failedTitle", label);
+      }
+      // Refusals keep their own honest copy; the mark changes nothing there.
+      assert.equal(attemptSyncPresentation(restoredKeyRefused, { sceneOwnsFailure, offline })?.labelKey, "keyRefusedTitle", label);
+      assert.equal(attemptSyncPresentation(restoredUnavailable, { sceneOwnsFailure, offline })?.tone, "unavailable", label);
+    }
+  }
+  // Control: WITHOUT the mark the renderer that holds the snapshot still owns the state (unchanged since fix 1).
+  assert.equal(attemptSyncPresentation(plainAwaiting, { sceneOwnsFailure: "offline", offline: true }), null);
+  assert.equal(attemptSyncPresentation(plainAwaiting, { sceneOwnsFailure: true, offline: true }), null);
+  assert.equal(attemptSyncPresentation(plainFailed, { sceneOwnsFailure: true, offline: false }), null);
+  assert.equal(attemptSyncPresentation(plainAwaiting, { sceneOwnsFailure: false, offline: false })?.bodyKey, "awaitingBody", "an ordinary attempt never reads 'checking it now'");
+  // The mark rides on the failure state only when the hook says so, and never onto an ordinary attempt's shape.
+  const err = { code: "NETWORK", message: "Network error" };
+  for (const online of [true, false]) {
+    const ctx = { ...ATTEMPT, online, savedOnDevice: true, restored: true };
+    assert.deepEqual(attemptSyncFromFailure(err, ctx), webAttemptSyncFromFailure(err, ctx));
+    assert.equal(attemptSyncFromFailure(err, ctx).restored, true);
+    assert.equal("restored" in attemptSyncFromFailure(err, { ...ATTEMPT, online, savedOnDevice: true }), false);
+    assert.equal("restored" in attemptSyncFromFailure(err, { ...ATTEMPT, online, savedOnDevice: true, restored: false }), false);
+  }
+  // A restored attempt is unsynced like any other: the header chip reads "Saved · syncing" on both surfaces.
+  assert.equal(isAttemptUnsynced(restoredAwaiting), true);
+  assert.equal(isAttemptUnsynced(restoredFailed), true);
+
+  // The shared hook: the hydration marks the attempt; `retryAnswer` (the reconnect, the card's "Try again") flags its
+  // one `answer()` call as the hook's own resend, which keeps the mark for the same key; any other send drops it.
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  assert.match(hook, /const hookResendRef = React\.useRef\(false\);/);
+  assert.match(hook, /const hookResend = hookResendRef\.current;\s*hookResendRef\.current = false;/, "consumed on entry, whatever happens next");
+  assert.match(hook, /const restored = hookResend && !!previousSync && previousSync\.attemptKey === clientEventId && previousSync\.restored === true;/);
+  assert.match(hook, /setAttemptSync\(\{ phase: "pending", attemptKey: clientEventId, stepId: step\.id, retries, \.\.\.\(restored \? \{ restored: true \} : \{\}\) \}\);/);
+  assert.match(hook, /savedOnDevice: savedOnDevice && !isAttemptKeyReused\(result\.error\),\s*restored,\s*\}\),/, "the failure state carries the mark");
+  assert.match(hook, /hookResendRef\.current = true;\s*return answer\(args\.response, args\.inputMode, args\.opts\);/, "retryAnswer is the hook's own resend");
+  // Both cards hand the mapper the scene's ownership and let the mapper decide (the rule lives in ONE place).
+  const card = read("apps/mobile/src/components/AttemptSyncCard.tsx");
+  const webCard = read("apps/web/src/components/learner/lesson-shell/AttemptSyncStatus.tsx");
+  assert.match(card, /const presentation = attemptSyncPresentation\(state, \{ sceneOwnsFailure, offline \}\);/);
+  assert.match(webCard, /const presentation = attemptSyncPresentation\(state, \{ sceneOwnsFailure, offline: !online \}\);/);
+  // The one new copy key exists in every catalog and stays distinct from the offline promise (checked per locale below too).
+  for (const locale of LOCALES) {
+    const copy = (JSON.parse(read(`apps/web/messages/${locale}.json`)) as { learner: { lesson: { attemptSync: Record<string, string> } } }).learner.lesson.attemptSync;
+    assert.equal(typeof copy.awaitingRestoredBody, "string", `${locale}: awaitingRestoredBody`);
+    assert.notEqual(copy.awaitingRestoredBody, copy.awaitingBody, `${locale}: 'checking it now' ≠ 'once you're back online'`);
+    assert.notEqual(copy.awaitingRestoredBody, copy.awaitingMemoryBody, `${locale}: distinct from the memory-only body`);
+  }
+});
+
+test("fix 8 (verify-7 F1): the verdict the hook's own resend lands for a RESTORED attempt is rendered by the Stage on both platforms — applied to the fresh board once the learner is working, never skipping the beats, once per key; an unmarked verdict still needs a held snapshot", () => {
+  // The shared hook (consumed by the native stage by alias) marks exactly that verdict.
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  assert.match(hook, /lastAnswer: \{ attemptKey: string; verdict: AnswerResponse; restored\?: boolean \} \| null;/, "the view type carries the mark");
+  assert.match(
+    hook,
+    /setLastAnswer\(\{ attemptKey: clientEventId, verdict, \.\.\.\(restored \? \{ restored: true \} : \{\}\) \}\);/,
+    "the landed verdict carries the fix-7 mark only when the hook resent a restored attempt itself",
+  );
+  const screen = read("apps/mobile/src/screens/TutorStage.tsx");
+  assert.match(screen, /hostVerdict=\{session\.lastAnswer\}/, "the native screen hands the shell the hook's verdict, mark included");
+  assert.match(read("apps/mobile/src/components/lessonShell.tsx"), /hostVerdict\?: \{ attemptKey: string; verdict: AnswerResponse; restored\?: boolean \} \| null;/);
+  assert.match(read("apps/web/src/components/learner/lesson-shell/StepActivity.tsx"), /hostVerdict\?: \{ attemptKey: string; verdict: AnswerResponse; restored\?: boolean \} \| null;/);
+
+  // Both Stage twins: the fix-1 branch (held snapshot → apply) is kept; a restored verdict is applied at once
+  // while working, parked through loading / instruction and applied by the phase effect; an unmarked verdict
+  // on a board without a snapshot is still not applied; a cleared host verdict drops the parked one.
+  const stages: Array<[string, string]> = [
+    ["web", read("apps/web/src/components/learner/stage/StageScene.tsx")],
+    ["native", read("apps/mobile/src/components/stage/StageSceneNative.tsx")],
+  ];
+  for (const [label, src] of stages) {
+    assert.match(src, /hostVerdict\?: \{ attemptKey: string; verdict: [^}]*; restored\?: boolean \} \| null;/, `${label}: prop type carries the mark`);
+    assert.match(src, /const deferredRestoredVerdictRef = React\.useRef<.+ \| null>\(null\);/, `${label}: the parked restored verdict`);
+    assert.match(src, /if \(!hostVerdict\) \{\s*(?:\/\/[^\n]*\n\s*)?deferredRestoredVerdictRef\.current = null;\s*return;\s*\}/, `${label}: a cleared host verdict drops the parked one`);
+    assert.match(src, /if \(!hostKey \|\| appliedHostKeyRef\.current === hostKey\) return;\s*appliedHostKeyRef\.current = hostKey;/, `${label}: once per attempt key`);
+    assert.match(
+      src,
+      /if \(held\.phase === "awaiting" && held\.unverified\) \{\s*renderLandedVerdictRef\.current\(hostVerdict\.verdict, held\.attempts\);\s*return;\s*\}/,
+      `${label}: the fix-1 branch (a held snapshot) is unchanged`,
+    );
+    assert.match(src, /if \(hostVerdict\.restored !== true\) return;/, `${label}: an unmarked verdict without a snapshot is not applied`);
+    assert.match(
+      src,
+      /if \(held\.phase === "working"\) \{\s*renderLandedVerdictRef\.current\(hostVerdict\.verdict, held\.attempts\);\s*return;\s*\}/,
+      `${label}: applied at once while working`,
+    );
+    assert.match(
+      src,
+      /if \(held\.phase === "loading" \|\| held\.phase === "instruction"\) deferredRestoredVerdictRef\.current = hostVerdict\.verdict;/,
+      `${label}: parked through the beats, never skipping them`,
+    );
+    assert.match(
+      src,
+      /if \(state\.phase !== "working" \|\| !deferredRestoredVerdictRef\.current\) return;\s*const verdict = deferredRestoredVerdictRef\.current;\s*deferredRestoredVerdictRef\.current = null;\s*renderLandedVerdictRef\.current\(verdict, state\.attempts\);/,
+      `${label}: applied when the phase turns working`,
+    );
+  }
+  // Neither twin skips a beat itself: the only writers of `toWorking` are the learner's "Let's go" (the parked
+  // verdict is applied by the phase effect, not by forcing the phase).
+  for (const [label, src] of stages) {
+    assert.doesNotMatch(src, /deferredRestoredVerdictRef[^\n]*toWorking|toWorking[^\n]*deferredRestoredVerdictRef/, `${label}: the parked verdict never forces the phase`);
+  }
 });
 
 const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
@@ -620,6 +767,7 @@ const KEYS = [
   "unavailableTitle",
   "unavailableBody",
   "leave",
+  "awaitingRestoredBody",
 ] as const;
 
 function placeholders(s: string): string[] {

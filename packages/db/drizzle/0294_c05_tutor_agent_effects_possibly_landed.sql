@@ -1,0 +1,21 @@
+-- C05 (fix round 9) — remember, on a re-taken ledger row, whether its
+-- outbound call may already have gone out.
+--
+-- The commit-time proposal cap fence (tutor-svc decision-store
+-- `capCountLocked`) reserves the session's slot against every other
+-- `pending` outbound row of the same session/tool for a caller whose own
+-- row provably sent nothing yet — a freshly minted identity, or one
+-- re-taken from a row settled with a DEFINITIVE failure (validation error,
+-- 400/401/404/405, cap refusal) — whatever the rows' `created_at` order
+-- (verify-8 F1/F2: ordering by the minting transaction's start time let a
+-- row committed after a competitor's fence, or a re-take of a row nothing
+-- ever went out under, out-rank an in-flight competitor). A caller whose row
+-- was re-taken from a `pending` row (an earlier holder was handed it and
+-- never settled it) or from an ambiguous transport failure keeps its
+-- first-minting priority instead, so its re-send can resolve by the
+-- service's key replay while the younger competitor is refused. That origin
+-- is decided at the re-take, under the decision row lock, and read at the
+-- fence — this column carries it. Additive, no data change (existing rows
+-- default to the conservative "fresh" rule), idempotent.
+ALTER TABLE "tutor_agent_effects"
+  ADD COLUMN IF NOT EXISTS "possibly_landed" boolean NOT NULL DEFAULT false;

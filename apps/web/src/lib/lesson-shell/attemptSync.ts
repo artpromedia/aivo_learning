@@ -38,7 +38,13 @@
  *                            give again for the same request (session gone,
  *                            authority ended, unknown step, stale cursor):
  *                            no same-key loop, no "your work is safe" — an
- *                            honest alert with the shell's exit path.
+ *                            honest alert with the shell's exit path;
+ *   restored (fix 7)         an attempt rebuilt from the C04 device record on
+ *                            prepare/resume (tab restore / app restart): no
+ *                            scene renderer holds its snapshot, so the card
+ *                            presents its awaiting / failed state whatever
+ *                            the scene's ownership, and the hook's own
+ *                            resends of that key keep the mark.
  *
  * Nothing here is optimistic: a click yields `pending`, and `pending`
  * renders nothing. Pure and dependency-free so the shared web/mobile hook,
@@ -79,6 +85,18 @@ export interface AttemptSyncBase {
   stepId: string;
   /** How many times this SAME attempt key has been (re)sent so far. */
   retries: number;
+  /**
+   * D01 fix 7: this attempt was rebuilt from the device record on
+   * prepare/resume (tab restore / app restart) rather than sent by a
+   * renderer of this instance — no scene renderer holds its snapshot, so
+   * the card presents it whatever `sceneOwnsFailure` says (no renderer can
+   * own a snapshot it never made). Set by the hook's hydration only, carried
+   * through the hook's OWN resends of the same key (`retryAnswer`: the
+   * reconnect, the card's "Try again"), dropped the moment a renderer sends
+   * the work itself (it then holds the snapshot again) or a fresh attempt
+   * starts. Never set on a committed receipt (the card renders every one).
+   */
+  restored?: boolean;
 }
 
 export type AttemptSyncState =
@@ -213,11 +231,14 @@ export function answerFailureRetryable(error: AnswerFailureEvidence | undefined)
  */
 export function attemptSyncFromFailure(
   error: AnswerFailureEvidence | undefined,
-  ctx: { attemptKey: string; stepId: string; retries: number; online: boolean; savedOnDevice: boolean },
+  ctx: { attemptKey: string; stepId: string; retries: number; online: boolean; savedOnDevice: boolean; restored?: boolean },
 ): AttemptSyncState {
   const code = answerFailureCode(error);
+  // Fix 7: the mark of a restored attempt rides on every state of its key
+  // (present only when true, so an ordinary attempt's shape is unchanged).
+  const restored = ctx.restored === true ? { restored: true as const } : {};
   if (!ctx.online) {
-    return { phase: "awaiting", attemptKey: ctx.attemptKey, stepId: ctx.stepId, retries: ctx.retries, savedOnDevice: ctx.savedOnDevice, code };
+    return { phase: "awaiting", attemptKey: ctx.attemptKey, stepId: ctx.stepId, retries: ctx.retries, savedOnDevice: ctx.savedOnDevice, code, ...restored };
   }
   return {
     phase: "failed",
@@ -227,6 +248,7 @@ export function attemptSyncFromFailure(
     savedOnDevice: ctx.savedOnDevice,
     code,
     retryable: answerFailureRetryable(error),
+    ...restored,
   };
 }
 
@@ -249,6 +271,7 @@ export interface AttemptSyncPresentation {
     | "savedPracticeBody"
     | "awaitingBody"
     | "awaitingMemoryBody"
+    | "awaitingRestoredBody"
     | "failedBody"
     | "keyRefusedBody"
     | "unavailableBody"
@@ -279,14 +302,17 @@ export interface AttemptSyncPresentation {
  */
 export type SceneFailureOwnership = boolean | "offline";
 
-const AWAITING = (state: Extract<AttemptSyncState, { phase: "awaiting" | "failed" }>): AttemptSyncPresentation => ({
+const AWAITING = (state: Extract<AttemptSyncState, { phase: "awaiting" | "failed" }>, offline: boolean): AttemptSyncPresentation => ({
   tone: "awaiting",
   role: "status",
   glyph: "◔",
   labelKey: "awaitingLabel",
   // "Saved on this device" only when the device record really holds the key
   // (read back by the hook); otherwise the answer waits in memory only.
-  bodyKey: state.savedOnDevice ? "awaitingBody" : "awaitingMemoryBody",
+  // Fix 7: a restored attempt presented while the surface is ONLINE is
+  // about to be resent by the hook itself ("Checking it now"), so the copy
+  // never promises "once you're back online" to a learner who is online.
+  bodyKey: !state.savedOnDevice ? "awaitingMemoryBody" : state.restored && !offline ? "awaitingRestoredBody" : "awaitingBody",
   retry: false,
   leave: false,
   pulse: false,
@@ -302,7 +328,11 @@ export function attemptSyncPresentation(
   opts: { sceneOwnsFailure?: SceneFailureOwnership; offline?: boolean } = {},
 ): AttemptSyncPresentation | null {
   if (!state) return null;
-  const owns = opts.sceneOwnsFailure ?? false;
+  // Fix 7: a scene renderer owns a lost response only while it holds the
+  // snapshot it sent; an attempt rebuilt from the device record after a tab
+  // restore / app restart has no such holder, so the card presents it.
+  const owns: SceneFailureOwnership = state.restored ? false : (opts.sceneOwnsFailure ?? false);
+  const offline = opts.offline === true;
   switch (state.phase) {
     case "pending":
       return null;
@@ -325,7 +355,7 @@ export function attemptSyncPresentation(
       };
     case "awaiting":
       if (owns) return null;
-      return AWAITING(state);
+      return AWAITING(state, offline);
     case "failed": {
       const keyRefusal = isAttemptKeyRefusal(state.code);
       if (!keyRefusal && !state.retryable) {
@@ -337,10 +367,10 @@ export function attemptSyncPresentation(
       if (keyRefusal) {
         // The server refused THIS key for good and the hook dropped it: the
         // retry goes out under a fresh key. Not a sync loss, so its own copy.
-        if (owns === "offline" && opts.offline) return null;
+        if (owns === "offline" && offline) return null;
         return { tone: "failed", role: "alert", glyph: "↻", labelKey: "keyRefusedTitle", bodyKey: "keyRefusedBody", retry: true, leave: false, pulse: false };
       }
-      if (opts.offline) return owns === "offline" ? null : AWAITING(state);
+      if (offline) return owns === "offline" ? null : AWAITING(state, offline);
       return { tone: "failed", role: "alert", glyph: "↻", labelKey: "failedTitle", bodyKey: "failedBody", retry: true, leave: false, pulse: false };
     }
     default:

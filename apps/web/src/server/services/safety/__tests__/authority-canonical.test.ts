@@ -216,6 +216,8 @@ describe("the canonical roster is unavailable (family-svc configured, cannot be 
       role: null,
       reason: "canonical_unavailable",
       transient: true,
+      // The roster the answer was decided on travels with it (C09 fix round 7).
+      roster: { source: "unavailable", error: "family-svc answered 503" },
     });
     expect((await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: COUNSELOR })).authorized).toBe(true);
     // A stranger is still simply unrelated — no transient answer leaks that the roster exists.

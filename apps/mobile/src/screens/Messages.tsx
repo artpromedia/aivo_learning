@@ -25,6 +25,7 @@ import {
   historyWithheldBodyKey,
   readPathAccess,
   readPathDisagrees,
+  transientSupersedingRefusal,
   type ThreadAccessLike,
   type ThreadBlockReason,
 } from "@/lib/messaging/threadAccess";
@@ -277,8 +278,19 @@ function Thread({
     // Each refusal moves the accessibility focus ONCE (composer live → the
     // mismatch banner; composer closed → the access banner).
     if (focusedFor.current !== refusal) {
+      const prev = focusedFor.current;
       focusedFor.current = refusal;
       if (refusal) {
+        // `blocked` after `blocked` is never a fresh refusal (`send` is inert
+        // while blocked): it is the held refusal REPLACED by a newer
+        // read-path statement (an end, or the other transient state) — a
+        // row / read landing, not a refusal. That re-announces the access
+        // banner only when it is where THIS code last put the focus
+        // (`bannerHadFocus`); a reader who moved it elsewhere keeps it there
+        // (verifier round-13 F1: nothing is stolen; the live region
+        // announces the new statement without focus).
+        const replaced = prev?.kind === "blocked" && refusal.kind === "blocked";
+        if (replaced && !bannerHadFocus.current) return;
         const onAccessBanner = refusal.kind === "blocked" || blocked;
         const tag = findNodeHandle(onAccessBanner ? bannerRef.current : mismatchRef.current);
         if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
@@ -369,13 +381,32 @@ function Thread({
       setRefusal({ kind: "blocked", reason: blockReasonForAccess(end) ?? "expired", access: end, pinned: refusal.pinned });
       return;
     }
+    // …and the OTHER transient state (verifier round-13 F2): a `pending`
+    // refusal followed by a newer row / read that says `suspended`, or a
+    // `paused` one by `pending`, is REPLACED the same way — the newest
+    // statement decides the banner (`messages-banner-<reason>`), the hint
+    // and the note — measured from THIS statement from here on
+    // (`refusedRow` / `refusedRead` re-recorded), so the same row cannot
+    // supersede twice; the same reason again keeps the refusal's own `access`.
+    const next = transientSupersedingRefusal(refusal.reason, laterRow, laterRead);
+    if (next) {
+      refusedRow.current = latestRow.current;
+      refusedRead.current = latestReadRef.current;
+      setRefusal({ kind: "blocked", reason: blockReasonForAccess(next) ?? refusal.reason, access: next, pinned: refusal.pinned });
+      return;
+    }
     if (refusal.reason !== "paused" && refusal.reason !== "pending") return;
     if (convo === refusedRow.current) return; // no later read has returned the thread yet
     if (convo.access?.state !== "current") return;
     refusedRow.current = null;
     refusedRead.current = undefined;
     setRefusal(refusal.pinned ? { kind: "mismatch", ...refusal.pinned } : null);
-    reloadRead();
+    // Re-read the transcript so its own `access` is as fresh as the row —
+    // unless the reconcile effect above already re-read it for THIS row
+    // payload (the row landed `current` in the same render as a newer read
+    // that disagrees with it — verifier round-15 F1): one re-read per row
+    // payload; a second request would only abort the first.
+    if (reconciledRow.current !== convo) reloadRead();
   }, [convo, latestRead, readPath, refusal, reloadRead]);
 
   const send = async () => {

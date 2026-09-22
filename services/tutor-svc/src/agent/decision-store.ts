@@ -158,11 +158,20 @@ export interface EffectIdentity {
 }
 
 export type EffectBeginResult =
-  /** The identity is ours to apply now. `retaken` is true when a still
-   *  `pending` row of this decision (an interrupted earlier holder) or a
-   *  `failed` one was taken over — the writer may then meet a durable
-   *  effect the earlier holder already landed. */
-  | { status: "new"; retaken: boolean }
+  /** The identity is ours to apply now — minted fresh (`retaken: false`)
+   *  or taken over (`retaken: true`; `retakenFrom` says WHAT was taken
+   *  over). `"pending"`: a row handed out to an earlier holder of this
+   *  decision (or a foreign holder past its lease) and never settled — its
+   *  writer may or may not have run (the holder may have died before the
+   *  call left, or after a refusal whose completion was lost). `"failed"`:
+   *  a row settled as failed — for an external effect a call the adapter
+   *  could not confirm (fix round 5). Fix round 7: `retakenFrom` is
+   *  telemetry only. NEITHER origin is evidence the earlier call landed;
+   *  the only evidence that counts an external effect is the service's own
+   *  key replay (200 `idempotentReplay`) to the re-sent identity. A
+   *  refusal answered to the re-send names another proposal's record. */
+  | { status: "new"; retaken: false }
+  | { status: "new"; retaken: true; retakenFrom: "pending" | "failed" }
   | { status: "done"; result: Record<string, unknown> }
   | { status: "pending" }
   /** Fix round 3: the caller no longer holds the decision's CURRENT claim
@@ -220,10 +229,16 @@ export interface EffectApplyOptions {
   external?: boolean;
   /** Fix round 4: enforce this write cap under the session row lock right
    *  before the writer runs (see `EffectApplyCap`). For an external effect
-   *  the check also reserves against OLDER still-pending rows of the same
-   *  session and tool (an overlapping proposal whose POST is in flight)
-   *  within the lease window, so two overlapping proposals cannot both go
-   *  out past a cap of one; ties resolve by ledger order, never both ways. */
+   *  the check also reserves against still-pending rows of the same
+   *  session and tool — an overlapping proposal whose POST is in flight,
+   *  or (fix round 8) one abandoned by a decision that was decided or
+   *  failed without re-taking it, whose POST may have landed — so two
+   *  proposals cannot both go out past a cap of one. Fix round 9: a
+   *  caller whose own row sent nothing yet (fresh, or re-taken from a
+   *  definitive failure) reserves against EVERY other pending row; only a
+   *  re-take of a possibly-landed row (`possibly_landed`) keeps its
+   *  first-minting priority over younger pending rows, so its re-send goes
+   *  out once and the younger competitor is refused — never both ways. */
   cap?: EffectApplyCap;
 }
 
@@ -329,6 +344,17 @@ export function effectIdentityKey(id: EffectIdentity): string {
  * the unresolved row as a reservation until the same identity settles it.
  * A structured policy refusal (`{ rejected }`), a validation error and a
  * cap refusal are NOT ambiguous: nothing went out under them.
+ *
+ * Fix round 9: that holds for the cap refusal of a RE-TAKEN row too, even
+ * one re-taken from `pending` (`possibly_landed`, see `beginEffect`). Under
+ * the fix-9 fence a row whose own fence once PASSED is never refused on a
+ * re-take (while it is pending every other caller of the session/tool is
+ * refused, so nothing that could count against it can appear); the only
+ * possibly-landed re-take the fence refuses is one whose earlier holder
+ * died BEFORE its own fence — nothing went out under it — refused by an
+ * OLDER reservation that may have landed. Settling it plainly keeps that
+ * older row's re-send free to resolve; marking it ambiguous instead would
+ * make the two reservations refuse each other for the session's lifetime.
  */
 export function isAmbiguousExternalResult(result: Record<string, unknown> | null | undefined): boolean {
   return Boolean(result && result.error && result.transport === true);
@@ -359,6 +385,9 @@ interface MemoryEffectRow {
   position: number;
   /** Insertion order (the Postgres store orders by created_at). */
   ordinal: number;
+  /** Fix round 9: re-taken from a state under which the outbound call may
+   *  already have gone out (mirrors `tutor_agent_effects.possibly_landed`). */
+  possiblyLanded: boolean;
 }
 
 /** The merged per-session write counter as `agent_state` persists it
@@ -483,7 +512,14 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
       };
       if (!existing) {
         effectOrdinal += 1;
-        effects.set(key, { status: "pending", result: null, startedAt: now(), ordinal: effectOrdinal, ...stamp });
+        effects.set(key, {
+          status: "pending",
+          result: null,
+          startedAt: now(),
+          ordinal: effectOrdinal,
+          possiblyLanded: false,
+          ...stamp,
+        });
         return { status: "new", retaken: false };
       }
       // failed, pending under OUR decision (an interrupted earlier holder —
@@ -493,8 +529,15 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
         existing.decisionId === identity.decisionId ||
         existing.startedAt + leaseMs <= now();
       if (retakeable) {
-        Object.assign(existing, { status: "pending", startedAt: now(), ...stamp });
-        return { status: "new", retaken: true };
+        const retakenFrom: "pending" | "failed" = existing.status === "failed" ? "failed" : "pending";
+        // Fix round 9 (verify-8 F1): the origin decides the cap fence's
+        // reservation rule for THIS row (mirrors the Postgres re-take). A
+        // `pending` row or an ambiguous failure may have landed; a
+        // definitive failure provably sent nothing, so its re-take is a
+        // fresh minting to the fence (whatever its `ordinal`).
+        const possiblyLanded = existing.status === "pending" || isAmbiguousExternalResult(existing.result);
+        Object.assign(existing, { status: "pending", startedAt: now(), possiblyLanded, ...stamp });
+        return { status: "new", retaken: true, retakenFrom };
       }
       return { status: "pending" };
     },
@@ -517,17 +560,21 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
             count += 1;
             continue;
           }
+          if (opts.external && row.status === "pending") {
+            // Fix round 8 (verify-7 F1): a pending outbound row is a
+            // reservation whatever its decision's status and its age — a
+            // live competitor or a row abandoned by a decided/failed
+            // decision whose POST may have landed. Fix round 9 (verify-8
+            // F1/F2): EVERY other pending row counts against a caller whose
+            // own row provably sent nothing yet (fresh, or re-taken from a
+            // definitive failure); only a possibly-landed re-take keeps its
+            // first-minting priority over younger rows (mirrors the
+            // Postgres fence; `ordinal` is the first minting, never reset).
+            if (mine === undefined || !mine.possiblyLanded || row.ordinal < mine.ordinal) count += 1;
+            continue;
+          }
           if (byId.get(row.decisionId)?.status === "decided") continue;
           if (row.status === "done" && cap.counts(row.tool, row.result ?? {})) count += 1;
-          else if (
-            opts.external &&
-            row.status === "pending" &&
-            mine !== undefined &&
-            row.ordinal < mine.ordinal &&
-            row.startedAt + DEFAULT_DECISION_LEASE_MS > now()
-          ) {
-            count += 1;
-          }
         }
         if (count >= cap.limit) {
           await store.completeEffect(key, { error: cap.refusal }, false, identity.claimToken);
@@ -917,15 +964,29 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
             position: identity.position,
             tool: identity.tool.slice(0, 64),
             status: "pending",
+            possiblyLanded: false,
           })
           .onConflictDoNothing({ target: tutorAgentEffects.effectKey })
           .returning({ id: tutorAgentEffects.id })) as Array<{ id: string }>;
+        // Note (verify-8 F2): this INSERT's foreign-key check takes FOR KEY
+        // SHARE on the session row, so a competitor's cap fence (`SELECT
+        // tutor_sessions … FOR UPDATE`) waits for this commit once the row
+        // is inserted. The fence does NOT rely on it (a stall BEFORE the
+        // insert is invisible to it and is why a fresh row reserves against
+        // every other pending row whatever its `created_at`, fix round 9),
+        // but dropping the FK or making it NOT VALID would widen the
+        // window in which two fences see nothing of each other.
         if (inserted.length > 0) return { status: "new", retaken: false };
+        // Fix round 6: read under the row lock so the status reported to
+        // the caller (`retakenFrom`) is exactly the one the re-take below
+        // replaces. Lock order: decision row (holdsClaimLocked) → effect
+        // row — the same order every effect transaction takes.
         const [existing] = (await tx
           .select()
           .from(tutorAgentEffects)
           .where(eq(tutorAgentEffects.effectKey, key))
-          .limit(1)) as Array<Record<string, unknown>>;
+          .limit(1)
+          .for("update")) as Array<Record<string, unknown>>;
         if (!existing) {
           // The conflicting row vanished under the lock — only a cascade
           // delete (learner erasure mid-turn) can do that. Nothing to apply.
@@ -937,14 +998,30 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
         // current one, verified under the lock; the writers are idempotent
         // per identity so re-running them files nothing twice), or a
         // foreign pending row whose own lease elapsed.
+        // Fix round 8: `created_at` is the identity's FIRST minting and is
+        // NOT reset by a re-take — the cap fence orders reservations by
+        // it, so a re-taken (possibly landed) identity keeps its priority
+        // over a competitor minted after it (the in-memory adapter's
+        // `ordinal` has the same meaning).
+        // Fix round 9 (verify-8 F1): that priority belongs ONLY to a row
+        // that may have landed — re-taken from `pending` (an earlier
+        // holder was handed it and never settled it) or from an ambiguous
+        // failure (`isAmbiguousExternalResult`). A row settled with a
+        // DEFINITIVE failure provably sent nothing, so a competitor that
+        // passed the fence meanwhile did so rightly; its re-take is a
+        // fresh minting to the fence (`possibly_landed = false`), which
+        // then reserves against that competitor whatever its age.
+        const existingResult =
+          existing.result && typeof existing.result === "object" ? (existing.result as Record<string, unknown>) : null;
+        const possiblyLanded = existing.status === "pending" || isAmbiguousExternalResult(existingResult);
         const retaken = (await tx
           .update(tutorAgentEffects)
           .set({
             status: "pending",
-            createdAt: new Date(),
             completedAt: null,
             decisionId: identity.decisionId,
             claimToken: identity.claimToken,
+            possiblyLanded,
           })
           .where(
             and(
@@ -953,7 +1030,8 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
             ),
           )
           .returning({ id: tutorAgentEffects.id })) as Array<{ id: string }>;
-        return retaken.length > 0 ? { status: "new", retaken: true } : { status: "pending" };
+        if (retaken.length === 0) return { status: "pending" };
+        return { status: "new", retaken: true, retakenFrom: existing.status === "failed" ? "failed" : "pending" };
       });
     },
 
@@ -980,6 +1058,10 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
             }
             const count = await capCountLocked(tx, identity, key, cap, true);
             if (count < cap.limit) return null;
+            // The plain refusal is right for a re-taken row too (fix round
+            // 9): a possibly-landed row whose own fence once passed is never
+            // refused here, and one refused here never sent — see
+            // `isAmbiguousExternalResult`.
             await settleEffect(tx, key, { error: cap.refusal }, false, identity.claimToken);
             return { status: "cap_reached", count };
           });
@@ -1131,12 +1213,43 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
    *               landed its row but has not finalized; an interrupted
    *               turn whose recovery will merge it), counted with the
    *               caller's own effective-write rule;
-   *   reserved    (external effects only) OLDER `pending` rows of the same
-   *               session and tool, of a decision still in progress or
-   *               failed, created within the decision lease — an
-   *               overlapping outbound call in flight. Ordered by
-   *               (created_at, effect_key) so exactly one of two
-   *               simultaneous callers is the older one;
+   *   reserved    (external effects only) `pending` rows of the same
+   *               session and tool, whatever their decision's status and
+   *               their age: an overlapping outbound call in flight, or a
+   *               row ABANDONED by a decision that was since decided or
+   *               failed without re-taking it (fix round 8, verify-7 F1:
+   *               the POST may have landed with its ledger completion
+   *               lost). Fix round 9 (verify-8 F1/F2) — WHICH of them
+   *               count depends on the caller's OWN row:
+   *                 fresh, or re-taken from a DEFINITIVE failure
+   *                   (`possibly_landed = false`: nothing went out under
+   *                   it yet) — EVERY other pending row, whatever its
+   *                   `created_at`. Cap transactions serialize on the
+   *                   session row lock and a refused caller settles its
+   *                   own row `failed` under that lock, so of two
+   *                   simultaneous fresh callers the first fence to run
+   *                   sees the other's pending row and is refused, and the
+   *                   second sees a definitive refusal and passes — never
+   *                   both, never neither — however the two mintings'
+   *                   transaction-start timestamps compare (a row
+   *                   committed AFTER a competitor's fence ran can carry
+   *                   the EARLIER `created_at`; it must not out-rank the
+   *                   row that fence let out);
+   *                 re-taken from a `pending` row or an ambiguous failure
+   *                   (`possibly_landed = true`: its earlier attempt may
+   *                   have landed) — only OLDER pending rows, ordered by
+   *                   (created_at, effect_key), the row's FIRST minting.
+   *                   Its re-send must go out (the service's key replay
+   *                   resolves it) while the younger competitor, seeing
+   *                   this row pending, is refused. A younger pending row
+   *                   can only be one that has not run its own fence yet:
+   *                   one that had would have seen this row (pending or
+   *                   ambiguous throughout) and been refused. By the same
+   *                   token a possibly-landed re-take whose own fence once
+   *                   passed is never refused here (nothing that counts
+   *                   can appear while it is pending); one that IS refused
+   *                   never sent (its earlier holder died before its own
+   *                   fence) and is settled with the plain refusal;
    *   ambiguous   (external effects only, fix round 5) `failed` rows of the
    *               same session and tool whose adapter THREW
    *               (`isAmbiguousExternalResult`): the call may have landed;
@@ -1167,6 +1280,11 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
       )
       .orderBy(asc(tutorAgentEffects.createdAt))) as Array<Record<string, unknown>>;
     const mine = rows.find((r) => r.effectKey === key);
+    // Fix round 9: the caller's own origin (see `beginEffect`). A row the
+    // fence cannot see (never for a caller that holds the claim — the
+    // minting committed before this transaction) is judged by the
+    // conservative fresh rule.
+    const minePossiblyLanded = mine?.possiblyLanded === true;
     const decisionStatus = new Map<string, string>();
     const statusOf = async (decisionId: string): Promise<string> => {
       const cached = decisionStatus.get(decisionId);
@@ -1188,7 +1306,6 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
       const b = stamp(mine);
       return a < b || (a === b && String(r.effectKey) < key);
     };
-    const leaseFloor = Date.now() - DEFAULT_DECISION_LEASE_MS;
     for (const r of rows) {
       if (r.effectKey === key || r.sessionId !== identity.sessionId || r.tool !== identity.tool) continue;
       const result = r.result && typeof r.result === "object" ? (r.result as Record<string, unknown>) : {};
@@ -1196,9 +1313,26 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
         if (!cap.counts(String(r.tool), result)) continue;
         if (typeof r.decisionId === "string" && (await statusOf(r.decisionId)) === "decided") continue;
         count += 1;
-      } else if (external && r.status === "pending" && older(r) && stamp(r) > leaseFloor) {
-        if (typeof r.decisionId === "string" && (await statusOf(r.decisionId)) === "decided") continue;
-        count += 1;
+      } else if (external && r.status === "pending") {
+        // A pending outbound row of this session/tool is a reservation
+        // whatever its decision's status and its age:
+        //   live       its decision in progress, the POST in flight;
+        //   abandoned  (fix round 8, verify-7 F1) its decision was since
+        //              decided or failed without re-taking it, or its
+        //              holder's lease lapsed: the POST may have LANDED with
+        //              the ledger completion lost, and a receipt-bound
+        //              identity is never re-taken by a later decision.
+        //              Reserved like a fix-5 ambiguous row — the cap
+        //              under-shoots by one on this path, never over.
+        // Fix round 9 (verify-8 F1/F2): it counts against a caller whose
+        // own row provably sent nothing yet (fresh, or re-taken from a
+        // definitive failure) WHATEVER its created_at — of two
+        // simultaneous fresh callers the first fence to run is refused
+        // and settles its row under the session lock, the second passes.
+        // Only a possibly-landed re-take ignores YOUNGER pending rows
+        // (they have not run their fence yet, and will be refused by this
+        // row) so its re-send can go out once and resolve by key replay.
+        if (!minePossiblyLanded || older(r)) count += 1;
       } else if (external && r.status === "failed" && isAmbiguousExternalResult(result)) {
         // Fix round 5 (verify-4 F1): an outbound call that THREW may have
         // landed on the service — unresolved until the same identity is

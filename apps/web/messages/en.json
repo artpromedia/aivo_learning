@@ -5958,7 +5958,8 @@
         "keyRefusedBody": "Nothing was counted twice. Try again to save it.",
         "unavailableTitle": "We couldn't save this answer here",
         "unavailableBody": "Answers you already saved are kept. Head back to your lessons and pick up from there.",
-        "leave": "Back to my lessons"
+        "leave": "Back to my lessons",
+        "awaitingRestoredBody": "Saved on this device. Checking it now."
       },
       "responseMethod": {
         "title": "How do you want to answer?",

@@ -2813,7 +2813,8 @@
         "keyRefusedBody": "没有重复计算。再试一次就能保存。",
         "unavailableTitle": "我们无法在这里保存这个答案",
         "unavailableBody": "你之前保存的答案都还在。回到我的课程，从那里继续吧。",
-        "leave": "回到我的课程"
+        "leave": "回到我的课程",
+        "awaitingRestoredBody": "已保存在此设备上。正在检查。"
       },
       "responseMethod": {
         "title": "你想怎么回答？",

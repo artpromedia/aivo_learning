@@ -98,8 +98,13 @@ export interface StageSceneNativeProps {
    * sync card's "Try again", the reconnect resend): rendered exactly like a
    * verdict from this Stage's own submission, only while an unverified
    * snapshot is held, once per attempt key.
+   *
+   * Fix 8: `restored: true` marks the verdict of an attempt the host rebuilt
+   * from the device record after an app restart and resent itself — no Stage
+   * instance holds that snapshot, so it is applied to the fresh board once
+   * the learner is working (deferred past the load / instruction beats).
    */
-  hostVerdict?: { attemptKey: string; verdict: StageVerdict } | null;
+  hostVerdict?: { attemptKey: string; verdict: StageVerdict; restored?: boolean } | null;
   /** D01 §1: "Change my answer" — the host forgets the resend of the abandoned snapshot. */
   onDiscardUnverified?: () => void;
 }
@@ -231,16 +236,40 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   // unverified (the sync card's "Try again", the reconnect resend of the same
   // attempt key) renders exactly like one from the Stage's own submission —
   // once per attempt key, and only while an unverified snapshot is held.
+  // Fix 8: a RESTORED verdict (the host resent an attempt rebuilt from the
+  // device record; no snapshot of this instance) is applied to the fresh
+  // board — at once while working, else once the learner gets there (the
+  // load / instruction beats are never skipped) — same rule as web.
   const appliedHostKeyRef = React.useRef<string | null>(null);
+  const deferredRestoredVerdictRef = React.useRef<StageVerdict | null>(null);
   const hostKey = hostVerdict?.attemptKey ?? null;
   React.useEffect(() => {
-    if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
+    if (!hostVerdict) {
+      deferredRestoredVerdictRef.current = null;
+      return;
+    }
+    if (!hostKey || appliedHostKeyRef.current === hostKey) return;
     appliedHostKeyRef.current = hostKey;
     const held = stateRef.current;
-    if (held.phase !== "awaiting" || !held.unverified) return;
-    renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+    if (held.phase === "awaiting" && held.unverified) {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    if (hostVerdict.restored !== true) return;
+    if (held.phase === "working") {
+      renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+      return;
+    }
+    if (held.phase === "loading" || held.phase === "instruction") deferredRestoredVerdictRef.current = hostVerdict.verdict;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hostKey]);
+  React.useEffect(() => {
+    if (state.phase !== "working" || !deferredRestoredVerdictRef.current) return;
+    const verdict = deferredRestoredVerdictRef.current;
+    deferredRestoredVerdictRef.current = null;
+    renderLandedVerdictRef.current(verdict, state.attempts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase]);
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || stateRef.current.phase !== "working") return;

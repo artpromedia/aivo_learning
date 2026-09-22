@@ -21,7 +21,13 @@
  *     own resubmission of the same work still rebinds the SAME key (C04);
  *  5. a live tap that lands while the device record is still being read
  *     (real SecureStore latency) wins: the remembered attempt never
- *     overwrites the live one, and the key is still the same.
+ *     overwrites the live one, and the key is still the same;
+ *  6. (fix 7, verify-6 F1) the hydrated attempt carries `restored: true`
+ *     (no renderer of the new instance holds its snapshot, so the card
+ *     presents it whatever the scene's ownership); the mark survives the
+ *     hook's OWN resends of the same key (the reconnect, `retryAnswer`) and
+ *     is dropped the moment a renderer sends the same work itself — same
+ *     key throughout (C04), never on a fresh attempt.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -374,5 +380,57 @@ describe("useLessonSession — fix 6: the awaiting attempt survives an app resta
     await settle();
     expect(answerCalls()).toHaveLength(2);
     expect(view.attemptSync?.phase).toBe("committed");
+  });
+
+  it("fix 7: the hydrated attempt is marked `restored`; the hook's own resends keep the mark, a renderer's own send of the same work drops it — one key throughout", async () => {
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError);
+    await mount(false);
+    await answer({ choiceIndex: 1 });
+    expect(view.attemptSync?.phase).toBe("awaiting");
+    expect(view.attemptSync, "an ordinary attempt never carries the mark").not.toHaveProperty("restored");
+    const lostKey = answerCalls()[0].clientEventId;
+
+    // Restart still offline: re-presented as awaiting AND marked restored.
+    await restart(false);
+    expect(view.attemptSync).toMatchObject({ phase: "awaiting", attemptKey: lostKey, savedOnDevice: true, restored: true });
+    expect(answerCalls()).toHaveLength(1);
+
+    // The flip online: the hook's own resend (the reconnect) — lost again while online → failed, still restored.
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError);
+    await render(true);
+    await settle();
+    expect(answerCalls()).toHaveLength(2);
+    expect(answerCalls()[1].clientEventId).toBe(lostKey);
+    expect(view.attemptSync).toMatchObject({ phase: "failed", attemptKey: lostKey, retries: 1, retryable: true, restored: true });
+
+    // The card's "Try again" (`retryAnswer`) is the hook's own resend too: the mark stays.
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError);
+    await act(async () => {
+      await view.retryAnswer();
+    });
+    await settle();
+    expect(answerCalls()).toHaveLength(3);
+    expect(answerCalls()[2].clientEventId).toBe(lostKey);
+    expect(view.attemptSync).toMatchObject({ phase: "failed", retries: 2, restored: true });
+
+    // A renderer sending the SAME work itself holds the snapshot again: same key (C04), mark dropped.
+    api.answerLessonShellStep.mockResolvedValueOnce(networkError);
+    await answer({ choiceIndex: 1 });
+    expect(answerCalls()).toHaveLength(4);
+    expect(answerCalls()[3].clientEventId, "the same work is still the same attempt").toBe(lostKey);
+    expect(view.attemptSync).toMatchObject({ phase: "failed", attemptKey: lostKey, retries: 3 });
+    expect(view.attemptSync, "the renderer owns its own snapshot again").not.toHaveProperty("restored");
+
+    // And the mark never comes back on its own: the next hook resend of that key is unmarked, and the verdict commits once.
+    api.answerLessonShellStep.mockImplementation(serverCorrect());
+    await act(async () => {
+      await view.retryAnswer();
+    });
+    await settle();
+    expect(answerCalls()).toHaveLength(5);
+    expect(new Set(answerCalls().map((c) => c.clientEventId)).size, "one attempt key across the restart, three losses and the commit").toBe(1);
+    expect(view.attemptSync).toMatchObject({ phase: "committed", attemptKey: lostKey });
+    expect(view.attemptSync).not.toHaveProperty("restored");
+    expect(deviceRecord()).toBeNull();
   });
 });

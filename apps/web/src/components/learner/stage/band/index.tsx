@@ -46,8 +46,8 @@ export interface BandActivityProps {
   onStuck?: () => Promise<StuckSupport | null | void> | StuckSupport | null | void;
   /** D01 §1: the host's connectivity (online loss vs offline copy for an unverified response). */
   online?: boolean;
-  /** D01 §1: the verdict the HOST landed for this step's last attempt (the reconnect resend of the same key). */
-  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>> } | null;
+  /** D01 §1: the verdict the HOST landed for this step's last attempt (the reconnect resend of the same key; fix 9: `restored` when the host resent a restored attempt itself — applied to the fresh ladder). */
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>>; restored?: boolean } | null;
   /** D01 §1: the host card shows the definitive refusal + exit; no "Send it again" into the same refusal. */
   hostUnavailable?: boolean;
   /** D01 §1 (fix 4): the host's own resend of this step's attempt is on the wire — interfaces and the rail's retry lock. */

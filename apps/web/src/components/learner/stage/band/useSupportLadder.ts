@@ -182,8 +182,17 @@ export interface UseSupportLadderInput {
    * ladder exactly like the interface's own landing, once per attempt key,
    * and only while an unverified response is held and no resend of the
    * ladder's own is on the wire.
+   *
+   * Fix 9: `restored: true` marks the verdict of an attempt the host rebuilt
+   * from the device record after a tab restore and resent itself. No ladder
+   * of this instance holds that response, so such a verdict runs through the
+   * fresh ladder once (miss #1 → the server's `revealHint` cards itself and
+   * the retry stays open; support → solve-together; right → the win) — the
+   * words the server recorded for that attempt are shown exactly as after a
+   * live check. An UNMARKED verdict on a ladder holding nothing is still not
+   * applied: it was rendered from the ladder's own `landed` promise.
    */
-  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>> } | null;
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>>; restored?: boolean } | null;
   /**
    * D01 §1: the host's sync card shows the DEFINITIVE refusal with the
    * shell's exit; the unverified banner then offers no "Send it again"
@@ -493,6 +502,12 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
   // once per attempt key, only while an unverified response is held, never
   // while the ladder's own resend is on the wire (`landed` releases the held
   // response first), never after the activity resolved.
+  //
+  // Fix 9 (verify-8 F1): the verdict of a RESTORED attempt (no ladder of this
+  // instance ever held it — the host resent it from the device record) runs
+  // through the fresh ladder too, under the same guards. The shell hides its
+  // own feedback / hint panels on every `manipulate` step, so without this the
+  // server's `revealHint` (recorded as hint level 1) was rendered by nobody.
   const applyVerdictRef = React.useRef(applyVerdict);
   applyVerdictRef.current = applyVerdict;
   const appliedHostKeyRef = React.useRef<string | null>(null);
@@ -500,14 +515,17 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
   React.useEffect(() => {
     if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
     appliedHostKeyRef.current = hostKey;
+    if (pendingRef.current || resolvedRef.current) return;
     const held = unverifiedRef.current;
-    if (!held || pendingRef.current || resolvedRef.current) return;
-    const landing = applyVerdictRef.current(hostVerdict.verdict, held.opts);
+    // Nothing held: only a restored verdict is owed to this fresh ladder — an
+    // unmarked one was rendered from the ladder's own `landed` promise.
+    if (!held && hostVerdict.restored !== true) return;
+    const landing = applyVerdictRef.current(hostVerdict.verdict, held?.opts);
     hostSeqRef.current += 1;
     setHostLanding({
       seq: hostSeqRef.current,
       landing,
-      message: landing === "right" ? feedbackRef.current ?? scene.prompt : held.opts?.wrongMessage ?? scene.oops ?? t("notYet"),
+      message: landing === "right" ? feedbackRef.current ?? scene.prompt : held?.opts?.wrongMessage ?? scene.oops ?? t("notYet"),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hostKey]);

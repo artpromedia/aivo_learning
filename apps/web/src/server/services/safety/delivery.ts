@@ -64,14 +64,23 @@
  *      suppression and never a send: the row goes back to `queued` with a
  *      backoff and the attempt budget is not charged (result.authorityDeferred).
  *      This re-resolution bypasses the web-side roster cache (`fresh`): the
- *      send is decided on a roster fetched for it, never a cached one. So
- *      is the recipient RECOMPUTE that follows a suppression (or a
- *      reconciled takeover for an adult who has since lost authority): it
- *      enqueues on a roster fetched after the send gate's answer arrived
- *      (notify.ts enqueueSafetyIntents), because the cache can hold a
- *      roster that family-svc read BEFORE the custody change even though
- *      this pod started that fetch later. Nothing on the drainer's path
- *      reads the cache.
+ *      send is decided on a roster fetched for it, never a cached one. The
+ *      recipient RECOMPUTE that follows a suppression (or a reconciled
+ *      takeover for an adult not confirmed authorized) is ONE DECISION WITH
+ *      IT ON ONE ROSTER: the send gate's answer carries the canonical
+ *      roster it consulted (authority.ts SafetyAuthority.roster) and the
+ *      recompute enqueues on that very roster (notify.ts
+ *      enqueueSafetyIntents { guardianRoster }) — no second network call,
+ *      so it can neither see a roster older than the send gate's (the cache
+ *      can hold one family-svc read BEFORE the custody change even though
+ *      this pod started that fetch later) nor fail where the send gate's
+ *      read succeeded. When the send gate had no canonical roster (the
+ *      self-contained topology; a takeover whose re-check was transient)
+ *      the recompute fetches fresh for itself. A definitive denial reached
+ *      while the roster was UNREADABLE (a counselor whose line is gone,
+ *      decided web-locally) is deferred like a transient one — the
+ *      suppression is certain but its recompute is not decidable yet, and
+ *      the two are not split. Nothing on the drainer's path reads the cache.
  *   8. LEASE CLOCK. Every claim stamps lease_expires_at from the wall clock
  *      AT THAT CLAIM (`clock()`), never from the moment the pass started: a
  *      row claimed late in a long pass still holds a live lease for its
@@ -109,7 +118,7 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { people } from "../../db/schema";
 import { appendAudit } from "../../core/audit";
-import { resolveSafetyAuthority, type SafetyAuthorityReason } from "./authority";
+import { resolveSafetyAuthority, type SafetyAuthority, type SafetyAuthorityReason } from "./authority";
 import { enqueueSafetyIntents } from "./notify";
 import { ACKNOWLEDGEABLE_STATUSES } from "./status";
 
@@ -551,18 +560,40 @@ interface PassContext {
   result: DrainResult;
 }
 
-/** Recompute the case's CURRENT recipients after one intent proved stale (suppressed, or sent to a since-removed adult). */
-async function recomputeRecipients(ctx: PassContext, row: s.SafetyNotificationRow): Promise<void> {
+/**
+ * Recompute the case's CURRENT recipients after one intent proved stale
+ * (suppressed, or sent to a since-removed adult — or, after a reconciled
+ * takeover, to an adult whose authority could not be confirmed).
+ */
+async function recomputeRecipients(
+  ctx: PassContext,
+  row: s.SafetyNotificationRow,
+  opts: {
+    /**
+     * Exclude the adult this row names (a suppression: the recompute must
+     * never revive the row it was triggered by, contract item 10 — their
+     * re-admission is a later replay's decision). False after a reconciled
+     * takeover whose authority answer was transient: nothing was decided
+     * about that adult, their row is `accepted` (which the enqueue never
+     * revives), so admitting them costs at most a benign replay audit.
+     */
+    excludeRecipient: boolean;
+    /**
+     * The canonical roster the send gate decided on (`SafetyAuthority.
+     * roster`): the recompute decides on the SAME roster — no second fetch
+     * (contract item 7). Absent (self-contained topology, or the roster was
+     * unreadable when a takeover re-checked) → fetched fresh for this call.
+     */
+    guardianRoster?: readonly string[];
+  },
+): Promise<void> {
   // The dedupe key guarantees one intent per adult per review, so an adult
   // who already holds a live row is untouched and no second case is opened.
-  // The original row keeps its evidence. The adult this row names is
-  // EXCLUDED: the recompute must never revive the row it was triggered by
-  // (contract item 10) — their re-admission is a later replay's decision.
-  // The recompute decides on a roster FETCHED FOR IT (enqueueSafetyIntents
-  // always does; contract item 7): the roster cache can hold an entry that a
-  // concurrent page load fetched later but family-svc read EARLIER than the
-  // send gate's — reading it here would exclude the suppressed adult from a
-  // pre-change roster and enqueue nobody.
+  // The original row keeps its evidence. The recompute never reads the
+  // roster cache (enqueueSafetyIntents; contract item 7): the cache can hold
+  // an entry that a concurrent page load fetched later but family-svc read
+  // EARLIER than the send gate's — reading it here would exclude the
+  // suppressed adult from a pre-change roster and enqueue nobody.
   if (!row.reviewId) return;
   const replacements = await enqueueSafetyIntents(ctx.db, {
     tenantId: row.tenantId,
@@ -571,10 +602,15 @@ async function recomputeRecipients(ctx: PassContext, row: s.SafetyNotificationRo
     reviewId: row.reviewId,
     actorId: "safety-delivery",
     replacingNotificationId: row.id,
-    excludeRecipientIds: [row.recipientId],
+    ...(opts.excludeRecipient ? { excludeRecipientIds: [row.recipientId] } : {}),
+    ...(opts.guardianRoster ? { guardianRoster: opts.guardianRoster } : {}),
   });
   ctx.result.replacementsQueued += replacements.length;
 }
+
+/** The canonical roster an authority answer was decided on, when it had one (else the recompute fetches for itself). */
+const canonicalRosterOf = (authority: SafetyAuthority): readonly string[] | undefined =>
+  authority.roster?.source === "canonical" ? authority.roster.guardianIds : undefined;
 
 /**
  * Defer a claimed row whose recipient's authority is UNKNOWN right now
@@ -626,8 +662,18 @@ async function releaseReclaimedRow(ctx: PassContext, row: s.SafetyNotificationRo
   else result.looped += 1;
 }
 
-/** Suppress a claimed row whose recipient lost authority, then recompute the case's recipients. */
-async function suppressClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow, reason: SafetyAuthorityReason): Promise<void> {
+/**
+ * Suppress a claimed row whose recipient lost authority, then recompute the
+ * case's recipients ON THE SAME ROSTER the suppression was decided on
+ * (`guardianRoster`, when the send gate had a canonical one): one decision,
+ * one roster, no second network call between the two.
+ */
+async function suppressClaimedRow(
+  ctx: PassContext,
+  row: s.SafetyNotificationRow,
+  reason: SafetyAuthorityReason,
+  guardianRoster: readonly string[] | undefined,
+): Promise<void> {
   const { db, workerId, result } = ctx;
   const now = ctx.clock();
   const done = await db
@@ -660,7 +706,7 @@ async function suppressClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow
     outcome: "Blocked",
     details: { notificationId: row.id, recipientRole: row.recipientRole, reason, reviewId: row.reviewId },
   });
-  await recomputeRecipients(ctx, row);
+  await recomputeRecipients(ctx, row, { excludeRecipient: true, guardianRoster });
 }
 
 async function finalizeNonAccepted(ctx: PassContext, row: s.SafetyNotificationRow, outcome: Exclude<ChannelOutcome, { outcome: "accepted" }>): Promise<void> {
@@ -808,8 +854,18 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
     const known = await adapter.lookup(row.providerIdempotencyKey);
     if (known.found === true && isVerifiableReceipt(known.providerMessageId, row.providerIdempotencyKey)) {
       await finalizeAccepted(ctx, row, known.providerMessageId, "lookup");
+      // The current adults are recomputed whenever this adult is NOT confirmed
+      // authorized — a definitive "no" AND a transient "unknown" (C09 fix
+      // round 7): the row is `accepted`, so there is no later pass to retry
+      // a skipped recompute in, and a transient answer must not cost the
+      // current guardian their notice. On a definitive answer the recompute
+      // reuses the roster this answer was decided on and excludes the adult;
+      // on a transient one it fetches for itself and excludes nobody (nothing
+      // was decided about them; their `accepted` row is never revived).
       const authority = await resolveAuthority();
-      if (!authority.authorized && !authority.transient) await recomputeRecipients(ctx, row);
+      if (!authority.authorized) {
+        await recomputeRecipients(ctx, row, { excludeRecipient: !authority.transient, guardianRoster: canonicalRosterOf(authority) });
+      }
       return;
     }
   }
@@ -823,8 +879,21 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
   // Current authority, re-resolved after the claim and before any network I/O.
   const authority = await resolveAuthority();
   if (!authority.authorized) {
-    if (authority.transient) await deferClaimedRow(ctx, row, authority.reason);
-    else await suppressClaimedRow(ctx, row, authority.reason);
+    if (authority.transient) {
+      await deferClaimedRow(ctx, row, authority.reason);
+    } else if (authority.roster?.source === "unavailable") {
+      // A definitive "no" for THIS adult (a counselor whose line is gone,
+      // decided web-locally) while the guardian roster could not be read: the
+      // suppression is certain, but the recipient recompute it triggers is
+      // not decidable now (it would fall back to the additive web mirror,
+      // which cannot know a guardian who has not signed in yet). Suppression
+      // and recompute are one decision on one roster (contract item 7), so
+      // the row is deferred as a whole — queued with a backoff, budget
+      // uncharged, nothing sent — and the next pass decides both together.
+      await deferClaimedRow(ctx, row, "canonical_unavailable");
+    } else {
+      await suppressClaimedRow(ctx, row, authority.reason, canonicalRosterOf(authority));
+    }
     return;
   }
   await db.update(T).set({ authorityCheckedAt: ctx.clock() }).where(stillMine(row, ctx.workerId));

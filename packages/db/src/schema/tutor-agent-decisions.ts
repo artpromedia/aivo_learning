@@ -38,6 +38,7 @@
  * them; governance additionally deletes and counts them explicitly.
  */
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -141,6 +142,16 @@ export const tutorAgentEffects = pgTable(
     /** pending | done | failed. */
     status: varchar("status", { length: 16 }).default("pending").notNull(),
     result: jsonb("result"),
+    /** C05 fix round 9 (migration 0294): set when the row was RE-TAKEN from
+     *  a state under which its outbound call may already have gone out (a
+     *  `pending` row an earlier holder never settled, or an ambiguous
+     *  transport failure); false for a fresh minting and for a re-take of a
+     *  definitive failure (nothing ever went out). The commit-time cap fence
+     *  reads it for the caller's OWN row: a possibly-landed re-take keeps
+     *  its first-minting priority over younger pending rows (so its re-send
+     *  resolves by the service's key replay); every other caller reserves
+     *  against every other pending outbound row whatever its age. */
+    possiblyLanded: boolean("possibly_landed").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     completedAt: timestamp("completed_at", { withTimezone: true }),
   },

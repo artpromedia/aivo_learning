@@ -1494,6 +1494,20 @@ export class AgentOrchestrator {
       };
     }
     const alreadyCounted = ctx.effects.counted.has(effectKey);
+    // Fix round 7 (verify-6 F1): a re-taken identity — whether the row it
+    // took over was `pending` (an earlier holder was handed it and never
+    // settled it) or `failed` (the fix round 5 rewind) — earns NO credit
+    // for a `duplicate_pending` refusal. A `pending` row proves only that
+    // the identity was handed out: the earlier POST may never have left
+    // (crash between mint and send), or may itself have been refused with
+    // its completion lost. recommendation-svc replays a repeated key
+    // BEFORE its pending rule, so had this identity's POST landed the
+    // re-send is answered 200 `idempotentReplay` naming OUR record (that
+    // path is what counts it); a 409 to the re-send is the service's
+    // verdict on a key it never filed, and the record it names is another
+    // proposal's. The refusal therefore reaches the model as a refusal on
+    // every path, counts nothing, and the session's proposal slot stays
+    // available. (`begun.retakenFrom` remains store telemetry only.)
     let applied: EffectApplyResult;
     try {
       applied = await this.deps.store.applyEffect(
@@ -1545,7 +1559,7 @@ export class AgentOrchestrator {
       }
       return lost();
     }
-    let result = applied.result;
+    const result = applied.result;
     if (opts.external && isAmbiguousExternalResult(result)) {
       // Fix round 5 (verify-4 F1): the outbound call THREW (timeout /
       // network) — it may have landed on the service. The ledger row is
@@ -1561,41 +1575,23 @@ export class AgentOrchestrator {
       ctx.effects.next[tool] = position;
       return { result, alreadyCounted: true };
     }
-    if (
-      opts.external &&
-      begun.retaken &&
-      tool === "propose_recommendation" &&
-      result.proposed === false &&
-      result.rejected === "duplicate_pending" &&
-      typeof result.existing_id === "string" &&
-      result.existing_id
-    ) {
-      // Fix round 3 (F2): the identity was RE-TAKEN — an earlier holder of
-      // this claim had already sent the proposal (the ledger row was left
-      // pending between the POST and its completion). A recommendation
-      // service that does not honour the idempotency key refuses the
-      // re-POST as `duplicate_pending` naming the pending record: that
-      // record IS this effect. Count it once; never on a fresh identity.
-      result = {
-        proposed: true,
-        recommendation_id: result.existing_id,
-        status: "PENDING",
-        idempotent_replay: true,
-      };
-      await this.deps.store
-        .completeEffect(effectKey, result, true, ctx.effects.claimToken)
-        .catch(() => false);
-    } else if (opts.external && begun.retaken && result.idempotent_replay === true) {
-      // Fix round 5: the re-take of an identity whose earlier attempt timed
-      // out resolved to the record the service already held (it had
-      // landed). Say so to the model — it may have re-requested with
-      // different arguments; the durable record is the earlier one.
-      result = {
-        ...result,
-        note: "an earlier attempt of this call had already been filed; this is that record (nothing was filed twice)",
+    ctx.effects.counted.add(effectKey);
+    if (opts.external && begun.retaken && result.idempotent_replay === true && typeof result.note !== "string") {
+      // Fix round 5 / 7: the re-take of an identity whose earlier attempt
+      // timed out (`failed`) or was interrupted before settling (`pending`)
+      // resolved to the record the service already held under this key —
+      // it had landed, and the service's key replay (200) is the ONLY
+      // evidence that counts it. Say so to the model — it may have
+      // re-requested with different arguments; the durable record is the
+      // earlier one.
+      return {
+        result: {
+          ...result,
+          note: "an earlier attempt of this call had already been filed; this is that record (nothing was filed twice)",
+        },
+        alreadyCounted,
       };
     }
-    ctx.effects.counted.add(effectKey);
     return { result, alreadyCounted };
   }
 

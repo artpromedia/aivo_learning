@@ -2813,7 +2813,8 @@
         "keyRefusedBody": "Nada foi contado duas vezes. Tente de novo para salvá-la.",
         "unavailableTitle": "Não conseguimos salvar esta resposta aqui",
         "unavailableBody": "As respostas que você já salvou continuam guardadas. Volte para suas lições e continue de lá.",
-        "leave": "Voltar para minhas lições"
+        "leave": "Voltar para minhas lições",
+        "awaitingRestoredBody": "Salvo neste dispositivo. Verificando agora."
       },
       "responseMethod": {
         "title": "Como você quer responder?",

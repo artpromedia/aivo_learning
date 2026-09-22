@@ -76,12 +76,17 @@
  *     via notify.ts enqueueSafetyIntents) — the notifier's on a crisis
  *     event and the drainer's recipient recompute after a suppression or a
  *     reconciled takeover — decides who holds an intent on a roster fetched
- *     for it. The recompute's request starts after the send gate's answer
- *     arrived, so family-svc reads it after the custody change whatever the
- *     order in which it served earlier requests; a guardian added within
- *     the window before the event still gets their row. One round trip per
- *     crisis event and one per suppression — both rare; page loads, which
- *     are not, stay cached;
+ *     for it, or (C09 fix round 7) on the very roster the send gate just
+ *     decided on: `resolveSafetyAuthority` returns the roster it consulted
+ *     (`SafetyAuthority.roster`) and the recompute reuses a canonical one
+ *     (`listCurrentResponsibleAdults { guardianRoster }`) instead of
+ *     fetching again, so the suppression and the recompute are one
+ *     decision on one roster — the recompute can neither see an older
+ *     roster than the send gate (F-7) nor fail where the send gate's read
+ *     succeeded (F-8). A guardian added within the window before the event
+ *     still gets their row (the notifier fetches fresh). One round trip per
+ *     crisis event and one per guardian send decision; page loads, which
+ *     are not rare, stay cached;
  *   - an unavailable answer is NEVER cached (a transient failure costs one
  *     decision, not a window), and the cache is bounded in size.
  * family-svc's route is key-gated and deliberately outside its per-IP
@@ -147,6 +152,17 @@ export interface SafetyAuthority {
    * the drainer treats it as a deferral, never as a suppression.
    */
   transient?: boolean;
+  /**
+   * The guardian roster this decision consulted (C09 fix round 7), present
+   * whenever the guardian question decided the answer — absent for an
+   * authorized counselor (decided web-locally, no roster read) and for a
+   * missing learner. The drainer hands a `canonical` roster to the recipient
+   * recompute that follows a suppression or a reconciled takeover, so the
+   * suppression and the recompute are ONE decision on ONE roster: the
+   * recompute never fetches again and can neither disagree with the send
+   * gate nor fail where the send gate succeeded. Ids only; never audited.
+   */
+  roster?: CanonicalGuardianRoster;
 }
 
 /**
@@ -406,12 +422,17 @@ async function revokedPairs(db: Db, tenantId: string, profileIds: string[]): Pro
  * cache, never an in-flight page request (see the header, ROSTER CACHE:
  * the cache can hold a roster older-in-fact than one fetched later). Every
  * caller that WRITES intents from the answer passes it (notify.ts).
+ * `guardianRoster` (C09 fix round 7) is a canonical roster the caller has
+ * ALREADY decided on — the drainer's send gate answer (`SafetyAuthority.
+ * roster`) — and is used in its place: no fetch at all, so the recipient
+ * recompute after a suppression cannot see a different roster than the
+ * suppression did, and cannot fail where the send gate's read succeeded.
  */
 export async function listCurrentResponsibleAdults(
   db: Db,
   tenantId: string,
   learnerId: string,
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; guardianRoster?: readonly string[] } = {},
 ): Promise<{
   learner: { firstName: string; lastName: string } | null;
   recipients: ResponsibleAdult[];
@@ -429,7 +450,11 @@ export async function listCurrentResponsibleAdults(
     .where(and(eq(learners.tenantId, tenantId), eq(learners.id, learnerId)));
   if (!learner) return { learner: null, recipients: [], guardianSource: "mirror" };
 
-  const roster = await canonicalGuardianRoster(tenantId, learnerId, { fresh: opts.fresh === true });
+  // A roster the caller already decided on (the send gate's) is the roster of
+  // THIS decision too; otherwise fetch — fresh when the answer will be written.
+  const roster: CanonicalGuardianRoster = opts.guardianRoster
+    ? { source: "canonical", guardianIds: [...opts.guardianRoster] }
+    : await canonicalGuardianRoster(tenantId, learnerId, { fresh: opts.fresh === true });
   const guardianIds = roster.source === "canonical" ? roster.guardianIds : (learner.guardianIds ?? []);
   const guardianSource = roster.source === "canonical" ? "canonical" : roster.source === "mirror" ? "mirror" : "mirror_fallback";
 
@@ -497,22 +522,26 @@ export async function resolveSafetyAuthority(
   // otherwise. Fetched only now, when the guardian question decides.
   const mirrorMember = (learner.guardianIds ?? []).includes(input.personId);
   const roster = await canonicalGuardianRoster(input.tenantId, input.learnerId, { fresh: input.fresh === true });
+  // From here on every answer carries the roster it was decided on
+  // (`SafetyAuthority.roster`), so a caller that must decide something ELSE
+  // on the same facts — the drainer's recipient recompute — need not fetch
+  // again (C09 fix round 7).
   if (roster.source === "canonical" ? roster.guardianIds.includes(input.personId) : roster.source === "mirror" && mirrorMember) {
-    return { authorized: true, role: "guardian", reason: "guardian_current" };
+    return { authorized: true, role: "guardian", reason: "guardian_current", roster };
   }
 
   // 3. An unreadable roster neither confirms nor refutes a mirrored/claimed
   // guardian: say "unknown" — before any definitive counselor code, so the
   // drainer defers instead of suppressing an adult the recompute would keep.
   if (roster.source === "unavailable" && (mirrorMember || input.expectedRole === "guardian")) {
-    return { authorized: false, role: null, reason: "canonical_unavailable", transient: true };
+    return { authorized: false, role: null, reason: "canonical_unavailable", transient: true, roster };
   }
 
   // 4. Definitive denials, most specific to the intent first.
-  if (input.expectedRole === "guardian") return { authorized: false, role: null, reason: "guardian_removed" };
-  if (liveButRevoked) return { authorized: false, role: null, reason: "assignment_revoked" };
-  if (mine.length > 0) return { authorized: false, role: null, reason: "assignment_archived" };
-  if (input.expectedRole === "counselor") return { authorized: false, role: null, reason: "assignment_removed" };
-  if (mirrorMember) return { authorized: false, role: null, reason: "guardian_removed" };
-  return { authorized: false, role: null, reason: "no_relationship" };
+  if (input.expectedRole === "guardian") return { authorized: false, role: null, reason: "guardian_removed", roster };
+  if (liveButRevoked) return { authorized: false, role: null, reason: "assignment_revoked", roster };
+  if (mine.length > 0) return { authorized: false, role: null, reason: "assignment_archived", roster };
+  if (input.expectedRole === "counselor") return { authorized: false, role: null, reason: "assignment_removed", roster };
+  if (mirrorMember) return { authorized: false, role: null, reason: "guardian_removed", roster };
+  return { authorized: false, role: null, reason: "no_relationship", roster };
 }

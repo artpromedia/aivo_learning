@@ -491,3 +491,149 @@ test("a later END supersedes a transient / not-permitted refusal, by one shared 
     assert.match(src, /kind: "blocked", reason: blockReasonForAccess\(end\) \?\? "expired", access: end, pinned: (phase|refusal)\.pinned/, `${rel} replaces the refusal with the end, pin kept`);
   }
 });
+
+test("the newest TRANSIENT statement replaces a held transient refusal by one shared rule, and a REPLACED refusal steals no keyboard, on all three surfaces (fix-14 / verifier round-13 F1, F2)", async () => {
+  const mod = await import("../../../web/src/lib/messaging/threadAccess.ts");
+  const { refusalOnTransientAxis, transientSupersedingRefusal } = mod;
+  const paused = { state: "suspended" as const, reason: "access_suspended", visibleThrough: "2026-09-21T10:00:00.000Z" };
+  const pausedLater = { state: "suspended" as const, reason: "access_suspended", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const pending = { state: "pending" as const, reason: "access_pending", visibleThrough: "2026-09-21T10:00:00.000Z" };
+  const revoked = { state: "ended" as const, reason: "access_revoked", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const current = { state: "current" as const, reason: null };
+  // The transient axis is a pause and a waiting invitation — never an end, never the action verdict.
+  assert.equal(refusalOnTransientAxis("paused"), true);
+  assert.equal(refusalOnTransientAxis("pending"), true);
+  assert.equal(refusalOnTransientAxis("notPermitted"), false);
+  assert.equal(refusalOnTransientAxis("revoked"), false);
+  assert.equal(refusalOnTransientAxis("expired"), false);
+  assert.equal(refusalOnTransientAxis(null), false);
+  // (1) a newer row / read that says the OTHER transient state replaces the refusal — weighed as `readPathAccess` weighs
+  //     them: on the transient axis the thread READ is the later statement and decides over the row, so a newer row
+  //     saying the other state beside a newer read saying the refusal's own replaces nothing;
+  assert.equal(transientSupersedingRefusal("pending", paused, null), paused);
+  assert.equal(transientSupersedingRefusal("pending", null, paused), paused);
+  assert.equal(transientSupersedingRefusal("paused", pending, null), pending);
+  assert.equal(transientSupersedingRefusal("paused", paused, pending), pending);
+  assert.equal(transientSupersedingRefusal("paused", pending, paused), null);
+  assert.equal(transientSupersedingRefusal("pending", paused, pending), null);
+  // (2) the SAME reason again replaces nothing — the refusal keeps its own `access` (its stamp), whatever the newer stamp;
+  assert.equal(transientSupersedingRefusal("paused", pausedLater, pausedLater), null);
+  assert.equal(transientSupersedingRefusal("pending", pending, null), null);
+  // (3) a newer statement off the axis replaces nothing here — an end is `endSupersedingRefusal`'s, current is the lift's;
+  assert.equal(transientSupersedingRefusal("paused", revoked, null), null);
+  assert.equal(transientSupersedingRefusal("paused", current, current), null);
+  assert.equal(transientSupersedingRefusal("pending", null, null), null);
+  // (4) a not-permitted or END refusal is never on the axis.
+  assert.equal(transientSupersedingRefusal("notPermitted", paused, paused), null);
+  assert.equal(transientSupersedingRefusal("revoked", pending, pending), null);
+  assert.equal(transientSupersedingRefusal("expired", paused, null), null);
+  for (const rel of ["apps/web/src/components/parent/views/MessagesView.tsx", "apps/web/src/components/shell/RoleMessages.tsx", "apps/mobile/src/screens/Messages.tsx"]) {
+    const src = read(rel);
+    // F2: the rule runs after the END supersession and before the current-lift, re-records the refusal's row and read
+    // from the latest refs (so the same statement cannot supersede twice) and replaces the phase with the newer statement.
+    const endAt = src.indexOf("endSupersedingRefusal(");
+    const nextAt = src.indexOf("transientSupersedingRefusal(");
+    const liftAt = src.indexOf('convo.access?.state !== "current"');
+    assert.ok(endAt > 0 && nextAt > endAt && liftAt > nextAt, `${rel}: end → other transient state → current, in that order`);
+    assert.match(src, /transientSupersedingRefusal\((phase|refusal)\.reason, laterRow, laterRead\)/, `${rel} applies the shared rule`);
+    assert.match(src, /refusedRow\.current = latestRow\.current;\s*\n\s*refusedRead\.current = latestRead(Ref)?\.current;\s*\n\s*set(Phase|Refusal)\(\{ kind: "blocked", reason: blockReasonForAccess\(next\) \?\? (phase|refusal)\.reason, access: next, pinned: (phase|refusal)\.pinned \}\)/, `${rel} re-records the refs and replaces the refusal with the newer transient statement, pin kept`);
+    // F1: a `blocked` phase following a `blocked` phase is a REPLACEMENT, not a fresh refusal, and moves the keyboard only
+    // when it is still where this code parked it (or nowhere) — never out of a control the reader chose.
+    if (rel.endsWith("Messages.tsx") && rel.startsWith("apps/mobile")) {
+      assert.match(src, /const replaced = prev\?\.kind === "blocked" && refusal\.kind === "blocked";\s*\n\s*if \(replaced && !bannerHadFocus\.current\) return;/, `${rel}: a replacement re-announces the access banner only when this code last put the focus there`);
+    } else {
+      assert.match(src, /if \(prev\?\.kind !== "blocked"\) parkOnBanner\(\);\s*\n\s*else \{\s*\n\s*const active = document\.activeElement;\s*\n\s*if \(!active \|\| active === document\.body \|\| active === bannerRef\.current\) parkOnBanner\(\);/, `${rel}: a replacement re-parks only when the keyboard is on the banner or nowhere`);
+    }
+  }
+});
+
+test("a later ROW of the other transient kind beside a later read that says current follows the row, and the web list panes render from what is HELD (fix-15 / verifier round-14 F1, F2)", async () => {
+  const mod = await import("../../../web/src/lib/messaging/threadAccess.ts");
+  const { transientSupersedingRefusal } = mod;
+  const paused = { state: "suspended" as const, reason: "access_suspended", visibleThrough: "2026-09-21T10:00:00.000Z" };
+  const pausedLater = { state: "suspended" as const, reason: "access_suspended", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const pending = { state: "pending" as const, reason: "access_pending", visibleThrough: "2026-09-21T10:00:00.000Z" };
+  const pendingLater = { state: "pending" as const, reason: "access_pending", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const revoked = { state: "ended" as const, reason: "access_revoked", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const current = { state: "current" as const, reason: null };
+  // (1) the weighed statement is `current` (the read, the later statement, is off the axis) but the newer ROW names the
+  //     OTHER transient state: the row is followed — it is the statement the badge shows and the current-lift keys on.
+  assert.equal(transientSupersedingRefusal("paused", pendingLater, current), pendingLater);
+  assert.equal(transientSupersedingRefusal("pending", pausedLater, current), pausedLater);
+  // (2) a newer row of the SAME kind beside a current read replaces nothing (the refusal keeps its own stamp) …
+  assert.equal(transientSupersedingRefusal("paused", pausedLater, current), null);
+  assert.equal(transientSupersedingRefusal("pending", pendingLater, current), null);
+  // … a current read over an UNCHANGED row (passed as null) is the current-lift's to weigh, not this rule's …
+  assert.equal(transientSupersedingRefusal("paused", null, current), null);
+  assert.equal(transientSupersedingRefusal("pending", null, current), null);
+  // … and a current row beside a current read is the lift's too.
+  assert.equal(transientSupersedingRefusal("paused", current, current), null);
+  // (3) the read still decides when it is ON the axis: a newer row of the other kind beside a newer read of the refusal's
+  //     own kind replaces nothing (the fix-14 rule, unchanged), and an END on the row is never this rule's.
+  assert.equal(transientSupersedingRefusal("paused", pending, paused), null);
+  assert.equal(transientSupersedingRefusal("paused", revoked, current), null);
+  assert.equal(transientSupersedingRefusal("pending", revoked, current), null);
+  // (4) a not-permitted or END refusal is never on the axis, whatever the row says beside a current read.
+  assert.equal(transientSupersedingRefusal("notPermitted", pausedLater, current), null);
+  assert.equal(transientSupersedingRefusal("revoked", pendingLater, current), null);
+  // F2: both web list panes render the rows from what is HELD (`listHeld`), spin / error only with nothing held, and keep
+  // the stale banner while the reload it launched is in flight (`listReloading`), so a Refresh over a FAILED list read
+  // never unmounts a held row (or the Refresh button) under the keyboard.
+  for (const rel of ["apps/web/src/components/parent/views/MessagesView.tsx", "apps/web/src/components/shell/RoleMessages.tsx"]) {
+    const src = read(rel);
+    assert.match(src, /const listHeld = held !== undefined;/, `${rel} derives listHeld from the stale fallback's held payload`);
+    assert.match(src, /const listReloading = convos\.status === "loading" && listHeld;/, `${rel} knows a reload over a held list`);
+    assert.match(src, /\{\(listStale \|\| listReloading\) && \(/, `${rel} keeps the stale banner through the reload it launched`);
+    assert.match(src, /convos\.status === "loading" && !listHeld/, `${rel} spins only with nothing held`);
+    assert.match(src, /convos\.status === "error" && !listHeld/, `${rel} shows the error state only with nothing held`);
+    assert.doesNotMatch(src, /\{convos\.status === "loading" && [<(]/, `${rel} has no status-keyed spinner left`);
+    assert.doesNotMatch(src, /\(convos\.status === "success" \|\| listStale\)/, `${rel} no longer keys the rows on the stale flag`);
+  }
+  assert.match(read("apps/web/src/components/parent/views/MessagesView.tsx"), /\(convos\.status === "success" \|\| listHeld\) &&/, "the parent list pane renders the rows from what is held");
+  assert.match(read("apps/web/src/components/shell/RoleMessages.tsx"), /const listReady = convos\.status === "success" \|\| listHeld;/, "the role list pane renders the rows from what is held");
+});
+
+test("a newer ROW that says current is never consumed by the transient replacement, the lift issues no second re-read beside the reconcile's, and both web list panes hand a keyboard the stale banner's successful Refresh dropped to the list container (fix-16 / verifier round-15 F1, F2)", async () => {
+  const mod = await import("../../../web/src/lib/messaging/threadAccess.ts");
+  const { transientSupersedingRefusal } = mod;
+  const paused = { state: "suspended" as const, reason: "access_suspended", visibleThrough: "2026-09-21T10:00:00.000Z" };
+  const pausedLater = { state: "suspended" as const, reason: "access_suspended", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const pending = { state: "pending" as const, reason: "access_pending", visibleThrough: "2026-09-21T10:00:00.000Z" };
+  const pendingLater = { state: "pending" as const, reason: "access_pending", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const current = { state: "current" as const, reason: null };
+  // F1 (1): a newer row that says CURRENT beside a newer read of the other kind is the current-lift's (it keys on the
+  //     row) — the replacement never consumes that row; the read path then decides the composer from the read alone.
+  assert.equal(transientSupersedingRefusal("paused", current, pendingLater), null);
+  assert.equal(transientSupersedingRefusal("pending", current, pausedLater), null);
+  assert.equal(transientSupersedingRefusal("paused", current, pausedLater), null);
+  assert.equal(transientSupersedingRefusal("paused", current, null), null);
+  // (2) unchanged (fix-14 / fix-15): the read ALONE landing the other kind over an unchanged row replaces; row + read both
+  //     the other kind replace; a row of the other kind beside a current read follows the row; the read on the axis decides.
+  assert.equal(transientSupersedingRefusal("paused", null, pendingLater), pendingLater);
+  assert.equal(transientSupersedingRefusal("pending", null, pausedLater), pausedLater);
+  assert.equal(transientSupersedingRefusal("paused", pendingLater, pendingLater), pendingLater);
+  assert.equal(transientSupersedingRefusal("paused", pendingLater, current), pendingLater);
+  assert.equal(transientSupersedingRefusal("paused", pending, paused), null);
+  assert.equal(transientSupersedingRefusal("paused", paused, pending), pending);
+  // F1 (3): the three surfaces' lift re-reads the transcript only when the reconcile effect has not already re-read it
+  //     for this very row payload (one thread re-read per row payload, never a second one that would abort the first).
+  for (const rel of ["apps/web/src/components/parent/views/MessagesView.tsx", "apps/web/src/components/shell/RoleMessages.tsx", "apps/mobile/src/screens/Messages.tsx"]) {
+    const src = read(rel);
+    const liftAt = src.indexOf('if (convo.access?.state !== "current") return;');
+    assert.ok(liftAt > 0, `${rel} has the current-lift`);
+    const after = src.slice(liftAt, liftAt + 900);
+    assert.match(after, /if \(reconciledRow\.current !== convo\) reload(Messages|Read)\(\);/, `${rel}: the lift re-reads only when the reconcile effect has not, for this row`);
+    assert.ok(src.indexOf("const reconciledRow = React.useRef<Conversation | null>(null);") < liftAt, `${rel}: reconciledRow is declared before the lift`);
+  }
+  assert.match(read("apps/web/src/lib/messaging/threadAccess.ts"), /if \(laterRow\?\.state === "current"\) return null;/, "the decoder leaves a newer current row to the lift");
+  // F2: both web list panes note a keyboard dropped by the stale banner's SUCCESSFUL reload and, one commit later (after the
+  //     thread pane's own handoffs), give it to the list container when it still sits on <body>; the role list container
+  //     is focusable and named like the parent one.
+  for (const rel of ["apps/web/src/components/parent/views/MessagesView.tsx", "apps/web/src/components/shell/RoleMessages.tsx"]) {
+    const src = read(rel);
+    assert.match(src, /const staleShown = listStale \|\| listReloading;/, `${rel} watches the stale banner`);
+    assert.match(src, /if \(!was \|\| staleShown\) return;\s*\n\s*if \(document\.activeElement !== document\.body\) return;\s*\n\s*setReloadDrop\(\(n\) => n \+ 1\);/, `${rel} notes the drop only on the banner leaving with the keyboard on <body>`);
+    assert.match(src, /if \(reloadDrop === 0\) return;\s*\n\s*if \(document\.activeElement !== document\.body\) return;\s*\n\s*listRef\.current\?\.focus\(\);/, `${rel} hands the keyboard to the list container one commit later, only when nobody took it`);
+    assert.match(src, /ref=\{listRef\}\s*\n\s*tabIndex=\{-1\}\s*\n\s*aria-label=\{t\("scope\.listLabel"\)\}/, `${rel} list container is focusable and named`);
+  }
+});

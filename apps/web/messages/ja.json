@@ -2813,7 +2813,8 @@
         "keyRefusedBody": "二重に数えられることはありません。もう一度試して保存してください。",
         "unavailableTitle": "ここではこの答えを保存できませんでした",
         "unavailableBody": "すでに保存した答えは残っています。レッスン一覧に戻って、そこから続けましょう。",
-        "leave": "レッスン一覧に戻る"
+        "leave": "レッスン一覧に戻る",
+        "awaitingRestoredBody": "この端末に保存しました。いま確認しています。"
       },
       "responseMethod": {
         "title": "どうやって答えたい？",

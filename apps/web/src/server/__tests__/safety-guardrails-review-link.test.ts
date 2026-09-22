@@ -189,7 +189,9 @@ describe("notifyCrisis replay — one intent per adult per review", () => {
     const reviewId = await openReview("liam");
     const rows = await notifyCrisis(db, { tenantId: T, learnerId: "liam", reason: "Crisis language detected", reviewId });
     const [audit] = await audits("safety_notification_enqueued");
-    expect(Object.keys(audit.details as object).sort()).toEqual(["counselors", "guardians", "queued", "recipients", "replayed", "requeued", "reviewId"]);
+    // `guardianSource` (C09 fix round 7) names where the guardian ids came from — a code, never an id.
+    expect(Object.keys(audit.details as object).sort()).toEqual(["counselors", "guardianSource", "guardians", "queued", "recipients", "replayed", "requeued", "reviewId"]);
+    expect((audit.details as { guardianSource: string }).guardianSource).toBe("mirror");
     const json = JSON.stringify(audit.details);
     for (const r of rows) expect(json).not.toContain(r.recipientId);
     expect(json).not.toContain("Liam");

@@ -959,6 +959,8 @@ describe("C05 (fix round 3): a worker whose claim was recovered runs no writer a
 
 describe("C05 (fix round 5): a transport-ambiguous external effect keeps its identity — in-process adapter", () => {
   const advance: AiTurnResult = { kind: "action", action: { kind: "advance" }, usage: {} };
+  /** Sentinel script entry: the model call blocks until `releaseAiHang()`. */
+  const HANG_AI = { kind: "action", action: { kind: "advance" }, usage: { hang: true } } as unknown as AiTurnResult;
   const proposeCall = (type: string): AiTurnResult => ({
     kind: "tool_request",
     tool_calls: [
@@ -980,31 +982,63 @@ describe("C05 (fix round 5): a transport-ambiguous external effect keeps its ide
    *  adapter throwing (the write-tool layer's `{ error, transport: true }`),
    *  `"rejected"` a structured policy refusal, `"ok"` a 201, and the fake
    *  service replays a key it already saw (200) like recommendation-svc. */
-  function makeAmbiguityHarness(outcomes: Array<"ambiguous-landed" | "ambiguous-lost" | "rejected" | "ok">) {
+  function makeAmbiguityHarness(
+    outcomes: Array<
+      | "ambiguous-landed"
+      | "ambiguous-lost"
+      | "rejected"
+      | "definitive"
+      | "duplicate-foreign"
+      | "hang-then-duplicate-foreign"
+      | "hang-then-landed"
+      | "ok"
+    >,
+  ) {
     const h = makeHarness({ writes: { evidence: 0, proposals: 0, memories: 0 } });
     const sent: Array<{ effectKey: string; type: string }> = [];
     const landed = new Map<string, string>();
     let script: AiTurnResult[] = [];
-    const store = memoryDecisionStore({
-      async loadSession(id) {
-        const row = h.sessions.get(id);
-        return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
+    // Fix round 7: a shared, advanceable clock for the store AND the
+    // orchestrator, so a lease can lapse without waiting it out.
+    const clock = { now: 1_000_000_000 };
+    const now = () => clock.now;
+    // "hang-then-duplicate-foreign": the writer freezes (a worker killed
+    // between minting the identity and the POST) until `release()`.
+    let releaseHang: () => void = () => {};
+    const hung = new Promise<void>((r) => (releaseHang = r));
+    // Fix round 9: `HANG_AI` in a script freezes the worker AT THE MODEL
+    // (a pod stalled mid-turn after a tool result) until `releaseAiHang()`,
+    // which then answers it `advance`.
+    let releaseAiHang: () => void = () => {};
+    const aiHung = new Promise<void>((r) => (releaseAiHang = r));
+    const store = memoryDecisionStore(
+      {
+        async loadSession(id) {
+          const row = h.sessions.get(id);
+          return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
+        },
+        async saveAgentState(id, state) {
+          h.savedStates.push(structuredClone(state));
+          const row = h.sessions.get(id);
+          if (row) row.agentState = structuredClone(state);
+        },
+        async insertTrace(trace) {
+          h.traces.push(trace);
+        },
       },
-      async saveAgentState(id, state) {
-        h.savedStates.push(structuredClone(state));
-        const row = h.sessions.get(id);
-        if (row) row.agentState = structuredClone(state);
-      },
-      async insertTrace(trace) {
-        h.traces.push(trace);
-      },
-    });
+      { now },
+    );
     const orchestrator = new AgentOrchestrator({
       store,
+      now,
       callAiTurn: async (payload) => {
         h.aiCalls.push(payload);
         const next = script.shift();
         if (!next) throw new Error("ai script exhausted");
+        if (next === HANG_AI) {
+          await aiHung;
+          return advance;
+        }
         return next;
       },
       fetchBrainContext: async () => ({}),
@@ -1015,6 +1049,29 @@ describe("C05 (fix round 5): a transport-ambiguous external effect keeps its ide
         if (replay) return { proposed: true, recommendation_id: replay, status: "PENDING", idempotent_replay: true };
         const outcome = outcomes.shift() ?? "ok";
         if (outcome === "rejected") return { proposed: false, rejected: "cooldown", detail: "retry in 9 days" };
+        if (outcome === "definitive") {
+          // Fix round 9: a DEFINITIVE failure (the write-tool layer's
+          // validation error / a 400) — nothing went out, no transport flag.
+          return { error: `type "${String(args.type)}" is not tutor-proposable; allowed: tutor_strategy_change, preferred_surface_change` };
+        }
+        if (outcome === "duplicate-foreign") {
+          // recommendation-svc's one-PENDING rule refusing a key it never
+          // filed: the record it names is an EARLIER proposal's.
+          return { proposed: false, rejected: "duplicate_pending", detail: "a proposal of this type is pending", existing_id: "rec-foreign" };
+        }
+        if (outcome === "hang-then-duplicate-foreign") {
+          await hung;
+          return { proposed: false, rejected: "duplicate_pending", detail: "a proposal of this type is pending", existing_id: "rec-foreign" };
+        }
+        if (outcome === "hang-then-landed") {
+          // Fix round 8: the POST LANDED (the service filed the record) and
+          // the worker froze before its ledger completion — the row stays
+          // `pending` with a durable proposal behind it.
+          const landedId = `rec-${landed.size + 1}`;
+          landed.set(ctx.effectKey, landedId);
+          await hung;
+          return { proposed: true, recommendation_id: landedId, status: "PENDING" };
+        }
         if (outcome === "ambiguous-landed") {
           landed.set(ctx.effectKey, `rec-${landed.size + 1}`);
           return { error: "This operation was aborted", transport: true };
@@ -1033,7 +1090,17 @@ describe("C05 (fix round 5): a transport-ambiguous external effect keeps its ide
         receipt: { source: "lesson_shell_step", eventId },
         getDefinition: getTutorDefinition,
       });
-    return { h, sent, landed, run, setScript: (s: AiTurnResult[]) => (script = [...s]) };
+    return {
+      h,
+      sent,
+      landed,
+      run,
+      store,
+      clock,
+      releaseHang: () => releaseHang(),
+      releaseAiHang: () => releaseAiHang(),
+      setScript: (s: AiTurnResult[]) => (script = [...s]),
+    };
   }
 
   it("the re-request after an ambiguous (landed) outcome goes out under the SAME identity, resolves to the replay and is counted once", async () => {
@@ -1093,5 +1160,214 @@ describe("C05 (fix round 5): a transport-ambiguous external effect keeps its ide
     assert.ok(String(fedBack.error).includes("proposal cap reached"), JSON.stringify(fedBack));
     assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0);
     assert.equal(x.landed.size, 1, "the one durable proposal stays the only one");
+  });
+
+  it("(fix round 6) a re-sent identity refused duplicate_pending names a FOREIGN record: the model is told the refusal, nothing is counted, and the session's proposal slot stays available", async () => {
+    // A PENDING of the same type from an earlier session sits with the
+    // service; this session's first POST is dropped (nothing landed), the
+    // model re-requests, and the re-sent key is refused 409 naming the OLD
+    // record (the key-honouring service would have replayed OUR record had
+    // it ever filed it). The `failed` re-take earns no credit.
+    const x = makeAmbiguityHarness(["ambiguous-lost", "duplicate-foreign", "ok"]);
+    x.setScript([proposeCall("tutor_strategy_change"), proposeCall("tutor_strategy_change"), advance]);
+    const t1 = await x.run("verdict-c05-fix6-a1", 4);
+    assert.ok(!("error" in t1) && t1.kind === "action", JSON.stringify(t1));
+    assert.equal(x.sent.length, 2);
+    assert.equal(x.sent[1].effectKey, x.sent[0].effectKey, "the re-request re-sent the SAME identity");
+    const second = (x.h.aiCalls[2].tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.notEqual(second.proposed, true, JSON.stringify(second));
+    assert.equal(second.rejected, "duplicate_pending");
+    assert.equal(second.existing_id, "rec-foreign", "the refusal reaches the model exactly as a first attempt's would");
+    assert.equal(x.landed.size, 0, "this session filed NO proposal");
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0, "a refused request counts nothing");
+
+    // The slot was not consumed by a phantom: a later turn's proposal of
+    // another type goes out and files once.
+    x.setScript([proposeCall("preferred_surface_change"), advance]);
+    const t2 = await x.run("verdict-c05-fix6-a2", 5);
+    assert.ok(!("error" in t2) && t2.kind === "action", JSON.stringify(t2));
+    assert.equal(x.sent.length, 3, "the next turn's proposal went out");
+    const third = (x.h.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.deepEqual(third, { proposed: true, recommendation_id: "rec-1", status: "PENDING" });
+    assert.equal(x.landed.size, 1);
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 1, "counted once, from the durable proposal");
+  });
+
+  it("(fix round 7) a PENDING re-take (worker frozen between minting the identity and the POST, lease lapsed, claim recovered) refused duplicate_pending naming a FOREIGN record is NOT credited: the model is told the refusal, nothing is counted, the slot stays available, and the stale worker's late result is fenced", async () => {
+    // Worker A: the model asks for a proposal; the writer freezes before the
+    // POST (the ledger row is `pending`, nothing reached the service). Its
+    // lease lapses. Worker B (the retry) recovers the claim, re-takes the
+    // `pending` row (`retakenFrom: "pending"`), sends the key ONCE and is
+    // refused 409 naming an EARLIER session's record. Before fix round 7
+    // that refusal was "credited" to the identity (verify-6 Q2).
+    const x = makeAmbiguityHarness(["hang-then-duplicate-foreign", "duplicate-foreign", "ok"]);
+    x.setScript([proposeCall("tutor_strategy_change"), proposeCall("tutor_strategy_change"), advance]);
+    const pA = x.run("verdict-c05-fix7-a1", 4);
+    // Let A reach the writer and freeze there.
+    for (let i = 0; i < 50 && x.sent.length < 1; i += 1) await new Promise((r) => setImmediate(r));
+    assert.equal(x.sent.length, 1, "A minted the identity and is frozen at the writer");
+    x.clock.now += 10 * 60_000; // A's lease lapses (default 30s).
+
+    const tB = await x.run("verdict-c05-fix7-a1", 4);
+    assert.ok(!("error" in tB) && tB.kind === "action", JSON.stringify(tB));
+    assert.equal(x.sent.length, 2, "B sent the key once");
+    assert.equal(x.sent[1].effectKey, x.sent[0].effectKey, "B re-took A's identity (a pending re-take)");
+    // aiCalls = [A's request, B's request (recovered), B's decide with the tool result].
+    assert.equal(x.h.aiCalls.length, 3, "A once, B twice");
+    const fedBack = (x.h.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.notEqual(fedBack.proposed, true, `no credit from a pending re-take: ${JSON.stringify(fedBack)}`);
+    assert.equal(fedBack.rejected, "duplicate_pending");
+    assert.equal(fedBack.existing_id, "rec-foreign", "the refusal reaches the model exactly as a first attempt's would");
+    assert.equal(x.landed.size, 0, "this session filed NO proposal");
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0, "a refused request counts nothing");
+    const ledger = await x.store.listDecisionEffects((tB as { decisionId: string }).decisionId);
+    assert.deepEqual(
+      ledger.map((e) => [e.position, e.status, e.result.proposed]),
+      [[0, "done", false]],
+      "the row is settled with the refusal (ledger == counter)",
+    );
+
+    // A wakes up with a lost claim: its late result must not be applied,
+    // counted or decided under.
+    x.releaseHang();
+    const tA = await pA;
+    assert.ok(!("error" in tA) && tA.kind === "in_progress", `A's decision must not commit: ${JSON.stringify(tA)}`);
+    assert.equal(x.h.savedStates.length, 1, "only B's finalize saved state");
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0);
+
+    // The slot was not consumed by a phantom: a later turn's proposal of
+    // another type goes out and files once.
+    x.setScript([proposeCall("preferred_surface_change"), advance]);
+    const t2 = await x.run("verdict-c05-fix7-a2", 5);
+    assert.ok(!("error" in t2) && t2.kind === "action", JSON.stringify(t2));
+    assert.equal(x.sent.length, 3, "the next turn's proposal went out");
+    const third = (x.h.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.deepEqual(third, { proposed: true, recommendation_id: "rec-1", status: "PENDING" });
+    assert.equal(x.landed.size, 1);
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 1, "counted once, from the durable proposal");
+  });
+
+  it("(fix round 8) an interrupted external identity the recovering model does NOT re-request (the POST landed, the ledger completion was lost, the row is abandoned `pending` under a decided decision) reserves the cap slot: the next turn's proposal of another type is refused at the fence, no second call goes out, and the stale worker's late completion is fenced", async () => {
+    // Worker A: the model asks for a proposal; the writer lands the record
+    // and freezes before returning (a pod kill between the service's 201
+    // and the ledger completion). Its lease lapses. Worker B (the retry)
+    // recovers the claim, is told the effect was interrupted before
+    // confirmation, and decides WITHOUT re-requesting it — the row stays
+    // `pending` under B's now-decided decision. Before fix round 8 the
+    // fence skipped it (verify-7 F1) and a later turn's different-type
+    // proposal landed a SECOND durable proposal past the cap of one.
+    const x = makeAmbiguityHarness(["hang-then-landed", "ok"]);
+    x.setScript([proposeCall("tutor_strategy_change"), advance]);
+    const pA = x.run("verdict-c05-fix8-a1", 4);
+    for (let i = 0; i < 50 && x.sent.length < 1; i += 1) await new Promise((r) => setImmediate(r));
+    assert.equal(x.sent.length, 1, "A minted the identity, the POST landed, A is frozen before the ledger completion");
+    assert.equal(x.landed.size, 1, "ONE durable proposal exists");
+    x.clock.now += 10 * 60_000; // A's lease lapses (default 30s).
+
+    const tB = await x.run("verdict-c05-fix8-a1", 4);
+    assert.ok(!("error" in tB) && tB.kind === "action", JSON.stringify(tB));
+    // aiCalls = [A's request, B's request (recovered) answered `advance`].
+    assert.equal(x.h.aiCalls.length, 2, "A once, B once — B decided without re-requesting");
+    assert.ok(
+      String(x.h.aiCalls[1].persona_context).includes("Interrupted before confirmation"),
+      "B was told the effect was interrupted before confirmation",
+    );
+    assert.equal(x.sent.length, 1, "B sent nothing");
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0, "nothing confirmed to B, nothing counted (under-shoot)");
+    const ledger = await x.store.listDecisionEffects((tB as { decisionId: string }).decisionId);
+    assert.deepEqual(ledger.map((e) => [e.position, e.status]), [[0, "pending"]], "the landed proposal's row is abandoned pending under a decided decision");
+
+    // The next turn's proposal of ANOTHER type must be refused at the
+    // fence: the abandoned row may have landed (it did), and the cap is one.
+    x.setScript([proposeCall("preferred_surface_change"), advance]);
+    const t2 = await x.run("verdict-c05-fix8-a2", 5);
+    assert.ok(!("error" in t2) && t2.kind === "action", JSON.stringify(t2));
+    assert.equal(x.sent.length, 1, "no second outbound proposal beside the abandoned (landed) one");
+    const fedBack = (x.h.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.ok(String(fedBack.error).includes("proposal cap reached"), JSON.stringify(fedBack));
+    assert.equal(x.landed.size, 1, "the one durable proposal stays the only one (cap 1 holds)");
+    const counter = x.h.savedStates.at(-1)?.writes.proposals ?? 0;
+    assert.ok(counter <= x.landed.size, `the merged counter (${counter}) never exceeds the durable proposals (${x.landed.size})`);
+
+    // A wakes up with a lost claim: its late completion must not settle the
+    // row, be counted or decided under (B's and t2's saves are the only ones).
+    const savedBefore = x.h.savedStates.length;
+    x.releaseHang();
+    const tA = await pA;
+    assert.ok(!("error" in tA) && tA.kind === "in_progress", `A's decision must not commit: ${JSON.stringify(tA)}`);
+    assert.equal(x.h.savedStates.length, savedBefore, "A saved nothing");
+    const ledgerAfterA = await x.store.listDecisionEffects((tB as { decisionId: string }).decisionId);
+    assert.deepEqual(ledgerAfterA.map((e) => [e.position, e.status]), [[0, "pending"]], "A's late completion was fenced (the row is still abandoned pending)");
+
+    // And the reservation persists for later turns of the session too.
+    x.setScript([proposeCall("tutor_strategy_change"), advance]);
+    const t3 = await x.run("verdict-c05-fix8-a3", 6);
+    assert.ok(!("error" in t3) && t3.kind === "action", JSON.stringify(t3));
+    assert.equal(x.sent.length, 1, "still no second outbound proposal");
+    assert.equal(x.landed.size, 1);
+  });
+
+  it("(fix round 9) a re-take from a DEFINITIVELY failed proposal (worker A's call was refused with a validation error, A stalled at the model, its lease lapsed) does NOT out-rank a different receipt's proposal that passed the fence meanwhile: A's retry re-requests at the same position, is refused at the fence, no second call goes out, exactly one durable proposal, counter 1; A's late decision is fenced", async () => {
+    // Verify-8 F1 through the orchestrator: A's first `propose_recommendation`
+    // is answered with a definitive error (nothing went out; the row is
+    // `failed` without a transport flag); A then freezes at its second
+    // model call and its lease lapses. Turn B (another receipt of the same
+    // session) proposes: its fence rightly ignores A's definitive row, the
+    // POST lands and B freezes before its ledger completion (row `pending`,
+    // in flight). A's retry recovers the claim: `listDecisionEffects` omits
+    // the failed row, so the model is told nothing and proposes again at
+    // position 0 — the same identity, re-taken from the definitive failure.
+    // Before fix round 9 that re-take kept A's first-minting priority, B's
+    // in-flight row was the "younger" one and never counted, and A's POST
+    // went out beside B's: two durable proposals past a cap of one.
+    const x = makeAmbiguityHarness(["definitive", "hang-then-landed"]);
+    x.setScript([proposeCall("nope"), HANG_AI]);
+    const pA = x.run("verdict-c05-fix9-a1", 4);
+    for (let i = 0; i < 50 && x.h.aiCalls.length < 2; i += 1) await new Promise((r) => setImmediate(r));
+    assert.equal(x.sent.length, 1, "A's first proposal reached the writer");
+    assert.equal(x.landed.size, 0, "…and was refused definitively — nothing landed");
+    assert.equal(x.h.aiCalls.length, 2, "A is frozen at its second model call with the refusal in hand");
+    const fedToA = (x.h.aiCalls[1].tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.match(String(fedToA.error), /not tutor-proposable/);
+    assert.notEqual(fedToA.transport, true, "a definitive failure carries no transport flag");
+    x.clock.now += 10 * 60_000; // A's lease lapses.
+
+    // Turn B: passes the fence (a definitive row is no reservation), lands,
+    // freezes before its ledger completion — `pending`, in flight. The
+    // script is shared and consumed in order: B's first call, then A's
+    // retry's two calls (while B is frozen), then B's second call.
+    x.setScript([proposeCall("preferred_surface_change"), proposeCall("tutor_strategy_change"), advance, advance]);
+    const pB = x.run("verdict-c05-fix9-b1", 5);
+    for (let i = 0; i < 50 && x.sent.length < 2; i += 1) await new Promise((r) => setImmediate(r));
+    assert.equal(x.sent.length, 2, "B's proposal went out");
+    assert.equal(x.landed.size, 1, "B's proposal landed (the one durable proposal)");
+
+    // A's retry: recovered claim, nothing to be told, proposes again at
+    // position 0 → the same identity, re-taken from the definitive failure.
+    const tA2 = await x.run("verdict-c05-fix9-a1", 4);
+    assert.ok(!("error" in tA2) && tA2.kind === "action", JSON.stringify(tA2));
+    assert.equal(x.sent.length, 2, "A's re-send was refused at the fence — no third call, no second durable proposal");
+    const fedToA2 = (x.h.aiCalls.at(-1)!.tool_results as Array<{ result: Record<string, unknown> }>)[0].result;
+    assert.ok(String(fedToA2.error).includes("proposal cap reached"), JSON.stringify(fedToA2));
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 0, "A's retry counted nothing");
+    const ledgerA = await x.store.listDecisionEffects((tA2 as { decisionId: string }).decisionId);
+    assert.deepEqual(ledgerA, [], "A's row is settled failed (the refusal), not pending, not done");
+
+    // B completes: its landed proposal is settled and counted exactly once.
+    x.releaseHang();
+    const tB = await pB;
+    assert.ok(!("error" in tB) && tB.kind === "action", JSON.stringify(tB));
+    assert.equal(x.h.savedStates.at(-1)?.writes.proposals, 1, "the merged counter is exactly the cap");
+    assert.equal(x.landed.size, 1, "exactly one durable proposal for the session");
+    const ledgerB = await x.store.listDecisionEffects((tB as { decisionId: string }).decisionId);
+    assert.deepEqual(ledgerB.map((e) => [e.position, e.status]), [[0, "done"]]);
+
+    // A's original worker wakes with a lost claim: its decision must not commit.
+    const savedBefore = x.h.savedStates.length;
+    x.releaseAiHang();
+    const tA = await pA;
+    assert.ok(!("error" in tA) && tA.kind === "in_progress", `A's stale decision must not commit: ${JSON.stringify(tA)}`);
+    assert.equal(x.h.savedStates.length, savedBefore, "A saved nothing");
+    assert.equal(x.sent.length, 2);
   });
 });

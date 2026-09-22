@@ -111,8 +111,10 @@ export interface WriteToolDeps {
    *  ONLY persistence the file_evidence tool can reach. */
   insertEvidence(row: EvidenceRowInput): Promise<void>;
   /** POST recommendation-svc /api/recommendations/propose. Should THROW
-   *  on transport trouble; policy refusals (403/409/429) should resolve
-   *  with { rejected } so the model learns the rule. */
+   *  on transport trouble (an Error carrying `status` when the service
+   *  answered with a non-policy status, so a definitive refusal is not
+   *  mistaken for an unknown outcome); policy refusals (403/409/429)
+   *  should resolve with { rejected } so the model learns the rule. */
   proposeRecommendation(
     input: ProposeRecommendationInput,
   ): Promise<{
@@ -190,6 +192,19 @@ export const WRITE_TOOL_SCHEMAS: Record<
 };
 
 export const WRITE_TOOL_NAMES = ["file_evidence", "propose_recommendation"] as const;
+
+/** Statuses recommendation-svc can only answer BEFORE its handler files
+ *  anything (auth, routing, request validation): a proposal refused with
+ *  one of these never landed, so the failure is definitive — the identity
+ *  is settled and released like a validation error, not kept as an
+ *  ambiguity that reserves the session's proposal slot (fix round 6,
+ *  verify-5 note). Every other throw — a timeout, a dropped connection,
+ *  a 5xx after a possible commit — stays ambiguous. */
+const DEFINITIVE_PROPOSE_STATUSES = new Set([400, 401, 404, 405]);
+function isDefinitiveProposeFailure(err: unknown): boolean {
+  const status = (err as { status?: unknown } | null)?.status;
+  return typeof status === "number" && DEFINITIVE_PROPOSE_STATUSES.has(status);
+}
 
 export async function executeWriteTool(
   name: string,
@@ -283,9 +298,11 @@ export async function executeWriteTool(
             proposed: false,
             rejected: result.rejected,
             detail: result.detail ?? "",
-            // The pending record a `duplicate_pending` refusal names — the
-            // orchestrator counts it as THIS effect only on a re-taken
-            // identity (an earlier holder's POST already landed it).
+            // The pending record a `duplicate_pending` refusal names. It is
+            // NEVER credited to this effect (fix round 7): the service
+            // replays a key it filed BEFORE its pending rule, so a refusal
+            // to this key names another proposal's record. The model sees
+            // the refusal as-is and nothing is counted.
             ...(result.existingId ? { existing_id: result.existingId } : {}),
           };
         }
@@ -301,9 +318,10 @@ export async function executeWriteTool(
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    if (name === "propose_recommendation") {
+    if (name === "propose_recommendation" && !isDefinitiveProposeFailure(err)) {
       // C05 (fix round 5): the proposal adapter THREW — a timeout, a
-      // connection error, a non-policy status — so whether recommendation-svc
+      // connection error, a non-policy status the service could have
+      // answered after committing (5xx) — so whether recommendation-svc
       // committed the proposal is unknown (it may have landed and answered
       // after our abort). `transport: true` tells the orchestrator to keep
       // this call's identity: the model's re-request re-sends the SAME

@@ -2813,7 +2813,8 @@
         "keyRefusedBody": "두 번 계산되지 않았어요. 다시 시도해서 저장하세요.",
         "unavailableTitle": "여기서는 이 답을 저장하지 못했어요",
         "unavailableBody": "이미 저장한 답은 그대로 남아 있어요. 내 수업으로 돌아가서 거기서 이어서 하세요.",
-        "leave": "내 수업으로 돌아가기"
+        "leave": "내 수업으로 돌아가기",
+        "awaitingRestoredBody": "이 기기에 저장했어요. 지금 확인하고 있어요."
       },
       "responseMethod": {
         "title": "어떻게 답하고 싶어요?",

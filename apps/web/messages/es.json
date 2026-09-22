@@ -2813,7 +2813,8 @@
         "keyRefusedBody": "No se contó nada dos veces. Inténtalo de nuevo para guardarla.",
         "unavailableTitle": "No pudimos guardar esta respuesta aquí",
         "unavailableBody": "Las respuestas que ya guardaste se conservan. Vuelve a tus lecciones y continúa desde allí.",
-        "leave": "Volver a mis lecciones"
+        "leave": "Volver a mis lecciones",
+        "awaitingRestoredBody": "Guardado en este dispositivo. Comprobándolo ahora."
       },
       "responseMethod": {
         "title": "¿Cómo quieres responder?",

@@ -92,7 +92,8 @@ describe("the recompute after a RECONCILED takeover decides on a fresh roster", 
 
     // fetch #1: the takeover's fresh authority fetch (started first, served last).
     // fetch #2: guardian-1's notice-page fetch (started second, served first, pre-change).
-    // fetch #3+: the recompute and the replacement's send gate see the change.
+    // fetch #3+: the replacement's send gate sees the change (the recompute
+    //            reuses fetch #1's answer — C09 fix round 7 — and fetches nothing).
     const authority = gate();
     const page = gate();
     vi.stubGlobal("fetch", async () => {
@@ -135,7 +136,7 @@ describe("the recompute after a RECONCILED takeover decides on a fresh roster", 
     // The current guardian was enqueued by a fresh recompute and sent in the same pass.
     expect(sends).toEqual(["greg@test.local"]);
     expect(after.find((r) => r.recipientId === GUARDIAN_NEW)).toMatchObject({ status: "accepted", recipientRole: "guardian" });
-    expect(fetches).toBe(4); // takeover authority, page, recompute, replacement's send gate
+    expect(fetches).toBe(3); // takeover authority, page, replacement's send gate (the recompute reused the authority's roster)
     expect(await audits("safety_notification_no_recipient")).toHaveLength(0);
     const enqueued = await audits("safety_notification_enqueued");
     expect(enqueued.some((a) => (a.details as { replacing?: string }).replacing === row.id)).toBe(true);

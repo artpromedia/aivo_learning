@@ -2813,7 +2813,8 @@
         "keyRefusedBody": "Nichts wurde doppelt gezählt. Versuch es noch einmal, um sie zu speichern.",
         "unavailableTitle": "Wir konnten diese Antwort hier nicht speichern",
         "unavailableBody": "Antworten, die du schon gespeichert hast, bleiben erhalten. Geh zurück zu deinen Lektionen und mach dort weiter.",
-        "leave": "Zurück zu meinen Lektionen"
+        "leave": "Zurück zu meinen Lektionen",
+        "awaitingRestoredBody": "Auf diesem Gerät gespeichert. Wird jetzt geprüft."
       },
       "responseMethod": {
         "title": "Wie möchtest du antworten?",

@@ -2813,7 +2813,8 @@
         "keyRefusedBody": "Rien n'a été compté deux fois. Réessaie pour l'enregistrer.",
         "unavailableTitle": "Nous n'avons pas pu enregistrer cette réponse ici",
         "unavailableBody": "Les réponses déjà enregistrées sont conservées. Retourne à tes leçons et reprends à partir de là.",
-        "leave": "Retour à mes leçons"
+        "leave": "Retour à mes leçons",
+        "awaitingRestoredBody": "Enregistré sur cet appareil. Vérification en cours."
       },
       "responseMethod": {
         "title": "Comment veux-tu répondre ?",

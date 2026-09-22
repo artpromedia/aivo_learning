@@ -15,12 +15,19 @@
  *     which belong to the decision that was served and none of which the
  *     session's write counters know about.
  *  W2 recommendation writer against a recommendation-svc that behaves like
- *     the real one (routes/propose.ts: NO idempotency-key handling; one
- *     PENDING per (learner, type) → 409 duplicate_pending): the proposal
- *     POST landed, the ledger completion was lost and the worker died before
- *     the finalize; the retry re-takes the pending effect and re-POSTs. The
- *     probe asks whether the durable proposal is still counted against the
- *     cap and whether the model is told it landed.
+ *     the SHIPPED one (routes/propose.ts: a repeated `x-idempotency-key`
+ *     replays the record it filed, 200 `idempotentReplay`, BEFORE the
+ *     one-PENDING-per-(learner, type) rule → 409 duplicate_pending): the
+ *     proposal POST landed, the ledger completion was lost and the worker
+ *     died before the finalize; the retry re-takes the pending effect and
+ *     re-POSTs the SAME key. The probe asks whether the durable proposal is
+ *     still counted against the cap and whether the model is told it landed.
+ *     (Fixture re-shaped in fix round 7: the original W2 modelled a service
+ *     that ignored the key, a shape that no longer ships — the re-POST was
+ *     refused 409 naming our own record and the orchestrator "credited" it,
+ *     which verify-6 showed misattributes a FOREIGN record on the crash
+ *     paths. The credit is gone; the key replay is the only evidence that
+ *     counts a landed proposal.)
  *
  * Skipped without DATABASE_URL.
  */
@@ -45,9 +52,10 @@ interface Harness {
   scripts: Map<string, Script>;
   gate: { promise: Promise<void>; release: () => void } | null;
   crash: { beforeFinalize: boolean; inEffectComplete: boolean };
-  /** "always201" mirrors the implementer's fake; "realistic" mirrors
-   *  recommendation-svc routes/propose.ts (one PENDING per learner+type →
-   *  409 duplicate_pending; the idempotency header is not read). */
+  /** "always201" mirrors the implementer's fake; "realistic" mirrors the
+   *  shipped recommendation-svc routes/propose.ts (a repeated
+   *  x-idempotency-key replays the filed record 200 BEFORE the pending
+   *  rule; otherwise one PENDING per learner+type → 409 duplicate_pending). */
   recSvcMode: "always201" | "realistic";
   proposals: Array<{ idempotencyKey: string | undefined; body: Record<string, unknown>; status: number }>;
   /** Forget the fake service's PENDING proposals (per-test isolation). */
@@ -67,6 +75,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function bootstrap(): Promise<Harness> {
   const proposals: Harness["proposals"] = [];
   const pendingByLearnerType = new Map<string, string>();
+  const recordByKey = new Map<string, string>();
   let harness!: Harness;
   const recSvc: Server = createServer((req, res) => {
     let raw = "";
@@ -75,6 +84,14 @@ async function bootstrap(): Promise<Harness> {
       const body = JSON.parse(raw || "{}") as Record<string, unknown>;
       const key = `${String(body.learnerId)}:${String(body.type)}`;
       const idempotencyKey = req.headers["x-idempotency-key"] as string | undefined;
+      if (harness.recSvcMode === "realistic" && idempotencyKey && recordByKey.has(idempotencyKey)) {
+        // The shipped service: a repeated key replays the record it filed,
+        // checked BEFORE the pending rule (routes/propose.ts).
+        proposals.push({ idempotencyKey, body, status: 200 });
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ recommendation: { id: recordByKey.get(idempotencyKey) }, idempotentReplay: true }));
+        return;
+      }
       if (harness.recSvcMode === "realistic" && pendingByLearnerType.has(key)) {
         proposals.push({ idempotencyKey, body, status: 409 });
         res.writeHead(409, { "content-type": "application/json" });
@@ -89,6 +106,7 @@ async function bootstrap(): Promise<Harness> {
       }
       const id = `rec-${proposals.length + 1}`;
       pendingByLearnerType.set(key, id);
+      if (idempotencyKey) recordByKey.set(idempotencyKey, id);
       proposals.push({ idempotencyKey, body, status: 201 });
       res.writeHead(201, { "content-type": "application/json" });
       res.end(JSON.stringify({ recommendation: { id } }));
@@ -134,7 +152,10 @@ async function bootstrap(): Promise<Harness> {
     crash: { beforeFinalize: false, inEffectComplete: false },
     recSvcMode: "always201",
     proposals,
-    resetRecSvc: () => pendingByLearnerType.clear(),
+    resetRecSvc: () => {
+      pendingByLearnerType.clear();
+      recordByKey.clear();
+    },
     teardown: async () => {
       await new Promise<void>((r) => recSvc.close(() => r()));
       await teardown();
@@ -404,7 +425,7 @@ describe("C05 verify-2 probes — effect fencing of a lost claim, recommendation
     assert.deepEqual(rC.json(), { ...decidedB, replayed: true });
   });
 
-  it("W2 recommendation writer vs a realistic recommendation-svc: proposal landed, ledger completion lost, worker died — the retry must count the ONE durable proposal and not tell the model it was rejected", async () => {
+  it("W2 recommendation writer vs the shipped (key-replaying) recommendation-svc: proposal landed, ledger completion lost, worker died — the retry re-sends the SAME key, is answered 200 replay, counts the ONE durable proposal and does not tell the model it was rejected", async () => {
     const hz = h!;
     hz.recSvcMode = "realistic";
     hz.resetRecSvc();
@@ -427,10 +448,10 @@ describe("C05 verify-2 probes — effect fencing of a lost claim, recommendation
     const retry = await postTurn(hz, sessionId, obs);
     assert.equal(retry.statusCode, 200, retry.body);
     assert.equal(retry.json().seq, 1);
-    // The identity was re-taken and re-POSTed; the real service ignores the
-    // idempotency header and refuses the duplicate on (learner, type).
+    // The identity was re-taken and re-POSTed under the SAME key; the shipped
+    // service replays the record it filed (200) before its pending rule.
     const outbound = hz.proposals.slice(before);
-    assert.deepEqual(outbound.map((p) => p.status), [201, 409], "one landed, the re-POST was refused as duplicate_pending");
+    assert.deepEqual(outbound.map((p) => p.status), [201, 200], "one landed, the re-POST was replayed by the key");
     assert.ok(outbound.every((p) => p.idempotencyKey === `tutor-propose:${pendingEffect.effectKey}`));
     const created = outbound.filter((p) => p.status === 201).length;
     assert.equal(created, 1, "ONE durable proposal");
@@ -445,5 +466,11 @@ describe("C05 verify-2 probes — effect fencing of a lost claim, recommendation
       `writes.proposals=${state.writes.proposals} while ${created} proposal is durable; model saw ${JSON.stringify(fedBack[0].result)}; ledger result ${JSON.stringify(effect.result)}`,
     );
     assert.notEqual(fedBack[0].result.rejected, "duplicate_pending", "the model was told its own landed proposal was a duplicate");
+    assert.equal(fedBack[0].result.proposed, true, JSON.stringify(fedBack[0].result));
+    assert.equal(fedBack[0].result.recommendation_id, "rec-" + (before + 1), "the replay names OUR landed record");
+    assert.equal(fedBack[0].result.idempotent_replay, true);
+    assert.equal(effect.status, "done");
+    assert.equal((effect.result as Record<string, unknown>).proposed, true, "ledger row == counter");
+    assert.equal((effect.result as Record<string, unknown>).recommendation_id, "rec-" + (before + 1));
   });
 });
