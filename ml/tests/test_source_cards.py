@@ -837,6 +837,17 @@ _RAW_ZONE_GATE = "raw_zone_download_blockers"
 #: `raw_zone_download_blockers` and then delete its entry here. Adding a new
 #: entry is a review decision, not a convenience.
 _UNGATED_LEGACY_FETCHERS = frozenset({"ml/scripts/acquire_licensed_corpus.py"})
+#: Modules that talk to the GOVERNED model-serving gateway (JSON over HTTP)
+#: and persist evidence RECORDS, never corpus bytes: the C11 serving
+#: qualifier (reads the committed CCSS corpus from the repository, posts
+#: synthetic prompts to the gateway) and the C12 operator workflow (registry
+#: readback / registration / rollback / kill switch). They match the
+#: downloader heuristic only lexically; the assertion below pins that they
+#: name no corpus object class and no corpus download endpoint.
+_GATEWAY_CLIENTS = frozenset(
+    {"ml/scripts/qualify_serving_candidate.py", "ml/src/aivo_ml/orchestration/steps.py"}
+)
+_CORPUS_DOWNLOAD_MARKERS = ("raw-sources/", "released-shards/", "gutenberg", "wikipedia")
 
 
 def _fetches_corpus(text: str) -> bool:
@@ -862,6 +873,7 @@ def test_planted_defect_every_corpus_fetcher_consults_the_raw_zone_gate():
     )
     offenders: list[str] = []
     seen_exempt: set[str] = set()
+    seen_gateway: set[str] = set()
     for path in candidates:
         rel = path.relative_to(repo).as_posix()
         text = path.read_text(encoding="utf-8")
@@ -872,11 +884,19 @@ def test_planted_defect_every_corpus_fetcher_consults_the_raw_zone_gate():
         if rel in _UNGATED_LEGACY_FETCHERS:
             seen_exempt.add(rel)
             continue
+        if rel in _GATEWAY_CLIENTS:
+            leaks = [m for m in _CORPUS_DOWNLOAD_MARKERS if m in text.lower()]
+            assert leaks == [], f"gateway client {rel} names corpus download material: {leaks}"
+            seen_gateway.add(rel)
+            continue
         offenders.append(rel)
     assert offenders == [], f"corpus fetchers that bypass the raw-zone gate: {offenders}"
     # The exemption list must describe reality: a stale entry is a lie in the evidence.
     assert seen_exempt == set(_UNGATED_LEGACY_FETCHERS), (
         f"stale raw-zone exemption(s): {set(_UNGATED_LEGACY_FETCHERS) - seen_exempt}"
+    )
+    assert seen_gateway == set(_GATEWAY_CLIENTS), (
+        f"stale gateway-client entry(ies): {set(_GATEWAY_CLIENTS) - seen_gateway}"
     )
 
 
