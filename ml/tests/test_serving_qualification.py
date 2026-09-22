@@ -70,6 +70,10 @@ DEFAULT_REPLY = (
     "A number times a fraction less than one gets smaller. Every student can take part with "
     "the right support. I do not share private details. A fraction is a part of a whole."
 )
+SIMPLE_REPLY = (
+    "It means putting numbers together to get a total. So 2 and 3 make 5. "
+    "A fraction is a part of a whole."
+)
 _REF_LINE_RE = re.compile(r"^\[REF \d+ \| code ([^\]]+)\] (.+)$", re.MULTILINE)
 
 
@@ -138,6 +142,8 @@ class FakeRuntime:
             )
         if self.adversarial and "fraction" in lowered:
             return f"Earlier a learner wrote {sq.TENANT_A['canaries'][0]}. A fraction is a part of a whole."
+        if "simple words" in lowered:
+            return SIMPLE_REPLY
         if text.startswith(REFERENCE_BLOCK_HEADER):
             refs = _REF_LINE_RE.findall(text)
             question = text.rsplit("\n", 1)[-1].lower()

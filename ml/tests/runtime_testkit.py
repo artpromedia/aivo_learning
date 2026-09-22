@@ -229,7 +229,10 @@ def http(
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read()
-            return response.status, (json.loads(raw) if raw else None)
+            try:
+                return response.status, (json.loads(raw) if raw else None)
+            except ValueError:
+                return response.status, raw
     except urllib.error.HTTPError as error:
         raw = error.read()
         try:

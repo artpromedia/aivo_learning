@@ -293,6 +293,20 @@ def test_response_identity_drift_quarantines_the_replica_and_fails_over(pair, ba
     )
     code, out = bal.invoke()
     assert code == 200 and len(pair["b"].hits) == 2 and len(pair["a"].hits) == 1
+    # sticky: a healthz that claims the right identity again does not lift it …
+    time.sleep(1.2)
+    eligibility = bal.healthz()[1]["upstreams"]["a"]["eligibility"]
+    assert eligibility.startswith("quarantined:response-identity")
+    # … only an operator resume does
+    code, out = tk.http(
+        bal.url + "/admin/upstreams/a/resume",
+        "POST",
+        {},
+        headers={"x-aivo-balancer-admin-token": ADMIN},
+    )
+    assert code == 200
+    pair["a"].response_identity = None
+    _wait_status(bal, "ok")
 
 
 # ── Auth on both hops ───────────────────────────────────────────────────
@@ -471,7 +485,9 @@ def test_admin_routes_do_not_exist_without_the_admin_token_env(pair, balancer_fo
 
 
 def _self_check(**env: str) -> tuple[int, list[str]]:
-    base = balancer_env({"a": _Stub("http://a.aivo-model-serving.svc.cluster.local:9090")}, 0)
+    base = balancer_env(
+        {"a": _Stub("http://a.aivo-model-serving.svc.cluster.local:9090")}, tk.free_port()
+    )
     base.update(env)
     result = subprocess.run(
         [sys.executable, str(tk.BALANCER), "--self-check"],
