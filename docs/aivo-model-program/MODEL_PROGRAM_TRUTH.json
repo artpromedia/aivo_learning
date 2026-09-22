@@ -167,7 +167,8 @@
     "docs/aivo-model-program/ROLLBACK_RUNBOOK.md",
     "docs/aivo-model-program/COST_MODEL.md",
     "docs/aivo-model-program/OPERATOR_STATUS_CONTRACT.md",
-    "docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-22.md"
+    "docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-22.md",
+    "docs/aivo-model-program/OPERATOR_WORKFLOW_RUNBOOK.md"
   ],
   "blockedRealEnvItems": [
     "Real GPU training of any production-grade artifact",

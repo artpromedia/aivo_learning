@@ -105,6 +105,24 @@ deployed serving plane, and `servingPlaneStatus` stays BLOCKED_REAL_ENV.
   qualification from `decision.includes("approv")`.
 - Drift gate: `scripts/ci/check-operator-status-drift.mjs` (`--self-test`, node tests).
 
+### 2.5 Operator workflow (C12) and the recoverable campaign job (C07)
+
+- `ml/scripts/model_program_ops.py` over `ml/src/aivo_ml/orchestration/`: ONE resumable
+  workflow (plan → preflight → materialize → qualify → train → resume / cancel → evaluate →
+  export → register → deploy-evaluation → promote → rollback → drain → cleanup) with a durable
+  state dir outside the repository, an idempotency key at every side effect (a lost response is
+  reconciled by readback, never repeated), names-only missing-input reports and the four
+  readiness results above (`status` / `readiness`). The console's `blockedReason` codes map onto
+  the CLI vocabulary (`readiness.C13_BLOCKED_REASON_MAP`, pinned by test) so both say the same
+  thing. Executed here: the `--fake` REHEARSAL lane only (CI job "Operator workflow rehearsal
+  lane"); every artifact it writes is `lane: rehearsal` and the ladder stays HOLD
+  (`evidence-rehearsal-only`). The real lane stops at `secret-absent:AIVO_RUNPOD_API_KEY` and
+  the other named inputs (§3). Runbook: `OPERATOR_WORKFLOW_RUNBOOK.md`.
+- `aivo_ml.adaptation_campaign` (`job_kind = qlora-adaptation`, migration 0290): progress on the
+  heartbeat, remote checkpoints with readback as the resume identity, suspend on SIGTERM,
+  candidate export as the canonical PEFT pair with remote readback before `candidate-ready`,
+  idempotent completion; nothing has run on a GPU. Runbook: `QLORA_TRAINING_RUNBOOK.md` §6.6.
+
 ## 3. Exact remaining gates, by owner
 
 | # | Gate | Owner | Result it unblocks | Status |
