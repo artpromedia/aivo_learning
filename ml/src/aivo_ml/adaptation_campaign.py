@@ -463,8 +463,9 @@ class RemoteCheckpointPersister:
                 self.signals.request_cancel(reason)
             return
         verified_at = _now()
+        step = int(manifest["step"])
         record = {
-            "step": int(manifest["step"]),
+            "step": step,
             "file": checkpoint.name,
             "sha256": digest,
             "manifestSha256": manifest_digest,
@@ -481,7 +482,7 @@ class RemoteCheckpointPersister:
                 "manifestKey": manifest_key,
                 "verifiedAt": verified_at,
             },
-            steps_done=record["step"],
+            steps_done=step,
         )
         if self.on_persisted is not None:
             self.on_persisted()
@@ -1009,6 +1010,13 @@ class _CampaignJob:
             document = scratch / "candidate.json"
             self.store.get(key, document)
             candidate = json.loads(document.read_text(encoding="utf-8"))
+            # The uploaded document cannot name its OWN key (the key embeds
+            # the document's digest); the first completion carried it, so
+            # the reconciled candidate must carry the same one or the service
+            # sees a different identity and refuses the re-submission.
+            remote_keys = dict(_as_dict(candidate.get("remoteKeys")))
+            remote_keys.setdefault("candidate", key)
+            candidate["remoteKeys"] = dict(sorted(remote_keys.items()))
             receipt_key = str(_as_dict(candidate.get("remoteKeys")).get("runReceipt") or "")
             receipt_file = scratch / "receipt.json"
             self.store.get(receipt_key, receipt_file)

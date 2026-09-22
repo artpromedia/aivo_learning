@@ -267,15 +267,21 @@ def cross_check_plan(plan: OperatorPlan, *, head_sha: str | None = None) -> list
         if not plan.data_center_id.lower().startswith(str(config.region).lower()):
             issues.append(f"plan-region-mismatch:{plan.data_center_id}!~{config.region}")
         if str(plan.doc.get("cloudType")) != str(config.cloud_type):
-            issues.append(f"plan-cloud-type-mismatch:{plan.doc.get('cloudType')}!={config.cloud_type}")
+            issues.append(
+                f"plan-cloud-type-mismatch:{plan.doc.get('cloudType')}!={config.cloud_type}"
+            )
         budget = plan.budget
-        if float(budget.get("costCeilingUsdPerHour", -1)) != float(config.cost_ceiling_usd_per_hour):
+        if float(budget.get("costCeilingUsdPerHour", -1)) != float(
+            config.cost_ceiling_usd_per_hour
+        ):
             issues.append("plan-cost-ceiling-mismatch")
         if float(budget.get("maxTotalSpendUsd", -1)) != float(
             config.spend_controls.max_total_spend_usd
         ):
             issues.append("plan-max-total-spend-mismatch")
-        if float(budget.get("aggregateCapUsd", 0)) < float(config.spend_controls.max_total_spend_usd):
+        if float(budget.get("aggregateCapUsd", 0)) < float(
+            config.spend_controls.max_total_spend_usd
+        ):
             issues.append("plan-aggregate-cap-below-campaign-spend")
         template_bindings = {b.purpose: b for b in config.storage_bindings}
         plan_bindings = {str(b.get("purpose")): b for b in plan.storage_bindings}
@@ -294,19 +300,27 @@ def cross_check_plan(plan: OperatorPlan, *, head_sha: str | None = None) -> list
                 issues.append(f"plan-storage-resource-mismatch:{purpose}:{wanted}!={pinned}")
         image_digest = str(plan.doc.get("imageDigest") or "")
         if image_digest and image_digest != str(config.image_digest):
-            issues.append(f"plan-image-digest-mismatch:{image_digest[:19]}…!={str(config.image_digest)[:19]}…")
+            issues.append(
+                f"plan-image-digest-mismatch:{image_digest[:19]}…!={str(config.image_digest)[:19]}…"
+            )
 
     # snapshot document ↔ template ↔ binding document
     snapshot, err = _load_json(plan.snapshot_document_path)
     if err or not isinstance(snapshot, dict):
-        issues.append(f"plan-snapshot-document-{err or 'malformed'}:{plan.doc.get('snapshotDocument')}")
+        issues.append(
+            f"plan-snapshot-document-{err or 'malformed'}:{plan.doc.get('snapshotDocument')}"
+        )
         snapshot = {}
     weights = str(snapshot.get("weightsDigest") or "")
     revision = str(snapshot.get("immutableRevision") or "")
     if config is not None and weights and config.model_snapshot_digest not in (None, weights):
-        issues.append("plan-model-snapshot-mismatch: the template pins other weights than the snapshot")
+        issues.append(
+            "plan-model-snapshot-mismatch: the template pins other weights than the snapshot"
+        )
     if config is not None and revision and revision not in str(config.snapshot_object_key or ""):
-        issues.append("plan-model-revision-mismatch: the template's snapshot key is another revision")
+        issues.append(
+            "plan-model-revision-mismatch: the template's snapshot key is another revision"
+        )
     binding_path = plan.repo_path("serving", "offlineBindingDocument")
     if binding_path is not None:
         binding, berr = _load_json(binding_path)
@@ -314,9 +328,13 @@ def cross_check_plan(plan: OperatorPlan, *, head_sha: str | None = None) -> list
             issues.append(f"plan-binding-document-{berr or 'malformed'}")
         else:
             if str(binding.get("modelId")) != plan.model_id:
-                issues.append(f"plan-binding-model-mismatch:{binding.get('modelId')}!={plan.model_id}")
+                issues.append(
+                    f"plan-binding-model-mismatch:{binding.get('modelId')}!={plan.model_id}"
+                )
             if weights and str(binding.get("artifactDigest")) != weights:
-                issues.append("plan-binding-artifact-mismatch: binding digest is not the snapshot's")
+                issues.append(
+                    "plan-binding-artifact-mismatch: binding digest is not the snapshot's"
+                )
             if revision and str(binding.get("modelVersion")) != revision:
                 issues.append("plan-binding-version-mismatch")
             if binding.get("stage") not in ("offline", "shadow"):
@@ -330,7 +348,10 @@ def cross_check_plan(plan: OperatorPlan, *, head_sha: str | None = None) -> list
     evidence, eerr = _load_json(plan.image_evidence_path)
     if eerr or not isinstance(evidence, dict):
         issues.append(f"plan-image-evidence-{eerr or 'malformed'}:{plan.doc.get('imageEvidence')}")
-    elif evidence.get("kind") not in ("aivo.image-evidence/1", None) and "recordVersion" not in evidence:
+    elif (
+        evidence.get("kind") not in ("aivo.image-evidence/1", None)
+        and "recordVersion" not in evidence
+    ):
         issues.append(f"plan-image-evidence-kind:{evidence.get('kind')}")
 
     # source SHA
@@ -355,10 +376,10 @@ def cross_check_plan(plan: OperatorPlan, *, head_sha: str | None = None) -> list
             try:
                 parsed = ImmutableCampaignRequest.from_dict(request)
                 request_digest = parsed.digest()
-                if training.get("campaignId") and parsed.plan.get("campaignId") != training.get(
-                    "campaignId"
-                ):
-                    issues.append("plan-campaign-id-mismatch: the campaign request is another campaign")
+                if training.get("campaignId") and parsed.campaign_id != training.get("campaignId"):
+                    issues.append(
+                        "plan-campaign-id-mismatch: the campaign request is another campaign"
+                    )
             except (ValueError, KeyError, TypeError) as exc:
                 issues.append(f"plan-campaign-request-refused:{type(exc).__name__}")
     authority_path = plan.repo_path("training", "releaseAuthorityDoc")
@@ -367,7 +388,9 @@ def cross_check_plan(plan: OperatorPlan, *, head_sha: str | None = None) -> list
         if aerr or not isinstance(authority, dict):
             issues.append(f"plan-release-authority-{aerr or 'malformed'}")
         else:
-            if training.get("campaignId") and authority.get("campaignId") != training.get("campaignId"):
+            if training.get("campaignId") and authority.get("campaignId") != training.get(
+                "campaignId"
+            ):
                 issues.append("plan-release-authority-campaign-mismatch")
             if request_digest is not None:
                 from aivo_ml.training.campaign_request import release_authority_binding_issues

@@ -399,8 +399,12 @@ def compute_readiness(
     out: dict[str, ReadinessResult] = {}
     for key in READINESS_KEYS:
         step = _STEP_FOR_RESULT[key]
-        default_cmd = f"python ml/scripts/model_program_ops.py {step} --plan <plan.json> --state-dir <dir>"
-        out[key] = _result_from_steps(key, state, moment, ages[key], commands.get(step, default_cmd))
+        default_cmd = (
+            f"python ml/scripts/model_program_ops.py {step} --plan <plan.json> --state-dir <dir>"
+        )
+        out[key] = _result_from_steps(
+            key, state, moment, ages[key], commands.get(step, default_cmd)
+        )
     # the ladder is monotone: nothing later can be PASS while an earlier one is not
     order = list(READINESS_KEYS)
     for index in range(1, len(order)):
@@ -408,7 +412,9 @@ def compute_readiness(
         if later.status == "PASS" and earlier.status != "PASS":
             later.status = "HOLD"
             later.blocked_reason = code("evidence-missing", earlier.key)
-            later.next_action = earlier.next_action or code("run-step", _STEP_FOR_RESULT[earlier.key])
+            later.next_action = earlier.next_action or code(
+                "run-step", _STEP_FOR_RESULT[earlier.key]
+            )
             later.next_command = earlier.next_command
             later.detail = f"{earlier.key} is {earlier.status}; the ladder is monotone"
     return out

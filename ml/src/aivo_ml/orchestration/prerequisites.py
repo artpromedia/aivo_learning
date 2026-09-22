@@ -123,7 +123,11 @@ class PrerequisiteReport:
         out: list[str] = []
         for item in self.missing():
             if item.kind == "env":
-                out.append(f"secret-absent:{item.name}" if _secret_named(item.name) else f"prerequisite-missing:{item.name}")
+                out.append(
+                    f"secret-absent:{item.name}"
+                    if _secret_named(item.name)
+                    else f"prerequisite-missing:{item.name}"
+                )
             elif item.kind in ("approval", "evidence"):
                 out.append(f"evidence-missing:{item.name}")
             else:
@@ -154,7 +158,9 @@ def _secret_named(name: str) -> bool:
     return name.endswith(("_KEY", "_SECRET", "_TOKEN")) or "_KEY_V" in name
 
 
-def _env_item(env: Mapping[str, str], name: str, *, producer: str | None = None, command: str | None = None) -> Prerequisite:
+def _env_item(
+    env: Mapping[str, str], name: str, *, producer: str | None = None, command: str | None = None
+) -> Prerequisite:
     default_producer, default_command = PRODUCERS.get(name, ("operator", f"export {name}=<value>"))
     present = bool((env.get(name) or "").strip())
     return Prerequisite(
@@ -218,7 +224,13 @@ def _tool_item(name: str) -> Prerequisite:
     else:
         present = shutil.which(name) is not None
     producer, command = PRODUCERS.get(name, ("toolchain", f"install {name}"))
-    return Prerequisite(name=name, kind="tool", present=present, producer=producer, next_command=None if present else command)
+    return Prerequisite(
+        name=name,
+        kind="tool",
+        present=present,
+        producer=producer,
+        next_command=None if present else command,
+    )
 
 
 def active_signing_key_env(policy_path: Path = SIGNING_POLICY_PATH) -> str:
@@ -229,7 +241,7 @@ def active_signing_key_env(policy_path: Path = SIGNING_POLICY_PATH) -> str:
         policy = SigningPolicy.load(policy_path)
         ring = policy.keyrings["training-receipt"]
         return f"{ring.env_prefix}{ring.active_version}"
-    except Exception:  # noqa: BLE001 — a broken policy names the policy file itself
+    except Exception:
         return "AIVO_TRAINING_RECEIPT_KEY_V<active per ml/approvals/signing-policy.json>"
 
 
@@ -241,7 +253,9 @@ def private_evidence_dir(plan: OperatorPlan, env: Mapping[str, str]) -> Path | N
     return path
 
 
-def _gateway_items(plan: OperatorPlan, env: Mapping[str, str], scopes: tuple[str, ...]) -> list[Prerequisite]:
+def _gateway_items(
+    plan: OperatorPlan, env: Mapping[str, str], scopes: tuple[str, ...]
+) -> list[Prerequisite]:
     gateway = plan.gateway
     url_env = str(gateway.get("urlEnv") or "AIVO_MODEL_PROGRAM_URL")
     items = [
@@ -254,7 +268,10 @@ def _gateway_items(plan: OperatorPlan, env: Mapping[str, str], scopes: tuple[str
     ]
     token_envs = dict(gateway.get("tokenFileEnv") or {})
     for scope in scopes:
-        name = str(token_envs.get(scope) or f"AIVO_MODEL_SERVING_{scope.upper().replace('.', '_').replace('-', '_')}_TOKEN_FILE")
+        name = str(
+            token_envs.get(scope)
+            or f"AIVO_MODEL_SERVING_{scope.upper().replace('.', '_').replace('-', '_')}_TOKEN_FILE"
+        )
         items.append(_token_file_item(env, name, scope))
     return items
 
@@ -276,7 +293,11 @@ def _storage_items(plan: OperatorPlan, templates: list[Path]) -> list[Prerequisi
             if not binding.is_network_volume:
                 continue
             name = f"storage.{config.name}.{binding.purpose}.resourceId"
-            rel = template.relative_to(plan.repo_root).as_posix() if template.is_absolute() else str(template)
+            rel = (
+                template.relative_to(plan.repo_root).as_posix()
+                if template.is_absolute()
+                else str(template)
+            )
             items.append(
                 Prerequisite(
                     name=name,
@@ -332,13 +353,19 @@ def _training_document_items(plan: OperatorPlan, env: Mapping[str, str]) -> list
 
         try:
             doc = json.loads(authority.read_text(encoding="utf-8"))
-            signed = isinstance(doc, dict) and bool(doc.get("signature")) and bool(doc.get("campaignRequestDigest"))
+            signed = (
+                isinstance(doc, dict)
+                and bool(doc.get("signature"))
+                and bool(doc.get("campaignRequestDigest"))
+            )
         except (OSError, ValueError):
             signed = False
         if not signed:
             item.present = False
             item.status = "unsigned-or-unbound"
-            item.next_command = item.next_command or "sign the release authority over the campaign request digest"
+            item.next_command = (
+                item.next_command or "sign the release authority over the campaign request digest"
+            )
     items.append(item)
     items.append(
         _file_item(
@@ -407,7 +434,9 @@ def _pod_host_item(env: Mapping[str, str]) -> Prerequisite:
         present=present,
         status="pod" if present else "local",
         producer="the qualified training Pod (RUNPOD_POD_ID / AIVO_POD_ID are set by RunPod)",
-        next_command=None if present else "run this step ON the Pod (the orchestrator emits the exact command)",
+        next_command=None
+        if present
+        else "run this step ON the Pod (the orchestrator emits the exact command)",
     )
 
 
@@ -452,9 +481,24 @@ def resolve_step_prerequisites(
             add(_env_item(source, name))
 
     common_docs = [
-        _file_item("template", plan.template_path, producer="infra/runpod/deployments (committed)", command="name a committed template in the plan"),
-        _file_item("snapshotDocument", plan.snapshot_document_path, producer="ml/approvals/<candidate>/00-snapshot.json (signed)", command="name the signed snapshot document in the plan"),
-        _file_item("imageEvidence", plan.image_evidence_path, producer="signed image lane artifact image-evidence-<lane> (C10) or supply-chain-record.json", command="download the image-evidence artifact of the signed build and name it in the plan"),
+        _file_item(
+            "template",
+            plan.template_path,
+            producer="infra/runpod/deployments (committed)",
+            command="name a committed template in the plan",
+        ),
+        _file_item(
+            "snapshotDocument",
+            plan.snapshot_document_path,
+            producer="ml/approvals/<candidate>/00-snapshot.json (signed)",
+            command="name the signed snapshot document in the plan",
+        ),
+        _file_item(
+            "imageEvidence",
+            plan.image_evidence_path,
+            producer="signed image lane artifact image-evidence-<lane> (C10) or supply-chain-record.json",
+            command="download the image-evidence artifact of the signed build and name it in the plan",
+        ),
     ]
 
     if step == "plan":
@@ -477,7 +521,11 @@ def resolve_step_prerequisites(
         ):
             add_env(name)
         if real:
-            report.items.extend(_gateway_items(plan, source, ("read", "binding.register", "promote", "rollback", "kill-switch")))
+            report.items.extend(
+                _gateway_items(
+                    plan, source, ("read", "binding.register", "promote", "rollback", "kill-switch")
+                )
+            )
             report.items.extend(_storage_items(plan, [plan.template_path, *plan.serving_templates]))
             report.items.extend(_release_package_items(plan))
             report.items.extend(_training_document_items(plan, source))
@@ -511,8 +559,22 @@ def resolve_step_prerequisites(
             add_env(RUNPOD_KEY_ENV)
             add(_state_id_item(state, "trainingPodId", "train"))
     elif step == "evaluate":
-        add(_file_item("serving.suiteRecord", plan.repo_path("serving", "suiteRecord"), producer="ml/evals/registry (signed suite record)", command="name a registered suite record in the plan"))
-        add(_file_item("snapshotDocument", plan.snapshot_document_path, producer="ml/approvals/<candidate>/00-snapshot.json (signed)", command="name the signed snapshot document in the plan"))
+        add(
+            _file_item(
+                "serving.suiteRecord",
+                plan.repo_path("serving", "suiteRecord"),
+                producer="ml/evals/registry (signed suite record)",
+                command="name a registered suite record in the plan",
+            )
+        )
+        add(
+            _file_item(
+                "snapshotDocument",
+                plan.snapshot_document_path,
+                producer="ml/approvals/<candidate>/00-snapshot.json (signed)",
+                command="name the signed snapshot document in the plan",
+            )
+        )
         if real:
             add_env(EVAL_GATEWAY_URL_ENV)
             add_env(EVAL_GATEWAY_TOKEN_ENV)
@@ -529,14 +591,29 @@ def resolve_step_prerequisites(
             add(_state_id_item(state, "trainingReceiptRef", "train"))
     elif step == "register":
         if plan.serving.get("identityKind") == "approved_stock":
-            add(_file_item("serving.offlineBindingDocument", plan.repo_path("serving", "offlineBindingDocument"), producer="ml/approvals/<candidate>/bindings/offline.json (committed ledger facts)", command="name the offline binding document in the plan", kind="approval"))
+            add(
+                _file_item(
+                    "serving.offlineBindingDocument",
+                    plan.repo_path("serving", "offlineBindingDocument"),
+                    producer="ml/approvals/<candidate>/bindings/offline.json (committed ledger facts)",
+                    command="name the offline binding document in the plan",
+                    kind="approval",
+                )
+            )
         else:
             add(_state_id_item(state, "candidateBundleDigest", "export"))
         if real:
             report.items.extend(_gateway_items(plan, source, ("read", "binding.register")))
     elif step == "deploy-evaluation":
         for template in plan.serving_templates:
-            add(_file_item(f"servingTemplate:{template.name}", template, producer="infra/runpod/deployments/dual-model (committed)", command="name both replica templates in servingTemplates"))
+            add(
+                _file_item(
+                    f"servingTemplate:{template.name}",
+                    template,
+                    producer="infra/runpod/deployments/dual-model (committed)",
+                    command="name both replica templates in servingTemplates",
+                )
+            )
         if real:
             report.items.extend(_gateway_items(plan, source, ("read", "binding.register")))
             add_env(RUNPOD_KEY_ENV)
@@ -546,7 +623,9 @@ def resolve_step_prerequisites(
             add(_state_id_item(state, "evaluationDeploymentId", "register"))
     elif step == "promote":
         if real:
-            report.items.extend(_gateway_items(plan, source, ("read", "promote", "rollback", "kill-switch")))
+            report.items.extend(
+                _gateway_items(plan, source, ("read", "promote", "rollback", "kill-switch"))
+            )
             add_env(BALANCER_ADMIN_TOKEN_ENV)
             add(_state_id_item(state, "evaluationDeploymentId", "deploy-evaluation"))
             add(
@@ -555,7 +634,9 @@ def resolve_step_prerequisites(
                     kind="approval",
                     present=bool(state and state.ids.get("servingVerdictSetRef")),
                     producer="the four signer roles over the measured serving-qualification document (ml/scripts/review_serving_scorecards.py)",
-                    next_command=None if (state and state.ids.get("servingVerdictSetRef")) else "python ml/scripts/review_serving_scorecards.py --document <serving-qualification.json>   # each role signs; then record the verdict set ref with `promote`",
+                    next_command=None
+                    if (state and state.ids.get("servingVerdictSetRef"))
+                    else "python ml/scripts/review_serving_scorecards.py --document <serving-qualification.json>   # each role signs; then record the verdict set ref with `promote`",
                 )
             )
     elif step == "rollback":
@@ -572,7 +653,9 @@ def resolve_step_prerequisites(
                     kind="gateway",
                     present=bool(plan.balancer_urls),
                     producer="platform ops (both balancer replicas, C09 admin drain endpoints)",
-                    next_command=None if plan.balancer_urls else "set plan.balancerUrls to both balancer replica base URLs",
+                    next_command=None
+                    if plan.balancer_urls
+                    else "set plan.balancerUrls to both balancer replica base URLs",
                 )
             )
     elif step == "cleanup":

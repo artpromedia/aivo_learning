@@ -287,6 +287,8 @@ _SOURCE_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9._:-]{2,63}$")
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _SHA256_HEX_OR_DIGEST_RE = re.compile(r"^(?:sha256:)?[0-9a-f]{64}$", re.IGNORECASE)
 _CODE_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+#: A closed training recipe's version (twin of aivo_ml.training.recipe._VERSION_RE).
+_RECIPE_VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
 def transitions_digest() -> str:
@@ -1569,8 +1571,8 @@ def validate_candidate_document(candidate: Any) -> list[str]:
     ):
         issues.append("candidate.sourceSha:invalid-format")
     version = candidate.get("recipeVersion")
-    if isinstance(version, bool) or not isinstance(version, int) or version < 0:
-        issues.append("candidate.recipeVersion:required-non-negative-integer")
+    if not isinstance(version, str) or not _RECIPE_VERSION_RE.match(version):
+        issues.append("candidate.recipeVersion:required-semver")
     keys = candidate.get("remoteKeys")
     if not isinstance(keys, dict) or not keys:
         issues.append("candidate.remoteKeys:required-non-empty-object")

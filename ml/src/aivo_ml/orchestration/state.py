@@ -108,10 +108,13 @@ def secret_shaped_issues(doc: Any, path: str = "$") -> list[str]:
     if isinstance(doc, dict):
         for key, value in doc.items():
             here = f"{path}.{key}"
-            if isinstance(value, str) and _SECRET_NAMED_KEY_RE.search(str(key)):
-                if not _value_is_name_only(value):
-                    issues.append(f"secret-value-in-state:{here}")
-                    continue
+            if (
+                isinstance(value, str)
+                and _SECRET_NAMED_KEY_RE.search(str(key))
+                and not _value_is_name_only(value)
+            ):
+                issues.append(f"secret-value-in-state:{here}")
+                continue
             issues.extend(secret_shaped_issues(value, here))
     elif isinstance(doc, list):
         for index, item in enumerate(doc):
@@ -292,7 +295,9 @@ class WorkflowState:
             },
             ids=dict(raw.get("ids") or {}),
             evidence={
-                str(k): dict(v) for k, v in (raw.get("evidence") or {}).items() if isinstance(v, dict)
+                str(k): dict(v)
+                for k, v in (raw.get("evidence") or {}).items()
+                if isinstance(v, dict)
             },
             history=[dict(h) for h in raw.get("history") or [] if isinstance(h, dict)],
             version=int(raw.get("version") or 0),

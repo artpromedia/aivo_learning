@@ -955,13 +955,13 @@ def candidate_object_keys(
             )
     serving = _as_dict(manifest.get("servingAdapter"))
     state = _as_dict(manifest.get("trainableState"))
-    for name, rel in (
+    for name, adapter_rel in (
         ("peftAdapter", serving.get("file")),
         ("peftAdapterConfig", serving.get("configFile")),
         ("trainableState", state.get("file")),
         ("trainableStateConfig", state.get("configFile")),
     ):
-        path = root / str(rel)
+        path = root / str(adapter_rel)
         rows.append((name, f"adapters/{adapter_name}/{file_sha256_hex(path)}/{path.name}", path))
     receipt_path = root / RECEIPT_FILENAME
     rows.append(

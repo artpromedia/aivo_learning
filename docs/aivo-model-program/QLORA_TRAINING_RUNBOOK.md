@@ -362,3 +362,40 @@ Rollback: the previous CLI flags are gone by design (no compatible alias — the
 `scope` block and the DRAFT authorities `campaignRequestDigest: null` (both unsigned drafts stay
 unsigned). Reverting the four training modules restores the pre-C05 behaviour verbatim.
 
+### 6.6 C07 — the recoverable `qlora-adaptation` campaign job (training → candidate export)
+
+**Status (2026-09-22): implemented and test-pinned with fakes (`ml/tests/test_adaptation_campaign.py`,
+`ml/tests/test_training_candidate.py`, `ml/tests/test_campaign_dispatch.py`,
+`services/model-serving-svc/tests/test_campaign_job_kinds.py`); no adaptation campaign has run on a
+GPU.** The §6.5 CLI sequence stays the operator's dry-run / preflight path; the campaign job is the
+same envelope (`run_qlora`) driven by the campaign service's lease so a Pod recreate, a lost response
+or a preemption never loses the run or duplicates it.
+
+| what | where |
+|---|---|
+| a campaign row names its `job_kind` (`track-b-pretrain` = the unchanged Track-B pipeline; `qlora-adaptation` = this job); migration `0290_campaign_job_kind_progress` adds `job_kind` / `progress` / `candidate` (nullable, CHECKed, backfilled; down migration exports the rows it drops) | `packages/db/drizzle/0290_*`, `packages/db/src/schema/model-program.ts` |
+| the runner claims by kind (`python -m aivo_ml.campaign --job-kinds qlora-adaptation --inputs-root <governed checkout> --work-dir <volume> --once`) and dispatches on `jobKind` | `ml/src/aivo_ml/campaign.py` |
+| every phase (`admitted → materializing → running → training-completed → upload-pending → evaluating → candidate-ready / evaluation-failed`, `interrupted` on preemption) rides on the heartbeat as an `aivo.campaign-progress/1` document the service validates fail-closed (closed keys, closed phases, immutable object keys, credential-shaped text refused) | `aivo_ml.adaptation_campaign.Progress`, `model_program.validate_campaign_progress` |
+| every checkpoint + sidecar manifest is persisted remotely with readback (`checkpoints/{campaign}/{run}/step-N/{sha}/…`) and the last VERIFIED one is the resume identity; a persistent store failure requests a clean cancel (→ suspend on the last checkpoint), never a silent local-only run | `RemoteCheckpointPersister`, `download_checkpoint` |
+| SIGTERM → the loop's cancellation checkpoint → `suspend` with the checkpoint reference; the campaign becomes claimable and the next claim resumes from the REMOTE bytes (local files are never trusted after a recreate) | `_CampaignJob._suspend`, `_execute` |
+| the completed run is exported as ONE immutable candidate bundle whose `adapter/` is the canonical PEFT pair the serving loader consumes; a missing PEFT config or a pair disagreeing with the receipt refuses; every object is uploaded and READ BACK before `candidate-ready` | `aivo_ml.training.candidate` |
+| a lost `complete` response is reconciled on the next claim from the uploaded candidate document (same receipt + same candidate identity → the service answers the existing digest; a different candidate is refused); a failed evaluation stays `evaluation-failed` and can never become ready through a retry | `_reconcile_remote`, `model_program.adaptation_completion_issues`, `candidate_identity` |
+
+Operator entry (on the qualified Pod, after §6.5 steps 1–3 produced the sealed materialization and
+the signed campaign request; secrets via RunPod secret references, never on the command line):
+
+```bash
+cd /workspace/repo/ml && python3 -m aivo_ml.campaign \
+  --job-kinds qlora-adaptation --once \
+  --inputs-root /workspace/repo --work-dir /workspace \
+  --corpus-root /workspace/corpora
+```
+
+The campaign row's `config` (`aivo.adaptation-campaign-config/1`) names every input document
+RELATIVE to `--inputs-root` and every volume path relative to `--work-dir`; a path that escapes
+either root, a missing pin (`campaignRequestDigest`, `materializationDigest`, `recipeId`,
+`releaseId`) or a non-`sft` manifest is `adaptation-config-rejected` before anything runs. Without
+torch/CUDA the job reports `blocked-real-env` through `fail` — never a pass. `completed` +
+`progress.phase = candidate-ready` is an ELIGIBLE candidate, not qualification: `evaluating →
+qualified / rejected` stay human decisions on the registry's scorecard gate (§5).
+

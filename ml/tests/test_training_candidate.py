@@ -312,20 +312,20 @@ def evaluation_for(receipt: dict, *, status="ran", failed=(), blockers=(), keyri
 def finalize(
     tmp_path: Path, run_dir: Path, receipt: dict, lineage: dict, evaluation=None, **overrides
 ):
-    kwargs = dict(
-        campaign_request=lineage["request"],
-        materialization_descriptor=MATERIALIZATION,
-        recipe=lineage["recipe"],
-        image_digest=IMAGE,
-        source_sha=SHA,
-        gpu_profile="a100-80gb",
-        evaluation_record=evaluation if evaluation is not None else evaluation_for(receipt),
-        model_id="aivo-educore",
-        model_version="0.2.0-candidate-test",
-        output_dir=tmp_path / "candidate",
-        base_snapshot_document=SNAPSHOT_DOC,
-        base_snapshot_dir=lineage["baseDir"],
-        checkpoint_records=[
+    kwargs = {
+        "campaign_request": lineage["request"],
+        "materialization_descriptor": MATERIALIZATION,
+        "recipe": lineage["recipe"],
+        "image_digest": IMAGE,
+        "source_sha": SHA,
+        "gpu_profile": "a100-80gb",
+        "evaluation_record": evaluation if evaluation is not None else evaluation_for(receipt),
+        "model_id": "aivo-educore",
+        "model_version": "0.2.0-candidate-test",
+        "output_dir": tmp_path / "candidate",
+        "base_snapshot_document": SNAPSHOT_DOC,
+        "base_snapshot_dir": lineage["baseDir"],
+        "checkpoint_records": [
             {
                 "step": 2,
                 "file": "step-000002.pt",
@@ -336,8 +336,8 @@ def finalize(
                 "verifiedAt": "2026-09-22T00:05:00Z",
             }
         ],
-        keyring=KEYRING,
-    )
+        "keyring": KEYRING,
+    }
     kwargs.update(overrides)
     return cand.finalize_candidate(run_dir, receipt, **kwargs)
 

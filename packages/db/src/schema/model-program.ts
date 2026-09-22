@@ -359,6 +359,16 @@ export const trainingCampaigns = pgTable(
     maxAttempts: integer("max_attempts").notNull().default(3),
     /** {"step":N,"dataIndex":N,"checkpointDigest":"sha256:…"} */
     checkpoint: jsonb("checkpoint"),
+    /**
+     * C07 (0290) — the typed execution job a runner dispatches to:
+     * 'track-b-pretrain' (aivo_ml.campaign, every pre-0290 row) or
+     * 'qlora-adaptation' (aivo_ml.adaptation_campaign). CHECKed in the migration.
+     */
+    jobKind: text("job_kind").default("track-b-pretrain"),
+    /** C07 — the runner's last validated `aivo.campaign-progress/1` document. */
+    progress: jsonb("progress"),
+    /** C07 — the exported `aivo.candidate-bundle/1` a qlora-adaptation completion proved. */
+    candidate: jsonb("candidate"),
     artifactDigest: char("artifact_digest", { length: 71 }),
     /** The SIGNED TrainingReceipt document, verified at completion. */
     receipt: jsonb("receipt"),

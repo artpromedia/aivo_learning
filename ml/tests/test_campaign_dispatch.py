@@ -116,7 +116,11 @@ def test_an_unknown_job_kind_fails_closed(tmp_path):
 
 def test_claim_sends_the_job_kinds_and_stores_the_services_job_kind(tmp_path):
     client = FakeClient(
-        claim_response={"claimed": True, "campaign": _doc("track-b-pretrain"), "jobKind": "qlora-adaptation"}
+        claim_response={
+            "claimed": True,
+            "campaign": _doc("track-b-pretrain"),
+            "jobKind": "qlora-adaptation",
+        }
     )
     campaign = client.claim(["qlora-adaptation", "track-b-pretrain", "qlora-adaptation"])
     assert client.calls[0][1]["jobKinds"] == ["qlora-adaptation", "track-b-pretrain"]

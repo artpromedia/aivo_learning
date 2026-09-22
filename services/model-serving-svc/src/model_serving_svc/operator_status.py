@@ -38,7 +38,7 @@ from __future__ import annotations
 import base64
 import json
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -457,7 +457,7 @@ def page_document(
 
 
 def next_cursor_for(
-    rows: list[Mapping[str, Any]], limit: int, created_key: str, id_key: str
+    rows: Sequence[Mapping[str, Any]], limit: int, created_key: str, id_key: str
 ) -> str | None:
     """From a ``limit + 1`` fetch: the cursor after row ``limit - 1`` when more exist."""
     if len(rows) <= limit or not rows:
@@ -1747,7 +1747,7 @@ def build_deployment_status(
         }
         if scorecard
         else None,
-        "certifiedTaskClasses": [str(c) for c in receipt.get("certifiedTaskClasses")]
+        "certifiedTaskClasses": [str(c) for c in (receipt.get("certifiedTaskClasses") or [])]
         if isinstance(receipt.get("certifiedTaskClasses"), list)
         else [],
         "ceiling": {"name": ceiling.name, "maxStage": ceiling.max_stage, "issues": ceiling_issues}
@@ -1888,7 +1888,8 @@ def build_readiness(
     ) -> dict[str, Any]:
         committed = _committed_result(truth, name)
         committed_status = _str_or_none(committed.get("status"))
-        gates = committed.get("gates") if isinstance(committed.get("gates"), list) else []
+        raw_gates = committed.get("gates")
+        gates: list[Any] = list(raw_gates) if isinstance(raw_gates, list) else []
         for ref in committed.get("evidence") or []:
             if isinstance(ref, str):
                 items.append(

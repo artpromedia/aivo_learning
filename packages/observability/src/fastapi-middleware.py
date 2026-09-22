@@ -9,6 +9,7 @@ Usage in a FastAPI main.py:
     from observability_middleware import add_observability
     add_observability(app, service_name="my-svc")
 """
+
 from __future__ import annotations
 
 import json
@@ -31,7 +32,9 @@ def _sanitize(data: object, depth: int = 0) -> object:
     if isinstance(data, list):
         return [_sanitize(v, depth + 1) for v in data]
     return {
-        k: "[REDACTED]" if any(p in k.lower() for p in SENSITIVE_KEY_RE_PARTS) else _sanitize(v, depth + 1)
+        k: "[REDACTED]"
+        if any(p in k.lower() for p in SENSITIVE_KEY_RE_PARTS)
+        else _sanitize(v, depth + 1)
         for k, v in data.items()
     }
 
@@ -134,6 +137,7 @@ def reset_metrics_for_test() -> None:
 
 # ── Middleware ───────────────────────────────────────────────────────────────
 
+
 class ObservabilityMiddleware(BaseHTTPMiddleware):
     def __init__(self, app: ASGIApp, service: str) -> None:
         super().__init__(app)
@@ -162,7 +166,9 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
             },
         )
         inc_counter("http_requests_total", {"method": method, "path": path, "status": str(status)})
-        record_histogram("http_request_duration_seconds", duration_ms / 1000, {"method": method, "path": path})
+        record_histogram(
+            "http_request_duration_seconds", duration_ms / 1000, {"method": method, "path": path}
+        )
 
         response.headers["x-request-id"] = request_id
         return response
