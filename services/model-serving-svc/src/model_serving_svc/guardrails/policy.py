@@ -74,10 +74,15 @@ DEFAULT_MAX_SCHEMA_BYTES = 16 * 1024
 #: mean against its own frozen threshold either way.
 DEFAULT_MIN_CONTAINMENT = 0.0
 
-#: Repo-relative location of the committed matrix (resolved from this file:
-#: services/model-serving-svc/src/model_serving_svc/guardrails/policy.py).
-_REPO_ROOT = Path(__file__).resolve().parents[5]
-DEFAULT_COVERAGE_MATRIX_PATH = _REPO_ROOT / "ml" / "evals" / "coverage" / "supported-matrix.json"
+_MATRIX_RELATIVE_PATH = Path("ml/evals/coverage/supported-matrix.json")
+DEFAULT_COVERAGE_MATRIX_PATH = next(
+    (
+        parent / _MATRIX_RELATIVE_PATH
+        for parent in Path(__file__).resolve().parents
+        if (parent / _MATRIX_RELATIVE_PATH).is_file()
+    ),
+    Path("/app") / _MATRIX_RELATIVE_PATH,
+)
 
 
 def canonical_digest(payload: Any) -> str:

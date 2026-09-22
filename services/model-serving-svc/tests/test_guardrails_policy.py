@@ -5,6 +5,8 @@ and the production posture (PROD-GUARDRAILS-OFF)."""
 from __future__ import annotations
 
 import json
+import runpy
+import shutil
 from pathlib import Path
 
 import pytest
@@ -15,7 +17,7 @@ from model_serving_svc.config_validator import (
     run_self_test,
     validate_production_config,
 )
-from model_serving_svc.guardrails import evidence, structured, tools
+from model_serving_svc.guardrails import evidence, policy as policy_module, structured, tools
 from model_serving_svc.guardrails.policy import (
     COVERAGE_MATRIX_JSON_ENV,
     GUARDRAILS_ENV,
@@ -25,6 +27,23 @@ from model_serving_svc.guardrails.policy import (
 )
 
 # ── Policy ────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("source_dir", ["services/model-serving-svc/src", "src"])
+def test_policy_finds_the_matrix_in_checkout_and_image_layouts(tmp_path, source_dir):
+    policy_path = tmp_path / source_dir / "model_serving_svc" / "guardrails" / "policy.py"
+    matrix_path = tmp_path / "ml" / "evals" / "coverage" / "supported-matrix.json"
+    policy_path.parent.mkdir(parents=True)
+    matrix_path.parent.mkdir(parents=True)
+    shutil.copyfile(policy_module.__file__, policy_path)
+    shutil.copyfile(policy_module.DEFAULT_COVERAGE_MATRIX_PATH, matrix_path)
+
+    imported = runpy.run_path(str(policy_path))
+    policy = imported["GuardrailPolicy"].from_env({})
+    assert policy.coverage_matrix_path == str(matrix_path)
+    assert policy.strict
+    matrix, status = imported["matrix_status"](policy)
+    assert status == "ok" and matrix is not None
 
 
 def test_policy_defaults_and_env_loading():
