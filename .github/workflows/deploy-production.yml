@@ -964,7 +964,7 @@ jobs:
                 # those overridden restores the real stanza but verifies less —
                 # its receipt is refused here.
                 --restore-db aivo
-                --restore-required-tables tenants,learners,iep_profiles,audit_events)
+                --restore-required-tables "tenants,learners,iep_profiles,audit_events")
           if [ -n "${live}" ]; then
             args+=(--restore-live-image-digest "${live}")
           fi
