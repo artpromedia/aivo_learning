@@ -473,9 +473,15 @@ export function subscribeDurable(
       const { committed: chained } = await runWithDeferredOutbox(() =>
         db.transaction(async (tx) => {
           await handler(tx as unknown as Db, event);
-          await tx.insert(eventConsumerOffsets)
-            .values({ tenantId: event.tenantId, consumerId, eventId: event.id, eventType: event.type })
-            .onConflictDoNothing({ target: [eventConsumerOffsets.consumerId, eventConsumerOffsets.eventId] });
+          try {
+            await tx.transaction(async (offsetTx) => {
+              await offsetTx.insert(eventConsumerOffsets)
+                .values({ tenantId: event.tenantId, consumerId, eventId: event.id, eventType: event.type })
+                .onConflictDoNothing({ target: [eventConsumerOffsets.consumerId, eventConsumerOffsets.eventId] });
+            });
+          } catch (offsetError) {
+            console.error(`[events] consumer "${consumerId}" (plain mode) could not record the offset for ${event.id}:`, offsetError);
+          }
         }),
       );
       if (chained.length > 0) await mirrorCommittedEvents(db, chained);

@@ -30,7 +30,9 @@ import {
   _resetDurableRegistry,
 } from "../events/durable";
 import {
+  createInMemoryTransport,
   createNatsJetStreamTransport,
+  decodeEvent,
   jetStreamNakDelayMs,
   markTransportBound,
   markTransportConnection,
@@ -237,18 +239,59 @@ describe("I — plain mode (kill switch off) still records the offset", () => {
   });
 
   it("an offsets-ledger failure in plain mode never fails the plain handler (best-effort, logged)", async () => {
+    const transport = createInMemoryTransport({ contract: "jetstream" });
+    setTransport(transport);
     let runs = 0;
-    subscribeDurable(EVENTS.PROBE_RECORDED, "switchable", async () => { runs++; }, { baseDelayMs: 0 });
+    subscribeDurable(EVENTS.PROBE_RECORDED, "switchable", async (transaction, event) => {
+      runs++;
+      await publish(transaction, {
+        type: EVENTS.XP_EARNED,
+        tenantId: event.tenantId,
+        subjectId: event.subjectId,
+        payload: { sourceEventId: event.id },
+      });
+      expect(transport.published).toEqual([]);
+    }, { baseDelayMs: 0 });
     process.env.EVENTS_DURABLE_CONSUMERS = "off";
     await db.execute(sql.raw(`ALTER TABLE event_consumer_offsets RENAME TO event_consumer_offsets_gone`));
     try {
       const outcome = await dispatchLocal(db, makeEvent("evt-plain-broken"));
       expect(outcome.failures).toEqual([]);
       expect(runs).toBe(1);
+      const committed = await db.select().from(s.eventLog).where(eq(s.eventLog.type, EVENTS.XP_EARNED));
+      expect(committed).toHaveLength(1);
+      expect(committed[0].payload).toEqual({ sourceEventId: "evt-plain-broken" });
+      expect(transport.published.map((frame) => decodeEvent(frame.data).id)).toEqual([committed[0].id]);
       expect(vi.mocked(console.error).mock.calls.some((c) => String(c[0]).includes("(plain mode) could not record the offset"))).toBe(true);
     } finally {
       await db.execute(sql.raw(`ALTER TABLE event_consumer_offsets_gone RENAME TO event_consumer_offsets`));
     }
+  });
+
+  it("a plain handler failure rolls back its chained event and offset without publishing", async () => {
+    const transport = createInMemoryTransport({ contract: "jetstream" });
+    setTransport(transport);
+    subscribeDurable(EVENTS.PROBE_RECORDED, "switchable", async (transaction, event) => {
+      await publish(transaction, {
+        type: EVENTS.XP_EARNED,
+        tenantId: event.tenantId,
+        subjectId: event.subjectId,
+        payload: { sourceEventId: event.id },
+      });
+      throw new Error("plain handler failed before commit");
+    }, { baseDelayMs: 0 });
+    process.env.EVENTS_DURABLE_CONSUMERS = "off";
+
+    const outcome = await dispatchLocal(db, makeEvent("evt-plain-handler-failed"));
+    expect(outcome.failures).toHaveLength(1);
+    expect(outcome.failures[0]).toMatchObject({
+      eventId: "evt-plain-handler-failed",
+      error: "Error: plain handler failed before commit",
+      retryable: false,
+    });
+    expect(await db.select().from(s.eventLog).where(eq(s.eventLog.type, EVENTS.XP_EARNED))).toEqual([]);
+    expect(await db.select().from(s.eventConsumerOffsets).where(eq(s.eventConsumerOffsets.eventId, "evt-plain-handler-failed"))).toEqual([]);
+    expect(transport.published).toEqual([]);
   });
 });
 
