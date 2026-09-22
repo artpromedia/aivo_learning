@@ -281,11 +281,13 @@ def spawn_ingress(
     token: str | None = TOKEN,
     egress_hosts: str = "",
     extra: tuple[str, ...] = (),
+    env_extra: dict[str, str] | None = None,
 ) -> subprocess.Popen[bytes]:
     """The real ingress module as a process, live-verifying through itself
     against the FakeEngine. ``egress_hosts`` defaults to a closed loopback
-    port so the egress probe is a REAL refused connect (never a stub)."""
-    env = child_env(**({"AIVO_RUNTIME_INGRESS_TOKEN": token} if token else {}))
+    port so the egress probe is a REAL refused connect (never a stub).
+    ``env_extra`` carries e.g. the receipt signing key for the live phase."""
+    env = child_env(**({"AIVO_RUNTIME_INGRESS_TOKEN": token} if token else {}), **(env_extra or {}))
     argv = [
         sys.executable,
         "-m",

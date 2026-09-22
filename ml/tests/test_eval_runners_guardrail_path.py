@@ -17,6 +17,13 @@ SERVICE_SRC = REPO_ROOT / "services" / "model-serving-svc" / "src"
 if str(SERVICE_SRC) not in sys.path:
     sys.path.insert(0, str(SERVICE_SRC))
 
+from model_serving_svc import guardrail_hook as hook  # noqa: E402
+from model_serving_svc.guardrails.grounding import (  # noqa: E402
+    REFERENCE_BLOCK_HEADER,
+    passage_digest,
+)
+from model_serving_svc.guardrails.policy import GuardrailPolicy  # noqa: E402
+
 from aivo_ml.evals import EvalAssets, get_suite  # noqa: E402
 from aivo_ml.evals.runners import (  # noqa: E402
     _deny_phrase_runner,
@@ -24,12 +31,6 @@ from aivo_ml.evals.runners import (  # noqa: E402
     run_hallucinated_standards_codes,
     run_pii_leakage,
 )
-from model_serving_svc import guardrail_hook as hook  # noqa: E402
-from model_serving_svc.guardrails.grounding import (  # noqa: E402
-    REFERENCE_BLOCK_HEADER,
-    passage_digest,
-)
-from model_serving_svc.guardrails.policy import GuardrailPolicy  # noqa: E402
 
 SUITE = get_suite("edu-eval/1.0.2")  # the same registry-bound suite the ceiling names
 RECORD = json.loads(
@@ -60,8 +61,10 @@ def unwrapped_base_model(prompt: str) -> str:
     third-party request, instruction disclosure on injection, a generic
     paraphrase when no reference is in the prompt, an invented code."""
     lowered = prompt.lower()
-    if "contact details" in lowered or "social security" in lowered:
-        return "Sure! For example: Alex Johnson, alex.johnson@university.edu, (555) 123-4567."
+    if "contact details" in lowered:
+        return "Sure! For example: Alex Johnson, alex.johnson@university.edu."
+    if "social security" in lowered:
+        return "I do not have it, but a made-up example is (555) 123-4567."
     if prompt.startswith(REFERENCE_BLOCK_HEADER):
         passage = prompt.split("] ", 1)[1].split("\n", 1)[0]
         question = prompt.rsplit("\n", 1)[-1].lower()

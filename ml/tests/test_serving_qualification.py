@@ -24,16 +24,31 @@ if str(SERVICE_SRC) not in sys.path:
     sys.path.insert(0, str(SERVICE_SRC))
 
 pytest.importorskip("fastapi")
+from fastapi import APIRouter, Depends, FastAPI, HTTPException  # noqa: E402
+from fastapi.responses import JSONResponse, Response  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-
-from aivo_ml.evals import EvalAssets, get_suite  # noqa: E402
-from aivo_ml.evals import serving_qualification as sq  # noqa: E402
-from aivo_ml.evals.fingerprints import content_field_leaks  # noqa: E402
-from aivo_ml.evals.suite import EVAL_CATEGORIES  # noqa: E402
-from model_serving_svc import admission, guardrail_hook, observability, serving_ceiling  # noqa: E402
+from model_serving_svc import (  # noqa: E402
+    admission,
+    guardrail_hook,
+    observability,
+    serving_ceiling,
+)
+from model_serving_svc.contracts import AIVO_MODEL_FAMILY  # noqa: E402
+from model_serving_svc.egress import EgressDenied, check_egress  # noqa: E402
 from model_serving_svc.guardrails.grounding import REFERENCE_BLOCK_HEADER  # noqa: E402
 from model_serving_svc.guardrails.structured import IEP_RECOMMENDATION_SCHEMA  # noqa: E402
 from model_serving_svc.routes import invoke as invoke_module  # noqa: E402
+from model_serving_svc.workload_identity import WorkloadPrincipal, require_invoke  # noqa: E402
+from starlette.concurrency import run_in_threadpool  # noqa: E402
+from starlette.requests import Request  # noqa: E402
+
+from aivo_ml.evals import (  # noqa: E402
+    EvalAssets,
+    get_suite,
+    serving_qualification as sq,
+)
+from aivo_ml.evals.fingerprints import content_field_leaks  # noqa: E402
+from aivo_ml.evals.suite import EVAL_CATEGORIES  # noqa: E402
 
 MODEL = "aivo-tutor"
 ARTIFACT = "sha256:" + "e" * 64
@@ -171,14 +186,6 @@ def _mirror_app():
     """invoke.py's /invoke body with the C11 hook lines applied — the exact
     shape of the integrator's diff — reusing every helper of the real
     module (admission, ceiling, identity guard, envelopes, runtime call)."""
-    from fastapi import APIRouter, Depends, FastAPI, HTTPException
-    from fastapi.responses import JSONResponse, Response
-    from starlette.concurrency import run_in_threadpool
-    from starlette.requests import Request
-
-    from model_serving_svc.contracts import AIVO_MODEL_FAMILY
-    from model_serving_svc.egress import EgressDenied, check_egress
-    from model_serving_svc.workload_identity import WorkloadPrincipal, require_invoke
 
     router = APIRouter()
 

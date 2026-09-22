@@ -364,7 +364,11 @@ def test_campaign_runner_identity_is_narrow(client: TestClient, realm: HttpRealm
     # And the governance proxy identity cannot act as a runner.
     console = realm.token("console", "model-serving:program.govern")
     assert client.post(CLAIM, json={"runnerId": "r"}, headers=bearer(console)).status_code == 403
-    assert passed_gate(client.post(SOURCES, json={}, headers=bearer(console)))
+    # C02: the console WORKLOAD identity passes the workload gate but a governance
+    # mutation still needs the verified HUMAN delegation (tests/test_human_delegation.py
+    # covers the positive path); the workload token alone is never a human decision.
+    resp = client.post(SOURCES, json={}, headers=bearer(console))
+    assert resp.status_code == 401 and reason(resp) == "human-delegation-required"
 
 
 # ── Wrong audience / confused deputy ─────────────────────────────────────

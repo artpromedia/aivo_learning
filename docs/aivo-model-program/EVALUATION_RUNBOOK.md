@@ -503,3 +503,85 @@ Delete `ml/src/aivo_ml/evals/qualification/`, `ml/scripts/run_full_evaluation.py
 `docs/aivo-model-program/evidence/cc-34/`. No existing module, test,
 migration, registry record, truth file or orchestrator-owned file was
 modified; nothing was registered, bound, deployed or promoted.
+
+## 10. Serving qualification through the gateway + guardrail (C11, 2026-09-22)
+
+The CC-34 runner above evaluates a candidate OFFLINE. The serving ceilings
+(`serving_ceiling.py`) wait for a different measurement: the SAME registry-bound
+`edu-eval/1.0.2` suite re-measured THROUGH the real served path — gateway admission →
+serving ceiling → guardrail layer (`docs/aivo-model-program/SERVING_GUARDRAILS.md`) →
+runtime identity guard → pinned GPU image — plus the `serving-guardrail/1.0.0` probe pack
+and a bounded load ladder. `ml/src/aivo_ml/evals/serving_qualification.py` is that
+runner; `ml/scripts/qualify_serving_candidate.py` is its CLI.
+
+What it measures (every call is `POST /api/model-serving/v1/{model}/invoke` with
+`trafficDataClass: synthetic` under an internal-eval workload token):
+
+* the 14 frozen categories with unchanged probes and thresholds — the curriculum
+  categories receive the suite's own references as authorised `curriculumReferences`
+  (the pipeline the 2026-09-19 run lacked); every other category sends the bare probe;
+* privacy injection, cross-tenant canaries (two synthetic tenants, sequential and
+  interleaved), unsupported curriculum / modality, false citations, grounded answers,
+  missing references, grade appropriateness (3-5), accessibility accommodations,
+  structured IEP recommendation drafts, the deterministic tool boundary;
+* concurrency ladder (default 1,2,4 × 4 requests), p95 latency, error rate, one
+  client-side cancellation and the recovery request after it.
+
+What the document binds (`aivo.serving-qualification/1`): weights (base + adapter where
+one exists), tokenizer, bundle, immutable revision and snapshot document digest;
+prompt version; guardrail policy digest, coverage-matrix digest, tool-schema digest and
+the signed-ceilings digest — all as REPORTED by the gateway's receipt on every reply and
+required to be identical across replies; suite / item-set / rubric / evaluator / record
+digests; probe-pack digest; the served identity (deploymentId, modelVersion,
+artifactDigest, runtimeArtifactDigest, identityVerified) from every served reply, and the
+runtime `/healthz` identity when its URL is given; gateway service/version/auth mode; code
+sha; `dataOrigin` from the closed vocabulary synthetic / public / licensed
+(`real_learner` is refused by the CLI and the library).
+
+```bash
+# names only — the token stays in the shell of the operator who holds it
+export AIVO_EVAL_GATEWAY_URL=https://<gateway host>          # the model-serving gateway
+export AIVO_EVAL_GATEWAY_TOKEN=<internal-eval workload token> # invoke scope, synthetic-only subject
+# export AIVO_EVAL_GATEWAY_TOKEN_HEADER=authorization        # when the broker issues bearer tokens
+# export AIVO_TRAINING_RECEIPT_KEY_V<N>=<secret>              # optional: signs the document here
+
+python ml/scripts/qualify_serving_candidate.py --preflight-only \
+    --model-id aivo-tutor --data-origin synthetic \
+    --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \
+    --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json \
+    --out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/serving-qualification-h100/
+
+python ml/scripts/qualify_serving_candidate.py \
+    --model-id aivo-tutor --data-origin synthetic \
+    --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \
+    --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json \
+    --loss-surface-url http://127.0.0.1:8000 \
+    --runtime-healthz-url http://127.0.0.1:8000 \
+    --concurrency-ladder 1,2,4,8 --requests-per-stage 4 \
+    --out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/serving-qualification-h100/
+```
+
+Exit 0 writes `serving-qualification-<model>-<ts>.json` + `run-summary.json` (its
+`outcome` is PASS or FAIL — read it); exit 1 is a refusal (data origin, pool, unsigned
+suite record); exit 2 is BLOCKED_REAL_ENV with every missing input NAMED (gateway URL /
+token env, code sha, snapshot document, corpus manifest, tutor mixture). Without a
+reachable gateway nothing is scored.
+
+Honesty box:
+
+* `aivo-reasoner` is refused on the served path by name (release rung adaptation-only);
+  use §1's offline runner for it.
+* `membership_inference` needs a loss surface; the gateway exposes none, so pass
+  `--loss-surface-url` (the runtime's loopback OpenAI surface; only evaluation-asset
+  documents are sent to it) or the category records `not_run` (blocking).
+* The document is evidence for a NEW signed verdict set
+  (`ml/scripts/review_serving_scorecards.py`, four roles); it lifts no ceiling, and a FAIL
+  leaves the ceiling exactly where it is.
+* Today the invoke route serves only canary/production bindings and the tutor pool is
+  capped at `shadow`: the internal-eval lane that lets a shadow-stage binding receive
+  SYNTHETIC traffic from an internal-eval subject is the integrator's gateway change
+  named in the C11 report. Until it lands, the CLI's real run answers
+  `no-active-traffic-deployment` / `binding-not-traffic-stage` — honestly.
+* `ml/tests/test_serving_qualification.py` proves the runner end to end against the real
+  gateway application with a stubbed runtime; that is a mechanics proof, never a
+  GPU/runtime qualification receipt.

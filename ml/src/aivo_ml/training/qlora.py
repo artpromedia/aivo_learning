@@ -42,6 +42,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -55,8 +56,6 @@ from aivo_ml.acquisition.receipts import (
 from aivo_ml.receipts import SigningKeyring
 
 if TYPE_CHECKING:  # runtime import is lazy: adapter_run imports this module
-    from collections.abc import Mapping, Sequence
-
     from aivo_ml.training.adapter_run import (
         AdapterExample,
         ExperimentPlan,

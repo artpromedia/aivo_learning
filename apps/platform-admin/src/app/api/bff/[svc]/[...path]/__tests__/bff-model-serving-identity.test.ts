@@ -23,6 +23,10 @@ vi.mock("@/lib/auth/session", () => ({
 vi.mock("@/lib/auth/mint", () => ({
   isJwtExpired: vi.fn(),
   mintPlatformServiceToken: vi.fn(),
+  // C02: every allowlisted governance mutation carries a per-request human
+  // delegation minted from the validated session (bff-model-serving-allowlist
+  // .test.ts verifies the real JWS); here the minter is a shape-only stub.
+  mintHumanDelegation: vi.fn(async () => "delegation.jws"),
 }));
 
 import { readPlatformSession } from "@/lib/auth/session";
@@ -59,10 +63,12 @@ function writeToken(scope: ModelServingScope, value: string): string {
   return file;
 }
 
+// source-card decide is a step-up operation (model_program.approve): the fixture
+// presents the identity-issued grant the console would forward verbatim.
 function decideRequest(extraHeaders: Record<string, string> = {}) {
   const req = new NextRequest(`http://admin.local/api/bff/model-serving/${DECIDE_PATH.join("/")}`, {
     method: "POST",
-    headers: { "content-type": "application/json", ...extraHeaders },
+    headers: { "content-type": "application/json", "x-step-up-token": "grant", ...extraHeaders },
     body: JSON.stringify({ classification: "TRAINING_CANDIDATE", actorId: "op_1", reason: "licence verified" }),
   });
   return [req, { params: Promise.resolve({ svc: "model-serving", path: DECIDE_PATH }) }] as const;
@@ -130,6 +136,13 @@ describe("BFF → model-serving-svc governance mutations (CC-05)", () => {
     expect(h.get("x-aivo-user")).toBe("op_1");
     expect(h.get("x-aivo-active-role")).toBe("PLATFORM_ADMIN");
     expect(h.get("x-aivo-surface")).toBe("platform-admin");
+    // C02: the human delegation rides with the mutation and the forwarded body is
+    // the canonical JSON the delegation digest covers.
+    expect(h.get("x-aivo-human-delegation")).toBe("delegation.jws");
+    expect(h.get("x-step-up-token")).toBe("grant");
+    expect((fetchSpy.mock.calls[0][1] as { body: unknown }).body).toBe(
+      '{"actorId":"op_1","classification":"TRAINING_CANDIDATE","reason":"licence verified"}',
+    );
     expect(loggedText()).not.toContain(GOVERN_TOKEN);
     expect(loggedText()).not.toContain(READ_TOKEN);
   });

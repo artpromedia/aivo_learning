@@ -239,6 +239,10 @@ class Upstream:
         self.down_until = 0.0
         self.admission = "open"  # | "withdrawn"
         self.quarantine: str | None = None
+        #: A response-identity quarantine is STICKY: the replica answered
+        #: traffic with another artifact; only an operator resume lifts it
+        #: (a healthz that claims the right identity again is not enough).
+        self.quarantine_sticky = False
         self.probe: dict[str, Any] = {"status": "unprobed"}
         self.probed_at = 0.0
 
@@ -419,12 +423,14 @@ class Balancer:
             readiness = dto.get("readiness") if isinstance(dto, dict) else None
             if status in (401, 403):
                 result = {"status": "unhealthy", "reason": f"http-{status}:auth"}
+            elif isinstance(readiness, dict) and readiness.get("ready") is False:
+                # The ingress answers 503 + readiness.ready=false while its
+                # checks are open: the honest reason is "not ready".
+                result = {"status": "unhealthy", "reason": "not-ready", "identity": identity}
             elif status != 200:
                 result = {"status": "unhealthy", "reason": f"http-{status}", "identity": identity}
             elif dto is None:
                 result = {"status": "unhealthy", "reason": "bad-healthz-payload"}
-            elif isinstance(readiness, dict) and readiness.get("ready") is False:
-                result = {"status": "unhealthy", "reason": "not-ready", "identity": identity}
             else:
                 issues = self.identity_issues(dto)
                 if issues:
@@ -438,9 +444,9 @@ class Balancer:
         with self.lock:
             upstream.probe = result
             upstream.probed_at = time.monotonic()
-            if result["status"] == "quarantined":
+            if result["status"] == "quarantined" and not upstream.quarantine_sticky:
                 upstream.quarantine = str(result["reason"])
-            elif result["status"] == "ok":
+            elif result["status"] == "ok" and not upstream.quarantine_sticky:
                 upstream.quarantine = None
                 upstream.consecutive_failures = 0
                 upstream.down_until = 0.0
@@ -485,6 +491,7 @@ class Balancer:
     def quarantine(self, upstream: Upstream, reason: str) -> None:
         with self.lock:
             upstream.quarantine = reason
+            upstream.quarantine_sticky = True
         logger.info(
             json.dumps({"event": "quarantined", "upstream": upstream.name, "reason": reason})
         )
@@ -546,6 +553,11 @@ class Balancer:
             return 404, {"error": "not_found"}
         with self.lock:
             upstream.admission = "withdrawn" if action == "drain" else "open"
+            if action == "resume":
+                # An operator resume is the one path out of a sticky
+                # (response-identity) quarantine; the next probe re-decides.
+                upstream.quarantine_sticky = False
+                upstream.quarantine = None
             inflight = upstream.inflight
             admission = upstream.admission
         logger.info(json.dumps({"event": "admission", "upstream": name, "admission": admission}))
