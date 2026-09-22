@@ -333,9 +333,17 @@ describe("useLessonSession — fix 6: the awaiting attempt survives an app resta
     await settle();
     await settle();
     const calls = answerCalls();
-    expect(calls, "exactly one send: the tap's — the remembered attempt was not resent on top of it").toHaveLength(1);
-    expect(calls[0].clientEventId, "the tap rebound the SAME key (C04)").toBe(lostKey);
+    // The lost send before the restart, then exactly ONE more: the tap's — the
+    // remembered attempt was not resent on top of it.
+    expect(calls).toHaveLength(2);
+    expect(calls[1].clientEventId, "the tap rebound the SAME key (C04)").toBe(lostKey);
+    expect(calls[1].response).toEqual({ choiceIndex: 1 });
     expect(view.attemptSync).toMatchObject({ phase: "committed", attemptKey: lostKey });
     expect(deviceRecord()).toBeNull();
+    // Nothing follows: no late hydration re-presents or resends the spent attempt.
+    await settle();
+    await settle();
+    expect(answerCalls()).toHaveLength(2);
+    expect(view.attemptSync?.phase).toBe("committed");
   });
 });

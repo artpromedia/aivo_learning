@@ -27,6 +27,7 @@ import {
   attemptSyncPresentation,
   canSeeInfrastructureDiagnostics,
   isAttemptKeyRefusal,
+  isAttemptUnsynced,
   type AnswerFailureEvidence,
   type AnswerVerdictEvidence,
   type AttemptSyncState,
@@ -41,6 +42,7 @@ import {
   attemptSyncPresentation as webAttemptSyncPresentation,
   canSeeInfrastructureDiagnostics as webCanSeeInfrastructureDiagnostics,
   isAttemptKeyRefusal as webIsAttemptKeyRefusal,
+  isAttemptUnsynced as webIsAttemptUnsynced,
 } from "../../../web/src/lib/lesson-shell/attemptSync.ts";
 
 // Anchored to this file so the suite runs identically from the repo root and from apps/mobile.
@@ -508,6 +510,87 @@ test("fix 5 (verify-4 F1/F2): a resend on the wire is never a second 'did not sa
   const genCheck = hook.indexOf("if (discardGenRef.current !== discardGen) {");
   const pendingSet = hook.indexOf('setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries });');
   assert.ok(readBack >= 0 && genCheck > readBack && pendingSet > genCheck, "generation check between the device read-back and the pending state");
+});
+
+test("fix 6 (verify-5 F1/F2/F3): focus continuity after a recovery, the honest header chip beside an unsynced attempt, and the awaiting state surviving a restart — same rule on both surfaces", () => {
+  // F2 (mapper twin): the chip's fold is decided by ONE pure rule, identical on both platforms over the state space.
+  const base = { attemptKey: "k-1", stepId: "s-1" };
+  const unsyncedCases: Array<AttemptSyncState | null> = [
+    null,
+    { phase: "pending", ...base, retries: 0 },
+    { phase: "pending", ...base, retries: 1 },
+    { phase: "awaiting", ...base, retries: 0, savedOnDevice: true, code: "NETWORK" },
+    { phase: "awaiting", ...base, retries: 0, savedOnDevice: false, code: null },
+    { phase: "failed", ...base, retries: 0, savedOnDevice: true, code: "NETWORK", retryable: true },
+    { phase: "failed", ...base, retries: 2, savedOnDevice: true, code: "answer_not_saved", retryable: true },
+    { phase: "failed", ...base, retries: 0, savedOnDevice: false, code: "idempotency_key_reused", retryable: true },
+    { phase: "failed", ...base, retries: 0, savedOnDevice: false, code: "attempt_key_collision", retryable: false },
+    { phase: "failed", ...base, retries: 0, savedOnDevice: true, code: "session_not_found", retryable: false },
+    { phase: "committed", ...base, retries: 1, receiptId: "row-1", eventType: "answer_correct", recordedAt: "t", replayed: true, credited: false, guided: false, advance: true },
+  ];
+  const expected = [false, false, true, true, true, true, true, false, false, false, false];
+  unsyncedCases.forEach((state, i) => {
+    assert.equal(isAttemptUnsynced(state), expected[i], `mobile isAttemptUnsynced case ${i}`);
+    assert.equal(webIsAttemptUnsynced(state), expected[i], `web isAttemptUnsynced case ${i}`);
+  });
+
+  // F2 (native screen + W2 chip): the screen folds the unsynced attempt into the chip's honest
+  // "saving" treatment with the "Saved · syncing" label; the W2 chip renders that label.
+  const stage = read("apps/mobile/src/screens/TutorStage.tsx");
+  const w2 = read("apps/mobile/src/components/lessonShellW2.tsx");
+  assert.match(stage, /deriveSessionChipState\(\{ offline, status: session\.status, resumedFlash, attemptUnsynced: isAttemptUnsynced\(session\.attemptSync\) \}\)/);
+  assert.match(stage, /const chipLabel = chipState === "saving" && session\.status !== "saving" \? t\("session\.syncing"\) : undefined;/);
+  assert.match(stage, /sessionLabel=\{chipLabel\}/);
+  assert.match(w2, /attemptUnsynced\?: boolean;/);
+  assert.match(w2, /if \(args\.resumedFlash\) return "resumed";\s*if \(args\.attemptUnsynced\) return "saving";\s*return "saved";/, "offline / saving / complete / resumed still win; an unsynced attempt reads 'saving', never 'saved'");
+  assert.match(w2, /\{label \?\? t\(`session\.\$\{state\}`\)\}/, "the chip renders the honest label when the screen hands one");
+  assert.match(w2, /<SessionChip state=\{sessionState\} label=\{sessionLabel\} \/>/);
+  // The web shell's twin rule.
+  const webShell = read("apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx");
+  assert.match(webShell, /const attemptUnsynced = isAttemptUnsynced\(view\.attemptSync\);/);
+  assert.match(webShell, /view\.syncState === "syncing" \|\| attemptUnsynced\s*\? "saving"/);
+  // The label the chip uses exists in every catalog (mobile now renders it too).
+  for (const locale of LOCALES) {
+    const session = (JSON.parse(read(`apps/web/messages/${locale}.json`)) as { learner: { lesson: { session: Record<string, string> } } }).learner.lesson.session;
+    assert.equal(typeof session.syncing, "string", `${locale}: session.syncing`);
+    assert.notEqual(session.syncing, session.saved, `${locale}: syncing ≠ saved`);
+  }
+
+  // F1 (native card): after a recovery control took the reader's focus, a status tone that unmounts it
+  // moves the focus onto the card (kept open across `awaiting`, concluded by a landed receipt); a
+  // passive flow (no recovery control ever focused) moves nothing.
+  const card = read("apps/mobile/src/components/AttemptSyncCard.tsx");
+  assert.match(card, /const cardRef = React\.useRef<View \| null>\(null\);/);
+  assert.match(card, /const recoveringRef = React\.useRef\(false\);/);
+  assert.match(card, /if \(tone === "failed" \|\| tone === "unavailable"\) \{\s*recoveringRef\.current = true;/);
+  assert.match(card, /else if \(tone === null \|\| !recoveringRef\.current\) \{\s*return;/, "pending / scene-owned / passive: nothing moves");
+  assert.match(card, /if \(tone !== "awaiting"\) recoveringRef\.current = false;\s*target = cardRef\.current;/);
+  assert.match(card, /ref=\{cardRef\}/);
+  assert.match(card, /\}, \[tone, attemptKey, retries, phase\]\);/);
+  // The web card's twin: the same rule, focus reclaimed only when it really fell to the document start.
+  const webCard = read("apps/web/src/components/learner/lesson-shell/AttemptSyncStatus.tsx");
+  assert.match(webCard, /tabIndex=\{-1\}/, "web: the card is focusable by script only");
+  assert.match(webCard, /if \(!active \|\| active === document\.body\) cardRef\.current\?\.focus\(\{ preventScroll: true \}\);/);
+  assert.match(webCard, /if \(tone !== "awaiting"\) recoveringRef\.current = false;/);
+
+  // F3 (shared hook + C04 record): the device record carries the request metadata, prepare/resume
+  // re-presents a remembered attempt for the step on stage as `awaiting` and the reconnect rule runs
+  // on that hydration too (the hook may have mounted online), so the SAME key is resent by the hook.
+  const store = read("apps/web/src/lib/lesson-shell/pendingAttemptStore.ts");
+  assert.match(store, /inputMode\?: string;\s*hintsUsed\?: number;/, "additive record fields");
+  assert.match(store, /if \(attempt\.inputMode !== undefined\) rec\.inputMode = attempt\.inputMode;\s*if \(attempt\.hintsUsed !== undefined\) rec\.hintsUsed = attempt\.hintsUsed;/, "the native per-session record carries them");
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  assert.match(hook, /pendingAttemptRef\.current = \{\s*stepId: step\.id,\s*input,\s*clientEventId,\s*inputMode,\s*hintsUsed: Math\.max\(revealedHints\.length, opts\?\.hintsUsed \?\? 0\),\s*\};/);
+  assert.match(hook, /function pendingAttemptAnswerArgs\(/);
+  assert.match(hook, /if \(typeof record\.inputMode !== "string"\) return null;/, "a record without the metadata is never resent on the learner's behalf");
+  assert.match(hook, /answerRequestSchema\.shape\.inputMode\.safeParse\(record\.inputMode\)/, "the input mode is validated against the wire schema");
+  assert.match(hook, /if \(cancelled \|\| !record \|\| record\.stepId !== rememberedStepId\) return;\s*if \(busyRef\.current \|\| attemptEpochRef\.current !== rememberedEpoch\) return;/, "only the step on stage, and never over live work");
+  assert.match(hook, /setAttemptSync\(\{\s*phase: "awaiting",\s*attemptKey: record\.clientEventId,\s*stepId: record\.stepId,\s*retries: 0,\s*savedOnDevice: true,\s*code: null,\s*\}\);\s*setAttemptResendTick\(\(n\) => n \+ 1\);/);
+  assert.match(hook, /void retryAnswerRef\.current\(\);\s*\}, \[online, attemptResendTick\]\);/, "the reconnect rule re-runs on hydration");
+  // The epoch is bumped by every send, advance and re-prepare.
+  assert.match(hook, /try \{\s*(\/\/[^\n]*\n\s*)*attemptEpochRef\.current \+= 1;/, "answer() bumps the epoch on entry");
+  assert.match(hook, /pendingAttemptRef\.current = null;\s*attemptEpochRef\.current \+= 1;/, "advanceTo bumps it");
+  assert.match(hook, /discardedKeyRef\.current = null;\s*attemptEpochRef\.current \+= 1;/, "the re-prepare reset bumps it");
 });
 
 const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
