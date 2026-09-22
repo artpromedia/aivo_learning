@@ -1698,3 +1698,112 @@ describe("RoleMessages — the withheld note under a not-permitted banner claims
     expect(toast).not.toHaveBeenCalled();
   });
 });
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 13 — verifier round-12 F1: a transient / not-permitted refusal  */
+/* is SUPERSEDED by a later server statement that the seat ENDED             */
+/* ------------------------------------------------------------------------- */
+
+const PAUSED_SINCE = "2026-09-21T10:00:00.000Z";
+const END_AT = "2026-09-21T11:30:00.000Z";
+const PAUSED_STAMPED = access("suspended", "access_suspended", { visibleThrough: PAUSED_SINCE });
+const PENDING_STAMPED = access("pending", "access_pending", { visibleThrough: PAUSED_SINCE });
+const REVOKED_LATER = access("ended", "access_revoked", { endedAt: END_AT, visibleThrough: END_AT });
+/** The list pane: the ancestor of the first row that is not the thread pane. */
+const listPaneEl = () => (document.body.querySelector("[data-row-subject]") as HTMLElement).closest(".max-h-\\[420px\\]") as ParentNode;
+const buttonIn = (scope: ParentNode, label: string) =>
+  ([...scope.querySelectorAll("button")] as HTMLButtonElement[]).find((b) => (b.textContent ?? "").trim() === label) ?? null;
+
+async function refuseThen(code: string, body: ConversationAccess, reReads: { list: unknown; thread: unknown }) {
+  listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(CURRENT)] }));
+  listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }));
+  await render();
+  expect(composer()!.disabled).toBe(false);
+  type(composer()!, "Hi there");
+  sendMessage.mockResolvedValueOnce(refusal403(code, { access: body }));
+  listConversations.mockImplementationOnce(() => Promise.resolve(reReads.list));
+  listThread.mockImplementationOnce(() => Promise.resolve(reReads.thread));
+  await act(async () => { byText(M.send)!.click(); });
+  await settle();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+  expect(composer()!.disabled).toBe(true);
+  expect(composer()!.value).toBe("Hi there");
+}
+
+function expectRevokedEndStands() {
+  const b = banner();
+  expect(b).not.toBeNull();
+  expect(b!.getAttribute("role")).toBe("alert");
+  expect(b!.textContent).toContain(M.states.revokedTitle);
+  expect(bannerBodyText()).toBe(M.states.revokedBody);
+  expect(text()).not.toContain(M.states.pausedTitle);
+  expect(text()).not.toContain(M.states.pendingTitle);
+  expect(text()).not.toMatch(/until it.s restored|until it is\b/i);
+  expect(rowAccess()!.getAttribute("data-row-access")).toBe("revoked");
+  expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+  expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+  expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+  expect(composerSubject()!.textContent).toBe(about("Mia Chen"));
+  expect(composer()!.disabled).toBe(true);
+  expect(composer()!.value).toBe("Hi there");
+  expect(toast).not.toHaveBeenCalled();
+}
+
+describe("RoleMessages — a later END supersedes a transient / not-permitted refusal (fix-13 / verifier round-12 F1)", () => {
+  it("REGRESSION (verify-12 probe Q-Z1 twin): 403 access_suspended, re-reads FAIL, the list's Refresh lands ended/access_revoked — revoked alert + row badge + the END's cutoff, the child stays explicit, no toast; never 'paused … until it's restored' beside 'Access ended'", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(banner());
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(REVOKED_LATER)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: REVOKED_LATER } }));
+    await act(async () => { buttonIn(listPaneEl(), M.states.refresh)!.click(); });
+    await settle();
+    expectRevokedEndStands();
+    expect(document.activeElement).toBe(banner());
+    // Immutable from here: a later current list read reopens nothing.
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(CURRENT)] }));
+    await act(async () => { buttonIn(listPaneEl(), M.states.refresh)?.click(); });
+    await settle();
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(composer()!.disabled).toBe(true);
+  });
+
+  it("the refusal's OWN re-reads land the END (Z2 twin), and a PENDING refusal whose re-reads land an ABSENCE (Z3 twin) renders the expired alert over the END note — never the invitation copy", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [convo(REVOKED_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: REVOKED_LATER } },
+    });
+    expectRevokedEndStands();
+    act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    vi.clearAllMocks();
+    sendMessage.mockReset();
+    listConversations.mockReset();
+    listThread.mockReset();
+    listStudentsForTeacher.mockResolvedValue({ status: "success", data: ROSTER });
+    await refuseThen("access_pending", PENDING_STAMPED, {
+      list: { status: "success", data: [convo(ABSENT)] },
+      thread: { status: "success", data: { messages: [], access: ABSENT } },
+    });
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(banner()!.textContent).toContain(M.states.expiredTitle);
+    expect(bannerBodyText()).toBe(M.states.expiredBodyWithheld);
+    expect(text()).not.toContain(M.states.pendingTitle);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    const note = withheldNote();
+    expect(note).not.toBeNull();
+    expect(note!.textContent).toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPending);
+    expect(note!.textContent).not.toMatch(/invitation/i);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("expired");
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(toast).not.toHaveBeenCalled();
+  });
+});

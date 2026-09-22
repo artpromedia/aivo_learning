@@ -24858,7 +24858,8 @@
           "staleRefresh": "Atualizar este registro",
           "unreadableTitle": "A mudança não pode ser lida aqui",
           "unreadableBody": "Não podemos mostrar a mudança vinculada nesta página. Você ainda pode ler e decidir sobre o texto do consentimento abaixo, que é o registro que rege sua decisão.",
-          "unreadableCorrectionBody": "Não podemos mostrar a mudança vinculada nesta página. Este pedido nomeia um plano ou versão que não é o registro atual deste estudante, então ele não pode ser decidido até que a equipe escolar o corrija. O texto do consentimento abaixo é o registro exato que ele regeria."
+          "unreadableCorrectionBody": "Não podemos mostrar a mudança vinculada nesta página. Este pedido nomeia um plano ou versão que não é o registro atual deste estudante, então ele não pode ser decidido até que a equipe escolar o corrija. O texto do consentimento abaixo é o registro exato que ele regeria.",
+          "unreadableDecidedBody": "Não podemos mostrar nesta página aquilo a que este consentimento estava vinculado — não faz parte do registro atual deste estudante. Sua decisão permanece como foi registrada; um consentimento concedido ainda pode ser retirado por escrito."
         },
         "footnote": "Dar consentimento aqui não assina nada, e uma assinatura nunca dá consentimento por si só. Assinar é um passo separado, com sua própria página e seu próprio registro.",
         "change": {

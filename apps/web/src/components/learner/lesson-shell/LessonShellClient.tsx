@@ -860,13 +860,13 @@ export function LessonShellClient({
           kid-facing copy and an English literal is not translatable. The
           answer code is rendered by the sync card above whenever the hook
           reports the attempt's state; this line remains for a lost SAVE and
-          for an answer failure the sync state does not describe. */}
+          for an answer failure the sync state does not describe. Fix 5: the
+          card owns the answer whenever the hook describes the attempt AT ALL
+          (`pending` renders nothing on purpose — a resend on the wire is
+          never a second `role="alert"`, and never "Try again" with no button). */}
       {view.errorCode &&
         !(view.errorCode === "answer" && sceneOwnsAnswerFailure) &&
-        !(
-          view.errorCode === "answer" &&
-          (view.attemptSync?.phase === "failed" || view.attemptSync?.phase === "awaiting")
-        ) && (
+        !(view.errorCode === "answer" && view.attemptSync != null) && (
           <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
             {t(`session.error.${view.errorCode}`)}
           </p>

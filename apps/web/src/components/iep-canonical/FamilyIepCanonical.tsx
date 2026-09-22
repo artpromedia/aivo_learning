@@ -12,7 +12,7 @@ import {
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { consentBindingView, refusalWarrantsReread } from "@/lib/iep/consentBindingView";
+import { consentBindingView, refusalWarrantsReread, tagConsentsWithLearner, type LearnerConsents } from "@/lib/iep/consentBindingView";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -73,8 +73,21 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
   const tc = useTranslations("familyIep.decide.consent");
   const errorText = useErrorText();
   const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
-  const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
-  const [consents, setConsents] = React.useState<ConsentWire[] | null>(null);
+  // The consent list is TAGGED with the learner it was read for, inside the
+  // fetcher (D01 fix round 4, verify-3 F1). The App Router keeps this page's
+  // instance across `/family/A/iep` → `/family/B/iep`: the first render for
+  // B happens while `useResult` still holds A's answer, and the list then
+  // drops back to `loading` while this local state still holds A's rows. A
+  // child boundary must not depend on that timing, so `rows` below renders
+  // ONLY a list whose tag is the learner being rendered — never the previous
+  // child's consent text, exact change or decision buttons under the new
+  // child's name. A `reload()` of the same learner keeps the tag, so the rows
+  // stay mounted and a half-written revoke reason still survives a refresh.
+  const consentsResult = useResult(
+    () => Promise.resolve(listConsents(learnerId)).then((r) => tagConsentsWithLearner(learnerId, r)),
+    [learnerId],
+  );
+  const [consents, setConsents] = React.useState<LearnerConsents<ConsentWire> | null>(null);
   const [busyConsentId, setBusyConsentId] = React.useState<string | null>(null);
   const [decisionError, setDecisionError] = React.useState<DecisionError | null>(null);
   // In-flight lock (D01 fix round 2, verify-1 F4): checked and set
@@ -82,9 +95,19 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
   // before `busyConsentId` re-renders — still make one request.
   const inFlight = React.useRef<string | null>(null);
 
+  // Synced on the READ's own rows + tag (not the envelope object, which every
+  // tagged read re-creates): a re-read that answers the same list keeps a
+  // decision response already merged over a row, exactly as before.
+  const readRows = consentsResult.status === "success" ? consentsResult.data?.rows : undefined;
+  const readFor = consentsResult.status === "success" ? consentsResult.data?.learnerId : undefined;
   React.useEffect(() => {
-    if (consentsResult.status === "success") setConsents(consentsResult.data ?? []);
-  }, [consentsResult.status, consentsResult.data]);
+    if (readFor !== undefined && readRows !== undefined) setConsents({ learnerId: readFor, rows: readRows });
+  }, [readFor, readRows]);
+  // A refusal shown for one child's row is never carried to another child.
+  React.useEffect(() => {
+    setDecisionError(null);
+  }, [learnerId]);
+  const rows: ConsentWire[] | null = consents !== null && consents.learnerId === learnerId ? consents.rows : null;
 
   // The safe return on THIS page is a re-read of the current record itself:
   // `useResult.reload` keeps the rows mounted (no drop back to `loading`), so
@@ -118,7 +141,14 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
   // refusal that changed the row's standing (plan moved, reference
   // quarantined, another decision landed) re-reads the record too.
   const applyServerRow = (row: ConsentWire) => {
-    setConsents((prev) => (prev ? prev.map((x) => (x.id === row.id ? mergeConsentRow(x, row) : x)) : prev));
+    // Applied only to the list read for the learner the decision was made
+    // on; a response landing after a learner switch never touches the new
+    // child's rows.
+    setConsents((prev) =>
+      prev && prev.learnerId === learnerId
+        ? { ...prev, rows: prev.rows.map((x) => (x.id === row.id ? mergeConsentRow(x, row) : x)) }
+        : prev,
+    );
   };
   const settle = (
     c: ConsentWire,
@@ -156,8 +186,8 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
     await submit(c, () => revokeConsent(c.id, reason), (result) => settle(c, result));
   }
 
-  const pendingConsents = (consents ?? []).filter((c) => c.state === "pending");
-  const priorConsents = (consents ?? []).filter((c) => c.state !== "pending");
+  const pendingConsents = (rows ?? []).filter((c) => c.state === "pending");
+  const priorConsents = (rows ?? []).filter((c) => c.state !== "pending");
 
   /** The exact change an amendment consent decides (D03 §2 / A08), above the verbatim text. */
   const boundChange = (c: ConsentWire) =>
@@ -212,7 +242,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
           <ErrorState title="Could not load consent requests" onRetry={consentsResult.reload} />
         )}
-        {consents && consents.length === 0 && (
+        {rows && rows.length === 0 && (
           <EmptyState title="No consent requests" body="Any consent request from the team will appear here for your decision." />
         )}
         {pendingConsents.length > 0 && (
@@ -230,7 +260,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
             {/* D01 §3 — a stale or unreadable reference is explained BEFORE the
                 decision. This page IS the current record, so the safe return
                 is a re-read, never a link back to itself. */}
-            <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} onRefresh={refreshChain} />
+            <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} pending onRefresh={refreshChain} />
             {boundChange(c)}
             {/* `busy` is page-wide (D01 fix round 3, verify-2 F2): every decision
                 control disables while ANY request is in flight, so the lock
@@ -254,7 +284,8 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
                 // A granted consent stays revocable — but it is still bound
                 // to the one change it was collected for.
                 <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
-                  <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} onRefresh={refreshChain} />
+                  {/* Already granted: the unreadable body is state-neutral (fix round 4). */}
+                  <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} pending={false} onRefresh={refreshChain} />
                   {boundChange(c)}
                   <ConsentControl
                     consent={c}

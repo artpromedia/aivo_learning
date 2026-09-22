@@ -15,8 +15,11 @@
 #     (PGDATA, the pgBackRest pg-path, the backup + WAL-archive inputs, the
 #     receipt store, RESTORE_SOURCE_PATHS), never an existing cluster and never
 #     nested inside one (PG_VERSION / postmaster.pid in the root or any
-#     ancestor). It must be owned by the invoking uid; when absent it is
-#     created 0700 by this script under an already-validated parent.
+#     ancestor). Every source path is compared BOTH as spelled AND
+#     canonicalised (realpath -m), so a repository / archive reached through
+#     a symlink or spelled `/./` protects its real directory too. It must be
+#     owned by the invoking uid; when absent it is created 0700 by this
+#     script under an already-validated parent.
 #   * RECOVERY_PGDATA / RECOVERY_SOCKET_DIR / RECOVERY_LOG are DERIVED from the
 #     drill directory. Supplying them is refused — they can no longer point
 #     this drill at a live cluster.
@@ -446,12 +449,18 @@ validate_receipt_dir() {
     canon="$(realpath -e -- "$d" 2>/dev/null || true)"
     [ "$canon" = "$d" ] || refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' does not canonicalise to itself (got '${canon:-?}')"
   fi
-  # Never inside a Postgres data location.
+  # Never inside a Postgres data location — compared as spelled AND
+  # canonicalised (a symlinked PGDATA protects the real directory too).
+  local pc q
   for p in /var/lib/postgresql /var/lib/pgsql "${PGDATA:-}" "${PGBACKREST_PG1_PATH:-}"; do
     [ -n "$p" ] || continue
-    if path_within "$d" "$p"; then
-      refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' is inside the Postgres data location '$p' — receipts are never written into a cluster"
-    fi
+    pc="$(realpath -m -- "$p" 2>/dev/null || true)"
+    for q in "$p" "$pc"; do
+      [ -n "$q" ] || continue
+      if path_within "$d" "$q"; then
+        refuse_no_receipt "RESTORE_RECEIPT_DIR '$d' is inside the Postgres data location '$p' — receipts are never written into a cluster"
+      fi
+    done
   done
   # Never a cluster directory and never nested inside one.
   anc="$d"
@@ -647,12 +656,26 @@ validate_scratch_root() {
     canon="$(realpath -e -- "$root" 2>/dev/null || true)"
     [ "$canon" = "$root" ] || fail "RESTORE_SCRATCH_ROOT '$root' does not canonicalise to itself (got '${canon:-?}')"
   fi
-  # Never a source path, never inside one, never containing one.
+  # Never a source path, never inside one, never containing one. Every source
+  # path is compared BOTH as spelled AND canonicalised (realpath -m: symlinks
+  # resolved, `.`/`..`/`//` collapsed): pgBackRest and Postgres accept a
+  # symlinked or non-normalised repo1-path / WAL archive verbatim and work on
+  # the REAL directory through the kernel, so the spelled string alone would
+  # protect only the link's location, not the directory the drill reads from
+  # (the ordinary mounted-backup-disk layout, /var/lib/pgbackrest ->
+  # /mnt/backup/pgbackrest). The root itself is already canonical (above).
+  local pc q canon_note
   while IFS= read -r p; do
     [ -n "$p" ] || continue
-    if path_within "$root" "$p" || path_within "$p" "$root"; then
-      fail "RESTORE_SCRATCH_ROOT '$root' overlaps a protected source/input path '$p' — refusing"
-    fi
+    pc="$(realpath -m -- "$p" 2>/dev/null || true)"
+    canon_note=""
+    if [ -n "$pc" ] && [ "$pc" != "$p" ]; then canon_note=" (canonical '$pc')"; fi
+    for q in "$p" "$pc"; do
+      [ -n "$q" ] || continue
+      if path_within "$root" "$q" || path_within "$q" "$root"; then
+        fail "RESTORE_SCRATCH_ROOT '$root' overlaps a protected source/input path '$p'$canon_note — refusing"
+      fi
+    done
   done < <(source_paths)
   # Never an existing cluster and never nested inside one: walk the root and
   # every ancestor for cluster markers.

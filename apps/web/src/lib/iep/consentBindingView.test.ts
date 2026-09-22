@@ -4,7 +4,7 @@
  * number the server did not send.
  */
 import { describe, it, expect } from "vitest";
-import { consentBindingView, mergeConsentRow, refusalWarrantsReread, CONSENT_DECISION_REFUSAL_CODES, type ConsentBindingLike } from "./consentBindingView";
+import { consentBindingView, mergeConsentRow, refusalWarrantsReread, tagConsentsWithLearner, CONSENT_DECISION_REFUSAL_CODES, type ConsentBindingLike } from "./consentBindingView";
 
 const bound = (over: Partial<NonNullable<Parameters<typeof consentBindingView>[0]["binding"]>> = {}) => ({
   planId: "p1",
@@ -107,5 +107,28 @@ describe("mergeConsentRow — a decision / revoke response applied over the row 
     expect(older).toEqual({ id: "c1", state: "granted" });
     expect(read.state).toBe("pending");
     expect(merged).not.toBe(older);
+  });
+});
+
+describe("tagConsentsWithLearner — a consent list carries the learner it was read FOR (shared with mobile, D01 fix round 4)", () => {
+  it("tags a success envelope with the request's learner and keeps the rows", () => {
+    const result = { status: "success" as const, data: [{ id: "c-A" }] };
+    expect(tagConsentsWithLearner("L1", result)).toEqual({ status: "success", data: { learnerId: "L1", rows: [{ id: "c-A" }] } });
+    // A success with no body is an empty list for that learner, never a missing tag.
+    expect(tagConsentsWithLearner("L1", { status: "success" as const })).toEqual({ status: "success", data: { learnerId: "L1", rows: [] } });
+  });
+
+  it("passes loading / error envelopes through untouched and never invents rows for them", () => {
+    expect(tagConsentsWithLearner("L1", { status: "loading" as const })).toEqual({ status: "loading" });
+    const error = { status: "error" as const, error: { code: "CONSENT_DECISION_DENIED", message: "no", ref: "AIVO-IEP-CANONICAL-403" } };
+    expect(tagConsentsWithLearner("L1", error)).toEqual(error);
+    expect(tagConsentsWithLearner("L1", error)).not.toHaveProperty("data");
+  });
+
+  it("never mutates the envelope it was given", () => {
+    const result = { status: "success" as const, data: [{ id: "c-A" }] };
+    const tagged = tagConsentsWithLearner("L1", result);
+    expect(result).toEqual({ status: "success", data: [{ id: "c-A" }] });
+    expect(tagged.data!.rows).toBe(result.data);
   });
 });

@@ -2839,3 +2839,212 @@ describe("MessagesView — the withheld note under a not-permitted banner claims
     expect(sendMessage).toHaveBeenCalledTimes(1);
   });
 });
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 13 — verifier round-12 F1: a transient / not-permitted refusal  */
+/* is SUPERSEDED by a later server statement that the seat ENDED             */
+/* ------------------------------------------------------------------------- */
+
+/** A pause with a stamp distinct from the END's, so the cutoff line proves WHOSE instant it prints. */
+const PAUSED_SINCE = "2026-09-21T10:00:00.000Z";
+const END_AT = "2026-09-21T11:30:00.000Z";
+const PAUSED_STAMPED = access("suspended", "access_suspended", { visibleThrough: PAUSED_SINCE });
+const PENDING_STAMPED = access("pending", "access_pending", { visibleThrough: PAUSED_SINCE });
+const REVOKED_LATER = access("ended", "access_revoked", { endedAt: END_AT, visibleThrough: END_AT });
+const EXPIRED_LATER = access("ended", "access_expired", { endedAt: END_AT, visibleThrough: END_AT });
+const listPane = () => document.body.querySelector(`[aria-label="${M.scope.listLabel}"]`) as HTMLElement;
+const buttonIn = (scope: ParentNode, label: string) =>
+  ([...scope.querySelectorAll("button")] as HTMLButtonElement[]).find((b) => (b.textContent ?? "").trim() === label) ?? null;
+
+/** Type + Send; the send is refused with `code` and the 403 body's own `access`; the refusal's re-reads answer as given. */
+async function refuseThen(code: string, body: ConversationAccess, reReads: { list: unknown; thread: unknown }) {
+  listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+  listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+  await render();
+  expect(composer()!.disabled).toBe(false);
+  type(composer()!, "Hi there");
+  sendMessage.mockResolvedValueOnce(refusal403WithAccess(code, body));
+  listConversations.mockImplementationOnce(() => Promise.resolve(reReads.list));
+  listThread.mockImplementationOnce(() => Promise.resolve(reReads.thread));
+  await act(async () => { byText(M.send)!.click(); });
+  await settle();
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+  expect(composer()!.disabled).toBe(true);
+  expect(composer()!.value).toBe("Hi there");
+}
+
+/** Everything the pane must say once the server has stated a REVOKED end for this seat. */
+function expectRevokedEndStands() {
+  const b = banner();
+  expect(b).not.toBeNull();
+  expect(b!.getAttribute("role")).toBe("alert");
+  expect(bannerTitle()!.textContent).toBe(M.states.revokedTitle);
+  expect(bannerBody()!.textContent).toBe(M.states.revokedBody);
+  expect(text()).not.toContain(M.states.pausedTitle);
+  expect(text()).not.toContain(M.states.pendingTitle);
+  expect(text()).not.toContain(M.states.notPermittedTitle);
+  expect(text()).not.toMatch(/until it.s restored|until it is\b/i);
+  expect(rowAccess()!.getAttribute("data-row-access")).toBe("revoked");
+  // The cutoff line prints the END's own instant, never the pause's stamp.
+  expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+  expect(cutoffLine()!.textContent).not.toContain(formatDateTime(PAUSED_SINCE, "en"));
+  expect(withheldNote()).toBeNull();
+  expect(persisted()).toHaveLength(1);
+  expect(composer()!.disabled).toBe(true);
+  expect(composer()!.value).toBe("Hi there");
+  expect(composer()!.getAttribute("aria-describedby")).toBe(b!.id);
+  expect(sendMessage).toHaveBeenCalledTimes(1);
+}
+
+describe("MessagesView — a later END supersedes a transient / not-permitted refusal (fix-13 / verifier round-12 F1)", () => {
+  it("REGRESSION (verify-12 probe Z1 twin): 403 access_suspended, re-reads FAIL, then the list's Refresh lands ended/access_revoked — the pane says revoked (alert) beside the revoked row, the cutoff is the END's, the keyboard stays on the banner, the draft stays", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, { list: LIST_FAILED, thread: LIST_FAILED });
+    // Nothing newer has arrived: the pause (the refusal) stands, consistently.
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(document.activeElement).toBe(banner());
+    // The family or the school ends the relationship; the parent presses the LIST pane's Refresh.
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(REVOKED_LATER)] }));
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: REVOKED_LATER } }));
+    await act(async () => { buttonIn(listPane(), M.states.refresh)!.click(); });
+    await settle();
+    expectRevokedEndStands();
+    // The keyboard was parked on the banner by the refusal and stays on that same element.
+    expect(document.activeElement).toBe(banner());
+    // The END is immutable: a later list read that says current changes nothing.
+    listConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }));
+    await act(async () => { buttonIn(listPane(), M.states.refresh)?.click(); });
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerTitle()!.textContent).toBe(M.states.revokedTitle);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+  });
+
+  it("REGRESSION (verify-12 probe Z2 twin): the refusal's OWN re-reads land ended/access_revoked (the seat ended between the send's policy read and the re-read) — the newer statement is an END and decides the banner", async () => {
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(REVOKED_LATER)] },
+      thread: { status: "success", data: { messages: HISTORY, access: REVOKED_LATER } },
+    });
+    expectRevokedEndStands();
+    expect(document.activeElement).toBe(banner());
+  });
+
+  it("REGRESSION (verify-12 probe Z3 twin): 403 access_pending whose re-reads land ended/access_absent WITHHELD — the expired alert (withheld body) over the END note; never 'your invitation is still waiting' nor '…when your invitation began'", async () => {
+    await refuseThen("access_pending", PENDING_STAMPED, {
+      list: { status: "success", data: [withAccess(ROW_ABSENT)] },
+      thread: { status: "success", data: { messages: [], access: ROW_ABSENT } },
+    });
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("alert");
+    expect(bannerTitle()!.textContent).toBe(M.states.expiredTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.expiredBodyWithheld);
+    expect(text()).not.toContain(M.states.pendingTitle);
+    expect(text()).not.toContain(M.states.pendingBodyWithheld);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    const note = withheldNote();
+    expect(note).not.toBeNull();
+    expect(note!.textContent).toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPending);
+    expect(note!.textContent).not.toMatch(/invitation/i);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("expired");
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("a held 403 messaging_not_permitted is superseded the same way: the thread read alone (the list re-read FAILED) lands ended/access_expired → expired alert, cutoff from the read, the closed box explained by the end", async () => {
+    await refuseThen("messaging_not_permitted", ROW_CURRENT, { list: LIST_FAILED, thread: LIST_FAILED });
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerTitle()!.textContent).toBe(M.states.notPermittedTitle);
+    expect(cutoffLine()).toBeNull();
+    // The transcript's Refresh (the list stays stale, saying current): the READ says the seat expired.
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: EXPIRED_LATER } }));
+    const threadPane = banner()!.parentElement!;
+    await act(async () => { buttonIn(threadPane, M.states.refresh)!.click(); });
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerTitle()!.textContent).toBe(M.states.expiredTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.expiredBody);
+    expect(text()).not.toContain(M.states.notPermittedTitle);
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(END_AT, "en"));
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(persisted()).toHaveLength(1);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the 409 pin survives the supersession: 409 (pinned to Mia) → 403 access_suspended → the re-reads land ended/access_revoked → revoked alert replaces the paused status, the mismatch banner stays hidden behind the closed box, Enter and click send nothing, the draft stays", async () => {
+    const DRAFT = "Could we review Mia's reading goal this week?";
+    let householdReads = 0;
+    listConversations.mockImplementation((learnerId?: string) => {
+      if (learnerId) return Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      householdReads += 1;
+      // Read 1 labels the thread Mia's and current; every later read: Theo's — and, from the third, ENDED.
+      const a = householdReads >= 3 ? REVOKED_LATER : ROW_CURRENT;
+      return Promise.resolve({ status: "success", data: [{ ...withAccess(a), learnerId: householdReads === 1 ? MIA.id : THEO.id }] });
+    });
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }));
+    sendMessage
+      .mockResolvedValueOnce(MISMATCH)
+      .mockResolvedValueOnce(refusal403WithAccess("access_suspended", PAUSED_STAMPED));
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    await compose(DRAFT);
+    await settle();
+    expect(text()).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    expect(intentsSent()).toEqual([MIA.id]);
+    // The pause refusal; its own list re-read (the third household read) lands the END.
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intentsSent()).toEqual([MIA.id, MIA.id]);
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerTitle()!.textContent).toBe(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(text()).not.toContain(M.states.mismatchTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("revoked");
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe(DRAFT);
+    await pressEnter();
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(persisted()).toHaveLength(1);
+    expect(pendingBubble()).toBeNull();
+  });
+
+  it("control — the reverse race still stands (an access_absent read OLDER than a pause refusal does not supersede it), and a transient refusal whose re-reads land the SAME pause keeps the pause", async () => {
+    // Older absence, newer pause: the pause is the newer statement (fix-11 rule unchanged).
+    const sendD = await raceIntoWithheldRead(ROW_ABSENT);
+    holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403WithAccess("access_suspended", ROW_SUSPENDED_WITHHELD)); });
+    await settle();
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    vi.clearAllMocks();
+    sendMessage.mockReset();
+    listConversations.mockReset();
+    listThread.mockReset();
+    // The same pause on the re-reads: nothing ended, the pause (status) stands with its own stamp.
+    await refuseThen("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [withAccess(PAUSED_STAMPED)] },
+      thread: { status: "success", data: { messages: HISTORY, access: PAUSED_STAMPED } },
+    });
+    expect(banner()!.getAttribute("role")).toBe("status");
+    expect(bannerTitle()!.textContent).toBe(M.states.pausedTitle);
+    expect(rowAccess()!.getAttribute("data-row-access")).toBe("paused");
+    expect(cutoffLine()!.textContent).toContain(formatDateTime(PAUSED_SINCE, "en"));
+    expect(text()).not.toContain(M.states.revokedTitle);
+    expect(text()).not.toContain(M.states.expiredTitle);
+  });
+});

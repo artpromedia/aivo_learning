@@ -7,7 +7,13 @@ import { useErrorText } from "@mobile/lib/useErrorText";
 // (apps/web/src/lib/iep/consentBindingView.ts, resolved by the `@` alias like
 // `@/lib/errors/presentation` above): waiting / stale / unreadable / none come
 // from the server's `binding` verdict, never re-derived from ids here.
-import { CONSENT_STATES_WITH_LABEL, consentBindingView, refusalWarrantsReread } from "@/lib/iep/consentBindingView";
+import {
+  CONSENT_STATES_WITH_LABEL,
+  consentBindingView,
+  refusalWarrantsReread,
+  tagConsentsWithLearner,
+  type LearnerConsents,
+} from "@/lib/iep/consentBindingView";
 // The merge rule the web pages apply to a decision / revoke response row
 // (keeps a `binding` / `boundChange` the response omitted; pure).
 import { mergeConsentRow } from "@/lib/iep/consentBindingView";
@@ -161,15 +167,32 @@ export function ParentIepReviewCanonical({
 
 function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boolean }) {
   const t = useTranslations("iep.parentReviewCanonical");
-  const r = useData<ConsentWire[]>(
-    () => (offline ? present<ConsentWire[]>([]) : listConsents(learnerId)),
+  // The list is TAGGED with the learner it was read for, inside the fetcher
+  // (D01 fix round 4, verify-3 F1, the same rule as both web pages): the
+  // parent screen re-renders `<Loading />` on a learner change today, but
+  // the child boundary is not left to that — `rows` renders only a list
+  // whose tag IS the learner being rendered, never the previous child's
+  // consent text, change or decision buttons. A `reload()` of the same
+  // learner keeps the tag, so the rows stay mounted and a half-written
+  // revoke reason survives the refresh.
+  const r = useData<LearnerConsents<ConsentWire>>(
+    () =>
+      offline
+        ? present<LearnerConsents<ConsentWire>>({ learnerId, rows: [] })
+        : Promise.resolve(listConsents(learnerId)).then((res) => tagConsentsWithLearner(learnerId, res)),
     [learnerId, offline],
-    [],
+    { learnerId, rows: [] },
   );
-  const [consents, setConsents] = React.useState<ConsentWire[] | null>(null);
+  const [consents, setConsents] = React.useState<LearnerConsents<ConsentWire> | null>(null);
+  // Synced on the READ's own rows + tag (not the envelope object, which every
+  // tagged read re-creates): a re-read that answers the same list keeps a
+  // decision response already merged over a row, exactly as before.
+  const readRows = r.status === "success" ? r.data?.rows : undefined;
+  const readFor = r.status === "success" ? r.data?.learnerId : undefined;
   React.useEffect(() => {
-    if (r.status === "success") setConsents(r.data ?? []);
-  }, [r.status, r.data]);
+    if (readFor !== undefined && readRows !== undefined) setConsents({ learnerId: readFor, rows: readRows });
+  }, [readFor, readRows]);
+  const rows: ConsentWire[] | null = consents !== null && consents.learnerId === learnerId ? consents.rows : null;
 
   return (
     <Card style={{ marginBottom: 14 }}>
@@ -180,10 +203,10 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
         <>
           {r.status === "loading" ? <Loading /> : null}
           {r.status === "error" ? <ErrorState onRetry={r.reload} /> : null}
-          {consents && consents.length === 0 ? (
+          {rows && rows.length === 0 ? (
             <Text style={s.mutedNote}>{t("consentEmpty")}</Text>
           ) : null}
-          {(consents ?? []).map((c) => (
+          {(rows ?? []).map((c) => (
             <ConsentRow
               key={c.id}
               consent={c}
@@ -194,7 +217,12 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
               // pages' `settle()` — so the server's post-decision verdict is
               // what the row ends up showing, never an inference.
               onDecided={(next) => {
-                setConsents((prev) => (prev ? prev.map((x) => (x.id === c.id ? mergeConsentRow(x, next) : x)) : prev));
+                // Only the list read for THIS learner takes the response row.
+                setConsents((prev) =>
+                  prev && prev.learnerId === learnerId
+                    ? { ...prev, rows: prev.rows.map((x) => (x.id === c.id ? mergeConsentRow(x, next) : x)) }
+                    : prev,
+                );
                 r.reload();
               }}
               // The safe return on this screen IS the current record: re-read
@@ -248,6 +276,10 @@ function ConsentRow({
   const kindLabel = CONSENT_KIND_LABEL[consent.kind] ?? consent.kind.replace(/_/g, " ");
   // C07 `binding` — the server's verdict on the bound plan version.
   const binding = consentBindingView(consent);
+  // Whether the row still awaits a decision: the unreadable body is the
+  // correction / decidable sentence only then; a row already decided gets
+  // the state-neutral one (fix round 4).
+  const awaitingDecision = consent.state === "pending";
   // A08 `boundChange` — the bound recommendation as the consent row itself
   // carries it (title, its own patches' from → to, rationale, impact,
   // evidence count), serialized by the server only when it is this learner's.
@@ -361,14 +393,21 @@ function ConsentRow({
       {binding.kind === "unreadable" ? (
         <View style={s.unreadableNotice} accessibilityRole="text" testID={`consent-unreadable-${binding.reference}`}>
           <Text style={s.unreadableTitle}>{tc("binding.unreadableTitle")}</Text>
-          {/* D01 fix round 3 (verify-2 F3): the body follows the server's own
-              classification. A plan / version the server could not resolve
-              (`reference: "invalid"`) is refused for BOTH outcomes (409
-              `CONSENT_REFERENCE_INVALID`) until the team corrects it, so the
-              notice says so instead of promising a decision; only a row that
-              binds nothing (`"none"`) is decidable on its verbatim text. */}
-          <Text style={s.mutedNote}>
-            {binding.reference === "invalid" ? tc("binding.unreadableCorrectionBody") : tc("binding.unreadableBody")}
+          {/* D01 fix round 3 (verify-2 F3): on a PENDING row the body follows
+              the server's own classification. A plan / version the server
+              could not resolve (`reference: "invalid"`) is refused for BOTH
+              outcomes (409 `CONSENT_REFERENCE_INVALID`) until the team
+              corrects it, so the notice says so instead of promising a
+              decision; only a row that binds nothing (`"none"`) is decidable
+              on its verbatim text. Fix round 4 (verify-3 F2): a row ALREADY
+              decided gets the state-neutral body — its decision stands as
+              recorded, and a written revoke is never blocked by the binding. */}
+          <Text style={s.mutedNote} testID={`consent-unreadable-${awaitingDecision ? "pending" : "decided"}`}>
+            {!awaitingDecision
+              ? tc("binding.unreadableDecidedBody")
+              : binding.reference === "invalid"
+                ? tc("binding.unreadableCorrectionBody")
+                : tc("binding.unreadableBody")}
           </Text>
         </View>
       ) : null}

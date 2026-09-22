@@ -15,6 +15,7 @@ import {
   blockBodyKey,
   blockReasonForAccess,
   blockReasonForRefusal,
+  endSupersedingRefusal,
   historyCutoff,
   historyWithheld,
   historyWithheldBodyKey,
@@ -378,25 +379,48 @@ function Thread({
   // `access` is as fresh (verifier F3). The LIST read is what this keys on
   // (the statement the row badge and the pane share); the thread read issued
   // beside it is weighed by `readPathAccess` once the refusal has ended. An
-  // end is immutable server-side and is never reopened by a row. "Later" is
-  // measured from the moment the refusal ARRIVES: `refusedRow` is set from
-  // `latestRow` (the row on screen when the 403 lands), not from the `send`
-  // closure's `convo` — a list read issued before the send (the re-read a
-  // 409 triggers) that resolves during the send's flight is an OLDER
-  // statement than the refusal and must not lift the block (verifier
-  // round-4 F1).
+  // end refusal (revoked / expired) is immutable server-side and is never
+  // reopened by a row. The mirror image (verifier round-12 F1): a refusal
+  // that is NOT an end — a pause, a waiting invitation, a seat without the
+  // messaging action — is SUPERSEDED by a later statement that the seat
+  // ENDED (a row or a read newer than the refusal saying `ended`, or a
+  // recorded end on the read path whatever the order —
+  // `endSupersedingRefusal`): the refusal is REPLACED with that end, pin
+  // kept, so the banner, its alert role, the note and the cutoff follow the
+  // end and the row badge and the pane agree — never "paused … until it's
+  // restored" beside a row that says "Access ended". "Later" is measured
+  // from the moment the refusal ARRIVES: `refusedRow` / `refusedRead` are
+  // set from `latestRow` / `latestRead` (the row and the read on screen when
+  // the 403 lands), not from the `send` closure's `convo` — a list read
+  // issued before the send (the re-read a 409 triggers) that resolves during
+  // the send's flight is an OLDER statement than the refusal and must not
+  // lift the block (verifier round-4 F1), and an `access_absent` read that
+  // landed before a pause refusal does not supersede it either.
   const latestRow = React.useRef(convo);
   latestRow.current = convo;
+  const latestRead = React.useRef(heldRead);
+  latestRead.current = heldRead;
   const refusedRow = React.useRef<Conversation | null>(null);
+  const refusedRead = React.useRef<typeof heldRead>(undefined);
   React.useEffect(() => {
     if (refusal?.kind !== "blocked") return;
+    const laterRow = convo !== refusedRow.current ? convo.access : null;
+    const laterRead = heldRead !== refusedRead.current ? heldRead?.access : null;
+    const end = endSupersedingRefusal(refusal.reason, readPath, laterRow, laterRead);
+    if (end) {
+      refusedRow.current = null;
+      refusedRead.current = undefined;
+      setRefusal({ kind: "blocked", reason: blockReasonForAccess(end) ?? "expired", access: end, pinned: refusal.pinned });
+      return;
+    }
     if (refusal.reason !== "paused" && refusal.reason !== "pending") return;
     if (convo === refusedRow.current) return; // no later read has returned the thread yet
     if (convo.access?.state !== "current") return;
     refusedRow.current = null;
+    refusedRead.current = undefined;
     setRefusal(refusal.pinned ? { kind: "mismatch", ...refusal.pinned } : null);
     reloadRead();
-  }, [convo, refusal, reloadRead]);
+  }, [convo, heldRead, readPath, refusal, reloadRead]);
 
   // Anything held — in flight or refused — means words the server has not
   // accepted are on this screen, so the view must leave the selection alone.
@@ -531,11 +555,14 @@ function Thread({
         // The 403 body's own `access` (with the cutoff) travels with the
         // refusal, so the frozen history is stated even if the re-reads fail.
         // The row ON SCREEN as this refusal ARRIVES (`latestRow`, not this
-        // closure's `convo`) is remembered, so only a list read that lands
-        // after the refusal can end a transient (paused / pending) refusal.
+        // closure's `convo`) is remembered — and the read on screen then
+        // (`latestRead`) with it — so only a list read that lands after the
+        // refusal can end a transient (paused / pending) refusal, and only a
+        // row or a read that lands after it can say the seat has ENDED since.
         // The mismatch pin the words were under, if any, travels too: a
         // block never releases it.
         refusedRow.current = latestRow.current;
+        refusedRead.current = latestRead.current;
         setRefusal({ kind: "blocked", reason, access: refusalAccess(r.error), pinned });
         // The list AND the thread are re-read together, so the row and the
         // read carry the same fact the refusal proved and stay coeval.

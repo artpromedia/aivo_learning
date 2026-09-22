@@ -59,11 +59,29 @@
  *     STARTED, never by when it completed. A fetch that started earlier can
  *     not overwrite the answer of one that started later, so a slow page
  *     fetch begun before a custody change can never re-authorize a guardian
- *     the send gate has since fetched fresh and suppressed;
- *   - the SEND gate never reads the cache (`fresh: true`): the external
- *     send, the one irreversible action, is decided on a roster fetched for
- *     that decision — and that answer refreshes the cache, so the recipient
- *     recompute that follows a suppression sees the same fresh roster;
+ *     the send gate has since fetched fresh and suppressed. What this does
+ *     and does not guarantee (C09 fix round 6): start-ordering bounds a
+ *     stale entry to ≤ SAFETY_ROSTER_CACHE_MS after the revocation; it does
+ *     NOT guarantee that the cache holds what the send gate saw. family-svc
+ *     serves concurrent requests in its own order, so a page fetch this pod
+ *     STARTED after the send gate's fetch may have been READ before the
+ *     custody change; it then wins the cache and the send gate's answer is
+ *     refused as "older". The cache is therefore a DISCLOSURE-side
+ *     convenience (notice page, ack) with a stated bound, never a source
+ *     of truth for anything the drainer writes;
+ *   - nothing on the DRAINER'S path reads the cache: the send gate
+ *     (`resolveSafetyAuthority`, `fresh: true`) decides the external send —
+ *     the one irreversible action — on a roster fetched for that decision,
+ *     and EVERY ENQUEUE (`listCurrentResponsibleAdults`, `fresh: true`,
+ *     via notify.ts enqueueSafetyIntents) — the notifier's on a crisis
+ *     event and the drainer's recipient recompute after a suppression or a
+ *     reconciled takeover — decides who holds an intent on a roster fetched
+ *     for it. The recompute's request starts after the send gate's answer
+ *     arrived, so family-svc reads it after the custody change whatever the
+ *     order in which it served earlier requests; a guardian added within
+ *     the window before the event still gets their row. One round trip per
+ *     crisis event and one per suppression — both rare; page loads, which
+ *     are not, stay cached;
  *   - an unavailable answer is NEVER cached (a transient failure costs one
  *     decision, not a window), and the cache is bounded in size.
  * family-svc's route is key-gated and deliberately outside its per-IP
@@ -383,11 +401,17 @@ async function revokedPairs(db: Db, tenantId: string, profileIds: string[]): Pro
  * the notifier at enqueue and by the drainer to recompute recipients after a
  * suppression. `learner` is null when the learner row is gone (nobody is
  * responsible through this tenant any more).
+ *
+ * `fresh: true` fetches the guardian roster for THIS decision — never the
+ * cache, never an in-flight page request (see the header, ROSTER CACHE:
+ * the cache can hold a roster older-in-fact than one fetched later). Every
+ * caller that WRITES intents from the answer passes it (notify.ts).
  */
 export async function listCurrentResponsibleAdults(
   db: Db,
   tenantId: string,
   learnerId: string,
+  opts: { fresh?: boolean } = {},
 ): Promise<{
   learner: { firstName: string; lastName: string } | null;
   recipients: ResponsibleAdult[];
@@ -405,7 +429,7 @@ export async function listCurrentResponsibleAdults(
     .where(and(eq(learners.tenantId, tenantId), eq(learners.id, learnerId)));
   if (!learner) return { learner: null, recipients: [], guardianSource: "mirror" };
 
-  const roster = await canonicalGuardianRoster(tenantId, learnerId);
+  const roster = await canonicalGuardianRoster(tenantId, learnerId, { fresh: opts.fresh === true });
   const guardianIds = roster.source === "canonical" ? roster.guardianIds : (learner.guardianIds ?? []);
   const guardianSource = roster.source === "canonical" ? "canonical" : roster.source === "mirror" ? "mirror" : "mirror_fallback";
 

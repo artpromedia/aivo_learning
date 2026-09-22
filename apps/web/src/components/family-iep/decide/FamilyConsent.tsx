@@ -67,7 +67,7 @@ import {
   type ConsentWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
-import { consentBindingView, refusalWarrantsReread } from "@/lib/iep/consentBindingView";
+import { consentBindingView, refusalWarrantsReread, tagConsentsWithLearner, type LearnerConsents } from "@/lib/iep/consentBindingView";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -91,11 +91,21 @@ import {
 export function FamilyConsent({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.decide.consent");
   const errorText = useErrorText();
-  const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
+  // The consent list is TAGGED with the learner it was read for, inside the
+  // fetcher (D01 fix round 4, verify-3 F1 — the same rule as the plan's
+  // current record, `FamilyIepCanonical`): the App Router keeps this page's
+  // instance across a learner switch, and the `loading` gate below already
+  // blanks the page while B's list is in flight, but the child boundary is
+  // not left to that timing — `rows` renders only a list whose tag IS the
+  // learner being rendered.
+  const consentsResult = useResult(
+    () => Promise.resolve(listConsents(learnerId)).then((r) => tagConsentsWithLearner(learnerId, r)),
+    [learnerId],
+  );
   // Context only (learner name + active-version number); degrades independently.
   const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
 
-  const [consents, setConsents] = React.useState<ConsentWire[] | null>(null);
+  const [consents, setConsents] = React.useState<LearnerConsents<ConsentWire> | null>(null);
   const [busyConsentId, setBusyConsentId] = React.useState<string | null>(null);
   const [decisionError, setDecisionError] = React.useState<DecisionError | null>(null);
   // In-flight lock (D01 fix round 2, verify-1 F4): a ref, checked and set
@@ -104,9 +114,18 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
   // buttons — is dropped too. `busyConsentId` stays the rendered state.
   const inFlight = React.useRef<string | null>(null);
 
+  // Synced on the READ's own rows + tag (not the envelope object, which every
+  // tagged read re-creates): a re-read that answers the same list keeps a
+  // decision response already merged over a row, exactly as before.
+  const readRows = consentsResult.status === "success" ? consentsResult.data?.rows : undefined;
+  const readFor = consentsResult.status === "success" ? consentsResult.data?.learnerId : undefined;
   React.useEffect(() => {
-    if (consentsResult.status === "success") setConsents(consentsResult.data ?? []);
-  }, [consentsResult.status, consentsResult.data]);
+    if (readFor !== undefined && readRows !== undefined) setConsents({ learnerId: readFor, rows: readRows });
+  }, [readFor, readRows]);
+  // A refusal shown for one child's row is never carried to another child.
+  React.useEffect(() => {
+    setDecisionError(null);
+  }, [learnerId]);
 
   // D03 §2/§4 — "a plan changed during review requires a refresh without
   // losing appropriate draft work". `useResult.reload` keeps the data already
@@ -135,7 +154,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     );
   }
 
-  const rows = consents ?? [];
+  const rows = consents !== null && consents.learnerId === learnerId ? consents.rows : [];
   const pending = newestFirst(rows.filter((c) => c.state === "pending"), (c) => c.requestedAt);
   const decided = newestFirst(rows.filter((c) => c.state !== "pending"), (c) => c.decidedAt ?? c.requestedAt);
   const overview = overviewResult.status === "success" ? overviewResult.data : null;
@@ -165,7 +184,14 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
   // below replaces the whole row (`mergeConsentRow`) — dropping it would flip
   // the card to "not readable here" for a change it showed a moment ago.
   const applyServerRow = (row: ConsentWire) => {
-    setConsents((prev) => (prev ? prev.map((x) => (x.id === row.id ? mergeConsentRow(x, row) : x)) : prev));
+    // Applied only to the list read for the learner the decision was made
+    // on; a response landing after a learner switch never touches the new
+    // child's rows.
+    setConsents((prev) =>
+      prev && prev.learnerId === learnerId
+        ? { ...prev, rows: prev.rows.map((x) => (x.id === row.id ? mergeConsentRow(x, row) : x)) }
+        : prev,
+    );
   };
 
   async function onDecide(c: ConsentWire, decision: "granted" | "declined") {
@@ -257,6 +283,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
             <BindingNotice
               view={consentBindingView(c)}
               hasChangeCard={Boolean(c.linkedRecommendationId)}
+              pending
               returnHref={`/family/${encodeURIComponent(learnerId)}/iep`}
             />
             {/* D03 §2 — the exact change being decided, ABOVE the legal text. */}
@@ -307,10 +334,13 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
             <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
               {/* A granted consent whose change is still outstanding carries the
                   server's binding verdict too: the plan moving past it is worth
-                  saying before the revoke affordance, with the same safe return. */}
+                  saying before the revoke affordance, with the same safe return.
+                  An unreadable reference on a row already decided gets the
+                  state-neutral body (fix round 4): the decision stands. */}
               <BindingNotice
                 view={consentBindingView(c)}
                 hasChangeCard={Boolean(c.linkedRecommendationId)}
+                pending={false}
                 returnHref={`/family/${encodeURIComponent(learnerId)}/iep`}
               />
               {/* A decided amendment still shows WHICH change it decided, and whether

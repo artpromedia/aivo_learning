@@ -492,6 +492,46 @@ test("a scratch root overlapping a source/input path (declared, backup dir, rece
     assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${repo}'`));
     assert.ok(!existsSync(join(repo, "scratch")), "include path: nothing created inside the repository");
     assert.ok(!/^(pg_ctl|rm) /m.test(r.log), "no pg_ctl/rm on any of the config-layout refusals");
+    // … and compared as spelled AND canonicalised (C08 verify-5 F1): pgBackRest / Postgres accept a
+    // symlinked or `/./`-spelled repository / WAL archive verbatim and work on the REAL directory
+    // (the ordinary mounted-backup-disk layout, /var/lib/pgbackrest -> /mnt/backup/pgbackrest), so a
+    // root inside (or containing) the canonical location must be refused like the spelled one.
+    const linkRepo = join(base, "link-repo");
+    symlinkSync(repo, linkRepo);
+    r = run(base, { PGBACKREST_REPO1_TYPE: "posix", PGBACKREST_REPO1_PATH: linkRepo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${linkRepo}' \\(canonical '${repo}'\\)`));
+    assert.ok(!existsSync(join(repo, "scratch")), "symlinked env repo path: nothing created inside the REAL repository");
+    const dotRepo = `${base}/./repo`; // "<base>/./repo" spelled literally (path.join would normalise it) — accepted verbatim by pgBackRest 2.50
+    r = run(base, { PGBACKREST_REPO1_TYPE: "posix", PGBACKREST_REPO1_PATH: dotRepo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${dotRepo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}' \\(canonical '${repo}'\\)`));
+    writeFileSync(join(cfgDir, "conf.d", "25-link.conf"), `[global]\nrepo4-type=posix\nrepo4-path=${linkRepo}\n`);
+    r = run(base, { PGBACKREST_CONFIG_PATH: cfgDir, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /overlaps a protected source\/input path/);
+    rmSync(join(cfgDir, "conf.d", "25-link.conf"));
+    const realWal = join(base, "real-wal");
+    mkdirSync(realWal, { recursive: true });
+    const linkWal = join(base, "link-wal");
+    symlinkSync(realWal, linkWal);
+    r = run(base, { RESTORE_SOURCE: "basebackup-archive", RESTORE_BASEBACKUP_DIR: bb, RESTORE_WAL_ARCHIVE_DIR: linkWal, RESTORE_SCRATCH_ROOT: join(realWal, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${linkWal}' \\(canonical '${realWal}'\\)`));
+    assert.ok(!existsSync(join(realWal, "scratch")), "symlinked WAL archive: nothing created inside the REAL archive");
+    r = run(base, { RESTORE_SOURCE_PATHS: linkRepo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${linkRepo}' \\(canonical '${repo}'\\)`));
+    // reverse direction: a root CONTAINING the real repository reached via a link
+    const holder = join(base, "holder");
+    mkdirSync(join(holder, "repo", "backup", "aivo"), { recursive: true });
+    const linkHolderRepo = join(base, "link-holder-repo");
+    symlinkSync(join(holder, "repo"), linkHolderRepo);
+    r = run(base, { PGBACKREST_REPO1_TYPE: "posix", PGBACKREST_REPO1_PATH: linkHolderRepo, RESTORE_SCRATCH_ROOT: holder });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`overlaps a protected source/input path '${linkHolderRepo}' \\(canonical '${join(holder, "repo")}'\\)`));
+    assert.ok(!existsSync(join(holder, "drill-")) && readdirSync(holder).join() === "repo", "reverse direction: nothing created in the holder");
+    assert.ok(!/^(pg_ctl|rm) /m.test(r.log), "no pg_ctl/rm on any of the symlink / non-normalised refusals");
     // an object-store repository has no local path to protect: the same root is accepted past that check
     r = run(base, { PGBACKREST_REPO1_TYPE: "s3", PGBACKREST_REPO1_PATH: repo, RESTORE_SCRATCH_ROOT: join(repo, "scratch") });
     assert.equal(r.status, 0, r.stderr);

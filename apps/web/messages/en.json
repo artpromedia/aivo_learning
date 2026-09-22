@@ -24856,7 +24856,8 @@
           "staleRefresh": "Refresh this record",
           "unreadableTitle": "The change isn't readable here",
           "unreadableBody": "We can't show the linked change on this page. You can still read and decide the consent text below, which is the record that governs your decision.",
-          "unreadableCorrectionBody": "We can't show the linked change on this page. This request names a plan or version that isn't this learner's current record, so it can't be decided until the school team corrects it. The consent text below is the exact record it would govern."
+          "unreadableCorrectionBody": "We can't show the linked change on this page. This request names a plan or version that isn't this learner's current record, so it can't be decided until the school team corrects it. The consent text below is the exact record it would govern.",
+          "unreadableDecidedBody": "We can't show what this consent was linked to on this page — it isn't part of this learner's current record. Your decision stands as recorded; a granted consent can still be withdrawn in writing."
         },
         "footnote": "Giving consent here does not sign anything, and a signature never gives consent by itself. Signing is a separate step with its own page and its own record.",
         "change": {

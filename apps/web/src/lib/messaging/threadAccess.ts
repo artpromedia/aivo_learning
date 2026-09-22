@@ -264,6 +264,73 @@ export function readPathDisagrees(
 }
 
 /**
+ * Whether a refused send's reason is one a LATER end of the seat supersedes.
+ * A pause and a waiting invitation are transient (comms-svc may lift them);
+ * `messaging_not_permitted` is an action verdict on a CURRENT seat (a
+ * permission can be granted later, and the seat can end). None of the three
+ * is an end, so none may keep speaking once the server has said the seat
+ * ENDED. A refusal that IS an end (`revoked`, `expired`) is immutable and
+ * yields to nothing.
+ */
+export function refusalYieldsToEnd(reason: ThreadBlockReason | null | undefined): boolean {
+  return reason === "paused" || reason === "pending" || reason === "notPermitted";
+}
+
+/**
+ * True for an end comms-svc RECORDED on the seat (`recipients.ts`
+ * `recordAccessEnd`: `access_revoked` / `access_expired`, frozen with the
+ * ledger's own cutoff) — immutable server-side, so it is the truth about the
+ * seat whenever it was read. An `access_absent` end is NOT recorded (the
+ * rows may be hidden from that connection, or restored), so it is only as
+ * good as its timing: it decides as the newer statement, never over a newer
+ * one.
+ */
+export function recordedEnd(access: ThreadAccessLike | null | undefined): boolean {
+  return access?.state === "ended" && (access.reason === "access_revoked" || access.reason === "access_expired");
+}
+
+/**
+ * Whether the READ path's deciding statement (`readPathAccess`) outranks a
+ * held refusal REGARDLESS of which arrived first: only a recorded end does
+ * (it cannot be undone, so a refusal that named a pause, an invitation or a
+ * missing action for the same seat is about a state that no longer exists),
+ * and only over a refusal that is not itself an end.
+ */
+export function endOutranksRefusal(
+  readPath: ThreadAccessLike | null | undefined,
+  refusedReason: ThreadBlockReason | null | undefined,
+): boolean {
+  return refusalYieldsToEnd(refusedReason) && recordedEnd(readPath);
+}
+
+/**
+ * The END statement that supersedes a held transient / not-permitted
+ * refusal, or null while the refusal stands (verifier round-12 F1). Two ways
+ * in: (1) the read path holds a RECORDED end — whatever the order
+ * (`endOutranksRefusal`); (2) a statement NEWER than the refusal — a list
+ * row or a thread read that landed after the 403 (the callers pass only
+ * those; an older one is passed as null) — says `ended`, an unrecorded
+ * absence included, weighed row-first as `readPathAccess` weighs them. The
+ * surfaces then REPLACE the refusal phase with that end (same phase kind,
+ * the end's reason and `access`, the 409 pin kept), so the banner, its
+ * alert role, the closed input's hint, the withheld note's words, the
+ * cutoff and the row badge all follow the end. An `access_absent` read that
+ * landed BEFORE a pause refusal is neither recorded nor newer, so the pause
+ * (the newer statement) stands.
+ */
+export function endSupersedingRefusal(
+  refusedReason: ThreadBlockReason | null | undefined,
+  readPath: ThreadAccessLike | null | undefined,
+  laterRow: ThreadAccessLike | null | undefined,
+  laterRead: ThreadAccessLike | null | undefined,
+): ThreadAccessLike | null {
+  if (!refusalYieldsToEnd(refusedReason)) return null;
+  if (endOutranksRefusal(readPath, refusedReason)) return readPath ?? null;
+  const later = readPathAccess(laterRow, laterRead);
+  return later?.state === "ended" ? later : null;
+}
+
+/**
  * True when the service returned NO history for this reader because no
  * trustworthy cutoff exists (`historyWithheld`): the empty transcript is then
  * an explained state, not "no messages yet".

@@ -64,7 +64,14 @@
  *      suppression and never a send: the row goes back to `queued` with a
  *      backoff and the attempt budget is not charged (result.authorityDeferred).
  *      This re-resolution bypasses the web-side roster cache (`fresh`): the
- *      send is decided on a roster fetched for it, never a cached one.
+ *      send is decided on a roster fetched for it, never a cached one. So
+ *      is the recipient RECOMPUTE that follows a suppression (or a
+ *      reconciled takeover for an adult who has since lost authority): it
+ *      enqueues on a roster fetched after the send gate's answer arrived
+ *      (notify.ts enqueueSafetyIntents), because the cache can hold a
+ *      roster that family-svc read BEFORE the custody change even though
+ *      this pod started that fetch later. Nothing on the drainer's path
+ *      reads the cache.
  *   8. LEASE CLOCK. Every claim stamps lease_expires_at from the wall clock
  *      AT THAT CLAIM (`clock()`), never from the moment the pass started: a
  *      row claimed late in a long pass still holds a live lease for its
@@ -551,6 +558,11 @@ async function recomputeRecipients(ctx: PassContext, row: s.SafetyNotificationRo
   // The original row keeps its evidence. The adult this row names is
   // EXCLUDED: the recompute must never revive the row it was triggered by
   // (contract item 10) — their re-admission is a later replay's decision.
+  // The recompute decides on a roster FETCHED FOR IT (enqueueSafetyIntents
+  // always does; contract item 7): the roster cache can hold an entry that a
+  // concurrent page load fetched later but family-svc read EARLIER than the
+  // send gate's — reading it here would exclude the suppressed adult from a
+  // pre-change roster and enqueue nobody.
   if (!row.reviewId) return;
   const replacements = await enqueueSafetyIntents(ctx.db, {
     tenantId: row.tenantId,

@@ -117,6 +117,38 @@ export function mergeConsentRow<T extends { boundChange?: unknown; binding?: Con
   return merged;
 }
 
+/** The consent list a surface renders, tagged with the learner it was READ for. */
+export interface LearnerConsents<Row> {
+  learnerId: string;
+  rows: Row[];
+}
+
+/** The `Result` envelope shape the data layer carries (`@/lib/contracts/types` `Result<T>`), structurally. */
+export interface ResultLike<T> {
+  status: "loading" | "error" | "success";
+  data?: T;
+  error?: { code: string; message: string; ref?: string; details?: Record<string, unknown> };
+}
+
+/**
+ * Tag a consent-list read with the learner it was made FOR — inside the
+ * fetcher, where that identity is the request's own, not the render's
+ * (D01 fix round 4, verify-3 F1). Both web family pages and the mobile
+ * consent centre keep the list in local state (so a decision response can
+ * be merged over a row before the re-read); the App Router / navigator keeps
+ * the page instance across a learner switch, and a render for learner B can
+ * happen while `useResult` still holds learner A's answer. A surface renders
+ * only rows whose tag IS the learner it is rendering — never the previous
+ * child's consent text, exact change or decision buttons under the new
+ * child's name — and the tag cannot be wrong, because it was fixed when the
+ * request was issued. Pure; the error / loading envelopes pass through.
+ */
+export function tagConsentsWithLearner<Row>(learnerId: string, result: ResultLike<Row[]>): ResultLike<LearnerConsents<Row>> {
+  const { data, ...rest } = result;
+  if (result.status !== "success") return rest;
+  return { ...rest, data: { learnerId, rows: data ?? [] } };
+}
+
 /**
  * The consent STATES (`@aivo/iep-contracts` ConsentState) with reviewed copy
  * under `familyIep.decide.consent.control.state.*` in every catalog. Shared

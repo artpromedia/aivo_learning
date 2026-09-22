@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { consentBindingView, refusalWarrantsReread } from "../../../web/src/lib/iep/consentBindingView.ts";
+import { consentBindingView, refusalWarrantsReread, tagConsentsWithLearner } from "../../../web/src/lib/iep/consentBindingView.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const screenSource = readFileSync(path.resolve(here, "../screens/ParentIepReviewCanonical.tsx"), "utf8");
@@ -70,7 +70,7 @@ test("re-read after a refusal that changed the row's standing, not after a 403 d
 });
 
 test("the mobile screen consumes the shared derivation and the shared family copy", () => {
-  assert.match(screenSource, /import \{ CONSENT_STATES_WITH_LABEL, consentBindingView, refusalWarrantsReread \} from "@\/lib\/iep\/consentBindingView"/);
+  assert.match(screenSource, /import \{\s*CONSENT_STATES_WITH_LABEL,\s*consentBindingView,\s*refusalWarrantsReread,\s*tagConsentsWithLearner,\s*type LearnerConsents,\s*\} from "@\/lib\/iep\/consentBindingView"/);
   assert.match(screenSource, /const binding = consentBindingView\(consent\)/);
   // The consent-state pill's WORD is the shared catalog key (fix round 3), the glyph the token's.
   assert.match(screenSource, /const knownState = CONSENT_STATES_WITH_LABEL\.has\(consent\.state\);/);
@@ -79,7 +79,7 @@ test("the mobile screen consumes the shared derivation and the shared family cop
     assert.equal(typeof en.familyIep.decide.consent.control.state[state], "string", `en.json carries control.state.${state}`);
   }
   assert.match(screenSource, /useTranslations\("familyIep\.decide\.consent"\)/);
-  for (const key of ["basePill", "waitingPill", "movedPill", "movedPillUnnumbered", "staleTitle", "staleBody", "staleRefresh", "unreadableTitle", "unreadableBody", "unreadableCorrectionBody"]) {
+  for (const key of ["basePill", "waitingPill", "movedPill", "movedPillUnnumbered", "staleTitle", "staleBody", "staleRefresh", "unreadableTitle", "unreadableBody", "unreadableCorrectionBody", "unreadableDecidedBody"]) {
     assert.ok(screenSource.includes(`tc("binding.${key}"`), `screen renders binding.${key}`);
     assert.equal(typeof en.familyIep.decide.consent.binding[key], "string", `en.json carries binding.${key}`);
   }
@@ -125,9 +125,9 @@ test("a refused decision is shown as the server's answer (alert + code), never a
 test("the safe return re-reads the current record while the rows (and a half-written revoke reason) stay mounted", () => {
   assert.match(screenSource, /onRefresh=\{r\.reload\}/);
   assert.match(screenSource, /onPress=\{onRefresh\} accessibilityRole="button" accessibilityLabel=\{tc\("binding\.staleRefresh"\)\}/);
-  // The rows render from `consents` state, independent of the loading branch, so a reload never unmounts them.
+  // The rows render from `consents` state (the list tagged with this learner, fix round 4), independent of the loading branch, so a reload never unmounts them.
   assert.match(screenSource, /\{r\.status === "loading" \? <Loading \/> : null\}/);
-  assert.match(screenSource, /\{\(consents \?\? \[\]\)\.map\(\(c\) => \(/);
+  assert.match(screenSource, /\{\(rows \?\? \[\]\)\.map\(\(c\) => \(/);
   // The revoke reason lives in the row's own state, keyed by consent id.
   assert.match(screenSource, /<ConsentRow\s+key=\{c\.id\}/);
   assert.match(screenSource, /const \[revokeReason, setRevokeReason\] = React\.useState\(""\);/);
@@ -156,11 +156,35 @@ test("fix round 2: the exact change (from → to) renders from the row's own bou
 
 test("fix round 2: a decision response is merged over the row (shared mergeConsentRow) and the list is re-read; one request in flight at a time", () => {
   assert.match(screenSource, /import \{ mergeConsentRow \} from "@\/lib\/iep\/consentBindingView"/);
-  assert.match(screenSource, /prev\.map\(\(x\) => \(x\.id === c\.id \? mergeConsentRow\(x, next\) : x\)\)/);
-  assert.match(screenSource, /mergeConsentRow\(x, next\) : x\)\) : prev\)\);\s*r\.reload\(\);/);
+  // Fix round 4: the list is tagged with the learner it was read for, so the
+  // merge applies only to the list of the learner the decision was made on.
+  assert.match(screenSource, /prev && prev\.learnerId === learnerId\s*\? \{ \.\.\.prev, rows: prev\.rows\.map\(\(x\) => \(x\.id === c\.id \? mergeConsentRow\(x, next\) : x\)\) \}/);
+  assert.match(screenSource, /: prev,\s*\);\s*r\.reload\(\);/);
   // The in-flight lock is a ref set synchronously before the await (not the rendered `busy` state).
   assert.match(screenSource, /const inFlight = React\.useRef\(false\);/);
   assert.match(screenSource, /if \(inFlight\.current\) return;\s*inFlight\.current = true;/);
   assert.match(screenSource, /if \(inFlight\.current \|\| !revokeReason\.trim\(\)\) return;/);
   assert.doesNotMatch(screenSource, /if \(busy\) return;/);
+});
+
+test("fix round 4: the consent list is tagged with the learner it was read FOR inside the fetcher, and only a list tagged with the rendered learner is shown", () => {
+  // Pure rule, shared with both web pages.
+  assert.deepEqual(tagConsentsWithLearner("L1", { status: "success", data: [{ id: "c-A" }] }), { status: "success", data: { learnerId: "L1", rows: [{ id: "c-A" }] } });
+  assert.deepEqual(tagConsentsWithLearner("L1", { status: "success" }), { status: "success", data: { learnerId: "L1", rows: [] } });
+  assert.deepEqual(tagConsentsWithLearner("L1", { status: "loading" }), { status: "loading" });
+  assert.deepEqual(tagConsentsWithLearner("L1", { status: "error", error: { code: "SVC_403", message: "no" } }), { status: "error", error: { code: "SVC_403", message: "no" } });
+  // The screen tags inside the fetcher (the request's own identity, not the render's) and gates the rows on it.
+  assert.match(screenSource, /Promise\.resolve\(listConsents\(learnerId\)\)\.then\(\(res\) => tagConsentsWithLearner\(learnerId, res\)\)/);
+  assert.match(screenSource, /const rows: ConsentWire\[\] \| null = consents !== null && consents\.learnerId === learnerId \? consents\.rows : null;/);
+  assert.match(screenSource, /\{\(rows \?\? \[\]\)\.map\(\(c\) => \(/);
+  assert.doesNotMatch(screenSource, /\(consents \?\? \[\]\)\.map/);
+});
+
+test("fix round 4: an already-decided unreadable row gets the state-neutral body, never the correction claim", () => {
+  assert.match(screenSource, /const awaitingDecision = consent\.state === "pending";/);
+  assert.match(screenSource, /!awaitingDecision\s*\? tc\("binding\.unreadableDecidedBody"\)\s*: binding\.reference === "invalid"\s*\? tc\("binding\.unreadableCorrectionBody"\)\s*: tc\("binding\.unreadableBody"\)/);
+  const body = en.familyIep.decide.consent.binding.unreadableDecidedBody;
+  assert.equal(typeof body, "string");
+  assert.doesNotMatch(body, /can't be decided/);
+  assert.match(body, /stands as recorded/);
 });

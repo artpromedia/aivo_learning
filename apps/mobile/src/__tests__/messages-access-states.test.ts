@@ -437,3 +437,57 @@ test("the shared decoder's withheld selectors: the banner body key follows `with
   // The inverted round-10 rule (read path first) is gone from the decoder: nothing exports it any more.
   assert.equal("withholdingStatement" in mod, false, "withholdingStatement must not come back");
 });
+
+test("a later END supersedes a transient / not-permitted refusal, by one shared rule on all three surfaces (fix-13 / verifier round-12 F1)", async () => {
+  const mod = await import("../../../web/src/lib/messaging/threadAccess.ts");
+  const { refusalYieldsToEnd, recordedEnd, endOutranksRefusal, endSupersedingRefusal } = mod;
+  const revoked = { state: "ended" as const, reason: "access_revoked", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const expired = { state: "ended" as const, reason: "access_expired", visibleThrough: "2026-09-21T11:30:00.000Z" };
+  const absent = { state: "ended" as const, reason: "access_absent", historyWithheld: true };
+  const paused = { state: "suspended" as const, reason: "access_suspended", visibleThrough: "2026-09-21T10:00:00.000Z" };
+  const current = { state: "current" as const, reason: null };
+  // Which refusals yield: a pause, a waiting invitation and a missing action are not ends; an end never yields.
+  assert.equal(refusalYieldsToEnd("paused"), true);
+  assert.equal(refusalYieldsToEnd("pending"), true);
+  assert.equal(refusalYieldsToEnd("notPermitted"), true);
+  assert.equal(refusalYieldsToEnd("revoked"), false);
+  assert.equal(refusalYieldsToEnd("expired"), false);
+  assert.equal(refusalYieldsToEnd(null), false);
+  // A RECORDED end (comms-svc `recordAccessEnd`: revoked / expired) is immutable; an absence is not recorded.
+  assert.equal(recordedEnd(revoked), true);
+  assert.equal(recordedEnd(expired), true);
+  assert.equal(recordedEnd(absent), false);
+  assert.equal(recordedEnd(paused), false);
+  assert.equal(recordedEnd(null), false);
+  // A recorded end on the read path outranks a transient / not-permitted refusal whatever the order — and only those.
+  assert.equal(endOutranksRefusal(revoked, "paused"), true);
+  assert.equal(endOutranksRefusal(expired, "notPermitted"), true);
+  assert.equal(endOutranksRefusal(absent, "paused"), false);
+  assert.equal(endOutranksRefusal(revoked, "revoked"), false);
+  assert.equal(endOutranksRefusal(current, "paused"), false);
+  // The decision the surfaces make (read path, a row NEWER than the refusal, a read NEWER than the refusal):
+  // (1) a recorded end on the read path → that end, regardless of order;
+  assert.equal(endSupersedingRefusal("paused", revoked, null, null), revoked);
+  assert.equal(endSupersedingRefusal("notPermitted", expired, null, null), expired);
+  // (2) a newer row or read that says ended — an unrecorded absence included — row first, as `readPathAccess` weighs them;
+  assert.equal(endSupersedingRefusal("pending", paused, absent, null), absent);
+  assert.equal(endSupersedingRefusal("paused", paused, null, revoked), revoked);
+  assert.equal(endSupersedingRefusal("paused", revoked, revoked, expired), revoked);
+  // (3) the reverse race (verifier round-10): an absence that landed BEFORE the pause refusal is neither recorded nor
+  //     newer (the callers pass it as null), so the pause — the newer statement — stands;
+  assert.equal(endSupersedingRefusal("paused", absent, null, null), null);
+  // (4) a newer statement that is not an end supersedes nothing here (the current-lift is the callers' own rule);
+  assert.equal(endSupersedingRefusal("paused", paused, current, current), null);
+  assert.equal(endSupersedingRefusal("paused", paused, paused, paused), null);
+  // (5) an END refusal is immutable: no statement supersedes it.
+  assert.equal(endSupersedingRefusal("revoked", current, current, current), null);
+  assert.equal(endSupersedingRefusal("expired", revoked, absent, absent), null);
+  // The three surfaces apply the rule in their lift effect, record the read the refusal arrived over beside the row,
+  // and REPLACE the refusal with the end (same kind, the end's reason and `access`, the pin kept) rather than clearing it.
+  for (const rel of ["apps/web/src/components/parent/views/MessagesView.tsx", "apps/web/src/components/shell/RoleMessages.tsx", "apps/mobile/src/screens/Messages.tsx"]) {
+    const src = read(rel);
+    assert.match(src, /endSupersedingRefusal\((phase|refusal)\.reason, readPath, laterRow, laterRead\)/, `${rel} applies the shared rule`);
+    assert.match(src, /refusedRead\.current = latestRead(Ref)?\.current;/, `${rel} records the read the refusal arrived over`);
+    assert.match(src, /kind: "blocked", reason: blockReasonForAccess\(end\) \?\? "expired", access: end, pinned: (phase|refusal)\.pinned/, `${rel} replaces the refusal with the end, pin kept`);
+  }
+});

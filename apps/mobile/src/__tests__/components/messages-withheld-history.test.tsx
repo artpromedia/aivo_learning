@@ -487,3 +487,89 @@ describe("native Messages — the withheld note under a not-permitted hint claim
     expect(mockSendMessage).toHaveBeenCalledTimes(1);
   });
 });
+
+/* ------------------------------------------------------------------------- */
+/* Fix round 13 — verifier round-12 F1: a transient / not-permitted refusal  */
+/* is SUPERSEDED by a later server statement that the seat ENDED             */
+/* ------------------------------------------------------------------------- */
+
+const PAUSED_SINCE = "2026-09-21T10:00:00.000Z";
+const END_AT = "2026-09-21T11:30:00.000Z";
+const PAUSED_STAMPED = access("suspended", "access_suspended", { visibleThrough: PAUSED_SINCE });
+const PENDING_STAMPED = access("pending", "access_pending", { visibleThrough: PAUSED_SINCE });
+const REVOKED_LATER = access("ended", "access_revoked", { endedAt: END_AT, visibleThrough: END_AT });
+
+async function openAndRefuse(code: string, body: Record<string, unknown>, reReads: { list: unknown; read: unknown }) {
+  await openThread();
+  fireEvent.changeText(input(), "Hi there");
+  mockSendMessage.mockResolvedValueOnce(refusal403(code, body));
+  mockListConversations.mockImplementationOnce(() => Promise.resolve(reReads.list));
+  mockListThread.mockImplementationOnce(() => Promise.resolve(reReads.read));
+  await pressSend();
+  expect(mockSendMessage).toHaveBeenCalledTimes(1);
+}
+
+function expectRevokedEndStands() {
+  expect(screen.getByTestId("messages-banner-revoked")).toBeTruthy();
+  expect(screen.queryByTestId("messages-banner-paused")).toBeNull();
+  expect(screen.queryByTestId("messages-banner-pending")).toBeNull();
+  expect(screen.getByTestId("messages-banner-revoked").props.accessibilityRole).toBe("alert");
+  expect(screen.getByTestId("messages-banner-revoked").props.accessibilityLiveRegion).toBe("assertive");
+  expect(input().props.editable).toBe(false);
+  expect(input().props.value).toBe("Hi there");
+  expect(input().props.accessibilityHint).toBe(`${S.revokedTitle}. ${S.revokedBody}`);
+  expect(screen.queryByText(/until it.s restored/i)).toBeNull();
+  expect(screen.getByTestId("messages-history-cutoff")).toBeTruthy();
+  expect(screen.queryByTestId("messages-history-withheld")).toBeNull();
+  expect(mockSendMessage).toHaveBeenCalledTimes(1);
+}
+
+describe("native Messages — a later END supersedes a transient / not-permitted refusal (fix-13 / verifier round-12 F1)", () => {
+  it("REGRESSION (verify-12 probe W-Z1 twin): 403 access_suspended, re-reads FAIL (stale note), Refresh lands the read ended/access_revoked — the revoked alert and hint replace the paused banner promising restoration", async () => {
+    await openAndRefuse("access_suspended", PAUSED_STAMPED, { list: READ_FAILED, read: READ_FAILED });
+    expect(await screen.findByTestId("messages-banner-paused")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("messages-history-stale")).toBeTruthy());
+    expect(input().props.accessibilityHint).toBe(`${S.pausedTitle}. ${S.pausedBody}`);
+    mockListThread.mockImplementation(() => Promise.resolve(thread(HISTORY, REVOKED_LATER)));
+    mockListConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(REVOKED_LATER)] }));
+    await act(async () => {
+      fireEvent.press(screen.getByText(S.refresh));
+    });
+    await waitFor(() => expect(screen.queryByTestId("messages-history-stale")).toBeNull());
+    expectRevokedEndStands();
+    // The cutoff line prints the END's own instant, never the pause's stamp (en-US, UTC).
+    expect(screen.getByTestId("messages-history-cutoff")).toHaveTextContent(/11:30/);
+    expect(screen.getByTestId("messages-history-cutoff")).not.toHaveTextContent(/10:00/);
+  });
+
+  it("REGRESSION (verify-12 probe W-Z2 twin): the refusal's own re-reads (row and read) land ended/access_revoked — the END decides; and a PENDING refusal whose re-reads land an ABSENCE (Z3 twin) renders the expired hint over the END note, never the invitation copy", async () => {
+    await openAndRefuse("access_suspended", PAUSED_STAMPED, {
+      list: { status: "success", data: [convo(REVOKED_LATER)] },
+      read: thread(HISTORY, REVOKED_LATER),
+    });
+    await waitFor(() => expect(screen.getByTestId("messages-history-cutoff")).toBeTruthy());
+    expectRevokedEndStands();
+    screen.unmount();
+    jest.clearAllMocks();
+    mockListConversations.mockImplementation(() => Promise.resolve({ status: "success", data: [convo(CURRENT)] }));
+    mockListThread.mockImplementation(() => Promise.resolve(thread(HISTORY, CURRENT)));
+    mockListLearnersForParent.mockResolvedValue({ status: "success", data: [{ id: MIA, firstName: "Mia", lastName: "Chen" }] });
+    await openAndRefuse("access_pending", PENDING_STAMPED, {
+      list: { status: "success", data: [convo(ABSENT_WITHHELD)] },
+      read: thread([], ABSENT_WITHHELD),
+    });
+    expect(await screen.findByTestId("messages-banner-expired")).toBeTruthy();
+    expect(screen.queryByTestId("messages-banner-pending")).toBeNull();
+    expect(input().props.editable).toBe(false);
+    expect(input().props.value).toBe("Hi there");
+    expect(input().props.accessibilityHint).toBe(`${S.expiredTitle}. ${S.expiredBodyWithheld}`);
+    expect(screen.queryByText(/until it is\b/i)).toBeNull();
+    const note = screen.getByTestId("messages-history-withheld");
+    expect(note).toHaveTextContent(rx(S.historyWithheldBody));
+    expect(note).not.toHaveTextContent(rx(S.historyWithheldBodyPending));
+    expect(note).not.toHaveTextContent(/invitation/i);
+    expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
+    expect(screen.queryByText("Mia read aloud for ten minutes today.")).toBeNull();
+    expect(mockSendMessage).toHaveBeenCalledTimes(1);
+  });
+});

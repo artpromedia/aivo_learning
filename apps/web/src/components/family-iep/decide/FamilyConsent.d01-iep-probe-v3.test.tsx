@@ -14,9 +14,12 @@
  * true; this probe pins it.
  *
  * The same scenario against `FamilyIepCanonical` (the stale state's safe
- * return) is a verify-3 finding and lives in the scratchpad refutation
- * (`d01-iep/v3/FamilyConsent.d01-iep-probe-v3-refute.test.tsx`) until it is
- * fixed.
+ * return) was verify-3 F1; since fix round 4 BOTH pages tag the list with
+ * the learner it was read for inside the fetcher (`tagConsentsWithLearner`)
+ * and render only a list tagged with the rendered learner, so the boundary
+ * no longer rests on the loading gate's timing. The record-page scenario,
+ * the post-answer and late-answer cases, and the refusal reset are pinned in
+ * `FamilyConsent.d01-iep-fix4.test.tsx`.
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

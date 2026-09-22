@@ -156,11 +156,13 @@ describe("a hammered notice page is bounded on the web side", () => {
     const rows = await rowsFor("rev-cache");
     expect(rows.find((r) => r.recipientId === GUARDIAN)).toMatchObject({ status: "suppressed", suppressedReason: "guardian_removed" });
     expect(rows.find((r) => r.recipientId === GUARDIAN_NEW)?.status).toBe("accepted");
-    // One fresh fetch for the guardian's send gate; the recompute and the
-    // replacement's own send gate reused / refreshed it (fresh fetches only
-    // for send gates; the counselor's row never fetches).
-    expect(fetches.length).toBeGreaterThanOrEqual(1);
-    expect(fetches.length).toBeLessThanOrEqual(2);
+    // Exactly three fresh fetches, none cached (C09 fix round 6 — nothing on
+    // the drainer's path reads the cache): the guardian's send gate, the
+    // recipient recompute after the suppression (it must decide on a roster
+    // fetched after the send gate's answer, not on whatever a concurrent page
+    // load cached), and the replacement's own send gate. The counselor's row
+    // never fetches.
+    expect(fetches).toHaveLength(3);
 
     // The page now sees the fresh roster with no waiting: the send gate's
     // answer refreshed the cache.

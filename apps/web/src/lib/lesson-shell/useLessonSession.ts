@@ -1060,6 +1060,13 @@ export function useLessonSession(options: {
    *  resend). When that send fails there is nothing left to resend — the
    *  reconnect must never score work no longer on the board. */
   const discardedKeyRef = React.useRef<string | null>(null);
+  /** D01 §1 (fix 5): a generation counter bumped by EVERY `discardAttempt()`
+   *  call, so a send that entered `answer()` before the discard — and was
+   *  still awaiting the device record when it happened (the pre-`pending`
+   *  window: real SecureStore I/O on native) — can tell that the learner
+   *  walked away from its work in the meantime and must not re-arm the
+   *  reconnect with it. */
+  const discardGenRef = React.useRef(0);
   const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
   const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
@@ -1749,6 +1756,10 @@ export function useLessonSession(options: {
       if (awaitingNext) return answerNotSent("awaiting_next");
       if (busyRef.current) return answerNotSent("busy");
       busyRef.current = true;
+      // D01 §1 (fix 5): snapshot the discard generation on entry — a discard
+      // that lands while this send is still awaiting the device record below
+      // is detected before the state turns `pending`.
+      const discardGen = discardGenRef.current;
       try {
         // One attempt key for the whole verdict: the answer request carries
         // it, the server commits the verdict receipt under `<key>:verdict`
@@ -1782,6 +1793,22 @@ export function useLessonSession(options: {
         const retries = previousSync && previousSync.attemptKey === clientEventId ? previousSync.retries + 1 : 0;
         const savedOnDevice =
           (await readPendingAttemptSafely(pendingStoreRef.current, sessionId))?.clientEventId === clientEventId;
+        // D01 §1 (fix 5): "Change my answer" landed while this send was still
+        // awaiting the device record (before `pending` rendered, so the
+        // renderer could not know a resend was starting). The discard ran
+        // against the previous phase and cleared the exact send, and the
+        // line above re-armed it — so forget it again and remember the key
+        // as discarded: a send that fails then leaves nothing to resend
+        // (below), and one that lands stays committed (the server scored it).
+        if (discardGenRef.current !== discardGen) {
+          discardedKeyRef.current = clientEventId;
+          lastAnswerArgsRef.current = null;
+        }
+        // D01 §1 (fix 5): a new send supersedes a stale answer failure — the
+        // legacy "did not save" line must never speak while the answer IS
+        // being sent (the failure branch re-sets the code if this send is
+        // lost too; a landed verdict clears it as before).
+        setErrorCode((code) => (code === "answer" ? null : code));
         setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries });
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
@@ -1939,6 +1966,9 @@ export function useLessonSession(options: {
   // reconnect with work no longer on the board. A verdict that does land
   // stays committed (the server scored it; nothing is hidden).
   const discardAttempt = React.useCallback(() => {
+    // Fix 5: every discard bumps the generation, whatever the phase, so a
+    // send already inside `answer()` but not yet `pending` sees it too.
+    discardGenRef.current += 1;
     const sync = attemptSyncRef.current;
     if (!sync || (sync.phase !== "failed" && sync.phase !== "awaiting" && sync.phase !== "pending")) return;
     lastAnswerArgsRef.current = null;

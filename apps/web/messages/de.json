@@ -24858,7 +24858,8 @@
           "staleRefresh": "Diesen Eintrag aktualisieren",
           "unreadableTitle": "Die Änderung ist hier nicht lesbar",
           "unreadableBody": "Wir können die verknüpfte Änderung auf dieser Seite nicht anzeigen. Sie können den Einwilligungstext unten trotzdem lesen und darüber entscheiden – er ist der Eintrag, der für Ihre Entscheidung maßgeblich ist.",
-          "unreadableCorrectionBody": "Wir können die verknüpfte Änderung auf dieser Seite nicht anzeigen. Diese Anfrage nennt einen Plan oder eine Version, die nicht der aktuelle Eintrag dieses Lernenden ist, deshalb kann darüber erst entschieden werden, wenn das Schulteam sie korrigiert hat. Der Einwilligungstext unten ist genau der Eintrag, für den sie gelten würde."
+          "unreadableCorrectionBody": "Wir können die verknüpfte Änderung auf dieser Seite nicht anzeigen. Diese Anfrage nennt einen Plan oder eine Version, die nicht der aktuelle Eintrag dieses Lernenden ist, deshalb kann darüber erst entschieden werden, wenn das Schulteam sie korrigiert hat. Der Einwilligungstext unten ist genau der Eintrag, für den sie gelten würde.",
+          "unreadableDecidedBody": "Wir können auf dieser Seite nicht anzeigen, worauf sich diese Einwilligung bezog – es gehört nicht zum aktuellen Eintrag dieses Lernenden. Ihre Entscheidung bleibt so bestehen, wie sie erfasst wurde; eine erteilte Einwilligung kann weiterhin schriftlich widerrufen werden."
         },
         "footnote": "Eine Einwilligung hier unterschreibt nichts, und eine Signatur gibt für sich genommen niemals eine Einwilligung. Unterzeichnen ist ein eigener Schritt mit eigener Seite und eigener Aufzeichnung.",
         "change": {

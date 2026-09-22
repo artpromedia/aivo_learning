@@ -330,7 +330,7 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   assert.match(gateStep, /apt-get install -y -qq pgbackrest/);
   assert.match(gateStep, /AIVO_REQUIRE_RESTORE_DRILL_TESTS: "1"/);
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-  for (const t of ["verify-restore-fake.test.mjs", "verify-restore-c08-probe.test.mjs", "verify-restore-c08-verify1-probe.test.mjs", "verify-restore-c08-verify2-probe.test.mjs", "verify-restore-c08-verify3-probe.test.mjs", "verify-restore-c08-verify4-probe.test.mjs", "restore-drill-gate.test.mjs", "render-backup-dr-cronjob.test.mjs", "verify-restore-real-postgres.test.mjs", "verify-restore-pgbackrest-c08-probe.test.mjs"]) {
+  for (const t of ["verify-restore-fake.test.mjs", "verify-restore-c08-probe.test.mjs", "verify-restore-c08-verify1-probe.test.mjs", "verify-restore-c08-verify2-probe.test.mjs", "verify-restore-c08-verify3-probe.test.mjs", "verify-restore-c08-verify4-probe.test.mjs", "verify-restore-c08-verify5-probe.test.mjs", "restore-drill-gate.test.mjs", "render-backup-dr-cronjob.test.mjs", "verify-restore-real-postgres.test.mjs", "verify-restore-pgbackrest-c08-probe.test.mjs"]) {
     assert.ok(pkg.scripts["backup:restore:test"].includes(t), t);
   }
 });

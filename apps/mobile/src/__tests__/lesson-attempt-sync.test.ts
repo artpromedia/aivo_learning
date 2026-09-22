@@ -465,6 +465,51 @@ test("fix 4 (verify-3 F1/F2/F3): the host's in-flight resend locks the native re
   assert.match(rail, /if \(!unverifiedSeq \|\| online !== true\) return;\s*const retry = retryRef\.current;\s*if \(!retry \|\| retry\.disabled\) return;\s*retry\.focus\(\);/);
 });
 
+test("fix 5 (verify-4 F1/F2): a resend on the wire is never a second 'did not save' alert on either surface, and a discard inside the pre-pending window of the resend is honoured by the shared hook", () => {
+  const stage = read("apps/mobile/src/screens/TutorStage.tsx");
+  const webShell = read("apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx");
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  // F1 (native): the legacy assertive `lesson-session-error` line yields to the card whenever the
+  // hook describes the attempt AT ALL — `pending` included (the card renders nothing on purpose
+  // while a resend is on the wire; the learner's retry or the reconnect's is never a second alert).
+  assert.match(stage, /const attemptCardCoversFailure = !sceneOwnsAnswerFailure && session\.attemptSync != null;/);
+  assert.doesNotMatch(
+    stage,
+    /session\.attemptSync\?\.phase === "failed" \|\| session\.attemptSync\?\.phase === "awaiting"/,
+    "the native screen no longer keeps the line for the pending window",
+  );
+  assert.match(stage, /!\(session\.errorCode === "answer" && attemptCardCoversFailure\)/);
+  assert.match(stage, /accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error"/, "the line itself is unchanged for a lost SAVE");
+  // F1 (web twin): the same rule on the web shell.
+  assert.match(webShell, /!\(view\.errorCode === "answer" && view\.attemptSync != null\) && \(/);
+  assert.doesNotMatch(webShell, /view\.attemptSync\?\.phase === "failed" \|\| view\.attemptSync\?\.phase === "awaiting"/);
+  // F1 (shared hook): a new send supersedes the stale answer failure the moment it starts, so the
+  // code the shells render is never "answer" while the attempt is `pending` (a lost send re-sets
+  // it; a landed verdict clears it as before).
+  assert.match(
+    hook,
+    /setErrorCode\(\(code\) => \(code === "answer" \? null : code\)\);\s*setAttemptSync\(\{ phase: "pending", attemptKey: clientEventId, stepId: step\.id, retries \}\);/,
+    "the pending state starts with no stale answer failure",
+  );
+  // F2 (shared hook): every discard bumps a generation; `answer()` snapshots it on entry and, after
+  // the awaited device record (real SecureStore I/O on the device) and before `pending`, treats a
+  // bumped generation as a discard of THIS key — the send goes out under the same key, a lost send
+  // then leaves nothing to resend, a landed verdict stays committed.
+  assert.match(hook, /const discardGenRef = React\.useRef\(0\);/);
+  assert.match(hook, /const discardAttempt = React\.useCallback\(\(\) => \{\s*(\/\/[^\n]*\n\s*)*discardGenRef\.current \+= 1;\s*const sync = attemptSyncRef\.current;/, "every branch of discardAttempt() bumps the generation");
+  assert.match(hook, /busyRef\.current = true;\s*(\/\/[^\n]*\n\s*)*const discardGen = discardGenRef\.current;\s*try \{/, "answer() snapshots the generation on entry");
+  assert.match(
+    hook,
+    /if \(discardGenRef\.current !== discardGen\) \{\s*discardedKeyRef\.current = clientEventId;\s*lastAnswerArgsRef\.current = null;\s*\}/,
+    "a discard inside the pre-pending window marks this key discarded and forgets the exact send",
+  );
+  // The check sits AFTER the device read-back and BEFORE the pending state (the window it closes).
+  const readBack = hook.indexOf("(await readPendingAttemptSafely(pendingStoreRef.current, sessionId))?.clientEventId === clientEventId;");
+  const genCheck = hook.indexOf("if (discardGenRef.current !== discardGen) {");
+  const pendingSet = hook.indexOf('setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries });');
+  assert.ok(readBack >= 0 && genCheck > readBack && pendingSet > genCheck, "generation check between the device read-back and the pending state");
+});
+
 const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;
 const KEYS = [
   "savedLabel",

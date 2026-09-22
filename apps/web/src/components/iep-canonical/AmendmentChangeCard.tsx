@@ -187,6 +187,12 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
   // below still governs.
   const bindingView = consentBindingView(consent);
   const unreadable = bindingView.kind === "unreadable";
+  // An unresolved plan / version the server refuses for BOTH outcomes, said
+  // before the click — on a row still awaiting a decision only; a row
+  // already decided gets the state-neutral sentence instead (fix round 4).
+  const awaitingDecision = consent.state === "pending";
+  const unreadableInvalidPending = unreadable && awaitingDecision && bindingView.reference === "invalid";
+  const unreadableDecided = unreadable && !awaitingDecision;
   const binding = consent.binding ?? null;
 
   // The version this consent binds to, and what this page can call it. With
@@ -356,19 +362,38 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
                 with nothing quoted from that record. */}
             {unreadable && <p className="font-extrabold text-ink">{t("binding.unreadableTitle")}</p>}
             <p>{t("change.notReadable")}</p>
-            {/* D01 fix round 3 (verify-2 F3): a plan / version the server
-                could not resolve (`reference: "invalid"`) is refused for
-                BOTH outcomes (409 `CONSENT_REFERENCE_INVALID`) until the
-                team corrects the request — said before the click, never
-                promised as decidable. The buttons stay; the server decides. */}
-            {bindingView.kind === "unreadable" && bindingView.reference === "invalid" && (
-              <p className="mt-1.5" data-consent-binding-reference="invalid">
-                {t("binding.unreadableCorrectionBody")}
-              </p>
-            )}
           </div>
           <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.askTeam")}</p>
         </>
+      )}
+
+      {/* D01 fix round 3 (verify-2 F3): a plan / version the server could
+          not resolve (`reference: "invalid"`) is refused for BOTH outcomes
+          (409 `CONSENT_REFERENCE_INVALID`) until the team corrects the
+          request — said before the click, never promised as decidable. The
+          buttons stay; the server decides. Fix round 4 (verify-3 F3): this
+          sits OUTSIDE the `boundChange` branch, because the server can
+          serialize the change (the recommendation is this learner's) while
+          still refusing the row's stored plan / version — the readable change
+          above must not read as decidable then. Verify-3 F2: on a row already
+          decided the sentence is state-neutral — the decision stands, and a
+          written revoke is never blocked by the binding. */}
+      {unreadableInvalidPending && (
+        <p
+          className="mt-1.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2"
+          data-consent-binding-reference="invalid"
+          data-consent-binding-standing="pending"
+        >
+          {t("binding.unreadableCorrectionBody")}
+        </p>
+      )}
+      {unreadableDecided && (
+        <p
+          className="mt-1.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2"
+          data-consent-binding-standing="decided"
+        >
+          {t("binding.unreadableDecidedBody")}
+        </p>
       )}
 
       <p className="mt-3 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">

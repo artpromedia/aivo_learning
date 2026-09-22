@@ -672,9 +672,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable
     // failure / verified), each from the server's receipt and verdict fields
     // alone; the scene renderers keep the failure state for their scenes.
-    const attemptCardCoversFailure =
-      !sceneOwnsAnswerFailure &&
-      (session.attemptSync?.phase === "failed" || session.attemptSync?.phase === "awaiting");
+    // Fix 5: the card owns the answer whenever the hook describes the attempt
+    // AT ALL — `pending` renders nothing on purpose, so a resend on the wire
+    // (the learner's retry or the reconnect's) is never a second assertive
+    // "did not save" beside a card that says nothing.
+    const attemptCardCoversFailure = !sceneOwnsAnswerFailure && session.attemptSync != null;
     const feedback = (
       <>
         <AttemptSyncCard

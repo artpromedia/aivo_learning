@@ -45,8 +45,10 @@ with point-in-time recovery available across the retained window.
 1. **Preflight before any cleanup handler exists.** The dedicated scratch root
    (`RESTORE_SCRATCH_ROOT`) is canonicalised and validated — never `/` or a
    system directory, no symlink in any component, never a source/input path or
-   inside/containing one, never an existing cluster or nested inside one, owned
-   by the invoking uid. A POSIX/CIFS pgBackRest repository
+   inside/containing one (every source path is compared **as spelled and
+   canonicalised** — a repository or WAL archive reached through a symlink or
+   spelled `/./` protects its real directory too), never an existing cluster or
+   nested inside one, owned by the invoking uid. A POSIX/CIFS pgBackRest repository
    (`PGBACKREST_REPO<N>_PATH` / `repo<N>-path`, default `/var/lib/pgbackrest`)
    is a protected source path like PGDATA; `repo<N>-path` / `repo<N>-type` /
    `pg1-path` are read from **every** file pgBackRest itself reads, in its

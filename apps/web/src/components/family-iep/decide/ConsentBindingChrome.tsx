@@ -146,11 +146,22 @@ const staleReturnClass =
 export function BindingNotice({
   view,
   hasChangeCard,
+  pending,
   returnHref,
   onRefresh,
 }: {
   view: ConsentBindingView;
   hasChangeCard: boolean;
+  /**
+   * Whether the row is still awaiting a decision. A row already decided
+   * (granted / declined / revoked / expired) gets a state-neutral unreadable
+   * body (D01 fix round 4, verify-3 F2): its decision stands as recorded,
+   * and the only remaining action — a written revoke of a granted consent —
+   * is never blocked by the binding (C07 `consentDecisionRefusal` covers
+   * grant / decline only), so the "can't be decided until the team corrects
+   * it" sentence is for pending rows only.
+   */
+  pending: boolean;
   returnHref?: string;
   onRefresh?: () => void;
 }) {
@@ -189,18 +200,26 @@ export function BindingNotice({
         role="status"
         data-consent-binding-notice="unreadable"
         data-consent-binding-reference={view.reference}
+        data-consent-binding-standing={pending ? "pending" : "decided"}
         className="rounded-[12px] border border-default bg-surface px-4 py-3"
       >
         <p className="text-[13px] font-extrabold text-ink">{t("binding.unreadableTitle")}</p>
-        {/* D01 fix round 3 (verify-2 F3): the body follows the server's own
-            classification of the row. A plan / version the server could not
-            resolve (`reference: "invalid"`) is refused for BOTH outcomes
+        {/* D01 fix round 3 (verify-2 F3): on a PENDING row the body follows
+            the server's own classification. A plan / version the server could
+            not resolve (`reference: "invalid"`) is refused for BOTH outcomes
             (409 `CONSENT_REFERENCE_INVALID`) until the team corrects it, so
             the notice says so instead of promising a decision; only a row
             that binds nothing (`"none"`) is decidable on its verbatim text.
-            The buttons stay — the server remains the authority. */}
+            The buttons stay — the server remains the authority.
+            Fix round 4 (verify-3 F2): a row ALREADY decided is neither
+            "decidable" nor "not decidable until corrected" — its decision
+            stands as recorded, so it gets the state-neutral body. */}
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">
-          {view.reference === "invalid" ? t("binding.unreadableCorrectionBody") : t("binding.unreadableBody")}
+          {!pending
+            ? t("binding.unreadableDecidedBody")
+            : view.reference === "invalid"
+              ? t("binding.unreadableCorrectionBody")
+              : t("binding.unreadableBody")}
         </p>
       </div>
     );

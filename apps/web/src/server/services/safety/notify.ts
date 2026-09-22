@@ -24,6 +24,8 @@
  *    learners.guardianIds now, a provider on a live (not archived/superseded,
  *    not revoked) service line now. The drainer re-checks the same rule
  *    before every send, and recomputes recipients when one is suppressed.
+ *    Every enqueue decides on a guardian roster fetched for it — never on
+ *    the per-pod roster cache (enqueueSafetyIntents).
  */
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
@@ -54,13 +56,16 @@ export function detailLinkFor(reviewId: string): string {
  * guardians (learners.guardianIds) plus the counselors assigned through a
  * live IEP service line — never an archived/superseded line, never a revoked
  * team relationship, never the whole tenant's therapist roster.
+ * `fresh: true` fetches the canonical guardian roster for this call instead
+ * of reading the per-pod roster cache (authority.ts, ROSTER CACHE).
  */
 export async function resolveResponsibleAdults(
   db: Db,
   tenantId: string,
   learnerId: string,
+  opts: { fresh?: boolean } = {},
 ): Promise<{ recipients: ResponsibleAdult[]; learnerName: string }> {
-  const { learner, recipients } = await listCurrentResponsibleAdults(db, tenantId, learnerId);
+  const { learner, recipients } = await listCurrentResponsibleAdults(db, tenantId, learnerId, { fresh: opts.fresh === true });
   const learnerName = learner ? `${learner.firstName} ${learner.lastName}`.trim() : learnerId;
   return { recipients, learnerName };
 }
@@ -110,9 +115,18 @@ export interface EnqueueSafetyIntentsInput extends CrisisNotifyInput {
  * SAFETY_CRISIS_DETECTED and by the drainer when a suppression means the
  * case's recipients must be recomputed. Never creates a duplicate case: the
  * (tenant, dedupe key) unique index makes one intent per adult per review.
+ *
+ * The recipient set is decided on a guardian roster FETCHED FOR THIS CALL
+ * (C09 fix round 6, authority.ts ROSTER CACHE): the per-pod cache is a
+ * disclosure-side convenience whose entry can be older-in-fact than the
+ * roster the drainer's send gate just acted on (family-svc serves concurrent
+ * requests in its own order), so a recompute that read it could exclude the
+ * adult it just suppressed and enqueue nobody — the current guardian would
+ * never receive the notice. Enqueues are rare (one per crisis event, one per
+ * suppression); the round trip is the price of deciding on the truth.
  */
 export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsInput): Promise<s.SafetyNotificationRow[]> {
-  const current = await resolveResponsibleAdults(db, input.tenantId, input.learnerId);
+  const current = await resolveResponsibleAdults(db, input.tenantId, input.learnerId, { fresh: true });
   const excluded = new Set(input.excludeRecipientIds ?? []);
   const recipients = current.recipients.filter((r) => !excluded.has(r.id));
   const { learnerName } = current;
