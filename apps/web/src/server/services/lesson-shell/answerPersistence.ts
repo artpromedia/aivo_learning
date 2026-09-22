@@ -225,6 +225,7 @@ export type VerdictSnapshot = Pick<
   | "advance"
   | "nextStepIndex"
   | "completed"
+  | "practice"
 >;
 
 export interface AnswerCommit {
@@ -333,6 +334,8 @@ export async function replayCommittedAttempt(
         advance: result !== "incorrect",
         nextStepIndex: state.completedAt ? null : state.stepIndex,
         completed: Boolean(state.completedAt),
+        // D01 §1 / C03: the durable outcome's own classification, never re-derived.
+        practice: storedOutcome?.practice ?? null,
       };
       verdictRow = await recordShellEventStrict(tx, {
         ...scope,
@@ -385,6 +388,9 @@ export async function replayCommittedAttempt(
       usage: null,
       receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
       replayed: true,
+      // D01 §1 / C03: the classification snapshotted with the verdict; for a
+      // pre-D01 row the durable outcome still carries it. Never re-derived.
+      practice: snap?.practice ?? storedOutcome?.practice ?? null,
     },
   };
 }

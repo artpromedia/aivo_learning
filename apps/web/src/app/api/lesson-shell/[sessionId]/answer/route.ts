@@ -223,6 +223,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
           advance: outcome.advance,
           nextStepIndex: applied.nextStepIndex,
           completed: applied.completedLesson,
+          // D01 §1 / C03: the server's own practice classification travels
+          // with the verdict (and its receipt snapshot, so a replay is
+          // verbatim) — a client never derives mastery credit from
+          // `result`/`masteryDelta` alone; a guided pass is never credited.
+          practice: practice ?? null,
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,

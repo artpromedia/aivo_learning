@@ -10,6 +10,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { explainerEventRequestSchema } from "@aivo/lesson-media";
+import { ATTEMPT_KEY_INVALID_MESSAGE, isValidAttemptKey } from "@aivo/lesson-shell";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
@@ -38,6 +39,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       return fail("invalid_explainer_event", msg, 400);
     }
     const body = parsed.data;
+    // C04: on the web-local runtime this client key lands in the SAME
+    // (session, client_event_id) namespace of `web_lesson_shell_events` as
+    // every answer receipt row (learning-svc keeps its explainer events in
+    // their own table, so only this runtime shares the space). The attempt-
+    // key rule the answer / event / response-method routes enforce applies
+    // here too — `:` is reserved for the runtime's
+    // `<attemptKey>:verdict|scaffold|stage|adjust` rows, so a key such as
+    // `K:adjust` could otherwise pre-empt attempt K's continuation slot and
+    // turn its lost-response retry into a 409 (a second independent attempt
+    // once the hook rebinds). Refused BEFORE anything is read or written.
+    if (!isValidAttemptKey(body.clientEventId)) {
+      return fail("invalid_explainer_event", ATTEMPT_KEY_INVALID_MESSAGE, 400);
+    }
 
     const db = await getDb();
     const { sessionId } = await params;

@@ -178,7 +178,36 @@ export type EffectApplyResult =
    *  returned before the fenced completion was refused — the effect exists
    *  outside this database and stays `pending` on the ledger under the
    *  stale token for the recovered holder to re-take. */
-  | { status: "claim_lost"; landed: boolean };
+  | { status: "claim_lost"; landed: boolean }
+  /** Fix round 4: the session's write cap (`EffectApplyCap`) was already
+   *  reached at the moment the effect would have committed — counting the
+   *  merged `agent_state` counter PLUS the durable rows overlapping turns
+   *  of this session have landed but not yet merged. The writer did not
+   *  run (nothing durable), the ledger row was settled `failed` with the
+   *  cap refusal, and `count` is the count the cap was judged against. */
+  | { status: "cap_reached"; count: number };
+
+/**
+ * Fix round 4: a per-session write cap enforced WHERE THE EFFECT COMMITS,
+ * under the session row lock, so two turns that overlap at the model
+ * (both gated open on the counter as loaded) cannot both file past it.
+ * The count is `agent_state.writes[counter]` (every finalized turn's
+ * merged writes) plus this session's ledger rows of the same tool whose
+ * decision is not yet `decided` (landed by an overlapping or interrupted
+ * turn, merged only at its finalize). A row counts when `counts(tool,
+ * result)` says its stored result is an effective write (the same rule
+ * the orchestrator counts live calls and recovered ledger seeds with).
+ */
+export interface EffectApplyCap {
+  /** Which `agent_state.writes` counter the effect counts against. */
+  counter: "evidence" | "proposals" | "memories";
+  /** The cap (inclusive upper bound on the counter). */
+  limit: number;
+  /** The payload the model is told (stored as the ledger row's result). */
+  refusal: string;
+  /** Does a ledger row's stored result count as an effective write? */
+  counts: (tool: string, result: Record<string, unknown>) => boolean;
+}
 
 export interface EffectApplyOptions {
   /** `false` (default): the writer's row insert and the ledger completion
@@ -189,6 +218,13 @@ export interface EffectApplyOptions {
    *  completion is fenced afterwards (the residual window is the POST's
    *  own duration; the external service dedupes on the effect key). */
   external?: boolean;
+  /** Fix round 4: enforce this write cap under the session row lock right
+   *  before the writer runs (see `EffectApplyCap`). For an external effect
+   *  the check also reserves against OLDER still-pending rows of the same
+   *  session and tool (an overlapping proposal whose POST is in flight)
+   *  within the lease window, so two overlapping proposals cannot both go
+   *  out past a cap of one; ties resolve by ledger order, never both ways. */
+  cap?: EffectApplyCap;
 }
 
 /** One ledger row of a decision, as the recovered turn reads it back. */
@@ -302,10 +338,20 @@ interface MemoryEffectRow {
   startedAt: number;
   decisionId: string;
   claimToken: string;
+  /** The agent session that filed the effect (per-session write caps). */
+  sessionId: string;
   tool: string;
   position: number;
   /** Insertion order (the Postgres store orders by created_at). */
   ordinal: number;
+}
+
+/** The merged per-session write counter as `agent_state` persists it
+ *  (0 for a session that never wrote, or a pre-C05 state shape). */
+function mergedWriteCount(agentState: unknown, counter: EffectApplyCap["counter"]): number {
+  const writes = (agentState as { writes?: Record<string, unknown> } | null)?.writes;
+  const n = writes?.[counter];
+  return typeof n === "number" && Number.isFinite(n) ? Math.max(0, n) : 0;
 }
 
 /**
@@ -416,6 +462,7 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
       const stamp = {
         decisionId: identity.decisionId,
         claimToken: identity.claimToken,
+        sessionId: identity.sessionId,
         tool: identity.tool,
         position: identity.position,
       };
@@ -436,8 +483,35 @@ export function memoryDecisionStore<S extends BaseAgentStore>(
       }
       return { status: "pending" };
     },
-    async applyEffect(identity, key, run) {
+    async applyEffect(identity, key, run, opts = {}) {
       if (!holdsClaim(identity.decisionId, identity.claimToken)) return { status: "claim_lost", landed: false };
+      if (opts.cap) {
+        // Fix round 4: the cap judged against the base store's CURRENT
+        // state plus this session's not-yet-merged ledger rows of the tool
+        // (the Postgres store does the same under the session row lock).
+        const cap = opts.cap;
+        const session = await base.loadSession(identity.sessionId);
+        const mine = effects.get(key);
+        let count = mergedWriteCount(session?.agentState ?? null, cap.counter);
+        for (const [rowKey, row] of effects) {
+          if (rowKey === key || row.sessionId !== identity.sessionId || row.tool !== identity.tool) continue;
+          if (byId.get(row.decisionId)?.status === "decided") continue;
+          if (row.status === "done" && cap.counts(row.tool, row.result ?? {})) count += 1;
+          else if (
+            opts.external &&
+            row.status === "pending" &&
+            mine !== undefined &&
+            row.ordinal < mine.ordinal &&
+            row.startedAt + DEFAULT_DECISION_LEASE_MS > now()
+          ) {
+            count += 1;
+          }
+        }
+        if (count >= cap.limit) {
+          await store.completeEffect(key, { error: cap.refusal }, false, identity.claimToken);
+          return { status: "cap_reached", count };
+        }
+      }
       const result = await run(null);
       const settled = await store.completeEffect(key, result, !result.error, identity.claimToken);
       if (settled) return { status: "done", result };
@@ -871,6 +945,24 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
         if (!(await isCurrentClaimHolder(identity.decisionId, identity.claimToken))) {
           return { status: "claim_lost", landed: false };
         }
+        if (opts.cap) {
+          // Fix round 4: the cap check for an outbound effect runs in its
+          // own short transaction under the session row lock (no network
+          // call inside it); older pending rows of the same session/tool
+          // count as reservations so two overlapping proposals never both
+          // go out past the cap.
+          const cap = opts.cap;
+          const refused = await db.transaction(async (tx: any): Promise<EffectApplyResult | null> => {
+            if (!(await holdsClaimLocked(tx, identity.decisionId, identity.claimToken))) {
+              return { status: "claim_lost", landed: false };
+            }
+            const count = await capCountLocked(tx, identity, key, cap, true);
+            if (count < cap.limit) return null;
+            await settleEffect(tx, key, { error: cap.refusal }, false, identity.claimToken);
+            return { status: "cap_reached", count };
+          });
+          if (refused) return refused;
+        }
         const result = await run(null);
         let settled: boolean;
         try {
@@ -898,6 +990,19 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
         return await db.transaction(async (tx: any): Promise<EffectApplyResult> => {
           if (!(await holdsClaimLocked(tx, identity.decisionId, identity.claimToken))) {
             throw new EffectClaimLostError();
+          }
+          if (opts.cap) {
+            // Fix round 4: the cap is judged HERE, under the session row
+            // lock (the same lock the finalize merges counters under), so
+            // an overlapping turn's landed-but-unmerged rows are counted
+            // and at most `limit` effective writes ever commit per session.
+            const count = await capCountLocked(tx, identity, key, opts.cap, false);
+            if (count >= opts.cap.limit) {
+              // Settle our own pending row as refused (fenced) and commit
+              // just that — the writer never ran, nothing durable landed.
+              await settleEffect(tx, key, { error: opts.cap.refusal }, false, identity.claimToken);
+              return { status: "cap_reached", count };
+            }
           }
           const result = await run(tx);
           if (hooks.beforeEffectComplete) await hooks.beforeEffectComplete(key);
@@ -991,6 +1096,86 @@ export function makePgAgentStore(db: any, hooks: PgAgentStoreHooks = {}): BaseAg
       )
       .for("update")) as Array<{ id: string }>;
     return rows.length > 0;
+  }
+
+  /**
+   * Fix round 4: the session's CURRENT write count for one cap, read under
+   * the session row lock (`SELECT tutor_sessions … FOR UPDATE`, the lock
+   * the finalize merges counters under, so this serializes with every
+   * concurrent finalize and every other effect of the session):
+   *   merged      `agent_state.writes[counter]` of the locked row;
+   *   unmerged    this session's `done` ledger rows of the same tool whose
+   *               decision is not `decided` yet (an overlapping turn that
+   *               landed its row but has not finalized; an interrupted
+   *               turn whose recovery will merge it), counted with the
+   *               caller's own effective-write rule;
+   *   reserved    (external effects only) OLDER `pending` rows of the same
+   *               session and tool, of a decision still in progress or
+   *               failed, created within the decision lease — an
+   *               overlapping outbound call in flight. Ordered by
+   *               (created_at, effect_key) so exactly one of two
+   *               simultaneous callers is the older one.
+   * The queries are shaped so the table-identity test fakes (which match
+   * rows on the bound parameters) serve the same rows the database does:
+   * one select per table filtered by equality, decision status looked up
+   * per distinct decision id.
+   */
+  async function capCountLocked(
+    tx: any,
+    identity: EffectIdentity,
+    key: string,
+    cap: EffectApplyCap,
+    external: boolean,
+  ): Promise<number> {
+    const [locked] = (await tx
+      .select()
+      .from(tutorSessions)
+      .where(eq(tutorSessions.id, identity.sessionId))
+      .for("update")) as Array<Record<string, unknown>>;
+    let count = mergedWriteCount(locked?.agentState ?? null, cap.counter);
+    const rows = (await tx
+      .select()
+      .from(tutorAgentEffects)
+      .where(
+        and(eq(tutorAgentEffects.sessionId, identity.sessionId), eq(tutorAgentEffects.tool, identity.tool)),
+      )
+      .orderBy(asc(tutorAgentEffects.createdAt))) as Array<Record<string, unknown>>;
+    const mine = rows.find((r) => r.effectKey === key);
+    const decisionStatus = new Map<string, string>();
+    const statusOf = async (decisionId: string): Promise<string> => {
+      const cached = decisionStatus.get(decisionId);
+      if (cached !== undefined) return cached;
+      const [d] = (await tx
+        .select({ id: tutorAgentDecisions.id, status: tutorAgentDecisions.status })
+        .from(tutorAgentDecisions)
+        .where(eq(tutorAgentDecisions.id, decisionId))
+        .limit(1)) as Array<{ id: string; status: string }>;
+      const status = d ? String(d.status) : "decided";
+      decisionStatus.set(decisionId, status);
+      return status;
+    };
+    const stamp = (r: Record<string, unknown>): number =>
+      r.createdAt instanceof Date ? r.createdAt.getTime() : Number(new Date(String(r.createdAt)).getTime()) || 0;
+    const older = (r: Record<string, unknown>): boolean => {
+      if (!mine) return false;
+      const a = stamp(r);
+      const b = stamp(mine);
+      return a < b || (a === b && String(r.effectKey) < key);
+    };
+    const leaseFloor = Date.now() - DEFAULT_DECISION_LEASE_MS;
+    for (const r of rows) {
+      if (r.effectKey === key || r.sessionId !== identity.sessionId || r.tool !== identity.tool) continue;
+      if (r.status === "done") {
+        const result = r.result && typeof r.result === "object" ? (r.result as Record<string, unknown>) : {};
+        if (!cap.counts(String(r.tool), result)) continue;
+        if (typeof r.decisionId === "string" && (await statusOf(r.decisionId)) === "decided") continue;
+        count += 1;
+      } else if (external && r.status === "pending" && older(r) && stamp(r) > leaseFloor) {
+        if (typeof r.decisionId === "string" && (await statusOf(r.decisionId)) === "decided") continue;
+        count += 1;
+      }
+    }
+    return count;
   }
 
   /**

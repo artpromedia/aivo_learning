@@ -1847,3 +1847,500 @@ describe("MessagesView — a composer that closes under the parent's focus hands
     expect(document.activeElement).toBe(document.body);
   });
 });
+
+/**
+ * Fix round 6 (verifier round-5 F1): the failure banner's Retry sends what is
+ * IN THE BOX — the words the failure arm put back there, as the parent has
+ * since left them — never the snapshot the `failed` phase carried. An edit
+ * is sent as edited; a deletion withdraws Retry; an untouched box is still
+ * "the same text".
+ */
+const EDITED = "Thank you! Could we also review the reading goal?";
+describe("MessagesView — Retry sends the box, not the failed snapshot (fix-6 / verifier round-5 F1)", () => {
+  it("REGRESSION (verify-5 §5.2 C): the parent EDITS the restored draft, then presses Retry → the EDITED words are sent, once, and the box empties on the 201", async () => {
+    sendMessage.mockRejectedValueOnce(new Error("network down"));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(text()).toContain(M.states.failedTitle);
+    expect(composer()!.value).toBe("Thank you!");
+
+    type(composer()!, EDITED);
+    expect(text()).toContain(M.states.failedTitle); // words still in the box: Retry still offered
+    sendMessage.mockResolvedValueOnce({ status: "success", data: { ...PERSISTED, body: EDITED } });
+    await act(async () => { byText(M.states.retry)!.click(); });
+    await settle();
+
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(sendMessage.mock.calls[1][1]).toBe(EDITED);
+    expect(composer()!.value).toBe("");
+    expect(text()).not.toContain(M.states.failedTitle);
+    expect(persisted()).toHaveLength(2);
+    expect(persisted()[1].textContent).toContain(EDITED);
+  });
+
+  it("REGRESSION (verify-5 re-run probe E): the parent DELETES the restored draft → Retry is withdrawn with the words and nothing is sent; what is typed next is a new message", async () => {
+    sendMessage.mockRejectedValueOnce(new Error("network down"));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    expect(text()).toContain(M.states.failedTitle);
+    expect(byText(M.states.retry)).not.toBeNull();
+
+    type(composer()!, "");
+    await settle();
+    expect(composer()!.value).toBe("");
+    expect(text()).not.toContain(M.states.failedTitle);
+    expect(byText(M.states.retry)).toBeNull();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+    expect(persisted()).toHaveLength(1);
+
+    // A fresh message from an emptied box goes out as itself.
+    sendMessage.mockResolvedValueOnce({ status: "success", data: { ...PERSISTED, id: "m-3", body: "New words." } });
+    await compose("New words.");
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(sendMessage.mock.calls[1][1]).toBe("New words.");
+    expect(persisted()).toHaveLength(2);
+  });
+
+  it("a Retry that fails again puts the EDITED words back in the box (nothing typed is lost on any outcome)", async () => {
+    sendMessage.mockRejectedValueOnce(new Error("network down")).mockRejectedValueOnce(new Error("still down"));
+    await render();
+    await compose("Thank you!");
+    await settle();
+    type(composer()!, EDITED);
+    await act(async () => { byText(M.states.retry)!.click(); });
+    await settle();
+    expect(sendMessage.mock.calls[1][1]).toBe(EDITED);
+    expect(text()).toContain(M.states.failedTitle);
+    expect(composer()!.value).toBe(EDITED);
+    expect(document.activeElement).toBe(composer());
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("409 (pinned to Mia) → transport failure → the parent EDITS the draft → Retry sends the EDITED words under Mia (the pin travels; the row's Theo never does)", async () => {
+    relabelledCurrent();
+    sendMessage.mockResolvedValueOnce(MISMATCH).mockResolvedValueOnce(TRANSPORT_FAILED).mockResolvedValueOnce(MISMATCH);
+    await render();
+    act(() => byText(M.scope.household)!.click());
+    await settle();
+    await compose("Could we review Mia's reading goal?");
+    await settle();
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(text()).toContain(M.states.failedTitle);
+    type(composer()!, "Could we review Mia's reading goal this week?");
+    await act(async () => { byText(M.states.retry)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(3);
+    expect(sendMessage.mock.calls[2][1]).toBe("Could we review Mia's reading goal this week?");
+    expect(intentsSent()).toEqual([MIA.id, MIA.id, MIA.id]);
+    expect(text()).toContain(M.states.mismatchBody.replace("{child}", "Mia"));
+    expect(composer()!.value).toBe("Could we review Mia's reading goal this week?");
+    expect(persisted()).toHaveLength(1);
+  });
+});
+
+/**
+ * Fix round 6 (verifier round-5 F2): a transient block that LIFTS unmounts
+ * the banner the 403 parked the keyboard on; the keyboard then goes to the
+ * reopened composer holding the draft — unless the parent already moved it
+ * elsewhere, in which case nothing is stolen.
+ */
+describe("MessagesView — a lifted block hands the keyboard to the reopened composer (fix-6 / verifier round-5 F2)", () => {
+  const search = () => document.body.querySelector(`input[aria-label="${M.search}"]`) as HTMLInputElement | null;
+  /** List read 1 on open (CURRENT); every later list read answered by `later`. */
+  function lists(later: { promise: Promise<unknown> }) {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return reads === 1 ? Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }) : later.promise;
+    });
+    return () => reads;
+  }
+  /**
+   * Thread read 1 on open (CURRENT); re-read N answered by the Nth deferred,
+   * every further re-read (the reconcile read a newer disagreeing row issues)
+   * by the LAST one; CURRENT at once when none is given.
+   */
+  function threads(...later: { promise: Promise<unknown> }[]) {
+    let n = 0;
+    listThread.mockImplementation(() => {
+      n += 1;
+      if (n === 1) return Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+      const d = later[Math.min(n - 2, later.length - 1)];
+      return d ? d.promise : Promise.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    });
+    return () => n;
+  }
+
+  it("REGRESSION (verify-5 §5.2 A): 403 access_suspended parks the keyboard on the paused banner → the refusal's own re-reads say CURRENT → composer live with the draft and the keyboard IN it, not on <body>", async () => {
+    const laterList = deferred<unknown>();
+    const thread2 = deferred<unknown>();
+    lists(laterList);
+    threads(thread2);
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED));
+    await render();
+    type(composer()!, "Second message.");
+    act(() => composer()!.focus());
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(banner());
+
+    await act(async () => {
+      thread2.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+      laterList.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Second message.");
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(composer());
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("control: the parent moved the keyboard to the search box while paused → the lift reopens the composer and steals nothing", async () => {
+    const laterList = deferred<unknown>();
+    const thread2 = deferred<unknown>();
+    lists(laterList);
+    threads(thread2);
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED));
+    await render();
+    type(composer()!, "Second message.");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(document.activeElement).toBe(banner());
+    act(() => search()!.focus());
+    expect(document.activeElement).toBe(search());
+
+    await act(async () => {
+      thread2.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+      laterList.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Second message.");
+    expect(document.activeElement).toBe(search());
+  });
+
+  it("the refusal's list re-read FAILS (list stale, block kept, keyboard on the banner) → the stale banner's Refresh returns CURRENT → composer live, keyboard in it", async () => {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      if (reads === 1) return Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+      if (reads === 2) return Promise.resolve(LIST_FAILED);
+      return Promise.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    });
+    threads();
+    sendMessage.mockResolvedValueOnce(refusal403WithAccess("access_suspended", ROW_SUSPENDED));
+    await render();
+    type(composer()!, "Second message.");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    await settle();
+    expect(reads).toBe(2);
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(banner());
+    expect(text()).toContain(M.states.staleTitle);
+
+    await act(async () => { byText(M.states.refresh)!.click(); });
+    await settle();
+    await settle();
+    expect(reads).toBe(3);
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Second message.");
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(composer());
+  });
+
+  it("pinned variant (verify-5 §5.2 B, strengthened): 409 → 403 suspended → THREAD re-read SUSPENDED, then LIST CURRENT (keyboard on the ACCESS banner the input points at), then the reconcile read CURRENT → composer live, keyboard in it, mismatch alert back, next Send still Mia", async () => {
+    const laterList = deferred<unknown>();
+    const thread2 = deferred<unknown>();
+    const thread3 = deferred<unknown>();
+    const listReads = lists(laterList);
+    const threadReads = threads(thread2, thread3);
+    const send2 = deferred<unknown>();
+    sendMessage.mockResolvedValueOnce(MISMATCH).mockImplementationOnce(() => send2.promise);
+    await render();
+    await compose("Could we review Mia's reading goal this week?");
+    await settle();
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(listReads()).toBe(2);
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intentsSent()).toEqual([MIA.id, MIA.id]);
+    await act(async () => { send2.resolve(refusal403WithAccess("access_suspended", ROW_SUSPENDED)); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(document.activeElement).toBe(banner());
+    expect(threadReads()).toBe(2);
+
+    await act(async () => { thread2.resolve({ status: "success", data: { messages: HISTORY, access: ROW_SUSPENDED } }); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+
+    await act(async () => { laterList.resolve({ status: "success", data: [withAccess(ROW_CURRENT)] }); });
+    await settle();
+    await settle();
+    // The refusal phase ended (pin restored); the held read still says paused, so the
+    // composer is still closed and the keyboard sits on the ACCESS banner — the element
+    // the input is described by — not on the mismatch alert.
+    expect(composer()!.disabled).toBe(true);
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(banner());
+    expect(threadReads()).toBeGreaterThanOrEqual(3);
+
+    await act(async () => { thread3.resolve({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } }); });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Could we review Mia's reading goal this week?");
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(document.activeElement).toBe(composer());
+
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intentsSent()).toEqual([MIA.id, MIA.id, MIA.id]);
+    expect(persisted()).toHaveLength(1);
+  });
+});
+
+/**
+ * Fix round 7 (verifier round-6 F1, F2): the composer while a send is IN
+ * FLIGHT, and the honesty of the "Not sent" banner's Retry once the READ
+ * path has closed the composer beneath it.
+ *
+ * F1 — the pending bubble owns the words and the box is emptied for them,
+ * but the box is now READ-ONLY (not disabled: it keeps the keyboard and its
+ * name) until comms-svc answers, so nothing can be typed into it that the
+ * answer's arm would then overwrite (a failure restores the failed words) or
+ * ignore. Should an input event land in it regardless (a script-set value —
+ * an extension, autofill — fires `input` on a read-only field too), what it
+ * put there is kept on EVERY outcome: a failure puts the failed words back in
+ * front of it, and Retry sends the box.
+ *
+ * F2 — a held `failed` (retryable) phase whose composer the read path has
+ * since closed offers no Retry (a press could never send) and says so; the
+ * phase — the words, the pin — is kept, and Refresh (which re-reads) stays.
+ */
+describe("MessagesView — the composer while a send is in flight (fix-7 / verifier round-6 F1)", () => {
+  const FIRST_READ_FAILED = { status: "error", error: { code: "SVC_503", message: "comms request failed", ref: "AIVO-SVC-503" } };
+
+  it("the box is read-only and aria-busy (never disabled) while the send is in flight; Enter sends nothing more; the 201 reopens it empty", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockReturnValueOnce(d.promise);
+    await render();
+    await compose("Thank you!");
+    expect(pendingBubble()!.textContent).toContain("Thank you!");
+    expect(composer()!.value).toBe("");
+    expect(composer()!.readOnly).toBe(true);
+    expect(composer()!.getAttribute("aria-busy")).toBe("true");
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(byText(M.send)!.disabled).toBe(true);
+    act(() => { composer()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+
+    await act(async () => { d.resolve({ status: "success", data: PERSISTED }); });
+    await settle();
+    expect(pendingBubble()).toBeNull();
+    expect(persisted()).toHaveLength(2);
+    expect(composer()!.value).toBe("");
+    expect(composer()!.readOnly).toBe(false);
+    expect(composer()!.getAttribute("aria-busy")).toBeNull();
+    expect(byText(M.send)!.disabled).toBe(false);
+  });
+
+  it("a failure reopens the box (read-only lifted) with the failed words and the keyboard in it", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockReturnValueOnce(d.promise);
+    await render();
+    await compose("Thank you!");
+    expect(composer()!.readOnly).toBe(true);
+    await act(async () => { d.resolve(TRANSPORT_FAILED); });
+    await settle();
+    expect(text()).toContain(M.states.failedTitle);
+    expect(composer()!.readOnly).toBe(false);
+    expect(composer()!.getAttribute("aria-busy")).toBeNull();
+    expect(composer()!.value).toBe("Thank you!");
+    expect(document.activeElement).toBe(composer());
+    expect(byText(M.states.retry)).not.toBeNull();
+    expect(persisted()).toHaveLength(1);
+  });
+
+  it("REGRESSION (verify-6 probe I): words an input event lands in the read-only box during the flight survive a transport failure — the failed words go back IN FRONT of them, and Retry sends the box", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockReturnValueOnce(d.promise);
+    await render();
+    await compose("Thank you!");
+    expect(composer()!.value).toBe("");
+    type(composer()!, "Another thought.");
+    expect(composer()!.value).toBe("Another thought.");
+    // Still in flight: the bubble still owns the failed words, Send still held.
+    expect(pendingBubble()!.textContent).toContain("Thank you!");
+    expect(byText(M.send)!.disabled).toBe(true);
+
+    await act(async () => { d.resolve(TRANSPORT_FAILED); });
+    await settle();
+    expect(text()).toContain(M.states.failedTitle);
+    expect(persisted()).toHaveLength(1);
+    // Nothing typed is lost — neither the failed words nor the new ones.
+    expect(composer()!.value).toBe("Thank you! Another thought.");
+    expect(document.activeElement).toBe(composer());
+
+    sendMessage.mockResolvedValueOnce({ status: "success", data: { ...PERSISTED, body: "Thank you! Another thought." } });
+    await act(async () => { byText(M.states.retry)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(sendMessage.mock.calls[1][1]).toBe("Thank you! Another thought.");
+    expect(composer()!.value).toBe("");
+    expect(persisted()).toHaveLength(2);
+  });
+
+  it("…and they survive the 201 too: the accepted words become the server's bubble, the box keeps what landed in it", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockReturnValueOnce(d.promise);
+    await render();
+    await compose("Thank you!");
+    type(composer()!, "Another thought.");
+    await act(async () => { d.resolve({ status: "success", data: PERSISTED }); });
+    await settle();
+    expect(pendingBubble()).toBeNull();
+    expect(persisted()).toHaveLength(2);
+    expect(persisted()[1].textContent).toContain("Thank you!");
+    expect(composer()!.value).toBe("Another thought.");
+    expect(composer()!.readOnly).toBe(false);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("a 403 that closes the composer restores the words into the (then disabled) box the same way", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockReturnValueOnce(d.promise);
+    await render();
+    await compose("Thank you!");
+    expect(composer()!.readOnly).toBe(true);
+    await act(async () => { d.resolve(REVOKED); });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.readOnly).toBe(false);
+    expect(composer()!.value).toBe("Thank you!");
+    expect(banner()!.textContent).toContain(M.states.revokedTitle);
+    expect(document.activeElement).toBe(banner());
+    expect(persisted()).toHaveLength(1);
+  });
+
+  describe("a held Retry beside a composer the read path has closed (fix-7 / verifier round-6 F2)", () => {
+    /** First thread read fails (ErrorState with Try again); every later read answers `then`. */
+    function firstReadFailsThen(then: ConversationAccess) {
+      let reads = 0;
+      listThread.mockImplementation(() => {
+        reads += 1;
+        return reads === 1
+          ? Promise.resolve(FIRST_READ_FAILED)
+          : Promise.resolve({ status: "success", data: { messages: HISTORY, access: then } });
+      });
+      return () => reads;
+    }
+    const tryAgain = () => byText(enMessages.common.actions.tryAgain);
+
+    it("REGRESSION (verify-6 probe J): Try again returns the seat REVOKED → Retry is withdrawn, the failed banner says messaging is off (not 'retry when ready'), the draft stays, nothing is sent", async () => {
+      firstReadFailsThen(ROW_REVOKED);
+      sendMessage.mockResolvedValueOnce(TRANSPORT_FAILED);
+      await render();
+      expect(tryAgain()).not.toBeNull();
+      await compose("Thank you!");
+      await settle();
+      expect(byText(M.states.retry)).not.toBeNull();
+      expect(text()).toContain(M.states.failedBody);
+
+      await act(async () => { tryAgain()!.click(); });
+      await settle();
+      await settle();
+      expect(composer()!.disabled).toBe(true);
+      expect(composer()!.value).toBe("Thank you!");
+      expect(banner()!.getAttribute("role")).toBe("alert");
+      expect(banner()!.textContent).toContain(M.states.revokedTitle);
+      expect(document.body.querySelector('[data-history="cutoff"]')).not.toBeNull();
+      // "Not sent" is still true and still said — without a control that cannot act.
+      expect(text()).toContain(M.states.failedTitle);
+      expect(text()).toContain(M.states.failedBodyClosed);
+      expect(text()).not.toContain(M.states.failedBody);
+      expect(byText(M.states.retry)).toBeNull();
+      act(() => { composer()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
+      await settle();
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+      expect(persisted()).toHaveLength(1);
+    });
+
+    it("the same for a transient close (Try again returns SUSPENDED): paused status, no Retry, the words kept", async () => {
+      firstReadFailsThen(ROW_SUSPENDED);
+      sendMessage.mockResolvedValueOnce(TRANSPORT_FAILED);
+      await render();
+      await compose("Thank you!");
+      await settle();
+      expect(byText(M.states.retry)).not.toBeNull();
+      await act(async () => { tryAgain()!.click(); });
+      await settle();
+      await settle();
+      expect(composer()!.disabled).toBe(true);
+      expect(composer()!.value).toBe("Thank you!");
+      expect(banner()!.getAttribute("role")).toBe("status");
+      expect(banner()!.textContent).toContain(M.states.pausedTitle);
+      expect(text()).toContain(M.states.failedTitle);
+      expect(text()).toContain(M.states.failedBodyClosed);
+      expect(byText(M.states.retry)).toBeNull();
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+    });
+
+    it("control: a refusal repeating cannot fix keeps its Refresh while closed — Refresh re-reads, so it still acts", async () => {
+      const reads = firstReadFailsThen(ROW_REVOKED);
+      sendMessage.mockResolvedValueOnce(NOT_FOUND);
+      await render();
+      await compose("Thank you!");
+      await settle();
+      expect(byText(M.states.refresh)).not.toBeNull();
+      await act(async () => { tryAgain()!.click(); });
+      await settle();
+      await settle();
+      expect(composer()!.disabled).toBe(true);
+      expect(text()).toContain(M.states.rejectedBody);
+      const before = reads();
+      const refresh = byText(M.states.refresh);
+      expect(refresh).not.toBeNull();
+      await act(async () => { refresh!.click(); });
+      await settle();
+      expect(reads()).toBeGreaterThan(before);
+      expect(sendMessage).toHaveBeenCalledTimes(1);
+    });
+
+    it("control: the same failed phase over a LIVE composer keeps Retry, and Retry sends the box", async () => {
+      firstReadFailsThen(ROW_CURRENT);
+      sendMessage.mockResolvedValueOnce(TRANSPORT_FAILED).mockResolvedValueOnce({ status: "success", data: PERSISTED });
+      await render();
+      await compose("Thank you!");
+      await settle();
+      await act(async () => { tryAgain()!.click(); });
+      await settle();
+      await settle();
+      expect(composer()!.disabled).toBe(false);
+      expect(text()).toContain(M.states.failedBody);
+      expect(text()).not.toContain(M.states.failedBodyClosed);
+      await act(async () => { byText(M.states.retry)!.click(); });
+      await settle();
+      expect(sendMessage).toHaveBeenCalledTimes(2);
+      expect(sendMessage.mock.calls[1][1]).toBe("Thank you!");
+      expect(persisted()).toHaveLength(2);
+    });
+  });
+});

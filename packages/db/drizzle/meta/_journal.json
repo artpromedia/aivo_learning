@@ -2052,6 +2052,13 @@
       "when": 1788000200058,
       "tag": "0292_c06_observation_fingerprint_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 293,
+      "version": "7",
+      "when": 1788000200059,
+      "tag": "0293_c05_tutor_agent_effects_decision_idx",
+      "breakpoints": true
     }
   ]
 }

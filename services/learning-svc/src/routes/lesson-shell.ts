@@ -1814,6 +1814,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           priorAttempts: prior.attempts,
           hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
         });
+        // C03: the server's own practice classification of this attempt —
+        // stamped on the durable outcome AND (D01 §1) carried on the verdict
+        // + its receipt snapshot, so no client derives mastery credit alone.
+        const practice = await practiceEvidenceFor(tx, sessionId, lesson, step);
         const applied = applyAnswer({
           state: prior,
           lesson,
@@ -1824,7 +1828,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           response: body.response,
           hintsUsedThisStep: Math.max(prior.hintLevel, body.hintsUsed),
           skillCode: lesson.skillCode,
-          practice: await practiceEvidenceFor(tx, sessionId, lesson, step),
+          practice,
         });
         if (applied.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
 
@@ -1873,6 +1877,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           advance: outcome.advance,
           nextStepIndex: applied.nextStepIndex,
           completed: applied.completedLesson,
+          // D01 §1 / C03: a guided pass (the item the explainer narrated) is
+          // counted, never credited — the client reads it from here, never
+          // from `result`/`masteryDelta`; the snapshot makes a replay verbatim.
+          practice: practice ?? null,
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,
@@ -3100,6 +3108,7 @@ type VerdictSnapshot = Pick<
   | "advance"
   | "nextStepIndex"
   | "completed"
+  | "practice"
 >;
 
 interface AnswerCommit {
@@ -3208,6 +3217,8 @@ async function replayCommittedAttempt(
         advance: result !== "incorrect",
         nextStepIndex: state.completedAt ? null : state.stepIndex,
         completed: Boolean(state.completedAt),
+        // D01 §1 / C03: the durable outcome's own classification, never re-derived.
+        practice: storedOutcome?.practice ?? null,
       };
       verdictRow = await recordShellEventStrict(tx, {
         ...scope,
@@ -3259,6 +3270,9 @@ async function replayCommittedAttempt(
       usage: null,
       receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
       replayed: true,
+      // D01 §1 / C03: the classification snapshotted with the verdict; for a
+      // pre-D01 row the durable outcome still carries it. Never re-derived.
+      practice: snap?.practice ?? storedOutcome?.practice ?? null,
     },
   };
 }

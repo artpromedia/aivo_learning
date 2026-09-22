@@ -198,14 +198,29 @@ test("c02 probe (verify-2): a never-accepted legacy invitation (CANCELLED / REVO
     } as any);
     // This term the district assigned the teacher through the ledger, with an
     // end date (a different kind: the legacy row stays uncovered beside it).
-    const expiresAt = new Date(Date.now() + 250);
+    // The end date is provisional until the teacher's reply exists (fix
+    // round 4): since round 3 a message is stamped `clock_timestamp()` at
+    // INSERT — after the send's locked policy reads — so a fixed
+    // "now + 250 ms" window was load-sensitive under the parallel package
+    // run: the reply could land past the expiry and drop out of the
+    // teacher's own frozen history (fail-closed and correct, but not the
+    // shape this probe stages). The expiry is pinned from the reply's own
+    // returned stamp instead, so the reply is inside the window whatever
+    // the load, and the parent's later message is outside it.
+    const grantId = h.randomUUID();
     await h.db.insert(h.db0.learnerAccessGrants).values({
-      tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.parent, userId: teacher.id,
-      relationship: "district_teacher", invitationSource: "district", status: "ACCEPTED", acceptedAt: new Date(), expiresAt,
+      id: grantId, tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.parent, userId: teacher.id,
+      relationship: "district_teacher", invitationSource: "district", status: "ACCEPTED", acceptedAt: new Date(),
+      expiresAt: new Date(Date.now() + 60_000),
     } as any);
     const threadId = await h.openThread([teacher.id]);
-    assert.equal((await h.send(threadId, teacher.token, "reply from the district seat")).statusCode, 201);
-    await sleep(350); // the district assignment runs out
+    const replied = await h.send(threadId, teacher.token, "reply from the district seat");
+    assert.equal(replied.statusCode, 201, replied.body);
+    // The wire carries milliseconds; the stored stamp is < that ms + 1, so
+    // an expiry of "reply + 1 ms" is strictly after the reply's INSERT.
+    const expiresAt = new Date(new Date(replied.json().message.createdAt).getTime() + 1);
+    await h.db.update(h.db0.learnerAccessGrants).set({ expiresAt }).where(h.eq(h.db0.learnerAccessGrants.id, grantId));
+    while (Date.now() <= expiresAt.getTime() + 5) await sleep(10); // the district assignment runs out
     assert.equal((await h.send(threadId, h.parentToken, "after the expiry")).statusCode, 201);
 
     const detail = await h.read(threadId, teacher.token);

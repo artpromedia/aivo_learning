@@ -37,6 +37,8 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { AgentSayBubble, AgentStatusLine } from "./AgentStatusLine";
 import { BreakOfferDialog } from "./BreakOfferDialog";
+import { AttemptSyncDiagnostic, AttemptSyncStatus } from "./AttemptSyncStatus";
+import type { SceneFailureOwnership } from "@/lib/lesson-shell/attemptSync";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
 import { EndEarlyDialog } from "./EndEarlyDialog";
@@ -141,9 +143,24 @@ export interface LessonShellClientProps {
   whyLessonPanel?: boolean;
   /** Syllabus-sync WS11: launch this parent-approved holiday-plan item. */
   holidayPlanItemId?: string;
+  /**
+   * D01 §1: mount the infrastructure diagnostic (session / attempt /
+   * receipt / outbox identifiers). The SERVER page decides this from the
+   * viewer's role (`canSeeInfrastructureDiagnostics`: SUPPORT /
+   * PLATFORM_ADMIN only); a learner or family session never gets it.
+   */
+  infrastructureDiagnostics?: boolean;
 }
 
-export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false, whyLessonPanel = false, holidayPlanItemId }: LessonShellClientProps) {
+export function LessonShellClient({
+  learnerId,
+  tutorSlug,
+  mode = "lesson",
+  realSpeechCapture = false,
+  whyLessonPanel = false,
+  holidayPlanItemId,
+  infrastructureDiagnostics = false,
+}: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const router = useRouter();
   const speech = useSpeech();
@@ -655,11 +672,18 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // pads) own the "sent, no verdict landed" state — awaiting verification
   // with a resend of the same snapshot. The shell's answer-failure line
   // stays off for them so a learner never reads two verdicts for one tap.
-  const sceneOwnsAnswerFailure =
-    (isStageStep && !!step.scene) ||
-    ((step.kind === "order" || step.kind === "pads") &&
-      !!step.scene &&
-      (step.scene.primitive === "code" || step.scene.answer.kind === "echo"));
+  // D01 §1: the Stage owns only the OFFLINE awaiting state ("offline"); an
+  // online loss on a Stage step is the sync card's alert + "Try again" like
+  // every other step, and the Stage renders the verdict that resend lands
+  // (`hostVerdict`). Band / code / rhythm renderers keep their own resend.
+  const sceneOwnsAnswerFailure: SceneFailureOwnership =
+    isStageStep && !!step.scene
+      ? step.scene.bandActivity
+        ? true
+        : "offline"
+      : (step.kind === "order" || step.kind === "pads") &&
+          !!step.scene &&
+          (step.scene.primitive === "code" || step.scene.answer.kind === "echo");
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
     startSweep(promptText.split(/\s+/).filter(Boolean).length);
@@ -798,15 +822,53 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           onStuck={view.stuck}
           explainerSlot={explainerSlot}
           responseMethod={view.responseMethod}
+          online={view.online}
+          hostVerdict={view.lastAnswer}
+          onDiscardUnverified={view.discardAttempt}
         />
       </div>
 
+      {/* D01 §1 / C04: the attempt's sync state — saved / awaiting check /
+          retryable failure / verified / unavailable — each from the server's
+          receipt and verdict fields alone, on EVERY step kind (parity with
+          the native stage). The scene renderers (C03) keep the offline
+          awaiting state for their scenes; a definitive refusal always lands
+          here with the shell's save-and-leave path as the only exit. */}
+      <AttemptSyncStatus
+        className="mt-4"
+        state={view.attemptSync}
+        tutorName={tutor.name}
+        online={view.online}
+        sceneOwnsFailure={sceneOwnsAnswerFailure}
+        reducedMotion={reducedMotion}
+        onRetry={() => void view.retryAnswer()}
+        onLeave={() => void handleExit()}
+      />
+
       {/* The hook reports a CODE, never a string: transport prose is not
-          kid-facing copy and an English literal is not translatable. */}
-      {view.errorCode && !(view.errorCode === "answer" && sceneOwnsAnswerFailure) && (
-        <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
-          {t(`session.error.${view.errorCode}`)}
-        </p>
+          kid-facing copy and an English literal is not translatable. The
+          answer code is rendered by the sync card above whenever the hook
+          reports the attempt's state; this line remains for a lost SAVE and
+          for an answer failure the sync state does not describe. */}
+      {view.errorCode &&
+        !(view.errorCode === "answer" && sceneOwnsAnswerFailure) &&
+        !(
+          view.errorCode === "answer" &&
+          (view.attemptSync?.phase === "failed" || view.attemptSync?.phase === "awaiting")
+        ) && (
+          <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
+            {t(`session.error.${view.errorCode}`)}
+          </p>
+        )}
+
+      {/* Operator-only (SUPPORT / PLATFORM_ADMIN, decided server-side):
+          identifiers for support, never rendered for a learner or family. */}
+      {infrastructureDiagnostics && (
+        <AttemptSyncDiagnostic
+          state={view.attemptSync}
+          sessionId={view.sessionId}
+          outboxPending={view.pendingSyncCount ?? 0}
+        />
       )}
 
       {(view.phase !== "idle" || view.feedback) && !isStageStep && (

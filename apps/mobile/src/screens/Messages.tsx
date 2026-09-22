@@ -207,6 +207,7 @@ function Thread({
   const [refusal, setRefusal] = React.useState<Refusal | null>(null);
   const bannerRef = React.useRef<View>(null);
   const mismatchRef = React.useRef<View>(null);
+  const inputRef = React.useRef<TextInput>(null);
 
   // C02 — the read path's own statement of the reader's access, weighed by
   // the shared rule (`readPathAccess`): an END recorded on the thread ROW or
@@ -258,6 +259,11 @@ function Thread({
   // composer that never had focus (an ended thread just opened) moves
   // nothing (verifier round-4 F2, mobile parity).
   const inputHasFocus = React.useRef(false);
+  // Whether it was THIS code that parked the accessibility focus on the
+  // ACCESS banner. A transient block that lifts unmounts that banner, so the
+  // lift hands the focus to the reopened composer holding the draft (the
+  // native counterpart of the web inboxes' rule; verifier round-5 F2).
+  const bannerHadFocus = React.useRef(false);
   const focusedFor = React.useRef<Refusal | null>(null);
   React.useEffect(() => {
     // Each refusal moves the accessibility focus ONCE (composer live → the
@@ -265,8 +271,10 @@ function Thread({
     if (focusedFor.current !== refusal) {
       focusedFor.current = refusal;
       if (refusal) {
-        const tag = findNodeHandle(refusal.kind === "blocked" || blocked ? bannerRef.current : mismatchRef.current);
+        const onAccessBanner = refusal.kind === "blocked" || blocked;
+        const tag = findNodeHandle(onAccessBanner ? bannerRef.current : mismatchRef.current);
         if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
+        bannerHadFocus.current = onAccessBanner && tag != null;
         return;
       }
     }
@@ -276,7 +284,16 @@ function Thread({
     inputHasFocus.current = false;
     const tag = findNodeHandle(bannerRef.current);
     if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
+    bannerHadFocus.current = tag != null;
   }, [refusal, blocked]);
+  // …and the mirror image: the block LIFTING unmounts the access banner the
+  // focus was parked on, so it goes to the live composer holding the draft.
+  React.useEffect(() => {
+    if (blocked || !bannerHadFocus.current) return;
+    bannerHadFocus.current = false;
+    const tag = findNodeHandle(inputRef.current);
+    if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
+  }, [blocked]);
 
   // A list payload NEWER than the thread read (no read has arrived since it:
   // a list-only re-read, e.g. after a 409) that disagrees with the read on
@@ -501,6 +518,7 @@ function Thread({
       ) : null}
       <View style={s.composer}>
         <TextInput
+          ref={inputRef}
           value={draft}
           onChangeText={(v) => {
             setDraft(v);

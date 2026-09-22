@@ -147,5 +147,9 @@ export const tutorAgentEffects = pgTable(
   (t) => [
     uniqueIndex("tutor_agent_effects_key_uq").on(t.effectKey),
     index("tutor_agent_effects_session_idx").on(t.sessionId, t.createdAt),
+    // C05 fix round 4 (migration 0293): every recovered claim reads its
+    // decision's ledger rows, and the cascade from tutor_agent_decisions
+    // deletes by it — neither should scan the whole ledger.
+    index("tutor_agent_effects_decision_idx").on(t.decisionId),
   ],
 );

@@ -416,13 +416,30 @@ function Thread({
   // (verifier round-4 F2). Each refusal moves the keyboard ONCE: a composer
   // that closes later, while the refusal is still held, is the effect below
   // (which moves nothing unless the keyboard is in the box).
+  // Whether it was THIS code that parked the keyboard on the access banner
+  // (`parkOnBanner`, the only programmatic way there). A transient block
+  // that lifts unmounts that banner, and a focused element leaving the
+  // document drops the keyboard on <body> in every browser — so the lift
+  // hands it to the reopened composer holding the draft, unless the reader
+  // already moved it elsewhere (verifier round-5 F2; nothing is stolen).
+  const bannerHadFocus = React.useRef(false);
+  const parkOnBanner = React.useCallback(() => {
+    const el = bannerRef.current;
+    if (!el) return;
+    el.focus();
+    bannerHadFocus.current = document.activeElement === el;
+  }, []);
+
   const focusedFor = React.useRef<Refusal | null>(null);
   React.useEffect(() => {
     if (focusedFor.current === refusal) return;
     focusedFor.current = refusal;
-    if (refusal?.kind === "blocked") bannerRef.current?.focus();
-    else if (refusal?.kind === "mismatch") (blocked ? bannerRef : composerRef).current?.focus();
-  }, [refusal, blocked]);
+    if (refusal?.kind === "blocked") parkOnBanner();
+    else if (refusal?.kind === "mismatch") {
+      if (blocked) parkOnBanner();
+      else composerRef.current?.focus();
+    }
+  }, [refusal, blocked, parkOnBanner]);
 
   // The composer closing under the reader's focus while no refusal is held
   // (they are typing; a list or thread read returns the seat ended / paused /
@@ -434,7 +451,18 @@ function Thread({
     if (!blocked) return;
     if (!composerHasFocus.current && document.activeElement !== composerRef.current) return;
     composerHasFocus.current = false;
-    bannerRef.current?.focus();
+    parkOnBanner();
+  }, [blocked, parkOnBanner]);
+
+  // …and the mirror image: the block LIFTING unmounts the banner the
+  // keyboard was parked on; it goes to the live composer holding the draft
+  // unless the reader already moved it somewhere else.
+  React.useEffect(() => {
+    if (blocked || !bannerHadFocus.current) return;
+    bannerHadFocus.current = false;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    composerRef.current?.focus();
   }, [blocked]);
 
   const send = async () => {
@@ -451,13 +479,34 @@ function Thread({
     // request so the re-read a 409 triggers cannot rewrite what the banner
     // says; null when the list cannot name them (the unnamed copy is used).
     const composedFor = pinned ? pinned.composedFor : subject.kind === "child" ? subject.name : null;
+    // The box stays LIVE while the send is in flight (no pending bubble on
+    // this surface; only Send is held), so a reader who starts the next
+    // thought meanwhile is typing after the sent words in the same box — the
+    // 201 below removes exactly the words it accepted (`body`, the trimmed
+    // text on the wire — never the raw box, whose surrounding whitespace is
+    // not part of what was sent) and keeps whatever came after them
+    // (verifier round-6 F1; round-7 F1).
     setSending(true);
     const r = await api.sendMessage(convo.id, body, forLearnerId ?? undefined);
     setSending(false);
     if (r.status === "success" && r.data) {
       // A bubble appears only from the row comms-svc persisted and returned.
       setSent((s) => [...s, r.data!]);
-      setDraft("");
+      // The accepted words leave the box; what was typed after them during
+      // the flight stays. The boundary is the end of the SENT words: an
+      // empty remainder (an untouched box, with or without the whitespace
+      // it had at Send time) or one that starts with whitespace (the space
+      // the reader typed — or had already typed — before the next thought).
+      // A box the reader rewrote meanwhile — the sent words edited in place
+      // (no boundary), or replaced — is left as they left it: the sent words
+      // are in the transcript, the box holds their newer thought. Nothing
+      // accepted is ever left in front of the next Send.
+      setDraft((current) => {
+        const live = current.trimStart();
+        if (!live.startsWith(body)) return current;
+        const rest = live.slice(body.length);
+        return rest === "" || /^\s/.test(rest) ? rest.trimStart() : current;
+      });
       setRefusal(null);
       return;
     }
@@ -584,7 +633,10 @@ function Thread({
           // could not name them, rather than an invented name.
           body={refusal.composedFor ? t("states.mismatchBody", { child: refusal.composedFor }) : t("states.mismatchBodyUnnamed")}
           detail={refusal.composedFor ? t("states.mismatchNext", { child: refusal.composedFor }) : t("states.mismatchNextUnnamed")}
-          bannerRef={bannerRef}
+          // No ref: the keyboard is never parked here. A mismatch leaves the
+          // composer live; when the READ path has closed it, the ACCESS
+          // banner below (the one the input is `aria-describedby`) takes the
+          // focus, and `bannerRef` is its alone.
         />
       )}
       {blockedReason && (

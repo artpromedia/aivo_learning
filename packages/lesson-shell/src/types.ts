@@ -782,6 +782,17 @@ export interface AnswerResponse {
   receipt?: AnswerReceipt | null;
   /** C04: true when this response replays a previously accepted attempt. */
   replayed?: boolean;
+  /**
+   * D01 §1 / C03: the server's own practice classification of THIS attempt
+   * (`StepOutcome.practice`), so a client never derives mastery credit from
+   * `result`/`masteryDelta` alone: `"guided"` marks a pass on the item the
+   * explainer narrated (counted as supported practice, never credited as
+   * independent mastery). Snapshotted on the verdict receipt row, so a
+   * replay carries it verbatim. Absent/null = independent (or an older
+   * runtime that predates the field, which never served guided practice
+   * on the wire either).
+   */
+  practice?: PracticeEvidence | null;
 }
 
 /**

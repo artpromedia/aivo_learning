@@ -220,10 +220,19 @@ test("the native thread decodes access through the ONE shared module and the sha
   // held hands it to that banner rather than losing it (`findNodeHandle`
   // yields no tag under the test renderer, so the rule is pinned here and
   // its rendered state asserted in `components/messages-later-read-and-focus.test.tsx`).
-  assert.match(src, /findNodeHandle\(refusal\.kind === "blocked" \|\| blocked \? bannerRef\.current : mismatchRef\.current\)/, "a closed composer's refusal lands on the access banner");
+  assert.match(src, /const onAccessBanner = refusal\.kind === "blocked" \|\| blocked;\s*const tag = findNodeHandle\(onAccessBanner \? bannerRef\.current : mismatchRef\.current\)/, "a closed composer's refusal lands on the access banner");
   assert.match(src, /if \(!blocked \|\| !inputHasFocus\.current\) return;\s*inputHasFocus\.current = false;\s*const tag = findNodeHandle\(bannerRef\.current\);\s*if \(tag\) AccessibilityInfo\.setAccessibilityFocus\(tag\);/, "a composer closed under focus hands it to the banner");
   assert.match(src, /onFocus=\{\(\) => \{\s*inputHasFocus\.current = true;/, "the input reports focus");
   assert.match(src, /onBlur=\{\(\) => \{\s*inputHasFocus\.current = false;/, "…and blur");
+  // fix-6 / verifier round-5 F2 (mobile parity): the code remembers that it
+  // parked the accessibility focus on the ACCESS banner, and a block that
+  // LIFTS (that banner unmounts) hands the focus to the reopened composer
+  // holding the draft — never to the mismatch banner, never nowhere.
+  assert.match(src, /const inputRef = React\.useRef<TextInput>\(null\);/, "the composer is reachable");
+  assert.match(src, /<TextInput\s+ref=\{inputRef\}/, "…and the ref is on it");
+  assert.match(src, /bannerHadFocus\.current = onAccessBanner && tag != null;/, "a refusal remembers that it parked the focus on the access banner");
+  assert.match(src, /const tag = findNodeHandle\(bannerRef\.current\);\s*if \(tag\) AccessibilityInfo\.setAccessibilityFocus\(tag\);\s*bannerHadFocus\.current = tag != null;/, "…and so does a close under focus");
+  assert.match(src, /if \(blocked \|\| !bannerHadFocus\.current\) return;\s*bannerHadFocus\.current = false;\s*const tag = findNodeHandle\(inputRef\.current\);\s*if \(tag\) AccessibilityInfo\.setAccessibilityFocus\(tag\);\s*\}, \[blocked\]\);/, "a lifted block hands the focus to the composer");
   // fix-3 / verifier F2: the thread READ's own `access` is read too — and
   // (fix-4 / verifier F2) weighed against the row by the ONE shared rule.
   assert.match(src, /api\.listThread\(cid\)/);

@@ -471,11 +471,30 @@ test("0290 reconciles seats an earlier derivation froze on an absence, keeps pro
     return s;
   };
 
-  // Recreate the pre-0290 state: the wider CHECK, and a seat the first cut
-  // of 0284 froze as an absence (its legacy link was hidden by a DECLINED
-  // invitation) — written past the trigger the way that derivation did.
+  // Recreate the pre-0290 state: the WIDER CHECK the first cut of 0284
+  // carried (it admitted 'access_absent'), and a seat that cut froze as an
+  // absence (its legacy link was hidden by a DECLINED invitation) — written
+  // past the trigger the way that derivation did. The historical constraint
+  // is staged explicitly here rather than replayed from 0290's down file
+  // (fix round 4): 0284 now ships the tight two-reason CHECK, so the correct
+  // reversal of 0290 in this chain restores that same tight CHECK — a
+  // rolled-back schema must equal the post-0284 one — and replaying it would
+  // refuse the very row this test needs.
   await db.transaction(async (tx) => {
-    for (const st of downStatements(RECONCILE_TAG)) await tx.execute(sql.raw(st));
+    await tx.execute(sql`ALTER TABLE "message_thread_participants" DROP CONSTRAINT IF EXISTS "message_thread_participants_access_end_ck"`);
+    await tx.execute(sql`ALTER TABLE "message_thread_participants"
+      ADD CONSTRAINT "message_thread_participants_access_end_ck" CHECK (
+        (
+          "access_ended_at" IS NULL
+          AND "access_ended_reason" IS NULL
+          AND "visibility_cutoff_at" IS NULL
+        ) OR (
+          "access_ended_at" IS NOT NULL
+          AND "access_ended_reason" IS NOT NULL
+          AND "access_ended_reason" IN ('access_revoked', 'access_expired', 'access_absent')
+          AND ("visibility_cutoff_at" IS NULL OR "visibility_cutoff_at" <= "access_ended_at")
+        )
+      )`);
     await tx.execute(sql`ALTER TABLE "message_thread_participants" DISABLE TRIGGER "message_thread_participants_access_immutable"`);
     await tx.execute(sql`UPDATE "message_thread_participants" SET access_ended_at = now(), access_ended_reason = 'access_absent', visibility_cutoff_at = NULL WHERE thread_id = ${threadId} AND user_id = ${wronglyFrozen}`);
     await tx.execute(sql`UPDATE "message_thread_participants" SET access_ended_at = now(), access_ended_reason = 'access_revoked', visibility_cutoff_at = ${revokedAt.toISOString()}::timestamptz WHERE thread_id = ${threadId} AND user_id = ${trulyRevoked}`);

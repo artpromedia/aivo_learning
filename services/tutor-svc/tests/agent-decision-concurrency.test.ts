@@ -233,11 +233,23 @@ async function bootstrap(): Promise<Harness> {
 /** One agent session bound to a fresh lesson run; returns ids. */
 async function openSession(
   hz: Harness,
-  opts: { lessonRunId?: string; withMemory?: boolean } = {},
+  opts: {
+    lessonRunId?: string;
+    withMemory?: boolean;
+    /** Fix round 4: seed the merged per-session write counters (cap tests). */
+    writes?: { evidence: number; proposals: number; memories: number };
+  } = {},
 ): Promise<{ sessionId: string; lessonRunId: string }> {
   const { tutorSessions } = hz.tables;
   const { initialAgentState } = await import("../src/agent/orchestrator.js");
   const lessonRunId = opts.lessonRunId ?? crypto.randomUUID();
+  const initial = initialAgentState({
+    tutorKey: "nova",
+    negotiatedLevel: "STANDARD",
+    deliveryLevel: "3",
+    lessonRunId,
+    aiPersonalizationConsent: opts.withMemory ?? true,
+  });
   const [row] = await hz.db
     .insert(tutorSessions)
     .values({
@@ -249,13 +261,7 @@ async function openSession(
       functioningLevel: "STANDARD",
       brainContext: { grade_band: "3" },
       messages: [],
-      agentState: initialAgentState({
-        tutorKey: "nova",
-        negotiatedLevel: "STANDARD",
-        deliveryLevel: "3",
-        lessonRunId,
-        aiPersonalizationConsent: opts.withMemory ?? true,
-      }),
+      agentState: opts.writes ? { ...initial, writes: opts.writes } : initial,
     })
     .returning();
   return { sessionId: row.id as string, lessonRunId };
@@ -953,6 +959,90 @@ describe("C05 — decision records, atomic claims and effect identities (real Po
     assert.equal(state.writes.evidence, rows.length, "the cap counter equals the durable rows: seeded once, replay not re-counted, new call counted");
     assert.equal(state.seq, 1);
     assert.equal((await traces(hz, sessionId)).length, 1);
+  });
+
+  /** Fix round 4 (verify-3 F2): the per-session write caps hold under a
+   *  different-receipt OVERLAP — enforced where the effect commits, under
+   *  the session row lock, not only on the counter as loaded. The
+   *  verifier's evidence probe is tests/c05-probe-verify6-cap-overlap.test.ts;
+   *  these cover the other two counters, including the EXTERNAL proposal
+   *  path whose POST cannot run inside a transaction. */
+  it("(10a) proposal cap 1 under overlap: two turns at proposals = 0 both propose DIFFERENT types — exactly ONE outbound proposal, the counter is 1, the other model is told the cap was reached", async () => {
+    const hz = h!;
+    const { WRITE_CAPS } = await import("../src/agent/orchestrator.js");
+    const { sessionId, lessonRunId } = await openSession(hz, { writes: { evidence: 0, proposals: WRITE_CAPS.proposals - 1, memories: 0 } });
+    await seedMiss(hz, lessonRunId, "s10a");
+    await seedMiss(hz, lessonRunId, "s10b");
+    const propose = (type: string, title: string) =>
+      toolTurn("propose_recommendation", {
+        type,
+        title,
+        parent_summary: "Nova noticed a change would help this learner in the next session.",
+        proposed_value: { note: title },
+      });
+    hz.scripts.set("s10a", [propose("tutor_strategy_change", "Use counting-on strategy"), SCAFFOLD]);
+    hz.scripts.set("s10b", [propose("preferred_surface_change", "Prefer the number line surface"), SCAFFOLD]);
+    hz.aiCalls = [];
+    const before = hz.proposals.length;
+    hz.gate = deferred();
+    const pA = postTurn(hz, sessionId, observation(lessonRunId, "s10a", 4));
+    const pB = postTurn(hz, sessionId, observation(lessonRunId, "s10b", 5));
+    for (let i = 0; i < 50 && hz.aiCalls.length < 2; i += 1) await new Promise((r) => setTimeout(r, 20));
+    assert.equal(hz.aiCalls.length, 2, "both turns at the model concurrently (overlap established)");
+    const gate = hz.gate;
+    hz.gate = null;
+    gate.release();
+    const [rA, rB] = await Promise.all([pA, pB]);
+    assert.equal(rA.statusCode, 200, rA.body);
+    assert.equal(rB.statusCode, 200, rB.body);
+    assert.deepEqual([rA.json().seq, rB.json().seq].sort(), [1, 2]);
+    assert.equal(hz.proposals.length - before, 1, `exactly ONE outbound proposal (cap ${WRITE_CAPS.proposals}) under overlap`);
+    const state = await loadState(hz, sessionId);
+    assert.equal(state.writes.proposals, WRITE_CAPS.proposals, "the merged counter is exactly the cap");
+    const secondCalls = hz.aiCalls.filter((c) => c.roundtrip === 1);
+    assert.equal(secondCalls.length, 2);
+    const results = secondCalls.map(
+      (c) => (c.tool_results as Array<{ name: string; result: Record<string, unknown> }>).find((r) => r.name === "propose_recommendation")!.result,
+    );
+    assert.equal(results.filter((r) => r.proposed === true).length, 1, "one turn's proposal landed");
+    assert.equal(
+      results.filter((r) => typeof r.error === "string" && /proposal cap reached/.test(r.error)).length,
+      1,
+      "the other turn's model was told the cap was reached",
+    );
+    const effects = await effectRows(hz, sessionId);
+    assert.deepEqual(effects.map((e) => e.status).sort(), ["done", "failed"], "one settled effect, one refused (never two done)");
+  });
+
+  it("(10b) memory cap 2 under overlap: two turns at memories = 1 both remember — ONE memory row, the counter is exactly 2, the other model is told", async () => {
+    const hz = h!;
+    const { WRITE_CAPS } = await import("../src/agent/orchestrator.js");
+    const { sessionId, lessonRunId } = await openSession(hz, { withMemory: true, writes: { evidence: 0, proposals: 0, memories: WRITE_CAPS.memories - 1 } });
+    await seedMiss(hz, lessonRunId, "s10c");
+    await seedMiss(hz, lessonRunId, "s10d");
+    hz.scripts.set("s10c", [toolTurn("remember", { kind: "strategy_preference", content: "Counting up from the bigger number helps." }), SCAFFOLD]);
+    hz.scripts.set("s10d", [toolTurn("remember", { kind: "strategy_preference", content: "A number line helps this learner settle." }), SCAFFOLD]);
+    hz.aiCalls = [];
+    const before = (await memoryRows(hz, sessionId)).length;
+    hz.gate = deferred();
+    const pA = postTurn(hz, sessionId, observation(lessonRunId, "s10c", 4));
+    const pB = postTurn(hz, sessionId, observation(lessonRunId, "s10d", 5));
+    for (let i = 0; i < 50 && hz.aiCalls.length < 2; i += 1) await new Promise((r) => setTimeout(r, 20));
+    assert.equal(hz.aiCalls.length, 2, "both turns at the model concurrently (overlap established)");
+    const gate = hz.gate;
+    hz.gate = null;
+    gate.release();
+    const [rA, rB] = await Promise.all([pA, pB]);
+    assert.equal(rA.statusCode, 200, rA.body);
+    assert.equal(rB.statusCode, 200, rB.body);
+    assert.equal((await memoryRows(hz, sessionId)).length - before, 1, `ONE memory row under overlap (cap ${WRITE_CAPS.memories})`);
+    const state = await loadState(hz, sessionId);
+    assert.equal(state.writes.memories, WRITE_CAPS.memories, "the merged counter is exactly the cap");
+    const results = hz.aiCalls
+      .filter((c) => c.roundtrip === 1)
+      .map((c) => (c.tool_results as Array<{ name: string; result: Record<string, unknown> }>).find((r) => r.name === "remember")!.result);
+    assert.equal(results.filter((r) => r.remembered === true).length, 1);
+    assert.equal(results.filter((r) => typeof r.error === "string" && /memory cap reached/.test(r.error)).length, 1);
   });
 
   it("(6) closed session: a replayable receipt on a closed session is refused, nothing is applied or persisted", async () => {

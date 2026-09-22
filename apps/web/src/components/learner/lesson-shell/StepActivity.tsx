@@ -73,6 +73,15 @@ export interface StepActivityProps {
   onStuck?: () => Promise<StuckSupport | null>;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
   explainerSlot?: React.ReactNode;
+  /**
+   * D01 §1 (Stage steps): the host's connectivity — offline the Stage owns
+   * the awaiting state, online the host's sync card owns the alert + retry.
+   */
+  online?: boolean;
+  /** D01 §1 (Stage steps): the verdict the host landed for the current step's last attempt. */
+  hostVerdict?: { attemptKey: string; verdict: AnswerResponse } | null;
+  /** D01 §1 (Stage steps): the learner abandoned the unverified snapshot ("Change my answer"). */
+  onDiscardUnverified?: () => void;
 }
 
 /**
@@ -101,6 +110,9 @@ export function StepActivity({
   onLearnerEvent,
   explainerSlot,
   responseMethod,
+  online,
+  hostVerdict,
+  onDiscardUnverified,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
   // The chosen method renames the mode only where it truly describes how the
@@ -238,6 +250,9 @@ export function StepActivity({
           onLearnerEvent={onLearnerEvent}
           onStuck={onStuck}
           reducedChoices={!!renderProfile?.reducedChoices}
+          online={online}
+          hostVerdict={hostVerdict}
+          onDiscardUnverified={onDiscardUnverified}
         />
       );
     case "move":

@@ -209,7 +209,10 @@ pg_ctl -D ${shq(this.src)} -m fast -w -t 120 stop >/dev/null
 pgbackrest info --output=json > ${shq(join(this.base, "info.json"))}
 echo "SOURCE READY; archived through $switched"
 `,
-      this.pgbEnv({ PGBACKREST_PG1_PATH: this.src, PGBACKREST_PG1_SOCKET_PATH: this.sock, PGBACKREST_PG1_PORT: String(this.port) })
+      // The disposable source cluster's superuser is always `postgres` (initdb -U); pgbackrest
+      // would otherwise connect as the OS user (root→su postgres here, `runner` on a CI
+      // runner), and a runner-named role does not exist in that cluster.
+      this.pgbEnv({ PGBACKREST_PG1_PATH: this.src, PGBACKREST_PG1_SOCKET_PATH: this.sock, PGBACKREST_PG1_PORT: String(this.port), PGBACKREST_PG1_USER: "postgres" })
     );
     assert.equal(r.status, 0, `source cluster + pgbackrest backup setup failed:\n${r.stdout}\n${r.stderr}`);
     this.tmid = readFileSync(join(this.base, "tmid.txt"), "utf8").trim();

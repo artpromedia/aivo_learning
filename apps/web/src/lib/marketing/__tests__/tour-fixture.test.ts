@@ -58,14 +58,40 @@ function allKeys(value: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
+/**
+ * The wire shape of a key-free lesson: the client projection (C03) never
+ * ships the scaffold copy itself — hints and "another way" travel as counts
+ * the ladder UI renders from, and the reduced choice subset travels only to
+ * a learner whose render profile reduces choices. Nothing else changes, so
+ * any other difference would be a stripped key.
+ */
+function wireShape(lesson: ReturnType<typeof buildTourFixture>["lesson"], reducedChoices: boolean) {
+  return {
+    ...lesson,
+    steps: lesson.steps.map((step) => {
+      const { hints, anotherWay, feedbackRight: _feedbackRight, reduced, ...rest } = step;
+      return {
+        ...rest,
+        ...(reduced && reducedChoices ? { reduced } : {}),
+        hintCount: (hints ?? []).length,
+        hasAnotherWay: Boolean(anotherWay),
+      };
+    }),
+  };
+}
+
 describe("tour fixture is key-free on the wire (A06)", () => {
   for (const [label, t] of [
     ["identity translator", identity],
     ["English catalog", english],
   ] as const) {
-    it(`${label}: projectLessonForClient(lesson) deep-equals the lesson — nothing to strip`, () => {
+    it(`${label}: projectLessonForClient(lesson) changes only the scaffold channel — nothing to strip`, () => {
       const fixture = buildTourFixture(t);
-      expect(projectLessonForClient(fixture.lesson)).toEqual(fixture.lesson);
+      // The aac configuration reduces choices: the 2-item field travels.
+      expect(projectLessonForClient(fixture.lesson, { reducedChoices: true })).toEqual(wireShape(fixture.lesson, true));
+      // The focus configuration does not: the subset (which always keeps the
+      // revealed choice) stays off the wire for that learner.
+      expect(projectLessonForClient(fixture.lesson, { reducedChoices: false })).toEqual(wireShape(fixture.lesson, false));
     });
   }
 

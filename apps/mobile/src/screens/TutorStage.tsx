@@ -30,6 +30,8 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
+import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
+import { isAttemptKeyRefusal, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
   AgentOfferSheet,
@@ -230,6 +232,26 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     return () => { alive = false; clearInterval(iv); };
   }, []);
   const offline = session.online === false || queuedWrites > 0;
+  // D01 §1: an answer that was waiting for the network (or a RETRYABLE loss
+  // while the screen read offline) is resent with the SAME attempt key the
+  // moment the screen is back online — the server replays or commits ONE
+  // attempt. A server refusal (a 409 key refusal, a definitive 404 / 403 /
+  // 400) is never auto-resent: the card's own recovery decides.
+  const attemptSync = session.attemptSync;
+  const attemptSyncResendable =
+    attemptSync?.phase === "awaiting" || (attemptSync?.phase === "failed" && attemptSync.retryable && !isAttemptKeyRefusal(attemptSync.code));
+  const attemptSyncResendableRef = React.useRef(attemptSyncResendable);
+  attemptSyncResendableRef.current = attemptSyncResendable;
+  const retryAnswerRef = React.useRef(session.retryAnswer);
+  retryAnswerRef.current = session.retryAnswer;
+  React.useEffect(() => {
+    if (offline) return;
+    if (!attemptSyncResendableRef.current) return;
+    void retryAnswerRef.current();
+    // Re-runs only when connectivity returns; a failure while online waits
+    // for the learner's own "Try again".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offline]);
   React.useEffect(() => {
     if (session.status === "inStep" && session.sessionId && session.lesson && learnerId) {
       void lessonCache
@@ -588,10 +610,14 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // per tap, same rule as web's LessonShellClient.
     // Band-interface scenes still use the honest fallback card natively,
     // which renders no awaiting state, so the shell line stays ON for them.
-    const sceneOwnsAnswerFailure =
-      (step.kind === "manipulate" && !!step.scene && !step.scene.bandActivity) ||
-      (step.kind === "order" && step.scene?.primitive === "code") ||
-      (step.kind === "pads" && step.scene?.answer.kind === "echo");
+    // D01 §1: the Stage owns only the OFFLINE awaiting state ("offline"); an
+    // online loss on a Stage step is the sync card's alert + "Try again", and
+    // the Stage renders the verdict that resend lands (`hostVerdict`).
+    const sceneOwnsAnswerFailure: SceneFailureOwnership =
+      step.kind === "manipulate" && !!step.scene && !step.scene.bandActivity
+        ? "offline"
+        : (step.kind === "order" && step.scene?.primitive === "code") ||
+          (step.kind === "pads" && step.scene?.answer.kind === "echo");
     const stepPrompt = session.renderProfile?.simplifiedCopy
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
@@ -628,13 +654,34 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onStuck={session.stuck}
         explainerSlot={explainerSlot}
         promptInCard={!promptCard}
+        online={!offline}
+        hostVerdict={session.lastAnswer}
+        onDiscardUnverified={session.discardAttempt}
       />
     );
+    // D01 §1: the attempt's sync state (saved / awaiting check / retryable
+    // failure / verified), each from the server's receipt and verdict fields
+    // alone; the scene renderers keep the failure state for their scenes.
+    const attemptCardCoversFailure =
+      !sceneOwnsAnswerFailure &&
+      (session.attemptSync?.phase === "failed" || session.attemptSync?.phase === "awaiting");
     const feedback = (
       <>
+        <AttemptSyncCard
+          state={session.attemptSync}
+          tutorName={tutorName}
+          offline={offline}
+          sceneOwnsFailure={sceneOwnsAnswerFailure}
+          onRetry={() => void session.retryAnswer()}
+          onLeave={exitAndSave}
+        />
         {/* The hook reports a CODE, never a string: a failed save/answer
-            surfaces through the shared learner.lesson.session.error.* keys. */}
-        {session.errorCode && !(session.errorCode === "answer" && sceneOwnsAnswerFailure) ? (
+            surfaces through the shared learner.lesson.session.error.* keys.
+            The answer code is carried by the sync card above whenever the
+            hook describes the attempt; this line stays for a lost SAVE. */}
+        {session.errorCode &&
+        !(session.errorCode === "answer" && sceneOwnsAnswerFailure) &&
+        !(session.errorCode === "answer" && attemptCardCoversFailure) ? (
           <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
             <Text style={s.sessionErrorText}>{t(`session.error.${session.errorCode}`)}</Text>
           </View>

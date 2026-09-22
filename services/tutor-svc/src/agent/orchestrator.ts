@@ -445,6 +445,20 @@ export const WRITE_TOOLS: ReadonlySet<AgentToolId> = new Set([
 
 /** Per-session write caps (bounded agency — see agent/write-tools.ts). */
 export const WRITE_CAPS = { evidence: 5, proposals: 1, memories: 2 } as const;
+export type WriteCapCounter = keyof typeof WRITE_CAPS;
+/** The one payload a capped write tool is refused with — by the gate in
+ *  `executeTool` (counter as loaded) and by the commit-time fence in the
+ *  decision store (counter as CURRENT under the session lock, fix round 4). */
+export function capReachedRefusal(counter: WriteCapCounter): string {
+  switch (counter) {
+    case "evidence":
+      return `evidence cap reached (${WRITE_CAPS.evidence}/session) — decide without filing more`;
+    case "proposals":
+      return `proposal cap reached (${WRITE_CAPS.proposals}/session)`;
+    case "memories":
+      return `memory cap reached (${WRITE_CAPS.memories}/session) — decide without writing more`;
+  }
+}
 
 /** The memory tool id (Wave E S12) — offered only when the tutor's
  *  memoryPolicy allows it, a memory executor is wired, AND the session
@@ -1433,7 +1447,7 @@ export class AgentOrchestrator {
     tool: string,
     ctx: { tenantId: string; sessionId: string; learnerId: string; effects: EffectContext },
     run: (effectKey: string, effectTx: unknown) => Promise<Record<string, unknown>>,
-    opts: { external: boolean },
+    opts: { external: boolean; cap?: WriteCapCounter },
   ): Promise<{ result: Record<string, unknown>; alreadyCounted: boolean }> {
     // Per-tool position: the n-th `file_evidence` of this turn is the same
     // identity whatever other tools the model calls around it.
@@ -1485,7 +1499,22 @@ export class AgentOrchestrator {
         identity,
         effectKey,
         (effectTx) => run(effectKey, effectTx),
-        { external: opts.external },
+        {
+          external: opts.external,
+          // Fix round 4: the per-session cap is enforced again WHERE THE
+          // EFFECT COMMITS (under the session row lock, counting the rows
+          // overlapping turns landed but have not merged yet) — the gate
+          // in executeTool reads the counter as loaded at the top of the
+          // turn and cannot see a concurrent turn's writes.
+          cap: opts.cap
+            ? {
+                counter: opts.cap,
+                limit: WRITE_CAPS[opts.cap],
+                refusal: capReachedRefusal(opts.cap),
+                counts: (t, r) => countsAsWrite(t, r) === opts.cap,
+              }
+            : undefined,
+        },
       );
     } catch (err) {
       // The writer (or its transaction) failed: nothing landed. Release the
@@ -1496,6 +1525,13 @@ export class AgentOrchestrator {
         .completeEffect(effectKey, { error: message }, false, ctx.effects.claimToken)
         .catch(() => false);
       throw err;
+    }
+    if (applied.status === "cap_reached") {
+      // The session reached the cap between the gate and the commit (an
+      // overlapping turn's write landed first): the writer never ran, the
+      // ledger row is settled as refused, the model is told exactly what
+      // the gate would have told it. Nothing counts.
+      return { result: { error: capReachedRefusal(opts.cap!) }, alreadyCounted: true };
     }
     if (applied.status === "claim_lost") {
       if (applied.landed) {
@@ -1610,9 +1646,7 @@ export class AgentOrchestrator {
               return { error: "this tutor's memory policy does not allow remembering" };
             }
             if (ctx.state.writes.memories >= WRITE_CAPS.memories) {
-              return {
-                error: `memory cap reached (${WRITE_CAPS.memories}/session) — decide without writing more`,
-              };
+              return { error: capReachedRefusal("memories") };
             }
             const { result, alreadyCounted } = await this.runEffect(
               name,
@@ -1627,7 +1661,7 @@ export class AgentOrchestrator {
                   effectKey,
                   effectTx,
                 }),
-              { external: false },
+              { external: false, cap: "memories" },
             );
             const counter = alreadyCounted ? null : countsAsWrite(name, result);
             if (counter) ctx.state.writes[counter] += 1;
@@ -1637,18 +1671,16 @@ export class AgentOrchestrator {
           // the cap survives stateless turns via agent_state.writes.
           if (WRITE_TOOLS.has(name as AgentToolId) && this.deps.runWriteTool) {
             if (name === "file_evidence" && ctx.state.writes.evidence >= WRITE_CAPS.evidence) {
-              return {
-                error: `evidence cap reached (${WRITE_CAPS.evidence}/session) — decide without filing more`,
-              };
+              return { error: capReachedRefusal("evidence") };
             }
             if (
               name === "propose_recommendation" &&
               ctx.state.writes.proposals >= WRITE_CAPS.proposals
             ) {
-              return {
-                error: `proposal cap reached (${WRITE_CAPS.proposals}/session)`,
-              };
+              return { error: capReachedRefusal("proposals") };
             }
+            const cap: WriteCapCounter | undefined =
+              name === "file_evidence" ? "evidence" : name === "propose_recommendation" ? "proposals" : undefined;
             const { result, alreadyCounted } = await this.runEffect(
               name,
               ctx,
@@ -1663,7 +1695,7 @@ export class AgentOrchestrator {
                   effectTx,
                 }),
               // The proposal is an outbound POST (external); evidence is a row.
-              { external: name === "propose_recommendation" },
+              { external: name === "propose_recommendation", cap },
             );
             // Count only effective writes — a validation error costs
             // nothing — and never an identity already counted (a replay of

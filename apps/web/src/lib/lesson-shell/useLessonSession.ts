@@ -76,6 +76,7 @@ import {
 } from "@/lib/lesson-shell/readiness";
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
+import { attemptSyncFromFailure, attemptSyncFromVerdict, type AttemptSyncState } from "@/lib/lesson-shell/attemptSync";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
 export type LessonShellStatus =
@@ -208,6 +209,27 @@ export interface LessonSessionView {
    * offline is "offline". Never blocks the learner, never fakes "synced".
    */
   syncState: SyncState;
+  /**
+   * D01 §1 / C04: the sync state of the learner's CURRENT answer attempt,
+   * keyed by its stable attempt key — `pending` (on the wire, renders
+   * nothing), `awaiting` (sent offline, no verdict; resent on reconnect),
+   * `failed` (sent online, response lost; `retryAnswer` resends the SAME
+   * key) or `committed` (the server's receipt landed; `credited` only from
+   * the server's own verdict fields). Null when no attempt is in play or
+   * the runtime returned no receipt (then nothing is claimed).
+   */
+  attemptSync: AttemptSyncState | null;
+  /** The durable event outbox depth behind `syncState` (operator diagnostics). */
+  pendingSyncCount: number;
+  /**
+   * D01 §1: the verdict the server returned for the CURRENT step's last
+   * landed attempt, keyed by that attempt's key — so a scene renderer that
+   * gave up on its own submission (offline / lost response) can render the
+   * verdict a HOST resend (`retryAnswer`, the reconnect) landed for the same
+   * snapshot. Cleared on advance and re-prepare. Never a claim by itself: the
+   * sync card reads `attemptSync`, not this.
+   */
+  lastAnswer: { attemptKey: string; verdict: AnswerResponse } | null;
   /**
    * The agent open response's typed brain-profile state (tutor-svc F06a),
    * or null while unknown (no agent advertised, open unanswered, or an
@@ -354,6 +376,22 @@ export interface LessonSessionActions {
   voiceFallback: () => void;
   stageEvent: (type: string, payload: Record<string, string | number | boolean>) => void;
   retryCompletion: () => void;
+  /**
+   * D01 §1: resend the attempt whose response was lost (`attemptSync`
+   * `failed` / `awaiting`) with the SAME response and therefore the SAME
+   * attempt key — the server replays the committed verdict + receipt or
+   * commits the one that never landed; never a second attempt. Resolves
+   * like `answer`; `AnswerNotSent` when there is nothing to resend.
+   */
+  retryAnswer: () => Promise<AnswerResponse | AnswerNotSent | null>;
+  /**
+   * D01 §1: the learner abandoned the unverified work (a scene's "Change my
+   * answer"): forget the sync state and the arguments a retry would resend,
+   * so neither "Try again" nor the reconnect resends a snapshot the learner
+   * walked away from. The C04 pending key stays on the device — the SAME
+   * work sent again still reuses it; different work mints a new one.
+   */
+  discardAttempt: () => void;
   dismissBreakNudge: () => void;
   // ---- Explainer actions (ADR 0017). One shared transition semantic for
   // web and mobile; nothing here can touch steps, scoring or mastery.
@@ -979,6 +1017,22 @@ export function useLessonSession(options: {
   // Durable-outbox size mirror for the honest sync chip. 0 until the outbox
   // effect reads the real queue (matching the server-rendered markup).
   const [pendingSyncCount, setPendingSyncCount] = React.useState(0);
+  /** D01 §1: the current attempt's sync state, keyed by its attempt key. */
+  const [attemptSync, setAttemptSync] = React.useState<AttemptSyncState | null>(null);
+  const attemptSyncRef = React.useRef<AttemptSyncState | null>(null);
+  attemptSyncRef.current = attemptSync;
+  /** D01 §1: the last landed verdict of the current step, keyed by its attempt key. */
+  const [lastAnswer, setLastAnswer] = React.useState<{ attemptKey: string; verdict: AnswerResponse } | null>(null);
+  /** Render-assigned mirror of `online` for the async answer path. */
+  const onlineRef = React.useRef(true);
+  onlineRef.current = online;
+  /** The exact arguments of the last send, so a retry resends the SAME
+   *  attempt (same response ⇒ same key) — never a re-scored second one. */
+  const lastAnswerArgsRef = React.useRef<{
+    response: Record<string, unknown>;
+    inputMode: AnswerRequest["inputMode"];
+    opts?: { hintsUsed?: number };
+  } | null>(null);
   const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
   const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
@@ -1008,6 +1062,20 @@ export function useLessonSession(options: {
    *  decisionId, so a retried delivery never duplicates an action. */
   const deferredObservationsRef = React.useRef<Map<string, DeferredObservation>>(new Map());
   const deferredFlushInFlightRef = React.useRef(false);
+  /** C05 (fix round 4): re-delivery timers of observations the server
+   *  answered 202 `in_progress`. Each fires OUTSIDE the per-session
+   *  delivery queue when the server's back-off elapses, so a receipt held
+   *  by a slow/dead worker neither is polled ahead of its hint nor holds
+   *  the learner's next observation hostage. Cleared on unmount. */
+  const inProgressTimersRef = React.useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const deliverObservationRef = React.useRef<(entry: DeferredObservation) => Promise<void>>(async () => {});
+  React.useEffect(() => {
+    const timers = inProgressTimersRef.current;
+    return () => {
+      for (const t of timers) clearTimeout(t);
+      timers.clear();
+    };
+  }, []);
 
   // ---- Agentic tutor session (Phase 9) ------------------------------------
   // Server-authoritative discovery: prepare's `agentic` block is the ONLY
@@ -1150,86 +1218,100 @@ export function useLessonSession(options: {
     async (entry: DeferredObservation): Promise<void> => {
       const key = deferredObservationKey(entry);
       const deferred = deferredObservationsRef.current;
-      // C05: the server's explicit 202 `in_progress` (another delivery of
-      // this receipt still holds the decision claim) is NOT terminal — the
-      // observation stays deferred and is re-delivered after the server's
-      // retryAfterMs (clamped), within the same attempt budget, until the
-      // committed decision replays under its stable id. One durable effect,
-      // ONE client action, also for the "transport gave up, server didn't"
-      // path. Every iteration is one delivery of the current entry.
-      for (let current = entry; ; ) {
-        const defer = (retryAfterMs: number | null = null): DeferredObservation | null => {
-          const attempts = current.attempts + 1;
-          deferred.delete(key);
-          if (attempts > DEFERRED_OBSERVATION_MAX_ATTEMPTS) return null;
-          const next: DeferredObservation = { ...current, attempts };
-          if (retryAfterMs !== null) next.notBefore = Date.now() + retryAfterMs;
-          else delete next.notBefore;
-          deferred.set(key, next);
-          while (deferred.size > DEFERRED_OBSERVATION_MAX) {
-            const oldest = deferred.keys().next().value;
-            if (oldest === undefined) break;
-            deferred.delete(oldest);
-          }
-          return next;
-        };
-        let result: Awaited<ReturnType<typeof sendAgentObservation>>;
-        try {
-          result = await sendAgentObservation(current.agent.sessionRoute, current.agent.agentSessionId, {
-            learnerId,
-            observation: current.observation,
-          });
-        } catch {
-          defer();
-          return;
-        }
-        if (result.status !== "success" || !result.data) {
-          // C04 fix 1: every TRANSIENT failure (dead socket, unreachable
-          // service, 5xx, 429) keeps the observation deferred under the
-          // same receipt; a definitive refusal drops it.
-          const disposition = observationFailureDisposition(result.error);
-          if (disposition.transient) defer(disposition.retryAfterMs);
-          else deferred.delete(key);
-          return;
-        }
-        const decision = result.data;
-        if (decision.kind === "in_progress") {
-          const next = defer();
-          if (!next) return;
-          // C05 fix round 3: the budget's FINAL re-delivery waits out the
-          // holder's lease remainder so a dead worker's claim is recovered.
-          await new Promise<void>((resolve) =>
-            setTimeout(
-              resolve,
-              inProgressRetryDelayMs(decision, { attempt: next.attempts, maxAttempts: DEFERRED_OBSERVATION_MAX_ATTEMPTS }),
-            ),
-          );
-          // A flush (reconnect / next observation) may have re-delivered or
-          // replaced this entry meanwhile — then that delivery owns it.
-          if (deferred.get(key) !== next) return;
-          current = next;
-          continue;
-        }
+      // A DEFERRED entry (attempts > 0) is delivered by exactly one caller:
+      // the ordered flush (reconnect / next observation) or the 202 timer
+      // below may both find it due at the same moment, so the first one
+      // takes it out of the map for the duration of its delivery and the
+      // other sees a map that no longer holds this entry and yields. A
+      // failure re-defers it (under the same receipt) below.
+      if (entry.attempts > 0) {
+        if (deferred.get(key) !== entry) return;
         deferred.delete(key);
-        // C05: apply a decision at most ONCE per stable decisionId (a
-        // lost-response retry or duplicate delivery replays the same id),
-        // never for a step the learner already left, never for an agent
-        // session that is no longer the open one. Refusals apply nothing.
-        agentDecisionApplierRef.current.applyOnce(
-          decision,
-          {
-            agentSessionId: current.agent.agentSessionId,
-            sentForStepIndex: current.stepIndex,
-            currentStepIndex: stepIndexRef.current,
-            sessionOpen: agentRef.current?.agentSessionId === current.agent.agentSessionId,
-          },
-          () => applyAgentAction(decision),
-        );
+      }
+      const defer = (retryAfterMs: number | null = null): DeferredObservation | null => {
+        const attempts = entry.attempts + 1;
+        deferred.delete(key);
+        if (attempts > DEFERRED_OBSERVATION_MAX_ATTEMPTS) return null;
+        const next: DeferredObservation = { ...entry, attempts };
+        if (retryAfterMs !== null) next.notBefore = Date.now() + retryAfterMs;
+        else delete next.notBefore;
+        deferred.set(key, next);
+        while (deferred.size > DEFERRED_OBSERVATION_MAX) {
+          const oldest = deferred.keys().next().value;
+          if (oldest === undefined) break;
+          deferred.delete(oldest);
+        }
+        return next;
+      };
+      let result: Awaited<ReturnType<typeof sendAgentObservation>>;
+      try {
+        result = await sendAgentObservation(entry.agent.sessionRoute, entry.agent.agentSessionId, {
+          learnerId,
+          observation: entry.observation,
+        });
+      } catch {
+        defer();
         return;
       }
+      if (result.status !== "success" || !result.data) {
+        // C04 fix 1: every TRANSIENT failure (dead socket, unreachable
+        // service, 5xx, 429) keeps the observation deferred under the
+        // same receipt; a definitive refusal drops it.
+        const disposition = observationFailureDisposition(result.error);
+        if (disposition.transient) defer(disposition.retryAfterMs);
+        else deferred.delete(key);
+        return;
+      }
+      const decision = result.data;
+      if (decision.kind === "in_progress") {
+        // C05: the server's explicit 202 `in_progress` (another delivery of
+        // this receipt still holds the decision claim) is NOT terminal — the
+        // observation stays deferred under the same receipt, within the
+        // same attempt budget, until the committed decision replays under
+        // its stable id. One durable effect, ONE client action, also for
+        // the "transport gave up, server didn't" path.
+        // Fix round 4: the re-delivery is DEFERRED with the server's clamped
+        // back-off as `notBefore` (so an ordered flush never polls the
+        // receipt ahead of the hint) and is fired from a timer OUTSIDE this
+        // delivery — nothing sleeps inside the per-session queue, so the
+        // learner's next observation goes on the wire at once. The budget's
+        // FINAL re-delivery waits out the holder's lease remainder so a
+        // dead worker's claim is recovered (fix round 3).
+        const delay = inProgressRetryDelayMs(decision, {
+          attempt: entry.attempts + 1,
+          maxAttempts: DEFERRED_OBSERVATION_MAX_ATTEMPTS,
+        });
+        const next = defer(delay);
+        if (!next) return;
+        const timers = inProgressTimersRef.current;
+        const timer = setTimeout(() => {
+          timers.delete(timer);
+          // A flush may have re-delivered or replaced this entry meanwhile —
+          // then that delivery owns it (the guard at the top yields).
+          void deliverObservationRef.current(next).catch(() => {});
+        }, delay);
+        timers.add(timer);
+        return;
+      }
+      deferred.delete(key);
+      // C05: apply a decision at most ONCE per stable decisionId (a
+      // lost-response retry or duplicate delivery replays the same id),
+      // never for a step the learner already left, never for an agent
+      // session that is no longer the open one. Refusals apply nothing.
+      agentDecisionApplierRef.current.applyOnce(
+        decision,
+        {
+          agentSessionId: entry.agent.agentSessionId,
+          sentForStepIndex: entry.stepIndex,
+          currentStepIndex: stepIndexRef.current,
+          sessionOpen: agentRef.current?.agentSessionId === entry.agent.agentSessionId,
+        },
+        () => applyAgentAction(decision),
+      );
     },
     [applyAgentAction, learnerId],
   );
+  deliverObservationRef.current = deliverObservation;
 
   /** C04: retry every deferred observation in order (reconnect, and before
    *  a new observation so deliveries stay ordered per session). */
@@ -1322,6 +1404,10 @@ export function useLessonSession(options: {
     setEncouragement(null);
     setShowMeText(null);
     setAwaitingNext(false);
+    // D01 §1: a re-prepare starts with no attempt in play.
+    setAttemptSync(null);
+    setLastAnswer(null);
+    lastAnswerArgsRef.current = null;
     // Phase 9: a re-prepare supersedes any live agent session from the
     // previous run, close it best-effort (never blocks the new prepare).
     closeAgentIfOpen("superseded");
@@ -1598,6 +1684,10 @@ export function useLessonSession(options: {
     // C04: an attempt belongs to the step it was made on.
     pendingAttemptRef.current = null;
     if (sessionId) void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
+    // D01 §1: so does its sync state and the arguments a retry would resend.
+    setAttemptSync(null);
+    setLastAnswer(null);
+    lastAnswerArgsRef.current = null;
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
       return;
@@ -1640,6 +1730,17 @@ export function useLessonSession(options: {
         // Remembered BEFORE the request leaves: the lost-response window
         // opens the moment it is sent, and a restart inside it must find it.
         await writePendingAttemptSafely(pendingStoreRef.current, sessionId, pendingAttemptRef.current);
+        // D01 §1: the exact send, kept so `retryAnswer` resends the SAME
+        // attempt; the sync state starts `pending` (renders nothing) and
+        // counts resends of this key. "Saved on this device" is claimed only
+        // when the device record really holds this key (read back, never
+        // assumed from the write).
+        lastAnswerArgsRef.current = { response, inputMode, opts };
+        const previousSync = attemptSyncRef.current;
+        const retries = previousSync && previousSync.attemptKey === clientEventId ? previousSync.retries + 1 : 0;
+        const savedOnDevice =
+          (await readPendingAttemptSafely(pendingStoreRef.current, sessionId))?.clientEventId === clientEventId;
+        setAttemptSync({ phase: "pending", attemptKey: clientEventId, stepId: step.id, retries });
         const result = await answerLessonShellStep(sessionId, {
           stepId: step.id,
           response,
@@ -1648,6 +1749,18 @@ export function useLessonSession(options: {
           clientEventId,
         });
         if (result.status !== "success" || !result.data) {
+          // D01 §1: offline → awaiting (resent on reconnect); online → a
+          // retryable failure the learner resends with the same key. A key
+          // the server refused for good is no longer "saved on this device".
+          setAttemptSync(
+            attemptSyncFromFailure(result.error, {
+              attemptKey: clientEventId,
+              stepId: step.id,
+              retries,
+              online: onlineRef.current,
+              savedOnDevice: savedOnDevice && !isAttemptKeyReused(result.error),
+            }),
+          );
           // Answers are never silently queued: the verdict drives the UI, so
           // the learner keeps their response on screen and simply retries —
           // with the SAME attempt key (kept pending above), so a commit that
@@ -1670,6 +1783,10 @@ export function useLessonSession(options: {
         void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
         const verdict: AnswerResponse = result.data;
         setErrorCode(null);
+        // D01 §1: "saved" / "verified" only from the receipt and verdict
+        // fields the server returned (null when this runtime sent none).
+        setAttemptSync(attemptSyncFromVerdict(verdict, { attemptKey: clientEventId, stepId: step.id, retries }));
+        setLastAnswer({ attemptKey: clientEventId, verdict });
         setStars(verdict.stars);
         setMasteryEst(verdict.masteryEst);
         if (verdict.usage) {
@@ -1745,6 +1862,36 @@ export function useLessonSession(options: {
     },
     [awaitingNext, lesson, observeForAgent, revealedHints.length, sessionId, step, stepIndex],
   );
+
+  // D01 §1: resend the lost attempt — same response ⇒ `answer` reuses the
+  // pending key ⇒ the server replays or commits ONE attempt. Nothing to
+  // resend (no send yet, or the step advanced) is the not-sent sentinel.
+  const retryAnswer = React.useCallback(async () => {
+    const args = lastAnswerArgsRef.current;
+    const sync = attemptSyncRef.current;
+    if (!args || !sync || (sync.phase !== "failed" && sync.phase !== "awaiting")) return answerNotSent("no_session");
+    return answer(args.response, args.inputMode, args.opts);
+  }, [answer]);
+
+  // D01 §1: the learner walked away from the unverified work ("Change my
+  // answer" on a scene): nothing to resend any more, and no failure to show.
+  const discardAttempt = React.useCallback(() => {
+    const sync = attemptSyncRef.current;
+    if (!sync || (sync.phase !== "failed" && sync.phase !== "awaiting")) return;
+    lastAnswerArgsRef.current = null;
+    setAttemptSync(null);
+    setErrorCode((code) => (code === "answer" ? null : code));
+  }, []);
+
+  // The reconnect resends an attempt that was waiting for the network, with
+  // the same key; a failure while online waits for the learner's own tap.
+  const retryAnswerRef = React.useRef(retryAnswer);
+  retryAnswerRef.current = retryAnswer;
+  React.useEffect(() => {
+    if (!online) return;
+    if (attemptSyncRef.current?.phase !== "awaiting") return;
+    void retryAnswerRef.current();
+  }, [online]);
 
   const next = React.useCallback(() => {
     const pending = pendingAdvanceRef.current;
@@ -2062,6 +2209,9 @@ export function useLessonSession(options: {
     breakNudge,
     online,
     syncState,
+    attemptSync,
+    pendingSyncCount,
+    lastAnswer,
     agentProfileState,
     agentProfileRevision,
     curriculumContext,
@@ -2099,6 +2249,8 @@ export function useLessonSession(options: {
     voiceFallback,
     stageEvent,
     retryCompletion,
+    retryAnswer,
+    discardAttempt,
     dismissBreakNudge: () => setBreakNudge(false),
     beginExplainer,
     completeExplainer,

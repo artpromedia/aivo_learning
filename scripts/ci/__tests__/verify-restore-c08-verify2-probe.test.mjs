@@ -318,7 +318,9 @@ class Lab {
     // an operator's DB-host config: link-all + delta are both common there
     writeFileSync(
       this.pgbConf,
-      `[global]\nrepo1-type=posix\nrepo1-path=${this.repo}\nlog-path=${join(this.base, "pgb-log")}\nlock-path=${join(this.base, "pgb-lock")}\nspool-path=${join(this.base, "pgb-spool")}\nlog-level-console=warn\nlog-level-file=off\nrepo1-retention-full=2\nlink-all=y\ndelta=y\n\n[aivo]\npg1-path=${this.src}\npg1-socket-path=${this.sock}\npg1-port=${this.port}\n`
+      // pg1-user: the disposable cluster's superuser is `postgres` (initdb -U); without it
+      // pgbackrest connects as the OS user (`runner` on a CI runner) and finds no such role.
+      `[global]\nrepo1-type=posix\nrepo1-path=${this.repo}\nlog-path=${join(this.base, "pgb-log")}\nlock-path=${join(this.base, "pgb-lock")}\nspool-path=${join(this.base, "pgb-spool")}\nlog-level-console=warn\nlog-level-file=off\nrepo1-retention-full=2\nlink-all=y\ndelta=y\n\n[aivo]\npg1-path=${this.src}\npg1-socket-path=${this.sock}\npg1-port=${this.port}\npg1-user=postgres\n`
     );
     if (runUser) {
       const uid = uidOf(runUser);

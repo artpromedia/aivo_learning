@@ -120,12 +120,48 @@ export interface StageSceneProps {
    * only the scene's `answer.reduced` option-index subset when on.
    */
   reducedChoices?: boolean;
+  /**
+   * D01 §1: the host's connectivity. `false` → a lost response is the
+   * OFFLINE awaiting state this Stage owns (polite status, "back online",
+   * its own "Send it again"). `true` → a lost response is an ONLINE loss:
+   * the host's sync card carries the alert + "Try again", so this overlay
+   * is a short polite status with only "Change my answer". Absent (older
+   * hosts / tests) → the offline treatment as before.
+   */
+  online?: boolean;
+  /**
+   * D01 §1: the verdict the HOST landed for this step's last attempt (a
+   * "Try again" on the sync card, or the reconnect resend): applied to the
+   * board exactly like a verdict from this Stage's own submission, but only
+   * while the Stage is holding an unverified snapshot — a verdict the Stage
+   * already rendered from its own promise is never applied twice.
+   */
+  hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>> } | null;
+  /**
+   * D01 §1: the learner walked away from the unverified snapshot ("Change
+   * my answer"): the host forgets the resend so neither "Try again" nor the
+   * reconnect sends work the learner abandoned.
+   */
+  onDiscardUnverified?: () => void;
 }
 
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
 const inkAssessor = new StubInkAssessor();
 
-export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak, onLearnerEvent, onStuck, reducedChoices }: StageSceneProps) {
+export function StageScene({
+  scene,
+  tutor,
+  awaitingNext,
+  sound,
+  onSubmit,
+  speak,
+  onLearnerEvent,
+  onStuck,
+  reducedChoices,
+  online,
+  hostVerdict,
+  onDiscardUnverified,
+}: StageSceneProps) {
   const t = useTranslations("learner.lesson.stage");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   /** Latest state for async help requests (the server round trip outlives the closure). */
@@ -416,10 +452,15 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     if (!verdict) {
       // Sent, no verdict landed: awaiting verification — the work stays on
       // the board, nothing is celebrated or credited, same snapshot resent.
-      setState((s) => markUnverified(s, response, t("unverified")));
+      setState((s) => markUnverified(s, response, online === true ? t("unverifiedOnline") : t("unverified")));
       sound.cue("soft");
       return;
     }
+    renderLandedVerdict(verdict, attempts);
+  };
+
+  /** Render a landed verdict on the board — from this Stage's own submission or the host's resend. */
+  const renderLandedVerdict = (verdict: NonNullable<Exclude<SceneSubmitResult, AnswerNotSent>>, attempts: number) => {
     emitEvent("stage_answer_submit", { verdict: verdict.result, attempts: attempts + 1 });
     const serverVerdict = toServerVerdict(verdict.result);
     const revealed = verdict.result === "support" ? verdict.reveal?.sceneResponse?.value : undefined;
@@ -436,6 +477,25 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       celebrate();
     }
   };
+
+  // D01 §1: a verdict the HOST landed for the snapshot this Stage is holding
+  // as unverified (the sync card's "Try again", the reconnect resend of the
+  // same attempt key) renders exactly like one from the Stage's own
+  // submission. Applied once per attempt key, and only while an unverified
+  // snapshot is held — never over a verdict already rendered from this
+  // Stage's own promise.
+  const renderLandedVerdictRef = React.useRef(renderLandedVerdict);
+  renderLandedVerdictRef.current = renderLandedVerdict;
+  const appliedHostKeyRef = React.useRef<string | null>(null);
+  const hostKey = hostVerdict?.attemptKey ?? null;
+  React.useEffect(() => {
+    if (!hostVerdict || !hostKey || appliedHostKeyRef.current === hostKey) return;
+    appliedHostKeyRef.current = hostKey;
+    const held = stateRef.current;
+    if (held.phase !== "awaiting" || !held.unverified) return;
+    renderLandedVerdictRef.current(hostVerdict.verdict, held.attempts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostKey]);
 
   const runCheck = () => {
     if (awaitingNext || submittingRef.current || state.phase !== "working") return;
@@ -462,6 +522,12 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     if (!pending || submittingRef.current) return;
     setState((s) => setCoach(s, t("checking")));
     void submitSnapshot(pending, state.helpUsed, state.attempts);
+  };
+
+  /** "Change my answer": back to work, and the host forgets the resend. */
+  const discardUnverified = () => {
+    setState((s) => resumeWorking(s));
+    onDiscardUnverified?.();
   };
 
   /**
@@ -707,25 +773,35 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
             </div>
           )}
 
-          {/* awaiting verification: in flight, or saved here until the server can check it */}
+          {/* awaiting verification: in flight, or saved here until the server can check it.
+              D01 §1: OFFLINE (online !== true) the Stage owns the state — "back online" copy and
+              its own "Send it again"; ONLINE the host's sync card is the alert + "Try again", so
+              this stays a short polite status with only "Change my answer" (one retry per tap). */}
           {state.phase === "awaiting" && (
-            <div className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-6 text-center" style={{ background: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)" }} data-testid="stage-awaiting">
+            <div
+              className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-6 text-center"
+              style={{ background: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)" }}
+              data-testid="stage-awaiting"
+              data-stage-awaiting={state.unverified ? (online === true ? "unverified-online" : "unverified-offline") : "checking"}
+            >
               <p role="status" aria-live="polite" className="font-heading text-[22px] font-semibold text-slate-900">
-                {state.unverified ? t("unverified") : t("checking")}
+                {state.unverified ? (online === true ? t("unverifiedOnline") : t("unverified")) : t("checking")}
               </p>
               {state.unverified && (
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {online !== true && (
+                    <button
+                      type="button"
+                      onClick={retryUnverified}
+                      className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
+                      style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                    >
+                      {t("retrySend")}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={retryUnverified}
-                    className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
-                    style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
-                  >
-                    {t("retrySend")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setState((s) => resumeWorking(s))}
+                    onClick={discardUnverified}
                     className={cn("h-12 rounded-pill bg-slate-100 px-5 text-[15px] font-extrabold text-slate-700", FOCUS_RING)}
                   >
                     {t("editAnswer")}

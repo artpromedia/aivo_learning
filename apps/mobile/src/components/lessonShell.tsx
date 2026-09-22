@@ -114,6 +114,15 @@ export interface StepActivityProps {
    * treatment and ignore this.
    */
   promptInCard?: boolean;
+  /**
+   * D01 §1 (Stage steps): the screen's connectivity — offline the Stage owns
+   * the awaiting state, online the sync card owns the alert + retry.
+   */
+  online?: boolean;
+  /** D01 §1 (Stage steps): the verdict the host landed for the current step's last attempt. */
+  hostVerdict?: { attemptKey: string; verdict: AnswerResponse } | null;
+  /** D01 §1 (Stage steps): the learner abandoned the unverified snapshot ("Change my answer"). */
+  onDiscardUnverified?: () => void;
 }
 
 /** The card-internal prompt line, honoring the W2 PromptCard suppression. */
@@ -181,6 +190,9 @@ export function StepActivity(rawProps: StepActivityProps) {
             onAnswer={props.onAnswer}
             onLearnerEvent={props.onLearnerEvent}
             onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            onDiscardUnverified={props.onDiscardUnverified}
           />
         );
       }

@@ -395,8 +395,8 @@ type SendPhase =
    * `composedFor` (the child's name, for the banner) and `composedForId` (the
    * destination intent the words were sent under) are both snapshotted at
    * send time — see `send()` below. The words themselves are already back in
-   * the composer by then (every failure arm shares one `setDraft(body)`), so
-   * the refusal carries only what the list re-read it triggers could
+   * the composer by then (every failure arm shares one restoring `setDraft`),
+   * so the refusal carries only what the list re-read it triggers could
    * otherwise rewrite. While this phase holds, a further Send is PINNED to
    * `composedForId`: the retained draft is never re-bound to whichever child
    * the re-read now says the thread is about (D01 §2 — a draft stays in its
@@ -593,13 +593,34 @@ function Thread({
   // at takes it (verifier round-4 F2). Each refusal moves the keyboard ONCE:
   // a composer that closes later, while the refusal is still held, is the
   // effect below (which moves nothing unless the keyboard is in the box).
+  /**
+   * Whether it was THIS code that parked the keyboard on the access banner
+   * (`parkOnBanner`, the only way it gets there programmatically). A
+   * transient block that lifts unmounts that banner, and a focused element
+   * leaving the document drops the keyboard on `<body>` in every browser —
+   * so the lift hands it to the reopened composer, where the parent's words
+   * are (verifier round-5 F2). Only when the keyboard is still nowhere: a
+   * parent who moved it elsewhere meanwhile (Tab to the list, the search
+   * box) keeps it there — nothing is stolen.
+   */
+  const bannerHadFocus = React.useRef(false);
+  const parkOnBanner = React.useCallback(() => {
+    const el = bannerRef.current;
+    if (!el) return;
+    el.focus();
+    bannerHadFocus.current = document.activeElement === el;
+  }, []);
+
   const focusedFor = React.useRef<SendPhase | null>(null);
   React.useEffect(() => {
     if (focusedFor.current === phase) return;
     focusedFor.current = phase;
-    if (phase.kind === "blocked") bannerRef.current?.focus();
-    else if (phase.kind === "failed" || phase.kind === "mismatch") (blocked ? bannerRef : composerRef).current?.focus();
-  }, [phase, blocked]);
+    if (phase.kind === "blocked") parkOnBanner();
+    else if (phase.kind === "failed" || phase.kind === "mismatch") {
+      if (blocked) parkOnBanner();
+      else composerRef.current?.focus();
+    }
+  }, [phase, blocked, parkOnBanner]);
 
   // The composer closing under the parent's focus from the read path while
   // no refusal is held (they are typing; a list or thread read returns the
@@ -613,7 +634,20 @@ function Thread({
     if (!blocked) return;
     if (!composerHasFocus.current && document.activeElement !== composerRef.current) return;
     composerHasFocus.current = false;
-    bannerRef.current?.focus();
+    parkOnBanner();
+  }, [blocked, parkOnBanner]);
+
+  // …and the mirror image: the block LIFTING (a paused / pending refusal
+  // ended by a later list read, or the read path saying current again)
+  // unmounts the banner the keyboard was parked on. The keyboard then sits
+  // on nothing, so it goes to the live composer holding the draft — unless
+  // the parent already moved it somewhere else (verifier round-5 F2).
+  React.useEffect(() => {
+    if (blocked || !bannerHadFocus.current) return;
+    bannerHadFocus.current = false;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    composerRef.current?.focus();
   }, [blocked]);
 
   // Anything but `idle` means words comms-svc has not accepted are still on
@@ -655,8 +689,12 @@ function Thread({
         : subject.kind === "child"
           ? subject.name
           : tc("aLearner");
-      // The pending bubble owns the words from here; every failure arm below
-      // puts them straight back in the composer, so nothing typed is lost.
+      // The pending bubble owns the words from here: the box is emptied for
+      // them AND closed to typing (`readOnly` while `pending`, below) until
+      // comms-svc answers, so there is nothing in it for the answer's arm to
+      // overwrite — a live box during a long flight is exactly where the next
+      // thought gets typed and then lost (verifier round-6 F1). Every failure
+      // arm below puts the words straight back into the box.
       setDraft("");
       setPhase({ kind: "pending", body });
 
@@ -680,7 +718,14 @@ function Thread({
         return;
       }
 
-      setDraft(body);
+      // The words go back into the box. It was read-only for the whole
+      // flight, so it is normally still empty here; should an input event
+      // have landed in it regardless (a script that sets the value — an
+      // extension, autofill — fires `input` on a read-only field too), what
+      // it put there is kept and the failed words go back IN FRONT of it:
+      // nothing typed is lost on any outcome, and Retry, which sends the
+      // box, still carries the failed words (verifier round-6 F1).
+      setDraft((current) => (current.trim() === "" ? body : `${body} ${current.trim()}`));
       const failure = classifySendFailure(r.error);
       if (failure === "mismatch") {
         // Nothing was appended and nothing was sent: comms-svc says this
@@ -857,13 +902,36 @@ function Thread({
           tone="danger"
           title={t("states.failedTitle")}
           // A 400/404 refusal is not offered as something to retry, so it is
-          // not described as one either: the copy follows the action.
-          body={phase.retryable ? t("states.failedBody") : t("states.rejectedBody")}
+          // not described as one either: the copy follows the action. And a
+          // retryable failure whose composer the READ path has since closed
+          // (the transcript's Try again or a list read returning the seat
+          // ended / paused / pending while "Not sent" is held) offers no
+          // Retry — `send()` is inert while the seat is closed, and a control
+          // that can never act is not offered beside the access banner that
+          // says why (verifier round-6 F2); its copy says the same instead of
+          // "retry when ready". The phase itself is kept (the words, the 409
+          // pin they may be under): a transient block that lifts brings Retry
+          // back. Refresh, which re-reads, still acts while closed and stays.
+          body={
+            phase.retryable
+              ? blocked
+                ? t("states.failedBodyClosed")
+                : t("states.failedBody")
+              : t("states.rejectedBody")
+          }
           detail={phase.detail || null}
-          actionLabel={phase.retryable ? t("states.retry") : t("states.refresh")}
+          actionLabel={phase.retryable ? (blocked ? undefined : t("states.retry")) : t("states.refresh")}
+          // Retry sends what is IN THE BOX, not the words as they were when
+          // the send failed: the failure arm put them back in the composer,
+          // and whatever the parent did to them since (an edit, a deletion)
+          // is their last word on the matter. An untouched box holds exactly
+          // the failed words, so "the same text" is still what is re-sent;
+          // an emptied box withdraws Retry altogether (see `onChange`).
           onAction={
             phase.retryable
-              ? () => void send(phase.body)
+              ? blocked
+                ? undefined
+                : () => void send(draft)
               : () => {
                   read.reload();
                   onListRefresh();
@@ -882,7 +950,12 @@ function Thread({
           // conversation, or clear the box to write to this one afresh.
           // Send here stays pinned to the composed-for child meanwhile.
           detail={t("states.mismatchNext", { child: phase.composedFor })}
-          bannerRef={bannerRef}
+          // No ref: the keyboard is never parked here. A mismatch leaves the
+          // composer live (focus returns to the draft); when the READ path
+          // has closed it, the ACCESS banner below — the one the input is
+          // `aria-describedby` — is the element that takes the focus, and
+          // `bannerRef` is its alone (sharing it would leave `bannerRef`
+          // pointing at whichever banner mounted last).
         />
       )}
       {blockedReason && (
@@ -922,6 +995,13 @@ function Thread({
             ref={composerRef}
             value={draft}
             disabled={blocked}
+            // Closed to typing while a send is in flight — `readOnly`, not
+            // `disabled`, so it keeps the keyboard and its name: the pending
+            // bubble owns the words until comms-svc answers, and nothing can
+            // be typed into the box that the answer would then overwrite or
+            // clear (verifier round-6 F1; the Expo screen's `editable` rule).
+            readOnly={phase.kind === "pending"}
+            aria-busy={phase.kind === "pending" || undefined}
             // A disabled composer never sits there unexplained: it points at
             // the banner that says the access ended.
             aria-describedby={blocked ? blockedBannerId : undefined}
@@ -932,8 +1012,11 @@ function Thread({
               // it) ends here, so whatever is typed next is a new message
               // for the conversation as it is now labelled. This, a real
               // child/scope/thread switch and an accepted send are the only
-              // ways a pin is released.
-              if (heldPin && e.target.value.trim() === "") setPhase({ kind: "idle" });
+              // ways a pin is released. A `failed` phase ends the same way
+              // whether or not it carries a pin: the words the "Not sent"
+              // banner offers to retry are gone, so Retry goes with them —
+              // nothing the parent deleted is ever sent (verifier round-5 F1).
+              if ((heldPin || phase.kind === "failed") && e.target.value.trim() === "") setPhase({ kind: "idle" });
             }}
             onKeyDown={(e) => e.key === "Enter" && void send(draft)}
             // Whether the keyboard is in the box, so a composer that closes

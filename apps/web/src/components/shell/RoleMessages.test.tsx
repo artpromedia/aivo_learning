@@ -1002,3 +1002,277 @@ describe("RoleMessages — a composer that closes under the reader's focus hands
     expect(document.activeElement).toBe(search);
   });
 });
+
+/**
+ * Fix round 6 (verifier round-5 F2): a transient block that LIFTS unmounts
+ * the banner the 403 parked the keyboard on; the keyboard goes to the
+ * reopened composer holding the draft unless the reader moved it elsewhere.
+ */
+describe("RoleMessages — a lifted block hands the keyboard to the reopened composer (fix-6 / verifier round-5 F2)", () => {
+  function deferred<T>() {
+    let resolve!: (v: T) => void;
+    const promise = new Promise<T>((res) => { resolve = res; });
+    return { promise, resolve };
+  }
+  /** List read 1 on open (CURRENT); every later list read answered by `later`. Thread reads say CURRENT. */
+  function wire(later: { promise: Promise<unknown> }) {
+    let reads = 0;
+    listConversations.mockImplementation(() => {
+      reads += 1;
+      return reads === 1 ? Promise.resolve({ status: "success", data: [convo(CURRENT)] }) : later.promise;
+    });
+    listThread.mockImplementation(() => Promise.resolve({ status: "success", data: { messages: HISTORY, access: CURRENT } }));
+    return () => reads;
+  }
+
+  it("REGRESSION (verify-5 shell twin): 403 access_suspended parks the keyboard on the paused banner → the refusal's own list re-read says CURRENT → composer live with the draft and the keyboard IN it, not on <body>", async () => {
+    const later = deferred<unknown>();
+    const reads = wire(later);
+    sendMessage.mockResolvedValueOnce(refusal403("access_suspended", { access: SUSPENDED }));
+    await render();
+    type(composer()!, "Of course!");
+    act(() => composer()!.focus());
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(reads()).toBe(2);
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(banner());
+
+    await act(async () => { later.resolve({ status: "success", data: [convo(CURRENT)] }); });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Of course!");
+    expect(composer()!.getAttribute("aria-describedby")).toBeNull();
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(composer());
+    expect(persisted()).toHaveLength(1);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("control: the reader moved the keyboard to the search box while paused → the lift reopens the composer and steals nothing", async () => {
+    const later = deferred<unknown>();
+    wire(later);
+    sendMessage.mockResolvedValueOnce(refusal403("access_suspended", { access: SUSPENDED }));
+    await render();
+    type(composer()!, "Of course!");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(document.activeElement).toBe(banner());
+    const search = document.body.querySelector(`input[aria-label="${M.search}"]`) as HTMLInputElement;
+    act(() => search.focus());
+    expect(document.activeElement).toBe(search);
+
+    await act(async () => { later.resolve({ status: "success", data: [convo(CURRENT)] }); });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Of course!");
+    expect(document.activeElement).toBe(search);
+  });
+
+  it("pinned variant: 409 → 403 suspended (keyboard on the ACCESS banner, the one the input points at) → list CURRENT → composer live, keyboard in it, mismatch alert back, next Send still Mia", async () => {
+    const later = deferred<unknown>();
+    wire(later);
+    sendMessage.mockResolvedValueOnce(MISMATCH).mockResolvedValueOnce(refusal403("access_suspended", { access: SUSPENDED }));
+    await render();
+    await compose("Of course!");
+    expect(text()).toContain(M.states.mismatchTitle);
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intents()).toEqual([MIA, MIA]);
+    expect(composer()!.disabled).toBe(true);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(banner());
+
+    await act(async () => { later.resolve({ status: "success", data: [convo(CURRENT)] }); });
+    await settle();
+    await settle();
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.value).toBe("Of course!");
+    expect(text()).toContain(M.states.mismatchTitle);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(document.activeElement).toBe(composer());
+    sendMessage.mockResolvedValueOnce(MISMATCH);
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(intents()).toEqual([MIA, MIA, MIA]);
+    expect(persisted()).toHaveLength(1);
+  });
+});
+
+/**
+ * Fix round 7 (verifier round-6 F1): the box while a send is IN FLIGHT. This
+ * surface has no pending bubble — the words stay in the LIVE box (Send alone
+ * is held) and a reader may start the next thought after them meanwhile, so
+ * the 201 removes exactly the words it accepted (the box as it was when Send
+ * was pressed) and keeps whatever was typed after them; a box the reader
+ * rewrote is left as they left it; a failure never touches the box.
+ */
+describe("RoleMessages — the box while a send is in flight (fix-7 / verifier round-6 F1)", () => {
+  function deferred<T>() {
+    let resolve!: (v: T) => void;
+    const promise = new Promise<T>((r) => { resolve = r; });
+    return { promise, resolve };
+  }
+
+  it("REGRESSION (verify-6 probe M): the box stays live during the flight; the 201 removes exactly the sent words and keeps what was typed after them", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockImplementationOnce(() => d.promise);
+    await render();
+    type(composer()!, "Of course!");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(byText(M.send)!.disabled).toBe(true);
+    expect(composer()!.disabled).toBe(false);
+    expect(composer()!.readOnly).toBe(false);
+    expect(composer()!.value).toBe("Of course!");
+    type(composer()!, "Of course! And thanks for the note.");
+    // Enter while in flight sends nothing more.
+    act(() => { composer()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+
+    await act(async () => { d.resolve({ status: "success", data: PERSISTED }); });
+    await settle();
+    expect(persisted()).toHaveLength(2);
+    expect(sendMessage.mock.calls[0][1]).toBe("Of course!");
+    expect(composer()!.value).toBe("And thanks for the note.");
+    expect(byText(M.send)!.disabled).toBe(false);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("an untouched box empties on the 201; a box the reader rewrote during the flight is kept whole (the sent words are in the transcript)", async () => {
+    const first = deferred<unknown>();
+    const second = deferred<unknown>();
+    sendMessage.mockImplementationOnce(() => first.promise).mockImplementationOnce(() => second.promise);
+    await render();
+    type(composer()!, "Of course!");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    await act(async () => { first.resolve({ status: "success", data: PERSISTED }); });
+    await settle();
+    expect(composer()!.value).toBe("");
+    expect(persisted()).toHaveLength(2);
+
+    type(composer()!, "Sure.");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    // Edited in place while in flight: no word boundary after the sent words.
+    type(composer()!, "Sure, see you Thursday.");
+    await act(async () => { second.resolve({ status: "success", data: { ...PERSISTED, id: "m-3", body: "Sure." } }); });
+    await settle();
+    expect(persisted()).toHaveLength(3);
+    expect(sendMessage.mock.calls[1][1]).toBe("Sure.");
+    expect(composer()!.value).toBe("Sure, see you Thursday.");
+  });
+
+  it("a transport failure during which the reader kept typing leaves the box exactly as they left it", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockImplementationOnce(() => d.promise);
+    await render();
+    type(composer()!, "Of course!");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    type(composer()!, "Of course! And thanks for the note.");
+    await act(async () => { d.resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "" } }); });
+    await settle();
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(composer()!.value).toBe("Of course! And thanks for the note.");
+    expect(composer()!.disabled).toBe(false);
+    expect(persisted()).toHaveLength(1);
+  });
+});
+
+/**
+ * Fix round 8 (verifier round-7 F1): the 201's boundary is the end of the
+ * SENT words (`draft.trim()`, what went on the wire), never the raw box. A
+ * box that ended in a space when Send was pressed, then typed into during the
+ * flight, must lose exactly the accepted words — a box that still starts
+ * with them is one Send away from sending them twice.
+ */
+describe("RoleMessages — the 201 removes the SENT words whatever whitespace the box had at Send time (fix-8 / verifier round-7 F1)", () => {
+  function deferred<T>() {
+    let resolve!: (v: T) => void;
+    const promise = new Promise<T>((r) => { resolve = r; });
+    return { promise, resolve };
+  }
+
+  it("REGRESSION (verify-7 probe R1): a trailing space at Send time, typing during the flight — the 201 leaves only the new thought and the next Send does not carry the accepted words", async () => {
+    const d = deferred<unknown>();
+    sendMessage.mockImplementationOnce(() => d.promise);
+    await render();
+    type(composer()!, "Of course! ");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage.mock.calls[0][1]).toBe("Of course!");
+    type(composer()!, "Of course! And thanks for the note.");
+    await act(async () => { d.resolve({ status: "success", data: PERSISTED }); });
+    await settle();
+    expect(persisted()).toHaveLength(2);
+    expect(composer()!.value).toBe("And thanks for the note.");
+
+    sendMessage.mockResolvedValueOnce({ status: "success", data: { ...PERSISTED, id: "m-3", body: "And thanks for the note." } });
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    expect(sendMessage.mock.calls[1][1]).toBe("And thanks for the note.");
+    expect(persisted()).toHaveLength(3);
+    expect(composer()!.value).toBe("");
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("leading and trailing whitespace at Send time: an untouched box empties on the 201; one typed into keeps only what followed the sent words", async () => {
+    const first = deferred<unknown>();
+    const second = deferred<unknown>();
+    sendMessage.mockImplementationOnce(() => first.promise).mockImplementationOnce(() => second.promise);
+    await render();
+    type(composer()!, "  Of course!  ");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage.mock.calls[0][1]).toBe("Of course!");
+    await act(async () => { first.resolve({ status: "success", data: PERSISTED }); });
+    await settle();
+    expect(composer()!.value).toBe("");
+    expect(persisted()).toHaveLength(2);
+
+    type(composer()!, " Sure. ");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage.mock.calls[1][1]).toBe("Sure.");
+    // The reader trims the leading space away and keeps typing after the one they had.
+    type(composer()!, "Sure. See you Thursday.");
+    await act(async () => { second.resolve({ status: "success", data: { ...PERSISTED, id: "m-3", body: "Sure." } }); });
+    await settle();
+    expect(persisted()).toHaveLength(3);
+    expect(composer()!.value).toBe("See you Thursday.");
+  });
+
+  it("control: the sent words edited in place (no boundary) or replaced during the flight are still kept whole after the 201", async () => {
+    const first = deferred<unknown>();
+    const second = deferred<unknown>();
+    sendMessage.mockImplementationOnce(() => first.promise).mockImplementationOnce(() => second.promise);
+    await render();
+    type(composer()!, "Sure. ");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage.mock.calls[0][1]).toBe("Sure.");
+    type(composer()!, "Sure, see you Thursday.");
+    await act(async () => { first.resolve({ status: "success", data: { ...PERSISTED, body: "Sure." } }); });
+    await settle();
+    expect(persisted()).toHaveLength(2);
+    expect(composer()!.value).toBe("Sure, see you Thursday.");
+
+    type(composer()!, "Thanks! ");
+    await act(async () => { byText(M.send)!.click(); });
+    await settle();
+    expect(sendMessage.mock.calls[1][1]).toBe("Thanks!");
+    type(composer()!, "A different thought.");
+    await act(async () => { second.resolve({ status: "success", data: { ...PERSISTED, id: "m-3", body: "Thanks!" } }); });
+    await settle();
+    expect(persisted()).toHaveLength(3);
+    expect(composer()!.value).toBe("A different thought.");
+    expect(toast).not.toHaveBeenCalled();
+  });
+});
