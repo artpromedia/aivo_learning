@@ -1,6 +1,36 @@
 import "server-only";
 import { svcJsonMeta, type SvcMeta, type SvcName } from "./server";
 import type { OverviewSourceResult } from "./types";
+import {
+  OPERATOR_STATUS_PATHS,
+  adaptBaseModelPage,
+  adaptCampaignStatusPage,
+  adaptCandidatePage,
+  adaptDeploymentPage,
+  baseModelRowFromStatus,
+  campaignRowFromStatus,
+  candidateRowFromStatus,
+  deploymentRowFromStatus,
+  type IntelBaseModelRow,
+  type IntelCampaignRow,
+  type IntelCandidateRow,
+  type IntelDeploymentRow,
+} from "./operator-status";
+
+// C13: the campaign / base-model / deployment rows now come from the
+// VERSIONED operator-status documents (operator-status.ts holds the row
+// types and their pure projections so the vitest suite can drive them from
+// the producer's fixtures). Re-exported so every existing import keeps
+// resolving from this module.
+export type { IntelBaseModelRow, IntelCampaignRow, IntelCandidateRow, IntelDeploymentRow };
+export {
+  heartbeatLabel,
+  nextActionLabel,
+  progressLabel,
+  readinessTone,
+  type OperatorEvidenceItem,
+  type OperatorNextAction,
+} from "./operator-status";
 
 /**
  * Intelligence Operations feeds (design handoff: Intelligence Operations
@@ -580,98 +610,59 @@ export const getIntelDatasets = (): Promise<OverviewSourceResult<IntelDatasetRow
       })),
   });
 
-export interface IntelCampaignRow {
-  id: string;
-  status: string;
-  goal: string | null;
-  baseModel: string | null;
-  manifestId: string | null;
-  approvedBy: string | null;
-  stepsDone: number | null;
-  stepsTotal: number | null;
-  failureCode: string | null;
-  createdAt: string | null;
-  updatedAt: string | null;
-}
-
+/**
+ * Training campaigns — C13: read from the VERSIONED status endpoint
+ * (`campaign-summary/1` pages) instead of the raw registry listing, which
+ * omitted every progress/heartbeat/candidate field the console expected.
+ * The projection keeps every pre-C13 row field and ADDS the typed ones;
+ * `blockedReason` / `nextActions` are the producer's, rendered verbatim.
+ */
 export const getIntelCampaigns = (): Promise<OverviewSourceResult<IntelCampaignRow[]>> =>
   readIntel({
     svc: "model-serving",
-    path: "/model-program/campaigns",
-    source: "model-serving-svc · training campaigns",
-    adapt: (w) =>
-      A(w, "campaigns").map((c: any) => ({
-        id: str(c.id ?? c.campaign_id),
-        status: str(c.status, "draft"),
-        goal: c.goal ? str(c.goal) : null,
-        baseModel: c.base_model_id ? str(c.base_model_id) : c.baseModel ? str(c.baseModel) : null,
-        manifestId: c.manifest_id ? str(c.manifest_id) : null,
-        approvedBy: c.approved_by ? str(c.approved_by) : null,
-        stepsDone: numOrNull(c.steps_done ?? c.progress?.steps_done),
-        stepsTotal: numOrNull(c.steps_total ?? c.progress?.steps_total),
-        failureCode: c.failure_code ? str(c.failure_code) : null,
-        createdAt: iso(c.created_at ?? c.createdAt),
-        updatedAt: iso(c.updated_at ?? c.updatedAt),
-      })),
+    path: OPERATOR_STATUS_PATHS.campaigns,
+    source: "model-serving-svc · campaign status (campaign-summary/1)",
+    adapt: (w) => adaptCampaignStatusPage(w).items.map(campaignRowFromStatus),
   });
 
-export interface IntelBaseModelRow {
-  id: string;
-  provider: string | null;
-  status: string;
-  decision: string | null;
-  evaluations: { gate: string; result: string | null; passed: boolean | null; safety: boolean }[];
-}
+/** Completed runs as CANDIDATES (derivative qualification) — a separate
+ *  document kind from the base-model registry's evaluation rows. */
+export const getIntelCandidates = (): Promise<OverviewSourceResult<IntelCandidateRow[]>> =>
+  readIntel({
+    svc: "model-serving",
+    path: OPERATOR_STATUS_PATHS.candidates,
+    source: "model-serving-svc · candidates (candidate/1)",
+    adapt: (w) => adaptCandidatePage(w).items.map(candidateRowFromStatus),
+  });
 
+/**
+ * Base-model registry — C13: `base-model/1` documents with the TYPED
+ * `evaluationState` (candidate | evaluating | approved | rejected). This is
+ * base-model EVALUATION, distinct from derivative qualification (see
+ * getIntelCandidates); the legacy `decision` string is kept only for
+ * compatibility and is never parsed by the consoles.
+ */
 export const getIntelBaseModels = (): Promise<OverviewSourceResult<IntelBaseModelRow[]>> =>
   readIntel({
     svc: "model-serving",
-    path: "/model-program/base-models",
-    source: "model-serving-svc · base-model registry",
-    adapt: (w) =>
-      A(w, "base_models", "baseModels", "models").map((m: any) => ({
-        id: str(m.id ?? m.base_model_id),
-        provider: m.provider ? str(m.provider) : null,
-        status: str(m.status, "registered"),
-        decision: m.decision ? str(m.decision) : null,
-        evaluations: A(m, "evaluations", "evals").map((e: any) => ({
-          gate: str(e.gate ?? e.name, "evaluation"),
-          result: e.result == null ? null : str(e.result),
-          passed: e.passed == null ? null : Boolean(e.passed),
-          safety: Boolean(e.safety ?? /safety|harm|injection|age/i.test(str(e.gate ?? e.name))),
-        })),
-      })),
+    path: OPERATOR_STATUS_PATHS.baseModels,
+    source: "model-serving-svc · base-model status (base-model/1)",
+    adapt: (w) => adaptBaseModelPage(w).items.map(baseModelRowFromStatus),
   });
 
-export interface IntelDeploymentRow {
-  id: string;
-  modelId: string;
-  modelVersion: string | null;
-  stage: string;
-  active: boolean;
-  surface: string | null;
-  rollbackTarget: string | null;
-  artifactDigest: string | null;
-  createdAt: string | null;
-}
-
+/**
+ * Deployments — C13: `deployment/1` documents. The old adapter read
+ * `rollback_target` / `rollbackTarget`, keys the registry never served, so
+ * `rollback_deployment_id` was always dropped; the row now maps the
+ * producer's `rollback` block (id, availability, resolved target) and the
+ * serve-time verdict (`servable`, `reasonCodes`, ceiling) verbatim.
+ */
 export const getIntelDeployments = (): Promise<OverviewSourceResult<IntelDeploymentRow[]>> =>
   readIntel({
     svc: "model-serving",
-    path: "/deployments",
-    source: "model-serving-svc · deployment bindings",
-    adapt: (w) =>
-      A(w, "deployments").map((d: any) => ({
-        id: str(d.id ?? d.deployment_id),
-        modelId: str(d.model_id ?? d.modelId),
-        modelVersion: d.model_version ? str(d.model_version) : d.modelVersion ? str(d.modelVersion) : null,
-        stage: str(d.stage, "offline"),
-        active: Boolean(d.active),
-        surface: d.surface ? str(d.surface) : null,
-        rollbackTarget: d.rollback_target ? str(d.rollback_target) : d.rollbackTarget ? str(d.rollbackTarget) : null,
-        artifactDigest: d.artifact_digest ? str(d.artifact_digest) : null,
-        createdAt: iso(d.created_at ?? d.createdAt),
-      })),
+    path: OPERATOR_STATUS_PATHS.deployments,
+    source: "model-serving-svc · deployment status (deployment/1)",
+    adapt: (w) => adaptDeploymentPage(w).items.map(deploymentRowFromStatus),
   });
 
 // ---------------------------------------------------------------------------

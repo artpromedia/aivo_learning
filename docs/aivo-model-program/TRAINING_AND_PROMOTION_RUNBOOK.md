@@ -72,27 +72,43 @@ QUALIFIED → REGISTERED → SHADOW → STAGING → CANARY → PRODUCTION
    keyring)` for the requested stage, plus scorecard-digest match. No
    receipt, no binding. Legacy bindings follow the migration ADR
    (`unverified_legacy` explicit status — never silent grandfathering).
-2. SHADOW: mirrored traffic only; compare against hosted baseline. Minimum
-   soak + no safety regressions before STAGING.
+2. SHADOW: under the signed serving ceilings in force
+   (`serving_ceiling.py`: `internal_eval` for aivo-tutor, `adaptation_only`
+   for aivo-reasoner — max stage `shadow`, synthetic traffic only) a shadow
+   binding receives program-authored SYNTHETIC `internal_eval` traffic
+   declared with `trafficDataClass=synthetic`; a mirrored or real learner
+   prompt is refused by `serving_ceiling.invocation_issues`, and there is no
+   hosted baseline to compare against on the model plane. Minimum soak + no
+   safety regressions before STAGING, which additionally needs a NEW signed
+   verdict set lifting the ceiling. *(Superseded 2026-09-22, C13: the earlier
+   "mirrored traffic only; compare against hosted baseline" described a
+   regime the 2026-09-19 verdicts do not permit.)*
 3. STAGING: internal tenants; full eval suite re-run on the SERVED runtime
    (not just the training-side artifact).
 4. CANARY **[GATE + HUMAN]**: two-person promotion; rollout percentage and
    tenant-eligibility controls in ai-svc routing; canary cohorts pinned;
    fallback-rate telemetry compared against SLO — breach halts the canary
-   automatically and re-routes to hosted fallback.
+   automatically and returns the cohort to the rollback target. Model-plane
+   unavailability is answered with the unavailable envelope; the
+   application's availability behaviour (ai-svc) is not a model-plane route,
+   and a guardrail refusal is terminal (ai-svc C11 `is_terminal_refusal`) —
+   never re-sent to a hosted provider.
 5. PRODUCTION **[HUMAN]**: sustained canary criteria (duration, volume,
-   SLO adherence, safety-incident zero-count) recorded on the binding.
-   Hosted fallback REMAINS configured — removing it is a separate decision
-   gated on sustained production history, never part of a promotion.
+   SLO adherence, safety-incident zero-count) recorded on the binding. The
+   application's availability behaviour stays configured independently of
+   the model plane; changing it is an application decision, never part of a
+   promotion, and it never receives guardrail-refused content.
 6. Rollback: `rollback_deployment_id` chain; one command/API call; the
-   canary halt uses the same path automatically.
+   canary halt uses the same path automatically. `GET
+   /api/model-serving/model-program/status/deployments` shows
+   `rollback.rollbackAvailable` and the resolved target before you act.
 
 ## 5. Kill switches and levers (all exist or are added by this program)
 
 | Lever | Effect |
 |---|---|
 | `AIVO_MODEL_KILL_SWITCH` | gateway refuses invokes (exists) |
-| `AIVO_SELF_HOSTED_FIRST=off` | ai-svc routes everything hosted (exists) |
+| `AIVO_SELF_HOSTED_FIRST=off` | application availability lever in ai-svc (exists) — not a model-plane route; guardrail refusals stay terminal (C11) |
 | Circuit breaker (`AIVO_SELF_HOSTED_RETRY_SECONDS`) | automatic per-model suppression (exists) |
 | Canary halt (SLO breach) | automatic stage rollback (Phase 8) |
 | Ranker kill switch | `aivo-policy` shadow scoring off (Phase 9) |
@@ -109,4 +125,30 @@ QUALIFIED → REGISTERED → SHADOW → STAGING → CANARY → PRODUCTION
   trained AIVO model" in any user-facing or sales-facing material. The bar
   for that claim is: artifact + digest + signed receipt + scorecard +
   deployment binding, all linkable.
-- Remove hosted fallback configuration on the strength of a good week.
+- Treat the application's availability behaviour (ai-svc) as a model-plane
+  route, re-send guardrail-refused content to a hosted provider, or change
+  that behaviour on the strength of a good week.
+
+## 7. Operator status (C13)
+
+`GET /api/model-serving/model-program/status/{campaigns,campaigns/{id},candidates,base-models,deployments,readiness}`
+is the one truth the CLI and the console render (contract:
+`OPERATOR_STATUS_CONTRACT.md`; scope `read`). Every document carries
+`blockedReason` and `nextActions` derived from the closed state machine, so
+the operator's terminal and the platform-admin console can never disagree on
+what is blocked or what comes next. A stale heartbeat is `staleHeartbeat:
+true` with the LAST MEASURED progress kept — never 0 %; `qualificationState`
+is a typed field, never a label match; heldout answers, learner content and
+secret values are structurally scrubbed. `readiness` answers FOUR separate
+results (source complete / real training proven / serving qualified /
+production authorized), each with its own evidence refs and outcome, never
+one badge.
+
+```bash
+# Registry readback (the same document the C01 compiler takes) + status, then the drift gate:
+curl -sS "$GATEWAY/api/model-serving/deployments?modelId=aivo-tutor&active=true" \
+  -H "authorization: Bearer <model-serving:read assertion>" -o registry-readback.json
+curl -sS "$GATEWAY/api/model-serving/model-program/status/readiness" \
+  -H "authorization: Bearer <model-serving:read assertion>" -o readiness.json
+pnpm audit:operator-status-drift -- --registry-readback registry-readback.json --status readiness.json
+```

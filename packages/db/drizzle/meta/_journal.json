@@ -2031,6 +2031,13 @@
       "when": 1788000200055,
       "tag": "0289_c07_sped_consent_version_content_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 290,
+      "version": "7",
+      "when": 1788000200056,
+      "tag": "0290_campaign_job_kind_progress",
+      "breakpoints": true
     }
   ]
 }

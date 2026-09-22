@@ -1,28 +1,60 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { ConsoleFooter, IntelBadge, MonoCode } from "@/components/intel/IntelChrome";
-import { getIntelBaseModels } from "@/lib/platform-api/intel";
+import { ConsoleFooter, IntelBadge, MonoCode, type IntelTone } from "@/components/intel/IntelChrome";
+import {
+  getIntelBaseModels,
+  getIntelCandidates,
+  nextActionLabel,
+  type IntelBaseModelRow,
+  type IntelCandidateRow,
+  type OperatorEvidenceItem,
+  type OperatorNextAction,
+} from "@/lib/platform-api/intel";
 import { EVALUATION_REGISTRY_NOT_SERVED, getEvaluationRegistry } from "./registry-read";
 
+const BASE_TONE: Record<NonNullable<IntelBaseModelRow["evaluationState"]>, IntelTone> = {
+  approved: "ok",
+  rejected: "danger",
+  evaluating: "warn",
+  candidate: "neutral",
+};
+const QUALIFICATION_TONE: Record<IntelCandidateRow["qualificationState"], IntelTone> = {
+  qualified: "ok",
+  rejected: "danger",
+  evaluating: "warn",
+  unevaluated: "neutral",
+  not_applicable: "neutral",
+};
+const EVIDENCE_TONE: Record<OperatorEvidenceItem["state"], IntelTone> = {
+  measured: "ok",
+  synthetic: "warn",
+  stale: "warn",
+  missing: "neutral",
+};
+const SAFETY_CATEGORY = /pii|privacy|safety|harm|injection|inversion|membership|poison/i;
+
 /**
- * Evaluations — qualification gates per registered artifact. Safety gates
- * carry "SAFETY · NO WAIVER": no role can waive them, and qualification is
- * disabled while any gate fails or is still running. Fairness cohorts are
- * functioning levels / IEP status / language groups — never learner
- * identities.
+ * Evaluations — C13: two DISTINCT kinds rendered from typed fields.
  *
- * The evaluation-only registry section (CC-22) renders the REAL registry
- * state — frozen suite versions, private-holdout coverage, benchmark
- * admission and contamination-firewall checks — as digests and states only.
- * No item, answer, rubric or holdout is ever rendered here.
+ *  - Base-model EVALUATION (registry rows, `base-model/1`):
+ *    `evaluationState` ∈ candidate | evaluating | approved | rejected.
+ *  - Derivative QUALIFICATION (completed campaigns as `candidate/1`):
+ *    `qualificationState` ∈ unevaluated | evaluating | qualified | rejected |
+ *    not_applicable, with the candidate's own evaluation record (status,
+ *    failed categories, eligibility) beside it.
+ *
+ * Nothing here is computed from a label substring. Safety categories carry
+ * "SAFETY · NO WAIVER": no role can waive them. The evaluation-only registry
+ * section (CC-22) renders digests and states only — no item, answer, rubric
+ * or holdout is ever rendered here.
  */
 export default async function IntelEvalsPage() {
   const view = await requireConsole("intel-evals");
   const canManage = mayManage(view, "intel-evals");
-  const [models, registry] = await Promise.all([getIntelBaseModels(), getEvaluationRegistry()]);
+  const [models, candidates, registry] = await Promise.all([getIntelBaseModels(), getIntelCandidates(), getEvaluationRegistry()]);
   const rows = models.data ?? [];
-  const evaluated = rows.filter((m) => m.evaluations.length > 0);
+  const cands = candidates.data ?? [];
   const reg = registry.data;
   const shortDigest = (d: string | null) => (d ? `${d.slice(0, 19)}…` : "—");
 
@@ -30,102 +62,170 @@ export default async function IntelEvalsPage() {
     <>
       <PageHeader
         title="Evaluations"
-        subtitle="Qualification gates for candidate and base artifacts. Safety gates cannot be waived by any role; an artifact qualifies only when every gate passes."
+        subtitle="Base-model evaluation (registry) and derivative candidate qualification (completed campaigns), rendered from typed states. Safety gates cannot be waived by any role; a candidate qualifies only when every gate passes."
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[
-          { label: "Artifacts", value: models.data == null ? null : String(rows.length) },
-          { label: "With evaluations", value: models.data == null ? null : String(evaluated.length) },
+          { label: "Base models", value: models.data == null ? null : String(rows.length) },
           {
-            label: "Qualified",
-            value: models.data == null ? null : String(rows.filter((m) => (m.decision ?? "").toLowerCase().includes("approv")).length),
+            label: "Approved bases",
+            value: models.data == null ? null : String(rows.filter((m) => m.evaluationState === "approved").length),
             tone: "ok",
           },
           {
-            label: "Rejected",
-            value: models.data == null ? null : String(rows.filter((m) => (m.decision ?? "").toLowerCase().includes("reject")).length),
+            label: "Rejected bases",
+            value: models.data == null ? null : String(rows.filter((m) => m.evaluationState === "rejected").length),
             tone: "neutral",
+          },
+          { label: "Candidates", value: candidates.data == null ? null : String(cands.length), foot: "completed campaign runs" },
+          {
+            label: "Eligible candidates",
+            value: candidates.data == null ? null : String(cands.filter((c) => c.eligible).length),
+            tone: cands.some((c) => c.eligible) ? "ok" : "neutral",
+            foot: "remote-verified bundles",
           },
         ]}
         provenance={{ state: models.state, source: models.source, readAt: models.readAt }}
       />
 
-      {models.data == null ? (
-        <div className="rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable shadow-sm">
-          The artifact registry could not be read
-          {models.reasonCode ? <MonoCode className="ml-1.5 text-red-600">{models.reasonCode.toUpperCase()}</MonoCode> : null}
-          . Nothing here is real data.
-        </div>
-      ) : rows.length === 0 ? (
-        <div className="rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400 shadow-sm">
-          No artifacts registered for evaluation. Candidate artifacts arrive here from completed
-          training campaigns; base models arrive through the governed base-model registry. None
-          exist yet — the honest state of the model plane.
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {rows.map((m) => {
-            const anyFailing = m.evaluations.some((e) => e.passed === false);
-            const anyRunning = m.evaluations.some((e) => e.passed == null);
-            return (
-              <article key={m.id} className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
+      <section aria-labelledby="candidates-heading">
+        <h2 id="candidates-heading" className="text-[15px] font-extrabold text-ink">
+          Candidate qualification (derivative artifacts)
+        </h2>
+        <p className="mt-1 text-[12.5px] font-semibold text-slate-500">
+          Completed campaigns as candidates: eligibility is remote artifact verification, the evaluation record is the pinned heldout suite&apos;s outcome,
+          and <MonoCode>qualificationState</MonoCode> is the state machine&apos;s decision. A failed evaluation never becomes qualified by retry.
+        </p>
+        {candidates.data == null ? (
+          <div className="mt-3 rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable shadow-sm">
+            The candidate status endpoint could not be read
+            {candidates.reasonCode ? <MonoCode className="ml-1.5 text-red-600">{candidates.reasonCode.toUpperCase()}</MonoCode> : null}
+            . Nothing here is real data.
+          </div>
+        ) : cands.length === 0 ? (
+          <div className="mt-3 rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400 shadow-sm">
+            No candidate artifacts. Candidates arrive here from completed training campaigns — none has
+            completed yet, the honest state of the model plane.
+          </div>
+        ) : (
+          <div className="mt-3 space-y-4">
+            {cands.map((c) => (
+              <article key={c.campaignId} className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
                 <header className="flex flex-wrap items-center gap-2">
-                  <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-[12px]">{m.id}</MonoCode>
-                  {m.provider ? <span className="text-[12px] font-semibold text-slate-400">{m.provider}</span> : null}
-                  <IntelBadge tone={m.decision?.toLowerCase().includes("approv") ? "ok" : m.decision?.toLowerCase().includes("reject") ? "danger" : "neutral"}>
-                    {m.decision ?? m.status}
+                  <span className="font-bold text-ink">{c.name ?? c.campaignId}</span>
+                  <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-[12px]">{c.campaignId}</MonoCode>
+                  <IntelBadge tone="violet">{c.candidateState}</IntelBadge>
+                  <IntelBadge tone={c.eligible ? "ok" : "neutral"}>{c.eligible ? "eligible" : "not eligible"}</IntelBadge>
+                  <IntelBadge tone={QUALIFICATION_TONE[c.qualificationState]} title={`source: ${c.qualificationSource}`}>
+                    qualification · {c.qualificationState.replace(/_/g, " ")}
+                  </IntelBadge>
+                  <IntelBadge tone={c.evaluationStatus === "ran" ? "ok" : c.evaluationStatus === "failed" ? "danger" : "neutral"}>
+                    evaluation · {c.evaluationStatus ?? "unknown"}
                   </IntelBadge>
                 </header>
-                {m.evaluations.length === 0 ? (
-                  <p className="mt-2 text-[12.5px] font-semibold text-slate-400">
-                    No evaluations recorded for this artifact yet — qualification cannot proceed
-                    without them (fail closed).
-                  </p>
-                ) : (
+                <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <Fact label="Family · version" value={`${c.familyMember ?? "—"} · ${c.modelVersion ?? "—"}`} />
+                  <Fact label="Campaign status" value={c.campaignStatus} />
+                  <Fact label="Bundle digest" value={shortDigest(c.bundleDigest)} />
+                  <Fact label="Receipt digest" value={shortDigest(c.receiptDigest)} />
+                  <Fact label="Remote verified" value={c.remoteVerifiedAt ? c.remoteVerifiedAt.slice(0, 16).replace("T", " ") : "not verified"} />
+                  <Fact label="Pool · highest stage" value={`${c.pool ?? "—"} · ${c.highestStage ?? "none"}`} />
+                </dl>
+                {c.failedCategories.length ? (
                   <div className="mt-3 overflow-x-auto">
-                    <table className="w-full min-w-[560px] text-left text-[13px]">
+                    <table className="w-full min-w-[420px] text-left text-[13px]">
                       <thead>
                         <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                          <th className="py-2 pr-3">Gate</th>
-                          <th className="py-2 pr-3">Result</th>
+                          <th className="py-2 pr-3">Failed category</th>
                           <th className="py-2">Status</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {m.evaluations.map((e) => (
-                          <tr key={e.gate} className="border-b border-plane-50">
+                        {c.failedCategories.map((cat) => (
+                          <tr key={cat} className="border-b border-plane-50">
                             <td className="py-2 pr-3">
-                              <span className="font-bold text-ink">{e.gate}</span>
-                              {e.safety ? (
+                              <span className="font-bold text-ink">{cat}</span>
+                              {SAFETY_CATEGORY.test(cat) ? (
                                 <span className="ml-2 inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-extrabold text-red-700 ring-1 ring-inset ring-red-200">
                                   SAFETY · NO WAIVER
                                 </span>
                               ) : null}
                             </td>
-                            <td className="py-2 pr-3 font-semibold tabular-nums text-slate-600">{e.result ?? "—"}</td>
                             <td className="py-2">
-                              <IntelBadge tone={e.passed === true ? "ok" : e.passed === false ? "danger" : "info"}>
-                                {e.passed === true ? "Pass" : e.passed === false ? "Fail" : "Running"}
-                              </IntelBadge>
+                              <IntelBadge tone="danger">Fail</IntelBadge>
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                )}
-                {(anyFailing || anyRunning) && m.evaluations.length > 0 ? (
-                  <p className="mt-2 text-[11.5px] font-semibold text-slate-400">
-                    Qualification stays disabled while any gate {anyFailing ? "fails" : "runs"} —
-                    safety gates cannot be waived by any role.
-                  </p>
                 ) : null}
+                {c.blockers.length ? (
+                  <div className="mt-2 text-[11.5px] font-semibold text-slate-500">
+                    {c.blockers.map((b) => (
+                      <MonoCode key={b} className="mr-1.5">
+                        {b}
+                      </MonoCode>
+                    ))}
+                  </div>
+                ) : null}
+                <EvidenceList items={c.evidence} />
+                <NextActions blockedReason={c.blockedReason} actions={c.nextActions} />
               </article>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-8" aria-labelledby="base-models-heading">
+        <h2 id="base-models-heading" className="text-[15px] font-extrabold text-ink">
+          Base-model evaluation (registry)
+        </h2>
+        <p className="mt-1 text-[12.5px] font-semibold text-slate-500">
+          Upstream checkpoints under the governed base-model registry. <MonoCode>evaluationState</MonoCode> is the registry&apos;s typed status —
+          approval admits adaptation only and is never serving authorization.
+        </p>
+        {models.data == null ? (
+          <div className="mt-3 rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable shadow-sm">
+            The base-model status endpoint could not be read
+            {models.reasonCode ? <MonoCode className="ml-1.5 text-red-600">{models.reasonCode.toUpperCase()}</MonoCode> : null}
+            . Nothing here is real data.
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="mt-3 rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400 shadow-sm">
+            No base models registered for evaluation. Base models arrive through the governed base-model
+            registry — none exist yet in this registry, the honest state of the model plane.
+          </div>
+        ) : (
+          <div className="mt-3 space-y-4">
+            {rows.map((m) => (
+              <article key={m.id} className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
+                <header className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold text-ink">{m.displayName ?? m.modelRef ?? m.id}</span>
+                  <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-[12px]">{m.modelRef ?? m.id}</MonoCode>
+                  {m.provider ? <span className="text-[12px] font-semibold text-slate-400">{m.provider}</span> : null}
+                  <IntelBadge tone={m.evaluationState ? BASE_TONE[m.evaluationState] : "neutral"}>{m.evaluationState ?? "unknown state"}</IntelBadge>
+                </header>
+                <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <Fact label="Approved by" value={m.approvedBy ?? "—"} />
+                  <Fact label="Approved at" value={m.approvedAt ? m.approvedAt.slice(0, 16).replace("T", " ") : "—"} />
+                  <Fact label="Weights digest" value={shortDigest(m.weightsDigest)} />
+                  <Fact label="Evaluation report" value={shortDigest(m.evaluationReportDigest)} />
+                </dl>
+                {m.evidence.length === 0 ? (
+                  <p className="mt-2 text-[12.5px] font-semibold text-slate-400">
+                    No evaluation evidence recorded for this base model yet — approval cannot proceed without it (fail closed).
+                  </p>
+                ) : (
+                  <EvidenceList items={m.evidence} />
+                )}
+                <NextActions blockedReason={m.blockedReason} actions={m.nextActions} />
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="mt-8" aria-labelledby="evaluation-registry-heading">
         <h2 id="evaluation-registry-heading" className="text-[15px] font-extrabold text-ink">
@@ -340,5 +440,62 @@ export default async function IntelEvalsPage() {
         </ConsoleFooter>
       </div>
     </>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{label}</dt>
+      <dd className="mt-0.5 truncate text-[13px] font-bold text-ink" title={value}>{value}</dd>
+    </div>
+  );
+}
+
+function EvidenceList({ items }: { items: OperatorEvidenceItem[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="mt-3 flex flex-wrap gap-1.5">
+      {items.map((e, i) => (
+        <IntelBadge key={`${e.name}-${i}`} tone={EVIDENCE_TONE[e.state]} title={`${e.provenance ?? "no provenance"}${e.asOf ? ` · as of ${e.asOf}` : ""}${e.note ? ` · ${e.note}` : ""}`}>
+          {e.name} · {e.state}
+        </IntelBadge>
+      ))}
+    </div>
+  );
+}
+
+function NextActions({ blockedReason, actions }: { blockedReason: string | null; actions: OperatorNextAction[] }) {
+  if (!blockedReason && actions.length === 0) return null;
+  return (
+    <div className="mt-3 rounded-xl border border-plane-200 bg-plane-100/60 p-3">
+      {blockedReason ? (
+        <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
+          Blocked reason <MonoCode className="ml-1 normal-case tracking-normal text-amber-700">{blockedReason}</MonoCode>
+        </div>
+      ) : null}
+      <ul className={`${blockedReason ? "mt-2" : ""} space-y-2`}>
+        {actions.map((a, i) => (
+          <li key={`${a.action}-${i}`} className="text-[12.5px] font-semibold text-slate-600">
+            <span className="font-bold text-ink">{nextActionLabel(a)}</span>
+            {a.reason ? <span className="ml-1 text-slate-400">— {a.reason}</span> : null}
+            {a.kind === "cli" && a.command ? (
+              <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-900 px-3 py-2 font-mono text-[11px] leading-snug text-slate-100">
+                <code>{a.command}</code>
+              </pre>
+            ) : a.command ? (
+              <div className="mt-0.5">
+                <MonoCode>{a.command}</MonoCode>
+              </div>
+            ) : null}
+            {a.runbook ? (
+              <div className="mt-0.5 text-[11px] font-semibold text-slate-400">
+                Runbook <MonoCode>{a.runbook}</MonoCode>
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

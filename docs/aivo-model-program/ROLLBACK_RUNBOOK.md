@@ -11,7 +11,7 @@
 | 1. Kill switch | `AIVO_MODEL_KILL_SWITCH=aivo-educore` | Gateway returns the truthful unavailable envelope; **no runtime call is attempted** | operator |
 | 2. Canary auto-rollback | threshold breach | Stage → 0, traffic returns to the rollback target | **automatic** |
 | 3. Binding rollback | `POST /internal/deployments/{id}/rollback` | Deactivates the binding, reactivates its rollback target in one transaction | operator |
-| 4. Self-hosted routing off | `AIVO_SELF_HOSTED_FIRST=off` | ai-svc routes to the hosted cascade | operator |
+| 4. Application availability lever | `AIVO_SELF_HOSTED_FIRST=off` | ai-svc's availability behaviour takes learner-facing surfaces; NOT a model-plane route — a guardrail refusal stays terminal (ai-svc C11) and nothing refused is re-sent to a hosted provider | operator |
 | 5. Replica drain/replace | `deploy.py drain` then `create` | Replace a bad replica without dropping accepted work | operator |
 
 ## 2. Automatic rollback triggers
@@ -28,7 +28,11 @@ IS required to promote.
 kubectl -n aivo-services set env deploy/model-serving-svc \
   AIVO_MODEL_KILL_SWITCH=aivo-educore
 
-# 2. Binding rollback (registry-owned, transactional)
+# 2. Binding rollback (registry-owned, transactional). First read the status
+#    document: `rollback.rollbackAvailable` and the resolved target tell you
+#    whether layer 3 can succeed (C13 operator status; scope `read`).
+curl -sS "$GATEWAY/api/model-serving/model-program/status/deployments?modelId=aivo-educore&active=true" \
+  -H "authorization: Bearer <model-serving:read assertion>"
 curl -sS -X POST "$GATEWAY/api/model-serving/internal/deployments/<deploymentId>/rollback" \
   -H "x-service-token: $INTERNAL_SERVICE_TOKEN"     # prod: mTLS/assertion
 
@@ -82,9 +86,13 @@ stops routing to the candidate:
 | Hard events | cross-tenant isolation or PII in the canary arm halt at ANY sample size; rate regressions only at the predeclared per-arm minimum with Wilson CIs |
 | Human required | none to halt; a halt is terminal — no resume, no re-start, no widening; a NEW candidate starts a NEW canary |
 | Halt record | names the explicit rollback target (`rollbackDeploymentId`) and the hosted fallback route, and opens an **educator incident review** (`educator-incident-review/1`, ids/counts/triggers only — no content) |
-| After the halt | every cohort tenant routes to `baseline` immediately (`admit()` returns baseline for a halted canary); execute layer 3 (binding rollback) to deactivate the candidate binding, and layer 4 if the hosted cascade must take ALL traffic |
+| After the halt | every cohort tenant routes to `baseline` immediately (`admit()` returns baseline for a halted canary); execute layer 3 (binding rollback) to deactivate the candidate binding, and layer 4 only if the application's availability behaviour must take ALL learner-facing surfaces |
 
-The hosted fallback stays available until a later, separately approved
-retirement decision — a canary can never be the moment it disappears.
+*(Annotated 2026-09-22, C13.)* The `hostedFallbackRoute` the halt record
+names is the APPLICATION's availability behaviour in ai-svc — not a
+model-plane route. It never receives guardrail-refused content (a guardrail
+refusal is terminal per ai-svc C11 `is_terminal_refusal`), and changing it
+is an application decision taken separately from any canary, promotion or
+rollback — a canary can never be the moment it changes.
 
 <!-- CC-36: guarded-canary halt — end -->

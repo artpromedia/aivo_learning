@@ -1,0 +1,79 @@
+{
+  "$comment": "Example aivo.operator-plan/1 for the aivo-tutor bounded campaign + evaluation-scope deployment (C12). Every value is a COMMITTED or known identity: the training template and its pinned image/snapshot, the V2-signed snapshot document, the offline binding document, the 0.2.2 release package, the closed FP8 recipe and the DRAFT-derived release authority PATH (the signed file does not exist yet — the prerequisite resolver names it). Unknown provider ids are null (checkpoint-staging volume, rollback deployment), never invented. This example validates against plan.schema.json and drives the --fake rehearsal lane; a real run copies it, resolves the nulls through the producers named by `model_program_ops.py preflight`, and keeps secrets in the environment/secret manager only.",
+  "kind": "aivo.operator-plan/1",
+  "planId": "aivo-tutor-bounded-01",
+  "environment": "staging",
+  "cloudType": "SECURE_CLOUD",
+  "template": "infra/runpod/deployments/aivo-ali-training-a100.json",
+  "servingTemplates": [
+    "infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-a.json",
+    "infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-b.json"
+  ],
+  "gpuProfile": "a100-sxm-80gb",
+  "dataCenterId": "US-KS-2",
+  "imageDigest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
+  "budget": {
+    "aggregateCapUsd": 100,
+    "maxTotalSpendUsd": 60,
+    "costCeilingUsdPerHour": 2.5
+  },
+  "storage": {
+    "bindings": [
+      { "purpose": "checkpoint-staging", "resourceId": null },
+      { "purpose": "authoritative-artifacts", "resourceId": "zwm555gmyp" }
+    ]
+  },
+  "expectedVolumeOwner": null,
+  "snapshotDocument": "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+  "imageEvidence": "infra/k8s/model-serving/supply-chain-record.json",
+  "sourceSha": null,
+  "training": {
+    "campaignId": "aivo-ali-pedagogy-tutor-v0.1-c01",
+    "runId": "bounded-01",
+    "stage": "bounded",
+    "config": "ml/configs/sft/aivo-ali-pedagogy-tutor-v0.1.json",
+    "runConfig": "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json",
+    "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+    "releaseDir": "ml/distill/releases/aivo-educore-sft-distill-0.2.2",
+    "releaseSource": "artifact-store",
+    "releaseStoreBucket": "zwm555gmyp",
+    "releaseStoreEndpoint": "https://s3api-us-ks-2.runpod.io",
+    "revocationList": null,
+    "recipeFile": "ml/configs/recipes/qwen3_5_moe-fp8-a100-80gb.json",
+    "compatibilityReceipt": null,
+    "releaseAuthorityDoc": "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.release-authority.json",
+    "podQualification": null,
+    "podProfile": null,
+    "campaignRequest": null
+  },
+  "serving": {
+    "modelId": "aivo-tutor",
+    "identityKind": "approved_stock",
+    "offlineBindingDocument": "ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json",
+    "suiteRecord": "ml/evals/registry/suites/edu-eval-1.0.2.json",
+    "gatewayRoute": "model-serving-svc:/v1/aivo-tutor/invoke",
+    "evaluationStage": "shadow",
+    "trafficStage": "canary",
+    "rollback": {
+      "deploymentId": null,
+      "failClosedPath": "kill-switch"
+    }
+  },
+  "gateway": {
+    "urlEnv": "AIVO_MODEL_PROGRAM_URL",
+    "tokenFileEnv": {
+      "read": "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+      "binding.register": "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+      "promote": "AIVO_MODEL_SERVING_PROMOTE_TOKEN_FILE",
+      "rollback": "AIVO_MODEL_SERVING_ROLLBACK_TOKEN_FILE",
+      "kill-switch": "AIVO_MODEL_SERVING_KILL_SWITCH_TOKEN_FILE"
+    }
+  },
+  "balancerUrls": [],
+  "privateEvidenceDir": null,
+  "rehearsal": {
+    "interruptAtStep": 3,
+    "totalSteps": 6,
+    "canaryBreach": false
+  }
+}

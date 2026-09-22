@@ -1,0 +1,152 @@
+{
+  "count": 1,
+  "itemKind": "aivo.operator-status.campaign-summary/1",
+  "items": [
+    {
+      "approvals": {
+        "approvedAt": "2026-09-22T10:00:00Z",
+        "approvedBy": "33333333-3333-4333-8333-333333333333",
+        "cancelledAt": null,
+        "cancelledBy": null,
+        "createdBy": "22222222-2222-4222-8222-222222222222",
+        "qualifiedBy": null
+      },
+      "artifact": {
+        "artifactDigest": null,
+        "bundle": null,
+        "peftAdapter": null,
+        "receiptDigest": null,
+        "receiptPresent": false
+      },
+      "attempt": 1,
+      "base": null,
+      "blockedReason": null,
+      "candidate": null,
+      "candidateState": "none",
+      "checkpoint": null,
+      "claim": {
+        "claimedBy": "runner:aivo-ali-training-a100",
+        "leaseActive": true,
+        "leaseExpiresAt": "2026-09-22T12:10:00Z"
+      },
+      "createdAt": "2026-09-22T09:58:20Z",
+      "dataset": {
+        "dataOrigins": [
+          "synthetic"
+        ],
+        "manifestDigests": [
+          "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        ],
+        "manifestIds": [
+          "66666666-6666-4666-8666-666666666666"
+        ],
+        "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+        "roles": [
+          "sft"
+        ]
+      },
+      "evidence": [
+        {
+          "asOf": null,
+          "name": "training-receipt",
+          "provenance": null,
+          "state": "missing"
+        },
+        {
+          "asOf": null,
+          "name": "checkpoint",
+          "provenance": null,
+          "state": "missing"
+        },
+        {
+          "asOf": null,
+          "name": "scorecard",
+          "provenance": null,
+          "state": "missing"
+        },
+        {
+          "asOf": "2026-09-22T11:55:00Z",
+          "name": "heartbeat",
+          "provenance": "lease-derived",
+          "state": "measured"
+        }
+      ],
+      "failure": null,
+      "familyMember": "aivo-tutor",
+      "heartbeat": {
+        "ageSeconds": 300,
+        "fresh": true,
+        "lastAt": "2026-09-22T11:55:00Z",
+        "source": "lease-derived"
+      },
+      "id": "11111111-1111-4111-8111-111111111111",
+      "jobKind": "track-b-pretrain",
+      "kind": "aivo.operator-status.campaign-summary/1",
+      "maxAttempts": 3,
+      "modelVersion": "0.1.0-c13",
+      "name": "tutor-pedagogy-0.1",
+      "nextActions": [
+        {
+          "action": "observe",
+          "allowed": true,
+          "capability": "model_program.read",
+          "command": "GET /api/model-serving/model-program/status/campaigns/11111111-1111-4111-8111-111111111111",
+          "kind": "api",
+          "runbook": "docs/aivo-model-program/OPERATOR_STATUS_CONTRACT.md"
+        },
+        {
+          "action": "transition-cancelled",
+          "allowed": true,
+          "capability": "model_program.operate",
+          "command": "POST /api/model-serving/internal/model-program/campaigns/11111111-1111-4111-8111-111111111111/transition {\"toStatus\":\"cancelled\"}",
+          "kind": "api",
+          "operation": "model_program.campaign.transition.cancelled",
+          "runbook": "docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md"
+        }
+      ],
+      "observedAt": "2026-09-22T12:00:00Z",
+      "pool": {
+        "bindings": [],
+        "ceiling": {
+          "allowedDataClasses": [
+            "synthetic"
+          ],
+          "maxStage": "shadow",
+          "name": "internal_eval"
+        },
+        "highestStage": null,
+        "pool": "default-tutoring"
+      },
+      "progress": {
+        "asOf": null,
+        "attempt": 1,
+        "measured": false,
+        "percent": null,
+        "phase": null,
+        "schema": "pre-progress-columns",
+        "stepsDone": null,
+        "stepsPlanned": null
+      },
+      "qualificationSource": "none",
+      "qualificationState": "not_applicable",
+      "receiptDigests": [],
+      "rollback": {
+        "reason": "no-binding",
+        "rollbackAvailable": false,
+        "rollbackDeploymentId": null,
+        "rollbackTarget": null
+      },
+      "schema": "pre-progress-columns",
+      "spend": null,
+      "staleHeartbeat": false,
+      "status": "running",
+      "track": "track-b",
+      "updatedAt": "2026-09-22T11:59:30Z"
+    }
+  ],
+  "kind": "aivo.operator-status.page/1",
+  "limit": 50,
+  "nextCursor": null,
+  "observedAt": "2026-09-22T12:00:00Z",
+  "schema": "pre-progress-columns"
+}

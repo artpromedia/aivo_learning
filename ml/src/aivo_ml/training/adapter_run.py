@@ -105,6 +105,11 @@ ADAPTER_FILENAME = "adapter_model.safetensors"
 ADAPTER_CONFIG_FILENAME = "adapter_config.json"
 RECEIPT_FILENAME = "receipt.json"
 QUARANTINE_FILENAME = "QUARANTINE"
+#: C07: where the envelope writes the PEFT-format copy of a completed
+#: adapter (``peft_model.save_pretrained``) — the pair the serving loader
+#: consumes; the receipted export above is the loop's trainable state.
+PEFT_SUBDIR = "peft"
+CHECKPOINT_MANIFEST_SUFFIX = ".manifest.json"
 MERGE_POLICY = "adapter-stored-separately; never merged into base weights"
 SIGNER = "aivo_ml.training.adapter_run"
 
@@ -1194,7 +1199,7 @@ class TrainingSignals:
 
 
 def checkpoint_manifest_path(checkpoint_file: Path) -> Path:
-    return checkpoint_file.with_name(checkpoint_file.name + ".manifest.json")
+    return checkpoint_file.with_name(checkpoint_file.name + CHECKPOINT_MANIFEST_SUFFIX)
 
 
 def write_run_checkpoint(
@@ -1620,12 +1625,20 @@ def train_adapter(
     allow_unsigned: bool = False,
     clock: Callable[[], float] = time.monotonic,
     step_hook: Callable[[int, StepRecord], None] | None = None,
+    on_checkpoint: Callable[[Path, Mapping[str, Any]], None] | None = None,
 ) -> AdapterRunResult:
     """Run the plan; every exit writes a signed receipt to ``out_dir``.
 
     ``clock`` and ``step_hook`` exist so tests can drive spend ceilings,
     cancellation and crashes deterministically; on the Pod they are the
     monotonic clock and nothing.
+
+    ``on_checkpoint(path, manifest)`` (C07) is called for EVERY checkpoint
+    the run writes — the cadence ones, the cancellation one and a
+    stop-and-checkpoint — after the bytes were write-back verified and the
+    sidecar manifest exists, so a campaign runner can persist both remotely
+    on the plan's cadence. It must not raise: an exception from it is a
+    ``failed`` run (``checkpoint-hook-failed``), never a silent skip.
     """
     torch = _torch()
     out = Path(out_dir)
@@ -1731,7 +1744,7 @@ def train_adapter(
 
     def checkpoint_now(step: int) -> dict[str, Any]:
         # every checkpoint carries the pre-adaptation baseline (see resume below)
-        return write_run_checkpoint(
+        manifest = write_run_checkpoint(
             out,
             plan,
             model,
@@ -1743,6 +1756,14 @@ def train_adapter(
                 else None
             ),
         )
+        if on_checkpoint is not None:
+            try:
+                on_checkpoint(out / "checkpoints" / str(manifest["file"]), manifest)
+            except Exception as exc:
+                raise RuntimeError(
+                    f"checkpoint-hook-failed:{type(exc).__name__}: {str(exc)[:200]}"
+                ) from exc
+        return manifest
 
     if resume_from is not None:
         try:
@@ -2040,11 +2061,16 @@ def evaluate_candidate(
     receipt: Mapping[str, Any],
     keyring: SigningKeyring | None = None,
     allow_unsigned: bool = False,
+    loaded_artifact: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run CC-04's full automated suite on a candidate and record the
     result BOUND to the run receipt. Training completion is not
     qualification: the record's ``qualification`` is always ``HOLD`` here —
-    the registry's scorecard gate decides, on a real-data scorecard."""
+    the registry's scorecard gate decides, on a real-data scorecard.
+
+    ``loaded_artifact`` (C07) records WHAT WAS LOADED for the evaluation
+    (the PEFT pair's file names and digests) so the scorecard is bound to
+    the served format, not only to the receipted trainable state."""
     from aivo_ml.evals.runners import run_suite, runner_errors
     from aivo_ml.evals.suite import EvalAssetsError, missing_required_assets, suite_result_blockers
 
@@ -2057,6 +2083,7 @@ def evaluate_candidate(
         "rubricDigest": suite.rubric_digest(),
         "runReceiptDigest": receipt_digest,
         "adapterDigest": (receipt.get("adapterArtifact") or {}).get("sha256"),
+        "loadedArtifact": dict(loaded_artifact) if loaded_artifact else None,
         "adapterName": receipt.get("adapterName"),
         "runId": receipt.get("runId"),
         "evaluatedAt": _now(),
@@ -2125,8 +2152,23 @@ def object_key_issues(key: str) -> list[str]:
     return [f"object-key-outside-layout:{key}"]
 
 
-def run_object_keys(run_dir: Path, receipt: Mapping[str, Any]) -> list[tuple[str, Path]]:
-    """Every (key, file) the run must upload, keyed by content digest."""
+def run_object_keys(
+    run_dir: Path,
+    receipt: Mapping[str, Any],
+    *,
+    include_manifests: bool = False,
+    include_peft: bool = False,
+) -> list[tuple[str, Path]]:
+    """Every (key, file) the run must upload, keyed by content digest.
+
+    C07 (opt-in, so the historical enumeration is unchanged for callers
+    that pinned it): ``include_manifests`` adds every checkpoint's sidecar
+    manifest (``<file>.manifest.json``, keyed by ITS OWN digest under the
+    same ``step-N`` prefix — the readback hash a resume verifies against);
+    ``include_peft`` adds the PEFT-format pair the envelope wrote under
+    ``peft/`` (the pair the serving loader consumes), keyed under
+    ``adapters/<name>/<sha>/`` like the receipted export.
+    """
     pairs: list[tuple[str, Path]] = []
     adapter_name = str(receipt.get("adapterName"))
     campaign = str(receipt.get("campaignId"))
@@ -2147,14 +2189,35 @@ def run_object_keys(run_dir: Path, receipt: Mapping[str, Any]) -> list[tuple[str
                 config_file,
             )
         )
+        if include_peft:
+            for name in (ADAPTER_FILENAME, ADAPTER_CONFIG_FILENAME):
+                peft_file = run_dir / PEFT_SUBDIR / name
+                if peft_file.is_file():
+                    pairs.append(
+                        (
+                            f"adapters/{adapter_name}/{file_sha256(peft_file).split(':')[1]}/{name}",
+                            peft_file,
+                        )
+                    )
     for manifest in (receipt.get("metrics") or {}).get("checkpoints") or []:
         file = run_dir / "checkpoints" / str(manifest["file"])
+        step = int(manifest["step"])
         pairs.append(
             (
-                f"checkpoints/{campaign}/{run_id}/step-{int(manifest['step'])}/{str(manifest['sha256']).split(':')[1]}/{file.name}",
+                f"checkpoints/{campaign}/{run_id}/step-{step}/{str(manifest['sha256']).split(':')[1]}/{file.name}",
                 file,
             )
         )
+        if include_manifests:
+            sidecar = checkpoint_manifest_path(file)
+            if sidecar.is_file():
+                pairs.append(
+                    (
+                        f"checkpoints/{campaign}/{run_id}/step-{step}/"
+                        f"{file_sha256(sidecar).split(':')[1]}/{sidecar.name}",
+                        sidecar,
+                    )
+                )
     receipt_file = run_dir / RECEIPT_FILENAME
     if receipt_file.is_file():
         pairs.append(
@@ -2214,10 +2277,12 @@ __all__ = [
     "ADAPTER_CONFIG_FILENAME",
     "ADAPTER_FILENAME",
     "CHECKPOINT_MANIFEST_KIND",
+    "CHECKPOINT_MANIFEST_SUFFIX",
     "DISTRIBUTION_FIELDS",
     "EVALUATION_KIND",
     "MERGE_POLICY",
     "OBJECT_KEY_PATTERNS",
+    "PEFT_SUBDIR",
     "PLAN_KEYS",
     "QUARANTINE_FILENAME",
     "RECEIPT_FILENAME",
@@ -2240,6 +2305,7 @@ __all__ = [
     "attach_low_rank_adapters",
     "build_hyperparameter_matrix",
     "build_receipt",
+    "checkpoint_manifest_path",
     "compare_runs",
     "evaluate_candidate",
     "frozen_state_digest",

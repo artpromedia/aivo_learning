@@ -19,6 +19,22 @@ stage ladder and the rollback requirement. Prompt 02's pipeline can emit
 
 ## 2. Shadow
 
+**Ceiling in force (annotated 2026-09-22, C13).** Both ADR 0024 pools sit
+under machine-enforced SIGNED ceilings (`serving_ceiling.py`: aivo-tutor
+`internal_eval`, aivo-reasoner `adaptation_only`; max stage `shadow`;
+`allowed_data_classes = ("synthetic",)`). While they hold, shadow traffic is
+program-authored SYNTHETIC `internal_eval` traffic declared with
+`trafficDataClass=synthetic` through the real gateway → guardrail → runtime
+path; a mirrored or real learner prompt is refused by
+`serving_ceiling.invocation_issues` before any runtime is reached. There is
+no hosted baseline on the model plane: the application's availability
+behaviour (ai-svc) is not a model-plane route, and a guardrail refusal is
+terminal (ai-svc C11 `is_terminal_refusal`) — nothing refused is re-sent to
+a hosted provider. The structural rules below describe the mirrored-learner
+shadow regime the code implements; they become an AUTHORIZATION only when a
+NEW signed verdict set lifts the ceiling for a named stage and traffic
+class.
+
 Rules, structural in `shadow_comparison_record()`:
 
 - the existing **production response remains authoritative** and is what
@@ -331,8 +347,13 @@ percentage.
    `duration_elapsed`, zero isolation violations. A breach-stopped,
    short, still-running or different-artifact campaign is disqualifying.
 3. **Explicit rollback target** (a different deployment, healthy now) and
-   the **hosted fallback route** — both refused when missing; the hosted
-   fallback remains until a separately approved retirement decision.
+   the **hosted fallback route** — both refused when missing. *(Annotated
+   2026-09-22, C13: the `hostedFallbackRoute` field names the APPLICATION's
+   availability behaviour in ai-svc that takes learner-facing surfaces when
+   the model plane is unavailable; it is never a model-plane route, never
+   receives guardrail-refused content — a guardrail refusal is terminal per
+   ai-svc C11 — and changing it is an application decision, not part of any
+   canary or promotion.)*
 4. **Kill switch not engaged**, and the predeclared `ComparisonPlan`
    (per-arm minimum samples ≥ 30, confidence ∈ {0.90, 0.95, 0.99},
    per-metric margins, latency SLO, optional cost budget) valid.
@@ -360,7 +381,9 @@ cross-tenant isolation, PII — and absolute facts — cost budget, kill
 switch, hosted fallback unavailable — halt at ANY sample size.
 `insufficient-samples` is never a pass. A halt: needs no human, is
 terminal (no resume/restart/widen; `admit()` → baseline immediately),
-names the rollback target + hosted fallback route, and opens an
+names the rollback target + the application availability route (the
+`hostedFallbackRoute` field — an ai-svc application behaviour, not a
+model-plane route; guardrail refusals stay terminal), and opens an
 **educator incident review** record (ids, counts and triggers only). The
 closed trigger vocabulary is `rollout.CANARY_HALT_TRIGGERS`.
 

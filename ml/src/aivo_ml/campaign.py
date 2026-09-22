@@ -20,6 +20,16 @@ reason — a crashed runner leaves a lease that expires into reclaimability.
 Stdlib HTTP (urllib) on purpose: the runner's dependency surface is the
 training stack it already needs, nothing more.
 
+Job kinds (C07): a campaign row names its ``job_kind``. ``track-b-pretrain``
+is the pipeline above, unchanged; ``qlora-adaptation`` is dispatched to
+:func:`aivo_ml.adaptation_campaign.run_adaptation_campaign` — the governed
+QLoRA envelope (``run_qlora``) with remote checkpoint persistence, candidate
+export, remote readback verification and evaluation. ``claim`` filters by
+the kinds this runner can execute (``--job-kinds``); the claim response
+names the campaign's ``jobKind``; ``heartbeat`` / ``suspend`` carry the
+runner's ``progress`` document; ``complete`` carries the exported
+``candidate`` beside the receipt for adaptation jobs.
+
 Authentication to the campaign service (CC-05 — workload identity): when
 `AIVO_WORKLOAD_TOKEN_FILE` names a projected service-account token
 (audience `model-serving:campaign.run`) it is sent as `Authorization:
@@ -54,6 +64,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -77,6 +88,10 @@ from aivo_ml.training.config import (
 )
 
 logger = logging.getLogger("aivo-ml.campaign")
+
+#: The typed job kinds (twin of model_serving_svc.model_program.CAMPAIGN_JOB_KINDS).
+CAMPAIGN_JOB_KINDS: tuple[str, ...] = ("track-b-pretrain", "qlora-adaptation")
+DEFAULT_JOB_KIND = "track-b-pretrain"
 
 
 class ArtifactStoreLike(Protocol):
@@ -238,18 +253,53 @@ class CampaignClient:
         if isinstance(document, dict) and isinstance(document.get("token"), str):
             store_worker_credential(self.worker_credential_file, document)
 
-    def claim(self) -> dict[str, Any] | None:
-        out = self._post("/internal/model-program/campaigns/claim", {})
-        return out.get("campaign") if out.get("claimed") else None
-
-    def heartbeat(self, campaign_id: str) -> None:
-        self._post(f"/internal/model-program/campaigns/{campaign_id}/heartbeat", {})
-
-    def complete(self, campaign_id: str, artifact_digest: str, receipt: dict[str, Any]) -> None:
-        self._post(
-            f"/internal/model-program/campaigns/{campaign_id}/complete",
-            {"artifactDigest": artifact_digest, "receipt": receipt},
+    def claim(self, job_kinds: Sequence[str] | None = None) -> dict[str, Any] | None:
+        """Claim the next campaign this runner may execute. ``job_kinds``
+        narrows the queue (C07); the claimed document carries ``job_kind``
+        from the service's ``jobKind`` (defaulting to Track-B for a service
+        that predates typed jobs)."""
+        payload: dict[str, Any] = {}
+        if job_kinds is not None:
+            payload["jobKinds"] = sorted(set(job_kinds))
+        out = self._post("/internal/model-program/campaigns/claim", payload)
+        if not out.get("claimed"):
+            return None
+        campaign = dict(out.get("campaign") or {})
+        campaign["job_kind"] = str(
+            out.get("jobKind") or campaign.get("job_kind") or DEFAULT_JOB_KIND
         )
+        return campaign
+
+    def heartbeat(self, campaign_id: str, progress: dict[str, Any] | None = None) -> None:
+        payload: dict[str, Any] = {}
+        if progress is not None:
+            payload["progress"] = progress
+        self._post(f"/internal/model-program/campaigns/{campaign_id}/heartbeat", payload)
+
+    def suspend(
+        self,
+        campaign_id: str,
+        checkpoint: dict[str, Any],
+        progress: dict[str, Any] | None = None,
+    ) -> None:
+        """Clean preemption: the checkpoint REFERENCE (never bytes) and the
+        runner's last progress; the campaign becomes claimable again."""
+        payload: dict[str, Any] = {"checkpoint": checkpoint}
+        if progress is not None:
+            payload["progress"] = progress
+        self._post(f"/internal/model-program/campaigns/{campaign_id}/suspend", payload)
+
+    def complete(
+        self,
+        campaign_id: str,
+        artifact_digest: str,
+        receipt: dict[str, Any],
+        candidate: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"artifactDigest": artifact_digest, "receipt": receipt}
+        if candidate is not None:
+            payload["candidate"] = candidate
+        return self._post(f"/internal/model-program/campaigns/{campaign_id}/complete", payload)
 
     def fail(self, campaign_id: str, reason: str) -> None:
         self._post(
@@ -260,19 +310,28 @@ class CampaignClient:
 
 class _Heartbeat:
     """Background lease keeper while the training loop holds the GIL-free
-    torch stages. Daemon thread; stops with the run."""
+    torch stages. Daemon thread; stops with the run. ``progress`` (C07)
+    supplies the runner's latest progress document for each beat."""
 
-    def __init__(self, client: CampaignClient, campaign_id: str, interval_seconds: float):
+    def __init__(
+        self,
+        client: CampaignClient,
+        campaign_id: str,
+        interval_seconds: float,
+        progress: Callable[[], dict[str, Any] | None] | None = None,
+    ):
         self._client = client
         self._campaign_id = campaign_id
         self._interval = interval_seconds
+        self._progress = progress
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
     def _run(self) -> None:
         while not self._stop.wait(self._interval):
             try:
-                self._client.heartbeat(self._campaign_id)
+                progress = self._progress() if self._progress is not None else None
+                self._client.heartbeat(self._campaign_id, progress)
             except (CampaignProtocolError, urllib.error.URLError, OSError) as exc:
                 # A missed heartbeat is survivable (the lease is longer than
                 # the interval); log and keep trying.
@@ -325,10 +384,46 @@ def run_campaign(
     work_dir: str | Path,
     heartbeat_seconds: float = 60.0,
     artifact_store: ArtifactStoreLike | None = None,
+    *,
+    inputs_root: str | Path | None = None,
 ) -> str:
     """Execute one claimed campaign. Returns the terminal outcome
-    ("completed" / "failed"). Every pin is re-validated before a single
-    training step; every failure reports its reason to the service."""
+    ("completed" / "failed" / "suspended"). Dispatches on the campaign's
+    ``job_kind`` (C07): the Track-B pipeline below, or the governed QLoRA
+    adaptation job. Every pin is re-validated before a single training
+    step; every failure reports its reason to the service."""
+    campaign_id = str(campaign["id"])
+    job_kind = str(campaign.get("job_kind") or DEFAULT_JOB_KIND)
+    if job_kind == "qlora-adaptation":
+        from aivo_ml.adaptation_campaign import run_adaptation_campaign
+
+        return run_adaptation_campaign(
+            campaign,
+            client,
+            work_dir=work_dir,
+            artifact_store=artifact_store,
+            inputs_root=inputs_root if inputs_root is not None else corpus_root,
+            heartbeat_seconds=heartbeat_seconds,
+        )
+    if job_kind != DEFAULT_JOB_KIND:
+        reason = f"unsupported-job-kind:{job_kind}: this runner executes {CAMPAIGN_JOB_KINDS}"
+        logger.error("campaign %s failed: %s", campaign_id, reason)
+        client.fail(campaign_id, reason)
+        return "failed"
+    return _run_track_b_campaign(
+        campaign, client, corpus_root, work_dir, heartbeat_seconds, artifact_store
+    )
+
+
+def _run_track_b_campaign(
+    campaign: dict[str, Any],
+    client: CampaignClient,
+    corpus_root: str | Path,
+    work_dir: str | Path,
+    heartbeat_seconds: float,
+    artifact_store: ArtifactStoreLike | None,
+) -> str:
+    """The canonical Track-B pipeline (unchanged by C07)."""
     campaign_id = str(campaign["id"])
 
     def _fail(reason: str) -> str:
@@ -476,13 +571,24 @@ def run_once(
     corpus_root: str | Path,
     work_dir: str | Path,
     artifact_store: ArtifactStoreLike | None = None,
+    *,
+    job_kinds: Sequence[str] | None = None,
+    inputs_root: str | Path | None = None,
 ) -> str:
     """Claim and run at most one campaign. Returns "idle" when the queue
-    is empty."""
-    campaign = client.claim()
+    is empty. ``job_kinds`` narrows the claim to the kinds this runner can
+    execute (default: every kind)."""
+    campaign = client.claim(job_kinds)
     if campaign is None:
         return "idle"
-    return run_campaign(campaign, client, corpus_root, work_dir, artifact_store=artifact_store)
+    return run_campaign(
+        campaign,
+        client,
+        corpus_root,
+        work_dir,
+        artifact_store=artifact_store,
+        inputs_root=inputs_root,
+    )
 
 
 def _artifact_store_from_env() -> ArtifactStoreLike:
@@ -513,9 +619,26 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--corpus-root", required=True, help="containment root for corpus dirs")
     parser.add_argument("--work-dir", required=True, help="checkpoints, shards, artifacts")
+    parser.add_argument(
+        "--inputs-root",
+        help="C07: containment root for a qlora-adaptation campaign's governed input "
+        "documents and base snapshot (default: --corpus-root)",
+    )
+    parser.add_argument(
+        "--job-kinds",
+        default=",".join(CAMPAIGN_JOB_KINDS),
+        help="C07: comma-separated job kinds this runner claims "
+        f"(default: {','.join(CAMPAIGN_JOB_KINDS)})",
+    )
     parser.add_argument("--once", action="store_true", help="run at most one campaign and exit")
     parser.add_argument("--poll-seconds", type=float, default=30.0)
     args = parser.parse_args(argv)
+    job_kinds = [k.strip() for k in str(args.job_kinds).split(",") if k.strip()]
+    unknown_kinds = sorted(set(job_kinds) - set(CAMPAIGN_JOB_KINDS))
+    if not job_kinds or unknown_kinds:
+        parser.error(
+            f"--job-kinds must name kinds in {CAMPAIGN_JOB_KINDS}; unknown {unknown_kinds}"
+        )
 
     token = os.environ.get("AIVO_TRAINING_RUNNER_TOKEN", "")
     token_file = os.environ.get("AIVO_WORKLOAD_TOKEN_FILE", "").strip() or None
@@ -548,14 +671,24 @@ def main(argv: list[str] | None = None) -> int:
                     if worker_file
                     else ("workload-identity" if token_file else "static-runner-token")
                 ),
+                "jobKinds": job_kinds,
             }
         )
     )
     while True:
-        outcome = run_once(client, args.corpus_root, args.work_dir, artifact_store)
+        outcome = run_once(
+            client,
+            args.corpus_root,
+            args.work_dir,
+            artifact_store,
+            job_kinds=job_kinds,
+            inputs_root=args.inputs_root,
+        )
         logger.info(json.dumps({"event": "runner-cycle", "outcome": outcome}))
         if args.once:
-            return 0 if outcome in ("completed", "idle") else 1
+            # "suspended" is a clean preemption (SIGTERM): the campaign is
+            # claimable again with its verified remote checkpoint — not a failure.
+            return 0 if outcome in ("completed", "idle", "suspended") else 1
         if outcome == "idle":
             time.sleep(args.poll_seconds)
 

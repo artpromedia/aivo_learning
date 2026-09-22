@@ -1,5 +1,12 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "0290_campaign_job_kind_progress": [
+    {
+      "table": "training_campaigns",
+      "columns": ["id", "campaign_name", "job_kind", "progress", "candidate"],
+      "where": "job_kind <> 'track-b-pretrain' OR progress IS NOT NULL OR candidate IS NOT NULL"
+    }
+  ],
   "0289_c07_sped_consent_version_content_hash": [
     {
       "table": "sped_consents",

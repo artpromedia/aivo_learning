@@ -42,7 +42,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -208,6 +208,10 @@ class GovernedRunInputs:
     #: a store transport that is unavailable): carried on every receipt and
     #: refusing a real run, so nothing is silently downgraded to None.
     resolution_issues: Sequence[str] = ()
+    #: C07: called for every checkpoint the loop writes (path, sidecar
+    #: manifest) — the campaign runner persists both remotely on the plan's
+    #: cadence with readback verification. None = nothing beyond the disk.
+    on_checkpoint: Callable[[Path, Mapping[str, Any]], None] | None = None
 
 
 def _now() -> str:
@@ -1008,6 +1012,7 @@ def _execute_real_run(
     # every exit. Saving uses safetensors ONLY and never merges into
     # the base.
     from aivo_ml.training.adapter_run import (
+        PEFT_SUBDIR,
         AdapterDataset,
         HFTokenizerAdapter,
         ReceiptContext,
@@ -1219,19 +1224,28 @@ def _execute_real_run(
             resume_from=run_inputs.resume_from,
             keyring=keyring,
             allow_unsigned=allow_unsigned,
+            on_checkpoint=run_inputs.on_checkpoint,
         )
         adapter_digest: str | None = None
         peft_digest: str | None = None
+        peft_config_digest: str | None = None
         if result.status == "completed":
-            # The PEFT-format copy (loadable by peft) next to the receipted
-            # trainable-state export; both safetensors, neither merged.
-            peft_dir = out_dir / "peft"
+            # The PEFT-format copy (loadable by peft — and by the serving
+            # loader, C07) next to the receipted trainable-state export; both
+            # safetensors, neither merged.
+            peft_dir = out_dir / PEFT_SUBDIR
             peft_dir.mkdir(parents=True, exist_ok=True)
             peft_model.save_pretrained(str(peft_dir), safe_serialization=True)
             peft_file = peft_dir / "adapter_model.safetensors"
+            peft_config_file = peft_dir / "adapter_config.json"
             peft_digest = (
                 "sha256:" + hashlib.sha256(peft_file.read_bytes()).hexdigest()
                 if peft_file.is_file()
+                else None
+            )
+            peft_config_digest = (
+                "sha256:" + hashlib.sha256(peft_config_file.read_bytes()).hexdigest()
+                if peft_config_file.is_file()
                 else None
             )
             adapter_digest = (result.adapter_artifact or {}).get("sha256")
@@ -1261,6 +1275,7 @@ def _execute_real_run(
                 # relative to config.output_dir: receipts carry no host paths
                 "adapterRunDir": f"{config.adapter_name}/{plan.run_id}",
                 "peftAdapterDigest": peft_digest,
+                "peftAdapterConfigDigest": peft_config_digest,
                 "stopDecision": run_receipt.get("stopDecision"),
                 "quarantine": run_receipt.get("quarantine"),
                 "gpuEvidence": run_receipt.get("gpuEvidence"),

@@ -23,6 +23,7 @@ from model_serving_svc.routes import (
     invoke,
     model_program,
     model_registry,
+    operator_status,
     readiness,
     shadow_evaluation,
     source_cards,
@@ -69,6 +70,10 @@ app.include_router(shadow_evaluation.router, prefix="/api/model-serving", tags=[
 # ADR 0024: the governed model registry as the gateway sees it (derived
 # readiness + live serving state per pool model).
 app.include_router(model_registry.router, prefix="/api/model-serving", tags=["model-registry"])
+# C13: versioned operator status read model — campaigns / candidates /
+# base models / deployments (with rollback target) / four-result readiness.
+# Read scope only; documents built by operator_status.py over registry rows.
+app.include_router(operator_status.router, prefix="/api/model-serving", tags=["operator-status"])
 
 
 def _health_payload() -> dict:

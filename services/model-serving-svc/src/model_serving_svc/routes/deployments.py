@@ -92,10 +92,16 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 
-from model_serving_svc import kill_switch, scorecard_authority, serving_ceiling, stock_qualification
+from model_serving_svc import (
+    kill_switch,
+    operator_status,
+    scorecard_authority,
+    serving_ceiling,
+    stock_qualification,
+)
 from model_serving_svc.contracts import (
     AIVO_MODEL_FAMILY,
     DEFAULT_BINDING_IDENTITY_KIND,
@@ -183,7 +189,33 @@ def list_deployments(
             .mappings()
             .all()
         )
-        return {"deployments": [dict(r) for r in rows]}
+        out = [dict(r) for r in rows]
+        # C13 (additive; every snake_case key above is kept): the rollback
+        # pointer in camelCase plus the target's identity, so a consumer can
+        # never drop `rollback_deployment_id` by reading the wrong key. A
+        # target outside this result set is fetched by id — an id the
+        # console cannot resolve is not a rollback target it can show.
+        by_id: dict[str, dict[str, Any]] = {str(r["deployment_id"]): r for r in out}
+        missing = sorted(
+            {
+                str(r["rollback_deployment_id"])
+                for r in out
+                if r.get("rollback_deployment_id") and str(r["rollback_deployment_id"]) not in by_id
+            }
+        )
+        if missing:
+            stmt = text(
+                "SELECT deployment_id, model_id, model_version, stage, active, artifact_digest "
+                "FROM model_deployment_bindings WHERE deployment_id IN :ids"
+            ).bindparams(bindparam("ids", expanding=True))
+            for target in session.execute(stmt, {"ids": missing}).mappings().all():
+                by_id[str(target["deployment_id"])] = dict(target)
+        for r in out:
+            view = operator_status.rollback_view(r, by_id)
+            r["rollbackDeploymentId"] = view["rollbackDeploymentId"]
+            r["rollbackAvailable"] = view["rollbackAvailable"]
+            r["rollbackTarget"] = view["rollbackTarget"]
+        return {"deployments": out}
     finally:
         session.close()
 
