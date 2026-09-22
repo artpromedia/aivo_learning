@@ -202,7 +202,7 @@ def _token_file_item(env: Mapping[str, str], env_name: str, scope: str) -> Prere
 def _file_item(
     name: str, path: Path | None, *, producer: str, command: str, kind: str = "file"
 ) -> Prerequisite:
-    present = path is not None and (path.is_file() if kind == "file" else path.is_dir())
+    present = path is not None and (path.is_dir() if kind == "dir" else path.is_file())
     return Prerequisite(
         name=name,
         kind=kind,
