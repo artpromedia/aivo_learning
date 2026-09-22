@@ -2798,7 +2798,7 @@
         "savedReplayedBody": "Cette réponse était déjà enregistrée. Rien n'a été compté deux fois.",
         "awaitingLabel": "En attente de vérification",
         "awaitingBody": "Enregistré sur cet appareil. Nous confirmerons dès que tu seras de nouveau en ligne.",
-        "failedTitle": "Ton travail est en sécurité — nous n'avons pas pu le synchroniser",
+        "failedTitle": "Ton travail est en sécurité. Nous n'avons pas pu le synchroniser",
         "failedBody": "Nous avons enregistré ta réponse ici. Réessaie quand tu es prêt.",
         "retry": "Réessayer",
         "verifiedLabel": "Vérifié · compte pour la maîtrise",

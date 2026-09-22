@@ -2798,7 +2798,7 @@
         "savedReplayedBody": "이 답은 이미 저장되어 있었어요. 두 번 계산되지 않았어요.",
         "awaitingLabel": "확인 대기 중",
         "awaitingBody": "이 기기에 저장했어요. 다시 온라인이 되면 확인할게요.",
-        "failedTitle": "네 답은 안전해요 — 동기화하지 못했어요",
+        "failedTitle": "네 답은 안전해요. 동기화하지 못했어요",
         "failedBody": "답을 여기에 저장해 두었어요. 준비되면 다시 시도해 보세요.",
         "retry": "다시 시도",
         "verifiedLabel": "확인됨 · 숙달도에 반영",

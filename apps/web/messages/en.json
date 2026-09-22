@@ -5943,7 +5943,7 @@
         "savedReplayedBody": "This answer was already saved. Nothing was counted twice.",
         "awaitingLabel": "Awaiting check",
         "awaitingBody": "Saved on this device. We'll confirm it once you're back online.",
-        "failedTitle": "Your work is safe — we couldn't sync it",
+        "failedTitle": "Your work is safe. We couldn't sync it",
         "failedBody": "We saved your answer here. Try again when you're ready.",
         "retry": "Try again",
         "verifiedLabel": "Verified · counts toward mastery",

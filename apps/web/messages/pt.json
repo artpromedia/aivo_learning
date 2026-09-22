@@ -2798,7 +2798,7 @@
         "savedReplayedBody": "Esta resposta já estava salva. Nada foi contado duas vezes.",
         "awaitingLabel": "Aguardando verificação",
         "awaitingBody": "Salvo neste dispositivo. Vamos confirmar assim que você voltar a ficar on-line.",
-        "failedTitle": "Seu trabalho está seguro — não conseguimos sincronizá-lo",
+        "failedTitle": "Seu trabalho está seguro. Não conseguimos sincronizá-lo",
         "failedBody": "Salvamos sua resposta aqui. Tente de novo quando quiser.",
         "retry": "Tentar de novo",
         "verifiedLabel": "Verificado · conta para o domínio",

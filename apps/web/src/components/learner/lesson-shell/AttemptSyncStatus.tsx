@@ -9,7 +9,7 @@
  *
  *   saved      role="status"  ✓ "Saved" — the receipt landed
  *   awaiting   role="status"  ◔ "Awaiting check" — static glyph, no spinner
- *   failed     role="alert"   ↻ "Your work is safe — we couldn't sync it"
+ *   failed     role="alert"   ↻ "Your work is safe. We couldn't sync it"
  *                              + a real ≥44px "Try again" that takes focus
  *                              (a 409 key refusal wears its own honest copy:
  *                              the retry goes out under a fresh key)

@@ -2798,7 +2798,7 @@
         "savedReplayedBody": "Diese Antwort war schon gespeichert. Nichts wurde doppelt gezählt.",
         "awaitingLabel": "Prüfung ausstehend",
         "awaitingBody": "Auf diesem Gerät gespeichert. Wir bestätigen es, sobald du wieder online bist.",
-        "failedTitle": "Deine Arbeit ist sicher – wir konnten sie nicht synchronisieren",
+        "failedTitle": "Deine Arbeit ist sicher. Wir konnten sie nicht synchronisieren",
         "failedBody": "Wir haben deine Antwort hier gespeichert. Versuch es noch einmal, wenn du bereit bist.",
         "retry": "Noch einmal versuchen",
         "verifiedLabel": "Bestätigt · zählt für die Beherrschung",

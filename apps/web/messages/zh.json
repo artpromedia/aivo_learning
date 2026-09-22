@@ -2798,7 +2798,7 @@
         "savedReplayedBody": "这个答案之前已经保存过了。没有重复计算。",
         "awaitingLabel": "等待检查",
         "awaitingBody": "已保存在此设备上。等你重新联网后我们会确认。",
-        "failedTitle": "你的作业是安全的——我们暂时无法同步",
+        "failedTitle": "你的作业是安全的。我们暂时无法同步",
         "failedBody": "我们已在这里保存了你的答案。准备好了就再试一次。",
         "retry": "再试一次",
         "verifiedLabel": "已验证 · 计入掌握度",
