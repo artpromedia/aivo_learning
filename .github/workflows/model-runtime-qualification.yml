@@ -48,8 +48,6 @@ jobs:
     name: Runtime hardening, RunPod lifecycle, cache sync (local fakes)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      AIVO_TRAINING_RECEIPT_KEY_V1: ci-runtime-signing-key-not-a-secret
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

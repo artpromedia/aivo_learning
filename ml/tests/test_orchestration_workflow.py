@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+import yaml
 
 from aivo_ml.orchestration import ML_ROOT, REPO_ROOT, readiness as rd, steps as st
 from aivo_ml.orchestration.plan import PlanInvalid, load_plan
@@ -516,6 +518,36 @@ def test_a_qualified_rollback_target_is_used_and_an_unqualified_one_is_not(tmp_p
 
 
 # ── the CLI ───────────────────────────────────────────────────────────
+
+
+def test_cli_rehearsal_plan_in_ci_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv("CI", "true")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    workflow_path = REPO_ROOT / ".github" / "workflows" / "model-runtime-qualification.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    job = workflow["jobs"]["runtime-and-infra-tests"]
+    for name, value in job.get("env", {}).items():
+        monkeypatch.setenv(name, str(value))
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS / "model_program_ops.py"),
+            "plan",
+            "--plan",
+            str(EXAMPLE),
+            "--state-dir",
+            str(tmp_path / "state"),
+            "--fake",
+            "--json",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    record = json.loads(result.stdout)
+    assert record["outcome"] == "PASS" and record["lane"] == "rehearsal"
 
 
 def test_cli_exit_codes_follow_the_outcome_vocabulary(tmp_path, capsys):
