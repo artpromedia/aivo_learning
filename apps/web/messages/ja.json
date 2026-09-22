@@ -2516,6 +2516,11 @@
       "speakFallback": "言えたよ — タップでもOK",
       "sayItPractice": "声に出して言ってみよう。言えたら、下のボタンをタップしてね！",
       "stage": {
+        "checking": "答えを確認しているよ…",
+        "unverified": "この端末に保存したよ。インターネットにつながったら確認するね。",
+        "retrySend": "もう一度送る",
+        "editAnswer": "答えを変える",
+        "revealedAnswer": "答えは{value}だよ",
         "a11yDelete": "けす",
         "a11yEraser": "けしゴム",
         "a11yHelp": "ヘルプ",
@@ -2542,6 +2547,10 @@
         "zoneEmpty": "あいている",
         "zoneFilled": "うまっている",
         "band": {
+          "checking": "答えを確認しているよ…",
+          "unverified": "この端末に保存したよ。インターネットにつながったら確認するね。",
+          "unverifiedLabel": "まだ確認していないよ",
+          "retrySend": "もう一度送る",
           "a11yAddStep": "{dir}のステップを追加",
           "a11yAngleControls": "角度の操作",
           "a11yCodeGrid": "ロボットのグリッド — 星は{x}列{y}行にあるよ",

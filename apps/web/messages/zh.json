@@ -2516,6 +2516,11 @@
       "speakFallback": "我说过了 — 点按也算数",
       "sayItPractice": "大声说出来——说完后，点击下面的按钮！",
       "stage": {
+        "checking": "正在检查你的答案…",
+        "unverified": "已保存在此设备上。恢复联网后，我们会检查你的答案。",
+        "retrySend": "重新发送",
+        "editAnswer": "修改我的答案",
+        "revealedAnswer": "答案是 {value}",
         "a11yDelete": "删除",
         "a11yEraser": "橡皮擦",
         "a11yHelp": "帮助",
@@ -2542,6 +2547,10 @@
         "zoneEmpty": "空着",
         "zoneFilled": "已放入",
         "band": {
+          "checking": "正在检查你的答案…",
+          "unverified": "已保存在此设备上。恢复联网后，我们会检查你的答案。",
+          "unverifiedLabel": "尚未检查",
+          "retrySend": "重新发送",
           "a11yAddStep": "添加{dir}步",
           "a11yAngleControls": "角度控制",
           "a11yCodeGrid": "机器人网格 — 星星在第 {x} 列第 {y} 行",

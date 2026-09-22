@@ -2516,6 +2516,11 @@
       "speakFallback": "Ich hab’s gesagt — Tippen zählt auch",
       "sayItPractice": "Sag es laut — und wenn du fertig bist, tippe auf den Knopf unten!",
       "stage": {
+        "checking": "Deine Antwort wird geprüft…",
+        "unverified": "Auf diesem Gerät gespeichert. Wir prüfen deine Antwort, sobald du wieder online bist.",
+        "retrySend": "Erneut senden",
+        "editAnswer": "Meine Antwort ändern",
+        "revealedAnswer": "Die Antwort ist {value}",
         "a11yDelete": "Löschen",
         "a11yEraser": "Radierer",
         "a11yHelp": "Hilfe",
@@ -2542,6 +2547,10 @@
         "zoneEmpty": "leer",
         "zoneFilled": "belegt",
         "band": {
+          "checking": "Deine Antwort wird geprüft…",
+          "unverified": "Auf diesem Gerät gespeichert. Wir prüfen deine Antwort, sobald du wieder online bist.",
+          "unverifiedLabel": "Noch nicht geprüft",
+          "retrySend": "Erneut senden",
           "a11yAddStep": "Schritt {dir} hinzufügen",
           "a11yAngleControls": "Winkel-Steuerung",
           "a11yCodeGrid": "Roboter-Gitter — der Stern ist in Spalte {x}, Zeile {y}",

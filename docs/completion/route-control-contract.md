@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 331 | 266 | 652 |
+| apps/web | 331 | 268 | 652 |
 | apps/platform-admin | 61 | 14 | 515 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 86 (86 registered) | — | 313 |
-| **Repo** | **406 + 86 screens** | **290** | **1550** |
+| **Repo** | **406 + 86 screens** | **292** | **1550** |
 
 ## apps/web
 

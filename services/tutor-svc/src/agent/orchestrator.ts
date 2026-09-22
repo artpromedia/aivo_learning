@@ -874,7 +874,7 @@ export class AgentOrchestrator {
         /** Serving receipt from ai-svc when a model call actually served. */
         serving?: AiTurnResult["serving"];
       } = {},
-    ): Promise<TurnResult> => {
+    ): Promise<TurnResult | { error: string; status: 409 }> => {
       const latencyMs = Math.max(0, Math.round(now() - started));
       // S13: A/B telemetry — one counter increment per turn (tutor × rung
       // × outcome class); the deterministic arm has no turns at all.

@@ -2516,6 +2516,11 @@
       "speakFallback": "Eu disse — tocar também conta",
       "sayItPractice": "Diga em voz alta — e quando tiver dito, toque no botão abaixo!",
       "stage": {
+        "checking": "Verificando sua resposta…",
+        "unverified": "Salvo neste dispositivo. Vamos verificar quando você estiver online novamente.",
+        "retrySend": "Enviar novamente",
+        "editAnswer": "Alterar minha resposta",
+        "revealedAnswer": "A resposta é {value}",
         "a11yDelete": "Apagar",
         "a11yEraser": "Borracha",
         "a11yHelp": "Ajuda",
@@ -2542,6 +2547,10 @@
         "zoneEmpty": "vazio",
         "zoneFilled": "ocupado",
         "band": {
+          "checking": "Verificando sua resposta…",
+          "unverified": "Salvo neste dispositivo. Vamos verificar quando você estiver online novamente.",
+          "unverifiedLabel": "Ainda não verificado",
+          "retrySend": "Enviar novamente",
           "a11yAddStep": "Adicionar passo {dir}",
           "a11yAngleControls": "Controles do ângulo",
           "a11yCodeGrid": "Grade do robô — a estrela está na coluna {x}, linha {y}",

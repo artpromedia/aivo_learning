@@ -15,6 +15,7 @@ FROM postgres:16-alpine
 # the drill script's contract (receipt JSON, sha256/HMAC, ConfigMap publish,
 # GNU date for PITR target parsing).
 RUN apk add --no-cache pgbackrest bash curl jq openssl coreutils \
+  && rm -f /usr/local/bin/gosu \
   && mkdir -p /opt/aivo/backup /var/lib/aivo-restore /var/lib/aivo-restore-receipts \
               /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest \
   && chown -R 1000:1000 /var/lib/aivo-restore /var/lib/aivo-restore-receipts \

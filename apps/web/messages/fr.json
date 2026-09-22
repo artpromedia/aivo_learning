@@ -2516,6 +2516,11 @@
       "speakFallback": "Je l’ai dit — taper compte aussi",
       "sayItPractice": "Dis-le à voix haute — et quand c'est fait, appuie sur le bouton ci-dessous !",
       "stage": {
+        "checking": "Vérification de ta réponse…",
+        "unverified": "Enregistré sur cet appareil. Nous vérifierons ta réponse quand tu seras de nouveau en ligne.",
+        "retrySend": "Envoyer à nouveau",
+        "editAnswer": "Modifier ma réponse",
+        "revealedAnswer": "La réponse est {value}",
         "a11yDelete": "Effacer",
         "a11yEraser": "Gomme",
         "a11yHelp": "Aide",
@@ -2542,6 +2547,10 @@
         "zoneEmpty": "vide",
         "zoneFilled": "occupée",
         "band": {
+          "checking": "Vérification de ta réponse…",
+          "unverified": "Enregistré sur cet appareil. Nous vérifierons ta réponse quand tu seras de nouveau en ligne.",
+          "unverifiedLabel": "Pas encore vérifié",
+          "retrySend": "Envoyer à nouveau",
           "a11yAddStep": "Ajouter un pas vers {dir}",
           "a11yAngleControls": "Commandes d'angle",
           "a11yCodeGrid": "Grille du robot — l'étoile est colonne {x}, ligne {y}",

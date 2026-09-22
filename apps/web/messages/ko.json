@@ -2516,6 +2516,11 @@
       "speakFallback": "말했어요 — 탭도 인정돼요",
       "sayItPractice": "소리 내어 말해 보세요. 다 말했으면 아래 버튼을 눌러 주세요!",
       "stage": {
+        "checking": "답을 확인하고 있어요…",
+        "unverified": "이 기기에 저장했어요. 인터넷에 다시 연결되면 확인할게요.",
+        "retrySend": "다시 보내기",
+        "editAnswer": "내 답 바꾸기",
+        "revealedAnswer": "정답은 {value}입니다",
         "a11yDelete": "지우기",
         "a11yEraser": "지우개",
         "a11yHelp": "도움말",
@@ -2542,6 +2547,10 @@
         "zoneEmpty": "비어 있음",
         "zoneFilled": "채워짐",
         "band": {
+          "checking": "답을 확인하고 있어요…",
+          "unverified": "이 기기에 저장했어요. 인터넷에 다시 연결되면 확인할게요.",
+          "unverifiedLabel": "아직 확인하지 않았어요",
+          "retrySend": "다시 보내기",
           "a11yAddStep": "{dir} 단계 추가",
           "a11yAngleControls": "각도 조절",
           "a11yCodeGrid": "로봇 격자 — 별은 {x}열 {y}행에 있어요",

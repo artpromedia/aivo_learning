@@ -2516,6 +2516,11 @@
       "speakFallback": "Lo dije — tocar también cuenta",
       "sayItPractice": "Dilo en voz alta y, cuando lo hayas dicho, ¡toca el botón de abajo!",
       "stage": {
+        "checking": "Comprobando tu respuesta…",
+        "unverified": "Guardado en este dispositivo. Lo comprobaremos cuando vuelvas a tener conexión.",
+        "retrySend": "Enviar de nuevo",
+        "editAnswer": "Cambiar mi respuesta",
+        "revealedAnswer": "La respuesta es {value}",
         "a11yDelete": "Borrar",
         "a11yEraser": "Borrador",
         "a11yHelp": "Ayuda",
@@ -2542,6 +2547,10 @@
         "zoneEmpty": "vacío",
         "zoneFilled": "ocupado",
         "band": {
+          "checking": "Comprobando tu respuesta…",
+          "unverified": "Guardado en este dispositivo. Lo comprobaremos cuando vuelvas a tener conexión.",
+          "unverifiedLabel": "Aún sin comprobar",
+          "retrySend": "Enviar de nuevo",
           "a11yAddStep": "Añadir paso {dir}",
           "a11yAngleControls": "Controles del ángulo",
           "a11yCodeGrid": "Cuadrícula del robot: la estrella está en columna {x}, fila {y}",

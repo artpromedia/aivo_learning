@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 331,
-        "apis": 266,
+        "apis": 268,
         "controls": 652
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 406,
-      "apis": 290,
+      "apis": 292,
       "screens": 86,
       "controls": 1550
     }
@@ -6808,6 +6808,18 @@
           "route": "/api/admin/brain-status",
           "methods": [
             "GET"
+          ]
+        },
+        {
+          "route": "/api/admin/events/dead-letters",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/admin/events/dead-letters/[id]/replay",
+          "methods": [
+            "POST"
           ]
         },
         {
