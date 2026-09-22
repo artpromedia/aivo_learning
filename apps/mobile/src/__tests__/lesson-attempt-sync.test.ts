@@ -282,13 +282,20 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   assert.match(stage, /offline=\{offline\}/, "the screen's honest offline signal decides awaiting vs failed");
   // F1: the exit for a definitive refusal is the screen's save-and-leave path.
   assert.match(stage, /onLeave=\{exitAndSave\}/);
-  // F6: the reconnect resends ONLY a waiting attempt or a retryable loss (same key) — never a server refusal.
-  assert.match(
-    stage,
-    /attemptSync\?\.phase === "awaiting" \|\| \(attemptSync\?\.phase === "failed" && attemptSync\.retryable && !isAttemptKeyRefusal\(attemptSync\.code\)\)/,
-  );
+  // F6: the screen's honest connectivity signal is INJECTED into the shared hook (the C04 seam), so
+  // awaiting-vs-failed for a lost answer is decided in one place and the hook's own reconnect effect
+  // resends a waiting attempt; the screen's effect resends ONLY a retryable loss (same key) — never a
+  // server refusal, never a definitive 404 / 403 / 400.
+  assert.match(stage, /connectivity: \{ online: queuedWrites === 0 \}/, "the outbox-depth signal feeds the hook's `online`");
+  assert.match(stage, /attemptSync\?\.phase === "failed" && attemptSync\.retryable && !isAttemptKeyRefusal\(attemptSync\.code\)/);
+  assert.doesNotMatch(stage, /attemptSync\?\.phase === "awaiting" \|\|/, "the awaiting resend belongs to the hook, not the screen");
   assert.match(stage, /if \(!attemptSyncResendableRef\.current\) return;\s*void retryAnswerRef\.current\(\);/);
   assert.doesNotMatch(stage, /attemptSyncPhase !== "awaiting" && attemptSyncPhase !== "failed"/);
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  assert.match(hook, /connectivity\?: \{ online: boolean \};/);
+  assert.match(hook, /if \(injectedOnline === undefined\) return;\s*setOnline\(injectedOnline\);/);
+  assert.match(hook, /if \(hasInjectedConnectivity\) return;\s*setOnline\(navigator\.onLine !== false\);/, "an injected signal replaces the window events");
+  assert.match(hook, /if \(!online\) return;\s*if \(attemptSyncRef\.current\?\.phase !== "awaiting"\) return;\s*void retryAnswerRef\.current\(\);/);
   // F2: the Stage owns only the OFFLINE awaiting state; the online loss is the card's, and the Stage renders
   // the verdict the host's resend lands (`hostVerdict`), discarding the resend on "Change my answer".
   assert.match(stage, /step\.kind === "manipulate" && !!step\.scene && !step\.scene\.bandActivity\s*\?\s*"offline"/);

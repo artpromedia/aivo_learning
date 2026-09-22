@@ -154,6 +154,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   // step is active.
   const resolution = useLearnerPresentationResolution(learnerId, learner);
 
+  // The durable outbox depth (mirrored below): queued writes mean our API is
+  // unreachable, the native equivalent of "offline", and the only
+  // connectivity signal this app has (no NetInfo dependency).
+  const [queuedWrites, setQueuedWrites] = React.useState(0);
   const session = useLessonSession({
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
@@ -161,6 +165,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     holidayPlanItemId,
     enabled: Boolean(learnerId),
     speak,
+    // D01 §1: the screen's honest connectivity signal IS the hook's `online`
+    // on native, so a lost answer while writes are queued is "awaiting
+    // check" (resent with the same key when the outbox drains), never a
+    // failure the learner has to retry. A NetInfo-backed source would feed
+    // this same seam.
+    connectivity: { online: queuedWrites === 0 },
     // Explainer engagement events (ADR 0017): surface label + the durable
     // outbox fallback, so a dropped POST replays idempotently on flush.
     explainerSurface: tablet ? "tablet" : "phone",
@@ -209,12 +219,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   React.useEffect(() => { startOutboxAutoFlush(); }, []);
 
   // Offline signal (design §3: offline is NOT a gate; W2 §8 chip). Two honest
-  // sources: the hook's navigator.onLine mirror (real on web builds; native
-  // has no such API and stays true) and the durable outbox depth, queued
-  // writes mean our API is unreachable, the native equivalent of "offline".
-  // While anything is queued this screen also keeps draining the outbox, so
-  // the banner's promise ("saves when we're back") is actively true here.
-  const [queuedWrites, setQueuedWrites] = React.useState(0);
+  // sources: the hook's `online` (on native the injected outbox-depth signal
+  // above; navigator.onLine on web builds) and the durable outbox depth,
+  // queued writes mean our API is unreachable, the native equivalent of
+  // "offline". While anything is queued this screen also keeps draining the
+  // outbox, so the banner's promise ("saves when we're back") is actively
+  // true here.
   React.useEffect(() => {
     let alive = true;
     const tick = () => {
@@ -232,14 +242,17 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     return () => { alive = false; clearInterval(iv); };
   }, []);
   const offline = session.online === false || queuedWrites > 0;
-  // D01 §1: an answer that was waiting for the network (or a RETRYABLE loss
-  // while the screen read offline) is resent with the SAME attempt key the
-  // moment the screen is back online — the server replays or commits ONE
-  // attempt. A server refusal (a 409 key refusal, a definitive 404 / 403 /
-  // 400) is never auto-resent: the card's own recovery decides.
+  // D01 §1: a waiting attempt (`awaiting`) is resent by the shared hook
+  // itself when the injected signal flips back online. This screen adds ONE
+  // case the hook cannot see: a RETRYABLE loss that landed while the outbox
+  // was still empty (the failure itself was the first sign the API was
+  // unreachable) is resent with the SAME attempt key once writes queued
+  // behind it have drained — the server replays or commits ONE attempt. A
+  // server refusal (a 409 key refusal, a definitive 404 / 403 / 400) is
+  // never auto-resent: the card's own recovery decides.
   const attemptSync = session.attemptSync;
   const attemptSyncResendable =
-    attemptSync?.phase === "awaiting" || (attemptSync?.phase === "failed" && attemptSync.retryable && !isAttemptKeyRefusal(attemptSync.code));
+    attemptSync?.phase === "failed" && attemptSync.retryable && !isAttemptKeyRefusal(attemptSync.code);
   const attemptSyncResendableRef = React.useRef(attemptSyncResendable);
   attemptSyncResendableRef.current = attemptSyncResendable;
   const retryAnswerRef = React.useRef(session.retryAnswer);

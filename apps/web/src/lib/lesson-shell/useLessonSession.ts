@@ -969,6 +969,17 @@ export function useLessonSession(options: {
    * store degrades to the in-memory key and never throws.
    */
   pendingAttemptStore?: PendingAttemptStore;
+  /**
+   * D01 §1 / C04 contract note: an injected connectivity signal for a
+   * runtime without `navigator.onLine` (the mobile super-app). When present
+   * it IS the hook's `online`: a lost answer while it reads false is
+   * "awaiting verification" (resent with the same key when it flips back),
+   * not a failure the learner must retry, and deferred agent observations
+   * flush on the flip. The native screen feeds its honest signal here
+   * (today its durable outbox depth; a NetInfo-backed source plugs into
+   * the same seam). Absent → the web `online`/`offline` window events.
+   */
+  connectivity?: { online: boolean };
 }): LessonSessionView & LessonSessionActions {
   const {
     learnerId,
@@ -981,7 +992,9 @@ export function useLessonSession(options: {
     queueExplainerEvent,
     holidayPlanItemId,
     pendingAttemptStore,
+    connectivity,
   } = options;
+  const injectedOnline = connectivity ? connectivity.online : undefined;
 
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
@@ -1596,10 +1609,23 @@ export function useLessonSession(options: {
   statusRef.current = status;
   const sessionIdRef = React.useRef(sessionId);
   sessionIdRef.current = sessionId;
+  // D01 §1: an injected connectivity signal (native) is the `online` source;
+  // the reconnect flushes the deferred agent observations exactly as the
+  // window `online` event does below (the awaiting attempt's resend rides
+  // the `online` state itself, further down). Completion recovery is not
+  // re-run from here: the native screen owns it through its durable outbox.
+  const hasInjectedConnectivity = injectedOnline !== undefined;
+  React.useEffect(() => {
+    if (injectedOnline === undefined) return;
+    setOnline(injectedOnline);
+    if (injectedOnline) void flushDeferredObservations().catch(() => {});
+  }, [injectedOnline, flushDeferredObservations]);
   React.useEffect(() => {
     // React Native has a window global without DOM event methods, this
     // shared hook must not throw there (native reads `online` differently).
     if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    // An injected signal replaces the window events entirely.
+    if (hasInjectedConnectivity) return;
     setOnline(navigator.onLine !== false);
     const flushTick = () => {
       if (navigator.onLine === false) return;
@@ -1624,7 +1650,7 @@ export function useLessonSession(options: {
       window.removeEventListener("offline", handleOffline);
       window.clearInterval(interval);
     };
-  }, [finishLesson, flushDeferredObservations]);
+  }, [finishLesson, flushDeferredObservations, hasInjectedConnectivity]);
 
   // ---- Honest sync chip source (RT D1 S2/S3) -------------------------------
   // Mirror the durable outbox size: every enqueue, flush and drop notifies
