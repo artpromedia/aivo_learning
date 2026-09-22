@@ -319,10 +319,18 @@ describe("FamilyIepCanonical — the stale state's safe return keeps the state h
     const notice = r.querySelector<HTMLElement>('[data-consent-binding-notice="unreadable"]')!;
     expect(notice.getAttribute("role")).toBe("status");
     expect(notice.textContent).toContain("The change isn't readable here");
+    // An unresolved plan / version is `reference: "invalid"` — iep-svc refuses a grant AND a
+    // decline (409 CONSENT_REFERENCE_INVALID) until the team corrects it, so the notice says so
+    // instead of promising a decision (fix round 3, verify-2 F3).
+    expect(notice.getAttribute("data-consent-binding-reference")).toBe("invalid");
+    expect(notice.textContent).toContain(
+      "This request names a plan or version that isn't this learner's current record, so it can't be decided until the school team corrects it. The consent text below is the exact record it would govern.",
+    );
+    expect(notice.textContent).not.toContain("You can still read and decide");
     expect(r.textContent).not.toMatch(/Base version|Plan version|moved to v/);
     expect(r.innerHTML).not.toContain(foreignPlan);
     expect(r.innerHTML).not.toContain(foreignVersion);
-    // The verbatim text governs and the decision is still the reader's.
+    // The verbatim text governs; the buttons stay because the server is the authority.
     expect(r.textContent).toContain(AMENDMENT_TEXT);
     expect(findButton("Grant consent")).toBeTruthy();
     expect(findButton("Decline")).toBeTruthy();

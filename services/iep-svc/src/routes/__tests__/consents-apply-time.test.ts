@@ -90,6 +90,22 @@ async function waitForLockWait(s: TestStack, table: string): Promise<boolean> {
   return false;
 }
 
+/**
+ * Wait until some backend is blocked on a lock held by backend `pid` — THIS
+ * fixture's own in-flight writer. Test files share one database and run in
+ * parallel workers, so a wait keyed on the statement text alone can be
+ * satisfied by another file's lock wait on the same table; the blocking pid
+ * cannot.
+ */
+async function waitForBlockedBy(s: TestStack, pid: number): Promise<boolean> {
+  for (let i = 0; i < 200; i += 1) {
+    const rows = await s.db.execute(sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE ${pid} = ANY(pg_blocking_pids(pid))`);
+    if (Number((rows as unknown as { n: number }[])[0]?.n ?? 0) > 0) return true;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return false;
+}
+
 /** A transaction holding `LOCK TABLE <table> IN EXCLUSIVE MODE` until released — a stand-in for "the writer is mid-flight". */
 async function holdTableLock(s: TestStack, table: string): Promise<{ release: () => Promise<void> }> {
   let release!: () => void;
@@ -333,23 +349,25 @@ describe("activation applies the initial_services consent check-AND-act", () => 
     // this edit: only the version row held inside the transaction can.
     let releaseEdit!: () => void;
     const editHeld = new Promise<void>((resolve) => (releaseEdit = resolve));
-    let editApplied!: (hash: string) => void;
-    const applied = new Promise<string>((resolve) => (editApplied = resolve));
+    let editApplied!: (applied: { hash: string; pid: number }) => void;
+    const applied = new Promise<{ hash: string; pid: number }>((resolve) => (editApplied = resolve));
     const edit = s.db.transaction(async (tx) => {
+      const pidRows = await tx.execute(sql`SELECT pg_backend_pid()::int AS pid`);
       await tx.insert(spedPresentLevels).values({ tenantId: f.identity.tenantId, districtId: f.identity.tenantId, schoolId: f.identity.schoolId, learnerId: f.identity.learnerId, planId: f.planId, versionId: f.versionId, createdBy: f.identity.caseManager.id, source: "human_entry", area: "mathematics", narrative: "Edited while the activation was in flight: computes multi-digit sums with regrouping errors." });
       const hash = await computeVersionContentHash(tx, f.versionId);
       await tx.update(spedIepVersions).set({ contentHash: hash }).where(eq(spedIepVersions.id, f.versionId));
-      editApplied(hash);
+      editApplied({ hash, pid: Number((pidRows as unknown as { pid: number }[])[0]!.pid) });
       await editHeld;
     });
-    const drifted = await applied;
+    const { hash: drifted, pid: editPid } = await applied;
     expect(drifted).not.toBe(before!.contentHash);
 
     // The gate reads the committed hash (signature valid for it, consent
     // granted — nothing there can stop it); the transaction then waits on
-    // the version row it is about to activate, and nothing is written.
+    // the version row it is about to activate — blocked by THIS edit's
+    // backend — and nothing is written.
     const activation = s.app.inject({ method: "POST", url: `/api/iep/plans/${f.planId}/activate`, headers: auth(f.identity.caseManager.token), payload: {} });
-    expect(await waitForLockWait(s, "sped_iep_versions"), "activation did not block on the version row it is about to activate").toBe(true);
+    expect(await waitForBlockedBy(s, editPid), "activation did not block on the version row held by the in-flight edit").toBe(true);
     expect(await planSnapshot(s, f.planId, f.versionId)).toEqual({ lifecycleState: "approved", activeVersionId: null, versionState: "draft", activatedEvents: 0 });
 
     releaseEdit();

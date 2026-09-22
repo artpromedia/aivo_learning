@@ -434,3 +434,56 @@ describe("native Messages — the hint and the withheld note name ONE fact (fix-
     expect(mockSendMessage).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("native Messages — the withheld note under a not-permitted hint claims no end (fix-12 / verifier round-11 F1)", () => {
+  it("REGRESSION (verify-11 probe W-Y1 twin): a PAUSED-withheld read mid-flight answered by 403 messaging_not_permitted (a CURRENT seat on the body), re-reads failing — the not-permitted hint sits over the NEUTRAL note: no end, no pause, no invitation", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    expect(await screen.findByTestId("messages-banner-paused")).toBeTruthy();
+    expect(screen.getByTestId("messages-history-withheld")).toHaveTextContent(rx(S.historyWithheldBodyPaused));
+    mockListConversations.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    mockListThread.mockImplementationOnce(() => Promise.resolve(READ_FAILED));
+    await act(async () => {
+      sendD.resolve(refusal403("messaging_not_permitted", CURRENT));
+    });
+    expect(await screen.findByTestId("messages-banner-notPermitted")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("messages-history-stale")).toBeTruthy());
+    expect(screen.queryByTestId("messages-banner-paused")).toBeNull();
+    expect(input().props.editable).toBe(false);
+    expect(input().props.value).toBe("Hi there");
+    expect(input().props.accessibilityHint).toBe(`${S.notPermittedTitle}. ${S.notPermittedBodyWithheld}`);
+    expect(screen.getByTestId("messages-history-stale")).toHaveTextContent(rx(S.staleBodyClosed));
+    expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
+    expect(screen.queryByText("Hi there")).toBeNull();
+    const note = screen.getByTestId("messages-history-withheld");
+    expect(note).toHaveTextContent(rx(S.historyWithheldBodyUnconfirmed));
+    expect(note).not.toHaveTextContent(rx(S.historyWithheldBody));
+    expect(note).not.toHaveTextContent(rx(S.historyWithheldBodyPaused));
+    expect(note).not.toHaveTextContent(rx(S.historyWithheldBodyPending));
+    expect(note).not.toHaveTextContent(/\bended\b|\bpaused\b|\binvitation\b/i);
+    expect(mockSendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("control (verify-11 probe W-Y2 twin): the re-reads land current with the transcript — note gone, transcript shown, input still closed with the bounded hint, draft kept", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    const list = holdOnce<unknown>();
+    const read = holdOnce<unknown>();
+    mockListConversations.mockImplementationOnce(() => list.promise);
+    mockListThread.mockImplementationOnce(() => read.promise);
+    await act(async () => {
+      sendD.resolve(refusal403("messaging_not_permitted", CURRENT));
+    });
+    expect(await screen.findByTestId("messages-banner-notPermitted")).toBeTruthy();
+    expect(screen.getByTestId("messages-history-withheld")).toHaveTextContent(rx(S.historyWithheldBodyUnconfirmed));
+    await act(async () => {
+      list.resolve({ status: "success", data: [convo(CURRENT)] });
+      read.resolve(thread(HISTORY, CURRENT));
+    });
+    expect(await screen.findByText("Mia read aloud for ten minutes today.")).toBeTruthy();
+    expect(screen.queryByTestId("messages-history-withheld")).toBeNull();
+    expect(screen.queryByTestId("messages-history-cutoff")).toBeNull();
+    expect(input().props.editable).toBe(false);
+    expect(input().props.value).toBe("Hi there");
+    expect(input().props.accessibilityHint).toBe(`${S.notPermittedTitle}. ${S.notPermittedBody}`);
+    expect(mockSendMessage).toHaveBeenCalledTimes(1);
+  });
+});

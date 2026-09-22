@@ -26,6 +26,16 @@
  *                    record travels on the wire, so nothing about it is
  *                    shown — no version number, no plan reference — and the
  *                    verbatim consent text is what governs the decision.
+ *                    `reference` carries the server's own classification of
+ *                    the row (iep-svc `resolveConsentBindings`): `"invalid"`
+ *                    when the row names a `planId` / `versionId` the server
+ *                    could not resolve — `consentDecisionRefusal` then
+ *                    answers 409 `CONSENT_REFERENCE_INVALID` to a grant AND
+ *                    a decline, so the surface must not promise a decision
+ *                    before the school team corrects the request; `"none"`
+ *                    for a plan-less, version-less row that only names a
+ *                    change (`linkedRecommendationId`) — the server binds
+ *                    nothing and the row IS decidable on its verbatim text.
  *   - `none`       — no verdict to show: the service predates the field
  *                    (`undefined`), the consent is plan-less (records
  *                    release, a pre-plan evaluation request), or the server
@@ -55,7 +65,7 @@ export interface ConsentBindingSource {
 export type ConsentBindingView =
   | { kind: "waiting"; baseVersionNumber: number | null }
   | { kind: "stale"; baseVersionNumber: number | null; activeVersionNumber: number | null }
-  | { kind: "unreadable" }
+  | { kind: "unreadable"; reference: "invalid" | "none" }
   | { kind: "none" };
 
 /** True when the row names SOME plan / version / change reference at all. */
@@ -63,10 +73,24 @@ export function consentNamesReference(consent: ConsentBindingSource): boolean {
   return Boolean(consent.planId) || Boolean(consent.versionId) || Boolean(consent.linkedRecommendationId);
 }
 
+/**
+ * The server's classification of a `binding: null` row that names a
+ * reference (iep-svc `consent-binding.ts` `resolveConsentBindings`): a plan
+ * or version the server left unresolved is `"invalid"` (a plan-less row
+ * naming a version is invalid too — the schema no longer admits it), and a
+ * grant or decline is refused until the team corrects it; a row naming only
+ * a change is `"none"` — nothing is bound, and the row is decidable.
+ */
+export function unreadableReference(consent: ConsentBindingSource): "invalid" | "none" {
+  return consent.planId || consent.versionId ? "invalid" : "none";
+}
+
 export function consentBindingView(consent: ConsentBindingSource): ConsentBindingView {
   const binding = consent.binding;
   if (binding === undefined) return { kind: "none" };
-  if (binding === null) return consentNamesReference(consent) ? { kind: "unreadable" } : { kind: "none" };
+  if (binding === null) {
+    return consentNamesReference(consent) ? { kind: "unreadable", reference: unreadableReference(consent) } : { kind: "none" };
+  }
   if (binding.state === "waiting") return { kind: "waiting", baseVersionNumber: binding.versionNumber };
   if (binding.state === "stale") {
     return { kind: "stale", baseVersionNumber: binding.versionNumber, activeVersionNumber: binding.activeVersionNumber };
@@ -92,6 +116,16 @@ export function mergeConsentRow<T extends { boundChange?: unknown; binding?: Con
   if (row.binding === undefined) merged.binding = prev.binding;
   return merged;
 }
+
+/**
+ * The consent STATES (`@aivo/iep-contracts` ConsentState) with reviewed copy
+ * under `familyIep.decide.consent.control.state.*` in every catalog. Shared
+ * by the web `ConsentControl` and the mobile consent row (D01 fix round 3,
+ * verify-2 F1) so the state pill's word is translated on both platforms; a
+ * state the catalog does not know renders its raw wire value, never a
+ * guessed label.
+ */
+export const CONSENT_STATES_WITH_LABEL: ReadonlySet<string> = new Set(["pending", "granted", "declined", "revoked", "expired"]);
 
 /**
  * Refusal codes `POST /consents/:id/decision` and `POST /consents/:id/revoke`

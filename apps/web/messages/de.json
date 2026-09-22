@@ -4284,6 +4284,7 @@
         "historyWithheldBody": "Wir konnten nicht bestätigen, wann Ihr Zugang zu dieser Unterhaltung endete, daher wird ihr Verlauf nicht angezeigt.",
         "historyWithheldBodyPaused": "Wir konnten nicht bestätigen, wann Ihr Zugang zu dieser Unterhaltung pausiert wurde, daher wird ihr Verlauf vorerst nicht angezeigt.",
         "historyWithheldBodyPending": "Wir konnten nicht bestätigen, wann Ihre Einladung zu dieser Unterhaltung begann, daher wird ihr Verlauf vorerst nicht angezeigt.",
+        "historyWithheldBodyUnconfirmed": "Wir konnten den Verlauf dieser Unterhaltung für Ihren Zugang nicht bestätigen, daher wird er vorerst nicht angezeigt.",
         "revokedBodyWithheld": "Ihr Zugriff auf diese Unterhaltung wurde entzogen, daher können hier keine neuen Nachrichten gesendet werden.",
         "expiredBodyWithheld": "Ihr Zugriff auf diese Unterhaltung ist abgelaufen, daher können hier keine neuen Nachrichten gesendet werden.",
         "pausedBodyWithheld": "Ihr Zugang zu diesem Lernenden ist derzeit pausiert. Bis zur Wiederherstellung können keine neuen Nachrichten gesendet werden.",
@@ -13164,6 +13165,8 @@
             "body": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits unter der Referenz {ref} erhalten haben. Stellen Sie das Original wieder her oder senden Sie die bearbeitete Fassung als neue Anfrage.",
             "bodyNoRef": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits erhalten haben. Stellen Sie das Original wieder her oder senden Sie die bearbeitete Fassung als neue Anfrage.",
             "bodyRestoreRefused": "Auch diese frühere Fassung stimmt nicht überein. Die bereits vorliegende Anfrage behält die Referenz oben; senden Sie diese als neue Anfrage.",
+            "bodyNoRestore": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits unter der Referenz {ref} erhalten haben. Diese Anfrage behält ihre Referenz; senden Sie diese Fassung als neue Anfrage.",
+            "bodyNoRefNoRestore": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits erhalten haben. Diese Anfrage bleibt unverändert; senden Sie diese Fassung als neue Anfrage.",
             "restore": "Zuerst gesendete Fassung wiederherstellen",
             "sendAsNew": "Als neue Anfrage senden"
           },
@@ -13476,6 +13479,8 @@
             "body": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits unter der Referenz {ref} erhalten haben. Stellen Sie das Original wieder her oder senden Sie die bearbeitete Fassung als neue Anfrage.",
             "bodyNoRef": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits erhalten haben. Stellen Sie das Original wieder her oder senden Sie die bearbeitete Fassung als neue Anfrage.",
             "bodyRestoreRefused": "Auch diese frühere Fassung stimmt nicht überein. Die bereits vorliegende Anfrage behält die Referenz oben; senden Sie diese als neue Anfrage.",
+            "bodyNoRestore": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits unter der Referenz {ref} erhalten haben. Diese Anfrage behält ihre Referenz; senden Sie diese Fassung als neue Anfrage.",
+            "bodyNoRefNoRestore": "Ihre Änderungen stimmen nicht mit der Anfrage überein, die wir bereits erhalten haben. Diese Anfrage bleibt unverändert; senden Sie diese Fassung als neue Anfrage.",
             "restore": "Zuerst gesendete Fassung wiederherstellen",
             "sendAsNew": "Als neue Anfrage senden"
           },
@@ -24832,7 +24837,15 @@
           "revoke": "Diese Einwilligung widerrufen",
           "revokeReason": "Grund für den Widerruf (erforderlich)",
           "confirmRevoke": "Widerruf bestätigen",
-          "cancel": "Abbrechen"
+          "cancel": "Abbrechen",
+          "state": {
+            "pending": "Ausstehend",
+            "granted": "Erteilt",
+            "declined": "Abgelehnt",
+            "revoked": "Widerrufen",
+            "expired": "Abgelaufen",
+            "unknown": "Status nicht erkannt"
+          }
         },
         "binding": {
           "basePill": "Basisversion {version}",
@@ -24844,7 +24857,8 @@
           "staleReturn": "Zum aktuellen Eintrag",
           "staleRefresh": "Diesen Eintrag aktualisieren",
           "unreadableTitle": "Die Änderung ist hier nicht lesbar",
-          "unreadableBody": "Wir können die verknüpfte Änderung auf dieser Seite nicht anzeigen. Sie können den Einwilligungstext unten trotzdem lesen und darüber entscheiden – er ist der Eintrag, der für Ihre Entscheidung maßgeblich ist."
+          "unreadableBody": "Wir können die verknüpfte Änderung auf dieser Seite nicht anzeigen. Sie können den Einwilligungstext unten trotzdem lesen und darüber entscheiden – er ist der Eintrag, der für Ihre Entscheidung maßgeblich ist.",
+          "unreadableCorrectionBody": "Wir können die verknüpfte Änderung auf dieser Seite nicht anzeigen. Diese Anfrage nennt einen Plan oder eine Version, die nicht der aktuelle Eintrag dieses Lernenden ist, deshalb kann darüber erst entschieden werden, wenn das Schulteam sie korrigiert hat. Der Einwilligungstext unten ist genau der Eintrag, für den sie gelten würde."
         },
         "footnote": "Eine Einwilligung hier unterschreibt nichts, und eine Signatur gibt für sich genommen niemals eine Einwilligung. Unterzeichnen ist ein eigener Schritt mit eigener Seite und eigener Aufzeichnung.",
         "change": {

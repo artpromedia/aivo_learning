@@ -356,6 +356,16 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
                 with nothing quoted from that record. */}
             {unreadable && <p className="font-extrabold text-ink">{t("binding.unreadableTitle")}</p>}
             <p>{t("change.notReadable")}</p>
+            {/* D01 fix round 3 (verify-2 F3): a plan / version the server
+                could not resolve (`reference: "invalid"`) is refused for
+                BOTH outcomes (409 `CONSENT_REFERENCE_INVALID`) until the
+                team corrects the request — said before the click, never
+                promised as decidable. The buttons stay; the server decides. */}
+            {bindingView.kind === "unreadable" && bindingView.reference === "invalid" && (
+              <p className="mt-1.5" data-consent-binding-reference="invalid">
+                {t("binding.unreadableCorrectionBody")}
+              </p>
+            )}
           </div>
           <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.askTeam")}</p>
         </>

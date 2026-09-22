@@ -7,15 +7,13 @@
  *   · Test 1: a lifecycle PATCH whose response is lost — `fetch` rejects
  *     (NETWORK), or the platform BFF answers 502 `SERVICE_UNREACHABLE` after
  *     its 30 s upstream bound — is an UNKNOWN outcome: admin-svc may already
- *     have applied and audited the move. Today the island renders
- *     `notices.actionFailed` ("… Nothing changed — try again.") without a
- *     re-read, so the old stage sits under a sentence that asserts a known
- *     negative (recorded as a MINOR finding in D01-enquiries-verify-2.md).
- *     What this test pins is the safe half: nothing is rendered from the
- *     click, the notice is a focused alert, the control stays usable, and the
- *     retry — the server answers 200 for a re-PATCH of the stage it already
- *     holds (`from === next` skips the transition check) — lands the row on
- *     the server's stage.
+ *     have applied and audited the move. Verify-2 MINOR F2 (the island said
+ *     "Nothing changed" without a re-read) is fixed in fix-3: the notice
+ *     claims no outcome and the list is re-read. Pinned here: nothing is
+ *     rendered from the click, the notice is a focused alert that never says
+ *     "nothing changed", at least two list GETs happened, and the row shows
+ *     the stage the SERVER holds (the move landed → "contacted"), with the
+ *     now-stale choice dropped and Apply disabled.
  *   · Test 2: the same unknown outcome on "Assign to me" and "Retry handoff"
  *     never renders success from the click, keeps every control usable, and
  *     a retry self-heals through the server's own answer (200 / 409 + re-read).
@@ -141,7 +139,7 @@ const buttonNamed = (label: string) =>
   [...document.body.querySelectorAll("button")].find((b) => b.textContent?.trim() === label) as HTMLButtonElement | undefined;
 
 describe("D01 enquiries probe (round 2) — sales inbox", () => {
-  it("a lifecycle move whose response is lost renders nothing from the click; the retry lands the row on the stage the server holds", async () => {
+  it("a lifecycle move whose response is lost renders nothing from the click; the notice claims no outcome and the re-read lands the row on the stage the server holds", async () => {
     const row = lead({ status: "new" });
     route("GET", BASE, { leads: [row], total: 1, page: 1, pageSize: 100 });
     route("GET", `${BASE}/handoff/summary`, SUMMARY_OK);
@@ -160,31 +158,27 @@ describe("D01 enquiries probe (round 2) — sales inbox", () => {
     expect(notice.getAttribute("data-tone")).toBe("error");
     expect(document.activeElement).toBe(notice);
     expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(1);
-    // Nothing rendered from the click: the row still shows the last stage the server confirmed.
-    expect(q('[data-testid="lead-status"]').textContent).toBe(copy.status.new);
-    expect(q('[data-testid="lead-row"]').getAttribute("data-status")).toBe("new");
-    // MINOR (verify-2 finding): the notice reads "… Nothing changed — try
-    // again." and no re-read follows, although the outcome is unknown and the
-    // server already holds "contacted" here. Pinned: the row is not locked
-    // out, and the retry is the honest path.
-    expect(document.body.querySelector('[data-state-id="perm.changedWhileOpen"]')).toBeNull();
-    expect(document.body.querySelector('[data-testid="leads-session-expired"]')).toBeNull();
-    expect(q<HTMLSelectElement>("select").disabled).toBe(false);
-    expect(q<HTMLSelectElement>("select").value).toBe("contacted"); // the choice survives a lost response
-    expect(buttonNamed(copy.lifecycle.apply)!.disabled).toBe(false);
-
-    // The retry: admin-svc answers 200 for a re-PATCH of the stage it already
-    // holds (from === next skips the transition check) — the row updates from
-    // that response, never from the earlier click.
-    unroute("PATCH", `${BASE}/${row.id}/status`);
-    route("PATCH", `${BASE}/${row.id}/status`, { success: true, id: row.id, status: "contacted" });
-    await click(buttonNamed(copy.lifecycle.apply)!);
-    expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(2);
-    expect(calls.filter((c) => c.method === "PATCH").at(-1)!.body).toEqual({ status: "contacted" });
+    // Fix-3 (verify-2 F2): the notice claims no outcome — never "Nothing changed".
+    expect(notice.textContent).toContain(copy.notices.actionFailed);
+    expect(notice.textContent).not.toMatch(/nothing changed/i);
+    // The list was re-read (mount GET + at least one more), and the row shows
+    // the stage the SERVER holds — the move landed, so "contacted", not the
+    // pre-click "new" from the earlier read.
+    const listGets = calls.filter((c) => c.method === "GET" && (c.url === BASE || c.url.startsWith(`${BASE}?`)));
+    expect(listGets.length).toBeGreaterThanOrEqual(2);
     expect(q('[data-testid="lead-status"]').textContent).toBe(copy.status.contacted);
     expect(q('[data-testid="lead-row"]').getAttribute("data-status")).toBe("contacted");
-    expect(document.body.querySelector('[data-testid="lead-notice"]')).toBeNull();
+    expect(document.body.querySelector('[data-state-id="perm.changedWhileOpen"]')).toBeNull();
+    expect(document.body.querySelector('[data-testid="leads-session-expired"]')).toBeNull();
+    // The row is not locked out; the stale choice ("contacted" is no longer a
+    // forward step of "contacted") is dropped and Apply is disabled — the
+    // select offers the re-read row's own forward set.
+    expect(q<HTMLSelectElement>("select").disabled).toBe(false);
+    expect(q<HTMLSelectElement>("select").value).toBe("");
+    expect(buttonNamed(copy.lifecycle.apply)!.disabled).toBe(true);
     expect([...q<HTMLSelectElement>("select").options].map((o) => o.value).filter(Boolean)).toEqual(["qualified", "lost"]);
+    // Nothing further was sent: the earlier click is not silently replayed.
+    expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(1);
   });
 
   it("an unknown outcome on Assign to me / Retry handoff never renders success from the click; controls stay usable; the retry self-heals from the server's own answer", async () => {

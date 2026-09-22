@@ -29,11 +29,11 @@ import {
   type DecisionError,
 } from "@/components/family-iep/decide/ConsentBindingChrome";
 import { NotEnabledState } from "./NotEnabledState";
-import { ConsentControl } from "./ConsentControl";
+import { ConsentControl, consentStateVisual } from "./ConsentControl";
 import { AmendmentChangeCard } from "./AmendmentChangeCard";
 import { Pill } from "./Pill";
 import { VersionBanner } from "./VersionBanner";
-import { CONSENT_STATE_META, DELIVERY_STATE_META } from "./tokens";
+import { DELIVERY_STATE_META } from "./tokens";
 import { FamilyAskAgent } from "./FamilyAskAgent";
 
 /**
@@ -43,7 +43,10 @@ import { FamilyAskAgent } from "./FamilyAskAgent";
  * and never transfers to a new proposal. Dashed chrome per RT D2 screen 5.
  */
 function PriorConsentRow({ consent }: { consent: ConsentWire }) {
-  const meta = CONSENT_STATE_META[consent.state] ?? CONSENT_STATE_META.pending;
+  // The state word comes from the catalog (D01 fix round 3), like the pill
+  // inside `ConsentControl`; the row's own sentence is pre-existing copy.
+  const tControl = useTranslations("familyIep.decide.consent.control");
+  const meta = consentStateVisual(consent.state, tControl);
   const decidedOn = consent.decidedAt ? consent.decidedAt.slice(0, 10) : null;
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-input border border-dashed border-default px-3.5 py-3" data-prior-consent={consent.id}>
@@ -229,9 +232,12 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
                 is a re-read, never a link back to itself. */}
             <BindingNotice view={consentBindingView(c)} hasChangeCard={Boolean(c.linkedRecommendationId)} onRefresh={refreshChain} />
             {boundChange(c)}
+            {/* `busy` is page-wide (D01 fix round 3, verify-2 F2): every decision
+                control disables while ANY request is in flight, so the lock
+                is visible — a click on another row is never silently dropped. */}
             <ConsentControl
               consent={c}
-              busy={busyConsentId === c.id}
+              busy={busyConsentId !== null}
               onGrant={() => onDecide(c, "granted")}
               onDecline={() => onDecide(c, "declined")}
             />
@@ -252,7 +258,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
                   {boundChange(c)}
                   <ConsentControl
                     consent={c}
-                    busy={busyConsentId === c.id}
+                    busy={busyConsentId !== null}
                     onGrant={() => onDecide(c, "granted")}
                     onDecline={() => onDecide(c, "declined")}
                     onRevoke={(reason) => onRevoke(c, reason)}

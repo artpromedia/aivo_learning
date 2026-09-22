@@ -78,7 +78,11 @@ describe("POST /api/safety/notice/:reviewId/ack on a suppressed-only recipient",
     const notice = await loadSafetyNotice(await getDb(), { tenantId: T, recipientId: GUARDIAN, reviewId });
     // Authorized again: the page renders, with the suppressed row and NO acknowledgement — so the ack button is offered.
     expect(notice).not.toBeNull();
-    expect(notice!.deliveries).toEqual([{ channel: "email", status: "suppressed", acknowledgedAt: null }]);
+    // (D01 later added deliveredAt / sentAt / hadFailure to the notice wire for its UI states — additive; a
+    // never-sent suppressed row carries none of them. Equality stays strict.)
+    expect(notice!.deliveries).toEqual([
+      { channel: "email", status: "suppressed", acknowledgedAt: null, deliveredAt: null, sentAt: null, hadFailure: false },
+    ]);
     expect(notice!.acknowledgedAt).toBeNull();
 
     const res = await post(reviewId);

@@ -51,7 +51,9 @@ test("stale: base and current version numbers come from the server; content drif
 });
 
 test("unreadable: binding null on a row naming a reference — nothing is derived from the foreign ids", () => {
-  assert.deepEqual(consentBindingView({ planId: "p-foreign", versionId: "v-foreign", binding: null }), { kind: "unreadable" });
+  assert.deepEqual(consentBindingView({ planId: "p-foreign", versionId: "v-foreign", binding: null }), { kind: "unreadable", reference: "invalid" });
+  // A row that only names a change binds nothing on the server ("none") and stays decidable.
+  assert.deepEqual(consentBindingView({ planId: null, versionId: null, linkedRecommendationId: "r1", binding: null }), { kind: "unreadable", reference: "none" });
 });
 
 test("none: plan-less rows, nothing outstanding, or a service older than the field", () => {
@@ -68,10 +70,16 @@ test("re-read after a refusal that changed the row's standing, not after a 403 d
 });
 
 test("the mobile screen consumes the shared derivation and the shared family copy", () => {
-  assert.match(screenSource, /import \{ consentBindingView, refusalWarrantsReread \} from "@\/lib\/iep\/consentBindingView"/);
+  assert.match(screenSource, /import \{ CONSENT_STATES_WITH_LABEL, consentBindingView, refusalWarrantsReread \} from "@\/lib\/iep\/consentBindingView"/);
   assert.match(screenSource, /const binding = consentBindingView\(consent\)/);
+  // The consent-state pill's WORD is the shared catalog key (fix round 3), the glyph the token's.
+  assert.match(screenSource, /const knownState = CONSENT_STATES_WITH_LABEL\.has\(consent\.state\);/);
+  assert.match(screenSource, /knownState \? tc\(`control\.state\.\$\{consent\.state\}`\) : tc\("control\.state\.unknown"\)/);
+  for (const state of ["pending", "granted", "declined", "revoked", "expired", "unknown"]) {
+    assert.equal(typeof en.familyIep.decide.consent.control.state[state], "string", `en.json carries control.state.${state}`);
+  }
   assert.match(screenSource, /useTranslations\("familyIep\.decide\.consent"\)/);
-  for (const key of ["basePill", "waitingPill", "movedPill", "movedPillUnnumbered", "staleTitle", "staleBody", "staleRefresh", "unreadableTitle", "unreadableBody"]) {
+  for (const key of ["basePill", "waitingPill", "movedPill", "movedPillUnnumbered", "staleTitle", "staleBody", "staleRefresh", "unreadableTitle", "unreadableBody", "unreadableCorrectionBody"]) {
     assert.ok(screenSource.includes(`tc("binding.${key}"`), `screen renders binding.${key}`);
     assert.equal(typeof en.familyIep.decide.consent.binding[key], "string", `en.json carries binding.${key}`);
   }

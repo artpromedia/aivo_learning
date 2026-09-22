@@ -4284,6 +4284,7 @@
         "historyWithheldBody": "Nous n'avons pas pu confirmer quand votre accès à cette conversation a pris fin, son historique n'est donc pas affiché.",
         "historyWithheldBodyPaused": "Nous n'avons pas pu confirmer quand votre accès à cette conversation a été mis en pause, son historique n'est donc pas affiché pour le moment.",
         "historyWithheldBodyPending": "Nous n'avons pas pu confirmer quand votre invitation à cette conversation a commencé, son historique n'est donc pas affiché pour le moment.",
+        "historyWithheldBodyUnconfirmed": "Nous n'avons pas pu confirmer l'historique de cette conversation pour votre accès, il n'est donc pas affiché pour le moment.",
         "revokedBodyWithheld": "Votre accès à cette conversation a été retiré : aucun nouveau message ne peut être envoyé ici.",
         "expiredBodyWithheld": "Votre accès à cette conversation a expiré : aucun nouveau message ne peut être envoyé ici.",
         "pausedBodyWithheld": "Votre accès à cet apprenant est en pause pour le moment. Aucun nouveau message ne peut être envoyé tant qu'il n'est pas rétabli.",
@@ -13164,6 +13165,8 @@
             "body": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue sous la référence {ref}. Restaurez l'original ou envoyez la version modifiée comme nouvelle demande.",
             "bodyNoRef": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue. Restaurez l'original ou envoyez la version modifiée comme nouvelle demande.",
             "bodyRestoreRefused": "Cette version précédente ne correspond pas non plus. La demande que nous avons déjà conserve la référence ci-dessus ; envoyez celle-ci comme nouvelle demande.",
+            "bodyNoRestore": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue sous la référence {ref}. Cette demande conserve sa référence ; envoyez cette version comme nouvelle demande.",
+            "bodyNoRefNoRestore": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue. Cette demande reste telle quelle ; envoyez cette version comme nouvelle demande.",
             "restore": "Restaurer ce que j'ai envoyé en premier",
             "sendAsNew": "Envoyer comme nouvelle demande"
           },
@@ -13476,6 +13479,8 @@
             "body": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue sous la référence {ref}. Restaurez l'original ou envoyez la version modifiée comme nouvelle demande.",
             "bodyNoRef": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue. Restaurez l'original ou envoyez la version modifiée comme nouvelle demande.",
             "bodyRestoreRefused": "Cette version précédente ne correspond pas non plus. La demande que nous avons déjà conserve la référence ci-dessus ; envoyez celle-ci comme nouvelle demande.",
+            "bodyNoRestore": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue sous la référence {ref}. Cette demande conserve sa référence ; envoyez cette version comme nouvelle demande.",
+            "bodyNoRefNoRestore": "Vos modifications ne correspondent pas à la demande que nous avons déjà reçue. Cette demande reste telle quelle ; envoyez cette version comme nouvelle demande.",
             "restore": "Restaurer ce que j'ai envoyé en premier",
             "sendAsNew": "Envoyer comme nouvelle demande"
           },
@@ -24832,7 +24837,15 @@
           "revoke": "Révoquer ce consentement",
           "revokeReason": "Motif de la révocation (obligatoire)",
           "confirmRevoke": "Confirmer la révocation",
-          "cancel": "Annuler"
+          "cancel": "Annuler",
+          "state": {
+            "pending": "En attente",
+            "granted": "Donné",
+            "declined": "Refusé",
+            "revoked": "Révoqué",
+            "expired": "Expiré",
+            "unknown": "Statut non reconnu"
+          }
         },
         "binding": {
           "basePill": "Version de base {version}",
@@ -24844,7 +24857,8 @@
           "staleReturn": "Aller au dossier actuel",
           "staleRefresh": "Actualiser ce dossier",
           "unreadableTitle": "Le changement n'est pas lisible ici",
-          "unreadableBody": "Nous ne pouvons pas afficher le changement lié sur cette page. Vous pouvez tout de même lire et décider du texte de consentement ci-dessous, qui est le document faisant foi pour votre décision."
+          "unreadableBody": "Nous ne pouvons pas afficher le changement lié sur cette page. Vous pouvez tout de même lire et décider du texte de consentement ci-dessous, qui est le document faisant foi pour votre décision.",
+          "unreadableCorrectionBody": "Nous ne pouvons pas afficher le changement lié sur cette page. Cette demande désigne un plan ou une version qui n'est pas le dossier actuel de cet élève ; elle ne peut donc pas être décidée tant que l'équipe scolaire ne l'a pas corrigée. Le texte de consentement ci-dessous est le document exact qu'elle régirait."
         },
         "footnote": "Donner son consentement ici ne signe rien, et une signature ne donne jamais un consentement par elle-même. Signer est une étape distincte, avec sa propre page et son propre enregistrement.",
         "change": {

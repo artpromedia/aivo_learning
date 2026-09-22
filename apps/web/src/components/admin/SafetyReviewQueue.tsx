@@ -534,6 +534,18 @@ export function SafetyReviewQueue() {
               // actually change: disable only when EVERY row is live or
               // settled-and-done and a counselor send is still moving — then,
               // and only then, is "changes nothing" a true statement.
+              // "Still moving" excludes a HELD queued row (verify-5 F-1): a
+              // row the drainer parked without charging an attempt —
+              // `deferredReason` (authority undecidable) or `holdReason` (no
+              // channel configured, loop-guard release, unrecognised bounce)
+              // — reads "Nothing was sent yet …" on its own line, so the note
+              // "still in flight … until that send settles" would describe
+              // the same row falsely. An escalate leaves that queued row
+              // alone too, but the honest control state for a parked case is
+              // enabled: the held copy already sends the operator to reach
+              // an adult another way, and the escalate is the only way to
+              // enqueue an adult newly assigned during the hold (the confirm
+              // dialog promises exactly and only the roster replay).
               const now = Date.now();
               const anyOverdue = item.overdue || item.deliveries.some((d) => isOverdue(d, now));
               const settledRowToRevive = item.deliveries.some((d) => d.status === "failed" || d.status === "suppressed");
@@ -543,7 +555,9 @@ export function SafetyReviewQueue() {
                 item.deliveries.some(
                   (d) =>
                     d.recipientRole === "counselor" &&
-                    (d.status === "queued" || d.status === "claimed" || d.status === "accepted"),
+                    (d.status === "claimed" ||
+                      d.status === "accepted" ||
+                      (d.status === "queued" && d.holdReason === "" && d.deferredReason === "")),
                 );
               return (
                 <div key={item.id} className="border-b border-subtle py-3.5 last:border-0">

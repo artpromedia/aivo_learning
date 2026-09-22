@@ -274,7 +274,7 @@ test("every catalog key the native thread renders exists in English and in all n
     "notPermittedTitle", "notPermittedBody", "mismatchTitle", "mismatchBody", "mismatchBodyUnnamed",
     "mismatchNext", "mismatchNextUnnamed", "rejectedBody",
     "composerOff", "historyThrough", "historyWithheldTitle", "historyWithheldBody",
-    "historyWithheldBodyPaused", "historyWithheldBodyPending",
+    "historyWithheldBodyPaused", "historyWithheldBodyPending", "historyWithheldBodyUnconfirmed",
     "revokedBodyWithheld", "expiredBodyWithheld", "pausedBodyWithheld", "pendingBodyWithheld", "notPermittedBodyWithheld",
     "staleBody", "staleBodyClosed",
     "rowEnded", "rowPaused", "rowPending",
@@ -361,9 +361,14 @@ test("the withheld-aware copy makes no promise about readable history and never 
     assert.match(s.historyWithheldBody, SAYS_ENDED[l], `${l} historyWithheldBody should name the end`);
     assert.doesNotMatch(s.historyWithheldBodyPaused, SAYS_ENDED[l], `${l} historyWithheldBodyPaused calls a pause an end`);
     assert.doesNotMatch(s.historyWithheldBodyPending, SAYS_ENDED[l], `${l} historyWithheldBodyPending calls an invitation an end`);
+    // Fix-12 (verifier round-11 F1): the neutral note under a not-permitted banner (a CURRENT seat) claims no end either.
+    assert.doesNotMatch(s.historyWithheldBodyUnconfirmed, SAYS_ENDED[l], `${l} historyWithheldBodyUnconfirmed calls a current seat an end`);
     assert.notEqual(s.historyWithheldBodyPaused, s.historyWithheldBody, `${l} paused note identical to the end note`);
     assert.notEqual(s.historyWithheldBodyPending, s.historyWithheldBody, `${l} pending note identical to the end note`);
     assert.notEqual(s.historyWithheldBodyPending, s.historyWithheldBodyPaused, `${l} pending note identical to the paused note`);
+    assert.notEqual(s.historyWithheldBodyUnconfirmed, s.historyWithheldBody, `${l} unconfirmed note identical to the end note`);
+    assert.notEqual(s.historyWithheldBodyUnconfirmed, s.historyWithheldBodyPaused, `${l} unconfirmed note identical to the paused note`);
+    assert.notEqual(s.historyWithheldBodyUnconfirmed, s.historyWithheldBodyPending, `${l} unconfirmed note identical to the pending note`);
     // The stale banner beside a CLOSED composer asks for the refresh alone (F2): a different, shorter sentence.
     assert.notEqual(s.staleBodyClosed, s.staleBody, `${l} staleBodyClosed identical to staleBody`);
     assert.ok(s.staleBodyClosed.length < s.staleBody.length, `${l} staleBodyClosed should drop the "before replying" clause`);
@@ -374,6 +379,9 @@ test("the withheld-aware copy makes no promise about readable history and never 
   assert.match(en.staleBody, /before replying/i);
   assert.match(en.historyWithheldBodyPaused, /paused/i);
   assert.match(en.historyWithheldBodyPending, /invitation/i);
+  // The neutral note names neither an end, nor a pause, nor an invitation — only that the history is unconfirmed.
+  assert.doesNotMatch(en.historyWithheldBodyUnconfirmed, /ended|paused|invitation|revoked|expired/i);
+  assert.match(en.historyWithheldBodyUnconfirmed, /couldn't confirm/i);
   // The three surfaces select the withheld body and the note's variant through the shared decoder, never a literal key.
   for (const rel of ["apps/web/src/components/parent/views/MessagesView.tsx", "apps/web/src/components/shell/RoleMessages.tsx", "apps/mobile/src/screens/Messages.tsx"]) {
     const src = read(rel);
@@ -404,11 +412,12 @@ test("the shared decoder's withheld selectors: the banner body key follows `with
   assert.equal(historyWithheldBodyKey("expired"), "historyWithheldBody");
   assert.equal(historyWithheldBodyKey("paused"), "historyWithheldBodyPaused");
   assert.equal(historyWithheldBodyKey("pending"), "historyWithheldBodyPending");
-  // A current seat is never withheld (comms-svc `accessWire`), so `notPermitted` and a null reason cannot
-  // reach the note today; they fall to the end variant rather than inventing a pause or an invitation.
-  assert.equal(historyWithheldBodyKey("notPermitted"), "historyWithheldBody");
-  assert.equal(historyWithheldBodyKey(null), "historyWithheldBody");
-  assert.equal(historyWithheldBodyKey(undefined), "historyWithheldBody");
+  // `notPermitted` names a CURRENT seat (comms-svc never withholds one), yet the note IS reachable under it —
+  // `withheld` is the OR of the read path and the refusal (verifier round-11 F1) — so it, and a null reason, take
+  // the neutral sentence: no end, no pause, no invitation is claimed for a seat the newest statement called current.
+  assert.equal(historyWithheldBodyKey("notPermitted"), "historyWithheldBodyUnconfirmed");
+  assert.equal(historyWithheldBodyKey(null), "historyWithheldBodyUnconfirmed");
+  assert.equal(historyWithheldBodyKey(undefined), "historyWithheldBodyUnconfirmed");
   // Through the decoders the surfaces actually use — the refusal's reason while a `blocked` phase holds, else the
   // read path's — the note and the banner are one selection: a read that landed PAUSED-withheld during a send's
   // flight, answered by a 403 END, yields the END note under the END banner (verifier round-10 F1), and the
@@ -421,6 +430,10 @@ test("the shared decoder's withheld selectors: the banner body key follows `with
   assert.equal(historyWithheldBodyKey(bannerReason("access_suspended", absent)), "historyWithheldBodyPaused");
   assert.equal(historyWithheldBodyKey(bannerReason(null, paused)), "historyWithheldBodyPaused");
   assert.equal(historyWithheldBodyKey(bannerReason(null, absent)), "historyWithheldBody");
+  // Verifier round-11 F1: a PAUSED-withheld read during the send's flight, answered by `403 messaging_not_permitted`
+  // (a CURRENT seat on the body) — the banner says not permitted, and the note beneath it neither ends nor pauses.
+  assert.equal(historyWithheldBodyKey(bannerReason("messaging_not_permitted", paused)), "historyWithheldBodyUnconfirmed");
+  assert.equal(historyWithheldBodyKey(bannerReason("messaging_not_permitted", absent)), "historyWithheldBodyUnconfirmed");
   // The inverted round-10 rule (read path first) is gone from the decoder: nothing exports it any more.
   assert.equal("withholdingStatement" in mod, false, "withholdingStatement must not come back");
 });

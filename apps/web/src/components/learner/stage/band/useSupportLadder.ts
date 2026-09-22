@@ -121,8 +121,19 @@ export interface SupportLadder {
   hintsUsed: number;
   /** True once the activity landed (win or solve-together): interfaces lock. */
   resolved: boolean;
-  /** True while a response is on the wire awaiting the server's verdict: interfaces lock. */
+  /**
+   * True while a response is on the wire awaiting the server's verdict —
+   * the ladder's own send OR the host's resend of the held response
+   * (`hostPending`, D01 §1 fix 4): interfaces lock and the rail's retry is
+   * disabled, so no new answer can be sent (and dropped) in that window.
+   */
   pending: boolean;
+  /**
+   * D01 §1 (fix 4): grows each time a response is sent and no verdict lands
+   * (the `unverified` landing) — the rail moves focus to its "Send it
+   * again" once per such loss while online.
+   */
+  unverifiedSeq: number;
   /**
    * "I'm stuck": asks the SERVER for the next rung (hint → another →
    * encouragement) and shows what it returned. Emits stage_help_request.
@@ -179,6 +190,15 @@ export interface UseSupportLadderInput {
    * into the same refusal.
    */
   hostUnavailable?: boolean;
+  /**
+   * D01 §1 (fix 4): the HOST has a send of this step's attempt on the wire
+   * (the hook's `attemptSync.phase === "pending"` — its own reconnect
+   * resend of the response this ladder holds as unverified). Folded into
+   * `pending`, so the interfaces lock and the rail's retry is disabled
+   * until the verdict lands: a different answer can never release the held
+   * response, and the verdict that resend lands is always applied.
+   */
+  hostPending?: boolean;
 }
 
 const RUNG_ICON: Record<BandHelpRung, string> = { hint: "💡", another: "🔄", encourage: "💜" };
@@ -211,7 +231,7 @@ export function formatSceneReveal(scene: ClientSceneSpec, reveal: AnswerReveal |
   return null;
 }
 
-export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable }: UseSupportLadderInput): SupportLadder {
+export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending }: UseSupportLadderInput): SupportLadder {
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
 
@@ -238,6 +258,10 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
   const unverifiedRef = React.useRef<{ response: SceneResponse; opts?: { wrongMessage?: string } } | null>(null);
   const [hostLanding, setHostLanding] = React.useState<BandHostLanding | null>(null);
   const hostSeqRef = React.useRef(0);
+  const [unverifiedSeq, setUnverifiedSeq] = React.useState(0);
+  /** Render-assigned mirror of `hostPending` for the async `landed` path. */
+  const hostPendingRef = React.useRef(hostPending === true);
+  hostPendingRef.current = hostPending === true;
 
   const emit = React.useCallback(
     (type: string, payload: Record<string, string | number | boolean> = {}) => {
@@ -400,16 +424,21 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
 
   const landed = React.useCallback(
     async (response: SceneResponse, opts?: { wrongMessage?: string }): Promise<BandLanding> => {
-      // Already landed, or a response is still on the wire: this one is
+      // Already landed, or a response is still on the wire (the ladder's
+      // own, or the HOST's resend of the held one — fix 4): this one is
       // dropped — the first request is in flight (and online), so the
-      // offline copy would be a lie.
-      if (resolvedRef.current || pendingRef.current) return "dropped";
+      // offline copy would be a lie. Nothing held is released.
+      if (resolvedRef.current || pendingRef.current || hostPendingRef.current) return "dropped";
       pendingRef.current = true;
       setPending(true);
       // D01 §1: a resend of the held unverified response — remembered so a
       // host refusal ("busy": the host's own resend of it is on the wire)
-      // keeps holding it for the verdict that resend lands.
-      const resendOfHeld = unverifiedRef.current?.response === response;
+      // keeps holding it for the verdict that resend lands. Fix 4: a
+      // DIFFERENT response the host refuses as busy (the interface tapped
+      // Check inside the window before the host's pending state rendered)
+      // restores the previously held one for the same reason.
+      const previouslyHeld = unverifiedRef.current;
+      const resendOfHeld = previouslyHeld?.response === response;
       unverifiedRef.current = null;
       // The raw response goes up — every check, not only a winning one —
       // and the SERVER's ladder (wrong#1 → retry, wrong#2 → support) is
@@ -424,7 +453,7 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
         setPending(false);
       }
       if (isAnswerNotSent(verdict)) {
-        if (resendOfHeld && !resolvedRef.current) unverifiedRef.current = { response, opts };
+        if (!resolvedRef.current) unverifiedRef.current = resendOfHeld ? { response, opts } : previouslyHeld;
         return "dropped";
       }
       if (!verdict) {
@@ -433,6 +462,7 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
         // nothing credited. The copy is decided at render time from the
         // host's connectivity (see `feedback` below).
         unverifiedRef.current = { response, opts };
+        setUnverifiedSeq((n) => n + 1);
         setFeedback({
           tone: "unverified",
           icon: "📡",
@@ -484,5 +514,20 @@ export function useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sou
 
   const serverFeedback = React.useCallback(() => feedbackRef.current, []);
 
-  return { cards, feedback: presentedFeedback, unverifiedMessage, hostLanding, attempts, hintsUsed, resolved, pending, stuck, miss, landed, serverFeedback };
+  return {
+    cards,
+    feedback: presentedFeedback,
+    unverifiedMessage,
+    hostLanding,
+    attempts,
+    hintsUsed,
+    resolved,
+    // Fix 4: the host's in-flight resend locks the interfaces like the ladder's own send.
+    pending: pending || hostPending === true,
+    unverifiedSeq,
+    stuck,
+    miss,
+    landed,
+    serverFeedback,
+  };
 }

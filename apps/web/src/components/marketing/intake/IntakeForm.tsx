@@ -27,7 +27,12 @@ import { ENQUIRY_CLIENT_TIMEOUT_MS, ENQUIRY_ROLES, type EnquiryKind, type Enquir
  *                  edit under a fresh key; a 409 to the restore itself says
  *                  "that version doesn't match either" and offers only Send
  *                  as new — the client never guesses the server's original).
- *                  The restore travels WITH the key the snapshot was sent
+ *                  A restore the server refused under a key is never offered
+ *                  again under that key: the form remembers the refused key,
+ *                  so a later edit + ordinary submit that 409s again renders
+ *                  the no-restore copy and Send as new only (the memory is
+ *                  dropped by Send as new and "send another", which move to a
+ *                  fresh key). The restore travels WITH the key the snapshot was sent
  *                  under (never the form's current key), and "Send as new"
  *                  mints its fresh key only once the draft is valid — so an
  *                  invalid edit can never leave a live conflict banner over a
@@ -76,7 +81,9 @@ type Phase =
    * `restoreRefused` is true when the 409 answered a restore: the version this
    * form sent first is NOT the one the server holds either (possible after two
    * unknown-outcome sends with edits between), so the copy says so and only
-   * "Send as new" is offered — the client never guesses a second time.
+   * "Send as new" is offered — the client never guesses a second time, and
+   * `original` stays null for every later 409 under that key (see
+   * `refusedRestoreKey`), so the refused replay is never re-offered.
    */
   | { kind: "conflict"; reference: string | null; original: SentDraft | null; restoreRefused: boolean }
   | { kind: "failed" }
@@ -150,6 +157,13 @@ export function IntakeForm({
   const started = React.useRef(false);
   /** The draft first sent under the CURRENT key — what "Restore original" restores. */
   const sentUnderKey = React.useRef<SentDraft | null>(null);
+  /**
+   * The key under which the server already REFUSED a restore of the snapshot.
+   * While the form is still on that key, no later 409 (an edit + ordinary
+   * submit, say) may offer that same replay again — the client already knows
+   * the answer. Cleared when the key moves on (Send as new, send another).
+   */
+  const refusedRestoreKey = React.useRef<string | null>(null);
   /** The first action of the current failure banner; focus lands here once per failure. */
   const focusRef = React.useRef<HTMLButtonElement | null>(null);
   /** The receipt card: when the form unmounts on success, focus lands here instead of <body>. */
@@ -251,11 +265,17 @@ export function IntakeForm({
       // can restore the original (same key → the server answers duplicate
       // with that reference) or send the edit as a new request (fresh key).
       const reference = typeof details.reference === "string" ? details.reference : null;
-      // Restorable only when the snapshot differs from what was just refused:
-      // if the snapshot itself was refused, the server's original is not
-      // known here, and the honest offer is "send as new" alone.
+      // A 409 to the restore itself: the server refused the snapshot under
+      // this key — remember that, so no later conflict under the same key
+      // offers the very replay the server already turned down.
+      if (restoring) refusedRestoreKey.current = key;
+      // Restorable only when the snapshot differs from what was just refused
+      // AND the server has not already refused it under this key: if the
+      // snapshot itself was refused (now or earlier), the server's original
+      // is not known here, and the honest offer is "send as new" alone.
       const snap = sentUnderKey.current;
-      const original = snap && snap.key === key && !sameDraft(snap.draft, d) ? snap : null;
+      const original =
+        snap && snap.key === key && !sameDraft(snap.draft, d) && refusedRestoreKey.current !== key ? snap : null;
       setPhase({ kind: "conflict", reference, original, restoreRefused: restoring });
       return;
     }
@@ -300,6 +320,7 @@ export function IntakeForm({
     if (hasErrors(next)) return; // nothing leaves the browser, and the key does not move
     const fresh = mintIdempotencyKey();
     setIdempotencyKey(fresh);
+    refusedRestoreKey.current = null; // the refusal belonged to the key being left behind
     void send(draft, fresh);
   };
 
@@ -310,6 +331,7 @@ export function IntakeForm({
     setPhase({ kind: "idle" });
     setIdempotencyKey(mintIdempotencyKey());
     sentUnderKey.current = null;
+    refusedRestoreKey.current = null;
     started.current = false;
   };
 
@@ -493,11 +515,17 @@ export function IntakeForm({
             icon={<AlertCircle className="mt-0.5 size-[18px] shrink-0 text-red-600" aria-hidden />}
             title={t("conflict.title")}
             body={
+              // The copy invites a restore ONLY when the restore button is
+              // actually offered; otherwise it names the one honest action.
               phase.restoreRefused
                 ? t("conflict.bodyRestoreRefused")
-                : phase.reference
-                  ? t("conflict.body", { ref: phase.reference })
-                  : t("conflict.bodyNoRef")
+                : phase.original
+                  ? phase.reference
+                    ? t("conflict.body", { ref: phase.reference })
+                    : t("conflict.bodyNoRef")
+                  : phase.reference
+                    ? t("conflict.bodyNoRestore", { ref: phase.reference })
+                    : t("conflict.bodyNoRefNoRestore")
             }
           >
             {phase.reference ? (

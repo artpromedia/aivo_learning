@@ -156,7 +156,8 @@ describe("FamilyConsent — long-translation pseudo-locale", () => {
 
     const unreadable = container.querySelector<HTMLElement>('[data-consent-binding-notice="unreadable"]')!;
     expect(unreadable.textContent).toContain(stretch(D.binding.unreadableTitle));
-    expect(unreadable.textContent).toContain(stretch(D.binding.unreadableBody));
+    // `c2` names a plan + version the server left unresolved → the needs-correction body.
+    expect(unreadable.textContent).toContain(stretch(D.binding.unreadableCorrectionBody));
     expect(unreadable.className).not.toMatch(NO_CLIP);
   });
 

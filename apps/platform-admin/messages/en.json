@@ -462,7 +462,7 @@
       "inFlight": "A delivery is in progress right now. Try again once it finishes.",
       "invalidTransition": "This lead moved on since the page loaded. The list has been refreshed.",
       "notFound": "This lead is no longer in the queue. The list has been refreshed.",
-      "actionFailed": "That didn't go through. Nothing changed — try again."
+      "actionFailed": "That didn't go through — we couldn't confirm the change. The list has been refreshed; try again if it still shows the old value."
     },
     "states": {
       "loading": "Loading enquiries…",

@@ -23,7 +23,11 @@
  *     follows still replays under the ORIGINAL key (duplicate receipt, never a
  *     second lead), and a retry after a timed-out restore stays on that key;
  *     "Nothing was sent" is claimed only for 503 COMMS_UNCONFIGURED — the
- *     COMMS_UNREACHABLE arm (unknown outcome) and the generic failure do not.
+ *     COMMS_UNREACHABLE arm (unknown outcome) and the generic failure do not;
+ *   • D01 fix-3: a restore the server refused is never offered again under the
+ *     same key — an edit + ordinary submit that 409s again renders the
+ *     no-restore copy and Send as new only; whenever no restore button is on
+ *     screen the body names Send as new alone (never "Restore the original").
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -349,6 +353,10 @@ describe("IntakeForm (discovery)", () => {
     const banner = q('[data-testid="intake-banner"]');
     expect(banner.getAttribute("data-state")).toBe("conflict");
     expect(document.body.querySelector('[data-testid="intake-restore-original"]')).toBeNull();
+    // No restore button → the body must not invite one (fix-3).
+    expect(banner.textContent).toContain(copy.conflict.bodyNoRestore.replace("{ref}", "AIVO-1A2B3C4D"));
+    expect(banner.textContent).not.toContain("Restore the original");
+    expect(q('[data-testid="intake-conflict-reference"]').textContent).toBe("Reference AIVO-1A2B3C4D");
     const asNew = q<HTMLButtonElement>('[data-testid="intake-send-as-new"]');
     expect(asNew).toBeTruthy();
     expect(document.activeElement).toBe(asNew);
@@ -417,15 +425,104 @@ describe("IntakeForm (discovery)", () => {
     expect(document.activeElement).toBe(card);
   });
 
-  it("C12/D01: a 409 without a reference still renders the conflict state with the no-reference copy", async () => {
+  it("C12/D01: a 409 without a reference still renders the conflict state with the no-reference copy — inviting a restore only when one is offered", async () => {
+    // First send → 409 without a reference: nothing to restore, so the body names Send as new alone.
     submitMock.mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: null, correction: "resubmit_with_new_key" }));
     render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
     await fillValidDraft();
     await click(submitButton());
-    const banner = q('[data-testid="intake-banner"]');
+    let banner = q('[data-testid="intake-banner"]');
+    expect(banner.getAttribute("data-state")).toBe("conflict");
+    expect(banner.textContent).toContain(copy.conflict.bodyNoRefNoRestore);
+    expect(banner.textContent).not.toContain("Restore the original");
+    expect(document.body.querySelector('[data-testid="intake-restore-original"]')).toBeNull();
+    expect(document.body.querySelector('[data-testid="intake-conflict-reference"]')).toBeNull();
+    // A lost → edit → 409 without a reference: the snapshot differs, the restore is offered, and the body says so.
+    if (root) act(() => root!.unmount());
+    submitMock.mockReset();
+    submitMock
+      .mockResolvedValueOnce(err("NETWORK"))
+      .mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: null, correction: "resubmit_with_new_key" }));
+    render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
+    await fillValidDraft();
+    await click(submitButton());
+    await typeInto(q("#intake-organization"), "Lincoln Unified — B");
+    await click(q('[data-testid="intake-retry"]'));
+    banner = q('[data-testid="intake-banner"]');
     expect(banner.getAttribute("data-state")).toBe("conflict");
     expect(banner.textContent).toContain(copy.conflict.bodyNoRef);
+    expect(q('[data-testid="intake-restore-original"]')).toBeTruthy();
     expect(document.body.querySelector('[data-testid="intake-conflict-reference"]')).toBeNull();
+  });
+
+  it("D01 fix-3: a restore the server refused is never offered again under the same key — an edit + ordinary submit that 409s again renders the no-restore copy and Send as new only; a fresh key starts clean", async () => {
+    // A → lost; B → timed out but landed; C → 409 with B's reference; restore A → 409 (refused).
+    submitMock
+      .mockResolvedValueOnce(err("NETWORK"))
+      .mockResolvedValueOnce(err("COMMS_UNREACHABLE", { reason: "timeout" }))
+      .mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: "AIVO-B0B0B0B0", correction: "resubmit_with_new_key" }))
+      .mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: "AIVO-B0B0B0B0", correction: "resubmit_with_new_key" }));
+    render(<IntakeForm kind="discovery" fallbackEmail="hello@example.test" subjectLine="Discovery call request" />);
+    await fillValidDraft();
+    await click(submitButton());
+    await typeInto(q("#intake-organization"), "Lincoln Unified — B");
+    await click(q('[data-testid="intake-retry"]'));
+    await typeInto(q("#intake-organization"), "Lincoln Unified — C");
+    await click(q('[data-testid="intake-retry"]'));
+    await click(q('[data-testid="intake-restore-original"]'));
+    expect(submitMock).toHaveBeenCalledTimes(4);
+    const originalKey = submitted(0).idempotencyKey;
+    expect(q('[data-testid="intake-banner"]').textContent).toContain(copy.conflict.bodyRestoreRefused);
+    expect(document.body.querySelector('[data-testid="intake-restore-original"]')).toBeNull();
+
+    // The visitor edits again (D ≠ A) and uses the ORDINARY submit button, still
+    // on the same key. The server still holds B → 409. The snapshot A differs
+    // from D, but the server already refused A under this key: no restore.
+    submitMock.mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: "AIVO-B0B0B0B0", correction: "resubmit_with_new_key" }));
+    await typeInto(q("#intake-message"), "Edited again after the refusal.");
+    await click(submitButton());
+    expect(submitMock).toHaveBeenCalledTimes(5);
+    expect(submitted(4).idempotencyKey).toBe(originalKey);
+    const banner = q('[data-testid="intake-banner"]');
+    expect(banner.getAttribute("data-state")).toBe("conflict");
+    expect(banner.getAttribute("role")).toBe("alert");
+    expect(document.body.querySelector('[data-testid="intake-restore-original"]')).toBeNull();
+    // Not the "doesn't match either" line (nothing was restored this time), and
+    // not the ordinary line either (it invites a restore): the no-restore copy.
+    expect(banner.textContent).toContain(copy.conflict.bodyNoRestore.replace("{ref}", "AIVO-B0B0B0B0"));
+    expect(banner.textContent).not.toContain(copy.conflict.bodyRestoreRefused);
+    expect(banner.textContent).not.toContain("Restore the original");
+    expect(q('[data-testid="intake-conflict-reference"]').textContent).toBe("Reference AIVO-B0B0B0B0");
+    expect(document.activeElement).toBe(q('[data-testid="intake-send-as-new"]'));
+    expect(q<HTMLTextAreaElement>("#intake-message").value).toBe("Edited again after the refusal.");
+    expect(document.body.querySelector('[data-testid="intake-received"]')).toBeNull();
+    // A further edit + submit under the same key: still no restore (the memory holds for the key).
+    submitMock.mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: "AIVO-B0B0B0B0", correction: "resubmit_with_new_key" }));
+    await typeInto(q("#intake-message"), "And once more.");
+    await click(submitButton());
+    expect(submitMock).toHaveBeenCalledTimes(6);
+    expect(document.body.querySelector('[data-testid="intake-restore-original"]')).toBeNull();
+    expect(new Set(submitMock.mock.calls.map((c) => c[0].idempotencyKey)).size).toBe(1);
+
+    // Send as new: fresh key, the receipt is the server's; then "send another"
+    // (fresh key again) → a NEW conflict chain offers the restore as usual —
+    // the refusal memory belonged to the key that was left behind.
+    submitMock.mockResolvedValueOnce(ok("AIVO-D0D0D0D0", false));
+    await click(q('[data-testid="intake-send-as-new"]'));
+    expect(submitted(6).idempotencyKey).not.toBe(originalKey);
+    expect(q('[data-testid="intake-reference"]').textContent).toBe("Reference AIVO-D0D0D0D0");
+    await click(q<HTMLButtonElement>('[data-testid="intake-received"] button'));
+    submitMock
+      .mockResolvedValueOnce(err("NETWORK"))
+      .mockResolvedValueOnce(err("ENQUIRY_CONFLICT", { reference: "AIVO-E0E0E0E0", correction: "resubmit_with_new_key" }));
+    await fillValidDraft();
+    await click(submitButton());
+    await typeInto(q("#intake-organization"), "Lincoln Unified — F");
+    await click(q('[data-testid="intake-retry"]'));
+    expect(submitted(7).idempotencyKey).toBe(submitted(8).idempotencyKey);
+    expect(submitted(8).idempotencyKey).not.toBe(originalKey);
+    expect(q('[data-testid="intake-restore-original"]')).toBeTruthy();
+    expect(q('[data-testid="intake-banner"]').textContent).toContain("under reference AIVO-E0E0E0E0. Restore the original");
   });
 
   it("D01: COMMS_UNREACHABLE with reason=timeout is the timeout state — draft kept, email fallback, retry focused on the SAME key", async () => {

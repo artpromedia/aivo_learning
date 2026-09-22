@@ -9,7 +9,7 @@
  * the plan stays for editing. No verdict (offline) → awaiting verification.
  */
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View, findNodeHandle } from "react-native";
 // Subpath imports only (babel.config.js): the bare content-pack index pulls node:crypto.
 import { codeGridOf, simulateCodePlan, type CodeDirection } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
@@ -60,6 +60,13 @@ export interface CodeGridNativeProps {
    * sends a plan the learner walked away from.
    */
   onDiscardUnverified?: () => void;
+  /**
+   * D01 §1 (fix 4): the shared hook has a send of this step's attempt on
+   * the wire (its own reconnect resend of the held plan): "Go" stays closed
+   * until that verdict lands, so a run can never be refused as "busy".
+   * Editing stays open — an edit is "change my answer" (`discardAttempt`).
+   */
+  hostPending?: boolean;
 }
 
 /** The verdict fields the grid renders (win = `feedback`, wrong = `revealHint`, together = `revealAnotherWay`). */
@@ -74,7 +81,7 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, onDiscardUnverified }: CodeGridNativeProps) {
+export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, onDiscardUnverified, hostPending }: CodeGridNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
   // The scene's authored board, else the shared default — the very board
@@ -109,6 +116,17 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
   React.useEffect(() => {
     if (unverified) setCoachLine(unverifiedCopy);
   }, [unverified, unverifiedCopy]);
+  // Fix 4 (verify-3 F3): on an ONLINE loss "Go" (the same run resends the
+  // held plan) IS the retry control for the retryable sync failure (the sync
+  // card renders nothing for a scene-owned loss), so the reader's focus moves
+  // to it once per held plan — the rule the AttemptSyncCard follows.
+  const goRef = React.useRef<View | null>(null);
+  React.useEffect(() => {
+    if (!unverified || online !== true || hostUnavailable) return;
+    const tag = goRef.current ? findNodeHandle(goRef.current) : null;
+    if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unverified]);
 
   /** Render a landed verdict — from the grid's own run or the host's resend of the same plan. */
   const renderVerdict = (verdict: CodeGridNativeVerdict) => {
@@ -192,7 +210,7 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
   };
 
   const run = () => {
-    if (awaitingNext || running || plan.length === 0 || resolvedRef.current || hostUnavailable) return;
+    if (awaitingNext || running || plan.length === 0 || resolvedRef.current || hostUnavailable || hostPending) return;
     setRunning(true);
     setRobo([grid.start[0], grid.start[1]]);
     setCoachLine(t("running"));
@@ -315,12 +333,14 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
             </ScanTarget>
           );
         })}
-        <ScanTarget onActivate={run} label={t("go")} enabled={!awaitingNext && !running && plan.length > 0 && !hostUnavailable} radius={999}>
+        <ScanTarget onActivate={run} label={t("go")} enabled={!awaitingNext && !running && plan.length > 0 && !hostUnavailable && !hostPending} radius={999}>
           <Pressable
-            disabled={awaitingNext || running || plan.length === 0 || !!hostUnavailable}
+            ref={goRef}
+            disabled={awaitingNext || running || plan.length === 0 || !!hostUnavailable || !!hostPending}
             onPress={run}
             accessibilityRole="button"
-            style={[c.goBtn, { backgroundColor: tutor.color }, (awaitingNext || running || plan.length === 0 || hostUnavailable) && { opacity: 0.5 }]}
+            testID="code-grid-go"
+            style={[c.goBtn, { backgroundColor: tutor.color }, (awaitingNext || running || plan.length === 0 || hostUnavailable || hostPending) && { opacity: 0.5 }]}
           >
             <Text style={c.goBtnText}>▶ {t("go")}</Text>
           </Pressable>

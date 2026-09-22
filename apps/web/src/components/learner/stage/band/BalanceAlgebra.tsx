@@ -73,9 +73,13 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: Ba
 
   const confirm = () => {
     if (locked || !xAlone) return;
+    const before = status;
     setStatus(t("checking"));
     void ladder.landed({ values: { x: right } }).then((landing) => {
-      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      if (landing === "dropped") {
+        setStatus(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
       if (landing === "right") setStatus(ladder.serverFeedback() ?? scene.prompt);
       else if (landing === "unverified") setStatus(ladder.unverifiedMessage);
       else setStatus(scene.oops ?? t("notYet"));

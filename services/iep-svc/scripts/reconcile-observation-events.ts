@@ -13,13 +13,26 @@
  * Reads DATABASE_URL. See `src/lib/observation-event-reconciliation.ts` for
  * the contract (stored ids only, never a value; idempotent; excluded,
  * superseded and correction rows WITHOUT an announcing event are listed
- * under "needs decision" and never acted on; one audit row per tenant on
- * apply).
- * Exit code: 0 clean; 2 when an apply run could not write its audit row
- * (the repairs are committed — record the printed runId manually).
+ * under "needs decision" and never acted on; on apply, one hash-chained
+ * audit row per repair, committed in the same transaction as the repair).
+ *
+ * Run id: `--run-id <id>` (e.g. the change ticket) or a uuid minted here.
+ * An apply run prints `run <id>` BEFORE its first write, so a run that
+ * fails part-way is always correlatable: every committed repair carries an
+ * audit row with that run id, and the failure output lists the committed
+ * subset, the failed candidate and the candidates not attempted (the
+ * latter two are still candidates for the next run).
+ * Exit code: 0 clean; 1 on any error (with `--json`, the failure report is
+ * printed to stdout as JSON with a `failure` object and `applied` = the
+ * committed subset).
  */
 import { createDb } from "@aivo/db";
-import { reconcileObservationEvents, type ReconciliationReport } from "../src/lib/observation-event-reconciliation.js";
+import {
+  ReconciliationApplyError,
+  reconcileObservationEvents,
+  type ReconciliationPlan,
+  type ReconciliationReport,
+} from "../src/lib/observation-event-reconciliation.js";
 
 interface CliArgs {
   apply: boolean;
@@ -100,8 +113,45 @@ function printHuman(report: ReconciliationReport): void {
     console.log(
       `  applied: enqueued=${report.applied.enqueued.length} bound=${report.applied.bound.length} alreadyRepaired=${report.applied.alreadyRepaired.length} needsDecision(untouched)=${report.needsDecision.length} auditRows=${report.applied.auditRowIds.length}`,
     );
-    if (report.applied.auditError) console.error(`  AUDIT ROW FAILED: ${report.applied.auditError}`);
   }
+}
+
+/** Printed before the first write of an apply run (stderr under `--json` so stdout stays one JSON document). */
+function announceApply(plan: ReconciliationPlan, json: boolean): void {
+  const line = `[reconcile-observation-events] APPLY run ${plan.runId} starting at ${new Date().toISOString()}: tenant=${plan.tenantId ?? "ALL"} candidates=${plan.candidates.length} (enqueue_missing_event=${plan.summary.enqueue_missing_event}, bind_existing_event=${plan.summary.bind_existing_event}) — every committed repair is audited under this run id`;
+  if (json) console.error(line);
+  else console.log(line);
+}
+
+function printFailure(err: ReconciliationApplyError, plan: ReconciliationPlan | null, json: boolean): void {
+  const committed = [
+    ...err.partial.enqueued.map((e) => ({ ...e, action: "enqueue_missing_event" as const })),
+    ...err.partial.bound.map((b) => ({ ...b, action: "bind_existing_event" as const })),
+  ];
+  if (json) {
+    const failureReport = {
+      ...(plan ?? { runId: err.runId }),
+      mode: "apply" as const,
+      applied: err.partial,
+      failure: {
+        message: err.message,
+        failedCandidate: err.failed,
+        notAttempted: err.notAttempted,
+        committedCount: committed.length,
+        auditRowIds: err.partial.auditRowIds,
+      },
+    };
+    console.log(JSON.stringify(failureReport, null, 2));
+    return;
+  }
+  console.error(`[reconcile-observation-events] APPLY run ${err.runId} FAILED: ${err.message}`);
+  console.error(
+    `  committed and audited before the failure: ${committed.length} repair(s) (auditRows=${err.partial.auditRowIds.length}); alreadyRepaired=${err.partial.alreadyRepaired.length}`,
+  );
+  if (committed.length > 0) console.table(committed);
+  console.error(`  failed candidate (rolled back, still a candidate): ${err.failed.observationId} (${err.failed.action}, tenant ${err.failed.tenantId})`);
+  console.error(`  not attempted (still candidates): ${err.notAttempted.length}${err.notAttempted.length > 0 ? ` — ${err.notAttempted.join(", ")}` : ""}`);
+  console.error(`  re-run with the same scope to repair the rest; audit rows for run ${err.runId} name every repair this run committed.`);
 }
 
 async function main(): Promise<void> {
@@ -112,16 +162,30 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const db = createDb(url, { max: 2 });
+  // Minted here (not inside the plan) so the operator sees it before any
+  // write and can correlate a partially applied run.
+  const runId = args.runId ?? crypto.randomUUID();
+  let plan: ReconciliationPlan | null = null;
   try {
     const report = await reconcileObservationEvents(db, {
       dryRun: !args.apply,
       tenantId: args.tenantId,
       limit: args.limit,
-      runId: args.runId,
+      runId,
+      beforeApply: (p) => {
+        plan = p;
+        announceApply(p, args.json);
+      },
     });
     if (args.json) console.log(JSON.stringify(report, null, 2));
     else printHuman(report);
-    if (report.applied?.auditError) process.exitCode = 2;
+  } catch (err) {
+    if (err instanceof ReconciliationApplyError) {
+      printFailure(err, plan, args.json);
+      process.exitCode = 1;
+    } else {
+      throw err;
+    }
   } finally {
     // postgres-js pool behind drizzle: end it so the process exits.
     const client = (db as unknown as { $client?: { end?: () => Promise<void> } }).$client;

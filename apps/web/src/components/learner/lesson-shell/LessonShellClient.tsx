@@ -689,6 +689,10 @@ export function LessonShellClient({
   // its own "Send it again" into the same refusal beside it.
   const attemptUnavailable =
     view.attemptSync?.phase === "failed" && !view.attemptSync.retryable && !isAttemptKeyRefusal(view.attemptSync.code);
+  // D01 §1 (fix 4): the hook has a send of this step's attempt on the wire
+  // (its own reconnect resend of the work a self-retrying renderer holds
+  // as unverified) — the renderer locks its own send until it lands.
+  const attemptPending = view.attemptSync?.phase === "pending";
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
     startSweep(promptText.split(/\s+/).filter(Boolean).length);
@@ -831,6 +835,7 @@ export function LessonShellClient({
           hostVerdict={view.lastAnswer}
           onDiscardUnverified={view.discardAttempt}
           hostUnavailable={attemptUnavailable}
+          hostPending={attemptPending}
         />
       </div>
 

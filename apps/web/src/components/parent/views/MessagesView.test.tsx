@@ -2772,3 +2772,70 @@ describe("MessagesView — the banner and the withheld note name ONE fact (fix-1
     expect(sendMessage).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("MessagesView — the withheld note under a not-permitted banner claims no end (fix-12 / verifier round-11 F1)", () => {
+  it("REGRESSION (verify-11 probe Y1 twin): a PAUSED-withheld read mid-flight answered by 403 messaging_not_permitted (a CURRENT seat on the body), re-reads in flight — the not-permitted alert sits over the NEUTRAL note: no end, no pause, no invitation", async () => {
+    const sendD = await raceIntoWithheldRead(ROW_SUSPENDED_WITHHELD);
+    // Consistent so far: the read path closed the composer as paused, the note says paused.
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403WithAccess("messaging_not_permitted", ROW_CURRENT)); });
+    await settle();
+    // The refusal decides the composer and the banner: a current seat without the messaging action, alert.
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(pendingBubble()).toBeNull();
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("alert");
+    expect(b!.textContent).toContain(M.states.notPermittedTitle);
+    expect(bannerBody()!.textContent).toBe(M.states.notPermittedBodyWithheld);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    // The note is still owed (the older read withheld the history), but the newest statement called the seat
+    // CURRENT: the note claims neither the end the fix-11 fallback said, nor the pause the older read named.
+    const note = withheldNote();
+    expect(note).not.toBeNull();
+    expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldTitle);
+    expect(note!.textContent).toContain(M.states.historyWithheldBodyUnconfirmed);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPending);
+    expect(note!.textContent).not.toMatch(/\bended\b|\bpaused\b|\binvitation\b/i);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the same race whose re-reads FAIL: the neutral note stands under staleBodyClosed; a Refresh that lands current takes the note away, shows the transcript, and keeps the composer closed with the bounded not-permitted copy", async () => {
+    const sendD = await raceIntoWithheldRead(ROW_SUSPENDED_WITHHELD);
+    const holds = holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403WithAccess("messaging_not_permitted", ROW_CURRENT)); });
+    await settle();
+    await act(async () => { holds.list.resolve(LIST_FAILED); holds.thread.resolve(LIST_FAILED); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(text()).toContain(M.states.staleTitle);
+    expect(text()).toContain(M.states.staleBodyClosed);
+    expect(banner()!.getAttribute("role")).toBe("alert");
+    expect(bannerBody()!.textContent).toBe(M.states.notPermittedBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyUnconfirmed);
+    expect(withheldNote()!.textContent).not.toMatch(/\bended\b/i);
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    // Refresh: the list and the read say current with the transcript — the note goes, the bounded copy returns.
+    listConversations.mockResolvedValue({ status: "success", data: [withAccess(ROW_CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: ROW_CURRENT } });
+    await act(async () => { byText(M.states.refresh)!.click(); });
+    await settle();
+    expect(withheldNote()).toBeNull();
+    expect(persisted()).toHaveLength(1);
+    expect(cutoffLine()).toBeNull();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Hi there");
+    expect(bannerBody()!.textContent).toBe(M.states.notPermittedBody);
+    expect(rowAccess()).toBeNull();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+});

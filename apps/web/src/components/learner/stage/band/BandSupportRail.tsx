@@ -46,12 +46,34 @@ const TONE_LABEL: Record<BandFeedbackTone, string> = {
 export interface BandSupportRailProps {
   ladder: SupportLadder;
   tutor: TutorShellIdentity;
+  /**
+   * D01 §1 (fix 4): the host's connectivity. An ONLINE loss makes the
+   * rail's "Send it again" THE retry control for the retryable sync
+   * failure (the host card renders nothing for a scene-owned loss), so
+   * focus lands on it once per loss; offline the reconnect resends by
+   * itself and focus stays where the learner left it.
+   */
+  online?: boolean;
 }
 
-export function BandSupportRail({ ladder, tutor }: BandSupportRailProps) {
+export function BandSupportRail({ ladder, tutor, online }: BandSupportRailProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
   const feedback = ladder.feedback;
+  const retryRef = React.useRef<HTMLButtonElement | null>(null);
+  // Fix 4 (verify-3 F3): once per lost response, while online and with a
+  // resend on offer, the retry is the next thing the learner reaches — the
+  // same focus rule the host card follows for the failures it owns. The
+  // banner stays in the rail's one polite live region (one announcement
+  // per arrival; the focus move is what makes the recovery reachable).
+  const unverifiedSeq = ladder.unverifiedSeq;
+  React.useEffect(() => {
+    if (!unverifiedSeq || online !== true) return;
+    const retry = retryRef.current;
+    if (!retry || retry.disabled) return;
+    retry.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unverifiedSeq]);
 
   return (
     <div className="mt-4 flex flex-col gap-3">
@@ -91,10 +113,16 @@ export function BandSupportRail({ ladder, tutor }: BandSupportRailProps) {
             </p>
             {feedback.tone === "unverified" && feedback.retry && (
               <button
+                ref={retryRef}
                 type="button"
                 onClick={feedback.retry}
                 disabled={ladder.pending}
-                className={cn("h-10 rounded-pill px-4 text-[13px] font-extrabold text-white disabled:opacity-50", FOCUS_RING)}
+                data-testid="band-retry-send"
+                className={cn(
+                  // ≥44px hit target (handoff §1 "Retryable sync failure"); wraps under a long translation.
+                  "min-h-11 min-w-11 shrink-0 whitespace-normal rounded-pill px-4 py-2 text-[13px] font-extrabold text-white disabled:opacity-50",
+                  FOCUS_RING,
+                )}
                 style={{ background: tutor.color, ...ringStyle(tutor.color) }}
               >
                 {t("retrySend")}

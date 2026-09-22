@@ -6,7 +6,7 @@
  * get the oops copy, a replay and a reset — never a red X.
  */
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View, findNodeHandle } from "react-native";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
@@ -50,6 +50,13 @@ export interface RhythmPadsNativeProps {
    * into the same refusal.
    */
   hostUnavailable?: boolean;
+  /**
+   * D01 §1 (fix 4): the shared hook has a send of this step's attempt on
+   * the wire (its own reconnect resend of the held echo): "Send it again"
+   * is disabled until that verdict lands, so a tap can never be refused as
+   * "busy" and the verdict is always rendered here.
+   */
+  hostPending?: boolean;
 }
 
 /** The verdict fields the pads render (win = `feedback`, wrong = `revealHint`). */
@@ -62,7 +69,7 @@ const PADS = [
 ] as const;
 const BEAT_MS = 520;
 
-export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable }: RhythmPadsNativeProps) {
+export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: RhythmPadsNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
   const pattern = React.useMemo(
@@ -137,6 +144,17 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
   React.useEffect(() => {
     if (unverified) setCoachLine(unverifiedCopy);
   }, [unverified, unverifiedCopy]);
+  // Fix 4 (verify-3 F3): on an ONLINE loss the pads' own "Send it again" IS
+  // the retry control for the retryable sync failure (the sync card renders
+  // nothing for a scene-owned loss), so the reader's focus moves to it once
+  // per held echo — the rule the AttemptSyncCard follows for its own retry.
+  const retryRef = React.useRef<View | null>(null);
+  React.useEffect(() => {
+    if (!unverified || online !== true || hostUnavailable) return;
+    const tag = retryRef.current ? findNodeHandle(retryRef.current) : null;
+    if (tag) AccessibilityInfo.setAccessibilityFocus(tag);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unverified]);
 
   /** Render a landed verdict — from the pads' own submission or the host's resend of the same echo. */
   const renderVerdict = (verdict: RhythmPadsNativeVerdict) => {
@@ -274,12 +292,13 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
       </View>
       {unverified && !hostUnavailable ? (
         <View style={r.actionsRow}>
-          <ScanTarget onActivate={() => submitEcho(unverified, true)} label={t("retrySend")} enabled={!awaitingNext} radius={999}>
+          <ScanTarget onActivate={() => submitEcho(unverified, true)} label={t("retrySend")} enabled={!awaitingNext && !hostPending} radius={999}>
             <Pressable
-              disabled={awaitingNext}
+              ref={retryRef}
+              disabled={awaitingNext || !!hostPending}
               onPress={() => submitEcho(unverified, true)}
               accessibilityRole="button"
-              style={[r.hearBtn, { backgroundColor: tutor.color }, awaitingNext && { opacity: 0.6 }]}
+              style={[r.hearBtn, { backgroundColor: tutor.color }, (awaitingNext || hostPending) && { opacity: 0.6 }]}
               testID="pads-retry-send"
             >
               <Text style={r.hearBtnText}>{t("retrySend")}</Text>

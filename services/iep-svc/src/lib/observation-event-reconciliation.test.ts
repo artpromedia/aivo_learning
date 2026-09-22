@@ -9,12 +9,22 @@
  * exists instead of duplicating it (a `recorded` one for an ingested row, a
  * `corrected` one for a correction row — retired rows included), lists
  * excluded/superseded/correction rows WITHOUT any announcing event under
- * `needsDecision` (never acted on, paged apart from candidates), writes a
- * hash-chained audit row, never touches a value column; and a second run
- * finds zero candidates.
+ * `needsDecision` (never acted on, paged apart from candidates), writes one
+ * hash-chained audit row PER REPAIR in the repair's own transaction, never
+ * touches a value column; and a second run finds zero candidates.
+ *
+ * Fault injection (real Postgres triggers keyed on this file's own marker
+ * table `c06_recon_fault_injection`, distinct names so a parallel suite's
+ * triggers are never clobbered): an outbox failure on the SECOND candidate
+ * leaves the first candidate's repair committed AND audited under the run
+ * id and the second untouched (still a candidate), the error carries the
+ * committed subset, and the re-run repairs and audits only what is left;
+ * an audit-row failure rolls the repair itself back (pointer NULL, no
+ * event, still a candidate) — every committed repair is audited, or
+ * nothing is committed.
  */
-import { beforeAll, describe, expect, it } from "vitest";
-import { and, eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import {
   auditEvents,
   createDb,
@@ -30,17 +40,71 @@ import { enqueueOutboxEvent } from "./outbox.js";
 import {
   applyObservationEventReconciliation,
   planObservationEventReconciliation,
+  ReconciliationApplyError,
   reconcileObservationEvents,
 } from "./observation-event-reconciliation.js";
 
 let db: Database | null = null;
 const skipReason = "AIVO_TEST_DATABASE_URL not set (no reachable Postgres) — see db-rollback-runbook.md";
 
-beforeAll(() => {
+/**
+ * Database-level fault injection. `kind = 'outbox'` fails the `sped_outbox`
+ * insert whose envelope names the observation (`payload.observationId`);
+ * `kind = 'audit'` fails the `audit_events` insert whose details carry the
+ * run id. Both are BEFORE INSERT triggers, so the statement fails inside
+ * the module's transaction exactly like a real Postgres error would.
+ */
+const FAULT_DDL = `
+CREATE TABLE IF NOT EXISTS c06_recon_fault_injection (
+  kind text NOT NULL,
+  match_value text NOT NULL,
+  PRIMARY KEY (kind, match_value)
+);
+CREATE OR REPLACE FUNCTION c06_recon_fault_outbox_before() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM c06_recon_fault_injection f
+             WHERE f.kind = 'outbox' AND coalesce(NEW.envelope->'payload'->>'observationId', '') = f.match_value) THEN
+    RAISE EXCEPTION 'c06 reconciliation injected fault: during_outbox';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE OR REPLACE FUNCTION c06_recon_fault_audit_before() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM c06_recon_fault_injection f
+             WHERE f.kind = 'audit' AND coalesce(NEW.details->>'runId', '') = f.match_value) THEN
+    RAISE EXCEPTION 'c06 reconciliation injected fault: during_audit';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS c06_recon_fault_outbox_before_trg ON sped_outbox;
+CREATE TRIGGER c06_recon_fault_outbox_before_trg BEFORE INSERT ON sped_outbox FOR EACH ROW EXECUTE FUNCTION c06_recon_fault_outbox_before();
+DROP TRIGGER IF EXISTS c06_recon_fault_audit_before_trg ON audit_events;
+CREATE TRIGGER c06_recon_fault_audit_before_trg BEFORE INSERT ON audit_events FOR EACH ROW EXECUTE FUNCTION c06_recon_fault_audit_before();
+`;
+const FAULT_TEARDOWN = `
+DROP TRIGGER IF EXISTS c06_recon_fault_outbox_before_trg ON sped_outbox;
+DROP TRIGGER IF EXISTS c06_recon_fault_audit_before_trg ON audit_events;
+DROP FUNCTION IF EXISTS c06_recon_fault_outbox_before();
+DROP FUNCTION IF EXISTS c06_recon_fault_audit_before();
+DROP TABLE IF EXISTS c06_recon_fault_injection;
+`;
+async function armFault(d: Database, kind: "outbox" | "audit", matchValue: string): Promise<void> {
+  await d.execute(sql`INSERT INTO c06_recon_fault_injection (kind, match_value) VALUES (${kind}, ${matchValue}) ON CONFLICT DO NOTHING`);
+}
+async function clearFault(d: Database, kind: "outbox" | "audit", matchValue: string): Promise<void> {
+  await d.execute(sql`DELETE FROM c06_recon_fault_injection WHERE kind = ${kind} AND match_value = ${matchValue}`);
+}
+
+beforeAll(async () => {
   const url = process.env.AIVO_TEST_DATABASE_URL;
   if (!url) return;
   db = createDb(url);
+  await db.execute(sql.raw(FAULT_DDL));
 }, 120_000);
+
+afterAll(async () => {
+  if (db) await db.execute(sql.raw(FAULT_TEARDOWN));
+});
 
 interface Fixture {
   tenantId: string;
@@ -229,6 +293,54 @@ async function obs(d: Database, id: string) {
   return row!;
 }
 
+async function reconciliationAudits(d: Database, tenantId: string) {
+  return d
+    .select()
+    .from(auditEvents)
+    .where(and(eq(auditEvents.tenantId, tenantId), eq(auditEvents.eventType, "IEP_OBSERVATION_EVENT_RECONCILED")))
+    .orderBy(asc(auditEvents.seq));
+}
+
+interface ReconciliationAuditDetails {
+  runId: string;
+  correlationId: string;
+  action: "enqueue_missing_event" | "bind_existing_event";
+  observationId: string;
+  eventId: string;
+  enqueuedObservationIds: string[];
+  boundObservationIds: string[];
+}
+function detailsOf(row: typeof auditEvents.$inferSelect): ReconciliationAuditDetails {
+  return (row.details ?? {}) as ReconciliationAuditDetails;
+}
+/** Every message on an error's `cause` chain, joined (drizzle wraps the Postgres error). */
+function causeChainMessages(err: unknown): string {
+  const parts: string[] = [];
+  let cur: unknown = err;
+  for (let i = 0; i < 8 && cur; i++) {
+    parts.push(cur instanceof Error ? cur.message : String(cur));
+    cur = cur instanceof Error ? cur.cause : undefined;
+  }
+  return parts.join(" <- ");
+}
+
+/**
+ * Two live gap rows in one tenant: `first` (older) is announced by an
+ * existing `recorded` envelope without the pointer (`bind_existing_event`),
+ * `second` (newer) has no envelope at all (`enqueue_missing_event`).
+ */
+async function seedTwoCandidateFixture(d: Database) {
+  const f = await seedFixture(d);
+  // Retire the fixture rows we do not want as candidates here so the plan is exactly [orphan(bind), gap(enqueue)]:
+  // make `gap` the newer of the two by moving its observedAt after the orphan's.
+  await d.update(spedGoalObservations).set({ observedAt: new Date(Date.UTC(2026, 8, 20, 12)) }).where(eq(spedGoalObservations.id, f.gap));
+  await d
+    .update(spedGoalObservations)
+    .set({ recordedEventId: crypto.randomUUID() })
+    .where(and(eq(spedGoalObservations.tenantId, f.tenantId), inArray(spedGoalObservations.id, [f.correction.observationId, f.excludedWithEvent.observationId])));
+  return { ...f, first: f.orphanEvent, second: f.gap };
+}
+
 describe("observation-event reconciliation (C06)", () => {
   it("dry run previews exactly the gap rows with their actions and writes nothing", async (ctx) => {
     if (!db) return ctx.skip(skipReason);
@@ -297,7 +409,9 @@ describe("observation-event reconciliation (C06)", () => {
     ]);
     expect(applied.alreadyRepaired).toEqual([]);
     expect(applied.auditError).toBeNull();
-    expect(applied.auditRowIds).toHaveLength(1);
+    // One audit row per committed repair (written in that repair's transaction).
+    expect(applied.auditRowIds).toHaveLength(4);
+    expect(new Set(applied.auditRowIds).size).toBe(4);
 
     // Exactly ONE new outbox row (the gap's); every existing event was reused; no `corrected` was re-emitted.
     const eventsAfter = await tenantEvents(db, f.tenantId);
@@ -330,18 +444,40 @@ describe("observation-event reconciliation (C06)", () => {
     expect((await obs(db, f.correctionNoEvent)).recordedEventId).toBeNull();
     expect((await obs(db, f.unlinked)).recordedEventId).toBeNull();
 
-    // Hash-chained audit row for the run.
-    const audits = await db
-      .select()
-      .from(auditEvents)
-      .where(and(eq(auditEvents.tenantId, f.tenantId), eq(auditEvents.eventType, "IEP_OBSERVATION_EVENT_RECONCILED")));
-    expect(audits).toHaveLength(1);
-    expect(audits[0]!.details).toMatchObject({
-      runId,
+    // Hash-chained audit rows for the run: one per repair, each naming its
+    // observation, action, event and run; together they list exactly the
+    // repaired rows (ids only — never a value).
+    const audits = await reconciliationAudits(db, f.tenantId);
+    expect(audits).toHaveLength(4);
+    expect(audits.map((a) => a.id).sort()).toEqual([...applied.auditRowIds].sort());
+    for (const a of audits) {
+      expect(a.resourceType).toBe("sped_goal_observation");
+      expect(a.hash).toMatch(/^[0-9a-f]{64}$/);
+      const d = detailsOf(a);
+      expect(d.runId).toBe(runId);
+      expect(d.correlationId).toBe(`reconcile:${runId}`);
+      expect(a.resourceId).toBe(d.observationId);
+      expect(d).not.toHaveProperty("value");
+      expect(d).not.toHaveProperty("valueRaw");
+    }
+    const byObservation = new Map(audits.map((a) => [detailsOf(a).observationId, detailsOf(a)]));
+    expect(byObservation.get(f.gap)).toMatchObject({
+      action: "enqueue_missing_event",
+      eventId: applied.enqueued[0]!.eventId,
       enqueuedObservationIds: [f.gap],
-      boundObservationIds: [f.orphanEvent.observationId, f.correction.observationId, f.excludedWithEvent.observationId],
+      boundObservationIds: [],
     });
-    expect(audits[0]!.hash).toMatch(/^[0-9a-f]{64}$/);
+    for (const b of applied.bound) {
+      expect(byObservation.get(b.observationId)).toMatchObject({
+        action: "bind_existing_event",
+        eventId: b.eventId,
+        enqueuedObservationIds: [],
+        boundObservationIds: [b.observationId],
+      });
+    }
+    expect([...byObservation.keys()].sort()).toEqual(
+      [f.gap, f.orphanEvent.observationId, f.correction.observationId, f.excludedWithEvent.observationId].sort(),
+    );
 
     // Idempotent: a second run has ZERO candidates; only the needs-decision rows remain listed, and nothing is written.
     const second = await reconcileObservationEvents(db, { dryRun: false, tenantId: f.tenantId });
@@ -368,6 +504,144 @@ describe("observation-event reconciliation (C06)", () => {
     expect(applied.enqueued).toEqual([]);
     expect((await obs(db, f.gap)).recordedEventId).toBe(liveEventId);
     expect(await tenantEvents(db, f.tenantId)).toHaveLength(2); // still only the pre-existing events
+    // No audit row claims a repair that did not happen: only the three bound rows are audited.
+    const audited = (await reconciliationAudits(db, f.tenantId)).map((a) => detailsOf(a).observationId);
+    expect(audited).not.toContain(f.gap);
+    expect(audited.sort()).toEqual(applied.bound.map((b) => b.observationId).sort());
+    expect(applied.auditRowIds).toHaveLength(3);
+  }, 30_000);
+
+  it("an outbox failure on the SECOND candidate leaves the first repair committed AND audited under the run id, the second untouched; the error carries the committed subset; the re-run repairs and audits only the rest", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    const f = await seedTwoCandidateFixture(db);
+    const runId = `c06-fault-${crypto.randomUUID()}`;
+    const plan = await planObservationEventReconciliation(db, { tenantId: f.tenantId, runId });
+    expect(plan.candidates.map((c) => [c.observationId, c.action])).toEqual([
+      [f.first.observationId, "bind_existing_event"],
+      [f.second, "enqueue_missing_event"],
+    ]);
+    expect(await reconciliationAudits(db, f.tenantId)).toHaveLength(0);
+    const eventsBefore = (await tenantEvents(db, f.tenantId)).length;
+
+    await armFault(db, "outbox", f.second);
+    let thrown: unknown;
+    try {
+      await applyObservationEventReconciliation(db, plan);
+    } catch (e) {
+      thrown = e;
+    }
+    expect(thrown).toBeInstanceOf(ReconciliationApplyError);
+    const err = thrown as ReconciliationApplyError;
+    expect(err.message).toMatch(/insert into "sped_outbox"/);
+    expect(err.message).toContain(runId);
+    expect(err.message).toContain(`failed on candidate ${f.second} (enqueue_missing_event) after 1 committed and audited repair(s), 0 not attempted`);
+    expect(err.runId).toBe(runId);
+    expect(err.failed).toMatchObject({ observationId: f.second, tenantId: f.tenantId, action: "enqueue_missing_event" });
+    expect(err.notAttempted).toEqual([]);
+    expect(err.partial.bound).toEqual([{ observationId: f.first.observationId, eventId: f.first.envelopeId }]);
+    expect(err.partial.enqueued).toEqual([]);
+    expect(err.partial.alreadyRepaired).toEqual([]);
+    expect(err.partial.auditRowIds).toHaveLength(1);
+    expect(err.partial.auditError).toBeNull();
+
+    // The faulted candidate is untouched (its own transaction rolled back): no pointer, no event, still a candidate.
+    expect((await obs(db, f.second)).recordedEventId).toBeNull();
+    expect(await tenantEvents(db, f.tenantId)).toHaveLength(eventsBefore);
+    // The committed candidate is audited under THIS run — the only trace a bind_existing_event repair has.
+    expect((await obs(db, f.first.observationId)).recordedEventId).toBe(f.first.envelopeId);
+    const auditsAfterFailure = await reconciliationAudits(db, f.tenantId);
+    expect(auditsAfterFailure).toHaveLength(1);
+    expect(auditsAfterFailure[0]!.id).toBe(err.partial.auditRowIds[0]);
+    expect(detailsOf(auditsAfterFailure[0]!)).toMatchObject({
+      runId,
+      correlationId: `reconcile:${runId}`,
+      action: "bind_existing_event",
+      observationId: f.first.observationId,
+      eventId: f.first.envelopeId,
+      boundObservationIds: [f.first.observationId],
+      enqueuedObservationIds: [],
+    });
+    const replan = await planObservationEventReconciliation(db, { tenantId: f.tenantId });
+    expect(replan.candidates.map((c) => c.observationId)).toEqual([f.second]);
+
+    // Fault cleared: the re-run repairs and audits exactly the remaining candidate; the trail names both rows, each under its own run.
+    await clearFault(db, "outbox", f.second);
+    const rerunId = `${runId}-rerun`;
+    const rerun = await reconcileObservationEvents(db, { dryRun: false, tenantId: f.tenantId, runId: rerunId });
+    expect(rerun.applied!.enqueued.map((e) => e.observationId)).toEqual([f.second]);
+    expect(rerun.applied!.bound).toEqual([]);
+    expect(rerun.applied!.auditRowIds).toHaveLength(1);
+    expect((await obs(db, f.second)).recordedEventId).toBe(rerun.applied!.enqueued[0]!.eventId);
+    expect((await obs(db, f.second)).valueRaw).toBe(61);
+    expect(await tenantEvents(db, f.tenantId)).toHaveLength(eventsBefore + 1);
+    expect((await planObservationEventReconciliation(db, { tenantId: f.tenantId })).candidates).toHaveLength(0);
+    const auditsFinal = await reconciliationAudits(db, f.tenantId);
+    expect(auditsFinal.map((a) => [detailsOf(a).observationId, detailsOf(a).runId, detailsOf(a).action])).toEqual([
+      [f.first.observationId, runId, "bind_existing_event"],
+      [f.second, rerunId, "enqueue_missing_event"],
+    ]);
+  }, 30_000);
+
+  it("an audit-row failure rolls the repair itself back: pointer NULL, no event, still a candidate — every committed repair is audited or nothing is committed", async (ctx) => {
+    if (!db) return ctx.skip(skipReason);
+    const f = await seedTwoCandidateFixture(db);
+    const runId = `c06-audit-fault-${crypto.randomUUID()}`;
+    const plan = await planObservationEventReconciliation(db, { tenantId: f.tenantId, runId });
+    expect(plan.candidates).toHaveLength(2);
+    const eventsBefore = (await tenantEvents(db, f.tenantId)).length;
+
+    await armFault(db, "audit", runId);
+    let thrown: unknown;
+    try {
+      await applyObservationEventReconciliation(db, plan);
+    } catch (e) {
+      thrown = e;
+    }
+    expect(thrown).toBeInstanceOf(ReconciliationApplyError);
+    const err = thrown as ReconciliationApplyError;
+    // The failed statement is the audit_events insert; the injected trigger text is on the cause chain.
+    expect(err.message).toMatch(/insert into "audit_events"/);
+    expect(causeChainMessages(err)).toMatch(/injected fault: during_audit/);
+    // The FIRST candidate failed (its audit row could not be written), so nothing at all was committed.
+    expect(err.failed).toMatchObject({ observationId: f.first.observationId, action: "bind_existing_event" });
+    expect(err.notAttempted).toEqual([f.second]);
+    expect(err.partial.bound).toEqual([]);
+    expect(err.partial.enqueued).toEqual([]);
+    expect(err.partial.auditRowIds).toEqual([]);
+    expect((await obs(db, f.first.observationId)).recordedEventId).toBeNull();
+    expect((await obs(db, f.second)).recordedEventId).toBeNull();
+    expect(await tenantEvents(db, f.tenantId)).toHaveLength(eventsBefore);
+    expect(await reconciliationAudits(db, f.tenantId)).toHaveLength(0);
+    expect((await planObservationEventReconciliation(db, { tenantId: f.tenantId })).candidates.map((c) => c.observationId)).toEqual([
+      f.first.observationId,
+      f.second,
+    ]);
+
+    // Same for an enqueue_missing_event candidate: the enqueued outbox row rolls back with the failed audit row.
+    await clearFault(db, "audit", runId);
+    const secondRunId = `${runId}-second`;
+    await armFault(db, "audit", secondRunId);
+    const planSecondOnly = await planObservationEventReconciliation(db, { tenantId: f.tenantId, runId: secondRunId });
+    planSecondOnly.candidates = planSecondOnly.candidates.filter((c) => c.observationId === f.second);
+    await expect(applyObservationEventReconciliation(db, planSecondOnly)).rejects.toThrow(/insert into "audit_events"/);
+    expect((await obs(db, f.second)).recordedEventId).toBeNull();
+    expect(await tenantEvents(db, f.tenantId)).toHaveLength(eventsBefore);
+    expect(await reconciliationAudits(db, f.tenantId)).toHaveLength(0);
+
+    // Fault cleared: both repair, both audited, converged.
+    await clearFault(db, "audit", secondRunId);
+    const finalRunId = `${runId}-final`;
+    const rerun = await reconcileObservationEvents(db, { dryRun: false, tenantId: f.tenantId, runId: finalRunId });
+    expect(rerun.applied!.bound).toEqual([{ observationId: f.first.observationId, eventId: f.first.envelopeId }]);
+    expect(rerun.applied!.enqueued.map((e) => e.observationId)).toEqual([f.second]);
+    expect(rerun.applied!.auditRowIds).toHaveLength(2);
+    expect(await tenantEvents(db, f.tenantId)).toHaveLength(eventsBefore + 1);
+    expect((await planObservationEventReconciliation(db, { tenantId: f.tenantId })).candidates).toHaveLength(0);
+    const audits = await reconciliationAudits(db, f.tenantId);
+    expect(audits.map((a) => [detailsOf(a).observationId, detailsOf(a).runId])).toEqual([
+      [f.first.observationId, finalRunId],
+      [f.second, finalRunId],
+    ]);
   }, 30_000);
 
   it("honours --limit with oldest-first ordering, pages needs-decision rows apart from candidates, and reports both remainders", async (ctx) => {

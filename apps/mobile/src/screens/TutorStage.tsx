@@ -622,6 +622,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // offering its own "Send it again" into the same refusal beside it.
     const attemptUnavailable =
       session.attemptSync?.phase === "failed" && !session.attemptSync.retryable && !isAttemptKeyRefusal(session.attemptSync.code);
+    // D01 §1 (fix 4): the hook has a send of this step's attempt on the wire
+    // (its own reconnect resend of the work a self-retrying renderer holds
+    // as unverified) — the renderer locks its own resend until it lands.
+    const attemptPending = session.attemptSync?.phase === "pending";
     const stepPrompt = session.renderProfile?.simplifiedCopy
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
@@ -662,6 +666,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         hostVerdict={session.lastAnswer}
         onDiscardUnverified={session.discardAttempt}
         hostUnavailable={attemptUnavailable}
+        hostPending={attemptPending}
       />
     );
     // D01 §1: the attempt's sync state (saved / awaiting check / retryable

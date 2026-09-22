@@ -50,10 +50,12 @@ export interface BandActivityProps {
   hostVerdict?: { attemptKey: string; verdict: NonNullable<Exclude<BandSubmitResult, AnswerNotSent>> } | null;
   /** D01 §1: the host card shows the definitive refusal + exit; no "Send it again" into the same refusal. */
   hostUnavailable?: boolean;
+  /** D01 §1 (fix 4): the host's own resend of this step's attempt is on the wire — interfaces and the rail's retry lock. */
+  hostPending?: boolean;
 }
 
-export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable }: BandActivityProps) {
-  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable });
+export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent, onStuck, online, hostVerdict, hostUnavailable, hostPending }: BandActivityProps) {
+  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, onStuck, sound, online, hostVerdict, hostUnavailable, hostPending });
   const props = { scene, tutor, awaitingNext, sound, ladder };
 
   const activity = (() => {
@@ -80,7 +82,7 @@ export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLe
   return (
     <div>
       {activity}
-      <BandSupportRail ladder={ladder} tutor={tutor} />
+      <BandSupportRail ladder={ladder} tutor={tutor} online={online} />
     </div>
   );
 }

@@ -169,7 +169,11 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
   };
 
   async function onDecide(c: ConsentWire, decision: "granted" | "declined") {
-    if (inFlight.current) return; // one decision in flight at a time — never two submissions from one batch
+    // One decision in flight at a time — never two submissions from one batch.
+    // Every control renders `busy` while the lock is held (fix round 3), so
+    // this early return only ever catches a click from the SAME React batch
+    // as the first one, before the disabled state has rendered.
+    if (inFlight.current) return;
     inFlight.current = c.id;
     setDecisionError(null);
     setBusyConsentId(c.id);
@@ -257,10 +261,15 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
             />
             {/* D03 §2 — the exact change being decided, ABOVE the legal text. */}
             {boundChange(c)}
-            {/* The exact stored consentText renders inside ConsentControl, verbatim. */}
+            {/* The exact stored consentText renders inside ConsentControl, verbatim.
+                `busy` is page-wide (D01 fix round 3, verify-2 F2): while ANY
+                decision / revoke request is in flight, every decision control
+                on the page is disabled, so the in-flight lock below is visible
+                — a click on another row is refused by a disabled button, never
+                dropped without feedback. */}
             <ConsentControl
               consent={c}
-              busy={busyConsentId === c.id}
+              busy={busyConsentId !== null}
               onGrant={() => onDecide(c, "granted")}
               onDecline={() => onDecide(c, "declined")}
             />
@@ -311,7 +320,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
                   exact text); a granted consent keeps its real revoke affordance. */}
               <ConsentControl
                 consent={c}
-                busy={busyConsentId === c.id}
+                busy={busyConsentId !== null}
                 onGrant={() => onDecide(c, "granted")}
                 onDecline={() => onDecide(c, "declined")}
                 onRevoke={(reason) => onRevoke(c, reason)}

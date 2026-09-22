@@ -462,7 +462,7 @@
       "inFlight": "Gerade läuft eine Zustellung. Versuchen Sie es erneut, sobald sie abgeschlossen ist.",
       "invalidTransition": "Dieser Lead ist seit dem Laden der Seite weitergegangen. Die Liste wurde aktualisiert.",
       "notFound": "Dieser Lead ist nicht mehr in der Warteschlange. Die Liste wurde aktualisiert.",
-      "actionFailed": "Das hat nicht geklappt. Nichts wurde geändert – versuchen Sie es erneut."
+      "actionFailed": "Das hat nicht geklappt – wir konnten die Änderung nicht bestätigen. Die Liste wurde aktualisiert; versuchen Sie es erneut, falls sie noch den alten Wert zeigt."
     },
     "states": {
       "loading": "Anfragen werden geladen…",

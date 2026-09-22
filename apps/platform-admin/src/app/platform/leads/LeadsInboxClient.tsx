@@ -59,7 +59,10 @@ import {
  *            transition, 409 already_pending / already_delivered / in_flight,
  *            404) are shown on the row and the list is re-read — a refused
  *            "Move to" choice is dropped first, and the select / Apply only
- *            ever reflect a choice still in the row's CURRENT forward set; a 403 flips
+ *            ever reflect a choice still in the row's CURRENT forward set; a
+ *            lost response (NETWORK / 502 after the BFF's upstream bound / any
+ *            unnamed error) is an unknown outcome: the notice says the change
+ *            could not be confirmed and the list is re-read; a 403 flips
  *            the permission-changed banner and disables every control; a 401
  *            / SESSION_EXPIRED shows the session-ended notice (sign in again)
  *            and disables every control — a retry cannot satisfy it.
@@ -283,7 +286,17 @@ export function LeadsInboxClient({
       await refreshAll();
       return;
     }
+    // Everything else — the browser's fetch rejected (NETWORK), the platform
+    // BFF's upstream bound elapsed (502 SERVICE_UNREACHABLE), a 400 — is an
+    // UNKNOWN outcome: admin-svc may already have applied and audited the
+    // move / assignment / requeue before the answer was lost. The notice
+    // claims no outcome ("we couldn't confirm the change") and the row is
+    // re-read so what is on screen is the server's current word, never the
+    // pre-click stage under a sentence asserting nothing changed. A pending
+    // "Move to" choice survives only while the re-read row still allows it
+    // (`chosenMove`), so the retry — the honest path — stays one click away.
     setNotice({ id, tone: "error", key: "actionFailed" });
+    await refreshAll();
   };
 
   const assignToMe = async (lead: LeadRow) => {

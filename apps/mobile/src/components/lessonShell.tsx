@@ -129,6 +129,13 @@ export interface StepActivityProps {
    * resend of its own into the same refusal.
    */
   hostUnavailable?: boolean;
+  /**
+   * D01 §1 (self-retrying scene renderers, fix 4): the shared hook has a
+   * send of this step's attempt on the wire (its own reconnect resend of
+   * the work the renderer holds as unverified): the renderer locks its own
+   * resend until that verdict lands, so nothing is refused as "busy".
+   */
+  hostPending?: boolean;
 }
 
 /** The card-internal prompt line, honoring the W2 PromptCard suppression. */
@@ -176,6 +183,7 @@ export function StepActivity(rawProps: StepActivityProps) {
             hostVerdict={props.hostVerdict}
             hostUnavailable={props.hostUnavailable}
             onDiscardUnverified={props.onDiscardUnverified}
+            hostPending={props.hostPending}
           />
         );
       }
@@ -220,6 +228,7 @@ export function StepActivity(rawProps: StepActivityProps) {
             online={props.online}
             hostVerdict={props.hostVerdict}
             hostUnavailable={props.hostUnavailable}
+            hostPending={props.hostPending}
           />
         );
       }

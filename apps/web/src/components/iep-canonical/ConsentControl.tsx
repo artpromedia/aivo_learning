@@ -4,6 +4,7 @@ import { Check, X, Undo2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Pill } from "./Pill";
 import { CONSENT_STATE_META } from "./tokens";
+import { CONSENT_STATES_WITH_LABEL } from "@/lib/iep/consentBindingView";
 import type { ConsentWire } from "@/lib/api/iepCanonical";
 
 /**
@@ -21,6 +22,23 @@ const CONSENT_KINDS_WITH_LABEL = new Set([
   "excusal",
   "medicaid_billing",
 ]);
+
+/**
+ * The state pill's visual (glyph + colours from `CONSENT_STATE_META`) with
+ * its WORD from the catalog (`familyIep.decide.consent.control.state.*`,
+ * translated in every catalog — D01 fix round 3, verify-2 F1: the state pill
+ * was the one word inside this component still rendered from the English
+ * `CONSENT_STATE_META.label`). Shared by this control and the family
+ * record's prior-consent rows, so the glyph + word pairing (never colour
+ * alone) stays one thing. A state the catalog does not know
+ * (`CONSENT_STATES_WITH_LABEL`, shared with mobile) renders as an UNKNOWN
+ * state (`state.unknown`, neutral glyph + colours) — never as its raw wire
+ * value and never as a guessed known state.
+ */
+export function consentStateVisual(state: string, t: (key: string) => string) {
+  if (!CONSENT_STATES_WITH_LABEL.has(state)) return { glyph: "◌", label: t("state.unknown"), text: "#475569", bg: "#F1F5F9" };
+  return { ...CONSENT_STATE_META[state], label: t(`state.${state}`) };
+}
 
 // Identical classes on both buttons — same size, weight, and border on
 // EVERY state so grant/decline carry equal visual weight (04-components.md
@@ -46,11 +64,14 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
   const t = useTranslations("familyIep.decide.consent.control");
   const [revokeReason, setRevokeReason] = React.useState("");
   const [revoking, setRevoking] = React.useState(false);
-  const meta = CONSENT_STATE_META[consent.state] ?? CONSENT_STATE_META.pending;
+  const meta = consentStateVisual(consent.state, t);
   const kindLabel = CONSENT_KINDS_WITH_LABEL.has(consent.kind) ? t(`kind.${consent.kind}`) : consent.kind;
 
   return (
-    <div className="rounded-input border border-default bg-card p-4">
+    // `aria-busy` / `data-consent-busy`: the page-wide in-flight lock is
+    // VISIBLE on every control (D01 fix round 3, verify-2 F2) — a click that
+    // cannot go out is a disabled button, never a silently dropped one.
+    <div className="rounded-input border border-default bg-card p-4" aria-busy={busy || undefined} data-consent-busy={busy ? "true" : undefined}>
       <div className="flex items-start justify-between gap-3">
         <div className="text-[14px] font-extrabold text-ink">{kindLabel}</div>
         <Pill visual={meta} />

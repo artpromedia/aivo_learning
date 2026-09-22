@@ -7,7 +7,7 @@ import { useErrorText } from "@mobile/lib/useErrorText";
 // (apps/web/src/lib/iep/consentBindingView.ts, resolved by the `@` alias like
 // `@/lib/errors/presentation` above): waiting / stale / unreadable / none come
 // from the server's `binding` verdict, never re-derived from ids here.
-import { consentBindingView, refusalWarrantsReread } from "@/lib/iep/consentBindingView";
+import { CONSENT_STATES_WITH_LABEL, consentBindingView, refusalWarrantsReread } from "@/lib/iep/consentBindingView";
 // The merge rule the web pages apply to a decision / revoke response row
 // (keeps a `binding` / `boundChange` the response omitted; pure).
 import { mergeConsentRow } from "@/lib/iep/consentBindingView";
@@ -238,7 +238,13 @@ function ConsentRow({
   const [revoking, setRevoking] = React.useState(false);
   const [revokeReason, setRevokeReason] = React.useState("");
   const [refusal, setRefusal] = React.useState<ConsentRefusal | null>(null);
-  const meta = CONSENT_STATE_META[consent.state] ?? CONSENT_STATE_META.pending;
+  // The state WORD comes from the same catalog key the web `ConsentControl`
+  // renders (`control.state.*`, D01 fix round 3); the glyph + colours stay
+  // the token's. A state without reviewed copy renders as an UNKNOWN state
+  // (neutral glyph + colours), never as its raw wire value.
+  const knownState = CONSENT_STATES_WITH_LABEL.has(consent.state);
+  const meta = knownState ? CONSENT_STATE_META[consent.state] : { glyph: "◌", label: "", text: C.slateInkMid, bg: C.slateBorderSoft };
+  const stateLabel = `${meta.glyph} ${knownState ? tc(`control.state.${consent.state}`) : tc("control.state.unknown")}`;
   const kindLabel = CONSENT_KIND_LABEL[consent.kind] ?? consent.kind.replace(/_/g, " ");
   // C07 `binding` — the server's verdict on the bound plan version.
   const binding = consentBindingView(consent);
@@ -305,7 +311,7 @@ function ConsentRow({
     <View style={s.consentCard}>
       <View style={s.rowBetween}>
         <Text style={s.bodyStrong}>{kindLabel}</Text>
-        <Pill label={visualText(meta)} color={meta.text} bg={meta.bg} />
+        <Pill label={stateLabel} color={meta.text} bg={meta.bg} />
       </View>
 
       {/* Base version + where the plan stands — from `binding` only; a
@@ -353,9 +359,17 @@ function ConsentRow({
         </>
       ) : null}
       {binding.kind === "unreadable" ? (
-        <View style={s.unreadableNotice} accessibilityRole="text">
+        <View style={s.unreadableNotice} accessibilityRole="text" testID={`consent-unreadable-${binding.reference}`}>
           <Text style={s.unreadableTitle}>{tc("binding.unreadableTitle")}</Text>
-          <Text style={s.mutedNote}>{tc("binding.unreadableBody")}</Text>
+          {/* D01 fix round 3 (verify-2 F3): the body follows the server's own
+              classification. A plan / version the server could not resolve
+              (`reference: "invalid"`) is refused for BOTH outcomes (409
+              `CONSENT_REFERENCE_INVALID`) until the team corrects it, so the
+              notice says so instead of promising a decision; only a row that
+              binds nothing (`"none"`) is decidable on its verbatim text. */}
+          <Text style={s.mutedNote}>
+            {binding.reference === "invalid" ? tc("binding.unreadableCorrectionBody") : tc("binding.unreadableBody")}
+          </Text>
         </View>
       ) : null}
 

@@ -90,18 +90,35 @@ export function blockBodyKey(reason: ThreadBlockReason, withheld: boolean): stri
  * refusal disagree: a read that landed PAUSED-withheld during a send's
  * flight, answered by a 403 END, renders the end alert AND the end note
  * (verifier round-10 F1), and the refusal's re-reads bring the row into
- * agreement. The note is never rendered without a banner: comms-svc never
- * withholds a CURRENT seat (`accessWire`) and every withholding 403 body
- * carries a non-current `access`, so a null reason (kept for the type) and a
- * `notPermitted` one (a current seat, never withheld — unreachable) fall to
- * the end variant rather than inventing a state.
+ * agreement.
+ *
+ * `notPermitted` names a CURRENT seat without the messaging action. comms-svc
+ * never withholds a current seat (`accessWire`), so that refusal's own body
+ * withholds nothing — but `withheld` on every surface is the OR of the read
+ * path and the refusal, so the note IS reachable under a not-permitted
+ * banner: a read that landed PAUSED-withheld during the send's flight, the
+ * pause lifted before the send, and the send refused for the seat's missing
+ * action (verifier round-11 F1). No end and no pause was proved for that seat
+ * by the newest statement, so the note says neither: the neutral
+ * `historyWithheldBodyUnconfirmed` states only that the history could not be
+ * confirmed for the reader's access. A null reason (kept for the type; the
+ * note is never rendered without a banner) falls to the same neutral
+ * sentence rather than claiming an end.
  */
 export function historyWithheldBodyKey(
   reason: ThreadBlockReason | null | undefined,
-): "historyWithheldBody" | "historyWithheldBodyPaused" | "historyWithheldBodyPending" {
-  if (reason === "paused") return "historyWithheldBodyPaused";
-  if (reason === "pending") return "historyWithheldBodyPending";
-  return "historyWithheldBody";
+): "historyWithheldBody" | "historyWithheldBodyPaused" | "historyWithheldBodyPending" | "historyWithheldBodyUnconfirmed" {
+  switch (reason) {
+    case "revoked":
+    case "expired":
+      return "historyWithheldBody";
+    case "paused":
+      return "historyWithheldBodyPaused";
+    case "pending":
+      return "historyWithheldBodyPending";
+    default:
+      return "historyWithheldBodyUnconfirmed";
+  }
 }
 
 /** The list row's glyph-and-word (`parent.messages.states.<key>`) for a thread the reader may read but not post to. */

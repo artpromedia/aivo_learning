@@ -91,9 +91,15 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
   const confirmTick = () => {
     if (selected < 0 || locked) return;
     const wrongMessage = scene.oops ?? t("missTick", { index: selected, total: denominator });
+    const before = status;
     setStatus(t("checking"));
     void ladder.landed({ value: selected }, { wrongMessage }).then((landing) => {
-      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      if (landing === "dropped") {
+        // Not sent (a response is already on the wire): nothing was checked,
+        // so the line goes back to what it said (fix 4 — never a stuck "Checking…").
+        setStatus(before);
+        return;
+      }
       if (landing === "right") {
         setStatus(ladder.serverFeedback() ?? scene.prompt);
         return;

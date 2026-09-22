@@ -185,9 +185,23 @@ export function BindingNotice({
   }
   if (view.kind === "unreadable" && !hasChangeCard) {
     return (
-      <div role="status" data-consent-binding-notice="unreadable" className="rounded-[12px] border border-default bg-surface px-4 py-3">
+      <div
+        role="status"
+        data-consent-binding-notice="unreadable"
+        data-consent-binding-reference={view.reference}
+        className="rounded-[12px] border border-default bg-surface px-4 py-3"
+      >
         <p className="text-[13px] font-extrabold text-ink">{t("binding.unreadableTitle")}</p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">{t("binding.unreadableBody")}</p>
+        {/* D01 fix round 3 (verify-2 F3): the body follows the server's own
+            classification of the row. A plan / version the server could not
+            resolve (`reference: "invalid"`) is refused for BOTH outcomes
+            (409 `CONSENT_REFERENCE_INVALID`) until the team corrects it, so
+            the notice says so instead of promising a decision; only a row
+            that binds nothing (`"none"`) is decidable on its verbatim text.
+            The buttons stay — the server remains the authority. */}
+        <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">
+          {view.reference === "invalid" ? t("binding.unreadableCorrectionBody") : t("binding.unreadableBody")}
+        </p>
       </div>
     );
   }

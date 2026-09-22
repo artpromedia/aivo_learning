@@ -246,3 +246,64 @@ describe("D01 safety probe v5 — the disable note is never shown beside a row t
     expect(container!.textContent).not.toContain(D.escalateQueued);
   });
 });
+
+/**
+ * Restored (fixed in fix-6): the two verify-5 fail-by-design cases, verbatim
+ * from `scratchpad/d01-safety-verify5/d01-safety-verify5-probe-queue-failcases.tsx`
+ * (only the `NO_CHANNEL` constant that file declared at module level is
+ * declared here). Target: a COUNSELOR row the drainer HELD (queued,
+ * holdReason "no_channel" / deferredReason "canonical_unavailable", nothing
+ * sent, attempts uncharged) — the row itself reads "Nothing was sent yet …",
+ * so the case's Escalate note must not call the same row "still in flight",
+ * and a parked row must not hold the control.
+ */
+describe("D01 safety probe v5 (restored, fixed in fix-6) — a HELD counselor row and the Escalate note", () => {
+  const NO_CHANNEL = "no safety delivery channel configured";
+
+  it("a counselor row held for no_channel ('Nothing was sent yet') must not be described by the case note as 'still in flight'", async () => {
+    await render(
+      wire([
+        review({
+          deliveries: [
+            delivery({ recipientRole: "counselor", recipientName: "J. Okafor", status: "queued", attempts: 0, nextAttemptAt: soon(), lastError: NO_CHANNEL, holdReason: "no_channel" }),
+            delivery({ recipientRole: "guardian", status: "queued", attempts: 0, nextAttemptAt: soon(), lastError: NO_CHANNEL, holdReason: "no_channel" }),
+          ],
+        }),
+      ]),
+    );
+    const held = rows().find((r) => r.getAttribute("data-held") === "true")!;
+    expect(nextAction(held)).toContain("Nothing was sent yet");
+    const escalate = rowEscalate();
+    const noteId = escalate.getAttribute("aria-describedby");
+    const note = noteId ? container!.querySelector(`#${noteId}`)?.textContent ?? "" : "";
+    // Either the control is not held by a parked row, or the note does not
+    // call the parked row "in flight".
+    expect({ disabled: escalate.hasAttribute("disabled"), inFlightNote: note.includes("still in flight") }).toEqual({ disabled: false, inFlightNote: false });
+  });
+
+  it("a counselor row DEFERRED on authority ('this adult's current access could not be confirmed') likewise", async () => {
+    await render(
+      wire([
+        review({
+          deliveries: [
+            delivery({
+              recipientRole: "counselor",
+              recipientName: "J. Okafor",
+              status: "queued",
+              attempts: 0,
+              nextAttemptAt: soon(),
+              lastError: "authority deferred: canonical_unavailable",
+              deferredReason: "canonical_unavailable",
+              holdReason: "canonical_unavailable",
+            }),
+          ],
+        }),
+      ]),
+    );
+    const escalate = rowEscalate();
+    const noteId = escalate.getAttribute("aria-describedby");
+    const note = noteId ? container!.querySelector(`#${noteId}`)?.textContent ?? "" : "";
+    expect({ disabled: escalate.hasAttribute("disabled"), note }).toEqual({ disabled: false, note: "" });
+    expect(container!.textContent).not.toContain(D.escalateQueued);
+  });
+});

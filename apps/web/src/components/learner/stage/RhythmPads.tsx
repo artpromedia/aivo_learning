@@ -64,6 +64,13 @@ export interface RhythmPadsProps {
    * no "Send it again" into the same refusal.
    */
   hostUnavailable?: boolean;
+  /**
+   * D01 §1 (fix 4): the HOST has a send of this step's attempt on the wire
+   * (its own reconnect resend of the held echo): "Send it again" is
+   * disabled until that verdict lands, so a tap can never be refused as
+   * "busy" and the verdict is always rendered here.
+   */
+  hostPending?: boolean;
 }
 
 /** The verdict fields the pads render (win = `feedback`, wrong = `revealHint`). */
@@ -89,7 +96,7 @@ const FALLBACK_PADS = [
   { emoji: "🔔", key: "padBell" },
 ] as const;
 
-export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuck, online, hostVerdict, hostUnavailable }: RhythmPadsProps) {
+export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuck, online, hostVerdict, hostUnavailable, hostPending }: RhythmPadsProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
   const pattern = React.useMemo(
@@ -121,6 +128,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
   const [unverified, setUnverified] = React.useState<number[] | null>(null);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<number[]>([]);
+  const retryRef = React.useRef<HTMLButtonElement | null>(null);
 
   // D01 §1: what "not checked yet" says depends on WHY — an online loss
   // invites a resend now, an offline one waits for the connection, and a
@@ -129,6 +137,18 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
   React.useEffect(() => {
     if (unverified) setCoachLine(unverifiedCopy);
   }, [unverified, unverifiedCopy]);
+  // Fix 4 (verify-3 F3): on an ONLINE loss the pads' own "Send it again" IS
+  // the retry control for the retryable sync failure (the host card renders
+  // nothing for a scene-owned loss), so focus lands on it once per held
+  // echo — the same rule the host card follows. Offline the reconnect
+  // resends by itself and focus stays put; a definitive refusal has no button.
+  React.useEffect(() => {
+    if (!unverified || online !== true || hostUnavailable) return;
+    const retry = retryRef.current;
+    if (!retry || retry.disabled) return;
+    retry.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unverified]);
 
   /** Render a landed verdict — from the pads' own submission or the host's resend of the same echo. */
   const renderVerdict = (verdict: RhythmPadsVerdict) => {
@@ -296,8 +316,10 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
       {unverified && !hostUnavailable && (
         <div className="mt-4 flex justify-center">
           <button
+            ref={retryRef}
             type="button"
-            disabled={awaitingNext}
+            disabled={awaitingNext || !!hostPending}
+            data-testid="pads-retry-send"
             onClick={() => submitEcho(unverified, true)}
             className={cn("h-11 rounded-pill px-5 text-[14px] font-extrabold text-white disabled:opacity-60", FOCUS_RING)}
             style={{ background: tutor.color, ...ringStyle(tutor.color) }}

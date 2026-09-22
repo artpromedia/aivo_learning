@@ -396,6 +396,9 @@ export interface LessonSessionActions {
    * so neither "Try again" nor the reconnect resends a snapshot the learner
    * walked away from. The C04 pending key stays on the device — the SAME
    * work sent again still reuses it; different work mints a new one.
+   * Fix 4: while that attempt's resend is still on the wire (`pending`),
+   * the discard is remembered for it — a failed send then clears the state
+   * (nothing to resend), a landed verdict stays committed.
    */
   discardAttempt: () => void;
   dismissBreakNudge: () => void;
@@ -1052,6 +1055,11 @@ export function useLessonSession(options: {
     inputMode: AnswerRequest["inputMode"];
     opts?: { hintsUsed?: number };
   } | null>(null);
+  /** D01 §1 (fix 4): the attempt key the learner walked away from WHILE its
+   *  resend was still on the wire ("Change my answer" during the reconnect
+   *  resend). When that send fails there is nothing left to resend — the
+   *  reconnect must never score work no longer on the board. */
+  const discardedKeyRef = React.useRef<string | null>(null);
   const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
   const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
@@ -1427,6 +1435,7 @@ export function useLessonSession(options: {
     setAttemptSync(null);
     setLastAnswer(null);
     lastAnswerArgsRef.current = null;
+    discardedKeyRef.current = null;
     // Phase 9: a re-prepare supersedes any live agent session from the
     // previous run, close it best-effort (never blocks the new prepare).
     closeAgentIfOpen("superseded");
@@ -1720,6 +1729,7 @@ export function useLessonSession(options: {
     setAttemptSync(null);
     setLastAnswer(null);
     lastAnswerArgsRef.current = null;
+    discardedKeyRef.current = null;
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
       return;
@@ -1781,6 +1791,17 @@ export function useLessonSession(options: {
           clientEventId,
         });
         if (result.status !== "success" || !result.data) {
+          // D01 §1 (fix 4): the learner discarded THIS attempt while it was
+          // on the wire ("Change my answer" during the reconnect resend) and
+          // the send did not land: there is nothing to resend and no failure
+          // to show — a later reconnect must not send the abandoned work.
+          // The pending key stays bound to its scoped input (C04), so the
+          // same work, if re-submitted, still goes out under the same key.
+          if (discardedKeyRef.current === clientEventId) {
+            discardedKeyRef.current = null;
+            setAttemptSync(null);
+            return null;
+          }
           // D01 §1: offline → awaiting (resent on reconnect); online → a
           // retryable failure the learner resends with the same key. A key
           // the server refused for good is no longer "saved on this device".
@@ -1814,6 +1835,10 @@ export function useLessonSession(options: {
         pendingAttemptRef.current = null;
         void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
         const verdict: AnswerResponse = result.data;
+        // D01 §1 (fix 4): a discarded attempt whose send DID land is a
+        // committed attempt like any other (the server scored it); the
+        // discard only ever cancels a resend, never a receipt.
+        if (discardedKeyRef.current === clientEventId) discardedKeyRef.current = null;
         setErrorCode(null);
         // D01 §1: "saved" / "verified" only from the receipt and verdict
         // fields the server returned (null when this runtime sent none).
@@ -1907,10 +1932,20 @@ export function useLessonSession(options: {
 
   // D01 §1: the learner walked away from the unverified work ("Change my
   // answer" on a scene): nothing to resend any more, and no failure to show.
+  // Fix 4: the discard also counts while the attempt's resend is still on
+  // the wire (`pending` — the reconnect resend of the same key): the exact
+  // send is forgotten now, and the in-flight key is remembered so that a
+  // failure of that send clears the state instead of re-arming the
+  // reconnect with work no longer on the board. A verdict that does land
+  // stays committed (the server scored it; nothing is hidden).
   const discardAttempt = React.useCallback(() => {
     const sync = attemptSyncRef.current;
-    if (!sync || (sync.phase !== "failed" && sync.phase !== "awaiting")) return;
+    if (!sync || (sync.phase !== "failed" && sync.phase !== "awaiting" && sync.phase !== "pending")) return;
     lastAnswerArgsRef.current = null;
+    if (sync.phase === "pending") {
+      discardedKeyRef.current = sync.attemptKey;
+      return;
+    }
     setAttemptSync(null);
     setErrorCode((code) => (code === "answer" ? null : code));
   }, []);

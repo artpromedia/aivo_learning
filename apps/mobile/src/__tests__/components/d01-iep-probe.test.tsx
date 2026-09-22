@@ -154,7 +154,12 @@ describe("D01 IEP probe (mobile) — rendered binding states", () => {
     );
     mount();
     await waitFor(() => expect(screen.getByText("The change isn't readable here")).toBeTruthy());
-    expect(screen.getByText(/which is the record that governs your decision/)).toBeTruthy();
+    // An unresolved plan / version is `reference: "invalid"` — the server refuses a grant AND a
+    // decline (409 CONSENT_REFERENCE_INVALID) until the team corrects it, so the notice says so
+    // instead of promising a decision (fix round 3, verify-2 F3).
+    expect(screen.getByTestId("consent-unreadable-invalid")).toBeTruthy();
+    expect(screen.getByText(/can't be decided until the school team corrects it/)).toBeTruthy();
+    expect(screen.queryByText(/You can still read and decide/)).toBeNull();
     expect(screen.queryByText(/Base version/)).toBeNull();
     expect(screen.queryByText(/Plan version|moved to v/)).toBeNull();
     // The only numbered version on screen is the plan banner's own active
@@ -162,7 +167,21 @@ describe("D01 IEP probe (mobile) — rendered binding states", () => {
     expect(screen.getAllByText(/[Vv]ersion \d/)).toHaveLength(1);
     expect(screen.queryByText(/pfor3ign|vfor3ign/)).toBeNull();
     expect(screen.getByText(AMENDMENT_TEXT)).toBeTruthy();
-    // Decision still the reader's.
+    // The buttons stay — the server is the authority, and its refusal renders on a press.
+    expect(screen.getByLabelText(/Grant consent/)).toBeTruthy();
+  });
+
+  it("unreadable (server `none`): a plan-less, version-less row that only names a change stays decidable, and the notice says so", async () => {
+    mockListConsents.mockImplementation(() =>
+      success([consent({ planId: null, versionId: null, linkedRecommendationId: "3f2a1c9e-0000-4000-8000-000000000001", boundChange: null, binding: null })]),
+    );
+    mount();
+    await waitFor(() => expect(screen.getByText("The change isn't readable here")).toBeTruthy());
+    expect(screen.getByTestId("consent-unreadable-none")).toBeTruthy();
+    expect(screen.getByText(/You can still read and decide the consent text below/)).toBeTruthy();
+    expect(screen.queryByText(/until the school team corrects it/)).toBeNull();
+    expect(screen.queryByText(/3f2a1c9e/)).toBeNull();
+    expect(screen.getByText(AMENDMENT_TEXT)).toBeTruthy();
     expect(screen.getByLabelText(/Grant consent/)).toBeTruthy();
   });
 

@@ -1642,3 +1642,59 @@ describe("RoleMessages — the banner and the withheld note name ONE fact (fix-1
     expect(sendMessage).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("RoleMessages — the withheld note under a not-permitted banner claims no end (fix-12 / verifier round-11 F1)", () => {
+  it("REGRESSION (verify-11 probe Q-Y1 twin): a PAUSED-withheld read mid-flight answered by 403 messaging_not_permitted (a CURRENT seat on the body), re-reads in flight — the not-permitted alert sits over the NEUTRAL note, the child stays explicit, no toast", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    expect(banner()!.textContent).toContain(M.states.pausedTitle);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyPaused);
+    holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403("messaging_not_permitted", { access: CURRENT })); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Of course!");
+    expect(persisted()).toHaveLength(0);
+    expect(cutoffLine()).toBeNull();
+    const b = banner();
+    expect(b!.getAttribute("role")).toBe("alert");
+    expect(b!.textContent).toContain(M.states.notPermittedTitle);
+    expect(bannerBodyText()).toBe(M.states.notPermittedBodyWithheld);
+    expect(text()).not.toContain(M.states.pausedTitle);
+    expect(headerSubject()!.textContent).toBe(about("Mia Chen"));
+    const note = withheldNote();
+    expect(note).not.toBeNull();
+    expect(note!.getAttribute("role")).toBe("status");
+    expect(note!.textContent).toContain(M.states.historyWithheldBodyUnconfirmed);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBody);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPaused);
+    expect(note!.textContent).not.toContain(M.states.historyWithheldBodyPending);
+    expect(note!.textContent).not.toMatch(/\bended\b|\bpaused\b|\binvitation\b/i);
+    expect(toast).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("the same race whose re-reads FAIL: the neutral note stands under staleBodyClosed in the thread pane; a Refresh that lands current takes it away, shows the transcript, and keeps the composer closed with the bounded copy", async () => {
+    const sendD = await raceIntoWithheldRead(SUSPENDED_WITHHELD);
+    const holds = holdRefusalReReads();
+    await act(async () => { sendD.resolve(refusal403("messaging_not_permitted", { access: CURRENT })); });
+    await settle();
+    await act(async () => { holds.list.resolve(LIST_FAILED); holds.thread.resolve(LIST_FAILED); });
+    await settle();
+    expect(composer()!.disabled).toBe(true);
+    expect(threadPane().textContent).toContain(M.states.staleBodyClosed);
+    expect(bannerBodyText()).toBe(M.states.notPermittedBodyWithheld);
+    expect(withheldNote()!.textContent).toContain(M.states.historyWithheldBodyUnconfirmed);
+    expect(withheldNote()!.textContent).not.toMatch(/\bended\b/i);
+    listConversations.mockResolvedValue({ status: "success", data: [convo(CURRENT)] });
+    listThread.mockResolvedValue({ status: "success", data: { messages: HISTORY, access: CURRENT } });
+    await act(async () => { byText(M.states.refresh)!.click(); });
+    await settle();
+    expect(withheldNote()).toBeNull();
+    expect(persisted()).toHaveLength(1);
+    expect(composer()!.disabled).toBe(true);
+    expect(composer()!.value).toBe("Of course!");
+    expect(bannerBodyText()).toBe(M.states.notPermittedBody);
+    expect(document.body.querySelector("[data-row-access]")).toBeNull();
+    expect(toast).not.toHaveBeenCalled();
+  });
+});

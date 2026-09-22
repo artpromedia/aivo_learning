@@ -138,9 +138,13 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
   const runCheck = () => {
     if (locked) return;
     const wrongMessage = scene.oops ?? t("missAngle", { degrees, target });
+    const before = coach;
     setCoach(t("checking"));
     void ladder.landed({ value: degrees }, { wrongMessage }).then((landing) => {
-      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      if (landing === "dropped") {
+        setCoach(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
       if (landing === "right") {
         const win = ladder.serverFeedback();
         if (win) setCoach(win);

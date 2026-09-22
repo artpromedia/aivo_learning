@@ -462,7 +462,7 @@
       "inFlight": "Hay una entrega en curso ahora mismo. Inténtalo de nuevo cuando termine.",
       "invalidTransition": "Este lead avanzó desde que se cargó la página. La lista se ha actualizado.",
       "notFound": "Este lead ya no está en la cola. La lista se ha actualizado.",
-      "actionFailed": "No se pudo completar. Nada cambió; inténtalo de nuevo."
+      "actionFailed": "No se pudo completar y no pudimos confirmar el cambio. La lista se ha actualizado; inténtalo de nuevo si todavía muestra el valor anterior."
     },
     "states": {
       "loading": "Cargando consultas…",

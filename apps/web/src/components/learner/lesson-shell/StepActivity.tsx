@@ -88,6 +88,14 @@ export interface StepActivityProps {
    * resend of its own into the same refusal.
    */
   hostUnavailable?: boolean;
+  /**
+   * D01 §1 (self-retrying scene renderers, fix 4): the host has a send of
+   * this step's attempt on the wire (its own reconnect resend of the work
+   * the renderer holds as unverified): the renderer locks its own send
+   * until that verdict lands, so nothing is ever refused as "busy" and the
+   * landed verdict is always rendered.
+   */
+  hostPending?: boolean;
 }
 
 /**
@@ -120,6 +128,7 @@ export function StepActivity({
   hostVerdict,
   onDiscardUnverified,
   hostUnavailable,
+  hostPending,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
   // The chosen method renames the mode only where it truly describes how the
@@ -202,6 +211,7 @@ export function StepActivity({
             online={online}
             hostVerdict={hostVerdict}
             hostUnavailable={hostUnavailable}
+            hostPending={hostPending}
             onDiscardUnverified={onDiscardUnverified}
           />
         );
@@ -218,6 +228,7 @@ export function StepActivity({
             online={online}
             hostVerdict={hostVerdict}
             hostUnavailable={hostUnavailable}
+            hostPending={hostPending}
           />
         );
       }
@@ -252,6 +263,7 @@ export function StepActivity({
             online={online}
             hostVerdict={hostVerdict}
             hostUnavailable={hostUnavailable}
+            hostPending={hostPending}
           />
         );
       }

@@ -8,13 +8,11 @@
  * server has already refused the restore of the first-sent snapshot.
  *
  *   · Test 1: after a refused restore, an edit + ordinary submit under the
- *     same key re-offers "Restore what I sent first" for the snapshot the
- *     server refused one step earlier (the component's "never guesses twice"
- *     invariant holds only for the immediate restore → 409 step; recorded as
- *     a MINOR finding in D01-enquiries-verify-2.md). What this test pins is
- *     the safe half: that re-offered restore replays under the ORIGINAL key
- *     and can only end in the honest "doesn't match either" line — never a
- *     receipt, never a second lead, one key across the whole chain.
+ *     same key must NOT re-offer "Restore what I sent first" for the snapshot
+ *     the server refused one step earlier (verify-2 MINOR F1, fixed in
+ *     fix-3: the form remembers the refused key). Pinned: no restore button,
+ *     the no-restore copy (never "Restore the original"), Send as new
+ *     focused, no receipt, one key across the whole chain.
  *   · Test 2: "Send as new" after that chain sends exactly what the inputs
  *     show, once, under one fresh key; the receipt is the server's.
  *   · Test 3: the mailto fallback is offered only in the timeout /
@@ -131,7 +129,7 @@ async function reachRefusedRestore() {
 }
 
 describe("D01 enquiries probe (round 2) — IntakeForm conflict correction paths", () => {
-  it("after a refused restore, an edit + ordinary submit under the same key: whatever is re-offered replays under the ORIGINAL key and can only end in the honest refusal line — never a receipt, never a second lead", async () => {
+  it("after a refused restore, an edit + ordinary submit under the same key never re-offers the refused restore — the no-restore copy, Send as new only, no receipt, one key", async () => {
     await reachRefusedRestore();
     const originalKey = submitted(0).idempotencyKey;
     // The visitor edits (D) and uses the ordinary submit button, which is
@@ -147,25 +145,15 @@ describe("D01 enquiries probe (round 2) — IntakeForm conflict correction paths
     expect(maybe('[data-testid="intake-received"]')).toBeNull();
     expect(q<HTMLTextAreaElement>("#intake-message").value).toBe("Edited again after the refusal.");
 
-    // MINOR (verify-2 finding): the restore of snapshot A is offered again
-    // here although the server refused exactly that replay one step ago.
-    // Safe half pinned: taking it replays A under the ORIGINAL key (the server
-    // answers 409 for that key — any other key would mint a lead), and the
-    // form lands on the honest "doesn't match either" line, Send as new only.
-    const restore = maybe('[data-testid="intake-restore-original"]');
-    if (restore) {
-      submitMock.mockImplementationOnce(async (input) =>
-        input.idempotencyKey === originalKey ? conflict("AIVO-B0B0B0B0") : ok("AIVO-5EC0ND01", false),
-      );
-      await click(restore);
-      expect(submitMock).toHaveBeenCalledTimes(6);
-      expect(submitted(5).idempotencyKey).toBe(originalKey);
-      expect(submitted(5).organization).toBe("Lincoln Unified School District"); // A, byte for byte
-      expect(maybe('[data-testid="intake-received"]')).toBeNull();
-      expect(banner().textContent).toContain(copy.conflict.bodyRestoreRefused);
-      expect(maybe('[data-testid="intake-restore-original"]')).toBeNull();
-      expect(document.activeElement).toBe(q('[data-testid="intake-send-as-new"]'));
-    }
+    // Fix-3 (verify-2 F1): the server refused the replay of snapshot A under
+    // this key one step ago, so it is NOT offered again — and the body does
+    // not invite it either. Send as new is the one action, and it has focus.
+    expect(maybe('[data-testid="intake-restore-original"]')).toBeNull();
+    expect(banner().textContent).toContain(copy.conflict.bodyNoRestore.replace("{ref}", "AIVO-B0B0B0B0"));
+    expect(banner().textContent).not.toContain("Restore the original");
+    expect(banner().textContent).not.toContain(copy.conflict.bodyRestoreRefused);
+    expect(document.activeElement).toBe(q('[data-testid="intake-send-as-new"]'));
+    expect(submitMock).toHaveBeenCalledTimes(5); // nothing further left the browser
     // One key across the entire chain: no retry path minted a second lead.
     expect(new Set(submitMock.mock.calls.map((c) => c[0].idempotencyKey)).size).toBe(1);
   });

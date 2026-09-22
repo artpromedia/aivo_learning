@@ -62,9 +62,13 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
   const check = () => {
     if (locked) return;
     const wrongMessage = scene.oops ?? t("missLine");
+    const before = status;
     setStatus(t("checking"));
     void ladder.landed({ values: { m, b } }, { wrongMessage }).then((landing) => {
-      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      if (landing === "dropped") {
+        setStatus(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
       setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? ladder.unverifiedMessage : wrongMessage);
     });
   };

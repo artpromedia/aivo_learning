@@ -51,9 +51,13 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
     if (selected < 0 || locked) return;
     const wrongMessage = scene.oops ?? t("missEvidence");
     const picked = selected;
+    const before = status;
     setStatus(t("checking"));
     void ladder.landed({ value: picked }, { wrongMessage }).then((landing) => {
-      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      if (landing === "dropped") {
+        setStatus(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
       if (landing === "right") {
         setStatus(ladder.serverFeedback() ?? scene.prompt);
         return;

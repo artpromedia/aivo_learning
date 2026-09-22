@@ -42,11 +42,24 @@
  * opening notices while drain passes run) costs family-svc one call per
  * learner per short window instead of one per load, successful rosters are
  * kept in a small in-process cache for SAFETY_ROSTER_CACHE_MS (default
- * 5 000 ms, `0` disables) and concurrent requests for the same learner share
- * one in-flight fetch. Consequences, stated plainly:
- *   - a revocation recorded in family-svc is honoured by the notice page and
- *     the acknowledge of every pod within the cache window (≤ 5 s by
- *     default) — far inside the drainer's 30 s deferral backoff;
+ * 5 000 ms, `0` disables, CEILING 30 000 ms = the drainer's first deferral
+ * backoff, safetyBackoffMs(1) — a larger value is clamped and logged once)
+ * and concurrent requests for the same learner share one in-flight fetch.
+ * Consequences, stated plainly:
+ *   - every roster the notice page and the acknowledge decide on comes from
+ *     a roster REQUEST made ≤ SAFETY_ROSTER_CACHE_MS ago: an entry expires
+ *     SAFETY_ROSTER_CACHE_MS after its request was STARTED (not after it
+ *     completed), an answer that arrives already past that expiry is not
+ *     stored, and a page load never joins an in-flight request older than
+ *     that. So a revocation recorded in family-svc is honoured by the notice
+ *     page and the acknowledge of every pod within ≤ 5 s by default and
+ *     ≤ 30 s whatever the environment says — inside the drainer's 30 s
+ *     deferral backoff;
+ *   - NEWER WINS (C09 fix round 5): the cache is ordered by when a fetch was
+ *     STARTED, never by when it completed. A fetch that started earlier can
+ *     not overwrite the answer of one that started later, so a slow page
+ *     fetch begun before a custody change can never re-authorize a guardian
+ *     the send gate has since fetched fresh and suppressed;
  *   - the SEND gate never reads the cache (`fresh: true`): the external
  *     send, the one irreversible action, is decided on a roster fetched for
  *     that decision — and that answer refreshes the cache, so the recipient
@@ -149,32 +162,68 @@ export const CANONICAL_ROSTER_TIMEOUT_MS = 5_000;
 
 /** Default lifetime of a cached canonical roster (see the header, ROSTER CACHE). */
 export const CANONICAL_ROSTER_CACHE_MS_DEFAULT = 5_000;
+/**
+ * CEILING on SAFETY_ROSTER_CACHE_MS (C09 fix round 5). This is the one knob
+ * in the slice that widens a security window (how long a removed guardian
+ * can still open the notice / acknowledge on a pod), so the environment can
+ * shorten it but never stretch it past the drainer's first deferral backoff
+ * (delivery.ts safetyBackoffMs(1) = 30 s — kept as a literal here because
+ * delivery.ts imports this module; c09-fix5 asserts the two agree).
+ */
+export const CANONICAL_ROSTER_CACHE_MS_MAX = 30_000;
 /** Upper bound on cached learners per process; the oldest entry is evicted beyond it. */
 export const CANONICAL_ROSTER_CACHE_MAX_ENTRIES = 5_000;
 
-/** SAFETY_ROSTER_CACHE_MS: a non-negative integer number of ms; `0` disables the cache; anything else → the default. */
+let cacheMsClampWarned = false;
+
+/**
+ * SAFETY_ROSTER_CACHE_MS: a non-negative integer number of ms; `0` disables
+ * the cache; malformed → the default; above CANONICAL_ROSTER_CACHE_MS_MAX →
+ * clamped to the ceiling (logged once per process).
+ */
 export function canonicalRosterCacheMs(): number {
   const raw = process.env.SAFETY_ROSTER_CACHE_MS;
   if (raw === undefined || raw.trim() === "") return CANONICAL_ROSTER_CACHE_MS_DEFAULT;
   const n = Number(raw);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : CANONICAL_ROSTER_CACHE_MS_DEFAULT;
+  if (!Number.isFinite(n) || n < 0) return CANONICAL_ROSTER_CACHE_MS_DEFAULT;
+  const wanted = Math.floor(n);
+  if (wanted <= CANONICAL_ROSTER_CACHE_MS_MAX) return wanted;
+  if (!cacheMsClampWarned) {
+    cacheMsClampWarned = true;
+    console.warn(
+      `[safety-authority] SAFETY_ROSTER_CACHE_MS=${raw.trim()} exceeds the ceiling of ${CANONICAL_ROSTER_CACHE_MS_MAX} ms; ` +
+        `using ${CANONICAL_ROSTER_CACHE_MS_MAX} ms (the notice/ack currency window cannot be widened past the drainer's deferral backoff)`,
+    );
+  }
+  return CANONICAL_ROSTER_CACHE_MS_MAX;
 }
 
 type CanonicalRoster = Extract<CanonicalGuardianRoster, { source: "canonical" }>;
 interface RosterCacheEntry {
   roster: CanonicalRoster;
+  /** Monotonic per-process order in which the fetch that produced this entry was STARTED. */
+  seq: number;
+  /** Wall clock at which that fetch was started; the entry expires `ttl` after it. */
+  startedAt: number;
   expiresAt: number;
+}
+interface RosterInFlight {
+  seq: number;
+  startedAt: number;
+  promise: Promise<CanonicalGuardianRoster>;
 }
 
 // Process-local. Keyed by service base URL + tenant + learner, so a
 // reconfiguration can never serve another service's answer.
 const rosterCache = new Map<string, RosterCacheEntry>();
-const rosterInFlight = new Map<string, Promise<CanonicalGuardianRoster>>();
+const rosterInFlight = new Map<string, RosterInFlight>();
+let rosterFetchSeq = 0;
 
 /** Drops every cached roster and forgets in-flight coalescing (tests; a config change). */
 export function resetCanonicalRosterCache(): void {
   rosterCache.clear();
   rosterInFlight.clear();
+  cacheMsClampWarned = false;
 }
 
 /** Observability/tests: how many learners' rosters are cached right now. */
@@ -182,22 +231,48 @@ export function canonicalRosterCacheSize(): number {
   return rosterCache.size;
 }
 
-function rememberRoster(cacheKey: string, roster: CanonicalRoster, ttlMs: number, now: number): void {
-  if (ttlMs <= 0) return;
-  if (!rosterCache.has(cacheKey) && rosterCache.size >= CANONICAL_ROSTER_CACHE_MAX_ENTRIES) {
+/**
+ * Store a successful roster. Returns false when the answer was NOT stored:
+ * the cache is off, the answer is already past its own expiry (the fetch
+ * took longer than the window), or the entry present came from a fetch that
+ * STARTED later (newer wins — completion order never decides).
+ */
+function rememberRoster(
+  cacheKey: string,
+  roster: CanonicalRoster,
+  ttlMs: number,
+  started: { seq: number; startedAt: number },
+  now: number,
+): boolean {
+  if (ttlMs <= 0) return false;
+  const expiresAt = started.startedAt + ttlMs;
+  if (expiresAt <= now) return false;
+  const existing = rosterCache.get(cacheKey);
+  if (existing && existing.seq > started.seq) return false;
+  if (!existing && rosterCache.size >= CANONICAL_ROSTER_CACHE_MAX_ENTRIES) {
     const oldest = rosterCache.keys().next().value;
     if (oldest !== undefined) rosterCache.delete(oldest);
   }
   // Re-insert so Map iteration order stays "oldest first" for eviction.
   rosterCache.delete(cacheKey);
-  rosterCache.set(cacheKey, { roster: { source: "canonical", guardianIds: [...roster.guardianIds] }, expiresAt: now + ttlMs });
+  rosterCache.set(cacheKey, {
+    roster: { source: "canonical", guardianIds: [...roster.guardianIds] },
+    seq: started.seq,
+    startedAt: started.startedAt,
+    expiresAt,
+  });
+  return true;
 }
 
 /**
  * The canonical roster for (tenant, learner). `fresh: true` (the drainer's
  * send gate) never reads the cache and never joins an in-flight request:
  * the answer is fetched for THIS decision. Every successful answer, fresh or
- * not, refreshes the cache; an unavailable answer never enters it.
+ * not, refreshes the cache — subject to "newer wins" (ordered by fetch
+ * START, see rememberRoster); an unavailable answer never enters it. A
+ * non-fresh caller joins an in-flight request only while that request is
+ * younger than the window, so every answer the page/ack uses comes from a
+ * request made ≤ SAFETY_ROSTER_CACHE_MS ago.
  */
 export async function canonicalGuardianRoster(
   tenantId: string,
@@ -217,17 +292,21 @@ export async function canonicalGuardianRoster(
     if (hit && hit.expiresAt > now) return { source: "canonical", guardianIds: [...hit.roster.guardianIds] };
     if (hit) rosterCache.delete(cacheKey);
     const joined = rosterInFlight.get(cacheKey);
-    if (joined) return joined;
+    if (joined && joined.startedAt + ttlMs > now) return joined.promise;
   }
 
+  // Ordering is fixed at the START of the fetch: whatever the answer's
+  // completion order, a later-started fetch always wins in the cache.
+  const started = { seq: ++rosterFetchSeq, startedAt: now };
   const request = fetchCanonicalGuardianRoster(base, key, tenantId, learnerId).then((roster) => {
-    if (roster.source === "canonical") rememberRoster(cacheKey, roster, ttlMs, Date.now());
+    if (roster.source === "canonical") rememberRoster(cacheKey, roster, ttlMs, started, Date.now());
     return roster;
   });
   if (!opts.fresh && ttlMs > 0) {
-    rosterInFlight.set(cacheKey, request);
+    const inFlight: RosterInFlight = { ...started, promise: request };
+    rosterInFlight.set(cacheKey, inFlight);
     request.finally(() => {
-      if (rosterInFlight.get(cacheKey) === request) rosterInFlight.delete(cacheKey);
+      if (rosterInFlight.get(cacheKey) === inFlight) rosterInFlight.delete(cacheKey);
     });
   }
   return request;

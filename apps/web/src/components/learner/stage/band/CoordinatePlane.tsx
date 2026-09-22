@@ -87,9 +87,13 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: C
     event.preventDefault();
     if (!placed || area.trim() === "" || locked) return;
     const response = { values: { x: placed[0], y: placed[1], area: Number.parseInt(area, 10) } };
+    const before = status;
     setStatus(t("checking"));
     void ladder.landed(response, { wrongMessage: t("missArea") }).then((landing) => {
-      if (landing === "dropped") return; // not sent (already pending): nothing to show
+      if (landing === "dropped") {
+        setStatus(before); // not sent (already pending): nothing was checked (fix 4)
+        return;
+      }
       setStatus(landing === "right" ? (ladder.serverFeedback() ?? scene.prompt) : landing === "unverified" ? ladder.unverifiedMessage : t("missArea"));
     });
   };

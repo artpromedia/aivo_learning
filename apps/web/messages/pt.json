@@ -4284,6 +4284,7 @@
         "historyWithheldBody": "Não conseguimos confirmar quando seu acesso a esta conversa terminou, por isso o histórico não é exibido.",
         "historyWithheldBodyPaused": "Não conseguimos confirmar quando seu acesso a esta conversa foi pausado, por isso o histórico não é exibido por enquanto.",
         "historyWithheldBodyPending": "Não conseguimos confirmar quando seu convite para esta conversa começou, por isso o histórico não é exibido por enquanto.",
+        "historyWithheldBodyUnconfirmed": "Não conseguimos confirmar o histórico desta conversa para o seu acesso, por isso ele não é exibido por enquanto.",
         "revokedBodyWithheld": "Seu acesso a esta conversa foi removido, então não é possível enviar novas mensagens aqui.",
         "expiredBodyWithheld": "Seu acesso a esta conversa expirou, então não é possível enviar novas mensagens aqui.",
         "pausedBodyWithheld": "Seu acesso a este aluno está pausado no momento. Não é possível enviar novas mensagens até que ele seja restabelecido.",
@@ -13164,6 +13165,8 @@
             "body": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Restaure a original ou envie a versão editada como uma nova solicitação.",
             "bodyNoRef": "Suas edições não correspondem à solicitação que já recebemos. Restaure a original ou envie a versão editada como uma nova solicitação.",
             "bodyRestoreRefused": "Essa versão anterior também não corresponde. A solicitação que já temos mantém a referência acima; envie esta como uma nova solicitação.",
+            "bodyNoRestore": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Essa solicitação mantém a referência; envie esta versão como uma nova solicitação.",
+            "bodyNoRefNoRestore": "Suas edições não correspondem à solicitação que já recebemos. Essa solicitação permanece como está; envie esta versão como uma nova solicitação.",
             "restore": "Restaurar o que enviei primeiro",
             "sendAsNew": "Enviar como nova"
           },
@@ -13476,6 +13479,8 @@
             "body": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Restaure a original ou envie a versão editada como uma nova solicitação.",
             "bodyNoRef": "Suas edições não correspondem à solicitação que já recebemos. Restaure a original ou envie a versão editada como uma nova solicitação.",
             "bodyRestoreRefused": "Essa versão anterior também não corresponde. A solicitação que já temos mantém a referência acima; envie esta como uma nova solicitação.",
+            "bodyNoRestore": "Suas edições não correspondem à solicitação que já recebemos com a referência {ref}. Essa solicitação mantém a referência; envie esta versão como uma nova solicitação.",
+            "bodyNoRefNoRestore": "Suas edições não correspondem à solicitação que já recebemos. Essa solicitação permanece como está; envie esta versão como uma nova solicitação.",
             "restore": "Restaurar o que enviei primeiro",
             "sendAsNew": "Enviar como nova"
           },
@@ -24832,7 +24837,15 @@
           "revoke": "Revogar este consentimento",
           "revokeReason": "Motivo da revogação (obrigatório)",
           "confirmRevoke": "Confirmar revogação",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "state": {
+            "pending": "Pendente",
+            "granted": "Concedido",
+            "declined": "Recusado",
+            "revoked": "Revogado",
+            "expired": "Expirado",
+            "unknown": "Status não reconhecido"
+          }
         },
         "binding": {
           "basePill": "Versão base {version}",
@@ -24844,7 +24857,8 @@
           "staleReturn": "Ir para o registro atual",
           "staleRefresh": "Atualizar este registro",
           "unreadableTitle": "A mudança não pode ser lida aqui",
-          "unreadableBody": "Não podemos mostrar a mudança vinculada nesta página. Você ainda pode ler e decidir sobre o texto do consentimento abaixo, que é o registro que rege sua decisão."
+          "unreadableBody": "Não podemos mostrar a mudança vinculada nesta página. Você ainda pode ler e decidir sobre o texto do consentimento abaixo, que é o registro que rege sua decisão.",
+          "unreadableCorrectionBody": "Não podemos mostrar a mudança vinculada nesta página. Este pedido nomeia um plano ou versão que não é o registro atual deste estudante, então ele não pode ser decidido até que a equipe escolar o corrija. O texto do consentimento abaixo é o registro exato que ele regeria."
         },
         "footnote": "Dar consentimento aqui não assina nada, e uma assinatura nunca dá consentimento por si só. Assinar é um passo separado, com sua própria página e seu próprio registro.",
         "change": {

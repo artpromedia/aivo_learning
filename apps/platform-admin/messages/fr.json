@@ -462,7 +462,7 @@
       "inFlight": "Une transmission est en cours. Réessayez lorsqu'elle sera terminée.",
       "invalidTransition": "Ce lead a évolué depuis le chargement de la page. La liste a été actualisée.",
       "notFound": "Ce lead n'est plus dans la file d'attente. La liste a été actualisée.",
-      "actionFailed": "L'action n'a pas abouti. Rien n'a changé : réessayez."
+      "actionFailed": "L'action n'a pas abouti et nous n'avons pas pu confirmer la modification. La liste a été actualisée ; réessayez si elle affiche encore l'ancienne valeur."
     },
     "states": {
       "loading": "Chargement des demandes…",

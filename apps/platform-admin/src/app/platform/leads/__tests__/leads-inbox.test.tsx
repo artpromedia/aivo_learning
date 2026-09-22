@@ -21,6 +21,11 @@
  * D01 fix-2: a refused "Move to" choice is dropped on the 422 re-read (select
  * placeholder AND Apply disabled agree); a queue longer than the page renders
  * a "showing N of total" status line next to the count.
+ * D01 fix-3: a mutation whose response is lost (NETWORK / 502 after the BFF's
+ * upstream bound) is an UNKNOWN outcome — the notice says the change could
+ * not be confirmed (never "Nothing changed"), the list is re-read, and the row
+ * shows the server's stage: the moved one when the PATCH landed, the old one
+ * (choice kept, retry one click away) when it did not.
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -449,6 +454,85 @@ describe("sales inbox — row actions render only from the server's answer", () 
     await click(buttonNamed(copy.lifecycle.apply));
     expect(calls.filter((c) => c.method === "PATCH").at(-1)!.body).toEqual({ status: "qualified" });
     expect(q('[data-testid="lead-status"]').textContent).toBe(copy.status.qualified);
+  });
+
+  it("D01 fix-3: a lost mutation response is an unknown outcome — the notice claims nothing, the list is re-read, and the row shows the server's stage (landed: moved, choice dropped)", async () => {
+    const row = lead({ status: "new" });
+    route("GET", BASE, { leads: [row], total: 1, page: 1, pageSize: 100 });
+    route("GET", `${BASE}/handoff/summary`, SUMMARY_OK);
+    // admin-svc applied and audited the move, then the platform BFF's 30 s
+    // upstream bound elapsed → 502 SERVICE_UNREACHABLE reaches the island.
+    route("PATCH", `${BASE}/${row.id}/status`, { error: "SERVICE_UNREACHABLE" }, 502);
+    await mount(<LeadsInboxClient canManage operatorId={OP} showDiagnostics={false} />);
+    routes.splice(routes.findIndex((r) => r.method === "GET" && r.path === BASE), 1);
+    route("GET", BASE, { leads: [lead({ status: "contacted" })], total: 1, page: 1, pageSize: 100 });
+    const getsBefore = calls.filter((c) => c.method === "GET" && c.url.startsWith(BASE) && !c.url.includes("/handoff/summary")).length;
+
+    await choose(q<HTMLSelectElement>("select"), "contacted");
+    await click(buttonNamed(copy.lifecycle.apply));
+    const notice = q('[data-testid="lead-notice"]');
+    expect(notice.getAttribute("role")).toBe("alert");
+    expect(notice.getAttribute("data-tone")).toBe("error");
+    expect(document.activeElement).toBe(notice);
+    expect(notice.textContent).toContain(copy.notices.actionFailed);
+    // The copy claims no outcome and says the list was refreshed.
+    expect(copy.notices.actionFailed).not.toMatch(/nothing changed/i);
+    expect(copy.notices.actionFailed).toMatch(/couldn't confirm/i);
+    expect(copy.notices.actionFailed).toMatch(/refreshed/i);
+    // The list WAS re-read, and the row shows the stage the server holds — not the pre-click one.
+    const getsAfter = calls.filter((c) => c.method === "GET" && c.url.startsWith(BASE) && !c.url.includes("/handoff/summary")).length;
+    expect(getsAfter).toBeGreaterThanOrEqual(getsBefore + 1);
+    expect(q('[data-testid="lead-status"]').textContent).toBe(copy.status.contacted);
+    expect(q('[data-testid="lead-row"]').getAttribute("data-status")).toBe("contacted");
+    // "contacted" is no longer in the row's forward set: the choice is gone and Apply is disabled.
+    const select = q<HTMLSelectElement>("select");
+    expect([...select.options].map((o) => o.value).filter(Boolean)).toEqual([...LEAD_TRANSITIONS.contacted]);
+    expect(select.value).toBe("");
+    expect(buttonNamed(copy.lifecycle.apply).disabled).toBe(true);
+    expect(select.disabled).toBe(false);
+    expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(1);
+    expect(document.body.querySelector('[data-state-id="perm.changedWhileOpen"]')).toBeNull();
+    expect(document.body.querySelector('[data-testid="leads-session-expired"]')).toBeNull();
+  });
+
+  it("D01 fix-3: a lost mutation response that did NOT land — the re-read shows the old stage, the choice survives, and the retry applies from the response; the same on assign / retry-handoff (NETWORK)", async () => {
+    const row = lead({ status: "new", handoffStatus: "failed", handoffAttempts: 1 });
+    route("GET", BASE, { leads: [row], total: 1, page: 1, pageSize: 100 });
+    route("GET", `${BASE}/handoff/summary`, { crmConfigured: true, needsAttention: 1, byStatus: { failed: 1 }, byType: {} });
+    route("PATCH", `${BASE}/${row.id}/status`, {}, -1); // the browser's fetch rejected
+    route("PATCH", `${BASE}/${row.id}/owner`, {}, -1);
+    route("POST", `${BASE}/${row.id}/handoff/retry`, { error: "SERVICE_UNREACHABLE" }, 502);
+    await mount(<LeadsInboxClient canManage operatorId={OP} showDiagnostics={false} />);
+
+    await choose(q<HTMLSelectElement>("select"), "contacted");
+    await click(buttonNamed(copy.lifecycle.apply));
+    expect(q('[data-testid="lead-notice"]').textContent).toContain(copy.notices.actionFailed);
+    let gets = calls.filter((c) => c.method === "GET" && c.url.startsWith(BASE) && !c.url.includes("/handoff/summary")).length;
+    expect(gets).toBe(2); // mount + the re-read
+    // The server still says "new": nothing rendered from the click, the choice is still valid and kept.
+    expect(q('[data-testid="lead-status"]').textContent).toBe(copy.status.new);
+    expect(q<HTMLSelectElement>("select").value).toBe("contacted");
+    expect(buttonNamed(copy.lifecycle.apply).disabled).toBe(false);
+
+    // Assign to me / retry handoff: same class — no success from the click, a re-read each time.
+    await click(buttonNamed(copy.owner.assignToMe));
+    expect(q('[data-testid="lead-owner"]').textContent).toBe(copy.owner.unassigned);
+    expect(q('[data-testid="lead-notice"]').getAttribute("data-tone")).toBe("error");
+    gets = calls.filter((c) => c.method === "GET" && c.url.startsWith(BASE) && !c.url.includes("/handoff/summary")).length;
+    expect(gets).toBe(3);
+    await click(buttonNamed(copy.retry.action));
+    expect(q('[data-testid="lead-handoff"]').textContent).toBe(copy.handoff.failed);
+    gets = calls.filter((c) => c.method === "GET" && c.url.startsWith(BASE) && !c.url.includes("/handoff/summary")).length;
+    expect(gets).toBe(4);
+    expect(buttonNamed(copy.retry.action).disabled).toBe(false);
+
+    // The retry of the move: 200 from the server → the row updates from that response.
+    routes.splice(routes.findIndex((r) => r.method === "PATCH" && r.path === `${BASE}/${row.id}/status`), 1);
+    route("PATCH", `${BASE}/${row.id}/status`, { success: true, id: row.id, status: "contacted" });
+    await click(buttonNamed(copy.lifecycle.apply));
+    expect(calls.filter((c) => c.method === "PATCH" && c.url.endsWith("/status")).at(-1)!.body).toEqual({ status: "contacted" });
+    expect(q('[data-testid="lead-status"]').textContent).toBe(copy.status.contacted);
+    expect(document.body.querySelector('[data-testid="lead-notice"]')).toBeNull();
   });
 
   it("D01 fix-2: a queue longer than the page says so — 'showing 100 of 150' (role=status) next to the count; absent when every row is on screen", async () => {

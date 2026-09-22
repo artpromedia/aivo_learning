@@ -778,6 +778,140 @@ describe("SafetyReviewQueue — D01 §4 row states, recipient responsibility and
     for (const r of rows()) expect(nextAction(r)).not.toMatch(/escalate/i);
   });
 
+  /**
+   * D01 verify-5 F-1 (minor): a HELD counselor row — queued, attempts
+   * uncharged, `holdReason` (no channel configured / loop-guard release /
+   * unrecognised bounce) or `deferredReason` (authority undecidable) — is
+   * parked, not in flight. Its own line reads "Nothing was sent yet …", so
+   * the case note "still in flight — … until that send settles" would
+   * describe the same row falsely. A hold must neither disable Escalate nor
+   * be called "in flight". The verifier's two archived probes, verbatim,
+   * then the boundaries: a hold beside a counselor send that IS moving still
+   * holds the control (the note is then true of the moving row), and an
+   * ordinary never-attempted queued counselor row is unchanged.
+   */
+  const HELD_NO_CHANNEL = "no safety delivery channel configured";
+  const HELD_REQUEUED = "re-queued during the pass that processed it; deferred to the next pass";
+  const escalateNote = () => {
+    const escalate = rowEscalate();
+    const noteId = escalate.getAttribute("aria-describedby");
+    return { disabled: escalate.hasAttribute("disabled"), note: noteId ? (container!.querySelector(`#${noteId}`)?.textContent ?? "") : "" };
+  };
+
+  it("a counselor row held for no_channel ('Nothing was sent yet') must not be described by the case note as 'still in flight'", async () => {
+    getTrustSafety.mockResolvedValue({
+      status: "success",
+      data: wire([
+        review({
+          deliveries: [
+            delivery({ recipientRole: "counselor", recipientName: "J. Okafor", status: "queued", attempts: 0, nextAttemptAt: soon(), lastError: HELD_NO_CHANNEL, holdReason: "no_channel" }),
+            delivery({ recipientRole: "guardian", status: "queued", attempts: 0, nextAttemptAt: soon(), lastError: HELD_NO_CHANNEL, holdReason: "no_channel" }),
+          ],
+        }),
+      ]),
+    });
+    await render();
+    const held = rows().find((r) => r.getAttribute("data-held") === "true")!;
+    expect(nextAction(held)).toContain("Nothing was sent yet");
+    const { disabled, note } = escalateNote();
+    expect({ disabled, inFlightNote: note.includes("still in flight") }).toEqual({ disabled: false, inFlightNote: false });
+    expect(container!.textContent).not.toContain(D.escalateQueued);
+  });
+
+  it("a counselor row DEFERRED on authority ('this adult's current access could not be confirmed') likewise", async () => {
+    getTrustSafety.mockResolvedValue({
+      status: "success",
+      data: wire([
+        review({
+          deliveries: [
+            delivery({
+              recipientRole: "counselor",
+              recipientName: "J. Okafor",
+              status: "queued",
+              attempts: 0,
+              nextAttemptAt: soon(),
+              lastError: "authority deferred: canonical_unavailable",
+              deferredReason: "canonical_unavailable",
+              holdReason: "canonical_unavailable",
+            }),
+          ],
+        }),
+      ]),
+    });
+    await render();
+    expect(nextAction(rows()[0])).toContain("could not be confirmed");
+    expect(escalateNote()).toEqual({ disabled: false, note: "" });
+    expect(container!.textContent).not.toContain(D.escalateQueued);
+  });
+
+  it("a deferral that reaches the wire on `deferredReason` alone (holdReason empty) is still a hold, not a send in flight", async () => {
+    // The wire sets both fields today (trust/service.ts holdReasonOf), but the
+    // rule must not depend on that coupling: either fact alone parks the row.
+    getTrustSafety.mockResolvedValue({
+      status: "success",
+      data: wire([
+        review({
+          deliveries: [
+            delivery({ recipientRole: "counselor", status: "queued", attempts: 0, nextAttemptAt: soon(), lastError: "authority deferred: canonical_unavailable", deferredReason: "canonical_unavailable", holdReason: "" }),
+          ],
+        }),
+      ]),
+    });
+    await render();
+    expect(escalateNote()).toEqual({ disabled: false, note: "" });
+  });
+
+  it.each(["requeued", "unknown"] as const)("a counselor row held as %s (loop-guard release / unrecognised bounce) does not hold Escalate either", async (holdReason) => {
+    getTrustSafety.mockResolvedValue({
+      status: "success",
+      data: wire([
+        review({
+          deliveries: [
+            delivery({
+              recipientRole: "counselor",
+              status: "queued",
+              attempts: 0,
+              nextAttemptAt: soon(),
+              lastError: holdReason === "requeued" ? HELD_REQUEUED : "no channel",
+              holdReason,
+            }),
+          ],
+        }),
+      ]),
+    });
+    await render();
+    expect(rows()[0].getAttribute("data-held")).toBe("true");
+    expect(escalateNote()).toEqual({ disabled: false, note: "" });
+    expect(container!.textContent).not.toContain(D.escalateQueued);
+  });
+
+  it("boundary: a held counselor row beside a second counselor send that IS moving (claimed) still holds Escalate — the note is then true of the moving row", async () => {
+    getTrustSafety.mockResolvedValue({
+      status: "success",
+      data: wire([
+        review({
+          deliveries: [
+            delivery({ recipientRole: "counselor", recipientName: "Counselor A", status: "queued", attempts: 0, nextAttemptAt: soon(), lastError: HELD_NO_CHANNEL, holdReason: "no_channel" }),
+            delivery({ recipientRole: "counselor", recipientName: "Counselor B", status: "claimed", attempts: 0 }),
+          ],
+        }),
+      ]),
+    });
+    await render();
+    expect(escalateNote()).toEqual({ disabled: true, note: D.escalateQueued });
+    for (const r of rows()) expect(nextAction(r)).not.toMatch(/escalate/i);
+  });
+
+  it("boundary: an ordinary never-attempted queued counselor row (no hold) is unchanged — still in flight, Escalate held with the note", async () => {
+    getTrustSafety.mockResolvedValue({
+      status: "success",
+      data: wire([review({ deliveries: [delivery({ recipientRole: "counselor", status: "queued", attempts: 0, lastError: "", holdReason: "", deferredReason: "" })] })]),
+    });
+    await render();
+    expect(nextAction(rows()[0])).toContain(D.next.queued);
+    expect(escalateNote()).toEqual({ disabled: true, note: D.escalateQueued });
+  });
+
   it("Failed (status=failed) asks for another way to reach the adult, then an escalate to re-queue", async () => {
     const row = await single({ status: "failed", attempts: 3, lastError: "channel rejected: 422" });
     expectStateChip(row, D.failed, "⚠");

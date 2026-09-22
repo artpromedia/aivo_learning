@@ -369,13 +369,21 @@ describe("FamilyConsent — invalid / foreign reference", () => {
     expect(container.textContent).not.toContain("Plan changed");
     expect(card.getAttribute("data-amendment-decision")).toBe("requested");
     expect(r.querySelector('[data-consent-binding-notice="stale"]')).toBeNull();
-    // The verbatim text still governs and the decision is still the reader's.
+    // The verbatim text still governs. This row names a plan / version the server could not
+    // resolve (`reference: "invalid"`), which iep-svc refuses for BOTH outcomes (409
+    // CONSENT_REFERENCE_INVALID) until the team corrects it — so the card says so BEFORE the
+    // click and never promises a decision (fix round 3, verify-2 F3). The buttons stay: the
+    // server remains the authority and its refusal renders verbatim on a click.
     expect(container.textContent).toContain("I consent to the change described in the attached plan documentation.");
+    expect(card.querySelector('[data-consent-binding-reference="invalid"]')!.textContent).toBe(
+      "We can't show the linked change on this page. This request names a plan or version that isn't this learner's current record, so it can't be decided until the school team corrects it. The consent text below is the exact record it would govern.",
+    );
+    expect(container.textContent).not.toContain("You can still read and decide");
     expect((findButton("Grant consent") as HTMLButtonElement).disabled).toBe(false);
     expect((findButton("Decline") as HTMLButtonElement).disabled).toBe(false);
   });
 
-  it("binding null on a row without a change card: the notice says so, as a standing fact (role=status)", async () => {
+  it("binding null on a row without a change card naming a plan / version: the notice says the team must correct it first (role=status)", async () => {
     listConsents.mockResolvedValue({
       status: "success",
       data: [base({ id: "c-human", linkedRecommendationId: null, boundChange: null, binding: null, versionId: "v-x" })],
@@ -384,11 +392,40 @@ describe("FamilyConsent — invalid / foreign reference", () => {
     const r = row("c-human");
     const notice = r.querySelector<HTMLElement>('[data-consent-binding-notice="unreadable"]')!;
     expect(notice.getAttribute("role")).toBe("status");
+    expect(notice.getAttribute("data-consent-binding-reference")).toBe("invalid");
     expect(notice.textContent).toContain("The change isn't readable here");
-    expect(notice.textContent).toContain("You can still read and decide the consent text below, which is the record that governs your decision.");
+    // The server refuses a grant AND a decline on an unresolved plan / version (409
+    // CONSENT_REFERENCE_INVALID), so the notice never promises a decision (fix round 3).
+    expect(notice.textContent).toContain(
+      "This request names a plan or version that isn't this learner's current record, so it can't be decided until the school team corrects it. The consent text below is the exact record it would govern.",
+    );
+    expect(notice.textContent).not.toContain("You can still read and decide");
     expect(container.textContent).not.toContain("Plan version");
     expect(container.querySelector('[data-amendment-recommendation]')).toBeNull();
     expect(container.textContent).toContain(AMENDMENT_TEXT);
+    // The buttons stay — the server is the authority, and its refusal renders on a click.
+    expect((findButton("Grant consent") as HTMLButtonElement).disabled).toBe(false);
+    expect((findButton("Decline") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("binding null on a plan-less, version-less row that only names a change (server `none`): still decidable, and the notice says so", async () => {
+    listConsents.mockResolvedValue({
+      status: "success",
+      data: [base({ id: "c-linked-only", planId: null, versionId: null, boundChange: null, binding: null })],
+    });
+    await render();
+    const r = row("c-linked-only");
+    expect(r.getAttribute("data-consent-binding")).toBe("unreadable");
+    // The linked row carries the card; the card's not-readable copy makes no correction claim
+    // (the server binds nothing here and decides the row on its verbatim text).
+    const card = container.querySelector<HTMLElement>(`[data-amendment-recommendation="${REC_ID}"]`)!;
+    expect(card.getAttribute("data-consent-binding")).toBe("unreadable");
+    expect(card.textContent).toContain("The change isn't readable here");
+    expect(card.querySelector('[data-consent-binding-reference="invalid"]')).toBeNull();
+    expect(container.textContent).not.toContain("until the school team corrects it");
+    expect(container.textContent).toContain(AMENDMENT_TEXT);
+    expect((findButton("Grant consent") as HTMLButtonElement).disabled).toBe(false);
+    expect((findButton("Decline") as HTMLButtonElement).disabled).toBe(false);
   });
 });
 

@@ -71,6 +71,14 @@ export interface CodeGridProps {
    * sends a plan the learner walked away from.
    */
   onDiscardUnverified?: () => void;
+  /**
+   * D01 §1 (fix 4): the HOST has a send of this step's attempt on the wire
+   * (its own reconnect resend of the held plan): "Go" stays closed until
+   * that verdict lands, so a run can never be refused as "busy" and the
+   * verdict is always rendered here. Editing stays open — an edit is
+   * "change my answer" and the host forgets the resend (`discardAttempt`).
+   */
+  hostPending?: boolean;
 }
 
 /** The verdict fields the grid renders (win = `feedback`, wrong = `revealHint`, together = `revealAnotherWay`). */
@@ -90,7 +98,7 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck, online, hostVerdict, hostUnavailable, onDiscardUnverified }: CodeGridProps) {
+export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck, online, hostVerdict, hostUnavailable, onDiscardUnverified, hostPending }: CodeGridProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const tStage = useTranslations("learner.lesson.stage");
   // Board from the scene when authored (design: Pixel 4×4, start [0,3],
@@ -106,6 +114,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
   const timersRef = React.useRef<number[]>([]);
   /** A plan that was sent and got no verdict: kept on the board, the same run resends it. */
   const [unverified, setUnverified] = React.useState<Dir[] | null>(null);
+  const goRef = React.useRef<HTMLButtonElement | null>(null);
 
   React.useEffect(() => () => timersRef.current.forEach((id) => window.clearTimeout(id)), []);
 
@@ -116,6 +125,17 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
   React.useEffect(() => {
     if (unverified) setCoachLine(unverifiedCopy);
   }, [unverified, unverifiedCopy]);
+  // Fix 4 (verify-3 F3): on an ONLINE loss "Go" (the same run resends the
+  // held plan) IS the retry control for the retryable sync failure — the
+  // host card renders nothing for a scene-owned loss — so focus lands on it
+  // once per held plan, as the host card does for the failures it owns.
+  React.useEffect(() => {
+    if (!unverified || online !== true || hostUnavailable) return;
+    const go = goRef.current;
+    if (!go || go.disabled) return;
+    go.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unverified]);
 
   /** Render a landed verdict — from the grid's own run or the host's resend of the same plan. */
   const renderVerdict = (verdict: CodeGridVerdict) => {
@@ -214,7 +234,7 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
   };
 
   const run = () => {
-    if (awaitingNext || running || plan.length === 0 || resolvedRef.current || hostUnavailable) return;
+    if (awaitingNext || running || plan.length === 0 || resolvedRef.current || hostUnavailable || hostPending) return;
     setRunning(true);
     setRobo(grid.start);
     setCoachLine(t("running"));
@@ -321,8 +341,10 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit, onStuck,
           </button>
         ))}
         <button
+          ref={goRef}
           type="button"
-          disabled={awaitingNext || running || plan.length === 0 || !!hostUnavailable}
+          disabled={awaitingNext || running || plan.length === 0 || !!hostUnavailable || !!hostPending}
+          data-testid="code-grid-go"
           onClick={run}
           className={cn("h-12 rounded-pill px-7 font-heading text-[17px] font-semibold text-white disabled:opacity-50", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}

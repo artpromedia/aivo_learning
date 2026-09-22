@@ -371,7 +371,7 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   assert.match(padsNative, /\{unverified && !hostUnavailable \? \(/, "pads: no 'Send it again' into a definitive refusal");
   assert.match(padsNative, /onPress=\{\(\) => submitEcho\(unverified, true\)\}/);
   const codeNative = read("apps/mobile/src/components/stage/CodeGridNative.tsx");
-  assert.match(codeNative, /disabled=\{awaitingNext \|\| running \|\| plan\.length === 0 \|\| !!hostUnavailable\}/, "code grid: Go closed under a definitive refusal");
+  assert.match(codeNative, /disabled=\{awaitingNext \|\| running \|\| plan\.length === 0 \|\| !!hostUnavailable \|\| !!hostPending\}/, "code grid: Go closed under a definitive refusal and while the host's resend is on the wire");
   assert.match(codeNative, /if \(rerun && appliedHostKeyRef\.current !== hostKeyAtRun\) return;\s*submitPlan\(ran, rerun\);/, "code grid: a rerun overlapping the host's resend never submits a second time");
   assert.match(codeNative, /const discardUnverified = \(\) => \{\s*if \(!unverifiedRef\.current\) return;\s*setUnverified\(null\);\s*setCoachLine\(scene\.prompt\);\s*onDiscardUnverified\?\.\(\);/, "code grid: editing the unverified plan forgets the resend");
   // The web renderers carry the same seam (the two platforms agree on the rule).
@@ -399,6 +399,70 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   assert.doesNotMatch(stage, /AttemptSyncDiagnostic|attemptSyncDiagnostic|infrastructureDiagnostics/);
   // Nothing on the card says "saved"/"verified" from anything but the mapper's presentation.
   assert.doesNotMatch(card, /savedLabel|verifiedLabel/, "labels are chosen by the mapper, never hard-wired in the card");
+});
+
+test("fix 4 (verify-3 F1/F2/F3): the host's in-flight resend locks the native renderers' own resend, the hook honours a discard while pending, and the renderer-owned retry takes the reader's focus on an online loss", () => {
+  const stage = read("apps/mobile/src/screens/TutorStage.tsx");
+  const shell = read("apps/mobile/src/components/lessonShell.tsx");
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  // F1: the screen surfaces the hook's in-flight state (`attemptSync.phase === "pending"`) and the
+  // native StepActivity hands it to both self-retrying renderers (the web shell does the same).
+  assert.match(stage, /const attemptPending = session\.attemptSync\?\.phase === "pending";/);
+  assert.match(stage, /hostPending=\{attemptPending\}/);
+  assert.match(shell, /hostPending\?: boolean;/);
+  assert.match(shell, /<CodeGridNative[\s\S]*?onDiscardUnverified=\{props\.onDiscardUnverified\}\s*hostPending=\{props\.hostPending\}/);
+  assert.match(shell, /<RhythmPadsNative[\s\S]*?hostUnavailable=\{props\.hostUnavailable\}\s*hostPending=\{props\.hostPending\}/);
+  const webShell = read("apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx");
+  assert.match(webShell, /const attemptPending = view\.attemptSync\?\.phase === "pending";/);
+  assert.match(webShell, /hostPending=\{attemptPending\}/);
+  // F2: the shared hook (one module for both platforms) honours "change my answer" while the
+  // attempt's resend is still on the wire — the failed send then clears the state instead of
+  // re-arming the reconnect with abandoned work; a landed verdict stays committed.
+  assert.match(hook, /const discardedKeyRef = React\.useRef<string \| null>\(null\);/);
+  assert.match(
+    hook,
+    /if \(!sync \|\| \(sync\.phase !== "failed" && sync\.phase !== "awaiting" && sync\.phase !== "pending"\)\) return;\s*lastAnswerArgsRef\.current = null;\s*if \(sync\.phase === "pending"\) \{\s*discardedKeyRef\.current = sync\.attemptKey;\s*return;\s*\}/,
+    "discardAttempt() acts on a pending attempt too",
+  );
+  assert.match(
+    hook,
+    /if \(discardedKeyRef\.current === clientEventId\) \{\s*discardedKeyRef\.current = null;\s*setAttemptSync\(null\);\s*return null;\s*\}/,
+    "a failed send of a discarded attempt leaves nothing to resend",
+  );
+  assert.match(hook, /if \(discardedKeyRef\.current === clientEventId\) discardedKeyRef\.current = null;\s*setErrorCode\(null\);/, "a landed verdict of a discarded attempt stays committed");
+  for (const [name, source, control] of [
+    ["RhythmPadsNative", read("apps/mobile/src/components/stage/RhythmPadsNative.tsx"), "retryRef"],
+    ["CodeGridNative", read("apps/mobile/src/components/stage/CodeGridNative.tsx"), "goRef"],
+  ] as const) {
+    assert.match(source, /hostPending\?: boolean;/, `${name}: hostPending prop`);
+    // F3: the reader's focus moves to the renderer-owned retry once per held submission, only on an
+    // ONLINE loss with a resend on offer (never offline, never under a definitive refusal).
+    assert.match(
+      source,
+      new RegExp(
+        `if \\(!unverified \\|\\| online !== true \\|\\| hostUnavailable\\) return;\\s*const tag = ${control}\\.current \\? findNodeHandle\\(${control}\\.current\\) : null;\\s*if \\(tag\\) AccessibilityInfo\\.setAccessibilityFocus\\(tag\\);`,
+      ),
+      `${name}: focus lands on the renderer-owned retry on an online loss`,
+    );
+    assert.match(source, new RegExp(`ref=\\{${control}\\}`), `${name}: the retry control carries the focus ref`);
+  }
+  const padsNative = read("apps/mobile/src/components/stage/RhythmPadsNative.tsx");
+  assert.match(padsNative, /disabled=\{awaitingNext \|\| !!hostPending\}/, "pads: 'Send it again' is disabled while the host's resend is on the wire");
+  const codeNative = read("apps/mobile/src/components/stage/CodeGridNative.tsx");
+  assert.match(codeNative, /if \(awaitingNext \|\| running \|\| plan\.length === 0 \|\| resolvedRef\.current \|\| hostUnavailable \|\| hostPending\) return;/, "code grid: no run while the host's resend is on the wire");
+  // The web twins agree (same rule on both platforms).
+  const padsWeb = read("apps/web/src/components/learner/stage/RhythmPads.tsx");
+  assert.match(padsWeb, /disabled=\{awaitingNext \|\| !!hostPending\}/);
+  assert.match(padsWeb, /if \(!unverified \|\| online !== true \|\| hostUnavailable\) return;\s*const retry = retryRef\.current;\s*if \(!retry \|\| retry\.disabled\) return;\s*retry\.focus\(\);/);
+  const codeWeb = read("apps/web/src/components/learner/stage/CodeGrid.tsx");
+  assert.match(codeWeb, /\|\| !!hostUnavailable \|\| !!hostPending\}/);
+  const ladder = read("apps/web/src/components/learner/stage/band/useSupportLadder.ts");
+  assert.match(ladder, /if \(resolvedRef\.current \|\| pendingRef\.current \|\| hostPendingRef\.current\) return "dropped";/, "band ladder: nothing is sent (or released) while the host's resend is on the wire");
+  assert.match(ladder, /unverifiedRef\.current = resendOfHeld \? \{ response, opts \} : previouslyHeld;/, "band ladder: a host-refused different response restores the held one");
+  assert.match(ladder, /pending: pending \|\| hostPending === true,/);
+  const rail = read("apps/web/src/components/learner/stage/band/BandSupportRail.tsx");
+  assert.match(rail, /min-h-11 min-w-11/, "band rail: the retry is a ≥44px target");
+  assert.match(rail, /if \(!unverifiedSeq \|\| online !== true\) return;\s*const retry = retryRef\.current;\s*if \(!retry \|\| retry\.disabled\) return;\s*retry\.focus\(\);/);
 });
 
 const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"] as const;

@@ -2425,6 +2425,7 @@
         "historyWithheldBody": "We couldn't confirm when your access to this conversation ended, so its history isn't shown.",
         "historyWithheldBodyPaused": "We couldn't confirm when your access to this conversation was paused, so its history isn't shown for now.",
         "historyWithheldBodyPending": "We couldn't confirm when your invitation to this conversation began, so its history isn't shown for now.",
+        "historyWithheldBodyUnconfirmed": "We couldn't confirm this conversation's history for your access, so it isn't shown for now.",
         "revokedBodyWithheld": "Your access to this conversation was removed, so new messages can't be sent here.",
         "expiredBodyWithheld": "Your access to this conversation has expired, so new messages can't be sent here.",
         "pausedBodyWithheld": "Your access to this learner is paused right now. New messages can't be sent until it's restored.",
@@ -17283,6 +17284,8 @@
             "body": "Your edits don't match the request we already received under reference {ref}. Restore the original, or send the edited version as a new request.",
             "bodyNoRef": "Your edits don't match the request we already received. Restore the original, or send the edited version as a new request.",
             "bodyRestoreRefused": "That earlier version doesn't match either. The request we already have keeps the reference above; send this one as a new request.",
+            "bodyNoRestore": "Your edits don't match the request we already received under reference {ref}. That request keeps its reference; send this version as a new request.",
+            "bodyNoRefNoRestore": "Your edits don't match the request we already received. That request stays as it is; send this version as a new request.",
             "restore": "Restore what I sent first",
             "sendAsNew": "Send as new"
           },
@@ -17595,6 +17598,8 @@
             "body": "Your edits don't match the request we already received under reference {ref}. Restore the original, or send the edited version as a new request.",
             "bodyNoRef": "Your edits don't match the request we already received. Restore the original, or send the edited version as a new request.",
             "bodyRestoreRefused": "That earlier version doesn't match either. The request we already have keeps the reference above; send this one as a new request.",
+            "bodyNoRestore": "Your edits don't match the request we already received under reference {ref}. That request keeps its reference; send this version as a new request.",
+            "bodyNoRefNoRestore": "Your edits don't match the request we already received. That request stays as it is; send this version as a new request.",
             "restore": "Restore what I sent first",
             "sendAsNew": "Send as new"
           },
@@ -24830,7 +24835,15 @@
           "revoke": "Revoke this consent",
           "revokeReason": "Reason for revoking (required)",
           "confirmRevoke": "Confirm revoke",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "state": {
+            "pending": "Pending",
+            "granted": "Granted",
+            "declined": "Declined",
+            "revoked": "Revoked",
+            "expired": "Expired",
+            "unknown": "Status not recognized"
+          }
         },
         "binding": {
           "basePill": "Base version {version}",
@@ -24842,7 +24855,8 @@
           "staleReturn": "Go to the current record",
           "staleRefresh": "Refresh this record",
           "unreadableTitle": "The change isn't readable here",
-          "unreadableBody": "We can't show the linked change on this page. You can still read and decide the consent text below, which is the record that governs your decision."
+          "unreadableBody": "We can't show the linked change on this page. You can still read and decide the consent text below, which is the record that governs your decision.",
+          "unreadableCorrectionBody": "We can't show the linked change on this page. This request names a plan or version that isn't this learner's current record, so it can't be decided until the school team corrects it. The consent text below is the exact record it would govern."
         },
         "footnote": "Giving consent here does not sign anything, and a signature never gives consent by itself. Signing is a separate step with its own page and its own record.",
         "change": {

@@ -38,8 +38,15 @@ describe("consentBindingView", () => {
   });
 
   it("unreadable: binding null on a row that names a plan, version or change — nothing is guessed from those ids", () => {
-    expect(consentBindingView({ planId: "p-foreign", versionId: "v-foreign", binding: null })).toEqual({ kind: "unreadable" });
-    expect(consentBindingView({ planId: null, versionId: null, linkedRecommendationId: "r1", binding: null })).toEqual({ kind: "unreadable" });
+    // `reference` is the server's own classification (iep-svc `resolveConsentBindings`):
+    // a plan / version it could not resolve is `invalid` (a grant AND a decline are refused
+    // with 409 CONSENT_REFERENCE_INVALID until the team corrects it); a row that only names
+    // a change binds nothing (`none`) and is decidable on its verbatim text.
+    expect(consentBindingView({ planId: "p-foreign", versionId: "v-foreign", binding: null })).toEqual({ kind: "unreadable", reference: "invalid" });
+    expect(consentBindingView({ planId: "p1", versionId: null, binding: null })).toEqual({ kind: "unreadable", reference: "invalid" });
+    // A plan-less row naming a version is a reference the schema no longer admits — invalid, not bare.
+    expect(consentBindingView({ planId: null, versionId: "v-x", binding: null })).toEqual({ kind: "unreadable", reference: "invalid" });
+    expect(consentBindingView({ planId: null, versionId: null, linkedRecommendationId: "r1", binding: null })).toEqual({ kind: "unreadable", reference: "none" });
   });
 
   it("none: a plan-less consent (records release), nothing outstanding, or a service older than the field", () => {
