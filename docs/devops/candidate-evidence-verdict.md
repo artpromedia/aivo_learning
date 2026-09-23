@@ -52,7 +52,7 @@ display name, a staging tag or an old attempt):
 | `model-runtime-qualification` (model scope) | `model-runtime-qualification.yml` (345023937) | the three source-level qualification jobs |
 | `production-rollout` (post-rollout) | **this** `deploy-production.yml` run (302713686) | verify-candidate-evidence, promotion-ready, publish-scorecard-secret, `deploy / deploy`, verify-release-identity, `deploy-backend / deploy`, `smoke-backend / smoke`, finished ≤ 72 h ago; `deploy-report-production` (ok, not a dry run, same manifest, no unjustified HELD component) |
 | `production-quiescence` (post-rollout) | `deploy-production.yml`, `rollback.yml` (302713691), `migrations.yml` (302784708) | no other promotion, production rollback or production migration ran — or is pending — after this run's `deploy-backend / deploy` completed. Runs that cannot touch production do not count: a run title naming a non-production target (`Rollback staging …`, `Database Migrations staging|schedule — …` — both workflows' `run-name` carries the target; untitled/legacy runs stay watched) and a watched reusable call GitHub lists under its bare caller name because it was **skipped** (`migrate-production` on the nightly migration cycle, real run 35822511972) |
-| `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit dispatched (latest attempt started) **after** this rollout completed (≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`. A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
+| `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit whose evidence began **after** this rollout completed (its `audit` job and its latest attempt both started after it — re-running some other job of a pre-rollout audit does not count; ≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`. A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
 | `production-release` (rollback-target, mobile-ota) | `deploy-production.yml` runs bound through their `candidate-evidence-post-rollout` artifact | `deploy-backend / deploy`, verify-post-rollout-evidence, release-metadata; the post-rollout verdict of that run: sealed (HMAC when configured), online, evaluated by that run, a GO for this commit (and, for a re-pin, byte-identical manifest) — ≤ 90 days. Its policy digest is recorded, not compared (a release made under an earlier main policy stays re-pinnable) |
 | `release-currency` (mobile-ota) | `deploy-production.yml`, `rollback.yml` | that GO release is what production **currently** runs: no promotion or production rollback mutated production — or is pending — after the accepted release run's `deploy-backend / deploy` completed (a later promotion that HOLDs before mutating does not count; production migrations are forward-compatible and not watched here) |
 
@@ -69,17 +69,29 @@ with the downloaded zip matching the API digest.
 
 * **Negative evidence is never discarded.** A completed run of the same
   trusted workflow for the exact candidate whose latest attempt **executed
-  after** the accepted run and **failed** HOLDs the candidate
-  (`newer-run-failed`) even when its event is not one the policy accepts as
-  positive evidence — e.g. the post-deploy `workflow_run` device lane
-  (35810184806) failing after a green scheduled full lane. "For the candidate"
-  means its head SHA or, for a lane that tests a SHA other than its own head,
-  its bound certification artifact or its policy-pinned run title
-  (`negativeEvidenceTitle`: the operator-dispatched `Mobile E2E — exact-release
-  lane: <sha>` runs at main HEAD and, failing at seed-preflight, uploads no
-  artifact). Pull-request runs (a synthetic merge commit), forks, other
-  branches, cancellations and runs executed before the accepted one do not
-  count.
+  after the accepted run's evidence began** and **failed** HOLDs the
+  candidate (`newer-run-failed`) even when its event is not one the policy
+  accepts as positive evidence — e.g. the post-deploy `workflow_run` device
+  lane (35810184806) failing after a green scheduled full lane. "Evidence
+  began" is the earliest start of the accepted run's required jobs in its
+  latest-attempt job list (`evidenceSince` in the verdict), never later than
+  its latest attempt's start: a **partial** re-run ("Re-run this job" on a
+  cheap gate job, "Re-run failed jobs") wins selection above but carries the
+  other jobs over with their original times, so it can never launder a
+  failure observed since; a **"Re-run all jobs"** re-executes everything and
+  legitimately supersedes an earlier failure. An identity-matching run for
+  the candidate still **in progress** since then HOLDs as
+  `evidence-pending`. "For the candidate" means its head SHA or, for a lane
+  that tests a SHA other than its own head, its bound certification artifact
+  or its policy-pinned run title (`negativeEvidenceTitle`: the
+  operator-dispatched `Mobile E2E — exact-release lane: <sha>` runs at main
+  HEAD and, failing at seed-preflight, uploads no artifact). Pull-request runs
+  (a synthetic merge commit), forks, other branches, cancellations and runs
+  executed before the accepted evidence began do not count. The fetch layer
+  keeps failed or unfinished runs for the candidate even beyond the
+  per-evidence run cap (too many => `evidence-unobservable`, never a silent
+  cut). The model audit's "after this rollout" bound is judged the same way
+  (evidence start, not attempt start).
 * **Freshness is measured from the OLDEST required job** of the judged run.
   "Re-run failed jobs" carries the untouched siblings over with their
   original completion times, so re-running one job never refreshes an expired
