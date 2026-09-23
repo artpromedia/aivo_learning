@@ -794,6 +794,19 @@ jobs:
           pnpm audit:model-serving-manifests:selftest
           pnpm audit:model-serving-manifests
 
+      # P10: every deployable HOLD marker (all-zero digest, PLACEHOLDER,
+      # <set-me:…>, REPLACE_WITH_…) is named in
+      # docs/aivo-model-program/deployable-hold-register.json with an owner,
+      # the result it blocks and an enforcer whose refusal still exists; a new
+      # unowned marker, a silently "resolved" one, or an image pinned to a
+      # digest no signed lane recorded fails here. The apply lanes
+      # (--deployable <set>) stay red until real producers resolve them.
+      - name: Deployable hold-marker register (self-test, register lane, unit tests)
+        run: |
+          pnpm audit:deployable-hold-markers:selftest
+          pnpm audit:deployable-hold-markers
+          pnpm audit:deployable-hold-markers:test
+
       # One golden corpus, four enforcement layers: the TS contract
       # refinements, the generated JSON Schema (allOf/if-then), the Python
       # twin (parity test lives in model-serving-svc) and the PostgreSQL

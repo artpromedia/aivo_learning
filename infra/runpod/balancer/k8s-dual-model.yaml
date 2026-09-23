@@ -37,7 +37,11 @@
 #     --expected-artifact-digest sha256:ee5ed13e… --expected-model-id aivo-tutor \
 #     --token-env AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_A
 #
-# Apply: kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
+# Apply (P10: the pre-apply gate comes FIRST and must exit 0 — it refuses the
+# <set-me:…> identity values and the unsigned 2026-09-04 balancer image,
+# docs/aivo-model-program/deployable-hold-register.json HM-11 / SH-02):
+#   node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer
+#   kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
 # =============================================================================
 ---
 apiVersion: external-secrets.io/v1beta1

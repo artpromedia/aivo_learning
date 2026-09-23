@@ -1,0 +1,220 @@
+{
+  "kind": "aivo.deployable-hold-register/1",
+  "$comment": "Every textual HOLD marker a deployable model-program path commits, and every deploy-set hold only a parser sees, with its disposition, owner, the four-result it blocks, the producer that resolves it and the enforcers that refuse to ship it. Reconciled against the tree in BOTH directions by scripts/ci/check-deployable-hold-markers.mjs (a new unowned marker fails CI; a resolved marker must leave this file in the same change, together with the recorded artifact that resolved it). A marker is never resolved by writing a plausible id: resolution comes only from the named producer (a signed build recorded in infra/k8s/model-serving/supply-chain-record.json, a registry readback of a real ADR 0018 binding, a compiled aivo.release-target/1 document). Dispositions: hold = a real dependency is missing and an enforcer refuses the deploy path; build-input-hold = a build-time default the signed lane replaces with a recorded reviewed input (blocks nothing by itself); retired = an execution path refused by its own tooling. Status vocabulary for the results a hold blocks: MODEL_PROGRAM_TRUTH.json runpodExecutionPathStatus.",
+  "asOf": "2026-09-23",
+  "reviewedMain": "125545ab2036017d4d0741a12b815b3be4b47211",
+  "statusRecord": "docs/aivo-model-program/MODEL_PROGRAM_STATUS_2026-09-23.md",
+  "entries": [
+    {
+      "id": "HM-01",
+      "path": "infra/k8s/model-serving/inference-replicas.yaml",
+      "marker": "all-zero-digest",
+      "count": 18,
+      "disposition": "hold",
+      "what": "aivo-educore in-cluster replica pair: the vllm / aivo-ingress / startup-validation images of aivo-ali-inference-a and -b (6) and the aivo-ali-release-target-{a,b} stubs (flat imageDigest + modelSnapshotDigest, embedded image.digest + digests.weights/tokenizer/manifest; 12).",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "ml-platform-engineer (aivo-educore) + release authority",
+      "resolution": "No aivo-educore artifact beyond the toy CPU proof exists (trainedArtifactAvailability), so no signed snapshot can be bound. The C01 compiler (infra/runpod/scripts/release_target.py compile … --deployable, then render --what k8s-binding) replaces the whole stub from a registered binding; the image pins move with it. Retiring the in-cluster educore pair instead is a product decision recorded in ADR 0023/0024, not a textual edit.",
+      "gates": ["G11", "G13"],
+      "enforcedBy": ["model-serving-manifests-deployable", "startup-gate-binding-pins", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-02",
+      "path": "infra/k8s/model-serving/inference-replicas.yaml",
+      "marker": "placeholder",
+      "count": 4,
+      "disposition": "hold",
+      "what": "aivo-ali-release-target-{a,b} deploymentId (flat key + embedded document).",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "operator with a binding.register workload identity",
+      "resolution": "A deployment id exists only after a real ADR 0018 binding is registered through the authenticated gateway and read back (GET /api/model-serving/deployments?modelId=aivo-educore&active=true); the compiler takes it from that readback, never from a template or the CLI.",
+      "gates": ["G11"],
+      "enforcedBy": ["model-serving-manifests-deployable", "startup-gate-binding-pins", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-03",
+      "path": "infra/k8s/model-serving/inference-replicas.yaml",
+      "marker": "set-me",
+      "count": 8,
+      "disposition": "hold",
+      "what": "Embedded aivo.release-target/1 fields of aivo-ali-release-target-{a,b}: modelVersion, snapshotPath, gpu.dataCenterId, sourceSha.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "ml-platform-engineer (release-target compiler operator)",
+      "resolution": "Compiled from verified observations (registry readback, storage and GPU observations, the source SHA of the served build) by release_target.py; the ingress refuses the stub (unresolved markers) and --deployable refuses the apply.",
+      "gates": ["G4", "G11"],
+      "enforcedBy": ["model-serving-manifests-deployable", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-04",
+      "path": "infra/k8s/model-serving/model-cache.yaml",
+      "marker": "all-zero-digest",
+      "count": 7,
+      "disposition": "hold",
+      "what": "aivo-model-cache-sync CronJob image (1) and the aivo-ali-binding-{a,b} ConfigMaps (imageDigest, modelSnapshotDigest, manifestDigest; 6) of the educore pair.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "ml-platform-engineer (aivo-educore) + release authority",
+      "resolution": "Same producer as HM-01: an approved educore snapshot document (weightsDigest, fileManifestDigest) plus the compiled binding; the synchronizer image follows the signed inference build recorded in supply-chain-record.json image.imageDigest in the same change.",
+      "gates": ["G11", "G13"],
+      "enforcedBy": ["model-serving-manifests-deployable", "startup-gate-binding-pins", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-05",
+      "path": "infra/k8s/model-serving/model-cache.yaml",
+      "marker": "placeholder",
+      "count": 4,
+      "disposition": "hold",
+      "what": "aivo-ali-binding-{a,b} deploymentId and snapshotPath (snapshots/aivo-educore/PLACEHOLDER).",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "operator with a binding.register workload identity",
+      "resolution": "Registry readback of a real binding (deploymentId) and the approved snapshot's object key (snapshotPath), both rendered by the compiler. P10 widened --deployable to refuse the snapshotPath marker, which the flat-key scan did not see.",
+      "gates": ["G11"],
+      "enforcedBy": ["model-serving-manifests-deployable", "startup-gate-binding-pins", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-06",
+      "path": "infra/k8s/model-serving/dual-model-pools.yaml",
+      "marker": "all-zero-digest",
+      "count": 8,
+      "disposition": "hold",
+      "what": "aivo-ali-release-target-{tutor,reasoner}-{a,b}: tokenizerDigest (flat key + embedded digests.tokenizer). Image, weights and manifest digests of the four pool bindings ARE resolved from the signed records (inference sha256:d524b5ed…, runtime proxy sha256:36bd2076…, the snapshot ladders).",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "ml-platform-engineer (release-target compiler operator)",
+      "resolution": "The compiler renders the whole release-target ConfigMap from the approved snapshot document and a registry readback; hand-filling one digest into a compiler-owned stub is refused by policy (infra/runpod/release-targets/README.md).",
+      "gates": ["G11"],
+      "enforcedBy": ["model-serving-manifests-deployable", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-07",
+      "path": "infra/k8s/model-serving/dual-model-pools.yaml",
+      "marker": "placeholder",
+      "count": 12,
+      "disposition": "hold",
+      "what": "deploymentId of the four aivo-ali-binding-{tutor,reasoner}-{a,b} ConfigMaps and of the four release-target stubs (flat + embedded).",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "operator with a binding.register workload identity",
+      "resolution": "Register ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json and ml/approvals/qwen3.8-27b/bindings/offline.json through POST /api/model-serving/internal/deployments, read them back into registry-readback.json, then release_target.py compile --registry-readback … && render --what k8s-binding. Stages above shadow stay refused by the signed serving ceilings regardless.",
+      "gates": ["G11", "G15"],
+      "enforcedBy": ["model-serving-manifests-deployable", "startup-gate-binding-pins", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-08",
+      "path": "infra/k8s/model-serving/dual-model-pools.yaml",
+      "marker": "set-me",
+      "count": 12,
+      "disposition": "hold",
+      "what": "Embedded aivo.release-target/1 fields of the four pool stubs: modelVersion, gpu.dataCenterId, sourceSha.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "ml-platform-engineer (release-target compiler operator)",
+      "resolution": "Compiled from the registry readback, the GPU/DC observation adopted in G4 and the served build's source SHA.",
+      "gates": ["G4", "G11"],
+      "enforcedBy": ["model-serving-manifests-deployable", "hold-register-deployable"]
+    },
+    {
+      "id": "HM-09",
+      "path": "infra/k8s/training-campaign-job.yaml",
+      "marker": "replace",
+      "count": 1,
+      "disposition": "hold",
+      "what": "The generic CPU campaign Job image ghcr.io/artpromedia/aivo-ml-runner@sha256:REPLACE_WITH_SIGNED_RUNNER_IMAGE_DIGEST. No workflow builds or signs an aivo-ml-runner image; the funded adaptation path runs on RunPod with the signed training image instead.",
+      "blocks": ["sourceComplete"],
+      "owner": "supply-chain workflow owner",
+      "resolution": "Either add a signed aivo-ml-runner lane and record its digest in supply-chain-record.json, or retire the generic Kubernetes Job lane (inventory, NetworkPolicy caller, console copy) in a reviewed change. Until then --deployable training-campaign-job refuses the apply (malformed and ungoverned image; see SH-01).",
+      "gates": ["G2"],
+      "enforcedBy": ["hold-register-deployable"]
+    },
+    {
+      "id": "HM-10",
+      "path": "infra/runpod/balancer/k8s.yaml",
+      "marker": "set-me",
+      "count": 3,
+      "disposition": "hold",
+      "what": "aivo-runtime-balancer-identity: AIVO_BALANCER_EXPECTED_MODEL_VERSION / _ARTIFACT_DIGEST / _STAGE of the educore balancer.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "platform ops + operator with a binding.register identity",
+      "resolution": "The expected identity of the registered, read-back binding. balancer.py refuses these markers at start (expected-identity-placeholder) since 2026-09-22 — but the pinned balancer image predates that code (SH-02), so the pre-apply refusal is this register's --deployable runtime-balancer lane.",
+      "gates": ["G11"],
+      "enforcedBy": ["hold-register-deployable"]
+    },
+    {
+      "id": "HM-11",
+      "path": "infra/runpod/balancer/k8s-dual-model.yaml",
+      "marker": "set-me",
+      "count": 4,
+      "disposition": "hold",
+      "what": "aivo-runtime-balancer-{tutor,reasoner}-identity: AIVO_BALANCER_EXPECTED_MODEL_VERSION and _STAGE.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "platform ops + operator with a binding.register identity",
+      "resolution": "As HM-10, per pool, from the registered tutor / reasoner bindings.",
+      "gates": ["G11"],
+      "enforcedBy": ["hold-register-deployable"]
+    },
+    {
+      "id": "HM-12",
+      "path": "infra/runpod/fleet.json",
+      "marker": "set-me",
+      "count": 8,
+      "disposition": "retired",
+      "what": "Legacy name-reconciled RunPod fleet (REST v1): runtime imageName and AIVO_ARTIFACT_DIGEST blanks of the four ADR 0024 pool pods.",
+      "blocks": [],
+      "owner": "ml-platform-engineer",
+      "resolution": "Retired from production execution by C01: provision.mjs apply refuses without the explicit retirement acknowledgement and refuses any remaining <set-me:…>. The canonical path is the release-target compiler + REST v2 lifecycle; the blanks are never to be filled.",
+      "gates": [],
+      "enforcedBy": ["runpod-legacy-provision-retired"]
+    },
+    {
+      "id": "HM-13",
+      "path": "docker/Dockerfile.ali-inference",
+      "marker": "all-zero-digest",
+      "count": 1,
+      "disposition": "build-input-hold",
+      "what": "ARG VLLM_BASE_IMAGE default. A local build fails closed until the operator supplies the reviewed digest.",
+      "blocks": [],
+      "owner": "inference image maintainer",
+      "resolution": "The signed lane (model-serving-image-supply-chain.yml) takes the reviewed vllm/vllm-openai digest as base_digest (recorded: supply-chain-record.json image.baseImage.digest sha256:c2914767…) and refuses the placeholder before building.",
+      "gates": [],
+      "enforcedBy": ["image-lane-refuses-placeholder-base"]
+    },
+    {
+      "id": "HM-14",
+      "path": "docker/Dockerfile.runtime-proxy",
+      "marker": "all-zero-digest",
+      "count": 1,
+      "disposition": "build-input-hold",
+      "what": "ARG PROXY_BASE_IMAGE default. A local build fails closed until the operator supplies the reviewed digest.",
+      "blocks": [],
+      "owner": "runtime-proxy image maintainer",
+      "resolution": "model-runtime-proxy-supply-chain.yml takes the reviewed python:3.11-slim digest as base_digest (recorded: runtimeProxyImage.baseImage.digest sha256:da047cb8…) and refuses the placeholder before building.",
+      "gates": [],
+      "enforcedBy": ["image-lane-refuses-placeholder-base"]
+    }
+  ],
+  "setHolds": [
+    {
+      "id": "SH-01",
+      "set": "training-campaign-job",
+      "issues": [
+        "malformed-image-digest:training-campaign:runner",
+        "ungoverned-first-party-image:training-campaign:runner"
+      ],
+      "disposition": "hold",
+      "what": "The runner image is neither a digest nor a record-governed first-party image (the parser view of HM-09).",
+      "blocks": ["sourceComplete"],
+      "owner": "supply-chain workflow owner",
+      "resolution": "As HM-09."
+    },
+    {
+      "id": "SH-02",
+      "set": "runtime-balancer",
+      "issues": [
+        "ungoverned-first-party-image:aivo-runtime-balancer:balancer",
+        "ungoverned-first-party-image:aivo-runtime-balancer-tutor:balancer",
+        "ungoverned-first-party-image:aivo-runtime-balancer-reasoner:balancer"
+      ],
+      "disposition": "hold",
+      "what": "All three balancer Deployments pin ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323…: no workflow builds, scans or signs this image, supply-chain-record.json has no entry for it, and its tag date (2026-09-04) predates every later change to infra/runpod/balancer/balancer.py (d4589150 on 2026-09-19; 3cf5fe5c and 8ba98d07 on 2026-09-22, which added the C09 expected-identity quarantine and the placeholder refusal), so the pinned image cannot enforce them. The infra/runpod/balancer/Dockerfile base (python:3.12-slim) is a mutable tag.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "platform ops + supply-chain workflow owner",
+      "resolution": "Build the CURRENT balancer.py through a signed lane (mirror model-runtime-proxy-supply-chain.yml: reviewed base digest, SBOM, grype, keyless cosign + SLSA provenance, in-image contract check), record it in supply-chain-record.json, and pin the emitted digest in both manifests. Never re-pin by hand."
+    }
+  ]
+}
