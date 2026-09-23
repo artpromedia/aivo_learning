@@ -15,6 +15,7 @@
  *   5. SNAPSHOT WRITES land on the canonical `${section}.${field}` key.
  */
 import { bindRealActivationApi } from "@mobile/features/activation-v2/api/bindRealApi";
+import { AlreadyCoveredError } from "@mobile/features/activation-v2/api/activationApi";
 import { api } from "@mobile/shared";
 
 jest.mock("@mobile/shared", () => ({
@@ -210,9 +211,10 @@ describe("assessment writes", () => {
 
 describe("plan truth", () => {
   it("an explicit entitlement resolves the plan; source none does not", async () => {
+    // The per-learner plan read always carries the status (LearnerPlanInfo).
     (mocked.getLearnerPlan as jest.Mock).mockResolvedValueOnce({
       status: "success",
-      data: { planId: "premium", source: "assignment" },
+      data: { planId: "premium", status: "active", source: "assignment" },
     });
     expect(await bind().getResolvedPlan("l-1")).toBe("premium");
 
@@ -231,5 +233,62 @@ describe("plan truth", () => {
     await expect(bind().activateFree("l-1")).rejects.toThrow(/activateFreePlan/);
     // The learner rides with the choice: coverage is decided per child (P05).
     expect(mocked.activateFreePlan).toHaveBeenCalledWith("t-1", "l-1");
+  });
+
+  /*
+   * h4 (P05 review): getResolvedPlan treated ANY non-"none" source as an
+   * existing subscriber — a lapsed/canceled Pro, which the resolver serves as
+   * Free, skipped the explicit plan choice. Only an explicit Free or a LIVE
+   * paid/sponsored plan resolves the step (the PlanStep / billing-svc rule).
+   */
+  it.each([
+    [{ planId: "pro", status: "canceled", source: "tenant" }, null],
+    [{ planId: "premium", status: "incomplete_expired", source: "assignment" }, null],
+    [{ planId: "pro", status: "expired", source: "tenant" }, null],
+    [{ planId: "enterprise", status: "expired", source: "tenant" }, null],
+    [{ planId: "pro", status: "trialing", source: "assignment" }, "pro"],
+    [{ planId: "premium", status: "past_due", source: "tenant" }, "premium"],
+    [{ planId: "enterprise", status: "active", source: "assignment" }, "enterprise"],
+    [{ planId: "free", status: "active", source: "assignment" }, "free"],
+    [{ planId: "free", status: "active", source: "none" }, null],
+  ])("resolved plan for %j is %p", async (data, expected) => {
+    (mocked.getLearnerPlan as jest.Mock).mockResolvedValueOnce({ status: "success", data });
+    expect(await bind().getResolvedPlan("l-1")).toBe(expected);
+  });
+
+  it("a typed SUBSCRIPTION_ACTIVE naming THIS learner is an AlreadyCoveredError with the plan — not a failure", async () => {
+    (mocked.activateFreePlan as jest.Mock).mockResolvedValue({
+      status: "error",
+      error: { code: "SUBSCRIPTION_ACTIVE", message: "covered", ref: "r", details: { plan: "premium", status: "active", source: "assignment", learnerId: "l-1" } },
+    });
+    const err = await bind().activateFree("l-1").then(() => null, (e: unknown) => e);
+    expect(err).toBeInstanceOf(AlreadyCoveredError);
+    expect((err as AlreadyCoveredError).plan).toBe("premium");
+  });
+
+  it("a verdict about ANOTHER learner is a plain failure — never 'this child is covered'", async () => {
+    (mocked.activateFreePlan as jest.Mock).mockResolvedValue({
+      status: "error",
+      error: { code: "SUBSCRIPTION_ACTIVE", message: "covered", ref: "r", details: { plan: "pro", learnerId: "l-other" } },
+    });
+    const err = await bind().activateFree("l-1").then(() => null, (e: unknown) => e);
+    expect(err).not.toBeInstanceOf(AlreadyCoveredError);
+    expect(String(err)).toMatch(/activateFreePlan/);
+  });
+
+  it("a TENANT-level verdict re-reads this learner's plan: live coverage there resolves, a lapsed plan does not", async () => {
+    const tenantVerdict = {
+      status: "error",
+      error: { code: "SUBSCRIPTION_ACTIVE", message: "tenant", ref: "r", details: { plan: "pro", status: "active", source: "tenant" } },
+    };
+    (mocked.activateFreePlan as jest.Mock).mockResolvedValue(tenantVerdict);
+    (mocked.getLearnerPlan as jest.Mock).mockResolvedValueOnce({ status: "success", data: { planId: "pro", status: "active", source: "tenant" } });
+    const covered = await bind().activateFree("l-1").then(() => null, (e: unknown) => e);
+    expect(covered).toBeInstanceOf(AlreadyCoveredError);
+
+    (mocked.getLearnerPlan as jest.Mock).mockResolvedValueOnce({ status: "success", data: { planId: "pro", status: "canceled", source: "tenant" } });
+    const lapsed = await bind().activateFree("l-1").then(() => null, (e: unknown) => e);
+    expect(lapsed).not.toBeInstanceOf(AlreadyCoveredError);
+    expect(String(lapsed)).toMatch(/activateFreePlan/);
   });
 });

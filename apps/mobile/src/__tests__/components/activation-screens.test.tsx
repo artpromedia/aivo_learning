@@ -18,6 +18,7 @@ import {
   CoppaConsentScreen,
 } from "@mobile/features/activation-v2/screens/ConsentScreens";
 import { PlanScreen } from "@mobile/features/activation-v2/screens/PlanScreen";
+import { AlreadyCoveredError } from "@mobile/features/activation-v2/api/activationApi";
 
 // The scaffold pulls safe-area insets; give it a stable frame.
 jest.mock("react-native-safe-area-context", () => ({
@@ -141,6 +142,22 @@ describe("F1 — plan placement + Free one-tap", () => {
     fireEvent.press(getByTestId("plan-free-continue"));
     await waitFor(() => expect(onContinueFree).toHaveBeenCalled());
     expect(onResolved).not.toHaveBeenCalled();
+  });
+
+  it("Free answered 'this learner is already covered' renders the no-resell surface, not the failure copy (h4)", async () => {
+    const onResolved = jest.fn();
+    const onContinueFree = jest.fn().mockRejectedValue(new AlreadyCoveredError("premium"));
+    const { getByTestId, queryByTestId, queryByText } = render(
+      <PlanScreen {...baseProps} onContinueFree={onContinueFree} onResolved={onResolved} />,
+    );
+    fireEvent.press(getByTestId("plan-free-continue"));
+    await waitFor(() => expect(getByTestId("act-plan-resolved")).toBeTruthy());
+    expect(queryByTestId("plan-free-continue")).toBeNull();
+    expect(queryByText(/couldn|try again/i)).toBeNull();
+    // Continuing is the parent's action; Free was never claimed.
+    expect(onResolved).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId("act-plan-resolved-continue"));
+    expect(onResolved).toHaveBeenCalledTimes(1);
   });
 
   it("an existing entitlement renders the no-resell surface instead of the cards", () => {
