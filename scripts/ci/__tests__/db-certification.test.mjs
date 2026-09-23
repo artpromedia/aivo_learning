@@ -21,7 +21,9 @@
 //   report, a non-zero exit, a timeout, a suite process tree that outlives
 //   the run, manifest drift, SHA mismatch, tracked changes, RLS probe leaks,
 //   a web leg on another journal's database, a provisioning target that is
-//   not disposable — and the fan-in / release-binding checks.
+//   not disposable, a runner whose version cannot be read — and the fan-in /
+//   release-binding checks. The worker flags are pinned per vitest major
+//   (vitest 4 has no --minWorkers) against each leg's locked vitest.
 //
 // It also pins the REAL wiring: the committed manifest equals source
 // discovery, the P07 acceptance groups exist, and ci.yml runs one leg per
@@ -237,11 +239,17 @@ function reportFor(svc, text) {
   return svc.runner === "node-test" ? cert.parseNodeTestReport(text, dir) : cert.parseVitestReport(JSON.parse(text), dir);
 }
 
+/** The runner package each fixture service's CLI resolves to — as in the repo: tsx 4, an IEP-shaped vitest 4, a web-shaped vitest 2. */
+const FIXTURE_RUNNER_VERSIONS = { "services/fam/": "4.22.4", "services/iepx/": "4.1.9", "apps/webx/": "2.1.9" };
+const fixtureRunnerVersion = (cli) => Object.entries(FIXTURE_RUNNER_VERSIONS).find(([dir]) => cli.startsWith(`/fixture-root/${dir}`))?.[1] ?? null;
+
 /**
  * Certify one fixture service. `report` is the raw reporter text; `run`
- * overrides the runner outcome; `db` / `envExtra` / `git` shape the world.
+ * overrides the runner outcome; `db` / `envExtra` / `git` shape the world;
+ * `concurrency` is the CLI's --concurrency; `onExecute` sees what the real
+ * executor would be handed.
  */
-function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover } = {}) {
+function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover, runnerVersion = fixtureRunnerVersion, concurrency, onExecute } = {}) {
   const svc = svcOf(m, id);
   let executed = false;
   const att = cert.certifyService({
@@ -249,11 +257,13 @@ function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra
     manifestInfo: MANIFEST_INFO,
     env: env(envExtra),
     rawDir: SCRATCH,
+    concurrency,
     deps: {
       repoRoot: "/fixture-root",
       psql: db.q,
       toolExists: tools,
       fileExists: () => true,
+      runnerVersion,
       journal: journalFor,
       git: git ?? ((args) => (args[0] === "rev-parse" ? `${SHA}\n` : "")),
       discover:
@@ -263,8 +273,9 @@ function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra
           const files = [...s.suites.map((x) => x.file), ...other];
           return { files, db: files, skipOnly: [] };
         }),
-      execute: (s) => {
+      execute: (s, prereqs, rawDir, cap) => {
         executed = true;
+        onExecute?.(s, prereqs, cap);
         const text = report ?? (s.id === "webx" ? vitestReport(s, WEBX_PASS) : readFix(s.runner === "node-test" ? "node-test-pass.ndjson" : "vitest-pass.json"));
         return {
           run: { started: true, exitCode: 0, timedOut: false, reportMissing: false, durationMs: 1, command: "fixture", ...run },
@@ -410,9 +421,128 @@ describe("apps/web-shaped leg — its own journal and database, files serialized
     const args = cert.buildRunnerArgs(webx(), { runnerCli: "/x/vitest.mjs" }, "/tmp/web.json");
     assert.ok(args.includes("--no-file-parallelism"));
     assert.deepEqual(args.slice(-2), ["src/c09-lease.pg.test.ts", "src/p08-two-replicas.pg.test.ts"]);
-    // A worker cap below vitest's default minimum is rejected by vitest itself unless the minimum is lowered too.
-    const capped = cert.buildRunnerArgs(webx(), { runnerCli: "/x/vitest.mjs" }, "/tmp/web.json", 1);
+    // vitest 2 rejects a worker cap below its default minimum unless the minimum is lowered too.
+    const capped = cert.buildRunnerArgs(webx(), { runnerCli: "/x/vitest.mjs", runnerVersion: "2.1.9" }, "/tmp/web.json", 1);
     assert.ok(capped.includes("--minWorkers=1") && capped.includes("--maxWorkers=1"));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// the runner invocation matches the runner that is actually installed
+// ---------------------------------------------------------------------------
+
+/**
+ * Worker flags each vitest major's CLI accepts, read from `vitest run --help`
+ * of the installed CLIs: apps/web's 2.1.9 lists --maxWorkers and --minWorkers;
+ * services/iep-svc's 4.1.9 lists only --maxWorkers and throws "CACError:
+ * Unknown option `--minWorkers`". A manifest service locked to a major that is
+ * not listed here fails the real-repository case below until someone checks
+ * that CLI's flags.
+ */
+const VITEST_WORKER_FLAGS = { 2: ["--maxWorkers", "--minWorkers"], 4: ["--maxWorkers"] };
+const workerFlags = (args) => args.filter((a) => /^--(min|max)Workers=/.test(a));
+
+/** The version pnpm-lock.yaml resolves `dep` to for the workspace importer `dir` (no install needed). */
+function lockedVersion(dir, dep) {
+  const lines = fs.readFileSync(path.join(REPO_ROOT, "pnpm-lock.yaml"), "utf8").split("\n");
+  const start = lines.indexOf(`  ${dir}:`);
+  assert.ok(start > 0, `pnpm-lock.yaml has no importer ${dir}`);
+  for (let i = start + 1; i < lines.length && !/^ {2}\S/.test(lines[i]); i++) {
+    if (lines[i] === `      ${dep}:`) return /^\s+version: (\d+\.\d+\.\d+)/.exec(lines[i + 2] ?? "")?.[1] ?? null;
+  }
+  return null;
+}
+
+describe("runner invocation — the worker flags match the installed runner (vitest 2 vs 4)", () => {
+  const iepx = () => svcOf(manifest(), "iepx");
+  const webx = () => svcOf(manifest(), "webx");
+  const cli = { runnerCli: "/x/vitest.mjs" };
+
+  test("vitest 4 (the IEP leg's runner) + a worker cap → --maxWorkers only: vitest 4 has no --minWorkers", () => {
+    const args = cert.buildRunnerArgs(iepx(), { ...cli, runnerVersion: "4.1.9" }, "/tmp/iep.json", 2);
+    assert.deepEqual(workerFlags(args), ["--maxWorkers=2"]);
+    assert.ok(args.includes("--no-file-parallelism"));
+  });
+
+  test("vitest 2 / 3 + a worker cap → the minimum is lowered with it (else minThreads and maxThreads conflict)", () => {
+    for (const v of ["2.1.9", "3.2.4"]) {
+      assert.deepEqual(workerFlags(cert.buildRunnerArgs(webx(), { ...cli, runnerVersion: v }, "/tmp/w.json", 1)), ["--minWorkers=1", "--maxWorkers=1"], v);
+    }
+  });
+
+  test("no worker cap → no worker flag, whatever the version", () => {
+    for (const v of ["2.1.9", "4.1.9", null]) assert.deepEqual(workerFlags(cert.buildRunnerArgs(iepx(), { ...cli, runnerVersion: v }, "/tmp/i.json")), [], String(v));
+  });
+
+  test("a worker cap on a vitest whose version is unknown → refused, never guessed", () => {
+    for (const v of [null, undefined, "", "next"]) {
+      assert.throws(() => cert.buildRunnerArgs(iepx(), { ...cli, runnerVersion: v }, "/tmp/i.json", 2), /refusing to guess/, String(v));
+    }
+  });
+
+  test("--concurrency reaches each leg with the flags of that service's OWN vitest", () => {
+    const seen = {};
+    const onExecute = (s, prereqs, cap) => {
+      seen[s.id] = { version: prereqs.runnerVersion, flags: workerFlags(cert.buildRunnerArgs(s, prereqs, "/tmp/r.json", cap)) };
+    };
+    assert.deepEqual(certify("iepx", { concurrency: 2, onExecute }).codes, []);
+    assert.deepEqual(certify("webx", { concurrency: 2, onExecute, db: webDb(), envExtra: { AIVO_RLS_RUNTIME_DATABASE_URL: undefined } }).codes, []);
+    assert.deepEqual(seen, {
+      iepx: { version: "4.1.9", flags: ["--maxWorkers=2"] },
+      webx: { version: "2.1.9", flags: ["--minWorkers=1", "--maxWorkers=2"] },
+    });
+  });
+
+  test("the attestation records the runner version that executed the suites", () => {
+    assert.equal(certify("iepx").att.runner.version, "4.1.9");
+    assert.equal(certify("fam").att.runner.version, "4.22.4");
+  });
+
+  test("an installed runner whose version cannot be read → FAIL before any suite runs", () => {
+    const r = certify("iepx", { runnerVersion: () => null });
+    assertFails(r, "prereq.runner-version-unknown");
+    assert.equal(r.executed, false);
+    assert.ok(r.codes.includes("run.not-started"));
+  });
+
+  test("readRunnerVersion reads the resolved runner package's own package.json, and only that package's", () => {
+    const root = fs.mkdtempSync(path.join(SCRATCH, "runner-version-"));
+    const put = (rel, body) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    };
+    put("v4/node_modules/vitest/vitest.mjs", "");
+    put("v4/node_modules/vitest/package.json", JSON.stringify({ name: "vitest", version: "4.1.9" }));
+    put("tsx/node_modules/tsx/dist/cli.mjs", "");
+    put("tsx/node_modules/tsx/package.json", JSON.stringify({ name: "tsx", version: "4.22.4" }));
+    put("imposter/node_modules/vitest/vitest.mjs", "");
+    put("imposter/node_modules/vitest/package.json", JSON.stringify({ name: "not-vitest", version: "9.9.9" }));
+    put("noversion/node_modules/vitest/vitest.mjs", "");
+    put("noversion/node_modules/vitest/package.json", JSON.stringify({ name: "vitest" }));
+    put("garbled/node_modules/vitest/vitest.mjs", "");
+    put("garbled/node_modules/vitest/package.json", "{not json");
+    assert.equal(cert.readRunnerVersion(path.join(root, "v4/node_modules/vitest/vitest.mjs"), "vitest"), "4.1.9");
+    assert.equal(cert.readRunnerVersion(path.join(root, "tsx/node_modules/tsx/dist/cli.mjs"), "node-test"), "4.22.4");
+    for (const bad of ["imposter", "noversion", "garbled", "missing"]) {
+      assert.equal(cert.readRunnerVersion(path.join(root, bad, "node_modules/vitest/vitest.mjs"), "vitest"), null, bad);
+    }
+  });
+
+  test("real repository: each vitest leg's LOCKED vitest accepts every worker flag the certifier would pass it", () => {
+    const real = cert.loadManifest().manifest;
+    const vitestLegs = real.services.filter((s) => s.runner === "vitest");
+    assert.deepEqual(vitestLegs.map((s) => s.id).sort(), ["iep-svc", "web"]);
+    for (const svc of vitestLegs) {
+      const version = lockedVersion(svc.dir, "vitest");
+      assert.match(version ?? "", /^\d+\.\d+\.\d+$/, `${svc.id}: vitest is locked in pnpm-lock.yaml`);
+      const accepted = VITEST_WORKER_FLAGS[Number(version.split(".")[0])];
+      assert.ok(accepted, `${svc.id}: vitest ${version} — check its \`vitest run --help\` worker flags into VITEST_WORKER_FLAGS first`);
+      for (const n of [1, 2]) {
+        const flags = workerFlags(cert.buildRunnerArgs(svc, { runnerCli: "/x/vitest.mjs", runnerVersion: version }, "/tmp/r.json", n));
+        for (const f of flags) assert.ok(accepted.includes(f.split("=")[0]), `${svc.id} (vitest ${version}) would be passed ${f}, which its CLI rejects`);
+        assert.ok(flags.includes(`--maxWorkers=${n}`), `${svc.id}: the cap is passed`);
+      }
+    }
   });
 });
 
@@ -1176,6 +1306,18 @@ describe("the committed certification (real repository)", () => {
       assert.equal(att.totals.executed, 0);
       assert.ok(!fs.existsSync(path.join(out, "raw")), "no suite was started");
     }
+  });
+
+  test("CLI: run --concurrency that is not a positive whole number exits 2 before anything runs", () => {
+    for (const bad of ["0", "-1", "abc", "1.5", "2e3"]) {
+      const out = fs.mkdtempSync(path.join(SCRATCH, "cli-concurrency-"));
+      const res = spawnSync(process.execPath, [CLI, "run", "--service", "iep-svc", "--out", out, "--raw-dir", path.join(out, "raw"), `--concurrency=${bad}`], { encoding: "utf8" });
+      assert.equal(res.status, 2, `${bad}: ${res.stdout}${res.stderr}`);
+      assert.match(res.stderr, /--concurrency needs a positive whole number/);
+      assert.deepEqual(fs.readdirSync(out), [], `${bad}: no attestation, no raw dir`);
+    }
+    const bare = spawnSync(process.execPath, [CLI, "run", "--service", "iep-svc", "--out", SCRATCH, "--concurrency"], { encoding: "utf8" });
+    assert.equal(bare.status, 2);
   });
 
   test("apps/web is certified as its own service: own journal and database, serial files, exactly its *.pg.test.ts suites", () => {

@@ -133,6 +133,15 @@ Ordinary `pnpm test` runs without a database still skip these suites; only
 the certification env turns a skip into a failure. `run` needs a clean
 tracked tree (the attestation names the commit that ran).
 
+`run --concurrency <n>` (a positive whole number; CI never passes it) caps the
+workers: `--test-concurrency` for node:test, `--maxWorkers` for vitest. Each
+vitest service runs its OWN vitest — iep-svc is on vitest 4, apps/web on
+vitest 2 — and their flags differ: vitest 2/3 also need `--minWorkers=1`
+under a low cap, and vitest 4 rejects `--minWorkers`. `run` reads the version
+from the service's installed runner package, picks the flags for it, refuses
+to start when that version cannot be read (`prereq.runner-version-unknown`),
+and records it in the attestation as `runner.version`.
+
 ## Maintaining the manifest
 
 - A new DB-gated suite fails `check-manifest` until it is listed; print the

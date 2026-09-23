@@ -432,6 +432,25 @@ export function loadJournal(repoRoot = REPO_ROOT, journalPath = JOURNAL_PATH) {
 
 const bool = (v) => v === "t" || v === "true" || v === true;
 
+/** The npm package that owns each runner kind's CLI. */
+const RUNNER_PACKAGE = { "node-test": "tsx", vitest: "vitest" };
+
+/**
+ * The version of the runner package that owns `cli` (vitest: node_modules/
+ * vitest/vitest.mjs; tsx: node_modules/tsx/dist/cli.mjs), read from that
+ * package's own package.json — or null when it is missing, unreadable, or
+ * belongs to another package.
+ */
+export function readRunnerVersion(cli, runner) {
+  const pkgDir = runner === "node-test" ? path.dirname(path.dirname(cli)) : path.dirname(cli);
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+    return pkg.name === RUNNER_PACKAGE[runner] && /^\d+\.\d+\.\d+/.test(pkg.version ?? "") ? pkg.version : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * What the database's drizzle ledger says was applied, against the journal
  * it must equal. A database built from ANOTHER journal (the web app pointed
@@ -472,14 +491,23 @@ export function collectPrerequisites(svc, deps) {
   } catch (err) {
     failures.push(failure("prereq.journal-unreadable", `${svc.id}: cannot read the migration journal ${journalPathOf(svc)}: ${sanitize(err.message)}`));
   }
-  const result = { failures, database: null, schemaRevision: null, runtimeRole: null, tools: {}, runnerCli: null, secrets: [] };
+  const result = { failures, database: null, schemaRevision: null, runtimeRole: null, tools: {}, runnerCli: null, runnerVersion: null, secrets: [] };
 
   const serviceDirAbs = path.join(deps.repoRoot, svc.dir);
   const cli = svc.runner === "node-test"
     ? path.join(serviceDirAbs, "node_modules", "tsx", "dist", "cli.mjs")
     : path.join(serviceDirAbs, "node_modules", "vitest", "vitest.mjs");
-  if (!fileExists(cli)) failures.push(failure("prereq.runner-missing", `${svc.id}: ${svc.runner} CLI not installed (run pnpm install --frozen-lockfile)`));
   result.runnerCli = cli;
+  if (!fileExists(cli)) {
+    failures.push(failure("prereq.runner-missing", `${svc.id}: ${svc.runner} CLI not installed (run pnpm install --frozen-lockfile)`));
+  } else {
+    // Each service resolves its OWN runner (iep-svc: vitest 4, apps/web:
+    // vitest 2), and the flags it accepts differ by major — never guess them.
+    result.runnerVersion = (deps.runnerVersion ?? readRunnerVersion)(cli, svc.runner);
+    if (!result.runnerVersion) {
+      failures.push(failure("prereq.runner-version-unknown", `${svc.id}: cannot read the version of the installed ${RUNNER_PACKAGE[svc.runner]} package that owns ${path.relative(deps.repoRoot, cli)}`));
+    }
+  }
 
   for (const tool of [...new Set(svc.suites.flatMap((s) => s.tools ?? []))].sort()) {
     const ok = toolExists(tool);
@@ -909,10 +937,23 @@ export function buildRunnerArgs(svc, prereqs, reportPath, concurrency) {
     `--outputFile=${reportPath}`,
     "--reporter=default",
     ...(svc.fileParallelism === false ? ["--no-file-parallelism"] : []),
-    // vitest rejects a maxWorkers below its default minWorkers ("minThreads and maxThreads must not conflict").
-    ...(concurrency ? ["--minWorkers=1", `--maxWorkers=${concurrency}`] : []),
+    ...vitestWorkerArgs(prereqs.runnerVersion, concurrency),
     ...files,
   ];
+}
+
+/**
+ * The worker cap for the service's OWN vitest. vitest 2/3 reject a
+ * --maxWorkers below their default minimum ("options.minThreads and
+ * options.maxThreads must not conflict") unless --minWorkers is lowered with
+ * it; vitest 4 removed --minWorkers and rejects it ("Unknown option
+ * `--minWorkers`"). An unknown version is refused, never guessed.
+ */
+export function vitestWorkerArgs(version, concurrency) {
+  if (!concurrency) return [];
+  const major = Number(/^(\d+)\.\d+\.\d+/.exec(version ?? "")?.[1]);
+  if (!Number.isInteger(major)) throw new Error(`vitest version ${version || "unknown"}: refusing to guess its worker flags`);
+  return major < 4 ? ["--minWorkers=1", `--maxWorkers=${concurrency}`] : [`--maxWorkers=${concurrency}`];
 }
 
 /** The runner invocation without absolute paths: the flags that decide what ran, and how many suites. */
@@ -1026,6 +1067,7 @@ export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluati
     rlsProbe: rlsProbe?.probes ?? null,
     runner: {
       kind: svc.runner,
+      version: prereqs?.runnerVersion ?? null,
       strictEnv: `${STRICT_ENV}=1`,
       env: svc.runnerEnv ?? {},
       command: run?.command ?? null,
@@ -1409,8 +1451,12 @@ export function main(argv, env = process.env) {
       console.error("::error::run needs --out <dir>");
       return 2;
     }
+    if (args.concurrency !== undefined && !/^[1-9]\d{0,2}$/.test(String(args.concurrency))) {
+      console.error("::error::run --concurrency needs a positive whole number of workers");
+      return 2;
+    }
+    const concurrency = args.concurrency !== undefined ? Number(args.concurrency) : undefined;
     const rawDir = typeof args["raw-dir"] === "string" ? args["raw-dir"] : fs.mkdtempSync(path.join(os.tmpdir(), `db-cert-${svc.id}-`));
-    const concurrency = args.concurrency ? Number(args.concurrency) : undefined;
     const att = certifyService({ svc, manifestInfo, env, deps: realDeps(), rawDir, concurrency });
     writeJson(path.join(outDir, `${svc.id}.attestation.json`), att);
     writeStepSummary(att);
