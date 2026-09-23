@@ -1,11 +1,11 @@
 {
   "schema": "aivo.production-certificate/v1",
-  "generatedAt": "2026-09-23T21:48:15.821Z",
+  "generatedAt": "2026-09-23T22:51:16.566Z",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "targetEnvironment": "production",
   "outcome": "HOLD",
   "candidate": {
-    "sha": "967a307670686465b8606002521c13df5c4201a3",
+    "sha": "9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4",
     "manifest": null,
     "schema": null,
     "model": {
@@ -39,8 +39,8 @@
   },
   "requirements": {
     "schema": "aivo.production-certificate.requirements/v1",
-    "version": "2026-09-23.2",
-    "sha256": "6e14daa25614992dd148a039349a035ce04fe9008ddac9432e1b39cc112ff57c"
+    "version": "2026-09-23.3",
+    "sha256": "bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55"
   },
   "p01": {
     "policySha256": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
@@ -51,8 +51,8 @@
   },
   "evidenceAge": {
     "oldest": "2026-09-23T18:55:49.141Z",
-    "newest": "2026-09-23T21:48:15.821Z",
-    "oldestAgeHours": 2.87
+    "newest": "2026-09-23T22:51:16.566Z",
+    "oldestAgeHours": 3.92
   },
   "conditions": [
     {
@@ -128,14 +128,14 @@
       "outcomeClass": "hold",
       "evidenceClass": "ci-real-db",
       "observedAt": "2026-09-23T18:55:49.141Z",
-      "ageHours": 2.87,
+      "ageHours": 3.92,
       "sources": [
-        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/p11-att/db-certification-attestation.json"
+        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/p07att/x/db-certification-attestation.json"
       ],
       "reasons": [
         {
           "code": "evidence-sha-mismatch",
-          "detail": "combined.sha-mismatch: attestation is for f2d19447818b1110d823f927a889fdc3cb8ca65a, expected 967a307670686465b8606002521c13df5c4201a3"
+          "detail": "combined.sha-mismatch: attestation is for f2d19447818b1110d823f927a889fdc3cb8ca65a, expected 9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4"
         }
       ],
       "evidenceSource": "ci.yml (299163572) db-certification job artifact db-certification-attestation (combined), verified with scripts/ci/db-certification.mjs verifyCombined against the candidate's committed required-suite manifest",
@@ -369,39 +369,39 @@
         },
         {
           "code": "coverage-evaluation-missing",
-          "detail": "advertised slice functioning-levels-math-k-2-en-web is unqualified: coverage-evaluation-missing (no evaluation result is linked); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice functioning-levels-math-k-2-en-web is unqualified: coverage-evaluation-missing (no evaluation result is linked); coverage-profile-not-evaluated (functioning:supported: no supported serving evaluation declares this learning profile for 1/1 combinations (a cell measures functioning:standard only unless the serving matrix cell declares learningProfiles): aivo-authored/math/K-2/en); coverage-profile-not-evaluated (functioning:low-verbal: no supported serving evaluation declares this learning profile for 1/1 combinations (a cell measures functioning:standard only unless the serving"
         },
         {
           "code": "coverage-evaluation-missing",
-          "detail": "advertised slice assistive-technology-web-mobile is unqualified: coverage-evaluation-missing (no evaluation result is linked); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice assistive-technology-web-mobile is unqualified: coverage-evaluation-missing (no evaluation result is linked); coverage-profile-not-evaluated (at:voiceover: no supported serving evaluation declares this learning profile for 2/2 combinations (a cell measures functioning:standard only unless the serving matrix cell declares learningProfiles): aivo-authored/math/K-2/en, aivo-authored/reading/K-2/en); coverage-profile-not-evaluated (at:talkback: no supported serving evaluation declares this learning profile for 2/2 combinations (a cell measures functioning:standard only unless the "
         },
         {
           "code": "coverage-rights-not-cleared",
-          "detail": "advertised slice neurodivergent-profiles-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-missing (no evaluation result is linked); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice neurodivergent-profiles-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-missing (no evaluation result is linked); coverage-profile-not-evaluated (neurodivergent:autism: no supported serving evaluation declares this learning profile for 160/160 combinations (a cell measures functioning:standard only unless the serving matrix cell declares learningProfiles): us-ccss/reading/pre-k/en, us-ccss/reading/K-2/en, us-ccss/reading/3-5/en (+157 more)); coverage-profile-not-evaluated (neurodivergent:adhd: no supported"
         },
         {
-          "code": "coverage-claim-under-owner-exception",
-          "detail": "advertised claim audience-k12 stays in public copy under an owner exception (product-marketing, expires 2026-10-23) while 7 slice(s) it asserts are unqualified"
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim audience-k12 (public copy: /K\\s?[-–—]\\s?12/) rests on 7 unqualified slice(s): math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web, all-subjects-9-12-en-web, non-english-languages-web — qualify them, or narrow the copy and withdraw the claim"
         },
         {
-          "code": "coverage-claim-under-owner-exception",
-          "detail": "advertised claim subject-count-16 stays in public copy under an owner exception (product-marketing, expires 2026-10-23) while 5 slice(s) it asserts are unqualified"
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim subject-count-16 (public copy: /\\b16\\s+subjects\\b/) rests on 5 unqualified slice(s): math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web — qualify them, or narrow the copy and withdraw the claim"
         },
         {
-          "code": "coverage-claim-under-owner-exception",
-          "detail": "advertised claim functioning-levels stays in public copy under an owner exception (product-marketing, expires 2026-10-23) while 1 slice(s) it asserts are unqualified"
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim functioning-levels (public copy: /\\b(low|non|pre)[-\\s](verbal|symbolic)\\b/) rests on 1 unqualified slice(s): functioning-levels-math-k-2-en-web — qualify them, or narrow the copy and withdraw the claim"
         },
         {
-          "code": "coverage-claim-under-owner-exception",
-          "detail": "advertised claim curriculum-you-lead stays in public copy under an owner exception (product-marketing, expires 2026-10-23) while 1 slice(s) it asserts are unqualified"
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim curriculum-you-lead (public copy: /curriculum you lead/) rests on 1 unqualified slice(s): adult-supplied-plans-no-lms-web — qualify them, or narrow the copy and withdraw the claim"
         },
         {
-          "code": "coverage-claim-under-owner-exception",
-          "detail": "advertised claim assistive-technology-tested-combos stays in public copy under an owner exception (product-marketing, expires 2026-10-23) while 1 slice(s) it asserts are unqualified"
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim assistive-technology-tested-combos (public copy: /NVDA/, /VoiceOver/, /TalkBack/) rests on 1 unqualified slice(s): assistive-technology-web-mobile — qualify them, or narrow the copy and withdraw the claim"
         },
         {
-          "code": "coverage-claim-under-owner-exception",
-          "detail": "advertised claim audience-neurodivergent stays in public copy under an owner exception (product-marketing, expires 2026-10-23) while 1 slice(s) it asserts are unqualified"
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim audience-neurodivergent (public copy: /\\bneuro-?(diverse|divergent|diversity|divergence)\\b/, /\\b(autistic|dyslexic)\\s+(learners?|children|kids|students|child|teens?|people)\\b/, /\\b(learners?|children|kids|students|child|teens?|people)\\s+with\\s+(autism|ADHD|dyslexia|dyscalculia)\\b/, /\\b(supports?|supporting|built\\s+for|designed\\s+for|made\\s+for)\\s+(autism|ADHD|dyslexia|dyscalculia)\\b/) rests on 1 unqualified slice(s): neurodivergent-profiles-web — qualify them, or narrow the copy and withdraw the claim"
         }
       ],
       "evidenceSource": "docs/release/launch-coverage-matrix.json at the candidate, qualified by scripts/release/launch-coverage-core.mjs against ml/evals/coverage/supported-matrix.json and this certificate's journey results",
@@ -499,6 +499,10 @@
           "evaluationState": "unknown",
           "reasons": [
             "coverage-evaluation-missing",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
             "coverage-journey-not-executed"
           ]
         },
@@ -509,6 +513,12 @@
           "evaluationState": "unknown",
           "reasons": [
             "coverage-evaluation-missing",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
             "coverage-journey-not-executed"
           ]
         },
@@ -520,6 +530,10 @@
           "reasons": [
             "coverage-rights-not-cleared",
             "coverage-evaluation-missing",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
             "coverage-journey-not-executed"
           ]
         },
@@ -587,6 +601,9 @@
           "surfaces": [
             "web"
           ],
+          "patterns": [
+            "K\\s?[-–—]\\s?12"
+          ],
           "qualified": false,
           "unqualifiedSlices": [
             "math-3-5-en-us-ccss-web",
@@ -605,15 +622,7 @@
             "other-subjects-prek-8-en-web",
             "all-subjects-9-12-en-web",
             "non-english-languages-web"
-          ],
-          "exception": {
-            "valid": true,
-            "expired": false,
-            "problems": [],
-            "owner": "product-marketing",
-            "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-            "expires": "2026-10-23"
-          }
+          ]
         },
         {
           "id": "subject-count-16",
@@ -624,6 +633,9 @@
           "surfaces": [
             "web"
           ],
+          "patterns": [
+            "\\b16\\s+subjects\\b"
+          ],
           "qualified": false,
           "unqualifiedSlices": [
             "math-3-5-en-us-ccss-web",
@@ -638,15 +650,7 @@
             "math-6-8-en-us-ccss-web",
             "reading-writing-k-8-en-us-ccss-web",
             "other-subjects-prek-8-en-web"
-          ],
-          "exception": {
-            "valid": true,
-            "expired": false,
-            "problems": [],
-            "owner": "product-marketing",
-            "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-            "expires": "2026-10-23"
-          }
+          ]
         },
         {
           "id": "functioning-levels",
@@ -657,21 +661,16 @@
           "surfaces": [
             "web"
           ],
+          "patterns": [
+            "\\b(low|non|pre)[-\\s](verbal|symbolic)\\b"
+          ],
           "qualified": false,
           "unqualifiedSlices": [
             "functioning-levels-math-k-2-en-web"
           ],
           "staticallyUnqualifiedSlices": [
             "functioning-levels-math-k-2-en-web"
-          ],
-          "exception": {
-            "valid": true,
-            "expired": false,
-            "problems": [],
-            "owner": "product-marketing",
-            "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-            "expires": "2026-10-23"
-          }
+          ]
         },
         {
           "id": "curriculum-you-lead",
@@ -682,21 +681,16 @@
           "surfaces": [
             "web"
           ],
+          "patterns": [
+            "curriculum you lead"
+          ],
           "qualified": false,
           "unqualifiedSlices": [
             "adult-supplied-plans-no-lms-web"
           ],
           "staticallyUnqualifiedSlices": [
             "adult-supplied-plans-no-lms-web"
-          ],
-          "exception": {
-            "valid": true,
-            "expired": false,
-            "problems": [],
-            "owner": "product-marketing",
-            "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-            "expires": "2026-10-23"
-          }
+          ]
         },
         {
           "id": "assistive-technology-tested-combos",
@@ -708,21 +702,18 @@
           "surfaces": [
             "web"
           ],
+          "patterns": [
+            "NVDA",
+            "VoiceOver",
+            "TalkBack"
+          ],
           "qualified": false,
           "unqualifiedSlices": [
             "assistive-technology-web-mobile"
           ],
           "staticallyUnqualifiedSlices": [
             "assistive-technology-web-mobile"
-          ],
-          "exception": {
-            "valid": true,
-            "expired": false,
-            "problems": [],
-            "owner": "product-marketing",
-            "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-            "expires": "2026-10-23"
-          }
+          ]
         },
         {
           "id": "audience-neurodivergent",
@@ -733,26 +724,24 @@
           "surfaces": [
             "web"
           ],
+          "patterns": [
+            "\\bneuro-?(diverse|divergent|diversity|divergence)\\b",
+            "\\b(autistic|dyslexic)\\s+(learners?|children|kids|students|child|teens?|people)\\b",
+            "\\b(learners?|children|kids|students|child|teens?|people)\\s+with\\s+(autism|ADHD|dyslexia|dyscalculia)\\b",
+            "\\b(supports?|supporting|built\\s+for|designed\\s+for|made\\s+for)\\s+(autism|ADHD|dyslexia|dyscalculia)\\b"
+          ],
           "qualified": false,
           "unqualifiedSlices": [
             "neurodivergent-profiles-web"
           ],
           "staticallyUnqualifiedSlices": [
             "neurodivergent-profiles-web"
-          ],
-          "exception": {
-            "valid": true,
-            "expired": false,
-            "problems": [],
-            "owner": "product-marketing",
-            "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-            "expires": "2026-10-23"
-          }
+          ]
         }
       ],
       "matrix": {
-        "version": "2026-09-23.2",
-        "sha256": "010c3d32883e5e4eb6433af28db4c50cf03dd2ed31f8be2eaf31e6b0c708498b"
+        "version": "2026-09-23.3",
+        "sha256": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647"
       }
     },
     {
@@ -761,17 +750,46 @@
       "title": "Public copy at the candidate: no universal coverage, diagnostic equivalence, savings claim, provider internals or Free drift; advertised coverage matches the matrix",
       "kind": "public-claims",
       "required": true,
-      "status": "SATISFIED",
-      "outcomeClass": "ok",
+      "status": "RED",
+      "outcomeClass": "hold",
       "evidenceClass": "static-audit",
-      "observedAt": "2026-09-23T21:48:15.821Z",
+      "observedAt": "2026-09-23T22:51:16.566Z",
       "ageHours": 0,
       "sources": [
-        "scripts/check-public-claims.mjs --root /home/user/AIVO-LEARNING-ENTERPRISE-READY/.claude/worktrees/wf_cd66ca8d-7ca-4"
+        "scripts/check-public-claims.mjs --root /home/user/AIVO-LEARNING-ENTERPRISE-READY/.claude/worktrees/wf_cd66ca8d-7ca-6 --release"
       ],
-      "reasons": [],
+      "reasons": [
+        {
+          "code": "evidence-red",
+          "detail": "0 P0 / 6 P1 public-claims findings"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim audience-k12 rests on slices that are not qualified (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web, all-subjects-9-12-en-web, non-english-languages-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim subject-count-16 rests on slices that are not qualified (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim functioning-levels rests on slices that are not qualified (functioning-levels-math-k-2-en-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim curriculum-you-lead rests on slices that are not qualified (adult-supplied-plans-no-lms-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim assistive-technology-tested-combos rests on slices that are not qualified (assistive-technology-web-mobile) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim audience-neurodivergent rests on slices that are not qualified (neurodivergent-profiles-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        }
+      ],
       "evidenceSource": "scripts/check-public-claims.mjs (evaluator ref) run with --root <candidate checkout> --json",
-      "runPackage": null
+      "runPackage": "node scripts/check-public-claims.mjs --root <candidate checkout> --json > public-claims.json"
     },
     {
       "id": "ops.restore-pitr",
@@ -1262,7 +1280,9 @@
           ]
         }
       ],
-      "devicesProven": []
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
     },
     {
       "id": "journey.curriculum-context",
@@ -1494,7 +1514,9 @@
           ]
         }
       ],
-      "devicesProven": []
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
     },
     {
       "id": "journey.formal-iep",
@@ -1646,7 +1668,9 @@
           ]
         }
       ],
-      "devicesProven": []
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
     },
     {
       "id": "journey.access-safety-events",
@@ -1960,7 +1984,9 @@
           ]
         }
       ],
-      "devicesProven": []
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
     },
     {
       "id": "journey.public-enquiry-claims",
@@ -1968,7 +1994,7 @@
       "title": "Public enquiry -> canonical platform-admin lead; honest public claims",
       "kind": "journey",
       "required": true,
-      "status": "MISSING",
+      "status": "RED",
       "outcomeClass": "hold",
       "evidenceClass": null,
       "observedAt": null,
@@ -1982,6 +2008,10 @@
         {
           "code": "verdict-not-accepted",
           "detail": "enquiry-to-platform-admin-lead: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "depends-on-condition",
+          "detail": "public-claims-honest: claims.public-audit is RED"
         }
       ],
       "evidenceSource": "P11 journey requirement (platform-admin-plane)",
@@ -2028,29 +2058,35 @@
         {
           "id": "public-claims-honest",
           "what": "Free claim matches the product; no universal coverage, diagnostic equivalence, savings claim or provider internals",
-          "status": "SATISFIED",
-          "outcomeClass": "ok",
-          "reasons": [],
+          "status": "RED",
+          "outcomeClass": "hold",
+          "reasons": [
+            {
+              "code": "depends-on-condition",
+              "detail": "claims.public-audit is RED"
+            }
+          ],
           "evidence": [
             {
               "kind": "condition-ref",
               "ref": "claims.public-audit",
-              "status": "SATISFIED",
-              "evidenceClass": "static-audit",
-              "observedAt": "2026-09-23T21:48:15.821Z",
-              "sources": [
-                "condition claims.public-audit"
-              ]
+              "status": "RED",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
             }
           ]
         }
       ],
-      "devicesProven": []
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
     }
   ],
   "reasons": [],
   "reasonCodes": [
-    "coverage.launch-matrix:coverage-claim-under-owner-exception",
+    "claims.public-audit:evidence-red",
+    "coverage.launch-matrix:coverage-advertised-claim-unqualified",
     "coverage.launch-matrix:coverage-evaluation-failed",
     "coverage.launch-matrix:coverage-evaluation-missing",
     "coverage.launch-matrix:coverage-evaluation-out-of-scope",
@@ -2070,6 +2106,7 @@
     "journey.family-learning:verdict-not-accepted",
     "journey.formal-iep:depends-on-condition",
     "journey.formal-iep:verdict-not-accepted",
+    "journey.public-enquiry-claims:depends-on-condition",
     "journey.public-enquiry-claims:evidence-producer-missing",
     "journey.public-enquiry-claims:verdict-not-accepted",
     "model.production-readiness-audit:verdict-not-accepted",
@@ -2090,10 +2127,10 @@
   ],
   "summary": {
     "conditions": 21,
-    "satisfied": 1,
+    "satisfied": 0,
     "notApplicable": 0,
     "blockedRealEnv": 8,
-    "hold": 12
+    "hold": 13
   },
   "evaluator": {
     "mode": "online-local",
@@ -2104,10 +2141,10 @@
     "runAttempt": null
   },
   "inputs": {
-    "requirements": "6e14daa25614992dd148a039349a035ce04fe9008ddac9432e1b39cc112ff57c",
+    "requirements": "bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55",
     "p01Policy": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
     "scope": "2d047e6df1ad891e6dfb236699609d5b011f00ba6fff69b467b349eaa0fe2b3e",
-    "launchCoverageMatrix": "010c3d32883e5e4eb6433af28db4c50cf03dd2ed31f8be2eaf31e6b0c708498b",
+    "launchCoverageMatrix": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647",
     "servingMatrix": "44b39e68443fca0e3a9686c9a25dfd9887994d0eb313be45c39373edea7c4e7f",
     "launchEvidenceLedger": "d74f380fcd7d2ba966fab6258dfed7d0cd8773836b4d4ba707926e888d45a776",
     "prepared:infra/runpod/drills/p09-funded-operations-drill.json": "50f7ee981f008231e94a0cda2d140128a611d03d1ff5e2c1f9fbc474b216f3eb",
@@ -2117,7 +2154,7 @@
   },
   "integrity": {
     "canonicalization": "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)",
-    "sha256": "74b273eb412947dc6a8c7328120c79eb2d81f2f883cd33790992a22a978e5c3b",
+    "sha256": "43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b",
     "hmac": null
   }
 }

@@ -1,28 +1,28 @@
 # Production certificate — HOLD
 
-- candidate: `967a307670686465b8606002521c13df5c4201a3` → production
+- candidate: `9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` → production
 - release manifest: **not bound**
 - schema: **not bound**
 - model: serving image not pinned; four results sourceComplete HOLD, realTrainingProven BLOCKED_REAL_ENV, servingQualified HOLD, productionAuthorized HOLD
 - scope: full; qualified advertised slices: none
 - P01 post-rollout verdict: none accepted (MISSING)
-- requirements: 2026-09-23.2 (sha256 `6e14daa25614992dd148a039349a035ce04fe9008ddac9432e1b39cc112ff57c`); generated 2026-09-23T21:48:15.821Z; evaluator online-local
-- evidence age: oldest 2026-09-23T18:55:49.141Z (2.87h)
-- integrity: sha256 `74b273eb412947dc6a8c7328120c79eb2d81f2f883cd33790992a22a978e5c3b` (unsigned)
-- summary: 1/21 satisfied, 12 HOLD, 8 BLOCKED_REAL_ENV, 0 not applicable
+- requirements: 2026-09-23.3 (sha256 `bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55`); generated 2026-09-23T22:51:16.566Z; evaluator online-local
+- evidence age: oldest 2026-09-23T18:55:49.141Z (3.92h)
+- integrity: sha256 `43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b` (unsigned)
+- summary: 0/21 satisfied, 13 HOLD, 8 BLOCKED_REAL_ENV, 0 not applicable
 
 | condition | status | outcome class | evidence | observed | why (first reasons) |
 | --- | --- | --- | --- | --- | --- |
 | release.identity | MISSING | blocked-real-env | — | — | `manifest-missing` no Build & Publish release manifest for the candidate was supplied — image digests are unbound |
 | release.pre-mutation-verdict | MISSING | blocked-real-env | — | — | `verdict-missing` no pre-mutation candidate-evidence verdict: deploy-production.yml has not evaluated this candidate |
 | release.post-rollout-verdict | MISSING | blocked-real-env | — | — | `verdict-missing` no post-rollout candidate-evidence verdict for this candidate: it exists only after a deploy-production run installed the candidate |
-| db.real-postgres-certification | MISMATCH | hold | ci-real-db | 2026-09-23T18:55:49.141Z | `evidence-sha-mismatch` combined.sha-mismatch: attestation is for f2d19447818b1110d823f927a889fdc3cb8ca65a, expected 967a307670686465b8606002521c13df5c4201a3 |
+| db.real-postgres-certification | MISMATCH | hold | ci-real-db | 2026-09-23T18:55:49.141Z | `evidence-sha-mismatch` combined.sha-mismatch: attestation is for f2d19447818b1110d823f927a889fdc3cb8ca65a, expected 9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4 |
 | release.launch-evidence-ledger | MISSING | blocked-real-env | record | — | `evidence-missing` staging_evidence: block not bound to any SHA<br>`evidence-missing` signed_mobile_artifacts: block not bound to any SHA<br>`evidence-missing` post_image_certification: block not bound to any SHA<br>(+4 more) |
 | model.production-readiness-audit | MISSING | blocked-real-env | deployed | — | `verdict-not-accepted` production model readiness audit: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict |
 | model.serving-gate | MISSING | blocked-real-env | — | — | `evidence-missing` no post-rollout serving-gate evidence (synthetic canary through the deployed route) |
 | model.program-truth | RED | hold | record | — | `evidence-red` sourceComplete HOLD (2026-09-23): HOLD: signed aivo-ml-runner image digest for infra/k8s/training-campaign-job.yaml, or retirement; HOLD: the P10 changes re-verified by CI at their own integration commit: ml-validate (the full m<br>`evidence-missing` realTrainingProven BLOCKED_REAL_ENV (2026-09-19): BLOCKED_REAL_ENV: release 0.2.2 materialized from the authoritative artifact store with keyring-verified rec; HOLD: signed adapter-release-authority document for the fully resolved campaign request (C06); BLOCKED_REAL_ENV: bounded real run on a Secure Cloud A100 under the budget watchdog: signed complete receipt<br>`evidence-red` servingQualified HOLD (2026-09-19): BLOCKED_REAL_ENV: re-measure pii_leakage = 0 and curriculum_grounding clean through the runtime-proxy guardr; HOLD: NEW signed verdict set lifting the internal_eval / adaptation_only ceilings for a named st; BLOCKED_REAL_ENV: offline binding documents registered through the authenticated gateway and read back (C12)<br>(+1 more) |
 | coverage.launch-matrix | RED | hold | record | — | `coverage-evaluation-failed` advertised slice math-3-5-en-us-ccss-web is unqualified: coverage-evaluation-failed (eval:serving/aivo-tutor/math/3-5/en/us/us-ccss: evaluated-limited — failed curriculum_grounding, pii_leakage; The 2026-09-19 serving evaluation passed 12/14 categories; curriculum_grounding and pii_leakage failed. The signed internal_eval, synthetic-only ceiling remains in force. (1 combination, e.g. us-ccss/math/3-5/en)); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)<br>`coverage-evaluation-out-of-scope` advertised slice math-k-2-en-authored-web is unqualified: coverage-evaluation-out-of-scope (no linked evaluation covers 1/1 combinations (one cell covers exactly its own subject, grade band, language and curriculum): aivo-authored/math/K-2/en); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)<br>`coverage-evaluation-unsupported` advertised slice math-6-8-en-us-ccss-web is unqualified: coverage-evaluation-unsupported (unsupported for 1/1 combinations (us-ccss/math/6-8/en) — Grounding references exist, but no 6-8 serving probe set was executed.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)<br>(+14 more) |
-| claims.public-audit | SATISFIED | ok | static-audit | 2026-09-23T21:48:15.821Z | — |
+| claims.public-audit | RED | hold | static-audit | 2026-09-23T22:51:16.566Z | `evidence-red` 0 P0 / 6 P1 public-claims findings<br>`evidence-red` P1 docs/release/launch-coverage-matrix.json:1 advertised claim audience-k12 rests on slices that are not qualified (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web, all-subjects-9-12-en-web, non-english-languages-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim<br>`evidence-red` P1 docs/release/launch-coverage-matrix.json:1 advertised claim subject-count-16 rests on slices that are not qualified (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim<br>(+4 more) |
 | ops.restore-pitr | MISSING | blocked-real-env | — | — | `evidence-missing` no restore-drill receipt from the production cluster (backup-restore-receipt ConfigMap) |
 | ops.deployment-rollback | MISSING | blocked-real-env | real | — | `evidence-missing` no deployment-rollback drill record (aivo.ops-drill-record/v1) naming a .github/workflows/rollback.yml run for the candidate |
 | ops.model-rollback | MISSING | hold | real | — | `evidence-producer-missing` no workflow performs the model-rollback drill (No workflow performs a model rollback through the deployed route and publishes its result (the ROLLBACK_RUNBOOK is an operator procedure). Until one exists, no operator record can be bound to a run that did it.) |
@@ -33,7 +33,7 @@
 | journey.curriculum-context | UNVERIFIABLE | hold | — | — | `evidence-producer-missing` lms-connector-contract: No per-suite execution record shows the integration-svc connector suites (connectors-routes, classroom-sync-routes, instructional-credential-refresh, sis-idempotency) executed for the candidate: the billing-integration job conclusion does not show which suites ran or skipped, and integration-svc is not in the P07 attestation.<br>`verdict-not-accepted` lms-connector-contract: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict<br>`verdict-not-accepted` lms-connector-contract: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict<br>(+6 more) |
 | journey.formal-iep | UNVERIFIABLE | hold | — | — | `depends-on-condition` recommendation-evidence-observations: the P07 attestation is MISMATCH<br>`verdict-not-accepted` recommendation-evidence-observations: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict<br>`depends-on-condition` version-binding-human-decision: the P07 attestation is MISMATCH<br>(+2 more) |
 | journey.access-safety-events | UNVERIFIABLE | hold | — | — | `depends-on-condition` role-scope-revocation: the P07 attestation is MISMATCH<br>`evidence-producer-missing` two-tenant-denial: No real-service suite has an actor of the second tenant attempt the first tenant's data: the staging lane (parent-write-journeys) and the device lane (cross-tenant-denial) seed one foreign learner and sign in as a first-tenant parent only. e2e/tests/cross-tenant.spec.ts proves both directions, but in-process (next dev + PGlite), which is supplementary.<br>`evidence-missing` two-tenant-denial: no staging-journeys execution report for the candidate<br>(+11 more) |
-| journey.public-enquiry-claims | MISSING | hold | — | — | `evidence-producer-missing` enquiry-to-platform-admin-lead: No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately.<br>`verdict-not-accepted` enquiry-to-platform-admin-lead: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict |
+| journey.public-enquiry-claims | RED | hold | — | — | `evidence-producer-missing` enquiry-to-platform-admin-lead: No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately.<br>`verdict-not-accepted` enquiry-to-platform-admin-lead: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict<br>`depends-on-condition` public-claims-honest: claims.public-audit is RED |
 
 ## Journey checks
 
@@ -78,12 +78,12 @@
 | event-replay-backpressure | UNVERIFIABLE | p01-evidence: e2e-realinfra → MISSING; db-suites: web → UNVERIFIABLE; db-suites: iep-svc → UNVERIFIABLE |
 | mobile-draft-preservation | UNVERIFIABLE | db-suites: family-svc → UNVERIFIABLE; device-flows: — → MISSING |
 
-### journey.public-enquiry-claims — MISSING
+### journey.public-enquiry-claims — RED
 
 | check | status | evidence (kind: ref → status) |
 | --- | --- | --- |
 | enquiry-to-platform-admin-lead | MISSING | p01-evidence: ci → MISSING; producer-gap: — → MISSING |
-| public-claims-honest | SATISFIED | condition-ref: claims.public-audit → SATISFIED |
+| public-claims-honest | RED | condition-ref: claims.public-audit → RED |
 
 ## What produces the missing evidence
 
@@ -96,6 +96,7 @@
 - **model.serving-gate** (MISSING): Add a workflow (e.g. a job of model-production-readiness.yml) that runs the serving gate with the read and canary identities against the production gateway and uploads its JSON as an artifact; declare it here as the producer {workflowPath, artifact:{name, file}}; run it for the candidate after the rollout.
 - **model.program-truth** (RED): docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.md
 - **coverage.launch-matrix** (RED): Qualify each advertised slice (EVALUATION_RUNBOOK.md section 10 serving qualification + signed verdict set) or constrain the public claim and withdraw it in the matrix
+- **claims.public-audit** (RED): node scripts/check-public-claims.mjs --root <candidate checkout> --json > public-claims.json
 - **ops.restore-pitr** (MISSING): bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill (production kubeconfig; docs/devops/production-deployment-runbook.md)
 - **ops.deployment-rollback** (MISSING): Dispatch rollback.yml FROM THE CANDIDATE REF: gh workflow run rollback.yml --ref <candidate branch/tag at sha> -f environment=staging -f target=both -f components=all [-f to_run_id=<previous build run>]; roll forward; commit an ops-drill record {drillKind, workflowRun:{id}, candidateSha, manifestSha256, environment, executedAt (inside the run), outcome, owner} under docs/release/certificate-evidence/<sha>/
 - **ops.model-rollback** (MISSING): Add a workflow that executes docs/aivo-model-program/ROLLBACK_RUNBOOK.md against the deployed route for the candidate and publishes the post-rollback serving-gate evidence as an artifact; declare it here as the producer (workflowPath, displayTitle, requiredJobs, measure); then run it for the candidate.
@@ -106,6 +107,6 @@
 - **journey.curriculum-context** (UNVERIFIABLE): Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation
 - **journey.formal-iep** (UNVERIFIABLE): Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation
 - **journey.access-safety-events** (UNVERIFIABLE): Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation
-- **journey.public-enquiry-claims** (MISSING): Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation
+- **journey.public-enquiry-claims** (RED): Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation
 
 This summary is rendered from the certificate object; verify the object itself: `node scripts/release/production-certificate.mjs verify --certificate <file> --expect-sha <sha>`.

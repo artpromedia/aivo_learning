@@ -1351,6 +1351,11 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     }
     assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNQUALIFIED}`));
     assert.ok(!JSON.stringify(cert).includes("owner exception"), "no claim rests on a waiver");
+    // The P11 recheck: the candidate's copy is audited in release mode, where each advertised claim on unqualified slices is P1.
+    const claimsAudit = cert.conditions.find((c) => c.id === "claims.public-audit");
+    assert.equal(claimsAudit.status, STATUS.RED);
+    assert.match(claimsAudit.sources[0], /--release$/);
+    assert.ok(claimsAudit.reasons.some((r) => /advertised claim audience-neurodivergent rests on slices that are not qualified/.test(r.detail)), JSON.stringify(claimsAudit.reasons.map((r) => r.detail.slice(0, 80))));
     assert.equal(cert.requirements.sha256, sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json"))), "evaluated under the committed requirements");
     for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
   });

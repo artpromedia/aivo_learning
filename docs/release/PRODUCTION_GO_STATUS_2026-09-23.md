@@ -1,15 +1,16 @@
 # Production GO status — 2026-09-23
 
 **Decision: no FULL_GO.** The production certificate for the P11 code head
-`967a307670686465b8606002521c13df5c4201a3` is **HOLD** (1 of 21 conditions satisfied, 12 HOLD,
+`9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` is **HOLD** (0 of 21 conditions satisfied, 13 HOLD,
 8 BLOCKED_REAL_ENV): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json` (sealed, sha256
-`74b273eb412947dc6a8c7328120c79eb2d81f2f883cd33790992a22a978e5c3b`, requirements `2026-09-23.2`)
+`43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b`, requirements `2026-09-23.3`)
 and its summary `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.md`, rendered from the same
 object. The commit that adds these records changes only these files, this document and a test that
-pins them; the certificate describes the code at `967a3076`. It replaces the record for `bc721ccc`
-(HOLD, 1/21, 7 HOLD, 13 BLOCKED_REAL_ENV), which predates the P11 review fixes: four drills, the
-journeys with declared producer gaps and the claims under owner exception now HOLD instead of
-waiting on a real environment, because no operator file can satisfy them.
+pins them; the certificate describes the code at `9e4260fe`. It replaces the record for `967a3076`
+(HOLD, 1/21, 12 HOLD, 8 BLOCKED_REAL_ENV), which predates the P11 recheck fixes: the six
+engineer-recorded owner exceptions are gone, the public-claims audit of the candidate now runs in
+release mode and is red on the six advertised claims resting on unqualified slices (section 3a), and
+learning-profile and offline coverage now qualify per value.
 
 Each state below is one that was **observed**. Nothing here was deployed, measured in a real
 environment or stage-authorized; this status document does not claim otherwise.
@@ -19,14 +20,14 @@ environment or stage-authorized; this status document does not claim otherwise.
 | Evidence | Observation | Commit | What it establishes |
 | --- | --- | --- | --- |
 | CI #2796, run `35904497320` | `completed / success` (GitHub API, read-only) | `f2d19447` — the integration head of P01–P10 + h1–h5 on `claude/sleepy-mendel-t9dvd3` | The integrated candidate passes the CI verify gate, release gate and required integration jobs |
-| P07 attestation, artifact `10770698482` of run `35904497320` | downloaded again for this record (read-only API); zip sha256 `80b2129b…3f88` == the API digest; JSON sha256 `1c9c2379…c24a`; `aivo.db-certification.combined/v1` PASS, 609/609 cases executed, 0 skipped, family-svc 432, iep-svc 159, web 18 (incl. `p08-revocation-two-replicas.pg.test.ts` 5/5); schema `0295_campaign_job_kind_progress` / web `0065_c10_legacy_offset_claims`; required-suite manifest `b0a48f4e…` | `f2d19447` | Real-Postgres certification of the **parent** of the P11 commits. Fed to the certificate for `967a3076` it is `MISMATCH` (`evidence-sha-mismatch`), as it must be: an attestation for another commit is not this candidate's. The P11 commits do not touch the manifest or any migration journal (same manifest sha256). |
+| P07 attestation, artifact `10770698482` of run `35904497320` | downloaded again for this record (read-only API); zip sha256 `80b2129b…3f88` == the API digest; JSON sha256 `1c9c2379…c24a`; `aivo.db-certification.combined/v1` PASS, 609/609 cases executed, 0 skipped, family-svc 432, iep-svc 159, web 18 (incl. `p08-revocation-two-replicas.pg.test.ts` 5/5); schema `0295_campaign_job_kind_progress` / web `0065_c10_legacy_offset_claims`; required-suite manifest `b0a48f4e…` | `f2d19447` | Real-Postgres certification of the **parent** of the P11 commits. Fed to the certificate for `9e4260fe` it is `MISMATCH` (`evidence-sha-mismatch`), as it must be: an attestation for another commit is not this candidate's. The P11 commits do not touch the manifest or any migration journal (same manifest sha256). |
 | CI #2792, run `35883210169` | `success` | `4460d46b` (ancestor) | Earlier integration point |
 | CI #2786, run `35871566917` | `success` | `dafb6d51` (ancestor; h1–h5 base) | Earlier integration point |
 | CI #2793, run `35892740737` | `failure` | `c03d62cf` (ancestor) | Superseded by #2796 on the integration head; #2794 and #2795 were cancelled by newer pushes |
 | Deploy — Production #103, run `35136952736` | `success`, 2026-09-16 | `4b35f09a` (main) | Last production deploy. It predates P01: no candidate-evidence verdict exists for any P01–P11 commit |
 | Build & Publish #753, run `35845291463` | `success` | `125545ab` (main, the base) | No Build & Publish run exists for the integration branch or P11 — no release manifest binds their images |
-| `pnpm release:gate` (local, P11 head) | self-test 18/18, 62/62 gates PASS; `audit:public-claims` lists 6 advertised claims under owner exception (section 3a) | `967a3076` | Static release audits incl. the P11 launch-scope rules |
-| P11 tests (local) | `node --test` production-certificate 190 (incl. the 2 pinning this record), launch-coverage 27, public-scope-claims 31, P01 verifier 128, model readiness 52: all pass; each P11-review guard, disabled in turn, fails at least one test (36 guards) | `967a3076` | The certificate cannot be FULL_GO on unknown/red/skipped/waived/stale/rehearsal/mismatched evidence, on an operator record not bound to its producing run, on a job conclusion alone, or on one-direction two-tenant evidence |
+| `pnpm release:gate` (local, P11 head) | self-test 18/18, 62/62 gates PASS; `audit:public-claims` (per change) 0 findings and lists the 6 advertised claims resting on unqualified slices (`launchScopeUnqualified`, section 3a); the same gate with `--release` fails on those 6 (P1) | `9e4260fe` | Static release audits incl. the P11 launch-scope rules; no waiver involved |
+| P11 tests (local) | `node --test` production-certificate 202 (incl. the 2 pinning this record), launch-coverage 33, public-scope-claims 53, source-comments 18, P01 verifier 128, model readiness 52: 486/486 pass; each P11-recheck guard, disabled in turn, fails at least one test (45 guards) | `9e4260fe` | The certificate cannot be FULL_GO on unknown/red/skipped/waived/stale/rehearsal/mismatched evidence, on an operator record not bound to its producing run, on a job conclusion alone, on one-direction two-tenant evidence, or on a profile / offline slice riding on standard online evidence; the claims gate cannot be bypassed by a "/*" string or a JSX comment, and no matrix field can waive a claim |
 
 CI has **not** run on the P11 commits (nothing was pushed).
 
@@ -51,7 +52,7 @@ the integration head `f2d19447` whose CI #2796 passed; **deployed** = installed 
 | P10 model program truth / qualification | `wf/p10` (`248c53d6`) | 20 | yes | yes (#2796) | no | no — sourceComplete HOLD, realTrainingProven BLOCKED_REAL_ENV, servingQualified HOLD, productionAuthorized HOLD (`MODEL_PROGRAM_TRUTH.json`) | no |
 | Hardening h1–h5 | `wf/h1`…`wf/h5` | 12 / 12 / 13 / 20 / 16 (incl. shared `dafb6d51`, `1f1c4775`) | yes | yes (#2796) | no | no | no |
 | Integration-only fixes | — | 4 (`fcbc6f69`, `abeb34af`, `0a2d2f29`, `f2d19447`) | yes | yes (#2796) | no | no | no |
-| P11 production certificate | `wf/p11` | 7 code (`777de529`, `31c9cdc4`, `36bd5291`, `4bc6d250`, `bc721ccc`, `d9a2b996`, `967a3076`) + 2 record commits | yes | no — on top of `f2d19447`, not CI-run | no | no | no |
+| P11 production certificate | `wf/p11` | 8 code (`777de529`, `31c9cdc4`, `36bd5291`, `4bc6d250`, `bc721ccc`, `d9a2b996`, `967a3076`, `9e4260fe`) + 3 record commits | yes | no — on top of `f2d19447`, not CI-run | no | no | no |
 
 Commits per prompt (short hash, subject):
 
@@ -71,7 +72,7 @@ Commits per prompt (short hash, subject):
 - **h4**: `52e88f4a` `c6733159` `c4c00b96` `b11339a7` `6fb62af4` `a3bc1bed` `1bdf1bf6` `ec69b0ba` `d2c81ce0` `30bfe932` `27f531ed` `499ba50d` `7a34927c` `09da980e` `278da01c` `23ae0769` `2a718ee2` `2f58d201`
 - **h5**: `d21b8b2d` `93396b79` `c1e949a3` `a90d13bd` `a3fdddeb` `1d5ae255` `2b334ced` `f0aaa109` `76e9d5fc` `d0ca94b8` `70d075c1` `2fb17228` `5cce1c1b` `86053988`
 - **shared hardening base**: `dafb6d51` `1f1c4775`
-- **P11**: `777de529` `31c9cdc4` `36bd5291` `4bc6d250` `bc721ccc` `4da61393` (first dated record) `d9a2b996` `967a3076` (review fixes) (+ the commit adding this record)
+- **P11**: `777de529` `31c9cdc4` `36bd5291` `4bc6d250` `bc721ccc` `4da61393` (first dated record) `d9a2b996` `967a3076` (review fixes) `e6a30e72` (second record) `9e4260fe` (recheck fixes) (+ the commit adding this record)
 
 ## 3. Why the certificate is HOLD (from the certificate itself)
 
@@ -83,8 +84,12 @@ HOLD (needs no real environment to fix, or nothing can satisfy it until a produc
   (realTrainingProven BLOCKED_REAL_ENV), as recorded in `MODEL_PROGRAM_TRUTH.json`.
 - `coverage.launch-matrix` — RED: the advertised math 3-5 slice's serving evaluation FAILED
   (curriculum_grounding, pii_leakage); every other advertised slice is unsupported, out of the linked
-  evaluation's or rights' scope, or unqualified; nothing is qualified; six advertised claims stay in
-  public copy only under an owner exception (section 3a).
+  evaluation's or rights' scope, missing an evaluation for its learning profiles, or unqualified;
+  nothing is qualified; each of the six advertised claims is named
+  (`coverage-advertised-claim-unqualified`, section 3a).
+- `claims.public-audit` — RED: audited in release mode (`check-public-claims.mjs --release`), the
+  candidate's copy carries six advertised claims resting on unqualified slices (6 × P1). No P0
+  overclaim (universal coverage, diagnostic equivalence, savings, provider internals, Free drift).
 - `ops.model-rollback`, `ops.alert-routing`, `ops.capacity-cost-limits`, `ops.incident-runbooks` —
   MISSING, `evidence-producer-missing`: no workflow performs these drills, so no record can be bound
   to a run that did (the P09 funded drill is also prepared, not executed).
@@ -99,26 +104,38 @@ BLOCKED_REAL_ENV: release manifest, both P01 verdicts, launch ledger, model audi
 deployment rollback drill (`rollback.yml` run on the candidate commit), and the device-lane and
 staging journey evidence.
 
-Satisfied: `claims.public-audit` (the candidate's public copy passes the launch-scope rules).
+Satisfied: none.
 
-## 3a. Advertised coverage under owner exception
+## 3a. Advertised coverage resting on unqualified slices (no waiver)
 
 `docs/release/launch-coverage-matrix.json` records six advertised claims whose slices are all
 unqualified: `audience-k12`, `subject-count-16`, `functioning-levels`, `curriculum-you-lead`,
 `assistive-technology-tested-combos` and `audience-neurodivergent`. The P11 work narrowed the copy
 where it was a concrete per-surface claim (the per-tutor `educationalLevel K–12` structured data, the
 tutor page titles "for K–12" in all ten locales, the App Store subtitle and keywords, and earlier the
-"whatever curriculum you lead" FAQ in seven locales). The rest is the product's positioning in ten
-locales, which an engineer should not rewrite unilaterally.
+"whatever curriculum you lead" FAQ in seven locales).
 
-Each of the six claims carries an owner exception (`owner: product-marketing`, recorded 2026-09-23,
-**expires 2026-10-23**, with a `publicCopyPlan`). **These exceptions were recorded by the P11
-certificate work and are not an owner approval.** They qualify nothing: the production
-certificate HOLDs on every one (`coverage-claim-under-owner-exception`), `audit:public-claims`
-lists them on every run, and on 2026-10-24 the gate fails (P1) unless the owner has, for each
-claim, qualified its slices (rights + a supported serving evaluation per combination + an executed
-journey), narrowed the copy and withdrawn the claim, or renewed the exception with a real decision
-record.
+The previous record kept these six claims green in the per-change gate with owner exceptions that
+the P11 work had written itself (`owner: product-marketing`, "not approved by the owner", expiring
+2026-10-23). **Those exceptions are removed, and the matrix no longer accepts any exception, waiver,
+approval or override field** (a matrix carrying one is invalid). What remains is:
+
+- the per-change gate (`pnpm release:gate`, CI verify-static) checks that the copy matches the
+  matrix and **lists** the six claims (`launchScopeUnqualified`); it does not fail on them, because
+  qualifying them needs serving evaluations, signed stage decisions and executed journeys that no
+  code change can produce, and failing every change on that would deadlock the repository;
+- the release-mode gate (`check-public-claims.mjs --release`, run by the certificate) **fails** on
+  each of the six (P1), so `claims.public-audit` is red for this candidate;
+- `coverage.launch-matrix` names each claim (`coverage-advertised-claim-unqualified`).
+
+Each claim clears only when its slices qualify (in-scope cleared rights, a supported serving cell
+for every combination and learning profile, an executed journey on the slice's devices, and for
+offline an executed offline flow on every platform), or when product-marketing narrows the copy and
+the claim is marked `withdrawn` in the matrix (the gate then fails if the phrase is still
+published). The remaining wording — K–12 and neurodivergent positioning in ten locales, the
+functioning-level feature page, the homeschool FAQ, the assistive-technology statements — is a
+product-marketing decision; parts of it (the privacy notice's "K‑12 service" statement, the FERPA
+and accessibility pages) are legal documents under completed review that this work does not edit.
 
 ## 4. BLOCKED_REAL_ENV run packages (index)
 
@@ -141,13 +158,14 @@ record.
 ```bash
 node scripts/release/production-certificate.mjs verify \
   --certificate docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json \
-  --expect-sha 967a307670686465b8606002521c13df5c4201a3 --expect-outcome HOLD
+  --expect-sha 9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4 --expect-outcome HOLD
 node scripts/release/production-certificate.mjs summarize \
   --certificate docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json
 ```
 
-It was evaluated (`online-local`, unsigned) from a clean checkout of `967a3076` with the P07
-attestation of run `35904497320` (artifact `10770698482`, re-downloaded and digest-checked) as
-`--db-attestation`; no verdict, manifest, receipt, device, drill or serving-gate evidence exists for
-this candidate. `verify` compares the record with the committed requirements' sha256, so it will
+It was evaluated (`online-local`, unsigned) from a clean checkout of `9e4260fe` with the P07
+attestation of run `35904497320` (artifact `10770698482`, re-downloaded for this record: zip sha256
+`80b2129b…3f88` == the API digest, JSON sha256 `1c9c2379…c24a`) as `--db-attestation`; CI #2796 was
+re-checked as still the latest CI run on the integration branch. No verdict, manifest, receipt,
+device, drill or serving-gate evidence exists for this candidate. `verify` compares the record with the committed requirements' sha256, so it will
 refuse this record once the requirements change — re-evaluate then.
