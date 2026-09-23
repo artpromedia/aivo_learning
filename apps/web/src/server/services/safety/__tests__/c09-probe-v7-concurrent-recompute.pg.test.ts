@@ -18,7 +18,6 @@ import { and, eq } from "drizzle-orm";
 import * as schema from "../../../db/schema";
 import type { Db } from "../../../db/client";
 import { notifyCrisis } from "../notify";
-import { resetCanonicalRosterCache } from "../authority";
 import { deliverDueSafetyNotifications, type SafetyChannelMessage } from "../delivery";
 
 const URL_ = process.env.DATABASE_URL;
@@ -69,7 +68,6 @@ describe.skipIf(!URL_)("two drainers suppress two removed guardians of one learn
   afterAll(async () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
-    resetCanonicalRosterCache();
     if (workerA) {
       await workerA.delete(schema.safetyNotifications).where(eq(schema.safetyNotifications.tenantId, T));
       // audit_events is append-only (WORM) on real Postgres: the tenant-scoped audit rows stay.
@@ -90,13 +88,11 @@ describe.skipIf(!URL_)("two drainers suppress two removed guardians of one learn
     const reviewId = `rev-v7-${STAMP}`;
     vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
     vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
-    resetCanonicalRosterCache();
 
     // Enqueue while family-svc still lists G1 and G2.
     vi.stubGlobal("fetch", async () => json({ guardianIds: [G1, G2] }));
     await notifyCrisis(workerA, { tenantId: T, learnerId: LEARNER, reason: "x", reviewId, eventKey: reviewId });
     expect((await rowsFor(workerA, reviewId)).map((r) => r.recipientId).sort()).toEqual([G1, G2].sort());
-    resetCanonicalRosterCache();
 
     // Custody changed: G1 and G2 out, H in. The first two roster reads (the two
     // send gates, one per worker) park on a barrier so both workers decide,

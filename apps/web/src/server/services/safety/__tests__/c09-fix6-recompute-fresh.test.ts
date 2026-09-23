@@ -17,10 +17,14 @@
  *      family-svc within the cache window before the event gets their row
  *      (verify-5 O-2); a warm cache and a parked in-flight page request are
  *      both ignored;
- *   3. the unit contract: `listCurrentResponsibleAdults(..., { fresh })`
- *      never reads the cache and never joins an in-flight request, while the
- *      default (disclosure-side callers) still does — so the page's cost
- *      bound from fix-4 is unchanged.
+ *   3. the unit contract: `listCurrentResponsibleAdults` never reads a
+ *      cache and never joins an in-flight request.
+ *
+ * P08 removed the roster cache altogether (authority.ts, NO PROCESS CACHE):
+ * the `fresh` option is gone because every read is one, and the notice page
+ * and the acknowledge now decide on their own reads too. The scenarios below
+ * keep their reorderings — a page read served before the custody change,
+ * parked in-flight requests — as regressions.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -28,7 +32,7 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { enqueueSafetyIntents, notifyCrisis } from "../notify";
-import { canonicalGuardianRoster, canonicalRosterCacheSize, listCurrentResponsibleAdults, resetCanonicalRosterCache } from "../authority";
+import { canonicalGuardianRoster, listCurrentResponsibleAdults } from "../authority";
 import { deliverDueSafetyNotifications, type SafetyChannelAdapter } from "../delivery";
 import { loadSafetyNotice } from "../../../../app/safety/notice/[reviewId]/load";
 
@@ -63,21 +67,19 @@ beforeEach(async () => {
   ]);
   await db.insert(s.guardrailReviews).values({ id: "rev-6", tenantId: T, learnerId: LEARNER, kind: "crisis", status: "open", note: SECRET_REASON });
   fetches = 0;
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-  resetCanonicalRosterCache();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 describe("the recompute after a RECONCILED takeover decides on a fresh roster", () => {
-  it("lookup finds the abandoned send; the adult has since lost authority; a page fetch served before the change holds the cache — the current guardian is still enqueued and sent", async () => {
+  it("lookup finds the abandoned send; the adult has since lost authority; a page read served before the change completes first — the current guardian is still enqueued and sent", async () => {
     vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN] })));
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-6", eventKey: "e" });
     const [row] = await rowsFor("rev-6");
@@ -87,7 +89,6 @@ describe("the recompute after a RECONCILED takeover decides on a fresh roster", 
       .update(s.safetyNotifications)
       .set({ status: "claimed", leaseOwner: "w-dead", leaseExpiresAt: new Date(Date.now() - 60_000), providerIdempotencyKey: key })
       .where(eq(s.safetyNotifications.id, row.id));
-    resetCanonicalRosterCache();
     fetches = 0;
 
     // fetch #1: the takeover's fresh authority fetch (started first, served last).
@@ -145,23 +146,22 @@ describe("the recompute after a RECONCILED takeover decides on a fresh roster", 
 });
 
 describe("the notifier's enqueue decides on a fresh roster (verify-5 O-2)", () => {
-  it("a guardian added in family-svc within the cache window before the event gets their row; the warm cache is ignored", async () => {
+  it("a guardian added in family-svc moments before the event gets their row; an earlier read is not reused", async () => {
     let roster = () => json({ guardianIds: [GUARDIAN] });
     vi.stubGlobal("fetch", async () => (fetches += 1, roster()));
-    // Warm the cache with the OLD roster (any disclosure-side read does).
+    // An earlier read (any page load makes one) saw the OLD roster.
     expect(await canonicalGuardianRoster(T, LEARNER)).toEqual({ source: "canonical", guardianIds: [GUARDIAN] });
-    expect(canonicalRosterCacheSize()).toBe(1);
     expect(fetches).toBe(1);
-    // A second guardian is added in family-svc; the cache still says guardian-1 only.
+    // A second guardian is added in family-svc.
     roster = () => json({ guardianIds: [GUARDIAN, GUARDIAN_NEW] });
 
     const rows = await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-6", eventKey: "e" });
-    expect(fetches).toBe(2); // one fresh fetch for the whole enqueue
+    expect(fetches).toBe(2); // one read for the whole enqueue
     expect(rows.map((r) => r.recipientId).sort()).toEqual([GUARDIAN, GUARDIAN_NEW]);
     expect((await rowsFor("rev-6")).map((r) => r.recipientId).sort()).toEqual([GUARDIAN, GUARDIAN_NEW]);
-    // The fresh answer (started later) refreshed the cache for the page.
+    // A later read asks again and sees the same current roster.
     expect(await canonicalGuardianRoster(T, LEARNER)).toEqual({ source: "canonical", guardianIds: [GUARDIAN, GUARDIAN_NEW] });
-    expect(fetches).toBe(2);
+    expect(fetches).toBe(3);
   });
 
   it("never joins a parked in-flight page request: the enqueue fetches for itself and finishes on its own answer", async () => {
@@ -170,7 +170,7 @@ describe("the notifier's enqueue decides on a fresh roster (verify-5 O-2)", () =
       fetches += 1;
       return fetches === 1 ? parked.promise : json({ guardianIds: [GUARDIAN, GUARDIAN_NEW] });
     });
-    const page = canonicalGuardianRoster(T, LEARNER); // non-fresh: registers as in-flight
+    const page = canonicalGuardianRoster(T, LEARNER); // a page read, parked in flight
     await sleep(10);
     expect(fetches).toBe(1);
 
@@ -178,11 +178,11 @@ describe("the notifier's enqueue decides on a fresh roster (verify-5 O-2)", () =
     expect(fetches).toBe(2); // its own request, not the parked one
     expect(rows.map((r) => r.recipientId).sort()).toEqual([GUARDIAN, GUARDIAN_NEW]);
 
-    // The parked page request completing with the OLD roster later cannot displace the newer answer.
+    // The parked page request completing with the OLD roster later answers only its own caller.
     parked.release(json({ guardianIds: [GUARDIAN] }));
     expect(await page).toEqual({ source: "canonical", guardianIds: [GUARDIAN] });
     expect(await canonicalGuardianRoster(T, LEARNER)).toEqual({ source: "canonical", guardianIds: [GUARDIAN, GUARDIAN_NEW] });
-    expect(fetches).toBe(2);
+    expect(fetches).toBe(3);
   });
 
   it("the drainer's recompute path is the same enqueue: excluded adult honoured, replacement enqueued from the fresh roster, no duplicate case", async () => {
@@ -190,7 +190,7 @@ describe("the notifier's enqueue decides on a fresh roster (verify-5 O-2)", () =
     vi.stubGlobal("fetch", async () => (fetches += 1, roster()));
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-6", eventKey: "e" });
     const [original] = await rowsFor("rev-6");
-    // The cache (warm from the enqueue) says guardian-1; family-svc now says guardian-2.
+    // The enqueue's read said guardian-1; family-svc now says guardian-2.
     roster = () => json({ guardianIds: [GUARDIAN_NEW] });
     fetches = 0;
 
@@ -221,8 +221,8 @@ describe("the notifier's enqueue decides on a fresh roster (verify-5 O-2)", () =
   });
 });
 
-describe("listCurrentResponsibleAdults { fresh }", () => {
-  it("fresh never reads the cache or joins an in-flight request; the default (disclosure-side) still does", async () => {
+describe("listCurrentResponsibleAdults decides on its own read", () => {
+  it("never joins an in-flight request and never reuses an earlier answer; a caller-supplied roster replaces the read", async () => {
     const parked = gate();
     let roster = () => json({ guardianIds: [GUARDIAN] });
     vi.stubGlobal("fetch", async () => {
@@ -233,28 +233,21 @@ describe("listCurrentResponsibleAdults { fresh }", () => {
     await sleep(10);
     expect(fetches).toBe(1);
 
-    // Default: joins the in-flight page request (fix-4 single-flight), no new fetch.
-    const joined = listCurrentResponsibleAdults(db, T, LEARNER);
-    await sleep(10);
-    expect(fetches).toBe(1);
-
-    // Fresh: fetches for itself while the page request is still parked.
+    // It fetches for itself while the page request is still parked, and sees the change.
     roster = () => json({ guardianIds: [GUARDIAN_NEW] });
-    const fresh = await listCurrentResponsibleAdults(db, T, LEARNER, { fresh: true });
+    const listed = await listCurrentResponsibleAdults(db, T, LEARNER);
     expect(fetches).toBe(2);
-    expect(fresh.guardianSource).toBe("canonical");
-    expect(fresh.recipients).toEqual([{ id: GUARDIAN_NEW, role: "guardian" }]);
+    expect(listed.guardianSource).toBe("canonical");
+    expect(listed.recipients).toEqual([{ id: GUARDIAN_NEW, role: "guardian" }]);
 
     parked.release(json({ guardianIds: [GUARDIAN] }));
-    expect((await joined).recipients).toEqual([{ id: GUARDIAN, role: "guardian" }]);
-    await page;
+    expect(await page).toEqual({ source: "canonical", guardianIds: [GUARDIAN] });
 
-    // The cache holds the later-started (fresh) answer; a default read is a hit.
-    const cached = await listCurrentResponsibleAdults(db, T, LEARNER);
-    expect(cached.recipients).toEqual([{ id: GUARDIAN_NEW, role: "guardian" }]);
-    expect(fetches).toBe(2);
-    // And a fresh read still costs a round trip even with a warm cache.
-    await listCurrentResponsibleAdults(db, T, LEARNER, { fresh: true });
+    // Every later call reads again …
+    expect((await listCurrentResponsibleAdults(db, T, LEARNER)).recipients).toEqual([{ id: GUARDIAN_NEW, role: "guardian" }]);
+    expect(fetches).toBe(3);
+    // … unless the caller hands in the roster it already decided on (C09 fix round 7).
+    expect((await listCurrentResponsibleAdults(db, T, LEARNER, { guardianRoster: [GUARDIAN] })).recipients).toEqual([{ id: GUARDIAN, role: "guardian" }]);
     expect(fetches).toBe(3);
   });
 });

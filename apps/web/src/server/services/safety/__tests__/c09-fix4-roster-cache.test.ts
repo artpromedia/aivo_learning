@@ -1,24 +1,27 @@
 /**
- * C09 fix round 4 — the web-side canonical-roster cache (verify-3 F-3,
- * defence in depth).
+ * C09 fix round 4 added a per-pod canonical-roster cache so a hammered notice
+ * page cost family-svc one roster fetch per learner per window (5 s default,
+ * 30 s ceiling). P08 removed it: a notice load or an acknowledge that BEGAN
+ * after family-svc had committed a guardian's revocation could still
+ * authorize from a roster read before it — on every web replica
+ * independently — and a family-svc outage was bridged by the last positive
+ * answer for the rest of the window (authority.ts, NO PROCESS CACHE).
  *
- * family-svc's guardian roster route is now outside its per-IP limiter (the
- * verifier's probe `services/family-svc/test/c09-probe-v3-roster-rate-limit`
- * is the regression for that half). This file proves the other half: the
- * web tier bounds its own call rate without giving up currency where it
- * matters.
- *
- *   - a hammered notice page costs family-svc ONE roster fetch per learner
- *     per cache window (default 5 s), concurrent loads included;
- *   - a revocation family-svc records is honoured on the notice page within
- *     the window — the bound is real and it is the documented one;
- *   - the drainer's SEND gate never reads the cache: a roster that changed
- *     since the page last looked still suppresses the send, immediately, and
- *     that fresh answer refreshes the cache for the page;
- *   - an unavailable answer is never cached; concurrent identical requests
- *     share one in-flight fetch; a `fresh` request never joins one;
- *   - SAFETY_ROSTER_CACHE_MS=0 disables the cache; malformed values fall back
- *     to the default; the cache is keyed per tenant + learner and bounded.
+ * This file keeps its place in the C09 history and now pins the contract
+ * that replaced the cache:
+ *   - every notice load and every acknowledge is its own canonical decision
+ *     (one roster read each, concurrent requests included), and every one is
+ *     answered;
+ *   - a revocation family-svc records is honoured on the very next load and
+ *     acknowledge, whatever the retired SAFETY_ROSTER_CACHE_MS says;
+ *   - the drainer's send gate and the page decide on the same current facts;
+ *   - an outage is never bridged: the notice is `unavailable` (distinct from a
+ *     denial, carrying nothing), the acknowledge is refused as `unavailable`,
+ *     the send gate defers;
+ *   - an unavailable answer costs that decision only;
+ *   - concurrent identical requests never share an in-flight read.
+ * The call rate is bounded per user/tenant at the surfaces instead (the
+ * notice page and the ack route; see p08-revocation-two-replicas.test.tsx).
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -26,17 +29,14 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { notifyCrisis } from "../notify";
+import { canonicalGuardianRoster, resolveSafetyAuthority } from "../authority";
 import {
-  CANONICAL_ROSTER_CACHE_MAX_ENTRIES,
-  CANONICAL_ROSTER_CACHE_MS_DEFAULT,
-  canonicalGuardianRoster,
-  canonicalRosterCacheMs,
-  canonicalRosterCacheSize,
-  resetCanonicalRosterCache,
-  resolveSafetyAuthority,
-} from "../authority";
-import { acknowledgeSafetyNotificationsForRecipient, deliverDueSafetyNotifications, type SafetyChannelMessage } from "../delivery";
-import { loadSafetyNotice } from "../../../../app/safety/notice/[reviewId]/load";
+  acknowledgeSafetyNoticeForRecipient,
+  acknowledgeSafetyNotificationsForRecipient,
+  deliverDueSafetyNotifications,
+  type SafetyChannelMessage,
+} from "../delivery";
+import { loadSafetyNotice, loadSafetyNoticeView } from "../../../../app/safety/notice/[reviewId]/load";
 
 const LEARNER = "liam";
 const OTHER_LEARNER = "mia";
@@ -76,7 +76,6 @@ beforeEach(async () => {
 
   fetches = [];
   roster = () => json({ guardianIds: [GUARDIAN] });
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.stubGlobal("fetch", async (input: string | URL | Request) => {
@@ -88,57 +87,50 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  resetCanonicalRosterCache();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-describe("a hammered notice page is bounded on the web side", () => {
-  it("200 notice loads by one adult — 100 concurrent, then 100 serial — cost family-svc one roster fetch, and every load is answered", async () => {
+describe("every notice load and acknowledge is its own canonical decision (P08)", () => {
+  it("40 notice loads by one adult — 20 concurrent, then 20 serial — make 40 roster reads, and every load is answered; so does each acknowledge", async () => {
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-cache", eventKey: "e" });
     fetches.length = 0;
-    resetCanonicalRosterCache();
 
     const load = () => loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" });
-    const concurrent = await Promise.all(Array.from({ length: 100 }, load));
-    for (let i = 0; i < 100; i += 1) concurrent.push(await load());
-    expect(concurrent).toHaveLength(200);
-    expect(concurrent.every((n) => n?.learnerName === "Liam Hill")).toBe(true);
-    expect(fetches).toHaveLength(1);
+    const answers = await Promise.all(Array.from({ length: 20 }, load));
+    for (let i = 0; i < 20; i += 1) answers.push(await load());
+    expect(answers).toHaveLength(40);
+    expect(answers.every((n) => n?.learnerName === "Liam Hill")).toBe(true);
+    expect(fetches).toHaveLength(40);
+    expect(fetches.every((u) => u.includes(`/learners/${LEARNER}/guardians`))).toBe(true);
 
-    // The acknowledge path shares the same cached answer.
     const acked = await acknowledgeSafetyNotificationsForRecipient(db, { tenantId: T, reviewId: "rev-cache", recipientId: GUARDIAN });
     expect(acked.map((r) => r.status)).toEqual(["acknowledged"]);
-    expect(fetches).toHaveLength(1);
+    expect(fetches).toHaveLength(41);
   });
 
-  it("a revocation family-svc records is honoured on the notice page within SAFETY_ROSTER_CACHE_MS — the bound is the documented one", async () => {
-    vi.stubEnv("SAFETY_ROSTER_CACHE_MS", "60");
-    await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-cache", eventKey: "e" });
-    resetCanonicalRosterCache();
-    expect((await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" }))?.learnerName).toBe("Liam Hill");
+  it.each(["30000", "86400000", "0"])(
+    "a revocation family-svc records is honoured on the very next load and acknowledge — SAFETY_ROSTER_CACHE_MS=%s is retired and changes nothing",
+    async (ttl) => {
+      vi.stubEnv("SAFETY_ROSTER_CACHE_MS", ttl);
+      await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-cache", eventKey: "e" });
+      expect((await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" }))?.learnerName).toBe("Liam Hill");
 
-    // The custody change lands in family-svc only.
-    roster = () => json({ guardianIds: [GUARDIAN_NEW] });
-    // Inside the window the page still answers from the cached roster (the
-    // bound stated in authority.ts: ≤ SAFETY_ROSTER_CACHE_MS, 5 s by default).
-    expect(await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" })).not.toBeNull();
-    await sleep(80);
-    // Past the window: neutral notice, refused ack, audited by reason only.
-    expect(await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" })).toBeNull();
-    expect(await acknowledgeSafetyNotificationsForRecipient(db, { tenantId: T, reviewId: "rev-cache", recipientId: GUARDIAN })).toEqual([]);
-    const denied = await audits("safety_notice_denied");
-    expect(denied.map((a) => (a.details as { reason: string }).reason)).toEqual(["guardian_removed", "guardian_removed"]);
-    expect(JSON.stringify(denied)).not.toContain("self-harm");
-    expect((await rowsFor("rev-cache")).find((r) => r.recipientId === GUARDIAN)?.acknowledgedAt).toBeNull();
-  });
+      // The custody change lands in family-svc only; the very next requests see it.
+      roster = () => json({ guardianIds: [GUARDIAN_NEW] });
+      expect(await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" })).toBeNull();
+      expect(await acknowledgeSafetyNotificationsForRecipient(db, { tenantId: T, reviewId: "rev-cache", recipientId: GUARDIAN })).toEqual([]);
+      const denied = await audits("safety_notice_denied");
+      expect(denied.map((a) => (a.details as { reason: string }).reason)).toEqual(["guardian_removed", "guardian_removed"]);
+      expect(JSON.stringify(denied)).not.toContain("self-harm");
+      expect((await rowsFor("rev-cache")).find((r) => r.recipientId === GUARDIAN)?.acknowledgedAt).toBeNull();
+    },
+  );
 
-  it("the drainer's send gate never reads the cache: a roster that changed since the page last looked suppresses the send immediately and refreshes the cache", async () => {
+  it("the drainer's send gate and the page decide on the same current facts: a roster that changed since the page last looked suppresses the send, and the page's next load is neutral", async () => {
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-cache", eventKey: "e" });
-    // Warm the cache for the page with the OLD roster …
     expect((await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" }))?.learnerName).toBe("Liam Hill");
-    // … then the revocation lands in family-svc; the cache still says guardian-1.
     roster = () => json({ guardianIds: [GUARDIAN_NEW] });
     fetches.length = 0;
 
@@ -156,32 +148,32 @@ describe("a hammered notice page is bounded on the web side", () => {
     const rows = await rowsFor("rev-cache");
     expect(rows.find((r) => r.recipientId === GUARDIAN)).toMatchObject({ status: "suppressed", suppressedReason: "guardian_removed" });
     expect(rows.find((r) => r.recipientId === GUARDIAN_NEW)?.status).toBe("accepted");
-    // Exactly two fresh fetches, none cached (C09 fix round 6 — nothing on
-    // the drainer's path reads the cache): the guardian's send gate and the
-    // replacement's own send gate. The recipient recompute after the
-    // suppression decides on the roster the send gate just decided on (C09
-    // fix round 7 — one decision, one roster), so it costs no fetch and can
-    // never read whatever a concurrent page load cached. The counselor's row
-    // never fetches.
+    // Two reads: the guardian's send gate and the replacement's send gate.
+    // The recompute after the suppression decides on the send gate's own
+    // roster (C09 fix round 7) and the counselor's row never reads.
     expect(fetches).toHaveLength(2);
 
-    // The page now sees the fresh roster with no waiting: the send gate's
-    // answer refreshed the cache.
     fetches.length = 0;
     expect(await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" })).toBeNull();
     expect((await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN_NEW, reviewId: "rev-cache" }))?.learnerName).toBe("Liam Hill");
-    expect(fetches).toHaveLength(0);
+    expect(fetches).toHaveLength(2); // each load asked for itself
   });
 });
 
-describe("what the cache never does", () => {
-  it("bridges a family-svc outage inside the window on the notice page only: the send gate, fetching fresh, still defers", async () => {
+describe("what an outage never does", () => {
+  it("is never bridged by the last positive answer: the notice is `unavailable` and carries nothing, the acknowledge is refused as `unavailable`, the send gate defers", async () => {
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-cache", eventKey: "e" });
     expect((await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" }))?.learnerName).toBe("Liam Hill");
     roster = () => json({ error: "upstream down" }, 503);
-    // The page keeps answering from the roster it read seconds ago …
-    expect((await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" }))?.learnerName).toBe("Liam Hill");
-    // … the drainer does not: the guardian's send is deferred, never sent, never suppressed; the counselor's leaves.
+
+    // Seconds later — well inside the old cache window — the page says so, and nothing else.
+    const view = await loadSafetyNoticeView(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-cache" });
+    expect(view).toEqual({ state: "unavailable" });
+    expect(JSON.stringify(view)).not.toContain("Liam");
+    const ack = await acknowledgeSafetyNoticeForRecipient(db, { tenantId: T, reviewId: "rev-cache", recipientId: GUARDIAN });
+    expect(ack).toEqual({ rows: [], changed: 0, acknowledgedAt: null, unavailable: true });
+
+    // The drainer: the guardian's send is deferred, never sent, never suppressed; the counselor's leaves.
     const calls: string[] = [];
     const res = await deliverDueSafetyNotifications(db, {
       channel: async (m) => {
@@ -193,10 +185,14 @@ describe("what the cache never does", () => {
     expect(res).toMatchObject({ authorityDeferred: 1, suppressed: 0, accepted: 1 });
     expect(calls).toEqual(["casey@test.local"]);
     const guardianRow = (await rowsFor("rev-cache")).find((r) => r.recipientId === GUARDIAN);
-    expect(guardianRow).toMatchObject({ status: "queued", attempts: 0, lastError: "authority deferred: canonical_unavailable" });
+    expect(guardianRow).toMatchObject({ status: "queued", attempts: 0, acknowledgedAt: null, lastError: "authority deferred: canonical_unavailable" });
+    expect((await audits("safety_notice_denied")).map((a) => (a.details as { reason: string }).reason)).toEqual([
+      "canonical_unavailable",
+      "canonical_unavailable",
+    ]);
   });
 
-  it("never caches an unavailable answer: a 503 costs that decision only, the next one fetches again and is authorized", async () => {
+  it("an unavailable answer costs that decision only: the next one reads again and is authorized", async () => {
     let n = 0;
     roster = () => (n++ === 0 ? json({ error: "down" }, 503) : json({ guardianIds: [GUARDIAN] }));
     const first = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
@@ -204,64 +200,40 @@ describe("what the cache never does", () => {
     const second = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
     expect(second).toMatchObject({ authorized: true, reason: "guardian_current" });
     expect(fetches).toHaveLength(2);
-    expect(canonicalRosterCacheSize()).toBe(1);
   });
+});
 
-  it("shares one in-flight fetch between concurrent identical requests, and a fresh request never joins it", async () => {
+describe("no shared state between decisions", () => {
+  it("concurrent identical requests never share an in-flight read: each decision waits on its own, and a later one sees a later answer", async () => {
     let release: (r: Response) => void = () => undefined;
     const gate = new Promise<Response>((r) => (release = r));
-    roster = () => gate.then((r) => r.clone()); // each fetch reads its own body
-    const waiting = Array.from({ length: 25 }, () =>
+    roster = () => gate.then((r) => r.clone()); // parked: family-svc answers when released
+    const parked = Array.from({ length: 5 }, () =>
       resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" }),
     );
     await sleep(20);
-    expect(fetches).toHaveLength(1);
-    const fresh = resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian", fresh: true });
-    await sleep(20);
-    expect(fetches).toHaveLength(2);
+    expect(fetches).toHaveLength(5);
+    // A decision that starts now, after a custody change, gets its own read and the current answer …
+    roster = () => json({ guardianIds: [GUARDIAN_NEW] });
+    const later = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
+    expect(later).toMatchObject({ authorized: false, reason: "guardian_removed" });
+    // … while the parked ones get the answer to the requests THEY made.
     release(json({ guardianIds: [GUARDIAN] }));
-    const answers = await Promise.all([...waiting, fresh]);
-    expect(answers.every((a) => a.reason === "guardian_current")).toBe(true);
-    expect(fetches).toHaveLength(2);
+    expect((await Promise.all(parked)).every((a) => a.reason === "guardian_current")).toBe(true);
+    expect(fetches).toHaveLength(6);
   });
 
-  it("SAFETY_ROSTER_CACHE_MS=0 disables the cache (one fetch per decision); malformed values fall back to the default", async () => {
-    expect(canonicalRosterCacheMs()).toBe(CANONICAL_ROSTER_CACHE_MS_DEFAULT);
-    for (const bad of ["abc", "-5", "NaN", "  "]) {
-      vi.stubEnv("SAFETY_ROSTER_CACHE_MS", bad);
-      expect(canonicalRosterCacheMs()).toBe(CANONICAL_ROSTER_CACHE_MS_DEFAULT);
-    }
-    vi.stubEnv("SAFETY_ROSTER_CACHE_MS", "250");
-    expect(canonicalRosterCacheMs()).toBe(250);
-
-    vi.stubEnv("SAFETY_ROSTER_CACHE_MS", "0");
-    expect(canonicalRosterCacheMs()).toBe(0);
-    await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
-    await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
-    expect(fetches).toHaveLength(2);
-    expect(canonicalRosterCacheSize()).toBe(0);
-  });
-
-  it("is keyed per tenant and learner, hands out copies, and is bounded", async () => {
+  it("each read names the tenant and learner it decides for, and a caller mutating its answer affects nobody else", async () => {
     await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
     await resolveSafetyAuthority(db, { tenantId: T, learnerId: OTHER_LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
-    expect(fetches).toHaveLength(2);
-    expect(fetches[0]).toContain(`/learners/${LEARNER}/guardians`);
-    expect(fetches[1]).toContain(`/learners/${OTHER_LEARNER}/guardians`);
     expect(await canonicalGuardianRoster("other-tenant", LEARNER)).toEqual({ source: "canonical", guardianIds: [GUARDIAN] });
     expect(fetches).toHaveLength(3);
+    expect(fetches[0]).toContain(`/learners/${LEARNER}/guardians?tenantId=${encodeURIComponent(T)}`);
+    expect(fetches[1]).toContain(`/learners/${OTHER_LEARNER}/guardians?tenantId=${encodeURIComponent(T)}`);
+    expect(fetches[2]).toContain(`/learners/${LEARNER}/guardians?tenantId=other-tenant`);
 
-    // A caller mutating the answer cannot poison the cache.
     const handed = await canonicalGuardianRoster(T, LEARNER);
     if (handed.source === "canonical") handed.guardianIds.length = 0;
     expect(await canonicalGuardianRoster(T, LEARNER)).toEqual({ source: "canonical", guardianIds: [GUARDIAN] });
-    expect(fetches).toHaveLength(3);
-
-    // Bounded: the oldest entry is evicted beyond the cap.
-    for (let i = 0; i < CANONICAL_ROSTER_CACHE_MAX_ENTRIES; i += 1) await canonicalGuardianRoster(T, `bulk-${i}`);
-    expect(canonicalRosterCacheSize()).toBe(CANONICAL_ROSTER_CACHE_MAX_ENTRIES);
-    fetches.length = 0;
-    await canonicalGuardianRoster(T, LEARNER); // evicted (oldest) → fetched again
-    expect(fetches).toHaveLength(1);
   });
 });

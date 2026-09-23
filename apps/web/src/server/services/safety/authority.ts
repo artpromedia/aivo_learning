@@ -9,7 +9,16 @@
  *   enqueue  (notify.ts)   — who is a current responsible adult right now
  *   send     (delivery.ts) — re-checked after the claim, before network I/O
  *   notice   (app/safety/notice/[reviewId]/load.ts) — on every page load
- *   ack      (delivery.ts acknowledgeSafetyNotificationsForRecipient)
+ *   ack      (delivery.ts acknowledgeSafetyNoticeForRecipient, behind
+ *             POST /api/safety/notice/[reviewId]/ack) — on every request
+ *
+ * Those four are the only places a safety notification is disclosed to, or
+ * changed by, its recipient (P08 inventory): the notice page is the only
+ * surface that shows a recipient the learner's name and the review time, the
+ * ack route (cookie or Bearer session — web and native clients alike) is the
+ * only recipient mutation, and there is no server action, BFF route or
+ * mobile screen for either. The operator view (services/trust/service.ts) is
+ * gated on operator RBAC, not on a relationship to the learner.
  *
  * The relationships: an assigned counselor holds an IEP service line
  * (`iep_services.provider_id`) on a profile of the learner that is not
@@ -30,68 +39,51 @@
  *     revocation, so every guardian decision here consults the canonical
  *     roster (`canonicalGuardianRoster`) with the internal service key and
  *     FAILS CLOSED: an unreachable, unauthenticated or malformed answer is
- *     `canonical_unavailable` — the notice stays neutral, the acknowledge is
- *     refused, and the drainer DEFERS the send (re-queued, attempt budget not
- *     charged) rather than suppressing it or sending to a possibly-revoked
- *     adult. Counselor authority is web-local (IEP tables) in both
- *     topologies and is unaffected.
+ *     `canonical_unavailable` — the notice shows only a temporarily-
+ *     unavailable state (no child, no review detail), the acknowledge is
+ *     refused with a retryable 503, and the drainer DEFERS the send
+ *     (re-queued, attempt budget not charged) rather than suppressing it or
+ *     sending to a possibly-revoked adult. Counselor authority is web-local
+ *     (IEP tables) in both topologies and is unaffected.
  *
- * ROSTER CACHE (C09 fix round 4). The canonical roster call is the ONLY
- * network round trip on the safety path, and the notice page makes one per
- * load. So that a hammered page (or a large incident: hundreds of guardians
- * opening notices while drain passes run) costs family-svc one call per
- * learner per short window instead of one per load, successful rosters are
- * kept in a small in-process cache for SAFETY_ROSTER_CACHE_MS (default
- * 5 000 ms, `0` disables, CEILING 30 000 ms = the drainer's first deferral
- * backoff, safetyBackoffMs(1) — a larger value is clamped and logged once)
- * and concurrent requests for the same learner share one in-flight fetch.
- * Consequences, stated plainly:
- *   - every roster the notice page and the acknowledge decide on comes from
- *     a roster REQUEST made ≤ SAFETY_ROSTER_CACHE_MS ago: an entry expires
- *     SAFETY_ROSTER_CACHE_MS after its request was STARTED (not after it
- *     completed), an answer that arrives already past that expiry is not
- *     stored, and a page load never joins an in-flight request older than
- *     that. So a revocation recorded in family-svc is honoured by the notice
- *     page and the acknowledge of every pod within ≤ 5 s by default and
- *     ≤ 30 s whatever the environment says — inside the drainer's 30 s
- *     deferral backoff;
- *   - NEWER WINS (C09 fix round 5): the cache is ordered by when a fetch was
- *     STARTED, never by when it completed. A fetch that started earlier can
- *     not overwrite the answer of one that started later, so a slow page
- *     fetch begun before a custody change can never re-authorize a guardian
- *     the send gate has since fetched fresh and suppressed. What this does
- *     and does not guarantee (C09 fix round 6): start-ordering bounds a
- *     stale entry to ≤ SAFETY_ROSTER_CACHE_MS after the revocation; it does
- *     NOT guarantee that the cache holds what the send gate saw. family-svc
- *     serves concurrent requests in its own order, so a page fetch this pod
- *     STARTED after the send gate's fetch may have been READ before the
- *     custody change; it then wins the cache and the send gate's answer is
- *     refused as "older". The cache is therefore a DISCLOSURE-side
- *     convenience (notice page, ack) with a stated bound, never a source
- *     of truth for anything the drainer writes;
- *   - nothing on the DRAINER'S path reads the cache: the send gate
- *     (`resolveSafetyAuthority`, `fresh: true`) decides the external send —
- *     the one irreversible action — on a roster fetched for that decision,
- *     and EVERY ENQUEUE (`listCurrentResponsibleAdults`, `fresh: true`,
- *     via notify.ts enqueueSafetyIntents) — the notifier's on a crisis
- *     event and the drainer's recipient recompute after a suppression or a
- *     reconciled takeover — decides who holds an intent on a roster fetched
- *     for it, or (C09 fix round 7) on the very roster the send gate just
- *     decided on: `resolveSafetyAuthority` returns the roster it consulted
- *     (`SafetyAuthority.roster`) and the recompute reuses a canonical one
- *     (`listCurrentResponsibleAdults { guardianRoster }`) instead of
- *     fetching again, so the suppression and the recompute are one
- *     decision on one roster — the recompute can neither see an older
- *     roster than the send gate (F-7) nor fail where the send gate's read
- *     succeeded (F-8). A guardian added within the window before the event
- *     still gets their row (the notifier fetches fresh). One round trip per
- *     crisis event and one per guardian send decision; page loads, which
- *     are not rare, stay cached;
- *   - an unavailable answer is NEVER cached (a transient failure costs one
- *     decision, not a window), and the cache is bounded in size.
+ * NO PROCESS CACHE (P08 — supersedes the C09 fix round 4–6 roster cache).
+ * Every guardian decision — the notice page, the acknowledge, the drainer's
+ * send gate and every enqueue — is made on a canonical roster REQUESTED FOR
+ * THAT DECISION, or (C09 fix round 7) on the very roster the send gate just
+ * decided on (`SafetyAuthority.roster` → `listCurrentResponsibleAdults
+ * { guardianRoster }`). Nothing here remembers a roster between decisions:
+ * no positive cache, no negative cache, no joining another request's
+ * in-flight fetch. Why the cache was removed rather than shortened: a
+ * per-pod cache (default 5 s, ceiling 30 s) let a notice load or an
+ * acknowledge that BEGAN after family-svc had committed a guardian's
+ * revocation still authorize from a roster read before it — on every web
+ * replica independently, and across a family-svc outage for the rest of the
+ * window (stale-positive reuse). A shorter TTL or an invalidation message
+ * only narrows that window; a per-decision read closes it on any number of
+ * replicas, because family-svc is the one store every replica asks. So:
+ *   - a request that starts after a revocation committed in family-svc can
+ *     only see the post-revocation roster (the read it makes is issued after
+ *     the commit, and family-svc answers from its store of record — one
+ *     primary database, no read replica; routing that route to a lagging
+ *     replica would reopen the window and must not be done silently), on
+ *     whichever web replica serves it;
+ *   - an unreachable, unauthenticated, 404, 429 or malformed answer is
+ *     `canonical_unavailable` for that one decision: the notice page shows a
+ *     distinct temporarily-unavailable state with no child or review detail,
+ *     the acknowledge answers a retryable 503 and mutates nothing, and the
+ *     drainer defers — an outage can never be bridged by an earlier positive
+ *     answer;
+ *   - counselor authority is read from the web store's IEP tables on every
+ *     decision (below) and was never cached;
+ *   - SAFETY_ROSTER_CACHE_MS is retired and ignored.
+ * The call rate is bounded where it is caused instead: the notice page and
+ * the acknowledge route each carry a per-user and per-tenant rate limit
+ * (shared across replicas through the distributed limiter,
+ * server/core/ratelimit.ts); a request over budget makes no roster read (the
+ * page shows its temporarily-unavailable state, the route a retryable 429).
  * family-svc's route is key-gated and deliberately outside its per-IP
- * limiter (services/family-svc/src/routes/internal-guardians.ts), so a burst
- * of page loads can no longer make the roster answer 429 for the whole pod.
+ * limiter (services/family-svc/src/routes/internal-guardians.ts), so no
+ * caller can make the roster answer 429 for a whole pod.
  *
  * ORDER OF RESOLUTION (C09 fix round 2) — the same in `resolveSafetyAuthority`
  * and `listCurrentResponsibleAdults`, so the two can never disagree about an
@@ -194,156 +186,21 @@ export type CanonicalGuardianRoster =
 
 export const CANONICAL_ROSTER_TIMEOUT_MS = 5_000;
 
-/** Default lifetime of a cached canonical roster (see the header, ROSTER CACHE). */
-export const CANONICAL_ROSTER_CACHE_MS_DEFAULT = 5_000;
 /**
- * CEILING on SAFETY_ROSTER_CACHE_MS (C09 fix round 5). This is the one knob
- * in the slice that widens a security window (how long a removed guardian
- * can still open the notice / acknowledge on a pod), so the environment can
- * shorten it but never stretch it past the drainer's first deferral backoff
- * (delivery.ts safetyBackoffMs(1) = 30 s — kept as a literal here because
- * delivery.ts imports this module; c09-fix5 asserts the two agree).
+ * The canonical roster for (tenant, learner), requested for THIS decision
+ * (see the header, NO PROCESS CACHE): every call is one request to
+ * family-svc, issued after the call began, and its answer is handed to this
+ * caller only — never remembered, never shared with a concurrent caller.
+ * A caller that must decide two things on the same facts passes the roster
+ * along explicitly (`SafetyAuthority.roster` → `listCurrentResponsibleAdults
+ * { guardianRoster }`) instead of asking twice.
  */
-export const CANONICAL_ROSTER_CACHE_MS_MAX = 30_000;
-/** Upper bound on cached learners per process; the oldest entry is evicted beyond it. */
-export const CANONICAL_ROSTER_CACHE_MAX_ENTRIES = 5_000;
-
-let cacheMsClampWarned = false;
-
-/**
- * SAFETY_ROSTER_CACHE_MS: a non-negative integer number of ms; `0` disables
- * the cache; malformed → the default; above CANONICAL_ROSTER_CACHE_MS_MAX →
- * clamped to the ceiling (logged once per process).
- */
-export function canonicalRosterCacheMs(): number {
-  const raw = process.env.SAFETY_ROSTER_CACHE_MS;
-  if (raw === undefined || raw.trim() === "") return CANONICAL_ROSTER_CACHE_MS_DEFAULT;
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n < 0) return CANONICAL_ROSTER_CACHE_MS_DEFAULT;
-  const wanted = Math.floor(n);
-  if (wanted <= CANONICAL_ROSTER_CACHE_MS_MAX) return wanted;
-  if (!cacheMsClampWarned) {
-    cacheMsClampWarned = true;
-    console.warn(
-      `[safety-authority] SAFETY_ROSTER_CACHE_MS=${raw.trim()} exceeds the ceiling of ${CANONICAL_ROSTER_CACHE_MS_MAX} ms; ` +
-        `using ${CANONICAL_ROSTER_CACHE_MS_MAX} ms (the notice/ack currency window cannot be widened past the drainer's deferral backoff)`,
-    );
-  }
-  return CANONICAL_ROSTER_CACHE_MS_MAX;
-}
-
-type CanonicalRoster = Extract<CanonicalGuardianRoster, { source: "canonical" }>;
-interface RosterCacheEntry {
-  roster: CanonicalRoster;
-  /** Monotonic per-process order in which the fetch that produced this entry was STARTED. */
-  seq: number;
-  /** Wall clock at which that fetch was started; the entry expires `ttl` after it. */
-  startedAt: number;
-  expiresAt: number;
-}
-interface RosterInFlight {
-  seq: number;
-  startedAt: number;
-  promise: Promise<CanonicalGuardianRoster>;
-}
-
-// Process-local. Keyed by service base URL + tenant + learner, so a
-// reconfiguration can never serve another service's answer.
-const rosterCache = new Map<string, RosterCacheEntry>();
-const rosterInFlight = new Map<string, RosterInFlight>();
-let rosterFetchSeq = 0;
-
-/** Drops every cached roster and forgets in-flight coalescing (tests; a config change). */
-export function resetCanonicalRosterCache(): void {
-  rosterCache.clear();
-  rosterInFlight.clear();
-  cacheMsClampWarned = false;
-}
-
-/** Observability/tests: how many learners' rosters are cached right now. */
-export function canonicalRosterCacheSize(): number {
-  return rosterCache.size;
-}
-
-/**
- * Store a successful roster. Returns false when the answer was NOT stored:
- * the cache is off, the answer is already past its own expiry (the fetch
- * took longer than the window), or the entry present came from a fetch that
- * STARTED later (newer wins — completion order never decides).
- */
-function rememberRoster(
-  cacheKey: string,
-  roster: CanonicalRoster,
-  ttlMs: number,
-  started: { seq: number; startedAt: number },
-  now: number,
-): boolean {
-  if (ttlMs <= 0) return false;
-  const expiresAt = started.startedAt + ttlMs;
-  if (expiresAt <= now) return false;
-  const existing = rosterCache.get(cacheKey);
-  if (existing && existing.seq > started.seq) return false;
-  if (!existing && rosterCache.size >= CANONICAL_ROSTER_CACHE_MAX_ENTRIES) {
-    const oldest = rosterCache.keys().next().value;
-    if (oldest !== undefined) rosterCache.delete(oldest);
-  }
-  // Re-insert so Map iteration order stays "oldest first" for eviction.
-  rosterCache.delete(cacheKey);
-  rosterCache.set(cacheKey, {
-    roster: { source: "canonical", guardianIds: [...roster.guardianIds] },
-    seq: started.seq,
-    startedAt: started.startedAt,
-    expiresAt,
-  });
-  return true;
-}
-
-/**
- * The canonical roster for (tenant, learner). `fresh: true` (the drainer's
- * send gate) never reads the cache and never joins an in-flight request:
- * the answer is fetched for THIS decision. Every successful answer, fresh or
- * not, refreshes the cache — subject to "newer wins" (ordered by fetch
- * START, see rememberRoster); an unavailable answer never enters it. A
- * non-fresh caller joins an in-flight request only while that request is
- * younger than the window, so every answer the page/ack uses comes from a
- * request made ≤ SAFETY_ROSTER_CACHE_MS ago.
- */
-export async function canonicalGuardianRoster(
-  tenantId: string,
-  learnerId: string,
-  opts: { fresh?: boolean } = {},
-): Promise<CanonicalGuardianRoster> {
+export async function canonicalGuardianRoster(tenantId: string, learnerId: string): Promise<CanonicalGuardianRoster> {
   const base = serviceBaseUrl("family");
   if (!base) return { source: "mirror" };
   const key = process.env.INTERNAL_SERVICE_KEY;
   if (!key) return { source: "unavailable", error: "INTERNAL_SERVICE_KEY is not configured" };
-
-  const ttlMs = canonicalRosterCacheMs();
-  const cacheKey = `${base}|${tenantId}|${learnerId}`;
-  const now = Date.now();
-  if (!opts.fresh && ttlMs > 0) {
-    const hit = rosterCache.get(cacheKey);
-    if (hit && hit.expiresAt > now) return { source: "canonical", guardianIds: [...hit.roster.guardianIds] };
-    if (hit) rosterCache.delete(cacheKey);
-    const joined = rosterInFlight.get(cacheKey);
-    if (joined && joined.startedAt + ttlMs > now) return joined.promise;
-  }
-
-  // Ordering is fixed at the START of the fetch: whatever the answer's
-  // completion order, a later-started fetch always wins in the cache.
-  const started = { seq: ++rosterFetchSeq, startedAt: now };
-  const request = fetchCanonicalGuardianRoster(base, key, tenantId, learnerId).then((roster) => {
-    if (roster.source === "canonical") rememberRoster(cacheKey, roster, ttlMs, started, Date.now());
-    return roster;
-  });
-  if (!opts.fresh && ttlMs > 0) {
-    const inFlight: RosterInFlight = { ...started, promise: request };
-    rosterInFlight.set(cacheKey, inFlight);
-    request.finally(() => {
-      if (rosterInFlight.get(cacheKey) === inFlight) rosterInFlight.delete(cacheKey);
-    });
-  }
-  return request;
+  return fetchCanonicalGuardianRoster(base, key, tenantId, learnerId);
 }
 
 async function fetchCanonicalGuardianRoster(
@@ -361,6 +218,10 @@ async function fetchCanonicalGuardianRoster(
     const res = await globalThis.fetch(url, {
       headers: { "x-internal-key": key, accept: "application/json" },
       signal: AbortSignal.timeout(CANONICAL_ROSTER_TIMEOUT_MS),
+      // Never answered from an HTTP or framework data cache (Next's fetch
+      // cache can be shared across replicas): the decision needs the answer
+      // family-svc gives NOW, not one it gave another request.
+      cache: "no-store",
     });
     if (!res.ok) return { source: "unavailable", error: `family-svc answered ${res.status}` };
     const body = (await res.json().catch(() => null)) as { guardianIds?: unknown } | null;
@@ -418,21 +279,19 @@ async function revokedPairs(db: Db, tenantId: string, profileIds: string[]): Pro
  * suppression. `learner` is null when the learner row is gone (nobody is
  * responsible through this tenant any more).
  *
- * `fresh: true` fetches the guardian roster for THIS decision — never the
- * cache, never an in-flight page request (see the header, ROSTER CACHE:
- * the cache can hold a roster older-in-fact than one fetched later). Every
- * caller that WRITES intents from the answer passes it (notify.ts).
- * `guardianRoster` (C09 fix round 7) is a canonical roster the caller has
- * ALREADY decided on — the drainer's send gate answer (`SafetyAuthority.
- * roster`) — and is used in its place: no fetch at all, so the recipient
- * recompute after a suppression cannot see a different roster than the
- * suppression did, and cannot fail where the send gate's read succeeded.
+ * The guardian roster is requested for THIS decision (see the header, NO
+ * PROCESS CACHE), unless the caller hands in `guardianRoster` (C09 fix round
+ * 7): a canonical roster the caller has ALREADY decided on — the drainer's
+ * send gate answer (`SafetyAuthority.roster`) — used in its place with no
+ * fetch at all, so the recipient recompute after a suppression cannot see a
+ * different roster than the suppression did, and cannot fail where the send
+ * gate's read succeeded.
  */
 export async function listCurrentResponsibleAdults(
   db: Db,
   tenantId: string,
   learnerId: string,
-  opts: { fresh?: boolean; guardianRoster?: readonly string[] } = {},
+  opts: { guardianRoster?: readonly string[] } = {},
 ): Promise<{
   learner: { firstName: string; lastName: string } | null;
   recipients: ResponsibleAdult[];
@@ -451,10 +310,10 @@ export async function listCurrentResponsibleAdults(
   if (!learner) return { learner: null, recipients: [], guardianSource: "mirror" };
 
   // A roster the caller already decided on (the send gate's) is the roster of
-  // THIS decision too; otherwise fetch — fresh when the answer will be written.
+  // THIS decision too; otherwise it is requested for this decision.
   const roster: CanonicalGuardianRoster = opts.guardianRoster
     ? { source: "canonical", guardianIds: [...opts.guardianRoster] }
-    : await canonicalGuardianRoster(tenantId, learnerId, { fresh: opts.fresh === true });
+    : await canonicalGuardianRoster(tenantId, learnerId);
   const guardianIds = roster.source === "canonical" ? roster.guardianIds : (learner.guardianIds ?? []);
   const guardianSource = roster.source === "canonical" ? "canonical" : roster.source === "mirror" ? "mirror" : "mirror_fallback";
 
@@ -484,8 +343,11 @@ export async function listCurrentResponsibleAdults(
  * membership. `expectedRole` (the row's recipient_role) refines the reason
  * code when the answer is no, and decides whether an unreadable roster is
  * "unknown" (a guardian intent) or irrelevant (a counselor with no mirror
- * membership). See the header for the order of resolution and, for
- * `fresh`, the roster cache.
+ * membership). See the header for the order of resolution. Every call is a
+ * decision on current facts: the counselor lines are read from the web store
+ * and the guardian roster is requested from family-svc for this call (NO
+ * PROCESS CACHE) — the notice page, the acknowledge and the drainer's send
+ * gate all get the same currency.
  */
 export async function resolveSafetyAuthority(
   db: Db,
@@ -494,8 +356,6 @@ export async function resolveSafetyAuthority(
     learnerId: string;
     personId: string;
     expectedRole?: string;
-    /** Bypass the roster cache: the drainer's send gate (see the header, ROSTER CACHE). */
-    fresh?: boolean;
   },
 ): Promise<SafetyAuthority> {
   if (!input.personId || !input.learnerId) return { authorized: false, role: null, reason: "no_relationship" };
@@ -521,7 +381,7 @@ export async function resolveSafetyAuthority(
   // mirror is additive-only and cannot prove a revocation), the web store
   // otherwise. Fetched only now, when the guardian question decides.
   const mirrorMember = (learner.guardianIds ?? []).includes(input.personId);
-  const roster = await canonicalGuardianRoster(input.tenantId, input.learnerId, { fresh: input.fresh === true });
+  const roster = await canonicalGuardianRoster(input.tenantId, input.learnerId);
   // From here on every answer carries the roster it was decided on
   // (`SafetyAuthority.roster`), so a caller that must decide something ELSE
   // on the same facts — the drainer's recipient recompute — need not fetch

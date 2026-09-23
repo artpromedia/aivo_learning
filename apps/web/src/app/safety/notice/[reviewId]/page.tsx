@@ -4,11 +4,12 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
+import { checkRateLimitPolicy, DEFAULT_LIMIT, DEFAULT_TENANT_LIMIT, DEFAULT_WINDOW_MS } from "@/server/core/ratelimit";
 import { getDb } from "@/server/db/client";
 import { getCrisisResources } from "@/server/brain/crisisResources";
 import { AcknowledgeNotice } from "./AcknowledgeNotice";
 import { SentenceWithTime } from "./LocalTime";
-import { loadSafetyNotice, type NoticeDelivery } from "./load";
+import { loadSafetyNoticeView, type NoticeDelivery, type SafetyNoticeView } from "./load";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,12 +24,24 @@ export const dynamic = "force-dynamic";
  * recipient's state.
  *
  * Gate: the generic session (parents and staff both qualify — there is no
- * role gate, the caller's own safety_notifications rows are the
- * authorization). Signed out → the app's sign-in with a return URL. Signed in
- * without rows for this review → a neutral state that does not say whether
- * the review exists.
+ * role gate; the caller's own safety_notifications rows, re-authorized on
+ * every load against the caller's CURRENT relationship to the learner, are
+ * the authorization — load.ts). Signed out → the app's sign-in with a return
+ * URL. Signed in without rows for this review, or with rows but no current
+ * relationship → a neutral state that does not say whether the review
+ * exists. Signed in with rows while the guardian authority cannot be read
+ * (P08) → a distinct "can't be opened right now" state with a retry, the
+ * generic lifelines and nothing about the child or the review.
+ *
+ * Every load asks the canonical guardian authority afresh (no roster is
+ * cached on any replica — services/safety/authority.ts), so the load itself
+ * is rate limited per user and per tenant through the shared limiter, like
+ * the acknowledge route; a load over budget gets the same "right now" state
+ * and costs the authority nothing.
  */
 type Params = { params: Promise<{ reviewId: string }> };
+
+const VIEW_BUCKET = "safety:notice:view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("safety.notice");
@@ -52,11 +65,57 @@ export default async function SafetyNoticePage({ params }: Params) {
   const locale = await getLocale();
   const homeHref = roleHome(session.role);
 
-  const notice = tenantId
-    ? await loadSafetyNotice(await getDb(), { tenantId, recipientId: session.userId, reviewId })
-    : null;
+  const resources = getCrisisResources(locale);
 
-  if (!notice) {
+  let view: SafetyNoticeView = { state: "none" };
+  if (tenantId) {
+    const rl = await checkRateLimitPolicy([
+      { scope: "user", id: session.userId, bucket: VIEW_BUCKET, limit: DEFAULT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+      { scope: "tenant", id: tenantId, bucket: VIEW_BUCKET, limit: DEFAULT_TENANT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+    ]);
+    view = rl.ok
+      ? await loadSafetyNoticeView(await getDb(), { tenantId, recipientId: session.userId, reviewId })
+      : { state: "unavailable" };
+  }
+
+  if (view.state === "unavailable") {
+    // Nothing about the child, the review or its deliveries is known here —
+    // only that this account's access could not be confirmed just now. The
+    // lifelines are the same public list every learner and adult sees.
+    return (
+      <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
+        <div role="status" className="mx-auto w-full max-w-xl rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card" data-testid="safety-notice-unavailable">
+          <h1 className="font-heading text-xl font-bold text-ink">{t("unavailableTitle")}</h1>
+          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-strong">{t("unavailable")}</p>
+          <a
+            href={noticePath(reviewId)}
+            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-pill bg-primary px-5 text-[14px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            data-testid="safety-notice-retry"
+          >
+            {t("unavailableRetry")}
+          </a>
+          <section aria-labelledby="safety-notice-unavailable-resources" className="mt-6 rounded-[14px] border border-subtle bg-surface p-4 text-start">
+            <h2 id="safety-notice-unavailable-resources" className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+              {t("resourcesTitle")}
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-muted-strong">{t("unavailableEmergency")}</p>
+            <ul className="mt-2 space-y-1 text-[15px] font-bold text-ink">
+              {resources.hotlines.map((h) => (
+                <li key={h.name}>
+                  {h.name}: <span className="font-extrabold">{h.contact}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <a href={homeHref} className="mt-5 inline-block text-[14px] font-extrabold text-primary underline-offset-2 hover:underline">
+            {t("backHome")}
+          </a>
+        </div>
+      </main>
+    );
+  }
+
+  if (view.state === "none") {
     return (
       <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
         <div role="status" className="mx-auto w-full max-w-xl rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card" data-testid="safety-notice-empty">
@@ -70,6 +129,7 @@ export default async function SafetyNoticePage({ params }: Params) {
     );
   }
 
+  const { notice } = view;
   const learner = notice.learnerName ?? t("learnerFallback");
   // "This safety review opened {when}." — the `{when}` slot is left for
   // LocalTime, which renders the instant in UTC (zone named) on the server and
@@ -77,7 +137,6 @@ export default async function SafetyNoticePage({ params }: Params) {
   // the SERVER's wall clock to a guardian in another zone (verify-2 F-4) — the
   // same rule as the acknowledge island's "Recorded {when}." (F-1).
   const openedTemplate = notice.openedAt ? t("opened", { when: "{when}" }) : null;
-  const resources = getCrisisResources(locale);
   const channelLabel = (channel: string) =>
     channel === "email" ? t("channel.email") : channel === "push" ? t("channel.push") : channel === "sms" ? t("channel.sms") : channel;
   // Each line is the caller's own safety_notifications.status, nothing more

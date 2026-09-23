@@ -10,8 +10,9 @@
  * key and:
  *   - a roster answer decides (mirror membership neither grants nor denies);
  *   - an unavailable roster (no key, non-2xx, network error, malformed body,
- *     route not served yet) grants NOTHING: the notice stays neutral, the
- *     ack is refused, and the drainer DEFERS the send — re-queued, attempt
+ *     route not served yet) grants NOTHING: the notice shows only the
+ *     temporarily-unavailable state (P08), the ack is refused as
+ *     `unavailable`, and the drainer DEFERS the send — re-queued, attempt
  *     budget untouched, never suppressed, never sent;
  *   - with family-svc unconfigured the web store is the store of record and
  *     nothing is fetched (the self-contained topology every other C09 test
@@ -27,9 +28,15 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { notifyCrisis } from "../notify";
-import { canonicalGuardianRoster, listCurrentResponsibleAdults, resetCanonicalRosterCache, resolveSafetyAuthority } from "../authority";
-import { acknowledgeSafetyNotificationsForRecipient, deliverDueSafetyNotifications, type SafetyChannelMessage, type ChannelOutcome } from "../delivery";
-import { loadSafetyNotice } from "../../../../app/safety/notice/[reviewId]/load";
+import { canonicalGuardianRoster, listCurrentResponsibleAdults, resolveSafetyAuthority } from "../authority";
+import {
+  acknowledgeSafetyNoticeForRecipient,
+  acknowledgeSafetyNotificationsForRecipient,
+  deliverDueSafetyNotifications,
+  type SafetyChannelMessage,
+  type ChannelOutcome,
+} from "../delivery";
+import { loadSafetyNotice, loadSafetyNoticeView } from "../../../../app/safety/notice/[reviewId]/load";
 
 const LEARNER = "liam";
 const GUARDIAN = "guardian-1"; // in the mirror
@@ -38,7 +45,7 @@ const COUNSELOR = "counselor-1";
 const SECRET_REASON = "self-harm phrase in a tutor turn";
 
 let db: Db;
-let requests: Array<{ url: string; headers: Record<string, string> }>;
+let requests: Array<{ url: string; headers: Record<string, string>; cache: RequestCache | undefined }>;
 let roster: (() => Promise<Response> | Response) | null;
 
 const rowsFor = (reviewId: string) =>
@@ -73,14 +80,11 @@ beforeEach(async () => {
 
   requests = [];
   roster = null;
-  // The roster cache is process-local and every test here reuses the same
-  // tenant/learner ids on a fresh db: start each one cold.
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-    requests.push({ url, headers: Object.fromEntries(new Headers(init?.headers).entries()) });
+    requests.push({ url, headers: Object.fromEntries(new Headers(init?.headers).entries()), cache: init?.cache });
     if (!roster) throw new TypeError("fetch failed: ECONNREFUSED");
     return roster();
   });
@@ -102,6 +106,19 @@ describe("canonicalGuardianRoster — the family-svc contract", () => {
     expect(requests[0].url).toBe(`https://family.internal.test/api/family/internal/learners/${LEARNER}/guardians?tenantId=${encodeURIComponent(T)}`);
     expect(requests[0].headers["x-internal-key"]).toBe("test-internal-key");
     expect(requests[0].url).not.toContain("Liam");
+    // P08: never answered from an HTTP / framework data cache.
+    expect(requests[0].cache).toBe("no-store");
+  });
+
+  it("asks again for every decision: nothing is remembered between calls, and a changed answer is seen at once (P08)", async () => {
+    let current = [GUARDIAN];
+    roster = () => json({ guardianIds: current });
+    expect(await canonicalGuardianRoster(T, LEARNER)).toEqual({ source: "canonical", guardianIds: [GUARDIAN] });
+    current = [GUARDIAN_NEW];
+    expect(await canonicalGuardianRoster(T, LEARNER)).toEqual({ source: "canonical", guardianIds: [GUARDIAN_NEW] });
+    roster = () => json({ error: "down" }, 503);
+    expect((await canonicalGuardianRoster(T, LEARNER)).source).toBe("unavailable");
+    expect(requests).toHaveLength(3);
   });
 
   it("is the web store (no fetch) when family-svc is not configured", async () => {
@@ -203,10 +220,9 @@ describe("the canonical roster is unavailable (family-svc configured, cannot be 
     // Enqueued while family-svc answered.
     roster = () => json({ guardianIds: [GUARDIAN] });
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-canon", eventKey: "e" });
-    // … and family-svc has been unreadable for longer than the roster cache
-    // window (an outage INSIDE the window is bridged by the cached roster on
-    // the notice page — c09-fix4-roster-cache.test.ts — never at the send gate).
-    resetCanonicalRosterCache();
+    // … and then family-svc became unreadable. No earlier answer bridges the
+    // outage anywhere — not at the send gate, not on the notice page, not at
+    // the acknowledge (P08: nothing remembers a roster).
     roster = () => json({ error: "upstream down" }, 503);
   });
 
@@ -238,11 +254,16 @@ describe("the canonical roster is unavailable (family-svc configured, cannot be 
     // Notice and ack: fail closed while the roster is unknown; nothing mutated, denial audited by reason.
     expect(await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-canon" })).toBeNull();
     expect(await acknowledgeSafetyNotificationsForRecipient(db, { tenantId: T, reviewId: "rev-canon", recipientId: GUARDIAN })).toEqual([]);
+    // … and told apart from a denial (P08): the "temporarily unavailable" answer, which carries nothing.
+    expect(await loadSafetyNoticeView(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-canon" })).toEqual({ state: "unavailable" });
+    expect(await acknowledgeSafetyNoticeForRecipient(db, { tenantId: T, reviewId: "rev-canon", recipientId: GUARDIAN })).toEqual({
+      rows: [],
+      changed: 0,
+      acknowledgedAt: null,
+      unavailable: true,
+    });
     expect((await rowsFor("rev-canon")).find((r) => r.recipientId === GUARDIAN)!.acknowledgedAt).toBeNull();
-    expect((await audits("safety_notice_denied")).map((a) => (a.details as { reason: string }).reason)).toEqual([
-      "canonical_unavailable",
-      "canonical_unavailable",
-    ]);
+    expect((await audits("safety_notice_denied")).map((a) => (a.details as { reason: string }).reason)).toEqual(Array(4).fill("canonical_unavailable"));
 
     // family-svc is back and still lists the guardian: the deferred row sends, once, under its original key.
     roster = () => json({ guardianIds: [GUARDIAN] });

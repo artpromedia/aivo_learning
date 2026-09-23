@@ -23,7 +23,7 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { enqueueSafetyIntents, notifyCrisis } from "../notify";
-import { listCurrentResponsibleAdults, resetCanonicalRosterCache, resolveSafetyAuthority } from "../authority";
+import { listCurrentResponsibleAdults, resolveSafetyAuthority } from "../authority";
 import { MAX_SAFETY_ATTEMPTS, deliverDueSafetyNotifications, type SafetyChannelAdapter, type SafetyChannelMessage } from "../delivery";
 
 const LEARNER = "liam";
@@ -52,9 +52,6 @@ beforeEach(async () => {
     .returning();
   liveProfileId = live.id;
   await db.insert(s.iepServices).values({ tenantId: T, profileId: live.id, name: "Counseling", providerId: COUNSELOR, providerName: "Casey Counselor" });
-  // The roster cache is process-local and every test here reuses the same
-  // tenant/learner ids on a fresh db: start each one cold.
-  resetCanonicalRosterCache();
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -190,9 +187,8 @@ describe("F-D — counselor decisions never pay the canonical-roster round trip"
     expect((await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" })).reason).toBe("guardian_current");
     expect(fetches).toHaveLength(1);
     fetches.length = 0;
-    // Cold cache again: this test counts the round trips one decision costs
-    // (the warm-cache behaviour is c09-fix4-roster-cache.test.ts).
-    resetCanonicalRosterCache();
+    // This test counts the round trips one decision costs (every decision
+    // is its own canonical read — P08, c09-fix4-roster-cache.test.ts).
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: "x", reviewId: "rev-fd", eventKey: "e" });
     expect(fetches).toHaveLength(1); // listCurrentResponsibleAdults: one fetch for the whole enqueue
     fetches.length = 0;
