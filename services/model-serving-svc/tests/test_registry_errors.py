@@ -474,6 +474,73 @@ def test_a_foreign_wait_callback_never_unbounds_a_registry_connect(monkeypatch, 
     assert any("registry_wait_callback_wrapped" in r.getMessage() for r in caplog.records)
 
 
+def test_a_request_budget_caps_every_registry_wait_of_the_request(monkeypatch):
+    """P02 review: the bounds were per wait/statement, so a read with several
+    statements against a slow-but-alive registry outlived the audit's 10 s
+    deadline. Inside ``request_budget`` a registry wait ends when the
+    REQUEST's budget does — typed registry-query-timeout /
+    client-deadline-request — even though its own (connect) bound is longer."""
+    import socket
+    import threading
+    import time
+
+    silent = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    silent.bind(("127.0.0.1", 0))
+    silent.listen(8)
+    monkeypatch.setenv(db_module.CONNECT_TIMEOUT_ENV, "5")
+    db_module.reset_for_tests()
+    engine = db_module._create_registry_engine(
+        f"postgresql+psycopg2://u:p@127.0.0.1:{silent.getsockname()[1]}/db"
+    )
+    outcome: dict[str, object] = {}
+
+    def connect() -> None:
+        started = time.monotonic()
+        try:
+            with db_module.request_budget(1.0), engine.connect():
+                pass
+        except Exception as exc:  # surfaced below, on the test's thread
+            outcome["error"] = exc
+        outcome["seconds"] = time.monotonic() - started
+
+    try:
+        worker = threading.Thread(target=connect, daemon=True)
+        worker.start()
+        worker.join(15)
+        assert not worker.is_alive()
+        assert 0.8 <= float(outcome["seconds"]) < 3.0, outcome  # the budget, not the 5 s bound
+        assert db_module.classify_registry_failure(outcome["error"]) == (  # type: ignore[arg-type]
+            "registry-query-timeout",
+            "client-deadline-request",
+        )
+        # Outside a budgeted request the wait's own bound applies again.
+        assert db_module._request_deadline.get() is None
+    finally:
+        engine.dispose()
+        silent.close()
+        db_module.reset_for_tests()
+    assert "client-deadline-request" in db_module.FAILURE_CLASSES
+
+
+def test_every_audited_read_runs_under_the_request_budget():
+    """The middleware's path set is the audit collector's own read set
+    (scripts/ci/model-production-readiness.mjs ENDPOINTS + the gate read)."""
+    import re
+    from pathlib import Path
+
+    from model_serving_svc.main import AUDITED_READ_PATHS
+
+    collector = (
+        Path(__file__).resolve().parents[3] / "scripts" / "ci" / "model-production-readiness.mjs"
+    ).read_text(encoding="utf-8")
+    block = re.search(r"export const ENDPOINTS = Object\.freeze\(\{(.*?)\}\);", collector, re.S)
+    gate = re.search(r'servingGate: "(/api/model-serving/[^"]+)"', collector)
+    assert block and gate
+    audited = set(re.findall(r'"(/api/model-serving/[^"]+)"', block.group(1))) | {gate.group(1)}
+    assert len(audited) == 5
+    assert audited <= AUDITED_READ_PATHS
+
+
 def test_the_app_handler_never_relabels_integrity_or_data_errors():
     """An integrity/data error on a write path is not "the registry is
     unavailable": the app-level handler re-raises it (a real error), and only

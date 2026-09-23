@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 import os
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -79,6 +80,46 @@ app.include_router(operator_status.router, prefix="/api/model-serving", tags=["o
 # P03: the post-rollout serving gate's read half — required pools, ceilings,
 # kill switch and ACCEPTED runtime identities (read scope; no inference).
 app.include_router(serving_gate.router, prefix="/api/model-serving", tags=["readiness"])
+
+#: The reads the Model Production Readiness Audit makes
+#: (scripts/ci/model-production-readiness.mjs ENDPOINTS + the serving gate's
+#: read half). Each runs under ONE registry time budget (db.request_budget):
+#: per-statement bounds alone let a slow-but-alive registry keep a read with
+#: several statements running past the audit's 10 s per-request deadline.
+AUDITED_READ_PATHS: frozenset[str] = frozenset(
+    {
+        "/api/model-serving/health",
+        "/api/model-serving/model-program/status/readiness",
+        "/api/model-serving/readiness",
+        "/api/model-serving/model-program/dataset-releases",
+        "/api/model-serving/serving-gate",
+    }
+)
+
+
+class AuditedReadBudget:
+    """Pure ASGI middleware: an audited GET's registry waits share one
+    budget. The ContextVar set here follows the request into the worker
+    thread its sync route (or run_in_threadpool) runs on."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if (
+            scope.get("type") == "http"
+            and scope.get("method") == "GET"
+            and scope.get("path") in AUDITED_READ_PATHS
+        ):
+            from model_serving_svc.db import request_budget
+
+            with request_budget():
+                await self.app(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(AuditedReadBudget)
 
 #: Registry failures that mean "the dependency cannot answer right now" (as
 #: opposed to a data/integrity error a write path must surface as itself).
