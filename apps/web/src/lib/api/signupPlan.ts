@@ -239,8 +239,16 @@ export interface FreeActivation {
  * subscription row — activation is an explicit, consent-shaped event, never a
  * silent default.
  */
-export async function activateFreePlan(tenantId: string | undefined): Promise<Result<FreeActivation>> {
-  const body = JSON.stringify(tenantId ? { tenantId } : {});
+export async function activateFreePlan(
+  tenantId: string | undefined,
+  // The child the choice is for: billing-svc decides "already covered?" from
+  // THIS learner's plan, not the family's newest subscription row (P05).
+  learnerId?: string,
+): Promise<Result<FreeActivation>> {
+  const body = JSON.stringify({
+    ...(tenantId ? { tenantId } : {}),
+    ...(learnerId ? { learnerId } : {}),
+  });
   // BFF first: it exists in every topology and exchanges the session cookie for a
   // service Bearer token. The raw edge path only works where billing routes are
   // pinned to the web app — behind the real ingress it hits billing-svc directly,
@@ -286,6 +294,9 @@ export async function activateFreePlan(tenantId: string | undefined): Promise<Re
           details: {
             ...(typeof body?.plan === "string" ? { plan: body.plan } : {}),
             ...(typeof body?.status === "string" ? { status: body.status } : {}),
+            ...(typeof body?.source === "string" ? { source: body.source } : {}),
+            // Present only when the server decided coverage for this child.
+            ...(typeof body?.learnerId === "string" ? { learnerId: body.learnerId } : {}),
           },
         },
       };

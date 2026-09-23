@@ -213,7 +213,15 @@ export const activateFreeSchema = {
     type: "object",
     required: ["tenantId"],
     additionalProperties: true,
-    properties: { tenantId: { type: "string" } },
+    properties: {
+      tenantId: { type: "string" },
+      /**
+       * The learner the explicit choice is for. When present, coverage is
+       * that learner's canonical effective plan (per-learner subscriptions),
+       * not the tenant's newest subscription row.
+       */
+      learnerId: { type: "string" },
+    },
   },
   response: {
     200: {
@@ -223,7 +231,10 @@ export const activateFreeSchema = {
       properties: {
         status: { type: "string" },
         tenantId: { type: "string" },
+        learnerId: { type: "string" },
         plan: { type: "string" },
+        amountCents: { type: "integer" },
+        requiresPaymentMethod: { type: "boolean" },
         includedTutors: { type: "array", items: { type: "string" } },
         weeklyInstructionMinutes: { type: ["integer", "null"] },
         learnerLimit: { type: ["integer", "null"] },
@@ -232,14 +243,21 @@ export const activateFreeSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    404: errorResponse,
+    // Typed "already covered by a live paid plan" — a state answer the
+    // client continues from, never a generic conflict.
     409: {
       type: "object",
-      required: ["error"],
+      required: ["error", "code", "plan"],
       additionalProperties: true,
       properties: {
         error: { type: "string" },
+        code: { type: "string", enum: ["SUBSCRIPTION_ACTIVE"] },
         plan: { type: "string" },
         status: { type: "string" },
+        source: { type: "string" },
+        sponsorshipType: { type: "string" },
+        learnerId: { type: "string" },
       },
     },
   },

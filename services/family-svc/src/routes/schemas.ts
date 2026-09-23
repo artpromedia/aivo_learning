@@ -2566,8 +2566,13 @@ export const postTherapistSessionNoteSchema = {
       state: { type: "string", enum: ["draft", "final"] },
       visibility: { type: "string", enum: ["care_team", "parent_visible"] },
       structured: { type: "object", additionalProperties: true },
-      /** Idempotency key: the same key never creates a second clinical record. */
-      clientRequestId: { type: "string" },
+      /**
+       * Idempotency key: the same key never creates a second clinical record.
+       * Keys wider than the stored column are kept as a fixed-width digest
+       * (lib/session-notes.ts normalizeClientRequestId); the bound here only
+       * refuses absurd input with a 400 instead of hashing megabytes.
+       */
+      clientRequestId: { type: "string", maxLength: 256 },
       baseVersion: { type: "integer", minimum: 1 },
     },
     additionalProperties: false,
@@ -2580,5 +2585,8 @@ export const postTherapistSessionNoteSchema = {
     403: errorResponse,
     404: errorResponse,
     409: sessionNoteConflictResponse,
+    // Typed, sanitized storage failure (`session_note_write_failed` + ref) —
+    // never the driver's query text.
+    500: errorResponse,
   },
 } as const;

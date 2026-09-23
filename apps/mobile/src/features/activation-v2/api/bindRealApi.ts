@@ -191,8 +191,8 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       return { status: "ready", preview };
     },
 
-    async activateFree() {
-      const res = await api.activateFreePlan(deps.tenantId);
+    async activateFree(learnerId) {
+      const res = await api.activateFreePlan(deps.tenantId, learnerId);
       if (res.status !== "success") throwResult("activateFreePlan", res.error);
     },
 

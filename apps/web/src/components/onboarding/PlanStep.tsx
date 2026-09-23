@@ -117,7 +117,9 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
     setBusy(true);
     setFreeError(false);
     setPaidError(null);
-    const res = await activateFreePlan(tenantId);
+    // Name the child: coverage is decided per learner, so a family whose
+    // OTHER child is on a paid plan can still start this one on Free.
+    const res = await activateFreePlan(tenantId, learnerId || undefined);
     setBusy(false);
     if (res.status === "success") {
       clearSignupPlan();

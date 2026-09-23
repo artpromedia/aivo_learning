@@ -36,8 +36,10 @@ import { EmptyState } from "@/components/states/EmptyState";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { SessionNote } from "@/lib/api";
+import { versionConflictDetail } from "@/lib/api/wire/session-notes";
 import type { Session } from "@/lib/contracts/types";
 import { formatTimeRange } from "@/lib/time";
+import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 
 type SaveState =
   | { kind: "idle" }
@@ -69,8 +71,12 @@ export default function TherapistNotesPage() {
    */
   const [drafts, setDrafts] = React.useState<Record<string, string>>({});
   const [save, setSave] = React.useState<SaveState>({ kind: "idle" });
-  /** Stable per-submit key, so a retry is the same note rather than a second one. */
-  const requestIdRef = React.useRef<string | null>(null);
+  /**
+   * The idempotency key of the submission in flight: a retry of the SAME
+   * submission reuses it (one note, never two); edited text or another state
+   * mints a fresh one (lib/therapy/sessionNoteRequest.ts, P05).
+   */
+  const requestRef = React.useRef<SessionNoteRequestSlot | null>(null);
 
   // Sessions for the ACTIVE learner only. A session belonging to another
   // learner must never be selectable here.
@@ -107,7 +113,8 @@ export default function TherapistNotesPage() {
     // The key is captured HERE, before the await: if the learner changes
     // mid-flight, the response must not be applied to the new context.
     const submittedKey = draftKey(learnerId, sessionId);
-    requestIdRef.current ??= `${submittedKey}:${Date.now()}`;
+    const request = sessionNoteRequestFor(requestRef.current, { learnerId, sessionId, state, body });
+    requestRef.current = request;
     setSave({ kind: "saving", state });
     const res = await api.saveSessionNote({
       sessionId,
@@ -116,12 +123,12 @@ export default function TherapistNotesPage() {
       learnerId,
       body,
       state,
-      clientRequestId: requestIdRef.current,
+      clientRequestId: request.id,
       ...(state === "final" && filed ? { baseVersion: filed.version } : {}),
     });
 
     if (res.status === "success" && res.data) {
-      requestIdRef.current = null;
+      requestRef.current = null;
       setSave({
         kind: "saved",
         state,
@@ -139,15 +146,16 @@ export default function TherapistNotesPage() {
     }
 
     const code = res.error?.code ?? "";
-    if (code === "version_conflict") {
-      const detail = res.error as unknown as { currentVersion?: number; currentBody?: string };
-      setSave({
-        kind: "conflict",
-        currentVersion: detail.currentVersion ?? 0,
-        currentBody: detail.currentBody ?? "",
-      });
+    const conflict = versionConflictDetail(res.error);
+    if (conflict) {
+      // The server's current note travels in the typed error's details.
+      setSave({ kind: "conflict", ...conflict });
+      notes.reload();
       return;
     }
+    // A key that already names a different write: nothing was saved, and a
+    // fresh key lets the author re-submit this text as its own write.
+    if (code === "idempotency_key_conflict") requestRef.current = null;
     setSave({
       kind: "error",
       message:
@@ -213,7 +221,7 @@ export default function TherapistNotesPage() {
                 onChange={(e) => {
                   setSessionId(e.target.value || null);
                   setSave({ kind: "idle" });
-                  requestIdRef.current = null;
+                  requestRef.current = null;
                 }}
                 className="mt-2 w-full rounded-[10px] border border-default bg-surface p-2.5 text-[14px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >

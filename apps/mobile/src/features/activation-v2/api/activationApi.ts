@@ -115,8 +115,12 @@ export interface ActivationApiClient {
     | { status: "failed" }
   >;
 
-  /** F1 Free: server-confirmed free activation (billing-svc). */
-  activateFree(): Promise<void>;
+  /**
+   * F1 Free: server-confirmed free activation (billing-svc). `learnerId`
+   * names the child the choice is for — billing-svc decides "already
+   * covered?" per learner, so a sibling's paid plan never blocks it (P05).
+   */
+  activateFree(learnerId?: string): Promise<void>;
 
   /** F1 pre-check: an existing subscriber must never be re-sold (journey 4). */
   getResolvedPlan(learnerId: string): Promise<"free" | "pro" | "premium" | "enterprise" | null>;
