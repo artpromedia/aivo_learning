@@ -25,13 +25,15 @@
  *     refused and store nothing;
  *   - a storage failure is a typed 500 that does not echo the note text.
  *
- * Skipped without DATABASE_URL.
+ * Skipped without DATABASE_URL in ordinary runs; FAILS instead under the
+ * DB-certification job (AIVO_REQUIRE_DB_CERTIFICATION=1) via dbSuiteSkip().
  */
 process.env.TZ = "UTC";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 const DAY = 86_400_000;
 const NOTE = "Maestro journey check — articulation practice, /s/ blends in structured play.";
 

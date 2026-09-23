@@ -309,6 +309,10 @@
           "minCases": 8
         },
         {
+          "file": "test/session-notes-client-shape.test.ts",
+          "minCases": 9
+        },
+        {
           "file": "test/session-notes-unified.test.ts",
           "minCases": 16
         },
