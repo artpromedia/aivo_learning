@@ -20,8 +20,10 @@
 //   - mutation: neutered validators / removed cleanup / value-echo mutants of
 //     the helper are KILLED by this suite's assertions
 //   - remove-kubeconfig.sh (P03): removes exactly the named file (securely),
-//     is idempotent, never prints it, and refuses relative paths, symlinks,
-//     directories and paths outside RUNNER_TEMP
+//     is idempotent, never prints it, and refuses relative or non-canonical
+//     paths, symlinks, directories and paths whose REAL location is outside
+//     RUNNER_TEMP ("$RUNNER_TEMP/../x", a symlinked directory); it never
+//     removes RUNNER_TEMP itself
 //
 // Run: node --test scripts/ci/__tests__/write-kubeconfig.test.mjs
 // =============================================================================
@@ -431,9 +433,69 @@ test("remove-kubeconfig refuses anything but an absolute regular file under RUNN
     ]) {
       const refused = remove(path, env);
       assert.notEqual(refused.status, 0, `${path} should be refused`);
+      // Refused up front — never a removal attempt that merely failed.
+      assert.match(refused.output, /Kubeconfig cleanup refused/, path);
     }
     assert.equal(readFileSync(precious, "utf8"), "must survive");
     assert.ok(lstatSync(link).isSymbolicLink());
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("remove-kubeconfig decides containment on the REAL path: no '..' escape, no symlinked directory", () => {
+  // P03 review (rounds 1 and 2): the check was a string prefix match, so
+  // "$RUNNER_TEMP/../outside/precious" passed — the file outside RUNNER_TEMP
+  // was shredded and its parent directory removed.
+  const root = mkdtempSync(join(tmpdir(), "wkc-escape-"));
+  try {
+    const outside = join(root, "outside");
+    mkdirSync(outside);
+    const precious = join(outside, "precious");
+    writeFileSync(precious, "must survive");
+    const temp = join(root, "runner-temp");
+    mkdirSync(join(temp, "kube"), { recursive: true });
+    // A directory INSIDE RUNNER_TEMP that is a symlink to one outside it.
+    symlinkSync(outside, join(temp, "linked"));
+    for (const [path, env] of [
+      [`${temp}/../outside/precious`, { RUNNER_TEMP: temp }],
+      [`${temp}/kube/../../outside/precious`, { RUNNER_TEMP: temp }],
+      [`${temp}/linked/precious`, { RUNNER_TEMP: temp }],
+      [`${temp}/linked/precious`, { RUNNER_TEMP: `${temp}/` }],
+      [`${temp}/./kube/../../outside/precious`, { RUNNER_TEMP: temp }],
+      [`${temp}//kube/config`, { RUNNER_TEMP: temp }],
+      [`${outside}/precious`, { RUNNER_TEMP: "/" }], // a "private" dir that is the filesystem root
+    ]) {
+      const refused = remove(path, env);
+      assert.notEqual(refused.status, 0, `${path} (RUNNER_TEMP=${env.RUNNER_TEMP}) should be refused`);
+      assert.match(refused.output, /Kubeconfig cleanup refused/);
+      assert.equal(readFileSync(precious, "utf8"), "must survive", path);
+      assert.equal(existsSync(outside), true, path);
+    }
+    // Without RUNNER_TEMP a lexical ".." path is still refused (not canonical).
+    assert.notEqual(remove(`${temp}/../outside/precious`).status, 0);
+    assert.equal(readFileSync(precious, "utf8"), "must survive");
+    // A symlink to ANOTHER file inside RUNNER_TEMP is refused too: only PATH is ever removed.
+    const neighbour = join(temp, "kube", "neighbour");
+    writeFileSync(neighbour, "keep me");
+    symlinkSync(neighbour, join(temp, "kube", "config"));
+    assert.notEqual(remove(join(temp, "kube", "config"), { RUNNER_TEMP: temp }).status, 0);
+    assert.equal(readFileSync(neighbour, "utf8"), "keep me");
+    assert.ok(lstatSync(join(temp, "kube", "config")).isSymbolicLink());
+
+    // A file directly under RUNNER_TEMP is removed; RUNNER_TEMP itself stays.
+    const direct = join(temp, "config");
+    writeFileSync(direct, SAMPLE);
+    rmSync(join(temp, "kube"), { recursive: true });
+    rmSync(join(temp, "linked"));
+    assert.equal(remove(direct, { RUNNER_TEMP: temp }).status, 0);
+    assert.equal(existsSync(direct), false);
+    assert.equal(existsSync(temp), true, "RUNNER_TEMP itself is never removed");
+    // A RUNNER_TEMP given with a trailing slash still contains its files.
+    mkdirSync(join(temp, "kube"));
+    writeFileSync(join(temp, "kube", "config"), SAMPLE);
+    assert.equal(remove(join(temp, "kube", "config"), { RUNNER_TEMP: `${temp}/` }).status, 0);
+    assert.equal(existsSync(join(temp, "kube")), false);
   } finally {
     cleanup(root);
   }
