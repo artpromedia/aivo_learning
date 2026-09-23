@@ -1,0 +1,5 @@
+{
+  "schema": "aivo.production-certificate.scope/v1",
+  "description": "Reviewed scope of the production certificate (scripts/release/production-certificate.mjs). Default FULL: every condition and journey check in docs/release/production-certificate-requirements.json is required. A constraint takes out ONE scopeable component (mobile, model) or ONE journey check marked scopeable, and needs an explicit justification (>= 10 non-space characters), an approval ticket, a UTC expiry date (YYYY-MM-DD; expired => HOLD) and the public-claim constraint that keeps copy honest. A component constraint must match the P01 post-rollout verdict's own not-applicable scope. Any constraint caps the outcome at PARTIAL_SCOPED; it can never produce FULL_GO.",
+  "constraints": []
+}

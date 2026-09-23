@@ -847,7 +847,9 @@
               "kind": "condition-ref",
               "condition": "claims.public-audit"
             }
-          ]
+          ],
+          "realServiceRequired": false,
+          "why": "A statement about committed public copy: its evidence is the deterministic claims audit of the candidate's tree, not an execution."
         }
       ]
     }

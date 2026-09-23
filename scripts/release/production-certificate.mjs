@@ -1,0 +1,632 @@
+#!/usr/bin/env node
+// =============================================================================
+// production-certificate.mjs — P11 production certificate (thin I/O over
+// scripts/release/production-certificate-core.mjs).
+// -----------------------------------------------------------------------------
+// ONE generator for the production certificate of ONE frozen candidate. It
+// reads what the canonical verifiers decided and binds it to the candidate;
+// it decides nothing they own. Node builtins only.
+//
+//   evaluate   build + seal the certificate and its operator summary
+//                --sha <40-hex>                 the candidate (required)
+//                --out <certificate.json>       (required)
+//                --summary-out <summary.md>     the operator summary, rendered
+//                                               from the SAME certificate object
+//                --run <deploy-production id>   read that run's PUBLISHED
+//                                               pre-mutation and post-rollout
+//                                               verdicts through the Actions API
+//                                               (GITHUB_TOKEN, actions:read —
+//                                               run-identity provenance)
+//                --pre-mutation-verdict <f>     local copies (a decision other
+//                --post-rollout-verdict <f>     than HOLD then needs the run or
+//                                               CANDIDATE_EVIDENCE_HMAC_KEY)
+//                --fetch-evidence               with --run: download the
+//                                               artifacts of the runs the
+//                                               post-rollout verdict ACCEPTED
+//                                               (P07 attestation, staging journey
+//                                               report, device certifications,
+//                                               model audit) and this run's
+//                                               restore-drill receipt + gate job
+//                --manifest <release-manifest.json>
+//                --candidate-root <dir>         a checkout of the candidate (the
+//                                               matrix, truth, ledger, journals,
+//                                               P07 manifest and public copy are
+//                                               read from IT; default: this repo)
+//                --db-attestation <f>  --model-audit <f>  --serving-gate <f>
+//                --restore-receipt-dir <dir>    receipt.json + .sha256 [+ .hmac,
+//                                               live-image-digest]
+//                --journey-execution <f>        (repeatable) aivo.journey-execution/v1
+//                --device-certification <f>     (repeatable) e2e-certification-*.json
+//                --ops-drill <f>                (repeatable) aivo.ops-drill-record/v1
+//                --scope-file <f>               (default docs/release/production-certificate-scope.json)
+//                --requirements <f>             (default: the committed requirements)
+//                --now <iso>                    offline reproduction clock (never signed)
+//              exit 0 = FULL_GO / PARTIAL_SCOPED, 1 = HOLD / BLOCKED_REAL_ENV,
+//              2 = usage/configuration error.
+//   journeys   normalize a real report into an aivo.journey-execution/v1 record
+//                --report <f> --format playwright|vitest --source <id>
+//                --sha <sha> [--run-id <id>] --out <f>
+//   verify     --certificate <f> [--expect-sha <sha>] [--expect-outcome A,B]
+//              [--require-signature] [--max-age-hours <n>] [--requirements <f>]
+//   summarize  --certificate <f>   (markdown; flags an invalid certificate)
+//   resolve    --run <id>   print the candidate SHA a deploy-production run
+//              certified (post-rollout verdict, else pre-mutation) and write
+//              sha=<sha> to GITHUB_OUTPUT
+//   validate   static check of the requirements, the launch coverage matrix
+//              and the scope file (CI verify-static)
+//
+// Secrets (GITHUB_TOKEN, CANDIDATE_EVIDENCE_HMAC_KEY, RESTORE_RECEIPT_HMAC_KEY,
+// PRODUCTION_CERTIFICATE_HMAC_KEY) are read from the environment and never
+// printed. Only GET requests are made; artifact downloads never forward the
+// token to the blob host (the P01 fetch layer).
+// =============================================================================
+
+import { spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { checkVerdictRunProvenance, sha256Hex } from "../ci/candidate-evidence-core.mjs";
+import { createGitHubClient, fetchRunVerdict, normalizeJob, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
+import { journalPathOf, loadJournal, loadManifest as loadDbManifest } from "../ci/db-certification.mjs";
+import { parseYamlLite } from "../ci/journey-manifest-lib.mjs";
+import { validateLaunchMatrix } from "./launch-coverage-core.mjs";
+import {
+  EXECUTION_SOURCES,
+  OUTCOME,
+  checkCertificateExpectations,
+  evaluateCertificate,
+  normalizePlaywrightReport,
+  normalizeVitestReport,
+  renderCertificateMarkdown,
+  resolveCertificateScope,
+  sealCertificate,
+  validateRequirements,
+  verifyCertificateIntegrity,
+} from "./production-certificate-core.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+export const REPO_ROOT = resolve(dirname(__filename), "..", "..");
+export const DEFAULT_REQUIREMENTS = join(REPO_ROOT, "docs", "release", "production-certificate-requirements.json");
+export const DEFAULT_SCOPE = join(REPO_ROOT, "docs", "release", "production-certificate-scope.json");
+export const P01_POLICY = join(REPO_ROOT, "scripts", "ci", "candidate-evidence-policy.json");
+const REPEATABLE = new Set(["journey-execution", "device-certification", "ops-drill"]);
+const CERT_HMAC_ENV = "PRODUCTION_CERTIFICATE_HMAC_KEY";
+
+class UsageError extends Error {}
+
+export function parseArgs(argv) {
+  const out = { _: [] };
+  for (const k of REPEATABLE) out[k] = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith("--")) {
+      out._.push(a);
+      continue;
+    }
+    const eq = a.indexOf("=");
+    const key = eq > 2 ? a.slice(2, eq) : a.slice(2);
+    let value;
+    if (eq > 2) value = a.slice(eq + 1);
+    else if (i + 1 < argv.length && !argv[i + 1].startsWith("--")) value = argv[++i];
+    else value = true;
+    if (REPEATABLE.has(key)) {
+      if (value === true) throw new UsageError(`--${key} needs a value`);
+      out[key].push(value);
+    } else out[key] = value;
+  }
+  return out;
+}
+
+const readBytes = (path) => readFileSync(path);
+function readJson(path, label) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch (err) {
+    throw new UsageError(`cannot read ${label} at ${path}: ${String(err.message).split("\n")[0]}`);
+  }
+}
+function readJsonOrNull(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+}
+function writeFile(path, text) {
+  mkdirSync(dirname(resolve(path)), { recursive: true });
+  writeFileSync(path, text);
+}
+const envKey = (env, name) => (typeof env[name] === "string" && env[name] !== "" ? env[name] : null);
+
+/** A file read as the candidate's evidence: parsed doc + sha256 of the exact bytes. */
+function evidenceFile(path, label) {
+  if (!existsSync(path)) throw new UsageError(`${label} ${path} does not exist`);
+  const bytes = readBytes(path);
+  let doc;
+  try {
+    doc = JSON.parse(bytes.toString("utf8"));
+  } catch (err) {
+    throw new UsageError(`${label} ${path} is not JSON: ${String(err.message).split("\n")[0]}`);
+  }
+  return { doc, sha256: sha256Hex(bytes), source: path };
+}
+
+export function loadP01Policy(path = P01_POLICY) {
+  const raw = readBytes(path);
+  return { policy: JSON.parse(raw.toString("utf8")), sha256: sha256Hex(raw) };
+}
+
+/** Where this evaluation runs (recorded; only an online evaluation is ever HMAC-signed). */
+export function evaluatorFromEnv(env, { offline }) {
+  if (offline) return { mode: "offline-reproduction", repository: null, workflowRef: null, workflowSha: null, runId: null };
+  const inActions = env.GITHUB_ACTIONS === "true" && /^[1-9]\d*$/.test(String(env.GITHUB_RUN_ID ?? ""));
+  return {
+    mode: inActions ? "online" : "online-local",
+    repository: env.GITHUB_REPOSITORY ?? null,
+    workflowRef: env.GITHUB_WORKFLOW_REF ?? null,
+    workflowSha: env.GITHUB_WORKFLOW_SHA ?? null,
+    runId: env.GITHUB_RUN_ID ?? null,
+    runAttempt: env.GITHUB_RUN_ATTEMPT ?? null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// the candidate's tree
+// ---------------------------------------------------------------------------
+
+function gitIn(root, args) {
+  const r = spawnSync("git", ["-C", root, ...args], { encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() : null;
+}
+
+/** HEAD of the candidate checkout, or null when unknown or when tracked files differ from it. */
+export function candidateTreeSha(root) {
+  const head = gitIn(root, ["rev-parse", "HEAD"]);
+  if (!head || !/^[0-9a-f]{40}$/.test(head)) return null;
+  const dirty = gitIn(root, ["status", "--porcelain", "--untracked-files=no"]);
+  return dirty === "" ? head : null;
+}
+
+/** Everything the certificate reads from the candidate's own tree. */
+export function loadCandidateTree(root, { requirements }) {
+  const rel = (p) => join(root, p);
+  const out = { root, sha: candidateTreeSha(root), digests: {} };
+  const dig = (name, p) => {
+    if (existsSync(rel(p))) out.digests[name] = sha256Hex(readBytes(rel(p)));
+  };
+  // P07 required-suite manifest + the migration journals it builds from.
+  try {
+    const { manifest, sha256 } = loadDbManifest(rel("scripts/ci/db-certification-manifest.json"));
+    out.dbManifest = { manifest, sha256 };
+    out.schemaJournals = {};
+    for (const svc of manifest.services) {
+      const jp = journalPathOf(svc);
+      if (out.schemaJournals[jp]) continue;
+      try {
+        const j = loadJournal(root, jp);
+        out.schemaJournals[jp] = { latestTag: j.latest?.tag ?? null, sha256: j.sha256 };
+      } catch {
+        /* a journal the candidate lacks is reported by the core as a schema mismatch */
+      }
+    }
+  } catch {
+    out.dbManifest = null;
+    out.schemaJournals = null;
+  }
+  const truthPath = "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json";
+  if (existsSync(rel(truthPath))) out.modelTruth = { ...evidenceFile(rel(truthPath), "model program truth"), source: truthPath };
+  const matrixPath = "docs/release/launch-coverage-matrix.json";
+  const servingPath = "ml/evals/coverage/supported-matrix.json";
+  if (existsSync(rel(matrixPath))) {
+    const m = evidenceFile(rel(matrixPath), "launch coverage matrix");
+    out.coverage = { matrix: m.doc, sha256: m.sha256, servingMatrix: readJsonOrNull(rel(servingPath)), fileExists: (p) => existsSync(rel(p)), source: matrixPath };
+    dig("launchCoverageMatrix", matrixPath);
+    dig("servingMatrix", servingPath);
+  }
+  const ledgerPath = "docs/release/launch-evidence.json";
+  if (existsSync(rel(ledgerPath))) {
+    out.launchLedger = { doc: readJsonOrNull(rel(ledgerPath)), focusRequirements: readJsonOrNull(rel("docs/release/focus-external-requirements.json")), source: ledgerPath };
+    dig("launchEvidenceLedger", ledgerPath);
+  }
+  out.preparedPackages = {};
+  for (const c of requirements?.conditions ?? []) {
+    for (const pk of c.preparedPackages ?? []) {
+      out.preparedPackages[pk] = readJsonOrNull(rel(pk));
+      dig(`prepared:${pk}`, pk);
+    }
+  }
+  dig("modelProgramTruth", truthPath);
+  dig("dbCertificationManifest", "scripts/ci/db-certification-manifest.json");
+  return out;
+}
+
+/** The EVALUATOR's public-claims gate run against the candidate's copy. */
+export function runPublicClaimsAudit(candidateRoot, { sha }) {
+  const r = spawnSync(process.execPath, [join(REPO_ROOT, "scripts", "check-public-claims.mjs"), "--root", candidateRoot, "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  let findings = null;
+  try {
+    findings = JSON.parse(r.stdout);
+  } catch {
+    findings = null;
+  }
+  return { findings, sha, observedAt: new Date().toISOString(), source: `scripts/check-public-claims.mjs --root ${candidateRoot}` };
+}
+
+function loadRestoreDir(dir, env) {
+  if (!existsSync(join(dir, "receipt.json"))) return null;
+  const opt = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), "utf8") : null);
+  return {
+    receiptBytes: readBytes(join(dir, "receipt.json")),
+    sha256Sidecar: opt("receipt.sha256"),
+    hmacSidecar: opt("receipt.hmac"),
+    liveImageDigest: (opt("live-image-digest") ?? "").trim() || null,
+    hmacKey: envKey(env, "RESTORE_RECEIPT_HMAC_KEY"),
+    source: join(dir, "receipt.json"),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Actions API (GET only)
+// ---------------------------------------------------------------------------
+
+/**
+ * Download named files of one artifact of one run: the artifact must belong
+ * to that run, be unexpired, unique by name, and its zip bytes must match the
+ * API digest (the P01 fetch-layer rules).
+ */
+export async function fetchRunArtifactFiles({ client, repository, runId, artifactName, files }) {
+  const list = await client.listAll(`/repos/${repository}/actions/runs/${runId}/artifacts`, "artifacts", { maxPages: 3 });
+  const matches = list.items.filter((a) => a?.name === artifactName && a?.workflow_run?.id === Number(runId) && a?.expired !== true);
+  if (matches.length === 0) throw new Error(`artifact ${artifactName} is not in run ${runId} (or expired)`);
+  if (matches.length > 1) throw new Error(`artifact ${artifactName} is ambiguous in run ${runId}`);
+  const a = matches[0];
+  const zip = await client.downloadArtifactZip(repository, a.id);
+  const digest = `sha256:${sha256Hex(zip)}`;
+  if (a.digest && a.digest !== digest) throw new Error(`artifact ${artifactName}: downloaded archive digest does not match the API digest`);
+  const entries = readZipEntries(zip);
+  const out = {};
+  for (const f of files) {
+    try {
+      out[f] = pickZipEntry(entries, f);
+    } catch {
+      out[f] = null;
+    }
+  }
+  return { files: out, artifactId: a.id, source: `run ${runId} artifact ${artifactName} (${a.id}, API)` };
+}
+
+async function jobsOf(client, repository, runId) {
+  const r = await client.listAll(`/repos/${repository}/actions/runs/${runId}/jobs?filter=latest`, "jobs", { maxPages: 5 });
+  return r.items.map(normalizeJob);
+}
+
+/** Read one phase's verdict as the deploy-production run published it (run identity). */
+export async function loadRunVerdict({ client, policy, runId, phase, localVerdict = null }) {
+  const name = policy.phases?.[phase]?.verdictArtifact?.name ?? phase;
+  const source = `deploy-production run ${runId} artifact ${name} (API)`;
+  try {
+    const run = await fetchRunVerdict({ client, policy, runId, phase });
+    const provenance = checkVerdictRunProvenance({ policy, phase, run, localVerdict });
+    return { source, verdict: provenance.verdict ?? null, provenance, readError: provenance.verdict ? null : provenance.problems.join("; ") };
+  } catch (err) {
+    return { source, verdict: null, provenance: null, readError: sanitizeError(err) };
+  }
+}
+
+/** Evidence of the runs the (published) post-rollout verdict accepted. */
+export async function fetchAcceptedEvidence({ client, policy, deployRunId, postVerdict, log = () => {} }) {
+  const repo = policy.repository;
+  const out = { journeyExecutions: [], deviceCertifications: [], errors: [] };
+  const ev = (id) => (postVerdict?.evidence ?? []).find((e) => e?.id === id && e?.runId);
+  const attempt = async (label, fn) => {
+    try {
+      await fn();
+    } catch (err) {
+      out.errors.push(`${label}: ${sanitizeError(err)}`);
+      log(`[certificate] ${label}: ${sanitizeError(err)}`);
+    }
+  };
+  const db = ev("db-certification");
+  if (db) {
+    await attempt("db-certification-attestation", async () => {
+      const r = await fetchRunArtifactFiles({ client, repository: repo, runId: db.runId, artifactName: "db-certification-attestation", files: ["db-certification-attestation.json"] });
+      const bytes = r.files["db-certification-attestation.json"];
+      if (bytes) out.dbAttestation = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source };
+    });
+  }
+  const staging = ev(EXECUTION_SOURCES["staging-journeys"].p01EvidenceId);
+  if (staging) {
+    await attempt("staging-journey-report", async () => {
+      const r = await fetchRunArtifactFiles({ client, repository: repo, runId: staging.runId, artifactName: "staging-journey-report", files: ["journey-results.core.json", "journey-results.json"] });
+      for (const [f, bytes] of Object.entries(r.files)) {
+        if (!bytes) continue;
+        // The candidate this staging run deployed is what P01 bound it to (the
+        // run's release-manifest bytes == the promoted manifest); its own head
+        // SHA may be the build that triggered it.
+        const doc = normalizePlaywrightReport(JSON.parse(bytes.toString("utf8")), { source: "staging-journeys", sha: postVerdict?.candidate?.sha ?? null, runId: staging.runId });
+        out.journeyExecutions.push({ doc, source: `${r.source} ${f}` });
+      }
+    });
+  }
+  const mobile = ev("mobile-device-certification");
+  if (mobile) {
+    for (const platform of ["android", "ios"]) {
+      await attempt(`e2e-certification-${platform}`, async () => {
+        const r = await fetchRunArtifactFiles({ client, repository: repo, runId: mobile.runId, artifactName: `e2e-certification-${platform}`, files: [`e2e-certification-${platform}.json`] });
+        const bytes = r.files[`e2e-certification-${platform}.json`];
+        if (bytes) out.deviceCertifications.push({ doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source });
+      });
+    }
+  }
+  const audit = ev("model-production-readiness");
+  if (audit) {
+    await attempt("model-readiness", async () => {
+      const name = (audit.artifacts ?? [])[0]?.name ?? `model-readiness-production-${audit.runId}`;
+      const r = await fetchRunArtifactFiles({ client, repository: repo, runId: audit.runId, artifactName: name, files: ["model-readiness.json"] });
+      const bytes = r.files["model-readiness.json"];
+      if (bytes) out.modelAudit = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source };
+    });
+  }
+  // This deploy run's restore-drill receipt (verified there by the C08 gate with the production key).
+  await attempt("restore-drill-receipt", async () => {
+    const r = await fetchRunArtifactFiles({ client, repository: repo, runId: deployRunId, artifactName: "restore-drill-receipt", files: ["receipt.json", "receipt.sha256", "receipt.hmac", "live-image-digest"] });
+    if (!r.files["receipt.json"]) return;
+    const jobs = await jobsOf(client, repo, deployRunId);
+    const gate = jobs.find((j) => j.name === "verify-restore-drill");
+    out.restore = {
+      receiptBytes: r.files["receipt.json"],
+      sha256Sidecar: r.files["receipt.sha256"]?.toString("utf8") ?? null,
+      hmacSidecar: r.files["receipt.hmac"]?.toString("utf8") ?? null,
+      liveImageDigest: r.files["live-image-digest"]?.toString("utf8").trim() || null,
+      hmacKey: null,
+      gateJob: gate ? { job: gate.name, conclusion: gate.conclusion, runId: String(deployRunId) } : null,
+      source: r.source,
+    };
+  });
+  return out;
+}
+
+/** Verify an ops drill record's workflow run through the API (repository, path, success). */
+export async function verifyOpsDrillRun({ client, repository, record }) {
+  const run = record?.workflowRun;
+  if (!run?.id || !run?.path) return { verified: false, detail: "the record names no workflow run" };
+  try {
+    const r = await client.getJson(`/repos/${repository}/actions/runs/${run.id}`);
+    if (r?.repository?.full_name !== repository || (r?.head_repository?.full_name && r.head_repository.full_name !== repository)) return { verified: false, detail: `run ${run.id} is not a ${repository} run` };
+    if (r.path !== run.path) return { verified: false, detail: `run ${run.id} is ${r.path}, not ${run.path}` };
+    if (r.status !== "completed" || r.conclusion !== "success") return { verified: false, detail: `run ${run.id} is ${r.status}/${r.conclusion}` };
+    return { verified: true, detail: `run ${run.id} ${r.path} succeeded (API)` };
+  } catch (err) {
+    return { verified: false, detail: `run ${run.id} could not be read: ${sanitizeError(err)}` };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// commands
+// ---------------------------------------------------------------------------
+
+function loadRequirements(args) {
+  const path = typeof args.requirements === "string" ? args.requirements : DEFAULT_REQUIREMENTS;
+  const raw = readBytes(path);
+  return { requirements: JSON.parse(raw.toString("utf8")), sha256: sha256Hex(raw), path };
+}
+
+async function cmdEvaluate(args, env, log) {
+  const sha = typeof args.sha === "string" ? args.sha.trim().toLowerCase() : "";
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new UsageError("--sha <40-hex candidate commit> is required");
+  if (typeof args.out !== "string") throw new UsageError("--out <certificate.json> is required");
+  const offline = args.now !== undefined;
+  const now = offline ? Date.parse(String(args.now)) : Date.now();
+  if (!Number.isFinite(now)) throw new UsageError("--now must be an ISO timestamp");
+  const { requirements, sha256: requirementsSha256 } = loadRequirements(args);
+  const { policy, sha256: policySha256 } = loadP01Policy();
+  const digests = { requirements: requirementsSha256, p01Policy: policySha256 };
+  const scopePath = typeof args["scope-file"] === "string" ? args["scope-file"] : DEFAULT_SCOPE;
+  const scope = existsSync(scopePath) ? readJson(scopePath, "scope file") : null;
+  if (scope) digests.scope = sha256Hex(readBytes(scopePath));
+
+  const candidateRoot = resolve(typeof args["candidate-root"] === "string" ? args["candidate-root"] : REPO_ROOT);
+  const tree = loadCandidateTree(candidateRoot, { requirements });
+  Object.assign(digests, tree.digests);
+
+  let manifest = null;
+  if (typeof args.manifest === "string") {
+    const m = evidenceFile(args.manifest, "release manifest");
+    manifest = { doc: m.doc, sha256: m.sha256, source: args.manifest };
+    digests.releaseManifest = m.sha256;
+  }
+
+  // P01 verdicts: published by the run (run identity), and/or local copies.
+  const localPre = typeof args["pre-mutation-verdict"] === "string" ? readJson(args["pre-mutation-verdict"], "pre-mutation verdict") : null;
+  const localPost = typeof args["post-rollout-verdict"] === "string" ? readJson(args["post-rollout-verdict"], "post-rollout verdict") : null;
+  const p01 = { policy, policySha256, hmacKey: envKey(env, "CANDIDATE_EVIDENCE_HMAC_KEY"), preMutation: { source: null }, postRollout: { source: null } };
+  let client = null;
+  const runId = args.run === undefined ? null : String(args.run);
+  if (runId !== null) {
+    if (!/^[1-9]\d*$/.test(runId)) throw new UsageError("--run must be a numeric workflow run id");
+    client = createGitHubClient({ token: env.GITHUB_TOKEN || env.GH_TOKEN, apiUrl: env.GITHUB_API_URL || "https://api.github.com" });
+    p01.preMutation = await loadRunVerdict({ client, policy, runId, phase: "pre-mutation", localVerdict: localPre });
+    p01.postRollout = await loadRunVerdict({ client, policy, runId, phase: "post-rollout", localVerdict: localPost });
+  } else {
+    if (localPre) p01.preMutation = { source: args["pre-mutation-verdict"], verdict: localPre, provenance: null };
+    if (localPost) p01.postRollout = { source: args["post-rollout-verdict"], verdict: localPost, provenance: null };
+  }
+  for (const [k, v] of [["preMutationVerdict", p01.preMutation.verdict], ["postRolloutVerdict", p01.postRollout.verdict]]) if (v?.integrity?.sha256) digests[k] = v.integrity.sha256;
+
+  const evidence = { journeyExecutions: [], deviceCertifications: [], opsDrills: [], preparedPackages: tree.preparedPackages };
+  if (args["fetch-evidence"] === true) {
+    if (!client) throw new UsageError("--fetch-evidence needs --run <deploy-production run id> (and GITHUB_TOKEN)");
+    const fetched = await fetchAcceptedEvidence({ client, policy, deployRunId: runId, postVerdict: p01.postRollout.verdict, log });
+    Object.assign(evidence, { ...fetched, journeyExecutions: fetched.journeyExecutions, deviceCertifications: fetched.deviceCertifications });
+    evidence.preparedPackages = tree.preparedPackages;
+    evidence.opsDrills = [];
+    for (const e of fetched.errors) log(`::warning title=Production certificate evidence::${e}`);
+  }
+  if (typeof args["db-attestation"] === "string") evidence.dbAttestation = evidenceFile(args["db-attestation"], "db attestation");
+  if (typeof args["model-audit"] === "string") evidence.modelAudit = evidenceFile(args["model-audit"], "model audit");
+  if (typeof args["serving-gate"] === "string") evidence.servingGate = evidenceFile(args["serving-gate"], "serving gate evidence");
+  if (typeof args["restore-receipt-dir"] === "string") evidence.restore = loadRestoreDir(args["restore-receipt-dir"], env);
+  for (const f of args["journey-execution"]) evidence.journeyExecutions.push(evidenceFile(f, "journey execution record"));
+  for (const f of args["device-certification"]) evidence.deviceCertifications.push(evidenceFile(f, "device certification"));
+  for (const f of args["ops-drill"]) {
+    const rec = evidenceFile(f, "ops drill record");
+    rec.provenance = client ? await verifyOpsDrillRun({ client, repository: policy.repository, record: rec.doc }) : { verified: false, detail: "operator-supplied file; no --run/GITHUB_TOKEN to verify its workflow run" };
+    evidence.opsDrills.push(rec);
+  }
+  if (evidence.dbAttestation?.sha256) digests.dbAttestation = evidence.dbAttestation.sha256;
+  if (evidence.modelAudit?.sha256) digests.modelAudit = evidence.modelAudit.sha256;
+  if (evidence.servingGate?.sha256) digests.servingGate = evidence.servingGate.sha256;
+  if (evidence.restore?.receiptBytes) digests.restoreReceipt = sha256Hex(evidence.restore.receiptBytes);
+  evidence.launchLedger = tree.launchLedger ?? null;
+  evidence.coverage = tree.coverage ?? null;
+  const claims = runPublicClaimsAudit(candidateRoot, { sha: tree.sha });
+  evidence.publicClaims = claims.findings ? { findings: claims.findings, sha: tree.sha, observedAt: new Date(now).toISOString(), source: claims.source } : null;
+
+  const cert = evaluateCertificate({
+    requirements,
+    requirementsSha256,
+    candidate: { sha, manifest, dbManifest: tree.dbManifest, schemaJournals: tree.schemaJournals, modelTruth: tree.modelTruth ?? null },
+    p01,
+    evidence,
+    scope,
+    evaluator: evaluatorFromEnv(env, { offline }),
+    inputDigests: digests,
+    now,
+  });
+  const online = cert.evaluator.mode === "online";
+  const sealed = sealCertificate(cert, { hmacKey: online ? envKey(env, CERT_HMAC_ENV) : null });
+  writeFile(args.out, `${JSON.stringify(sealed, null, 2)}\n`);
+  const markdown = renderCertificateMarkdown(sealed, { integrity: verifyCertificateIntegrity(sealed) });
+  if (typeof args["summary-out"] === "string") writeFile(args["summary-out"], markdown);
+  if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `outcome=${sealed.outcome}\ncertificate_sha256=${sealed.integrity.sha256}\n`);
+  log(`[production-certificate] ${sha}: ${sealed.outcome} — ${sealed.summary.satisfied}/${sealed.summary.conditions} satisfied, ${sealed.summary.hold} HOLD, ${sealed.summary.blockedRealEnv} BLOCKED_REAL_ENV; sha256 ${sealed.integrity.sha256}`);
+  return [OUTCOME.FULL_GO, OUTCOME.PARTIAL_SCOPED].includes(sealed.outcome) ? 0 : 1;
+}
+
+function cmdJourneys(args) {
+  for (const k of ["report", "format", "source", "sha", "out"]) if (typeof args[k] !== "string") throw new UsageError(`journeys needs --${k}`);
+  if (!/^[0-9a-f]{40}$/.test(args.sha)) throw new UsageError("--sha must be a 40-hex commit");
+  const report = readJson(args.report, "report");
+  const meta = { source: args.source, sha: args.sha, runId: typeof args["run-id"] === "string" ? args["run-id"] : null, repoRoot: REPO_ROOT };
+  let doc;
+  if (args.format === "playwright") doc = normalizePlaywrightReport(report, meta);
+  else if (args.format === "vitest") doc = normalizeVitestReport(report, meta);
+  else throw new UsageError("--format must be playwright or vitest");
+  writeFile(args.out, `${JSON.stringify(doc, null, 2)}\n`);
+  return 0;
+}
+
+function cmdVerify(args, env) {
+  if (typeof args.certificate !== "string") throw new UsageError("verify needs --certificate <file>");
+  const cert = readJson(args.certificate, "certificate");
+  const integrity = verifyCertificateIntegrity(cert, { hmacKey: envKey(env, CERT_HMAC_ENV), requireSignature: args["require-signature"] === true });
+  const { sha256: requirementsSha256 } = loadRequirements(args);
+  const problems = [
+    ...integrity.errors,
+    ...checkCertificateExpectations(cert, {
+      expectSha: typeof args["expect-sha"] === "string" ? args["expect-sha"] : null,
+      expectOutcomes: typeof args["expect-outcome"] === "string" ? args["expect-outcome"].split(",").map((s) => s.trim()).filter(Boolean) : null,
+      requirementsSha256,
+      maxAgeHours: args["max-age-hours"] !== undefined ? Number(args["max-age-hours"]) : null,
+    }),
+  ];
+  for (const w of integrity.warnings) console.error(`::warning title=Production certificate::${w}`);
+  for (const p of problems) console.error(`::error title=Production certificate rejected::${p}`);
+  if (problems.length) return 1;
+  console.log(`[production-certificate] ${args.certificate}: ${cert.outcome} for ${cert.candidate?.sha} — integrity verified${integrity.signature === "verified" ? " (HMAC)" : " (sha256: self-consistency only)"}`);
+  return 0;
+}
+
+function cmdSummarize(args, env) {
+  if (typeof args.certificate !== "string") throw new UsageError("summarize needs --certificate <file>");
+  const cert = readJson(args.certificate, "certificate");
+  const integrity = verifyCertificateIntegrity(cert, { hmacKey: envKey(env, CERT_HMAC_ENV) });
+  process.stdout.write(renderCertificateMarkdown(cert, { integrity }));
+  return integrity.ok ? 0 : 1;
+}
+
+async function cmdResolve(args, env) {
+  const runId = args.run === undefined ? "" : String(args.run);
+  if (!/^[1-9]\d*$/.test(runId)) throw new UsageError("resolve needs --run <deploy-production run id>");
+  const { policy } = loadP01Policy();
+  const client = createGitHubClient({ token: env.GITHUB_TOKEN || env.GH_TOKEN, apiUrl: env.GITHUB_API_URL || "https://api.github.com" });
+  for (const phase of ["post-rollout", "pre-mutation"]) {
+    const r = await loadRunVerdict({ client, policy, runId, phase });
+    const sha = r.verdict?.candidate?.sha;
+    if (r.provenance?.ok && /^[0-9a-f]{40}$/.test(String(sha ?? ""))) {
+      if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `sha=${sha}\nphase=${phase}\n`);
+      console.log(`[production-certificate] deploy-production run ${runId} certified ${sha} (${phase} verdict, run identity)`);
+      return 0;
+    }
+  }
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, "sha=\n");
+  console.error(`::warning title=Production certificate::deploy-production run ${runId} published no provenance-checked candidate-evidence verdict; there is no candidate to certify`);
+  return 1;
+}
+
+/** Static validation: requirements (every reference resolves), matrix, scope. */
+export function validateCommitted(root = REPO_ROOT) {
+  const problems = [];
+  const rel = (p) => join(root, p);
+  const read = (p) => (existsSync(rel(p)) ? readFileSync(rel(p), "utf8") : null);
+  const req = JSON.parse(read("docs/release/production-certificate-requirements.json") ?? "null");
+  const policy = JSON.parse(read("scripts/ci/candidate-evidence-policy.json") ?? "null");
+  let dbManifest = null;
+  try {
+    dbManifest = loadDbManifest(rel("scripts/ci/db-certification-manifest.json")).manifest;
+  } catch (err) {
+    problems.push(`P07 manifest unreadable: ${err.message}`);
+  }
+  const jm = parseYamlLite(read("e2e/journeys/journey-manifest.yaml") ?? "");
+  problems.push(
+    ...validateRequirements(req, {
+      fileExists: (p) => existsSync(rel(p)),
+      readFile: read,
+      p01EvidenceIds: new Set((policy?.evidence ?? []).map((e) => e.id)),
+      dbManifest,
+      journeyManifestIds: new Set((jm?.journeys ?? []).map((j) => j.id)),
+      maestroFlows: new Set(existsSync(rel("apps/mobile/.maestro/flows")) ? readdirSync(rel("apps/mobile/.maestro/flows")) : []),
+    }).map((p) => `requirements: ${p}`),
+  );
+  const matrix = JSON.parse(read("docs/release/launch-coverage-matrix.json") ?? "null");
+  const serving = JSON.parse(read("ml/evals/coverage/supported-matrix.json") ?? "null");
+  problems.push(...validateLaunchMatrix(matrix, { servingMatrix: serving, fileExists: (p) => existsSync(rel(p)), journeyIds: new Set((req?.journeys ?? []).map((j) => j.id)) }).problems.map((p) => `launch coverage matrix: ${p}`));
+  const scopeText = read("docs/release/production-certificate-scope.json");
+  if (scopeText === null) problems.push("docs/release/production-certificate-scope.json is missing");
+  else problems.push(...resolveCertificateScope(JSON.parse(scopeText), { requirements: req }).problems.map((p) => `scope: ${p}`));
+  return problems;
+}
+
+function cmdValidate() {
+  const problems = validateCommitted();
+  for (const p of problems) console.error(`::error title=Production certificate inputs::${p}`);
+  if (problems.length) return 1;
+  console.log("[production-certificate] requirements, launch coverage matrix and scope are valid");
+  return 0;
+}
+
+export async function main(argv = process.argv.slice(2), env = process.env, log = (m) => console.log(m)) {
+  try {
+    const args = parseArgs(argv);
+    const cmd = args._[0];
+    if (cmd === "evaluate") return await cmdEvaluate(args, env, log);
+    if (cmd === "journeys") return cmdJourneys(args);
+    if (cmd === "verify") return cmdVerify(args, env);
+    if (cmd === "summarize") return cmdSummarize(args, env);
+    if (cmd === "resolve") return await cmdResolve(args, env);
+    if (cmd === "validate") return cmdValidate();
+    throw new UsageError("usage: production-certificate.mjs <evaluate|journeys|verify|summarize|resolve|validate> [options] (see header)");
+  } catch (err) {
+    if (err instanceof UsageError) {
+      console.error(`::error title=production-certificate::${err.message}`);
+      return 2;
+    }
+    console.error(`::error title=production-certificate::${String(err?.message ?? err).split("\n")[0]}`);
+    return 2;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  process.exitCode = await main();
+}
