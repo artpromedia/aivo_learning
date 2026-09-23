@@ -144,6 +144,29 @@ describe("web PlanStep — Free answered 'already covered'", () => {
     expect(container.textContent).toContain(FREE_ERR);
   });
 
+  it("SPONSORSHIP_ENDED naming THIS learner is the honest Free error — never 'covered', never 'all set on Free' (h4)", async () => {
+    // billing-svc: an organization's ended sponsorship still governs this
+    // learner, so Free was NOT activated and nothing covers them.
+    h.activateAnswer = {
+      status: 409,
+      body: {
+        error: "No active subscription covers this learner: the sponsor's contract has ended",
+        code: "SPONSORSHIP_ENDED",
+        plan: "enterprise",
+        status: "expired",
+        source: "tenant",
+        sponsorshipType: "enterprise",
+        learnerId: LEARNER,
+      },
+    };
+    await mount();
+    await clickButton("Continue with Free");
+    expect(container.querySelector('[data-testid="onboarding-plan-active"]')).toBeNull();
+    expect(container.textContent).not.toContain("You’re all set on AIVO Free");
+    expect(container.textContent).toContain(FREE_ERR);
+    expect(h.push).not.toHaveBeenCalled();
+  });
+
   it("a TENANT-level verdict re-reads THIS learner's plan: live coverage continues, a lapsed plan is the Free error", async () => {
     h.activateAnswer = {
       status: 409,

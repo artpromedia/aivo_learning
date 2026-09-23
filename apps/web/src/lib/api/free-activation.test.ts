@@ -80,6 +80,26 @@ describe("api.activateFreePlan (shared web/mobile client)", () => {
     const other = await api.activateFreePlan("t-1", LEARNER);
     expect(other.error?.code).toBe("SVC_409");
   });
+
+  it("a TYPED refusal that is not SUBSCRIPTION_ACTIVE is never relabelled 'already covered', whatever its text (h4)", async () => {
+    // billing-svc answers an organization's ENDED sponsorship with 409
+    // SPONSORSHIP_ENDED: Free was NOT activated and the learner is not
+    // covered. The legacy-shape heuristic (untyped 409 + "active
+    // subscription" + plan) must never turn a typed answer into a claim of
+    // coverage — "no active subscription" would otherwise read as "covered".
+    for (const error of [
+      "This learner's sponsored access has ended; the sponsoring organization manages their plan",
+      "No active subscription covers this learner: the sponsor's contract has ended",
+    ]) {
+      fetchMock.mockResolvedValue(
+        respond(409, { error, code: "SPONSORSHIP_ENDED", plan: "enterprise", status: "expired", source: "tenant", sponsorshipType: "enterprise", learnerId: LEARNER }),
+      );
+      const res = await api.activateFreePlan("t-1", LEARNER);
+      expect(res.status).toBe("error");
+      expect(res.error?.code).not.toBe(SUBSCRIPTION_ACTIVE);
+      expect(subscriptionActiveVerdict(res.error)).toBeNull();
+    }
+  });
 });
 
 describe("signupPlan.activateFreePlan (web onboarding)", () => {
@@ -109,6 +129,22 @@ describe("signupPlan.activateFreePlan (web onboarding)", () => {
     const res = await signupActivateFreePlan("t-1", LEARNER);
     expect(res.status).toBe("error");
     expect(res.error?.code).not.toBe(SUBSCRIPTION_ACTIVE);
+    expect(subscriptionActiveVerdict(res.error)).toBeNull();
+  });
+
+  it("SPONSORSHIP_ENDED keeps its own code: Free was not saved and nothing is 'covered' (h4)", async () => {
+    fetchMock.mockResolvedValue(
+      respond(409, {
+        error: "No active subscription covers this learner: the sponsor's contract has ended",
+        code: "SPONSORSHIP_ENDED",
+        plan: "enterprise",
+        status: "expired",
+        learnerId: LEARNER,
+      }),
+    );
+    const res = await signupActivateFreePlan("t-1", LEARNER);
+    expect(res.status).toBe("error");
+    expect(res.error?.code).toBe("SPONSORSHIP_ENDED");
     expect(subscriptionActiveVerdict(res.error)).toBeNull();
   });
 });
