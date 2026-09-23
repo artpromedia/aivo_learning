@@ -26285,7 +26285,11 @@
       "ackNothing": "No hay nada que registrar para tu cuenta en este aviso.",
       "ackSignedOut": "Tu sesión terminó antes de que pudiéramos registrarlo. Inicia sesión de nuevo para registrar tu confirmación.",
       "ackSignIn": "Iniciar sesión de nuevo",
-      "stateUnsent": "Cuando confirmaste, aún no se te había enviado nada por {channel}: esta página es tu notificación."
+      "stateUnsent": "Cuando confirmaste, aún no se te había enviado nada por {channel}: esta página es tu notificación.",
+      "unavailableTitle": "Este aviso no se puede abrir en este momento",
+      "unavailable": "No pudimos confirmar tu acceso a este aviso en este momento, así que no se muestra nada de su contenido. Suele ser algo breve: inténtalo de nuevo en un momento.",
+      "unavailableRetry": "Intentar de nuevo",
+      "unavailableEmergency": "Si un menor corre peligro inmediato, llama ahora al número de emergencias de tu zona."
     }
   }
 }

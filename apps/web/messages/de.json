@@ -26285,7 +26285,11 @@
       "ackNothing": "Für Ihr Konto gibt es auf dieser Mitteilung nichts zu erfassen.",
       "ackSignedOut": "Ihre Sitzung ist abgelaufen, bevor wir das erfassen konnten. Melden Sie sich erneut an, um Ihre Bestätigung zu erfassen.",
       "ackSignIn": "Erneut anmelden",
-      "stateUnsent": "Als Sie bestätigt haben, war Ihnen per {channel} noch nichts gesendet worden – diese Seite ist Ihre Benachrichtigung."
+      "stateUnsent": "Als Sie bestätigt haben, war Ihnen per {channel} noch nichts gesendet worden – diese Seite ist Ihre Benachrichtigung.",
+      "unavailableTitle": "Diese Mitteilung kann gerade nicht geöffnet werden",
+      "unavailable": "Wir konnten Ihren Zugriff auf diese Mitteilung gerade nicht bestätigen, daher wird nichts daraus angezeigt. Das dauert meist nur kurz – bitte versuchen Sie es gleich noch einmal.",
+      "unavailableRetry": "Erneut versuchen",
+      "unavailableEmergency": "Wenn ein Kind in unmittelbarer Gefahr ist, rufen Sie jetzt die örtliche Notrufnummer an."
     }
   }
 }

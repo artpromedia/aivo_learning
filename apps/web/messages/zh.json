@@ -26285,7 +26285,11 @@
       "ackNothing": "此通知上没有需要为您的账户记录的内容。",
       "ackSignedOut": "您的会话已在我们记录之前结束。请重新登录以记录您的确认。",
       "ackSignIn": "重新登录",
-      "stateUnsent": "在您确认时，尚未通过{channel}向您发送任何内容——本页面即是您的通知。"
+      "stateUnsent": "在您确认时，尚未通过{channel}向您发送任何内容——本页面即是您的通知。",
+      "unavailableTitle": "暂时无法打开此通知",
+      "unavailable": "我们暂时无法确认您对此通知的访问权限，因此不会显示其中的任何内容。这种情况通常很短暂，请稍后重试。",
+      "unavailableRetry": "重试",
+      "unavailableEmergency": "如有儿童面临紧急危险，请立即拨打当地急救电话。"
     }
   }
 }

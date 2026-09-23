@@ -26285,7 +26285,11 @@
       "ackNothing": "Il n'y a rien à enregistrer pour votre compte sur cet avis.",
       "ackSignedOut": "Votre session a expiré avant que nous puissions l'enregistrer. Reconnectez-vous pour enregistrer votre confirmation.",
       "ackSignIn": "Se reconnecter",
-      "stateUnsent": "Rien ne vous avait encore été envoyé par {channel} lorsque vous avez confirmé : cette page est votre notification."
+      "stateUnsent": "Rien ne vous avait encore été envoyé par {channel} lorsque vous avez confirmé : cette page est votre notification.",
+      "unavailableTitle": "Cet avis ne peut pas être ouvert pour le moment",
+      "unavailable": "Nous n'avons pas pu confirmer votre accès à cet avis pour le moment ; rien de son contenu n'est donc affiché. C'est généralement passager — veuillez réessayer dans un instant.",
+      "unavailableRetry": "Réessayer",
+      "unavailableEmergency": "Si un enfant est en danger immédiat, appelez tout de suite le numéro d'urgence de votre région."
     }
   }
 }
