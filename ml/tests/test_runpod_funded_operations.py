@@ -1199,6 +1199,54 @@ def test_an_untracked_tagged_pod_gets_its_own_budget_record_and_is_stopped(tmp_p
     _volumes_intact(client)
 
 
+# ── the capped real-provider drill package (prepared, never executed) ─
+
+
+def test_the_real_provider_drill_package_is_capped_consistent_and_unexecuted():
+    import re
+
+    from aivo_runpod.budget import conservative_reservation
+    from aivo_runpod.sync import load_config_dict
+
+    plan = json.loads((INFRA / "drills" / "p09-funded-operations-drill.json").read_text())
+    assert plan["kind"] == "aivo.runpod-funded-operations-drill/1"
+    assert plan["executed"] is False and plan["status"] == "PREPARED-NOT-EXECUTED"
+    # it grants nothing: no authority reference means NOT authorized
+    assert plan["requiresExplicitBudgetAuthority"] is True
+    assert plan["budgetAuthority"]["reference"] is None
+    limits, over = plan["limits"], plan["template"]["overrides"]
+    base = json.loads((REPO_ROOT / plan["template"]["base"]).read_text())
+    assert over["costCeilingUsdPerHour"] == limits["costCeilingUsdPerHour"]
+    assert limits["costCeilingUsdPerHour"] <= base["costCeilingUsdPerHour"]
+    assert set(limits["dataCenterIds"]) <= set(base["dataCenterIds"])
+    assert limits["gpuProfile"] == base["gpuProfile"] and limits["cloudType"] == "SECURE"
+    assert over["spendControls"]["maxRunHours"] == limits["maxRunHoursPerPod"] <= 0.25
+    worst = limits["maxPodsTotal"] * limits["maxRunHoursPerPod"] * limits["costCeilingUsdPerHour"]
+    assert limits["worstCaseComputeUsd"] == pytest.approx(worst)
+    assert worst < limits["ledgerAggregateCapUsd"] <= 5.0
+    # the conservative reservation the REAL code will take for one drill op
+    raw = {k: v for k, v in base.items() if not k.startswith("$")}
+    raw.update(over)
+    config = load_config_dict(raw)
+    one = conservative_reservation(config)["estimatedSpendUsd"]
+    assert one * limits["maxConcurrentPods"] <= limits["ledgerAggregateCapUsd"]
+    assert one <= over["spendControls"]["maxTotalSpendUsd"] + 0.05
+    # every CLI surface the package names exists; nothing mutates a volume
+    commands = [c for s in plan["scenarios"] for c in s["commands"]] + plan["setup"]
+    for command in commands:
+        if "deploy.py " in command:
+            assert command.split("deploy.py ", 1)[1].split()[0] in deploy.OPERATIONS, command
+    assert "created: 0, deleted: 0" in limits["networkVolumes"]
+    assert {s["id"] for s in plan["scenarios"]} == {
+        "S1-happy-path",
+        "S2-lost-response",
+        "S3-dispatch-cancellation",
+        "S4-supervisor-crash-and-deadline",
+    }
+    text = json.dumps(plan)
+    assert not re.search(r"rpa_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|hf_[A-Za-z0-9]{16,}", text)
+
+
 # ── the ledger's own guards ───────────────────────────────────────────
 
 

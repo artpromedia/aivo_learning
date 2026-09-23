@@ -1,0 +1,137 @@
+{
+  "kind": "aivo.runpod-funded-operations-drill/1",
+  "id": "p09-funded-operations-drill",
+  "status": "PREPARED-NOT-EXECUTED",
+  "executed": false,
+  "purpose": "Prove on the REAL provider, at a hard-capped cost, that a funded create is admitted only by a resident supervisor's acknowledgment, that an ambiguous create outcome is reconciled (never re-sent), that a cancelled dispatch and a crashed supervisor leave no unaccounted Pod, and that every reservation ends settled (or released only with proof nothing exists) while evidence volumes stay intact. The synthetic suite (ml/tests/test_runpod_funded_operations.py) proves the logic; only this drill proves the provider's real behaviour (visibility latency, status vocabulary, stop/delete semantics).",
+  "requiresExplicitBudgetAuthority": true,
+  "budgetAuthority": {
+    "reference": null,
+    "rule": "Run ONLY under an existing, explicit budget authority record that names this drill (or a covering campaign), the USD cap below and the time window. This file grants no authority; a null reference means the drill is NOT authorized."
+  },
+  "provider": "RunPod Secure Cloud, REST v2 (infra/runpod/aivo_runpod/restv2_schema.json)",
+  "template": {
+    "base": "infra/runpod/deployments/aivo-ali-inference-a.json",
+    "writeTo": "$AIVO_PRIVATE_EVIDENCE_DIR/p09-drill/template-<scenario>.json (OUTSIDE the repository; never committed)",
+    "overrides": {
+      "name": "aivo-p09-drill-a",
+      "idempotencyKey": "aivo-p09-drill-<yyyymmdd>-<scenario>",
+      "maxReplicas": 1,
+      "costCeilingUsdPerHour": 1.2,
+      "spendControls": {
+        "maxRunHours": 0.25,
+        "idleShutdownMinutes": 0,
+        "hardStopAtCeiling": true,
+        "maxTotalSpendUsd": 0.3
+      }
+    },
+    "operatorFills": [
+      "modelSnapshotDigest (the approved snapshot the base template will pin)",
+      "snapshotObjectKey",
+      "storageBindings[weights-cache].resourceId (an EXISTING read-only cache volume from `release_target.py observe --volumes`)"
+    ],
+    "neverFill": "no volume is created for the drill and none is ever deleted; no secret value enters the template (names only)"
+  },
+  "limits": {
+    "gpuProfile": "rtx-6000-ada-48gb",
+    "gpuCount": 1,
+    "cloudType": "SECURE",
+    "dataCenterIds": ["US-KS-2"],
+    "costCeilingUsdPerHour": 1.2,
+    "maxRunHoursPerPod": 0.25,
+    "maxConcurrentPods": 2,
+    "maxPodsTotal": 5,
+    "worstCaseComputeUsd": 1.5,
+    "ledgerAggregateCapUsd": 5.0,
+    "networkVolumes": "one existing pinned weights-cache volume, mounted read-only; created: 0, deleted: 0"
+  },
+  "prerequisites": [
+    "budgetAuthority.reference is set to the approving record (otherwise STOP: not authorized)",
+    "AIVO_RUNPOD_API_KEY present on the operator host only (secret NAME; never printed, never in a Pod)",
+    "AIVO_PRIVATE_EVIDENCE_DIR outside the repository; STATE=$AIVO_PRIVATE_EVIDENCE_DIR/p09-drill/state; LEDGER=$AIVO_PRIVATE_EVIDENCE_DIR/p09-drill/ledger.json",
+    "the drill template pinned (operatorFills) and `python3 infra/runpod/scripts/deploy.py plan --config <template>` returns ok",
+    "no Pod named aivo-p09-drill-* exists (provider list read-only)"
+  ],
+  "setup": [
+    "python3 infra/runpod/scripts/deploy.py budget status --budget-ledger \"$LEDGER\" --aggregate-cap-usd 5",
+    "python3 infra/runpod/scripts/deploy.py supervisor run --state-dir \"$STATE\" --budget-ledger \"$LEDGER\" --interval-seconds 15   # host A, its own terminal/service"
+  ],
+  "scenarios": [
+    {
+      "id": "S1-happy-path",
+      "commands": [
+        "python3 infra/runpod/scripts/deploy.py create --config \"$T_S1\" --state-dir \"$STATE\" --budget-ledger \"$LEDGER\"",
+        "python3 infra/runpod/scripts/deploy.py supervisor status --state-dir \"$STATE\" --budget-ledger \"$LEDGER\"",
+        "python3 infra/runpod/scripts/deploy.py supervisor shutdown --state-dir \"$STATE\" --operation-id <op-… from status>"
+      ],
+      "expect": [
+        "create exit 0, receipt fundedOperation.supervisorAcknowledged true, attempts == 1 (outcome accepted)",
+        "postCreateVerification.verdict == verified (every check observed: identity, binding.dataCenter, binding.networkVolume, price.perHour)",
+        "after shutdown: operation state settled; ledger reservation status settled, settledUsd > 0 and <= 0.31"
+      ]
+    },
+    {
+      "id": "S2-lost-response",
+      "commands": [
+        "DRILL_TEMPLATE=\"$T_S2\" python3 -c 'import os,sys; sys.path.insert(0,\"infra/runpod\"); from pathlib import Path; from aivo_runpod.budget import BudgetLedger; from aivo_runpod.lifecycle import DeploymentLifecycle; from aivo_runpod.operations import OperationPolicy, OperationStore; from aivo_runpod.restv2 import RunPodRestV2Client; from aivo_runpod.sync import load_config_file; lc = DeploymentLifecycle(RunPodRestV2Client(timeout=0.5), Path(os.environ[\"AIVO_PRIVATE_EVIDENCE_DIR\"]) / \"runpod-receipts\", budget_ledger=BudgetLedger(os.environ[\"LEDGER\"]), operations=OperationStore(os.environ[\"STATE\"]), operation_policy=OperationPolicy.from_contract()); print(lc.create(load_config_file(os.environ[\"DRILL_TEMPLATE\"])).to_dict()[\"outcome\"])'"
+      ],
+      "expect": [
+        "the 0.5 s client timeout loses the create RESPONSE after the request was sent: attempts[0].outcome ambiguous (RunPodResponseLost)",
+        "outcome ok/adopted (reconciled by name + tag) OR hold then the supervisor adopts and stops it — both acceptable",
+        "FAIL if the provider ever lists two Pods carrying the S2 tag, or if the reservation is released while one exists"
+      ]
+    },
+    {
+      "id": "S3-dispatch-cancellation",
+      "commands": [
+        "python3 infra/runpod/scripts/deploy.py create --config \"$T_S3\" --state-dir \"$STATE\" --budget-ledger \"$LEDGER\" & CREATE_PID=$!",
+        "until grep -qs '\"state\": \"create-in-flight\"\\|\"state\": \"reconcile-pending\"\\|\"state\": \"created-unverified\"' \"$STATE\"/operations/op-*.json; do sleep 0.2; done; kill -TERM \"$CREATE_PID\"; wait \"$CREATE_PID\"; echo \"exit=$?\"",
+        "python3 infra/runpod/scripts/deploy.py supervisor status --state-dir \"$STATE\" --budget-ledger \"$LEDGER\""
+      ],
+      "expect": [
+        "create exits 130 with outcome hold/dispatch-cancelled; the operation records cancelRequested",
+        "within 2 supervisor intervals: the Pod (if the POST landed) is stopped + deleted and the operation settled; if nothing landed: closed with evidence (never-attempted / absent-verified)",
+        "the reservation is never released while the outcome is unknown"
+      ]
+    },
+    {
+      "id": "S4-supervisor-crash-and-deadline",
+      "commands": [
+        "python3 infra/runpod/scripts/deploy.py create --config \"$T_S4\" --state-dir \"$STATE\" --budget-ledger \"$LEDGER\"",
+        "kill -9 <supervisor pid>   # host A",
+        "sleep 150   # > supervisorTtlSeconds (120)",
+        "python3 infra/runpod/scripts/deploy.py supervisor run --state-dir \"$STATE\" --budget-ledger \"$LEDGER\" --interval-seconds 15   # restart"
+      ],
+      "expect": [
+        "supervisor.json takeovers[-1].previousWasLive == false and generation increased by 1",
+        "the operation's shutdownDeadline is UNCHANGED from the intent (createdAt + 0.25 h)",
+        "the Pod is stopped at that deadline (breach kind deadline) and the reservation settled at ~0.25 h x the observed price"
+      ]
+    }
+  ],
+  "cleanupVerification": [
+    "python3 infra/runpod/scripts/deploy.py supervisor status --state-dir \"$STATE\" --budget-ledger \"$LEDGER\"   # openOperations == [] ; budget.heldReservations == 0 ; budget.overCap == false",
+    "python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir \"$STATE\"   # exit 0 (no unresolved alert)",
+    "provider list (read-only): no aivo-p09-drill-* Pod in RUNNING; every drill Pod EXITED or TERMINATED",
+    "python3 infra/runpod/scripts/release_target.py observe --volumes --out \"$AIVO_PRIVATE_EVIDENCE_DIR/p09-drill/volumes-after.json\"   # the weights-cache volume present, same size",
+    "RunPod billing export for the window → record_measured per drill Pod; sum(measured) <= sum(settledUsd) <= ledgerAggregateCapUsd"
+  ],
+  "abortCriteria": [
+    "any alert of kind unresolved-shutdown older than 10 minutes → stop + delete the drill Pods in the RunPod console by the ids in the PRIVATE operation records, then `supervisor tick` to verify and settle",
+    "ledger outstandingUsd > ledgerAggregateCapUsd or budget.overCap true",
+    "more than maxConcurrentPods drill Pods listed at once"
+  ],
+  "evidence": [
+    "$STATE/operations/op-*.json (private; the podRef hashes, attempts, reconcile reads, verification, shutdown attempts, settlement)",
+    "$STATE/supervisor.json (generation, takeovers) and $STATE/alerts.json",
+    "$LEDGER (reservations: settled / released-with-evidence, accruedUsd, settledUsd, measuredSpendUsd)",
+    "$AIVO_PRIVATE_EVIDENCE_DIR/runpod-receipts/aivo-p09-drill-a-create-*.json (signed lifecycle receipts)",
+    "volumes-before.json / volumes-after.json"
+  ],
+  "passCriteria": [
+    "every scenario's expect list holds",
+    "exactly one Pod per scenario tag ever existed (provider history), or an orphan was detected, stopped and accounted",
+    "no reservation was released while a Pod existed; every drill reservation ends settled or released with never-attempted / not-sent / absent-verified evidence",
+    "total measured spend <= ledgerAggregateCapUsd; network volumes created 0, deleted 0"
+  ]
+}
