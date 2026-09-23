@@ -250,6 +250,46 @@ test("completion reconciles the tail capped by the reservation and releases the 
   }
 });
 
+test("concurrent completions of ONE session commit its tail once (double submit / retry storm never double-charges the Free pool)", { skip: SKIP }, async () => {
+  // P04: a lesson completion retried while the first delivery is still in
+  // flight (a double tap, a background outbox flush racing the live
+  // request, a lost response retried) reaches completeUsage concurrently.
+  // Each run read the session WITHOUT a row lock, saw it still active and
+  // committed the same tail — 6 deliveries charged the weekly pool 6x.
+  const { db, authorizeSession, completeUsage, readWeeklyUsage } = await ctx();
+  try {
+    const { tenantId, learnerId } = await seedFreeLearner(db);
+    const r = await authorizeSession(db, {
+      learnerId,
+      tenantId,
+      tutorKey: "nova",
+      subjectId: "math",
+      requestedAt: AT,
+    });
+    const sessionId = r.reservation!.sessionId;
+
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        completeUsage(db, { sessionId, finalActiveSeconds: 600, expectedLearnerId: learnerId }),
+      ),
+    );
+    for (const done of results) assert.equal(done.ok, true);
+
+    const snap = await readWeeklyUsage(db, learnerId, r.usageWeek);
+    assert.equal(snap.committedSeconds, 600, "the 600 s tail is charged exactly once");
+    assert.equal(snap.reservedSeconds, 0, "the hold is released exactly once, never below zero");
+    const { learningUsageEvents } = await import("@aivo/db");
+    const { and, eq } = await import("drizzle-orm");
+    const commits = await db
+      .select()
+      .from(learningUsageEvents)
+      .where(and(eq(learningUsageEvents.sessionId, sessionId), eq(learningUsageEvents.kind, "commit")));
+    assert.equal(commits.length, 1, "one commit event per usage session");
+  } finally {
+    await teardown(db);
+  }
+});
+
 test("a new usage week grants a fresh 60 minutes (Monday-keyed reset)", { skip: SKIP }, async () => {
   const { db, authorizeSession } = await ctx();
   try {

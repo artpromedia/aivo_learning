@@ -42,6 +42,8 @@ import type {
   TeamRole,
 } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
+import { normalizeFreeActivation } from "./wire/free-activation";
+import { typedSessionNoteRefusal } from "./wire/session-notes";
 // Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
 // callers and direct module imports (the admin-scim pattern) work.
 export * from "./classroom-sync";
@@ -1678,6 +1680,12 @@ export const restoreGooglePurchases = (tid: ID, purchaseTokens: string[]) =>
 export interface FreeActivationResult {
   activated: true;
   plan: "free";
+  /** The learner the choice was recorded for (when one was named). */
+  learnerId?: string | null;
+  /** Server-stated price: Free is 0. */
+  amountCents?: number | null;
+  /** Server-stated: Free never asks for a card. */
+  requiresPaymentMethod?: boolean | null;
   includedTutors?: string[];
   weeklyInstructionMinutes?: number | null;
   learnerLimit?: number | null;
@@ -1686,15 +1694,30 @@ export interface FreeActivationResult {
  * Explicit Free-plan selection (billing-svc POST /api/billing/free/activate).
  * Free needs no subscription row — this records the choice, triggers the
  * "what Free includes" email, and returns the Free entitlement snapshot.
+ *
+ * `learnerId` names the child the choice is for; billing-svc then decides
+ * "already covered?" from THAT learner's plan (subscriptions are per
+ * learner). A child who is covered comes back as the typed
+ * `SUBSCRIPTION_ACTIVE` error (see wire/free-activation.ts) whose details say
+ * which plan and whose coverage was decided — never a bare SVC_409.
  */
-export const activateFreePlan = (tid: ID) =>
-  viaServiceWrite<{ status?: string; includedTutors?: string[]; weeklyInstructionMinutes?: number | null; learnerLimit?: number | null }, FreeActivationResult>(
-    "billing", "/api/billing/free/activate", { method: "POST", body: { tenantId: tid } },
-    (w) => ({
-      activated: true, plan: "free",
-      includedTutors: w?.includedTutors, weeklyInstructionMinutes: w?.weeklyInstructionMinutes ?? null, learnerLimit: w?.learnerLimit ?? null,
-    }),
-    () => unavailable<FreeActivationResult>("BILLING_SERVICE_UNCONFIGURED", "Free plan activation is unavailable right now.", "AIVO-BILLING-503"));
+export const activateFreePlan = async (tid: ID, learnerId?: ID): Promise<Result<FreeActivationResult>> =>
+  normalizeFreeActivation(
+    await viaServiceWrite<{
+      status?: string; learnerId?: string; amountCents?: number; requiresPaymentMethod?: boolean;
+      includedTutors?: string[]; weeklyInstructionMinutes?: number | null; learnerLimit?: number | null;
+    }, FreeActivationResult>(
+      "billing", "/api/billing/free/activate",
+      { method: "POST", body: learnerId ? { tenantId: tid, learnerId } : { tenantId: tid } },
+      (w) => ({
+        activated: true, plan: "free",
+        learnerId: w?.learnerId ?? learnerId ?? null,
+        amountCents: typeof w?.amountCents === "number" ? w.amountCents : null,
+        requiresPaymentMethod: typeof w?.requiresPaymentMethod === "boolean" ? w.requiresPaymentMethod : null,
+        includedTutors: w?.includedTutors, weeklyInstructionMinutes: w?.weeklyInstructionMinutes ?? null, learnerLimit: w?.learnerLimit ?? null,
+      }),
+      () => unavailable<FreeActivationResult>("BILLING_SERVICE_UNCONFIGURED", "Free plan activation is unavailable right now.", "AIVO-BILLING-503")),
+  );
 
 /**
  * Open the Stripe Billing Portal for the tenant — the REAL "update payment method /
@@ -2850,7 +2873,7 @@ export const listSessionNoteHistory = (sessionId: ID) =>
  * `clientRequestId` makes a retried submit idempotent — a double-tap or a
  * network retry cannot create a duplicate clinical record.
  */
-export const saveSessionNote = (input: {
+export const saveSessionNote = async (input: {
   sessionId: ID;
   learnerId: ID;
   body: string;
@@ -2859,18 +2882,23 @@ export const saveSessionNote = (input: {
   structured?: Record<string, unknown>;
   clientRequestId?: string;
   baseVersion?: number;
-}) =>
-  viaServiceWrite<SaveSessionNoteResponse, SaveSessionNoteResponse>(
-    "family",
-    "/api/family/therapist/session-notes",
-    { method: "POST", body: input },
-    (w) => w as SaveSessionNoteResponse,
-    () =>
-      unavailable<SaveSessionNoteResponse>(
-        "FAMILY_SERVICE_UNAVAILABLE",
-        "Session notes are unavailable right now.",
-        "AIVO-FAMILY-503",
-      ),
+}): Promise<Result<SaveSessionNoteResponse>> =>
+  // The refusal reason (learner_mismatch / version_conflict /
+  // idempotency_key_conflict) becomes the error code — see
+  // wire/session-notes.ts; every composer branches on it.
+  typedSessionNoteRefusal(
+    await viaServiceWrite<SaveSessionNoteResponse, SaveSessionNoteResponse>(
+      "family",
+      "/api/family/therapist/session-notes",
+      { method: "POST", body: input },
+      (w) => w as SaveSessionNoteResponse,
+      () =>
+        unavailable<SaveSessionNoteResponse>(
+          "FAMILY_SERVICE_UNAVAILABLE",
+          "Session notes are unavailable right now.",
+          "AIVO-FAMILY-503",
+        ),
+    ),
   );
 
 /** Session/support notes for a learner (family-svc caregiver_observations, tagged

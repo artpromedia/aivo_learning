@@ -19,11 +19,15 @@
  *   resolved plan     → api.getLearnerPlan (entitlement truth, journey-4 guard)
  */
 import { api } from "@mobile/shared";
+import { isLivePaidCoverage } from "@aivo/billing-entitlements";
 import { LEGAL_PUBLICATION } from "@/content/legal/publication";
-import type {
-  ActivationApiClient,
-  ConsentAffirmation,
-  StarterPreview,
+import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
+import {
+  AlreadyCoveredError,
+  isCoveringPlan,
+  type ActivationApiClient,
+  type ConsentAffirmation,
+  type StarterPreview,
 } from "./activationApi";
 
 /** Consent scope tokens (server default + the activation-v2 addition). */
@@ -191,20 +195,47 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       return { status: "ready", preview };
     },
 
-    async activateFree() {
-      const res = await api.activateFreePlan(deps.tenantId);
-      if (res.status !== "success") throwResult("activateFreePlan", res.error);
+    async activateFree(learnerId) {
+      const res = await api.activateFreePlan(deps.tenantId, learnerId);
+      if (res.status === "success") return;
+      const verdict = subscriptionActiveVerdict(res.error);
+      if (verdict && learnerId) {
+        // Server-confirmed for THIS learner (the same rule as the onboarding
+        // PlanStep, h4): a live paid/sponsored plan already covers them, Free
+        // was not applied and nothing was downgraded — a state answer the
+        // plan step renders as "already on a plan", never the failure copy.
+        if (verdict.learnerId === learnerId && isCoveringPlan(verdict.plan)) {
+          throw new AlreadyCoveredError(verdict.plan);
+        }
+        // A TENANT-level verdict (a billing-svc that predates per-learner
+        // coverage) says nothing about this child: re-read THIS learner's
+        // plan, and only live coverage there resolves the step.
+        if (verdict.learnerId === null) {
+          const current = await resolvedPlanFor(learnerId);
+          if (isCoveringPlan(current)) throw new AlreadyCoveredError(current);
+        }
+      }
+      throwResult("activateFreePlan", res.error);
     },
 
-    async getResolvedPlan(learnerId) {
-      const res = await api.getLearnerPlan(learnerId);
-      if (res.status !== "success" || !res.data) return null;
-      const id = res.data.planId;
-      if (id === "free" || id === "pro" || id === "premium" || id === "enterprise") {
-        // "none" source = no explicit choice yet — plan step still needed.
-        return res.data.source === "none" ? null : id;
-      }
-      return null;
-    },
+    getResolvedPlan: resolvedPlanFor,
   };
+}
+
+/**
+ * The plan that already resolves the plan step for this learner, or null
+ * when the parent still has to choose (h4, P05 review). "none" source = no
+ * explicit choice yet. A paid or sponsored plan counts only while it LIVES —
+ * `isLivePaidCoverage`, the predicate billing-svc's Free activation and the
+ * onboarding PlanStep use: a lapsed/canceled Pro is served as Free, so it is
+ * not "an existing subscriber" and must not skip the explicit choice.
+ */
+async function resolvedPlanFor(learnerId: string): Promise<"free" | "pro" | "premium" | "enterprise" | null> {
+  const res = await api.getLearnerPlan(learnerId);
+  if (res.status !== "success" || !res.data) return null;
+  const { planId, status, source } = res.data;
+  if (source === "none") return null;
+  if (planId === "free") return "free";
+  if (isCoveringPlan(planId)) return isLivePaidCoverage(planId, status) ? planId : null;
+  return null;
 }

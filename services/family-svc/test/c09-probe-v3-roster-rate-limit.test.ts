@@ -25,8 +25,9 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 const KEY = "c09-internal-probe-key";
 const ROUTE = (learnerId: string, tenantId: string) =>
   `/api/family/internal/learners/${learnerId}/guardians?tenantId=${encodeURIComponent(tenantId)}`;

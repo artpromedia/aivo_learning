@@ -51,6 +51,7 @@ import {
 } from "../../e2e/fixtures/schema.ts";
 import {
   FixtureLeaseManager,
+  isExpired,
   leaseOwner as buildLeaseOwner,
   sanitizeLane,
   type LeaseStore,
@@ -169,6 +170,30 @@ export interface CanonicalContract {
   learnerNameMarker: string;
   /** Derived-account local-part tags (reported, never printed as addresses). */
   accountTags: string[];
+  /**
+   * Per-run TRANSIENT learners (`canonical.namespace.transientLearners`), or
+   * null when the contract declares none. Journeys that exercise "add a
+   * learner" (onboarding-school-*) must create a learner every run; named
+   * inside the namespace (the pattern must end in the marker) they are
+   * E2E-managed — removable through the namespace-guarded route — yet never
+   * counted against the EXACT canonical roster. A lane holding the
+   * `parent.roster` lease reaps them; every other lane only asserts that no
+   * more than `maxResident` exist, which is how unbounded growth (nightly
+   * 35815707186's iPad roster: 40+ `Ctl<run>`/`Ext<run>` chips accreted
+   * outside the namespace, never removable) now fails loudly instead.
+   */
+  transientLearners: { pattern: RegExp; source: string; maxResident: number } | null;
+  /**
+   * BOUNDED therapist caseload (`canonical.therapistCaseload`, mobile E2E P06
+   * review), or null when the contract declares none. A caseload link from
+   * the E2E therapist to a learner of THIS parent other than `learner` is
+   * STALE when the learner's name is E2E-managed or EXACTLY one of the
+   * `retiredCanonNames` (the pre-#182 spelling of a current canon name —
+   * validated against the roster rows, never a pattern). The parent.roster
+   * lease holder revokes stale links (soft, through the parent's own team
+   * route); every run asserts at most `maxStaleResident` remain.
+   */
+  therapistCaseload: { learnerAlias: FixtureAlias; retiredCanonNames: string[]; maxStaleResident: number } | null;
   roster: { rosterCount: number; learners: CanonicalLearnerSpec[] };
   foreignRoster: { rosterCount: number; learners: CanonicalLearnerSpec[] };
   grants: {
@@ -347,9 +372,68 @@ function parseCanonical(node: { [k: string]: YamlNode } | undefined): CanonicalC
   const roleMemberships: Record<string, string> = {};
   for (const [k, v] of Object.entries(roles)) roleMemberships[k] = String(v);
 
+  const transientLearners = (() => {
+    const t = map(ns.transientLearners);
+    const source = str(t.pattern);
+    if (!source) return null;
+    // FAIL CLOSED: a transient pattern that could match a name OUTSIDE the
+    // namespace would hand real data to the removal capability. The pattern
+    // must be anchored and must END in the marker token.
+    if (!source.startsWith("^") || !source.endsWith(` ${marker}$`)) {
+      throw new Error(
+        `required-state.yaml canonical.namespace.transientLearners.pattern "${source}" must be anchored (^...$) and end ` +
+          `with " ${marker}$" — a transient learner is E2E-managed by construction, never a guess`,
+      );
+    }
+    let pattern: RegExp;
+    try {
+      pattern = new RegExp(source);
+    } catch (err) {
+      throw new Error(`required-state.yaml canonical.namespace.transientLearners.pattern is not a valid RegExp: ${String(err)}`);
+    }
+    const maxResident = Number(str(t.maxResident, "0"));
+    if (!Number.isInteger(maxResident) || maxResident < 0) {
+      throw new Error("required-state.yaml canonical.namespace.transientLearners.maxResident must be a non-negative integer");
+    }
+    return { pattern, source, maxResident };
+  })();
+
+  const therapistCaseload = (() => {
+    const c = map(node.therapistCaseload);
+    if (Object.keys(c).length === 0) return null;
+    const learnerAlias = str(c.learner, "learner.alpha");
+    if (!roster.learners.some((l) => l.alias === learnerAlias)) {
+      throw new Error(`required-state.yaml canonical.therapistCaseload.learner "${learnerAlias}" is not a canonical roster alias`);
+    }
+    // FAIL CLOSED: a retired canon name must be EXACTLY "<marker> <Token>"
+    // where "<Token> <marker>" is a current canonical row — the old spelling
+    // of a learner this contract owns, never a free-form name that could
+    // match real data.
+    const current = new Set(
+      [...roster.learners, ...foreignRosterRows].map((l) => l.name.trim().split(/\s+/)[0].toLowerCase()),
+    );
+    const retiredCanonNames = list(c.retiredCanonNames).map((n) => n.trim());
+    for (const n of retiredCanonNames) {
+      const tokens = n.split(/\s+/);
+      if (tokens.length !== 2 || tokens[0] !== marker || !current.has(tokens[1].toLowerCase())) {
+        throw new Error(
+          `required-state.yaml canonical.therapistCaseload.retiredCanonNames entry "${n}" must be exactly "${marker} <Token>" ` +
+            `for a current canonical row "<Token> ${marker}" — a retired canon name, never a pattern or free-form name`,
+        );
+      }
+    }
+    const maxStaleResident = Number(str(c.maxStaleResident, "0"));
+    if (!Number.isInteger(maxStaleResident) || maxStaleResident < 0) {
+      throw new Error("required-state.yaml canonical.therapistCaseload.maxStaleResident must be a non-negative integer");
+    }
+    return { learnerAlias: learnerAlias as FixtureAlias, retiredCanonNames, maxStaleResident };
+  })();
+
   return {
     learnerNameMarker: marker,
     accountTags: list(ns.accountTags),
+    transientLearners,
+    therapistCaseload,
     roster,
     foreignRoster: {
       rosterCount: Number(str(foreignNode.rosterCount, "0")),
@@ -845,9 +929,28 @@ export interface ControllerApi {
      * GET /api/bff/family/api/family/therapist/caseload — the REAL caseload
      * read the mobile therapist surfaces use, called AS THE THERAPIST. The
      * relationship is verified through this ordinary read, never inferred
-     * from the invite response alone.
+     * from the invite response alone. `name` is the display name the client
+     * list renders (the caseload bound classifies stale links by it).
      */
-    therapistCaseload(session: Session): Promise<Array<{ id: string }>>;
+    therapistCaseload(session: Session): Promise<Array<{ id: string; name?: string }>>;
+  };
+  /**
+   * The parent's OWN learner-team routes (family-svc via the BFF), used only
+   * to keep the E2E therapist's caseload BOUNDED (mobile E2E P06 review).
+   * Absent, stale links are reported and the bound fails — never tolerated.
+   */
+  team?: {
+    /** GET /api/learners/:learnerId/team/members — parent-owner read of the learner's team. */
+    members(
+      session: Session,
+      learnerId: string,
+    ): Promise<Array<{ id: string; role: string; email?: string; userId?: string; status?: string }>>;
+    /**
+     * DELETE /api/learners/:learnerId/team/members/:memberId — the parent's
+     * remove-member action: a SOFT revoke (status REVOKED, history and
+     * contributions preserved, seat released). Never deletes a learner.
+     */
+    removeMember(session: Session, learnerId: string, memberId: string): Promise<void>;
   };
   pin?: {
     /** POST /api/parent/learners/:id/pin — trusted guardian transaction (never a sign-in). */
@@ -1120,6 +1223,16 @@ export interface ControllerOptions {
    * API call. Absent = the full contract set (the seeding verbs cycle it).
    */
   leaseResources?: readonly string[];
+  /**
+   * Resources this lane CONSUMES without mutating (journey-group `reads`,
+   * mobile E2E P06): held SHARED for the lane's window, so a writer of the
+   * same resource in another lane waits for this lane instead of changing
+   * state under its assertions (nightly 35815707186: the language writers
+   * saved Arabic under deeplink-parent-curriculum-tab's English asserts).
+   * Same vocabulary as `leaseResources`; a resource named in both is held
+   * exclusively. Absent = none.
+   */
+  leaseSharedResources?: readonly string[];
   /**
    * How long a refused lease acquisition may WAIT for the current holder to
    * release before failing (bounded serialization between concurrent runs —
@@ -1530,134 +1643,34 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       );
     }
   }
+  // SHARED scope (journey-group `reads`): consumed, never mutated, by this
+  // lane. A resource in both lists is held exclusively (the stronger mode).
+  if (opts.leaseSharedResources) {
+    const unknown = opts.leaseSharedResources.filter((r) => !state.mutableLeases.resources.includes(r));
+    if (unknown.length > 0) {
+      throw new Error(
+        `--lease-shared-resources names resource(s) outside required-state.yaml mutableLeases.resources: ${unknown.join(", ")} — ` +
+          `valid resources: ${state.mutableLeases.resources.join(", ")}`,
+      );
+    }
+  }
+  const sharedRequested = [...new Set(opts.leaseSharedResources ?? [])];
+  // Absent --lease-resources means "the full contract set" (the seeding verbs
+  // cycle it) — EXCEPT for a pure reader: a lane that names only shared
+  // resources holds nothing exclusively. Defaulting it to everything would
+  // turn every read-only shard into the serializing writer it is not.
   const leaseScope =
     opts.leaseResources && opts.leaseResources.length > 0
       ? [...opts.leaseResources]
-      : [...state.mutableLeases.resources];
-  if (convergesMutable || verb === "cleanup") {
-    if (!deps.leaseStore) {
-      if (verb === "preflight") {
-        leaseBlocked =
-          "lease-store: no lease store wired for this run — preflight reconverges an identity a device flow is about to " +
-          "mutate and MUST hold it exclusively (wire the staging fixture-lease route, or pass --lease-dir for a local run)";
-        postcondition("lease.exclusive", false, leaseBlocked);
-      } else {
-        postcondition(
-          "lease.exclusive",
-          true,
-          `no lease store wired; verb=${verb} runs in the serialized seeding lane (workflow concurrency group ` +
-            "`staging-fixtures-mutation`), which carries the isolation for this pass",
-        );
-      }
-    } else if (session) {
-      leaseManager = new FixtureLeaseManager({
-        store: deps.leaseStore,
-        owner: leaseOwnerId,
-        tenantId: session.tenantId,
-        ttlMinutes: state.mutableLeases.ttlMinutes,
-        staleTakeover: state.mutableLeases.staleTakeover,
-        // A LIVE clock in production (a bounded wait below must see real
-        // expiry movement); the tests' injected clock stays deterministic.
-        now: opts.now ?? (() => new Date()),
-      });
-      if (verb === "cleanup") {
-        // IDEMPOTENT release: a lease we never held, or already released, is a
-        // no-op success. Another lane's live lease is left strictly alone.
-        let contended = 0;
-        for (const resource of leaseScope) {
-          const outcome = await leaseManager.release(resource);
-          if (outcome.reason === "contended") contended++;
-          leaseEntries.push({
-            resource,
-            // A lease this lane actually gave back is `released`, never
-            // `refused` — the CLI and the manifest were reporting a clean
-            // release with a ✗ and a status meaning "someone else owns it".
-            status: outcome.released ? "released" : outcome.reason === "contended" ? "held" : "refused",
-            detail: outcome.released
-              ? "released by this lane"
-              : outcome.reason === "not-held"
-                ? "nothing to release (already released or never acquired) — idempotent"
-                : outcome.reason === "contended"
-                  ? "RELEASE FAILED: the record moved under every attempt — this lane's lease stands until it expires"
-                  : `left alone: held by ${outcome.heldBy?.owner ?? "another lane"}`,
-          });
-        }
-        postcondition(
-          "lease.released",
-          contended === 0,
-          contended === 0
-            ? `release is idempotent; ${leaseScope.length} resource(s) reconciled`
-            : `${contended} lease(s) could not be released — they stand until they expire, and the next lane recovers them`,
-        );
-      } else {
-        // Bounded wait for a HELD lease: another live run (a concurrent PR,
-        // the nightly) may legitimately hold a resource for its device
-        // window. Waiting here — instead of failing on first refusal — is
-        // the serialization the lease pool exists to provide; the deadline
-        // keeps a wedged holder from consuming this run's whole budget
-        // (its lease then expires and the next attempt takes over).
-        const waitDeadline = Date.now() + Math.max(0, opts.leaseWaitSeconds ?? 0) * 1000;
-        const acquireWithWait = async (resource: string) => {
-          let outcome = await leaseManager!.acquire(resource);
-          while (!outcome.acquired && outcome.reason === "held" && Date.now() < waitDeadline) {
-            log(`[lease] ${resource} held by ${outcome.heldBy.owner} — waiting (until ${new Date(waitDeadline).toISOString()})`);
-            await new Promise((resolve) => setTimeout(resolve, 15_000));
-            outcome = await leaseManager!.acquire(resource);
-          }
-          return outcome;
-        };
-        for (const resource of leaseScope) {
-          const outcome = await acquireWithWait(resource);
-          if (outcome.acquired) {
-            leaseEntries.push({
-              resource,
-              status: "held",
-              acquisition: outcome.reason,
-              leaseId: outcome.lease.leaseId,
-              expiresAt: outcome.lease.expiresAt,
-              detail: `held by lane ${lane} until ${outcome.lease.expiresAt} (${outcome.reason})`,
-            });
-            log(`[lease] ${resource} → held (${outcome.reason}) by ${leaseOwnerId}`);
-          } else {
-            leaseEntries.push({ resource, status: "refused", detail: outcome.detail });
-            leaseBlocked = `lease-held: ${outcome.detail}`;
-            log(`[lease] ${resource} → REFUSED: ${outcome.detail}`);
-          }
-        }
-        if (leaseBlocked !== null) {
-          // Partial acquisition is worse than none: this run will not mutate,
-          // so anything it did take must go back immediately rather than
-          // blocking the lane that legitimately owns the rest.
-          for (const { resource, outcome } of await leaseManager.releaseAll()) {
-            const entry = leaseEntries.find((l) => l.resource === resource && l.status === "held");
-            if (entry) {
-              entry.status = outcome.released ? "released" : "refused";
-              entry.detail = outcome.released
-                ? "released immediately: another resource in this set is held elsewhere, so this run mutates nothing"
-                : `could not release after a partial acquisition (${outcome.reason})`;
-            }
-          }
-        }
-        postcondition(
-          "lease.exclusive",
-          leaseBlocked === null,
-          leaseBlocked ??
-            `exclusive lease held on ${leaseEntries.length} mutable resource(s) by lane ${lane}`,
-        );
-      }
-    } else {
-      // No session ⇒ no tenant ⇒ nothing safe to lease. The parent.primary
-      // failure below is the real cause; do not stack a second confusing one.
-      postcondition("lease.exclusive", false, "blocked: parent.primary session unavailable — a lease cannot be tenant-scoped without it");
-      leaseBlocked = "lease-blocked: parent.primary session unavailable";
-    }
-  }
-  /**
-   * A refused lease makes every MUTATION unsafe: another live lane owns the
-   * identity. The run continues read-only so the manifest still explains the
-   * state honestly, but nothing is written.
-   */
-  const mayMutateLeased = leaseBlocked === null;
+      : sharedRequested.length > 0
+        ? []
+        : [...state.mutableLeases.resources];
+  const sharedScope = sharedRequested.filter((r) => !leaseScope.includes(r)).sort();
+  /** Resources this run has ACTUALLY acquired (mode-accurate), filled below. */
+  const heldExclusive = new Set<string>();
+  const heldShared = new Set<string>();
+  const LOCALE_RESOURCE = "parent.language-preferences";
+  const ROSTER_RESOURCE = "parent.roster";
 
   // ── parent.primary interface language (canonical.accountLanguage) ─────────
   // The app re-applies the SERVER-stored uiLocale on every sign-in and the row
@@ -1675,7 +1688,276 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // so its poison lives ONLY in the web-local store and a cookie-session read
   // honestly answers "no stored row" while the device keeps rendering Arabic.
   // Heal under BOTH transports; each store is its own fact in the detail.
-  if (session && canonical.accountLanguage && sel("parent.primary")) {
+  //
+  // LEASE-GATED (mobile E2E P06): the locale is a leased resource. A lane may
+  // write it only while it HOLDS parent.language-preferences — exclusively (a
+  // writer, or the seeding verbs that cycle every resource) or shared (a
+  // reader healing RESIDUE: no writer can be active while any reader holds
+  // the lock, so a non-canonical value seen under a shared lease is a dead
+  // writer's leftover, and every concurrent reader needs it English too). A
+  // lane holding neither must NOT write: a legitimate writer may be mid-flow
+  // in another lane — "healing" under it is exactly the cross-shard
+  // interference nightly 35815707186 suffered in the other direction.
+  const healAccountLanguage = async (
+    mayWrite: boolean,
+    whyNot: string,
+  ): Promise<{ ok: boolean; facts: string[] }> => {
+    const want = canonical.accountLanguage!.uiLocale;
+    const facts: string[] = [];
+    let ok = true;
+    const healOne = async (label: string, s: Session): Promise<void> => {
+      const before = await api.language!.read(s);
+      const drifted = before.stored && before.uiLocale !== want;
+      if (!drifted) {
+        facts.push(`${label}: ${before.stored ? `uiLocale=${want} as required` : "no stored row"}`);
+        return;
+      }
+      if (!mayWrite) {
+        ok = false;
+        facts.push(`${label}: drifted uiLocale=${before.uiLocale}, want ${want} — ${whyNot}`);
+        return;
+      }
+      await api.language!.set(s, want);
+      const after = await api.language!.read(s);
+      if (after.uiLocale === want) {
+        facts.push(`${label}: healed ${before.uiLocale} → ${want} (re-read confirms)`);
+      } else {
+        ok = false;
+        facts.push(`${label}: HEAL FAILED — PATCH accepted but the re-read answers ${after.uiLocale || "(none)"}, want ${want}`);
+      }
+    };
+    // Native first — it is the transport the device actually reconciles
+    // under, and a mint failure here is a finding (the app signs in this
+    // exact way), never a silent skip.
+    try {
+      const native = await api.family.tokenSession(parentEmail, parentPassword);
+      await healOne("native(bearer→web-local store)", native);
+    } catch (err) {
+      ok = false;
+      facts.push(`native: token session mint failed — ${err instanceof Error ? err.message : String(err)}`);
+    }
+    await healOne("web(cookie→identity store)", session!);
+    return { ok, facts };
+  };
+
+  if (convergesMutable || verb === "cleanup") {
+    if (!deps.leaseStore) {
+      if (verb === "preflight") {
+        leaseBlocked =
+          "lease-store: no lease store wired for this run — preflight reconverges an identity a device flow is about to " +
+          "mutate and MUST hold it exclusively (wire the staging fixture-lease route, or pass --lease-dir for a local run)";
+        postcondition("lease.exclusive", false, leaseBlocked);
+      } else {
+        postcondition(
+          "lease.exclusive",
+          true,
+          `no lease store wired; verb=${verb} runs in the serialized seeding lane (workflow concurrency group ` +
+            "`staging-fixtures-mutation`), which carries the isolation for this pass",
+        );
+        // The serialized seeding lane stands in for every lease it would have cycled.
+        if (verb !== "cleanup") for (const r of leaseScope) heldExclusive.add(r);
+      }
+    } else if (session) {
+      leaseManager = new FixtureLeaseManager({
+        store: deps.leaseStore,
+        owner: leaseOwnerId,
+        tenantId: session.tenantId,
+        ttlMinutes: state.mutableLeases.ttlMinutes,
+        staleTakeover: state.mutableLeases.staleTakeover,
+        // A LIVE clock in production (a bounded wait below must see real
+        // expiry movement); the tests' injected clock stays deterministic.
+        now: opts.now ?? (() => new Date()),
+      });
+      if (verb === "cleanup") {
+        // RESTORE ON RELEASE (mobile E2E P06): a lane that still holds the
+        // EXCLUSIVE locale lease is a writer giving the account back — it
+        // returns it CANONICAL before letting the readers in, whatever its
+        // flows left behind (a failed flow's onFlowComplete never ran after a
+        // timeout kill). Checked against the store, not this process's memory:
+        // cleanup runs in a fresh process, and only OUR live record counts.
+        if (leaseScope.includes(LOCALE_RESOURCE) && canonical.accountLanguage && api.language) {
+          const { record } = await deps.leaseStore.read(LOCALE_RESOURCE);
+          const ours = !!record && record.owner === leaseOwnerId && !isExpired(record, (opts.now ?? (() => new Date()))());
+          if (ours) {
+            try {
+              const healed = await healAccountLanguage(true, "");
+              postcondition(
+                "parent.uiLocale.restored-on-release",
+                healed.ok,
+                `exclusive ${LOCALE_RESOURCE} lease held at release — account returned canonical before release: ${healed.facts.join(" · ")}`,
+              );
+            } catch (err) {
+              postcondition(
+                "parent.uiLocale.restored-on-release",
+                false,
+                `could not restore the account locale before release: ${err instanceof Error ? err.message : String(err)}`,
+              );
+            }
+          }
+        }
+        // IDEMPOTENT release: a lease we never held, or already released, is a
+        // no-op success. Another lane's live lease is left strictly alone.
+        let contended = 0;
+        const describe = (outcome: { released: boolean; reason: string; heldBy?: { owner: string } }): string =>
+          outcome.released
+            ? "released by this lane"
+            : outcome.reason === "not-held"
+              ? "nothing to release (already released or never acquired) — idempotent"
+              : outcome.reason === "contended"
+                ? "RELEASE FAILED: the record moved under every attempt — this lane's lease stands until it expires"
+                : `left alone: held by ${outcome.heldBy?.owner ?? "another lane"}`;
+        for (const resource of leaseScope) {
+          const outcome = await leaseManager.release(resource);
+          if (outcome.reason === "contended") contended++;
+          leaseEntries.push({
+            resource,
+            mode: "exclusive",
+            // A lease this lane actually gave back is `released`, never
+            // `refused` — the CLI and the manifest were reporting a clean
+            // release with a ✗ and a status meaning "someone else owns it".
+            status: outcome.released ? "released" : outcome.reason === "contended" ? "held" : "refused",
+            detail: describe(outcome),
+          });
+        }
+        // Reader slots: EVERY resource the lane named shared — including one
+        // it also names exclusively. On acquisition the stronger mode wins
+        // (sharedScope drops the overlap), but a release must give back
+        // whatever this lane may still hold in EITHER mode. The gate shard's
+        // cleanup names its segment domain in both lists (it read the domain
+        // in its main phase and may have taken it at the gate); when the
+        // runner died BEFORE the gate — emulator boot failure, install
+        // failure, cancellation — only the reader slot exists, and releasing
+        // just the exclusive record left that slot standing for the full
+        // lease TTL, refusing every writer of the domain ("readers") on the
+        // next gate shard and the next run (P06 review finding).
+        const sharedRelease = [...new Set([...sharedScope, ...sharedRequested])].sort();
+        for (const resource of sharedRelease) {
+          const outcome = await leaseManager.releaseShared(resource);
+          if (outcome.reason === "contended") contended++;
+          leaseEntries.push({
+            resource,
+            mode: "shared",
+            status: outcome.released ? "released" : outcome.reason === "contended" ? "held" : "refused",
+            detail: describe(outcome),
+          });
+        }
+        postcondition(
+          "lease.released",
+          contended === 0,
+          contended === 0
+            ? `release is idempotent; ${leaseScope.length} exclusive + ${sharedRelease.length} shared resource(s) reconciled`
+            : `${contended} lease(s) could not be released — they stand until they expire, and the next lane recovers them`,
+        );
+      } else {
+        // Bounded wait for a HELD lease: another live run (a concurrent PR,
+        // the nightly) may legitimately hold a resource for its device
+        // window. Waiting here — instead of failing on first refusal — is
+        // the serialization the lease pool exists to provide; the deadline
+        // keeps a wedged holder from consuming this run's whole budget
+        // (its lease then expires and the next attempt takes over).
+        //
+        // An EXCLUSIVE acquisition also waits while other lanes still READ
+        // the resource (`readers`): its intent record already bars new
+        // readers, so the wait is bounded by the readers in flight.
+        const waitDeadline = Date.now() + Math.max(0, opts.leaseWaitSeconds ?? 0) * 1000;
+        const acquireWithWait = async (resource: string, mode: "exclusive" | "shared") => {
+          const attempt = () => (mode === "exclusive" ? leaseManager!.acquire(resource) : leaseManager!.acquireShared(resource));
+          let outcome = await attempt();
+          while (
+            !outcome.acquired &&
+            (outcome.reason === "held" || outcome.reason === "readers") &&
+            Date.now() < waitDeadline
+          ) {
+            log(
+              `[lease] ${resource} (${mode}) ${outcome.reason === "readers" ? "still read by" : "held by"} ${outcome.heldBy.owner} — waiting (until ${new Date(waitDeadline).toISOString()})`,
+            );
+            await new Promise((resolve) => setTimeout(resolve, 15_000));
+            outcome = await attempt();
+          }
+          return outcome;
+        };
+        // ONE global acquisition order across both modes (sorted by
+        // resource name): two lanes can never each hold what the other waits
+        // for through an ordering inversion.
+        const plan = [
+          ...leaseScope.map((resource) => ({ resource, mode: "exclusive" as const })),
+          ...sharedScope.map((resource) => ({ resource, mode: "shared" as const })),
+        ].sort((a, b) => a.resource.localeCompare(b.resource));
+        for (const { resource, mode } of plan) {
+          if (leaseBlocked !== null) break;
+          const outcome = await acquireWithWait(resource, mode);
+          if (outcome.acquired) {
+            (mode === "exclusive" ? heldExclusive : heldShared).add(resource);
+            leaseEntries.push({
+              resource,
+              mode,
+              status: "held",
+              acquisition: outcome.reason,
+              leaseId: outcome.lease.leaseId,
+              expiresAt: outcome.lease.expiresAt,
+              detail: `held ${mode === "shared" ? "SHARED (reader)" : "exclusively"} by lane ${lane} until ${outcome.lease.expiresAt} (${outcome.reason})`,
+            });
+            log(`[lease] ${resource} → held ${mode} (${outcome.reason}) by ${leaseOwnerId}`);
+          } else {
+            leaseEntries.push({ resource, mode, status: "refused", detail: outcome.detail });
+            leaseBlocked = `lease-held: ${outcome.detail}`;
+            log(`[lease] ${resource} (${mode}) → REFUSED: ${outcome.detail}`);
+          }
+        }
+        if (leaseBlocked !== null) {
+          // Partial acquisition is worse than none: this run will not mutate,
+          // so anything it did take must go back immediately rather than
+          // blocking the lane that legitimately owns the rest. That includes
+          // an exclusive INTENT still waiting on readers.
+          heldExclusive.clear();
+          heldShared.clear();
+          for (const { resource, outcome, mode } of await leaseManager.releaseAll()) {
+            const entry = leaseEntries.find((l) => l.resource === resource && l.mode === mode && l.status === "held");
+            if (entry) {
+              entry.status = outcome.released ? "released" : "refused";
+              entry.detail = outcome.released
+                ? "released immediately: another resource in this set is held elsewhere, so this run mutates nothing"
+                : `could not release after a partial acquisition (${outcome.reason})`;
+            }
+          }
+        }
+        const exclusiveCount = leaseEntries.filter((l) => l.mode === "exclusive" && l.status === "held").length;
+        const sharedCount = leaseEntries.filter((l) => l.mode === "shared" && l.status === "held").length;
+        postcondition(
+          "lease.exclusive",
+          leaseBlocked === null,
+          leaseBlocked ??
+            `exclusive lease held on ${exclusiveCount} mutable resource(s)` +
+              (sharedCount > 0 ? ` and SHARED (reader) lease on ${sharedCount} consumed resource(s)` : "") +
+              ` by lane ${lane}`,
+        );
+      }
+    } else {
+      // No session ⇒ no tenant ⇒ nothing safe to lease. The parent.primary
+      // failure below is the real cause; do not stack a second confusing one.
+      postcondition("lease.exclusive", false, "blocked: parent.primary session unavailable — a lease cannot be tenant-scoped without it");
+      leaseBlocked = "lease-blocked: parent.primary session unavailable";
+    }
+  }
+  /**
+   * A refused lease makes every MUTATION unsafe: another live lane owns the
+   * identity. The run continues read-only so the manifest still explains the
+   * state honestly, but nothing is written.
+   */
+  const mayMutateLeased = leaseBlocked === null;
+  /**
+   * A lane may WRITE a leased resource only while it holds it exclusively
+   * (mobile E2E P06). The seeding verbs hold every resource; a lane
+   * preflight holds exactly its shard's mutation domains — re-arming anything
+   * else (another shard's subject selection mid-toggle, the tenant plan under
+   * a billing flow) would be the very cross-lane interference leases exist to
+   * prevent.
+   */
+  const holdsResource = (resource: string): boolean => mayMutateLeased && heldExclusive.has(resource);
+  /** This run may mutate the roster (namespace repair, transient reaping) only while holding parent.roster. */
+  const holdsRoster = holdsResource(ROSTER_RESOURCE);
+
+  if (session && canonical.accountLanguage && sel("parent.primary") && verb !== "cleanup") {
     const want = canonical.accountLanguage.uiLocale;
     if (!api.language) {
       postcondition(
@@ -1684,42 +1966,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         `capability-absent: contract requires uiLocale=${want} but this entrypoint wired no ControllerApi.language — the stored locale can be neither read nor healed`,
       );
     } else {
-      const facts: string[] = [];
-      let langOk = true;
-      const healOne = async (label: string, s: Session): Promise<void> => {
-        const before = await api.language!.read(s);
-        const drifted = before.stored && before.uiLocale !== want;
-        if (!drifted) {
-          facts.push(`${label}: ${before.stored ? `uiLocale=${want} as required` : "no stored row"}`);
-          return;
-        }
-        if (!convergesMutable) {
-          langOk = false;
-          facts.push(`${label}: drifted uiLocale=${before.uiLocale}, want ${want} — verb=${verb} never writes; run converge (or a lane preflight) to heal`);
-          return;
-        }
-        await api.language!.set(s, want);
-        const after = await api.language!.read(s);
-        if (after.uiLocale === want) {
-          facts.push(`${label}: healed ${before.uiLocale} → ${want} (re-read confirms)`);
-        } else {
-          langOk = false;
-          facts.push(`${label}: HEAL FAILED — PATCH accepted but the re-read answers ${after.uiLocale || "(none)"}, want ${want}`);
-        }
-      };
+      const holdsLocale = mayMutateLeased && (heldExclusive.has(LOCALE_RESOURCE) || heldShared.has(LOCALE_RESOURCE));
+      const mayWrite = convergesMutable && holdsLocale;
+      const whyNot = !convergesMutable
+        ? `verb=${verb} never writes; run converge (or a lane preflight) to heal`
+        : !mayMutateLeased
+          ? "this run's leases were refused, so it writes nothing"
+          : `this lane holds no lease on ${LOCALE_RESOURCE} (a writer in another lane may own it right now), so it must not write it`;
       try {
-        // Native first — it is the transport the device actually reconciles
-        // under, and a mint failure here is a finding (the app signs in this
-        // exact way), never a silent skip.
-        try {
-          const native = await api.family.tokenSession(parentEmail, parentPassword);
-          await healOne("native(bearer→web-local store)", native);
-        } catch (err) {
-          langOk = false;
-          facts.push(`native: token session mint failed — ${err instanceof Error ? err.message : String(err)}`);
-        }
-        await healOne("web(cookie→identity store)", session);
-        postcondition("parent.uiLocale", langOk, facts.join(" · "));
+        const healed = await healAccountLanguage(mayWrite, whyNot);
+        // A lane that neither leases nor consumes the locale records the
+        // drift as a fact but is not failed by it — its flows never read it.
+        const consumes = !convergesMutable || leaseScope.includes(LOCALE_RESOURCE) || sharedScope.includes(LOCALE_RESOURCE);
+        postcondition("parent.uiLocale", healed.ok || !consumes, healed.facts.join(" · "));
       } catch (err) {
         postcondition(
           "parent.uiLocale",
@@ -1754,8 +2013,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // never touched, so a real family sharing the fixture parent is safe by
       // construction (canonical.allowedToVary spells this out).
       const displayOf = (l: LearnerRecord): string => rosterDisplayName(l) || l.firstName || "";
+      // TRANSIENT learners (canonical.namespace.transientLearners): inside the
+      // namespace, so removable, but a journey's per-run by-product rather
+      // than contract — never counted against the exact canonical roster.
+      const transientRe = canonical.transientLearners?.pattern ?? null;
+      const isTransient = (l: LearnerRecord): boolean =>
+        !!transientRe && isE2EManagedName(displayOf(l), marker) && transientRe.test(displayOf(l));
+      const transientIn = (list: LearnerRecord[]): LearnerRecord[] => list.filter(isTransient);
       const e2eManagedIn = (list: LearnerRecord[]): LearnerRecord[] =>
-        list.filter((l) => isE2EManagedName(displayOf(l), marker));
+        list.filter((l) => isE2EManagedName(displayOf(l), marker) && !isTransient(l));
       const requiredByName = new Map(
         canonical.roster.learners.map((spec) => [spec.name.toLowerCase(), spec] as const),
       );
@@ -1841,7 +2107,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
       };
 
-      const repairNamespace = convergesNamespace && sel("learner.alpha") && mayMutateLeased;
+      // Removing a learner IS a roster mutation, so it needs the roster lease
+      // (mobile E2E P06): a lane that does not hold parent.roster could
+      // otherwise delete the learner another lane's onboarding flow just
+      // created, mid-flow. The seeding verbs hold every resource.
+      const repairNamespace = convergesNamespace && sel("learner.alpha") && mayMutateLeased && holdsRoster;
       if (repairNamespace) {
         // 1. DUPLICATES of a canonical alias: keep the deterministic survivor
         //    (smallest id — every lane picks the same one, so two lanes never
@@ -1866,6 +2136,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // 2. EXTRA E2E-managed learners the contract does not describe.
         for (const extra of e2eManagedIn(roster).filter((l) => !requiredByName.has(displayOf(l).toLowerCase()))) {
           await removeE2EManaged(extra, "unexpected");
+        }
+        // 3. TRANSIENT learners from earlier runs' add-a-learner journeys:
+        //    reaped by the roster-lease holder, so the roster stays BOUNDED.
+        for (const transient of transientIn(roster)) {
+          await removeE2EManaged(transient, "transient");
         }
         if (removals.length > 0) roster = await api.family.listLearners(session);
       }
@@ -2037,9 +2312,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // ── EXACT roster postconditions (the replacement for the subset test) ──
       const finalE2E = e2eManagedIn(finalRoster);
       const finalExtras = extraNamesIn(finalRoster);
+      const finalTransients = transientIn(finalRoster);
       evaluatedReports.roster = true;
       rosterReport.actualCount = finalE2E.length;
-      rosterReport.nonE2ePreserved = finalRoster.length - finalE2E.length;
+      rosterReport.nonE2ePreserved = finalRoster.length - finalE2E.length - finalTransients.length;
       rosterReport.aliasesResolved = canonical.roster.learners
         .filter((spec) => finalE2E.some((l) => displayOf(l).toLowerCase() === spec.name.toLowerCase()))
         .map((spec) => spec.alias);
@@ -2114,6 +2390,44 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           ? `${rosterReport.nonE2ePreserved} record(s) outside the E2E namespace observed and left untouched`
           : `REFUSED removal(s) outside the E2E namespace: ${outsideNamespaceTouched.map((r) => r.name).join(", ")}`,
       );
+      // BOUNDED growth of the per-run learners the add-a-learner journeys
+      // create (mobile E2E P06). The roster-lease holder must leave none
+      // behind; every other lane asserts the resident count stays within the
+      // contract's bound — a reaper that stopped working fails here, loudly,
+      // instead of accreting chips until switcher journeys scroll past them.
+      if (canonical.transientLearners) {
+        const bound = canonical.transientLearners.maxResident;
+        const reaped = removals.filter((r) => r.reason === "transient" && r.removed).length;
+        // Pre-namespace leftovers of the same journeys (the old per-run names
+        // had no marker): reported so the debt stays visible, never touched —
+        // outside the namespace they are indistinguishable from real data.
+        const legacySource = canonical.transientLearners.source.slice(0, -(` ${marker}$`.length)) + "$";
+        let legacyCount = 0;
+        try {
+          const legacyRe = new RegExp(legacySource);
+          legacyCount = finalRoster.filter((l) => !isE2EManagedName(displayOf(l), marker) && legacyRe.test(displayOf(l))).length;
+        } catch {
+          legacyCount = 0;
+        }
+        const ownerMustReap = repairNamespace;
+        const ok = ownerMustReap ? finalTransients.length === 0 : finalTransients.length <= bound;
+        postcondition(
+          "roster.transient-bounded",
+          ok,
+          (ownerMustReap
+            ? ok
+              ? `roster-lease holder reaped ${reaped} transient learner(s); none remain`
+              : `transient learner(s) survived the roster-lease holder's reaping: ${finalTransients.map(displayOf).join(", ")}`
+            : ok
+              ? `${finalTransients.length} transient learner(s) resident (bound ${bound}; reaped by the parent.roster lease holder)`
+              : `${finalTransients.length} transient learner(s) resident, above the contract bound ${bound} — the reaper ` +
+                `(the parent.roster lease holder's convergence) is not keeping the roster bounded: ${finalTransients.map(displayOf).join(", ")}`) +
+            (legacyCount > 0
+              ? ` · ${legacyCount} pre-namespace per-run learner(s) remain OUTSIDE the namespace (never touched here; ` +
+                "they need a one-time authorized cleanup)"
+              : ""),
+        );
+      }
 
       const rosterOk = rosterReport.exact && unresolvedAliases.length === 0 && duplicateNames.length === 0;
       if (tok.ok) observedRoles["parent.primary"] = contractRoleDialect(tok.role ?? "PARENT");
@@ -2598,7 +2912,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         //    family/billing assignment + web-local mirror), then RE-READ the
         //    ordinary API — never assume, never fake the read.
         const wantPlan = canonical.entitlement.planId;
-        if (sub.planId !== wantPlan && convergesMutable && sel("billing.pro_upgrade_subject") && mayMutateLeased) {
+        if (
+          sub.planId !== wantPlan &&
+          convergesMutable &&
+          sel("billing.pro_upgrade_subject") &&
+          holdsResource("tenant.entitlements")
+        ) {
           if (!api.fixtures?.proEntitlement || !api.fixtures?.proEntitlementLocal) {
             put(
               "billing.pro_upgrade_subject",
@@ -2670,7 +2989,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           const liveIds = sub.selected.map((o) => o.id);
           const differs =
             liveIds.length !== desiredIds.length || liveIds.some((id) => !desiredIds.includes(id));
-          const mayResetSubjects = convergesMutable && sel("billing.pro_upgrade_subject") && mayMutateLeased;
+          const mayResetSubjects =
+            convergesMutable && sel("billing.pro_upgrade_subject") && holdsResource("subjects:learner.alpha");
           if (differs && mayResetSubjects) {
             await api.billing.putSubjects(session, alphaId, desiredIds);
             sub = await api.billing.subjects(session, alphaId);
@@ -2724,9 +3044,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                 `[${canonical.subjectSelection.selectedSubjectIds.join(", ") || "(none)"}]` +
                 (mayResetSubjects
                   ? " — the subjects write did not take effect"
-                  : mayMutateLeased
+                  : !convergesMutable
                     ? ` — verb=${verb} does not re-arm mutable state (run preflight, reset, or converge)`
-                    : " — this lane does not hold the subject lease, so nothing was written"),
+                    : " — this lane does not hold the subject lease (subjects:learner.alpha), so nothing was written"),
           );
           postcondition(
             "subject-selection.target-unselected",
@@ -2793,6 +3113,100 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   //   therapist — parent learner-team invitation (auto-accepts for an existing
   //               account; seat-gated → the Pro entitlement above runs first),
   //               verified through the therapist's OWN ordinary caseload read.
+  // ── BOUNDED therapist caseload (mobile E2E P06 review) ────────────────────
+  // Nightly 35815707186's therapist-journey hierarchy listed 14 "E2E Alpha"
+  // clients beside the canonical "Alpha E2E": learners a pre-#182 converge
+  // created under the retired canon name and linked to the E2E therapist,
+  // never unlinked. The bound classifies the therapist's ORDINARY caseload
+  // read and acts only through the parent's own learner-team route:
+  //   stale   — a learner of THIS parent (its roster lists it), not
+  //             learner.alpha, whose name is E2E-managed or exactly a
+  //             declared retired canon name;
+  //   foreign — the same kind of name on ANOTHER parent's learner (another
+  //             platform's fixture parent): counted, reported, never touched.
+  // Only the parent.roster lease holder on a converging verb revokes (soft:
+  // status REVOKED, history kept, no learner deleted), and only the E2E
+  // therapist's own membership. Everyone asserts the bound.
+  const retiredCanon = new Set((canonical.therapistCaseload?.retiredCanonNames ?? []).map((n) => n.toLowerCase()));
+  const caseloadE2ENamed = (name: string): boolean =>
+    isE2EManagedName(name, marker) || retiredCanon.has(String(name ?? "").trim().toLowerCase());
+  const boundTherapistCaseload = async (therapistSession: Session, therapistEmail: string): Promise<void> => {
+    const bound = canonical.therapistCaseload!;
+    const facts: string[] = [];
+    try {
+      const ownIds = new Set((await api.family.listLearners(session!)).map((l) => l.id));
+      const classify = (rows: Array<{ id: string; name?: string }>) => {
+        const unnamed = rows.filter((r) => typeof r.name !== "string" || r.name.trim() === "");
+        const e2e = rows.filter((r) => r.id !== alphaId && caseloadE2ENamed(r.name ?? ""));
+        return { unnamed, stale: e2e.filter((r) => ownIds.has(r.id)), foreign: e2e.filter((r) => !ownIds.has(r.id)) };
+      };
+      let rows = await api.family.therapistCaseload(therapistSession);
+      let cls = classify(rows);
+      const mayReap = convergesNamespace && holdsRoster;
+      let revoked = 0;
+      if (cls.stale.length > 0 && mayReap) {
+        if (!api.team) {
+          facts.push("unimplemented-api: team capability not wired — stale links can be neither read nor revoked");
+        } else {
+          for (const r of cls.stale) {
+            try {
+              const members = await api.team.members(session!, r.id);
+              const mine = members.filter(
+                (m) =>
+                  m.role.toLowerCase() === "therapist" &&
+                  ((m.email ?? "").toLowerCase() === therapistEmail.toLowerCase() ||
+                    (!!therapistSession.userId && m.userId === therapistSession.userId)) &&
+                  !/revoked|removed|declined|cancel|expired/i.test(m.status ?? ""),
+              );
+              if (mine.length === 0) {
+                facts.push(`${r.id}: no live membership of the E2E therapist on this learner's team to revoke`);
+                continue;
+              }
+              for (const m of mine) {
+                await api.team.removeMember(session!, r.id, m.id);
+                revoked++;
+                log(`[therapist.primary] revoked stale caseload link ${m.id} (learner ${r.id}, "${r.name}")`);
+              }
+            } catch (err) {
+              facts.push(`${r.id}: revoke failed — ${err instanceof Error ? err.message : String(err)}`);
+            }
+          }
+          // Derived, never asserted: the ordinary caseload read decides.
+          rows = await api.family.therapistCaseload(therapistSession);
+          cls = classify(rows);
+        }
+      }
+      const ok = cls.unnamed.length === 0 && (mayReap ? cls.stale.length === 0 : cls.stale.length <= bound.maxStaleResident);
+      postcondition(
+        "therapist.caseload.bounded",
+        ok,
+        [
+          `${rows.length} client(s) on the E2E therapist's caseload`,
+          cls.unnamed.length > 0
+            ? `${cls.unnamed.length} caseload row(s) carry no name — stale links cannot be classified`
+            : "",
+          mayReap
+            ? `parent.roster holder revoked ${revoked} stale link(s); ${cls.stale.length} remain`
+            : `${cls.stale.length} stale link(s) on this parent's learners (bound ${bound.maxStaleResident}; revoked by the parent.roster lease holder)`,
+          cls.stale.length > 0 ? `stale: ${cls.stale.map((r) => `"${r.name}"`).join(", ")}` : "",
+          cls.foreign.length > 0
+            ? `${cls.foreign.length} E2E-named client(s) belong to OTHER parents' rosters (reported, never touched: ` +
+              "their own fixture parent's roster-lease holder can revoke them)"
+            : "",
+          ...facts,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    } catch (err) {
+      postcondition(
+        "therapist.caseload.bounded",
+        false,
+        `caseload bound could not be evaluated: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  };
+
   let caregiverUserId = "";
   let caregiverGrant: GrantRecord | null = null;
   for (const which of [
@@ -2988,6 +3402,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               continue;
             }
           }
+          if (canonical.therapistCaseload) await boundTherapistCaseload(therapistSession, email);
           put(
             which.alias,
             action,
@@ -3292,8 +3707,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // Held only across this run's writes. `preflight` deliberately keeps its
   // lease — the device flow it precedes is the reason it took one.
   if (leaseManager && verb !== "preflight" && verb !== "cleanup") {
-    for (const { resource, outcome } of await leaseManager.releaseAll()) {
-      const entry = leaseEntries.find((l) => l.resource === resource && l.status === "held");
+    for (const { resource, outcome, mode } of await leaseManager.releaseAll()) {
+      const entry = leaseEntries.find((l) => l.resource === resource && l.mode === mode && l.status === "held");
       if (!entry) continue;
       entry.status = outcome.released ? "released" : "held";
       entry.detail = outcome.released

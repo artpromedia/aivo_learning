@@ -24,7 +24,15 @@
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { manifest } from "./maestro-fixture-manifest.mjs";
-import { packShards } from "./e2e-journey-groups.mjs";
+import {
+  buildUnits,
+  leaseDomainsForFlows,
+  packUnits,
+  preflightAliasesForFlows,
+  splitDeviceSegment,
+  splitPhases,
+} from "./e2e-journey-groups.mjs";
+import { loadBaseline, overheadFor, planSeconds } from "./e2e-timing-baseline.mjs";
 
 /** Exactly what the unsigned iOS simulator lane cannot honestly run. */
 export const IOS_EXCLUDED_TAGS = ["android", "android-only", "universal-link", "real-device", "clerk-live-network"];
@@ -175,34 +183,294 @@ export function zeroFlowPlatforms(p) {
 }
 
 /**
- * Shard planning (Prompt 4 WS3). Flow time per shard targets ~35 minutes so
- * a shard job (boot ~4 m + flows + evidence) sits far inside its cap even
- * when failing assertions burn their full wait timeouts (the 2026-08-25
- * amplification — see docs/mobile-app/25-e2e-incident-2026-08-25.md).
- * Caps: Android emulators are cheap (3); iOS runs on macOS runners (2).
+ * Shard planning (Prompt 4 WS3, rebuilt on MEASURED timings in P06).
+ *
+ * WHY: the old plan asked "how many flows?" (`names.length * 150`) and capped
+ * iOS at two shards (TARGET_SHARD_SECONDS 2100, MAX_SHARDS.ios 2). The iOS
+ * simulator runs the same flows ~1.5–3x slower than the Android emulator,
+ * so every scheduled iOS run since at least 35179413228 exhausted its
+ * 3300 s runner budget with mandatory flows unexecuted (35815707186: 6 on
+ * shard 1, 3 on shard 2) — a planning failure, reported honestly as
+ * test_plan_failure, never a pass.
+ *
+ * The plan now:
+ *   1. takes each flow's PLANNING seconds from e2e-timing-baseline.json
+ *      (worst measured wall clock + margin; iOS flows never executed on the
+ *      primary lane are derived from Android × the measured p90 ratio);
+ *   2. merges groups sharing a mutation domain into units and gates units
+ *      that write what others read into an EXCLUSIVE SEGMENT
+ *      (e2e-journey-groups.mjs) — mutual-exclusion boundaries preserved;
+ *   3. packs the main units into the FEWEST shards (≤ MAX_SHARDS) whose
+ *      main-phase runner budget stays within TARGET_SHARD_BUDGET_SECONDS —
+ *      an unsplittable unit may exceed the target — and whose every lease
+ *      window ends inside the fixture-lease TTL, never beyond (planning
+ *      fails instead: split the domain, never "fix" it with a timeout);
+ *   4. derives, per shard, the runner budget from the SAME guard the runner
+ *      enforces (a flow starts only if its own timeout still fits), plus a
+ *      recovery reserve (one infrastructure retry of the shard's longest
+ *      flow and, on iOS, the simulator reboot the runner performs before
+ *      it), plus — for the shard carrying the exclusive segment — the
+ *      measured-skew allowance for the other lanes to drain;
+ *   5. derives the JOB timeout from the measured setup + the bounded lease
+ *      wait + that budget + the runner's one legitimate overshoot (an
+ *      infrastructure retry admitted at the budget edge) + the measured
+ *      evidence teardown, so a shard that uses its whole budget can never be
+ *      killed before its evidence uploads.
+ * Not-executed flows are still FAILURES everywhere downstream
+ * (run-maestro-flows, e2e-lane-result, the certification manifest); the plan
+ * only stops scheduling them into shards that cannot run them.
  */
-export const TARGET_SHARD_SECONDS = 2100;
-export const MAX_SHARDS = { android: 3, ios: 2 };
+export const TARGET_SHARD_BUDGET_SECONDS = { android: 3300, ios: 3300 };
+/** Android emulators are cheap; iOS shards run on macOS runners (plan limit 5 concurrent). */
+export const MAX_SHARDS = { android: 4, ios: 5 };
+/** Runner defaults this plan must agree with (run-maestro-flows.mjs / mobile-e2e.yml). */
+export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
+/**
+ * learner-lesson-complete walks the real staging lesson (runs 33506173643 / 33535154147 timed out at 480 s).
+ * learner-lesson-complete-recovery (P04) needs no floor: 1.25 × its composed-from-measured bound
+ * (e2e-timing-baseline.mjs COMPOSED_FLOW_BOUNDS) already caps it above the same walk plus its explicit
+ * loss / relaunch / reconciliation waits (30 + 30 + 60 + 120 + 10 s).
+ */
+export const FLOW_TIMEOUT_FLOORS = { "learner-lesson-complete": 1200 };
+/** A flow's hang guard is at least this factor over its planned (worst-measured) duration. */
+export const PER_FLOW_TIMEOUT_FACTOR = 1.25;
+/** Bounded wait of a lane preflight for another run's lease (mobile-e2e.yml --lease-wait-seconds). */
+export const PREFLIGHT_LEASE_WAIT_SECONDS = 900;
+/** iOS recover-cmd (simctl shutdown + bootstatus) is bounded at 180 s by the runner. */
+export const RECOVERY_COMMAND_SECONDS = { android: 0, ios: 180 };
+/** Allowance for the other shards to drain after the gate shard reaches its exclusive segment. */
+export const GATE_SKEW_SECONDS = 600;
+export const TIMEOUT_MARGIN_SECONDS = 300;
+/**
+ * The fixture-lease TTL (e2e/fixtures/required-state.yaml
+ * mutableLeases.ttlMinutes — a unit test pins the two together). Leases are
+ * not renewed, so every window a lane holds one for must end inside it with
+ * LEASE_RELEASE_MARGIN_SECONDS to spare: a lease that expires under a live
+ * flow invites a stale takeover by another run.
+ */
+export const LEASE_TTL_SECONDS = 135 * 60;
+export const LEASE_RELEASE_MARGIN_SECONDS = 300;
+export const MAX_LEASE_WINDOW_SECONDS = LEASE_TTL_SECONDS - LEASE_RELEASE_MARGIN_SECONDS;
+
+const ceilTo = (n, step) => Math.ceil(n / step) * step;
+
+/** The per-flow wall-clock cap the runner enforces for `flow` on `platform`. */
+export function flowTimeoutSeconds(platform, flow, secondsOf) {
+  const name = String(flow).replace(/\.yaml$/, "");
+  const floor = FLOW_TIMEOUT_FLOORS[name] ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+  return Math.max(floor, ceilTo(secondsOf(name) * PER_FLOW_TIMEOUT_FACTOR, 10));
+}
+
+/**
+ * Execution order inside a shard: by guard slack (timeout − planned seconds),
+ * largest first (Jackson's rule — it minimizes the runner-guard requirement
+ * max(elapsed-before + own timeout)), name tie-break for determinism.
+ */
+export function orderFlows(flows, timeoutOf, secondsOf) {
+  return [...flows].sort(
+    (a, b) => timeoutOf(b) - secondsOf(b) - (timeoutOf(a) - secondsOf(a)) || a.localeCompare(b),
+  );
+}
+
+/**
+ * The runner budget a shard needs: the run-maestro-flows guard starts flow i
+ * only when (budget − elapsed) ≥ timeout(i), so the need is
+ * max_i(elapsed-before-i + timeout(i)) over the planned durations — with the
+ * gate wait counted as elapsed before the exclusive segment — plus the
+ * recovery reserve (one infrastructure retry of the longest planned flow and
+ * the recover-cmd before it).
+ */
+export function shardBudget({ platform, mainFlows, exclusiveFlows = [], gateWaitSeconds = 0, secondsOf, timeoutOf }) {
+  let elapsed = 0;
+  let need = 0;
+  for (const f of mainFlows) {
+    need = Math.max(need, elapsed + timeoutOf(f));
+    elapsed += secondsOf(f);
+  }
+  const mainElapsed = elapsed;
+  if (exclusiveFlows.length > 0) elapsed += gateWaitSeconds;
+  for (const f of exclusiveFlows) {
+    need = Math.max(need, elapsed + timeoutOf(f));
+    elapsed += secondsOf(f);
+  }
+  const all = [...mainFlows, ...exclusiveFlows];
+  const recoverySeconds = all.length ? RECOVERY_COMMAND_SECONDS[platform] + Math.max(...all.map(secondsOf)) : 0;
+  return {
+    mainSeconds: mainElapsed,
+    plannedSeconds: elapsed,
+    guardSeconds: need,
+    recoverySeconds,
+    budgetSeconds: ceilTo(Math.max(need, elapsed) + recoverySeconds, 60),
+  };
+}
+
+/**
+ * How far past its budget the runner can legitimately run: the guard admits
+ * a flow whose cap still fits, and an infrastructure-class first attempt may
+ * then be retried once after the recover-cmd — one more cap.
+ */
+export function overshootSeconds(platform, flows, timeoutOf) {
+  return flows.length ? RECOVERY_COMMAND_SECONDS[platform] + Math.max(...flows.map(timeoutOf)) : 0;
+}
 
 /**
  * Deterministic shard matrix for one platform of a plan:
- * [{ id, flows: "a.yaml b.yaml …", estimatedSeconds }, …]. Flow selection
- * comes from the SAME manifest as the fixture preflight; packing never
- * splits a journey group or a fixture-mutation domain (e2e-journey-groups).
+ * [{ id, flows, exclusiveFlows, exclusiveResources, leaseResources,
+ *    sharedLeaseResources, preflightAliases, flowTimeouts, estimatedSeconds,
+ *    gateWaitSeconds, mainBudgetSeconds, budgetSeconds, leaseWindowSeconds,
+ *    timeoutMinutes }, …]
+ * `flows` is EVERY flow the shard must execute, in execution order (main
+ * phase, then the exclusive segment); `exclusiveFlows` is that trailing
+ * segment, run only after the runner's gate acquires `exclusiveResources`.
+ * The main phase is bounded by `mainBudgetSeconds` (the runner refuses to
+ * start a main-phase flow past it), which is what keeps the lane's preflight
+ * leases inside their TTL even on the shard that also waits at the gate.
  */
-export function shardMatrix(p, platform) {
-  const names = Object.keys(manifest({ suite: p.suite, platform }).flows).map((f) =>
-    f.replace(/\.yaml$/, ""),
-  );
+export function shardMatrix(p, platform, { baseline = loadBaseline() } = {}) {
+  const names = Object.keys(manifest({ suite: p.suite, platform }).flows).map((f) => f.replace(/\.yaml$/, ""));
   if (names.length === 0) return [];
-  const estimated = names.length * 150; // refined inside packShards per flow
-  const want = Math.max(1, Math.min(MAX_SHARDS[platform], Math.ceil(estimated / TARGET_SHARD_SECONDS)));
-  return packShards(names, want).map((s) => ({
-    id: s.id,
-    flows: s.flows.map((f) => `${f}.yaml`).join(" "),
-    estimatedSeconds: s.estimatedSeconds,
-  }));
+  const secondsOf = (f) => planSeconds(platform, f, baseline);
+  const timeoutOf = (f) => flowTimeoutSeconds(platform, f, secondsOf);
+  const { setupSeconds, teardownSeconds } = overheadFor(platform, baseline);
+
+  const { main, exclusive } = splitPhases(buildUnits(names));
+  const exclusiveFlowNames = exclusive.flatMap((u) => u.flows);
+  const unitSeconds = (u) => u.flows.reduce((s, f) => s + secondsOf(f), 0);
+
+  const evaluate = (count) => {
+    const bins = packUnits(main, count, secondsOf).filter((b) => b.flows.length > 0);
+    // The exclusive segment rides the shard whose main phase ends LAST: the
+    // gate must wait for every reader anyway, so this adds no idle time.
+    let gateIdx = -1;
+    if (exclusiveFlowNames.length > 0) {
+      if (bins.length === 0) bins.push({ flows: [], groups: [], seconds: 0, units: [] });
+      gateIdx = 0;
+      for (let i = 1; i < bins.length; i++) if (bins[i].seconds > bins[gateIdx].seconds) gateIdx = i;
+    }
+    const drafts = bins.map((b, i) => {
+      const mainFlows = orderFlows(b.flows, timeoutOf, secondsOf);
+      const exclusiveFlows = i === gateIdx ? orderFlows(exclusiveFlowNames, timeoutOf, secondsOf) : [];
+      return { bin: b, mainFlows, exclusiveFlows };
+    });
+    // Gate wait: until the slowest OTHER shard's main phase can have ended
+    // (its guard need + recovery), from this shard's own main end, plus skew.
+    const mainNeed = drafts.map((d) => shardBudget({ platform, mainFlows: d.mainFlows, secondsOf, timeoutOf }));
+    return drafts.map((d, i) => {
+      let gateWaitSeconds = 0;
+      if (d.exclusiveFlows.length > 0) {
+        const others = mainNeed
+          .filter((_, j) => j !== i)
+          .map((m) => Math.max(m.guardSeconds, m.plannedSeconds) + m.recoverySeconds);
+        gateWaitSeconds = Math.max(0, (others.length ? Math.max(...others) : 0) - mainNeed[i].plannedSeconds) + GATE_SKEW_SECONDS;
+      }
+      const b = shardBudget({ platform, mainFlows: d.mainFlows, exclusiveFlows: d.exclusiveFlows, gateWaitSeconds, secondsOf, timeoutOf });
+      const mainBudgetSeconds = d.exclusiveFlows.length > 0 ? mainNeed[i].budgetSeconds : b.budgetSeconds;
+      // Lease windows (leases are not renewed): the preflight's exclusive +
+      // reader leases must outlive the main phase — its budget plus the one
+      // legitimate overshoot; the gate's lease must outlive the segment,
+      // bounded by its flows' caps (two attempts each + the recover-cmd).
+      const mainWindow = d.mainFlows.length ? mainBudgetSeconds + overshootSeconds(platform, d.mainFlows, timeoutOf) : 0;
+      const segmentWindow = d.exclusiveFlows.reduce(
+        (s, f) => s + 2 * timeoutOf(f) + RECOVERY_COMMAND_SECONDS[platform],
+        0,
+      );
+      return {
+        ...d,
+        gateWaitSeconds,
+        ...b,
+        mainBudgetSeconds,
+        leaseWindowSeconds: Math.max(mainWindow, segmentWindow),
+        overshootSeconds: overshootSeconds(platform, [...d.mainFlows, ...d.exclusiveFlows], timeoutOf),
+      };
+    });
+  };
+
+  // A shard fits when (a) its main-phase budget is within the target — or
+  // its main phase is ONE unsplittable unit — and (b) every lease window it
+  // opens ends inside the lease TTL.
+  const misfit = (s) =>
+    (s.mainBudgetSeconds > TARGET_SHARD_BUDGET_SECONDS[platform] && s.bin.units.length > 1) ||
+    s.leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS;
+  const maxCount = Math.max(1, Math.min(MAX_SHARDS[platform], main.length || 1));
+  let chosen = null;
+  for (let count = 1; count <= maxCount && !chosen; count++) {
+    const candidate = evaluate(count);
+    if (!candidate.some(misfit)) chosen = candidate;
+  }
+  if (!chosen) {
+    const over = evaluate(maxCount).filter(misfit);
+    throw new Error(
+      `${platform}: ${main.length} scheduling unit(s) (${Math.round(main.reduce((s, u) => s + unitSeconds(u), 0))} s planned) do not fit ` +
+        `${maxCount} shard(s) (main-phase target ${TARGET_SHARD_BUDGET_SECONDS[platform]} s, lease window ≤ ${MAX_LEASE_WINDOW_SECONDS} s): ` +
+        over.map((s) => `[${s.bin.groups.join("+")}] main ${s.mainBudgetSeconds} s, lease window ${s.leaseWindowSeconds} s`).join("; ") +
+        " — split a mutation domain or add shards; a longer timeout is not a plan",
+    );
+  }
+
+  return chosen.map((s, i) => {
+    const flows = [...s.mainFlows, ...s.exclusiveFlows];
+    const mainDomains = s.mainFlows.length ? leaseDomainsForFlows(s.mainFlows) : { exclusive: [], shared: [] };
+    const segmentDomains = s.exclusiveFlows.length ? leaseDomainsForFlows(s.exclusiveFlows) : { exclusive: [], shared: [] };
+    // The main phase holds its own writes exclusively and its reads shared;
+    // the segment's writes are taken only at the gate (never at preflight,
+    // which would lock every reader lane out for the whole shard window).
+    // Units never share a mutation domain across phases (they would have
+    // merged), so the two exclusive sets are disjoint. A main-phase READ of
+    // a domain the segment later writes stays a shared lease until the gate
+    // (the gate's first step drops it before it takes the domain).
+    const sharedLease = [...new Set([...mainDomains.shared, ...segmentDomains.shared])]
+      .filter((d) => !mainDomains.exclusive.includes(d))
+      .sort();
+    const overrides = flows
+      .filter((f) => timeoutOf(f) !== DEFAULT_PER_FLOW_TIMEOUT_SECONDS)
+      .map((f) => `${f}=${timeoutOf(f)}`)
+      .join(",");
+    return {
+      id: i + 1,
+      flows: flows.map((f) => `${f}.yaml`).join(" "),
+      exclusiveFlows: s.exclusiveFlows.map((f) => `${f}.yaml`).join(" "),
+      exclusiveResources: segmentDomains.exclusive.join(","),
+      leaseResources: mainDomains.exclusive.join(","),
+      sharedLeaseResources: sharedLease.join(","),
+      preflightAliases: preflightAliasesForFlows(s.mainFlows.length ? s.mainFlows : flows).join(","),
+      flowTimeouts: overrides,
+      estimatedSeconds: Math.round(s.plannedSeconds),
+      gateWaitSeconds: s.gateWaitSeconds,
+      mainBudgetSeconds: s.mainBudgetSeconds,
+      budgetSeconds: s.budgetSeconds,
+      leaseWindowSeconds: s.leaseWindowSeconds,
+      // Measured setup + the bounded preflight lease wait + the budget + the
+      // one legitimate overshoot + the measured evidence teardown + margin:
+      // a shard that uses its whole budget is never killed before its
+      // evidence uploads.
+      timeoutMinutes: Math.ceil(
+        (setupSeconds + PREFLIGHT_LEASE_WAIT_SECONDS + s.budgetSeconds + s.overshootSeconds + teardownSeconds + TIMEOUT_MARGIN_SECONDS) / 60,
+      ),
+    };
+  });
 }
+
+/**
+ * The fromJSON() placeholder for a platform with no shards: never an empty
+ * matrix (that fails the job at parse time); the job's `if:` gate keeps it
+ * from running, and every field the job reads still resolves.
+ */
+export const PLACEHOLDER_SHARD = Object.freeze({
+  id: 1,
+  flows: "",
+  exclusiveFlows: "",
+  exclusiveResources: "",
+  leaseResources: "",
+  sharedLeaseResources: "",
+  preflightAliases: "",
+  flowTimeouts: "",
+  estimatedSeconds: 0,
+  gateWaitSeconds: 0,
+  mainBudgetSeconds: 0,
+  budgetSeconds: 0,
+  leaseWindowSeconds: 0,
+  timeoutMinutes: 10,
+});
 
 /**
  * Device matrix (Prompt 4 WS5) — certified per release SHA on the scheduled
@@ -231,6 +499,247 @@ export function deviceMatrix(p, event) {
   };
 }
 
+/**
+ * Device-matrix LANE PLANS (P06 review: the device lanes' writes were
+ * unleased and ran concurrently with the iOS shard that held the same
+ * domains exclusively).
+ *
+ * Every device lane runs the SMOKE selection. Its flows are split by what
+ * they WRITE (e2e-journey-groups.mjs splitDeviceSegment):
+ *   main  — flows that write nothing; run first, in parallel with the other
+ *           device lanes, under the lane's reader leases only;
+ *   gated — flows that write a leased domain (learner-lesson-complete →
+ *           learner.alpha.progress + tenant.entitlements); run as the lane's
+ *           exclusive segment behind the same gate the shard lanes use, so
+ *           they write — and read the entitlement projection — only while
+ *           this lane holds those domains EXCLUSIVELY.
+ * All device lanes of a run start together (both device jobs need the iOS
+ * shards — mobile-e2e.yml), so a lane's gate may wait for every PEER lane
+ * whose segment shares a domain to hold it once: each peer takes the gate at
+ * most once, so the wait is bounded by the sum of the peers' MEASURED
+ * segment holds (e2e-timing-baseline.json device profiles) plus one poll
+ * hand-off per peer. A peer that runs to its hang cap can outlast that; the
+ * waiting lane then records its segment NOT-EXECUTED (a FAIL) rather than
+ * the plan hiding a pathological hold behind a larger timeout.
+ * Budgets, lease windows and the job timeout use the SAME arithmetic as the
+ * shards (shardBudget / overshootSeconds), with the device profile's
+ * measured setup and teardown. FAIL-CLOSED: a smoke flow with no device
+ * measurement, or a lease window past the TTL, throws.
+ */
+/** Controller gate preflight + cleanup round-trips against staging (each ~10–30 s), bounded. */
+export const GATE_TRANSITION_SECONDS = 90;
+/** The controller's lease poll interval (staging-fixture-controller-core acquireWithWait). */
+export const GATE_POLL_SECONDS = 15;
+
+export const DEVICE_PLACEHOLDER_FIELDS = Object.freeze({
+  profileKey: "",
+  flows: "",
+  exclusiveFlows: "",
+  exclusiveResources: "",
+  sharedLeaseResources: "",
+  flowTimeouts: "",
+  estimatedSeconds: 0,
+  gateWaitSeconds: 0,
+  gatePeers: [],
+  mainBudgetSeconds: 0,
+  budgetSeconds: 0,
+  leaseWindowSeconds: 0,
+  timeoutMinutes: 10,
+});
+
+export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
+  const matrix = deviceMatrix(p, event);
+  if (!matrix.enabled) return { enabled: false, android: [], ios: [] };
+  const drafts = [];
+  for (const platform of ["android", "ios"]) {
+    if (platform === "android" ? !p.runAndroid : !p.runIos) continue;
+    const smoke = Object.keys(manifest({ suite: "smoke", platform }).flows).map((f) => f.replace(/\.yaml$/, ""));
+    for (const device of matrix[platform]) {
+      const profileKey = `${platform}-device:${device.label}`;
+      const secondsOf = (f) => planSeconds(profileKey, f, baseline);
+      const timeoutOf = (f) => flowTimeoutSeconds(platform, f, secondsOf);
+      const { main, gated, gatedDomains } = splitDeviceSegment(smoke);
+      drafts.push({
+        platform,
+        device,
+        profileKey,
+        smoke,
+        secondsOf,
+        timeoutOf,
+        mainFlows: orderFlows(main, timeoutOf, secondsOf),
+        gatedFlows: orderFlows(gated, timeoutOf, secondsOf),
+        gatedDomains,
+        overhead: overheadFor(profileKey, baseline),
+      });
+    }
+  }
+  const holdOf = (d) =>
+    d.gatedFlows.length ? d.gatedFlows.reduce((s, f) => s + d.secondsOf(f), 0) + GATE_TRANSITION_SECONDS : 0;
+
+  const lanes = drafts.map((d) => {
+    const peers = drafts.filter((o) => o !== d && o.gatedDomains.some((x) => d.gatedDomains.includes(x)));
+    const gateWaitSeconds = d.gatedFlows.length
+      ? peers.reduce((s, o) => s + holdOf(o) + GATE_POLL_SECONDS, 0) + GATE_POLL_SECONDS
+      : 0;
+    const { platform, secondsOf, timeoutOf, mainFlows, gatedFlows } = d;
+    const b = shardBudget({ platform, mainFlows, exclusiveFlows: gatedFlows, gateWaitSeconds, secondsOf, timeoutOf });
+    const mainBudgetSeconds = gatedFlows.length
+      ? shardBudget({ platform, mainFlows, secondsOf, timeoutOf }).budgetSeconds
+      : b.budgetSeconds;
+    const all = [...mainFlows, ...gatedFlows];
+    const overshoot = overshootSeconds(platform, all, timeoutOf);
+    // Leases are not renewed by time, only by re-acquisition, so each window
+    // must end inside the TTL:
+    //   preflight — the READER lease is taken before the device boots (the
+    //               lease step precedes the runner) and must cover the
+    //               measured setup and the main phase (its budget + the one
+    //               overshoot) — every flow that reads under it;
+    //   gate      — the gate takes the segment's writes EXCLUSIVELY and
+    //               RE-ACQUIRES the lane's reader slots for the segment (a
+    //               fresh expiry; a slot that lapsed during the wait is taken
+    //               back only if no writer got in — otherwise the gate fails
+    //               and the segment is NOT-EXECUTED, never run unguarded),
+    //               bounded by its flows' caps (two attempts each + the
+    //               recover-cmd) and the transition.
+    // No flow runs during the gate wait, so no lease has to span it.
+    const readerWindow = gatedFlows.length
+      ? d.overhead.setupSeconds + mainBudgetSeconds + overshootSeconds(platform, mainFlows, timeoutOf)
+      : d.overhead.setupSeconds + b.budgetSeconds + overshoot;
+    const segmentWindow = gatedFlows.length
+      ? gatedFlows.reduce((s, f) => s + 2 * timeoutOf(f) + RECOVERY_COMMAND_SECONDS[platform], 0) + GATE_TRANSITION_SECONDS
+      : 0;
+    const leaseWindowSeconds = Math.max(readerWindow, segmentWindow);
+    if (leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS) {
+      throw new Error(
+        `${d.profileKey}: lease window ${leaseWindowSeconds} s exceeds ${MAX_LEASE_WINDOW_SECONDS} s (TTL ${LEASE_TTL_SECONDS} s − margin) — ` +
+          `gate wait ${gateWaitSeconds} s for ${peers.length} peer lane(s); split the device lanes' domains, never stretch the TTL`,
+      );
+    }
+    const domains = leaseDomainsForFlows(all);
+    const overrides = all
+      .filter((f) => timeoutOf(f) !== DEFAULT_PER_FLOW_TIMEOUT_SECONDS)
+      .map((f) => `${f}=${timeoutOf(f)}`)
+      .join(",");
+    return {
+      ...d.device,
+      profileKey: d.profileKey,
+      platform: d.platform,
+      flows: all.map((f) => `${f}.yaml`).join(" "),
+      exclusiveFlows: gatedFlows.map((f) => `${f}.yaml`).join(" "),
+      exclusiveResources: d.gatedDomains.join(","),
+      // The lane holds only READS at its preflight; its writes are taken at
+      // the gate (never for the whole device window).
+      sharedLeaseResources: domains.shared.join(","),
+      flowTimeouts: overrides,
+      estimatedSeconds: Math.round(b.plannedSeconds),
+      gateWaitSeconds,
+      gatePeers: peers.map((o) => o.profileKey),
+      mainBudgetSeconds,
+      budgetSeconds: b.budgetSeconds,
+      leaseWindowSeconds,
+      timeoutMinutes: Math.ceil(
+        (d.overhead.setupSeconds + PREFLIGHT_LEASE_WAIT_SECONDS + b.budgetSeconds + overshoot + d.overhead.teardownSeconds + TIMEOUT_MARGIN_SECONDS) / 60,
+      ),
+    };
+  });
+  return {
+    enabled: true,
+    android: lanes.filter((l) => l.platform === "android").map(({ platform, ...rest }) => rest),
+    ios: lanes.filter((l) => l.platform === "ios").map(({ platform, ...rest }) => rest),
+  };
+}
+
+/**
+ * RUN-LEASE ADOPTION CHAIN (P06 review).
+ *
+ * The run lease (e2e/fixtures/required-state.yaml leases.ttlMinutes) is the
+ * seed manifest's validity window. The seeding converge stamps
+ * lease.createdAt when it STARTS, before its own lease wait. Every consuming
+ * job adopts the manifest at ENTRY and refuses an expired one
+ * (scripts/e2e/adopt-fixture-manifest.mts). Nightly 34434510318 shows the
+ * result: both iOS device lanes were refused and ran zero flows.
+ *
+ * The latest adoption is bounded by the job caps in front of it
+ * (mobile-e2e.yml `needs:`):
+ *
+ *   seed-preflight ─┬─ android-build ── android-e2e (longest shard) ─┐
+ *                   └─ ios-build ─────────────────────────────────── ┴─ ios-e2e (longest shard)
+ *                                                    ── android-device-e2e / ios-device-e2e adopt
+ *
+ * Shard and device caps are DERIVED by this plan, so they grow with the
+ * measured baseline. The plan therefore FAILS CLOSED when the latest adoption
+ * plus the runner-queueing allowance no longer fits the TTL. The alternative
+ * is a run whose device lanes would refuse an expired manifest hours later.
+ * Unit tests pin PRE_ADOPTION_JOB_MINUTES to mobile-e2e.yml and
+ * RUN_LEASE_TTL_MINUTES to required-state.yaml.
+ */
+export const RUN_LEASE_TTL_MINUTES = 480;
+/**
+ * Caps of the fixed-size jobs in front of an adoption (mobile-e2e.yml
+ * timeout-minutes). seed-preflight counts WHOLE: the converge stamps
+ * createdAt before its lease wait (up to 1800 s) and before its own work.
+ */
+export const PRE_ADOPTION_JOB_MINUTES = Object.freeze({ seedPreflight: 35, androidBuild: 50, iosBuild: 60 });
+/** Runner queueing across the chain's job boundaries (macOS runners queue); the pre-P06 300-minute TTL kept 45 over its 255-minute chain. */
+export const RUN_LEASE_QUEUE_MARGIN_MINUTES = 45;
+
+/**
+ * Worst-case minutes after lease.createdAt at which each seed-manifest
+ * consumer adopts it, from the plan's own matrices (a job with no lanes
+ * adopts nothing). Returns { adoptions, latest, queueMarginMinutes,
+ * requiredMinutes }.
+ */
+export function manifestAdoptionChain({ androidShards = [], iosShards = [], androidDevices = [], iosDevices = [] } = {}) {
+  const J = PRE_ADOPTION_JOB_MINUTES;
+  const longest = (lanes) => Math.max(0, ...lanes.map((l) => Number(l.timeoutMinutes) || 0));
+  const adoptions = [];
+  // `end` = when the latest job so far can have ended; `path` = how.
+  let end = J.seedPreflight;
+  let path = `seed-preflight ${J.seedPreflight}`;
+  if (androidShards.length > 0) {
+    end += J.androidBuild;
+    path += ` + android-build ${J.androidBuild}`;
+    adoptions.push({ job: "android-e2e", atMinutes: end, path });
+    end += longest(androidShards);
+    path += ` + android-e2e ${longest(androidShards)}`;
+  }
+  if (iosShards.length > 0) {
+    // ios-e2e needs ios-build AND every android shard.
+    const viaBuild = J.seedPreflight + J.iosBuild;
+    if (viaBuild > end) {
+      end = viaBuild;
+      path = `seed-preflight ${J.seedPreflight} + ios-build ${J.iosBuild}`;
+    }
+    adoptions.push({ job: "ios-e2e", atMinutes: end, path });
+    end += longest(iosShards);
+    path += ` + ios-e2e ${longest(iosShards)}`;
+  }
+  // Both device jobs need every shard lane of the run (mobile-e2e.yml).
+  if (androidDevices.length > 0) adoptions.push({ job: "android-device-e2e", atMinutes: end, path });
+  if (iosDevices.length > 0) adoptions.push({ job: "ios-device-e2e", atMinutes: end, path });
+  const latest = adoptions.reduce((a, b) => (a === null || b.atMinutes > a.atMinutes ? b : a), null);
+  return {
+    adoptions,
+    latest,
+    queueMarginMinutes: RUN_LEASE_QUEUE_MARGIN_MINUTES,
+    requiredMinutes: (latest?.atMinutes ?? 0) + RUN_LEASE_QUEUE_MARGIN_MINUTES,
+  };
+}
+
+/** FAIL CLOSED: the run lease must outlast the latest adoption plus queueing. */
+export function assertRunLeaseCoversAdoptions(chain, ttlMinutes = RUN_LEASE_TTL_MINUTES) {
+  if (chain.requiredMinutes > ttlMinutes) {
+    const l = chain.latest;
+    throw new Error(
+      `run lease ${ttlMinutes} min (required-state.yaml leases.ttlMinutes) does not cover the latest manifest adoption: ` +
+        `${l.job} adopts at up to ${l.atMinutes} min (${l.path}) + ${chain.queueMarginMinutes} min runner queueing = ` +
+        `${chain.requiredMinutes} min. A lane handed an expired manifest runs zero flows (nightly 34434510318): ` +
+        "shorten the chain (more shards, per-run identities) or raise leases.ttlMinutes together with RUN_LEASE_TTL_MINUTES",
+    );
+  }
+  return chain;
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const arg = (name) => {
@@ -255,7 +764,21 @@ if (isMain) {
   // KEY=VALUE lines, appended to $GITHUB_OUTPUT by the workflow step.
   const androidShards = p.runAndroid ? shardMatrix(p, "android") : [];
   const iosShards = p.runIos ? shardMatrix(p, "ios") : [];
-  const devices = deviceMatrix(p, arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "");
+  const devices = deviceLanes(p, arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "");
+  // The seed manifest must still be valid when the LAST lane adopts it.
+  const chain = manifestAdoptionChain({ androidShards, iosShards, androidDevices: devices.android, iosDevices: devices.ios });
+  try {
+    assertRunLeaseCoversAdoptions(chain);
+  } catch (err) {
+    console.error(`::error title=Run lease shorter than the adoption chain::${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
+  if (chain.latest) {
+    console.error(
+      `Run-lease adoption chain: ${chain.adoptions.map((a) => `${a.job} ≤ ${a.atMinutes} min`).join(", ")}; ` +
+        `latest + ${chain.queueMarginMinutes} min queueing = ${chain.requiredMinutes} min ≤ run lease ${RUN_LEASE_TTL_MINUTES} min.`,
+    );
+  }
   const out = [
     `suite=${p.suite}`,
     `android_tags=${p.androidTags}`,
@@ -267,13 +790,13 @@ if (isMain) {
     // fromJSON() inputs for the shard/device matrices. NEVER empty arrays:
     // a matrix over [] fails the job at parse time, so disabled platforms
     // get a placeholder the job's `if:` gate keeps from running.
-    `android_shards=${JSON.stringify(androidShards.length ? androidShards : [{ id: 1, flows: "", estimatedSeconds: 0 }])}`,
-    `ios_shards=${JSON.stringify(iosShards.length ? iosShards : [{ id: 1, flows: "", estimatedSeconds: 0 }])}`,
+    `android_shards=${JSON.stringify(androidShards.length ? androidShards : [PLACEHOLDER_SHARD])}`,
+    `ios_shards=${JSON.stringify(iosShards.length ? iosShards : [PLACEHOLDER_SHARD])}`,
     `android_shard_count=${androidShards.length}`,
     `ios_shard_count=${iosShards.length}`,
     `device_matrix=${devices.enabled}`,
-    `android_devices=${JSON.stringify(devices.android.length ? devices.android : [{ profile: "", apiLevel: 0, label: "none", a11y: false }])}`,
-    `ios_devices=${JSON.stringify(devices.ios.length ? devices.ios : [{ device: "", label: "none", a11y: false }])}`,
+    `android_devices=${JSON.stringify(devices.android.length ? devices.android : [{ profile: "", apiLevel: 0, label: "none", a11y: false, ...DEVICE_PLACEHOLDER_FIELDS }])}`,
+    `ios_devices=${JSON.stringify(devices.ios.length ? devices.ios : [{ device: "", label: "none", a11y: false, ...DEVICE_PLACEHOLDER_FIELDS }])}`,
     // The device-matrix lanes run the SMOKE selection on every secondary
     // device — same manifest source as everything else, so the device lane
     // and the fixture preflight can never drift apart.

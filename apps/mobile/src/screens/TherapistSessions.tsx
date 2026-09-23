@@ -3,6 +3,7 @@ import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
+import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 import { useSessionTenantId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
@@ -69,16 +70,25 @@ export function TherapistSessions() {
   /**
    * One idempotency key per session composer, minted on first submit and
    * cleared only on success — so the retry path re-submits the SAME note
-   * rather than creating a second clinical record.
+   * rather than creating a second clinical record. The key names the exact
+   * submission (lib/therapy/sessionNoteRequest.ts): if the draft is edited
+   * before the retry, the edit goes out under a fresh key instead of being
+   * answered with the note an earlier attempt may already have filed.
    */
-  const requestIds = React.useRef<Record<string, string>>({});
+  const requestIds = React.useRef<Record<string, SessionNoteRequestSlot>>({});
 
   const saveNote = async (session: Session) => {
     const body = (drafts[session.id] ?? "").trim();
     if (saving || !body) return;
     setSaving(true);
     setSaveErr(null);
-    requestIds.current[session.id] ??= `${session.id}:${Date.now()}`;
+    const request = sessionNoteRequestFor(requestIds.current[session.id], {
+      learnerId: session.learnerId,
+      sessionId: session.id,
+      state: "final",
+      body,
+    });
+    requestIds.current[session.id] = request;
     const res = await api.saveSessionNote({
       // Sent for VERIFICATION, not as authority: the service checks it
       // against the session's own learner and refuses a mismatch.
@@ -86,7 +96,7 @@ export function TherapistSessions() {
       sessionId: session.id,
       body,
       state: "final",
-      clientRequestId: requestIds.current[session.id],
+      clientRequestId: request.id,
     });
     setSaving(false);
     if (res.status === "success" && res.data) {
@@ -98,7 +108,9 @@ export function TherapistSessions() {
     } else {
       // Fail LOUD, lose nothing: the draft stays in the input and the inline
       // error offers retry (which re-submits the same preserved draft under
-      // the same idempotency key).
+      // the same idempotency key). A key the server says already names
+      // another write is dropped so the retry goes out as its own write.
+      if (res.error?.code === "idempotency_key_conflict") delete requestIds.current[session.id];
       setSaveErr({
         sessionId: session.id,
         message:

@@ -7,18 +7,42 @@ and uses **EAS Update** (Expo's over-the-air service) for instant JS fixes plus
 **EAS Build** for native binaries.
 
 ```
-push to a branch ──▶ validate (typecheck + Metro export)         every push / PR
-push to main     ──▶ publish-update (eas update → production)     OTA, JS + assets only
-manual dispatch  ──▶ build (eas build → store binary)            native / SDK changes
+push to a branch ──▶ validate (typecheck + Metro export)                 every push / PR
+manual dispatch  ──▶ verify-ota-evidence ─▶ publish-update               OTA, JS + assets only
+                     (P01 mobile-ota verdict)  (eas update → production,  (publish_ota=true,
+                                                mobile-production approval) ota_sha=<commit>)
+manual dispatch  ──▶ build (eas build → store binary)                    native / SDK changes
 ```
 
-## "Push a fix → the app updates" — how it works
+## Shipping a JS fix over the air — how it works (P01: gated, never on push)
 
-On every push to `main`, the workflow publishes an **OTA update** to the
-`production` EAS branch. Apps built with the `production` channel (see
-`eas.json`) check for updates on launch and apply the new JS bundle on the
-**next** launch (`fallbackToCacheTimeout: 0` keeps startup instant). No App
-Store / Play Store review, no reinstall.
+The `production` EAS branch is served to every store binary on the
+`production` channel, so publishing to it is a **production mutation**. A push
+to `main` therefore **never** publishes (it used to: run 35805407753 shipped
+`966512ff` whose device lane then failed). An operator publishes ONE exact
+commit:
+
+```bash
+gh workflow run mobile.yml --ref main \
+  -f publish_ota=true -f ota_sha=<full sha> [-f ota_base_sha=<previous OTA sha>]
+```
+
+1. `verify-ota-evidence` runs the canonical candidate-evidence verifier in
+   phase **`mobile-ota`** for that commit (`scripts/ci/candidate-evidence-policy.json`):
+   a **GO production release** of it by `deploy-production.yml` (the backend the
+   OTA talks to), green CI incl. the P07 DB certification, Security, gitleaks,
+   SBOM signing, and **real Android/iOS/device certification** (the full
+   Mobile E2E lane; a later failed lane for the same SHA HOLDs). Artifact
+   `candidate-evidence-mobile-ota` records the verdict.
+2. Only then does `publish-update` ask the **`mobile-production`** Environment
+   reviewer, check out exactly `ota_sha`, run the native-safety gate over
+   `ota_base_sha..ota_sha`, and `eas update --branch production`.
+
+Apps built with the `production` channel (see `eas.json`) check for updates on
+launch and apply the new JS bundle on the **next** launch
+(`fallbackToCacheTimeout: 0` keeps startup instant). No App Store / Play Store
+review, no reinstall. Operator flow and verification commands:
+`docs/devops/candidate-evidence-verdict.md`.
 
 > ⚠️ **OTA ships JavaScript + assets only.** Anything that changes the native
 > layer — adding/upgrading a native dependency, bumping the Expo SDK, or editing
@@ -103,7 +127,7 @@ You said the Expo account exists — these are the values to wire in:
    eas build --profile production --platform all
    eas submit --profile production --platform all   # or upload manually
    ```
-   After this, every push to `main` OTAs that binary automatically.
+   After this, a gated OTA dispatch (above) can update that binary.
 
 ## Channels & branches
 
@@ -113,11 +137,12 @@ You said the Expo account exists — these are the values to wire in:
 | --- | --- | --- |
 | `development` | dev client | manual `eas update --branch development` |
 | `preview` | internal QA builds | manual `eas update --branch preview` |
-| `production` | store builds | **auto** — every push to `main` |
+| `production` | store builds | **gated** — `mobile.yml` dispatch with `publish_ota=true` (mobile-ota verdict + `mobile-production` approval) |
 
-Want a staging gate instead of updating production on every merge? Point the
-`publish-update` job at `--branch preview`, QA it, then promote:
-`eas channel:edit production --branch preview` (or `eas update --branch production`).
+Never point the production channel at another branch by hand
+(`eas channel:edit production …`) or run `eas update --branch production`
+locally: both bypass the P01 evidence gate. QA on `preview` first, then
+publish the same commit through the gated dispatch.
 
 ## Triggering a native build
 
@@ -150,6 +175,10 @@ The policy, enforced by hand in `app.json`:
 
 ## Troubleshooting
 
+- **`verify-ota-evidence` HOLDs** → read its job summary: the reason codes name
+  the missing evidence (e.g. `production-release:evidence-missing` — promote the
+  commit through `deploy-production.yml` first; `mobile-device-certification:*`
+  — get a green full Mobile E2E lane for that exact SHA). Nothing was published.
 - **`publish-update` fails fast in "Preflight"** → exactly what the error says:
   either `EXPO_TOKEN` isn't set as a repo secret, or `app.json` still has the
   `REPLACE_WITH_EAS_PROJECT_ID` placeholder (run `eas init` and commit).

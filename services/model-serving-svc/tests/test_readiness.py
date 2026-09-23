@@ -20,6 +20,10 @@ pytestmark = pytest.mark.skipif(
 
 TOKEN = {"x-service-token": "test-token"}
 
+#: Pools the signed serving ceilings cap below canary (serving_ceiling.py):
+#: aivo-tutor internal_eval, aivo-reasoner adaptation_only — both max shadow.
+CEILING_HELD = ("aivo-tutor", "aivo-reasoner")
+
 FAMILY = (
     "aivo-educore",
     "aivo-embed",
@@ -137,7 +141,10 @@ def test_unknown_stays_distinct_from_zero(client):
     # and an observed row must be backed by at least one real binding.
     for row in client.get("/api/model-serving/readiness").json()["models"]:
         if row["observed"] is None:
-            assert row["reasonCodes"] == ["never-deployed"]
+            # A pool held below canary by a SIGNED ceiling says so explicitly
+            # (serving_ceiling.py); every other never-deployed row says only that.
+            held = ["serving-ceiling-active"] if row["modelId"] in CEILING_HELD else []
+            assert row["reasonCodes"] == ["never-deployed", *held]
             assert row["servable"] is False
         else:
             assert row["observed"]["totalBindings"] >= 1

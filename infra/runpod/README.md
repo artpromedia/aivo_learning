@@ -19,7 +19,35 @@ Two provisioning lanes used to coexist. Only one is canonical now:
 | Lane | Identity | Provider API | Status |
 | --- | --- | --- | --- |
 | `infra/runpod/scripts/deploy.py` (`verify` / `plan` / `sync` / `create` / `drain` / `terminate`) over the typed templates in `infra/runpod/deployments/**.json`, plus `infra/runpod/scripts/release_target.py` (`inventory` / `compile` / `check` / `render` / `observe`) | **complete identity**: idempotency key + image digest + GPU + DC + network-volume id (`aivo_runpod/sync.py`) | REST **v2** (`aivo_runpod/restv2.py`, contract pinned in `restv2_schema.json`) | canonical |
-| `infra/runpod/provision.mjs` over `fleet.json` | **name** only | REST v1 (retires 2026-11-15), flat bodies | **retired**: `apply` refuses unless `AIVO_RUNPOD_LEGACY_PROVISION=I-UNDERSTAND-THIS-LANE-IS-RETIRED`; `gpus`/`plan`/`status` stay read-only and print "legacy lane (name-based reconciliation; not authoritative)" |
+| `infra/runpod/provision.mjs` over `fleet.json` | **name** only | REST v1 (retires 2026-11-15), flat bodies | **retired**: `apply` always refuses (P09 — the former `AIVO_RUNPOD_LEGACY_PROVISION` acknowledgement is an environment marker and no longer admits a paid create; its create code is removed); `gpus`/`plan`/`status` stay read-only and print "legacy lane (name-based reconciliation; not authoritative)" |
+
+**Funded creation (P09).** Every paid create — `deploy.py create`,
+`deploy.py sync --execute`, the orchestration's provision step and
+`scripts/replace_training_pod.py --execute` — runs through ONE accountable
+executor (`aivo_runpod/operations.py`) over a durable operation store owned
+by a RESIDENT supervisor (`aivo_runpod/supervisor.py`,
+`deploy.py supervisor run --state-dir <dir> --budget-ledger <ledger>` on a
+separate operator host/process). The intent and budget reservation are
+written before the POST, the supervisor acknowledges the exact operation and
+its shutdown deadline, a create is sent once (a 5xx or lost response is
+reconciled by name + tag over the provider's visibility window), the Pod must
+be POSITIVELY observed (identity, data center, volume, price), and a Pod's
+reservation stays held until its stop is verified, then is settled at the
+accounted spend. Deadlines, spend caps and operator shutdowns are enforced
+by the recorded Pod id even while the provider cannot be read, and even
+while a dispatch executor still holds the operation (a live executor past a
+fixed limit, or stalled in a provider call, is fenced and the supervisor
+stops the Pod). An operation record the store cannot parse (or that has
+gone missing while its reservation is held) is never skipped: it is a
+critical alert, admission in that store is refused, and the supervisor
+rebuilds it from its budget reservation and stops / reconciles and settles
+it under that reservation. `supervisor alerts` re-evaluates the durable
+state at read time (a dead owner, a stale alerts file, an unreadable record
+or a held reservation without an open operation is exit 3, never "ok"). The orchestration's
+resume adopts only a Pod whose operation is `running`. A watchdog lease file
+never admits a create. Design,
+operator procedure and the capped real-provider drill package:
+`docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md`.
 
 `fleet.json` entries carrying `"provisioningLane": "retired-do-not-apply"`
 (the four ADR 0024 pool pods and every specialist/overflow Serverless
@@ -129,14 +157,17 @@ on it.
 infra/runpod/
   fleet.json        single source of truth: pods, serverless endpoints, volume
   provision.mjs     LEGACY lane (retired): name-based provisioner over REST v1
-                    (gpus / plan / status read-only; apply refused without the
-                    AIVO_RUNPOD_LEGACY_PROVISION acknowledgement)
+                    (gpus / plan / status read-only; apply always refused, P09)
   aivo_runpod/      the canonical Python lane: config.py (typed templates),
                     storage_bindings.py, restv2.py (+ restv2_schema.json),
-                    lifecycle.py, sync.py (complete-identity reconciliation),
+                    lifecycle.py, operations.py + supervisor.py (P09: durable,
+                    supervised funded operations), budget.py, watchdog.py,
+                    sync.py (complete-identity reconciliation),
                     release_target.py (compiler), inventory.py
   scripts/          deploy.py (plan/verify/sync/create/drain/terminate +
-                    inventory/compile/check-target), release_target.py
+                    watchdog/budget/supervisor + inventory/compile/check-target),
+                    watchdog.py, release_target.py
+  drills/           P09 capped real-provider drill plan (never executed by CI)
   deployments/      the typed templates (source examples; never edited by tooling)
   release-targets/  generated aivo.release-target/1 outputs (git-ignored)
   serving/          RETIRED (C08/C09): the path-secret adapter lane; start.sh
@@ -230,6 +261,11 @@ vault kv put secret/aivo-prod/model-plane \
 python3 infra/runpod/scripts/verify_bridge.py --url https://<pod-a>-9090.proxy.runpod.net \
   --expected-artifact-digest sha256:… --expected-model-id aivo-educore --token-env AIVO_BALANCER_UPSTREAM_TOKEN_A
 
+# Pre-apply gate FIRST (must exit 0). Today it refuses: the balancer image has no
+# signed lane (the manifests pin a non-pullable HOLD marker) and the expected
+# identity is <set-me:…> — docs/aivo-model-program/deployable-hold-register.json
+# HM-10 / HM-15 / SH-02.
+node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer
 kubectl apply -f infra/runpod/balancer/k8s.yaml
 
 # Gateway env (the token is the balancer's inbound token, from the gateway's Secret):
@@ -382,11 +418,15 @@ steps 5–7 are the repo's own governance doing its job, not obstacles.
    python3 infra/runpod/scripts/release_target.py compile --template infra/runpod/deployments/dual-model/<name>.json \
      --environment production --registry-readback registry-readback.json --storage-observations volumes.json \
      --gpu-observation gpu.json --deployable --write
-   python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/dual-model/<name>.json --execute
+   # P09: under a RESIDENT supervisor that owns "$STATE" (separate host/process)
+   python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/dual-model/<name>.json --execute \
+     --state-dir "$STATE" --budget-ledger "$LEDGER"
    ```
 5. **Wire the balancer + gateway** (the balanced path above): seed the
-   Vault upstream map, `kubectl apply -f infra/runpod/balancer/k8s.yaml`,
-   set the two gateway env URLs. The gateway still answers
+   Vault upstream map, run the pre-apply gate
+   `node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer`
+   (it must exit 0; today it refuses, register HM-10 / HM-15 / SH-02), then
+   `kubectl apply -f infra/runpod/balancer/k8s.yaml`, and set the two gateway env URLs. The gateway still answers
    `UnavailableStateEnvelope` — capacity is not permission.
 6. **Register bindings up the ladder** with the receipt from step 3
    (`POST /api/model-serving/internal/deployments`, service-token gated):

@@ -26,6 +26,7 @@ import { insufficientEvidence, measureMastery } from "../lib/mastery.js";
 import { pageRoster, resolvePageSize, ROSTER_SCAN_LIMIT } from "../lib/teacher-roster.js";
 import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import { buildRoleTaskFeed } from "../lib/role-tasks.js";
+import { createLogger } from "@aivo/observability";
 import type { RoleTaskRole } from "@aivo/role-tasks";
 import {
   listSessionNotes,
@@ -43,6 +44,8 @@ import {
   type DayRange,
   type PractitionerIdentity,
 } from "../lib/therapy.js";
+
+const sessionNoteLog = createLogger("family-svc.session-notes");
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -682,6 +685,9 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       baseVersion?: number;
     };
     if (!body.sessionId) return reply.code(400).send({ error: "sessionId is required" });
+    // A malformed id names no session. Answered like an unknown one, rather
+    // than letting the uuid cast fail inside the query as a 500.
+    if (!isUuid(body.sessionId)) return reply.code(404).send({ error: "session_not_found" });
     if (typeof body.body !== "string" || !body.body.trim()) {
       return reply.code(400).send({ error: "body is required" });
     }
@@ -689,23 +695,48 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const visibility: NoteVisibility =
       body.visibility === "parent_visible" ? "parent_visible" : "care_team";
 
-    const result = await saveSessionNote(
-      db,
-      {
-        sessionId: body.sessionId,
-        expectedLearnerId: body.learnerId ?? null,
-        authorUserId: claims.sub,
-        authorRole: claims.role,
-        tenantId: claims.tenantId,
-        body: body.body,
-        state,
-        visibility,
-        structured: body.structured ?? {},
-        clientRequestId: body.clientRequestId ?? null,
-        baseVersion: typeof body.baseVersion === "number" ? body.baseVersion : null,
-      },
-      { allowAnyLearner: claims.role === "PLATFORM_ADMIN" },
-    );
+    let result: Awaited<ReturnType<typeof saveSessionNote>>;
+    try {
+      result = await saveSessionNote(
+        db,
+        {
+          sessionId: body.sessionId,
+          expectedLearnerId: body.learnerId ?? null,
+          authorUserId: claims.sub,
+          authorRole: claims.role,
+          tenantId: claims.tenantId,
+          body: body.body,
+          state,
+          visibility,
+          structured: body.structured ?? {},
+          clientRequestId: body.clientRequestId ?? null,
+          baseVersion: typeof body.baseVersion === "number" ? body.baseVersion : null,
+        },
+        { allowAnyLearner: claims.role === "PLATFORM_ADMIN" },
+      );
+    } catch (err) {
+      // P05: an unexpected storage failure used to escape as Fastify's
+      // default 500, whose `message` — and the onError log line — carried
+      // the driver's "Failed query: insert … params: …" text: the clinical
+      // note body and ids, in a log sink and a response. Record only what
+      // correlates the failure (operation, SQLSTATE, constraint, request id)
+      // and answer a typed, retryable 500. The client keeps the draft.
+      const cause = (err as { cause?: { code?: unknown; constraint_name?: unknown } })?.cause;
+      const sqlstate =
+        typeof cause?.code === "string"
+          ? cause.code
+          : typeof (err as { code?: unknown })?.code === "string"
+            ? String((err as { code?: unknown }).code)
+            : null;
+      const ref = String((request as { requestId?: unknown }).requestId ?? request.id ?? "");
+      sessionNoteLog.error("session_note_write_failed", {
+        op: state === "final" ? "session_note.file" : "session_note.draft",
+        sqlstate,
+        constraint: typeof cause?.constraint_name === "string" ? cause.constraint_name : null,
+        request_id: ref || null,
+      });
+      return reply.code(500).send({ error: "session_note_write_failed", ...(ref ? { ref } : {}) });
+    }
 
     if (!result.ok) {
       if (result.code === "session_not_found") {
@@ -728,8 +759,21 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
           currentBody: result.currentBody,
         });
       }
+      if (result.code === "idempotency_key_conflict") {
+        // The key already names a DIFFERENT write; nothing was saved, and the
+        // client must re-submit this text under a fresh key.
+        return reply.code(409).send({
+          error: "idempotency_key_conflict",
+          detail: "this request id was already used for a different note write; nothing was saved",
+        });
+      }
       if (result.code === "empty_body") {
         return reply.code(400).send({ error: "body is required" });
+      }
+      if (result.code === "unstorable_characters") {
+        // A validation answer, not a retryable server fault: the same text
+        // can never be stored. Nothing of the note is echoed.
+        return reply.code(400).send({ error: "body_contains_unstorable_characters" });
       }
       return reply.code(403).send({ error: "not_authorized" });
     }

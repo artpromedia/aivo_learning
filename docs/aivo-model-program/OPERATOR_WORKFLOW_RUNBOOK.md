@@ -144,19 +144,64 @@ rollback deployment.
 ## 6. Read-only deployed readiness audit
 
 Run **Model Production Readiness Audit** (`.github/workflows/model-production-readiness.yml`)
-with `environment=production` to inspect the deployed service using the existing protected
-GitHub Environment and its kubeconfig. The job retains the environment's approval rules. It
-reads deployment metadata and uses a loopback-only port-forward for GET requests to the model
-service's health, operator readiness, binding readiness, and dataset-release list endpoints.
-It does not deploy, start GPUs, change registry records, mint workload identities, or train.
+with `environment=production`, the release candidate's `candidate_sha`, an explicit
+`release_scope` (`approved-stock` | `aivo-derivative`) and its `required_pools` to inspect the
+deployed service using the existing protected GitHub Environment and its kubeconfig. The job
+retains the environment's approval rules. It reads deployment metadata and uses a loopback-only
+port-forward for GET requests to the model service's health, dependency readiness (`/readyz`),
+operator readiness, binding readiness, dataset-release list and serving-gate endpoints. It does
+not deploy, start GPUs, change registry records, mint workload identities, or train.
 
-The service reads are anonymous under the service's existing policy. A 401/403 is an
-`AUTH_REQUIRED` blocker, never a reason to relax authentication. A 404 is `ENDPOINT_MISSING`,
-which can identify an older deployed service. Reports contain allowlisted status fields and
-aggregate counts only: no tokens, dataset contents, learner identifiers, or raw error bodies.
-The sanitized JSON and summary are retained for seven days, including failed audits.
+P03: the reads are AUTHENTICATED with the job's short-lived GitHub OIDC assertion for audience
+`model-serving:read` (screened before use; never logged). Every identity problem is an explicit
+blocker and the audit is never GO without a usable, workflow-bound identity. What is SENT differs
+by case, exactly as the collector behaves:
 
-Exit 0 requires all four endpoints to be readable and all four canonical readiness results to
-be PASS. A healthy process, an existing dataset, or a successful artifact upload is not release
-authority. In particular, dataset counts do not establish consent or permission to train on
+- **Unconfigured** (no OIDC request URL/token — the job lacks `id-token: write` — or no identity
+  source): `audit-identity-unconfigured`, and the audit still sends the four authenticated reads
+  **anonymously, as diagnostics only** (no Authorization header). The gateway decides whether its
+  dual-mode legacy window still admits them; after the sunset they answer
+  `401 static-token-sunset`. Nothing observed this way can yield GO.
+- **Acquisition failed or unsafe assertion** (audience, lifetime, issuer, expiry, not yet valid,
+  malformed): `access.mode = withheld`; the authenticated reads are **not sent at all**
+  (`endpoint-not-attempted:<route>:identity-unusable`) — never downgraded to anonymous.
+- **Workflow-unbound or other-environment subject**: the read-only assertion IS presented (it
+  carries one audience only), and `audit-identity-subject-not-workflow-bound` /
+  `audit-identity-environment-mismatch` keeps the audit from GO.
+
+A 401/403 is a named blocker carrying the gateway's closed auth reason, never a reason to relax
+authentication. A 404 is `ENDPOINT_MISSING`, which can identify an older deployed service.
+Reports contain allowlisted status fields, aggregate counts and the allowlisted identity of each
+governance result's evidence items (name, state, a digest / committed path / scorecard id, date):
+no tokens, notes, dataset contents, learner identifiers, or raw error bodies. The sanitized JSON
+and summary are retained for seven days, including failed audits. The kubeconfig lives at one
+private `RUNNER_TEMP` path and is removed exactly there — its real path, never a `..` escape — on
+success, failure and cancellation.
+
+The audit consumes no canary evidence: `verdict.canaryTransaction` is always `NOT_OBSERVED` and
+`verdict.servingReadHalf` covers only the serving gate's read route. A synthetic canary is proven
+only by the serving gate's evidence document (`python -m model_serving_svc.serving_gate`), a
+separate input required before any traffic activation.
+
+Exit 0 requires every predicate in `docs/ops/model-readiness-audit.md` §4: the canonical
+Deployment fully rolled out on the candidate's exact digest-pinned image (mapped from its release
+manifest), dependency-ready, every endpoint observed, the registry and cross-replica state usable,
+every required pool servable with an accepted runtime identity, and the governance results the
+release scope requires PASS without contradiction or stale evidence. A healthy process, an
+existing dataset, or a successful artifact upload is not release authority. In particular, dataset counts do not establish consent or permission to train on
 learner data; that still requires the dataset-release and human-approval paths above.
+
+An unreadable registry answers a typed, bounded result instead of a 500: a 503 whose
+`unavailable.reasonCodes` names the class (`registry-schema-missing`,
+`registry-permission-denied`, `registry-database-unreachable`, …) with a `correlationId`, or —
+for operator readiness — BLOCKED_REAL_ENV under the same code. The id matches exactly one
+sanitized gateway log line (exception class, SQLSTATE and a closed `failureClass` that separates,
+say, a missing CONNECT grant from a refused host or a silent path). A relation the role cannot
+read is never reported as zero rows, and a path that goes silent under an open connection — or
+a registry that answers every statement slowly — is answered within the client-side deadlines
+and the read's total registry budget (8 s), not left status-less. The report's `inventory` names
+the canonical target from `ci/components.json`, a fingerprint of the selected kubeconfig's API
+server (a correlation aid, not a secret and not a staging/production discriminator — on a shared
+cluster both environments have the same one; the namespace is the discriminator), and whether
+the Deployment is installed or HELD on a missing operator prerequisite. Root cause, remediation
+by code and the rollout/re-audit run package: `docs/ops/model-plane-p02-root-cause.md`.

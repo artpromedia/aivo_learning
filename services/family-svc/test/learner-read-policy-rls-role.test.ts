@@ -21,17 +21,32 @@
  * DATABASE_URL with the user swapped to `app_runtime` and no password (the
  * local cluster trusts it). Skips — loudly, with the reason — when there is
  * no DATABASE_URL, when the role cannot log in, or when the connected role
- * turns out to bypass RLS (then the suite would prove nothing).
+ * is not the production-equivalent one (superuser, BYPASSRLS, not
+ * `app_runtime`, or the OWNER of `learners` — RLS without FORCE does not
+ * bind owners): then the suite would prove nothing.
+ *
+ * Under AIVO_REQUIRE_DB_CERTIFICATION=1 (the CI DB-certification job, which
+ * provisions a disposable `app_runtime` login and exports it as
+ * AIVO_RLS_RUNTIME_DATABASE_URL) every one of those skips is a FAILURE, and
+ * the implicit passwordless fallback is refused — the matrix must run on the
+ * explicitly provisioned non-bypassing role, never on the owner.
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { seedMatrix, mountReadRoutes, runReadMatrix, get, type MatrixFixture } from "./helpers/learner-read-matrix.js";
+import { DB_CERTIFICATION_REQUIRED, dbSuiteSkip, prerequisiteSkipOrFail } from "./helpers/db-gate.js";
 
 const OWNER_URL = process.env.DATABASE_URL;
-const SKIP = !OWNER_URL;
+const SKIP = dbSuiteSkip();
 
 function runtimeUrl(): string {
   if (process.env.AIVO_RLS_RUNTIME_DATABASE_URL) return process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
+  if (DB_CERTIFICATION_REQUIRED) {
+    throw new Error(
+      "AIVO_REQUIRE_DB_CERTIFICATION=1 requires an explicitly provisioned AIVO_RLS_RUNTIME_DATABASE_URL (a disposable app_runtime login); " +
+        "the passwordless app_runtime fallback is for local trust-auth clusters only",
+    );
+  }
   const u = new URL(OWNER_URL!);
   u.username = "app_runtime";
   u.password = "";
@@ -54,16 +69,28 @@ async function bootstrap() {
   try {
     runtimeDb = createDb(runtimeUrl());
     const rows = (await runtimeDb.execute(
-      sql`select current_user as u, rolsuper as s, rolbypassrls as b from pg_roles where rolname = current_user`,
+      sql`select current_user as u, r.rolsuper as s, r.rolbypassrls as b,
+                 (select tableowner from pg_tables where schemaname = 'public' and tablename = 'learners') as owner
+            from pg_roles r where r.rolname = current_user`,
     )) as any;
-    const row = (rows.rows ?? rows)[0] as { u: string; s: boolean; b: boolean };
+    const row = (rows.rows ?? rows)[0] as { u: string; s: boolean; b: boolean; owner: string | null };
     if (row.s || row.b) {
       skipReason = `runtime role ${row.u} is superuser/bypassrls — RLS would not be enforced`;
+    } else if (row.u !== "app_runtime") {
+      skipReason = `runtime role is ${row.u}, not the production-equivalent app_runtime role`;
+    } else if (row.owner === row.u) {
+      skipReason = `runtime role ${row.u} owns learners — RLS without FORCE does not bind the owner`;
     }
   } catch (err) {
     skipReason = `cannot connect as the RLS runtime role: ${(err as Error).message}`;
   }
   if (skipReason) {
+    if (DB_CERTIFICATION_REQUIRED) {
+      // Close both pools first — an open pool keeps the test process alive.
+      if (runtimeDb) await closeDb(runtimeDb);
+      await teardown();
+      prerequisiteSkipOrFail(skipReason); // throws: a certification run never skips this matrix
+    }
     console.warn(`[learner-read-policy-rls-role] SKIP: ${skipReason}`);
   }
 

@@ -5,9 +5,15 @@ name: Mobile
 #   validate        — typecheck + a real Metro export on every push/PR. The export is the
 #                     same bundling step `eas update` runs, so a green validate == a publishable
 #                     OTA payload (and a red one blocks a broken update from shipping).
-#   publish-update  — on push to main, ships an over-the-air (OTA) EAS Update to the `production`
-#                     branch. Installed apps on a matching runtimeVersion pick it up on next launch.
-#                     This is the "push a fix -> the app updates" path. JS + assets ONLY.
+#   verify-ota-evidence + publish-update
+#                   — P01: a PRODUCTION MUTATION, so it is NEVER triggered by a push. An operator
+#                     dispatches it (publish_ota=true, ota_sha=<exact commit>). The OTA ships to the
+#                     EAS `production` branch, which the store binaries' `production` channel serves,
+#                     so it first needs the mobile-ota candidate-evidence verdict for that exact
+#                     commit (scripts/ci/candidate-evidence-policy.json): a GO production release of
+#                     it (the backend the OTA talks to), green CI incl. the P07 DB certification,
+#                     Security + supply chain, and real Android/iOS/device certification. Then the
+#                     `mobile-production` Environment reviewer approves. JS + assets ONLY.
 #   build           — manual (workflow_dispatch): a full native EAS build. Required when a change
 #                     touches native code / native deps / the Expo SDK / app config (icons, perms,
 #                     plugins) — those cannot ship OTA and need a new store binary.
@@ -16,8 +22,9 @@ name: Mobile
 # native layer of every build and update, so an OTA is only served to binaries whose fingerprint
 # matches; a native-affecting change can never land on an incompatible binary and there is no
 # manual "bump version" rule to remember. On top of that, publish-update runs the BLOCKING
-# pre-publish gate scripts/ci/check-ota-native-safety.mjs BEFORE `eas update`: it diffs the push
-# range for native-affecting paths, passes with an informational note under fingerprint, and
+# pre-publish gate scripts/ci/check-ota-native-safety.mjs BEFORE `eas update`: it diffs the range
+# since the previous production OTA (ota_base_sha) for native-affecting paths, passes with an
+# informational note under fingerprint, and
 # fails the publish outright if app.json ever regresses to a non-fingerprint policy while native
 # files changed without the matching version bump (or if app.json cannot be parsed at all).
 # Every job preflights EXPO_TOKEN + the EAS project id and fails fast.
@@ -120,14 +127,29 @@ on:
         type: choice
         options: [all, android, ios]
         default: all
+      publish_ota:
+        description: "P01: publish an OTA update of ota_sha to the EAS production branch (requires the mobile-ota candidate-evidence verdict + mobile-production approval)"
+        type: boolean
+        default: false
+      ota_sha:
+        description: "Full 40-hex commit to publish over the air (must be a GO production release with green device certification)"
+        type: string
+        default: ""
+      ota_base_sha:
+        description: "Commit of the previous production OTA, for the native-safety diff (empty: ota_sha^)"
+        type: string
+        default: ""
   # Nightly full validation: path filters keep PR runs cheap, but the mobile
   # suite must not go dark on days when nothing under apps/mobile changes.
   schedule:
     - cron: "12 6 * * *"
 
 concurrency:
-  group: mobile-${{ github.ref }}
-  cancel-in-progress: true
+  # A production OTA publication is serialized on its own lock and is never
+  # cancelled by a later push (cancelling mid-publish would leave the channel
+  # in an unknown state); validation runs keep cancelling superseded ones.
+  group: ${{ inputs.publish_ota && 'mobile-ota-production' || format('mobile-{0}', github.ref) }}
+  cancel-in-progress: ${{ !inputs.publish_ota }}
 
 defaults:
   run:
@@ -269,20 +291,156 @@ jobs:
           path: apps/mobile/dist
           retention-days: 5
 
-  publish-update:
-    needs: validate
-    # Only ship OTA from main pushes. (PRs and claude/** branches stop at validate.)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  # ---------------------------------------------------------------------------
+  # P01 — PRODUCTION OTA (EAS Update -> `production` branch). A production
+  # mutation: the store binaries' `production` channel serves this branch, so
+  # an update reaches every production user on a matching fingerprint. It is
+  # NEVER triggered by a push (a push used to ship whatever main held, with no
+  # CI/Security/device evidence for that SHA). An operator dispatches it for
+  # ONE exact commit; verify-ota-evidence evaluates the mobile-ota phase of
+  # the canonical candidate-evidence verifier for that commit (GO production
+  # release + CI incl. P07 + Security + supply chain + real device
+  # certification), then the `mobile-production` Environment reviewer
+  # approves publish-update. Runbook: apps/mobile/DEPLOYMENT.md.
+  # ---------------------------------------------------------------------------
+  verify-ota-evidence:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    permissions:
+      actions: read # list the commit's evidence runs/jobs + download its bound artifacts
+      contents: read
+    defaults:
+      run:
+        working-directory: .
+    outputs:
+      decision: ${{ steps.verdict.outputs.decision }}
+      verdict_sha256: ${{ steps.verdict.outputs.verdict_sha256 }}
     steps:
+      - name: Validate the OTA commit (fail closed)
+        env:
+          OTA_SHA: ${{ inputs.ota_sha }}
+          OTA_BASE_SHA: ${{ inputs.ota_base_sha }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "${OTA_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=ota_sha required::publish_ota needs ota_sha = the full 40-hex commit to publish."
+            exit 1
+          fi
+          if [ -n "${OTA_BASE_SHA}" ] && ! printf '%s' "${OTA_BASE_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=ota_base_sha invalid::ota_base_sha must be empty or a full 40-hex commit."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
-          # full history so the PRE-publish OTA gate can diff this push range for
-          # native-affecting changes (fetch-depth: 0 fetches every ref, so the diff
-          # is purely local — no credentials needed after checkout)
+          persist-credentials: false # the verifier talks to the REST API with GITHUB_TOKEN only
+
+      - name: Check out the candidate's DB-certification manifest (data only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ota_sha }}
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ci/db-certification-manifest.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Evaluate candidate evidence — mobile-ota (fail closed)
+        id: verdict
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+          OTA_SHA: ${{ inputs.ota_sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-candidate-evidence.mjs evaluate \
+            --phase mobile-ota \
+            --sha "${OTA_SHA}" \
+            --db-cert-manifest candidate/scripts/ci/db-certification-manifest.json \
+            --out candidate-evidence/mobile-ota-verdict.json \
+            --snapshot-out candidate-evidence/mobile-ota-snapshot.json
+
+      - name: Upload the mobile-ota verdict (always — a HOLD verdict is evidence too)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-evidence-mobile-ota
+          path: candidate-evidence/
+          retention-days: 90
+          if-no-files-found: error
+
+  publish-update:
+    needs: verify-ota-evidence
+    # Operator-dispatched only, never on push; runs only when the verdict job
+    # succeeded (implicit success() — no status override) AND, defence in
+    # depth, its decision output reads PHASE_PASS (a verdict job that
+    # succeeded without a passing evaluation never reaches the
+    # mobile-production reviewer). Graph-tested, with mutants.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota && needs.verify-ota-evidence.outputs.decision == 'PHASE_PASS' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: mobile-production
+    steps:
+      # P01 (TOCTOU): these steps run only AFTER the mobile-production
+      # reviewer approved, which can be long after verify-ota-evidence ran.
+      # Re-check THIS run's mobile-ota verdict first (same run, same commit,
+      # PHASE_PASS, no older than the policy's maxVerdictAgeHours) with the
+      # verifier of this workflow's ref — never the OTA commit's tree. The
+      # checkout of the OTA commit below replaces this workspace afterwards.
+      - uses: actions/checkout@v4
+        with:
+          path: p01-trusted
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: "p01-trusted/.nvmrc"
+
+      - name: Download this run's mobile-ota verdict
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-evidence-mobile-ota
+          path: p01-ota-verdict
+
+      - name: Re-check the mobile-ota verdict after approval (fail closed)
+        working-directory: ${{ github.workspace }}
+        env:
+          OTA_SHA: ${{ inputs.ota_sha }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          node p01-trusted/scripts/ci/verify-candidate-evidence.mjs verify \
+            --verdict p01-ota-verdict/mobile-ota-verdict.json \
+            --expect-sha "${OTA_SHA}" \
+            --expect-phase mobile-ota \
+            --expect-decision PHASE_PASS \
+            --same-run \
+            --enforce-max-age
+
+      - uses: actions/checkout@v4
+        with:
+          # The EXACT verified commit; full history so the PRE-publish OTA gate
+          # can diff the range since the previous production OTA.
+          ref: ${{ inputs.ota_sha }}
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Bind the checkout to the verified commit (fail closed)
+        working-directory: ${{ github.workspace }}
+        env:
+          OTA_SHA: ${{ inputs.ota_sha }}
+        run: |
+          set -euo pipefail
+          head="$(git rev-parse HEAD)"
+          if [ "${head}" != "${OTA_SHA}" ]; then
+            echo "::error title=OTA commit mismatch::checked out ${head}, verified ${OTA_SHA}"
+            exit 1
+          fi
 
       - name: Preflight — fail fast (with a fix) if not configured
         env:
@@ -312,19 +470,20 @@ jobs:
       # PRE-PUBLISH SAFETY GATE — blocking, and deliberately BEFORE the installs
       # and `eas update` (publish-then-warn shipped the incompatibility first and
       # mentioned it after; this refuses to publish at all). The gate diffs the
-      # push range for native-affecting paths (mobile package.json dependency
-      # sections, package-lock.json, app.json, app.config.*, eas.json, plugins/,
-      # android/, ios/) and enforces whichever runtimeVersion policy app.json
-      # declares: under `fingerprint` it PASSES with a note that fingerprint
-      # isolation withholds the OTA from stale binaries; under any other policy
-      # it FAILS when native files changed without the matching version bump.
-      # An unparsable app.json always fails. Unit-tested in validate
-      # (scripts/ci/__tests__/check-ota-native-safety.test.mjs).
+      # range since the previous production OTA (ota_base_sha; empty => the
+      # commit's parent) for native-affecting paths (mobile package.json
+      # dependency sections, package-lock.json, app.json, app.config.*,
+      # eas.json, plugins/, android/, ios/) and enforces whichever
+      # runtimeVersion policy app.json declares: under `fingerprint` it PASSES
+      # with a note that fingerprint isolation withholds the OTA from stale
+      # binaries; under any other policy it FAILS when native files changed
+      # without the matching version bump. An unparsable app.json always fails.
+      # Unit-tested in validate (scripts/ci/__tests__/check-ota-native-safety.test.mjs).
       - name: OTA native-safety gate (pre-publish, blocking)
         working-directory: ${{ github.workspace }}
         env:
-          BASE_SHA: ${{ github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
+          BASE_SHA: ${{ inputs.ota_base_sha }}
+          HEAD_SHA: ${{ inputs.ota_sha }}
         run: node scripts/ci/check-ota-native-safety.mjs --base "$BASE_SHA" --head "$HEAD_SHA"
 
       - uses: expo/expo-github-action@v8
@@ -346,13 +505,16 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           # EXPO_PUBLIC_* is embedded in the JS bundle at export time; set it so the OTA points at prod.
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
-          # Passed via env (not inlined) so commit messages can't break/inject into the command.
-          UPDATE_MESSAGE: ${{ github.event.head_commit.message }}
+          OTA_SHA: ${{ inputs.ota_sha }}
+          VERDICT_SHA256: ${{ needs.verify-ota-evidence.outputs.verdict_sha256 }}
         # Publishes to the `production` branch; the `fingerprint` runtimeVersion means EAS only
         # serves this to binaries whose native-layer hash matches the update's, so an
         # incompatible OTA can't land on a stale binary (the pre-publish gate above already
         # refused to publish if the policy ever regresses from fingerprint).
-        run: eas update --branch production --message "$UPDATE_MESSAGE" --non-interactive
+        run: |
+          set -euo pipefail
+          eas update --branch production --message "OTA ${OTA_SHA} (candidate-evidence mobile-ota verdict ${VERDICT_SHA256:0:12})" --non-interactive
+          echo "Published OTA ${OTA_SHA} to the EAS production branch (mobile-ota verdict ${VERDICT_SHA256})." >> "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: validate

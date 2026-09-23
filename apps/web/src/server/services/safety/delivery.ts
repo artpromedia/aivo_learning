@@ -63,24 +63,24 @@
  *      guardian authority and could not be read) is a DEFERRAL, never a
  *      suppression and never a send: the row goes back to `queued` with a
  *      backoff and the attempt budget is not charged (result.authorityDeferred).
- *      This re-resolution bypasses the web-side roster cache (`fresh`): the
- *      send is decided on a roster fetched for it, never a cached one. The
+ *      The send is decided on a roster fetched for it (authority.ts, NO
+ *      PROCESS CACHE — nothing on the safety path remembers one). The
  *      recipient RECOMPUTE that follows a suppression (or a reconciled
  *      takeover for an adult not confirmed authorized) is ONE DECISION WITH
  *      IT ON ONE ROSTER: the send gate's answer carries the canonical
  *      roster it consulted (authority.ts SafetyAuthority.roster) and the
  *      recompute enqueues on that very roster (notify.ts
  *      enqueueSafetyIntents { guardianRoster }) — no second network call,
- *      so it can neither see a roster older than the send gate's (the cache
- *      can hold one family-svc read BEFORE the custody change even though
- *      this pod started that fetch later) nor fail where the send gate's
+ *      so it can neither see a roster older than the send gate's (a second
+ *      request, even one started later, may be read by family-svc BEFORE the
+ *      custody change) nor fail where the send gate's
  *      read succeeded. When the send gate had no canonical roster (the
  *      self-contained topology; a takeover whose re-check was transient)
  *      the recompute fetches fresh for itself. A definitive denial reached
  *      while the roster was UNREADABLE (a counselor whose line is gone,
  *      decided web-locally) is deferred like a transient one — the
  *      suppression is certain but its recompute is not decidable yet, and
- *      the two are not split. Nothing on the drainer's path reads the cache.
+ *      the two are not split.
  *   8. LEASE CLOCK. Every claim stamps lease_expires_at from the wall clock
  *      AT THAT CLAIM (`clock()`), never from the moment the pass started: a
  *      row claimed late in a long pass still holds a live lease for its
@@ -118,7 +118,12 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { people } from "../../db/schema";
 import { appendAudit } from "../../core/audit";
-import { resolveSafetyAuthority, type SafetyAuthority, type SafetyAuthorityReason } from "./authority";
+import {
+  resolveSafetyAuthority,
+  type RosterReadGate,
+  type SafetyAuthority,
+  type SafetyAuthorityReason,
+} from "./authority";
 import { enqueueSafetyIntents } from "./notify";
 import { ACKNOWLEDGEABLE_STATUSES } from "./status";
 
@@ -589,11 +594,11 @@ async function recomputeRecipients(
 ): Promise<void> {
   // The dedupe key guarantees one intent per adult per review, so an adult
   // who already holds a live row is untouched and no second case is opened.
-  // The original row keeps its evidence. The recompute never reads the
-  // roster cache (enqueueSafetyIntents; contract item 7): the cache can hold
-  // an entry that a concurrent page load fetched later but family-svc read
-  // EARLIER than the send gate's — reading it here would exclude the
-  // suppressed adult from a pre-change roster and enqueue nobody.
+  // The original row keeps its evidence. The recompute decides on the send
+  // gate's own roster when it has one (contract item 7), never on a second
+  // read that family-svc may have served EARLIER than the send gate's —
+  // that would exclude the suppressed adult from a pre-change roster and
+  // enqueue nobody.
   if (!row.reviewId) return;
   const replacements = await enqueueSafetyIntents(ctx.db, {
     tenantId: row.tenantId,
@@ -826,15 +831,14 @@ async function processClaimedRow(ctx: PassContext, row: s.SafetyNotificationRow,
   const { db, adapter, requestTimeoutMs, result } = ctx;
   result.processed += 1;
 
-  // The send gate never reads the roster cache (authority.ts, ROSTER CACHE):
-  // the external send is decided on a roster fetched for this decision.
+  // The external send is decided on a roster fetched for this decision
+  // (authority.ts, NO PROCESS CACHE).
   const resolveAuthority = () =>
     resolveSafetyAuthority(db, {
       tenantId: row.tenantId,
       learnerId: row.learnerId,
       personId: row.recipientId,
       expectedRole: row.recipientRole,
-      fresh: true,
     });
 
   // A takeover may already have been accepted by the provider: ask BEFORE
@@ -1056,23 +1060,27 @@ export async function markSafetyDelivered(db: Db, tenantId: string, providerMess
 
 // Statuses an acknowledgement may advance: ./status.ts ACKNOWLEDGEABLE_STATUSES
 // (a `suppressed` row was never sent to that adult and cannot be acknowledged).
-
-/** A recipient opened the case via the authenticated link (system-side, by row id). */
-export async function acknowledgeSafetyNotification(db: Db, tenantId: string, id: string): Promise<void> {
-  await db
-    .update(T)
-    .set({ status: "acknowledged", acknowledgedAt: new Date(), version: sql`${T.version} + 1` })
-    .where(and(eq(T.tenantId, tenantId), eq(T.id, id), inArray(T.status, [...ACKNOWLEDGEABLE_STATUSES])));
-}
+//
+// There is exactly ONE way a safety_notifications row becomes `acknowledged`:
+// acknowledgeSafetyNoticeForRecipient below, the recipient's own
+// acknowledgement, gated on a current-authority decision made for that
+// request (P08). The former system-side `acknowledgeSafetyNotification(db,
+// tenantId, id)` — an exported, never-called primitive that set
+// `acknowledged` by row id with no authority check at all — was removed: an
+// acknowledgement is the recipient's statement, and a path that could write
+// it without deciding who is speaking is a revocation bypass waiting for a
+// caller.
 
 /**
  * The recipient notice page's acknowledge (app/api/safety/notice/[reviewId]/ack):
  * a signed-in adult confirms they have seen the notice and are checking in.
  * Scoped to the caller's OWN rows for that review — tenant, review_id AND
- * recipient_id — AND gated on the caller's CURRENT authority for the learner
- * those rows name (./authority.ts): the stored rows are provenance, not a
- * grant. A caller who is not a recipient, or who was one and lost the
- * relationship since, matches nothing, mutates nothing and learns nothing
+ * recipient_id, all taken by the route from the verified session, never from
+ * the request — AND gated on the caller's CURRENT authority for the learner
+ * those rows name (./authority.ts), decided for THIS call: the stored rows
+ * are provenance, not a grant, and no earlier answer is reused (authority.ts,
+ * NO PROCESS CACHE). A caller who is not a recipient, or who was one and lost
+ * the relationship since, matches nothing, mutates nothing and learns nothing
  * (the route answers the same 404 either way); the denial is audited with
  * the reason code only. Idempotent: rows already acknowledged keep their
  * original acknowledgedAt; the version bump makes an in-flight send preserve
@@ -1099,28 +1107,57 @@ export interface AcknowledgeSafetyNoticeResult {
    * route must then not describe a success.
    */
   acknowledgedAt: Date | null;
+  /**
+   * True when the caller holds rows for the review but their current
+   * authority could not be decided right now (`canonical_unavailable`: the
+   * guardian authority, family-svc, did not answer). Nothing was changed and
+   * nothing is disclosed; the route answers a retryable 503 — never a
+   * success, and never the definitive "nothing here" of a denial. Always
+   * false together with a non-empty `rows`.
+   */
+  unavailable: boolean;
+  /**
+   * True (with `unavailable`) when the roster read was declined by the
+   * caller's budget (`opts.rosterGate`, h4): load shedding, not a decision —
+   * nothing changed, and no denial is audited. A route answers it like its
+   * own over-budget answer (retryable 429).
+   */
+  throttled?: boolean;
 }
 
 /**
  * The same acknowledge, reporting what actually happened so the route can
  * answer truthfully: `acknowledgedAt` null with rows present means the
  * caller is an authorized recipient whose rows are not acknowledgeable
- * (never sent to them) — nothing changed, nothing to confirm.
+ * (never sent to them) — nothing changed, nothing to confirm; `unavailable`
+ * means the authority decision could not be made now (fail closed).
+ *
+ * `opts.rosterGate` (h4) is the caller's budget for the canonical roster
+ * read — asked only when the guardian question needs family-svc, never for a
+ * counselor — the same seam the notice page spends its budget through
+ * (services/safety/notice-budget.ts), so a limiter outage need not refuse a
+ * decidable acknowledge.
  */
 export async function acknowledgeSafetyNoticeForRecipient(
   db: Db,
   input: { tenantId: string; reviewId: string; recipientId: string },
+  opts: { rosterGate?: RosterReadGate } = {},
 ): Promise<AcknowledgeSafetyNoticeResult> {
   const own = and(eq(T.tenantId, input.tenantId), eq(T.reviewId, input.reviewId), eq(T.recipientId, input.recipientId));
   const mine = await db.select({ learnerId: T.learnerId, recipientRole: T.recipientRole }).from(T).where(own).limit(1);
-  if (mine.length === 0) return { rows: [], changed: 0, acknowledgedAt: null };
+  if (mine.length === 0) return { rows: [], changed: 0, acknowledgedAt: null, unavailable: false };
 
-  const authority = await resolveSafetyAuthority(db, {
-    tenantId: input.tenantId,
-    learnerId: mine[0].learnerId,
-    personId: input.recipientId,
-    expectedRole: mine[0].recipientRole,
-  });
+  const authority = await resolveSafetyAuthority(
+    db,
+    {
+      tenantId: input.tenantId,
+      learnerId: mine[0].learnerId,
+      personId: input.recipientId,
+      expectedRole: mine[0].recipientRole,
+    },
+    { rosterGate: opts.rosterGate },
+  );
+  if (authority.throttled) return { rows: [], changed: 0, acknowledgedAt: null, unavailable: true, throttled: true };
   if (!authority.authorized) {
     await appendAudit(db, {
       tenantId: input.tenantId,
@@ -1132,7 +1169,7 @@ export async function acknowledgeSafetyNoticeForRecipient(
       outcome: "Blocked",
       details: { reviewId: input.reviewId, action: "acknowledge", reason: authority.reason },
     });
-    return { rows: [], changed: 0, acknowledgedAt: null };
+    return { rows: [], changed: 0, acknowledgedAt: null, unavailable: authority.transient === true };
   }
 
   const changed = await db
@@ -1157,5 +1194,5 @@ export async function acknowledgeSafetyNoticeForRecipient(
     .map((r) => r.acknowledgedAt)
     .filter((d): d is Date => d instanceof Date)
     .sort((a, b) => b.getTime() - a.getTime())[0];
-  return { rows, changed: changed.length, acknowledgedAt: acknowledgedAt ?? null };
+  return { rows, changed: changed.length, acknowledgedAt: acknowledgedAt ?? null, unavailable: false };
 }

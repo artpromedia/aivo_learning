@@ -432,7 +432,7 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
           storeRail={deps.storeRail}
           alreadyResolvedPlan={resolvedPlan}
           onContinueFree={async () => {
-            await deps.api.activateFree();
+            await deps.api.activateFree(s.learnerId ?? undefined);
           }}
           onChoosePaid={(plan) => {
             emitActivationEvent("activation_plan_resolved", {

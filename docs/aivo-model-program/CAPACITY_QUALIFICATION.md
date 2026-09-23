@@ -191,7 +191,8 @@ ports, the read-only serving principal. Per profile, the operator:
 python3 infra/runpod/scripts/deploy.py plan \
   --config infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json
 python3 infra/runpod/scripts/deploy.py create \
-  --config infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json
+  --config infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json \
+  --state-dir "$STATE" --budget-ledger "$LEDGER"   # P09: under a resident `deploy.py supervisor run`
 # 2. sync + verify the pinned bundle (SHADOW_CANARY_RUNBOOK.md §7), then run
 #    the FULL matrix against the Pod's gateway with real evaluators:
 python3 -c "

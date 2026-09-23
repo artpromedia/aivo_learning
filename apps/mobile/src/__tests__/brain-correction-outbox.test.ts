@@ -104,3 +104,47 @@ test("corrupt offline state degrades to an empty queue — never a crash", async
   await outbox.clear();
   assert.deepEqual(await outbox.list(), []);
 });
+
+test("P04: owner-scoped — only the signed-in account's corrections are shown and sent; sign-out keeps them and drops only undeliverable ones", async () => {
+  const { store } = memStore();
+  let account: string | null = "parent-a";
+  const outbox = new BrainCorrectionOutbox(store, undefined, undefined, { accountScope: () => account });
+
+  const auths: string[] = [];
+  const okFetch = (async (_url: string, init: RequestInit) => {
+    auths.push((init.headers as Record<string, string>).Authorization);
+    return { status: 201 } as Response;
+  }) as unknown as typeof fetch;
+  const refused = (async () => ({ status: 403 }) as Response) as unknown as typeof fetch;
+
+  // A permanently refused correction of this account becomes a dead letter.
+  await outbox.enqueue({ learnerId: "kid", fieldPath: "tutorPersona", correctedValue: "gentle" });
+  await outbox.flush({ fetchFn: refused, apiBase: "https://api.test", authHeader: "Bearer a", maxAttempts: 1 });
+  assert.equal((await outbox.deadLetters()).length, 1);
+  assert.equal((await outbox.deadLetters())[0].accountId, "parent-a");
+  // An undelivered one (offline) stays queued, stamped with its owner.
+  await outbox.enqueue({ learnerId: "kid", fieldPath: "supports", correctedValue: "read aloud" });
+  assert.equal((await outbox.list())[0].accountId, "parent-a");
+
+  // Signed out: an entry queued with no owner can never replay.
+  account = null;
+  await outbox.enqueue({ learnerId: "kid", fieldPath: "motivators", correctedValue: "stickers" });
+  assert.deepEqual(await outbox.pendingForLearner("kid"), [], "nothing is shown while signed out");
+  assert.equal(await outbox.purgeForSignOut("parent-a"), 1, "the signing-out account keeps its undelivered correction");
+  assert.deepEqual((await outbox.list()).map((q) => [q.fieldPath, q.accountId]), [["supports", "parent-a"]]);
+  assert.deepEqual(await outbox.deadLetters(), [], "its dead letters (never re-sent) are dropped");
+
+  // Another account neither sees nor sends it.
+  account = "parent-b";
+  assert.deepEqual(await outbox.pendingForLearner("kid"), []);
+  assert.deepEqual(
+    await outbox.flush({ fetchFn: okFetch, apiBase: "https://api.test", authHeader: "Bearer b" }),
+    { sent: 0, kept: 1, deadLettered: 0 },
+  );
+  // An explicit accountId on the flush (the sign-out teardown's captured owner) wins over the scope.
+  assert.deepEqual(
+    await outbox.flush({ fetchFn: okFetch, apiBase: "https://api.test", authHeader: "Bearer a", accountId: "parent-a" }),
+    { sent: 1, kept: 0, deadLettered: 0 },
+  );
+  assert.deepEqual(auths, ["Bearer a"]);
+});

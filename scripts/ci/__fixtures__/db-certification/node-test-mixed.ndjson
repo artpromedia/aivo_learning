@@ -1,0 +1,15 @@
+{"event":"pass","file":"/fixture-root/services/fam/test/alpha.test.mjs","name":"alpha: parent read is allowed","nesting":0,"testNumber":1,"type":"test","durationMs":1}
+{"event":"pass","file":"/fixture-root/services/fam/test/alpha.test.mjs","name":"alpha: stranger is denied","nesting":0,"testNumber":2,"type":"test","skip":"DATABASE_URL not set","durationMs":1}
+{"event":"pass","file":"/fixture-root/services/fam/test/alpha.test.mjs","name":"teacher tombstone denied","nesting":1,"testNumber":1,"type":"test","durationMs":1}
+{"event":"pass","file":"/fixture-root/services/fam/test/alpha.test.mjs","name":"co-parent keeps read","nesting":1,"testNumber":2,"type":"test","todo":true,"durationMs":1}
+{"event":"pass","file":"/fixture-root/services/fam/test/alpha.test.mjs","name":"alpha matrix","nesting":0,"testNumber":3,"type":"suite","durationMs":1}
+{"event":"pass","file":"/fixture-root/services/fam/test/beta.test.mjs","name":"beta: runtime role sees zero rows without tenant","nesting":0,"testNumber":4,"type":"test","skip":"cannot connect as the RLS runtime role","durationMs":1}
+{"event":"fail","file":"/fixture-root/services/fam/test/beta.test.mjs","name":"beta: scoped read equals owner count","nesting":0,"testNumber":5,"type":"test","durationMs":1,"error":{"failureType":"testCodeFailure","name":"AssertionError","code":"ERR_ASSERTION","message":"leaked postgres://app_runtime:hunter2secret@db:5432/aivo for guardian-1@test.local"}}
+{"event":"fail","file":"/fixture-root/services/fam/test/gamma.test.mjs","name":"test/gamma.test.mjs","nesting":0,"testNumber":3,"type":"test","durationMs":1,"error":{"failureType":"testCodeFailure","name":"Error","code":"ERR_TEST_FAILURE","message":"test failed"}}
+{"event":"summary","key":"tests","value":7}
+{"event":"summary","key":"suites","value":1}
+{"event":"summary","key":"pass","value":2}
+{"event":"summary","key":"fail","value":2}
+{"event":"summary","key":"cancelled","value":0}
+{"event":"summary","key":"skipped","value":2}
+{"event":"summary","key":"todo","value":1}

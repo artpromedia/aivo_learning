@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-09-01.1
+revision: r2026-09-23.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -32,13 +32,23 @@ leases:
   # The run lease is the manifest's validity window (manifest.lease.expiresAt):
   # every consuming lane adopts the seed-preflight manifest fail-closed and
   # refuses an expired one. It must outlast the LONGEST adoption in the run,
-  # not one lane: mobile-e2e chains android-build (50) → android-e2e (75) →
-  # ios-e2e (80) → ios-device-e2e (50, adopts on entry) after the converge,
-  # and nightly 34434510318 minted at 04:34Z, expired at 06:33Z, and both iOS
-  # device lanes reached the manifest at 07:10Z — refused, zero flows run.
-  # 300 covers that 255-minute chain plus runner queueing; the exclusive
-  # mutable-identity leases below keep their own, shorter window.
-  ttlMinutes: 300
+  # not one lane: nightly 34434510318 minted at 04:34Z, expired at 06:33Z,
+  # and both iOS device lanes reached the manifest at 07:10Z — refused, zero
+  # flows run.
+  # The chain is DERIVED (apps/mobile/scripts/e2e-plan.mjs
+  # manifestAdoptionChain). The converge stamps createdAt when it starts, so
+  # the whole seed-preflight cap counts. Both device jobs now wait for every
+  # shard lane (P06), and the shard caps come from the measured plan:
+  #   seed-preflight 35 → android-build 50 → android-e2e 146 (longest
+  #   shard) → ios-e2e 172 (longest shard) → device lanes adopt on entry
+  #   = 403 min, + 45 min runner queueing = 448 min.
+  # 480 covers that. It leaves 32 min for the plan to grow before planning
+  # fails closed (the planner refuses a chain the TTL cannot cover). A unit
+  # test pins this value to e2e-plan.mjs RUN_LEASE_TTL_MINUTES. Adoption is
+  # also bound to this run's owner, so the longer window never lets another
+  # run or attempt adopt the manifest. The exclusive mutable-identity leases
+  # below keep their own, shorter window.
+  ttlMinutes: 480
   # Single-use tokens are leased per-suite with a short TTL — never stored as
   # long-lived repository secrets (run #110/#111's MAESTRO_INVITE_TOKEN rot).
   # 90m, not 30m: the device job mints BEFORE the APK build (~19m) and the
@@ -66,6 +76,19 @@ canonical:
     # deleted by any verb — the tags exist so the manifest can report which
     # identities are E2E-managed without ever printing an address.
     accountTags: [e2e-foreign, e2e-collab, e2e-teacher, e2e-caregiver, e2e-therapist]
+    # TRANSIENT learners (mobile E2E P06): the onboarding-school journeys must
+    # add a learner every run (they exercise "Add a learner"). Their per-run
+    # names used to carry no marker (Ext<run>s<shard>), so nothing could ever
+    # remove them — nightly 35815707186's iPad roster showed 40+ such chips
+    # and the switcher journeys scrolled past the canonical learners. The
+    # workflow now mints them INSIDE the namespace ("Ext<run>s<shard> E2E"):
+    # E2E-managed (removable through the namespace-guarded route), never
+    # counted against the exact roster below, reaped by whichever lane holds
+    # the parent.roster lease (the onboarding shard's preflight, the seeding
+    # converge), and bounded by maxResident for every other lane.
+    transientLearners:
+      pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+ E2E$"
+      maxResident: 6
 
   # EXACT roster: these aliases, these names, these grade bands, this
   # onboarding state — no more, no fewer, each exactly once, under the
@@ -108,6 +131,32 @@ canonical:
     grantCount: 1
     requiredPermissions: [caregiver.dashboard.view]
     withheldSection: reports
+
+  # BOUNDED therapist caseload (mobile E2E P06 review). The E2E therapist's
+  # client list is its ordinary caseload read, and every learner on it is a
+  # chip therapist-journey renders above the note composer. Nightly
+  # 35815707186's android shard 3 therapist-journey hierarchy (step 060)
+  # lists 17 client chips: 2 "Alpha E2E" (learner.alpha of two fixture
+  # parents), "Mia", and 14 "E2E Alpha" — learners the pre-#182 converge
+  # created under the RETIRED canon name (distinguishing token last) and
+  # linked to this therapist; nothing ever unlinked them.
+  # A caseload link is STALE when it joins the E2E therapist to a learner
+  # of THIS parent other than learner.alpha whose name is E2E-managed or
+  # EXACTLY one of the retired canon names below. The parent.roster lease
+  # holder (the seeding converge cycles every lease) revokes stale links
+  # through the parent's own learner-team route — a soft REVOKED status:
+  # history kept, no learner and no record deleted — and every run then
+  # asserts at most maxStaleResident remain. Links on OTHER parents'
+  # learners are counted and reported, never touched (this parent can
+  # neither see nor act on them).
+  therapistCaseload:
+    learner: learner.alpha
+    retiredCanonNames:
+      - E2E Alpha
+      - E2E Beta
+      - E2E Setup
+      - E2E Foreign
+    maxStaleResident: 0
 
   # Subscription / entitlement state for learner.alpha.
   entitlement:
@@ -194,6 +243,14 @@ mutableLeases:
   # subset its shard's flows touch (--lease-resources) for the whole device
   # window, so a concurrent run — another PR, the nightly, a manual
   # provision — can neither reset nor consume state a live lane depends on.
+  # READERS participate too (mobile E2E P06): a lane holds SHARED
+  # (--lease-shared-resources) what its flows CONSUME without mutating (the
+  # journey groups' `reads`, e.g. every lane that signs in as parent.primary
+  # reads parent.language-preferences). A writer of another lane waits until
+  # every reader drains, and its recorded intent admits no new reader — so a
+  # language writer can no longer flip the account to Arabic under another
+  # shard's English assertions (nightly 35815707186). A writer that releases
+  # parent.language-preferences returns the account canonical first.
   # This is the interim lease-pool control (option B); the target state is
   # per-run isolated identities (docs/mobile-app/28-fixture-lease-authority.md).
   resources:
@@ -205,10 +262,20 @@ mutableLeases:
     - parent.school-affiliation
     - parent.roster
     - parent.language-preferences
-  # Must outlast a full device shard window (per-flow budget 55m + overhead):
-  # a lease that expires mid-shard would invite a stale takeover UNDER a live
-  # flow. An abandoned lease still self-heals through staleTakeover.
-  ttlMinutes: 75
+  # Must outlast a full device shard window: a lease that expires mid-shard
+  # would invite a stale takeover UNDER a live flow. Leases are not renewed,
+  # so the shard planner (apps/mobile/scripts/e2e-plan.mjs LEASE_TTL_SECONDS,
+  # pinned to this value by e2e-plan.test.ts) refuses any shard whose lease
+  # window — main-phase budget + one admitted infrastructure retry — does not
+  # end 5 minutes inside it. P06: onboarding now co-schedules with billing and
+  # learner-work (all three write tenant.entitlements), and that unsplittable
+  # unit's measured Android window is ~99 minutes (75 would expire under it).
+  # P04: learner-lesson-complete-recovery (the durable-completion adversarial
+  # flow) joins that unit — it finishes a lesson of learner alpha's — and its
+  # composed-from-measured bound takes the window to ~119 minutes (120 would
+  # leave no release margin). An abandoned lease still self-heals through
+  # staleTakeover.
+  ttlMinutes: 135
   # A lease older than its expiry is STALE and may be taken over by another
   # lane: an interrupted run must never wedge the plane forever.
   staleTakeover: true

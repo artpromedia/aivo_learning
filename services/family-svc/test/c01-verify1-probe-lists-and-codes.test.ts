@@ -22,8 +22,9 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { seedMatrix, get, type MatrixFixture } from "./helpers/learner-read-matrix.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 interface ProbeFixture extends MatrixFixture {
   therapistExpired: string;

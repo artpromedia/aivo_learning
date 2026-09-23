@@ -4,11 +4,12 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, Session } from "@mobile/shared";
 import type { SessionNote } from "@/lib/api";
+import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
-import { useErrorText } from "@mobile/lib/useErrorText";
+import { useErrorText, useSupportRefText } from "@mobile/lib/useErrorText";
 
 /**
  * Therapist session notes (GL-F06).
@@ -59,9 +60,18 @@ export function TherapistNotes() {
     setBanner(null);
   }, [learnerId, learnerSessions]);
 
+  // The history is the SELECTED context's: this session's notes, or — when
+  // the selected learner has no session — that learner's notes. An
+  // unfiltered read is the whole caseload, which rendered another child's
+  // clinical notes under this learner's composer (h4, P05 unresolved).
   const notes = useData<SessionNote[]>(
-    () => api.listSessionNotes({ sessionId: sessionId ?? undefined }),
-    [sessionId],
+    () =>
+      sessionId
+        ? api.listSessionNotes({ sessionId })
+        : learnerId
+          ? api.listSessionNotes({ learnerId })
+          : Promise.resolve({ status: "success" as const, data: [] as SessionNote[] }),
+    [sessionId, learnerId],
     [],
   );
 
@@ -74,12 +84,28 @@ export function TherapistNotes() {
   const text = key ? (drafts[key] ?? "") : "";
   const [busy, setBusy] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
-  const requestIdRef = React.useRef<string | null>(null);
+  // The sanitized support reference of a FAILED save (outside production
+  // builds): the transport status plus the service's request id, so a CI
+  // hierarchy dump or a support ticket correlates to the family-svc log line
+  // instead of stopping at the generic copy (P05). Never note text or ids.
+  const [bannerRef, setBannerRef] = React.useState<string | null>(null);
+  const supportRefText = useSupportRefText();
+  /**
+   * The idempotency key of the submission in flight (P05). A retry of the
+   * SAME submission — same learner, session, state and text — reuses it, so
+   * a double-tap or a lost response files one note, never two. Edited text,
+   * or a draft now being filed, gets a fresh key. The key is short: the old
+   * `${learnerId}::${sessionId}:${Date.now()}` was 88 characters against
+   * family-svc's 64-character column, and every first save was a 500 (run
+   * 35815707186, job 107041748555: "Something went wrong on our side").
+   */
+  const requestRef = React.useRef<SessionNoteRequestSlot | null>(null);
 
   const filed = (notes.data ?? []).find((n) => n.state !== "draft") ?? null;
 
   const submit = async (state: "draft" | "final") => {
     const body = text.trim();
+    setBannerRef(null);
     if (busy || !body || !learnerId) {
       if (!body) setBanner(t("writeNoteFirst"));
       return;
@@ -91,7 +117,8 @@ export function TherapistNotes() {
     // Captured BEFORE the await: if the learner changes mid-flight the
     // response must not be applied to the new context.
     const submittedKey = `${learnerId}::${sessionId}`;
-    requestIdRef.current ??= `${submittedKey}:${Date.now()}`;
+    const request = sessionNoteRequestFor(requestRef.current, { learnerId, sessionId, state, body });
+    requestRef.current = request;
     setBusy(true);
     const r = await api.saveSessionNote({
       sessionId,
@@ -99,13 +126,13 @@ export function TherapistNotes() {
       learnerId,
       body,
       state,
-      clientRequestId: requestIdRef.current,
+      clientRequestId: request.id,
       ...(state === "final" && filed ? { baseVersion: filed.version } : {}),
     });
     setBusy(false);
 
     if (r.status === "success" && r.data) {
-      requestIdRef.current = null;
+      requestRef.current = null;
       if (state === "final") {
         setDrafts((d) => {
           const next = { ...d };
@@ -119,7 +146,18 @@ export function TherapistNotes() {
       notes.reload();
       return;
     }
+    // Every failure below leaves the typed text, the learner and the session
+    // exactly as they were: the draft is only cleared on a filed success.
     const code = r.error?.code ?? "";
+    if (code === "version_conflict") {
+      // Someone filed first: re-read the history so the amendment the author
+      // files next carries the CURRENT version as its base.
+      notes.reload();
+    } else if (code === "idempotency_key_conflict") {
+      // The key already names another write and nothing was saved; the next
+      // attempt goes out under a fresh key.
+      requestRef.current = null;
+    }
     setBanner(
       code === "learner_mismatch"
         ? t("learnerMismatch")
@@ -127,6 +165,17 @@ export function TherapistNotes() {
           ? t("versionConflict")
           : (errorText(r.error, t("saveFailed"))),
     );
+    if (r.error && process.env.EXPO_PUBLIC_ENV !== "production") {
+      // The SERVICE's request id (family-svc log correlation) — named apart
+      // from `requestRef`, the idempotency slot above, so an edit here can
+      // never clear or send the wrong one.
+      const serviceRequestId = typeof r.error.details?.ref === "string" ? r.error.details.ref : null;
+      setBannerRef(
+        supportRefText(
+          serviceRequestId && r.error.ref ? { ...r.error, ref: `${r.error.ref} · ${serviceRequestId}` } : r.error,
+        ),
+      );
+    }
   };
 
   return (
@@ -160,6 +209,11 @@ export function TherapistNotes() {
       {banner ? (
         <View style={s.banner} accessibilityLiveRegion="polite">
           <Text style={s.bannerText}>{banner}</Text>
+          {bannerRef ? (
+            <Text style={s.bannerRef} testID="therapist-note-error-ref">
+              {bannerRef}
+            </Text>
+          ) : null}
         </View>
       ) : null}
 
@@ -183,7 +237,7 @@ export function TherapistNotes() {
                   onPress={() => {
                     setSessionId(sess.id);
                     setBanner(null);
-                    requestIdRef.current = null;
+                    requestRef.current = null;
                   }}
                   style={[s.chip, active && s.chipActive]}
                   accessibilityRole="radio"
@@ -291,6 +345,7 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   bannerText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.ink },
+  bannerRef: { fontFamily: FONT.body, fontSize: 12, color: C.muted, marginTop: 4 },
   cardHead: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.ink, marginBottom: 8 },
   fieldLabel: {
     fontFamily: FONT.bodyBold,

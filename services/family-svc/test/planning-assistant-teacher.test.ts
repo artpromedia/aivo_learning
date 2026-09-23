@@ -15,11 +15,12 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 process.env.AIVO_FEATURE_PLANNING_ASSISTANT ??= "true";
 process.env.AIVO_FEATURE_SYLLABUS_ASSISTANT ??= "true";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 let _shared: { app: any; db: any } | null = null;
 let _teardown: (() => Promise<void>) | null = null;

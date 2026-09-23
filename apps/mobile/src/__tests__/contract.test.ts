@@ -448,13 +448,46 @@ test("caregiver home uses the access-grant model, not the parent roster", () => 
  */
 test("offline outbox + lesson cache are wired into the lesson stage", () => {
   const offline = read("apps/mobile/src/lib/offline.ts");
-  assert.match(offline, /new OfflineOutbox\(secureKeyValueStore\)/);
+  // P04 review round: the app's outbox is OWNER-SCOPED — every op records
+  // the account that queued it and a replay sends only that account's ops.
+  assert.match(offline, /new OfflineOutbox\(secureKeyValueStore, undefined, undefined, \{\s*accountScope: \(\) => durableAccount,\s*\}\)/);
+  assert.match(offline, /accountId: durableAccount,/);
   assert.match(offline, /new LessonCache\(secureKeyValueStore\)/);
   assert.match(offline, /AppState\.addEventListener\("change"/);
+  // …and learner data does not outlive a sign-out.
+  assert.match(offline, /outbox\.purgeAccount\(accountId\)/);
+  assert.match(read("apps/mobile/src/AppContext.tsx"), /void beginSignOutTeardown\(\);\s*setDurableAccount\(null\);\s*void authSignOut\(\)/);
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
-  assert.match(stage, /queueLessonShellCompletion\(outbox, session\.sessionId\)/);
+  // P04: the completion is queued WRITE-AHEAD — by the shared hook, through
+  // the stage's durable intent store, before the request leaves — read back
+  // before any device claim, and dropped once the server confirmed.
+  assert.match(stage, /queueLessonShellCompletion\(outbox, sessionId, owner/);
+  assert.match(stage, /\(await outbox\.list\(\)\)\.some\(\(op\) => op\.id === id\)/);
+  assert.match(stage, /outbox\.remove\(lessonShellCompletionOpId\(sessionId\)\)/);
+  assert.match(stage, /pendingLessonShellCompletion\(outbox, owner\)/);
+  // The learner's way out sets the intent ASIDE (it keeps replaying).
+  assert.match(stage, /setAsideLessonShellCompletion\(outbox, sessionId\)/);
+  assert.match(stage, /completionIntentStore,/);
   assert.match(stage, /lessonCache\s*[\r\n]*\s*\.put\(/);
   assert.match(stage, /startOutboxAutoFlush\(\)/);
+  // …and the replay does not wait for a lesson screen: a signed-in session
+  // arms it, so a completion queued before an app kill syncs on relaunch.
+  assert.match(
+    read("apps/mobile/src/AppContext.tsx"),
+    /setDurableAccount\(currentUser\?\.userId \?\? null\);\s*if \(!currentUser\?\.userId\) return;\s*startOutboxAutoFlush\(\);\s*void flushAccountDurableQueues\(\);\s*const replay = setInterval\(\(\) => void flushAccountDurableQueues\(\), OUTBOX_REPLAY_INTERVAL_MS\);/,
+  );
+  // P04 review round 3: the offline assessment-submit and profile-correction
+  // queues are owner-scoped too, replay with the account's queues, and a
+  // sign-out KEEPS their undelivered entries (the UI promised to send them)
+  // instead of clearing them.
+  assert.match(offline, /new AssessmentSubmitOutbox\(secureKeyValueStore, undefined, undefined, \{\s*accountScope: \(\) => durableAccount,\s*\}\)/);
+  assert.match(offline, /new BrainCorrectionOutbox\(secureKeyValueStore, undefined, undefined, \{\s*accountScope: \(\) => durableAccount,\s*\}\)/);
+  assert.match(offline, /assessmentSubmitOutbox\.purgeForSignOut\(accountId\)/);
+  assert.match(offline, /brainCorrectionOutbox\.purgeForSignOut\(accountId\)/);
+  assert.doesNotMatch(offline, /assessmentSubmitOutbox\.clear\(\)|brainCorrectionOutbox\.clear\(\)/);
+  assert.match(offline, /export async function flushAccountDurableQueues\(\)[\s\S]{0,200}flushOutbox\(\), flushAssessmentSubmits\(\), flushBrainCorrections\(\)/);
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  assert.match(hook, /store\.record\(sid\)/);
   const builders = read("apps/web/src/lib/offline/offlineOutbox.ts");
   assert.match(builders, /lessonshell-complete:/);
   // The drifted legacy builder (payload no longer matching any live endpoint)

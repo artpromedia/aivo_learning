@@ -13,8 +13,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { normalizeMasteryPct } from "../src/lib/mastery.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 test("normalizeMasteryPct: 0..1 fractions become percentages", () => {
   assert.equal(normalizeMasteryPct(0.72), 72);

@@ -19,10 +19,21 @@ name: Database Migrations
 #    A missing, irreversible-without-note, or UNEXERCISED down migration
 #    fails the job. No continue-on-error anywhere.
 #
-# 2. Operator-triggered, fail-closed deploy-time migration runner (unchanged):
+# 2. Operator-triggered, fail-closed deploy-time migration runner:
 #    plan → reusable-db-migrate.yml with backup proof, advisory lock, drift
 #    check, post-verification and audit record. production+migrate binds the
-#    `production` Environment (required reviewer).
+#    `production` Environment (required reviewer). P01: a production action
+#    that CHANGES the database first needs the production-migration
+#    candidate-evidence verdict for the exact commit being applied
+#    (verify-migration-evidence); read-only production actions do not.
+
+# The run title names the target (P01 post-rollout quiescence reads it): only
+# a `production` dispatch can run migrate-production, so a title naming
+# staging or a scheduled migration cycle is not a production mutation and
+# must not HOLD a post-rollout verdict (policy nonProductionTitle
+# "^Database Migrations (staging|schedule) — "). A title without a target
+# (runs from before this line) is treated as production — fail closed.
+run-name: "Database Migrations ${{ github.event_name == 'workflow_dispatch' && format('{0} — {1}', inputs.environment, inputs.action) || format('{0} — migration cycle', github.event_name) }}"
 
 on:
   # Blocking PR/push gate — invoked from ci.yml so the check is required on
@@ -254,11 +265,90 @@ jobs:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
 
-  # Production path: same actions. action=migrate binds the `production`
-  # Environment inside reusable-db-migrate.yml so a reviewer must approve.
-  migrate-production:
+  # ---------------------------------------------------------------------------
+  # Production path (P01). Schema changes are a PRODUCTION MUTATION: they must
+  # never reach the production database from a red or unqualified commit.
+  #   * READ-ONLY actions (status | validate | dry-run) inspect production
+  #     directly (inspect-production). Its `action` expression can only ever
+  #     yield a read-only action, whatever the `if` says.
+  #   * CHANGING actions (migrate | backfill-journal | backfill-journal-heal)
+  #     first need the P01 production-migration verdict for the EXACT commit
+  #     whose migrations would be applied (github.sha — the reusable workflow
+  #     checks out that same commit): its CI incl. the migration cycle and the
+  #     P07 real-Postgres certification, Security, supply chain, build and
+  #     staging deployment must be green (scripts/ci/candidate-evidence-
+  #     policy.json). Then the `production` Environment reviewer approves.
+  #     The verdict (artifact candidate-evidence-production-migration) records
+  #     which commit's migrations production received.
+  # ---------------------------------------------------------------------------
+  verify-migration-evidence:
     needs: plan
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && contains(fromJSON('["migrate","backfill-journal","backfill-journal-heal"]'), inputs.action) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read # list the commit's evidence runs/jobs + download its bound artifacts
+      contents: read
+    outputs:
+      decision: ${{ steps.verdict.outputs.decision }}
+      verdict_sha256: ${{ steps.verdict.outputs.verdict_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # the verifier talks to the REST API with GITHUB_TOKEN only
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Require candidate evidence for the migrated commit (fail closed)
+        id: verdict
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+          # The commit whose migrations reusable-db-migrate.yml would apply.
+          MIGRATED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-candidate-evidence.mjs evaluate \
+            --phase production-migration \
+            --sha "${MIGRATED_SHA}" \
+            --db-cert-manifest scripts/ci/db-certification-manifest.json \
+            --out candidate-evidence/production-migration-verdict.json \
+            --snapshot-out candidate-evidence/production-migration-snapshot.json
+          echo "- production migration evidence: commit \`${MIGRATED_SHA}\` — PHASE_PASS" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the production-migration verdict (always — a HOLD verdict is evidence too)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-evidence-production-migration
+          path: candidate-evidence/
+          retention-days: 90
+          if-no-files-found: error
+
+  inspect-production:
+    needs: plan
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && contains(fromJSON('["status","validate","dry-run"]'), inputs.action) }}
+    uses: ./.github/workflows/reusable-db-migrate.yml
+    with:
+      environment: production
+      # Structurally read-only: can only evaluate to status | validate | dry-run.
+      action: ${{ contains(fromJSON('["status","validate","dry-run"]'), inputs.action) && inputs.action || 'status' }}
+      namespace: ${{ needs.plan.outputs.namespace }}
+    secrets:
+      KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+
+  # Changing actions: only after the exact-commit evidence verdict passed
+  # (implicit success() of needs — no status override), then the `production`
+  # Environment reviewer inside reusable-db-migrate.yml. Defence in depth: the
+  # verdict job's own decision output must also read PHASE_PASS, so a verdict
+  # job that "succeeded" without a passing evaluation (a skipped or tolerated
+  # verdict step) never reaches the reviewer. Graph-tested, with mutants.
+  migrate-production:
+    needs: [plan, verify-migration-evidence]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && contains(fromJSON('["migrate","backfill-journal","backfill-journal-heal"]'), inputs.action) && needs.verify-migration-evidence.outputs.decision == 'PHASE_PASS' }}
     uses: ./.github/workflows/reusable-db-migrate.yml
     with:
       environment: production

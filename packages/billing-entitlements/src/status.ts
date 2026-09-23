@@ -37,6 +37,63 @@ export function isSubscriptionActive(
   return false;
 }
 
+const SUBSCRIPTION_STATUS_VALUES: ReadonlySet<string> = new Set<SubscriptionStatus>([
+  "trialing",
+  "active",
+  "past_due",
+  "unpaid",
+  "canceled",
+  "incomplete",
+  "incomplete_expired",
+  "inactive",
+]);
+
+/**
+ * A stored / wire status string (Stripe mirror, per-learner assignment
+ * status, legacy enum) in the `SubscriptionStatus` vocabulary. Anything the
+ * vocabulary does not name is `inactive` — never assumed live.
+ */
+export function normalizeSubscriptionStatus(raw: string | null | undefined): SubscriptionStatus {
+  const s = String(raw ?? "").trim().toLowerCase();
+  if (s === "cancelled") return "canceled";
+  return (SUBSCRIPTION_STATUS_VALUES.has(s) ? s : "inactive") as SubscriptionStatus;
+}
+
+/**
+ * Has an enterprise sponsorship ended? Its stored status is the tenant
+ * entitlement's (or seat assignment's) own lifecycle: `expired` — in any
+ * case, with any surrounding whitespace — ends it; anything else keeps the
+ * contract live. The ONE reading shared by `isLivePaidCoverage` and the
+ * services that build the resolver's `enterpriseContract` (billing-svc
+ * learner-access), so "is this child covered?" and "does this child get
+ * enterprise access?" cannot disagree about a stored status.
+ */
+export function isEnterpriseSponsorshipExpired(status: string | null | undefined): boolean {
+  return String(status ?? "").trim().toLowerCase() === "expired";
+}
+
+/**
+ * Does a RESOLVED learner plan (`planId` + `status`, as the per-learner plan
+ * read returns them) cover the learner with a live paid or sponsored plan
+ * right now?
+ *
+ * One rule for every surface that has to answer "is this child already on a
+ * paid plan?" — billing-svc's Free activation and the onboarding plan
+ * station alike — and it is the resolver's own consumer floor: a Pro/Premium
+ * plan whose subscription is not active (lapsed trial, cancellation in
+ * effect, terminal payment failure) resolves to Free, so it is NOT coverage;
+ * an enterprise sponsorship covers until it expires. Free never does.
+ */
+export function isLivePaidCoverage(
+  planId: string | null | undefined,
+  status: string | null | undefined,
+  policy: PastDueGracePolicy = DEFAULT_PAST_DUE_GRACE,
+): boolean {
+  if (planId === "enterprise") return !isEnterpriseSponsorshipExpired(status);
+  if (planId !== "pro" && planId !== "premium") return false;
+  return isSubscriptionActive(normalizeSubscriptionStatus(status), policy);
+}
+
 export const ACTIVE_TUTOR_SUB_STATUSES: ReadonlySet<TutorSubscriptionStatus> = new Set([
   "active",
   "grace_period",

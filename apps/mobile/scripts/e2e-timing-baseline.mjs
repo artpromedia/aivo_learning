@@ -1,0 +1,356 @@
+#!/usr/bin/env node
+/**
+ * MEASURED per-flow timing baseline for Mobile E2E shard planning (P06).
+ *
+ * WHY: the planner used ONE platform-agnostic estimate table (Android
+ * journals of nightly 34434510318) and a flow-COUNT heuristic
+ * (`names.length * 150`) capped at two iOS shards. The iOS simulator runs
+ * the same flows ~1.5–3x slower than the Android emulator, so every
+ * scheduled iOS run exhausted its budget with mandatory flows unexecuted:
+ *   35815707186  ios shard1 14/20 run (budget stop at 2959 s), shard2 9/12
+ *   35684413862  ios shard1 15/20, shard2  8/12
+ *   35304423184  ios shard1 18/20, shard2 11/13
+ *   35179413228  ios shard1 18/20, shard2 10/13
+ * — and the flows cut were always the same tail (login-*, parent-learner-
+ * switch, push-deeplink-open, rbac, teacher-/therapist-journey).
+ *
+ * This module turns ACTUAL job logs into the baseline the planner consumes:
+ * the runner's own journal (`{"kind":"flow-final",…,"durationMs":…}` —
+ * wall clock including Maestro start-up, exactly what the run budget counts)
+ * or, for lanes that never printed their journal, the runner's per-flow
+ * start markers (`── flow i/N: x.yaml (attempt k) ──`). Job start/end and
+ * first/last flow timestamps give the measured setup and teardown overhead.
+ *
+ * The committed JSON (e2e-timing-baseline.json) records every sample with
+ * its run/job/lane so any number in a plan can be traced back to a log.
+ *
+ * CLI (regenerate after a scheduled run; logs via the Actions API):
+ *   node scripts/e2e-timing-baseline.mjs \
+ *     --log <runId>:<jobId>:<sha>:<path/to/job-log.txt> [--log …] \
+ *     [--out scripts/e2e-timing-baseline.json]
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+export const BASELINE_PATH = join(ROOT, "scripts", "e2e-timing-baseline.json");
+
+/** Planning margin over the worst observed sample (runner/staging variance). */
+export const MEASUREMENT_MARGIN = 0.1;
+/**
+ * A flow observed ONLY failing may have stopped early (caregiver-journey died
+ * at its third step; the onboarding flows before their school step), so a
+ * failure-only maximum under-states a passing run. Scale it up, explicitly.
+ */
+export const FAILURE_ONLY_FACTOR = 1.5;
+
+const TS_RE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z) (.*)$/;
+const MARKER_RE = /── flow (\d+)\/(\d+): (\S+?)(?:\.yaml)? \(attempt (\d+)\) ──/;
+const RESULT_RE = /\[(Passed|Failed)\] (\S+) \(/;
+const SUITE_RE = /--suite-name "?([a-z0-9$.{}_-]+)"?/i;
+const LANE_RESULT_RE = /lane-result: lane=([a-z0-9._-]+)/i;
+
+const toMs = (iso) => Date.parse(iso);
+
+/**
+ * Parse ONE GitHub Actions job log. Pure.
+ * Returns { lane, jobStartedAt, jobEndedAt, firstFlowStartedAt,
+ * lastFlowEndedAt, flows: [{ flow, status, seconds, source }] }.
+ */
+export function parseJobLog(text) {
+  const lines = String(text).split(/\r?\n/);
+  let jobStartedAt = null;
+  let jobEndedAt = null;
+  let lane = null;
+  const finals = new Map(); // flow → record (journal source wins)
+  const markers = []; // { at, flow, attempt }
+  const results = new Map(); // flow → Passed|Failed (marker source)
+  let runnerEndAt = null;
+  let laneFromResult = null;
+
+  for (const raw of lines) {
+    const m = TS_RE.exec(raw.replace(/^\uFEFF/, ""));
+    if (!m) continue;
+    const [, at, body] = m;
+    if (!jobStartedAt) jobStartedAt = at;
+    jobEndedAt = at;
+
+    const j = body.indexOf('{"kind":');
+    if (j >= 0) {
+      try {
+        const e = JSON.parse(body.slice(j));
+        if (e.kind === "run-start" && e.suiteName) lane = e.suiteName;
+        if (e.kind === "flow-final" && !finals.has(e.flow) && e.status !== "not-executed") {
+          finals.set(e.flow.replace(/\.yaml$/, ""), {
+            flow: e.flow.replace(/\.yaml$/, ""),
+            status: e.status,
+            seconds: Math.round(((e.durationMs ?? 0) / 1000) * 10) / 10,
+            startedAt: e.startedAt ?? null,
+            finishedAt: e.finishedAt ?? null,
+            source: "journal",
+          });
+        }
+      } catch {
+        /* a wrapped/corrupt journal line — the marker source covers it */
+      }
+      continue;
+    }
+    const mk = MARKER_RE.exec(body);
+    if (mk) {
+      markers.push({ at, flow: mk[3].replace(/\.yaml$/, ""), attempt: Number(mk[4]) });
+      continue;
+    }
+    const rs = RESULT_RE.exec(body);
+    if (rs) {
+      results.set(rs[2], rs[1] === "Passed" ? "passed" : "failed");
+      continue;
+    }
+    if (/per-flow runner: \d+ passed/.test(body) || /flow\(s\) not executed — recorded as failures/.test(body)) {
+      runnerEndAt = runnerEndAt ?? at;
+    }
+    const lr = LANE_RESULT_RE.exec(body);
+    if (lr) laneFromResult = lr[1];
+    if (!lane) {
+      const sm = SUITE_RE.exec(body);
+      if (sm && !sm[1].includes("$")) lane = sm[1];
+    }
+  }
+
+  // Marker-derived durations: a flow runs from its FIRST attempt's marker to
+  // the next flow's first marker, the last one to the runner's end line — so
+  // a retry is already inside its flow's span (its own marker is skipped:
+  // counting it again would double the retried attempt).
+  const byFlow = new Map();
+  for (let i = 0; i < markers.length; i++) {
+    const cur = markers[i];
+    if (cur.attempt > 1) continue;
+    const next = markers.slice(i + 1).find((x) => x.flow !== cur.flow || x.attempt === 1);
+    const endAt = next ? next.at : runnerEndAt;
+    if (!endAt) continue;
+    byFlow.set(cur.flow, {
+      flow: cur.flow,
+      status: results.get(cur.flow) ?? "unknown",
+      seconds: Math.round((toMs(endAt) - toMs(cur.at)) / 100) / 10,
+      startedAt: cur.at,
+      finishedAt: endAt,
+      source: "markers",
+    });
+  }
+
+  const flows = [...new Set([...byFlow.keys(), ...finals.keys()])]
+    .map((f) => finals.get(f) ?? byFlow.get(f))
+    .filter((r) => r && r.seconds > 0 && r.status !== "unknown");
+  const starts = flows.map((f) => f.startedAt).filter(Boolean).sort();
+  const ends = flows.map((f) => f.finishedAt).filter(Boolean).sort();
+  return {
+    lane: lane ?? laneFromResult,
+    jobStartedAt,
+    jobEndedAt,
+    firstFlowStartedAt: markers[0]?.at ?? starts[0] ?? null,
+    lastFlowEndedAt: runnerEndAt ?? ends[ends.length - 1] ?? null,
+    flows,
+  };
+}
+
+/** `android-shard2` → `android`; `ios-device-ipad` → `ios-device:ipad`; `android-device-tablet-api36` → `android-device:tablet-api36`. */
+export function profileOfLane(lane) {
+  const s = String(lane ?? "");
+  let m = /^(android|ios)-shard\d+$/.exec(s);
+  if (m) return m[1];
+  m = /^(android|ios)-device-(.+)$/.exec(s);
+  if (m) return `${m[1]}-device:${m[2]}`;
+  return null;
+}
+
+// Rounded to the millisecond first: 200 × 1.1 is 220.00000000000003 in
+// binary floating point, which must plan as 220, not 225.
+const roundUp = (n, step = 5) => Math.ceil(Math.round(n * 1000) / 1000 / step) * step;
+
+/**
+ * Fold parsed job logs into the committed baseline. Pure and deterministic
+ * (samples sorted by run, job, flow). `jobs` = [{ runId, jobId, sha, parsed }].
+ */
+export function buildBaseline(jobs) {
+  const samples = {}; // profile → flow → [sample]
+  const overheadSamples = {}; // profile → [{ setupSeconds, teardownSeconds, runId, jobId }]
+  const sources = [];
+  for (const { runId, jobId, sha, parsed } of [...jobs].sort((a, b) => String(a.jobId).localeCompare(String(b.jobId)))) {
+    const profile = profileOfLane(parsed.lane);
+    if (!profile) continue;
+    sources.push({ runId: Number(runId), jobId: Number(jobId), sha, lane: parsed.lane, profile, flows: parsed.flows.length });
+    for (const f of parsed.flows) {
+      ((samples[profile] ??= {})[f.flow] ??= []).push({
+        runId: Number(runId),
+        jobId: Number(jobId),
+        seconds: f.seconds,
+        status: f.status,
+        source: f.source,
+      });
+    }
+    if (parsed.jobStartedAt && parsed.firstFlowStartedAt && parsed.lastFlowEndedAt && parsed.jobEndedAt) {
+      (overheadSamples[profile] ??= []).push({
+        runId: Number(runId),
+        jobId: Number(jobId),
+        setupSeconds: Math.round((toMs(parsed.firstFlowStartedAt) - toMs(parsed.jobStartedAt)) / 1000),
+        teardownSeconds: Math.round((toMs(parsed.jobEndedAt) - toMs(parsed.lastFlowEndedAt)) / 1000),
+      });
+    }
+  }
+
+  const planFor = (list) => {
+    const passing = list.filter((s) => s.status === "passed");
+    const worst = Math.max(...list.map((s) => s.seconds));
+    const base = passing.length > 0 ? worst : worst * FAILURE_ONLY_FACTOR;
+    return {
+      planSeconds: roundUp(base * (1 + MEASUREMENT_MARGIN)),
+      maxObservedSeconds: worst,
+      basis: passing.length > 0 ? "measured" : "measured-failure-only",
+    };
+  };
+
+  const flows = {};
+  for (const [profile, byFlow] of Object.entries(samples)) {
+    flows[profile] = {};
+    for (const flow of Object.keys(byFlow).sort()) {
+      const list = byFlow[flow].sort((a, b) => a.runId - b.runId || a.jobId - b.jobId);
+      flows[profile][flow] = { ...planFor(list), samples: list };
+    }
+  }
+
+  // Flows measured on the Android primary lane but never EXECUTED on the iOS
+  // primary lane (they were always the budget-cut tail) are DERIVED from the
+  // measured iOS/Android ratio of the flows both lanes did execute — the
+  // 90th percentile, so the estimate errs long. Recorded as derived, with the
+  // arithmetic, never passed off as a measurement.
+  const derivations = {};
+  if (flows.android && flows.ios) {
+    const ratios = Object.keys(flows.ios)
+      .filter((f) => flows.android[f])
+      .map((f) => flows.ios[f].maxObservedSeconds / flows.android[f].maxObservedSeconds)
+      .sort((a, b) => a - b);
+    if (ratios.length > 0) {
+      const p90 = ratios[Math.min(ratios.length - 1, Math.floor(0.9 * (ratios.length - 1) + 0.5))];
+      derivations.iosFromAndroidRatioP90 = Math.round(p90 * 100) / 100;
+      derivations.ratioSampleCount = ratios.length;
+    }
+  }
+
+  const overhead = {};
+  for (const [profile, list] of Object.entries(overheadSamples)) {
+    overhead[profile] = {
+      setupSeconds: roundUp(Math.max(...list.map((s) => s.setupSeconds)), 10),
+      teardownSeconds: roundUp(Math.max(...list.map((s) => s.teardownSeconds)), 10),
+      samples: list.sort((a, b) => a.runId - b.runId || a.jobId - b.jobId),
+    };
+  }
+
+  return {
+    schemaVersion: 1,
+    method: {
+      duration:
+        "wall clock per flow from the runner journal (flow-final durationMs: Maestro start-up included — what the run budget counts); " +
+        "lanes that never printed their journal fall back to the runner's per-flow start markers",
+      planSeconds: `ceil5(worst observed sample x (1 + ${MEASUREMENT_MARGIN})); failure-only flows x ${FAILURE_ONLY_FACTOR} first (a failed run may have stopped early)`,
+      derived: "iOS flows never executed on the iOS primary lane: Android worst sample x the p90 iOS/Android ratio of the flows both lanes executed",
+      overhead: "setup = job start → first flow start; teardown = last flow end → job end; worst sample, ceil10",
+    },
+    sources,
+    derivations,
+    overhead,
+    flows,
+  };
+}
+
+let cached = null;
+/** The committed baseline (read once per process). */
+export function loadBaseline(path = BASELINE_PATH) {
+  if (path === BASELINE_PATH && cached) return cached;
+  const b = JSON.parse(readFileSync(path, "utf8"));
+  if (b.schemaVersion !== 1) throw new Error(`timing baseline ${path}: unsupported schemaVersion ${b.schemaVersion}`);
+  if (path === BASELINE_PATH) cached = b;
+  return b;
+}
+
+/**
+ * A NEW flow may be scheduled before its first measurement ONLY as a
+ * declared composition of MEASURED flows whose work it contains (P04). Its
+ * planning bound is the sum of their measured planning numbers — an upper
+ * bound made of logs, never a guess — and every plan labels it
+ * "composed-from-measured". The first baseline regeneration that sees the
+ * flow's own samples replaces the bound (a measured entry always wins), and
+ * a component missing on the platform still throws (fail-closed).
+ */
+export const COMPOSED_FLOW_BOUNDS = {
+  "learner-lesson-complete-recovery": {
+    of: ["learner-lesson-complete", "offline-resume"],
+    why:
+      "the same sign-in, tutor discovery and lesson walk as learner-lesson-complete (stopping before its last claim), " +
+      "plus one airplane-mode loss / kill / relaunch / reconnect cycle of the kind offline-resume measures",
+  },
+};
+
+/**
+ * Planning seconds for `flow` on `platform` ("android" | "ios"). FAIL-CLOSED:
+ * a flow with no measurement — and, on iOS, no Android measurement to derive
+ * from, and no composition of measured flows — throws, so a new flow must
+ * get a baseline before it is scheduled.
+ */
+export function planSeconds(platform, flow, baseline = loadBaseline()) {
+  const name = String(flow).replace(/\.yaml$/, "");
+  const own = baseline.flows?.[platform]?.[name];
+  if (own) return own.planSeconds;
+  const composed = COMPOSED_FLOW_BOUNDS[name];
+  if (composed) return composed.of.reduce((sum, part) => sum + planSeconds(platform, part, baseline), 0);
+  if (platform === "ios") {
+    const android = baseline.flows?.android?.[name];
+    const ratio = baseline.derivations?.iosFromAndroidRatioP90;
+    if (android && ratio) return roundUp(android.maxObservedSeconds * ratio * (1 + MEASUREMENT_MARGIN));
+  }
+  throw new Error(
+    `no timing baseline for ${name} on ${platform} — measure it (scripts/e2e-timing-baseline.mjs --log …) ` +
+      "before scheduling it; a guessed duration is how shards silently over-pack",
+  );
+}
+
+/** How a flow's planning number was obtained (for the plan summary / evidence). */
+export function planBasis(platform, flow, baseline = loadBaseline()) {
+  const name = String(flow).replace(/\.yaml$/, "");
+  const own = baseline.flows?.[platform]?.[name];
+  if (own) return own.basis;
+  if (COMPOSED_FLOW_BOUNDS[name]) return "composed-from-measured";
+  if (platform === "ios" && baseline.flows?.android?.[name]) return "derived-from-android";
+  return "missing";
+}
+
+/** Measured job overhead for a profile (android | ios | <platform>-device:<label>). */
+export function overheadFor(profile, baseline = loadBaseline()) {
+  const o = baseline.overhead?.[profile];
+  if (!o) throw new Error(`no measured setup/teardown overhead for ${profile} in the timing baseline`);
+  return { setupSeconds: o.setupSeconds, teardownSeconds: o.teardownSeconds };
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const logs = [];
+  for (let i = 2; i < process.argv.length; i++) {
+    if (process.argv[i] === "--log") {
+      const spec = process.argv[++i] ?? "";
+      const [runId, jobId, sha, ...rest] = spec.split(":");
+      const path = rest.join(":");
+      if (!runId || !jobId || !sha || !path) {
+        console.error(`--log expects <runId>:<jobId>:<sha>:<path>, got "${spec}"`);
+        process.exit(2);
+      }
+      logs.push({ runId, jobId, sha, parsed: parseJobLog(readFileSync(path, "utf8")) });
+    }
+  }
+  if (logs.length === 0) {
+    console.error("usage: e2e-timing-baseline.mjs --log <runId>:<jobId>:<sha>:<path> [--log …] [--out <json>]");
+    process.exit(2);
+  }
+  const outIdx = process.argv.indexOf("--out");
+  const out = outIdx >= 0 ? process.argv[outIdx + 1] : BASELINE_PATH;
+  writeFileSync(out, `${JSON.stringify(buildBaseline(logs), null, 2)}\n`);
+  console.log(`timing baseline: ${logs.length} job log(s) → ${out}`);
+}

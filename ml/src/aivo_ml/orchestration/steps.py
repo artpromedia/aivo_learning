@@ -140,6 +140,8 @@ REHEARSAL_GATEWAY_FILENAME = "rehearsal-gateway.json"
 REHEARSAL_STORE_DIRNAME = "rehearsal-store"
 BUDGET_LEDGER_FILENAME = "budget-ledger.json"
 RECEIPTS_DIRNAME = "runpod-receipts"
+#: P09: the durable funded-operation store the resident supervisor owns.
+OPERATIONS_DIRNAME = "operations"
 REHEARSAL_NOTICE = (
     "REHEARSAL LANE: produced against in-memory fakes; exercises the driver only and "
     "is NEVER a real Pod, GPU, training or serving qualification receipt"
@@ -323,6 +325,7 @@ class ProviderPlane:
         ensure_runpod_importable()
         from aivo_runpod.budget import BudgetLedger
         from aivo_runpod.lifecycle import DeploymentLifecycle
+        from aivo_runpod.operations import OperationPolicy, OperationStore
 
         self.ctx = ctx
         self.fake = ctx.rehearsal
@@ -334,6 +337,28 @@ class ProviderPlane:
         self.ledger = BudgetLedger(self.ledger_path, float(cap) if cap is not None else None)
         self.client = self._client()
         self.lease_path: Path | None = None
+        # P09: funded creates run against the durable operation store. The
+        # REAL lane needs an independent resident supervisor on it
+        # (``deploy.py supervisor run --state-dir <state>/operations
+        # --budget-ledger <state>/<ledger>``); only the rehearsal lane runs
+        # an inline rehearsal supervisor over the in-memory plane.
+        self.operations_dir = ctx.state_dir / OPERATIONS_DIRNAME
+        self.operations = OperationStore(self.operations_dir)
+        self.supervisor: Any = None
+        on_wait = None
+        if self.fake:
+            from aivo_runpod.supervisor import Supervisor
+
+            self.supervisor = Supervisor(
+                self.operations,
+                self.client,
+                self.ledger,
+                lane="rehearsal",
+                mode="inline-rehearsal",
+                policy=OperationPolicy.rehearsal(),
+            )
+            self.supervisor.register(takeover=True)
+            on_wait = self.supervisor.tick
         self.lifecycle = DeploymentLifecycle(
             self.client,
             self.receipts_dir,
@@ -342,7 +367,41 @@ class ProviderPlane:
             admission=self._admission(),
             state_dir=ctx.state_dir / "drain",
             expected_volume_owner=ctx.plan.doc.get("expectedVolumeOwner") or None,
+            operations=self.operations,
+            lane="rehearsal" if self.fake else "real",
+            operation_policy=OperationPolicy.rehearsal()
+            if self.fake
+            else OperationPolicy.from_contract(),
+            on_wait=on_wait,
         )
+
+    def supervisor_command(self) -> str:
+        return (
+            "python3 infra/runpod/scripts/deploy.py supervisor run "
+            f"--state-dir {self.operations_dir} --budget-ledger {self.ledger_path}   "
+            "# resident, on a separate operator host/process"
+        )
+
+    def unresolved(self) -> list[dict[str, Any]]:
+        """Open funded operations that are NOT simply running under
+        supervision (a pending shutdown, an unknown outcome, a quarantine),
+        and every operation record the store cannot parse (it may be a
+        funded Pod nobody enforces — never a silent PASS)."""
+        from aivo_runpod.operations import CLOSED_STATES
+
+        records, unreadable = self.operations.scan()
+        return [
+            *(
+                {"operationId": op.get("operationId"), "state": op.get("state")}
+                for op in records
+                if op.get("state") not in CLOSED_STATES
+                and op.get("state") not in ("running", "intent-recorded", "acknowledged")
+            ),
+            *(
+                {"operationId": row["operationId"], "state": "record-unreadable"}
+                for row in unreadable
+            ),
+        ]
 
     def _client(self) -> Any:
         if self.fake:
@@ -437,8 +496,29 @@ class ProviderPlane:
         self.lifecycle.watchdog_lease = self.lease_path
         return lease.to_dict()
 
+    def adoptable_pod_id_for(self, config: Any) -> str | None:
+        """The Pod a RESUMED provision may adopt (P09): only the Pod of THIS
+        idempotency key's funded operation, under THIS configuration, in
+        state ``running`` — bound, positively observed (identity, storage /
+        data center, price) and owned by the supervisor. A same-named Pod on
+        the provider is never adopted by name alone: one whose operation is
+        still unverified, quarantined or shutting down, or that no operation
+        accounts for, returns ``None`` so the provision re-enters the funded
+        executor, which RESUMES the open operation (reconcile / observe /
+        stop) and never reports it as a usable training Pod."""
+        op = self.operations.open_for_key(str(config.idempotency_key))
+        if op is None or op.get("state") != "running":
+            return None
+        if op.get("configDigest") != config.digest():
+            return None
+        pod_id = str((op.get("pod") or {}).get("id") or "")
+        return pod_id or None
+
     def pod_id_for(self, config: Any) -> str | None:
-        """The Pod the plane holds for this config's idempotency key (readback)."""
+        """A live same-named Pod on the plane, by name — a READ for the drain
+        step only (draining a replica through admission spends nothing and
+        commits nothing). Never used to adopt a provisioned Pod: see
+        :meth:`adoptable_pod_id_for`."""
         try:
             pods = self.client.list_pods(config.name)
         except Exception:
@@ -1220,9 +1300,19 @@ def _provision(ctx: StepContext, step: str) -> tuple[dict[str, Any], str, Any]:
         }
 
     def reconcile() -> dict[str, Any] | None:
-        pod_id = provider.pod_id_for(config)
+        # P09: adopt ONLY the verified, supervised Pod of this key's running
+        # funded operation; anything else (unverified, quarantined, shutting
+        # down, untracked) goes back through the executor, which resumes the
+        # durable operation instead of committing a Pod it has not verified
+        pod_id = provider.adoptable_pod_id_for(config)
         return (
-            {"podId": pod_id, "outcome": "ok", "detail": "adopted by readback"} if pod_id else None
+            {
+                "podId": pod_id,
+                "outcome": "ok",
+                "detail": "adopted by readback of the running funded operation",
+            }
+            if pod_id
+            else None
         )
 
     result, disposition = side_effect(
@@ -1277,6 +1367,20 @@ def step_train(ctx: StepContext) -> StepOutcome:
             return StepOutcome.blocked(
                 [code("real-environment-unavailable", "provision")], ctx.cli("train"), text[:400]
             )
+        if "supervisor-ack-required" in text or "supervisor-not-independent" in text:
+            # P09: no resident supervisor owns the operation store — nothing was sent
+            return StepOutcome.blocked(
+                [code("prerequisite-missing", "resident-supervisor")],
+                open_provider(ctx).supervisor_command() + f" ; then {ctx.cli('train')}",
+                text[:400],
+            )
+        if text.startswith("hold"):
+            return StepOutcome.hold(
+                [code("human-decision-required", "funded-operation-unresolved")],
+                "python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir "
+                f"{open_provider(ctx).operations_dir}",
+                text[:400],
+            )
         return StepOutcome.fail([f"provision-{text.split(':', 1)[0]}"], text[:400])
     ids: dict[str, Any] = {"trainingPodId": provisioned.get("podId"), "campaignId": campaign_id}
     if ctx.rehearsal:
@@ -1310,9 +1414,11 @@ def step_train(ctx: StepContext) -> StepOutcome:
 
 def _release_training_pod(ctx: StepContext, step: str) -> dict[str, Any]:
     """A proved completion means the training Pod's job is done: terminate it
-    (network volumes persist) and release its budget reservation so the
-    aggregate cap is free for serving. Idempotent by Pod id; a missing Pod
-    is recorded, never an error."""
+    (network volumes persist) THROUGH its funded operation — stop + delete,
+    read back, and only a VERIFIED stop settles its reservation at the
+    accounted spend, freeing the rest of the estimate for serving (P09: a
+    terminate attempt alone never frees budget). Idempotent by Pod id; a
+    missing Pod is recorded, never an error."""
     pod_id = str(ctx.state.ids.get("trainingPodId") or "")
     if not pod_id:
         return {"podId": None, "outcome": "no-pod"}
@@ -1322,15 +1428,17 @@ def _release_training_pod(ctx: StepContext, step: str) -> dict[str, Any]:
     def perform() -> dict[str, Any]:
         result = provider.lifecycle.terminate(config, pod_id)
         provider.persist()
-        released: list[str] = []
-        with contextlib.suppress(Exception):
-            for reservation in provider.ledger.status().get("reservations") or []:
-                if reservation.get("podId") == pod_id and reservation.get("status") not in (
-                    "released",
-                ):
-                    provider.ledger.release(str(reservation.get("reservationId")))
-                    released.append(str(reservation.get("reservationId")))
-        return {"podId": pod_id, "outcome": result.outcome, "releasedReservations": released}
+        if result.outcome != "ok":
+            # not committed: an unverified shutdown is retried, and its
+            # budget stays held until the supervisor verifies the stop
+            raise RuntimeError(f"terminate-{result.outcome}:{result.detail[:160]}")
+        operation = (result.receipt or {}).get("fundedOperation") or {}
+        return {
+            "podId": pod_id,
+            "outcome": result.outcome,
+            "operationState": operation.get("state"),
+            "settledUsd": (operation.get("spend") or {}).get("finalUsd"),
+        }
 
     try:
         result, _ = side_effect(
@@ -1846,6 +1954,12 @@ def step_evaluate(ctx: StepContext) -> StepOutcome:
         str(ML_ROOT / "scripts" / "qualify_serving_candidate.py"),
         "--model-id",
         ctx.plan.model_id,
+        # REQUIRED by the qualifier (P10: without it argparse exited 2 and this
+        # step misreported a driver defect as BLOCKED_REAL_ENV). Synthetic is the
+        # only origin the signed serving ceilings permit; real or mirrored
+        # learner prompts never enter a serving qualification.
+        "--data-origin",
+        "synthetic",
         "--snapshot-doc",
         str(ctx.plan.snapshot_document_path),
         "--out-dir",
@@ -2261,15 +2375,13 @@ def step_drain(ctx: StepContext) -> StepOutcome:
 
 
 def step_cleanup(ctx: StepContext) -> StepOutcome:
+    """Terminate the training Pod through its funded operation, let the
+    owner settle every verifiably stopped operation, and free ONLY the
+    reservations the ledger itself will release (never one with a Pod, a
+    hold or an unverified outcome behind it). A serving Pod that is still
+    running stays reserved under supervision; an unresolved shutdown or an
+    unknown create outcome makes this step HOLD, never PASS."""
     provider = open_provider(ctx)
-    released = []
-    with contextlib.suppress(Exception):
-        status = provider.ledger.status()
-        for reservation in status.get("reservations") or []:
-            if reservation.get("status") in ("reserved", "attached", "active"):
-                with contextlib.suppress(Exception):
-                    provider.ledger.release(str(reservation.get("reservationId")))
-                    released.append(reservation.get("reservationId"))
     terminated = []
     for key in ("trainingPodId",):
         pod_id = str(ctx.state.ids.get(key) or "")
@@ -2281,6 +2393,8 @@ def step_cleanup(ctx: StepContext) -> StepOutcome:
         def perform(config=config, pod_id=pod_id) -> dict[str, Any]:
             result = provider.lifecycle.terminate(config, pod_id)
             provider.persist()
+            if result.outcome != "ok":
+                raise RuntimeError(f"terminate-{result.outcome}:{result.detail[:160]}")
             return {"outcome": result.outcome, "podId": pod_id}
 
         try:
@@ -2295,26 +2409,68 @@ def step_cleanup(ctx: StepContext) -> StepOutcome:
             terminated.append(result)
         except Exception as exc:
             terminated.append({"podId": pod_id, "outcome": "failed", "detail": str(exc)[:200]})
+    if provider.supervisor is not None:
+        # rehearsal: the inline owner settles what the drain stopped
+        with contextlib.suppress(Exception):
+            provider.supervisor.tick()
+            provider.persist()
+    released = []
+    held = []
+    with contextlib.suppress(Exception):
+        status = provider.ledger.status()
+        for reservation in status.get("reservations") or []:
+            if reservation.get("status") != "reserved":
+                continue
+            try:
+                provider.ledger.release(str(reservation.get("reservationId")))
+                released.append(reservation.get("reservationId"))
+            except Exception:
+                # the ledger REFUSED: a Pod may exist behind it — keep it held
+                held.append(
+                    {
+                        "reservationId": reservation.get("reservationId"),
+                        "operationId": reservation.get("operationId"),
+                        "holdReason": reservation.get("holdReason"),
+                        "podAttached": bool(reservation.get("podId")),
+                    }
+                )
+    unresolved = provider.unresolved()
     evidence = [
         ctx.write_evidence(
             "cleanup.json",
             "aivo.cleanup-record/1",
             {
                 "releasedReservations": released,
+                "heldReservations": held,
+                "unresolvedOperations": unresolved,
                 "terminated": terminated,
                 "evidenceKept": str(ctx.evidence_dir),
             },
             producer="model_program_ops cleanup",
-            outcome="ok",
+            outcome="ok" if not unresolved else "hold",
         )
     ]
+    if unresolved:
+        return StepOutcome(
+            "HOLD",
+            [
+                code("human-decision-required", f"funded-operation-unresolved:{u['state']}")
+                for u in unresolved
+            ],
+            evidence,
+            provider.supervisor_command(),
+            {},
+            "a funded operation still has an unverified outcome or shutdown; its budget stays "
+            "held until the resident supervisor verifies and settles it",
+        )
     return StepOutcome(
         "PASS",
         [],
         evidence,
         None,
         {"cleanedUp": True},
-        "reservations released, Pods terminated, evidence kept",
+        "Pods terminated through their operations (verified + settled), releasable "
+        "reservations released, supervised ones kept, evidence kept",
     )
 
 

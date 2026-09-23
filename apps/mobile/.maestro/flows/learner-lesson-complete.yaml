@@ -102,6 +102,18 @@ tags:
     visible:
       id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"
     timeout: 20000
+# The copy canary sits under the hero; at the small iPhone's accessibility
+# text size the hero alone fills the screen (nightly 35815707186,
+# small-iphone: Nova's hero + promise reached the tab bar and the heading was
+# below the fold — a correct preview failed a bare visibility assert).
+# Reveal it first; a no-op where it already shows (no centerElement: an
+# assertion needs the heading visible, not centred, and Maestro's centring
+# retries keep swiping even while the heading is fully on screen).
+- scrollUntilVisible:
+    element:
+      text: "What we can do together"
+    direction: DOWN
+    timeout: 20000
 - assertVisible: "What we can do together"
 # The preview CTA starts the real lesson shell for THAT tutor. The workbench
 # cards above it (Spark/Chrono/Pixel/Harmony ship several per tutor) push the
@@ -210,6 +222,32 @@ tags:
 # solve-together verdict (feedback-support) arms awaitingNext the same way,
 # and with the honest walk below it is a routine outcome, so it gets the
 # same reveal.
+#
+# NO centerElement on these reveals (P06 review, small-phone-api30 in nightly
+# 35815707186): lesson-next is the LAST control of the column, and Maestro
+# 2.8.0 can never centre the end of its scroll content — the centring check
+# wants the element within screen-height/5 of the middle, and the plain
+# visibility fallback is reached only after five centring swipes. At ~2 s per
+# iteration only four tries fit the 10 s timeout, so the step failed with
+# "No visible element found: id: (lesson-next|feedback-…)" while its own log
+# printed lesson-next at Visibility Percent 1.0 on every try. That was a
+# harness selector/scroll failure, not a missing or occluded control.
+# Fully visible is all the taps need: a reveal now returns on its first check
+# whenever the control already shows, and scrolls only when it does not.
+# (PhoneLessonFrame separately keeps the column's end clear of the Support
+# FAB and scrolls it into view when Next arms — the visual overlap fix.)
+#
+# STOP AT THE FIRST ERROR (P04, nightly 35815707186): the shell reached
+# lesson-root-error-recoverable at the final Next and this loop kept tapping
+# optional no-ops for its remaining iterations, then the completion wait
+# burned 60 s more — the failing state was minutes old before the flow
+# failed, and nothing in the evidence named it. Every iteration now starts by
+# requiring that the shell is NOT in its recoverable-error root, so the flow
+# fails on the first error with that screen — and its
+# lesson-complete-sync-<phase> / lesson-complete-error-code-<code> /
+# lesson-complete-error-ref-<correlation id> markers — in the hierarchy.
+# (The adversarial counterpart, where the error IS the scenario, is
+# learner-lesson-complete-recovery.yaml.)
 - repeat:
     times: 40
     commands:
@@ -217,6 +255,10 @@ tags:
           when:
             notVisible: "You did it!.*"
           commands:
+            - extendedWaitUntil:
+                notVisible:
+                  id: "lesson-root-error-recoverable"
+                timeout: 1000
             # No centerElement on these reveals: Next is the column's last element
             # and can never be centered; iOS ran out the timeout (35853001348).
             - runFlow:
@@ -318,15 +360,27 @@ tags:
                       retryTapIfNoChange: false
 # The SHELL — not the client — declares completion after the server accepted
 # the completion write (status "complete" carries the durable summary).
+# First the TERMINAL root (completed, or the recoverable error the final
+# Next can land on), then fail at once if it is the error: a completion
+# the server has not confirmed is never waited out (P04).
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-(completed|error-recoverable)"
+    timeout: 60000
+- extendedWaitUntil:
+    notVisible:
+      id: "lesson-root-error-recoverable"
+    timeout: 1000
 - extendedWaitUntil:
     visible: "You did it!.*"
     timeout: 60000
 # Same offscreen class, one screen later: the completion card's Done control
 # is its bottom-most element and can sit past the fold when the card is tall
 # (or the column is still scrolled from the walk). Reveal it by contract id
-# first, uncentered: as the last element it cannot be centered (iOS timeout).
-# No optional: if Done cannot be revealed, the tap below fails anyway; fail
-# at the honest step.
+# first. No centerElement: as the card's LAST control it can never be centred
+# (the same Maestro 2.8.0 centring trap as lesson-next above). No optional:
+# if Done cannot be revealed, the tap below fails anyway; fail at the honest
+# step.
 - scrollUntilVisible:
     element:
       id: "lesson-complete-done"

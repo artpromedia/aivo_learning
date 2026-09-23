@@ -1,9 +1,26 @@
 name: Rollback
+# The run title carries the target environment: the P01 post-rollout
+# quiescence check (candidate-evidence verifier) reads it to tell a staging
+# rollback from a production one (anything not titled "Rollback staging" is
+# treated as production — fail closed).
+run-name: "Rollback ${{ inputs.environment }} — web ${{ inputs.target }}, backend ${{ inputs.components }}"
 
-# Fail-closed rollback of the CI-built frontends. Reverts the selected
-# deployment(s) to their previous ReplicaSet revision and verifies the rollout.
-# If ANY requested rollback or its health verification fails, the job fails —
-# it never prints a warning and finishes green.
+# EMERGENCY ROLLBACK PATH (P01). Deliberately NOT behind the forward-promotion
+# candidate-evidence verdict — rollback must stay available while evidence is
+# red — but it can never promote a build production has not released:
+#   * web surfaces and (without a target) backend components: `kubectl rollout
+#     undo` to the PREVIOUS ReplicaSet — a state production already ran;
+#   * re-pin (to_run_id / to_commit): the manifest must come from a successful
+#     Build & Publish Artifacts run on main (workflow path + numeric id
+#     checked, never a display name), and in PRODUCTION the target commit
+#     must have a GO post-rollout verdict from an actual deploy-production run
+#     for byte-identical manifest bytes (candidate-evidence phase
+#     rollback-target, verify-rollback-target). A newer, never-released,
+#     CI-red or staging-only build is refused. The rollback job re-verifies
+#     that verdict (same run) and the manifest bytes before re-pinning.
+# Fail closed: if ANY requested rollback or its health verification fails, the
+# job fails — it never prints a warning and finishes green.
+# Runbook: docs/devops/rollback-runbook.md.
 
 on:
   workflow_dispatch:
@@ -25,11 +42,11 @@ on:
         default: all
         required: true
       to_run_id:
-        description: "Build & Publish Artifacts run id whose manifest to re-pin (optional; defaults to kubectl rollout undo)"
+        description: "Build & Publish Artifacts run id whose manifest to re-pin (optional; defaults to kubectl rollout undo). Production: only a release production installed with a GO verdict."
         type: string
         required: false
       to_commit:
-        description: "Commit SHA whose release manifest to re-pin (optional; alternative to to_run_id)"
+        description: "Commit SHA whose release manifest to re-pin (optional; alternative to to_run_id). Production: only a release production installed with a GO verdict."
         type: string
         required: false
 
@@ -40,13 +57,169 @@ concurrency:
 
 permissions:
   contents: read
-  actions: read # download the target release manifest artifact for re-pin
+
+env:
+  # Build & Publish Artifacts, pinned by file path AND numeric workflow id.
+  BUILD_WORKFLOW_PATH: .github/workflows/build-artifacts.yml
+  BUILD_WORKFLOW_ID: "302784704"
 
 jobs:
-  rollback:
+  # Resolve (read-only, no Environment) the re-pin target: a successful
+  # Build & Publish Artifacts run on main and its release manifest.
+  resolve-target:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # inspect the build run + download its release manifest
+    outputs:
+      have_manifest: ${{ steps.target.outputs.have_manifest }}
+      commit: ${{ steps.target.outputs.commit }}
+      build_run_id: ${{ steps.target.outputs.build_run_id }}
+    steps:
+      - name: Resolve and validate the re-pin target (fail closed)
+        id: target
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          COMPONENTS: ${{ inputs.components }}
+          TO_RUN_ID: ${{ inputs.to_run_id }}
+          TO_COMMIT: ${{ inputs.to_commit }}
+        run: |
+          set -euo pipefail
+          if [ "${COMPONENTS}" = "none" ] || { [ -z "${TO_RUN_ID}" ] && [ -z "${TO_COMMIT}" ]; }; then
+            echo "No re-pin target — backend components (if any) revert to their previous ReplicaSet in the rollback job."
+            echo "have_manifest=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "${TO_COMMIT}" ] && ! printf '%s' "${TO_COMMIT}" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error title=to_commit must be a full SHA::Give the full 40-hex commit."
+            exit 1
+          fi
+          run_id="${TO_RUN_ID}"
+          if [ -z "${run_id}" ]; then
+            run_id="$(gh api "repos/${REPO}/actions/workflows/${BUILD_WORKFLOW_ID}/runs?head_sha=${TO_COMMIT}&status=success&branch=main&per_page=20" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | sort_by(.created_at) | reverse | .[0].id // empty')"
+            if [ -z "${run_id}" ]; then
+              echo "::error title=No build for commit::No successful Build & Publish Artifacts run on main for ${TO_COMMIT}."
+              exit 1
+            fi
+          fi
+          if ! printf '%s' "${run_id}" | grep -Eq '^[1-9][0-9]*$'; then
+            echo "::error title=to_run_id must be numeric::${run_id}"
+            exit 1
+          fi
+          # The run must be a SUCCESSFUL Build & Publish Artifacts run on main of
+          # THIS repository — never another workflow that happens to carry an
+          # artifact named release-manifest (deploy-staging, deploy-production).
+          gh api "repos/${REPO}/actions/runs/${run_id}" \
+            --jq '{path, workflow_id, conclusion, head_branch, event, repo: .repository.full_name, head_repo: .head_repository.full_name}' > run.json
+          jq -e --arg p "${BUILD_WORKFLOW_PATH}" --argjson id "${BUILD_WORKFLOW_ID}" --arg r "${REPO}" \
+            '.path == $p and .workflow_id == $id and .conclusion == "success" and .head_branch == "main" and (.event == "push" or .event == "workflow_dispatch") and .repo == $r and .head_repo == $r' run.json > /dev/null || {
+            echo "::error title=Not a release build::run ${run_id} is not a successful ${BUILD_WORKFLOW_PATH} (id ${BUILD_WORKFLOW_ID}) run on main of ${REPO}: $(cat run.json)"
+            exit 1
+          }
+          mkdir -p rollback-manifest
+          gh run download "${run_id}" --repo "${REPO}" --name release-manifest --dir rollback-manifest
+          test -f rollback-manifest/release-manifest.json
+          commit="$(jq -r '.commit // empty' rollback-manifest/release-manifest.json)"
+          manifest_run="$(jq -r '.runId // empty' rollback-manifest/release-manifest.json)"
+          if ! printf '%s' "${commit}" | grep -Eq '^[0-9a-f]{40}$' || [ "${manifest_run}" != "${run_id}" ]; then
+            echo "::error title=Manifest not bound to its build::manifest commit '${commit}', runId '${manifest_run}' (build run ${run_id})"
+            exit 1
+          fi
+          if [ -n "${TO_COMMIT}" ] && [ "${commit}" != "${TO_COMMIT}" ]; then
+            echo "::error title=Manifest commit mismatch::run ${run_id} built ${commit}, not ${TO_COMMIT}"
+            exit 1
+          fi
+          {
+            echo "have_manifest=1"
+            echo "commit=${commit}"
+            echo "build_run_id=${run_id}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Re-pin target: ${commit} (Build & Publish Artifacts run ${run_id})." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the re-pin target manifest
+        if: ${{ steps.target.outputs.have_manifest == '1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-target-manifest
+          path: rollback-manifest/release-manifest.json
+          retention-days: 90
+          if-no-files-found: error
+
+  # P01 rollback-target gate (read-only, least privilege). Production re-pins
+  # only a manifest production released with a GO verdict; staging re-pins and
+  # `rollout undo` need no evidence (they never reach a state production has
+  # not run). Always runs so the rollback job keeps default success() gating.
+  verify-rollback-target:
+    needs: resolve-target
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      actions: read # the target commit's deploy-production runs + their post-rollout verdicts
+      contents: read
+    outputs:
+      decision: ${{ steps.verdict.outputs.decision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # the verifier talks to the REST API with GITHUB_TOKEN only
+
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download the re-pin target manifest
+        if: ${{ inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: rollback-target-manifest
+          path: target
+
+      - name: Require a GO production release of this exact manifest (fail closed)
+        id: verdict
+        if: ${{ inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+          COMMIT: ${{ needs.resolve-target.outputs.commit }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-candidate-evidence.mjs evaluate \
+            --phase rollback-target \
+            --sha "${COMMIT}" \
+            --manifest target/release-manifest.json \
+            --out candidate-evidence/rollback-target-verdict.json \
+            --snapshot-out candidate-evidence/rollback-target-snapshot.json
+
+      - name: Upload the rollback-target verdict (always — a HOLD verdict is evidence too)
+        if: ${{ !cancelled() && inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-evidence-rollback-target
+          path: candidate-evidence/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: No re-pin evidence needed
+        if: ${{ !(inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1') }}
+        run: echo "No production re-pin requested — a previous-ReplicaSet revert or a staging rollback needs no rollback-target verdict." >> "$GITHUB_STEP_SUMMARY"
+
+  rollback:
+    # Default success() gating (no status override): runs only when the target
+    # was resolved AND the rollback-target gate passed. Defence in depth: a
+    # production re-pin also needs the gate's decision output to read
+    # PHASE_PASS (a revert or a staging rollback evaluates no verdict).
+    needs: [resolve-target, verify-rollback-target]
+    if: ${{ !(inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1') || needs.verify-rollback-target.outputs.decision == 'PHASE_PASS' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      actions: read # download this run's target manifest + rollback-target verdict
     steps:
       # Checkout provides the shared kubeconfig helper (scripts/ci/write-kubeconfig.sh).
       - uses: actions/checkout@v4
@@ -71,12 +244,19 @@ jobs:
           echo "ns=${ns}" >> "$GITHUB_OUTPUT"
           bash scripts/ci/write-kubeconfig.sh "${kcname}"
 
-      - name: Install kubectl
+      - name: Install kubectl + kustomize + helm + jq
         run: |
           set -euo pipefail
           curl -sSfLo kubectl "https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl"
           chmod +x kubectl && sudo mv kubectl /usr/local/bin/
+          # Re-pin reuses deploy-from-manifest.sh (helm + kustomize), same pins
+          # as reusable-helm-deploy.yml.
+          curl -sSfL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.6.0/kustomize_v5.6.0_linux_amd64.tar.gz" | tar -xz
+          sudo mv kustomize /usr/local/bin/
+          curl -sSfL "https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3" | bash
+          sudo apt-get update && sudo apt-get install -y jq
           kubectl version --client
+          helm version
 
       - name: Roll back web surfaces + verify (fail closed)
         env:
@@ -100,55 +280,58 @@ jobs:
           echo "Rolled back web: ${deps} in ${NS}" >> "$GITHUB_STEP_SUMMARY"
 
       # --- Backend services rollback (fail closed) ----------------------------
-      # Either re-pin a previous release manifest (when to_run_id/to_commit is
-      # given) or kubectl rollout undo every backend deployment. EVERY component
-      # is verified; if ANY rollback or its health check fails the job fails —
-      # never a partial green.
-      - name: Resolve target release manifest (if re-pinning)
-        id: manifest
-        if: ${{ inputs.components != 'none' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TO_RUN_ID: ${{ inputs.to_run_id }}
-          TO_COMMIT: ${{ inputs.to_commit }}
-        run: |
-          set -euo pipefail
-          have_manifest=0
-          run_id="${TO_RUN_ID}"
-          if [ -z "${run_id}" ] && [ -n "${TO_COMMIT}" ]; then
-            run_id="$(gh run list --workflow "Build & Publish Artifacts" \
-              --commit "${TO_COMMIT}" --status success --json databaseId --jq '.[0].databaseId')"
-            if [ -z "${run_id}" ] || [ "${run_id}" = "null" ]; then
-              echo "::error title=No build for commit::No successful build run for ${TO_COMMIT}."
-              exit 1
-            fi
-          fi
-          if [ -n "${run_id}" ]; then
-            mkdir -p rollback-manifest
-            gh run download "${run_id}" --name release-manifest --dir rollback-manifest
-            test -f rollback-manifest/release-manifest.json
-            have_manifest=1
-            echo "Re-pinning from run ${run_id}."
-          else
-            echo "No to_run_id/to_commit given — will use kubectl rollout undo."
-          fi
-          echo "have_manifest=${have_manifest}" >> "$GITHUB_OUTPUT"
+      # Either re-pin the resolved, verified release manifest or kubectl
+      # rollout undo every backend deployment. EVERY component is verified; if
+      # ANY rollback or its health check fails the job fails — never a partial
+      # green.
+      - name: Download the re-pin target manifest
+        if: ${{ inputs.components != 'none' && needs.resolve-target.outputs.have_manifest == '1' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: rollback-target-manifest
+          path: target
+
+      - name: Download the rollback-target verdict (production re-pin)
+        if: ${{ inputs.components != 'none' && needs.resolve-target.outputs.have_manifest == '1' && inputs.environment == 'production' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-evidence-rollback-target
+          path: rollback-evidence
+
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.components != 'none' && needs.resolve-target.outputs.have_manifest == '1' && inputs.environment == 'production' }}
+        with:
+          node-version-file: ".nvmrc"
 
       - name: Roll back backend components + verify (fail closed)
         if: ${{ inputs.components != 'none' }}
         env:
           NS: ${{ steps.cfg.outputs.ns }}
           ENVIRONMENT: ${{ inputs.environment }}
-          HAVE_MANIFEST: ${{ steps.manifest.outputs.have_manifest }}
+          HAVE_MANIFEST: ${{ needs.resolve-target.outputs.have_manifest }}
+          COMMIT: ${{ needs.resolve-target.outputs.commit }}
         run: |
           set -euo pipefail
           if [ "${HAVE_MANIFEST}" = "1" ]; then
-            # Re-pin every component to the previous release's digests. The script
-            # verifies each component and exits non-zero if ANY rollback fails.
-            scripts/rollback/rollback-from-manifest.sh \
-              --environment "${ENVIRONMENT}" \
-              --namespace "${NS}" \
-              --manifest rollback-manifest/release-manifest.json
+            if [ "${ENVIRONMENT}" = "production" ]; then
+              # Defence in depth: THIS run's rollback-target verdict must be a
+              # PHASE_PASS for this exact commit AND these exact manifest bytes
+              # (production released them with a GO) before anything is re-pinned.
+              node scripts/ci/verify-candidate-evidence.mjs verify \
+                --verdict rollback-evidence/rollback-target-verdict.json \
+                --expect-sha "${COMMIT}" \
+                --expect-phase rollback-target \
+                --expect-decision PHASE_PASS \
+                --expect-manifest target/release-manifest.json \
+                --same-run
+            fi
+            # Re-pin every backend component to the verified release's digests.
+            # The script verifies each component and exits non-zero if ANY
+            # rollback or the post-rollback smoke fails.
+            bash scripts/rollback/rollback-from-manifest.sh \
+              --env "${ENVIRONMENT}" \
+              --only node-service,python-service \
+              --to-manifest target/release-manifest.json
           else
             # No target manifest: revert every backend deployment to its previous
             # ReplicaSet. The deployment set is derived from ci/components.json so
@@ -178,4 +361,4 @@ jobs:
               exit 1
             fi
           fi
-          echo "Backend components rolled back in ${NS}." >> "$GITHUB_STEP_SUMMARY"
+          echo "Backend components rolled back in ${NS}${COMMIT:+ (re-pinned ${COMMIT})}." >> "$GITHUB_STEP_SUMMARY"

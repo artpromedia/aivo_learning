@@ -20,6 +20,10 @@
  * `safety_notification_no_recipient` audit row. Nothing later re-runs the
  * recompute (only an operator replay or a new crisis event would).
  *
+ * (P08: the roster cache is gone altogether — authority.ts, NO PROCESS
+ * CACHE — so there is nothing a page load can leave behind; the probe stays
+ * as the regression for the recompute's roster.)
+ *
  * Invariant asserted: whatever a concurrent page load cached, after the
  * suppression the current guardian is enqueued and sent exactly once in
  * that pass ("authorized replacement receives one notice"). FAILS on the
@@ -32,7 +36,6 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { notifyCrisis } from "../notify";
-import { resetCanonicalRosterCache } from "../authority";
 import { deliverDueSafetyNotifications } from "../delivery";
 import { loadSafetyNotice } from "../../../../app/safety/notice/[reviewId]/load";
 
@@ -67,14 +70,12 @@ beforeEach(async () => {
   ]);
   await db.insert(s.guardrailReviews).values({ id: "rev-reorder", tenantId: T, learnerId: LEARNER, kind: "crisis", status: "open", note: SECRET_REASON });
   fetches = 0;
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-  resetCanonicalRosterCache();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -86,7 +87,6 @@ describe("post-suppression recompute vs the roster cache — family-svc serves c
     vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN] })));
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-reorder", eventKey: "e" });
     expect((await rowsFor("rev-reorder")).map((r) => r.recipientId)).toEqual([GUARDIAN]);
-    resetCanonicalRosterCache();
     fetches = 0;
 
     // fetch #1: the drainer's FRESH send-gate fetch (started first, served last).

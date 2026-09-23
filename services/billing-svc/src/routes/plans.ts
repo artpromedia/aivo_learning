@@ -54,6 +54,15 @@ import {
   StripeNotConfiguredError,
 } from "../lib/stripe.js";
 import { enqueueFreeActivated } from "../lib/subscription-emails.js";
+import {
+  decideLegacyFreeActivation,
+  freeChoice,
+  isUuid,
+  LEARNER_REQUIRED_CODE,
+  SPONSORSHIP_ENDED_CODE,
+  SUBSCRIPTION_ACTIVE_CODE,
+} from "../lib/free-activation.js";
+import { loadLearnerEffectivePlan, loadLearnerRow } from "../lib/learner-assignments.js";
 import { resolveHouseholdPolicy } from "../lib/household-billing.js";
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
 import { emitBillingAudit } from "../lib/audit.js";
@@ -817,28 +826,122 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
    * IS the Free tier), so this endpoint records the parent's selection as
    * an auditable event, sends the "here's what Free includes" email, and
    * returns the Free entitlement snapshot the signup flow renders.
+   *
+   * With `learnerId` (the onboarding plan station always has one) coverage
+   * is decided PER LEARNER from the canonical effective plan — see
+   * lib/free-activation.ts for why the tenant row alone was wrong. Without
+   * it, the same per-learner rule decides across the tenant's learners, and
+   * a tenant whose learners resolve differently is asked to name the learner
+   * (decideLegacyFreeActivation).
    */
   app.post(
     "/api/billing/free/activate",
     { schema: activateFreeSchema, preHandler: requireAuth },
     async (request, reply) => {
-      const body = (request.body ?? {}) as { tenantId?: string };
+      const body = (request.body ?? {}) as { tenantId?: string; learnerId?: unknown };
       const tenantId = body.tenantId;
       const user = (request as any).user as JWTPayload;
       if (!tenantId) return reply.code(400).send({ error: "tenantId required" });
       if (!ensureBillingAccess(user, tenantId, reply)) return;
 
-      // A tenant with a live paid subscription doesn't "activate Free" —
-      // they cancel (POST /subscription/:tenantId/cancel) and downgrade at
-      // period end. Activation is for new signups choosing the Free plan.
-      const row = await loadSubscriptionRow(db, tenantId);
-      const status = row ? normalizeStatus(row.stripeStatus ?? null, row.status ?? null) : null;
-      if (row && (status === "active" || status === "trialing")) {
-        return reply.code(409).send({
-          error: "Tenant has an active subscription; cancel it to downgrade to Free",
-          plan: row.plan,
-          status,
-        });
+      let learnerId: string | null = null;
+      if (body.learnerId !== undefined && body.learnerId !== null && body.learnerId !== "") {
+        if (!isUuid(body.learnerId)) {
+          return reply.code(400).send({ error: "learnerId must be a UUID" });
+        }
+        const learner = await loadLearnerRow(db, body.learnerId);
+        // A learner outside the addressed tenant is answered exactly like an
+        // unknown one — the route never confirms another family's child.
+        if (!learner || learner.tenantId !== tenantId) {
+          return reply.code(404).send({ error: "learner_not_found" });
+        }
+        // The explicit plan choice for a child belongs to that child's
+        // account-owner parent (the management authority of the per-learner
+        // billing routes); platform support is the only global exception. A
+        // same-tenant adult or a district/school admin does not choose a
+        // family's plan — this new learner path grants no one more than that.
+        if (user.role !== "PLATFORM_ADMIN" && learner.parentId !== user.sub) {
+          return reply.code(403).send({ error: "Access denied" });
+        }
+        learnerId = learner.id;
+
+        const choice = freeChoice(await loadLearnerEffectivePlan(db, learner.id, tenantId));
+        if (choice.kind === "covered") {
+          const { coverage } = choice;
+          // Already covered by a live paid/sponsored plan: a STATE answer, not
+          // a failure. Nothing is written — a paid plan is never silently
+          // downgraded by a Free click — and the typed body names the plan so
+          // the client can render the server-confirmed continuation.
+          return reply.code(409).send({
+            error: "Learner is already covered by an active paid plan",
+            code: SUBSCRIPTION_ACTIVE_CODE,
+            plan: coverage.plan,
+            status: coverage.status,
+            source: coverage.source,
+            sponsorshipType: coverage.sponsorshipType,
+            learnerId,
+          });
+        }
+        if (choice.kind === "sponsorship_ended") {
+          // An organization's ended sponsorship still governs this learner and
+          // the resolver denies every lesson, Free included: "Free activated"
+          // would be false (h4). Nothing is written and no email is sent.
+          const { ended } = choice;
+          return reply.code(409).send({
+            error: "This learner's sponsored access has ended; the sponsoring organization manages their plan",
+            code: SPONSORSHIP_ENDED_CODE,
+            plan: ended.plan,
+            status: ended.status,
+            source: ended.source,
+            sponsorshipType: ended.sponsorshipType,
+            learnerId,
+          });
+        }
+      } else {
+        // No learner named (builds that predate P05; the web plan step
+        // reached without a learner). Decided with the SAME per-learner rule,
+        // never from the tenant row alone — see decideLegacyFreeActivation
+        // (h4): a tenant row covers nobody once the tenant has 2+ learners.
+        // A covered answer is a typed 409 naming the plan (a live paid plan
+        // is cancelled, not "downgraded" by a Free click); an organization's
+        // ended sponsorship is a typed 409 SPONSORSHIP_ENDED; an ambiguous
+        // tenant is a typed 422 asking for the learner; nothing is written
+        // on any of them.
+        const decision = await decideLegacyFreeActivation(db, tenantId);
+        if (decision.kind === "covered") {
+          const { coverage } = decision;
+          return reply.code(409).send({
+            error:
+              decision.basis === "tenant_row"
+                ? "Tenant has an active subscription; cancel it to downgrade to Free"
+                : "The tenant's only learner is already covered by an active paid plan",
+            code: SUBSCRIPTION_ACTIVE_CODE,
+            plan: coverage.plan,
+            status: coverage.status,
+            source: coverage.source,
+            sponsorshipType: coverage.sponsorshipType,
+          });
+        }
+        if (decision.kind === "sponsorship_ended") {
+          const { ended } = decision;
+          return reply.code(409).send({
+            error:
+              decision.basis === "tenant_row"
+                ? "The tenant's sponsored access has ended; the sponsoring organization manages its plan"
+                : "The tenant's only learner's sponsored access has ended; the sponsoring organization manages their plan",
+            code: SPONSORSHIP_ENDED_CODE,
+            plan: ended.plan,
+            status: ended.status,
+            source: ended.source,
+            sponsorshipType: ended.sponsorshipType,
+          });
+        }
+        if (decision.kind === "ambiguous") {
+          return reply.code(422).send({
+            error: "Name the learner this Free choice is for: this family's learners are not all on the same plan",
+            code: LEARNER_REQUIRED_CODE,
+          });
+        }
       }
 
       const free = CANONICAL_PLANS.free;
@@ -846,8 +949,9 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         eventType: "billing.free.activated",
         tenantId,
         userId: user.sub,
-        resourceId: tenantId,
+        resourceId: learnerId ?? tenantId,
         details: {
+          ...(learnerId ? { learnerId } : {}),
           includedTutors: free.includedTutors,
           weeklyInstructionMinutes: free.weeklyInstructionMinutes,
         },
@@ -861,7 +965,12 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       return {
         status: "activated",
         tenantId,
+        ...(learnerId ? { learnerId } : {}),
         plan: "free",
+        // Free is $0 with no card — stated from the catalog by the server,
+        // never inferred by a client.
+        amountCents: free.amountCents ?? 0,
+        requiresPaymentMethod: false,
         includedTutors: free.includedTutors,
         weeklyInstructionMinutes: free.weeklyInstructionMinutes,
         learnerLimit: free.learnerLimit,

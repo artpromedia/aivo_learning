@@ -85,7 +85,14 @@ env:
   # egress.py still wins over this list.
   # ADR 0024: the dual-model pool replicas (infra/k8s/model-serving/dual-model-pools.yaml)
   # are reachable runtime targets too — same proxy port, same NetworkPolicy shape.
-  AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-tutor-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-tutor-b.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-reasoner-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-reasoner-b.aivo-model-serving.svc.cluster.local:9090"
+  # P02: the in-namespace runtime balancers the AIVO_MODEL_RUNTIME_*_URL values
+  # below name (the NetworkPolicy's `app.aivo.dev/role: model-runtime` :9090
+  # peer). Once this list is set egress.py admits ONLY listed hosts — there is
+  # no in-cluster default — and config_validator refuses PRODUCTION boot on any
+  # runtime URL outside it (HOSTED-ENDPOINT). Without these three entries the
+  # first production install crash-looped by construction (reproduced with
+  # the committed values; test_production_values_boot.py pins it).
+  AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-tutor-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-tutor-b.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-reasoner-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-reasoner-b.aivo-model-serving.svc.cluster.local:9090,aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090,aivo-runtime-balancer-tutor.aivo-prod.svc.cluster.local:9090,aivo-runtime-balancer-reasoner.aivo-prod.svc.cluster.local:9090"
   # CC-05 — production authentication posture (workload_identity.py,
   # config_validator.py PROD-AUTH-*). Phase 2 shown: `dual` accepts the legacy
   # static token ONLY until the sunset, then refuses it (static-token-sunset);
@@ -94,6 +101,23 @@ env:
   # (PROD-AUTH-DUAL-SUNSET), so an unreviewed stale value can never silently
   # extend the window.
   MODEL_SERVING_AUTH_MODE: "dual"
+  # P02 — FIRST CONTROLLED INSTALL WITH TRAFFIC HELD. model-serving-svc has never
+  # been installed in aivo-prod (Deploy — Production run 35136952736:
+  # `held: model-serving-svc (missing configmap/model-serving-workload-trust)`;
+  # audit run 35845313162: cluster-read-not-found:deployment). ai-svc already
+  # routes aivo-educore to this gateway (values-production-ai-svc.yaml), and the
+  # production registry's rows have never been observed, so the install itself
+  # must not be able to start learner traffic whatever the registry holds: the
+  # DURABLE env lever (kill_switch.py; not releasable at runtime) blocks every
+  # invoke / shadow-invoke / shadow-compare for each model that has a runtime
+  # URL below. Reads, the readiness audit and remediation stay available; ai-svc
+  # falls back to the hosted cascade on the unavailable envelope. Traffic
+  # activation is a SEPARATE reviewed change that removes a model from this
+  # list, citing the fresh post-install audit and the model's signed stage
+  # decision — the signed ceilings (serving_ceiling.py) still cap aivo-tutor /
+  # aivo-reasoner at shadow regardless. Guarded by
+  # scripts/ci/__tests__/model-serving-production-install.test.mjs.
+  AIVO_MODEL_KILL_SWITCH: "aivo-educore,aivo-tutor,aivo-reasoner"
   # C11 — the guardrail layer on the ONE served path (privacy/refusal,
   # curriculum grounding, bounded structured output, tool boundary) is
   # mandatory: config_validator refuses production boot (PROD-GUARDRAILS-OFF)
@@ -120,17 +144,17 @@ env:
   # ADR 0023 — the RunPod fleet serves aivo-educore behind the in-cluster
   # balancer (infra/runpod/balancer/k8s.yaml: Deployment aivo-runtime-balancer
   # in THIS namespace; upstreams = the RunPod proxy URLs, Vault-sourced via
-  # ESO). egress.py's in-cluster default admits .svc.cluster.local hosts, so
-  # no AIVO_MODEL_EGRESS_ALLOWLIST entry is needed; the NetworkPolicy egress
-  # rule below (app.aivo.dev/role: model-runtime :9090) is the network half.
+  # ESO). The host is listed in AIVO_MODEL_EGRESS_ALLOWLIST above (an explicit
+  # allowlist admits only its own hosts); the NetworkPolicy egress rule below
+  # (app.aivo.dev/role: model-runtime :9090) is the network half.
   # The balancer listens on 9090 (AIVO_BALANCER_PORT) — the plane's proxy-port
   # convention; the raw runtime port 8000 is refused by the render gate.
   AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL: "http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090"
   AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL: "http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:9090/replica/b"
   # C09 — per-pool runtime URLs (ADR 0024): ONE balancer per pool
   # (infra/runpod/balancer/k8s-dual-model.yaml) on the plane's proxy port
-  # 9090, in this namespace; egress.py's in-cluster default admits the
-  # .svc.cluster.local host, so no AIVO_MODEL_EGRESS_ALLOWLIST change. The
+  # 9090, in this namespace; each balancer host is listed in
+  # AIVO_MODEL_EGRESS_ALLOWLIST above (the code half of the same peer). The
   # balancer serves ONLY replicas whose /healthz names the pool's expected
   # identity; the gateway refuses a response whose digest / version / stage
   # is not the binding's. The hop token AIVO_MODEL_RUNTIME_<ID>_TOKEN (= the
@@ -173,10 +197,29 @@ volumes:
     configMap:
       name: model-serving-workload-trust   # operator-generated; contents never in Git
 
-# The gateway's health route is namespaced (main.py: /api/model-serving/health).
+# P03 — probes split by what they prove (main.py, dependency_readiness.py).
+# Staging audit 35845416553 saw 2/2 Ready on the old shallow health route while
+# operator and binding readiness answered 500 — a replica that cannot read its
+# registry stayed in the Service. (/api/model-serving/health is still served
+# for smoke checks and diagnostics; it is not a probe: its kill-switch refresh
+# is a registry read.)
+#   liveness + startup  /livez  — the process answers. No I/O at all, so a
+#                                 registry outage never restarts healthy pods.
+#   readiness           /readyz — bounded dependency check: the registry
+#                                 answers, the invoke path's relations/columns
+#                                 (bindings ⋈ scorecard ledger) are readable by
+#                                 this role, and the cross-replica shared state
+#                                 (migration 0258) is provisioned. 503 = out of
+#                                 the Service. Statements run under a 2 s bound;
+#                                 timeoutSeconds leaves room for the typed answer.
+# SERVING readiness is deliberately NOT here: required pools, accepted runtime
+# identities and a synthetic canary are the post-rollout serving gate
+# (GET /api/model-serving/serving-gate + python -m model_serving_svc.serving_gate),
+# so a management plane with no qualified model stays Ready and reachable for
+# remediation. Pinned by services/model-serving-svc/tests/test_probe_contract.py.
 livenessProbe:
   httpGet:
-    path: /api/model-serving/health
+    path: /livez
     port: http
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -185,16 +228,16 @@ livenessProbe:
   successThreshold: 1
 readinessProbe:
   httpGet:
-    path: /api/model-serving/health
+    path: /readyz
     port: http
   initialDelaySeconds: 10
   periodSeconds: 5
-  timeoutSeconds: 3
+  timeoutSeconds: 4
   failureThreshold: 3
   successThreshold: 1
 startupProbe:
   httpGet:
-    path: /api/model-serving/health
+    path: /livez
     port: http
   initialDelaySeconds: 10
   periodSeconds: 5

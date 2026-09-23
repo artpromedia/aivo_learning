@@ -90,6 +90,24 @@
  *                               split (aivo_runpod/config.py
  *                               validate_for_execute: execute-refused:
  *                               image-digest-placeholder).
+ *                               P10 (2026-09-23) widens the same lane to
+ *                               EVERY HOLD marker a ConfigMap value carries
+ *                               (PLACEHOLDER / <set-me:…> / REPLACE_ME /
+ *                               REPLACE_WITH_… in any key, all-zero digests
+ *                               inside embedded JSON documents such as the
+ *                               aivo.release-target/1 stubs), container env
+ *                               values carrying a marker, and image pins whose
+ *                               @sha256: is not 64 hex (a textual marker like
+ *                               @sha256:REPLACE_WITH_…): resolving the flat
+ *                               keys while the embedded document still says
+ *                               <set-me:modelVersion> no longer passes.
+ *   IMAGE-PIN-UNRECORDED        (P10) a non-placeholder image digest of an
+ *                               image the supply-chain record governs
+ *                               (aivo-ali-inference / aivo-ali-training /
+ *                               aivo-runtime-proxy) that is NOT the record's
+ *                               signed digest — a hand-copied or stale pin.
+ *                               Checked in the default lane over the base AND
+ *                               conformance/ (both apply the same images).
  *
  * SELF-TEST (mutation-proof, house pattern): planted violations must be
  * detected and a clean control must stay clean, or the gate fails closed.
@@ -124,6 +142,12 @@ const PROXY_PORT = 9090;
 // PLACEHOLDER_DIGEST in infra/runpod/aivo_runpod/config.py and
 // ml/runtime/startup_validation.py.
 export const PLACEHOLDER_DIGEST = "sha256:" + "0".repeat(64);
+// P10: the repo's textual HOLD markers (docs/aivo-model-program/
+// deployable-hold-register.json names every committed occurrence).
+export const HOLD_MARKER_RE = /PLACEHOLDER|<set-me:|REPLACE_ME|REPLACE_WITH_[A-Z0-9_]*|CHANGEME/;
+const ZERO_DIGEST_RE = /sha256:0{64}/;
+const IMAGE_DIGEST_RE = /@sha256:([^\s"']*)$/;
+export const SUPPLY_CHAIN_RECORD = path.join(ROOT, "infra", "k8s", "model-serving", "supply-chain-record.json");
 
 /** Minimal multi-document YAML reader for the shapes we emit. We avoid a
  * new dependency: the manifests are machine-generated and regular, so a
@@ -692,12 +716,48 @@ function collectContainerSpecs(node, out) {
   return out;
 }
 
+/** Every string leaf of a JSON value with its dotted path. Pure. */
+function jsonLeaves(value, prefix, out) {
+  if (typeof value === "string") out.push([prefix, value]);
+  else if (Array.isArray(value)) value.forEach((v, i) => jsonLeaves(v, `${prefix}[${i}]`, out));
+  else if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) jsonLeaves(v, prefix ? `${prefix}.${k}` : k, out);
+  }
+  return out;
+}
+
+/** HOLD markers inside one ConfigMap value. A value that parses as a JSON
+ * document (the embedded aivo.release-target/1 stubs, approval documents) is
+ * walked leaf by leaf so the code names the exact field. Pure. */
+function configMapValueIssues(name, key, value) {
+  const text = String(value ?? "");
+  const issues = [];
+  let leaves = null;
+  if (/^\s*[{[]/.test(text)) {
+    try {
+      leaves = jsonLeaves(JSON.parse(text), "", []);
+    } catch {
+      leaves = null;
+    }
+  }
+  for (const [leafPath, leaf] of leaves ?? [["", text]]) {
+    const where = leafPath ? `${key}#${leafPath}` : key;
+    if (ZERO_DIGEST_RE.test(leaf)) issues.push(`placeholder-binding-digest:${name}:${where}`);
+    if (HOLD_MARKER_RE.test(leaf)) issues.push(`placeholder-binding-value:${name}:${where}`);
+  }
+  return issues;
+}
+
 /** Closed issue codes for the repo's HOLD markers over PARSED documents.
  * Pure: no I/O. Empty means every pin in the set is real — the ONLY state
  * in which the apply path may proceed. The codes:
- *   placeholder-image-digest:<workload>:<container>   image @sha256:0{64}
- *   placeholder-binding-digest:<configmap>:<key>      *Digest key = sha256:0{64}
- *   placeholder-deployment-id:<configmap>             deploymentId ~ PLACEHOLDER
+ *   placeholder-image-digest:<workload>:<container>    image @sha256:0{64}
+ *   malformed-image-digest:<workload>:<container>      image @sha256:<not 64 hex>
+ *   placeholder-binding-digest:<configmap>:<key>       sha256:0{64} in a data value
+ *                                                      (<key>#<json.path> when embedded)
+ *   placeholder-deployment-id:<configmap>              deploymentId ~ PLACEHOLDER
+ *   placeholder-binding-value:<configmap>:<key>        any other HOLD marker in a data value
+ *   placeholder-env-value:<workload>:<container>:<ENV> a container env value carrying a marker
  */
 export function placeholderPinIssues(docs) {
   const issues = [];
@@ -707,19 +767,67 @@ export function placeholderPinIssues(docs) {
     if (doc.kind === "ConfigMap") {
       const data = doc.data && typeof doc.data === "object" ? doc.data : {};
       for (const [key, value] of Object.entries(data)) {
-        if (/Digest$/.test(key) && String(value) === PLACEHOLDER_DIGEST) {
-          issues.push(`placeholder-binding-digest:${name}:${key}`);
+        if (key === "deploymentId") {
+          if (typeof value === "string" && /placeholder/i.test(value)) {
+            issues.push(`placeholder-deployment-id:${name}`);
+          }
+          continue;
         }
-      }
-      if (typeof data.deploymentId === "string" && /placeholder/i.test(data.deploymentId)) {
-        issues.push(`placeholder-deployment-id:${name}`);
+        issues.push(...configMapValueIssues(name, key, value));
       }
       continue;
     }
     for (const container of collectContainerSpecs(doc, [])) {
+      const cname = String(container?.name ?? "?");
       const image = String(container?.image ?? "");
+      const digest = IMAGE_DIGEST_RE.exec(image);
       if (image.endsWith(`@${PLACEHOLDER_DIGEST}`)) {
-        issues.push(`placeholder-image-digest:${name}:${String(container?.name ?? "?")}`);
+        issues.push(`placeholder-image-digest:${name}:${cname}`);
+      } else if (digest && !/^[0-9a-f]{64}$/.test(digest[1])) {
+        issues.push(`malformed-image-digest:${name}:${cname}`);
+      }
+      for (const env of asList(container?.env)) {
+        const value = env && typeof env === "object" ? env.value : undefined;
+        if (typeof value === "string" && (HOLD_MARKER_RE.test(value) || ZERO_DIGEST_RE.test(value))) {
+          issues.push(`placeholder-env-value:${name}:${cname}:${String(env.name ?? "?")}`);
+        }
+      }
+    }
+  }
+  return issues;
+}
+
+/** image repository -> signed digest, from the supply-chain record. Pure. */
+export function recordedImageDigests(record) {
+  const out = new Map();
+  for (const key of ["image", "trainingImage", "runtimeProxyImage"]) {
+    const entry = record?.[key];
+    if (entry && typeof entry.name === "string" && /^sha256:[0-9a-f]{64}$/.test(String(entry.imageDigest ?? ""))) {
+      out.set(entry.name, entry.imageDigest);
+    }
+  }
+  return out;
+}
+
+/** P10: every non-placeholder digest pin of a record-governed image must be
+ * the record's signed digest. Code:
+ *   unrecorded-image-digest:<workload>:<container>  (a digest no signed lane recorded)
+ * Images the record does not govern are out of scope here (the deployable
+ * hold register names them). Pure. */
+export function imagePinIssues(docs, recorded) {
+  const issues = [];
+  for (const doc of docs) {
+    if (!doc || typeof doc !== "object" || doc.kind === "ConfigMap") continue;
+    const name = String(doc.metadata?.name ?? "?");
+    for (const container of collectContainerSpecs(doc, [])) {
+      const image = String(container?.image ?? "");
+      const at = image.indexOf("@");
+      if (at < 0) continue;
+      const repository = image.slice(0, at).replace(/:[^/:]+$/, "");
+      const digest = image.slice(at + 1);
+      if (!recorded.has(repository) || digest === PLACEHOLDER_DIGEST) continue;
+      if (digest !== recorded.get(repository)) {
+        issues.push(`unrecorded-image-digest:${name}:${String(container?.name ?? "?")}`);
       }
     }
   }
@@ -1187,10 +1295,110 @@ function runSelfTest() {
         modelSnapshotDigest: realDigest,
         manifestDigest: realDigest,
         snapshotPath: "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2",
+        "release-target.json": JSON.stringify({
+          kind: "aivo.release-target/1",
+          image: { repository: "ghcr.io/a/vllm", digest: realDigest },
+          modelVersion: "9d1823d2dee688a6b25e77009dc727688c44936e",
+          digests: { weights: realDigest, tokenizer: realDigest, manifest: realDigest, bundle: null },
+          gpu: { dataCenterId: "US-KS-2" },
+          sourceSha: "125545ab2036017d4d0741a12b815b3be4b47211",
+          deploymentId: "dep-aivo-tutor-2026-09-20-shadow-01",
+        }),
       },
     },
   ];
   expectIssues("deployable-control-clean", placeholderPinIssues(deployableControl), null);
+  // P10: markers the flat-key scan used to miss.
+  const mutateConfigMap = (mutate) =>
+    deployableControl.map((d) => (d.kind === "ConfigMap" ? { ...d, data: mutate({ ...d.data }) } : d));
+  const mutateEmbedded = (mutate) =>
+    mutateConfigMap((data) => {
+      const doc = JSON.parse(data["release-target.json"]);
+      mutate(doc);
+      return { ...data, "release-target.json": JSON.stringify(doc) };
+    });
+  expectIssues(
+    "deployable-embedded-set-me",
+    placeholderPinIssues(
+      mutateEmbedded((doc) => {
+        doc.modelVersion = "<set-me:modelVersion — the registered binding's version>";
+      }),
+    ),
+    "placeholder-binding-value:aivo-ali-binding-tutor-a:release-target.json#modelVersion",
+  );
+  expectIssues(
+    "deployable-embedded-zero-digest",
+    placeholderPinIssues(
+      mutateEmbedded((doc) => {
+        doc.digests.weights = PLACEHOLDER_DIGEST;
+      }),
+    ),
+    "placeholder-binding-digest:aivo-ali-binding-tutor-a:release-target.json#digests.weights",
+  );
+  expectIssues(
+    "deployable-snapshot-path-placeholder",
+    placeholderPinIssues(mutateConfigMap((data) => ({ ...data, snapshotPath: "snapshots/aivo-educore/PLACEHOLDER" }))),
+    "placeholder-binding-value:aivo-ali-binding-tutor-a:snapshotPath",
+  );
+  const mutateContainer = (mutate) =>
+    deployableControl.map((d) =>
+      d.kind === "Deployment"
+        ? {
+            ...d,
+            spec: {
+              template: {
+                spec: {
+                  ...d.spec.template.spec,
+                  containers: d.spec.template.spec.containers.map((c) => (c.name === "vllm" ? mutate({ ...c }) : c)),
+                },
+              },
+            },
+          }
+        : d,
+    );
+  expectIssues(
+    "deployable-malformed-image-digest",
+    placeholderPinIssues(
+      mutateContainer((c) => ({ ...c, image: "ghcr.io/artpromedia/aivo-ml-runner@sha256:REPLACE_WITH_SIGNED_RUNNER_IMAGE_DIGEST" })),
+    ),
+    "malformed-image-digest:aivo-ali-inference-tutor-a:vllm",
+  );
+  expectIssues(
+    "deployable-env-marker",
+    placeholderPinIssues(mutateContainer((c) => ({ ...c, env: [{ name: "AIVO_EXPECTED_STAGE", value: "<set-me:stage>" }] }))),
+    "placeholder-env-value:aivo-ali-inference-tutor-a:vllm:AIVO_EXPECTED_STAGE",
+  );
+  // P10: image pins must be the supply-chain record's signed digests.
+  const recordedControl = new Map([
+    ["ghcr.io/a/b", realDigest],
+    ["ghcr.io/a/vllm", realDigest],
+    ["ghcr.io/a/proxy", realDigest],
+  ]);
+  expectIssues("image-pin-control-clean", imagePinIssues(deployableControl, recordedControl), null);
+  expectIssues(
+    "image-pin-unrecorded-digest",
+    imagePinIssues(
+      mutateContainer((c) => ({ ...c, image: `ghcr.io/a/vllm@sha256:${"b".repeat(64)}` })),
+      recordedControl,
+    ),
+    "unrecorded-image-digest:aivo-ali-inference-tutor-a:vllm",
+  );
+  expectIssues(
+    "image-pin-zero-digest-is-a-hold-not-drift",
+    imagePinIssues(
+      mutateContainer((c) => ({ ...c, image: `ghcr.io/a/vllm@${PLACEHOLDER_DIGEST}` })),
+      recordedControl,
+    ),
+    null,
+  );
+  expectIssues(
+    "image-pin-tagged-and-digested",
+    imagePinIssues(
+      mutateContainer((c) => ({ ...c, image: `ghcr.io/a/vllm:v0.29.0@sha256:${"c".repeat(64)}` })),
+      recordedControl,
+    ),
+    "unrecorded-image-digest:aivo-ali-inference-tutor-a:vllm",
+  );
   expectIssues(
     "deployable-placeholder-proxy-image",
     placeholderPinIssues(
@@ -1285,6 +1493,7 @@ function main() {
   let sawDefaultDeny = false;
   let runpodCount = 0;
   const allParsedDocs = [];
+  const conformanceDocs = [];
   for (const full of listManifests()) {
     const name = path.relative(MANIFEST_DIR, full);
     const text = fs.readFileSync(full, "utf8");
@@ -1302,14 +1511,33 @@ function main() {
     // CC-36: collect the base's parsed documents for the topology + canary
     // allowlist assertions (an unparseable file is already a finding above;
     // conformance/ is the on-demand test job, not part of the deploy set).
-    if (!name.startsWith("conformance")) {
-      try {
-        allParsedDocs.push(...parseYamlDocuments(text));
-      } catch {
-        /* MANIFEST-UNPARSEABLE already reported by scanManifestSecurity */
-      }
+    try {
+      (name.startsWith("conformance") ? conformanceDocs : allParsedDocs).push(...parseYamlDocuments(text));
+    } catch {
+      /* MANIFEST-UNPARSEABLE already reported by scanManifestSecurity */
     }
   }
+  // P10: a record-governed image pinned to a digest the signed lanes never
+  // produced is a contradiction in EVERY lane (the zero digest stays a HOLD).
+  let recordedImages = new Map();
+  try {
+    recordedImages = recordedImageDigests(JSON.parse(fs.readFileSync(SUPPLY_CHAIN_RECORD, "utf8")));
+  } catch (err) {
+    findings.push({
+      severity: "P0",
+      file: "infra/k8s/model-serving/supply-chain-record.json",
+      rule: "IMAGE-PIN-UNRECORDED",
+      message: `supply-chain record unreadable, image pins cannot be proven: ${String(err.message).slice(0, 120)}`,
+    });
+  }
+  findings.push(
+    ...toFindings(
+      imagePinIssues([...allParsedDocs, ...conformanceDocs], recordedImages),
+      "infra/k8s/model-serving/",
+      "IMAGE-PIN-UNRECORDED",
+      "image pinned to a digest the supply-chain record does not name",
+    ),
+  );
   if (manifestCount > 0) {
     // CC-36: two-replica/failure-domain invariants + canary allowlist shape.
     findings.push(
@@ -1404,4 +1632,8 @@ function main() {
   process.exit(doc.findings.length > 0 ? 1 : 0);
 }
 
-main();
+// Import-safe (P10: scripts/ci/check-deployable-hold-markers.mjs reuses the
+// pure detectors); executable as the CI / apply-time gate.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  main();
+}

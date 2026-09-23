@@ -115,11 +115,45 @@ export interface ActivationApiClient {
     | { status: "failed" }
   >;
 
-  /** F1 Free: server-confirmed free activation (billing-svc). */
-  activateFree(): Promise<void>;
+  /**
+   * F1 Free: server-confirmed free activation (billing-svc). `learnerId`
+   * names the child the choice is for — billing-svc decides "already
+   * covered?" per learner, so a sibling's paid plan never blocks it (P05).
+   * Rejects with `AlreadyCoveredError` when the server confirms THIS learner
+   * already holds a live paid/sponsored plan (nothing was changed), and with
+   * a plain error on any other failure.
+   */
+  activateFree(learnerId?: string): Promise<void>;
 
-  /** F1 pre-check: an existing subscriber must never be re-sold (journey 4). */
+  /**
+   * F1 pre-check: an existing subscriber must never be re-sold (journey 4).
+   * Only an explicit Free or a LIVE paid/sponsored plan resolves the step: a
+   * lapsed plan is served as Free and the parent still makes the choice.
+   */
   getResolvedPlan(learnerId: string): Promise<"free" | "pro" | "premium" | "enterprise" | null>;
+}
+
+export type CoveringPlan = "pro" | "premium" | "enterprise";
+
+/**
+ * Free was NOT applied because the server confirmed this learner is already
+ * covered by `plan` (billing-svc `SUBSCRIPTION_ACTIVE` decided for this
+ * learner, or a fresh read of this learner's plan). A state answer, not a
+ * failure: the plan step renders its "already on a plan" surface (journey 4)
+ * instead of the generic failure copy, and nothing paid was downgraded.
+ */
+export class AlreadyCoveredError extends Error {
+  readonly code = "SUBSCRIPTION_ACTIVE";
+  readonly plan: CoveringPlan;
+  constructor(plan: CoveringPlan) {
+    super(`learner already covered by ${plan}`);
+    this.name = "AlreadyCoveredError";
+    this.plan = plan;
+  }
+}
+
+export function isCoveringPlan(value: unknown): value is CoveringPlan {
+  return value === "pro" || value === "premium" || value === "enterprise";
 }
 
 /** Poll the preview with honest budgets: delayed after 45 s, never fake-ready. */

@@ -165,6 +165,11 @@ jobs:
           MANIFEST: ${{ steps.manifest.outputs.path }}
           ENVIRONMENT: ${{ inputs.environment }}
           ONLY: ${{ inputs.only }}
+          # P01: machine-readable record of what was installed / skipped /
+          # HELD, bound to the manifest bytes. The production post-rollout
+          # candidate-evidence verdict refuses a GO over an unjustified HELD
+          # (never-installed) component.
+          DEPLOY_REPORT: ${{ runner.temp }}/deploy-report/deploy-report.json
         run: |
           set -euo pipefail
           # scripts/deploy/deploy-from-manifest.sh is authored by another stream.
@@ -175,6 +180,15 @@ jobs:
             args+=(--only "${ONLY}")
           fi
           bash scripts/deploy/deploy-from-manifest.sh "${args[@]}"
+
+      - name: Upload the deploy report (success and failure)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-report-${{ inputs.environment }}
+          path: ${{ runner.temp }}/deploy-report/deploy-report.json
+          retention-days: 90
+          if-no-files-found: error
 
       - name: Record deployment
         id: record

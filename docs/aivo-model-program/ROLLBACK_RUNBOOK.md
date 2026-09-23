@@ -42,7 +42,7 @@ python3 infra/runpod/scripts/deploy.py drain \
   --balancer-urls <balancer-1,balancer-2> --state-dir "$STATE/a" --max-inflight-wait-seconds 300
 python3 infra/runpod/scripts/deploy.py create \
   --config infra/runpod/deployments/aivo-ali-inference-a.json \
-  --watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"   # C04: lease + budget are mandatory in execute mode
+  --state-dir "$STATE" --budget-ledger "$LEDGER"   # C04/P09: a resident `deploy.py supervisor run` must own "$STATE"
 
 # 4. Restore a corrupt cache entry (authoritative store is outside RunPod)
 python3 infra/runpod/scripts/sync_model_cache.py sync \

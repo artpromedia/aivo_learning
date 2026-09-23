@@ -1,0 +1,298 @@
+# Learner lesson — DURABLE COMPLETION under adversarial connectivity (P04).
+# Android-only: Maestro's setAirplaneMode is not supported on iOS simulators
+# (the android-only tag excludes it there; the iOS gap is recorded as
+# device-lab debt on the learner-lesson-durable-completion journey in
+# e2e/journeys/journey-manifest.yaml).
+#
+# learner-lesson-complete.yaml certifies the happy path and FAILS at the
+# first lesson-root-error-recoverable. Here that error IS the scenario, and
+# the flow proves what the learner is told — and what the server ends up
+# holding — across it (nightly 35815707186 left the lesson on "We couldn't
+# save your lesson" for good, under copy promising a device save nobody had
+# made):
+#   1. TRANSIENT LOSS — connectivity drops exactly before the completion
+#      claim (the server-armed final Next, lesson-finish-armed): the shell
+#      shows its recoverable error in the QUEUED phase — the completion
+#      intent was written to the durable outbox and READ BACK — and never a
+#      celebration.
+#   2. RETRY — "Try again" while still offline stays queued: nothing is
+#      claimed, nothing is refused.
+#   3. APP RESTART — the app is killed and relaunched while offline; the
+#      restored stage brings the finished lesson back from the durable
+#      intent: still queued (read back after process death), still no
+#      celebration, never a re-prepared lesson.
+#   4. RECONCILIATION — connectivity returns; the app's outbox replay and the
+#      machine's own resend claim the lesson (the server claims a session
+#      exactly once, whichever arrives first — learning-svc
+#      lesson-shell-p04-durable-completion tests), and "You did it!" renders
+#      ONLY from the server's summary.
+# The walk answers positionally exactly like learner-lesson-complete.yaml
+# (A06: no answer key ships in the lesson payload) and reads nothing but
+# contract ids — no answer, token or learner text. The rationale for every
+# discovery / walk step below is documented at the same step there.
+appId: com.aivo.mobile
+name: learner-lesson-complete-recovery
+tags:
+  - learner
+  - resilience
+  - android-only
+# This flow OWNS the emulator's radio (offline-resume.yaml's rule): restore
+# it however the flow ends, or every later flow on this emulator fails at
+# sign-in with the app's own network error.
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- tapOn:
+    id: "nav-tab-tutors"
+- extendedWaitUntil:
+    visible: "Choose a tutor"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "All tutors"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
+- scrollUntilVisible:
+    element:
+      id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- runFlow:
+    file: ../helpers/assert-lesson-tutor-unlocked.yaml
+- tapOn:
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+- extendedWaitUntil:
+    visible:
+      id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "tutor-preview-start"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    id: "tutor-preview-start"
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-welcome"
+    timeout: 30000
+# A session an earlier run abandoned greets this one as a resume offer —
+# decline it by its contract id so THIS run finishes a fresh lesson.
+- runFlow:
+    when:
+      visible:
+        id: "lesson-resume-offer"
+    commands:
+      - tapOn:
+          id: "lesson-resume-start-fresh"
+- scrollUntilVisible:
+    element:
+      id: "lesson-start"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "lesson-start"
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-step"
+    timeout: 30000
+# Walk the lesson UP TO its last claim — never through it. The loop runs
+# while the server has not yet armed the finishing Next: lesson-finish-armed
+# wraps lesson-next exactly when the SERVER's verdict said `completed`
+# (never the lesson length, never a key), with the button's own bounds, so
+# once the reveal below brings that Next on screen the guarded taps skip it
+# and the loop ends with the completion request still unsent. Same controls,
+# same reveal rules (no centerElement on the end-of-column Next) and the
+# same stop-at-the-first-error guard as learner-lesson-complete.yaml: an
+# error BEFORE the scenario is a failure, not part of it.
+- repeat:
+    while:
+      notVisible:
+        id: "lesson-finish-armed"
+    times: 40
+    commands:
+      - extendedWaitUntil:
+          notVisible:
+            id: "lesson-root-error-recoverable"
+          timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "attempt-sync-(saved|verified)"
+            notVisible:
+              id: "(lesson-next|feedback-(ok|support|accepted|retry))"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "(lesson-next|feedback-(ok|support|accepted|retry))"
+                direction: DOWN
+                timeout: 10000
+      - runFlow:
+          when:
+            visible:
+              id: "feedback-(ok|accepted)"
+            notVisible:
+              id: "lesson-next"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "lesson-next"
+                direction: DOWN
+                timeout: 10000
+      - runFlow:
+          when:
+            visible:
+              id: "feedback-support"
+            notVisible:
+              id: "lesson-next"
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: "lesson-next"
+                direction: DOWN
+                timeout: 10000
+      - runFlow:
+          when:
+            notVisible:
+              id: "lesson-finish-armed"
+          commands:
+            - tapOn:
+                id: "lesson-next"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-advance"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-choice-0"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-speak-attest"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-scene-attest"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-move"
+                optional: true
+                retryTapIfNoChange: false
+            - runFlow:
+                when:
+                  visible:
+                    id: "feedback-retry"
+                  notVisible:
+                    id: "lesson-next"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-(choice-1|scene-attest)"
+                      direction: UP
+                      timeout: 10000
+                      centerElement: true
+                  - tapOn:
+                      id: "lesson-choice-1"
+                      optional: true
+                      retryTapIfNoChange: false
+                  - tapOn:
+                      id: "lesson-scene-attest"
+                      optional: true
+                      retryTapIfNoChange: false
+# The walk must END on the armed finish (40 iterations without it is a
+# failure here, never a silent pass into the scenario).
+- scrollUntilVisible:
+    element:
+      id: "lesson-finish-armed"
+    direction: DOWN
+    timeout: 10000
+- assertNotVisible:
+    id: "lesson-root-completed"
+# ── 1. TRANSIENT LOSS: the radio drops exactly before the claim ───────────
+- setAirplaneMode: enabled
+# Give the emulator a beat to detach connectivity before the claim leaves.
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lesson-next"
+# QUEUED is the only honest phase here: the claim died on the network and
+# the durable outbox READ BACK the completion intent before it left.
+- extendedWaitUntil:
+    visible:
+      id: "lesson-complete-sync-queued"
+    timeout: 30000
+- assertVisible:
+    id: "lesson-root-error-recoverable"
+- assertVisible:
+    id: "lesson-complete-error-code-NETWORK"
+- assertNotVisible:
+    id: "lesson-root-completed"
+# The learner is never locked in: the way out (sets the intent aside, keeps
+# it replaying) is offered next to "Try again" — asserted, not taken, so the
+# walk still proves the relaunch path below.
+- assertVisible:
+    id: "lesson-complete-leave"
+# ── 2. RETRY while still offline: still queued, never claimed or refused ──
+- tapOn:
+    id: "lesson-complete-retry"
+- extendedWaitUntil:
+    visible:
+      id: "lesson-complete-sync-queued"
+    timeout: 30000
+- assertNotVisible:
+    id: "lesson-complete-sync-refused"
+- assertNotVisible:
+    id: "lesson-root-completed"
+# ── 3. APP RESTART while offline ──────────────────────────────────────────
+# Kill the process with the claim unconfirmed and relaunch WITHOUT clearing
+# state. The session and the stage come back from secure storage (the stage
+# is a restorable learner screen), and the stage brings the finished lesson
+# back from its durable intent instead of preparing a new one — the only
+# copy of "this lesson is finished" left is the one on the device.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "lesson-complete-sync-queued"
+    timeout: 60000
+- assertVisible:
+    id: "lesson-root-error-recoverable"
+- assertNotVisible:
+    id: "lesson-root-completed"
+- assertNotVisible:
+    id: "lesson-root-welcome"
+# ── 4. RECONCILIATION: connectivity returns, the server confirms ──────────
+# No tap: the outbox replay (screen tick / app interval) and the machine's
+# own reconnect resend deliver the claim by themselves. The celebration is
+# the server's summary, rendered only after it answered.
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-completed"
+    timeout: 120000
+- extendedWaitUntil:
+    visible: "You did it!.*"
+    timeout: 10000
+- assertNotVisible:
+    id: "lesson-root-error-recoverable"

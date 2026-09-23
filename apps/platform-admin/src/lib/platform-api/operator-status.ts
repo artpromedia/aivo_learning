@@ -364,6 +364,13 @@ export interface ReadinessDocument {
   observedAt: string | null;
   schema: string;
   registry: string;
+  /**
+   * P02: a CONFIGURED registry the gateway could not read — the typed reason
+   * code (closed vocabulary, model-serving db.REGISTRY_REASON_CODES) and the
+   * correlation id that matches ONE sanitized gateway log line. null when the
+   * registry was read (or is simply unconfigured: `registry === "unconfigured"`).
+   */
+  registryError: { reasonCode: string; correlationId: string } | null;
   ledgerState: string;
   evidenceRoot: string;
   results: Record<ReadinessResultName, ReadinessResult>;
@@ -841,11 +848,15 @@ export function adaptReadiness(w: unknown): ReadinessDocument {
   if (!results) throw new Error("readiness document without results");
   for (const name of READINESS_RESULTS) if (!isRec(results[name])) throw new Error(`readiness result missing: ${name}`);
   const campaigns = rec(doc.campaigns) ?? {};
+  const registryError = rec(doc.registryError);
   return {
     kind: String(doc.kind),
     observedAt: str(doc.observedAt),
     schema: String(doc.schema ?? "unknown"),
     registry: String(doc.registry ?? "unknown"),
+    registryError: registryError
+      ? { reasonCode: String(registryError.reasonCode), correlationId: String(registryError.correlationId) }
+      : null,
     ledgerState: String(doc.ledgerState ?? "unknown"),
     evidenceRoot: String(doc.evidenceRoot ?? "unknown"),
     results: {

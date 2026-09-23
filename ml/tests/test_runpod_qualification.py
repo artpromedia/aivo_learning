@@ -57,7 +57,6 @@ from aivo_runpod.imagedigest import (  # noqa: E402
     posture_status,
     resolve_image_digest,
 )
-from aivo_runpod.lifecycle import DeploymentLifecycle  # noqa: E402
 from aivo_runpod.probe import (  # noqa: E402
     CommandResult,
     ProbeRefused,
@@ -102,6 +101,7 @@ from aivo_runpod.sync import (  # noqa: E402
     sync_deployment,
 )
 from aivo_runpod.watchdog import start_lease  # noqa: E402
+from runpod_funded_testkit import funded  # noqa: E402
 
 DIGEST_A = "sha256:" + "a" * 64
 DIGEST_B = "sha256:" + "b" * 64
@@ -268,8 +268,9 @@ def _inference(**overrides) -> DeploymentConfig:
 
 def _lifecycle(tmp_path, client=None):
     """A lifecycle whose fake provider knows the bound volumes and quotes
-    under the ceilings, with the C04 execute admissions (an active watchdog
-    lease + a budget ledger) so a fully pinned config may create."""
+    under the ceilings, with the C04/P09 execute admissions (a budget ledger
+    and a live resident supervisor acknowledging the durable operation; the
+    watchdog lease is recorded) so a fully pinned config may create."""
     client = client or FakeRunPodClient()
     if isinstance(client, FakeRunPodClient):
         for volume_id, record in FAKE_VOLUMES.items():
@@ -279,12 +280,13 @@ def _lifecycle(tmp_path, client=None):
     wd = tmp_path / "wd"
     if not (wd / "lease.json").is_file():
         start_lease(wd, "aivo-ali-inference-a", ttl_seconds=600)
-    return DeploymentLifecycle(
+    lifecycle, _supervisor = funded(
+        tmp_path,
         client,
-        tmp_path / "receipts",
+        ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
         watchdog_lease=wd / "lease.json",
-        budget_ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
     )
+    return lifecycle
 
 
 # ── CC-03: principals ────────────────────────────────────────────────

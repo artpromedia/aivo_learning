@@ -1,8 +1,17 @@
 /**
  * Compose the per-learner effective plan + weekly usage + Pro selections
- * into the canonical `resolveLearnerTutorAccess` decision, so billing-svc
- * endpoints (entitlements, upgrade-requests) and any caller share exactly
- * the same policy as tutor-svc/learning-svc.
+ * into the canonical `resolveLearnerTutorAccess` decision for billing-svc
+ * endpoints (entitlements, upgrade-requests, Free activation's cross-check).
+ *
+ * The policy function is shared with tutor-svc/learning-svc, but the INPUTS
+ * are only the same where a service builds them through the shared readings
+ * below. `@aivo/entitlement-runtime` (which gates lessons and tutor sessions)
+ * does not yet: it skips the tenant-row period-end expiry and hard-codes the
+ * enterprise contract to active (h4 followup, P1). Until it adopts
+ * `tenantRowGrant` + `accessInputsForPlan`, do not assume this module and the
+ * runtime agree about a tenant row past its period end, or about an ended
+ * sponsorship (a family's grants nothing here, so the child is on Free; the
+ * runtime still serves it as a live contract).
  */
 
 import { and, eq } from "drizzle-orm";
@@ -11,31 +20,30 @@ import {
   resolveLearnerTutorAccess,
   usageWeekKey,
   getTutorKeyForSubject,
+  accessInputsForPlan,
   ALL_SUBJECT_IDS,
   SUBJECT_CATALOG,
   type LearnerTutorAccess,
   type SubjectId,
-  type SubscriptionStatus,
   type TutorKey,
 } from "@aivo/billing-entitlements";
 import { loadLearnerEffectivePlan, type EffectivePlan } from "./learner-assignments.js";
 
-const VALID_STATUSES: ReadonlySet<string> = new Set([
-  "trialing",
-  "active",
-  "past_due",
-  "unpaid",
-  "canceled",
-  "incomplete",
-  "incomplete_expired",
-  "inactive",
-]);
-
-function toSubscriptionStatus(raw: string): SubscriptionStatus | "missing" {
-  const s = raw.toLowerCase();
-  if (s === "cancelled") return "canceled";
-  return (VALID_STATUSES.has(s) ? s : "inactive") as SubscriptionStatus;
-}
+/*
+ * A stored plan reaches the resolver through `accessInputsForPlan` in
+ * @aivo/billing-entitlements: `normalizeSubscriptionStatus` for a consumer
+ * plan, and `isEnterpriseSponsorshipExpired` for a sponsorship's contract.
+ * These are the same readings `isLivePaidCoverage` (Free activation, the plan
+ * stations) is built from. This module used to keep its own copy of the
+ * status vocabulary (no trim, a case-sensitive `=== "expired"`). A stored
+ * " active" was then a live plan to Free activation and a lapsed one to tutor
+ * access, and "EXPIRED" ended a sponsorship for one and not the other (h4,
+ * P05 review). The cross-check in tests/paid-coverage-agrees-with-access.test.ts
+ * runs both on raw statuses. An expired pilot/coupon grant (see
+ * `tenantSubscriptionStatusAt`) therefore expires the contract too, on a
+ * school, district or sponsor-org tenant. On a family tenant the ended grant
+ * applies to no one (`tenantRowGrant`), so the child resolves to Free.
+ */
 
 export async function loadWeeklyUsage(
   db: any,
@@ -79,30 +87,15 @@ export async function resolveAccess(
     args.effective ?? (await loadLearnerEffectivePlan(db, args.learnerId, args.tenantId));
   const week = usageWeekKey(args.requestedAt, args.timeZone);
   const usage = await loadWeeklyUsage(db, args.learnerId, week);
-  // The tenant entitlement's own lifecycle governs the contract state — an
-  // expired pilot/coupon grant must not keep enterprise access alive.
-  const enterpriseContract =
-    effective.sponsorshipType === "enterprise"
-      ? {
-          contractId: effective.enterpriseContractId ?? "tenant",
-          status: (effective.status === "expired" ? "expired" : "active") as
-            | "active"
-            | "expired",
-          allowedSubjects: null,
-          allowedTutors: null,
-        }
-      : null;
   const access = resolveLearnerTutorAccess({
     learnerId: args.learnerId,
     tutorKey: args.tutorKey,
     subjectId: args.subjectId,
     requestedAt: args.requestedAt,
-    storedPlan: effective.source === "none" ? null : effective.storedPlan,
-    subscriptionStatus: toSubscriptionStatus(effective.status),
+    ...accessInputsForPlan(effective),
     selectedSubjects: effective.selectedSubjects,
     usage,
     timeZone: args.timeZone,
-    enterpriseContract,
   });
   return { effective, access };
 }
@@ -126,17 +119,7 @@ export async function resolveLearnerEntitlementSnapshot(
   const week = usageWeekKey(requestedAt, timeZone);
   const usage = await loadWeeklyUsage(db, learnerId, week);
   // Mirrors resolveAccess: an expired tenant entitlement expires the contract.
-  const enterpriseContract =
-    effective.sponsorshipType === "enterprise"
-      ? {
-          contractId: effective.enterpriseContractId ?? "tenant",
-          status: (effective.status === "expired" ? "expired" : "active") as
-            | "active"
-            | "expired",
-          allowedSubjects: null,
-          allowedTutors: null,
-        }
-      : null;
+  const planInputs = accessInputsForPlan(effective);
   const subjects = ALL_SUBJECT_IDS.map((subjectId) => {
     const tutorKey = getTutorKeyForSubject(subjectId);
     const access = resolveLearnerTutorAccess({
@@ -144,12 +127,10 @@ export async function resolveLearnerEntitlementSnapshot(
       tutorKey,
       subjectId,
       requestedAt,
-      storedPlan: effective.source === "none" ? null : effective.storedPlan,
-      subscriptionStatus: toSubscriptionStatus(effective.status),
+      ...planInputs,
       selectedSubjects: effective.selectedSubjects,
       usage,
       timeZone,
-      enterpriseContract,
     });
     return { subjectId, tutorKey, access };
   });

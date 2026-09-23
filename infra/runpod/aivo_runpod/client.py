@@ -6,10 +6,12 @@ One :class:`RunPodClient` protocol, three implementations:
     transport: REST v2, normalized records, bounded retries;
   * :class:`FakeRunPodClient` — an in-memory control plane that is
     faithful about everything the lifecycle, drain, budget and watchdog
-    paths depend on: idempotency by key, explicit ``stop``/``start``/
-    ``delete`` transitions (never an arbitrary ``update``), unknown-id
-    refusals, network-volume records, GPU price quotes, a lost POST
-    response and per-operation provider failures;
+    paths depend on: the transport's list-before-POST lookup by key (the
+    provider itself never deduplicates a create), explicit
+    ``stop``/``start``/``delete`` transitions (never an arbitrary
+    ``update``), unknown-id refusals, network-volume records, GPU price
+    quotes, lost / 503-after-acceptance create responses with delayed
+    list visibility, and per-operation provider failures;
   * :class:`RunPodSdkClient` — the RETIRED legacy SDK/v1 lane. The class
     name stays importable for callers; every mutation raises
     :class:`RunPodUnavailable` naming the replacement. Trivial reads
@@ -23,7 +25,19 @@ calls it) or deleted, by id, never by name.
 
 Every normalized Pod record carries :data:`POD_RECORD_KEYS`; a field the
 provider omitted is ``None`` — the reconciler treats a missing critical
-field as ``unknown``, never as "in sync".
+field as ``unknown``, never as "in sync". The provider's ``createdAt`` /
+``startedAt`` (and ``uptimeSeconds`` when a source reports it) are KEPT
+(P09): the out-of-workload supervisor and watchdog anchor runtime and spend
+on the provider's clock, so a lost local state file or a recreated lease can
+never reset a Pod's maximum runtime or accumulated spend.
+
+Create outcomes are typed (P09): :class:`RunPodNotSent` (provably never
+sent — nothing can have been applied), :class:`RunPodCreateAmbiguous` (the
+provider answered a create with a status that does not prove
+non-application: 408/429/5xx or an unreadable body — potentially applied),
+:class:`RunPodResponseLost` (no response read) and
+:class:`RunPodProviderError` (a definitive refusal). Only the first proves
+nothing exists; every other outcome is reconciled before anything else.
 
 Credential discipline: the API key is read from the environment at CALL
 time only (``AIVO_RUNPOD_API_KEY``); it is never stored on an instance,
@@ -36,7 +50,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
 RUNPOD_API_KEY_ENV = "AIVO_RUNPOD_API_KEY"
@@ -77,6 +91,11 @@ POD_RECORD_KEYS: tuple[str, ...] = (
     "env",
     "idempotencyKey",
     "observedAt",
+    # P09: provider timestamps the supervisor/watchdog anchor runtime and
+    # spend on (a restarted controller must never restart the clock)
+    "createdAt",
+    "startedAt",
+    "uptimeSeconds",
 )
 
 #: Keys of a normalized network-volume record.
@@ -132,6 +151,32 @@ class RunPodResponseLost(RunPodUnavailable):
     """A POST whose response never arrived. The provider MAY have acted:
     the caller must reconcile (list by idempotency key) before any retry —
     a blind retry can create a second paid Pod."""
+
+
+class RunPodCreateAmbiguous(RunPodResponseLost):
+    """The provider ANSWERED a create, but with a status that does not prove
+    the create was not applied (408, 429, 5xx, a 2xx without a readable Pod
+    record). A gateway 503 can follow an accepted create, so this is a
+    potentially-applied outcome exactly like a lost response: never retried
+    by the transport, always reconciled by the intent's name + tag first."""
+
+    def __init__(
+        self,
+        message: str,
+        status: int | None = None,
+        code: str | None = None,
+        request_id: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.request_id = request_id
+
+
+class RunPodNotSent(RunPodUnavailable):
+    """The request provably never left this process: no API key was
+    configured, or the connection was refused / the name did not resolve
+    before a single byte was sent. Nothing can have been applied."""
 
 
 def scrub(record: Any) -> Any:
@@ -197,7 +242,10 @@ class RunPodClient(Protocol):
 class FakeRunPodClient:
     """In-memory RunPod control plane for tests and dry runs.
 
-    Faithful about: idempotency by key; explicit RUNNING→EXITED (stop),
+    Faithful about: the transport's list-before-POST lookup by key (a
+    VISIBLE live Pod carrying the key is returned; a Pod still invisible to
+    ``list_pods`` is NOT — the provider itself never deduplicates creates);
+    explicit RUNNING→EXITED (stop),
     EXITED→RUNNING (start), any→TERMINATED (delete) transitions; refusal
     of ``stop``/``start``/``delete`` on an unknown id; network-volume
     records (``volumes``); GPU quotes (``prices``, keyed by
@@ -207,6 +255,14 @@ class FakeRunPodClient:
     (``fail_next[op] = n`` raises :class:`RunPodProviderError` for the
     next ``n`` calls); and a ``calls`` log so a test can assert that
     ``start_pod`` was never invoked.
+
+    P09 seams: ``create_script`` (one entry consumed per ``create_pod``:
+    ``ok`` · ``accept-then-503`` · ``reject-503`` · ``accept-then-lost`` ·
+    ``reject-lost`` · ``refuse-400`` · ``not-sent``), ``visibility_delay_reads``
+    (an accepted-but-unanswered Pod stays out of that many ``list_pods``
+    calls), ``post_create_overrides`` (what the created record REPORTS — a
+    ``None`` is an omitted field, e.g. no price or no volume) and ``clock``
+    (the provider's ``createdAt`` / ``startedAt``).
     """
 
     pods: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -222,6 +278,18 @@ class FakeRunPodClient:
     lose_next_create_response: bool = False
     fail_next: dict[str, int] = field(default_factory=dict)
     calls: list[tuple[str, str]] = field(default_factory=list)
+    #: P09: scripted create outcomes, consumed one per ``create_pod`` call.
+    create_script: list[str] = field(default_factory=list)
+    #: P09: list calls an accepted-but-unanswered Pod stays invisible for.
+    visibility_delay_reads: int = 0
+    #: P09: seconds (on ``clock``) an accepted-but-unanswered Pod stays unlisted.
+    visibility_delay_seconds: float = 0.0
+    #: P09: fields the created record reports (``None`` = the provider omits it).
+    post_create_overrides: dict[str, Any] = field(default_factory=dict)
+    #: P09: the provider clock for ``createdAt`` / ``startedAt``.
+    clock: Any = None
+    _hidden: dict[str, int] = field(default_factory=dict)
+    _hidden_until: dict[str, datetime] = field(default_factory=dict)
     _by_key: dict[str, str] = field(default_factory=dict)
     _counter: int = 0
 
@@ -242,15 +310,49 @@ class FakeRunPodClient:
             raise RunPodProviderError(f"unknown pod: {pod_id}", status=404, code="NotFound")
         return record
 
+    def _moment(self) -> datetime:
+        return self.clock() if self.clock is not None else datetime.now(UTC)
+
+    def _stamp(self) -> str:
+        return self._moment().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def _invisible(self, pod_id: str, *, consume: bool) -> bool:
+        until = self._hidden_until.get(pod_id)
+        if until is not None and self._moment() < until:
+            return True
+        if self._hidden.get(pod_id, 0) > 0:
+            if consume:
+                self._hidden[pod_id] -= 1
+            return True
+        return False
+
     # ── pods ─────────────────────────────────────────────────────────
 
     def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
         self.calls.append(("create_pod", idempotency_key))
         if self.fail_next_create:
             self.fail_next_create = False
-            raise RunPodUnavailable("simulated control-plane failure")
-        if idempotency_key in self._by_key:
-            return normalize_pod_record(self.pods[self._by_key[idempotency_key]]) or {}
+            raise RunPodNotSent("simulated control-plane failure before the request was sent")
+        behaviour = self.create_script.pop(0) if self.create_script else "ok"
+        if behaviour == "not-sent":
+            raise RunPodNotSent("simulated: connection refused before any byte was sent")
+        # the transport's list-before-POST lookup: only a VISIBLE live Pod
+        # carrying the key is found (the provider never deduplicates itself)
+        for pod_id, existing in self.pods.items():
+            if (
+                existing.get("idempotencyKey") == idempotency_key
+                and existing.get("desiredStatus") != "TERMINATED"
+                and not self._invisible(pod_id, consume=False)
+            ):
+                return normalize_pod_record(existing) or {}
+        if behaviour == "reject-503":
+            raise RunPodCreateAmbiguous(
+                "simulated 503 before acceptance", status=503, code="ServiceUnavailable"
+            )
+        if behaviour == "reject-lost":
+            raise RunPodResponseLost("simulated lost create response (not applied)")
+        if behaviour == "refuse-400":
+            raise RunPodProviderError("simulated validation refusal", status=400, code="BadRequest")
         self._counter += 1
         pod_id = f"fake-pod-{self._counter:04d}"
         gpu = spec.get("gpuTypeId")
@@ -279,12 +381,26 @@ class FakeRunPodClient:
                 "ports": list(spec.get("ports") or []),
                 "env": env,
                 "idempotencyKey": idempotency_key,
+                "createdAt": self._stamp(),
             }
         )
         assert record is not None
+        for key, value in self.post_create_overrides.items():
+            if key in record:
+                record[key] = value  # an override to None is an OMITTED field
         self.pods[pod_id] = record
         self._by_key[idempotency_key] = pod_id
-        if self.lose_next_create_response:
+        if behaviour.startswith("accept-then-") and self.visibility_delay_reads > 0:
+            self._hidden[pod_id] = self.visibility_delay_reads
+        if behaviour.startswith("accept-then-") and self.visibility_delay_seconds > 0:
+            self._hidden_until[pod_id] = self._moment() + timedelta(
+                seconds=self.visibility_delay_seconds
+            )
+        if behaviour == "accept-then-503":
+            raise RunPodCreateAmbiguous(
+                "simulated 503 after the create was accepted", status=503, code="ServiceUnavailable"
+            )
+        if behaviour == "accept-then-lost" or self.lose_next_create_response:
             self.lose_next_create_response = False
             raise RunPodResponseLost("simulated lost create response")
         return dict(record)
@@ -296,11 +412,13 @@ class FakeRunPodClient:
 
     def list_pods(self, name_prefix: str = "") -> list[dict[str, Any]]:
         self._maybe_fail("list_pods", name_prefix)
-        return [
-            normalize_pod_record(p)  # type: ignore[misc]
-            for p in self.pods.values()
-            if str(p.get("name") or "").startswith(name_prefix)
-        ]
+        visible: list[dict[str, Any]] = []
+        for pod_id, record in self.pods.items():
+            if self._invisible(pod_id, consume=True):
+                continue  # delayed visibility: absent from THIS read
+            if str(record.get("name") or "").startswith(name_prefix):
+                visible.append(normalize_pod_record(record))  # type: ignore[arg-type]
+        return visible
 
     def stop_pod(self, pod_id: str) -> dict[str, Any]:
         self._maybe_fail("stop_pod", pod_id)
@@ -379,6 +497,8 @@ class FakeRunPodClient:
     # Test seam: advance a Pod to RUNNING as the real plane eventually does.
     def mark_running(self, pod_id: str) -> None:
         self.pods[pod_id]["status"] = "RUNNING"
+        if self.pods[pod_id].get("startedAt") is None:
+            self.pods[pod_id]["startedAt"] = self._stamp()
 
     # Rehearsal seam (``deploy.py --fake``): the in-memory plane OWNS the
     # resources a config declares — every pinned network binding as a

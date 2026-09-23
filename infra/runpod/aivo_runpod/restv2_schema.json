@@ -40,10 +40,31 @@
     "retryAfterHeader": "Retry-After",
     "retryAfterCapSeconds": 5,
     "safeMethods": ["GET"],
-    "note": "a response with a retryable status is retried for every method (the provider answered, so nothing was half-applied); a connection refused / DNS failure (the request was never sent) is retried for every method; a timeout or reset AFTER the body may have been sent is retried for safe methods only — a mutating request surfaces RunPodResponseLost and the caller reconciles (list/get by idempotency key) before retrying"
+    "note": "P09: a retryable status is retried ONLY for safe methods and for writes whose operation declares writeSafety 'convergent' (stop / start / terminate / delete: a duplicate converges on the same Pod state and can never allocate a second Pod). A 'not-idempotent' write (createPod) is NEVER retried by the transport: a 408/429/5xx answering it, a 2xx without a readable Pod record, and a timeout/reset after the body may have been sent are all POTENTIALLY APPLIED (a gateway 503 can follow an accepted create) and surface as RunPodCreateAmbiguous / RunPodResponseLost; the caller reconciles by the intent's deterministic name + AIVO_IDEMPOTENCY_KEY tag (createReconciliation) before any further create. A connection refused / DNS failure (the request was never sent) is retried for every method and surfaces as RunPodNotSent."
+  },
+  "providerIdempotency": {
+    "createPodIdempotencyKeySupported": false,
+    "evidence": "the pinned contract (REST v2 OpenAPI 2.0.0, fetched 2026-09-22) documents no Idempotency-Key header or request field for POST /pods; none is assumed. AIVO_IDEMPOTENCY_KEY is an env TAG this program writes on its Pods so a reconciliation read can find them — the provider does NOT deduplicate creates on it.",
+    "change": "only a documented and verified provider idempotency contract may change this; record the source and a contract test before flipping it"
+  },
+  "createReconciliation": {
+    "visibilityWindowSeconds": 180,
+    "minEmptyReads": 3,
+    "readIntervalSeconds": 20,
+    "maxCreateAttempts": 2,
+    "lookupBudgetSeconds": 180,
+    "createCallMaxSeconds": 420,
+    "note": "after a potentially-applied create, the Pod list is read (by the intent's name, matched on the AIVO_IDEMPOTENCY_KEY tag) until the Pod is found, or until at least minEmptyReads CONSECUTIVE successful empty reads, each taken at or after the attempt's RESOLUTION (the instant its create call returned; for a call whose executor vanished, the end of its bounded call), reach the end of the visibility window measured from that resolution — never from the pre-lookup send mark. A single empty read is never proof of nonexistence; a failed read breaks the streak; an unresolved send can be found but never proven absent. Only 'absent-verified' permits another create attempt (at most maxCreateAttempts per intent) or releases the budget; a Pod that surfaces later is caught by the supervisor's orphan scan and accounted under the same budget record. createPod's list-before-POST lookup is bounded by lookupBudgetSeconds (checked before every page and retry and once more before the POST; past it nothing is POSTed and the call raises RunPodNotSent), so the POST starts no later than lookupBudgetSeconds after the call began and one create call lasts at most lookupBudgetSeconds + the single POST (timeoutSeconds.createPod) = 300 s; createCallMaxSeconds (420) adds 120 s of margin for socket-level timeout granularity. While an attempt is 'sending' and younger than createCallMaxSeconds its executor is treated as live (and it heartbeats its claim from a keeper thread while any provider call blocks), so nobody else reconciles a POST that may still be in flight."
   },
   "operations": {
-    "createPod": { "method": "POST", "path": "/pods", "success": [201, 200], "timeout": "createPod" },
+    "createPod": {
+      "method": "POST",
+      "path": "/pods",
+      "success": [201, 200],
+      "timeout": "createPod",
+      "writeSafety": "not-idempotent",
+      "definitiveRefusalStatuses": [400, 401, 403, 404, 409, 422]
+    },
     "getPod": { "method": "GET", "path": "/pods/{id}", "success": [200], "notFound": [404] },
     "listPods": {
       "method": "GET",
@@ -58,9 +79,15 @@
       "path": "/pods/{id}/action",
       "success": [200, 204],
       "bodyKey": "action",
-      "actions": ["start", "stop", "restart", "terminate"]
+      "actions": ["start", "stop", "restart", "terminate"],
+      "writeSafety": "convergent"
     },
-    "deletePod": { "method": "DELETE", "path": "/pods/{id}", "success": [204, 200] },
+    "deletePod": {
+      "method": "DELETE",
+      "path": "/pods/{id}",
+      "success": [204, 200],
+      "writeSafety": "convergent"
+    },
     "getNetworkVolume": { "method": "GET", "path": "/network-volumes/{id}", "success": [200], "notFound": [404] },
     "listNetworkVolumes": {
       "method": "GET",

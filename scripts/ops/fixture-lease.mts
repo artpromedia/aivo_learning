@@ -77,8 +77,50 @@ export interface LeaseRecord {
 export type LeaseOutcome =
   /** The lease is held by this caller (fresh, re-entrant, or a stale takeover). */
   | { acquired: true; lease: LeaseRecord; reason: "fresh" | "reentrant" | "stale-takeover" }
-  /** Another live owner holds it, or the record belongs to another tenant. */
-  | { acquired: false; heldBy: LeaseRecord; reason: "held" | "cross-tenant"; detail: string };
+  /**
+   * Another live owner holds it, or the record belongs to another tenant.
+   *
+   * `readers` (exclusive acquisition only): this caller now owns the
+   * exclusive INTENT record — which already bars NEW readers — but live
+   * SHARED holders from other lanes are still reading the resource, so the
+   * caller must not mutate yet. Retry (a bounded wait) until they drain; a
+   * caller that gives up releases the intent (releaseAll).
+   */
+  | { acquired: false; heldBy: LeaseRecord; reason: "held" | "cross-tenant" | "readers"; detail: string };
+
+/**
+ * SHARED (reader) leases — the other half of the lock (mobile E2E P06).
+ *
+ * WHY: exclusive leases alone only serialize WRITERS. Nightly 35815707186
+ * showed the gap: android shard 2's language flows saved العربية to the
+ * canonical parent's account while shard 3's deeplink-parent-curriculum-tab
+ * — which leased nothing, being "read-only" — signed in as the same parent
+ * and rendered the learner-detail tabs in Arabic (04:34:41–04:36:41, inside
+ * language-settings-restart-later's 04:34:23–04:37:06 window). A lane that
+ * CONSUMES state must participate in the lock too.
+ *
+ * Model (writer-priority readers/writer lock over the same single-record
+ * compare-and-set store — no new server primitive):
+ *   - a reader takes one of `readerSlots` slot records
+ *     (`<resource>:r<i>`), then re-reads the exclusive record: a live writer
+ *     of another lane there means the reader backs out of its slot;
+ *   - a writer takes the exclusive record FIRST (the intent bars new
+ *     readers), then may mutate only once no live slot of ANOTHER lane
+ *     remains (`reason: "readers"` until then).
+ * Both sides WRITE their own record before READING the other's, so however
+ * two lanes interleave, at least one of them observes the other (the store
+ * is linearizable per record: a single-statement compare-and-set). A lane's
+ * own slot never blocks its own writer — the same shard reads first and
+ * upgrades for its exclusive segment. Slots carry the same TTL / stale
+ * takeover / tenant rules as exclusive records, so a dead reader cannot
+ * wedge a writer past its expiry.
+ */
+export const DEFAULT_READER_SLOTS = 12;
+
+/** The slot record key for reader `i` of `resource` (route-safe alphabet). */
+export function readerSlotResource(resource: string, index: number): string {
+  return `${resource}:r${index}`;
+}
 
 export type ReleaseOutcome =
   | { released: true; reason: "released" }
@@ -153,6 +195,8 @@ export interface LeaseManagerOptions {
   now?: () => Date;
   /** Retries for a lost compare-and-set race (the winner is never disturbed). */
   maxAttempts?: number;
+  /** Reader slots per resource (shared leases); DEFAULT_READER_SLOTS when absent. */
+  readerSlots?: number;
 }
 
 export function isExpired(record: LeaseRecord, now: Date): boolean {
@@ -168,8 +212,11 @@ export class FixtureLeaseManager {
   private readonly staleTakeover: boolean;
   private readonly now: () => Date;
   private readonly maxAttempts: number;
+  private readonly readerSlots: number;
   /** Leases this manager currently believes it holds (for release + reporting). */
   private readonly held = new Map<string, LeaseRecord>();
+  /** SHARED leases: logical resource → the slot record this manager holds. */
+  private readonly heldShared = new Map<string, LeaseRecord>();
 
   constructor(opts: LeaseManagerOptions) {
     this.store = opts.store;
@@ -179,11 +226,47 @@ export class FixtureLeaseManager {
     this.staleTakeover = opts.staleTakeover !== false;
     this.now = opts.now ?? (() => new Date());
     this.maxAttempts = opts.maxAttempts ?? 3;
+    this.readerSlots = Math.max(1, Math.floor(opts.readerSlots ?? DEFAULT_READER_SLOTS));
   }
 
   /** Leases this manager holds, in acquisition order. */
   heldLeases(): LeaseRecord[] {
     return [...this.held.values()];
+  }
+
+  /** Shared (reader) leases this manager holds, keyed by the LOGICAL resource. */
+  heldSharedLeases(): Array<{ resource: string; slot: LeaseRecord }> {
+    return [...this.heldShared.entries()].map(([resource, slot]) => ({ resource, slot }));
+  }
+
+  /** True when `record` is a live lease of ANOTHER lane (expired records never block). */
+  private liveForeign(record: LeaseRecord | null, now: Date): boolean {
+    return !!record && record.owner !== this.owner && !isExpired(record, now);
+  }
+
+  private newRecord(resource: string, now: Date): LeaseRecord {
+    return {
+      resource,
+      owner: this.owner,
+      leaseId: randomUUID(),
+      tenantId: this.tenantId,
+      acquiredAt: now.toISOString(),
+      expiresAt: new Date(now.getTime() + this.ttlMs).toISOString(),
+    };
+  }
+
+  /**
+   * Live reader slots of `resource` held by OTHER lanes. A slot minted under
+   * another tenant counts as occupied: it is never ours to judge or take.
+   */
+  private async foreignReaders(resource: string): Promise<LeaseRecord[]> {
+    const now = this.now();
+    const out: LeaseRecord[] = [];
+    for (let i = 0; i < this.readerSlots; i++) {
+      const { record } = await this.store.read(readerSlotResource(resource, i));
+      if (this.liveForeign(record, now)) out.push(record!);
+    }
+    return out;
   }
 
   /**
@@ -252,6 +335,22 @@ export class FixtureLeaseManager {
       const won = await this.store.compareAndSet(resource, snapshot.version, record);
       if (won) {
         this.held.set(resource, record);
+        // Writer priority: the exclusive record now bars NEW readers, but a
+        // reader that got in first is still consuming the resource. Mutation
+        // must wait until every OTHER lane's reader slot is gone or expired
+        // (this lane's own slot is compatible — the upgrade case).
+        const readers = await this.foreignReaders(resource);
+        if (readers.length > 0) {
+          return {
+            acquired: false,
+            heldBy: readers[0],
+            reason: "readers",
+            detail:
+              `lease "${resource}": ${readers.length} live reader(s) of another lane still consume it ` +
+              `(e.g. ${readers[0].owner} until ${readers[0].expiresAt}) — the exclusive intent is recorded, ` +
+              "so no new reader can enter; waiting for these to drain",
+          };
+        }
         return { acquired: true, lease: record, reason };
       }
       // Lost the race — someone wrote between our read and our write. Re-read
@@ -314,20 +413,164 @@ export class FixtureLeaseManager {
     return { released: false, reason: "contended", ...(last ? { heldBy: last } : {}) };
   }
 
+  /**
+   * Acquire `resource` SHARED — a reader's participation in the lock.
+   *
+   * Many lanes may read at once; none may while another lane holds (or is
+   * waiting to take) the exclusive record. Re-entrant for the same owner
+   * (the expiry is extended). Refusals:
+   *   `held`         — a live writer of another lane holds or awaits the
+   *                    exclusive record, or every reader slot is occupied;
+   *   `cross-tenant` — the exclusive record was minted under another tenant.
+   * A reader that loses to a writer that arrived between its slot write and
+   * its re-check backs its slot out before returning, so it never keeps a
+   * slot the writer would then wait on.
+   */
+  async acquireShared(resource: string): Promise<LeaseOutcome> {
+    const writerCheck = async (): Promise<LeaseOutcome | null> => {
+      const now = this.now();
+      const { record } = await this.store.read(resource);
+      if (!record) return null;
+      if (record.tenantId && this.tenantId && record.tenantId !== this.tenantId) {
+        return {
+          acquired: false,
+          heldBy: record,
+          reason: "cross-tenant",
+          detail:
+            `lease "${resource}" was minted under a DIFFERENT tenant (${short(record.tenantId)} ≠ ${short(this.tenantId)}) — ` +
+            "refusing to read under it: a fixture identity must never cross a tenant boundary",
+        };
+      }
+      if (this.liveForeign(record, now)) {
+        return {
+          acquired: false,
+          heldBy: record,
+          reason: "held",
+          detail: `lease "${resource}" is held EXCLUSIVELY by ${record.owner} until ${record.expiresAt} — a writer is (or is about to be) mutating it`,
+        };
+      }
+      return null;
+    };
+
+    // 1. A live writer of another lane refuses the read outright.
+    const early = await writerCheck();
+    if (early) return early;
+
+    // 2. Claim a slot: our own live slot (re-entrant) first, else the first
+    //    free or expired one. Every write is a compare-and-set against the
+    //    exact version read.
+    let claimed: { slotResource: string; record: LeaseRecord; reason: "fresh" | "reentrant" | "stale-takeover" } | null = null;
+    let occupiedBy: LeaseRecord | null = null;
+    for (let pass = 0; pass < this.maxAttempts && !claimed; pass++) {
+      const now = this.now();
+      const snaps: Array<{ slotResource: string; record: LeaseRecord | null; version: string | null }> = [];
+      for (let i = 0; i < this.readerSlots; i++) {
+        const slotResource = readerSlotResource(resource, i);
+        const snap = await this.store.read(slotResource);
+        snaps.push({ slotResource, record: snap.record, version: snap.version });
+      }
+      const mine = snaps.find((s) => s.record && s.record.owner === this.owner);
+      const ordered = mine ? [mine] : snaps;
+      for (const s of ordered) {
+        const rec = s.record;
+        let reason: "fresh" | "reentrant" | "stale-takeover";
+        if (!rec) reason = "fresh";
+        else if (rec.owner === this.owner) reason = isExpired(rec, now) ? "stale-takeover" : "reentrant";
+        else if (rec.tenantId && this.tenantId && rec.tenantId !== this.tenantId) {
+          occupiedBy = occupiedBy ?? rec; // another tenant's slot: never ours
+          continue;
+        } else if (!isExpired(rec, now)) {
+          occupiedBy = occupiedBy ?? rec;
+          continue;
+        } else if (!this.staleTakeover) {
+          occupiedBy = occupiedBy ?? rec;
+          continue;
+        } else reason = "stale-takeover";
+        const record = this.newRecord(s.slotResource, now);
+        if (await this.store.compareAndSet(s.slotResource, s.version, record)) {
+          claimed = { slotResource: s.slotResource, record, reason };
+          break;
+        }
+        // Lost this slot to a concurrent reader — try the next one.
+      }
+    }
+    if (!claimed) {
+      const heldBy = occupiedBy ?? this.newRecord(readerSlotResource(resource, 0), this.now());
+      return {
+        acquired: false,
+        heldBy,
+        reason: "held",
+        detail: `lease "${resource}": all ${this.readerSlots} reader slot(s) are occupied by live lanes — retry when one drains`,
+      };
+    }
+
+    // 3. Re-check the writer AFTER our slot is visible: a writer that took the
+    //    exclusive record in between will see our slot and wait; we must see
+    //    it and back out, or both would proceed.
+    const late = await writerCheck();
+    if (late) {
+      const snap = await this.store.read(claimed.slotResource);
+      if (snap.record && snap.record.leaseId === claimed.record.leaseId) {
+        await this.store.compareAndSet(claimed.slotResource, snap.version, null);
+      }
+      return late;
+    }
+    this.heldShared.set(resource, claimed.record);
+    return { acquired: true, lease: claimed.record, reason: claimed.reason };
+  }
+
+  /**
+   * Release this lane's SHARED lease on `resource` (every slot it owns there).
+   * Idempotent like `release`: nothing held → `not-held`; another lane's
+   * slots are never touched.
+   */
+  async releaseShared(resource: string): Promise<ReleaseOutcome> {
+    let released = false;
+    let contended = false;
+    for (let i = 0; i < this.readerSlots; i++) {
+      const slotResource = readerSlotResource(resource, i);
+      let done = false;
+      for (let attempt = 0; attempt < this.maxAttempts && !done; attempt++) {
+        const snap = await this.store.read(slotResource);
+        if (!snap.record || snap.record.owner !== this.owner) {
+          done = true;
+          break;
+        }
+        if (await this.store.compareAndSet(slotResource, snap.version, null)) {
+          released = true;
+          done = true;
+        }
+      }
+      if (!done) contended = true;
+    }
+    this.heldShared.delete(resource);
+    if (contended) return { released: false, reason: "contended" };
+    return released ? { released: true, reason: "released" } : { released: false, reason: "not-held" };
+  }
+
   /** Release every lease this manager holds; never throws (cleanup must not mask the real failure). */
-  async releaseAll(): Promise<Array<{ resource: string; outcome: ReleaseOutcome }>> {
-    const out: Array<{ resource: string; outcome: ReleaseOutcome }> = [];
+  async releaseAll(): Promise<Array<{ resource: string; outcome: ReleaseOutcome; mode: "exclusive" | "shared" }>> {
+    const out: Array<{ resource: string; outcome: ReleaseOutcome; mode: "exclusive" | "shared" }> = [];
+    for (const resource of [...this.heldShared.keys()]) {
+      try {
+        out.push({ resource, mode: "shared", outcome: await this.releaseShared(resource) });
+      } catch {
+        this.heldShared.delete(resource);
+        out.push({ resource, mode: "shared", outcome: { released: false, reason: "contended" } });
+      }
+    }
     for (const resource of [...this.held.keys()]) {
       try {
         const outcome = await this.release(resource);
         // A contended release leaves the entry in `held` (it really is still
         // ours); drop it here so releaseAll cannot loop on the same resource.
         this.held.delete(resource);
-        out.push({ resource, outcome });
+        out.push({ resource, mode: "exclusive", outcome });
       } catch (err) {
         this.held.delete(resource);
         out.push({
           resource,
+          mode: "exclusive",
           outcome: { released: false, reason: "contended" },
         });
       }

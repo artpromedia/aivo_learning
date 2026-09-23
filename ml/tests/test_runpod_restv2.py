@@ -260,7 +260,17 @@ def test_contract_is_pinned_to_the_documented_v2_shapes():
         "path": "/pods",
         "success": [201, 200],
         "timeout": "createPod",
+        # P09: a create is never re-sent by the transport; only these
+        # statuses are a refusal that proves nothing was applied
+        "writeSafety": "not-idempotent",
+        "definitiveRefusalStatuses": [400, 401, 403, 404, 409, 422],
     }
+    assert ops["podAction"]["writeSafety"] == "convergent"
+    assert ops["deletePod"]["writeSafety"] == "convergent"
+    assert contract["providerIdempotency"]["createPodIdempotencyKeySupported"] is False
+    reconciliation = contract["createReconciliation"]
+    assert reconciliation["minEmptyReads"] >= 2 and reconciliation["visibilityWindowSeconds"] > 0
+    assert reconciliation["maxCreateAttempts"] >= 1
     assert ops["podAction"]["path"] == "/pods/{id}/action" and ops["podAction"]["actions"] == [
         "start",
         "stop",
@@ -752,7 +762,8 @@ def test_429_and_5xx_are_retried_with_backoff_then_exhausted(v2, client):
     with pytest.raises(RunPodProviderError) as info:
         client.get_pod("dead")
     assert info.value.status == 502 and len(_reqs(state, "GET", "/v2/pods/dead")) == 3
-    # a mutating request is also retried on 5xx (the provider ANSWERED)
+    # a CONVERGENT write (stop) is retried on 5xx: a duplicate stop cannot
+    # allocate anything (a create never is — see the P09 suite)
     state.route(
         "POST",
         "/v2/pods/pod-0001/action",

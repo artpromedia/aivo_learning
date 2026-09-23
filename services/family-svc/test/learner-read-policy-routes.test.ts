@@ -24,8 +24,9 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { seedMatrix, mountReadRoutes, runReadMatrix, get, assertDenied, type MatrixFixture } from "./helpers/learner-read-matrix.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 let _shared: { app: any; db: any; fx: MatrixFixture } | null = null;
 let _teardown: (() => Promise<void>) | null = null;

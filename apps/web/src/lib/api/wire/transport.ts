@@ -139,6 +139,8 @@ export async function viaServiceWrite<W, T>(
       //     serverRecord + serverUpdatedAt for the yours/theirs resolver)
       //   - stale-state gate      → STATE_CHANGED (409; e.g. a quiz published
       //     since the delete dialog's impact read — the caller must re-gate)
+      //   - already-covered state → SUBSCRIPTION_ACTIVE (409 typed by
+      //     billing-svc; details name the plan and whose coverage — P05)
       // otherwise fall back to the generic SVC_<status>.
       const code =
         body.locked === true
@@ -149,7 +151,9 @@ export async function viaServiceWrite<W, T>(
               ? "VERSION_CONFLICT"
               : res.status === 409 && body.error === "state_changed"
                 ? "STATE_CHANGED"
-                : `SVC_${res.status}`;
+                : res.status === 409 && body.code === "SUBSCRIPTION_ACTIVE"
+                  ? "SUBSCRIPTION_ACTIVE"
+                  : `SVC_${res.status}`;
       const message = typeof body.message === "string" ? body.message : typeof body.error === "string" ? body.error : undefined;
       // C01 (fix round 4): a learner-scoped WRITE that family-svc refuses on
       // the canonical decision carries the same stable reason as the reads

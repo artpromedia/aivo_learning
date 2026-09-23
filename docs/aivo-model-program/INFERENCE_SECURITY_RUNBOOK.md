@@ -355,6 +355,8 @@ NS=aivo-model-serving-staging            # or aivo-model-serving
 # purpose (the HOLD is deliberate); the APPLY path never does.
 node scripts/ci/check-model-serving-manifests.mjs --deployable
 kustomize build infra/k8s/overlays/model-serving/staging | kubectl apply --server-side -f -
+# the conformance Job has its own pre-apply gate (P10 hold register; must exit 0)
+node scripts/ci/check-deployable-hold-markers.mjs --deployable netpol-conformance
 kubectl -n "$NS" delete -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml --ignore-not-found
 kubectl -n "$NS" apply  -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml
 for j in runtime-egress cache-sync default-deny; do

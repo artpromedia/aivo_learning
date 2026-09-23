@@ -36,6 +36,7 @@
  * Authorization is re-checked on the server at submit time, against the
  * session's own learner — never against a learner the client asserts.
  */
+import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   learnerTherapists,
@@ -43,6 +44,34 @@ import {
   therapySessions,
 } from "@aivo/db";
 import { authorizeLearnerRead, SESSION_NOTE_CONTRIBUTE } from "./learner-read-access.js";
+
+/**
+ * Width of `therapy_session_note_entries.client_request_id` (varchar(64),
+ * migration 0266).
+ */
+export const CLIENT_REQUEST_ID_COLUMN_WIDTH = 64;
+
+/**
+ * The idempotency key as STORED.
+ *
+ * P05 (run 35815707186, job 107041748555 — therapist "File note" ended on
+ * "Something went wrong on our side"): the mobile and web Notes composers
+ * minted `${learnerId}::${sessionId}:${Date.now()}` — 88 characters — and the
+ * INSERT failed with SQLSTATE 22001 ("value too long for type character
+ * varying(64)"), so EVERY first draft or final from those clients was a 500.
+ * The key's width is this service's storage detail, not something each
+ * client must know: a key that fits is stored verbatim; a longer one is
+ * stored as a fixed-width SHA-256 digest of itself. The mapping is
+ * deterministic, so a retry with the same key still lands on the same row,
+ * and builds already in the field keep working. Blank means "no key".
+ */
+export function normalizeClientRequestId(raw: string | null | undefined): string | null {
+  if (typeof raw !== "string") return null;
+  const key = raw.trim();
+  if (!key) return null;
+  if (key.length <= CLIENT_REQUEST_ID_COLUMN_WIDTH) return key;
+  return `sha256:${createHash("sha256").update(key, "utf8").digest("base64url")}`;
+}
 
 export type NoteState = "draft" | "final" | "amended";
 export type NoteVisibility = "care_team" | "parent_visible";
@@ -94,7 +123,21 @@ export type SaveSessionNoteResult =
   | { ok: false; code: "learner_mismatch"; sessionLearnerId: string }
   | { ok: false; code: "not_authorized" }
   | { ok: false; code: "version_conflict"; currentVersion: number; currentBody: string }
-  | { ok: false; code: "empty_body" };
+  | { ok: false; code: "idempotency_key_conflict" }
+  | { ok: false; code: "empty_body" }
+  | { ok: false; code: "unstorable_characters" };
+
+/**
+ * PostgreSQL `text` and `jsonb` cannot hold U+0000. A note carrying one used
+ * to reach the INSERT and fail there (SQLSTATE 22021 / 22P05) as the
+ * sanitized, RETRYABLE 500 — but retrying the same text can never succeed
+ * (P05 unresolved, closed in h4). It is refused up front as a validation
+ * error instead, and the text is never altered: a clinical note is stored as
+ * written or not at all.
+ */
+function hasUnstorableCharacters(body: string, structured: Record<string, unknown>): boolean {
+  return body.includes("\u0000") || JSON.stringify(structured).includes("\\u0000");
+}
 
 function toEntry(row: Record<string, any>): SessionNoteEntry {
   return {
@@ -159,6 +202,7 @@ export async function saveSessionNote(
 ): Promise<SaveSessionNoteResult> {
   const body = input.body.trim();
   if (!body) return { ok: false, code: "empty_body" };
+  if (hasUnstorableCharacters(body, input.structured ?? {})) return { ok: false, code: "unstorable_characters" };
 
   const [session] = await db
     .select({
@@ -196,10 +240,22 @@ export async function saveSessionNote(
 
   const visibility: NoteVisibility = input.visibility ?? "care_team";
   const structured = input.structured ?? {};
+  const clientRequestId = normalizeClientRequestId(input.clientRequestId);
 
   return db.transaction(async (tx: any) => {
+    // Serialize every note write for THIS session. Without it two concurrent
+    // finals both read "no current note" and both insert version 1 (two
+    // notes of record), and a double-tap that races past the idempotency
+    // read trips the unique index instead of resolving to the same note.
+    // The lock is the session row the mirror below updates anyway.
+    await tx
+      .select({ id: therapySessions.id })
+      .from(therapySessions)
+      .where(eq(therapySessions.id, input.sessionId))
+      .for("update");
+
     // Idempotency first: a retried submit must not create a second record.
-    if (input.clientRequestId) {
+    if (clientRequestId) {
       const [existing] = await tx
         .select()
         .from(therapySessionNoteEntries)
@@ -207,11 +263,35 @@ export async function saveSessionNote(
           and(
             eq(therapySessionNoteEntries.sessionId, input.sessionId),
             eq(therapySessionNoteEntries.authorUserId, input.authorUserId),
-            eq(therapySessionNoteEntries.clientRequestId, input.clientRequestId),
+            eq(therapySessionNoteEntries.clientRequestId, clientRequestId),
           ),
         )
         .limit(1);
       if (existing) {
+        // A retry is the SAME write. A key reused for a different write (a
+        // draft key re-sent as a final, or any key re-sent with other text)
+        // must not be answered "saved" with a note that does not hold what
+        // the author submitted — that would silently drop their text.
+        //
+        // Drafts included (h4, P05 review): this used to count every draft
+        // as "the same body", so a draft re-sent under its key with EDITED
+        // text was answered 200 deduped with the OLD text and the edit was
+        // dropped — what a composer that keeps one key across edits (the web
+        // Sessions page did, for prep notes on upcoming sessions) produced.
+        // The body is compared with what the keyed row holds NOW. A draft is
+        // updated in place, so a mismatch cannot tell "this key was reused
+        // for new text" from "a stale replay of an older submit arrived after
+        // a newer one" — it is REFUSED either way rather than applied:
+        // refusing drops nothing (the author still has the text and the
+        // client re-sends it under a fresh key), applying a stale replay
+        // would overwrite the newer working copy. (A key that only ever
+        // UPDATED an open draft is not stored on the row, so its reuse is an
+        // ordinary draft update — the text is saved, never dropped.)
+        const sameKind = (existing.state === "draft") === (input.state === "draft");
+        const sameBody = existing.body === body;
+        if (!sameKind || !sameBody) {
+          return { ok: false as const, code: "idempotency_key_conflict" as const };
+        }
         return { ok: true as const, entry: toEntry(existing), mirrored: false, deduped: true };
       }
     }
@@ -251,7 +331,7 @@ export async function saveSessionNote(
           body,
           structured,
           version: 1,
-          clientRequestId: input.clientRequestId ?? null,
+          clientRequestId,
         })
         .returning();
       // A draft is NOT the note of record, so the mirror is untouched and the
@@ -301,7 +381,7 @@ export async function saveSessionNote(
         structured,
         version: current ? Number(current.version) + 1 : 1,
         supersedesId: current?.id ?? null,
-        clientRequestId: input.clientRequestId ?? null,
+        clientRequestId,
       })
       .returning();
 

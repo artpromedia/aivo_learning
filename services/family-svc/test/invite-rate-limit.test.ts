@@ -29,6 +29,7 @@ import {
   type BucketState,
   type DbExecutor,
 } from "../src/lib/invite-rate-limit.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 // ── 1. Pure window math ─────────────────────────────────────────────────────
 
@@ -75,7 +76,7 @@ test("evaluateInviteBuckets never returns a negative retry-after", () => {
 
 // ── 2. Real Postgres path ───────────────────────────────────────────────────
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 async function connect(): Promise<{ db: DbExecutor; end: () => Promise<void> }> {
   const { createDb } = await import("@aivo/db");

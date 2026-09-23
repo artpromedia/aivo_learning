@@ -213,7 +213,15 @@ export const activateFreeSchema = {
     type: "object",
     required: ["tenantId"],
     additionalProperties: true,
-    properties: { tenantId: { type: "string" } },
+    properties: {
+      tenantId: { type: "string" },
+      /**
+       * The learner the explicit choice is for. When present, coverage is
+       * that learner's canonical effective plan (per-learner subscriptions),
+       * not the tenant's newest subscription row.
+       */
+      learnerId: { type: "string" },
+    },
   },
   response: {
     200: {
@@ -223,7 +231,10 @@ export const activateFreeSchema = {
       properties: {
         status: { type: "string" },
         tenantId: { type: "string" },
+        learnerId: { type: "string" },
         plan: { type: "string" },
+        amountCents: { type: "integer" },
+        requiresPaymentMethod: { type: "boolean" },
         includedTutors: { type: "array", items: { type: "string" } },
         weeklyInstructionMinutes: { type: ["integer", "null"] },
         learnerLimit: { type: ["integer", "null"] },
@@ -232,14 +243,37 @@ export const activateFreeSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    404: errorResponse,
+    // Typed state answers, never a generic conflict:
+    //   SUBSCRIPTION_ACTIVE: already covered by a live paid plan, a state the
+    //     client continues from;
+    //   SPONSORSHIP_ENDED: an organization's ended sponsorship still governs
+    //     the learner (access denied), so Free was NOT activated. Clients
+    //     must not continue from it.
     409: {
       type: "object",
-      required: ["error"],
+      required: ["error", "code", "plan"],
       additionalProperties: true,
       properties: {
         error: { type: "string" },
+        code: { type: "string", enum: ["SUBSCRIPTION_ACTIVE", "SPONSORSHIP_ENDED"] },
         plan: { type: "string" },
         status: { type: "string" },
+        source: { type: "string" },
+        sponsorshipType: { type: "string" },
+        learnerId: { type: "string" },
+      },
+    },
+    // A learner-less request for a tenant whose learners do not all resolve
+    // the same way: the client must name the learner. Never a 409, so it can
+    // never be read as "already covered".
+    422: {
+      type: "object",
+      required: ["error", "code"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        code: { type: "string", enum: ["LEARNER_REQUIRED"] },
       },
     },
   },

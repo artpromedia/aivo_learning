@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
-import { resolveSafetyAuthority } from "@/server/services/safety/authority";
+import { resolveSafetyAuthority, type RosterReadGate } from "@/server/services/safety/authority";
 import { isAcknowledgeableStatus } from "@/server/services/safety/status";
 
 /**
@@ -11,12 +11,18 @@ import { isAcknowledgeableStatus } from "@/server/services/safety/status";
  * first (tenant = session tenant, review_id = the URL, recipient_id = the
  * session user). Those rows are provenance of the intent, not a grant: the
  * caller's CURRENT authority for the learner they name is then re-resolved
- * (services/safety/authority.ts — a guardian now, or an assigned provider on
- * a live service line now). With no rows, or with rows but no current
- * authority, nothing else is read — not the learner's name, not whether the
- * review exists — so a non-recipient, a revoked guardian and a former
- * counselor all get the same neutral answer as a bogus id. A denial for a
- * caller who does hold rows is audited with the reason code only.
+ * for THIS load (services/safety/authority.ts — a guardian now, per a
+ * canonical roster requested for this decision, or an assigned provider on a
+ * live service line now; no earlier answer is reused on any replica — P08).
+ * With no rows, or with rows but no current authority, nothing else is read
+ * — not the learner's name, not whether the review exists — so a
+ * non-recipient, a revoked guardian and a former counselor all get the same
+ * neutral answer as a bogus id. When the authority cannot be decided right
+ * now (`canonical_unavailable`: family-svc did not answer) the answer is a
+ * distinct `unavailable` state that is just as empty — no child, no review
+ * time, no delivery facts — so a transient outage is never bridged by an
+ * earlier positive answer and never mistaken for a revocation. A denial for
+ * a caller who does hold rows is audited with the reason code only.
  *
  * Only lifecycle columns leave this module. The row's subject, body and
  * reason (the internal record of the crisis) are never part of the result.
@@ -73,10 +79,37 @@ export interface SafetyNotice {
   acknowledgeable: boolean;
 }
 
+/**
+ * The three things the notice page can be told (P08). Only `notice` carries
+ * anything about the child or the review; `none` and `unavailable` carry
+ * nothing but their own name.
+ *   notice       — an authorized recipient: the notice itself
+ *   none         — no rows for this caller, or a definitive denial (the
+ *                  adult no longer holds a relationship to the learner)
+ *   unavailable  — the caller holds rows but their current authority could
+ *                  not be decided right now (fail closed; try again)
+ */
+export type SafetyNoticeView = { state: "notice"; notice: SafetyNotice } | { state: "none" } | { state: "unavailable" };
+
+/** The notice for an authorized recipient, or null for everything else (`none` and `unavailable` alike). */
 export async function loadSafetyNotice(
   db: Db,
   input: { tenantId: string; recipientId: string; reviewId: string },
 ): Promise<SafetyNotice | null> {
+  const view = await loadSafetyNoticeView(db, input);
+  return view.state === "notice" ? view.notice : null;
+}
+
+export async function loadSafetyNoticeView(
+  db: Db,
+  input: { tenantId: string; recipientId: string; reviewId: string },
+  /**
+   * The page's budget for the canonical roster read (h4). Asked only when
+   * the guardian question needs family-svc — after this caller's own rows
+   * are known and after any web-local counselor decision.
+   */
+  opts: { rosterGate?: RosterReadGate } = {},
+): Promise<SafetyNoticeView> {
   const mine = await db
     .select({
       learnerId: s.safetyNotifications.learnerId,
@@ -98,15 +131,23 @@ export async function loadSafetyNotice(
       ),
     )
     .orderBy(asc(s.safetyNotifications.createdAt));
-  if (mine.length === 0) return null;
+  if (mine.length === 0) return { state: "none" };
 
   const learnerId = mine[0].learnerId;
-  const authority = await resolveSafetyAuthority(db, {
-    tenantId: input.tenantId,
-    learnerId,
-    personId: input.recipientId,
-    expectedRole: mine[0].recipientRole,
-  });
+  const authority = await resolveSafetyAuthority(
+    db,
+    {
+      tenantId: input.tenantId,
+      learnerId,
+      personId: input.recipientId,
+      expectedRole: mine[0].recipientRole,
+    },
+    { rosterGate: opts.rosterGate },
+  );
+  // Over budget: the roster was not read, so nothing was decided about this
+  // adult — the same empty "right now" state, and no denial on the audit
+  // chain (a flood of over-budget loads must not become a flood of rows).
+  if (authority.throttled) return { state: "unavailable" };
   if (!authority.authorized) {
     await appendAudit(db, {
       tenantId: input.tenantId,
@@ -118,7 +159,7 @@ export async function loadSafetyNotice(
       outcome: "Blocked",
       details: { reviewId: input.reviewId, action: "view", reason: authority.reason },
     });
-    return null;
+    return authority.transient === true ? { state: "unavailable" } : { state: "none" };
   }
 
   const [learner] = await db
@@ -139,7 +180,7 @@ export async function loadSafetyNotice(
     .filter((d): d is Date => d instanceof Date)
     .sort((a, b) => b.getTime() - a.getTime())[0];
 
-  return {
+  const notice: SafetyNotice = {
     reviewId: input.reviewId,
     learnerName: learner ? `${learner.firstName} ${learner.lastName}`.trim() || null : null,
     openedAt: review?.createdAt ? review.createdAt.toISOString() : null,
@@ -158,4 +199,5 @@ export async function loadSafetyNotice(
     acknowledgedAt: acknowledged ? acknowledged.toISOString() : null,
     acknowledgeable: !!acknowledged || mine.some((r) => r.status === "acknowledged" || isAcknowledgeableStatus(r.status)),
   };
+  return { state: "notice", notice };
 }

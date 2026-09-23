@@ -107,7 +107,13 @@ Two distinct leases:
 **The run lease** `{namespace, platform, lane, leaseOwner, createdAt,
 expiresAt}` is recorded in the manifest. `namespace` defaults to
 `<platform>-<GITHUB_RUN_ID>-<attempt>` (locally `<platform>-local-<user>`);
-TTLs come from `required-state.yaml` `leases.ttlMinutes`.
+TTLs come from `required-state.yaml` `leases.ttlMinutes`. `createdAt` is stamped
+when the verb starts, before any lease wait. In mobile-e2e the seed manifest
+must stay valid until the LAST job adopts it at entry: the device lanes, behind
+every shard lane. `apps/mobile/scripts/e2e-plan.mjs` (`manifestAdoptionChain`)
+derives that worst case from the job caps and refuses to plan a run the TTL
+cannot cover (P06 review: 403 min + 45 min queueing against a 300-minute
+lease).
 
 **Two lease disciplines.** `preflight` **holds** its lease across the device
 flow that follows — that is the exclusivity the flow depends on, and the lane's
@@ -143,6 +149,52 @@ The store is the shared authority every runner reaches:
 `e2e_fixture_leases`, migration `0244`). `--lease-dir <path>` gives a local run
 a real, `O_EXCL`-atomic store on a shared directory with no staging dependency.
 A lane whose lease is **refused writes nothing** and fails before Maestro.
+
+**Readers participate too (mobile E2E P06).** Exclusive leases alone only
+serialized writers: nightly 35815707186's android shard 3 asserted English on
+the canonical parent (deeplink-parent-curriculum-tab, 04:34:41–04:36:41) while
+shard 2's `language-settings-restart-later` had saved Arabic to the same
+account (04:34:23–04:37:06) — the reader leased nothing. A lane now holds
+`--lease-shared-resources` for what its flows CONSUME (the journey groups'
+`reads`):
+
+- a writer (`--lease-resources`) of another lane records its exclusive
+  intent first — no new reader is admitted — and waits (`reason: readers`)
+  until every other lane's reader slot drains or expires;
+- a reader is refused while another lane holds or awaits the exclusive record;
+- a lane's own reader slot never blocks its own writer (read, then upgrade);
+- all acquisitions run in ONE sorted order across both modes (no inversion
+  deadlocks), and slots carry the same TTL / stale takeover / tenant rules.
+
+**Mutation needs the lease.** A preflight writes only what it holds
+exclusively: the locale (`parent.language-preferences`, or shared — a reader
+may heal a dead writer's residue, since no writer can be active), the roster
+(`parent.roster`: namespace repair and transient reaping), the subject
+selection (`subjects:learner.alpha`) and the plan (`tenant.entitlements`).
+`cleanup` of a lane that still holds the exclusive locale lease returns the
+account canonical **before** releasing it (restore on release).
+
+**Transient learners.** `canonical.namespace.transientLearners` names the
+per-run learners the onboarding journeys add (`Ext<run>s<shard> E2E`): inside
+the namespace, never counted against the exact roster, reaped by the
+`parent.roster` holder, and bounded (`maxResident`) for every other lane
+(`roster.transient-bounded`). Pre-namespace leftovers (no marker) are reported,
+never touched.
+
+**Bounded therapist caseload** (P06 review). `canonical.therapistCaseload`
+bounds the E2E therapist's client list (nightly 35815707186: 14 "E2E Alpha"
+chips beside the canonical "Alpha E2E", linked by a pre-#182 converge and
+never unlinked). The therapist.primary pass classifies the therapist's own
+caseload read: a client of THIS parent other than learner.alpha whose name is
+E2E-managed or exactly one of `retiredCanonNames` (each validated as the old
+"E2E <Token>" spelling of a canonical row) is a STALE link. The `parent.roster`
+holder on a converging verb (the seeding converge cycles every lease) revokes
+the E2E therapist's membership on those learners through the parent's own
+learner-team route (`DELETE /api/learners/:id/team/members/:memberId`: soft
+REVOKED, history kept, no learner deleted), re-reads the caseload, and requires
+none to remain; every other lane fails above `maxStaleResident`
+(`therapist.caseload.bounded`). Clients on OTHER parents' learners are counted
+and reported, never touched.
 
 ## Manifest evidence
 

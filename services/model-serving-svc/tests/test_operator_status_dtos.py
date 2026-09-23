@@ -530,6 +530,23 @@ def scenario_blocked_real_env() -> dict[str, Any]:
     )
 
 
+def scenario_registry_unavailable() -> dict[str, Any]:
+    """P02: a CONFIGURED registry that could not be read (here: schema
+    missing) — the same truthful document as an unconfigured one, under the
+    typed reason code with its correlation id, never a 500."""
+    return dto.build_readiness(
+        now=NOW,
+        registry_configured=True,
+        bindings=None,
+        traffic_rows=None,
+        ledger_state="unavailable",
+        campaigns=None,
+        evidence=SYNTHETIC_EVIDENCE,
+        schema="unknown",
+        registry_error=("registry-schema-missing", "msreg-00000000000000a1"),
+    )
+
+
 SCENARIOS: dict[str, Any] = {
     "running": scenario_running,
     "interrupted": scenario_interrupted,
@@ -542,6 +559,7 @@ SCENARIOS: dict[str, Any] = {
     "campaign-detail": scenario_campaign_detail,
     "deployment-with-rollback": scenario_deployment_with_rollback,
     "blocked-real-env": scenario_blocked_real_env,
+    "registry-unavailable": scenario_registry_unavailable,
 }
 
 
@@ -923,6 +941,40 @@ def test_readiness_has_four_separate_results_blocked_without_a_registry():
     assert {e["state"] for r in results.values() for e in r["evidence"]} <= set(dto.EVIDENCE_STATES)
 
 
+def test_readiness_with_an_unreadable_registry_is_blocked_under_the_typed_code():
+    """P02: rows passed alongside a registry error are IGNORED — an
+    unreadable registry is never read as an empty (or partial) one."""
+    doc = dto.build_readiness(
+        now=NOW,
+        registry_configured=True,
+        bindings=[{"deployment_id": "d1", "model_id": "aivo-embed", "stage": "production"}],
+        traffic_rows=[{"deployment_id": "d1", "model_id": "aivo-embed", "stage": "production"}],
+        ledger_state="ok",
+        campaigns=[{"status": "completed", "receipt_digest": "sha256:" + "d" * 64}],
+        evidence=SYNTHETIC_EVIDENCE,
+        schema="unknown",
+        registry_error=("registry-permission-denied", "msreg-00000000000000a2"),
+        issues_fn=lambda row: [],
+    )
+    assert doc["registry"] == "unavailable" and doc["ledgerState"] == "unavailable"
+    assert doc["registryError"] == {
+        "reasonCode": "registry-permission-denied",
+        "correlationId": "msreg-00000000000000a2",
+    }
+    for name in ("realTrainingProven", "servingQualified", "productionAuthorized"):
+        assert doc["results"][name]["status"] == "BLOCKED_REAL_ENV", name
+        assert "registry-permission-denied" in doc["results"][name]["reasonCodes"]
+    assert all(r["status"] != "PASS" for r in doc["results"].values())
+    assert all(
+        m["servable"] is None and m["reasonCodes"] == ["registry-permission-denied"]
+        for m in doc["models"]
+    )
+    assert doc["campaigns"] == {"total": None, "completedWithReceipt": None, "eligibleCandidates": None}
+    assert scenario_registry_unavailable()["registryError"]["reasonCode"] == (
+        "registry-schema-missing"
+    )
+
+
 def test_readiness_cannot_pass_from_committed_prose_alone():
     prose = {
         "truth": {
@@ -978,6 +1030,35 @@ def test_readiness_marks_old_evidence_stale_instead_of_measured():
         if e["name"] == "pod-qualification"
     )
     assert pod["state"] == "stale"
+
+
+def test_readiness_marks_future_dated_evidence_stale_never_measured():
+    """P03 review round 2: ``_evidence_state`` bounded only the age, so a
+    record dated in the future read "measured" and could never expire —
+    neither here nor in the audit that consumes these states."""
+    earlier = NOW - timedelta(days=90)
+    doc = dto.build_readiness(
+        now=earlier,
+        registry_configured=False,
+        bindings=None,
+        traffic_rows=None,
+        ledger_state="unconfigured",
+        campaigns=None,
+        evidence=SYNTHETIC_EVIDENCE,
+        schema="unknown",
+    )
+    pod = next(
+        e
+        for e in doc["results"]["realTrainingProven"]["evidence"]
+        if e["name"] == "pod-qualification"
+    )
+    assert dto.parse_instant(pod["asOf"]) > earlier
+    assert pod["state"] == "stale"
+    # Within clock skew it is still current evidence.
+    as_of = dto.parse_instant(pod["asOf"])
+    assert as_of is not None
+    assert dto._evidence_state(pod["asOf"], as_of - timedelta(minutes=1), 30, True) == "measured"
+    assert dto._evidence_state(pod["asOf"], as_of - timedelta(minutes=10), 30, True) == "stale"
 
 
 def test_readiness_over_the_committed_repository_evidence_is_never_pass():

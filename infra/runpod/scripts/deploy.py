@@ -37,8 +37,10 @@ Usage:
   python3 infra/runpod/scripts/deploy.py verify    --config <deployment.json> | --all
                                                     [--expected-digests FILE] [--write-digests FILE]
   python3 infra/runpod/scripts/deploy.py sync      --config <deployment.json> [--execute] [--fake]
+  python3 infra/runpod/scripts/deploy.py supervisor run --state-dir <state-dir> --budget-ledger <ledger.json>
+      (P09: RESIDENT, on a separate operator host/process; it must acknowledge a create first)
   python3 infra/runpod/scripts/deploy.py create    --config <deployment.json> [--fake]
-                                                    --watchdog-lease <state-dir>/lease.json --budget-ledger <ledger.json>
+                                                    --state-dir <state-dir> --budget-ledger <ledger.json>
   python3 infra/runpod/scripts/deploy.py inspect   --config <deployment.json> --pod-id <id> [--fake]
   python3 infra/runpod/scripts/deploy.py drain     --config <deployment.json> --pod-id <id> [--fake]
                                                     --balancer-urls <url,url> --state-dir <dir> [--cancel-after-wait] [--delete-after-stop]
@@ -53,11 +55,19 @@ Usage:
       (C01: pure lanes over infra/runpod/scripts/release_target.py — no network, no receipts, templates never edited)
       [--receipts-dir <outside-the-repo>]   # or export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo>
 
-C04: ``create`` / ``sync --execute`` REQUIRE an active watchdog lease and a
-budget ledger (price check → reservation under the aggregate cap → storage
-verification → POST → post-create verification); ``update`` always refuses
-(no supported in-place mutation); ``drain`` runs the application drain state
-machine against every balancer replica and STOPS the Pod (never resumes).
+C04/P09: ``create`` / ``sync --execute`` REQUIRE a budget ledger and the
+durable operation store (``--state-dir``) owned by a LIVE resident supervisor
+(price check → storage verification → durable intent + reservation →
+supervisor acknowledgment → ONE POST → reconciliation of any ambiguous
+outcome → positive post-create observation → quarantine/settle). A watchdog
+lease is recorded but never admits a create. SIGTERM/SIGINT during a create
+or a ``sync --execute`` record the cancellation durably and exit 130; the
+supervisor then reconciles and stops whatever the POST may have created.
+``--fake`` runs the same path against the
+in-memory plane with an inline REHEARSAL supervisor (never a real owner).
+``update`` always refuses (no supported in-place mutation); ``drain`` runs
+the application drain state machine against every balancer replica and
+STOPS the Pod (never resumes).
 """
 
 from __future__ import annotations
@@ -65,10 +75,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -82,6 +94,13 @@ from aivo_runpod.drain import (
     HttpBalancerAdmission,
 )
 from aivo_runpod.lifecycle import DeploymentLifecycle
+from aivo_runpod.operations import (
+    CLOSED_STATES,
+    OperationPolicy,
+    OperationStore,
+    operation_has_key,
+)
+from aivo_runpod.supervisor import Supervisor, SupervisorConflict
 from aivo_runpod.sync import (
     ConfigLoadError,
     load_config_file,
@@ -127,6 +146,29 @@ def drain_policy_from_args(args: argparse.Namespace) -> DrainPolicy:
         cancel_after_wait=bool(args.cancel_after_wait),
         delete_after_stop=bool(args.delete_after_stop),
     )
+
+
+class _CancellationOnSigterm:
+    """A dispatch job cancelled mid-create (CI cancel → SIGTERM) raises
+    KeyboardInterrupt inside the executor, which records the cancellation
+    in the durable operation before the process exits; the supervisor then
+    reconciles and stops whatever the POST may have created. Signals are
+    only installable from the main thread; elsewhere this is a no-op."""
+
+    def __enter__(self) -> None:
+        self._previous: Any = None
+        try:
+            self._previous = signal.signal(signal.SIGTERM, self._raise)
+        except ValueError:  # not the main thread
+            self._previous = None
+
+    @staticmethod
+    def _raise(signum: int, _frame: Any) -> None:
+        raise KeyboardInterrupt(f"signal {signum}")
+
+    def __exit__(self, *_exc: object) -> None:
+        if self._previous is not None:
+            signal.signal(signal.SIGTERM, self._previous)
 
 
 def _load_script(name: str):  # a sibling operator script, loaded by path
@@ -196,6 +238,7 @@ OPERATIONS: tuple[str, ...] = (
     "sync",
     "watchdog",
     "budget",
+    "supervisor",
     "inventory",
     "compile",
     "check-target",
@@ -299,12 +342,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "action",
         nargs="?",
-        help="watchdog: start|tick|resume|run; budget: reserve|status|release",
+        help="watchdog: start|tick|resume|run; budget: reserve|status|release; "
+        "supervisor: run|tick|status|alerts|shutdown",
     )
+    parser.add_argument("--operation-id", help="supervisor shutdown: the operation to stop")
+    parser.add_argument(
+        "--takeover",
+        action="store_true",
+        help="supervisor run: fence a LIVE owner (only after confirming it is gone)",
+    )
+    parser.add_argument("--activity-dir", help="supervisor: <deployment>.json heartbeat files")
     parser.add_argument("--config", help="deployment template JSON")
     parser.add_argument(
         "--watchdog-lease",
-        help="create / sync --execute: the ACTIVE watchdog lease file (<state-dir>/lease.json)",
+        help="create / sync --execute: a per-Pod watchdog lease, RECORDED in the receipt "
+        "(P09: a lease never admits a create — the resident supervisor's ack does)",
     )
     parser.add_argument(
         "--budget-ledger", help="create / sync --execute / budget: the durable budget ledger JSON"
@@ -318,7 +370,9 @@ def main(argv: list[str] | None = None) -> int:
         "--balancer-urls", help="drain / watchdog: comma-separated balancer replica base URLs"
     )
     parser.add_argument(
-        "--state-dir", help="drain / watchdog: durable state directory (outside the repository)"
+        "--state-dir",
+        help="create / sync --execute / terminate / supervisor: the durable operation store a "
+        "resident supervisor owns; drain / watchdog: durable state (outside the repository)",
     )
     parser.add_argument("--max-inflight-wait-seconds", type=float, default=300.0)
     parser.add_argument("--poll-seconds", type=float, default=5.0)
@@ -427,12 +481,14 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--config is required (or `check-target --all`)")
         return _delegate_release_target(args)
 
-    if args.operation in ("watchdog", "budget"):
+    if args.operation in ("watchdog", "budget", "supervisor"):
         # Operator-side controllers (outside the GPU workload); delegated to
         # scripts/watchdog.py so the same code runs standalone.
         module = _load_script("watchdog")
         if args.operation == "watchdog":
             code, doc = module.run_watchdog_command(args.action, args)
+        elif args.operation == "supervisor":
+            code, doc = module.run_supervisor_command(args.action, args)
         else:
             code, doc = module.run_budget_command(args.action, args)
         print(json.dumps(doc, indent=2, sort_keys=True))
@@ -470,6 +526,33 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         return EXIT_REFUSED_RECEIPTS_DIR
+    # P09: a funded create runs against the durable operation store an
+    # INDEPENDENT resident supervisor owns. Only the rehearsal lane (--fake,
+    # the in-memory plane) may run its supervisor inline in this process.
+    operations = (
+        OperationStore(Path(args.state_dir))
+        if args.state_dir and args.operation in ("create", "sync", "terminate")
+        else None
+    )
+    on_wait = None
+    inline: Supervisor | None = None
+    if operations is not None and args.fake and ledger is not None:
+        inline = Supervisor(
+            operations,
+            client,
+            ledger,
+            lane="rehearsal",
+            mode="inline-rehearsal",
+            policy=OperationPolicy.rehearsal(),
+        )
+        try:
+            inline.register()
+        except SupervisorConflict as exc:
+            print(
+                json.dumps({"operation": args.operation, "outcome": "refused", "detail": str(exc)})
+            )
+            return EXIT_BY_OUTCOME["refused"]
+        on_wait = inline.tick
     lifecycle = DeploymentLifecycle(
         client,
         receipts_dir,
@@ -479,8 +562,77 @@ def main(argv: list[str] | None = None) -> int:
         drain_policy=drain_policy_from_args(args),
         state_dir=state_dir,
         expected_volume_owner=args.expected_volume_owner,
+        operations=operations,
+        lane="rehearsal" if args.fake else "real",
+        operation_policy=OperationPolicy.rehearsal()
+        if args.fake
+        else OperationPolicy.from_contract(),
+        on_wait=on_wait,
     )
 
+    try:
+        return _dispatch(args, parser, client, lifecycle, receipts_dir)
+    finally:
+        # the inline REHEARSAL owner leaves the state directory on every
+        # exit path (a refused load, a cancelled sync, …) — never a stale
+        # live heartbeat that makes the next rehearsal run conflict
+        if inline is not None:
+            inline.stop(f"rehearsal-{args.operation}-complete")
+
+
+def _cancelled(
+    operation: str, lifecycle: DeploymentLifecycle, config: DeploymentConfig
+) -> dict[str, Any]:
+    """What a cancelled dispatch reports — read back from the durable
+    store, never assumed: a signal can land before any operation exists,
+    or while its cancellation could not be written."""
+    store = lifecycle.operations
+    ops = (
+        [op for op in store.all() if operation_has_key(op, config.idempotency_key)]
+        if store is not None
+        else []
+    )
+    latest = max(ops, key=lambda o: int(o.get("generation") or 0), default=None)
+    doc: dict[str, Any] = {"operation": operation, "outcome": "hold"}
+    if latest is None:
+        doc["detail"] = (
+            "dispatch-cancelled before a funded operation was recorded for this key: nothing was "
+            "sent by this dispatch and nothing is reserved"
+        )
+        return doc
+    state = str(latest.get("state"))
+    doc["fundedOperation"] = {
+        "operationId": latest.get("operationId"),
+        "state": state,
+        "cancelRequested": bool(latest.get("cancelRequested")),
+    }
+    if state in CLOSED_STATES:
+        doc["detail"] = (
+            f"dispatch-cancelled: operation {latest.get('operationId')} is {state} "
+            f"({(latest.get('closure') or {}).get('reason')})"
+        )
+    elif latest.get("cancelRequested"):
+        doc["detail"] = (
+            "dispatch-cancelled: the cancellation is recorded in the durable operation; the "
+            "resident supervisor reconciles and stops anything the create may have allocated "
+            "(its budget stays held until verified)"
+        )
+    else:
+        doc["detail"] = (
+            f"dispatch-cancelled but the cancellation could NOT be recorded on open operation "
+            f"{latest.get('operationId')} ({state}): the resident supervisor still owns it — "
+            "check `deploy.py supervisor alerts`; never re-run the create by hand"
+        )
+    return doc
+
+
+def _dispatch(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+    client: RunPodClient,
+    lifecycle: DeploymentLifecycle,
+    receipts_dir: Path,
+) -> int:
     if args.operation == "verify":
         return _verify(args, lifecycle)
 
@@ -498,10 +650,19 @@ def main(argv: list[str] | None = None) -> int:
         client.seed_rehearsal(config)  # the in-memory plane owns the declared resources
 
     if args.operation == "sync":
+        # ``sync --execute`` reaches the SAME funded executor as ``create``
+        # (sync_deployment → lifecycle.create): a CI cancel (SIGTERM) or a
+        # Ctrl-C mid-dispatch is recorded in the durable operation and exits
+        # 130 exactly like ``create`` — never a silent process death that
+        # leaves the owner waiting out the executor TTL
         try:
-            result_doc = sync_deployment(config, client, lifecycle, execute=args.execute)
+            with _CancellationOnSigterm():
+                result_doc = sync_deployment(config, client, lifecycle, execute=args.execute)
         except BudgetRefused as exc:
             result_doc = {"operation": "sync", "outcome": "refused", "detail": str(exc)}
+        except KeyboardInterrupt:
+            print(json.dumps(_cancelled("sync", lifecycle, config)))
+            return 130
         result_doc["receiptsDir"] = str(receipts_dir)
         print(json.dumps(result_doc, indent=2, sort_keys=True))
         return EXIT_BY_OUTCOME[result_doc["outcome"]]
@@ -510,10 +671,14 @@ def main(argv: list[str] | None = None) -> int:
         result = lifecycle.plan(config)
     elif args.operation == "create":
         try:
-            result = lifecycle.create(config)
+            with _CancellationOnSigterm():
+                result = lifecycle.create(config)
         except BudgetRefused as exc:
             print(json.dumps({"operation": "create", "outcome": "refused", "detail": str(exc)}))
             return EXIT_BY_OUTCOME["refused"]
+        except KeyboardInterrupt:
+            print(json.dumps(_cancelled("create", lifecycle, config)))
+            return 130
     elif args.operation == "update":
         if not args.pod_id or not args.changes:
             parser.error("update requires --pod-id and --changes")

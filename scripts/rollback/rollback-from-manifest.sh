@@ -145,7 +145,26 @@ elif [ -n "${SMOKE_BASE_URL:-}" ]; then
 else
   die "post-rollback smoke needs --to-manifest (in-cluster URLs) or SMOKE_BASE_URL set"
 fi
-[ -n "${ONLY}" ] && smoke_args+=(--components "${ONLY}")
+# --only may name component KINDS (node-service | python-service | webapp |
+# ops-image) exactly as deploy-from-manifest.sh accepts them (rollback.yml
+# re-pins "node-service,python-service"), but smoke-all.sh filters by component
+# NAME — expand kinds into the names they select so the smoke probes exactly
+# the re-pinned set instead of matching nothing.
+if [ -n "${ONLY}" ]; then
+  smoke_names=()
+  IFS=',' read -r -a only_arr <<< "${ONLY}"
+  for c in "${only_arr[@]}"; do
+    c="$(echo "${c}" | tr -d '[:space:]')"
+    [ -n "${c}" ] || continue
+    if jq -e --arg k "${c}" 'any(.components[]; .kind == $k)' "${COMPONENTS_JSON}" >/dev/null; then
+      mapfile -t by_kind < <(jq -r --arg k "${c}" '.components[] | select(.kind == $k) | .name' "${COMPONENTS_JSON}")
+      smoke_names+=("${by_kind[@]}")
+    else
+      smoke_names+=("${c}")
+    fi
+  done
+  smoke_args+=(--components "$(IFS=','; echo "${smoke_names[*]}")")
+fi
 
 if ! "${SCRIPT_DIR}/../smoke/smoke-all.sh" "${smoke_args[@]}"; then
   die "post-rollback health checks FAILED"

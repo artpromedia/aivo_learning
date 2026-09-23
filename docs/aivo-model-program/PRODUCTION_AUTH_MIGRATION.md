@@ -168,6 +168,15 @@ reports `authMode` plus `sharedState` (§3.8).
 }
 ```
 
+> **P03 (2026-09-23) — bind CI subjects to a workflow before granting them.** The CI grant
+> above names the bare environment subject `repo:…:environment:production`, which matches EVERY
+> job run in that environment — including the Model Production Readiness Audit job, which holds
+> `id-token: write` to request its `model-serving:read` assertion. Before any CI grant is
+> deployed, customize the repository's OIDC subject to include `job_workflow_ref` and grant each
+> workflow its own subject: the release workflow's for `binding.register`/`promote`/`rollback`,
+> the audit's for `read` only (`docs/ops/model-readiness-audit.md` §5). The audit refuses GO on a
+> subject that is not bound to its workflow.
+
 Rules (all fail closed, all tested): ≥ 1 issuer, ≥ 1 grant, every grant names
 a configured issuer and only known scopes, no duplicate grants, `jwksUrl` must
 be `https://`, exactly one of `jwksFile`/`jwksUrl`, bounded skew/ttl. The

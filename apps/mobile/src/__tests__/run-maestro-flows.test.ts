@@ -16,7 +16,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, existsS
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { runFlows, classifyAttempt, renderMergedJunit, parseFlowTimeoutOverrides } from "../../scripts/run-maestro-flows.mjs";
+import { runFlows, classifyAttempt, renderMergedJunit, parseFlowTimeoutOverrides, validateExclusiveFlows, maestroEnv } from "../../scripts/run-maestro-flows.mjs";
 
 /**
  * Fake maestro: behavior keyed on the FLOW FILE NAME.
@@ -33,7 +33,7 @@ function makeFakeMaestro(dir: string): string {
   writeFileSync(
     bin,
     `#!/usr/bin/env node
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
 import { basename } from "node:path";
 const flow = process.argv[3];
 const out = process.argv[process.argv.indexOf("--output") + 1];
@@ -42,8 +42,17 @@ const countFile = process.argv[1].replace(/fake-maestro\\.mjs$/, "calls-" + stem
 const calls = (existsSync(countFile) ? Number(readFileSync(countFile, "utf8")) : 0) + 1;
 writeFileSync(countFile, String(calls));
 const green = '<?xml version="1.0"?><testsuite tests="1" failures="0"><testcase name="' + stem + '"/></testsuite>';
+appendFileSync(process.argv[1].replace(/fake-maestro\\.mjs$/, "order.log"), stem + "\\n");
+if (stem === "envprobe") {
+  writeFileSync(process.argv[1].replace(/fake-maestro\\.mjs$/, "envprobe.json"), JSON.stringify({
+    token: process.env.FIXTURE_AUTH_TOKEN ?? null,
+    stagingPw: process.env.E2E_STAGING_PARENT_PASSWORD ?? null,
+    parentEmail: process.env.MAESTRO_PARENT_EMAIL ?? null,
+  }));
+  writeFileSync(out, green); process.exit(0);
+}
 const red = '<?xml version="1.0"?><testsuite tests="1" failures="1"><testcase name="' + stem + '"><failure message="Assertion is false: Calm Space is visible"/></testcase></testsuite>';
-if (stem === "pass") { writeFileSync(out, green); process.exit(0); }
+if (stem === "pass" || stem === "pass2" || stem.startsWith("writer")) { writeFileSync(out, green); process.exit(0); }
 if (stem === "product-fail") { writeFileSync(out, red); process.exit(1); }
 if (stem === "infra-flaky") { if (calls >= 2) { writeFileSync(out, green); process.exit(0); } console.error("MaestroDriverStartupException: device offline"); process.exit(1); }
 if (stem === "infra-dead") { console.error("adb: no devices"); process.exit(1); }
@@ -58,7 +67,7 @@ function setup() {
   const dir = mkdtempSync(join(tmpdir(), "runner-"));
   const flowsDir = join(dir, "flows");
   mkdirSync(flowsDir);
-  for (const f of ["pass", "product-fail", "infra-flaky", "infra-dead", "hang", "pass2"]) {
+  for (const f of ["pass", "product-fail", "infra-flaky", "infra-dead", "hang", "pass2", "writer1", "writer2", "envprobe"]) {
     writeFileSync(join(flowsDir, `${f}.yaml`), "appId: com.aivo.mobile\n---\n- launchApp\n");
   }
   return {
@@ -254,4 +263,156 @@ test("merged JUnit marks every non-passed status as a failure (JUnit-naive consu
   assert.match(xml, /tests="3" failures="2"/);
   assert.match(xml, /message="boom"/);
   assert.match(xml, /message="not-executed: run budget exhausted"/);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EXCLUSIVE SEGMENT (P06): the account-language writers run only after the
+// gate holds parent.language-preferences exclusively — i.e. after every
+// reader lane drained — and the gate always restores + releases afterwards.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Fake gate: appends "gate:<phase>:<wait>" to order.log; acquire exits $FAKE_GATE_ACQUIRE_EXIT. */
+function makeFakeGate(dir: string): string {
+  const bin = join(dir, "fake-gate.mjs");
+  writeFileSync(
+    bin,
+    `import { appendFileSync } from "node:fs";
+const phase = process.argv[2];
+appendFileSync(${JSON.stringify(join(dir, "order.log"))}, "gate:" + phase + ":" + process.env.GATE_WAIT_SECONDS + "\\n");
+process.exit(phase === "acquire" ? Number(process.env.FAKE_GATE_ACQUIRE_EXIT ?? "0") : 0);
+`,
+  );
+  return `${JSON.stringify(process.execPath)} ${JSON.stringify(bin)}`;
+}
+
+const orderOf = (dir: string) => readFileSync(join(dir, "order.log"), "utf8").trim().split("\n");
+
+test("the exclusive segment runs only AFTER the gate acquires, and the gate always releases", async () => {
+  const s = setup();
+  const gateCmd = makeFakeGate(s.dir);
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["pass.yaml", "pass2.yaml", "writer1.yaml", "writer2.yaml"],
+      exclusiveFlows: ["writer1.yaml", "writer2.yaml"],
+      gateCmd,
+      gateWaitSeconds: 42,
+    }),
+  );
+  assert.equal(r.ok, true);
+  assert.deepEqual(orderOf(s.dir), ["pass", "pass2", "gate:acquire:42", "writer1", "writer2", "gate:release:0"]);
+  const journal = readFileSync(s.journalPath, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(
+    journal.filter((e) => e.kind === "gate").map((e) => `${e.phase}:${e.ok}`),
+    ["acquire:true", "release:true"],
+    "both gate phases are evidence in the journal",
+  );
+});
+
+test("a gate that cannot be acquired leaves the segment NOT-EXECUTED (a failure) — and still releases", async () => {
+  const s = setup();
+  const gateCmd = makeFakeGate(s.dir);
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["pass.yaml", "writer1.yaml", "writer2.yaml"],
+      exclusiveFlows: ["writer1.yaml", "writer2.yaml"],
+      gateCmd,
+      gateWaitSeconds: 30,
+      env: { ...process.env, FAKE_GATE_ACQUIRE_EXIT: "1" },
+    }),
+  );
+  assert.equal(r.ok, false, "a segment that never ran is never green");
+  assert.equal(r.passed, 1);
+  assert.equal(r.notExecuted, 2);
+  assert.deepEqual(orderOf(s.dir), ["pass", "gate:acquire:30", "gate:release:0"], "no writer ran unguarded");
+  const junit = readFileSync(s.mergedJunitPath, "utf8");
+  assert.match(junit, /not-executed: exclusive gate not acquired \(exit 1\) within 30s/);
+});
+
+test("an exclusive segment with NO gate command never runs unguarded", async () => {
+  const s = setup();
+  const r = await runFlows(withFake(s, { flows: ["pass.yaml", "writer1.yaml"], exclusiveFlows: ["writer1.yaml"] }));
+  assert.equal(r.notExecuted, 1);
+  assert.equal(existsSync(join(s.dir, "calls-writer1.count")), false, "the gated flow was never started");
+  assert.match(readFileSync(s.mergedJunitPath, "utf8"), /no --gate-cmd: an exclusive segment never runs without its lease/);
+});
+
+test("the gate wait is bounded by what the run budget can still spare", async () => {
+  const s = setup();
+  const gateCmd = makeFakeGate(s.dir);
+  await runFlows(
+    withFake(s, {
+      flows: ["pass.yaml", "writer1.yaml"],
+      exclusiveFlows: ["writer1.yaml"],
+      gateCmd,
+      gateWaitSeconds: 3600,
+      budgetSeconds: 25, // per-flow cap 5 s → at most ~20 s left to wait
+    }),
+  );
+  const acquire = orderOf(s.dir).find((l) => l.startsWith("gate:acquire:"))!;
+  const wait = Number(acquire.split(":")[2]);
+  assert.ok(wait <= 20, `the gate may not wait past the budget the segment needs (waited ${wait}s)`);
+});
+
+test("the main-phase budget bounds the lane's lease window — its overflow is NOT-EXECUTED, and the segment still gets its gate", async () => {
+  const s = setup();
+  const gateCmd = makeFakeGate(s.dir);
+  // pass (cap 5 s) fits the 10 s main phase; pass2 (cap 60 s) does not — it
+  // would run past the preflight leases' window. The total budget is ample,
+  // so the exclusive segment is still attempted under its own gate.
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["pass.yaml", "pass2.yaml", "writer1.yaml"],
+      exclusiveFlows: ["writer1.yaml"],
+      gateCmd,
+      gateWaitSeconds: 7,
+      budgetSeconds: 1000,
+      mainBudgetSeconds: 10,
+      flowTimeoutOverrides: { pass2: 60 },
+    }),
+  );
+  assert.equal(r.ok, false);
+  assert.equal(r.passed, 2);
+  assert.equal(r.notExecuted, 1);
+  assert.equal(existsSync(join(s.dir, "calls-pass2.count")), false, "a main flow never starts past the main-phase budget");
+  assert.deepEqual(orderOf(s.dir), ["pass", "gate:acquire:7", "writer1", "gate:release:0"]);
+  assert.match(readFileSync(s.mergedJunitPath, "utf8"), /main-phase budget \(10s, the lane&apos;s lease window\) exhausted/);
+});
+
+test("without an exclusive segment the main-phase budget is simply the run guard", async () => {
+  const s = setup();
+  const r = await runFlows(
+    withFake(s, {
+      flows: ["pass.yaml", "pass2.yaml"],
+      mainBudgetSeconds: 10,
+      flowTimeoutOverrides: { pass2: 60 },
+    }),
+  );
+  assert.equal(r.passed, 1);
+  assert.equal(r.notExecuted, 1);
+  assert.equal(existsSync(join(s.dir, "calls-pass2.count")), false);
+});
+
+test("the exclusive segment must be the trailing part of the flow list", () => {
+  assert.throws(() => validateExclusiveFlows(["writer1.yaml", "pass.yaml"], ["writer1.yaml"]), /trailing segment/);
+  assert.throws(() => validateExclusiveFlows(["pass.yaml", "writer1.yaml", "writer2.yaml"], ["writer2.yaml", "writer1.yaml"]), /same order/);
+  assert.doesNotThrow(() => validateExclusiveFlows(["pass.yaml", "writer1.yaml"], ["writer1.yaml"]));
+  assert.doesNotThrow(() => validateExclusiveFlows(["pass.yaml"], []));
+});
+
+test("Maestro never receives the fixture-control credentials the gate needs", async () => {
+  assert.deepEqual(
+    Object.keys(maestroEnv({ FIXTURE_AUTH_TOKEN: "t", E2E_STAGING_PARENT_PASSWORD: "p", MAESTRO_PARENT_EMAIL: "e", PATH: "/bin" })).sort(),
+    ["MAESTRO_PARENT_EMAIL", "PATH"],
+  );
+  const s = setup();
+  await runFlows(
+    withFake(s, {
+      flows: ["envprobe.yaml"],
+      env: { ...process.env, FIXTURE_AUTH_TOKEN: "fixture-secret", E2E_STAGING_PARENT_PASSWORD: "pw", MAESTRO_PARENT_EMAIL: "parent@example.com" },
+    }),
+  );
+  const seen = JSON.parse(readFileSync(join(s.dir, "envprobe.json"), "utf8"));
+  assert.equal(seen.token, null, "FIXTURE_AUTH_TOKEN would be copied into Maestro's debug artifacts");
+  assert.equal(seen.stagingPw, null);
+  assert.equal(seen.parentEmail, "parent@example.com", "flow inputs still reach Maestro");
 });

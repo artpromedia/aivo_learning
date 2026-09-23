@@ -121,6 +121,8 @@ interface CliArgs {
   releaseSha: string | null;
   /** Lease only this subset of mutableLeases.resources (lane preflights). */
   leaseResources: string[] | null;
+  /** Hold these SHARED (reader leases — consumed, never mutated, by this lane). */
+  leaseSharedResources: string[] | null;
   /** Bounded wait for a held lease before failing (seconds). */
   leaseWaitSeconds: number | null;
 }
@@ -163,6 +165,9 @@ function usage(): never {
       "                          consumers refuse a manifest for any other release (absent = all-zeros, never adoptable)",
       "  --lease-resources <a,b> lease only this subset of required-state.yaml mutableLeases.resources (lane preflights",
       "                          hold exactly what their shard's flows touch; unknown names fail before any API call)",
+      "  --lease-shared-resources <a,b> hold these SHARED: the lane consumes them without mutating (journey-group",
+      "                          `reads`); another lane's writer waits for every reader, and a reader never runs",
+      "                          alongside another lane's writer. With only shared resources, nothing is held exclusively.",
       "  --lease-wait-seconds <n> bounded wait for a HELD lease before failing (concurrent runs serialize here)",
       "",
       "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN (4 digits;",
@@ -215,6 +220,13 @@ function parseArgs(argv: string[]): CliArgs {
     releaseSha: get("--release-sha"),
     leaseResources: (() => {
       const raw = get("--lease-resources");
+      if (raw === null) return null;
+      const names = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+      if (names.length === 0) usage();
+      return names;
+    })(),
+    leaseSharedResources: (() => {
+      const raw = get("--lease-shared-resources");
       if (raw === null) return null;
       const names = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
       if (names.length === 0) usage();
@@ -485,7 +497,7 @@ export function buildFixturesApi(
   };
 }
 
-function buildLiveApi(base: string, env: Record<string, string | undefined>): ControllerApi {
+export function buildLiveApi(base: string, env: Record<string, string | undefined>): ControllerApi {
   const NATIVE = { "x-aivo-client": "native", accept: "application/json" };
 
   async function req(
@@ -626,11 +638,42 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
       async therapistCaseload(session) {
         // Ordinary therapist caseload read (the mobile Clients tab's source).
         const r = await req("GET", "/api/bff/family/api/family/therapist/caseload", undefined, session);
-        const j = r.json as Array<{ id?: string }> | { error?: string } | null;
+        const j = r.json as Array<{ id?: string; name?: string }> | { error?: string } | null;
         if (r.status !== 200 || !Array.isArray(j)) {
           throw new Error(`therapist caseload read failed: HTTP ${r.status}`);
         }
-        return j.filter((c): c is { id: string } => Boolean(c?.id)).map((c) => ({ id: c.id }));
+        // `name` is what the client list renders (TherapistNotes chips) —
+        // the caseload bound classifies stale links by it.
+        return j
+          .filter((c): c is { id: string; name?: string } => Boolean(c?.id))
+          .map((c) => ({ id: c.id, ...(typeof c.name === "string" ? { name: c.name } : {}) }));
+      },
+    },
+    team: {
+      // The parent's OWN learner-team routes (family-svc learner-team.ts via
+      // the BFF, requireParentOwner): the caseload bound reads the stale
+      // learner's team and soft-revokes only the E2E therapist's membership.
+      async members(session, learnerId) {
+        const r = await req("GET", `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/members`, undefined, session);
+        const j = r.json as { members?: Array<{ id?: string; role?: string; email?: string; userId?: string; status?: string }> } | null;
+        if (r.status !== 200 || !Array.isArray(j?.members)) {
+          throw new Error(`learner-team members read failed: HTTP ${r.status}`);
+        }
+        return j.members
+          .filter((m): m is { id: string; role: string; email?: string; userId?: string; status?: string } => Boolean(m?.id && m?.role))
+          .map((m) => ({ id: m.id, role: m.role, email: m.email, userId: m.userId, status: m.status }));
+      },
+      async removeMember(session, learnerId, memberId) {
+        const r = await req(
+          "DELETE",
+          `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}`,
+          undefined,
+          session,
+        );
+        const j = r.json as { status?: string; error?: string } | null;
+        if (r.status !== 200 || j?.status !== "removed") {
+          throw new Error(`learner-team member removal failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
+        }
       },
     },
     pin: {
@@ -848,6 +891,7 @@ async function main(): Promise<void> {
       lane: args.lane ?? undefined,
       releaseSha: args.releaseSha ?? process.env.RELEASE_SHA ?? undefined,
       leaseResources: args.leaseResources ?? undefined,
+      leaseSharedResources: args.leaseSharedResources ?? undefined,
       leaseWaitSeconds: args.leaseWaitSeconds ?? undefined,
     },
     { api, log, ...(leaseStore ? { leaseStore } : {}) },

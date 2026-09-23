@@ -1,0 +1,349 @@
+// Fixture builders for the P01 candidate-evidence verifier tests. Every run,
+// job and artifact mirrors the Actions REST API shape the fetch layer
+// normalizes (observed on the real repository: run path/workflow_id,
+// jobs?filter=latest names such as "deploy-backend / deploy", artifact
+// digest == sha256 of the downloaded zip).
+
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { COMBINED_SCHEMA, loadManifest as loadDbManifest } from "../../db-certification.mjs";
+import {
+  DECISION,
+  DEPLOY_REPORT_SCHEMA,
+  EVALUATOR_MODES,
+  MODEL_AUDIT_KIND,
+  SNAPSHOT_SCHEMA,
+  VERDICT_SCHEMA,
+  requiredEvidence,
+  resolveScope,
+  sealVerdict,
+  sha256Hex,
+} from "../../candidate-evidence-core.mjs";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+export const REPO_ROOT = resolve(__dirname, "..", "..", "..", "..");
+export const POLICY_PATH = join(REPO_ROOT, "scripts", "ci", "candidate-evidence-policy.json");
+export const POLICY_BYTES = readFileSync(POLICY_PATH);
+export const POLICY_SHA = sha256Hex(POLICY_BYTES);
+export const policy = () => JSON.parse(POLICY_BYTES.toString("utf8"));
+
+export const SHA = "3f2a9c1d".repeat(5);
+export const OTHER_SHA = "0bad0bad".repeat(5);
+export const NOW = Date.parse("2026-09-23T12:00:00Z");
+export const CURRENT_RUN = { id: 900000001, attempt: 1 };
+export const HMAC_KEY = "unit-test-signing-key-not-a-secret";
+export const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+
+/** The trusted ONLINE evaluator of a phase (what GitHub Actions reports). */
+export function evaluatorFor(phase, runId = CURRENT_RUN.id, { mode = EVALUATOR_MODES.ONLINE, ref = "refs/heads/main" } = {}) {
+  const path = policy().phases[phase]?.evaluatorWorkflow?.path ?? ".github/workflows/unknown.yml";
+  return { mode, repository: REPO, workflowRef: `${REPO}/${path}@${ref}`, runId: String(runId), runAttempt: "1", job: policy().phases[phase]?.verdictArtifact?.producerJob ?? null };
+}
+
+export const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3_600_000).toISOString();
+const digest = (seed) => `sha256:${sha256Hex(seed)}`;
+export const IMAGES = {
+  web: `ghcr.io/artpromedia/aivo-web-learner@${digest("web")}`,
+  help: `ghcr.io/artpromedia/aivo-help-center@${digest("help")}`,
+  admin: `ghcr.io/artpromedia/aivo-web-platform-admin@${digest("admin")}`,
+};
+export const BUILD_RUN_ID = 700000001;
+
+export function releaseManifest({ commit = SHA, runId = BUILD_RUN_ID, webDigest = digest("web") } = {}) {
+  const img = (repository, d, kind) => ({ repository, tag: `sha-${commit}`, digest: d, kind });
+  return {
+    schemaVersion: 1,
+    commit,
+    ref: "refs/heads/main",
+    runId: String(runId),
+    registry: "ghcr.io",
+    builtAt: iso(30),
+    images: {
+      "web-learner": img("ghcr.io/artpromedia/aivo-web-learner", webDigest, "webapp"),
+      "web-help-center": img("ghcr.io/artpromedia/aivo-help-center", digest("help"), "webapp"),
+      "web-platform-admin": img("ghcr.io/artpromedia/aivo-web-platform-admin", digest("admin"), "webapp"),
+      "ai-svc": img("ghcr.io/artpromedia/aivo-ai-svc", digest("ai"), "python-service"),
+      "model-serving-svc": img("ghcr.io/artpromedia/aivo-model-serving-svc", digest("model"), "python-service"),
+    },
+    opsImages: { "backup-dr": { repository: "ghcr.io/artpromedia/aivo-backup-dr", tag: `sha-${commit}`, digest: digest("bdr"), kind: "ops-image" } },
+  };
+}
+
+export const manifestBytes = (doc) => Buffer.from(`${JSON.stringify(doc, null, 2)}\n`);
+
+export function candidate({ doc = releaseManifest(), images = Object.values(IMAGES) } = {}) {
+  const bytes = manifestBytes(doc);
+  return { sha: SHA, manifest: { sha256: sha256Hex(bytes), doc }, images };
+}
+
+export const DB_CERT = (() => {
+  const { manifest, sha256 } = loadDbManifest(join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json"));
+  return { manifest, sha256 };
+})();
+
+/**
+ * A combined P07 attestation shaped like db-certification.mjs
+ * combineAttestations (per-service totals, per-suite verdict + counts, the
+ * acceptance groups), built from `manifest` (default: the committed one — so
+ * it stays valid whatever services/suites the manifest names).
+ */
+export function dbAttestation({ sha = SHA, skipped = 0, verdict = "PASS", drop = null, manifest = DB_CERT.manifest, manifestSha = DB_CERT.sha256 } = {}) {
+  return {
+    schema: COMBINED_SCHEMA,
+    artifact: "db-certification-attestation",
+    verdict,
+    subject: { sha },
+    manifest: { sha256: manifestSha },
+    schemaRevision: { latestMigration: "0300_fixture" },
+    totals: { executed: 534, passed: 534, failed: 0, skipped, todo: 0 },
+    services: manifest.services
+      .filter((svc) => svc.id !== drop)
+      .map((svc) => ({
+        service: svc.id,
+        verdict,
+        totals: { executed: 100, passed: 100, failed: 0, skipped, todo: 0 },
+        suites: svc.suites.map((s) => {
+          const n = Math.max(1, s.minCases ?? 1);
+          return { file: s.file, minCases: s.minCases, verdict, counts: { cases: n, passed: n, failed: 0, skipped, todo: 0, executed: n } };
+        }),
+        acceptance: Object.entries(svc.acceptance ?? {}).map(([name, files]) => ({ name, suites: files, executedCases: files.length, verdict })),
+      })),
+  };
+}
+
+export function e2eCert(platform, { sha = SHA, suite = "full", complete = true } = {}) {
+  return {
+    e2eCertificationVersion: 1,
+    platform,
+    suite,
+    sha,
+    complete,
+    runId: "fixture",
+    artifact: { sha256: sha256Hex(`${platform}-binary`) },
+    journeyCoverage: { "learner-lesson-complete": "passed" },
+    flows: [{ flow: "learner-lesson-complete", status: complete ? "passed" : "failed" }],
+    counts: { planned: 1, passed: complete ? 1 : 0, failed: complete ? 0 : 1, notExecuted: 0, missing: 0 },
+  };
+}
+
+export function deployReport({ held = [], ok = true, manifestSha = candidate().manifest.sha256, dryRun = false } = {}) {
+  return {
+    schema: DEPLOY_REPORT_SCHEMA,
+    environment: "production",
+    namespace: "aivo-prod",
+    commit: SHA,
+    manifestSha256: manifestSha,
+    dryRun,
+    ok,
+    deployed: ["ai-svc", "identity-svc"],
+    skipped: [],
+    held: held.map((name) => ({ name, missing: `configmap/${name}-trust` })),
+    failures: ok ? [] : ["identity-svc: rollout failed"],
+  };
+}
+
+export const MODEL_IMAGE = `ghcr.io/artpromedia/aivo-model-serving-svc@${digest("model")}`;
+
+/** A production model audit (model-production-readiness.mjs report shape). */
+export function modelAudit({ exitCode = 0, blockers = [], images = [MODEL_IMAGE], readyReplicas = 2, desiredReplicas = 2, generation = 3, observedGeneration = 3 } = {}) {
+  return {
+    kind: MODEL_AUDIT_KIND,
+    environment: "production",
+    observedAt: iso(0.2),
+    exitCode,
+    blockers,
+    deployment: { desiredReplicas, readyReplicas, availableReplicas: readyReplicas, generation, observedGeneration, images },
+    endpoints: {},
+  };
+}
+
+/** The sealed post-rollout GO verdict an actual deploy-production run published. */
+export function releaseVerdict({ runId, sha = SHA, decision = DECISION.FULL_PRODUCTION_GO, manifestSha = candidate().manifest.sha256, mode = "full", evaluator = null, hmacKey = null } = {}) {
+  return sealVerdict(
+    {
+      schema: VERDICT_SCHEMA,
+      generatedAt: iso(50),
+      repository: REPO,
+      environment: "production",
+      phase: "post-rollout",
+      decision,
+      candidate: { sha, manifest: { sha256: manifestSha, commit: sha, buildRunId: String(BUILD_RUN_ID), images: {}, opsImages: {} }, promotedImages: [] },
+      scope: { mode, notApplicable: [], waivers: [] },
+      policy: { schema: "aivo.candidate-evidence.policy/v1", sha256: POLICY_SHA },
+      evaluator: evaluator ?? evaluatorFor("post-rollout", runId),
+      evidence: [],
+      reasonCodes: decision === DECISION.HOLD ? ["ci:run-failed"] : [],
+      reasons: decision === DECISION.HOLD ? [{ evidenceId: "ci", code: "run-failed", detail: "fixture" }] : [],
+      summary: { required: 0, pass: 0, hold: 0, notApplicable: 0 },
+    },
+    { hmacKey },
+  );
+}
+
+let nextId = 1000;
+const newId = () => ++nextId;
+
+export function job(name, { conclusion = "success", status = "completed", startedHoursAgo = 3, completedHoursAgo = 2, attempt = 1 } = {}) {
+  return {
+    id: newId(),
+    name,
+    status,
+    conclusion: status === "completed" ? conclusion : null,
+    startedAt: iso(startedHoursAgo),
+    completedAt: status === "completed" ? iso(completedHoursAgo) : null,
+    runAttempt: attempt,
+  };
+}
+
+/** A normalized artifact with extracted content, created inside its producer's window. */
+export function artifact(run, name, content, { createdHoursAgo = 2.5, expired = false, bytes = null, contentError = null } = {}) {
+  const b = bytes ?? (content === null ? null : Buffer.from(`${JSON.stringify(content, null, 2)}\n`));
+  return {
+    id: newId(),
+    name,
+    digest: digest(`${name}-${run.id}`),
+    expired,
+    createdAt: iso(createdHoursAgo),
+    workflowRunId: run.id,
+    workflowRunHeadSha: run.headSha,
+    content: content === null ? null : content,
+    contentSha256: b ? sha256Hex(b) : null,
+    contentError,
+  };
+}
+
+function patternJobs(def) {
+  const out = [];
+  for (const jp of def.jobPatterns ?? []) {
+    for (let i = 0; i < jp.min; i++) out.push(job(jp.pattern.replace("*", `fixture-${i}`)));
+  }
+  return out;
+}
+
+const EVENT_FOR = {
+  build: "push",
+  staging: "workflow_run",
+  ci: "push",
+  "db-certification": "push",
+  security: "push",
+  gitleaks: "push",
+  "sbom-sign": "push",
+  "e2e-api-ui": "push",
+  "e2e-realinfra": "push",
+  "mobile-device-certification": "schedule",
+  "mobile-store-release": "workflow_dispatch",
+  "model-runtime-qualification": "push",
+  "production-rollout": "workflow_dispatch",
+  "model-production-readiness": "workflow_dispatch",
+  "production-release": "workflow_dispatch",
+};
+
+/** Content for each content-bound artifact of an evidence definition. */
+function contentFor(def, spec, cand, run) {
+  switch (spec.content) {
+    case "release-manifest":
+      return { content: cand.manifest.doc, bytes: manifestBytes(cand.manifest.doc) };
+    case "db-certification":
+      return { content: dbAttestation() };
+    case "e2e-certification":
+      return { content: e2eCert(spec.platform) };
+    case "mobile-release-evidence":
+      return { content: { track: "production", profile: "production", gitSha: SHA, result: "PASS", version: "1.0.0" } };
+    case "deploy-report":
+      return { content: deployReport() };
+    case "model-readiness":
+      return { content: modelAudit() };
+    case "production-release-verdict":
+      return { content: releaseVerdict({ runId: run.id, manifestSha: cand.manifest?.sha256 ?? candidate().manifest.sha256 }) };
+    default:
+      return { content: null };
+  }
+}
+
+/** A complete, green, identity-correct run for one evidence definition. */
+export function goodRun(def, { cand = candidate(), createdHoursAgo = 4, overrides = {} } = {}) {
+  const isCurrent = def.shaBinding === "current-run";
+  const run = {
+    id: isCurrent ? CURRENT_RUN.id : def.id === "build" ? BUILD_RUN_ID : newId(),
+    displayTitle: def.id,
+    workflowId: def.workflowId,
+    path: def.workflowPath,
+    name: def.id,
+    repository: REPO,
+    headRepository: REPO,
+    event: EVENT_FOR[def.id] ?? def.events[0],
+    headBranch: "main",
+    headSha: isCurrent || def.shaBinding === "none" || def.shaBinding === "artifact" ? OTHER_SHA : SHA,
+    runAttempt: isCurrent ? CURRENT_RUN.attempt : 1,
+    status: isCurrent ? "in_progress" : "completed",
+    conclusion: isCurrent ? null : "success",
+    createdAt: iso(createdHoursAgo),
+    updatedAt: iso(createdHoursAgo - 2),
+    htmlUrl: `https://github.com/${REPO}/actions/runs/fixture`,
+    jobsComplete: true,
+    artifactsComplete: true,
+  };
+  if (def.id === "model-production-readiness") {
+    // observed AFTER this run's backend rollout completed (0.5h ago).
+    run.createdAt = iso(0.4);
+    run.updatedAt = iso(0.3);
+  }
+  const jobWindow = def.id === "model-production-readiness" ? { startedHoursAgo: 0.35, completedHoursAgo: 0.3 } : {};
+  run.jobs = [...def.requiredJobs.map((n) => job(n, def.id === "production-rollout" && n === "deploy-backend / deploy" ? { startedHoursAgo: 1, completedHoursAgo: 0.5 } : jobWindow)), ...patternJobs(def)];
+  run.artifacts = (def.artifacts ?? []).map((spec) => {
+    const { content, bytes } = spec.content ? contentFor(def, spec, cand, run) : { content: null };
+    const name = spec.name.replaceAll("{runId}", String(run.id));
+    const producer = run.jobs.find((j) => j.name === spec.producerJob);
+    const created = (Date.parse(producer.startedAt) + Date.parse(producer.completedAt)) / 2;
+    return artifact(run, name, content, { bytes, createdHoursAgo: (NOW - created) / 3_600_000 });
+  });
+  return Object.assign(run, overrides);
+}
+
+/** Complete snapshot for a phase; `mutate(def, runs)` may edit per evidence. */
+export function completeSnapshot(phase, { cand = candidate(), skip = [], mutate = null, quiescenceRuns = [], currencyRuns = [] } = {}) {
+  const p = policy();
+  const evidence = {};
+  for (const def of requiredEvidence(p, phase)) {
+    if (skip.includes(def.id)) continue;
+    let runs = [goodRun(def, { cand })];
+    if (mutate) runs = mutate(def, runs) ?? runs;
+    evidence[def.id] = { runs, errors: [] };
+  }
+  const snapshot = { schema: SNAPSHOT_SCHEMA, repository: REPO, candidateSha: SHA, phase, collectedAt: new Date(NOW).toISOString(), evidence };
+  if (phase === "post-rollout") snapshot.quiescence = { since: iso(1.5), runs: quiescenceRuns, errors: [] };
+  if (p.releaseCurrency?.phases?.includes(phase)) snapshot.releaseCurrency = { since: iso(4), runs: currencyRuns, errors: [] };
+  return snapshot;
+}
+
+/** A production-mutator run observed by the post-rollout quiescence / release-currency checks. */
+export function mutatorRun(workflowPath, { id = newId(), status = "completed", conclusion = "success", displayTitle = null, jobs = [] } = {}) {
+  const w = policy().postRolloutQuiescence.workflows.find((x) => x.workflowPath === workflowPath);
+  return {
+    id,
+    workflowId: w.workflowId,
+    path: w.workflowPath,
+    repository: REPO,
+    headRepository: REPO,
+    event: "workflow_dispatch",
+    headBranch: "main",
+    headSha: OTHER_SHA,
+    displayTitle,
+    runAttempt: 1,
+    status,
+    conclusion: status === "completed" ? conclusion : null,
+    createdAt: iso(1),
+    updatedAt: iso(0.1),
+    jobs,
+    jobsComplete: true,
+  };
+}
+
+export function fullScope(extra = {}) {
+  return resolveScope({ policy: policy(), now: NOW, ...extra });
+}
+
+export function defOf(id, phase = "pre-mutation") {
+  return requiredEvidence(policy(), phase).find((d) => d.id === id);
+}

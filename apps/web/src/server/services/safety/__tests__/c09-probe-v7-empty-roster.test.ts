@@ -23,7 +23,6 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { notifyCrisis } from "../notify";
-import { resetCanonicalRosterCache } from "../authority";
 import { deliverDueSafetyNotifications, safetyDeliveryBacklog } from "../delivery";
 
 const LEARNER = "liam";
@@ -52,14 +51,12 @@ beforeEach(async () => {
   ]);
   await db.insert(s.guardrailReviews).values({ id: "rev-v7", tenantId: T, learnerId: LEARNER, kind: "crisis", status: "open", note: SECRET_NOTE });
   fetches = 0;
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-  resetCanonicalRosterCache();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -92,7 +89,6 @@ describe("an EMPTY canonical roster from the send gate is a roster, not an absen
     vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN] })));
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: CRISIS_LABEL, reviewId: "rev-v7", eventKey: "e" });
     expect((await rowsFor("rev-v7")).map((r) => r.recipientId).sort()).toEqual([COUNSELOR, GUARDIAN]);
-    resetCanonicalRosterCache();
     fetches = 0;
 
     emptyThenDown();
@@ -119,7 +115,6 @@ describe("an EMPTY canonical roster from the send gate is a roster, not an absen
     vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN] })));
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: CRISIS_LABEL, reviewId: "rev-v7", eventKey: "e" });
     expect((await rowsFor("rev-v7")).map((r) => r.recipientId)).toEqual([GUARDIAN]);
-    resetCanonicalRosterCache();
     fetches = 0;
 
     emptyThenDown();

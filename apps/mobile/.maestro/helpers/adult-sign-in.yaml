@@ -10,8 +10,17 @@
 # keyed to that role's real home screen.
 appId: com.aivo.mobile
 ---
+# P04: clearKeychain too. The durable learner stores (outbox with queued
+# lesson completions, lesson / IEP caches) live in expo-secure-store — on
+# iOS the Keychain, which clearState does NOT touch — so without it a
+# completion an earlier flow's learner queued (or a cache it left) would
+# survive into this flow's session. Android's clearState already wipes
+# secure storage (clearKeychain is a no-op there): this is platform parity.
+# The app itself also scopes replay to the queuing account and purges on
+# sign-out; this keeps flows isolated even when an earlier one died signed in.
 - launchApp:
     clearState: true
+    clearKeychain: true
 # iOS only: a custom-scheme openLink in an EARLIER flow leaves SpringBoard's
 # `Open in "AIVO Learning"?` confirmation on screen — it outlives launchApp
 # and occludes every assertion until dismissed (nightly 2026-08-07: one
@@ -128,6 +137,22 @@ appId: com.aivo.mobile
                   - tapOn: ".*Not Now.*"
             - waitForAnimationToEnd:
                 timeout: 3000
+# iPadOS presents the same prompt as a REMOTE alert that is not in the app's
+# accessibility tree at all: nightly 35815707186's iPad lane (4/4 flows dead
+# here) captured a 21-node hierarchy — the status bar and the bare
+# application frame, no "Save Password", no Not Now, and not one app element
+# (no auth-signed-in-root, no auth-signed-out-root) — while the screenshot
+# shows the fully composed parent shell dimmed under "Save Password? / Not
+# Now / Save". The text loop above can never see it. When the app's own tree
+# is GONE (neither auth root present — past the splash App.tsx always
+# mounts exactly one: Login's auth-signed-out-root or auth-signed-in-root),
+# log it and tap the alert's LEFT button at its measured position: iPad
+# (10th generation) 820x1180 pt, alert centred, "Not Now" centre at
+# (336, 689) pt = (41 %, 58 %). x < 50 % can only ever hit the left
+# (dismissive) button of a centred two-button alert — never "Save". The
+# check runs INSIDE the iOS shell wait below (the alert's presentation
+# latency is unbounded); it is a no-op whenever the app tree is visible, and
+# Android never reaches it.
 # Signed in = the shell chrome is PRESENT (positive assertion replaces the
 # old notVisible proxy, which "passed" while an error banner sat on the
 # card). Each caller still asserts its role's real home copy after this.
@@ -153,7 +178,30 @@ appId: com.aivo.mobile
     when:
       platform: iOS
     commands:
+      # 6 x 10 s = the same 60 s budget, sliced so an obscuring remote alert
+      # that arrives late is still dismissed (see the iPadOS note above).
+      - repeat:
+          while:
+            notVisible:
+              id: "auth-signed-in-shell"
+          times: 6
+          commands:
+            - runFlow:
+                when:
+                  notVisible:
+                    id: "auth-signed-(in|out)-root"
+                commands:
+                  - evalScript: '${console.log("adult-sign-in: app accessibility tree OBSCURED after submit (no auth root in it) — dismissing the system Save Password remote alert at the measured Not Now position (41%,58%)")}'
+                  - tapOn:
+                      point: "41%,58%"
+                  - waitForAnimationToEnd:
+                      timeout: 3000
+            - extendedWaitUntil:
+                visible:
+                  id: "auth-signed-in-shell"
+                timeout: 10000
+                optional: true
       - extendedWaitUntil:
           visible:
             id: "auth-signed-in-shell"
-          timeout: 60000
+          timeout: 10000

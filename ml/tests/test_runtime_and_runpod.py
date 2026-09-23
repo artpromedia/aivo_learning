@@ -46,6 +46,7 @@ from aivo_runpod.drain import FakeAdmission  # noqa: E402
 from aivo_runpod.lifecycle import DeploymentLifecycle  # noqa: E402
 from aivo_runpod.storage_bindings import StorageBinding  # noqa: E402
 from aivo_runpod.watchdog import start_lease  # noqa: E402
+from runpod_funded_testkit import funded  # noqa: E402
 
 DIGEST_A = "sha256:" + "a" * 64
 DIGEST_B = "sha256:" + "b" * 64
@@ -405,14 +406,16 @@ def _fake() -> FakeRunPodClient:
 
 
 def _execute_lifecycle(tmp_path, client):
-    """C04: execute admission needs an active watchdog lease + a budget ledger."""
+    """C04/P09: execute admission needs a budget ledger and a LIVE resident
+    supervisor's ack of the durable operation (the lease is only recorded)."""
     start_lease(tmp_path / "wd", "aivo-ali-inference-a", ttl_seconds=600)
-    return DeploymentLifecycle(
+    lifecycle, _supervisor = funded(
+        tmp_path,
         client,
-        tmp_path / "receipts",
+        ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
         watchdog_lease=tmp_path / "wd" / "lease.json",
-        budget_ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
     )
+    return lifecycle
 
 
 def test_valid_secure_cloud_inference_config_validates():
@@ -506,12 +509,12 @@ def test_create_is_idempotent_and_enforces_replica_cap(tmp_path):
     assert "max-replicas-reached" in third.detail
 
 
-def test_create_without_a_watchdog_lease_or_ledger_is_refused_before_any_post(tmp_path):
+def test_create_without_an_operation_store_or_ledger_is_refused_before_any_post(tmp_path):
     client = _fake()
     bare = DeploymentLifecycle(client, tmp_path / "receipts")
     result = bare.create(_deployment())
     assert result.outcome == "refused"
-    assert "watchdog-lease-required" in result.detail and "budget-ledger-required" in result.detail
+    assert "operation-store-required" in result.detail and "budget-ledger-required" in result.detail
     assert client.pods == {} and ("create_pod", "k-1") not in client.calls
 
 

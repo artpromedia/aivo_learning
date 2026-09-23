@@ -63,7 +63,15 @@
 7. **Certification.** On green, the `certify` job stamps
    `staging-certified-<sha>` on the exact deployed digests
    (`docker buildx imagetools create` — digest-preserving). This marker is what
-   `deploy-production.yml` verifies.
+   `deploy-production.yml` verifies. `certify` also needs **`verify-candidate-ci`**
+   (P01): the exact SHA's CI — including the P07 real-Postgres family/IEP
+   certification attestation — must be green (`verify-candidate-evidence.mjs`,
+   phase `staging-certification`, artifact
+   `candidate-evidence-staging-certification`). It runs in parallel with the
+   deploy and re-observes pending CI for up to 60 minutes; CI never waits on
+   staging, so this cannot deadlock. Staging still deploys when CI is red (to
+   diagnose), but no marker is minted. After a CI re-run turns green, re-run
+   this workflow's failed jobs to mint it.
 
 ## Staging isolation
 
@@ -96,6 +104,8 @@ docker buildx imagetools inspect ghcr.io/artpromedia/aivo-web-learner:staging-ce
   `hostRouting` host has no ready endpoints).
 - If any deploy/migration/smoke job fails, `certify` does **not** run — no marker
   is produced, so production promotion is impossible. Fix forward and redeploy.
+- If `verify-candidate-ci` HOLDs (CI red, cancelled, skipped-required, missing
+  the P07 attestation, or still pending after 60 minutes), no marker is minted.
 
 ## Evidence capture
 

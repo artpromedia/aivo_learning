@@ -1,0 +1,673 @@
+{
+  "schema": "aivo.db-certification.manifest/v1",
+  "description": "P07 required real-Postgres suites. Must equal source discovery (scripts/ci/db-certification.mjs check-manifest): every test file carrying a DB marker is listed; every listed file exists and is DB-gated. minCases is the executed-case floor per suite (raise it when a suite grows; lowering it is a reviewed decision). A non-DB skip gate must be named with its reason. A DB-gated file that belongs to ANOTHER database contract than its service's leg is named in otherDbContractSuites with that contract and reason, and every attestation records it as not certified by the leg.",
+  "strictEnv": "AIVO_REQUIRE_DB_CERTIFICATION",
+  "artifact": "db-certification-attestation",
+  "services": [
+    {
+      "id": "family-svc",
+      "dir": "services/family-svc",
+      "runner": "node-test",
+      "testRoot": "test",
+      "recursive": false,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "dbSuiteSkip(",
+        "process.env.DATABASE_URL",
+        "process.env.AIVO_RLS_RUNTIME_DATABASE_URL",
+        "provisionTestDatabase",
+        "createDb("
+      ],
+      "runtimeRole": {
+        "env": "AIVO_RLS_RUNTIME_DATABASE_URL",
+        "role": "app_runtime",
+        "usedBySuites": true,
+        "probeTables": [
+          "learners",
+          "users"
+        ]
+      },
+      "concurrency": 3,
+      "runnerEnv": {
+        "OMP_THREAD_LIMIT": "1"
+      },
+      "timeoutMinutes": 30,
+      "acceptance": {
+        "runtime-role-read-matrix": [
+          "test/learner-read-policy-rls-role.test.ts",
+          "test/db-certification-gate.test.ts"
+        ],
+        "owner-role-read-matrix": [
+          "test/learner-read-policy-routes.test.ts"
+        ],
+        "c01-scope-expiry-tombstones": [
+          "test/revocation-tombstones.test.ts",
+          "test/c01-fix3-canonical-teacher-surfaces.test.ts",
+          "test/c01-fix4-task-requests-and-writes.test.ts",
+          "test/c01-fix5-holiday-plans-and-clues.test.ts",
+          "test/c01-probe-tombstone-legacy.test.ts",
+          "test/c01-verify1-probe-lists-and-codes.test.ts",
+          "test/c01-verify2-probe-legacy-lists.test.ts",
+          "test/c01-verify3-probe-scoped-brain-reads.test.ts",
+          "test/c01-verify4-probe-task-inbox-and-clues.test.ts",
+          "test/c01-verify5-probe-role-gates.test.ts"
+        ],
+        "lms-optional-syllabus-and-weekly-plans": [
+          "test/teacher-syllabus.test.ts",
+          "test/syllabus-link.test.ts",
+          "test/weekly-plans.test.ts",
+          "test/weekly-plans-hardening.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [
+        {
+          "file": "test/curriculum-av-scan.test.ts",
+          "gate": "CLAMAV_HOST (live clamd daemon)",
+          "reason": "Malware-scanner integration against a live clamd, not Postgres; the scanner contract cases in the same file run everywhere."
+        }
+      ],
+      "suites": [
+        {
+          "file": "test/aac-board.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/accommodation-requests.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/badge-counters.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/brain-approval-sync.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/brain-corrections.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/c01-fix3-canonical-teacher-surfaces.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/c01-fix4-task-requests-and-writes.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/c01-fix5-holiday-plans-and-clues.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/c01-probe-tombstone-legacy.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/c01-verify1-probe-lists-and-codes.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/c01-verify2-probe-legacy-lists.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/c01-verify3-probe-scoped-brain-reads.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/c01-verify4-probe-task-inbox-and-clues.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/c01-verify5-probe-role-gates.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/c09-probe-v3-roster-rate-limit.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/caregiver-invite-idor.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/caseload-reassign.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/child-profile-disclosure.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/co-parent-invite-lifecycle.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/collaboration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/curriculum-alignment-lifecycle.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/curriculum-legacy-reconcile.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/curriculum-publication-atomic.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/db-certification-gate.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/education-context.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/family-calendar-roundtrip.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/full-chain-invite-flows.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/guardian-and-pin-help.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/holiday-plans.test.ts",
+          "minCases": 12
+        },
+        {
+          "file": "test/iep-cutover.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/inbox-merge.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/internal-guardians.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/invite-hygiene.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/invite-rate-limit.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/language-legacy-migration.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/language-profile-cascade.test.ts",
+          "minCases": 19
+        },
+        {
+          "file": "test/learner-access.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/learner-interests.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/learner-notify.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/learner-quizzes.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/learner-read-authorization.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/learner-read-policy-rls-role.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/learner-read-policy-routes.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/learner-team-seats.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "test/mastery-normalization.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/observation-edit-window.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/observation-therapist-access.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/planning-assistant-ops.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/planning-assistant-redteam.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "test/planning-assistant-teacher.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/planning-assistant.test.ts",
+          "minCases": 18
+        },
+        {
+          "file": "test/quiz-fixture-helper.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/recommendations-honest.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/relationship-outbox-mirror.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/report-request.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/reports-live-timestamps.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/revocation-tombstones.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/role-tasks.test.ts",
+          "minCases": 21
+        },
+        {
+          "file": "test/schema-drift-resilience.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/seed-team-fixture.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/session-notes-authorization.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/session-notes-client-shape.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "test/session-notes-unified.test.ts",
+          "minCases": 16
+        },
+        {
+          "file": "test/syllabus-link.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/task-requests.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "test/teacher-enroll.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/teacher-gradebook.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/teacher-insights.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/teacher-parent-invite.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/teacher-parity-concurrency.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/teacher-quizzes.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/teacher-roster-bounded.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "test/teacher-syllabus.test.ts",
+          "minCases": 5,
+          "tools": [
+            "tesseract",
+            "pdftoppm"
+          ]
+        },
+        {
+          "file": "test/team-invite-comms-fail-loud.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/therapist-scope.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/therapy-truth.test.ts",
+          "minCases": 28
+        },
+        {
+          "file": "test/weekly-plan-parse-bridge.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/weekly-plans-hardening.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/weekly-plans.test.ts",
+          "minCases": 6
+        }
+      ]
+    },
+    {
+      "id": "iep-svc",
+      "dir": "services/iep-svc",
+      "runner": "vitest",
+      "testRoot": "src",
+      "recursive": true,
+      "databaseEnv": "AIVO_TEST_DATABASE_URL",
+      "dbMarkers": [
+        "process.env.AIVO_TEST_DATABASE_URL",
+        "setupTestStack(",
+        "provisionTestDatabase",
+        "createDb("
+      ],
+      "runtimeRole": {
+        "env": "AIVO_RLS_RUNTIME_DATABASE_URL",
+        "role": "app_runtime",
+        "usedBySuites": false,
+        "probeTables": [
+          "sped_iep_plans",
+          "sped_goal_observations",
+          "sped_consents",
+          "sped_outbox"
+        ]
+      },
+      "fileParallelism": false,
+      "timeoutMinutes": 25,
+      "acceptance": {
+        "observation-atomicity-and-replay": [
+          "src/routes/__tests__/observations-atomic.test.ts",
+          "src/lib/observation-event-reconciliation.test.ts"
+        ],
+        "c06-replay-repair-fingerprint": [
+          "src/routes/__tests__/c06-probe-replay-identity.test.ts",
+          "src/routes/__tests__/c06-probe-verify1.test.ts",
+          "src/routes/__tests__/c06-probe-verify2.test.ts",
+          "src/routes/__tests__/c06-probe-verify3.test.ts",
+          "src/routes/__tests__/c06-probe-verify4.test.ts",
+          "src/routes/__tests__/c06-probe-verify5.test.ts",
+          "src/routes/__tests__/c06-probe-verify6.test.ts"
+        ],
+        "c07-consent-ownership-and-exact-binding": [
+          "src/routes/__tests__/c07-probe-consent-binding.test.ts",
+          "src/routes/__tests__/consents-reference-binding.test.ts",
+          "src/routes/__tests__/consents-bound-change.test.ts"
+        ],
+        "c07-stale-content-and-races": [
+          "src/routes/__tests__/consents-apply-time.test.ts",
+          "src/routes/__tests__/c07-probe-verify2.test.ts",
+          "src/routes/__tests__/c07-probe-verify3.test.ts",
+          "src/routes/__tests__/c07-probe-verify4.test.ts",
+          "src/routes/__tests__/c07-probe-verify5.test.ts"
+        ],
+        "lock-order-no-deadlock": [
+          "src/routes/__tests__/c07-probe-verify3-deadlock.test.ts"
+        ],
+        "signatures-and-human-authority": [
+          "src/routes/__tests__/signatures.test.ts",
+          "src/routes/__tests__/case-manager.test.ts",
+          "src/lib/apply-saga-runner.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [],
+      "suites": [
+        {
+          "file": "src/lib/apply-saga-runner.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/lib/evidence-ingestion.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/lib/observation-event-reconciliation.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/routes/__tests__/agent-artifacts.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "src/routes/__tests__/agent.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "src/routes/__tests__/c06-probe-replay-identity.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/routes/__tests__/c06-probe-verify1.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/routes/__tests__/c06-probe-verify2.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/routes/__tests__/c06-probe-verify3.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/routes/__tests__/c06-probe-verify4.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/routes/__tests__/c06-probe-verify5.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/routes/__tests__/c06-probe-verify6.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/c07-probe-consent-binding.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/c07-probe-verify2.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/routes/__tests__/c07-probe-verify3-deadlock.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/c07-probe-verify3.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/c07-probe-verify4.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/c07-probe-verify5.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/routes/__tests__/case-manager.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/consents-apply-time.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/routes/__tests__/consents-bound-change.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/routes/__tests__/consents-reference-binding.test.ts",
+          "minCases": 15
+        },
+        {
+          "file": "src/routes/__tests__/idea-events.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/routes/__tests__/implementation-loop.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/notices.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/observations-atomic.test.ts",
+          "minCases": 18
+        },
+        {
+          "file": "src/routes/__tests__/progress-report-scope.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/read-models-wave2.test.ts",
+          "minCases": 12
+        },
+        {
+          "file": "src/routes/__tests__/recommendations.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/service-deliveries.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/signatures.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/routes/__tests__/team.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/routes/__tests__/version-sections.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/workers/consumers.test.ts",
+          "minCases": 11
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "dir": "apps/web",
+      "runner": "vitest",
+      "testRoot": [
+        "src",
+        "scripts"
+      ],
+      "recursive": true,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "pgSuiteDatabaseUrl(",
+        "process.env.DATABASE_URL",
+        "drizzle-orm/postgres-js"
+      ],
+      "schema": {
+        "journal": "apps/web/src/server/db/migrations/meta/_journal.json",
+        "migrate": {
+          "migrator": "drizzle-postgres-js",
+          "migrationsFolder": "src/server/db/migrations"
+        }
+      },
+      "fileParallelism": false,
+      "timeoutMinutes": 15,
+      "acceptance": {
+        "c09-safety-lease-takeover-and-delivery-races": [
+          "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts",
+          "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",
+          "src/server/services/safety/__tests__/c09-probe-v7-concurrent-recompute.pg.test.ts"
+        ],
+        "c10-durable-event-claims-and-legacy-ledger": [
+          "src/server/__tests__/event-consumer-claims.pg.test.ts",
+          "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts"
+        ],
+        "p08-two-replica-revocation": [
+          "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [
+        {
+          "file": "src/server/events/transport.contract.test.ts",
+          "gate": "NATS_URL (live JetStream broker)",
+          "reason": "The real nats client against a live broker, not Postgres; the transport contract cases in the same file run everywhere against an in-process fake of the client."
+        }
+      ],
+      "otherDbContractSuites": [
+        {
+          "file": "src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts",
+          "contract": "DATABASE_URL = the shared, packages/db-migrated platform database, with comms-svc and admin-svc route handlers mounted in-process",
+          "reason": "Its DATABASE_URL is the platform database, not the web app's own (web-journal) database this leg certifies, so it cannot run in the web leg. No leg certifies it yet (followup for the C12 owner)."
+        }
+      ],
+      "suites": [
+        {
+          "file": "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/server/__tests__/event-consumer-claims.pg.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/server/services/safety/__tests__/c09-probe-v7-concurrent-recompute.pg.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts",
+          "minCases": 5
+        }
+      ]
+    }
+  ]
+}

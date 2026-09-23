@@ -31,13 +31,19 @@ test("App.tsx: phone lesson mode suppresses the greeting header and hands the st
 
 test("TutorStage: phone owns its scroll and floats the ONE Support control in a safe-area slot", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
-  // The stage renders its own ScrollView on phone…
-  assert.match(stage, /<ScrollView contentContainerStyle=\{s\.phoneScroll\}/);
-  // …with the W2 §4.7 Support FAB OUTSIDE it, floating over the column…
-  assert.match(stage, /<SupportFabSlot>\s*<SupportLauncher variant="fab"/);
+  const frame = read("apps/mobile/src/components/PhoneLessonFrame.tsx");
+  // The stage renders its own phone column (PhoneLessonFrame, P06)…
+  assert.match(stage, /<PhoneLessonFrame\s/);
+  // …with the W2 §4.7 Support FAB handed to the frame, which floats it
+  // OUTSIDE the column's ScrollView…
+  assert.match(stage, /fab=\{inLesson && !supportOpen \? <SupportLauncher variant="fab"/);
+  assert.match(frame, /<\/ScrollView>\s*\{fab \? \(\s*<View\s+style=\{\[s\.fabSlot/);
   // …padded by the real safe-area insets (null-safe context, no throw).
-  assert.match(stage, /SafeAreaInsetsContext/);
-  assert.match(stage, /Math\.max\(insets\?\.bottom \?\? 0, 0\) \+ 16/);
+  assert.match(frame, /SafeAreaInsetsContext/);
+  assert.match(frame, /Math\.max\(insets\?\.bottom \?\? 0, 0\)/);
+  assert.match(frame, /bottom: bottomInset \+ FAB_EDGE_GAP/);
+  // …and it reveals the scored step's Next when it arms.
+  assert.match(stage, /revealEnd=\{inLesson && session\.awaitingNext\}/);
 });
 
 test("TutorStage: stage UI + AAC strip come from the SHARED presentation contract, never per-screen rules", () => {
@@ -161,6 +167,7 @@ test("homework surfaces: the dead legacy session pre-open is gone; handoff carri
 test("Maestro lesson flows script the CANONICAL shell, not the retired beat runner", () => {
   for (const f of [
     "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
+    "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
     "apps/mobile/.maestro/flows/learner-lesson-lock.yaml",
   ]) {
     const flow = read(f);
@@ -208,6 +215,7 @@ test("Maestro lesson flows script the CANONICAL shell, not the retired beat runn
 test("Maestro lesson walks reveal the verdict below a saved or verified receipt and return to retry controls", () => {
   for (const file of [
     "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
+    "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
     "apps/mobile/.maestro/flows/learner-lesson-lock.yaml",
   ]) {
     const flow = read(file);
@@ -233,6 +241,63 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
       `${file} must not center the bottom-anchored lesson-next / lesson-complete-done reveals`,
     );
   }
+});
+
+/**
+ * P04 (nightly 35815707186): learner-lesson-complete sat on
+ * lesson-root-error-recoverable while its loop kept tapping no-ops and its
+ * completion wait burned another minute. The happy walk now stops at the
+ * FIRST error; the adversarial walk makes that error its scenario.
+ */
+test("the happy lesson walk stops at the first recoverable error, before every step and at the claim", () => {
+  const flow = read("apps/mobile/.maestro/flows/learner-lesson-complete.yaml");
+  const guard = /- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"\s*\n\s*timeout: 1000/g;
+  // Once at the top of every loop iteration, once at the terminal root.
+  assert.equal(flow.match(guard)?.length, 2, "the error guard must open the loop body and follow the terminal wait");
+  assert.match(
+    flow,
+    /notVisible: "You did it!\.\*"\s*\n\s*commands:\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"/,
+    "the guard is the FIRST command of each iteration",
+  );
+  assert.match(
+    flow,
+    /id: "lesson-root-\(completed\|error-recoverable\)"[\s\S]{0,80}timeout: 60000\s*\n- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"[\s\S]{0,60}\n- extendedWaitUntil:\s*\n\s*visible: "You did it!\.\*"/,
+    "the claim resolves to a terminal root, and the error one fails at once",
+  );
+});
+
+test("the recovery walk stops BEFORE the claim, then drives loss → retry → restart → reconciliation", () => {
+  const flow = read("apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml");
+  const [header, body] = flow.split(/^---$/m);
+  assert.match(header, /- android-only/, "setAirplaneMode is Android-only");
+  assert.match(header, /onFlowComplete:\s*\n\s*- setAirplaneMode: disabled/, "the flow restores the radio however it ends");
+  // The walk loops only while the SERVER has not armed the finishing Next,
+  // and every tap is guarded by the same condition — it never sends the claim.
+  assert.match(body, /- repeat:\s*\n\s*while:\s*\n\s*notVisible:\s*\n\s*id: "lesson-finish-armed"/);
+  assert.match(body, /when:\s*\n\s*notVisible:\s*\n\s*id: "lesson-finish-armed"\s*\n\s*commands:\s*\n\s*- tapOn:\s*\n\s*id: "lesson-next"/);
+  const at = (needle: string) => {
+    const i = body.indexOf(needle);
+    assert.ok(i >= 0, `missing step: ${needle}`);
+    return i;
+  };
+  const order = [
+    at('id: "lesson-finish-armed"\n    direction: DOWN'),
+    at("- setAirplaneMode: enabled"),
+    at('- tapOn:\n    id: "lesson-next"'),
+    at('id: "lesson-complete-sync-queued"'),
+    at('id: "lesson-complete-retry"'),
+    at("- stopApp\n- launchApp"),
+    at("- setAirplaneMode: disabled"),
+    at('id: "lesson-root-completed"\n    timeout: 120000'),
+    at('visible: "You did it!.*"'),
+  ];
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "loss → retry → restart → reconciliation, in that order");
+  // Queued is re-asserted AFTER the relaunch: the device claim survived the kill.
+  assert.ok(body.lastIndexOf('id: "lesson-complete-sync-queued"') > at("- stopApp\n- launchApp"));
+  // Never a celebration before the reconnect; never an answer key, never copy of an answer.
+  assert.ok(body.indexOf("You did it!") > at("- setAirplaneMode: disabled"));
+  assert.ok(!body.includes("lesson-choice-correct"));
+  assert.ok(!/inputText/.test(body), "the flow types nothing — it reads no learner text");
 });
 
 /**

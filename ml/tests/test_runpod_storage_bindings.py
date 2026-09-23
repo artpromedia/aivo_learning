@@ -67,6 +67,7 @@ from aivo_runpod.sync import (  # noqa: E402
     sync_deployment,
 )
 from aivo_runpod.watchdog import start_lease  # noqa: E402
+from runpod_funded_testkit import funded  # noqa: E402
 
 from aivo_ml.acquisition.cache import build_manifest, sha256_file, write_manifest  # noqa: E402
 
@@ -184,13 +185,15 @@ def _client(**volumes) -> FakeRunPodClient:
 
 
 def _lifecycle(tmp_path, client, deployment="aivo-ali-inference-a") -> DeploymentLifecycle:
+    """P09: admission is a live resident supervisor's ack (the lease is recorded)."""
     start_lease(tmp_path / "wd", deployment, ttl_seconds=600)
-    return DeploymentLifecycle(
+    lifecycle, _supervisor = funded(
+        tmp_path,
         client,
-        tmp_path / "receipts",
+        ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
         watchdog_lease=tmp_path / "wd" / "lease.json",
-        budget_ledger=BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=1000.0),
     )
+    return lifecycle
 
 
 # ── declaration: closed vocabulary, coherent with the Pod ─────────────
@@ -356,7 +359,7 @@ def test_missing_wrong_dc_undersized_or_wrong_owner_refuses_before_post(tmp_path
     assert client.pods == {}
     assert not any(op == "create_pod" for op, _ in client.calls), "refused BEFORE any POST"
     assert result.receipt["storageVerification"]["verified"] is False
-    # the reservation taken for the attempt was released again
+    # P09: storage is verified (read-only) BEFORE any intent or reservation
     assert lifecycle.budget_ledger.status()["outstandingUsd"] == 0
 
 

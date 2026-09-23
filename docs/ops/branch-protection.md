@@ -12,6 +12,15 @@
 > (`REQUIRED_CHECKS`). Change that list and this document **in the same
 > commit** — `scripts/ci/e2e-closure.mjs` consumes the same list for the
 > same-SHA closure verdict.
+>
+> **Policy, not results.** These rules govern what may merge; they say nothing
+> about whether a *selected release commit's* runs succeeded. Production
+> promotion reads the actual per-SHA results through the P01 candidate-evidence
+> verdict (`scripts/ci/verify-candidate-evidence.mjs`,
+> `docs/devops/candidate-evidence-verdict.md`), whose policy demands every
+> required check below (and the device checks listed for promotion) as latest-
+> attempt evidence for the exact SHA — `production-mutation-graph.test.mjs`
+> fails if a required check here is not demanded there.
 
 ## 1. Required status checks
 
@@ -23,7 +32,7 @@ that `uses:` a reusable workflow reports each called job as
 
 | # | Context (exact string) | Workflow (`name:`) | What it proves |
 |---|---|---|---|
-| 1 | `verify` | `.github/workflows/ci.yml` (CI) | Typecheck, lint, unit/contract/route tests, boundary + design gates, build |
+| 1 | `verify` | `.github/workflows/ci.yml` (CI) | Typecheck, lint, unit/contract/route tests, boundary + design gates, build — and (P07, added 2026-09-23) the real-Postgres family-svc + iep-svc + apps/web certification: `db-certification-family`, `db-certification-iep`, `db-certification-web` and their fan-in `db-certification` are `verify` legs, so every manifest-listed DB suite (app_runtime RLS read matrix, observations-atomic, C06/C07 consent binding + races; and the web app's C09 safety lease/takeover + delivery races, C10 claim races + legacy ledger and P08 two-replica revocation proof, on the web app's own journal-migrated database) must execute with zero skips for `verify` to pass. The combined record is the `db-certification-attestation` artifact. Also (P02) the real-Postgres model-plane suites (`model-program-integration`, incl. the audited-read regressions that may not skip) |
 | 2 | `release-gate` | `.github/workflows/ci.yml` (CI) | Zero-tolerance auditor sweep (meta-tests first, every auditor blocks on P0–P3) |
 | 3 | `cross-platform-status` | `.github/workflows/ci.yml` (CI) | CI's gate job — asserts the Mobile workflow concluded green for the same head SHA |
 | 3a | `admin-svc-district-certification` | `.github/workflows/ci.yml` (CI) | District release certification: the full admin-svc suite against a real Postgres 16 (route-registration honesty, readiness migration floor, tenant + LKG-snapshot isolation, metrics label hygiene) — added 2026-08-25 after the district dashboard outage |

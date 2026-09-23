@@ -83,7 +83,7 @@ async function revoke(s: TestStack, token: string, consentId: string) {
 /** Wait until some backend is blocked on a heavyweight lock in a statement mentioning `table`. */
 async function waitForLockWait(s: TestStack, table: string): Promise<boolean> {
   for (let i = 0; i < 200; i += 1) {
-    const rows = await s.db.execute(sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query ILIKE ${"%" + table + "%"}`);
+    const rows = await s.db.execute(sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query ILIKE ${"%" + table + "%"}`);
     if (Number((rows as unknown as { n: number }[])[0]?.n ?? 0) > 0) return true;
     await new Promise((r) => setTimeout(r, 50));
   }

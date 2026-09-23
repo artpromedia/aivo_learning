@@ -114,7 +114,8 @@ write_kubeconfig_from_env() {
   : >"${tmp}"
   chmod 600 "${tmp}"
 
-  # shellcheck disable=SC2064 — expand tmpdir now; it is what must be cleaned.
+  # Expand tmpdir now; it is what must be cleaned.
+  # shellcheck disable=SC2064
   trap "cleanup_sensitive_dir '${tmpdir}'" EXIT INT TERM
 
   if ! materialize_kubeconfig_value "${value}" "${tmp}"; then

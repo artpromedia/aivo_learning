@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { GentleLessonShellSummariesSection } from "@/components/parent/views/GentleLessonShellSummaries";
 import { GentleSessionRollup } from "@/components/brain/GentleSessionRollup";
 import { useTherapistScope } from "@/components/therapist/TherapistScope";
+import { sessionNoteRequestFor, type SessionNoteRequestSlot } from "@/lib/therapy/sessionNoteRequest";
 
 const COLORS = ["#0D9488", "#7C3AED", "#0EA5E9", "#EC4899", "#6366F1", "#F59E0B"];
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -42,13 +43,24 @@ export default function TherapistSessionsPage() {
   // Tracks which session's notes are currently being viewed, so an in-flight
   // load can't clobber a newer selection when it resolves.
   const openIdRef = React.useRef<string | null>(null);
-  /** Stable per-submit key so a retry resolves to the same note (GL-F06). */
-  const saveRequestIdRef = React.useRef<string | null>(null);
+  /**
+   * The idempotency key of the submission in flight — the SAME shared
+   * per-submission helper the Notes page and both mobile composers use
+   * (lib/therapy/sessionNoteRequest.ts). A retry of the same submission
+   * (same learner, session, state and text) reuses the key, so a lost
+   * response cannot file a second clinical record; EDITED text gets a fresh
+   * key. This page used to mint one key when the modal opened and keep it
+   * across edits: a prep note (a draft) edited after a failed save was then
+   * answered "saved" with the earlier text, and once family-svc refused the
+   * reused key (idempotency_key_conflict) every later Save in the modal
+   * failed the same way until it was reopened (h4, P05 review).
+   */
+  const requestRef = React.useRef<SessionNoteRequestSlot | null>(null);
   const activeUpcoming = active ? Date.parse(active.startsAt) >= now : false;
 
   const openSession = async (s: Session) => {
     openIdRef.current = s.id;
-    saveRequestIdRef.current = String(Date.now());
+    requestRef.current = null;
     setActive(s);
     setNotes("");
     setExisting([]);
@@ -75,18 +87,26 @@ export default function TherapistSessionsPage() {
     // GL-F06: ONE write path. A note on an UPCOMING session is prep — a
     // DRAFT, which deliberately does not clear the session's notes-due
     // obligation; a note on a held session is the note of record.
+    const state = activeUpcoming ? "draft" : "final";
+    const request = sessionNoteRequestFor(requestRef.current, {
+      learnerId: active.learnerId,
+      sessionId: active.id,
+      state,
+      body,
+    });
+    requestRef.current = request;
     const res = await api.saveSessionNote({
       learnerId: active.learnerId,
       sessionId: active.id,
       body,
-      state: activeUpcoming ? "draft" : "final",
+      state,
       // A retried submit is the same note, not a second clinical record.
-      clientRequestId: `${active.id}:${saveRequestIdRef.current ?? ""}`,
+      clientRequestId: request.id,
     });
     setSaving(false);
     if (res.status === "success" && res.data) {
       const saved = res.data.note;
-      saveRequestIdRef.current = null;
+      requestRef.current = null;
       setExisting((prev) => [saved, ...prev]);
       setNotes("");
       closeModal();
@@ -95,6 +115,10 @@ export default function TherapistSessionsPage() {
         { tone: "success" },
       );
     } else {
+      // The typed text stays in the textarea. A key the service says already
+      // names a DIFFERENT write saved nothing: drop it, so the next Save goes
+      // out as its own write instead of failing the same way until reopened.
+      if (res.error?.code === "idempotency_key_conflict") requestRef.current = null;
       toast(
         res.error?.code === "learner_mismatch" ? t("noteLearnerMismatch") : t("noteError"),
         { tone: "error" },

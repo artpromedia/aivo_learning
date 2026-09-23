@@ -181,9 +181,11 @@ CONTRACT_DOC = "docs/aivo-model-program/OPERATOR_STATUS_CONTRACT.md"
 #: a secret value, never a machine-specific path).
 CMD_LAUNCH_TRACK_B = "python -m aivo_ml.campaign --once --corpus-root=/corpora --work-dir=/work"
 CMD_LAUNCH_TRAINING_POD = (
+    # P09: a resident `deploy.py supervisor run --state-dir "$STATE"` (separate
+    # host/process) must own the operation store; a watchdog lease never admits it
     "python3 infra/runpod/scripts/deploy.py create "
     "--config infra/runpod/deployments/aivo-ali-training-a100.json "
-    '--watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"'
+    '--state-dir "$STATE" --budget-ledger "$LEDGER"'
 )
 CMD_LAUNCH_QLORA = (
     "cd /workspace/repo/ml && python3 scripts/train_qlora.py --config <config.json> "
@@ -1801,16 +1803,33 @@ EVIDENCE_ROOT_ENV = "AIVO_MODEL_PROGRAM_EVIDENCE_ROOT"
 DEFAULT_EVIDENCE_MAX_AGE_DAYS = 30
 
 
+def _source_anchor() -> Path:
+    """This module's own location — the anchor the evidence search walks up
+    from. A function (not a module constant) so the container-layout
+    regression tests can place it at the image's path depth."""
+    return Path(__file__).resolve()
+
+
 def evidence_root(env: Mapping[str, str] | None = None) -> Path | None:
-    """Where the committed evidence lives: ``AIVO_MODEL_PROGRAM_EVIDENCE_ROOT``
-    or the repository root when this file runs from a checkout; ``None`` in a
-    container that ships no docs (every item then reads ``missing``)."""
+    """Where the committed evidence lives: ``AIVO_MODEL_PROGRAM_EVIDENCE_ROOT``,
+    else the nearest ancestor of this module that holds the truth record — the
+    repository root in a checkout
+    (``services/model-serving-svc/src/model_serving_svc/``), ``/app`` in the
+    image (``/app/src/model_serving_svc/``; docker/Dockerfile.python-service
+    packages the committed evidence there). ``None`` when no ancestor holds it
+    (every item then reads ``missing``).
+
+    Never a fixed ``parents[N]``: the image is shallower than the checkout, and
+    ``parents[4]`` raised ``IndexError: 4`` on every
+    ``GET /model-program/status/readiness`` in the deployed gateway (staging
+    audit run 35845416553, operator readiness HTTP 500) — the same class of
+    defect as the import-time ``IndexError: 5`` of staging deploy 35769424638."""
     import os
 
     env = os.environ if env is None else env
     configured = env.get(EVIDENCE_ROOT_ENV)
     candidates = [Path(configured)] if configured else []
-    candidates.append(Path(__file__).resolve().parents[4])
+    candidates.extend(_source_anchor().parents)
     for root in candidates:
         if (root / EVIDENCE_FILES["truth"]).is_file():
             return root
@@ -1845,11 +1864,21 @@ def _committed_result(truth: Mapping[str, Any] | None, name: str) -> dict[str, A
     return block
 
 
+#: Evidence dated further than this AFTER the observation is not current
+#: evidence (clock skew aside): it is contradictory or tampered with.
+EVIDENCE_FUTURE_SKEW = timedelta(minutes=5)
+
+
 def _evidence_state(as_of: Any, now: datetime, max_age_days: int, present: bool) -> str:
+    """Freshness is two-sided (P03 review): an item older than the maximum
+    age is stale, and so is one dated in the future — otherwise a
+    future-dated record would read "measured" and could never expire."""
     if not present:
         return "missing"
     parsed = parse_instant(as_of)
-    if parsed is not None and now - parsed > timedelta(days=max_age_days):
+    if parsed is not None and (
+        now - parsed > timedelta(days=max_age_days) or parsed - now > EVIDENCE_FUTURE_SKEW
+    ):
         return "stale"
     return "measured"
 
@@ -1866,22 +1895,35 @@ def build_readiness(
     schema: str = "progress-columns",
     issues_fn: Any = None,
     evidence_max_age_days: int = DEFAULT_EVIDENCE_MAX_AGE_DAYS,
+    registry_error: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     """FOUR separate results — source-complete / real-training-proven /
     serving-qualified / production-authorized — each with its own outcome,
     reason codes and evidence refs. Registry state is consulted when
     configured, committed evidence otherwise; the two are never merged into
-    one badge and nothing here can produce PASS from committed prose alone."""
+    one badge and nothing here can produce PASS from committed prose alone.
+
+    ``registry_error`` = ``(reasonCode, correlationId)`` when a CONFIGURED
+    registry could not be read (db.classify_registry_error): the registry-
+    derived parts answer BLOCKED_REAL_ENV under that code exactly as an
+    unconfigured registry does under ``registry-database-unconfigured`` —
+    never an empty-but-healthy registry, never a 500."""
     truth = evidence.get("truth")
     supply = evidence.get("supplyChain") or {}
     pod = evidence.get("podQualification") or {}
     coverage = evidence.get("coverageMatrix") or {}
     release = evidence.get("releaseManifest") or {}
     receipt = evidence.get("releaseReceipt") or {}
+    if registry_error is not None:
+        registry_configured = False
+        bindings = traffic_rows = campaigns = None
     binding_rows = [dict(b) for b in (bindings or [])]
     by_id = {str(b.get("deployment_id")): b for b in binding_rows}
     campaign_rows = [dict(c) for c in (campaigns or [])]
-    registry_reason = None if registry_configured else "registry-database-unconfigured"
+    if registry_error is not None:
+        registry_reason: str | None = registry_error[0]
+    else:
+        registry_reason = None if registry_configured else "registry-database-unconfigured"
 
     def result(
         name: str, derived: str, reasons: list[str], items: list[dict[str, Any]]
@@ -2158,8 +2200,11 @@ def build_readiness(
         "schema": schema,
         "registry": "model-serving-svc.model_deployment_bindings"
         if registry_configured
-        else "unconfigured",
-        "ledgerState": ledger_state,
+        else ("unavailable" if registry_error is not None else "unconfigured"),
+        "registryError": {"reasonCode": registry_error[0], "correlationId": registry_error[1]}
+        if registry_error is not None
+        else None,
+        "ledgerState": "unavailable" if registry_error is not None else ledger_state,
         "evidenceRoot": "committed" if truth is not None else "unavailable",
         "results": {
             "sourceComplete": source,
@@ -2168,10 +2213,12 @@ def build_readiness(
             "productionAuthorized": production,
         },
         "models": models,
+        # Unknown is not zero: without a readable registry no campaign count
+        # was observed, so none is reported (never a fabricated 0).
         "campaigns": {
             "total": len(campaign_rows) if campaigns is not None else None,
-            "completedWithReceipt": len(completed),
-            "eligibleCandidates": len(eligible),
+            "completedWithReceipt": len(completed) if campaigns is not None else None,
+            "eligibleCandidates": len(eligible) if campaigns is not None else None,
         },
     }
     return scrub_document(doc)[0]

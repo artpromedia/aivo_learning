@@ -1,0 +1,5 @@
+{
+  "schema": "aivo.production-release-scope/v1",
+  "description": "Reviewed, committed production release scope read by deploy-production.yml (from the dispatched ref, never from the candidate). Default: FULL scope - every component in scripts/ci/candidate-evidence-policy.json is required. To ship an emergency PARTIAL release, a reviewed PR adds a waivable component under notApplicable with a justification, an approval ticket and a UTC expiry date (YYYY-MM-DD); an expired entry HOLDs the promotion. Any not-applicable component or waiver caps the decision at PARTIAL_SCOPED_GO - it can never produce FULL_PRODUCTION_GO. The existing require_mobile=false dispatch input marks mobile not-applicable for one run without editing this file.",
+  "notApplicable": {}
+}
