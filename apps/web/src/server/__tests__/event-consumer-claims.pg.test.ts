@@ -14,12 +14,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import path from "node:path";
 import { and, eq, sql } from "drizzle-orm";
 import * as schema from "../db/schema";
+import { pgSuiteDatabaseUrl } from "@/test/pg-gate";
 import type { Db } from "../db/client";
 import { EVENTS, type AivoEvent } from "../events/types";
 import { subscribeDurable, processDurableEvent, getRegisteredConsumer, _resetDurableRegistry } from "../events/durable";
 import { _resetSubscribers } from "../events/bus";
 
-const URL_ = process.env.DATABASE_URL;
+const URL_ = pgSuiteDatabaseUrl(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const T = `tenant-c10-pg-${Date.now()}`;
 
 describe.skipIf(!URL_)("event_consumer_claims on real Postgres — concurrent workers", () => {

@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import * as schema from "../db/schema";
+import { pgSuiteDatabaseUrl } from "@/test/pg-gate";
 import type { Db } from "../db/client";
 import { EVENTS, type AivoEvent } from "../events/types";
 import {
@@ -27,7 +28,7 @@ import {
 } from "../events/durable";
 import { _resetSubscribers } from "../events/bus";
 
-const URL_ = process.env.DATABASE_URL;
+const URL_ = pgSuiteDatabaseUrl(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const T = `tenant-c10-probe3-${Date.now()}`;
 const MIGRATIONS = path.join(process.cwd(), "src", "server", "db", "migrations");
 

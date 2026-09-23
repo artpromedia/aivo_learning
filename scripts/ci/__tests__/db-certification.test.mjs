@@ -2,22 +2,33 @@
 // db-certification.test.mjs — negative harness for the P07 real-Postgres
 // certification (scripts/ci/db-certification.mjs).
 // -----------------------------------------------------------------------------
-// Runs WITHOUT a database: reporter output comes from committed fixtures that
-// were captured from REAL node:test (certification reporter) and vitest runs
-// (scripts/ci/__fixtures__/db-certification/), and the Postgres checks go
-// through an injected fake `psql`. A certification that cannot fail certifies
-// nothing, so almost every case here proves a FAIL:
+// Runs WITHOUT a database: reporter output comes from committed fixtures
+// SHAPED from real node:test (certification reporter) and vitest output —
+// normalised, not verbatim: paths rewritten to /fixture-root/…, durations set
+// to 1 ms, credentials and e-mail addresses planted to prove the sanitizer
+// (scripts/ci/__fixtures__/db-certification/) — plus vitest reports built in
+// the test for the web-shaped service. One case runs the real certification
+// reporter against a live node:test process, so the parser is also checked
+// against this node's genuine event stream. The Postgres checks go through an
+// injected fake `psql`; the process-tree cases spawn real processes. A
+// certification that cannot fail certifies nothing, so almost every case
+// here proves a FAIL:
 //
 //   missing DB / runtime credential, unreachable or over-privileged runtime
 //   role (superuser, BYPASSRLS, owner, wrong role, other database), incomplete
 //   schema, missing tool, a required suite filtered out, a skipped / todo /
 //   failed case, zero executed cases, a suite below its floor, a missing
-//   report, a non-zero exit, a timeout, manifest drift, SHA mismatch, tracked
-//   changes, RLS probe leaks — and the fan-in / release-binding checks.
+//   report, a non-zero exit, a timeout, a suite process tree that outlives
+//   the run, manifest drift, SHA mismatch, tracked changes, RLS probe leaks,
+//   a web leg on another journal's database, a provisioning target that is
+//   not disposable, a runner whose version cannot be read — and the fan-in /
+//   release-binding checks. The worker flags are pinned per vitest major
+//   (vitest 4 has no --minWorkers) against each leg's locked vitest.
 //
 // It also pins the REAL wiring: the committed manifest equals source
-// discovery, the P07 acceptance groups exist, and ci.yml runs both legs
-// against postgres:16 and makes `verify` depend on them.
+// discovery, the P07 acceptance groups exist, and ci.yml runs one leg per
+// manifest service (family, IEP, web) against postgres:16 and makes
+// `verify` depend on all of them.
 //
 // Run: node --test scripts/ci/__tests__/db-certification.test.mjs
 // =============================================================================
@@ -54,9 +65,20 @@ const JOURNAL = {
   sha256: "journal-digest",
   latest: { tag: "0002_head", when: 3000 },
 };
+/** The web-shaped service's OWN journal (apps/web keeps a second one). */
+const WEBX_JOURNAL_PATH = "apps/webx/src/server/db/migrations/meta/_journal.json";
+const WEB_JOURNAL = {
+  entries: [
+    { tag: "0000_web_init", when: 500 },
+    { tag: "0001_web_safety_leases", when: 900 },
+  ],
+  sha256: "web-journal-digest",
+  latest: { tag: "0001_web_safety_leases", when: 900 },
+};
+const journalFor = (s) => (s.schema ? WEB_JOURNAL : JOURNAL);
 
 // ---------------------------------------------------------------------------
-// fixture manifest (two services mirroring the real runner kinds)
+// fixture manifest (three services mirroring the real runner kinds)
 // ---------------------------------------------------------------------------
 
 function manifest() {
@@ -102,9 +124,48 @@ function manifest() {
           { file: "src/lib/consent.test.ts", minCases: 2 },
         ],
       },
+      {
+        // apps/web-shaped: vitest, its OWN journal + database, no runtime role,
+        // two test roots, and a DB-gated file of another database contract.
+        id: "webx",
+        dir: "apps/webx",
+        runner: "vitest",
+        testRoot: ["src", "scripts"],
+        recursive: true,
+        databaseEnv: "DATABASE_URL",
+        dbMarkers: ["pgSuiteDatabaseUrl(", "process.env.DATABASE_URL"],
+        schema: { journal: WEBX_JOURNAL_PATH, migrate: { migrator: "drizzle-postgres-js", migrationsFolder: "src/server/db/migrations" } },
+        fileParallelism: false,
+        timeoutMinutes: 5,
+        acceptance: { "p08-two-replica-revocation": ["src/p08-two-replicas.pg.test.ts"] },
+        nonDbSkipGates: [],
+        otherDbContractSuites: [{ file: "src/c12-live-intake.test.ts", contract: "the platform database", reason: "not the web database" }],
+        suites: [
+          { file: "src/c09-lease.pg.test.ts", minCases: 2 },
+          { file: "src/p08-two-replicas.pg.test.ts", minCases: 1 },
+        ],
+      },
     ],
   };
 }
+
+/** A vitest JSON report (the real reporter's shape) with every case of `cases` = { file: [[title, status], …] }. */
+function vitestReport(svc, cases) {
+  const testResults = Object.entries(cases).map(([file, rows]) => ({
+    name: path.join("/fixture-root", svc.dir, file),
+    status: rows.some(([, st]) => st === "failed") ? "failed" : "passed",
+    message: "",
+    assertionResults: rows.map(([title, status]) => ({ ancestorTitles: ["real Postgres"], title, status, duration: 3, failureMessages: status === "failed" ? ["expected one row"] : [] })),
+  }));
+  const all = Object.values(cases).flat();
+  const n = (st) => all.filter(([, s]) => s === st).length;
+  return JSON.stringify({ numTotalTests: all.length, numPassedTests: n("passed"), numFailedTests: n("failed"), numPendingTests: n("pending") + n("skipped"), numTodoTests: n("todo"), testResults });
+}
+
+const WEBX_PASS = {
+  "src/c09-lease.pg.test.ts": [["two drainers, one send", "passed"], ["takeover once", "passed"]],
+  "src/p08-two-replicas.pg.test.ts": [["revoked on both replicas: nothing disclosed or mutated", "passed"]],
+};
 
 const MANIFEST_INFO = { path: "scripts/ci/db-certification-manifest.json", sha256: "manifest-digest" };
 const readFix = (name) => fs.readFileSync(path.join(FIX, name), "utf8");
@@ -158,6 +219,9 @@ function fakeDb(overrides = {}) {
   return { q, calls, st };
 }
 
+/** A database migrated with the web-shaped service's OWN journal. */
+const webDb = (overrides = {}) => fakeDb({ applied: WEB_JOURNAL.entries.length, latestWhen: WEB_JOURNAL.latest.when, ...overrides });
+
 function env(extra = {}) {
   return {
     DATABASE_URL: OWNER_URL,
@@ -175,11 +239,17 @@ function reportFor(svc, text) {
   return svc.runner === "node-test" ? cert.parseNodeTestReport(text, dir) : cert.parseVitestReport(JSON.parse(text), dir);
 }
 
+/** The runner package each fixture service's CLI resolves to — as in the repo: tsx 4, an IEP-shaped vitest 4, a web-shaped vitest 2. */
+const FIXTURE_RUNNER_VERSIONS = { "services/fam/": "4.22.4", "services/iepx/": "4.1.9", "apps/webx/": "2.1.9" };
+const fixtureRunnerVersion = (cli) => Object.entries(FIXTURE_RUNNER_VERSIONS).find(([dir]) => cli.startsWith(`/fixture-root/${dir}`))?.[1] ?? null;
+
 /**
  * Certify one fixture service. `report` is the raw reporter text; `run`
- * overrides the runner outcome; `db` / `envExtra` / `git` shape the world.
+ * overrides the runner outcome; `db` / `envExtra` / `git` shape the world;
+ * `concurrency` is the CLI's --concurrency; `onExecute` sees what the real
+ * executor would be handed.
  */
-function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover } = {}) {
+function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra = {}, git, tools = () => true, discover, runnerVersion = fixtureRunnerVersion, concurrency, onExecute } = {}) {
   const svc = svcOf(m, id);
   let executed = false;
   const att = cert.certifyService({
@@ -187,17 +257,26 @@ function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra
     manifestInfo: MANIFEST_INFO,
     env: env(envExtra),
     rawDir: SCRATCH,
+    concurrency,
     deps: {
       repoRoot: "/fixture-root",
       psql: db.q,
       toolExists: tools,
       fileExists: () => true,
-      journal: JOURNAL,
+      runnerVersion,
+      journal: journalFor,
       git: git ?? ((args) => (args[0] === "rev-parse" ? `${SHA}\n` : "")),
-      discover: discover ?? ((s) => ({ files: s.suites.map((x) => x.file), db: s.suites.map((x) => x.file), skipOnly: [] })),
-      execute: (s) => {
+      discover:
+        discover ??
+        ((s) => {
+          const other = (s.otherDbContractSuites ?? []).map((g) => g.file);
+          const files = [...s.suites.map((x) => x.file), ...other];
+          return { files, db: files, skipOnly: [] };
+        }),
+      execute: (s, prereqs, rawDir, cap) => {
         executed = true;
-        const text = report ?? readFix(s.runner === "node-test" ? "node-test-pass.ndjson" : "vitest-pass.json");
+        onExecute?.(s, prereqs, cap);
+        const text = report ?? (s.id === "webx" ? vitestReport(s, WEBX_PASS) : readFix(s.runner === "node-test" ? "node-test-pass.ndjson" : "vitest-pass.json"));
         return {
           run: { started: true, exitCode: 0, timedOut: false, reportMissing: false, durationMs: 1, command: "fixture", ...run },
           parsed: run.reportMissing ? null : reportFor(s, text),
@@ -271,6 +350,198 @@ describe("baseline — a complete run against a provisioned non-privileged role 
     const blob = JSON.stringify(certify("fam").att);
     for (const leak of [OWNER_PASSWORD, RUNTIME_PASSWORD, "postgres://", "db.internal", TENANT]) {
       assert.ok(!blob.includes(leak), `attestation leaks ${leak}`);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// the apps/web-shaped leg: own journal, own database, no runtime role
+// ---------------------------------------------------------------------------
+
+describe("apps/web-shaped leg — its own journal and database, files serialized", () => {
+  const noRuntime = { AIVO_RLS_RUNTIME_DATABASE_URL: undefined };
+  const webx = () => svcOf(manifest(), "webx");
+
+  test("a complete run on its own journal certifies with no runtime role; the other-contract suite is recorded as NOT certified", () => {
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime });
+    assert.deepEqual(r.codes, []);
+    assert.equal(r.att.verdict, "PASS");
+    assert.deepEqual(r.att.totals, { suites: 2, cases: 3, executed: 3, passed: 3, failed: 0, skipped: 0, todo: 0 });
+    assert.deepEqual(
+      { journal: r.att.schemaRevision.journal, head: r.att.schemaRevision.latestMigration, complete: r.att.schemaRevision.complete },
+      { journal: WEBX_JOURNAL_PATH, head: "0001_web_safety_leases", complete: true },
+    );
+    assert.equal(r.att.runtimeRole, null);
+    assert.equal(r.att.rlsProbe, null);
+    assert.deepEqual(r.att.otherDbContractSuites, [{ file: "src/c12-live-intake.test.ts", contract: "the platform database", certifiedByThisLeg: false }]);
+    assert.deepEqual(r.att.acceptance, [{ name: "p08-two-replica-revocation", suites: ["src/p08-two-replicas.pg.test.ts"], executedCases: 1, verdict: "PASS" }]);
+  });
+
+  test("DATABASE_URL removed → FAIL, nothing runs", () => {
+    const r = certify("webx", { db: webDb(), envExtra: { ...noRuntime, DATABASE_URL: undefined } });
+    assertFails(r, "prereq.database-url-missing");
+    assert.ok(r.codes.includes("run.not-started"));
+    assert.equal(r.executed, false);
+  });
+
+  test("its database carries the PLATFORM (packages/db) journal instead of the web one → FAIL before any suite runs", () => {
+    const r = certify("webx", { db: fakeDb(), envExtra: noRuntime });
+    assertFails(r, "prereq.schema-incomplete");
+    assert.equal(r.executed, false);
+    assert.match(r.att.failures.find((f) => f.code === "prereq.schema-incomplete").message, /apps\/webx\/.*_journal\.json migrations applied .*migrate --service webx/);
+  });
+
+  test("the web journal only partly applied → FAIL", () => {
+    assertFails(certify("webx", { db: webDb({ applied: 1, latestWhen: 500 }), envExtra: noRuntime }), "prereq.schema-incomplete");
+  });
+
+  test("the P08 two-replica suite filtered out of the run → FAIL (suite.missing, acceptance not certified)", () => {
+    const report = vitestReport(webx(), { "src/c09-lease.pg.test.ts": WEBX_PASS["src/c09-lease.pg.test.ts"] });
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime, report });
+    assertFails(r, "suite.missing");
+    assert.ok(r.codes.includes("acceptance.failed"));
+  });
+
+  test("a suite that skipped (no database reached it) → FAIL", () => {
+    const report = vitestReport(webx(), { ...WEBX_PASS, "src/p08-two-replicas.pg.test.ts": [["revoked on both replicas: nothing disclosed or mutated", "pending"]] });
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime, report });
+    assertFails(r, "case.skipped");
+    assert.ok(r.codes.includes("suite.zero-executed"));
+  });
+
+  test("a suite whose strict gate threw at collection (no DATABASE_URL in the suite process) → FAIL", () => {
+    const report = JSON.parse(vitestReport(webx(), WEBX_PASS));
+    const p08 = report.testResults.find((t) => t.name.endsWith("p08-two-replicas.pg.test.ts"));
+    Object.assign(p08, { status: "failed", assertionResults: [], message: "AIVO_REQUIRE_DB_CERTIFICATION=1 but DATABASE_URL is not set" });
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime, report: JSON.stringify(report), run: { exitCode: 1 } });
+    assertFails(r, "suite.load-failed");
+  });
+
+  test("the vitest invocation runs exactly the manifest files, serialized", () => {
+    const args = cert.buildRunnerArgs(webx(), { runnerCli: "/x/vitest.mjs" }, "/tmp/web.json");
+    assert.ok(args.includes("--no-file-parallelism"));
+    assert.deepEqual(args.slice(-2), ["src/c09-lease.pg.test.ts", "src/p08-two-replicas.pg.test.ts"]);
+    // vitest 2 rejects a worker cap below its default minimum unless the minimum is lowered too.
+    const capped = cert.buildRunnerArgs(webx(), { runnerCli: "/x/vitest.mjs", runnerVersion: "2.1.9" }, "/tmp/web.json", 1);
+    assert.ok(capped.includes("--minWorkers=1") && capped.includes("--maxWorkers=1"));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// the runner invocation matches the runner that is actually installed
+// ---------------------------------------------------------------------------
+
+/**
+ * Worker flags each vitest major's CLI accepts, read from `vitest run --help`
+ * of the installed CLIs: apps/web's 2.1.9 lists --maxWorkers and --minWorkers;
+ * services/iep-svc's 4.1.9 lists only --maxWorkers and throws "CACError:
+ * Unknown option `--minWorkers`". A manifest service locked to a major that is
+ * not listed here fails the real-repository case below until someone checks
+ * that CLI's flags.
+ */
+const VITEST_WORKER_FLAGS = { 2: ["--maxWorkers", "--minWorkers"], 4: ["--maxWorkers"] };
+const workerFlags = (args) => args.filter((a) => /^--(min|max)Workers=/.test(a));
+
+/** The version pnpm-lock.yaml resolves `dep` to for the workspace importer `dir` (no install needed). */
+function lockedVersion(dir, dep) {
+  const lines = fs.readFileSync(path.join(REPO_ROOT, "pnpm-lock.yaml"), "utf8").split("\n");
+  const start = lines.indexOf(`  ${dir}:`);
+  assert.ok(start > 0, `pnpm-lock.yaml has no importer ${dir}`);
+  for (let i = start + 1; i < lines.length && !/^ {2}\S/.test(lines[i]); i++) {
+    if (lines[i] === `      ${dep}:`) return /^\s+version: (\d+\.\d+\.\d+)/.exec(lines[i + 2] ?? "")?.[1] ?? null;
+  }
+  return null;
+}
+
+describe("runner invocation — the worker flags match the installed runner (vitest 2 vs 4)", () => {
+  const iepx = () => svcOf(manifest(), "iepx");
+  const webx = () => svcOf(manifest(), "webx");
+  const cli = { runnerCli: "/x/vitest.mjs" };
+
+  test("vitest 4 (the IEP leg's runner) + a worker cap → --maxWorkers only: vitest 4 has no --minWorkers", () => {
+    const args = cert.buildRunnerArgs(iepx(), { ...cli, runnerVersion: "4.1.9" }, "/tmp/iep.json", 2);
+    assert.deepEqual(workerFlags(args), ["--maxWorkers=2"]);
+    assert.ok(args.includes("--no-file-parallelism"));
+  });
+
+  test("vitest 2 / 3 + a worker cap → the minimum is lowered with it (else minThreads and maxThreads conflict)", () => {
+    for (const v of ["2.1.9", "3.2.4"]) {
+      assert.deepEqual(workerFlags(cert.buildRunnerArgs(webx(), { ...cli, runnerVersion: v }, "/tmp/w.json", 1)), ["--minWorkers=1", "--maxWorkers=1"], v);
+    }
+  });
+
+  test("no worker cap → no worker flag, whatever the version", () => {
+    for (const v of ["2.1.9", "4.1.9", null]) assert.deepEqual(workerFlags(cert.buildRunnerArgs(iepx(), { ...cli, runnerVersion: v }, "/tmp/i.json")), [], String(v));
+  });
+
+  test("a worker cap on a vitest whose version is unknown → refused, never guessed", () => {
+    for (const v of [null, undefined, "", "next"]) {
+      assert.throws(() => cert.buildRunnerArgs(iepx(), { ...cli, runnerVersion: v }, "/tmp/i.json", 2), /refusing to guess/, String(v));
+    }
+  });
+
+  test("--concurrency reaches each leg with the flags of that service's OWN vitest", () => {
+    const seen = {};
+    const onExecute = (s, prereqs, cap) => {
+      seen[s.id] = { version: prereqs.runnerVersion, flags: workerFlags(cert.buildRunnerArgs(s, prereqs, "/tmp/r.json", cap)) };
+    };
+    assert.deepEqual(certify("iepx", { concurrency: 2, onExecute }).codes, []);
+    assert.deepEqual(certify("webx", { concurrency: 2, onExecute, db: webDb(), envExtra: { AIVO_RLS_RUNTIME_DATABASE_URL: undefined } }).codes, []);
+    assert.deepEqual(seen, {
+      iepx: { version: "4.1.9", flags: ["--maxWorkers=2"] },
+      webx: { version: "2.1.9", flags: ["--minWorkers=1", "--maxWorkers=2"] },
+    });
+  });
+
+  test("the attestation records the runner version that executed the suites", () => {
+    assert.equal(certify("iepx").att.runner.version, "4.1.9");
+    assert.equal(certify("fam").att.runner.version, "4.22.4");
+  });
+
+  test("an installed runner whose version cannot be read → FAIL before any suite runs", () => {
+    const r = certify("iepx", { runnerVersion: () => null });
+    assertFails(r, "prereq.runner-version-unknown");
+    assert.equal(r.executed, false);
+    assert.ok(r.codes.includes("run.not-started"));
+  });
+
+  test("readRunnerVersion reads the resolved runner package's own package.json, and only that package's", () => {
+    const root = fs.mkdtempSync(path.join(SCRATCH, "runner-version-"));
+    const put = (rel, body) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    };
+    put("v4/node_modules/vitest/vitest.mjs", "");
+    put("v4/node_modules/vitest/package.json", JSON.stringify({ name: "vitest", version: "4.1.9" }));
+    put("tsx/node_modules/tsx/dist/cli.mjs", "");
+    put("tsx/node_modules/tsx/package.json", JSON.stringify({ name: "tsx", version: "4.22.4" }));
+    put("imposter/node_modules/vitest/vitest.mjs", "");
+    put("imposter/node_modules/vitest/package.json", JSON.stringify({ name: "not-vitest", version: "9.9.9" }));
+    put("noversion/node_modules/vitest/vitest.mjs", "");
+    put("noversion/node_modules/vitest/package.json", JSON.stringify({ name: "vitest" }));
+    put("garbled/node_modules/vitest/vitest.mjs", "");
+    put("garbled/node_modules/vitest/package.json", "{not json");
+    assert.equal(cert.readRunnerVersion(path.join(root, "v4/node_modules/vitest/vitest.mjs"), "vitest"), "4.1.9");
+    assert.equal(cert.readRunnerVersion(path.join(root, "tsx/node_modules/tsx/dist/cli.mjs"), "node-test"), "4.22.4");
+    for (const bad of ["imposter", "noversion", "garbled", "missing"]) {
+      assert.equal(cert.readRunnerVersion(path.join(root, bad, "node_modules/vitest/vitest.mjs"), "vitest"), null, bad);
+    }
+  });
+
+  test("real repository: each vitest leg's LOCKED vitest accepts every worker flag the certifier would pass it", () => {
+    const real = cert.loadManifest().manifest;
+    const vitestLegs = real.services.filter((s) => s.runner === "vitest");
+    assert.deepEqual(vitestLegs.map((s) => s.id).sort(), ["iep-svc", "web"]);
+    for (const svc of vitestLegs) {
+      const version = lockedVersion(svc.dir, "vitest");
+      assert.match(version ?? "", /^\d+\.\d+\.\d+$/, `${svc.id}: vitest is locked in pnpm-lock.yaml`);
+      const accepted = VITEST_WORKER_FLAGS[Number(version.split(".")[0])];
+      assert.ok(accepted, `${svc.id}: vitest ${version} — check its \`vitest run --help\` worker flags into VITEST_WORKER_FLAGS first`);
+      for (const n of [1, 2]) {
+        const flags = workerFlags(cert.buildRunnerArgs(svc, { runnerCli: "/x/vitest.mjs", runnerVersion: version }, "/tmp/r.json", n));
+        for (const f of flags) assert.ok(accepted.includes(f.split("=")[0]), `${svc.id} (vitest ${version}) would be passed ${f}, which its CLI rejects`);
+        assert.ok(flags.includes(`--maxWorkers=${n}`), `${svc.id}: the cap is passed`);
+      }
     }
   });
 });
@@ -435,6 +706,113 @@ describe("execution — skipped, filtered, failed or empty runs never certify", 
 });
 
 // ---------------------------------------------------------------------------
+// the suite process tree (real processes, no DB)
+// ---------------------------------------------------------------------------
+
+/** A live, non-zombie process (an orphan reparented to a non-reaping PID 1 lingers as a zombie). */
+function isLive(pid) {
+  try {
+    const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
+    return !/^[ZX]$/.test(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[0]);
+  } catch {
+    try {
+      process.kill(pid, 0);
+      return !fs.existsSync("/proc/self/stat");
+    } catch {
+      return false;
+    }
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * A tsx-shaped launcher: it starts the real worker in a child process and
+ * relays only SIGINT/SIGTERM (a SIGKILL cannot be relayed). The worker keeps
+ * writing a heartbeat — the stand-in for a test still writing to the
+ * certification database — and, like a stuck test, ignores SIGTERM.
+ */
+function treeFixture({ launcherExits = false } = {}) {
+  const dir = fs.mkdtempSync(path.join(SCRATCH, "tree-"));
+  fs.writeFileSync(
+    path.join(dir, "worker.mjs"),
+    [
+      'import fs from "node:fs";',
+      'process.on("SIGTERM", () => {});',
+      'fs.writeFileSync("worker.pid", String(process.pid));',
+      'setInterval(() => fs.appendFileSync("heartbeat", "."), 20);',
+      "",
+    ].join("\n"),
+  );
+  fs.writeFileSync(
+    path.join(dir, "launcher.mjs"),
+    [
+      'import { spawn } from "node:child_process";',
+      'const child = spawn(process.execPath, ["worker.mjs"], { stdio: "ignore" });',
+      'for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => child.kill(s));',
+      launcherExits ? "setTimeout(() => process.exit(0), 300);" : 'child.on("exit", (c) => process.exit(c ?? 1));',
+      "",
+    ].join("\n"),
+  );
+  return { dir, pidOf: () => Number(fs.readFileSync(path.join(dir, "worker.pid"), "utf8")), beat: () => fs.statSync(path.join(dir, "heartbeat")).size };
+}
+
+describe("suite process tree — nothing from the run outlives it", () => {
+  test("a timed-out run is killed as a WHOLE tree: the launcher's child that ignores SIGTERM does not keep writing", async () => {
+    const fx = treeFixture();
+    const r = cert.runSupervised({
+      command: process.execPath,
+      args: ["launcher.mjs"],
+      cwd: fx.dir,
+      env: process.env,
+      timeoutMs: 700,
+      graceMs: 300,
+      statusFile: path.join(fx.dir, "status.json"),
+      stdio: "ignore",
+    });
+    assert.equal(r.timedOut, true);
+    assert.equal(r.processTreeReaped, true, JSON.stringify(r));
+    const pid = fx.pidOf();
+    assert.equal(isLive(pid), false, `worker ${pid} survived the timeout`);
+    const before = fx.beat();
+    await sleep(250);
+    assert.equal(fx.beat(), before, "the orphaned worker is still writing after the certifier moved on");
+  });
+
+  test("a run that exits on its own but leaves a descendant behind: the stray is terminated and counted", async () => {
+    const fx = treeFixture({ launcherExits: true });
+    const r = cert.runSupervised({
+      command: process.execPath,
+      args: ["launcher.mjs"],
+      cwd: fx.dir,
+      env: process.env,
+      timeoutMs: 30_000,
+      graceMs: 300,
+      statusFile: path.join(fx.dir, "status.json"),
+      stdio: "ignore",
+    });
+    assert.equal(r.timedOut, false);
+    assert.equal(r.exitCode, 0);
+    assert.equal(r.strayProcesses, 1);
+    assert.equal(r.processTreeReaped, true);
+    assert.equal(isLive(fx.pidOf()), false);
+    const before = fx.beat();
+    await sleep(250);
+    assert.equal(fx.beat(), before);
+  });
+
+  test("a process tree that could not be reaped fails the certification (the post-run checks would race it)", () => {
+    assertFails(certify("fam", { run: { processTreeReaped: false } }), "run.process-tree-survived");
+  });
+
+  test("the timeout verdict still holds, and the attestation records how the tree ended", () => {
+    const r = certify("fam", { run: { timedOut: true, exitCode: null, processTreeReaped: true, strayProcesses: 0 } });
+    assertFails(r, "run.timeout");
+    assert.equal(r.att.runner.processTreeReaped, true);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // RLS probe after the run
 // ---------------------------------------------------------------------------
 
@@ -501,10 +879,87 @@ describe("subject + manifest drift", () => {
     assertFails(r, "manifest.unlisted-db-suite");
   });
 
+  test("discovery walks every test root, sees .test.tsx, skips hidden build dirs; an other-contract DB suite is named, not unlisted", () => {
+    const root = fs.mkdtempSync(path.join(SCRATCH, "webrepo-"));
+    const w = (rel, body) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    };
+    w("apps/webx/src/c09-lease.pg.test.ts", "const URL_ = pgSuiteDatabaseUrl();\n");
+    w("apps/webx/src/p08-two-replicas.pg.test.ts", "const URL_ = pgSuiteDatabaseUrl();\n");
+    w("apps/webx/src/c12-live-intake.test.ts", "const DB_URL = process.env.DATABASE_URL;\n");
+    w("apps/webx/src/new-race.pg.test.tsx", "const URL_ = pgSuiteDatabaseUrl();\n");
+    w("apps/webx/scripts/backfill.test.ts", "const url = process.env.DATABASE_URL;\n");
+    w("apps/webx/src/nats.contract.test.ts", "describe.skipIf(!process.env.NATS_URL)('live', () => {});\n");
+    w("apps/webx/src/pure.test.tsx", "it('renders', () => {});\n");
+    w("apps/webx/.next/server/copied.test.ts", "const url = process.env.DATABASE_URL;\n");
+    const svc = svcOf(manifest(), "webx");
+    const discovered = cert.discoverService(root, svc);
+    assert.deepEqual(discovered.db, [
+      "scripts/backfill.test.ts",
+      "src/c09-lease.pg.test.ts",
+      "src/c12-live-intake.test.ts",
+      "src/new-race.pg.test.tsx",
+      "src/p08-two-replicas.pg.test.ts",
+    ]);
+    assert.ok(discovered.files.includes("src/pure.test.tsx"));
+    assert.ok(!discovered.files.some((f) => f.includes(".next")));
+    const codes = cert.checkDrift(svc, discovered).map((d) => `${d.code}:${d.file}`).sort();
+    assert.deepEqual(codes, [
+      "manifest.unexplained-skip-gate:src/nats.contract.test.ts",
+      "manifest.unlisted-db-suite:scripts/backfill.test.ts",
+      "manifest.unlisted-db-suite:src/new-race.pg.test.tsx",
+    ]);
+  });
+
+  test("other-contract DB suites: a stale entry is drift; listing one as a required suite too, or without a reason, is invalid", () => {
+    const svc = svcOf(manifest(), "webx");
+    const files = svc.suites.map((s) => s.file);
+    assert.deepEqual(cert.checkDrift(svc, { files, db: files, skipOnly: [] }).map((d) => d.code), ["manifest.stale-other-db-contract-suite"]);
+    const m = manifest();
+    svcOf(m, "webx").otherDbContractSuites.push({ file: "src/p08-two-replicas.pg.test.ts", contract: "x", reason: "y" }, { file: "src/z.test.ts", contract: "x" });
+    const problems = cert.validateManifest(m).join("\n");
+    assert.match(problems, /src\/p08-two-replicas\.pg\.test\.ts cannot be both a required suite and another database contract's suite/);
+    assert.match(problems, /otherDbContractSuites entries need file, contract, reason/);
+  });
+
+  test("schema validation: a repo-relative drizzle journal, and a migrate folder that IS that journal's folder", () => {
+    const bad = (schema) => {
+      const m = manifest();
+      svcOf(m, "webx").schema = schema;
+      return cert.validateManifest(m).join("\n");
+    };
+    assert.match(bad({ journal: "/etc/_journal.json" }), /schema\.journal must be a repo-relative drizzle meta\/_journal\.json path/);
+    assert.match(bad({ journal: "apps/webx/../x/meta/_journal.json" }), /schema\.journal must be/);
+    assert.match(bad({ journal: WEBX_JOURNAL_PATH, migrate: { migrator: "psql", migrationsFolder: "src/server/db/migrations" } }), /schema\.migrate needs migrator "drizzle-postgres-js"/);
+    assert.match(bad({ journal: WEBX_JOURNAL_PATH, migrate: { migrator: "drizzle-postgres-js", migrationsFolder: "src/other" } }), /migrationsFolder must be the folder whose meta\/_journal\.json is schema\.journal/);
+    assert.match(bad(undefined) || "ok", /ok/);
+    const m = manifest();
+    svcOf(m, "webx").testRoot = [];
+    assert.match(cert.validateManifest(m).join("\n"), /testRoot must be a service-relative directory or a non-empty list of them/);
+  });
+
   test("a stale non-DB skip-gate entry is drift too", () => {
     const svc = { ...svcOf(manifest(), "fam"), nonDbSkipGates: [{ file: "test/clamd.test.ts", gate: "CLAMAV_HOST", reason: "live clamd" }] };
     const codes = cert.checkDrift(svc, { files: svc.suites.map((s) => s.file), db: svc.suites.map((s) => s.file), skipOnly: [] }).map((d) => d.code);
     assert.deepEqual(codes, ["manifest.stale-skip-gate"]);
+  });
+
+  test("runnerEnv tunes tool threads only — it cannot redirect the database, the role or the strict mode", () => {
+    for (const key of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "AIVO_REQUIRE_DB_CERTIFICATION", "PGHOST", "NODE_OPTIONS"]) {
+      const m = manifest();
+      svcOf(m, "fam").runnerEnv = { [key]: "1" };
+      assert.match(cert.validateManifest(m).join("\n"), new RegExp(`runnerEnv may only tune OMP_THREAD_LIMIT — ${key} is not allowed`));
+    }
+    const m = manifest();
+    svcOf(m, "fam").runnerEnv = { OMP_THREAD_LIMIT: "all" };
+    assert.match(cert.validateManifest(m).join("\n"), /runnerEnv OMP_THREAD_LIMIT must be a small integer string/);
+    svcOf(m, "fam").runnerEnv = { OMP_THREAD_LIMIT: "1" };
+    assert.deepEqual(cert.validateManifest(m), []);
+    // …and the suites really get it, with strict mode on regardless of the job env.
+    const env = cert.suiteEnv(svcOf(m, "fam"), { PATH: "/bin", AIVO_REQUIRE_DB_CERTIFICATION: "0", NODE_TEST_CONTEXT: "child" });
+    assert.deepEqual(env, { PATH: "/bin", OMP_THREAD_LIMIT: "1", AIVO_REQUIRE_DB_CERTIFICATION: "1" });
+    assert.deepEqual(certify("fam", { m }).att.runner.env, { OMP_THREAD_LIMIT: "1" });
   });
 
   test("manifest validation rejects acceptance groups naming non-required suites and floors below 1", () => {
@@ -523,39 +978,62 @@ describe("subject + manifest drift", () => {
 
 describe("combine (fan-in) + verify (release binding)", () => {
   const m = manifest();
-  const both = () => [certify("fam").att, certify("iepx").att];
+  const web = () => certify("webx", { db: webDb(), envExtra: { AIVO_RLS_RUNTIME_DATABASE_URL: undefined } }).att;
+  const all = () => [certify("fam").att, certify("iepx").att, web()];
   const combine = (atts, extra = {}) => cert.combineAttestations(atts, { manifest: m, manifestSha: "manifest-digest", expectSha: SHA, ...extra });
 
-  test("both legs PASS on the same SHA and schema → combined PASS, verifiable by SHA", () => {
-    const { doc, failures } = combine(both());
+  test("every leg PASS on the same SHA, one revision per journal → combined PASS, verifiable by SHA", () => {
+    const { doc, failures } = combine(all());
     assert.deepEqual(failures, []);
     assert.equal(doc.verdict, "PASS");
     assert.equal(doc.artifact, "db-certification-attestation");
-    assert.deepEqual(doc.totals, { suites: 5, cases: 12, executed: 12, passed: 12, failed: 0, skipped: 0, todo: 0 });
+    assert.deepEqual(doc.totals, { suites: 7, cases: 15, executed: 15, passed: 15, failed: 0, skipped: 0, todo: 0 });
+    assert.deepEqual(doc.services.map((s) => s.service), ["fam", "iepx", "webx"]);
+    // The packages/db revision stays the headline; each journal is recorded with its legs.
+    assert.equal(doc.schemaRevision.latestMigration, "0002_head");
+    assert.deepEqual(
+      doc.schemaRevisions.map((r) => [r.journal, r.latestMigration, r.services]),
+      [
+        ["packages/db/drizzle/meta/_journal.json", "0002_head", ["fam", "iepx"]],
+        [WEBX_JOURNAL_PATH, "0001_web_safety_leases", ["webx"]],
+      ],
+    );
     assert.deepEqual(cert.verifyCombined(doc, { expectSha: SHA, manifest: m, manifestSha: "manifest-digest" }), []);
   });
 
-  test("a missing leg (cancelled / skipped job) → FAIL", () => {
+  test("a missing leg (cancelled / skipped job) → FAIL — the web leg as much as family or IEP", () => {
     const { doc } = combine([certify("fam").att]);
     assert.equal(doc.verdict, "FAIL");
     assert.ok(doc.failures.some((f) => f.code === "combine.service-missing"));
+    const noWeb = combine([certify("fam").att, certify("iepx").att]).doc;
+    assert.equal(noWeb.verdict, "FAIL");
+    assert.deepEqual(noWeb.failures.map((f) => f.code), ["combine.service-missing"]);
+    assert.match(noWeb.failures[0].message, /no attestation for webx/);
   });
 
   test("a red leg → FAIL", () => {
-    const { doc } = combine([certify("fam", { envExtra: { DATABASE_URL: undefined } }).att, certify("iepx").att]);
+    const { doc } = combine([certify("fam", { envExtra: { DATABASE_URL: undefined } }).att, certify("iepx").att, web()]);
     assert.ok(doc.failures.some((f) => f.code === "combine.service-failed"));
   });
 
   test("legs on another SHA, another schema revision or another manifest → FAIL", () => {
-    assert.ok(combine(both(), { expectSha: "e".repeat(40) }).doc.failures.some((f) => f.code === "combine.sha-mismatch"));
-    const [a, b] = both();
+    assert.ok(combine(all(), { expectSha: "e".repeat(40) }).doc.failures.some((f) => f.code === "combine.sha-mismatch"));
+    const [a, b, c] = all();
     b.schemaRevision = { ...b.schemaRevision, latestMigration: "0001_rls_backstop" };
-    assert.ok(combine([a, b]).doc.failures.some((f) => f.code === "combine.schema-mismatch"));
-    assert.ok(combine(both(), { manifestSha: "other" }).doc.failures.some((f) => f.code === "combine.manifest-mismatch"));
+    assert.ok(combine([a, b, c]).doc.failures.some((f) => f.code === "combine.schema-mismatch"));
+    assert.ok(combine(all(), { manifestSha: "other" }).doc.failures.some((f) => f.code === "combine.manifest-mismatch"));
+  });
+
+  test("a web leg that certified the packages/db journal instead of its own → FAIL", () => {
+    const [a, b, c] = all();
+    c.schemaRevision = { ...a.schemaRevision };
+    const { doc } = combine([a, b, c]);
+    assert.equal(doc.verdict, "FAIL");
+    assert.ok(doc.failures.some((f) => f.code === "combine.schema-journal-mismatch" && /webx certified packages\/db/.test(f.message)), JSON.stringify(doc.failures));
   });
 
   test("verify refuses a different SHA and a tampered PASS", () => {
-    const { doc } = combine(both());
+    const { doc } = combine(all());
     assert.ok(cert.verifyCombined(doc, { expectSha: "e".repeat(40), manifest: m, manifestSha: "manifest-digest" }).some((f) => f.code === "combined.sha-mismatch"));
     const tampered = JSON.parse(JSON.stringify(doc));
     tampered.services[0].totals.skipped = 1;
@@ -607,6 +1085,40 @@ describe("reporter, sanitizer, provisioning helpers", () => {
     assert.equal(s, "failed for <redacted-url> token=<redacted> Bearer <redacted-token> <redacted-email> ***");
   });
 
+  test("a password that is also a public name (CI: postgres/postgres) is masked as a credential, not as a word", () => {
+    const weak = cert.secretFor("postgres", ["postgres", "aivo_cert"]);
+    assert.deepEqual(weak, { value: "postgres", contextual: true });
+    // The diagnostic a reviewer needs survives…
+    assert.equal(
+      cert.sanitize("runtime connection is postgres, not the production-equivalent app_runtime role", [weak]),
+      "runtime connection is postgres, not the production-equivalent app_runtime role",
+    );
+    // …while every credential context is still redacted.
+    const s = cert.sanitize(
+      "connect postgres:postgres@127.0.0.1:5432 failed; dsn password=postgres; ALTER ROLE app_runtime PASSWORD 'postgres'; url postgres://postgres:postgres@127.0.0.1:5432/aivo_cert",
+      [weak],
+    );
+    assert.equal(s, "connect postgres:***@127.0.0.1:5432 failed; dsn password=<redacted>; ALTER ROLE app_runtime PASSWORD <redacted>; url <redacted-url>");
+    // A real secret is still masked wherever it appears, credential context or not.
+    assert.equal(cert.secretFor("Zq8vN3kL-owner", ["postgres"]), "Zq8vN3kL-owner");
+    assert.equal(cert.sanitize("echoed Zq8vN3kL-owner in a stack frame", [cert.secretFor("Zq8vN3kL-owner", ["postgres"])]), "echoed *** in a stack frame");
+    assert.equal(cert.secretFor("", ["postgres"]), null);
+  });
+
+  test("the real adverse run — CI's owner URL (postgres/postgres) handed over as the runtime role — names the owner in the attestation", () => {
+    const ciOwner = "postgres://postgres:postgres@127.0.0.1:5432/aivo_cert";
+    const r = certify("fam", {
+      envExtra: { DATABASE_URL: ciOwner, AIVO_RLS_RUNTIME_DATABASE_URL: ciOwner },
+      db: fakeDb({ runtimeUser: "postgres", rolsuper: true, rolbypassrls: true }),
+    });
+    const messages = r.att.failures.map((f) => f.message);
+    assert.ok(messages.includes("fam: runtime connection is postgres, not the production-equivalent app_runtime role"), JSON.stringify(messages));
+    assert.ok(messages.includes("fam: runtime role postgres is a superuser — RLS would not be enforced"), JSON.stringify(messages));
+    assert.ok(messages.includes("fam: runtime role postgres owns learners — RLS without FORCE does not bind the owner"), JSON.stringify(messages));
+    const blob = JSON.stringify(r.att);
+    for (const leak of ["postgres:postgres", "postgres://", "***"]) assert.ok(!blob.includes(leak), `attestation carries ${leak}`);
+  });
+
   test("the SCRAM verifier has the server's stored-verifier shape (plaintext never sent)", () => {
     const v = cert.scramVerifier("app_runtime_local", Buffer.alloc(16, 1));
     assert.match(v, /^SCRAM-SHA-256\$4096:[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]{44}:[A-Za-z0-9+/=]{44}$/);
@@ -616,8 +1128,9 @@ describe("reporter, sanitizer, provisioning helpers", () => {
 
   test("provisioning refuses a weak password and a missing role, and never logs the password", () => {
     const svc = { ...svcOf(manifest(), "fam") };
-    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "short" }, q: () => [["1"]], log: () => {} }), /16-128 characters/);
-    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "a".repeat(20) }, q: () => [["0"]], log: () => {} }), /does not exist/);
+    const disposableCluster = true; // db.internal: the operator declared it throwaway
+    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "short" }, q: () => [["1"]], disposableCluster, log: () => {} }), /16-128 characters/);
+    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "a".repeat(20) }, q: () => [["0"]], disposableCluster, log: () => {} }), /does not exist/);
     const logs = [];
     const sent = [];
     const q = (url, sql) => {
@@ -626,19 +1139,110 @@ describe("reporter, sanitizer, provisioning helpers", () => {
       if (sql.startsWith("alter role")) return [];
       return [["app_runtime", "f", "f"]];
     };
-    const { runtimeUrl } = cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234" }, q, validForMinutes: 90, log: (l) => logs.push(l) });
+    const { runtimeUrl } = cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234" }, q, validForMinutes: 90, disposableCluster, log: (l) => logs.push(l) });
     assert.equal(new URL(runtimeUrl).username, "app_runtime");
     assert.equal(new URL(runtimeUrl).password, "Pw_for_this_run_1234");
     const alter = sent.find((s) => s.startsWith("alter role"));
     assert.match(alter, /nosuperuser nobypassrls .* password 'SCRAM-SHA-256\$4096:[^']+' valid until '\d{4}-/);
     assert.ok(!alter.includes("Pw_for_this_run_1234"), "the plaintext never reaches the server");
     assert.ok(!logs.join("\n").includes("Pw_for_this_run_1234"));
+    assert.match(logs.join("\n"), /on operator-declared disposable cluster/);
+  });
+
+  test("provisioning refuses a cluster it cannot know is disposable — before any SQL reaches it", () => {
+    const svc = { ...svcOf(manifest(), "fam") };
+    const env = (url, extra = {}) => ({ DATABASE_URL: url, AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234", ...extra });
+    const local = OWNER_URL.replace("db.internal", "127.0.0.1");
+    const refused = [
+      ["a shared / staging / production host, even from a CI job", env(OWNER_URL, { GITHUB_ACTIONS: "true" })],
+      ["a developer's (possibly shared) local cluster outside GitHub Actions", env(local)],
+      ["a remote host outside CI", env(OWNER_URL)],
+    ];
+    for (const [why, e] of refused) {
+      const sent = [];
+      assert.throws(
+        () => cert.provisionRuntimeRole(svc, { env: e, q: (url, sql) => (sent.push(sql), [["1"]]), validForMinutes: 90, log: () => {} }),
+        /refusing to ALTER the cluster-wide app_runtime role/,
+        why,
+      );
+      assert.deepEqual(sent, [], `${why}: no SQL may reach the cluster`);
+    }
+    // The CI service container is the one implicit yes; everything else needs the explicit flag.
+    const q = (url, sql) => (sql.includes("from pg_roles where rolname") ? [["1"]] : sql.startsWith("alter role") ? [] : [["app_runtime", "f", "f"]]);
+    for (const host of ["127.0.0.1", "localhost", "[::1]"]) {
+      assert.ok(cert.provisionRuntimeRole(svc, { env: env(OWNER_URL.replace("db.internal", host), { GITHUB_ACTIONS: "true" }), q, log: () => {} }).runtimeUrl);
+    }
+    assert.ok(cert.provisionRuntimeRole(svc, { env: env(local), q, disposableCluster: true, log: () => {} }).runtimeUrl);
+  });
+
+  test("CLI: provision-runtime-role outside CI without --disposable-cluster exits 1 and touches nothing", () => {
+    const childEnv = { ...process.env, DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:1/never_contacted", AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234" };
+    delete childEnv.GITHUB_ACTIONS;
+    const res = spawnSync(process.execPath, [CLI, "provision-runtime-role", "--service", "family-svc"], { encoding: "utf8", env: childEnv });
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stderr, /refusing to ALTER the cluster-wide app_runtime role/);
+    assert.ok(!`${res.stdout}${res.stderr}`.includes("Pw_for_this_run_1234"));
   });
 });
 
 // ---------------------------------------------------------------------------
 // the REAL repository: manifest, acceptance groups, CLI, CI wiring
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// migrate: applying a service-owned journal (apps/web)
+// ---------------------------------------------------------------------------
+
+describe("migrate — the web app's own journal, applied and proven complete", () => {
+  const real = cert.loadManifest().manifest;
+  const web = cert.serviceConfig(real, "web");
+  const journal = cert.loadJournal(REPO_ROOT, cert.journalPathOf(web));
+  const WEB_URL = "postgres://postgres:S3cr3t-web-pw-91x@127.0.0.1:5432/aivo_web_cert";
+  const ledger = (applied, when) => (url, sql) => {
+    if (sql.includes("count(*)::int, max(created_at)")) return [[String(applied), String(when)]];
+    if (sql.includes("order by created_at desc limit 1")) return [[String(when), "hash"]];
+    throw new Error(`unexpected SQL ${sql}`);
+  };
+  const ok = () => ({ status: 0, stdout: "", stderr: "" });
+
+  test("runs the app's own drizzle migrator in apps/web — the URL never reaches argv — then proves the ledger equals the journal", () => {
+    const calls = [];
+    const rev = cert.migrateService(web, {
+      env: { DATABASE_URL: WEB_URL },
+      q: ledger(journal.entries.length, journal.latest.when),
+      spawn: (cmd, args, opts) => (calls.push({ cmd, args, opts }), ok()),
+      log: () => {},
+    });
+    assert.equal(rev.complete, true);
+    assert.equal(rev.journal, "apps/web/src/server/db/migrations/meta/_journal.json");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].opts.cwd, path.join(REPO_ROOT, "apps", "web"));
+    assert.ok(calls[0].args.includes("--input-type=module"));
+    assert.match(calls[0].args[calls[0].args.indexOf("-e") + 1], /drizzle-orm\/postgres-js\/migrator/);
+    assert.deepEqual(calls[0].args.slice(-2), [path.join(REPO_ROOT, "apps", "web", "src", "server", "db", "migrations"), "DATABASE_URL"]);
+    assert.ok(!JSON.stringify(calls[0].args).includes("S3cr3t"), "the credential is passed by env var name only");
+  });
+
+  test("a database whose ledger is ANOTHER journal's (the platform one) is refused after migrating", () => {
+    assert.throws(
+      () => cert.migrateService(web, { env: { DATABASE_URL: WEB_URL }, q: ledger(296, 1790000000000), spawn: ok, log: () => {} }),
+      /holds 296\/\d+ apps\/web\/.*migrations .* is it another journal's database\?/,
+    );
+  });
+
+  test("a migrator failure is reported, sanitized", () => {
+    const spawn = () => ({ status: 1, stdout: "", stderr: `file:///x.mjs:1\nPostgresError: relation "users" already exists (postgres://postgres:S3cr3t-web-pw-91x@127.0.0.1:5432/aivo_web_cert)\n    at stack` });
+    assert.throws(
+      () => cert.migrateService(web, { env: { DATABASE_URL: WEB_URL }, q: ledger(0, 0), spawn, log: () => {} }),
+      (err) => /applying apps\/web\/.*_journal\.json failed: PostgresError: relation "users" already exists \(<redacted-url>/.test(err.message) && !err.message.includes("S3cr3t"),
+    );
+  });
+
+  test("services on the platform journal are not migrated by this tool; the database is required", () => {
+    assert.throws(() => cert.migrateService(cert.serviceConfig(real, "iep-svc"), { env: { AIVO_TEST_DATABASE_URL: WEB_URL }, spawn: ok }), /does not own a journal this tool applies/);
+    assert.throws(() => cert.migrateService(web, { env: {}, spawn: ok }), /DATABASE_URL is not set/);
+  });
+});
 
 describe("the committed certification (real repository)", () => {
   const real = cert.loadManifest();
@@ -679,8 +1283,16 @@ describe("the committed certification (real repository)", () => {
     assert.equal(fam.runtimeRole.usedBySuites, true);
   });
 
-  test("CLI: removing the database and runtime credential makes a real leg FAIL without running anything", () => {
-    for (const service of ["family-svc", "iep-svc"]) {
+  test("a service whose suites shell out to tesseract runs them with one OpenMP thread (no spin-wait timeouts under contention)", () => {
+    const ocr = real.manifest.services.filter((s) => s.suites.some((x) => (x.tools ?? []).includes("tesseract")));
+    assert.ok(ocr.length > 0, "the family leg's teacher-syllabus suite declares tesseract");
+    for (const svc of ocr) assert.equal(svc.runnerEnv?.OMP_THREAD_LIMIT, "1", `${svc.id}: OMP_THREAD_LIMIT=1`);
+  });
+
+  test("CLI: removing the database (and runtime credential) makes EVERY real leg FAIL without running anything", () => {
+    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web"]);
+    for (const svc of real.manifest.services) {
+      const service = svc.id;
       const out = fs.mkdtempSync(path.join(SCRATCH, `cli-${service}-`));
       const childEnv = { ...process.env };
       for (const k of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "GITHUB_SHA", "GITHUB_STEP_SUMMARY", "NODE_TEST_CONTEXT"]) delete childEnv[k];
@@ -689,10 +1301,65 @@ describe("the committed certification (real repository)", () => {
       const att = JSON.parse(fs.readFileSync(path.join(out, `${service}.attestation.json`), "utf8"));
       assert.equal(att.verdict, "FAIL");
       const codes = att.failures.map((f) => f.code);
-      for (const c of ["prereq.database-url-missing", "prereq.runtime-url-missing", "run.not-started"]) assert.ok(codes.includes(c), `${service}: ${codes}`);
+      const expected = ["prereq.database-url-missing", "run.not-started", ...(svc.runtimeRole ? ["prereq.runtime-url-missing"] : [])];
+      for (const c of expected) assert.ok(codes.includes(c), `${service}: ${codes}`);
       assert.equal(att.totals.executed, 0);
       assert.ok(!fs.existsSync(path.join(out, "raw")), "no suite was started");
     }
+  });
+
+  test("CLI: run --concurrency that is not a positive whole number exits 2 before anything runs", () => {
+    for (const bad of ["0", "-1", "abc", "1.5", "2e3"]) {
+      const out = fs.mkdtempSync(path.join(SCRATCH, "cli-concurrency-"));
+      const res = spawnSync(process.execPath, [CLI, "run", "--service", "iep-svc", "--out", out, "--raw-dir", path.join(out, "raw"), `--concurrency=${bad}`], { encoding: "utf8" });
+      assert.equal(res.status, 2, `${bad}: ${res.stdout}${res.stderr}`);
+      assert.match(res.stderr, /--concurrency needs a positive whole number/);
+      assert.deepEqual(fs.readdirSync(out), [], `${bad}: no attestation, no raw dir`);
+    }
+    const bare = spawnSync(process.execPath, [CLI, "run", "--service", "iep-svc", "--out", SCRATCH, "--concurrency"], { encoding: "utf8" });
+    assert.equal(bare.status, 2);
+  });
+
+  test("apps/web is certified as its own service: own journal and database, serial files, exactly its *.pg.test.ts suites", () => {
+    const web = cert.serviceConfig(real.manifest, "web");
+    assert.deepEqual(
+      { dir: web.dir, runner: web.runner, fileParallelism: web.fileParallelism, databaseEnv: web.databaseEnv, runtimeRole: web.runtimeRole },
+      { dir: "apps/web", runner: "vitest", fileParallelism: false, databaseEnv: "DATABASE_URL", runtimeRole: undefined },
+    );
+    // The web app's OWN journal, never the packages/db one, and the certifier applies it.
+    assert.equal(cert.journalPathOf(web), "apps/web/src/server/db/migrations/meta/_journal.json");
+    assert.notEqual(cert.journalPathOf(web), cert.journalPathOf(cert.serviceConfig(real.manifest, "family-svc")));
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, cert.journalPathOf(web))));
+    assert.deepEqual(web.schema.migrate, { migrator: "drizzle-postgres-js", migrationsFolder: "src/server/db/migrations" });
+    // Every *.pg.test.ts(x) in the app is a required suite, and nothing else is.
+    const pg = cert.listTestFiles(path.join(REPO_ROOT, "apps/web"), ["src", "scripts"], true).filter((f) => /\.pg\.test\.tsx?$/.test(f));
+    assert.deepEqual(web.suites.map((s) => s.file).sort(), pg);
+    assert.equal(pg.length, 6);
+    for (const f of pg) {
+      assert.match(fs.readFileSync(path.join(REPO_ROOT, "apps/web", f), "utf8"), /const URL_ = pgSuiteDatabaseUrl\(\)/, `${f} goes through the strict gate`);
+    }
+    const need = {
+      "c09-safety-lease-takeover-and-delivery-races": ["delivery-concurrency.pg.test.ts", "c09-probe-v2-concurrent-takeover.pg.test.ts", "c09-probe-v7-concurrent-recompute.pg.test.ts"],
+      "c10-durable-event-claims-and-legacy-ledger": ["event-consumer-claims.pg.test.ts", "c10-probe3-legacy-ledger.pg.test.ts"],
+      "p08-two-replica-revocation": ["p08-revocation-two-replicas.pg.test.ts"],
+    };
+    for (const [group, names] of Object.entries(need)) {
+      for (const n of names) assert.ok(web.acceptance[group]?.some((f) => f.endsWith(`/${n}`)), `web acceptance ${group} must include ${n}`);
+    }
+    assert.equal(web.suites.reduce((n, s) => n + s.minCases, 0), 18);
+    // The one DB-gated web file of ANOTHER contract is named, and stays uncertified here.
+    assert.deepEqual(web.otherDbContractSuites.map((g) => g.file), ["src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts"]);
+  });
+
+  test("CLI: migrate applies only a service-owned journal, and needs the database", () => {
+    const childEnv = { ...process.env };
+    delete childEnv.DATABASE_URL;
+    const fam = spawnSync(process.execPath, [CLI, "migrate", "--service", "family-svc"], { encoding: "utf8", env: { ...childEnv, DATABASE_URL: "postgres://nobody@127.0.0.1:1/x" } });
+    assert.equal(fam.status, 1);
+    assert.match(fam.stderr, /family-svc does not own a journal this tool applies — its database is migrated with pnpm --filter @aivo\/db run db:migrate/);
+    const web = spawnSync(process.execPath, [CLI, "migrate", "--service", "web"], { encoding: "utf8", env: childEnv });
+    assert.equal(web.status, 1);
+    assert.match(web.stderr, /DATABASE_URL is not set/);
   });
 
   test("CLI: check-manifest passes on the committed tree; combine with no legs fails", () => {
@@ -704,7 +1371,7 @@ describe("the committed certification (real repository)", () => {
     assert.equal(JSON.parse(fs.readFileSync(out, "utf8")).verdict, "FAIL");
   });
 
-  test("ci.yml: both legs run on postgres:16 with provisioning, and `verify` cannot pass without them", () => {
+  test("ci.yml: one postgres:16 leg per manifest service, each fed to the fan-in, and `verify` cannot pass without them", () => {
     const py = spawnSync(
       "python3",
       ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", path.join(REPO_ROOT, ".github", "workflows", "ci.yml")],
@@ -712,27 +1379,42 @@ describe("the committed certification (real repository)", () => {
     );
     assert.equal(py.status, 0, py.stderr);
     const jobs = JSON.parse(py.stdout).jobs;
-    const legs = { "db-certification-family": "family-svc", "db-certification-iep": "iep-svc" };
+    const legs = { "db-certification-family": "family-svc", "db-certification-iep": "iep-svc", "db-certification-web": "web" };
+    assert.deepEqual(Object.values(legs).sort(), real.manifest.services.map((s) => s.id).sort(), "a leg for every manifest service, and no other");
+    const fan = jobs["db-certification"];
+    const download = fan.steps.find((s) => String(s.uses ?? "").startsWith("actions/download-artifact"));
+    const globRe = new RegExp(`^${String(download.with.pattern).split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
     for (const [job, service] of Object.entries(legs)) {
+      const svc = cert.serviceConfig(real.manifest, service);
       const j = jobs[job];
       assert.ok(j, `ci.yml job ${job} missing`);
       assert.match(j.services.postgres.image, /^postgres:16(\b|-)/);
       assert.equal(j["continue-on-error"], undefined);
+      assert.equal(j.env?.[svc.databaseEnv] !== undefined, true, `${job} sets ${svc.databaseEnv}`);
       const runs = j.steps.map((s) => s.run ?? "").join("\n");
-      assert.match(runs, /pnpm --filter @aivo\/db run db:migrate/);
-      assert.match(runs, new RegExp(`db-certification\\.mjs provision-runtime-role --service ${service} --github-env`));
-      assert.match(runs, new RegExp(`db-certification\\.mjs run --service ${service}`));
+      if (svc.schema?.migrate) {
+        // A service-owned journal (apps/web) is applied by the certifier — never the packages/db one.
+        assert.match(runs, new RegExp(`db-certification\\.mjs migrate --service ${service}`));
+        assert.doesNotMatch(runs, /@aivo\/db run db:migrate/);
+      } else {
+        assert.match(runs, /pnpm --filter @aivo\/db run db:migrate/);
+      }
+      if (svc.runtimeRole) assert.match(runs, new RegExp(`db-certification\\.mjs provision-runtime-role --service ${service} --github-env`));
+      else assert.doesNotMatch(runs, /provision-runtime-role/);
+      assert.doesNotMatch(runs, /--disposable-cluster/, `${job}: CI provisions only its own loopback service container`);
+      assert.match(runs, new RegExp(`db-certification\\.mjs run --service ${service} `));
       assert.ok(j.steps.every((s) => s["continue-on-error"] === undefined), `${job}: no tolerated step failure`);
       const upload = j.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
       assert.equal(upload?.if, "always()");
       assert.equal(upload.with.name, `db-certification-${service}`);
+      assert.match(upload.with.name, globRe, `the fan-in downloads ${upload.with.name}`);
     }
-    const fan = jobs["db-certification"];
     assert.deepEqual([...fan.needs].sort(), Object.keys(legs).sort());
     assert.match(String(fan.if), /always\(\)/);
     const fanRuns = fan.steps.map((s) => s.run ?? "").join("\n");
     assert.match(fanRuns, /node --test scripts\/ci\/__tests__\/db-certification\.test\.mjs/);
     assert.match(fanRuns, /db-certification\.mjs combine --expect-sha/);
+    assert.match(fanRuns, /files=\(legs\/\*\.attestation\.json\)/, "combine sees every leg's attestation; the manifest decides which are required");
     assert.equal(fan.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"))?.with?.name, "db-certification-attestation");
     for (const need of ["db-certification", ...Object.keys(legs)]) assert.ok(jobs.verify.needs.includes(need), `verify must need ${need}`);
     assert.match(String(jobs.verify.if), /always\(\)/);

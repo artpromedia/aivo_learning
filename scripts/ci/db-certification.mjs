@@ -1,25 +1,33 @@
 #!/usr/bin/env node
 // =============================================================================
-// db-certification.mjs — P07 real-Postgres family + IEP certification.
+// db-certification.mjs — P07 real-Postgres family + IEP + web certification.
 // -----------------------------------------------------------------------------
 // Green CI run 35805408452 (verify-test job 107004991344) reported 375
 // family-svc and 159 iep-svc real-Postgres cases as SKIPPED — the app_runtime
 // RLS role matrix, all 18 observations-atomic cases, the C06 replay/repair
 // and C07 consent-binding/race probes — because no job gave them a database.
-// This tool makes that outcome impossible to certify:
+// apps/web's *.pg.test.ts suites (C09 safety lease/takeover and delivery
+// races, C10 claim races and legacy ledger, the P08 two-replica revocation
+// proof) skipped the same way. This tool makes that outcome impossible to
+// certify:
 //
 //   * a committed, machine-readable REQUIRED-SUITE MANIFEST
 //     (scripts/ci/db-certification-manifest.json) that must equal what source
 //     discovery finds (every test file carrying a DB marker), so a new DB
 //     suite cannot be left out and a vanished one cannot stay listed;
 //   * explicit PREREQUISITES: the service's own database env contract, a
-//     complete migrated schema (every journal entry applied), and — where the
+//     complete migrated schema (every entry of the service's journal applied:
+//     packages/db's, or apps/web's own — `migrate` applies a service-owned
+//     journal), and — where the
 //     manifest names one — a provisioned NON-privileged runtime role checked
 //     for current_user, rolsuper=false, rolbypassrls=false, not the owner of
 //     the probed tables, RLS enabled;
 //   * EXECUTION through machine-readable reporters (node:test NDJSON via
 //     db-certification-node-reporter.mjs, vitest JSON) with
-//     AIVO_REQUIRE_DB_CERTIFICATION=1, parsed per case — never log text;
+//     AIVO_REQUIRE_DB_CERTIFICATION=1, parsed per case — never log text —
+//     as its own process group under db-certification-supervisor.mjs, so a
+//     timeout kills the WHOLE tree (tsx → node --test → per-file workers)
+//     and nothing from the run keeps writing while the post-run checks read;
 //   * an ATTESTATION bound to the tested SHA, the schema revision (latest
 //     applied migration + journal digest), the manifest digest, every test id
 //     and its outcome, and a post-run RLS probe proving deny-without-tenant and
@@ -29,7 +37,8 @@
 // over-privileged runtime role, an incomplete schema, a required suite with no
 // results (filtered out / failed to load), zero executed cases, ANY skipped or
 // todo case, any failed case, a suite below its case floor, a non-zero runner
-// exit, a SHA mismatch or tracked changes in the tested tree.
+// exit, a timeout, a suite process tree that survived its kill, a SHA
+// mismatch or tracked changes in the tested tree.
 //
 // Sanitization: attestations carry no connection strings, passwords, tokens,
 // e-mail addresses or test payloads; failure text is reduced to a sanitized
@@ -38,9 +47,14 @@
 // Subcommands:
 //   discover                         print discovered DB suites per service
 //   check-manifest                   drift check only (no database)
+//   migrate --service <id>           apply a service-owned journal (apps/web)
+//                                    to its database and prove it complete
 //   provision-runtime-role --service <id> [--github-env] [--env-out <p>]
 //                          (not --env-file: node itself claims that flag)
-//                          [--valid-for-minutes <n>]
+//                          [--valid-for-minutes <n>] [--disposable-cluster]
+//                          ALTERs the CLUSTER-WIDE role: refused unless the
+//                          target is a GitHub Actions job's own loopback
+//                          service container or --disposable-cluster is given
 //   run --service <id> --out <dir> [--concurrency <n>] [--raw-dir <dir>]
 //   combine --expect-sha <sha> --out <file> <attestation.json...>
 //   verify --file <combined.json> --expect-sha <sha>
@@ -54,10 +68,13 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { groupAlive, signalGroup } from "./db-certification-supervisor.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 export const REPO_ROOT = path.resolve(path.dirname(__filename), "..", "..");
 export const DEFAULT_MANIFEST = path.join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
 export const NODE_REPORTER = path.join(REPO_ROOT, "scripts", "ci", "db-certification-node-reporter.mjs");
+export const SUPERVISOR = path.join(REPO_ROOT, "scripts", "ci", "db-certification-supervisor.mjs");
 export const MANIFEST_SCHEMA = "aivo.db-certification.manifest/v1";
 export const ATTESTATION_SCHEMA = "aivo.db-certification.attestation/v1";
 export const COMBINED_SCHEMA = "aivo.db-certification.combined/v1";
@@ -70,6 +87,16 @@ export const SKIP_MECHANISM_RE = /\{\s*skip\s*:|\.skip\s*\(|\.skipIf\s*\(|\.runI
 const IDENT_RE = /^[a-z_][a-z0-9_]*$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PASSWORD_RE = /^[A-Za-z0-9_-]{16,128}$/;
+/**
+ * The only variables a manifest may add to the suite environment: thread
+ * limits for CPU-bound tools the suites shell out to. OMP_THREAD_LIMIT=1
+ * stops tesseract's OpenMP pool from spin-waiting against the other
+ * concurrent suites (measured on a contended 4-CPU host: 40-71 s per OCR at
+ * the default, ~0.3 s at 1), which is what pushed an OCR case past the
+ * service's 20 s tool timeout. Nothing that selects a database, a role or
+ * the strict mode can be set here.
+ */
+const RUNNER_ENV_ALLOWED = new Set(["OMP_THREAD_LIMIT"]);
 
 // ---------------------------------------------------------------------------
 // small utilities
@@ -82,16 +109,38 @@ function failure(code, message, extra = {}) {
   return { code, message, ...extra };
 }
 
+/** Words that are public in any Postgres diagnostic: the engine, its default role/database/schema. */
+const PUBLIC_WORDS = new Set(["postgres", "postgresql", "public"]);
+
+/**
+ * How to mask one password. A real secret is masked wherever it appears. A
+ * password that is ALSO a public identifier — CI's service containers run
+ * with POSTGRES_PASSWORD=postgres, i.e. the user name — cannot be hidden by
+ * masking the word: that only turned every role, database and engine name in
+ * a failure into `***` ("runtime connection is ***, not the production-
+ * equivalent app_runtime role"), hiding exactly what a reviewer needs. Such a
+ * value is masked only where it stands as a credential: URL userinfo,
+ * `user:<it>@host`, `password=<it>`, `PASSWORD '<it>'`.
+ */
+export function secretFor(password, publicNames = []) {
+  if (typeof password !== "string" || password === "") return null;
+  const pub = new Set([...PUBLIC_WORDS, ...publicNames.filter(Boolean).map((n) => String(n).toLowerCase())]);
+  return pub.has(password.toLowerCase()) ? { value: password, contextual: true } : password;
+}
+
 /**
  * Reduce free text to one sanitized line: known secrets, credentialed URLs,
- * any postgres URL, bearer/JWT tokens, password assignments and e-mail
- * addresses are redacted; the result is capped.
+ * any postgres URL, bearer/JWT tokens, password assignments (`k=v`, `k: v`
+ * and SQL `PASSWORD '…'`) and e-mail addresses are redacted; the result is
+ * capped. `secrets` holds strings (masked everywhere) and secretFor()
+ * objects (masked in credential contexts only).
  */
 export function sanitize(text, secrets = []) {
   if (text === undefined || text === null) return undefined;
   let s = String(text).split("\n", 1)[0];
   for (const secret of secrets) {
     if (typeof secret === "string" && secret.length >= 4) s = s.split(secret).join("***");
+    else if (secret?.contextual && typeof secret.value === "string" && secret.value) s = s.split(`:${secret.value}@`).join(":***@");
   }
   s = s
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s/?#@]*@[^\s]*/gi, "<redacted-url>")
@@ -99,6 +148,7 @@ export function sanitize(text, secrets = []) {
     .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g, "<redacted-token>")
     .replace(/\bBearer\s+[^\s"',]+/gi, "Bearer <redacted-token>")
     .replace(/\b(password|passwd|pwd|secret|token)(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;]+)/gi, "$1$2<redacted>")
+    .replace(/\b(password)(\s+)('(?:[^']|'')*'|"[^"]*")/gi, "$1$2<redacted>")
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<redacted-email>");
   return s.length > 300 ? `${s.slice(0, 300)}…` : s;
 }
@@ -136,8 +186,23 @@ export function validateManifest(m) {
     ids.add(s.id);
     if (typeof s.dir !== "string" || !s.dir) problems.push(`${where}: dir required`);
     if (!["node-test", "vitest"].includes(s.runner)) problems.push(`${where}: runner must be node-test or vitest`);
-    if (typeof s.testRoot !== "string") problems.push(`${where}: testRoot required`);
+    const roots = testRootsOf(s);
+    if (roots.length === 0 || !roots.every((r) => typeof r === "string" && r && !r.startsWith("/") && !r.split("/").includes(".."))) {
+      problems.push(`${where}: testRoot must be a service-relative directory or a non-empty list of them`);
+    }
     if (typeof s.recursive !== "boolean") problems.push(`${where}: recursive must be boolean`);
+    if (s.schema !== undefined) {
+      const sc = s.schema;
+      const rel = (p) => typeof p === "string" && p && !p.startsWith("/") && !p.split("/").includes("..");
+      if (!sc || !rel(sc.journal) || !/(^|\/)meta\/_journal\.json$/.test(sc.journal)) problems.push(`${where}: schema.journal must be a repo-relative drizzle meta/_journal.json path`);
+      else if (sc.migrate !== undefined) {
+        if (sc.migrate?.migrator !== "drizzle-postgres-js" || !rel(sc.migrate?.migrationsFolder)) {
+          problems.push(`${where}: schema.migrate needs migrator "drizzle-postgres-js" and a service-relative migrationsFolder`);
+        } else if (path.posix.join(s.dir, sc.migrate.migrationsFolder, "meta", "_journal.json") !== sc.journal) {
+          problems.push(`${where}: schema.migrate.migrationsFolder must be the folder whose meta/_journal.json is schema.journal`);
+        }
+      }
+    }
     if (typeof s.databaseEnv !== "string" || !s.databaseEnv) problems.push(`${where}: databaseEnv required`);
     if (!Array.isArray(s.dbMarkers) || s.dbMarkers.length === 0) problems.push(`${where}: dbMarkers must be non-empty`);
     if (!Number.isInteger(s.timeoutMinutes) || s.timeoutMinutes < 1) problems.push(`${where}: timeoutMinutes must be a positive integer`);
@@ -156,8 +221,24 @@ export function validateManifest(m) {
       if (!Number.isInteger(suite.minCases) || suite.minCases < 1) problems.push(`${where}: ${suite.file} minCases must be an integer >= 1`);
       if (suite.tools !== undefined && (!Array.isArray(suite.tools) || !suite.tools.every((t) => /^[a-z0-9][a-z0-9._-]*$/i.test(t)))) problems.push(`${where}: ${suite.file} tools must be binary names`);
     }
+    if (s.runnerEnv !== undefined) {
+      if (!s.runnerEnv || typeof s.runnerEnv !== "object" || Array.isArray(s.runnerEnv)) problems.push(`${where}: runnerEnv must be an object`);
+      else {
+        for (const [k, v] of Object.entries(s.runnerEnv)) {
+          if (!RUNNER_ENV_ALLOWED.has(k)) problems.push(`${where}: runnerEnv may only tune ${[...RUNNER_ENV_ALLOWED].join(", ")} — ${k} is not allowed`);
+          else if (typeof v !== "string" || !/^[0-9]{1,4}$/.test(v)) problems.push(`${where}: runnerEnv ${k} must be a small integer string`);
+        }
+      }
+    }
     for (const g of s.nonDbSkipGates ?? []) {
       if (!g || typeof g.file !== "string" || typeof g.gate !== "string" || typeof g.reason !== "string") problems.push(`${where}: nonDbSkipGates entries need file, gate, reason`);
+    }
+    for (const g of s.otherDbContractSuites ?? []) {
+      if (!g || typeof g.file !== "string" || typeof g.contract !== "string" || !g.contract || typeof g.reason !== "string" || !g.reason) {
+        problems.push(`${where}: otherDbContractSuites entries need file, contract, reason`);
+      } else if (files.has(g.file)) {
+        problems.push(`${where}: ${g.file} cannot be both a required suite and another database contract's suite`);
+      }
     }
     for (const [name, list] of Object.entries(s.acceptance ?? {})) {
       if (!Array.isArray(list) || list.length === 0) problems.push(`${where}: acceptance ${name} must list suites`);
@@ -190,9 +271,16 @@ export function serviceConfig(manifest, id) {
 // discovery + drift
 // ---------------------------------------------------------------------------
 
+/** `testRoot` is one service-relative directory or a list of them (apps/web: vitest collects src/ and scripts/). */
+export function testRootsOf(svc) {
+  return Array.isArray(svc?.testRoot) ? svc.testRoot : typeof svc?.testRoot === "string" ? [svc.testRoot] : [];
+}
+
+/** Test files the runners collect: `*.test.ts` and `*.test.tsx` (a DB suite written as .tsx is still a DB suite). */
+export const TEST_FILE_RE = /\.test\.tsx?$/;
+
 export function listTestFiles(serviceDirAbs, testRoot, recursive) {
-  const root = path.join(serviceDirAbs, testRoot);
-  const out = [];
+  const out = new Set();
   const walk = (dir) => {
     let entries;
     try {
@@ -201,23 +289,23 @@ export function listTestFiles(serviceDirAbs, testRoot, recursive) {
       return;
     }
     for (const e of entries) {
-      if (e.name === "node_modules" || e.name === "dist") continue;
+      if (e.name === "node_modules" || e.name === "dist" || e.name.startsWith(".")) continue;
       const abs = path.join(dir, e.name);
       if (e.isDirectory()) {
         if (recursive) walk(abs);
-      } else if (e.isFile() && e.name.endsWith(".test.ts")) {
-        out.push(toPosix(path.relative(serviceDirAbs, abs)));
+      } else if (e.isFile() && TEST_FILE_RE.test(e.name)) {
+        out.add(toPosix(path.relative(serviceDirAbs, abs)));
       }
     }
   };
-  walk(root);
-  return out.sort();
+  for (const root of Array.isArray(testRoot) ? testRoot : [testRoot]) walk(path.join(serviceDirAbs, root));
+  return [...out].sort();
 }
 
-/** Every test file under the service's test root, classified from its source. */
+/** Every test file under the service's test root(s), classified from its source. */
 export function discoverService(repoRoot, svc) {
   const serviceDirAbs = path.join(repoRoot, svc.dir);
-  const files = listTestFiles(serviceDirAbs, svc.testRoot, svc.recursive);
+  const files = listTestFiles(serviceDirAbs, testRootsOf(svc), svc.recursive);
   const db = [];
   const skipOnly = [];
   for (const rel of files) {
@@ -234,8 +322,12 @@ export function checkDrift(svc, discovered) {
   const listed = new Set(svc.suites.map((s) => s.file));
   const discoveredDb = new Set(discovered.db);
   const existing = new Set(discovered.files);
+  const other = new Map((svc.otherDbContractSuites ?? []).map((g) => [g.file, g]));
   for (const f of discovered.db) {
-    if (!listed.has(f)) out.push(failure("manifest.unlisted-db-suite", `${svc.id}: ${f} carries a DB marker but is not a required suite in the manifest`, { file: f }));
+    if (!listed.has(f) && !other.has(f)) out.push(failure("manifest.unlisted-db-suite", `${svc.id}: ${f} carries a DB marker but is not a required suite in the manifest`, { file: f }));
+  }
+  for (const f of other.keys()) {
+    if (!discoveredDb.has(f)) out.push(failure("manifest.stale-other-db-contract-suite", `${svc.id}: otherDbContractSuites lists ${f}, which is absent or no longer carries a DB marker`, { file: f }));
   }
   for (const f of listed) {
     if (!existing.has(f)) out.push(failure("manifest.vanished-suite", `${svc.id}: required suite ${f} no longer exists`, { file: f }));
@@ -291,9 +383,10 @@ function pgEnv(url) {
  * Errors are sanitized against the connection's own password.
  */
 export function psql(url, sqlText) {
-  let secret = "";
+  let secret = null;
   try {
-    secret = pgTarget(url).password;
+    const t = pgTarget(url);
+    secret = secretFor(t.password, [t.user, t.database]);
   } catch {
     /* reported below */
   }
@@ -315,8 +408,23 @@ export function psql(url, sqlText) {
 // schema revision + prerequisites
 // ---------------------------------------------------------------------------
 
-export function loadJournal(repoRoot = REPO_ROOT) {
-  const raw = fs.readFileSync(path.join(repoRoot, JOURNAL_PATH));
+/**
+ * The migration journal a service's database is built from (repo-relative,
+ * posix). packages/db's by default; apps/web owns a SECOND journal and its
+ * own database (manifest `schema.journal`).
+ */
+export function journalPathOf(svc) {
+  return svc?.schema?.journal ?? toPosix(JOURNAL_PATH);
+}
+
+function migrateHint(svc) {
+  return svc.schema?.migrate
+    ? `node scripts/ci/db-certification.mjs migrate --service ${svc.id}`
+    : "pnpm --filter @aivo/db run db:migrate";
+}
+
+export function loadJournal(repoRoot = REPO_ROOT, journalPath = JOURNAL_PATH) {
+  const raw = fs.readFileSync(path.join(repoRoot, journalPath));
   const journal = JSON.parse(raw.toString("utf8"));
   const entries = [...journal.entries].sort((a, b) => a.when - b.when);
   return { entries, sha256: sha256(raw), latest: entries[entries.length - 1] };
@@ -324,22 +432,82 @@ export function loadJournal(repoRoot = REPO_ROOT) {
 
 const bool = (v) => v === "t" || v === "true" || v === true;
 
+/** The npm package that owns each runner kind's CLI. */
+const RUNNER_PACKAGE = { "node-test": "tsx", vitest: "vitest" };
+
+/**
+ * The version of the runner package that owns `cli` (vitest: node_modules/
+ * vitest/vitest.mjs; tsx: node_modules/tsx/dist/cli.mjs), read from that
+ * package's own package.json — or null when it is missing, unreadable, or
+ * belongs to another package.
+ */
+export function readRunnerVersion(cli, runner) {
+  const pkgDir = runner === "node-test" ? path.dirname(path.dirname(cli)) : path.dirname(cli);
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+    return pkg.name === RUNNER_PACKAGE[runner] && /^\d+\.\d+\.\d+/.test(pkg.version ?? "") ? pkg.version : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What the database's drizzle ledger says was applied, against the journal
+ * it must equal. A database built from ANOTHER journal (the web app pointed
+ * at the platform database, or the reverse) has a head this journal does not
+ * know and is incomplete.
+ */
+export function readSchemaRevision(url, journal, q, journalPath) {
+  const rows = q(url, "select count(*)::int, max(created_at)::text from drizzle.__drizzle_migrations;");
+  const [count, maxWhen] = rows[0] ?? ["0", ""];
+  const latestRow = q(url, "select created_at::text, hash from drizzle.__drizzle_migrations order by created_at desc limit 1;")[0] ?? [];
+  const byWhen = new Map(journal.entries.map((e) => [String(e.when), e]));
+  const latest = byWhen.get(String(latestRow[0] ?? maxWhen));
+  return {
+    journal: journalPath,
+    latestMigration: latest?.tag ?? null,
+    latestMigrationWhen: latestRow[0] ? Number(latestRow[0]) : null,
+    latestMigrationHash: latestRow[1] ?? null,
+    appliedCount: Number(count),
+    journalCount: journal.entries.length,
+    journalLatest: journal.latest.tag,
+    journalSha256: journal.sha256,
+    complete: Number(count) === journal.entries.length && latest?.tag === journal.latest.tag,
+  };
+}
+
 /**
  * Everything the run needs, checked BEFORE a single suite executes.
- * `deps` = { env, psql, toolExists, fileExists, journal, repoRoot }.
+ * `deps` = { env, psql, toolExists, fileExists, journal, repoRoot }, where
+ * `journal` is a loaded journal or a function (svc) → the service's journal.
  */
 export function collectPrerequisites(svc, deps) {
-  const { env, toolExists, fileExists, journal } = deps;
+  const { env, toolExists, fileExists } = deps;
   const q = deps.psql;
   const failures = [];
-  const result = { failures, database: null, schemaRevision: null, runtimeRole: null, tools: {}, runnerCli: null, secrets: [] };
+  let journal = null;
+  try {
+    journal = typeof deps.journal === "function" ? deps.journal(svc) : deps.journal;
+  } catch (err) {
+    failures.push(failure("prereq.journal-unreadable", `${svc.id}: cannot read the migration journal ${journalPathOf(svc)}: ${sanitize(err.message)}`));
+  }
+  const result = { failures, database: null, schemaRevision: null, runtimeRole: null, tools: {}, runnerCli: null, runnerVersion: null, secrets: [] };
 
   const serviceDirAbs = path.join(deps.repoRoot, svc.dir);
   const cli = svc.runner === "node-test"
     ? path.join(serviceDirAbs, "node_modules", "tsx", "dist", "cli.mjs")
     : path.join(serviceDirAbs, "node_modules", "vitest", "vitest.mjs");
-  if (!fileExists(cli)) failures.push(failure("prereq.runner-missing", `${svc.id}: ${svc.runner} CLI not installed (run pnpm install --frozen-lockfile)`));
   result.runnerCli = cli;
+  if (!fileExists(cli)) {
+    failures.push(failure("prereq.runner-missing", `${svc.id}: ${svc.runner} CLI not installed (run pnpm install --frozen-lockfile)`));
+  } else {
+    // Each service resolves its OWN runner (iep-svc: vitest 4, apps/web:
+    // vitest 2), and the flags it accepts differ by major — never guess them.
+    result.runnerVersion = (deps.runnerVersion ?? readRunnerVersion)(cli, svc.runner);
+    if (!result.runnerVersion) {
+      failures.push(failure("prereq.runner-version-unknown", `${svc.id}: cannot read the version of the installed ${RUNNER_PACKAGE[svc.runner]} package that owns ${path.relative(deps.repoRoot, cli)}`));
+    }
+  }
 
   for (const tool of [...new Set(svc.suites.flatMap((s) => s.tools ?? []))].sort()) {
     const ok = toolExists(tool);
@@ -357,7 +525,8 @@ export function collectPrerequisites(svc, deps) {
   } else {
     try {
       owner = pgTarget(ownerUrl);
-      if (owner.password) result.secrets.push(owner.password);
+      const s = secretFor(owner.password, [owner.user, owner.database, svc.runtimeRole?.role]);
+      if (s) result.secrets.push(s);
     } catch (err) {
       failures.push(failure("prereq.database-url-invalid", `${svc.id}: ${svc.databaseEnv} is not a usable postgres URL (${err.message})`));
     }
@@ -371,34 +540,22 @@ export function collectPrerequisites(svc, deps) {
     } else {
       try {
         rt = pgTarget(rtUrl);
-        if (rt.password) result.secrets.push(rt.password);
+        const s = secretFor(rt.password, [rt.user, rt.database, svc.runtimeRole.role]);
+        if (s) result.secrets.push(s);
       } catch (err) {
         failures.push(failure("prereq.runtime-url-invalid", `${svc.id}: ${svc.runtimeRole.env} is not a usable postgres URL (${err.message})`));
       }
     }
   }
 
-  if (owner) {
+  if (owner && journal) {
     try {
       const [[db, user, superuser, version]] = q(ownerUrl, "select current_database(), current_user, (select rolsuper from pg_roles where rolname = current_user), current_setting('server_version');");
       result.database = { database: db, serverVersion: version, databaseEnv: svc.databaseEnv, ownerIsSuperuser: bool(superuser), ownerRole: user };
-      const rows = q(ownerUrl, "select count(*)::int, max(created_at)::text from drizzle.__drizzle_migrations;");
-      const [count, maxWhen] = rows[0] ?? ["0", ""];
-      const latestRow = q(ownerUrl, "select created_at::text, hash from drizzle.__drizzle_migrations order by created_at desc limit 1;")[0] ?? [];
-      const byWhen = new Map(journal.entries.map((e) => [String(e.when), e]));
-      const latest = byWhen.get(String(latestRow[0] ?? maxWhen));
-      result.schemaRevision = {
-        latestMigration: latest?.tag ?? null,
-        latestMigrationWhen: latestRow[0] ? Number(latestRow[0]) : null,
-        latestMigrationHash: latestRow[1] ?? null,
-        appliedCount: Number(count),
-        journalCount: journal.entries.length,
-        journalLatest: journal.latest.tag,
-        journalSha256: journal.sha256,
-        complete: Number(count) === journal.entries.length && latest?.tag === journal.latest.tag,
-      };
+      result.schemaRevision = readSchemaRevision(ownerUrl, journal, q, journalPathOf(svc));
       if (!result.schemaRevision.complete) {
-        failures.push(failure("prereq.schema-incomplete", `${svc.id}: database has ${count}/${journal.entries.length} journal migrations applied (latest ${latest?.tag ?? "unknown"}, journal head ${journal.latest.tag}) — run db:migrate on the complete journal`));
+        const r = result.schemaRevision;
+        failures.push(failure("prereq.schema-incomplete", `${svc.id}: database has ${r.appliedCount}/${r.journalCount} ${r.journal} migrations applied (latest ${r.latestMigration ?? "unknown"}, journal head ${r.journalLatest}) — apply the complete journal (${migrateHint(svc)})`));
       }
     } catch (err) {
       failures.push(failure("prereq.database-unreachable", `${svc.id}: cannot query ${svc.databaseEnv} or its migration journal: ${sanitize(err.message, result.secrets)}`));
@@ -630,7 +787,10 @@ export function evaluateService(svc, { drift = [], prereqFailures = [], subjectF
   if (!run || !run.started) {
     failures.push(failure("run.not-started", `${svc.id}: suites were not executed (prerequisites failed)`));
   } else {
-    if (run.timedOut) failures.push(failure("run.timeout", `${svc.id}: the suite run exceeded ${svc.timeoutMinutes} minutes and was killed`));
+    if (run.timedOut) failures.push(failure("run.timeout", `${svc.id}: the suite run exceeded ${svc.timeoutMinutes} minutes and its whole process tree was killed`));
+    if (run.processTreeReaped === false) {
+      failures.push(failure("run.process-tree-survived", `${svc.id}: processes from the suite run were still alive after SIGTERM + SIGKILL of its process group — they could keep writing to the database the post-run checks read`));
+    }
     if (run.reportMissing) failures.push(failure("run.report-missing", `${svc.id}: the ${svc.runner} run produced no machine-readable report`));
     for (const e of parsed?.parseErrors ?? []) failures.push(failure("run.report-unparseable", `${svc.id}: ${e}`));
   }
@@ -744,8 +904,14 @@ export function runRlsProbe(svc, ownerUrl, runtimeUrl, q, secrets = []) {
 // execution
 // ---------------------------------------------------------------------------
 
-function childEnv() {
-  const env = { ...process.env, [STRICT_ENV]: "1" };
+/**
+ * The suite process environment: the job's, plus the strict certification
+ * switch, plus the service's declared runnerEnv (performance tuning only —
+ * validateManifest admits nothing else, so a manifest cannot point the
+ * suites at another database or switch strict mode off).
+ */
+export function suiteEnv(svc, base = process.env) {
+  const env = { ...base, ...(svc.runnerEnv ?? {}), [STRICT_ENV]: "1" };
   delete env.NODE_TEST_CONTEXT;
   return env;
 }
@@ -771,9 +937,23 @@ export function buildRunnerArgs(svc, prereqs, reportPath, concurrency) {
     `--outputFile=${reportPath}`,
     "--reporter=default",
     ...(svc.fileParallelism === false ? ["--no-file-parallelism"] : []),
-    ...(concurrency ? [`--maxWorkers=${concurrency}`] : []),
+    ...vitestWorkerArgs(prereqs.runnerVersion, concurrency),
     ...files,
   ];
+}
+
+/**
+ * The worker cap for the service's OWN vitest. vitest 2/3 reject a
+ * --maxWorkers below their default minimum ("options.minThreads and
+ * options.maxThreads must not conflict") unless --minWorkers is lowered with
+ * it; vitest 4 removed --minWorkers and rejects it ("Unknown option
+ * `--minWorkers`"). An unknown version is refused, never guessed.
+ */
+export function vitestWorkerArgs(version, concurrency) {
+  if (!concurrency) return [];
+  const major = Number(/^(\d+)\.\d+\.\d+/.exec(version ?? "")?.[1]);
+  if (!Number.isInteger(major)) throw new Error(`vitest version ${version || "unknown"}: refusing to guess its worker flags`);
+  return major < 4 ? ["--minWorkers=1", `--maxWorkers=${concurrency}`] : [`--maxWorkers=${concurrency}`];
 }
 
 /** The runner invocation without absolute paths: the flags that decide what ran, and how many suites. */
@@ -786,24 +966,70 @@ export function describeCommand(svc, args) {
   return `${svc.runner === "node-test" ? "tsx" : "vitest"} ${flags.join(" ")} <${files.size} manifest suites>`;
 }
 
+/** Block the (synchronous) certifier for `ms` without spinning. */
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Run `command args` as the leader of its own process group under the
+ * supervisor (db-certification-supervisor.mjs), which on timeout SIGTERMs
+ * and then SIGKILLs the WHOLE group — tsx, the `node --test` it spawns, every
+ * per-file worker and any tool they shelled out to — and reaps strays left
+ * behind by a run that exited on its own. spawnSync's own timeout reaches
+ * only its direct child, so it is kept purely as a backstop for a hung
+ * supervisor; the group id the supervisor records first is then killed here.
+ */
+export function runSupervised({ command, args, cwd, env, timeoutMs, graceMs = 10_000, statusFile, stdio = ["ignore", "inherit", "inherit"] }) {
+  fs.rmSync(statusFile, { force: true });
+  const res = spawnSync(
+    process.execPath,
+    [SUPERVISOR, "--timeout-ms", String(timeoutMs), "--grace-ms", String(graceMs), "--status", statusFile, "--", command, ...args],
+    { cwd, env, stdio, timeout: timeoutMs + 3 * graceMs + 60_000, killSignal: "SIGKILL" },
+  );
+  let status = null;
+  try {
+    status = JSON.parse(fs.readFileSync(statusFile, "utf8"));
+  } catch {
+    /* supervisor never started or died before writing: judged below */
+  }
+  const backstopFired = res.error?.code === "ETIMEDOUT";
+  let groupEmpty = status?.groupEmpty === true;
+  if ((backstopFired || status?.groupEmpty !== true) && Number.isInteger(status?.pgid)) {
+    signalGroup(status.pgid, "SIGKILL");
+    for (let i = 0; i < 80 && groupAlive(status.pgid); i++) sleepSync(25);
+    groupEmpty = !groupAlive(status.pgid);
+  }
+  return {
+    exitCode: status && !backstopFired ? status.exitCode : res.status,
+    signal: status?.signal ?? res.signal ?? null,
+    timedOut: status?.timedOut === true || backstopFired,
+    strayProcesses: status?.strayProcesses ?? null,
+    processTreeReaped: groupEmpty,
+  };
+}
+
 function executeSuites(svc, prereqs, rawDir, concurrency) {
   fs.mkdirSync(rawDir, { recursive: true });
   const reportPath = path.join(rawDir, `${svc.id}.${svc.runner === "node-test" ? "node-test.ndjson" : "vitest.json"}`);
   fs.rmSync(reportPath, { force: true });
   const args = buildRunnerArgs(svc, prereqs, reportPath, concurrency);
   const started = Date.now();
-  const res = spawnSync(process.execPath, args, {
+  const res = runSupervised({
+    command: process.execPath,
+    args,
     cwd: path.join(REPO_ROOT, svc.dir),
-    env: childEnv(),
-    stdio: ["ignore", "inherit", "inherit"],
-    timeout: svc.timeoutMinutes * 60_000,
-    killSignal: "SIGKILL",
+    env: suiteEnv(svc),
+    timeoutMs: svc.timeoutMinutes * 60_000,
+    statusFile: path.join(rawDir, `${svc.id}.supervisor.json`),
   });
   const run = {
     started: true,
-    exitCode: res.status,
-    signal: res.signal ?? null,
-    timedOut: res.error?.code === "ETIMEDOUT",
+    exitCode: res.exitCode,
+    signal: res.signal,
+    timedOut: res.timedOut,
+    strayProcesses: res.strayProcesses,
+    processTreeReaped: res.processTreeReaped,
     durationMs: Date.now() - started,
     reportMissing: !fs.existsSync(reportPath),
     command: describeCommand(svc, args),
@@ -841,16 +1067,23 @@ export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluati
     rlsProbe: rlsProbe?.probes ?? null,
     runner: {
       kind: svc.runner,
+      version: prereqs?.runnerVersion ?? null,
       strictEnv: `${STRICT_ENV}=1`,
+      env: svc.runnerEnv ?? {},
       command: run?.command ?? null,
       exitCode: run?.exitCode ?? null,
       timedOut: run?.timedOut ?? null,
+      strayProcesses: run?.strayProcesses ?? null,
+      processTreeReaped: run?.processTreeReaped ?? null,
       durationMs: run?.durationMs ?? null,
       tools: prereqs?.tools ?? {},
     },
     totals: evaluation.totals,
     acceptance: evaluation.acceptance,
     unexpectedFiles: evaluation.unexpectedFiles,
+    // DB-gated files that belong to ANOTHER database contract: named so
+    // discovery stays exact, and recorded here as NOT certified by this leg.
+    otherDbContractSuites: (svc.otherDbContractSuites ?? []).map((g) => ({ file: g.file, contract: g.contract, certifiedByThisLeg: false })),
     suites: evaluation.suites,
     failures: verdictFailures.map((f) => ({ ...f, message: sanitize(f.message, prereqs?.secrets ?? []) })),
   };
@@ -904,6 +1137,60 @@ export function certifyService({ svc, manifestInfo, env, deps, rawDir, concurren
 }
 
 // ---------------------------------------------------------------------------
+// applying a service-owned migration journal (apps/web)
+// ---------------------------------------------------------------------------
+
+/**
+ * Runs in the SERVICE's directory, so `postgres` and `drizzle-orm` resolve to
+ * the exact versions the service ships (apps/web/src/server/db/client.ts runs
+ * the same migrator at boot). argv: [migrationsFolder, name of the env var
+ * holding the URL] — the URL itself never reaches argv.
+ */
+const DRIZZLE_PG_MIGRATE = [
+  'const { default: postgres } = await import("postgres");',
+  'const { drizzle } = await import("drizzle-orm/postgres-js");',
+  'const { migrate } = await import("drizzle-orm/postgres-js/migrator");',
+  "const client = postgres(process.env[process.argv[2]], { max: 1, onnotice: () => {} });",
+  "try { await migrate(drizzle(client), { migrationsFolder: process.argv[1] }); } finally { await client.end({ timeout: 5 }); }",
+].join("\n");
+
+/**
+ * Apply a service's OWN migration journal to its certification database —
+ * the "pre-migration" step for a service like apps/web whose suites run on a
+ * database built from a journal other than packages/db's — then prove the
+ * ledger equals the journal (a database built from another journal never
+ * does). Throws on any failure.
+ */
+export function migrateService(svc, { env, q = psql, repoRoot = REPO_ROOT, spawn = spawnSync, log = console.log }) {
+  if (!svc.schema?.migrate) {
+    throw new Error(`${svc.id} does not own a journal this tool applies — its database is migrated with ${migrateHint(svc)}`);
+  }
+  const url = env[svc.databaseEnv];
+  if (!url) throw new Error(`${svc.databaseEnv} is not set — the ${svc.id} certification database to migrate`);
+  const t = pgTarget(url);
+  const secrets = [secretFor(t.password, [t.user, t.database])].filter(Boolean);
+  const journalPath = journalPathOf(svc);
+  const serviceDirAbs = path.join(repoRoot, svc.dir);
+  const res = spawn(process.execPath, ["--input-type=module", "-e", DRIZZLE_PG_MIGRATE, path.join(serviceDirAbs, svc.schema.migrate.migrationsFolder), svc.databaseEnv], {
+    cwd: serviceDirAbs,
+    env,
+    encoding: "utf8",
+    timeout: 10 * 60_000,
+  });
+  if (res.error || res.status !== 0) {
+    const lines = `${res.stderr ?? ""}\n${res.stdout ?? ""}\n${res.error?.message ?? ""}`.split("\n").map((l) => l.trim()).filter(Boolean);
+    const msg = lines.find((l) => /error/i.test(l)) ?? lines[0] ?? `exit ${res.status}`;
+    throw new Error(`applying ${journalPath} failed: ${sanitize(msg, secrets)}`);
+  }
+  const rev = readSchemaRevision(url, loadJournal(repoRoot, journalPath), q, journalPath);
+  if (!rev.complete) {
+    throw new Error(`after migrating, ${svc.databaseEnv} holds ${rev.appliedCount}/${rev.journalCount} ${journalPath} migrations (head ${rev.latestMigration ?? "unknown"}, journal head ${rev.journalLatest}) — is it another journal's database?`);
+  }
+  log(`[db-certification] ${svc.id}: applied ${journalPath} — ${rev.appliedCount}/${rev.journalCount} migrations, head ${rev.latestMigration}`);
+  return rev;
+}
+
+// ---------------------------------------------------------------------------
 // provisioning a disposable runtime login
 // ---------------------------------------------------------------------------
 
@@ -916,11 +1203,36 @@ export function scramVerifier(password, salt = crypto.randomBytes(16), iteration
   return `SCRAM-SHA-256$${iterations}:${salt.toString("base64")}$${storedKey.toString("base64")}:${serverKey.toString("base64")}`;
 }
 
-export function provisionRuntimeRole(svc, { env, q, validForMinutes, log = console.log }) {
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+
+/**
+ * ALTER ROLE on app_runtime is CLUSTER-WIDE: a new password verifier and
+ * NOSUPERUSER/NOBYPASSRLS/…, optionally VALID UNTIL. Pointed at a shared,
+ * staging or production cluster it would rotate — or expire — the real
+ * runtime credential for every database on it. Allowed only where the
+ * cluster is known to be throwaway: a GitHub Actions job's own service
+ * container (GITHUB_ACTIONS=true and a loopback host), or when the operator
+ * explicitly declares the cluster disposable (--disposable-cluster).
+ * Returns the basis for the log line; throws otherwise, before any SQL.
+ */
+export function assertDisposableCluster(url, { env, disposableCluster = false, role = "app_runtime" }) {
+  const host = pgTarget(url).host.toLowerCase();
+  const loopback = LOOPBACK_HOSTS.has(host) || /^127\.\d+\.\d+\.\d+$/.test(host);
+  if (disposableCluster === true) return "operator-declared disposable cluster (--disposable-cluster)";
+  if (env.GITHUB_ACTIONS === "true" && loopback) return "this job's own service container (GitHub Actions, loopback host)";
+  throw new Error(
+    `refusing to ALTER the cluster-wide ${role} role: the target ${loopback ? "is a local cluster outside GitHub Actions" : "is not a loopback host"}, ` +
+      "so it may be shared, staging or production — this would rotate (and with --valid-for-minutes, expire) the real runtime credential for every database on that cluster. " +
+      "Pass --disposable-cluster only for a throwaway cluster.",
+  );
+}
+
+export function provisionRuntimeRole(svc, { env, q, validForMinutes, disposableCluster = false, log = console.log }) {
   if (!svc.runtimeRole) throw new Error(`${svc.id} declares no runtimeRole`);
   const ownerUrl = env[svc.databaseEnv];
   if (!ownerUrl) throw new Error(`${svc.databaseEnv} is not set`);
   const role = svc.runtimeRole.role;
+  const basis = assertDisposableCluster(ownerUrl, { env, disposableCluster, role });
   const explicit = env.AIVO_RUNTIME_ROLE_PASSWORD;
   const password = explicit || crypto.randomBytes(32).toString("base64url");
   if (!PASSWORD_RE.test(password)) throw new Error("AIVO_RUNTIME_ROLE_PASSWORD must be 16-128 characters of [A-Za-z0-9_-]");
@@ -928,7 +1240,8 @@ export function provisionRuntimeRole(svc, { env, q, validForMinutes, log = conso
     // Register the mask before the value can appear anywhere else.
     process.stdout.write(`::add-mask::${password}\n`);
   }
-  const secrets = [password, pgTarget(ownerUrl).password].filter(Boolean);
+  const owner = pgTarget(ownerUrl);
+  const secrets = [password, secretFor(owner.password, [owner.user, owner.database, role])].filter(Boolean);
   const exists = q(ownerUrl, `select count(*)::int from pg_roles where rolname = '${role}';`)[0][0];
   if (Number(exists) !== 1) throw new Error(`role ${role} does not exist — apply the complete migration journal first (it creates ${role})`);
   const until = Number.isInteger(validForMinutes) && validForMinutes > 0 ? new Date(Date.now() + validForMinutes * 60_000).toISOString() : null;
@@ -949,7 +1262,7 @@ export function provisionRuntimeRole(svc, { env, q, validForMinutes, log = conso
     throw new Error(`runtime login verification failed: current_user=${user} rolsuper=${superuser} rolbypassrls=${bypass}`);
   }
   log(
-    `[db-certification] provisioned ${role} login for ${svc.id} (password ${explicit ? "from AIVO_RUNTIME_ROLE_PASSWORD" : "generated for this run"}, never printed` +
+    `[db-certification] provisioned ${role} login for ${svc.id} on ${basis} (password ${explicit ? "from AIVO_RUNTIME_ROLE_PASSWORD" : "generated for this run"}, never printed` +
       `${until ? `, valid until ${until}` : ""}); verified current_user=${user} rolsuper=false rolbypassrls=false`,
   );
   return { runtimeUrl, envName: svc.runtimeRole.env };
@@ -998,9 +1311,24 @@ export function combineAttestations(atts, { manifest, manifestSha, expectSha }) 
   for (const svc of manifest.services) {
     if (!seen.has(svc.id)) failures.push(failure("combine.service-missing", `no attestation for ${svc.id} (leg missing, cancelled or skipped)`));
   }
-  const revisions = new Set([...seen.values()].map((a) => JSON.stringify([a.schemaRevision?.latestMigration, a.schemaRevision?.latestMigrationHash, a.schemaRevision?.journalSha256])));
-  if (revisions.size > 1) failures.push(failure("combine.schema-mismatch", "legs certified different schema revisions"));
-  const first = [...seen.values()][0];
+  // One schema revision per migration journal: legs built from the SAME
+  // journal (family + IEP on packages/db) must agree; a leg on its own
+  // journal (web) is compared with the journal the manifest assigns it.
+  const byJournal = new Map();
+  for (const svc of manifest.services) {
+    const a = seen.get(svc.id);
+    if (!a) continue;
+    const expected = journalPathOf(svc);
+    const got = a.schemaRevision?.journal ?? toPosix(JOURNAL_PATH);
+    if (got !== expected) failures.push(failure("combine.schema-journal-mismatch", `${svc.id} certified ${got}, but the manifest builds it from ${expected}`));
+    if (!byJournal.has(expected)) byJournal.set(expected, new Map());
+    byJournal.get(expected).set(svc.id, a.schemaRevision);
+  }
+  for (const [journal, legs] of byJournal) {
+    const revisions = new Set([...legs.values()].map((r) => JSON.stringify([r?.latestMigration, r?.latestMigrationHash, r?.journalSha256])));
+    if (revisions.size > 1) failures.push(failure("combine.schema-mismatch", `legs built from ${journal} certified different schema revisions (${[...legs.keys()].join(", ")})`));
+  }
+  const first = manifest.services.map((svc) => seen.get(svc.id)).find(Boolean) ?? [...seen.values()][0];
   const doc = {
     schema: COMBINED_SCHEMA,
     artifact: ARTIFACT_NAME,
@@ -1008,7 +1336,13 @@ export function combineAttestations(atts, { manifest, manifestSha, expectSha }) 
     generatedAt: new Date().toISOString(),
     subject: { ...(first?.subject ?? {}), sha: expectSha, job: process.env.GITHUB_JOB ?? null },
     manifest: { path: first?.manifest?.path ?? null, sha256: manifestSha },
+    // The first manifest service's (packages/db) revision, as before; every
+    // journal's revision, with the legs that certified it, is below.
     schemaRevision: first?.schemaRevision ?? null,
+    schemaRevisions: [...byJournal].map(([journal, legs]) => {
+      const r = [...legs.values()][0] ?? {};
+      return { journal, latestMigration: r.latestMigration ?? null, latestMigrationHash: r.latestMigrationHash ?? null, journalSha256: r.journalSha256 ?? null, services: [...legs.keys()] };
+    }),
     totals: [...seen.values()].reduce(
       (acc, a) => {
         for (const k of Object.keys(acc)) acc[k] += a.totals?.[k] ?? 0;
@@ -1038,7 +1372,7 @@ function realDeps() {
     psql,
     toolExists: toolOnPath,
     fileExists: (p) => fs.existsSync(p),
-    journal: loadJournal(REPO_ROOT),
+    journal: (svc) => loadJournal(REPO_ROOT, journalPathOf(svc)),
     git: gitIn(REPO_ROOT),
     execute: executeSuites,
   };
@@ -1078,11 +1412,21 @@ export function main(argv, env = process.env) {
     return 0;
   }
 
+  if (cmd === "migrate") {
+    try {
+      migrateService(serviceConfig(manifest, String(args.service)), { env });
+      return 0;
+    } catch (err) {
+      console.error(`::error title=db-certification migrate::${sanitize(err.message)}`);
+      return 1;
+    }
+  }
+
   if (cmd === "provision-runtime-role") {
     const svc = serviceConfig(manifest, String(args.service));
     try {
       const validForMinutes = args["valid-for-minutes"] ? Number(args["valid-for-minutes"]) : undefined;
-      const { runtimeUrl, envName } = provisionRuntimeRole(svc, { env, q: psql, validForMinutes });
+      const { runtimeUrl, envName } = provisionRuntimeRole(svc, { env, q: psql, validForMinutes, disposableCluster: args["disposable-cluster"] === true });
       if (args["github-env"]) {
         if (!env.GITHUB_ENV) throw new Error("--github-env given but GITHUB_ENV is not set");
         fs.appendFileSync(env.GITHUB_ENV, `${envName}=${runtimeUrl}\n`);
@@ -1107,8 +1451,12 @@ export function main(argv, env = process.env) {
       console.error("::error::run needs --out <dir>");
       return 2;
     }
+    if (args.concurrency !== undefined && !/^[1-9]\d{0,2}$/.test(String(args.concurrency))) {
+      console.error("::error::run --concurrency needs a positive whole number of workers");
+      return 2;
+    }
+    const concurrency = args.concurrency !== undefined ? Number(args.concurrency) : undefined;
     const rawDir = typeof args["raw-dir"] === "string" ? args["raw-dir"] : fs.mkdtempSync(path.join(os.tmpdir(), `db-cert-${svc.id}-`));
-    const concurrency = args.concurrency ? Number(args.concurrency) : undefined;
     const att = certifyService({ svc, manifestInfo, env, deps: realDeps(), rawDir, concurrency });
     writeJson(path.join(outDir, `${svc.id}.attestation.json`), att);
     writeStepSummary(att);
@@ -1158,7 +1506,7 @@ export function main(argv, env = process.env) {
     return 0;
   }
 
-  console.error("usage: db-certification.mjs <discover|check-manifest|provision-runtime-role|run|combine|verify> [options]");
+  console.error("usage: db-certification.mjs <discover|check-manifest|migrate|provision-runtime-role|run|combine|verify> [options]");
   return 2;
 }
 

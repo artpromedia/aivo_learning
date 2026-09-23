@@ -4,7 +4,8 @@
  * with their real alignment + status ("aligned" | "stored" — never a fake "processing").
  * Covers body-text extraction end to end: plain text, PDF text layer, DOCX (hand-rolled
  * ZIP built in-test), and feature-detected OCR (tesseract + pdftoppm — those tests skip
- * with a clear message when the CLIs are absent; SYLLABUS_DISABLE_OCR=1 forces the honest
+ * with a clear message when the CLIs are absent, and FAIL instead under the DB-certification
+ * env AIVO_REQUIRE_DB_CERTIFICATION=1; SYLLABUS_DISABLE_OCR=1 forces the honest
  * filename-only fallback). Runs against a real Postgres (skips when DATABASE_URL is unset).
  */
 import { test } from "node:test";
@@ -15,7 +16,7 @@ import { execFile } from "node:child_process";
 import { deflateRawSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { dbSuiteSkip } from "./helpers/db-gate.js";
+import { dbSuiteSkip, prerequisiteSkipOrFail } from "./helpers/db-gate.js";
 
 // syllabus-storage.ts resolves its local dir at import time — point it at a temp dir
 // BEFORE any dynamic import so test uploads never land in the repo tree.
@@ -174,6 +175,18 @@ async function ocrCliAvailable(): Promise<boolean> {
   const ok = (cmd: string, args: string[]) => execFileP(cmd, args).then(() => true, () => false);
   const [tess, poppler] = await Promise.all([ok("tesseract", ["--version"]), ok("pdftoppm", ["-v"])]);
   return tess && poppler;
+}
+
+/**
+ * The OCR cases' prerequisite, through the certification gate: an ordinary
+ * run without the CLIs gets the reason to skip loudly; the DB-certification
+ * run (AIVO_REQUIRE_DB_CERTIFICATION=1), where the manifest makes these
+ * LMS-optional syllabus cases required, FAILS instead of skipping.
+ */
+async function ocrSkipReason(): Promise<string | null> {
+  return prerequisiteSkipOrFail(
+    (await ocrCliAvailable()) ? null : "tesseract/pdftoppm not installed on this host — OCR stays filename-only there (documented)",
+  );
 }
 
 /** Rasterise page 1 of a PDF buffer to a PNG buffer via pdftoppm. */
@@ -355,8 +368,9 @@ test("teacher syllabus: DOCX body text drives alignment, not the filename", { sk
 // ---------------------------------------------------------------------------
 
 test("teacher syllabus: image upload is OCR'd (tesseract) and aligns from the pixels", { skip: SKIP }, async (t) => {
-  if (!(await ocrCliAvailable())) {
-    t.skip("tesseract/pdftoppm not installed on this host — OCR stays filename-only there (documented)");
+  const missing = await ocrSkipReason();
+  if (missing) {
+    t.skip(missing);
     return;
   }
   // Render OCR-friendly science text to a PNG via pdftoppm (no npm image deps).
@@ -387,8 +401,9 @@ test("teacher syllabus: image upload is OCR'd (tesseract) and aligns from the pi
 });
 
 test("teacher syllabus: PDF with empty text layer takes the OCR branch; blank scan stays honestly 'stored'", { skip: SKIP }, async (t) => {
-  if (!(await ocrCliAvailable())) {
-    t.skip("tesseract/pdftoppm not installed on this host — OCR stays filename-only there (documented)");
+  const missing = await ocrSkipReason();
+  if (missing) {
+    t.skip(missing);
     return;
   }
   const blankPdf = buildRenderablePdf(""); // valid, renderable, zero text operators
