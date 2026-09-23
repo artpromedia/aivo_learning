@@ -121,19 +121,31 @@ const UNSAFE_IDENTITY_ISSUES = new Set([
  * qualification is the signed stock record the scorecard authority checks
  * (servingQualified / productionAuthorized). realTrainingProven is still
  * observed and reported, never dropped and never turned into PASS.
+ *
+ * The declared scope is a CLAIM, not a fact: evaluateAudit checks it against
+ * the binding identity kind the serving gate reports for every required
+ * pool, and waives a result only when every one of them is observed to be
+ * served under the kind that waiver belongs to (`servedAs`).
  */
 export const RELEASE_SCOPES = Object.freeze({
   "approved-stock": {
+    servedAs: "approved_stock",
     requiredDimensions: ["sourceComplete", "servingQualified", "productionAuthorized"],
     notRequired: {
       realTrainingProven: "approved-stock release: an unmodified upstream checkpoint has no derivative-training receipt; its qualification is the signed stock record",
     },
   },
   "aivo-derivative": {
+    servedAs: "aivo_derivative",
     requiredDimensions: [...READINESS_KEYS],
     notRequired: {},
   },
 });
+/** The gateway's binding identity kinds (contracts.py BINDING_IDENTITY_KINDS) — pinned by a parity test. */
+export const BINDING_IDENTITY_KINDS = Object.freeze(["aivo_derivative", "approved_stock"]);
+const SCOPE_OF_KIND = Object.freeze(Object.fromEntries(
+  Object.entries(RELEASE_SCOPES).map(([releaseKind, definition]) => [definition.servedAs, releaseKind]),
+));
 /** Gateway observations older (or newer) than this relative to the audit are stale. */
 const MAX_OBSERVATION_SKEW_MS = 5 * 60 * 1000;
 /** operator_status.DEFAULT_EVIDENCE_MAX_AGE_DAYS. */
@@ -343,7 +355,7 @@ function summarizeServingGate(base, body, pools) {
       deploymentId: binding ? safeToken(binding.deploymentId) : null,
       artifactDigest: binding ? digest(binding.artifactDigest) : null,
       stage: binding ? member(binding.stage, TRAFFIC_STAGES) : null,
-      identityKind: binding ? member(binding.identityKind, ["aivo_derivative", "approved_stock"]) : null,
+      identityKind: binding ? member(binding.identityKind, BINDING_IDENTITY_KINDS) : null,
       runtimeIdentity: member(identity.status, ["accepted", "mismatch", "unverified", "not-probed"]),
       runtimeReportedDigest: digest(identity.reportedDigest),
       killSwitch: member(pool.killSwitch, ["clear", "engaged", "state-unavailable"]),
@@ -372,16 +384,38 @@ function imageParts(image) {
   return { repository: image.slice(0, colon), digest: null, tag: image.slice(colon + 1) };
 }
 
+/**
+ * The Deployment's rollout conditions as two closed booleans (never the
+ * condition messages). ProgressDeadlineExceeded is the reason
+ * `kubectl rollout status` treats as a failed rollout; ReplicaFailure=True
+ * means the controller cannot create pods (quota, admission).
+ */
+function rolloutConditions(status) {
+  const conditions = Array.isArray(status?.conditions) ? status.conditions : [];
+  const find = (type) => conditions.find((condition) => condition?.type === type);
+  return {
+    progressDeadlineExceeded: find("Progressing")?.reason === "ProgressDeadlineExceeded",
+    replicaFailure: find("ReplicaFailure")?.status === "True",
+  };
+}
+
 export function summarizeDeployment(deployment) {
   const containers = deployment.spec?.template?.spec?.containers ?? [];
   const images = containers.map((container) => container?.image);
   const gateway = containers.find((container) => container?.name === SERVICE);
+  // Kubernetes omits a zero status count, hence `?? 0`; a present but
+  // malformed value projects to null (unknown), never to a count.
   return {
     desiredReplicas: count(deployment.spec?.replicas),
+    // status.replicas: every non-terminated pod of EVERY ReplicaSet — old
+    // pods still in the Service included (updatedReplicas counts only the
+    // current template's).
+    totalReplicas: count(deployment.status?.replicas ?? 0),
     readyReplicas: count(deployment.status?.readyReplicas ?? 0),
     availableReplicas: count(deployment.status?.availableReplicas ?? 0),
     updatedReplicas: count(deployment.status?.updatedReplicas ?? 0),
     unavailableReplicas: count(deployment.status?.unavailableReplicas ?? 0),
+    ...rolloutConditions(deployment.status),
     generation: count(deployment.metadata?.generation),
     observedGeneration: count(deployment.status?.observedGeneration),
     images: images.filter((image) => imageParts(image) !== null),
@@ -401,13 +435,25 @@ const EXPLANATIONS = [
   ["deployment-unobserved", "No Deployment was observed, so no replica can be proven."],
   ["replicas-absent", "The Deployment asks for zero (or an unknown number of) replicas."],
   ["replicas-not-ready", "Fewer replicas are Ready than desired (ready/desired) — including zero."],
-  ["replicas-unavailable", "Fewer replicas are Available than desired."],
+  ["replicas-unavailable", "Fewer replicas are Available than desired, or the controller counts unavailable replicas."],
   ["rollout-incomplete", "Not every replica runs the current pod template (updatedReplicas < desired)."],
   ["rollout-generation-", "The controller has not observed the current Deployment generation (stale rollout)."],
+  ["rollout-old-replicas-pending:", "Pods of an older ReplicaSet (older image or pod template) still exist and can still serve in the Service."],
+  ["rollout-updated-unavailable", "Not every pod of the current template is Available (availableReplicas < updatedReplicas)."],
+  ["rollout-replica-surplus:", "More pods exist than desired (total/desired): the Deployment is still scaling, not in a steady state."],
+  ["rollout-status-inconsistent", "The Deployment status counts contradict each other (fewer pods than updated or Ready pods)."],
+  ["rollout-replicas-unknown", "The Deployment status does not give a usable total pod count (status.replicas)."],
+  ["rollout-progress-deadline-exceeded", "The rollout exceeded its progress deadline (Progressing=ProgressDeadlineExceeded): a failed rollout."],
+  ["rollout-replica-failure", "The controller cannot create the Deployment's pods (ReplicaFailure=True)."],
+  ["rollout-conditions-unknown", "The observation does not say whether the rollout failed (progress deadline, replica failure)."],
   ["expected-image-digest-missing", "The release candidate's expected image digest is unknown, so the running image cannot be matched."],
   ["source-mapping-", "The candidate SHA and its release manifest do not form a verified source → image mapping."],
   ["expected-identity-invalid", "The release manifest's model-serving entry is malformed."],
   ["image-", "The running gateway image is not the candidate's digest-pinned image."],
+  ["release-scope-contradiction:", "The declared release scope contradicts the identity kind the gateway serves for a required pool "
+    + "(a stock scope cannot waive a derivative's training receipt; a derivative scope needs a derivative pool)."],
+  ["release-scope-unverified:", "The serving gate did not report a known identity kind for this required pool, so the declared "
+    + "scope cannot be verified and nothing is waived."],
   ["release-scope-", "The release scope (kind + required pools) is missing or invalid; no implied scope can pass."],
   ["audit-identity-", "The audit's read-only workload identity is missing, unusable or not bound to this workflow."],
   ["gateway-auth-mode:", "The gateway does not run in an identity-verifying auth mode (dual or identity)."],
@@ -492,12 +538,36 @@ export function evaluateAudit(report, { now = Date.now() } = {}) {
 
   // Release scope — explicit, never implied.
   const scope = report?.scope;
-  const definition = RELEASE_SCOPES[scope?.releaseKind];
+  const definition = Object.hasOwn(RELEASE_SCOPES, scope?.releaseKind ?? "") ? RELEASE_SCOPES[scope.releaseKind] : null;
   const requiredPools = Array.isArray(scope?.requiredPools) ? scope.requiredPools : [];
   if (!definition) push("release-scope-undefined");
   if (requiredPools.length === 0 || requiredPools.some((id) => !MODEL_FAMILY.includes(id))
     || new Set(requiredPools).size !== requiredPools.length) push("release-scope-invalid:required-pools");
-  const requiredDimensions = definition?.requiredDimensions ?? READINESS_KEYS;
+
+  // …and a claim, checked against what the gateway SERVES (P03 review): the
+  // serving gate reports each required pool's binding identity kind. A kind
+  // the scope does not cover contradicts it; an unknown kind (no binding,
+  // gate unobserved, value outside the vocabulary) leaves it unverified.
+  const gate = endpoints.servingGate?.observation === "OBSERVED" ? endpoints.servingGate : null;
+  const served = requiredPools.map((id) => ({
+    id, kind: member(gate?.pools?.find((entry) => entry?.modelId === id)?.identityKind, BINDING_IDENTITY_KINDS),
+  }));
+  for (const { id, kind } of served) {
+    if (kind === null) push(`release-scope-unverified:${id}`);
+    else if (definition?.servedAs === "approved_stock" && kind !== "approved_stock") push(`release-scope-contradiction:${id}:${kind}`);
+  }
+  if (definition?.servedAs === "aivo_derivative" && served.length > 0 && served.every(({ kind }) => kind === "approved_stock")) {
+    push("release-scope-contradiction:aivo-derivative:no-derivative-pool");
+  }
+  // The results that must PASS: the declared scope's, plus every served
+  // kind's own; a waiver survives only when every required pool's kind was
+  // observed — otherwise the strictest scope (all four) applies.
+  const required = new Set(definition?.requiredDimensions ?? READINESS_KEYS);
+  if (served.length === 0 || served.some(({ kind }) => kind === null)) READINESS_KEYS.forEach((key) => required.add(key));
+  for (const { kind } of served) {
+    if (kind) RELEASE_SCOPES[SCOPE_OF_KIND[kind]].requiredDimensions.forEach((key) => required.add(key));
+  }
+  const requiredDimensions = READINESS_KEYS.filter((key) => required.has(key));
 
   // Authenticated observation: an anonymous or withheld read is never GO.
   const mode = report?.access?.mode;
@@ -514,10 +584,27 @@ export function evaluateAudit(report, { now = Date.now() } = {}) {
     if (!Number.isSafeInteger(desired) || desired < 1) push("replicas-absent");
     const wanted = Number.isSafeInteger(desired) && desired > 0 ? desired : 1;
     if (!(d.readyReplicas >= wanted)) push(`replicas-not-ready:${count(d.readyReplicas) ?? "unknown"}/${count(desired) ?? "unknown"}`);
-    if (!(d.availableReplicas >= wanted)) push("replicas-unavailable");
+    if (!(d.availableReplicas >= wanted) || d.unavailableReplicas !== 0) push("replicas-unavailable");
     if (!(d.updatedReplicas >= wanted)) push("rollout-incomplete");
     if (count(d.generation) === null || count(d.observedGeneration) === null) push("rollout-generation-unknown");
     else if (d.observedGeneration < d.generation) push("rollout-generation-stale");
+    // `kubectl rollout status` semantics (P03 review): the rollout is done
+    // only when no pod of an older ReplicaSet remains, every updated pod is
+    // available, and the Progressing condition has not timed out. The chart
+    // rolls with maxUnavailable 0 / maxSurge 25%, so "updated = ready =
+    // available = desired" is routinely true while an OLD pod still serves.
+    const total = count(d.totalReplicas);
+    const updated = count(d.updatedReplicas);
+    if (total === null) push("rollout-replicas-unknown");
+    else if (updated !== null) {
+      if (total > updated) push(`rollout-old-replicas-pending:${total - updated}`);
+      else if (total < updated || !(total >= d.readyReplicas)) push("rollout-status-inconsistent");
+      else if (Number.isSafeInteger(desired) && desired > 0 && total > desired) push(`rollout-replica-surplus:${total}/${desired}`);
+    }
+    if (updated !== null && !(d.availableReplicas >= updated)) push("rollout-updated-unavailable");
+    if (typeof d.progressDeadlineExceeded !== "boolean" || typeof d.replicaFailure !== "boolean") push("rollout-conditions-unknown");
+    if (d.progressDeadlineExceeded === true) push("rollout-progress-deadline-exceeded");
+    if (d.replicaFailure === true) push("rollout-replica-failure");
   }
 
   // Exact image ↔ source identity.
@@ -609,7 +696,6 @@ export function evaluateAudit(report, { now = Date.now() } = {}) {
     }
   }
 
-  const gate = endpoints.servingGate?.observation === "OBSERVED" ? endpoints.servingGate : null;
   if (gate) {
     if (!Number.isNaN(reference) && stale(gate.observedAt, reference, now)) push("evidence-stale:serving-gate-observation");
     if (gate.decision !== "PASS") push("serving-gate-hold");
@@ -632,7 +718,9 @@ export function evaluateAudit(report, { now = Date.now() } = {}) {
   const servingBlocker = /^(serving-|runtime-identity-|required-pool-|summary-contradiction:serving-gate|evidence-stale:serving-gate)/;
   const serving = !gate ? "UNKNOWN"
     : gate.decision === "PASS" && !unique.some((code) => servingBlocker.test(code)) ? "PASS" : "HOLD";
-  return { decision: unique.length === 0 ? "GO" : "HOLD", serviceReady, serving, blockers: unique };
+  // requiredDimensions: the governance results this verdict demanded PASS
+  // (the verified scope's); all four are always reported in the endpoints.
+  return { decision: unique.length === 0 ? "GO" : "HOLD", serviceReady, serving, requiredDimensions, blockers: unique };
 }
 
 export function auditExitCode(report, options) {
@@ -1141,7 +1229,9 @@ export function renderSummary(report) {
     "",
     `**Decision: ${verdict.decision}** — service-ready: ${verdict.serviceReady}; serving: ${verdict.serving}; `
       + `access: ${report.access?.mode ?? "unknown"}; scope: ${scope.releaseKind ?? "undefined"} `
-      + `[${(scope.requiredPools ?? []).join(", ")}]. The synthetic canary transaction is proven by the post-rollout `
+      + `[${(scope.requiredPools ?? []).join(", ")}]; required results: ${(verdict.requiredDimensions ?? []).join(", ")} `
+      + "(the declared scope is checked against each required pool's served identity kind). "
+      + "The synthetic canary transaction is proven by the post-rollout "
       + "serving gate (`python -m model_serving_svc.serving_gate`), not by this read-only audit.",
     "",
     ...(rows.length ? ["| Blocker | Why it prevents GO |", "| --- | --- |", ...rows, ""] : ["No blockers observed.", ""]),
