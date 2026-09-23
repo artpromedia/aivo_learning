@@ -723,8 +723,9 @@ describe("reporter, sanitizer, provisioning helpers", () => {
 
   test("provisioning refuses a weak password and a missing role, and never logs the password", () => {
     const svc = { ...svcOf(manifest(), "fam") };
-    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "short" }, q: () => [["1"]], log: () => {} }), /16-128 characters/);
-    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "a".repeat(20) }, q: () => [["0"]], log: () => {} }), /does not exist/);
+    const disposableCluster = true; // db.internal: the operator declared it throwaway
+    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "short" }, q: () => [["1"]], disposableCluster, log: () => {} }), /16-128 characters/);
+    assert.throws(() => cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "a".repeat(20) }, q: () => [["0"]], disposableCluster, log: () => {} }), /does not exist/);
     const logs = [];
     const sent = [];
     const q = (url, sql) => {
@@ -733,13 +734,49 @@ describe("reporter, sanitizer, provisioning helpers", () => {
       if (sql.startsWith("alter role")) return [];
       return [["app_runtime", "f", "f"]];
     };
-    const { runtimeUrl } = cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234" }, q, validForMinutes: 90, log: (l) => logs.push(l) });
+    const { runtimeUrl } = cert.provisionRuntimeRole(svc, { env: { DATABASE_URL: OWNER_URL, AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234" }, q, validForMinutes: 90, disposableCluster, log: (l) => logs.push(l) });
     assert.equal(new URL(runtimeUrl).username, "app_runtime");
     assert.equal(new URL(runtimeUrl).password, "Pw_for_this_run_1234");
     const alter = sent.find((s) => s.startsWith("alter role"));
     assert.match(alter, /nosuperuser nobypassrls .* password 'SCRAM-SHA-256\$4096:[^']+' valid until '\d{4}-/);
     assert.ok(!alter.includes("Pw_for_this_run_1234"), "the plaintext never reaches the server");
     assert.ok(!logs.join("\n").includes("Pw_for_this_run_1234"));
+    assert.match(logs.join("\n"), /on operator-declared disposable cluster/);
+  });
+
+  test("provisioning refuses a cluster it cannot know is disposable — before any SQL reaches it", () => {
+    const svc = { ...svcOf(manifest(), "fam") };
+    const env = (url, extra = {}) => ({ DATABASE_URL: url, AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234", ...extra });
+    const local = OWNER_URL.replace("db.internal", "127.0.0.1");
+    const refused = [
+      ["a shared / staging / production host, even from a CI job", env(OWNER_URL, { GITHUB_ACTIONS: "true" })],
+      ["a developer's (possibly shared) local cluster outside GitHub Actions", env(local)],
+      ["a remote host outside CI", env(OWNER_URL)],
+    ];
+    for (const [why, e] of refused) {
+      const sent = [];
+      assert.throws(
+        () => cert.provisionRuntimeRole(svc, { env: e, q: (url, sql) => (sent.push(sql), [["1"]]), validForMinutes: 90, log: () => {} }),
+        /refusing to ALTER the cluster-wide app_runtime role/,
+        why,
+      );
+      assert.deepEqual(sent, [], `${why}: no SQL may reach the cluster`);
+    }
+    // The CI service container is the one implicit yes; everything else needs the explicit flag.
+    const q = (url, sql) => (sql.includes("from pg_roles where rolname") ? [["1"]] : sql.startsWith("alter role") ? [] : [["app_runtime", "f", "f"]]);
+    for (const host of ["127.0.0.1", "localhost", "[::1]"]) {
+      assert.ok(cert.provisionRuntimeRole(svc, { env: env(OWNER_URL.replace("db.internal", host), { GITHUB_ACTIONS: "true" }), q, log: () => {} }).runtimeUrl);
+    }
+    assert.ok(cert.provisionRuntimeRole(svc, { env: env(local), q, disposableCluster: true, log: () => {} }).runtimeUrl);
+  });
+
+  test("CLI: provision-runtime-role outside CI without --disposable-cluster exits 1 and touches nothing", () => {
+    const childEnv = { ...process.env, DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:1/never_contacted", AIVO_RUNTIME_ROLE_PASSWORD: "Pw_for_this_run_1234" };
+    delete childEnv.GITHUB_ACTIONS;
+    const res = spawnSync(process.execPath, [CLI, "provision-runtime-role", "--service", "family-svc"], { encoding: "utf8", env: childEnv });
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stderr, /refusing to ALTER the cluster-wide app_runtime role/);
+    assert.ok(!`${res.stdout}${res.stderr}`.includes("Pw_for_this_run_1234"));
   });
 });
 

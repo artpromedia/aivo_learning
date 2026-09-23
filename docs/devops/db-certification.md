@@ -28,7 +28,9 @@ journeys stay required; they do not execute these suites.
    suite, every listed suite exists and is DB-gated, and any non-DB skip gate
    (today only the live-clamd cases) is named with its reason. Drift fails.
 2. Migrates the job's own `postgres:16` with the **complete** drizzle journal.
-3. `provision-runtime-role` — sets a per-run random password on the
+3. `provision-runtime-role` — only on the job's own loopback service
+   container (it refuses any other cluster without `--disposable-cluster`) —
+   sets a per-run random password on the
    migration-created `app_runtime` role (NOSUPERUSER, NOBYPASSRLS, expiring),
    masks it with `::add-mask::`, sends only a SCRAM-SHA-256 verifier to the
    server, verifies the login (`current_user=app_runtime`, `rolsuper=false`,
@@ -64,10 +66,22 @@ node scripts/ci/db-certification.mjs verify \
 createdb p07_cert
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/p07_cert pnpm --filter @aivo/db run db:migrate
 AIVO_RUNTIME_ROLE_PASSWORD=<16+ chars of [A-Za-z0-9_-]> DATABASE_URL=… \
-  node scripts/ci/db-certification.mjs provision-runtime-role --service family-svc --env-out /tmp/rt.env
+  node scripts/ci/db-certification.mjs provision-runtime-role --service family-svc \
+    --disposable-cluster --env-out /tmp/rt.env
 . /tmp/rt.env   # exports AIVO_RLS_RUNTIME_DATABASE_URL (file mode 0600)
 DATABASE_URL=… node scripts/ci/db-certification.mjs run --service family-svc --out /tmp/cert
 ```
+
+**`provision-runtime-role` changes a CLUSTER-WIDE role.** Roles are not
+per-database: `ALTER ROLE app_runtime … PASSWORD … [VALID UNTIL …]` rotates
+(and, with `--valid-for-minutes`, expires) the `app_runtime` login for every
+database on that server. The command therefore refuses to run unless the
+target is a GitHub Actions job's own service container (`GITHUB_ACTIONS=true`
+and a loopback host) or you pass `--disposable-cluster`, declaring the
+cluster throwaway. Never pass it for a shared, staging or production
+cluster. On a local cluster other people or agents share, reuse the password
+they already use (via `AIVO_RUNTIME_ROLE_PASSWORD`) and omit
+`--valid-for-minutes`, or better, use a throwaway container.
 
 (`--env-out`, not `--env-file`: node itself claims `--env-file`.) The IEP leg
 is the same with `AIVO_TEST_DATABASE_URL` and `--service iep-svc`. Ordinary

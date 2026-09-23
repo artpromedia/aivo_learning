@@ -44,7 +44,10 @@
 //   check-manifest                   drift check only (no database)
 //   provision-runtime-role --service <id> [--github-env] [--env-out <p>]
 //                          (not --env-file: node itself claims that flag)
-//                          [--valid-for-minutes <n>]
+//                          [--valid-for-minutes <n>] [--disposable-cluster]
+//                          ALTERs the CLUSTER-WIDE role: refused unless the
+//                          target is a GitHub Actions job's own loopback
+//                          service container or --disposable-cluster is given
 //   run --service <id> --out <dir> [--concurrency <n>] [--raw-dir <dir>]
 //   combine --expect-sha <sha> --out <file> <attestation.json...>
 //   verify --file <combined.json> --expect-sha <sha>
@@ -974,11 +977,36 @@ export function scramVerifier(password, salt = crypto.randomBytes(16), iteration
   return `SCRAM-SHA-256$${iterations}:${salt.toString("base64")}$${storedKey.toString("base64")}:${serverKey.toString("base64")}`;
 }
 
-export function provisionRuntimeRole(svc, { env, q, validForMinutes, log = console.log }) {
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+
+/**
+ * ALTER ROLE on app_runtime is CLUSTER-WIDE: a new password verifier and
+ * NOSUPERUSER/NOBYPASSRLS/…, optionally VALID UNTIL. Pointed at a shared,
+ * staging or production cluster it would rotate — or expire — the real
+ * runtime credential for every database on it. Allowed only where the
+ * cluster is known to be throwaway: a GitHub Actions job's own service
+ * container (GITHUB_ACTIONS=true and a loopback host), or when the operator
+ * explicitly declares the cluster disposable (--disposable-cluster).
+ * Returns the basis for the log line; throws otherwise, before any SQL.
+ */
+export function assertDisposableCluster(url, { env, disposableCluster = false, role = "app_runtime" }) {
+  const host = pgTarget(url).host.toLowerCase();
+  const loopback = LOOPBACK_HOSTS.has(host) || /^127\.\d+\.\d+\.\d+$/.test(host);
+  if (disposableCluster === true) return "operator-declared disposable cluster (--disposable-cluster)";
+  if (env.GITHUB_ACTIONS === "true" && loopback) return "this job's own service container (GitHub Actions, loopback host)";
+  throw new Error(
+    `refusing to ALTER the cluster-wide ${role} role: the target ${loopback ? "is a local cluster outside GitHub Actions" : "is not a loopback host"}, ` +
+      "so it may be shared, staging or production — this would rotate (and with --valid-for-minutes, expire) the real runtime credential for every database on that cluster. " +
+      "Pass --disposable-cluster only for a throwaway cluster.",
+  );
+}
+
+export function provisionRuntimeRole(svc, { env, q, validForMinutes, disposableCluster = false, log = console.log }) {
   if (!svc.runtimeRole) throw new Error(`${svc.id} declares no runtimeRole`);
   const ownerUrl = env[svc.databaseEnv];
   if (!ownerUrl) throw new Error(`${svc.databaseEnv} is not set`);
   const role = svc.runtimeRole.role;
+  const basis = assertDisposableCluster(ownerUrl, { env, disposableCluster, role });
   const explicit = env.AIVO_RUNTIME_ROLE_PASSWORD;
   const password = explicit || crypto.randomBytes(32).toString("base64url");
   if (!PASSWORD_RE.test(password)) throw new Error("AIVO_RUNTIME_ROLE_PASSWORD must be 16-128 characters of [A-Za-z0-9_-]");
@@ -1007,7 +1035,7 @@ export function provisionRuntimeRole(svc, { env, q, validForMinutes, log = conso
     throw new Error(`runtime login verification failed: current_user=${user} rolsuper=${superuser} rolbypassrls=${bypass}`);
   }
   log(
-    `[db-certification] provisioned ${role} login for ${svc.id} (password ${explicit ? "from AIVO_RUNTIME_ROLE_PASSWORD" : "generated for this run"}, never printed` +
+    `[db-certification] provisioned ${role} login for ${svc.id} on ${basis} (password ${explicit ? "from AIVO_RUNTIME_ROLE_PASSWORD" : "generated for this run"}, never printed` +
       `${until ? `, valid until ${until}` : ""}); verified current_user=${user} rolsuper=false rolbypassrls=false`,
   );
   return { runtimeUrl, envName: svc.runtimeRole.env };
@@ -1140,7 +1168,7 @@ export function main(argv, env = process.env) {
     const svc = serviceConfig(manifest, String(args.service));
     try {
       const validForMinutes = args["valid-for-minutes"] ? Number(args["valid-for-minutes"]) : undefined;
-      const { runtimeUrl, envName } = provisionRuntimeRole(svc, { env, q: psql, validForMinutes });
+      const { runtimeUrl, envName } = provisionRuntimeRole(svc, { env, q: psql, validForMinutes, disposableCluster: args["disposable-cluster"] === true });
       if (args["github-env"]) {
         if (!env.GITHUB_ENV) throw new Error("--github-env given but GITHUB_ENV is not set");
         fs.appendFileSync(env.GITHUB_ENV, `${envName}=${runtimeUrl}\n`);
