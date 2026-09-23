@@ -267,14 +267,17 @@ def test_provider_timestamps_survive_normalization():
 
 class StatefulV2:
     """POST /pods ACCEPTS (records the Pod) and then answers as scripted;
-    GET /pods lists it after ``hide_lists`` list calls; stop/delete move it."""
+    GET /pods lists it after ``hide_lists`` list calls; stop/delete move it.
+    ``post_answer_delay`` holds the answer to an accepted ``POST /pods``
+    back that many real seconds (a real socket timeout on the create)."""
 
-    def __init__(self, *, answers=(), hide_lists=0, price=1.89):
+    def __init__(self, *, answers=(), hide_lists=0, price=1.89, post_answer_delay=0.0):
         self.pods: dict[str, dict] = {}
         self.hidden: dict[str, int] = {}
         self.answers = list(answers)
         self.hide_lists = hide_lists
         self.price = price
+        self.post_answer_delay = post_answer_delay
         self.posts: list[dict] = []
         self.lock = threading.Lock()
         self.counter = 0
@@ -355,17 +358,21 @@ def _stateful_server(provider: StatefulV2):
         def _handle(self):
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length) if length else b""
-            status, doc = provider.handle(
-                self.command, urlsplit(self.path).path, json.loads(raw) if raw else None
-            )
+            path = urlsplit(self.path).path
+            status, doc = provider.handle(self.command, path, json.loads(raw) if raw else None)
+            if self.command == "POST" and path == "/v2/pods" and provider.post_answer_delay:
+                time.sleep(provider.post_answer_delay)  # accepted; the answer is late
             data = json.dumps(doc).encode() if doc is not None else b""
-            self.send_response(status)
-            if data:
-                self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            if data:
-                self.wfile.write(data)
+            try:
+                self.send_response(status)
+                if data:
+                    self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                if data:
+                    self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError):
+                return  # the caller timed out and hung up: its answer is lost
 
         do_GET = do_POST = do_DELETE = _handle
 
@@ -1414,10 +1421,12 @@ def test_supervisor_alerts_never_report_ok_after_the_owner_is_killed(tmp_path, c
     kinds = {a["kind"]: a for a in doc["alerts"]}
     assert rc == 3 and {"deadline-passed", "spend-cap-reached"} <= set(kinds)
     assert kinds["deadline-passed"]["severity"] == "critical"
-    # `status` carries the same re-evaluation
+    # `status` carries the same re-evaluation — and the same verdict: a
+    # status embedding unresolved alerts is never "ok" / exit 0
     rc = deploy.main(["supervisor", "status", "--state-dir", state, "--budget-ledger", ledger])
     status = json.loads(capsys.readouterr().out)
-    assert rc == 0 and status["supervisor"]["live"] is False
+    assert rc == 3 and status["outcome"] == "unresolved"
+    assert status["supervisor"]["live"] is False
     assert status["alerts"]["unresolved"] >= 2
     # a MISSING alerts file is never "no alerts", even beside a live owner
     (tmp_path / "ops" / "alerts.json").unlink()
@@ -1801,9 +1810,10 @@ def test_supervisor_cli_status_alerts_and_refusals(tmp_path, capsys, monkeypatch
     assert next(iter(client.pods)) not in json.dumps(printed)
     ledger = str(tmp_path / "ledger.json")
     assert (
-        deploy.main(["supervisor", "status", "--state-dir", state, "--budget-ledger", ledger]) == 0
+        deploy.main(["supervisor", "status", "--state-dir", state, "--budget-ledger", ledger]) == 3
     )
     status = json.loads(capsys.readouterr().out)
+    assert status["outcome"] == "unresolved"
     assert status["openOperations"][0]["state"] == "shutdown-pending"
     assert status["budget"]["heldReservations"] == 1
     # a one-shot tick while the resident owner is live is refused
@@ -2424,3 +2434,1465 @@ def test_a_short_write_is_completed_or_refused_never_renamed_into_place(tmp_path
         budget_module.durable_write_json(target, {"v": 3})
     assert json.loads(target.read_text()) == doc, "a failed write replaced the record"
     assert [p.name for p in tmp_path.iterdir()] == ["doc.json"], "a temp file was left behind"
+
+
+# ══ hardening h5: residuals of the adversarial P09 reviews ═══════════
+#
+# Each test below fails on the integration head before its fix (or, for
+# a guard that already existed, kills the reviewer's surviving mutant).
+
+
+def _running(tmp_path, client=None, **kwargs):
+    """A verified, supervised, RUNNING training operation."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, client or _client(), **kwargs)
+    created = lifecycle.create(c04._training())
+    assert created.outcome == "ok", created.detail
+    pod_id = created.pod["id"]
+    client.mark_running(pod_id)
+    return client, clock, lifecycle, supervisor, pod_id
+
+
+# ── the watch pass's provider-observed breaches, each killed ──────────
+
+
+def test_a_drifted_price_is_stopped_deleted_and_settled(tmp_path):
+    """Reviewer mutant ``no-price-drift-breach`` survived: a Pod whose
+    observed price rose above the ceiling kept running under supervision."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    clock.advance(hours=1)
+    client.pods[pod_id]["costPerHr"] = 9.99  # the ceiling is 2.50
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "price-drift" in {b["kind"] for b in op["breaches"]}
+    assert _writes(client, pod_id) == ["stop_pod", "delete_pod"], "drift is stopped AND deleted"
+    assert op["state"] == "settled"
+    reservation = _reservation(lifecycle)
+    # accounted at the observed (drifted) price, never the ceiling alone
+    assert reservation["status"] == "settled" and reservation["settledUsd"] >= 9.99 * 1 * 0.99
+    _volumes_intact(client)
+
+
+def test_a_worker_that_exited_is_settled_and_its_pod_kept(tmp_path):
+    """Reviewer mutant ``no-worker-exited-breach`` survived: a Pod the
+    provider reports EXITED stayed ``running`` with its budget held."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    clock.advance(hours=3)
+    client.pods[pod_id]["desiredStatus"] = "EXITED"  # the worker finished / died
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "worker-exited" in {b["kind"] for b in op["breaches"]}
+    assert op["state"] == "settled"
+    assert _writes(client, pod_id) == [], "an exited Pod needs no stop and is never deleted"
+    assert _reservation(lifecycle)["settledUsd"] == pytest.approx(2.5 * 3, rel=0.05)
+
+
+def test_a_missing_pod_is_verified_only_after_consecutive_404s(tmp_path):
+    """Two surviving mutants: ``no-missing-breach`` (a Pod the provider no
+    longer returns stayed ``running``) and ``single-404-is-verified`` (ONE
+    404 after a failed delete settled the budget). A 404 without our own
+    acknowledged delete is proof only after minEmptyReads passes."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    clock.advance(hours=1)
+    vanished = client.pods.pop(pod_id)  # GET /pods/{id} → 404; nothing of ours deleted it
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "missing" in {b["kind"] for b in op["breaches"]}
+    streak = op["shutdown"]["absentReads"][pod_id]
+    assert op["state"] == "shutdown-pending", "one 404 settled a Pod nobody deleted"
+    assert streak < OperationPolicy().min_empty_reads
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "reserved" and reservation["holdReason"] == "shutdown-pending"
+    ticks = 1
+    while _op(lifecycle)["state"] != "settled" and ticks < 5:
+        clock.advance(minutes=1)
+        supervisor.tick()
+        ticks += 1
+    op = _op(lifecycle)
+    assert op["state"] == "settled"
+    rows = [row for attempt in op["shutdown"]["attempts"] for row in attempt["pods"]]
+    assert [r["observed"] for r in rows].count("absent") >= OperationPolicy().min_empty_reads
+    assert all(r.get("delete") != "ok" for r in rows)
+    assert vanished["desiredStatus"] == "RUNNING"  # nothing was ever written to it
+
+
+def test_an_idle_pod_is_stopped_kept_and_settled(tmp_path):
+    """Reviewer mutant ``no-idle-breach`` survived in the unit suites."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    activity = tmp_path / "activity"
+    activity.mkdir()
+    supervisor.activity_dir = activity
+    beat = activity / "aivo-ali-training-a100.json"
+    beat.write_text(json.dumps({"at": clock.now.strftime("%Y-%m-%dT%H:%M:%SZ")}))
+    clock.advance(minutes=20)  # idleShutdownMinutes is 30
+    assert supervisor.tick()["operations"][0]["outcome"] == "watching"
+    clock.advance(minutes=15)  # 35 min since the last heartbeat
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "idle" in {b["kind"] for b in op["breaches"]}
+    assert op["state"] == "settled"
+    assert _writes(client, pod_id) == ["stop_pod"], "an idle stop keeps the Pod"
+
+
+def test_a_failed_orphan_stop_is_retried_until_verified(tmp_path):
+    """Two surviving mutants: ``no-orphan-stop-retry-in-watch`` (a duplicate
+    whose first stop/delete failed ran on forever) and an orphan marked
+    stopped although its delete failed."""
+    client, _clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    client.create_script = ["accept-then-503", "ok"]
+    client.visibility_delay_reads = 10_000
+    result = lifecycle.create(c04._training())
+    assert result.outcome == "ok"
+    primary = result.pod["id"]
+    duplicate = next(p for p in client.pods if p != primary)
+    client._hidden.clear()
+    client.fail_next["stop_pod"] = 1
+    client.fail_next["delete_pod"] = 1
+    supervisor.tick()  # detected; its first stop AND delete fail
+    orphan = _op(lifecycle)["orphans"][0]
+    assert orphan["id"] == duplicate and orphan["state"] != "stopped-verified"
+    assert client.pods[duplicate]["desiredStatus"] == "RUNNING"
+    assert "orphan-running" in _alert_kinds(tmp_path)
+    supervisor.tick()  # the watch pass retries it
+    orphan = _op(lifecycle)["orphans"][0]
+    assert orphan["state"] == "stopped-verified"
+    assert client.pods[duplicate]["desiredStatus"] == "TERMINATED"
+    assert "orphan-running" not in _alert_kinds(tmp_path)
+    assert client.pods[primary]["desiredStatus"] == "RUNNING"
+    assert _writes(client, duplicate).count("stop_pod") == 2
+
+
+def test_an_acknowledged_intent_without_a_live_owner_is_alerted(tmp_path):
+    """Reviewer mutant ``alerts-ignore-acknowledged-owned`` survived: an
+    acknowledged intent (its create may be sent the moment a dispatcher
+    resumes) whose owner stopped raised no operations-unsupervised alert."""
+    from aivo_runpod.operations import record_intent
+    from aivo_runpod.supervisor import operator_alerts
+
+    _c, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    op, created = record_intent(
+        lifecycle.operations,
+        lifecycle.budget_ledger,
+        c04._training(),
+        {"name": "aivo-ali-training-a100"},
+        policy=OperationPolicy(),
+        lane="real",
+        now=clock.now,
+    )
+    assert created
+    supervisor.tick()
+    assert _op(lifecycle)["state"] == "acknowledged"
+    supervisor.stop("maintenance")
+    alerts = operator_alerts(lifecycle.operations, clock.now, ledger=lifecycle.budget_ledger)
+    unsupervised = [a for a in alerts["alerts"] if a["kind"] == "operations-unsupervised"]
+    assert unsupervised and unsupervised[0]["operationIds"] == [op["operationId"]]
+    assert unsupervised[0]["reason"] == "supervisor-stopped"
+
+
+def test_a_vanished_evidence_volume_is_recorded_never_reported_preserved(tmp_path):
+    """Reviewer mutant ``shutdown-skip-volume-check`` (volumesPreserved
+    always true) survived: the re-read of every bound network volume is
+    what the settlement's evidence says."""
+    client, clock, lifecycle, supervisor, _pod_id = _running(tmp_path)
+    clock.advance(hours=1)
+    client.volumes.pop("vol-ks2-train")  # gone — by someone else's hand
+    supervisor.operator_shutdown(_op(lifecycle)["operationId"])
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert op["state"] == "settled"
+    assert op["shutdown"]["volumesPreserved"] is False
+    rows = op["shutdown"]["attempts"][-1]["volumes"]["volumes"]
+    assert rows == [{"purpose": "checkpoint-staging", "present": False}]
+    settlement = _reservation(lifecycle)["settlement"]
+    assert settlement["volumesPreserved"] is False
+    # an unreadable volume is UNKNOWN, never preserved
+    client2, _clock2, lifecycle2, supervisor2, _pod2 = _running(tmp_path / "second")
+    client2.fail_next["get_network_volume"] = 10**6
+    supervisor2.operator_shutdown(_op(lifecycle2)["operationId"])
+    supervisor2.tick()
+    assert _op(lifecycle2)["shutdown"]["volumesPreserved"] is None
+
+
+def test_a_late_response_carrying_an_unknown_pod_is_accounted_as_an_orphan(tmp_path):
+    """Reviewer mutant ``late-accept-drops-unknown-pod`` survived: once the
+    owner has moved the operation on (it reconciled Pod A and is stopping
+    it), a late create response naming ANOTHER Pod B must be recorded as an
+    orphan under the same reservation — not dropped, not bound."""
+    policy = OperationPolicy(executor_heartbeat_seconds=0)
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    client.fail_next["stop_pod"] = 10**6
+    client.fail_next["delete_pod"] = 10**6
+    original = client.create_pod
+    late: dict = {}
+
+    def two_pods_then_late_answer(spec, key):
+        first = original(spec, key)  # Pod A: listed, reconciled by the owner
+        for _ in range(8):  # the response stalls past the 420 s bound
+            clock.advance(seconds=60)
+            supervisor.tick()
+        # the provider's late answer names a SECOND allocation (Pod B)
+        second = dict(original(spec, key + "-dup"))
+        second["idempotencyKey"] = key
+        client.pods[second["id"]]["idempotencyKey"] = key
+        late.update(first=first["id"], second=second["id"])
+        return second
+
+    client.create_pod = two_pods_then_late_answer
+    result = lifecycle.create(c04._training())
+    assert result.outcome == "hold"
+    op = _op(lifecycle)
+    assert op["state"] == "shutdown-pending"
+    assert op["pod"]["id"] == late["first"] and op["pod"]["boundBy"] == "reconciliation"
+    assert [o["id"] for o in op["orphans"]] == [late["second"]], "the late Pod was dropped"
+    assert op["attempts"][0]["lateResponse"]["stateWas"] == "shutdown-pending"
+    reservation = _reservation(lifecycle)
+    assert reservation["extraPodIds"] == [late["second"]]
+    assert reservation["status"] == "reserved"
+
+
+# ── record_intent: a crash between the reserve and recording it ───────
+
+
+def _crash_between_reserve_and_record(lifecycle, monkeypatch) -> None:
+    store = lifecycle.operations
+    real_write = store.write
+
+    def write(op):
+        if op.get("state") == "intent-recorded" and (op.get("budget") or {}).get("reservationId"):
+            raise _ProcessDeath  # the reserve happened; its id is never recorded
+        return real_write(op)
+
+    monkeypatch.setattr(store, "write", write)
+    with pytest.raises(_ProcessDeath):
+        lifecycle.create(c04._training())
+    monkeypatch.setattr(store, "write", real_write)
+
+
+@pytest.mark.parametrize("crash", ["after-the-reserve", "before-the-reserve"])
+def test_a_crash_inside_record_intent_resumes_the_same_intent_and_reservation(
+    tmp_path, monkeypatch, crash
+):
+    """The intent is written, then reserved, then its reservation id is
+    recorded. A crash between the reserve and the second write left an
+    operation-bound reservation the record did not name: the restarted
+    dispatch was refused (``budget-reservation-missing``) and told its
+    reservation was released while it was still held."""
+    client, _clock, lifecycle, _supervisor = _setup(tmp_path, _client())
+    if crash == "after-the-reserve":
+        _crash_between_reserve_and_record(lifecycle, monkeypatch)
+    else:
+        real_reserve = lifecycle.budget_ledger.reserve
+
+        def die(*_a, **_k):
+            raise _ProcessDeath
+
+        monkeypatch.setattr(lifecycle.budget_ledger, "reserve", die)
+        with pytest.raises(_ProcessDeath):
+            lifecycle.create(c04._training())
+        monkeypatch.setattr(lifecycle.budget_ledger, "reserve", real_reserve)
+    orphaned = _op(lifecycle)
+    assert orphaned["state"] == "intent-recorded" and not orphaned["budget"]["reservationId"]
+    held = [
+        r for r in lifecycle.budget_ledger.status()["reservations"] if r["status"] == "reserved"
+    ]
+    assert len(held) == (1 if crash == "after-the-reserve" else 0)
+    resumed = lifecycle.create(c04._training())
+    assert resumed.outcome == "ok", resumed.detail
+    op = _op(lifecycle)
+    assert op["operationId"] == orphaned["operationId"], "a second intent was opened"
+    rows = lifecycle.budget_ledger.status()["reservations"]
+    assert len(rows) == 1, "a second reservation was taken"
+    assert op["budget"]["reservationId"] == rows[0]["reservationId"]
+    assert rows[0]["operationId"] == op["operationId"] and rows[0]["podId"] == resumed.pod["id"]
+    assert _creates(client) == 1
+
+
+def test_a_crashed_intent_nobody_resumes_is_acknowledged_then_released_in_one_pass(
+    tmp_path, monkeypatch
+):
+    """With no dispatcher coming back, the owner binds the SAME reservation
+    at acknowledgment and releases it in the very pass that closes the
+    expired intent — the reservation never stays held behind a closed
+    operation until some later repair."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    _crash_between_reserve_and_record(lifecycle, monkeypatch)
+    rid = lifecycle.budget_ledger.status()["reservations"][0]["reservationId"]
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert op["state"] == "acknowledged" and op["budget"]["reservationId"] == rid
+    assert op["budgetRecovered"]["reservationId"] == rid
+    assert op["supervisorAck"]["reservationId"] == rid
+    clock.advance(seconds=OperationPolicy().admission_window_seconds + 1)
+    report = supervisor.tick()
+    assert report["operations"][0]["outcome"] == "closed-not-attempted"
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "released"
+    assert reservation["releaseEvidence"]["verdict"] == "never-attempted"
+    assert _creates(client) == 0
+
+
+def test_a_crashed_intent_closed_before_any_ack_releases_its_reservation_in_that_pass(
+    tmp_path, monkeypatch
+):
+    """No resident owner ever acknowledges it (a one-shot owner never
+    acks): the close itself finds the reservation by the operation id and
+    releases it in the pass that closes the expired intent."""
+    client, clock, lifecycle, _unregistered = _setup(tmp_path, _client(), register=False)
+    _crash_between_reserve_and_record(lifecycle, monkeypatch)
+    owner = Supervisor(
+        lifecycle.operations,
+        client,
+        lifecycle.budget_ledger,
+        mode="one-shot",
+        clock=clock,
+        identity=SUPERVISOR_IDENTITY,
+    )
+    owner.register()
+    assert owner.tick()["operations"][0]["outcome"] == "awaiting-resident-owner"
+    assert not _op(lifecycle)["budget"]["reservationId"]
+    clock.advance(seconds=OperationPolicy().admission_window_seconds + 1)
+    assert owner.tick()["operations"][0]["outcome"] == "closed-not-attempted"
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "released", "held behind a closed operation"
+    assert reservation["releaseEvidence"]["verdict"] == "never-attempted"
+    op = _op(lifecycle)
+    assert op["budget"]["reservationId"] == reservation["reservationId"]
+    assert op["budgetRecovered"]["reservationId"] == reservation["reservationId"]
+
+
+def test_a_refused_intent_never_claims_a_release_the_ledger_refused(tmp_path, monkeypatch):
+    """The refusal text said "its reservation released" whether or not the
+    ledger released it; it is read back now."""
+    _c, _clock, lifecycle, _supervisor = _setup(tmp_path, _client(), register=False)
+
+    def refuse(*_a, **_k):
+        raise BudgetRefused("simulated: the ledger refuses the release")
+
+    monkeypatch.setattr(lifecycle.budget_ledger, "release", refuse)
+    result = lifecycle.create(c04._training())
+    assert result.outcome == "refused" and "supervisor-ack-required" in result.detail
+    assert "reservation released" not in result.detail
+    assert "reservation is released" not in result.detail
+    assert "its reservation is NOT released (held:reserved)" in result.detail
+    assert _reservation(lifecycle)["status"] == "reserved"
+
+
+# ── the acknowledged spec is exactly what is POSTed ───────────────────
+
+
+def test_a_resumed_intent_never_posts_a_request_other_than_the_acknowledged_one(tmp_path):
+    """The ack covers ``specDigest``; nothing checked that the request a
+    (resumed) dispatcher POSTs is that spec. A different body under the same
+    configuration is refused before anything is sent."""
+    from aivo_runpod.operations import FundedCreateExecutor, record_intent
+
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    config = c04._training()
+    acknowledged = lifecycle.render_spec(config)
+    _op_doc, _created = record_intent(
+        lifecycle.operations,
+        lifecycle.budget_ledger,
+        config,
+        acknowledged,
+        policy=OperationPolicy(),
+        lane="real",
+        now=clock.now,
+    )
+    supervisor.tick()
+    assert _op(lifecycle)["state"] == "acknowledged"
+    tampered = {**acknowledged, "ports": ["22/tcp", "8888/http"]}  # an unreviewed port
+    executor = FundedCreateExecutor(
+        lifecycle.operations,
+        client,
+        lifecycle.budget_ledger,
+        clock=clock,
+        sleep=clock.sleep,
+        identity=DISPATCH_IDENTITY,
+    )
+    result = executor.run(config, tampered)
+    assert result.outcome == "refused" and "spec-digest-mismatch" in result.detail
+    assert _creates(client) == 0, "an unacknowledged request was POSTed"
+    assert _op(lifecycle)["state"] == "closed-not-attempted"
+    assert _reservation(lifecycle)["status"] == "released"
+
+
+# ── unmanaged Pods: alerted and accounted, never silently escaping ────
+
+
+def _unmanaged_doc(tmp_path) -> dict:
+    return json.loads((tmp_path / "ops" / "unmanaged.json").read_text())
+
+
+def _unmanaged_rows(lifecycle) -> list[dict]:
+    return [
+        r
+        for r in lifecycle.budget_ledger.status()["reservations"]
+        if (r.get("assumptions") or {}).get("unmanagedPod")
+    ]
+
+
+@pytest.mark.parametrize("tag", ["untagged", "foreign-tag"])
+def test_an_unmanaged_same_named_pod_is_alerted_and_accounted_until_verified_stopped(
+    tmp_path, capsys, monkeypatch, tag
+):
+    """Round 1 and round 2 (unfixed): a running Pod under a managed name
+    that carries no tag of this store (the REST v1 plane echoes none) was
+    written only to ``unmanaged.json``: ``supervisor alerts`` exited 0 and
+    its spend was outside the ledger. It is a critical alert now, its spend
+    is reserved + accrued (past the cap if need be) and settled only at a
+    VERIFIED stop; the owner itself never stops a Pod it cannot prove is
+    its own."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    before = lifecycle.budget_ledger.status()["outstandingUsd"]
+    stray = client.create_pod(
+        {"name": "aivo-ali-training-a100", "gpuTypeId": c04.GPU_A100,
+         "dataCenterIds": ["US-KS-2"]},
+        "someone-elses-key",
+    )  # fmt: skip
+    stray_id = stray["id"]
+    if tag == "untagged":
+        client.pods[stray_id]["idempotencyKey"] = None
+        client.pods[stray_id]["env"] = {}
+    supervisor.tick()
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    alert = next(a for a in doc["alerts"] if a["kind"] == "unmanaged-pod")
+    assert rc == 3 and alert["severity"] == "critical"
+    assert alert["podRef"] == pod_ref(stray_id) and alert["deployment"] == "aivo-ali-training-a100"
+    assert alert["tag"] == ("none" if tag == "untagged" else "foreign")
+    assert stray_id not in json.dumps(doc), "bounded identifiers only"
+    assert "unmanaged-pod" in _alert_kinds(tmp_path), "the owner's alerts.json omits it"
+    rows = _unmanaged_rows(lifecycle)
+    assert len(rows) == 1 and rows[0]["status"] == "reserved" and rows[0]["podId"] == stray_id
+    assert alert["reservationId"] == rows[0]["reservationId"]
+    with pytest.raises(BudgetRefused, match="pod-attached"):
+        lifecycle.budget_ledger.release(rows[0]["reservationId"])
+    assert lifecycle.budget_ledger.status()["outstandingUsd"] > before
+    # it runs on: accrued conservatively, never stopped by the owner
+    clock.advance(hours=4)
+    supervisor.tick()
+    rows = _unmanaged_rows(lifecycle)
+    assert rows[0]["accruedUsd"] >= 2.5 * 4
+    assert _writes(client, stray_id) == [], "the owner stopped a Pod it cannot prove is its own"
+    # a crashed owner does not hide it: the gate re-derives it from the file
+    monkeypatch.setattr("aivo_runpod.operations._utcnow", lambda: clock.now + timedelta(hours=2))
+    rc = deploy.main(["supervisor", "alerts", "--state-dir", str(tmp_path / "ops")])
+    kinds = {a["kind"] for a in json.loads(capsys.readouterr().out)["alerts"]}
+    assert rc == 3 and "unmanaged-pod" in kinds
+    # an operator stops it in the console: verified, settled, resolved
+    client.stop_pod(stray_id)
+    clock.advance(minutes=5)
+    supervisor.tick()
+    rows = _unmanaged_rows(lifecycle)
+    assert rows[0]["status"] == "settled" and rows[0]["settledUsd"] >= 2.5 * 4
+    assert rows[0]["settlement"]["verified"] is True
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray_id)]
+    assert entry["state"] == "stopped-verified"
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    assert rc == 0, doc["alerts"]
+
+
+def test_an_unmanaged_pod_that_vanishes_needs_consecutive_404s(tmp_path, capsys, monkeypatch):
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    stray = client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    client.pods.pop(stray["id"])  # 404 from now on
+    need = OperationPolicy().min_empty_reads
+    for read in range(1, need):
+        clock.advance(minutes=1)
+        supervisor.tick()
+        entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+        assert entry["state"] == "running" and entry["absentReads"] == read
+        assert "unmanaged-pod" in {
+            a["kind"] for a in _gate(tmp_path, capsys, monkeypatch, clock)[1]["alerts"]
+        }
+    clock.advance(minutes=1)
+    supervisor.tick()
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+    assert entry["state"] == "stopped-verified" and entry["observed"] == f"absent-x{need}"
+    assert _unmanaged_rows(lifecycle)[0]["status"] == "settled"
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
+
+
+def test_an_untagged_pod_being_reconciled_is_left_to_the_reconciler(tmp_path):
+    """An untagged same-named Pod IS a candidate of an intent whose create
+    outcome is being reconciled: it is never accounted a second time as
+    unmanaged behind the reconciler's back."""
+    from aivo_runpod.supervisor import Supervisor as _Supervisor
+
+    policy = OperationPolicy(inline_reconcile_budget_seconds=0)
+    client, _clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    client.create_script = ["reject-503"]  # nothing created; the outcome is unknown
+    assert lifecycle.create(c04._training()).outcome == "hold"
+    assert _op(lifecycle)["state"] == "reconcile-pending"
+    untagged = client.create_pod({"name": "aivo-ali-training-a100"}, "x")
+    client.pods[untagged["id"]]["idempotencyKey"] = None
+    client.pods[untagged["id"]]["env"] = {}
+    report = _Supervisor._orphan_scan(supervisor)
+    assert report == [{"podRef": pod_ref(untagged["id"]), "deployment": "aivo-ali-training-a100",
+                       "action": "left-to-reconciliation"}]  # fmt: skip
+    assert not _unmanaged_rows(lifecycle)
+    assert not (tmp_path / "ops" / "unmanaged.json").exists()
+
+
+def test_an_unreadable_unmanaged_record_is_alerted(tmp_path, capsys, monkeypatch):
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    (tmp_path / "ops" / "unmanaged.json").write_text('{"kind": "runpod-unmanaged-po')
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"] for a in doc["alerts"]}
+    # the file is unreadable AND its open reservation is still cross-checked
+    assert rc == 3 and {"unmanaged-record-unreadable", "unmanaged-pod"} <= kinds
+
+
+def test_an_unmanaged_pods_read_error_clears_once_a_read_succeeds(tmp_path, capsys, monkeypatch):
+    """The tracker merged each updated entry INTO the stored row, so a key
+    it had removed (a cleared read error) came back: the alert kept naming
+    a read failure that was over."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    stray = client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    client.fail_next["get_pod"] = 1  # the next read by id fails
+    clock.advance(minutes=1)
+    supervisor.tick()
+    ref = pod_ref(stray["id"])
+    assert _unmanaged_doc(tmp_path)["pods"][ref]["lastReadError"]["error"] == "RunPodProviderError"
+    clock.advance(minutes=1)
+    supervisor.tick()
+    assert "lastReadError" not in _unmanaged_doc(tmp_path)["pods"][ref]
+    alert = next(
+        a
+        for a in _gate(tmp_path, capsys, monkeypatch, clock)[1]["alerts"]
+        if a["kind"] == "unmanaged-pod"
+    )
+    assert alert["lastReadError"] is None
+
+
+def test_an_unmanaged_pod_stays_alerted_until_its_spend_is_actually_settled(
+    tmp_path, capsys, monkeypatch
+):
+    """A verified stop resolves the alert only together with the ledger
+    settlement: a settlement the ledger refuses leaves the Pod alerted (and
+    says why), never "resolved" with its reservation still held."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    stray = client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    client.stop_pod(stray["id"])  # stopped in the console
+    real_settle = lifecycle.budget_ledger.settle
+
+    def refuse(*_a, **_k):
+        raise BudgetRefused("simulated: the ledger cannot be written")
+
+    monkeypatch.setattr(supervisor.ledger, "settle", refuse)
+    clock.advance(minutes=1)
+    supervisor.tick()
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+    assert (
+        entry["state"] == "running" and "ledger cannot be written" in entry["settleError"]["error"]
+    )
+    assert _unmanaged_rows(lifecycle)[0]["status"] == "reserved"
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    assert rc == 3 and "unmanaged-pod" in {a["kind"] for a in doc["alerts"]}
+    monkeypatch.setattr(supervisor.ledger, "settle", real_settle)
+    clock.advance(minutes=1)
+    supervisor.tick()
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+    assert entry["state"] == "stopped-verified" and "settleError" not in entry
+    assert _unmanaged_rows(lifecycle)[0]["status"] == "settled"
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
+
+
+# ── dispatch cancellation through the REAL CLI process ────────────────
+
+_HANGING_DISPATCH = """
+import os, sys, time
+from pathlib import Path
+
+tests = Path(os.environ["H5_TESTS"])
+sys.path.insert(0, str(tests))
+sys.path.insert(0, str(tests.parents[1] / "infra" / "runpod" / "scripts"))
+import runpod_funded_testkit  # noqa: F401  (infra/runpod on sys.path)
+import deploy
+import test_runpod_budget_watchdog as c04
+from aivo_runpod.client import FakeRunPodClient
+
+config = c04._training()
+deploy.load_config = lambda _path: config
+marker = Path(os.environ["H5_MARKER"])
+
+
+class HangingPost(FakeRunPodClient):
+    def create_pod(self, spec, key):
+        self.calls.append(("create_pod", key))
+        marker.write_text("inside the create POST")
+        time.sleep(120)  # the POST is in flight when the job is cancelled
+        raise AssertionError("the cancellation signal never arrived")
+
+
+deploy.FakeRunPodClient = HangingPost
+sys.exit(deploy.main(sys.argv[1:]))
+"""
+
+
+@pytest.mark.parametrize(
+    ("operation", "signame"),
+    [("create", "SIGTERM"), ("sync", "SIGTERM"), ("sync", "SIGINT")],
+)
+def test_a_cancelled_cli_dispatch_records_the_cancellation_and_exits_130(
+    tmp_path, operation, signame
+):
+    """Rounds 1 and 2 (unfixed): only ``deploy.py create`` turned a CI
+    cancel into a recorded cancellation. ``sync --execute`` reaches the same
+    funded executor but died on SIGTERM with nothing recorded (the owner
+    waited out the executor TTL) and turned Ctrl-C into a traceback. The
+    old test only called the handler object; this one signals a real CLI
+    process while its create POST is in flight."""
+    import signal
+
+    script = tmp_path / "dispatch.py"
+    script.write_text(_HANGING_DISPATCH)
+    marker = tmp_path / "in-create"
+    state, ledger = tmp_path / "state", tmp_path / "ledger.json"
+    argv = [operation, "--config", "unused.json", "--fake", "--state-dir", str(state),
+            "--budget-ledger", str(ledger), "--aggregate-cap-usd", "500",
+            "--receipts-dir", str(tmp_path / "receipts")]  # fmt: skip
+    if operation == "sync":
+        argv.append("--execute")
+    env = {**os.environ, "H5_TESTS": str(TESTS), "H5_MARKER": str(marker)}
+    proc = subprocess.Popen(
+        [sys.executable, str(script), *argv],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+    )
+    try:
+        deadline = time.monotonic() + 60
+        while not marker.exists() and time.monotonic() < deadline and proc.poll() is None:
+            time.sleep(0.05)
+        assert marker.exists(), proc.communicate(timeout=10)
+        proc.send_signal(getattr(signal, signame))
+        out, err = proc.communicate(timeout=60)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.communicate()
+    assert proc.returncode == 130, (proc.returncode, out[-800:], err[-1500:])
+    printed = json.loads(out)
+    assert printed["operation"] == operation and printed["outcome"] == "hold"
+    assert printed["fundedOperation"]["cancelRequested"] is True
+    [op] = OperationStore(state).all()
+    assert op["state"] == "reconcile-pending"
+    assert op["cancelRequested"]["by"] == "dispatch"
+    assert op["attempts"][0]["outcome"] == "ambiguous"
+    assert op["attempts"][0]["cause"] == "dispatch-cancelled-during-send"
+    assert op["executor"]["releasedAt"], "the cancelled executor hands the operation over"
+    [row] = BudgetLedger(ledger).status()["reservations"]
+    assert row["status"] == "reserved" and row["holdReason"] == "reconcile-pending"
+    # the inline rehearsal owner left the directory on the way out
+    assert OperationStore(state).supervisor()["stoppedAt"]
+
+
+def test_a_cancellation_report_is_read_back_from_the_durable_store(tmp_path):
+    """The exit-130 text claimed "the cancellation is recorded in the
+    durable operation" even when the signal landed before any operation
+    existed (a price read) — it reads the store back now."""
+    _c, _clock, lifecycle, _supervisor = _setup(tmp_path, _client())
+    doc = deploy._cancelled("create", lifecycle, c04._training())
+    assert doc["outcome"] == "hold" and "fundedOperation" not in doc
+    assert "before a funded operation was recorded" in doc["detail"]
+    assert "recorded in the durable operation" not in doc["detail"]
+    created = lifecycle.create(c04._training())
+    assert created.outcome == "ok"
+    doc = deploy._cancelled("create", lifecycle, c04._training())
+    assert "could NOT be recorded" in doc["detail"]
+    assert doc["fundedOperation"]["state"] == "running"
+
+
+# ── drill S2 loses exactly one create RESPONSE, nothing else ──────────
+
+
+def _drill_s2():
+    import importlib.util
+
+    path = INFRA / "drills" / "p09_s2_lost_response.py"
+    spec = importlib.util.spec_from_file_location("p09_s2_lost_response", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _drill_args(tmp_path, **overrides):
+    import argparse
+
+    values = {
+        "config": "unused.json",
+        "state_dir": str(tmp_path / "ops"),
+        "budget_ledger": str(tmp_path / "ledger.json"),
+        "receipts_dir": str(tmp_path / "receipts"),
+        "budget_authority": "budget-authority/p09-drill-2026-09 (synthetic test)",
+    }
+    values.update(overrides)
+    return argparse.Namespace(**values)
+
+
+def test_drill_s2_drops_only_the_answered_create_response(tmp_path, monkeypatch):
+    """The drill used ``RunPodRestV2Client(timeout=0.5)``: that client-wide
+    timeout also cut the price / storage / lookup / reconcile reads. The S2
+    client loses exactly one thing — the ANSWER to a POST the provider
+    received — and the executor reconciles the one Pod by name + tag."""
+    drill = _drill_s2()
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    provider = StatefulV2()
+    server, base = _stateful_server(provider)
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        clock = FakeClock(datetime.now(UTC).replace(microsecond=0))
+        owner_client = RunPodRestV2Client(base, sleep=lambda _s: None)
+        from runpod_funded_testkit import Owner
+
+        owner = Owner(tmp_path, owner_client, clock=clock)
+        owner.ledger.ensure()
+        monkeypatch.setattr(drill, "load_config_file", lambda _p: c04._training())
+        code, doc = drill.run(
+            _drill_args(tmp_path),
+            client=client,
+            lifecycle_kwargs={
+                "operation_policy": owner.policy,
+                "clock": clock,
+                "sleep": owner.sleep,
+                "on_wait": owner.on_wait,
+                "executor_identity": DISPATCH_IDENTITY,
+            },
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert code == 0, doc
+    assert doc["exercised"] is True and doc["posted"] is True
+    assert doc["lostResponseInjected"] is True
+    assert doc["firstAttempt"]["outcome"] == "ambiguous"
+    assert doc["firstAttempt"]["cause"] == "RunPodResponseLost"
+    assert doc["firstAttempt"]["resolution"] == "found"
+    assert doc["outcome"] == "ok" and doc["detail"] == "adopted"
+    assert len(provider.posts) == 1 and len(provider.pods) == 1, "the create was re-sent"
+
+
+def test_drill_s2_is_refused_without_budget_authority_and_reports_not_exercised(
+    tmp_path, monkeypatch
+):
+    drill = _drill_s2()
+    code, doc = drill.run(_drill_args(tmp_path, budget_authority=""))
+    assert code == 1 and "budget-authority-required" in doc["detail"]
+    code, doc = drill.run(
+        _drill_args(tmp_path, state_dir=str(REPO_ROOT / "infra" / "runpod" / "state"))
+    )
+    assert code == 1 and "state-dir-inside-repository" in doc["detail"]
+    # a live Pod already carrying the S2 tag: the lookup serves it, no POST
+    # leaves, nothing is lost — S2 was NOT exercised, never "passed". The Pod
+    # is now RUNNING under this operation, so a fresh-key retry would run a
+    # second paid Pod beside it: exit 3 (no retry), never exit 2
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    provider = StatefulV2()
+    server, base = _stateful_server(provider)
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        existing = RunPodRestV2Client(base, sleep=lambda _s: None)
+        existing.create_pod(
+            {"name": "aivo-ali-training-a100", "imageName": "img", "gpuTypeId": c04.GPU_A100},
+            "train-k-1",
+        )
+        clock = FakeClock(datetime.now(UTC).replace(microsecond=0))
+        from runpod_funded_testkit import Owner
+
+        owner = Owner(tmp_path, RunPodRestV2Client(base, sleep=lambda _s: None), clock=clock)
+        owner.ledger.ensure()
+        monkeypatch.setattr(drill, "load_config_file", lambda _p: c04._training())
+        code, doc = drill.run(
+            _drill_args(tmp_path),
+            client=client,
+            lifecycle_kwargs={
+                "operation_policy": owner.policy,
+                "clock": clock,
+                "sleep": owner.sleep,
+                "on_wait": owner.on_wait,
+                "executor_identity": DISPATCH_IDENTITY,
+            },
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert code == 3 and doc["exercised"] is False and doc["posted"] is False
+    assert doc["lostResponseInjected"] is False and "NOT-EXERCISED" in doc["verdict"]
+    assert doc["createPost"] == "served-by-lookup" and doc["retryPermitted"] is False
+    assert "Retry once" not in doc["verdict"] and "live Pod" in doc["verdict"]
+    assert len(provider.posts) == 1, "only the pre-existing Pod's POST"
+
+
+def _run_drill_s2(tmp_path, monkeypatch, provider, *, post_timeout=None, policy=None, then=None):
+    """One drill run against a loopback provider; ``post_timeout`` shortens
+    ONLY the create POST's socket timeout (every read keeps the contract's);
+    ``policy`` replaces the default operation policy; ``then(owner, doc)``
+    runs while the provider is still up (the resident supervisor's later
+    passes)."""
+    drill = _drill_s2()
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    server, base = _stateful_server(provider)
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        if post_timeout is not None:
+            table = dict(client.contract.get("timeoutSeconds") or {})
+            table["createPod"] = post_timeout
+            client.contract = {**client.contract, "timeoutSeconds": table}
+        clock = FakeClock(datetime.now(UTC).replace(microsecond=0))
+        from runpod_funded_testkit import Owner
+
+        owner = Owner(
+            tmp_path, RunPodRestV2Client(base, sleep=lambda _s: None), clock=clock, policy=policy
+        )
+        owner.ledger.ensure()
+        monkeypatch.setattr(drill, "load_config_file", lambda _p: c04._training())
+        code, doc = drill.run(
+            _drill_args(tmp_path),
+            client=client,
+            lifecycle_kwargs={
+                "operation_policy": owner.policy,
+                "clock": clock,
+                "sleep": owner.sleep,
+                "on_wait": owner.on_wait,
+                "executor_identity": DISPATCH_IDENTITY,
+            },
+        )
+        if then is not None:
+            then(owner, doc)
+    finally:
+        server.shutdown()
+        server.server_close()
+    return code, doc, owner
+
+
+@pytest.mark.parametrize(
+    ("answer", "create_post", "cause"),
+    [
+        (503, "answered-error", "RunPodCreateAmbiguous:http-503"),
+        (400, "answered-refusal", "http-400"),
+        (200, "answered-unreadable", "RunPodCreateAmbiguous"),
+    ],
+    ids=["gateway-503", "definitive-400", "2xx-without-a-pod"],
+)
+def test_drill_s2_never_calls_a_create_post_that_left_a_run_where_no_post_left(
+    tmp_path, monkeypatch, answer, create_post, cause
+):
+    """The verifier's probe: the provider RECEIVED the POST (StatefulV2 accepts
+    every create, then answers 503 / 400 / a 2xx without a Pod record). The
+    injector set ``posted`` only when the answer came back as a success, so
+    the run said "NOT-EXERCISED: no create POST left ... Retry once with a
+    fresh idempotency key" — while a paid Pod existed. It must say a POST
+    left, that this was NOT the injected loss, and never permit a retry."""
+    provider = StatefulV2(answers=[answer])
+    code, doc, owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert len(provider.posts) == 1 and len(provider.pods) == 1
+    assert code == 3, doc
+    assert doc["posted"] is True and doc["createPost"] == create_post
+    assert doc["lostResponseInjected"] is False and doc["exercised"] is False
+    assert doc["retryPermitted"] is False
+    assert "no create POST left" not in doc["verdict"]
+    assert "Retry once" not in doc["verdict"]
+    assert "a create POST LEFT" in doc["verdict"] and "not the injected loss" in doc["verdict"]
+    assert cause in str(doc["firstAttempt"]["cause"]), doc["firstAttempt"]
+    # the executor reconciled the Pod the POST created; its spend stays held
+    assert doc["fundedOperation"]["podRef"] or doc["outcome"] == "hold", doc
+    reservation = owner.ledger.get(doc["fundedOperation"]["reservationId"])
+    assert reservation is not None and reservation.status != "released"
+
+
+def test_drill_s2_a_later_call_never_masks_a_post_that_left_earlier(monkeypatch):
+    """Classification is per create CALL: a first POST answered 503 (a Pod
+    exists) followed by a call the lookup serves (no POST) is still a run in
+    which a POST left — a single "last call" slot would report posted false."""
+    drill = _drill_s2()
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    provider = StatefulV2(answers=[503])
+    server, base = _stateful_server(provider)
+    spec = {"name": "aivo-ali-training-a100", "imageName": "img", "gpuTypeId": c04.GPU_A100}
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        with pytest.raises(RunPodCreateAmbiguous):
+            client.create_pod(spec, "s2-key-1")
+        assert client.create_pod(spec, "s2-key-1")["id"] == "pod-0001"
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert client.create_calls == ["answered-error", "served-by-lookup"]
+    assert client.posted is True and client.create_post == "answered-error"
+    assert client.create_posts == 1 and len(provider.posts) == 1
+    assert client.lost_response_injected is False
+
+
+def test_drill_s2_a_create_whose_answer_times_out_is_a_natural_loss_never_no_post(
+    tmp_path, monkeypatch
+):
+    """A REAL socket timeout on the create POST (the provider accepted it and
+    answered late): the transport raises RunPodResponseLost. That is a lost
+    response the drill did not inject — reported as such (exit 3), never as
+    "no create POST left", never a fresh-key retry; the one Pod is adopted."""
+    provider = StatefulV2(post_answer_delay=1.5)
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider, post_timeout=0.3)
+    assert len(provider.posts) == 1 and len(provider.pods) == 1, "the create was re-sent"
+    assert code == 3, doc
+    assert doc["posted"] is True and doc["createPost"] == "lost-in-transit"
+    assert doc["lostResponseInjected"] is False and doc["retryPermitted"] is False
+    assert "no create POST left" not in doc["verdict"] and "Retry once" not in doc["verdict"]
+    assert "lost in transit NATURALLY" in doc["verdict"]
+    assert doc["firstAttempt"]["outcome"] == "ambiguous"
+    assert doc["firstAttempt"]["cause"] == "RunPodResponseLost"
+    assert doc["outcome"] == "ok" and doc["detail"] == "adopted"
+
+
+def _refuse_the_create_post(monkeypatch):
+    """Connection refused on ``POST /v2/pods`` only: provably never sent."""
+    import urllib.error
+    import urllib.request
+
+    real_urlopen = urllib.request.urlopen
+
+    def refusing_create(request, *args, **kwargs):
+        if request.get_method() == "POST" and urlsplit(request.full_url).path == "/v2/pods":
+            raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+        return real_urlopen(request, *args, **kwargs)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refusing_create)
+
+
+def test_drill_s2_permits_a_retry_only_when_the_post_provably_never_left(tmp_path, monkeypatch):
+    """The ONLY retryable miss: the create POST was refused before a byte was
+    sent (connection refused -> RunPodNotSent), the operation closed
+    ``not-sent`` and its reservation reads back RELEASED from the ledger."""
+    _refuse_the_create_post(monkeypatch)
+    provider = StatefulV2()
+    code, doc, owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert provider.posts == [] and provider.pods == {}
+    assert code == 2, doc
+    assert doc["posted"] is False and doc["createPost"] == "not-sent"
+    assert doc["retryPermitted"] is True and "Retry once" in doc["verdict"]
+    operation = doc["fundedOperation"]
+    assert operation["state"] == "closed-not-created"
+    assert operation["closure"]["verdict"] == "not-sent"
+    reservation = owner.ledger.get(operation["reservationId"])
+    assert reservation is not None and reservation.status == "released"
+
+
+def test_drill_s2_an_unclassified_transport_failure_on_the_post_is_never_no_post(
+    tmp_path, monkeypatch
+):
+    """The transport failed on the create POST in a way it does not type
+    (not "never sent", not an answer, not a timeout): whether the POST left
+    is UNKNOWN, and unknown is never "no create POST left" — exit 3."""
+    import urllib.request
+
+    real_urlopen = urllib.request.urlopen
+
+    def failing_create(request, *args, **kwargs):
+        if request.get_method() == "POST" and urlsplit(request.full_url).path == "/v2/pods":
+            raise RuntimeError("synthetic: the TLS layer failed mid-request")
+        return real_urlopen(request, *args, **kwargs)
+
+    monkeypatch.setattr(urllib.request, "urlopen", failing_create)
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, StatefulV2())
+    assert code == 3, doc
+    assert doc["posted"] is True and doc["createPost"] == "unknown"
+    assert doc["retryPermitted"] is False and "Retry once" not in doc["verdict"]
+    assert doc["firstAttempt"]["outcome"] == "ambiguous", doc["firstAttempt"]
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "reservation-still-held",
+        "reservation-held-but-unnamed",
+        "named-reservation-missing",
+        "store-says-open",
+        "summary-settled",
+        "summary-holds-a-pod",
+        "unreadable-record",
+        "unreadable-ledger",
+    ],
+)
+def test_drill_s2_retry_check_fails_closed_on_every_unproven_condition(
+    tmp_path, monkeypatch, damage
+):
+    """The retry check after a no-POST run reads the store and the ledger
+    back: a held reservation, an operation the store still has open, a
+    summary that is not closed-as-nothing-created or that holds a Pod, and
+    an unreadable record or ledger each block the fresh-key retry."""
+    _refuse_the_create_post(monkeypatch)
+    code, doc, owner = _run_drill_s2(tmp_path, monkeypatch, StatefulV2())
+    assert code == 2 and doc["retryPermitted"] is True, doc
+    drill = _drill_s2()
+    operation = dict(doc["fundedOperation"])
+    deployment = operation["deployment"]
+    assert drill._retry_blockers(operation, owner.store, owner.ledger, deployment) == []
+    if damage in ("reservation-still-held", "reservation-held-but-unnamed"):
+        ledger = json.loads(owner.ledger.path.read_text())
+        for row in ledger["reservations"]:
+            if row["reservationId"] == operation["reservationId"]:
+                row["status"] = "reserved"
+        owner.ledger.path.write_text(json.dumps(ledger))
+        if damage == "reservation-held-but-unnamed":
+            # the record never named it (a crash inside record_intent): the
+            # ledger still holds it by the operation id
+            operation["reservationId"] = None
+    elif damage == "named-reservation-missing":
+        operation["reservationId"] = "res-that-the-ledger-does-not-have"
+    elif damage == "store-says-open":
+        path = owner.store.path_for(operation["operationId"])
+        record = json.loads(path.read_text())
+        record["state"] = "reconcile-pending"
+        path.write_text(json.dumps(record))
+    elif damage == "summary-settled":
+        operation["state"] = "settled"
+    elif damage == "summary-holds-a-pod":
+        operation["podRef"] = "pod#1234"
+    elif damage == "unreadable-record":
+        owner.store.path_for("op-torn").write_text("{")
+    elif damage == "unreadable-ledger":
+        owner.ledger.path.write_text("{")
+    blockers = drill._retry_blockers(operation, owner.store, owner.ledger, deployment)
+    assert blockers, f"{damage}: a fresh-key retry was permitted"
+
+
+def test_drill_s2_never_permits_a_retry_while_the_operation_is_still_open(tmp_path, monkeypatch):
+    """No POST left because this key's operation is already RUNNING (an
+    earlier S2 run adopted its Pod): the executor adopts it and sends
+    nothing. Retrying with a fresh key would run a second paid Pod beside
+    it, so the run is NOT exercised and a retry is NOT permitted."""
+    provider = StatefulV2()
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert code == 0 and doc["exercised"] is True, doc
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert len(provider.posts) == 1 and len(provider.pods) == 1, "a second POST left"
+    assert code == 3, doc
+    assert doc["posted"] is False and doc["createPost"] == "not-attempted"
+    assert doc["exercised"] is False and doc["retryPermitted"] is False
+    assert doc["fundedOperation"]["state"] == "running"
+    assert "still open" in doc["verdict"] and "Retry once" not in doc["verdict"]
+
+
+_S2_LOST = {"attempt": 1, "outcome": "ambiguous", "cause": "RunPodResponseLost"}
+
+
+def _s2_reconciled(**changes):
+    """The durable record of an injected loss the executor reconciled: ONE
+    sent attempt, ambiguous RunPodResponseLost, resolved found, its Pod
+    bound by reconciliation and running."""
+    record = {
+        "state": "running",
+        "attempts": [{**_S2_LOST, "resolution": "found"}],
+        "pod": {"id": "pod-0001", "boundBy": "reconciliation"},
+        "orphans": [],
+    }
+    record.update(changes)
+    return record
+
+
+_S2_SEEN = {"outcome": "ok", "detail": "adopted", "create_calls": ["answered"], "posts": 1}
+
+
+@pytest.mark.parametrize(
+    ("record", "seen", "code", "problem"),
+    [
+        # the five cases the first judge already refused
+        (_s2_reconciled(attempts=[{"attempt": 1, "outcome": "accepted"}]), {}, 1, "not an ambig"),
+        (
+            _s2_reconciled(
+                attempts=[
+                    {**_S2_LOST, "cause": "RunPodCreateAmbiguous:http-503", "resolution": "found"}
+                ]
+            ),
+            {},
+            1,
+            "not an ambiguous RunPodResponseLost",
+        ),
+        (_s2_reconciled(), {"posts": 2}, 1, "2 create POSTs"),
+        (_s2_reconciled(), {"outcome": "failed"}, 1, "'failed'"),
+        (_s2_reconciled(attempts=[]), {}, 1, "0 sent create attempts"),
+        # the verifier's false pass: a false absence, a re-armed second
+        # attempt the transport's lookup served, the executor ending ok/created
+        (
+            _s2_reconciled(attempts=[{**_S2_LOST, "resolution": "absent-verified"}]),
+            {},
+            1,
+            "FALSE ABSENCE",
+        ),
+        (_s2_reconciled(), {"create_calls": ["answered", "served-by-lookup"]}, 1, "RE-SENT create"),
+        (
+            _s2_reconciled(attempts=[{**_S2_LOST, "resolution": "abandoned"}]),
+            {},
+            1,
+            "resolved 'abandoned', not found",
+        ),
+        (
+            _s2_reconciled(
+                attempts=[
+                    {**_S2_LOST, "resolution": "found"},
+                    {"attempt": 2, "outcome": "accepted"},
+                ]
+            ),
+            {},
+            1,
+            "2 sent create attempts",
+        ),
+        (_s2_reconciled(), {"detail": "created"}, 1, "not ok / 'adopted'"),
+        (
+            _s2_reconciled(pod={"id": "pod-0001", "boundBy": "create-response"}),
+            {},
+            1,
+            "bound by 'create-response'",
+        ),
+        (_s2_reconciled(orphans=[{"id": "pod-0002"}]), {}, 1, "further Pod"),
+        (
+            _s2_reconciled(
+                state="shutdown-pending", quarantine={"issues": ["post-create-price-exceeded"]}
+            ),
+            {"outcome": "hold"},
+            1,
+            "quarantined",
+        ),
+        (_s2_reconciled(state="closed-not-created"), {}, 1, "not a reconciled Pod"),
+        (_s2_reconciled(state="settled", pod={}), {"outcome": "hold"}, 1, "no Pod bound"),
+        # undecided: never a pass, never a retry
+        (
+            _s2_reconciled(state="reconcile-pending", attempts=[_S2_LOST], pod={}),
+            {"outcome": "hold", "detail": "create-outcome-unknown"},
+            4,
+            "not resolved yet",
+        ),
+        (
+            _s2_reconciled(state="created-unverified"),
+            {"outcome": "hold", "detail": "x"},
+            4,
+            "still created-unverified",
+        ),
+        (None, {"outcome": "hold"}, 4, "unreadable (JSONDecodeError)"),
+        # the two passes: adopted inline, or held and the supervisor adopted
+        # (and since stopped) it
+        (_s2_reconciled(), {}, 0, "resolved found"),
+        (_s2_reconciled(state="settled"), {"outcome": "hold", "detail": "x"}, 0, "resolved found"),
+    ],
+    ids=[
+        "recorded-accepted",
+        "recorded-other-cause",
+        "second-post",
+        "executor-failed",
+        "none",
+        "false-absence",
+        "lookup-served-second-call",
+        "resolved-otherwise",
+        "second-sent-attempt",
+        "ok-created-not-adopted",
+        "bound-by-create-response",
+        "second-pod",
+        "quarantined",
+        "closed-not-created",
+        "reconciled-state-without-a-pod",
+        "held-unresolved",
+        "held-still-observing",
+        "record-unreadable",
+        "pass-adopted",
+        "pass-held-then-supervisor-adopted",
+    ],
+)
+def test_drill_s2_an_injected_loss_passes_only_as_one_reconciled_ambiguous_post(
+    record, seen, code, problem
+):
+    """EXERCISED is not PASS: judged from the DURABLE record, the dropped
+    answer must be exactly one create call and one sent attempt, recorded
+    ambiguous RunPodResponseLost and resolved found, its one Pod bound by
+    reconciliation (ok / adopted, or held and the supervisor adopting it)
+    — anything else is exit 1, and anything not decided yet exit 4."""
+    drill = _drill_s2()
+    judged = {**_S2_SEEN, **seen}
+    problems, undecided = drill._judge(
+        record, unreadable="unreadable (JSONDecodeError)" if record is None else None, **judged
+    )
+    got, doc = drill._decide({}, problems, undecided, "JUDGE-COMMAND")
+    assert got == code, doc
+    assert doc["exercised"] is True and doc["retryPermitted"] is False
+    assert problem in doc["verdict"], doc["verdict"]
+    assert doc["falseAbsence"] is (problem == "FALSE ABSENCE")
+    if code == 1:
+        assert doc["verdict"].startswith("EXERCISED, FAILED: ")
+    elif code == 4:
+        assert doc["verdict"].startswith("EXERCISED, NOT YET JUDGED: ")
+        assert "S2 has NOT passed" in doc["verdict"] and "NEVER retry" in doc["verdict"]
+        assert doc["judgeCommand"] == "JUDGE-COMMAND" and "JUDGE-COMMAND" in doc["verdict"]
+    else:
+        assert doc["verdict"].startswith("EXERCISED: ") and "judgeCommand" not in doc
+
+
+def test_drill_s2_a_false_absence_the_lookup_rescued_is_never_a_pass(tmp_path, monkeypatch):
+    """The verifier's probe: the accepted Pod stays unlisted just past the
+    visibility window. Reconciliation records a FALSE absent-verified on
+    attempt 1, the executor re-arms a second create, and only the REST v2
+    list-before-POST happens to find the Pod — so no second POST leaves and
+    the executor ends ok / created. The injector passed that (exit 0,
+    "reconciled by name + tag … never a second POST"): the very failure S2
+    exists to measure, one read of listing lag from two paid Pods."""
+    provider = StatefulV2(hide_lists=19)
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    # the scenario is the verifier's (if the harness's read count moves,
+    # this pins it loudly instead of silently testing something else)
+    attempts = doc["fundedOperation"]["attempts"]
+    assert doc["createCalls"] == ["answered", "served-by-lookup"], doc["createCalls"]
+    assert attempts[0]["resolution"] == "absent-verified" and attempts[1]["outcome"] == "accepted"
+    assert doc["outcome"] == "ok" and doc["detail"] == "created"
+    assert len(provider.posts) == 1 and len(provider.pods) == 1
+    assert doc["lostResponseInjected"] is True and doc["exercised"] is True
+    assert code == 1, doc
+    assert doc["verdict"].startswith("EXERCISED, FAILED: ")
+    assert "FALSE ABSENCE" in doc["verdict"] and "visibility window" in doc["verdict"]
+    assert "RE-SENT create" in doc["verdict"] and "2 sent create attempts" in doc["verdict"]
+    assert doc["falseAbsence"] is True and doc["retryPermitted"] is False
+    assert "never a second POST" not in doc["verdict"]
+
+
+def test_drill_s2_no_listing_lag_near_the_window_produces_a_false_pass(tmp_path, monkeypatch):
+    """Sweep the listing lag across the visibility-window boundary: every
+    exit 0 is exactly one answered create call, one POST, one Pod, attempt
+    1 resolved found and ok / adopted — and the boundary's lookup-rescued
+    second attempt is among the runs (so the sweep crosses it)."""
+    rescued = passed = 0
+    for hide in range(15, 23):
+        provider = StatefulV2(hide_lists=hide)
+        run_dir = tmp_path / f"lag-{hide}"
+        run_dir.mkdir()
+        code, doc, _owner = _run_drill_s2(run_dir, monkeypatch, provider)
+        attempts = doc["fundedOperation"]["attempts"]
+        assert code in (0, 1), (hide, doc)
+        rescued += doc["createCalls"] == ["answered", "served-by-lookup"]
+        if code == 0:
+            passed += 1
+            assert doc["createCalls"] == ["answered"], (hide, doc)
+            assert len(provider.posts) == 1 and len(provider.pods) == 1, hide
+            assert len(attempts) == 1 and attempts[0]["resolution"] == "found", (hide, attempts)
+            assert doc["detail"] == "adopted", (hide, doc["detail"])
+    assert rescued >= 1 and passed >= 1, (rescued, passed)
+
+
+def _judge_args(tmp_path, op_id, **overrides):
+    import argparse
+
+    values = {
+        "judge": op_id,
+        "state_dir": str(tmp_path / "ops"),
+        "receipts_dir": str(tmp_path / "receipts"),
+        "config": None,
+        "budget_ledger": None,
+        "budget_authority": None,
+    }
+    values.update(overrides)
+    return argparse.Namespace(**values)
+
+
+def _judged_after_the_supervisor(tmp_path, monkeypatch, hide_lists):
+    """The executor's inline budget (60 s) ends before the visibility window
+    (180 s): it holds with attempt 1 unresolved. Then the resident
+    supervisor keeps reconciling, and ``--judge`` decides from the durable
+    record — with no provider credential and no budget authority."""
+    drill = _drill_s2()
+    policy = OperationPolicy(inline_reconcile_budget_seconds=60.0)
+    judged = {}
+
+    def supervise(owner, doc):
+        op_id = doc["fundedOperation"]["operationId"]
+        monkeypatch.delenv("AIVO_RUNPOD_API_KEY")
+        judged["before"] = drill.run(_judge_args(tmp_path, op_id))
+        monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+        for _ in range(40):
+            owner.clock.advance(seconds=20)
+            owner.supervisor.tick()
+            if owner.store.read(op_id)["state"] not in ("create-in-flight", "reconcile-pending"):
+                break
+        monkeypatch.delenv("AIVO_RUNPOD_API_KEY")
+        judged["after"] = drill.run(_judge_args(tmp_path, op_id))
+        judged["record"] = owner.store.read(op_id)
+
+    provider = StatefulV2(hide_lists=hide_lists)
+    code, doc, _owner = _run_drill_s2(
+        tmp_path, monkeypatch, provider, policy=policy, then=supervise
+    )
+    return code, doc, judged, provider
+
+
+def test_drill_s2_a_held_executor_is_exit_4_until_judged_and_passes_only_on_adoption(
+    tmp_path, monkeypatch
+):
+    """An executor that held with attempt 1 unresolved used to exit 0
+    ("hold with the supervisor adopting it") before anyone had adopted
+    anything. It is exit 4 — NOT YET JUDGED, never a retry — and ``--judge``
+    passes it only once the supervisor has found the one Pod."""
+    code, doc, judged, provider = _judged_after_the_supervisor(tmp_path, monkeypatch, 10)
+    assert doc["outcome"] == "hold" and doc["lostResponseInjected"] is True
+    assert doc["fundedOperation"]["attempts"][0]["resolution"] is None
+    assert code == 4, doc
+    assert doc["verdict"].startswith("EXERCISED, NOT YET JUDGED: ")
+    assert "S2 has NOT passed" in doc["verdict"] and "NEVER retry" in doc["verdict"]
+    assert doc["retryPermitted"] is False and "Retry once" not in doc["verdict"]
+    op_id = doc["fundedOperation"]["operationId"]
+    assert f"--judge {op_id}" in doc["judgeCommand"]
+    run_record = json.loads((tmp_path / "receipts" / doc["runRecord"]).read_text())
+    assert run_record["lostResponseInjected"] is True and run_record["createCalls"] == ["answered"]
+    before_code, before = judged["before"]
+    assert before_code == 4 and before["mode"] == "judge", before
+    assert "attempt 1 is not resolved yet" in before["verdict"]
+    after_code, after = judged["after"]
+    record = judged["record"]
+    assert record["attempts"][0]["resolution"] == "found"
+    assert record["pod"]["boundBy"] == "reconciliation"
+    assert after_code == 0, after
+    assert after["verdict"].startswith("EXERCISED: ")
+    assert len(provider.posts) == 1 and len(provider.pods) == 1
+
+
+def test_drill_s2_a_held_executor_the_supervisor_then_misses_is_judged_a_false_absence(
+    tmp_path, monkeypatch
+):
+    """Held, then the Pod stays unlisted past the supervisor's visibility
+    window too: the supervisor closes the operation absent-verified while
+    the Pod runs. The run said exit 0 at the hold; ``--judge`` says FAILED,
+    naming the false absence."""
+    code, doc, judged, provider = _judged_after_the_supervisor(tmp_path, monkeypatch, 1000)
+    assert code == 4, doc
+    after_code, after = judged["after"]
+    assert judged["record"]["state"] == "closed-not-created"
+    assert after_code == 1, after
+    assert (
+        after["verdict"].startswith("EXERCISED, FAILED: ") and "FALSE ABSENCE" in after["verdict"]
+    )
+    assert after["falseAbsence"] is True and after["retryPermitted"] is False
+    assert len(provider.pods) == 1, "the Pod the provider accepted is still there"
+
+
+def test_drill_s2_judge_refuses_anything_but_a_recorded_injected_loss(tmp_path, monkeypatch):
+    """``--judge`` never turns a natural loss (exit 3, no run record) into
+    an S2 pass, nor a tampered or foreign run record, nor a bad id, nor a
+    store inside the repository."""
+    drill = _drill_s2()
+    provider = StatefulV2(answers=[503])  # a POST left, answered 503: exit 3
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert code == 3 and "runRecord" not in doc, doc
+    op_id = doc["fundedOperation"]["operationId"]
+    assert doc["fundedOperation"]["attempts"][0]["outcome"] == "ambiguous"
+    code, out = drill.run(_judge_args(tmp_path, op_id))
+    assert code == 1 and out["detail"].startswith(f"s2-run-record-missing:{op_id}"), out
+    record_path = tmp_path / "receipts" / "p09-s2" / f"{op_id}.json"
+    record_path.parent.mkdir(parents=True)
+    forged = {
+        "scenario": "S2-lost-response",
+        "lostResponseInjected": False,
+        "fundedOperation": {"operationId": op_id},
+        "createCalls": ["answered"],
+        "createPosts": 1,
+        "outcome": "ok",
+        "detail": "adopted",
+    }
+    for damage in ({}, {"lostResponseInjected": True, "fundedOperation": {"operationId": "x"}}):
+        record_path.write_text(json.dumps({**forged, **damage}))
+        code, out = drill.run(_judge_args(tmp_path, op_id))
+        assert code == 1 and out["detail"].startswith("s2-run-record-mismatch"), (damage, out)
+    record_path.write_text("{")
+    code, out = drill.run(_judge_args(tmp_path, op_id))
+    assert code == 1 and out["detail"].startswith("s2-run-record-unreadable"), out
+    for bad in ("../../etc/passwd", "op-orphan-1", ""):
+        code, out = drill.run(_judge_args(tmp_path, bad or " "))
+        assert code == 1 and "judge-operation-id-invalid" in out["detail"], (bad, out)
+    inside = str(REPO_ROOT / "infra" / "runpod" / "state")
+    code, out = drill.run(_judge_args(tmp_path, op_id, state_dir=inside))
+    assert code == 1 and "state-dir-inside-repository" in out["detail"], out
+    # a well-formed run record whose operation record is gone
+    record_path.write_text(json.dumps({**forged, "lostResponseInjected": True}))
+    (tmp_path / "ops" / "operations" / f"{op_id}.json").unlink()
+    code, out = drill.run(_judge_args(tmp_path, op_id))
+    assert code == 1 and out["detail"] == f"operation-record-missing:{op_id}", out
+
+
+def test_drill_s2_a_usage_error_never_exits_2(tmp_path, capsys):
+    """argparse exits 2 on a usage error — and exit 2 is "no POST left, a
+    retry is permitted" in this drill. A mistyped flag or a missing option
+    is exit 1 (refused), never 2."""
+    drill = _drill_s2()
+    assert drill.main([]) == 1
+    assert drill.main(["--state-dir", str(tmp_path / "ops"), "--budget-autority", "x"]) == 1
+    capsys.readouterr()
+    common = ["--state-dir", str(tmp_path / "ops"), "--receipts-dir", str(tmp_path / "r")]
+    assert drill.main([*common, "--budget-authority", "b", "--budget-ledger", "l"]) == 1
+    assert "config-required" in capsys.readouterr().out
+    assert drill.main([*common, "--budget-authority", "b", "--config", "c.json"]) == 1
+    assert "budget-ledger-required" in capsys.readouterr().out
+
+
+def test_the_drill_package_injects_the_s2_loss_on_the_create_only():
+    plan = json.loads((INFRA / "drills" / "p09-funded-operations-drill.json").read_text())
+    s2 = next(s for s in plan["scenarios"] if s["id"] == "S2-lost-response")
+    text = json.dumps(s2)
+    assert "timeout=0.5" not in text and "RunPodRestV2Client(timeout" not in text
+    assert "infra/runpod/drills/p09_s2_lost_response.py" in s2["commands"][0]
+    assert "--budget-authority" in s2["commands"][0]
+    assert (REPO_ROOT / "infra" / "runpod" / "drills" / "p09_s2_lost_response.py").is_file()
+    assert "exit 2" in s2["notExercised"] and "aborts the drill" in s2["notExercised"]
+    assert any("S2 not exercised" in c for c in plan["abortCriteria"])
+    # exit 3 (a POST left, a Pod runs, or an operation is still open) is
+    # never a fresh-key retry — the package must say so where the operator reads
+    assert "exit 3" in s2["notExercised"] and "retryPermitted" in s2["notExercised"]
+    assert "NEVER retry" in s2["notExercised"]
+    assert any("exit 3" in c and "NEVER retry" in c for c in plan["abortCriteria"])
+    # a false absence / a lookup-rescued second attempt is a FAIL, and a
+    # held executor is exit 4 until --judge decides it from the record
+    expect = " ".join(s2["expect"])
+    assert "absent-verified" in expect and "FALSE absence" in expect
+    assert "lookup" in expect and "ok/created" in expect and "FAIL" in expect
+    assert "hold then the supervisor adopts" not in expect
+    assert "exit 4" in s2["exercisedNotYetJudged"] and "NEVER retry" in s2["exercisedNotYetJudged"]
+    assert any("--judge" in c for c in s2["commands"])
+    assert any("FALSE absence" in c for c in plan["abortCriteria"])
+
+
+# ── operator documentation never instructs a retired paid lane ────────
+
+
+def test_no_runbook_tells_an_operator_to_run_the_retired_provision_apply():
+    """``provision.mjs apply`` always refuses since P09 (its create code is
+    removed); DUAL_MODEL_ROUTING_RUNBOOK.md still told operators to run it.
+    Prose may name it as retired; no command line may invoke it."""
+    import re
+
+    docs = [
+        *sorted((REPO_ROOT / "docs" / "aivo-model-program").glob("*.md")),
+        INFRA / "README.md",
+    ]
+    offenders = []
+    for path in docs:
+        in_fence = False
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if re.search(r"provision\.mjs[\"']?\s+apply\b", line) and (
+                in_fence or re.search(r"^\s*(\$\s*)?node\s", line)
+            ):
+                offenders.append(f"{path.relative_to(REPO_ROOT)}:{number}: {line.strip()}")
+    assert offenders == []
+    runbook = (
+        REPO_ROOT / "docs" / "aivo-model-program" / "DUAL_MODEL_ROUTING_RUNBOOK.md"
+    ).read_text()
+    assert "deploy.py supervisor run" in runbook and "deploy.py create" in runbook

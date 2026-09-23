@@ -69,9 +69,20 @@ kubectl -n aivo-model-serving create configmap aivo-ali-snapshot-approval-tutor-
 # Secret aivo-ali-ingress-auth-<pool> (key: token) comes from Vault/ESO, never a file
 kubectl -n aivo-model-serving get configmap -l aivo.dev/pool | grep release-target
 
-# RunPod alternative: fleet + per-pool balancers (bridge verified read-only first —
-# docs/aivo-model-program/RUNTIME_NETWORK_BRIDGE.md §3)
-node infra/runpod/provision.mjs plan && node infra/runpod/provision.mjs apply
+# RunPod alternative: per-replica Pods + per-pool balancers (bridge verified read-only
+# first — docs/aivo-model-program/RUNTIME_NETWORK_BRIDGE.md §3). Every paid create is a
+# FUNDED OPERATION (docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md §5): a resident
+# supervisor on an operator host acknowledges it before the POST and owns its deadline,
+# spend and shutdown. `provision.mjs` is a retired, read-only legacy lane (gpus / plan /
+# status only); its `apply` always refuses and creates nothing.
+STATE="$AIVO_PRIVATE_EVIDENCE_DIR/runpod-state/funded"; LEDGER="$AIVO_PRIVATE_EVIDENCE_DIR/budget-ledger.json"
+python3 infra/runpod/scripts/deploy.py supervisor run --state-dir "$STATE" --budget-ledger "$LEDGER"   # host A: resident service
+for replica in tutor-a tutor-b reasoner-a reasoner-b; do   # the dispatch: another process, same filesystem
+  python3 infra/runpod/scripts/deploy.py create \
+    --config "infra/runpod/deployments/dual-model/aivo-ali-inference-${replica}.json" \
+    --state-dir "$STATE" --budget-ledger "$LEDGER"   # refused until that template is pinned
+done
+python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir "$STATE"   # exit 3 = unresolved: stop here
 python3 infra/runpod/scripts/verify_bridge.py --url https://<tutor-a>-9090.proxy.runpod.net \
   --expected-artifact-digest sha256:… --expected-model-id aivo-tutor --token-env AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_A
 # pre-apply gate FIRST (must exit 0; today it refuses — no signed balancer image, the

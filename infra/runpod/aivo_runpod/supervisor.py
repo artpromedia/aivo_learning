@@ -84,6 +84,7 @@ from aivo_runpod.operations import (
     SupervisorFenced,
     _bound_pod_ids,
     _history,
+    _is_price,
     _pod_facts,
     _sending,
     _tag,
@@ -95,6 +96,7 @@ from aivo_runpod.operations import (
     ledger_identity,
     limit_breaches,
     local_identity,
+    operation_reservation,
     parse_operation_id,
     parse_ts,
     pod_ref,
@@ -291,6 +293,13 @@ class Supervisor(OperationController):
             report["orphans"] = self._orphan_scan()
         except RunPodUnavailable as exc:
             report["errors"].append({"orphanScan": type(exc).__name__})
+        except (BudgetRefused, OSError, ValueError) as exc:
+            report["errors"].append({"orphanScan": f"{type(exc).__name__}:{str(exc)[:160]}"})
+        try:
+            # re-read by id whatever the scan could list or not
+            report["unmanaged"] = self._track_unmanaged()
+        except (BudgetRefused, OSError, ValueError) as exc:
+            report["errors"].append({"unmanaged": f"{type(exc).__name__}:{str(exc)[:160]}"})
         alerts = self._alerts(now)
         self.store.write_alerts(alerts, now)
         report["unresolvedAlerts"] = len(alerts)
@@ -445,8 +454,15 @@ class Supervisor(OperationController):
         if budget.get("ledger") != ledger_identity(self.ledger):
             problems.append("ledger-mismatch: this supervisor does not own that budget")
         reservation = None
+        recovered: str | None = None
         if budget.get("reservationId"):
             reservation = self.ledger.get(str(budget["reservationId"]))
+        elif op.get("state") == "intent-recorded" and not problems:
+            # the intent's writer died between the reserve and recording it:
+            # THAT reservation (keyed by the operation id) is bound, never a
+            # second one reserved and never the first one left held
+            reservation = operation_reservation(self.ledger, self.store, op)
+            recovered = reservation.reservation_id if reservation is not None else None
         if reservation is None:
             problems.append("reservation-missing")
         elif (
@@ -465,6 +481,9 @@ class Supervisor(OperationController):
             problems.append(f"provider-unobservable:{type(exc).__name__}")
 
         def fn(current: dict[str, Any]) -> None:
+            if recovered and not (current.get("budget") or {}).get("reservationId"):
+                current.setdefault("budget", {})["reservationId"] = recovered
+                current["budgetRecovered"] = {"reservationId": recovered, "at": fmt(now)}
             if problems:
                 current["ackBlocked"] = {"at": fmt(now), "problems": problems}
                 return
@@ -893,40 +912,264 @@ class Supervisor(OperationController):
         names = sorted({str((op.get("intent") or {}).get("name") or "") for op in ops} - {""})
         keys = {str(op.get("idempotencyKey")) for op in ops}
         found: list[dict[str, Any]] = []
+        listed: dict[str, set[str]] = {}
         for name in names:
             pods = self.client.list_pods(name)
+            listed[name] = set()
             bound = _bound_pod_ids(self.store)
             for pod in pods:
                 pod_id = str(pod.get("id") or "")
                 if not pod_id or pod_id in bound or str(pod.get("name") or "") != name:
                     continue
-                if str(pod.get("desiredStatus") or "") == "TERMINATED":
+                desired = str(pod.get("desiredStatus") or "")
+                if desired == "TERMINATED":
                     continue
                 key = _tag(pod)
                 if key not in keys:
-                    found.append(
-                        {"podRef": pod_ref(pod_id), "deployment": name, "action": "alert-only"}
-                    )
-                    self._unmanaged(pod_id, name)
+                    if desired in STOPPED_STATUSES:
+                        # stopped: nothing runs — a tracked one is verified
+                        # (by id) and settled in _track_unmanaged
+                        continue
+                    listed[name].add(str(pod_ref(pod_id)))
+                    if key is None and self._reconciling(name):
+                        # an untagged same-named Pod is a CANDIDATE of the
+                        # reconciliation reading this name right now (it
+                        # binds it, or proves it foreign) — never accounted
+                        # twice behind the reconciler's back
+                        found.append({"podRef": pod_ref(pod_id), "deployment": name,
+                                      "action": "left-to-reconciliation"})  # fmt: skip
+                        continue
+                    found.append(self._unmanaged(pod, name, key))
                     continue
                 found.append(self._adopt_orphan(pod, str(key)))
+        self._age_idless_rows(listed)
         return found
 
-    def _unmanaged(self, pod_id: str, name: str) -> None:
-        now = self.clock()
-        path = self.store.root / "unmanaged.json"
+    def _age_idless_rows(self, listed: dict[str, set[str]]) -> None:
+        """A row recorded without a Pod id (the pre-accounting format) cannot
+        be re-read by id: it resolves only after ``minEmptyReads`` consecutive
+        successful listings of its deployment that no longer show it."""
         with self.store.lock():
-            import json
-
-            doc: dict[str, Any] = {}
-            if path.is_file():
-                with contextlib.suppress(ValueError):
-                    doc = json.loads(path.read_text(encoding="utf-8"))
+            self._fence()
+            doc = self.store.unmanaged()
+            if doc.get("unreadable"):
+                return
             rows = dict(doc.get("pods") or {})
-            rows[pod_ref(pod_id) or "?"] = {"deployment": name, "lastSeenAt": fmt(now)}
-            from aivo_runpod.budget import durable_write_json
+            changed = False
+            for ref, entry in rows.items():
+                if not isinstance(entry, dict) or entry.get("id"):
+                    continue
+                if entry.get("state") not in (None, "running"):
+                    continue
+                name = str(entry.get("deployment") or "")
+                if name not in listed:
+                    continue
+                misses = 0 if ref in listed[name] else int(entry.get("absentListings") or 0) + 1
+                entry["absentListings"] = misses
+                if misses >= self.policy.min_empty_reads:
+                    entry["state"] = "not-listed"
+                    entry["verifiedAt"] = fmt(self.clock())
+                changed = True
+            if changed:
+                self.store.write_unmanaged(rows)
 
-            durable_write_json(path, {"kind": "runpod-unmanaged-pods/1", "pods": rows})
+    def _reconciling(self, name: str) -> bool:
+        return any(
+            op.get("lane") == self.lane
+            and (op.get("intent") or {}).get("name") == name
+            and op.get("state") in ("create-in-flight", "reconcile-pending")
+            for op in self.store.open_operations()
+        )
+
+    # ── unmanaged Pods: a managed name, not ours by tag ──────────────
+
+    def _unmanaged_rate(self, name: str, pod: dict[str, Any]) -> float:
+        """max(every ceiling this store declared for the name, the Pod's
+        observed price): the conservative hourly rate of a Pod whose
+        configuration is unknown."""
+        ceilings = [
+            float((op.get("intent") or {}).get("costCeilingUsdPerHour") or 0.0)
+            for op in self.store.all()
+            if (op.get("intent") or {}).get("name") == name
+        ]
+        observed = [float(pod["costPerHr"])] if _is_price(pod.get("costPerHr")) else []
+        return max([*ceilings, *observed, 0.0])
+
+    def _unmanaged(self, pod: dict[str, Any], name: str, key: Any) -> dict[str, Any]:
+        """A Pod carrying a managed deployment name that NO operation of
+        this store accounts for and whose tag is not one of this store's
+        keys (none echoed — the REST v1 plane echoes no env — or a foreign
+        one). Its ownership cannot be proven, so the owner never stops or
+        deletes it; it is never silent either:
+
+          * it is ALERTED (critical ``unmanaged-pod``: bounded ``pod#`` ref,
+            deployment, required action) at every read of the operator gate
+            until it is VERIFIABLY stopped or gone (:meth:`_track_unmanaged`);
+          * its spend is ACCOUNTED under a budget record keyed by the Pod
+            (``unmanaged-<hash>``, forced past the aggregate cap if need be:
+            spend that is happening is never left unrecorded), accrued
+            conservatively from the provider ``createdAt`` and SETTLED at the
+            verified stop — so new funded creates see the headroom it uses.
+
+        The raw Pod id lives only in the PRIVATE ``unmanaged.json`` beside
+        the operation records; alerts and reports carry the ``pod#`` ref."""
+        now = self.clock()
+        pod_id = str(pod["id"])
+        ref = str(pod_ref(pod_id))
+        rate = self._unmanaged_rate(name, pod)
+        with self.store.lock():
+            self._fence()
+            rows = dict(self.store.unmanaged().get("pods") or {})
+            entry = dict(rows.get(ref) or {})
+            reopened = entry.get("state") not in (None, "running", "accounted-by-operation")
+            if reopened:
+                # verifiably stopped before, RUNNING again (restarted in the
+                # console): a new accounting cycle from that verified stop
+                history = [*list(entry.get("cycles") or []), {
+                    "since": entry.get("since"), "verifiedAt": entry.get("verifiedAt"),
+                    "reservationId": entry.get("reservationId"),
+                    "settledUsd": entry.get("settledUsd")}]  # fmt: skip
+                entry = {"cycles": history[-10:], "since": entry.get("verifiedAt")}
+            created = parse_ts(pod.get("createdAt"))
+            first = parse_ts(entry.get("firstSeenAt")) or now
+            since = parse_ts(entry.get("since")) or min(
+                [m for m in (created, first) if m is not None], default=now
+            )
+            rate = max(rate, float(entry.get("rateUsdPerHour") or 0.0))
+            entry.update(
+                {
+                    "id": pod_id,
+                    "ref": ref,
+                    "deployment": name[:64],
+                    "tag": "none" if key is None else "foreign",
+                    "firstSeenAt": entry.get("firstSeenAt") or fmt(now),
+                    "lastSeenAt": fmt(now),
+                    "since": fmt(since),
+                    "createdAt": pod.get("createdAt"),
+                    "status": pod.get("status"),
+                    "desiredStatus": pod.get("desiredStatus"),
+                    "costPerHr": pod.get("costPerHr") if _is_price(pod.get("costPerHr")) else None,
+                    "rateUsdPerHour": rate,
+                    "state": entry.get("state") or "running",
+                    "absentReads": 0,
+                }
+            )
+            hours = max((now - since).total_seconds(), 0.0) / 3600.0
+            if not entry.get("reservationId"):
+                # idempotent per campaign: a crash between this reserve and the
+                # file write below re-finds the SAME open reservation next scan
+                reservation = self.ledger.reserve(
+                    campaign_id="unmanaged-" + hashlib.sha256(pod_id.encode()).hexdigest()[:16],
+                    estimated_usd=round(max(rate, 0.01) * (hours + 1.0), 6),
+                    hourly_rate=rate,
+                    max_hours=hours + 1.0,
+                    storage_usd=0.0,
+                    deployment=name[:64],
+                    assumptions={
+                        "unmanagedPod": ref,
+                        "operationStore": store_identity(self.store),
+                        "basis": "an unmanaged Pod's conservative spend: max(declared ceilings, "
+                        "observed costPerHr) from its provider createdAt; forced past the cap",
+                    },
+                    force_over_cap=True,
+                )
+                self.ledger.attach_pod(reservation.reservation_id, pod_id)
+                entry["reservationId"] = reservation.reservation_id
+            rows[ref] = entry
+            self.store.write_unmanaged(rows)
+        return {"podRef": ref, "deployment": name, "action": "unmanaged-alerted-and-accounted"}
+
+    def _track_unmanaged(self) -> list[dict[str, Any]]:
+        """Every tracked unmanaged Pod, re-read BY ID each pass: conservative
+        spend accrued to its budget record; VERIFIED stopped (the provider
+        reports EXITED/TERMINATED, or ``minEmptyReads`` consecutive 404s —
+        one 404 proves nothing) → its reservation settled and its alert
+        resolved. A Pod an operation has since bound is that operation's to
+        enforce: no alert, no further accrual here, settled when it stops.
+        A failed read changes nothing but the record of the failure."""
+        doc = self.store.unmanaged()
+        if doc.get("unreadable"):
+            return [{"unmanaged": "record-unreadable"}]
+        bound = _bound_pod_ids(self.store)
+        results: dict[str, dict[str, Any]] = {}
+        for ref, raw in sorted((doc.get("pods") or {}).items()):
+            entry = dict(raw)
+            pod_id = str(entry.get("id") or "")
+            if not pod_id or entry.get("state") not in ("running", "accounted-by-operation"):
+                continue  # a row without an id stays alerted until it is listed again
+            now = self.clock()
+            if entry.get("state") == "running" and pod_id in bound:
+                entry["state"] = "accounted-by-operation"
+                entry["boundBy"] = str(bound[pod_id])[:80]
+                entry["boundAt"] = fmt(now)
+            try:
+                record = self.client.get_pod(pod_id)
+                entry.pop("lastReadError", None)
+            except RunPodUnavailable as exc:
+                entry["lastReadError"] = {"at": fmt(now), "error": type(exc).__name__}
+                entry["absentReads"] = 0  # a failed read breaks an absence streak
+                results[ref] = entry
+                continue
+            if record is None:
+                entry["absentReads"] = int(entry.get("absentReads") or 0) + 1
+                stopped = entry["absentReads"] >= self.policy.min_empty_reads
+                observed = f"absent-x{entry['absentReads']}"
+            else:
+                entry["absentReads"] = 0
+                entry["status"] = record.get("status")
+                entry["desiredStatus"] = record.get("desiredStatus")
+                if _is_price(record.get("costPerHr")):
+                    entry["costPerHr"] = record.get("costPerHr")
+                    entry["rateUsdPerHour"] = max(
+                        float(entry.get("rateUsdPerHour") or 0.0), float(record["costPerHr"])
+                    )
+                observed = str(record.get("desiredStatus") or "unknown")
+                stopped = observed in STOPPED_STATUSES
+            if entry.get("state") == "running":
+                entry["accruedUsd"] = _unmanaged_spend(entry, now)
+                with contextlib.suppress(BudgetRefused):
+                    self.ledger.accrue(str(entry["reservationId"]), entry["accruedUsd"])
+            if stopped:
+                evidence = {
+                    "verified": True,
+                    "unmanagedPod": ref,
+                    "observed": observed,
+                    "verifiedAt": fmt(now),
+                    "boundBy": entry.get("boundBy"),
+                }
+                try:
+                    settled = self.ledger.settle(
+                        str(entry.get("reservationId") or ""),
+                        float(entry.get("accruedUsd") or 0.0),
+                        "conservative: max(declared ceilings, observed costPerHr) x elapsed "
+                        "since createdAt to the verified stop (unmanaged Pod)",
+                        evidence,
+                    )
+                except BudgetRefused as exc:
+                    # not settled → not resolved: the alert stays up
+                    entry["settleError"] = {"at": fmt(now), "error": str(exc)[:160]}
+                else:
+                    entry.pop("settleError", None)
+                    entry["settledUsd"] = settled.settled_usd
+                    entry["state"] = "stopped-verified"
+                    entry["verifiedAt"] = fmt(now)
+                    entry["observed"] = observed
+            results[ref] = entry
+        if results:
+            with self.store.lock():
+                self._fence()
+                rows = dict(self.store.unmanaged().get("pods") or {})
+                for ref, entry in results.items():
+                    # the entry as re-read and updated above, REPLACING the
+                    # row (a merge would resurrect a cleared lastReadError /
+                    # settleError); this fenced owner is the file's only
+                    # writer and its scan ran earlier in the same pass
+                    rows[ref] = entry
+                self.store.write_unmanaged(rows)
+        return [
+            {"podRef": ref, "state": e.get("state"), "reservationId": e.get("reservationId")}
+            for ref, e in results.items()
+        ]
 
     def _adopt_orphan(self, pod: dict[str, Any], key: str) -> dict[str, Any]:
         """A tagged Pod no operation accounts for. Behind an open intent
@@ -1070,6 +1313,16 @@ class Supervisor(OperationController):
 
     def _alerts(self, now: datetime) -> list[dict[str, Any]]:
         return compute_alerts(self.store, now, ledger=self.ledger)
+
+
+def _unmanaged_spend(entry: dict[str, Any], until: datetime) -> float:
+    """An unmanaged Pod's conservative spend to ``until`` (monotonic)."""
+    accrued = float(entry.get("accruedUsd") or 0.0)
+    since = parse_ts(entry.get("since")) or parse_ts(entry.get("firstSeenAt"))
+    if since is None:
+        return accrued
+    hours = max((until - since).total_seconds(), 0.0) / 3600.0
+    return round(max(float(entry.get("rateUsdPerHour") or 0.0) * hours, accrued), 6)
 
 
 # ── recovery of an operation from its budget record ──────────────────
@@ -1376,6 +1629,97 @@ def _record_alerts(
     return alerts
 
 
+def _unmanaged_alerts(
+    store: OperationStore,
+    now: datetime,
+    reservations: list[Reservation] | None,
+    retry: str,
+) -> list[dict[str, Any]]:
+    """A running Pod under a managed deployment name that no operation of
+    this store accounts for (see :meth:`Supervisor._unmanaged`): critical
+    until it is verifiably stopped or gone — nobody enforces a deadline for
+    it. Also an unparsable ``unmanaged.json``, and an open unmanaged-Pod
+    reservation of this store that the file no longer tracks."""
+    doc = store.unmanaged()
+    state_dir = str(store.root)
+    alerts: list[dict[str, Any]] = []
+    if doc.get("unreadable"):
+        alerts.append(
+            {
+                "alertId": _alert_id(state_dir, "unmanaged-unreadable"),
+                "severity": "critical",
+                "kind": "unmanaged-record-unreadable",
+                "file": "unmanaged.json",
+                "requiredAction": (
+                    "unmanaged.json cannot be parsed: Pods running under a managed deployment "
+                    "name that no operation owns can no longer be tracked. Check the RunPod "
+                    "console for such Pods, then restore the file from its backup (or move it "
+                    f"aside so the next pass re-detects them) and run: {retry}"
+                )[:ALERT_ACTION_MAX],
+            }
+        )
+    tracked: set[str] = set()
+    for ref, entry in sorted((doc.get("pods") or {}).items()):
+        if not isinstance(entry, dict):
+            continue
+        tracked.add(str(entry.get("reservationId") or ""))
+        if entry.get("state") not in (None, "running"):
+            continue
+        deployment = str(entry.get("deployment") or "")[:64]
+        alerts.append(
+            {
+                "alertId": _alert_id(state_dir, "unmanaged-pod", str(ref)),
+                "severity": "critical",
+                "kind": "unmanaged-pod",
+                "podRef": str(ref)[:24],
+                "deployment": deployment,
+                "tag": entry.get("tag"),
+                "firstSeenAt": entry.get("firstSeenAt"),
+                "lastSeenAt": entry.get("lastSeenAt"),
+                "reservationId": entry.get("reservationId"),
+                "accruedUsd": _unmanaged_spend(entry, now),
+                "lastReadError": (entry.get("lastReadError") or {}).get("error"),
+                "requiredAction": (
+                    f"A Pod named {deployment} that carries no tag of this store runs with no "
+                    "operation owning it: nothing enforces a deadline or spend cap for it, and "
+                    "the owner never stops a Pod it cannot prove is its own. Its spend is "
+                    f"counted under reservation {entry.get('reservationId')} (past the cap if "
+                    "need be). Identify it in the RunPod console (its id is in the PRIVATE "
+                    "unmanaged.json) and stop it there unless it is an authorized workload; the "
+                    f"owner then verifies the stop and settles its spend — run: {retry}"
+                )[:ALERT_ACTION_MAX],
+            }
+        )
+    mine = store_identity(store)
+    for reservation in reservations or []:
+        ref = reservation.assumptions.get("unmanagedPod")
+        if (
+            not ref
+            or reservation.status != "reserved"
+            or reservation.assumptions.get("operationStore") != mine
+            or reservation.reservation_id in tracked
+        ):
+            continue
+        alerts.append(
+            {
+                "alertId": _alert_id(
+                    state_dir, "unmanaged-reservation", reservation.reservation_id
+                ),
+                "severity": "critical",
+                "kind": "unmanaged-pod",
+                "podRef": str(ref)[:24],
+                "deployment": reservation.deployment[:64],
+                "reservationId": reservation.reservation_id,
+                "requiredAction": (
+                    f"Reservation {reservation.reservation_id} accounts an unmanaged Pod that "
+                    "unmanaged.json no longer tracks: confirm in the RunPod console that the Pod "
+                    f"is stopped; the next pass re-detects it if it still runs — run: {retry}"
+                )[:ALERT_ACTION_MAX],
+            }
+        )
+    return alerts
+
+
 def _owned(ops: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Open operations a live owner must be responsible for right now."""
     return [
@@ -1591,6 +1935,7 @@ def compute_alerts(
                 }
             )
     alerts.extend(_record_alerts(store, records, unreadable, reservations, retry))
+    alerts.extend(_unmanaged_alerts(store, now, reservations, retry))
     sup = store.supervisor()
     owned: list[Any] = [*_owned(open_ops), *unreadable]
     if owned and not supervisor_live(sup, now):

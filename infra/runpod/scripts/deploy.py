@@ -61,8 +61,9 @@ durable operation store (``--state-dir``) owned by a LIVE resident supervisor
 supervisor acknowledgment → ONE POST → reconciliation of any ambiguous
 outcome → positive post-create observation → quarantine/settle). A watchdog
 lease is recorded but never admits a create. SIGTERM/SIGINT during a create
-record the cancellation durably; the supervisor then reconciles and stops
-whatever the POST may have created. ``--fake`` runs the same path against the
+or a ``sync --execute`` record the cancellation durably and exit 130; the
+supervisor then reconciles and stops whatever the POST may have created.
+``--fake`` runs the same path against the
 in-memory plane with an inline REHEARSAL supervisor (never a real owner).
 ``update`` always refuses (no supported in-place mutation); ``drain`` runs
 the application drain state machine against every balancer replica and
@@ -93,7 +94,12 @@ from aivo_runpod.drain import (
     HttpBalancerAdmission,
 )
 from aivo_runpod.lifecycle import DeploymentLifecycle
-from aivo_runpod.operations import OperationPolicy, OperationStore
+from aivo_runpod.operations import (
+    CLOSED_STATES,
+    OperationPolicy,
+    OperationStore,
+    operation_has_key,
+)
 from aivo_runpod.supervisor import Supervisor, SupervisorConflict
 from aivo_runpod.sync import (
     ConfigLoadError,
@@ -564,6 +570,69 @@ def main(argv: list[str] | None = None) -> int:
         on_wait=on_wait,
     )
 
+    try:
+        return _dispatch(args, parser, client, lifecycle, receipts_dir)
+    finally:
+        # the inline REHEARSAL owner leaves the state directory on every
+        # exit path (a refused load, a cancelled sync, …) — never a stale
+        # live heartbeat that makes the next rehearsal run conflict
+        if inline is not None:
+            inline.stop(f"rehearsal-{args.operation}-complete")
+
+
+def _cancelled(
+    operation: str, lifecycle: DeploymentLifecycle, config: DeploymentConfig
+) -> dict[str, Any]:
+    """What a cancelled dispatch reports — read back from the durable
+    store, never assumed: a signal can land before any operation exists,
+    or while its cancellation could not be written."""
+    store = lifecycle.operations
+    ops = (
+        [op for op in store.all() if operation_has_key(op, config.idempotency_key)]
+        if store is not None
+        else []
+    )
+    latest = max(ops, key=lambda o: int(o.get("generation") or 0), default=None)
+    doc: dict[str, Any] = {"operation": operation, "outcome": "hold"}
+    if latest is None:
+        doc["detail"] = (
+            "dispatch-cancelled before a funded operation was recorded for this key: nothing was "
+            "sent by this dispatch and nothing is reserved"
+        )
+        return doc
+    state = str(latest.get("state"))
+    doc["fundedOperation"] = {
+        "operationId": latest.get("operationId"),
+        "state": state,
+        "cancelRequested": bool(latest.get("cancelRequested")),
+    }
+    if state in CLOSED_STATES:
+        doc["detail"] = (
+            f"dispatch-cancelled: operation {latest.get('operationId')} is {state} "
+            f"({(latest.get('closure') or {}).get('reason')})"
+        )
+    elif latest.get("cancelRequested"):
+        doc["detail"] = (
+            "dispatch-cancelled: the cancellation is recorded in the durable operation; the "
+            "resident supervisor reconciles and stops anything the create may have allocated "
+            "(its budget stays held until verified)"
+        )
+    else:
+        doc["detail"] = (
+            f"dispatch-cancelled but the cancellation could NOT be recorded on open operation "
+            f"{latest.get('operationId')} ({state}): the resident supervisor still owns it — "
+            "check `deploy.py supervisor alerts`; never re-run the create by hand"
+        )
+    return doc
+
+
+def _dispatch(
+    args: argparse.Namespace,
+    parser: argparse.ArgumentParser,
+    client: RunPodClient,
+    lifecycle: DeploymentLifecycle,
+    receipts_dir: Path,
+) -> int:
     if args.operation == "verify":
         return _verify(args, lifecycle)
 
@@ -581,10 +650,19 @@ def main(argv: list[str] | None = None) -> int:
         client.seed_rehearsal(config)  # the in-memory plane owns the declared resources
 
     if args.operation == "sync":
+        # ``sync --execute`` reaches the SAME funded executor as ``create``
+        # (sync_deployment → lifecycle.create): a CI cancel (SIGTERM) or a
+        # Ctrl-C mid-dispatch is recorded in the durable operation and exits
+        # 130 exactly like ``create`` — never a silent process death that
+        # leaves the owner waiting out the executor TTL
         try:
-            result_doc = sync_deployment(config, client, lifecycle, execute=args.execute)
+            with _CancellationOnSigterm():
+                result_doc = sync_deployment(config, client, lifecycle, execute=args.execute)
         except BudgetRefused as exc:
             result_doc = {"operation": "sync", "outcome": "refused", "detail": str(exc)}
+        except KeyboardInterrupt:
+            print(json.dumps(_cancelled("sync", lifecycle, config)))
+            return 130
         result_doc["receiptsDir"] = str(receipts_dir)
         print(json.dumps(result_doc, indent=2, sort_keys=True))
         return EXIT_BY_OUTCOME[result_doc["outcome"]]
@@ -599,21 +677,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({"operation": "create", "outcome": "refused", "detail": str(exc)}))
             return EXIT_BY_OUTCOME["refused"]
         except KeyboardInterrupt:
-            print(
-                json.dumps(
-                    {
-                        "operation": "create",
-                        "outcome": "hold",
-                        "detail": "dispatch-cancelled: the cancellation is recorded in the durable "
-                        "operation; the resident supervisor reconciles and stops anything the "
-                        "create may have allocated (its budget stays held until verified)",
-                    }
-                )
-            )
+            print(json.dumps(_cancelled("create", lifecycle, config)))
             return 130
-        finally:
-            if inline is not None:
-                inline.stop("rehearsal-create-complete")
     elif args.operation == "update":
         if not args.pod_id or not args.changes:
             parser.error("update requires --pod-id and --changes")

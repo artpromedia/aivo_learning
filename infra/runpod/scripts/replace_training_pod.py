@@ -43,6 +43,7 @@ from aivo_runpod.budget import BudgetLedger  # noqa: E402
 from aivo_runpod.client import (  # noqa: E402
     FakeRunPodClient,
     RunPodCreateAmbiguous,
+    RunPodNotSent,
     RunPodProviderError,
     RunPodResponseLost,
     RunPodUnavailable,
@@ -344,9 +345,12 @@ def normalize_plane_pod(raw: Any) -> dict[str, Any] | None:
 
 class ReplacementPlaneClient:
     """The executor's provider protocol over this script's control plane.
-    ``create_pod`` sends the replacement's reviewed payload exactly once and
-    types every outcome: a 4xx refusal is definitive; a 5xx, an unreadable
-    success or a transport failure is POTENTIALLY APPLIED."""
+    ``create_pod`` POSTs exactly the ACKNOWLEDGED request — the spec's
+    ``createBody``, which the operation's ``specDigest`` (and so the
+    supervisor's ack) covers byte for byte — once, and only when it is the
+    replacement's reviewed payload; it types every outcome: a 4xx refusal
+    is definitive; a 5xx, an unreadable success or a transport failure is
+    POTENTIALLY APPLIED."""
 
     def __init__(self, plane: Any, payload: dict[str, Any] | None = None) -> None:
         self.plane = plane
@@ -355,11 +359,16 @@ class ReplacementPlaneClient:
 
     def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
         if self.payload is None:
-            raise RunPodUnavailable("this client never creates (supervisor / reconciliation only)")
-        if (self.payload.get("env") or {}).get("AIVO_IDEMPOTENCY_KEY") != idempotency_key:
-            raise ValueError("payload-tag-does-not-match-the-intent")
+            raise RunPodNotSent("this client never creates (supervisor / reconciliation only)")
+        body = spec.get("createBody")
+        if not isinstance(body, dict) or body != self.payload:
+            # the digest the owner acknowledged covers spec["createBody"]:
+            # anything else would be an unacknowledged request
+            raise RunPodNotSent("create-body-is-not-the-acknowledged-reviewed-payload")
+        if (body.get("env") or {}).get("AIVO_IDEMPOTENCY_KEY") != idempotency_key:
+            raise RunPodNotSent("payload-tag-does-not-match-the-intent")
         try:
-            created = self.plane.create(self.payload)
+            created = self.plane.create(dict(body))
         except ReplacementRefused as exc:
             match = _HTTP_STATUS_RE.search(str(exc))
             status = int(match.group(1)) if match else None
@@ -432,6 +441,23 @@ class ReplacementPlaneClient:
 
     def get_registry_auth(self, auth_id: str) -> dict[str, Any] | None:
         raise RunPodUnavailable("registry auth is resolved by name in this script")
+
+
+def replacement_intent_spec(payload: dict[str, Any]) -> dict[str, Any]:
+    """The spec the funded operation records, digests (``specDigest``) and
+    the supervisor ACKNOWLEDGES: the identity fields the executor observes
+    the created Pod against PLUS the complete request body
+    (``createBody``: env, ports, disks, mount path, registry credential,
+    start command), which :class:`ReplacementPlaneClient` POSTs verbatim.
+    Secrets appear only as server-side references (``build_payload``)."""
+    return {
+        "imageName": payload["imageName"],
+        "gpuTypeId": GPU_TYPE_ID,
+        "gpuCount": payload["gpuCount"],
+        "cloudType": "SECURE",
+        "dataCenterIds": list(payload["dataCenterIds"]),
+        "createBody": json.loads(json.dumps(payload)),
+    }
 
 
 @dataclasses.dataclass
@@ -580,13 +606,7 @@ def run(
             "a resident supervisor (deploy.py supervisor run); nothing was created"
         )
     config = replacement_config(source_volume_id)
-    intent_spec = {
-        "imageName": payload["imageName"],
-        "gpuTypeId": GPU_TYPE_ID,
-        "gpuCount": payload["gpuCount"],
-        "cloudType": "SECURE",
-        "dataCenterIds": list(payload["dataCenterIds"]),
-    }
+    intent_spec = replacement_intent_spec(payload)
     client = ReplacementPlaneClient(plane, payload)
     executor = FundedCreateExecutor(
         funded.store,

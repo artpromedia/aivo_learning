@@ -20,10 +20,14 @@ Discipline, enforced here rather than in prose:
     not a value);
   * bounded retries (max 3, exponential backoff) on a connection that was
     never established (every method: nothing was sent — surfaced as
-    :class:`RunPodNotSent` once exhausted), and on 429/5xx or a
-    timeout/reset ONLY for safe reads and for CONVERGENT writes
-    (stop/start/terminate/delete — ``writeSafety: convergent`` in the
-    contract: a duplicate cannot allocate anything). A create is
+    :class:`RunPodNotSent` once exhausted); on a 429/5xx STATUS only for
+    safe reads and for CONVERGENT writes (stop/start/terminate/delete —
+    ``writeSafety: convergent`` in the contract: a duplicate cannot allocate
+    anything); on a timeout/reset after the request may have been sent ONLY
+    for safe reads — a write that times out (convergent or not) is raised
+    at once as :class:`RunPodResponseLost` and its caller decides (a stop /
+    delete is re-sent on the owner's next pass, never inside the call; see
+    ``_handle_lost``). A create is
     ``writeSafety: not-idempotent`` and the provider documents no
     idempotency key for it (``providerIdempotency`` in the contract), so
     the transport NEVER re-sends it (P09 / F7 probe (a): a 503 used to

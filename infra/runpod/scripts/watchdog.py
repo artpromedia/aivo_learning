@@ -26,8 +26,10 @@ the durable operation records at READ time (never just that file): no live
 owner while a funded operation is open, a missing / stale alerts file, an
 operation record the store cannot parse, or a held reservation with no
 readable open operation (the ledger the owner registered is used when
-``--budget-ledger`` is not given) is itself a critical alert; ``alerts``
-exits 3 while any exist.
+``--budget-ledger`` is not given), or a running Pod under a managed name
+that no operation owns (``unmanaged-pod``: alerted and accounted, never
+stopped by the owner) is itself a critical alert; ``alerts`` and
+``status`` exit 3 (outcome ``unresolved``) while any exist.
 ``watchdog start`` only writes a per-Pod liveness LEASE and exits —
 that proves no controller is running, so it never admits a create.
 ``watchdog tick`` renews it, derives spend (provider-side, conservative
@@ -346,7 +348,15 @@ def run_supervisor_command(
     if getattr(args, "budget_ledger", None):
         ledger = BudgetLedger(Path(args.budget_ledger), getattr(args, "aggregate_cap_usd", None))
     if action == "status":
-        return 0, {"operation": operation, "outcome": "ok", **_supervisor_status(store, ledger)}
+        # the same verdict as `alerts`: a status embedding unresolved alerts
+        # is never "ok" / exit 0 (a script gating on it must not pass)
+        doc = _supervisor_status(store, ledger)
+        unresolved = bool((doc.get("alerts") or {}).get("unresolved"))
+        return (3 if unresolved else 0), {
+            "operation": operation,
+            "outcome": "unresolved" if unresolved else "ok",
+            **doc,
+        }
     if action == "alerts":
         # the operator gate: the durable state re-evaluated now — a crashed
         # owner, a missing or stale alerts file is unresolved, never "ok"
