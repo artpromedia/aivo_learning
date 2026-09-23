@@ -117,7 +117,23 @@ the core and re-checked by every consumer).
 
 Every mutation job of these workflows `needs` its verdict job with plain
 `success()` semantics — no `if: always()` / `!cancelled()` / `failure()` on
-any barrier path (graph-tested with injected mutants).
+any barrier path, in any letter case (GitHub function names are
+case-insensitive, so `Always()` is `always()`). No job and no step on a
+barrier path — including every job/step of a reusable workflow such a job
+calls — sets `continue-on-error`: a tolerated HOLD exit would conclude the
+verdict job "success" and release the mutation behind it. The single
+tolerated step is `deploy-production.yml` → `verify-manifest` → "Download the
+release manifest built for this commit", an artifact fetch whose miss the
+next steps handle fail-closed (closed allowlist in the graph test). Every
+verdict step runs unconditionally (only `rollback-target` is production-only)
+and, as defence in depth, each consumer also re-requires the verdict job's
+`decision` output: `certify`, `migrate-production` and `publish-update`
+carry `needs.<verdict job>.outputs.decision == 'PHASE_PASS'` in their `if`,
+`rollback` requires it for a production re-pin, `promotion-ready` fails
+unless the pre-mutation decision is `PHASE_PASS`, and `release-metadata`
+unless the post-rollout decision is a GO. All of this is graph-tested in
+`scripts/ci/__tests__/production-mutation-graph.test.mjs` with injected
+mutants.
 
 **No installation deadlock.** The pre-mutation phase never requires a live
 production audit, so a not-yet-installed production service (e.g.
