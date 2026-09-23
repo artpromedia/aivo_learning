@@ -1,0 +1,354 @@
+// =============================================================================
+// candidate-evidence-github.mjs — P01 evidence COLLECTION (fetch layer).
+// -----------------------------------------------------------------------------
+// Observes the Actions REST API with the job's GITHUB_TOKEN (actions:read,
+// contents:read) and produces the SNAPSHOT that candidate-evidence-core.mjs
+// judges. It only ever issues GET requests: it cannot re-run, dispatch,
+// approve, cancel or otherwise change anything — and it never enables model
+// traffic or touches a cluster.
+//
+// Per required evidence it lists the trusted workflow's runs (by numeric
+// workflow id), then for each run: the LATEST execution of every job
+// (jobs?filter=latest — a re-run supersedes the older attempt) and the
+// artifact inventory. Artifacts whose CONTENT the policy binds are
+// downloaded (the API redirect's pre-signed blob URL is fetched WITHOUT the
+// token), checked against the API-reported sha256 digest of the zip, and the
+// named JSON file is extracted with a small, strict zip reader (stored and
+// deflate only; zip64/encrypted/duplicate entries refused).
+//
+// Any API failure is recorded as an observation error -> HOLD
+// (evidence-unobservable). Nothing here decides; nothing here is trusted
+// beyond what the core re-checks.
+// =============================================================================
+
+import { createHash } from "node:crypto";
+import zlib from "node:zlib";
+import { SNAPSHOT_SCHEMA, requiredEvidence } from "./candidate-evidence-core.mjs";
+
+export const MAX_ARTIFACT_BYTES = 25 * 1024 * 1024;
+const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
+
+// ---------------------------------------------------------------------------
+// zip
+// ---------------------------------------------------------------------------
+
+let CRC_TABLE = null;
+function crc32(buf) {
+  if (typeof zlib.crc32 === "function") return zlib.crc32(buf) >>> 0;
+  if (!CRC_TABLE) {
+    CRC_TABLE = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  let crc = 0xffffffff;
+  for (const b of buf) crc = CRC_TABLE[(crc ^ b) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/** Parse a zip archive (central directory authoritative). Returns Map(name -> Buffer). */
+export function readZipEntries(buf, { maxEntryBytes = MAX_ARTIFACT_BYTES } = {}) {
+  if (!Buffer.isBuffer(buf) || buf.length < 22) throw new Error("zip: archive too small");
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 0xffff); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error("zip: end of central directory not found");
+  const total = buf.readUInt16LE(eocd + 10);
+  const cdSize = buf.readUInt32LE(eocd + 12);
+  const cdOffset = buf.readUInt32LE(eocd + 16);
+  if (total === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) throw new Error("zip: zip64 archives are not supported");
+  if (cdOffset + cdSize > eocd) throw new Error("zip: central directory out of range");
+  const entries = new Map();
+  let p = cdOffset;
+  for (let n = 0; n < total; n++) {
+    if (p + 46 > buf.length || buf.readUInt32LE(p) !== 0x02014b50) throw new Error("zip: corrupt central directory");
+    const flags = buf.readUInt16LE(p + 8);
+    const method = buf.readUInt16LE(p + 10);
+    const crc = buf.readUInt32LE(p + 16);
+    const compSize = buf.readUInt32LE(p + 20);
+    const size = buf.readUInt32LE(p + 24);
+    const nameLen = buf.readUInt16LE(p + 28);
+    const extraLen = buf.readUInt16LE(p + 30);
+    const commentLen = buf.readUInt16LE(p + 32);
+    const localOffset = buf.readUInt32LE(p + 42);
+    const name = buf.toString("utf8", p + 46, p + 46 + nameLen);
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith("/")) continue;
+    if (flags & 0x1) throw new Error(`zip: ${name} is encrypted`);
+    if (size > maxEntryBytes || compSize > maxEntryBytes) throw new Error(`zip: ${name} exceeds ${maxEntryBytes} bytes`);
+    if (localOffset + 30 > buf.length || buf.readUInt32LE(localOffset) !== 0x04034b50) throw new Error(`zip: bad local header for ${name}`);
+    const start = localOffset + 30 + buf.readUInt16LE(localOffset + 26) + buf.readUInt16LE(localOffset + 28);
+    if (start + compSize > buf.length) throw new Error(`zip: ${name} data out of range`);
+    const raw = buf.subarray(start, start + compSize);
+    let data;
+    if (method === 0) data = Buffer.from(raw);
+    else if (method === 8) data = zlib.inflateRawSync(raw, { maxOutputLength: Math.max(size, 1) });
+    else throw new Error(`zip: ${name} uses unsupported compression method ${method}`);
+    if (data.length !== size) throw new Error(`zip: ${name} size mismatch`);
+    if (crc32(data) !== crc) throw new Error(`zip: ${name} CRC mismatch`);
+    if (entries.has(name)) throw new Error(`zip: duplicate entry ${name}`);
+    entries.set(name, data);
+  }
+  return entries;
+}
+
+/** The named file: exact path, else the unique entry with that basename. */
+export function pickZipEntry(entries, file) {
+  if (entries.has(file)) return entries.get(file);
+  const matches = [...entries.keys()].filter((k) => k.split("/").pop() === file);
+  if (matches.length === 1) return entries.get(matches[0]);
+  throw new Error(matches.length ? `zip: ${file} is ambiguous (${matches.length} entries)` : `zip: ${file} not in the artifact`);
+}
+
+// ---------------------------------------------------------------------------
+// REST client (GET only)
+// ---------------------------------------------------------------------------
+
+export class GitHubApiError extends Error {
+  constructor(status, what) {
+    super(`GitHub API ${status} for ${what}`);
+    this.status = status;
+  }
+}
+
+/** Reduce an error to one line without URLs (pre-signed blob URLs carry signatures). */
+export function sanitizeError(err) {
+  return String(err?.message ?? err ?? "error")
+    .split("\n", 1)[0]
+    .replace(/https?:\/\/\S+/g, "<url>")
+    .slice(0, 300);
+}
+
+export function createGitHubClient({
+  token,
+  apiUrl = "https://api.github.com",
+  fetchImpl = globalThis.fetch,
+  maxAttempts = 3,
+  retryDelayMs = 2000,
+  timeoutMs = 30_000,
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+} = {}) {
+  if (!token) throw new Error("a GitHub token (GITHUB_TOKEN with actions:read) is required to observe workflow evidence");
+  const base = String(apiUrl).replace(/\/+$/, "");
+  const apiHeaders = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "aivo-candidate-evidence-verifier",
+  };
+  const requests = [];
+
+  async function send(url, { headers = {}, redirect = "follow" } = {}) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        requests.push({ method: "GET", url });
+        const res = await fetchImpl(url, { method: "GET", headers, redirect, signal: AbortSignal.timeout(timeoutMs) });
+        if ((res.status >= 500 || res.status === 429) && attempt < maxAttempts) {
+          await sleep(retryDelayMs * attempt);
+          continue;
+        }
+        return res;
+      } catch (err) {
+        lastErr = err;
+        if (attempt < maxAttempts) await sleep(retryDelayMs * attempt);
+      }
+    }
+    throw new Error(`request failed after ${maxAttempts} attempts: ${sanitizeError(lastErr)}`);
+  }
+
+  async function getJson(path) {
+    const res = await send(`${base}${path}`, { headers: apiHeaders });
+    if (res.status !== 200) throw new GitHubApiError(res.status, path.split("?")[0]);
+    return res.json();
+  }
+
+  /** Paginate a list endpoint; `complete` is false when the page cap cut it short. */
+  async function listAll(path, key, { maxPages = 5 } = {}) {
+    const items = [];
+    let total = null;
+    for (let page = 1; page <= maxPages; page++) {
+      const sep = path.includes("?") ? "&" : "?";
+      const data = await getJson(`${path}${sep}per_page=100&page=${page}`);
+      const batch = Array.isArray(data?.[key]) ? data[key] : [];
+      if (Number.isInteger(data?.total_count)) total = data.total_count;
+      items.push(...batch);
+      if (batch.length < 100) return { items, complete: total === null || items.length >= total };
+    }
+    return { items, complete: total !== null && items.length >= total };
+  }
+
+  async function downloadArtifactZip(repository, artifactId, { maxBytes = MAX_ARTIFACT_BYTES } = {}) {
+    const path = `/repos/${repository}/actions/artifacts/${artifactId}/zip`;
+    const res = await send(`${base}${path}`, { headers: apiHeaders, redirect: "manual" });
+    let body = res;
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const location = res.headers.get("location");
+      if (!location || !location.startsWith("https://")) throw new Error(`artifact ${artifactId}: redirect without an https location`);
+      // The location is pre-signed: the repository token is NEVER sent to it.
+      body = await send(location, { headers: { "User-Agent": apiHeaders["User-Agent"] } });
+    }
+    if (body.status !== 200) throw new GitHubApiError(body.status, `artifact ${artifactId} download`);
+    const declared = Number(body.headers.get("content-length") ?? "0");
+    if (declared > maxBytes) throw new Error(`artifact ${artifactId} is ${declared} bytes (cap ${maxBytes})`);
+    const buf = Buffer.from(await body.arrayBuffer());
+    if (buf.length > maxBytes) throw new Error(`artifact ${artifactId} exceeds ${maxBytes} bytes`);
+    return buf;
+  }
+
+  return { getJson, listAll, downloadArtifactZip, requests };
+}
+
+// ---------------------------------------------------------------------------
+// normalization
+// ---------------------------------------------------------------------------
+
+export function normalizeRun(r) {
+  return {
+    id: r.id,
+    workflowId: r.workflow_id,
+    path: r.path,
+    name: r.name ?? null,
+    repository: r.repository?.full_name ?? null,
+    headRepository: r.head_repository?.full_name ?? null,
+    event: r.event,
+    headBranch: r.head_branch ?? null,
+    headSha: r.head_sha,
+    runAttempt: r.run_attempt ?? 1,
+    status: r.status,
+    conclusion: r.conclusion ?? null,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+    runStartedAt: r.run_started_at ?? null,
+    htmlUrl: r.html_url ?? null,
+  };
+}
+
+export function normalizeJob(j) {
+  return {
+    id: j.id,
+    name: j.name,
+    status: j.status,
+    conclusion: j.conclusion ?? null,
+    startedAt: j.started_at ?? null,
+    completedAt: j.completed_at ?? null,
+    runAttempt: j.run_attempt ?? null,
+  };
+}
+
+export function normalizeArtifact(a) {
+  return {
+    id: a.id,
+    name: a.name,
+    digest: a.digest ?? null,
+    sizeInBytes: a.size_in_bytes ?? null,
+    expired: a.expired === true,
+    createdAt: a.created_at,
+    workflowRunId: a.workflow_run?.id ?? null,
+    workflowRunHeadSha: a.workflow_run?.head_sha ?? null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// collection
+// ---------------------------------------------------------------------------
+
+function contentSpecs(def) {
+  return (def.artifacts ?? []).filter((a) => a.content);
+}
+
+async function observeArtifactContent({ client, repository, artifact, spec, cache }) {
+  const key = `${artifact.id}:${artifact.digest ?? ""}:${spec.file}`;
+  if (cache.has(key)) return cache.get(key);
+  let out;
+  try {
+    const zip = await client.downloadArtifactZip(repository, artifact.id);
+    const zipDigest = `sha256:${sha256Hex(zip)}`;
+    if (artifact.digest && artifact.digest !== zipDigest) throw new Error(`downloaded archive digest ${zipDigest} != API digest ${artifact.digest}`);
+    const bytes = pickZipEntry(readZipEntries(zip), spec.file);
+    out = { content: JSON.parse(bytes.toString("utf8")), contentSha256: sha256Hex(bytes), contentError: null };
+  } catch (err) {
+    out = { content: null, contentSha256: null, contentError: sanitizeError(err) };
+  }
+  cache.set(key, out);
+  return out;
+}
+
+async function observeRun({ client, repository, raw, def, cache }) {
+  const run = normalizeRun(raw);
+  const jobs = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/jobs?filter=latest`, "jobs", { maxPages: 5 });
+  run.jobs = jobs.items.map(normalizeJob);
+  run.jobsComplete = jobs.complete;
+  const artifacts = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/artifacts`, "artifacts", { maxPages: 3 });
+  run.artifacts = artifacts.items.map(normalizeArtifact);
+  run.artifactsComplete = artifacts.complete;
+  for (const spec of contentSpecs(def)) {
+    const name = spec.name.replaceAll("{runId}", String(run.id));
+    for (const a of run.artifacts) {
+      if (a.name !== name || a.expired || a.workflowRunId !== run.id) continue;
+      Object.assign(a, await observeArtifactContent({ client, repository, artifact: a, spec, cache }));
+    }
+  }
+  return run;
+}
+
+async function listRuns({ client, repository, def, candidateSha, currentRun, maxRuns }) {
+  const wf = `/repos/${repository}/actions/workflows/${def.workflowId}/runs`;
+  const byId = new Map();
+  const take = (items) => {
+    for (const r of items) if (!byId.has(r.id)) byId.set(r.id, r);
+  };
+  if (def.shaBinding === "current-run") {
+    if (!currentRun?.id) throw new Error("post-rollout evidence needs the evaluating run id (GITHUB_RUN_ID)");
+    take([await client.getJson(`/repos/${repository}/actions/runs/${currentRun.id}`)]);
+    return [...byId.values()];
+  }
+  if (def.shaBinding === "head_sha" || def.shaBinding === "head_sha_or_artifact") {
+    const { items, complete } = await client.listAll(`${wf}?head_sha=${candidateSha}&exclude_pull_requests=true`, "workflow_runs", { maxPages: 2 });
+    if (!complete) throw new Error(`${def.workflowPath}: run list for ${candidateSha} truncated`);
+    take(items);
+  }
+  const recentEvents = def.shaBinding === "head_sha_or_artifact" ? ["workflow_dispatch"] : def.shaBinding === "none" ? def.events : [];
+  for (const event of recentEvents) {
+    const { items } = await client.listAll(`${wf}?event=${encodeURIComponent(event)}&exclude_pull_requests=true`, "workflow_runs", { maxPages: 1 });
+    const recent = items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, maxRuns);
+    take(recent);
+  }
+  return [...byId.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id).slice(0, maxRuns * 2);
+}
+
+/**
+ * Collect the evidence snapshot for one candidate/phase.
+ * @param {object} p
+ * @param {ReturnType<typeof createGitHubClient>} p.client
+ * @param {object} p.policy
+ * @param {string} p.phase
+ * @param {string} p.candidateSha
+ * @param {{id: number, attempt: number}} [p.currentRun]
+ * @param {Set<string>} [p.skipComponents]  justified not-applicable components (not observed)
+ */
+export async function collectSnapshot({ client, policy, phase, candidateSha, currentRun = null, skipComponents = new Set(), now = Date.now(), cache = new Map(), log = () => {} }) {
+  const repository = policy.repository;
+  const maxRuns = policy.defaults?.maxRunsPerEvidence ?? 10;
+  const snapshot = { schema: SNAPSHOT_SCHEMA, repository, candidateSha, phase, collectedAt: new Date(now).toISOString(), evidence: {} };
+  for (const def of requiredEvidence(policy, phase)) {
+    if (skipComponents.has(def.component) && policy.components?.[def.component]?.waivable) continue;
+    const obs = { runs: [], errors: [] };
+    snapshot.evidence[def.id] = obs;
+    try {
+      const raws = await listRuns({ client, repository, def, candidateSha, currentRun, maxRuns });
+      for (const raw of raws) obs.runs.push(await observeRun({ client, repository, raw, def, cache }));
+      log(`[candidate-evidence] ${def.id}: observed ${obs.runs.length} run(s) of ${def.workflowPath}`);
+    } catch (err) {
+      obs.errors.push(sanitizeError(err));
+      log(`[candidate-evidence] ${def.id}: observation failed — ${sanitizeError(err)}`);
+    }
+  }
+  return snapshot;
+}

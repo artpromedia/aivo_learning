@@ -1,0 +1,260 @@
+{
+  "schema": "aivo.candidate-evidence.policy/v1",
+  "description": "P01 trusted-evidence policy for promoting ONE exact candidate SHA. Workflows are pinned by file path AND numeric workflow id (a display name, a staging tag, an older successful attempt or a same-named job in another workflow never counts). Every run is judged on its LATEST attempt; pending, missing, failed, cancelled, skipped-required, stale and identity-mismatched evidence all HOLD. Consumed by scripts/ci/verify-candidate-evidence.mjs; operator flow in docs/devops/candidate-evidence-verdict.md. Changing a requirement here is a reviewed release-policy decision.",
+  "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+  "defaults": {
+    "branches": ["main"],
+    "maxAgeHours": 168,
+    "artifactClockSkewSeconds": 120,
+    "maxRunsPerEvidence": 10
+  },
+  "phases": {
+    "staging-certification": {
+      "environment": "staging",
+      "description": "Gate for stamping the staging-certified-<sha> marker: the exact SHA's CI (including the P07 real-Postgres family/IEP certification) must be green. CI never waits on staging, so requiring it here cannot deadlock."
+    },
+    "pre-mutation": {
+      "environment": "production",
+      "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held)."
+    },
+    "post-rollout": {
+      "environment": "production",
+      "description": "After the controlled installation: the pre-mutation verdict of THIS run, re-checked candidate evidence, this run's rollout/smoke/identity jobs, the deploy report (no unjustified HELD component) and, for model scope, a production model-readiness audit observed after the rollout. Only this phase can emit FULL_PRODUCTION_GO or PARTIAL_SCOPED_GO."
+    }
+  },
+  "components": {
+    "build": { "waivable": false, "description": "Build & Publish Artifacts: images, sealed post-image agent certification, release manifest" },
+    "staging": { "waivable": false, "description": "Deploy - Staging: the same manifest deployed, smoked, journey-certified and marker-stamped" },
+    "ci": { "waivable": false, "description": "CI verify fan-in, release gate and release-relevant integration jobs" },
+    "db-certification": { "waivable": false, "description": "P07 real-Postgres family + IEP certification attestation (zero required skips)" },
+    "security": { "waivable": false, "description": "Security & Supply-Chain fan-in" },
+    "supply-chain": { "waivable": false, "description": "Standalone gitleaks scan and SBOM signing" },
+    "e2e-api-ui": { "waivable": false, "description": "E2E (API + UI journeys)" },
+    "e2e-realinfra": { "waivable": false, "description": "E2E real-infra (NATS/JetStream) + k6" },
+    "mobile": { "waivable": true, "description": "Real Android/iOS/device certification verdicts and bound store-release evidence" },
+    "model": { "waivable": true, "description": "Model runtime qualification for the exact SHA and, after rollout, the production model-readiness audit" },
+    "production-rollout": { "waivable": false, "description": "This run's controlled installation, smoke, served identity and deploy report" }
+  },
+  "waivableGates": {
+    "restore-drill": "deploy-production require_restore_drill=false (verify-restore-drill waiver)",
+    "branch-governance": "deploy-production accept_governance_waiver=true (verify-branch-governance waiver)",
+    "clerk-matrix": "an image promoted under staging-certified-with-clerk-waiver-<sha> (accept_clerk_waiver=true)"
+  },
+  "heldComponentScopes": {
+    "model-serving-svc": "model"
+  },
+  "evidence": [
+    {
+      "id": "build",
+      "component": "build",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/build-artifacts.yml",
+      "workflowId": 302784704,
+      "events": ["push", "workflow_dispatch"],
+      "shaBinding": "head_sha",
+      "requiredJobs": ["setup", "certification-inputs", "certify / certify", "manifest"],
+      "jobPatterns": [{ "pattern": "matrix-build (*", "min": 1 }],
+      "artifacts": [
+        { "name": "release-manifest", "producerJob": "manifest", "file": "release-manifest.json", "content": "release-manifest", "role": "build" },
+        { "name": "agent-certification-scorecard", "producerJob": "certify / certify" }
+      ]
+    },
+    {
+      "id": "staging",
+      "component": "staging",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/deploy-staging.yml",
+      "workflowId": 302713687,
+      "events": ["workflow_run", "workflow_dispatch"],
+      "shaBinding": "head_sha_or_artifact",
+      "shaArtifact": { "name": "release-manifest", "field": "commit" },
+      "requiredJobs": ["resolve", "verify-certification", "deploy / deploy", "deploy-backend / deploy", "smoke-backend / smoke", "journey-evidence", "certify"],
+      "artifacts": [
+        { "name": "release-manifest", "producerJob": "verify-certification", "file": "release-manifest.json", "content": "release-manifest", "role": "staging" }
+      ]
+    },
+    {
+      "id": "ci",
+      "component": "ci",
+      "phases": ["staging-certification", "pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/ci.yml",
+      "workflowId": 299163572,
+      "events": ["push"],
+      "phaseOverrides": { "staging-certification": { "branches": ["main", "claude/**"] } },
+      "shaBinding": "head_sha",
+      "requiredJobs": [
+        "verify-static",
+        "verify-test",
+        "verify-build",
+        "verify",
+        "release-gate",
+        "cross-platform-status",
+        "admin-svc-district-certification",
+        "migration-cycle / migration-cycle",
+        "billing-integration",
+        "infra-integration",
+        "python-validate-complete",
+        "model-program-integration",
+        "model-plane-network-policy",
+        "ml-validate / validate"
+      ],
+      "jobPatterns": [{ "pattern": "python-validate (*) / validate", "min": 1 }]
+    },
+    {
+      "id": "db-certification",
+      "component": "db-certification",
+      "phases": ["staging-certification", "pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/ci.yml",
+      "workflowId": 299163572,
+      "events": ["push"],
+      "phaseOverrides": { "staging-certification": { "branches": ["main", "claude/**"] } },
+      "shaBinding": "head_sha",
+      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification"],
+      "artifacts": [
+        {
+          "name": "db-certification-attestation",
+          "producerJob": "db-certification",
+          "file": "db-certification-attestation.json",
+          "content": "db-certification",
+          "requiredServices": ["family-svc", "iep-svc"]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "component": "security",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/security.yml",
+      "workflowId": 302784719,
+      "events": ["push", "schedule", "workflow_dispatch"],
+      "shaBinding": "head_sha",
+      "requiredJobs": ["gitleaks", "trivy-fs", "trivy-config", "kube-policy", "actions-security", "sbom-validate", "security-gate"]
+    },
+    {
+      "id": "gitleaks",
+      "component": "supply-chain",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/gitleaks.yml",
+      "workflowId": 299515337,
+      "events": ["push"],
+      "shaBinding": "head_sha",
+      "requiredJobs": ["scan"]
+    },
+    {
+      "id": "sbom-sign",
+      "component": "supply-chain",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/sbom-sign.yml",
+      "workflowId": 300215689,
+      "events": ["push"],
+      "shaBinding": "head_sha",
+      "requiredJobs": ["sbom"]
+    },
+    {
+      "id": "e2e-api-ui",
+      "component": "e2e-api-ui",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/e2e.yml",
+      "workflowId": 299518286,
+      "events": ["push", "schedule", "workflow_dispatch"],
+      "shaBinding": "head_sha",
+      "requiredJobs": ["api-e2e"]
+    },
+    {
+      "id": "e2e-realinfra",
+      "component": "e2e-realinfra",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/e2e-realinfra.yml",
+      "workflowId": 303699891,
+      "events": ["push", "schedule", "workflow_dispatch"],
+      "shaBinding": "head_sha",
+      "requiredJobs": ["realinfra"]
+    },
+    {
+      "id": "mobile-device-certification",
+      "component": "mobile",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/mobile-e2e.yml",
+      "workflowId": 323891131,
+      "events": ["schedule", "workflow_dispatch"],
+      "shaBinding": "head_sha_or_artifact",
+      "shaArtifact": { "name": "e2e-certification-android", "field": "sha" },
+      "requiredJobs": ["plan", "seed-preflight", "android-build", "android-e2e-cert", "ios-build", "ios-e2e-cert", "mobile-e2e-verdict"],
+      "jobPatterns": [
+        { "pattern": "android-e2e (shard *)", "min": 1 },
+        { "pattern": "ios-e2e (shard *)", "min": 1 },
+        { "pattern": "android-device-e2e (*)", "min": 2 },
+        { "pattern": "ios-device-e2e (*)", "min": 2 }
+      ],
+      "artifacts": [
+        { "name": "e2e-certification-android", "producerJob": "android-e2e-cert", "file": "e2e-certification-android.json", "content": "e2e-certification", "platform": "android", "suites": ["full"] },
+        { "name": "e2e-certification-ios", "producerJob": "ios-e2e-cert", "file": "e2e-certification-ios.json", "content": "e2e-certification", "platform": "ios", "suites": ["full"] }
+      ]
+    },
+    {
+      "id": "mobile-store-release",
+      "component": "mobile",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/mobile-release.yml",
+      "workflowId": 302784710,
+      "events": ["workflow_dispatch"],
+      "shaBinding": "head_sha",
+      "requiredJobs": ["certification-gate", "release"],
+      "artifacts": [
+        { "name": "mobile-release-evidence", "producerJob": "release", "file": "mobile-release-evidence.json", "content": "mobile-release-evidence" },
+        { "name": "release-e2e-certification", "producerJob": "certification-gate" }
+      ]
+    },
+    {
+      "id": "model-runtime-qualification",
+      "component": "model",
+      "phases": ["pre-mutation", "post-rollout"],
+      "workflowPath": ".github/workflows/model-runtime-qualification.yml",
+      "workflowId": 345023937,
+      "events": ["push", "workflow_dispatch"],
+      "shaBinding": "head_sha",
+      "requiredJobs": [
+        "Runtime hardening, RunPod lifecycle, cache sync (local fakes)",
+        "Tenant isolation, auth, admission, shadow/canary (adversarial)",
+        "Manifests, image pins, no public runtime port"
+      ]
+    },
+    {
+      "id": "production-rollout",
+      "component": "production-rollout",
+      "phases": ["post-rollout"],
+      "source": "current-run",
+      "workflowPath": ".github/workflows/deploy-production.yml",
+      "workflowId": 302713686,
+      "events": ["workflow_dispatch"],
+      "shaBinding": "current-run",
+      "requiredJobs": [
+        "verify-candidate-evidence",
+        "promotion-ready",
+        "publish-scorecard-secret",
+        "deploy / deploy",
+        "verify-release-identity",
+        "deploy-backend / deploy",
+        "smoke-backend / smoke"
+      ],
+      "artifacts": [
+        { "name": "deploy-report-production", "producerJob": "deploy-backend / deploy", "file": "deploy-report.json", "content": "deploy-report" }
+      ]
+    },
+    {
+      "id": "model-production-readiness",
+      "component": "model",
+      "phases": ["post-rollout"],
+      "workflowPath": ".github/workflows/model-production-readiness.yml",
+      "workflowId": 364996276,
+      "events": ["workflow_dispatch"],
+      "shaBinding": "none",
+      "notBefore": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
+      "maxAgeHours": 24,
+      "requiredJobs": ["audit"],
+      "artifacts": [
+        { "name": "model-readiness-production-{runId}", "producerJob": "audit", "file": "model-readiness.json", "content": "model-readiness" }
+      ]
+    }
+  ]
+}
