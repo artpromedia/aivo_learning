@@ -24,13 +24,13 @@ import os
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import bindparam, text
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.exc import ProgrammingError, SQLAlchemyError
 
 from model_serving_svc import operator_status as dto
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES
-from model_serving_svc.db import get_session
+from model_serving_svc.db import get_session, report_registry_failure
 from model_serving_svc.model_program import TRAINING_CAMPAIGN_STATES
 from model_serving_svc.scorecard_authority import (
     TRAFFIC_BINDING_ORDER_SQL,
@@ -548,12 +548,19 @@ def list_deployment_status(
 
 @router.get("/readiness")
 def readiness_status(
+    request: Request,
     principal: WorkloadPrincipal = Depends(require_read),
 ) -> dict[str, Any]:
     """Source-complete / real-training-proven / serving-qualified /
     production-authorized as FOUR results with their own evidence refs. The
     registry is read when configured (the invoke route's own verdict), the
-    committed evidence otherwise; they are never merged into one badge."""
+    committed evidence otherwise; they are never merged into one badge.
+
+    A configured registry that cannot be read (unreachable, schema missing,
+    permission denied, timed out) answers the same truthful document with the
+    registry-derived parts BLOCKED_REAL_ENV under the typed reason code and a
+    correlation id (db.report_registry_failure) — never a 500, never an
+    empty-but-healthy registry."""
     now = _now()
     evidence = dto.load_committed_evidence(dto.evidence_root())
     session = get_session()
@@ -585,6 +592,20 @@ def readiness_status(
             traffic_rows = []
             ledger_state = LEDGER_UNAVAILABLE
         campaigns, schema = _fetch_campaigns(session, "", {}, order="ORDER BY created_at DESC")
+    except SQLAlchemyError as exc:
+        return dto.build_readiness(
+            now=now,
+            registry_configured=True,
+            bindings=None,
+            traffic_rows=None,
+            ledger_state="unavailable",
+            campaigns=None,
+            evidence=evidence,
+            schema="unknown",
+            registry_error=report_registry_failure(
+                exc, route=f"{request.method} {request.url.path}"
+            ),
+        )
     finally:
         session.close()
     return dto.build_readiness(

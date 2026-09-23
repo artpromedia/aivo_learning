@@ -1,7 +1,7 @@
 {
   "campaigns": {
-    "completedWithReceipt": 0,
-    "eligibleCandidates": 0,
+    "completedWithReceipt": null,
+    "eligibleCandidates": null,
     "total": null
   },
   "evidenceRoot": "committed",
@@ -185,6 +185,7 @@
   ],
   "observedAt": "2026-09-22T12:00:00Z",
   "registry": "unconfigured",
+  "registryError": null,
   "results": {
     "productionAuthorized": {
       "committedStatus": "HOLD",

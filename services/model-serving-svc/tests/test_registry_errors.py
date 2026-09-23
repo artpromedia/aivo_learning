@@ -1,0 +1,248 @@
+"""P02 — the registry failure taxonomy, bounds and sanitized reporting (DB-free).
+
+The real-Postgres proofs live in test_registry_unavailable_realdb.py; this
+suite pins the pure parts every path shares: the closed reason vocabulary,
+the SQLSTATE / connect-time mapping, the engine bounds and their env
+clamping, the one-line log record (class + SQLSTATE + correlation id, no
+driver text), and the app-level handler's refusal to relabel integrity or
+data errors as "unavailable".
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+
+import pytest
+from sqlalchemy import event, exc as sa_exc
+
+from model_serving_svc import db as db_module
+
+SECRET_SQL = "SELECT secret_column FROM model_deployment_bindings WHERE token = 'hunter2-token'"
+
+
+class _DriverError(Exception):
+    def __init__(self, message: str, pgcode: str | None = None) -> None:
+        super().__init__(message)
+        self.pgcode = pgcode
+
+
+def _wrap(kind: type[sa_exc.DBAPIError], message: str, pgcode: str | None = None):
+    return kind(SECRET_SQL, {"token": "hunter2-token"}, _DriverError(message, pgcode))
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (
+            _wrap(sa_exc.ProgrammingError, 'relation "x" does not exist', "42P01"),
+            "registry-schema-missing",
+        ),
+        (
+            _wrap(sa_exc.ProgrammingError, 'column "y" does not exist', "42703"),
+            "registry-schema-missing",
+        ),
+        (
+            _wrap(sa_exc.ProgrammingError, "permission denied for table x", "42501"),
+            "registry-permission-denied",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, "canceling statement due to statement timeout", "57014"),
+            "registry-query-timeout",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, "canceling statement due to lock timeout", "55P03"),
+            "registry-query-timeout",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, "terminating connection", "57P01"),
+            "registry-database-unreachable",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, "connection failure", "08006"),
+            "registry-database-unreachable",
+        ),
+        (
+            _wrap(
+                sa_exc.OperationalError,
+                'connection to server at "db" (10.0.0.1), port 5432 failed: Connection refused',
+            ),
+            "registry-database-unreachable",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, 'could not translate host name "db.invalid" to address'),
+            "registry-database-unreachable",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, 'FATAL:  password authentication failed for user "svc"'),
+            "registry-database-auth-failed",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, "FATAL:  no pg_hba.conf entry for host"),
+            "registry-database-auth-failed",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, 'FATAL:  role "svc" does not exist'),
+            "registry-database-auth-failed",
+        ),
+        (
+            _wrap(sa_exc.OperationalError, 'FATAL:  database "aivo" does not exist'),
+            "registry-database-missing",
+        ),
+        (_wrap(sa_exc.IntegrityError, "duplicate key value", "23505"), "registry-query-failed"),
+        (_wrap(sa_exc.DataError, "invalid input syntax", "22P02"), "registry-query-failed"),
+        (
+            _wrap(sa_exc.ProgrammingError, "syntax error at or near", "42601"),
+            "registry-query-failed",
+        ),
+        (
+            sa_exc.TimeoutError("QueuePool limit of size 5 overflow 10 reached"),
+            "registry-pool-exhausted",
+        ),
+    ],
+)
+def test_every_failure_maps_into_the_closed_vocabulary(error, reason):
+    assert reason in db_module.REGISTRY_REASON_CODES
+    assert db_module.classify_registry_error(error) == reason
+
+
+def test_the_log_line_carries_class_sqlstate_and_id_but_no_driver_text(caplog):
+    caplog.set_level(logging.INFO, logger="model-serving-svc.registry")
+    error = _wrap(
+        sa_exc.OperationalError,
+        'connection to server at "db.internal" (10.1.2.3), port 5432 failed: password=hunter2',
+        None,
+    )
+    reason, correlation_id = db_module.report_registry_failure(error, route="GET /x")
+    assert reason == "registry-database-unreachable"
+    assert db_module.CORRELATION_ID_RE.match(correlation_id)
+    [record] = [r for r in caplog.records if r.name == "model-serving-svc.registry"]
+    line = record.getMessage()
+    assert json.loads(line) == {
+        "event": "registry_unavailable",
+        "reasonCode": reason,
+        "correlationId": correlation_id,
+        "route": "GET /x",
+        "exceptionClass": "OperationalError",
+        "driverClass": "_DriverError",
+        "sqlstate": None,
+    }
+    for leak in ("hunter2", "db.internal", "10.1.2.3", "5432", "SELECT", "secret_column"):
+        assert leak not in line
+
+
+def test_correlation_ids_are_fresh_per_failure():
+    ids = {db_module.new_correlation_id() for _ in range(64)}
+    assert len(ids) == 64
+    assert all(db_module.CORRELATION_ID_RE.match(i) for i in ids)
+
+
+def test_unavailable_envelope_keeps_the_existing_shape():
+    assert db_module.unavailable_envelope(
+        "model-serving.readiness", "registry-database-unconfigured"
+    ) == {
+        "unavailable": {
+            "state": "unavailable",
+            "capabilityId": "model-serving.readiness",
+            "reasonCodes": ["registry-database-unconfigured"],
+            "fallback": "none",
+        }
+    }
+    envelope = db_module.unavailable_envelope(
+        "c", "registry-schema-missing", "msreg-0123456789abcdef"
+    )
+    assert envelope["unavailable"]["correlationId"] == "msreg-0123456789abcdef"
+
+
+@pytest.mark.parametrize(
+    ("env", "connect", "statement", "lock", "pool"),
+    [
+        ({}, 3, 8000, 5000, 5),
+        (
+            {"MODEL_SERVING_DB_CONNECT_TIMEOUT_SECONDS": "0"},
+            2,
+            8000,
+            5000,
+            5,
+        ),  # 0 = wait forever: refused
+        ({"MODEL_SERVING_DB_CONNECT_TIMEOUT_SECONDS": "not-a-number"}, 3, 8000, 5000, 5),
+        (
+            {"MODEL_SERVING_DB_STATEMENT_TIMEOUT_MS": "0", "MODEL_SERVING_DB_LOCK_TIMEOUT_MS": "0"},
+            3,
+            0,
+            0,
+            5,
+        ),
+        ({"MODEL_SERVING_DB_POOL_TIMEOUT_SECONDS": "999"}, 3, 8000, 5000, 60),
+    ],
+)
+def test_bounds_are_clamped_env_overrides(monkeypatch, env, connect, statement, lock, pool):
+    for key in (
+        db_module.CONNECT_TIMEOUT_ENV,
+        db_module.STATEMENT_TIMEOUT_ENV,
+        db_module.LOCK_TIMEOUT_ENV,
+        db_module.POOL_TIMEOUT_ENV,
+    ):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    assert db_module.connect_timeout_seconds() == connect
+    assert db_module.statement_timeout_ms() == statement
+    assert db_module.lock_timeout_ms() == lock
+    assert db_module.pool_timeout_seconds() == pool
+
+
+def _connect_params(url: str) -> dict:
+    """The DBAPI connect() keyword arguments the registry engine would use
+    (captured at do_connect; no connection is attempted)."""
+    engine = db_module._create_registry_engine(url)
+    captured: dict = {}
+
+    @event.listens_for(engine, "do_connect")
+    def _capture(dialect, conn_rec, cargs, cparams):
+        captured.update(cparams)
+        raise RuntimeError("captured, not connecting")
+
+    try:
+        with pytest.raises(Exception, match="captured"):
+            engine.connect()
+        assert engine.pool.timeout() == db_module.pool_timeout_seconds()
+    finally:
+        engine.dispose()
+    return captured
+
+
+def test_engine_bounds_connect_and_pool_but_keeps_an_explicit_url_timeout(monkeypatch):
+    monkeypatch.delenv(db_module.CONNECT_TIMEOUT_ENV, raising=False)
+    assert _connect_params("postgresql+psycopg2://u:p@127.0.0.1:1/db")["connect_timeout"] == 3
+    explicit = _connect_params("postgresql+psycopg2://u:p@127.0.0.1:1/db?connect_timeout=9")
+    assert explicit["connect_timeout"] == "9"
+
+
+def test_the_app_handler_never_relabels_integrity_or_data_errors():
+    """An integrity/data error on a write path is not "the registry is
+    unavailable": the app-level handler re-raises it (a real error), and only
+    availability classes become the typed 503."""
+    from starlette.requests import Request
+
+    from model_serving_svc.main import registry_unavailable_handler
+
+    request = Request({"type": "http", "method": "POST", "path": "/x", "headers": []})
+    for error in (
+        _wrap(sa_exc.IntegrityError, "duplicate key value", "23505"),
+        _wrap(sa_exc.DataError, "invalid input syntax", "22P02"),
+        _wrap(sa_exc.ProgrammingError, "syntax error", "42601"),
+    ):
+        with pytest.raises(type(error)):
+            asyncio.run(registry_unavailable_handler(request, error))
+    response = asyncio.run(
+        registry_unavailable_handler(
+            request, _wrap(sa_exc.ProgrammingError, "relation does not exist", "42P01")
+        )
+    )
+    assert response.status_code == 503
+    body = json.loads(bytes(response.body))
+    assert body["detail"]["unavailable"]["reasonCodes"] == ["registry-schema-missing"]
+    assert body["detail"]["unavailable"]["capabilityId"] == "model-serving.registry"
+    assert "hunter2" not in bytes(response.body).decode()

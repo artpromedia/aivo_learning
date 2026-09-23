@@ -1,0 +1,348 @@
+{
+  "campaigns": {
+    "completedWithReceipt": null,
+    "eligibleCandidates": null,
+    "total": null
+  },
+  "evidenceRoot": "committed",
+  "kind": "aivo.operator-status.readiness/1",
+  "ledgerState": "unavailable",
+  "models": [
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-educore",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-embed",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-rerank",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-safety",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-kt",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-policy",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-formative",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-vision",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-asr",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-tts",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-math",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
+      "modelId": "aivo-code",
+      "pool": null,
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": {
+        "maxStage": "shadow",
+        "name": "internal_eval"
+      },
+      "highestStage": null,
+      "modelId": "aivo-tutor",
+      "pool": "default-tutoring",
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": {
+        "maxStage": "shadow",
+        "name": "adaptation_only"
+      },
+      "highestStage": null,
+      "modelId": "aivo-reasoner",
+      "pool": "advanced-reasoning",
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "servable": null,
+      "totalBindings": null
+    }
+  ],
+  "observedAt": "2026-09-22T12:00:00Z",
+  "registry": "unavailable",
+  "registryError": {
+    "correlationId": "msreg-00000000000000a1",
+    "reasonCode": "registry-schema-missing"
+  },
+  "results": {
+    "productionAuthorized": {
+      "committedStatus": "HOLD",
+      "derivedStatus": "BLOCKED_REAL_ENV",
+      "evidence": [
+        {
+          "asOf": "2026-09-13T00:00:00Z",
+          "name": "inference-image-security-review",
+          "note": "status HOLD; high findings 9",
+          "provenance": "infra/k8s/model-serving/supply-chain-record.json",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T00:00:00Z",
+          "name": "committed-record",
+          "provenance": "infra/runpod/aivo_runpod/release_target.py",
+          "state": "measured"
+        }
+      ],
+      "evidenceAsOf": "2026-09-22T00:00:00Z",
+      "gates": [
+        {
+          "gate": "productionAuthorized-gate",
+          "owner": "ml-platform-engineer",
+          "status": "HOLD"
+        }
+      ],
+      "note": "fixture: committed record says HOLD",
+      "reasonCodes": [
+        "inference-image-security-hold",
+        "registry-schema-missing"
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "realTrainingProven": {
+      "committedStatus": "HOLD",
+      "derivedStatus": "BLOCKED_REAL_ENV",
+      "evidence": [
+        {
+          "asOf": "2026-09-05T23:29:07Z",
+          "name": "dataset-release-package",
+          "note": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2: 90 train / 5 validation; store local authoritative=False",
+          "provenance": "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-19T12:48:58Z",
+          "name": "pod-qualification",
+          "note": "decision BLOCKED_REAL_ENV",
+          "provenance": "docs/aivo-model-program/evidence/cc-02/qualification-summary.json",
+          "state": "measured"
+        },
+        {
+          "asOf": null,
+          "name": "signed-training-receipt",
+          "provenance": null,
+          "state": "missing"
+        },
+        {
+          "asOf": "2026-09-22T00:00:00Z",
+          "name": "committed-record",
+          "provenance": "infra/runpod/aivo_runpod/release_target.py",
+          "state": "measured"
+        }
+      ],
+      "evidenceAsOf": "2026-09-22T00:00:00Z",
+      "gates": [
+        {
+          "gate": "realTrainingProven-gate",
+          "owner": "ml-platform-engineer",
+          "status": "HOLD"
+        }
+      ],
+      "note": "fixture: committed record says HOLD",
+      "reasonCodes": [
+        "registry-schema-missing"
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "servingQualified": {
+      "committedStatus": "HOLD",
+      "derivedStatus": "BLOCKED_REAL_ENV",
+      "evidence": [
+        {
+          "asOf": "2026-09-19T20:21:54Z",
+          "name": "serving-scorecard:edu-eval-serving-h100",
+          "note": "12/14 passed",
+          "provenance": "sc-aivo-tutor-edu-eval-serving-0001",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T00:00:00Z",
+          "name": "committed-record",
+          "provenance": "infra/runpod/aivo_runpod/release_target.py",
+          "state": "measured"
+        }
+      ],
+      "evidenceAsOf": "2026-09-22T00:00:00Z",
+      "gates": [
+        {
+          "gate": "servingQualified-gate",
+          "owner": "ml-platform-engineer",
+          "status": "HOLD"
+        }
+      ],
+      "note": "fixture: committed record says HOLD",
+      "reasonCodes": [
+        "ceiling:aivo-tutor:internal_eval:max-stage:shadow",
+        "ceiling:aivo-reasoner:adaptation_only:max-stage:shadow",
+        "registry-schema-missing"
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "sourceComplete": {
+      "committedStatus": "HOLD",
+      "derivedStatus": "HOLD",
+      "evidence": [
+        {
+          "asOf": null,
+          "name": "supplyChain",
+          "provenance": "infra/k8s/model-serving/supply-chain-record.json",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T00:00:00Z",
+          "name": "signingPolicy",
+          "provenance": "ml/approvals/signing-policy.json",
+          "state": "measured"
+        },
+        {
+          "asOf": null,
+          "name": "coverageMatrix",
+          "provenance": "ml/evals/coverage/supported-matrix.json",
+          "state": "measured"
+        },
+        {
+          "asOf": "2026-09-22T00:00:00Z",
+          "name": "committed-record",
+          "provenance": "infra/runpod/aivo_runpod/release_target.py",
+          "state": "measured"
+        }
+      ],
+      "evidenceAsOf": "2026-09-22T00:00:00Z",
+      "gates": [
+        {
+          "gate": "sourceComplete-gate",
+          "owner": "ml-platform-engineer",
+          "status": "HOLD"
+        }
+      ],
+      "note": "fixture: committed record says HOLD",
+      "reasonCodes": [],
+      "status": "HOLD"
+    }
+  },
+  "schema": "unknown"
+}

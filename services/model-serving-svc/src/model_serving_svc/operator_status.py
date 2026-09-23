@@ -1883,22 +1883,35 @@ def build_readiness(
     schema: str = "progress-columns",
     issues_fn: Any = None,
     evidence_max_age_days: int = DEFAULT_EVIDENCE_MAX_AGE_DAYS,
+    registry_error: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     """FOUR separate results — source-complete / real-training-proven /
     serving-qualified / production-authorized — each with its own outcome,
     reason codes and evidence refs. Registry state is consulted when
     configured, committed evidence otherwise; the two are never merged into
-    one badge and nothing here can produce PASS from committed prose alone."""
+    one badge and nothing here can produce PASS from committed prose alone.
+
+    ``registry_error`` = ``(reasonCode, correlationId)`` when a CONFIGURED
+    registry could not be read (db.classify_registry_error): the registry-
+    derived parts answer BLOCKED_REAL_ENV under that code exactly as an
+    unconfigured registry does under ``registry-database-unconfigured`` —
+    never an empty-but-healthy registry, never a 500."""
     truth = evidence.get("truth")
     supply = evidence.get("supplyChain") or {}
     pod = evidence.get("podQualification") or {}
     coverage = evidence.get("coverageMatrix") or {}
     release = evidence.get("releaseManifest") or {}
     receipt = evidence.get("releaseReceipt") or {}
+    if registry_error is not None:
+        registry_configured = False
+        bindings = traffic_rows = campaigns = None
     binding_rows = [dict(b) for b in (bindings or [])]
     by_id = {str(b.get("deployment_id")): b for b in binding_rows}
     campaign_rows = [dict(c) for c in (campaigns or [])]
-    registry_reason = None if registry_configured else "registry-database-unconfigured"
+    if registry_error is not None:
+        registry_reason: str | None = registry_error[0]
+    else:
+        registry_reason = None if registry_configured else "registry-database-unconfigured"
 
     def result(
         name: str, derived: str, reasons: list[str], items: list[dict[str, Any]]
@@ -2175,8 +2188,11 @@ def build_readiness(
         "schema": schema,
         "registry": "model-serving-svc.model_deployment_bindings"
         if registry_configured
-        else "unconfigured",
-        "ledgerState": ledger_state,
+        else ("unavailable" if registry_error is not None else "unconfigured"),
+        "registryError": {"reasonCode": registry_error[0], "correlationId": registry_error[1]}
+        if registry_error is not None
+        else None,
+        "ledgerState": "unavailable" if registry_error is not None else ledger_state,
         "evidenceRoot": "committed" if truth is not None else "unavailable",
         "results": {
             "sourceComplete": source,
@@ -2185,10 +2201,12 @@ def build_readiness(
             "productionAuthorized": production,
         },
         "models": models,
+        # Unknown is not zero: without a readable registry no campaign count
+        # was observed, so none is reported (never a fabricated 0).
         "campaigns": {
             "total": len(campaign_rows) if campaigns is not None else None,
-            "completedWithReceipt": len(completed),
-            "eligibleCandidates": len(eligible),
+            "completedWithReceipt": len(completed) if campaigns is not None else None,
+            "eligibleCandidates": len(eligible) if campaigns is not None else None,
         },
     }
     return scrub_document(doc)[0]

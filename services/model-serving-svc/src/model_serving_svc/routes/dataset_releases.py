@@ -60,8 +60,9 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
+from model_serving_svc.db import report_registry_failure, unavailable_envelope
 from model_serving_svc.model_program import (
     RELEASE_ANY_SOURCE_VERSION,
     RELEASE_CONSUMER_KINDS,
@@ -83,6 +84,24 @@ from model_serving_svc.workload_identity import (
 )
 
 router = APIRouter()
+
+#: The capability every dataset-release read reports unavailability under —
+#: the same id routes/model_program._unavailable() uses for an unconfigured
+#: registry, so a console sees ONE envelope shape for both.
+CAPABILITY_ID = "model-serving.model-program"
+
+
+def _read_failed(request: Request, exc: SQLAlchemyError) -> HTTPException:
+    """A configured registry that could not answer a dataset-release read:
+    the typed, bounded 503 (reason code + correlation id). Release rows are
+    never replaced by an empty list or invented counts."""
+    reason, correlation_id = report_registry_failure(
+        exc, route=f"{request.method} {request.url.path}"
+    )
+    return HTTPException(
+        status_code=503, detail=unavailable_envelope(CAPABILITY_ID, reason, correlation_id)
+    )
+
 
 _RELEASE_COLUMNS = """id, release_id, family, manifest_kind, dataset_name, dataset_version,
     release_manifest_digest, release_manifest_key, dataset_manifest_digest, reports_digest,
@@ -525,6 +544,7 @@ def seed_release(
 
 @router.get("/model-program/dataset-releases")
 def list_releases(
+    request: Request,
     family: str | None = None,
     principal: WorkloadPrincipal = Depends(require_read),
 ) -> dict[str, Any]:
@@ -552,12 +572,15 @@ def list_releases(
             .all()
         )
         return {"releases": [_serialize(r) for r in rows], "families": list(RELEASE_FAMILIES)}
+    except SQLAlchemyError as exc:
+        raise _read_failed(request, exc) from None
     finally:
         session.close()
 
 
 @router.get("/model-program/dataset-releases/{release_id:path}")
 def get_release(
+    request: Request,
     release_id: str,
     principal: WorkloadPrincipal = Depends(require_read),
 ) -> dict[str, Any]:
@@ -665,6 +688,8 @@ def get_release(
                 for e in events
             ],
         }
+    except SQLAlchemyError as exc:
+        raise _read_failed(request, exc) from None
     finally:
         session.close()
 
