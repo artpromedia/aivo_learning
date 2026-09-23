@@ -64,6 +64,7 @@ reviewer's surviving mutant):
 | Untested guards | the price-drift, worker-exited, missing, idle and orphan-stop-retry breaches, the single-404 rule, the evidence-volume re-read, the late-response orphan, the acknowledged-intent unsupervised alert, the orphan stop verification and the resume's configuration check could each be removed with the suites green | §6 |
 | Stale operator text | `DUAL_MODEL_ROUTING_RUNBOOK.md` still told operators to run `provision.mjs apply` (retired, always refuses); `restv2.py` claimed a timed-out convergent write is retried inside the call (it is not; the owner re-sends it next pass) | runbook, `restv2.py` docstring |
 | The S2 injector called a POST that left "no POST" | it set `posted` only when the create POST was answered with success: a POST the provider received and answered 503 / 4xx, or whose answer timed out naturally, was reported "NOT-EXERCISED: no create POST left … retry with a fresh idempotency key" while a paid Pod existed; a 2xx without a Pod record was reported EXERCISED (exit 0) though nothing was injected; a second run adopting the still-running operation also said "retry" | §7 |
+| The S2 judge passed a false absence | an injected loss passed (exit 0, "reconciled by name + tag … never a second POST") on the first attempt's outcome / cause, the POST count and ok / hold alone: a Pod unlisted just past the visibility window got a FALSE `absent-verified`, the executor re-armed a second create that only the transport's list-before-POST lookup happened to serve, and ended ok / created — the very failure S2 measures, one read of listing lag from two paid Pods; and a `hold` passed before anyone had reconciled anything | §7 |
 
 ## 2. Invariants the code now enforces
 
@@ -471,8 +472,14 @@ LEFT", exit 3, never a fresh-key retry; a retry (exit 2) only after a
 provable not-sent with the operation closed and its reservation read back
 released, failing closed on a held reservation, an open or unreadable
 record or an unreadable ledger; an injected loss passing only as one
-reconciled ambiguous POST; and no runbook invoking `provision.mjs
-apply`. Each new test fails on the merged sources, and a mutation run of
+reconciled ambiguous POST, judged from the durable record — a false
+`absent-verified` followed by a lookup-rescued second attempt (the
+reviewer's probe, and a sweep of listing lag across the window) is exit 1
+naming the false absence, a held executor is exit 4 until `--judge` finds
+the supervisor adopted the one Pod (exit 0) or verified a false absence
+(exit 1), `--judge` refuses a natural loss, a forged or foreign run record
+and a bad id, and a usage error is exit 1, never exit 2; and no runbook
+invoking `provision.mjs apply`. Each new test fails on the merged sources, and a mutation run of
 the reviewer's surviving guard mutants is killed by it.
 `ml/tests/test_orchestration_workflow.py` proves a crash-resume never adopts
 the Pod of a `created-unverified`, `quarantined` or `shutdown-pending`
@@ -504,9 +511,26 @@ exercised, NEVER a fresh-key retry — when a POST left but was answered with
 an error / refusal / no Pod record or lost naturally, when the lookup served
 a live Pod carrying the tag, or when an operation is still open
 (`retryBlockers`); the supervisor settles it and a rerun is a new budget
-decision. An injected loss is exit 0 only when recorded as one ambiguous
-`RunPodResponseLost` POST that the executor reconciled; the script refuses
-without `--budget-authority`), S3 dispatch
+decision. An injected loss is judged from the operation's DURABLE record:
+exit 0 only for exactly one create call (answered, its answer dropped) and
+exactly one sent attempt, recorded ambiguous `RunPodResponseLost` and
+resolved `found`, its one Pod bound by reconciliation (ok / adopted), never
+quarantined, no orphan. Attempt 1 resolved `absent-verified` is a FALSE
+absence — the accepted Pod stayed unlisted past
+`visibilityWindowSeconds`, so the provider's listing lag is longer than the
+contract's window (the §9 residual, measured) — and a second create call is
+a re-sent create even when the transport's list-before-POST lookup happens
+to serve it (ok / created, no second POST): both exit 1 (`falseAbsence`),
+and a false absence stops the drill before any further funded create. An
+executor that held before attempt 1 was decided is exit 4, EXERCISED, NOT
+YET JUDGED — never a pass, never a retry: once the supervisor has settled
+it, `p09_s2_lost_response.py --judge <operationId> --state-dir "$STATE"`
+re-applies the same criteria to the durable record and the run record the
+script wrote (`<receipts>/p09-s2/<operationId>.json`, the only attestation
+that the loss was the injected one — a natural loss is never judged), with
+no provider call and no spend: exit 0 passed, 1 failed, 4 still undecided.
+The script refuses without `--budget-authority`, and a usage error is
+exit 1, never exit 2), S3 dispatch
 cancellation (SIGTERM mid-create), S4 supervisor `kill -9` (the alerts gate
 must exit 3 with `operations-unsupervised` while no owner runs) + takeover
 with the original deadline enforced; then cleanup verification (no open
@@ -544,7 +568,11 @@ of which exist in CI or in this change's authoring environment.
   (measured from the send's resolution) can cause at most
   `maxCreateAttempts` Pods for one intent; the orphan scan stops the
   duplicate and accounts it (under the same reservation while the intent is
-  open, otherwise under its own over-cap record).
+  open, otherwise under its own over-cap record). Drill S2 reports a lag
+  past the window as a FAIL (`falseAbsence`, exit 1) even when the
+  transport's lookup happens to prevent the second POST, so the drill
+  measures whether the contract's window covers the real provider; the
+  window itself stays a conservative contract value until then.
 * `createCallMaxSeconds` is an enforced bound only on the REST v2 transport
   (its lookup is budgeted). The replacement script's REST v1 plane client
   relies on its own request timeouts plus the executor's keeper thread. An
