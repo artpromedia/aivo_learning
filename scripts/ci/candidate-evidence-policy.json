@@ -21,7 +21,8 @@
       "requiresManifest": true,
       "evaluatorWorkflow": { "path": ".github/workflows/deploy-production.yml", "id": 302713686, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-pre-mutation", "file": "pre-mutation-verdict.json", "producerJob": "verify-candidate-evidence" },
-      "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held)."
+      "maxVerdictAgeHours": 4,
+      "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held). The first production mutation job re-checks this verdict AFTER its Environment approval and refuses it when it is older than maxVerdictAgeHours (evidence can go stale or red while an approval waits)."
     },
     "post-rollout": {
       "environment": "production",

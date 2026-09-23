@@ -265,6 +265,7 @@ export function validatePolicy(policy) {
     }
     const va = ph.verdictArtifact;
     if (!isObject(va) || !nonEmptyString(va.name) || !nonEmptyString(va.file) || !nonEmptyString(va.producerJob)) problems.push(`phase ${p}: verdictArtifact needs {name, file, producerJob}`);
+    if (ph.maxVerdictAgeHours !== undefined && !(Number.isFinite(ph.maxVerdictAgeHours) && ph.maxVerdictAgeHours > 0)) problems.push(`phase ${p}: maxVerdictAgeHours must be > 0`);
   }
   for (const p of Object.keys(policy.phases ?? {})) if (!PHASES.includes(p)) problems.push(`unknown phase ${p}`);
   if (!isObject(policy.components) || Object.keys(policy.components).length === 0) problems.push("components must be a non-empty object");
@@ -1336,13 +1337,39 @@ export function verifyVerdictIntegrity(verdict, { hmacKey = null, requireSignatu
   return { ok: errors.length === 0, errors, warnings, signature };
 }
 
+/** Problems with the committed policy digest a non-HOLD verdict must carry. */
+export function policyDigestProblems(verdict, policySha256) {
+  if (verdict?.decision === DECISION.HOLD) return [];
+  if (!HEX64_RE.test(String(policySha256 ?? ""))) return ["no committed policy digest is available to compare the verdict's policy with — never a decision"];
+  if (verdict?.policy?.sha256 !== policySha256) {
+    return [
+      `policy: the verdict was evaluated under policy sha256 ${verdict?.policy?.sha256 ?? "unknown"}, not the committed policy ${policySha256} — a verdict evaluated under another (possibly weakened) policy is not this policy's decision (to check a release made under an earlier committed policy, pass that policy file with --policy: git show <evaluator.workflowSha>:scripts/ci/candidate-evidence-policy.json)`,
+    ];
+  }
+  return [];
+}
+
+/** Problems with a verdict's age at the moment it is CONSUMED (TOCTOU bound). */
+export function verdictAgeProblems(verdict, { maxAgeHours, now = Date.now() }) {
+  const t = toMs(verdict?.generatedAt);
+  if (!Number.isFinite(t)) return [`verdict generatedAt ${verdict?.generatedAt ?? "missing"} is not a timestamp — its age is unknown`];
+  if (t > now + FUTURE_TOLERANCE_MS) return [`verdict generatedAt ${verdict.generatedAt} is in the future`];
+  const age = round2((now - t) / HOUR_MS);
+  if (age > maxAgeHours) {
+    return [`verdict is ${age}h old (generated ${verdict.generatedAt}); it may be consumed for at most ${maxAgeHours}h — evidence can go stale or red while an approval waits: re-evaluate (re-run the whole workflow run) instead`];
+  }
+  return [];
+}
+
 /**
  * Consumer-side expectations: returns problems (empty = acceptable). With a
  * policy, a verdict that is anything but HOLD must also name the phase's
  * trusted, online evaluator (evaluatorProvenanceProblems) — an offline
- * reproduction or a local preview is never a decision.
+ * reproduction or a local preview is never a decision — and, with
+ * `policySha256`, must have been evaluated under exactly that committed
+ * policy. `maxAgeHours` bounds how old the verdict may be when consumed.
  */
-export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, policy = undefined } = {}) {
+export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, policy = undefined, policySha256 = undefined, maxAgeHours = null, now = Date.now() } = {}) {
   const problems = [];
   if (expectSha && verdict?.candidate?.sha !== String(expectSha).toLowerCase()) problems.push(`verdict is for ${verdict?.candidate?.sha}, expected ${expectSha}`);
   if (expectPhase && verdict?.phase !== expectPhase) problems.push(`verdict phase ${verdict?.phase}, expected ${expectPhase} — a verdict passes its own phase only`);
@@ -1354,11 +1381,16 @@ export function checkVerdictExpectations(verdict, { expectSha = null, expectPhas
   if (policy !== undefined && verdict?.decision !== DECISION.HOLD) {
     for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
   }
+  if (policySha256 !== undefined) problems.push(...policyDigestProblems(verdict, policySha256));
+  if (maxAgeHours !== null && maxAgeHours !== undefined) problems.push(...verdictAgeProblems(verdict, { maxAgeHours, now }));
   return problems;
 }
 
 export const PROVENANCE_HINT =
-  "provenance not established — a sha256 seal only proves self-consistency: configure CANDIDATE_EVIDENCE_HMAC_KEY (signed chain) or read the verdict from its workflow run (`verify --run <id>`; surfaces: CANDIDATE_EVIDENCE_RUN_ID=<id>)";
+  "provenance not established — a sha256 seal only proves self-consistency: read the verdict from its workflow run (`verify --run <id>`; surfaces: CANDIDATE_EVIDENCE_RUN_ID=<id> — run identity) or verify its HMAC with CANDIDATE_EVIDENCE_HMAC_KEY (proves only that a key holder sealed it)";
+
+/** How a verified HMAC is labelled: key possession, not run identity. */
+export const HMAC_PROVENANCE_LABEL = "HMAC verified (sealed by a CANDIDATE_EVIDENCE_HMAC_KEY holder — not run identity; prefer --run)";
 
 // ---------------------------------------------------------------------------
 // operator surfaces
@@ -1371,30 +1403,51 @@ export const PROVENANCE_HINT =
  * upgrades a decision. `expectSha` may be a full SHA or an unambiguous prefix
  * (>= 7 hex) when a surface only knows a short snapshot id. A decision other
  * than HOLD is displayed only with PROVENANCE: the phase's trusted online
- * evaluator AND (a verified HMAC, or `provenance` — the result of
- * checkVerdictRunProvenance for the run the surface read it from).
+ * evaluator, the committed policy (`policySha256`) AND (a verified HMAC, or
+ * `provenance` — the result of checkVerdictRunProvenance for the run the
+ * surface read it from). A surface renders the PRODUCTION decision, so only
+ * a post-rollout verdict for the production environment can be one: a
+ * pre-mutation (in flight), staging-certification or any other phase's
+ * verdict is shown as HOLD — "not a production decision". A surface that does
+ * not know which SHA it describes never shows a decision ("SHA unknown").
  */
-export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null, policy = null, provenance = null } = {}) {
+export const PRODUCTION_DECISION_PHASE = "post-rollout";
+export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null } = {}) {
   const integrity = verifyVerdictIntegrity(verdict, { hmacKey });
   const problems = [...integrity.errors];
+  const scopeProblems = [];
   if (integrity.errors.length === 0) {
     problems.push(...checkVerdictExpectations(verdict, {}));
-    const want = typeof expectSha === "string" ? expectSha.toLowerCase() : null;
-    if (want && !(/^[0-9a-f]{7,40}$/.test(want) && String(verdict.candidate?.sha ?? "").startsWith(want))) {
+    const want = typeof expectSha === "string" ? expectSha.trim().toLowerCase() : "";
+    if (!want) problems.push("SHA unknown — the surface did not name the commit it describes, so no verdict can be its production decision");
+    else if (!(/^[0-9a-f]{7,40}$/.test(want) && String(verdict.candidate?.sha ?? "").startsWith(want))) {
       problems.push(`verdict is for ${verdict.candidate?.sha}, not ${expectSha}`);
     }
+    // Only the production post-rollout verdict is a production decision.
+    const productionEnv = policy?.phases?.[PRODUCTION_DECISION_PHASE]?.environment ?? "production";
+    if (verdict.phase !== PRODUCTION_DECISION_PHASE) {
+      scopeProblems.push(
+        verdict.phase === "pre-mutation"
+          ? "not a production decision: a pre-mutation verdict is IN FLIGHT (candidate qualification before the controlled installation) — only the post-rollout verdict is the production decision"
+          : `not a production decision: a ${verdict.phase ?? "unknown"}-phase verdict — only the post-rollout verdict for ${productionEnv} is`,
+      );
+    }
+    if (verdict.environment !== productionEnv) scopeProblems.push(`not a production decision: the verdict is for environment ${verdict.environment ?? "unknown"}, not ${productionEnv}`);
     if (verdict.decision !== DECISION.HOLD) {
       for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
+      problems.push(...policyDigestProblems(verdict, policySha256));
       if (provenance && !provenance.ok) for (const p of provenance.problems ?? []) problems.push(`run provenance: ${p}`);
       if (!(integrity.signature === "verified" || provenance?.ok === true)) problems.push(PROVENANCE_HINT);
     }
   }
-  const valid = problems.length === 0;
+  const valid = problems.length === 0 && scopeProblems.length === 0;
   return {
     valid,
-    problems,
+    notProductionDecision: problems.length === 0 && scopeProblems.length > 0,
+    problems: [...scopeProblems, ...problems],
     integrity,
-    provenance: valid && verdict.decision !== DECISION.HOLD ? (integrity.signature === "verified" ? "hmac" : "run") : null,
+    // Run identity (the API artifact) is preferred and reported when present.
+    provenance: valid && verdict.decision !== DECISION.HOLD ? (provenance?.ok === true ? "run" : "hmac") : null,
     decision: valid ? verdict.decision : DECISION.HOLD,
   };
 }
@@ -1408,26 +1461,27 @@ export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = n
  *   - invalid/foreign/tampered/unproven verdict => HOLD (with the reasons)
  *   - valid verdict with provenance => its own decision, verbatim
  */
-export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, provenance = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
+export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
   const lines = [`## ${heading}`, ""];
   let decision = DECISION.HOLD;
   if (!source) {
     lines.push("**Production decision: HOLD — not established.** No candidate-evidence verdict was supplied for this SHA.");
     lines.push("Read the post-rollout verdict of the `deploy-production.yml` run from its artifact (`CANDIDATE_EVIDENCE_RUN_ID=<run id>` with a");
-    lines.push("GITHUB_TOKEN — API provenance), or supply the downloaded `post-rollout-verdict.json` (`CANDIDATE_EVIDENCE_VERDICT=<path>`, HMAC-verified");
-    lines.push("with `CANDIDATE_EVIDENCE_HMAC_KEY`).");
+    lines.push("GITHUB_TOKEN — run-identity provenance), or supply the downloaded `post-rollout-verdict.json` (`CANDIDATE_EVIDENCE_VERDICT=<path>`,");
+    lines.push("HMAC-verified with `CANDIDATE_EVIDENCE_HMAC_KEY` — proves only that a key holder sealed it).");
   } else if (readError || !verdict) {
     lines.push(`**Production decision: HOLD** — the verdict at \`${source}\` is unreadable (${readError ?? "empty"}).`);
   } else {
-    const a = assessVerdictForSurface(verdict, { expectSha, hmacKey, policy, provenance });
+    const a = assessVerdictForSurface(verdict, { expectSha, hmacKey, policy, policySha256, provenance });
     decision = a.decision;
-    lines.push(`**Production decision: ${a.decision}**${a.valid ? ` (${verdict.phase})` : " — verdict INVALID, treated as HOLD"} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? "HMAC verified" : `workflow run ${provenance?.runId} artifact (API)`}` : ""}`);
+    const label = a.valid ? ` (${verdict.phase})` : a.notProductionDecision ? ` — not a production decision (${verdict.phase ?? "unknown"} verdict for ${verdict.environment ?? "unknown"}), treated as HOLD` : " — verdict INVALID, treated as HOLD";
+    lines.push(`**Production decision: ${a.decision}**${label} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? HMAC_PROVENANCE_LABEL : `workflow run ${provenance?.runId} artifact (API) — run identity`}` : ""}`);
     for (const p of a.problems) lines.push(`- invalid: ${p}`);
     lines.push("");
     lines.push(renderVerdictMarkdown(verdict, { heading: "Candidate evidence verdict", integrity: a.integrity }));
   }
   lines.push("");
-  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` (GITHUB_TOKEN; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY).");
+  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` (GITHUB_TOKEN — run identity, preferred; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY — proves only that a key holder sealed it).");
   lines.push("");
   return { decision, markdown: lines.join("\n") };
 }
@@ -1444,7 +1498,7 @@ export function renderVerdictMarkdown(verdict, { heading = "Candidate evidence v
   lines.push(`- scope: ${verdict.scope?.mode}${(verdict.scope?.notApplicable ?? []).length ? ` — not applicable: ${verdict.scope.notApplicable.map((n) => `${n.component} (${n.justification})`).join("; ")}` : ""}${(verdict.scope?.waivers ?? []).length ? ` — waivers: ${verdict.scope.waivers.map((w) => `${w.gate} (${w.justification})`).join("; ")}` : ""}`);
   lines.push(`- generated: ${verdict.generatedAt}; policy sha256 \`${verdict.policy?.sha256 ?? "?"}\``);
   const ev = verdict.evaluator ?? {};
-  lines.push(`- evaluator: ${ev.mode ?? "unknown"}${ev.runId ? ` run ${ev.runId}${ev.runAttempt ? ` attempt ${ev.runAttempt}` : ""}` : ""}${ev.workflowRef ? ` (\`${ev.workflowRef}\`)` : ""}${ev.mode && ev.mode !== EVALUATOR_MODES.ONLINE ? " — NOT a decision (reproduction/preview only)" : ""}`);
+  lines.push(`- evaluator: ${ev.mode ?? "unknown"}${ev.runId ? ` run ${ev.runId}${ev.runAttempt ? ` attempt ${ev.runAttempt}` : ""}` : ""}${ev.workflowRef ? ` (\`${ev.workflowRef}\`${ev.workflowSha ? ` @ \`${String(ev.workflowSha).slice(0, 12)}\`` : ""})` : ""}${ev.mode && ev.mode !== EVALUATOR_MODES.ONLINE ? " — NOT a decision (reproduction/preview only)" : ""}`);
   if (integrity) lines.push(`- integrity: ${integrity.ok ? "verified" : `INVALID (${integrity.errors.join("; ")})`}${integrity.warnings?.length ? ` — ${integrity.warnings.join("; ")}` : ""}`);
   else lines.push(`- integrity: sha256 \`${verdict.integrity?.sha256 ?? "unsealed"}\`${verdict.integrity?.hmac ? " + HMAC" : " (unsigned)"}`);
   lines.push("");

@@ -46,6 +46,7 @@ import {
   sealVerdict,
   sha256Hex,
   validatePolicy,
+  verdictAgeProblems,
   verifyVerdictIntegrity,
 } from "../candidate-evidence-core.mjs";
 import {
@@ -1078,40 +1079,40 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
     assert.match(productionDecisionSection({}).markdown, /HOLD — not established/);
     assert.equal(productionDecisionSection({ source: "x.json", readError: "ENOENT" }).decision, DECISION.HOLD);
     const good = fullGo();
-    const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P });
+    const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(ok.decision, DECISION.FULL_PRODUCTION_GO);
     assert.match(ok.markdown, /Production decision: FULL_PRODUCTION_GO\*\* \(post-rollout\)/);
     assert.match(ok.markdown, /provenance: HMAC verified/);
     assert.match(ok.markdown, /verify-candidate-evidence\.mjs verify --run/);
-    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY, policy: P });
+    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(tampered.decision, DECISION.HOLD);
     assert.match(tampered.markdown, /INVALID/);
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA, hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD);
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12), hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD);
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12), hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
     // A HOLD verdict stays HOLD on every surface.
     const hold = sealVerdict(evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; return runs; }) }) }));
-    assert.equal(assessVerdictForSurface(hold, { policy: P }).decision, DECISION.HOLD);
+    assert.equal(assessVerdictForSurface(hold, { policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD);
   });
 
   test("a sha256 seal alone never shows a GO: provenance needs a verified HMAC or the run's own artifact (API)", () => {
     const P = F.policy();
     const good = fullGo();
     // Genuine verdict, no key, no run provenance => HOLD (self-consistency only).
-    const noKey = assessVerdictForSurface(good, { expectSha: F.SHA, policy: P });
+    const noKey = assessVerdictForSurface(good, { expectSha: F.SHA, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(noKey.decision, DECISION.HOLD);
     assert.match(noKey.problems.join("\n"), /provenance not established/);
     // The same bytes read from the trusted run's artifact through the API.
-    const viaRun = productionDecisionSection({ source: "workflow run 900000001", verdict: good, expectSha: F.SHA, policy: P, provenance: { ok: true, problems: [], runId: F.CURRENT_RUN.id } });
+    const viaRun = productionDecisionSection({ source: "workflow run 900000001", verdict: good, expectSha: F.SHA, policy: P, policySha256: F.POLICY_SHA, provenance: { ok: true, problems: [], runId: F.CURRENT_RUN.id } });
     assert.equal(viaRun.decision, DECISION.FULL_PRODUCTION_GO);
     assert.match(viaRun.markdown, /workflow run 900000001 artifact \(API\)/);
     // A failed run-provenance check is never overruled by the verdict itself.
-    const badRun = assessVerdictForSurface(good, { policy: P, provenance: { ok: false, problems: ["run 1 is .github/workflows/ci.yml"] } });
+    const badRun = assessVerdictForSurface(good, { policy: P, policySha256: F.POLICY_SHA, provenance: { ok: false, problems: ["run 1 is .github/workflows/ci.yml"] } });
     assert.equal(badRun.decision, DECISION.HOLD);
     // The offline forgery: a hand-written snapshot evaluated offline yields a
     // verdict whose evaluator says so — refused everywhere, even if someone
     // re-seals it with the key.
     const offline = sealVerdict({ ...structuredClone(good), evaluator: { mode: "offline-snapshot", repository: null, workflowRef: null, runId: null } }, { hmacKey: F.HMAC_KEY });
-    const a = assessVerdictForSurface(offline, { hmacKey: F.HMAC_KEY, policy: P });
+    const a = assessVerdictForSurface(offline, { hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(a.decision, DECISION.HOLD);
     assert.match(a.problems.join("\n"), /offline-snapshot/);
     // An online evaluation from a non-trusted ref / workflow / repository.
@@ -1122,7 +1123,7 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
       F.evaluatorFor("post-rollout", F.CURRENT_RUN.id, { mode: "online-local" }),
     ]) {
       const v = sealVerdict({ ...structuredClone(good), evaluator }, { hmacKey: F.HMAC_KEY });
-      assert.equal(assessVerdictForSurface(v, { hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD, JSON.stringify(evaluator));
+      assert.equal(assessVerdictForSurface(v, { hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD, JSON.stringify(evaluator));
     }
     // Without a policy there is nothing to check the evaluator against.
     assert.equal(assessVerdictForSurface(good, { hmacKey: F.HMAC_KEY }).decision, DECISION.HOLD);
@@ -1201,6 +1202,80 @@ describe("model-production-readiness: only an audit of the PRODUCTION environmen
     // ...while one whose latest attempt started before the rollout finished does not.
     const w = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.6) }); return runs; }) }) });
     has(w, "model-production-readiness:evidence-predates-rollout");
+  });
+});
+
+describe("operator surfaces show a decision only for the PRODUCTION post-rollout verdict of a named SHA under the committed policy", () => {
+  const P = F.policy();
+  const S = { hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA };
+  const fullGo = () => sealVerdict(evaluate({ phase: "post-rollout", context: preMutationContext() }), { hmacKey: F.HMAC_KEY });
+
+  test("a pre-mutation PHASE_PASS is in flight and a staging-certification PHASE_PASS is not production: both HOLD", () => {
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
+    let s = productionDecisionSection({ source: "pre.json", verdict: pre, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD, s.markdown);
+    assert.match(s.markdown, /Production decision: HOLD\*\* — not a production decision \(pre-mutation verdict for production\)/);
+    assert.match(s.markdown, /IN FLIGHT/);
+    const stg = sealVerdict(evaluate({ phase: "staging-certification", cand: { sha: F.SHA, images: [] } }), { hmacKey: F.HMAC_KEY });
+    s = productionDecisionSection({ source: "stg.json", verdict: stg, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD);
+    assert.match(s.markdown, /not a production decision \(staging-certification verdict for staging\)/);
+    // A post-rollout GO re-sealed by a key holder for another environment.
+    const good = fullGo();
+    const otherEnv = sealVerdict({ ...good, environment: "staging" }, { hmacKey: F.HMAC_KEY });
+    s = productionDecisionSection({ source: "x.json", verdict: otherEnv, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD);
+    assert.match(s.markdown, /environment staging, not production/);
+    // The genuine production GO still renders verbatim.
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, ...S }).decision, DECISION.FULL_PRODUCTION_GO);
+  });
+
+  test("SHA unknown: an empty or missing expected SHA never shows a decision", () => {
+    const good = fullGo();
+    for (const expectSha of ["", "   ", null, undefined]) {
+      const s = productionDecisionSection({ source: "post.json", verdict: good, expectSha, ...S });
+      assert.equal(s.decision, DECISION.HOLD, `expectSha=${JSON.stringify(expectSha)}`);
+      assert.match(s.markdown, /SHA unknown/);
+    }
+  });
+
+  test("a verdict evaluated under another (e.g. weakened) policy is never this policy's decision", () => {
+    const good = fullGo();
+    const weak = sealVerdict({ ...good, policy: { ...good.policy, sha256: "0".repeat(64) } }, { hmacKey: F.HMAC_KEY });
+    const s = productionDecisionSection({ source: "weak.json", verdict: weak, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD);
+    assert.match(s.markdown, /evaluated under policy sha256 0{64}, not the committed policy/);
+    // A surface that cannot name the committed policy digest shows no decision either.
+    assert.equal(assessVerdictForSurface(good, { expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD);
+    // The consumer-side check (verify) applies the same rule.
+    assert.match(checkVerdictExpectations(weak, { policy: P, policySha256: F.POLICY_SHA }).join("\n"), /evaluated under policy sha256 0{64}/);
+    assert.deepEqual(checkVerdictExpectations(good, { policy: P, policySha256: F.POLICY_SHA }), []);
+  });
+
+  test("provenance wording is accurate: an HMAC proves a key holder sealed it — run identity comes from the run's artifact", () => {
+    const good = fullGo();
+    const hmac = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, ...S });
+    assert.match(hmac.markdown, /provenance: HMAC verified \(sealed by a CANDIDATE_EVIDENCE_HMAC_KEY holder — not run identity; prefer --run\)/);
+    const run = productionDecisionSection({ source: "run 1", verdict: good, expectSha: F.SHA, ...S, provenance: { ok: true, problems: [], runId: 1 } });
+    assert.match(run.markdown, /workflow run 1 artifact \(API\) — run identity/);
+  });
+});
+
+describe("a verdict consumed after an approval wait is bounded in age (pre-mutation TOCTOU)", () => {
+  const H = 3_600_000;
+  test("verdictAgeProblems refuses a stale, future or undated verdict", () => {
+    assert.match(verdictAgeProblems({ generatedAt: new Date(F.NOW - 5 * H).toISOString() }, { maxAgeHours: 4, now: F.NOW }).join(), /5h old .* at most 4h/);
+    assert.deepEqual(verdictAgeProblems({ generatedAt: new Date(F.NOW - 3 * H).toISOString() }, { maxAgeHours: 4, now: F.NOW }), []);
+    assert.match(verdictAgeProblems({ generatedAt: new Date(F.NOW + H).toISOString() }, { maxAgeHours: 4, now: F.NOW }).join(), /in the future/);
+    assert.match(verdictAgeProblems({}, { maxAgeHours: 4, now: F.NOW }).join(), /age is unknown/);
+  });
+
+  test("the pre-mutation PHASE_PASS evaluated before a days-long approval is refused when it is consumed", () => {
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY }); // generated at F.NOW
+    const maxAgeHours = F.policy().phases["pre-mutation"].maxVerdictAgeHours;
+    assert.ok(maxAgeHours > 0 && maxAgeHours <= 24, "a short, reviewed bound");
+    assert.deepEqual(checkVerdictExpectations(pre, { expectPhase: "pre-mutation", expectDecisions: [DECISION.PHASE_PASS], maxAgeHours, now: F.NOW + 0.5 * H }), []);
+    assert.match(checkVerdictExpectations(pre, { expectPhase: "pre-mutation", expectDecisions: [DECISION.PHASE_PASS], maxAgeHours, now: F.NOW + 3 * 24 * H }).join(), /72h old/);
   });
 });
 
@@ -1630,6 +1705,54 @@ describe("CLI", () => {
     assert.equal(run(["verify", "--run", "123"]).status, 2, "--run needs a phase");
   });
 
+  test("verify --enforce-max-age refuses a verdict older than the phase's bound (consumed after an approval wait)", () => {
+    const H = 3_600_000;
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
+    const at = (hoursAgo) => {
+      const file = join(scratch, `pre-${hoursAgo}h.json`);
+      writeFileSync(file, JSON.stringify(sealVerdict({ ...pre, generatedAt: new Date(Date.now() - hoursAgo * H).toISOString() }, { hmacKey: F.HMAC_KEY })));
+      return file;
+    };
+    const args = (file, extra = []) => ["verify", "--verdict", file, "--expect-sha", F.SHA, "--expect-phase", "pre-mutation", "--expect-decision", "PHASE_PASS", ...extra];
+    const env = { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY };
+    let r = run(args(at(0.5), ["--enforce-max-age"]), env);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    assert.match(r.stdout, /within 4h/);
+    r = run(args(at(50), ["--enforce-max-age"]), env);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /verdict is 50h old/);
+    r = run(args(at(50), ["--max-age-hours", "72"]), env);
+    assert.equal(r.status, 0, r.stderr);
+    // Without a bound the old verdict still verifies (it is not a consumption).
+    assert.equal(run(args(at(50)), env).status, 0);
+    // The bound needs a phase whose policy sets it; a bad number is a usage error.
+    assert.equal(run(["verify", "--verdict", at(1), "--enforce-max-age"], env).status, 2);
+    assert.equal(run(args(at(1), ["--max-age-hours", "0"]), env).status, 2);
+  });
+
+  test("verify refuses a decision evaluated under another policy unless that policy is explicitly chosen (--policy)", () => {
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
+    const weakPath = join(scratch, "weak-policy.json");
+    const weak = F.policy();
+    weak.evidence = weak.evidence.filter((e) => e.id !== "security");
+    writeFileSync(weakPath, JSON.stringify(weak, null, 2));
+    const weakSha = sha256Hex(readFileSync(weakPath));
+    const file = join(scratch, "weak-verdict.json");
+    writeFileSync(file, JSON.stringify(sealVerdict({ ...pre, policy: { ...pre.policy, sha256: weakSha } }, { hmacKey: F.HMAC_KEY })));
+    const env = { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY };
+    const expect = ["--expect-sha", F.SHA, "--expect-phase", "pre-mutation", "--expect-decision", "PHASE_PASS"];
+    let r = run(["verify", "--verdict", file, ...expect], env);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, new RegExp(`evaluated under policy sha256 ${weakSha}, not the committed policy ${F.POLICY_SHA}`));
+    r = run(["verify", "--verdict", file, ...expect, "--policy", weakPath], env);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /provenance: HMAC verified \(sealed by a CANDIDATE_EVIDENCE_HMAC_KEY holder — not run identity/);
+    // The genuine verdict verifies under the committed policy.
+    const good = join(scratch, "good-pre.json");
+    writeFileSync(good, JSON.stringify(pre));
+    assert.equal(run(["verify", "--verdict", good, ...expect], env).status, 0);
+  });
+
   test("evaluate: a missing trusted DB-certification floor HOLDs (the floor defaults to the verifier's own manifest)", () => {
     const f = files();
     const out = join(scratch, "no-floor.json");
@@ -1751,11 +1874,16 @@ describe("CLI", () => {
       assert.equal(r.code, 1, r.output);
       assert.match(r.output, /not the staging-certification evaluator/);
       routes[`${R}/actions/runs/${STAGING_RUN}`] = { body: stagingRun };
-      // Operator surfaces read the same verdict through the API (no key).
+      // Operator surfaces read the same verdict through the API (no key) with
+      // run-identity provenance — but a staging-certification PHASE_PASS is
+      // never rendered as the PRODUCTION decision (review finding: it was).
       const loaded = await withFakeApi(() => loadVerdictForSurface({ CANDIDATE_EVIDENCE_RUN_ID: String(STAGING_RUN), CANDIDATE_EVIDENCE_PHASE: "staging-certification", ...tokenEnv }));
+      assert.equal(loaded.code.provenance.ok, true, JSON.stringify(loaded.code.provenance));
+      assert.equal(loaded.code.verdict.decision, DECISION.PHASE_PASS);
+      assert.equal(loaded.code.policySha256, F.POLICY_SHA, "the surface compares against the committed policy");
       const section = productionDecisionSection({ ...loaded.code, expectSha: F.SHA });
-      assert.equal(section.decision, DECISION.PHASE_PASS, section.markdown);
-      assert.match(section.markdown, /workflow run 5555 artifact \(API\)/);
+      assert.equal(section.decision, DECISION.HOLD, section.markdown);
+      assert.match(section.markdown, /Production decision: HOLD\*\* — not a production decision \(staging-certification verdict for staging\)/);
     });
   });
 
