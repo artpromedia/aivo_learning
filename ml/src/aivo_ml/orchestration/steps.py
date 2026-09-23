@@ -1846,6 +1846,12 @@ def step_evaluate(ctx: StepContext) -> StepOutcome:
         str(ML_ROOT / "scripts" / "qualify_serving_candidate.py"),
         "--model-id",
         ctx.plan.model_id,
+        # REQUIRED by the qualifier (P10: without it argparse exited 2 and this
+        # step misreported a driver defect as BLOCKED_REAL_ENV). Synthetic is the
+        # only origin the signed serving ceilings permit; real or mirrored
+        # learner prompts never enter a serving qualification.
+        "--data-origin",
+        "synthetic",
         "--snapshot-doc",
         str(ctx.plan.snapshot_document_path),
         "--out-dir",

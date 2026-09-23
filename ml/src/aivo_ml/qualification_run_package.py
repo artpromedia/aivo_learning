@@ -28,6 +28,13 @@ proves):
     local contradiction makes it ``FAIL``; with every input present the best
     a preflight can say is ``HOLD`` (inputs ready, nothing measured) — a
     track outcome of ``PASS`` is structurally impossible;
+  * every input a step NEEDS is one of its own track's named inputs
+    (``run-package.needs-covered``; a gap is a FAIL, so a track can never read
+    HOLD while a credential its steps need was never looked at);
+  * the ``model_program_ops.py`` commands follow the orchestrator's real-lane
+    DEPENDENCIES within each ``--state-dir`` (``run-package.step-order``);
+  * a document at a SIGNED path counts only when it is signed, bound and
+    verifies (``release-authority.signed``: the prerequisites.py rule);
   * nothing here contacts a store, a gateway, RunPod or a cluster, signs, or
     writes outside the path the caller names.
 
@@ -103,6 +110,24 @@ OFFLINE_BINDINGS: tuple[str, ...] = (
 )
 POOLS_MANIFEST = "infra/k8s/model-serving/dual-model-pools.yaml"
 CANARY_ALLOWLIST = "infra/k8s/model-serving/canary-allowlist.yaml"
+ORCHESTRATION_STEPS = "ml/src/aivo_ml/orchestration/steps.py"
+RELEASE_AUTHORITY_KIND = "adapter-release-authority/1"
+
+#: The two C12 workflows the run package drives, as placeholders an operator
+#: replaces. Each is ONE durable ``--state-dir`` (outside the repository): the
+#: orchestrator refuses a step whose DEPENDENCIES did not PASS in the same
+#: workflow, so the package's command order is checked against them
+#: (``step_order_issues``). The operational drills CONTINUE the stock-serving
+#: workflow (promote needs its register, which needs its evaluate).
+DERIVATIVE_PLAN = "<derivative-plan.json>"
+DERIVATIVE_STATE = "<derivative-state-dir>"
+STOCK_PLAN = "<stock-plan.json>"
+STOCK_STATE = "<stock-state-dir>"
+PLAN_NOTE = (
+    f"{DERIVATIVE_PLAN} / {STOCK_PLAN} are resolved copies of {PLAN} kept OUTSIDE the "
+    "repository (the derivative one with serving.identityKind aivo_derivative); "
+    f"{DERIVATIVE_STATE} / {STOCK_STATE} are two separate durable state dirs, also outside it"
+)
 
 #: The pinned thresholds of the two standing serving failures. A looser
 #: threshold is a NEW suite version (CC-22), never an edit — FAIL on drift.
@@ -281,6 +306,78 @@ def never_pass(outcome: str) -> str:
 def worst(outcomes: Iterable[str]) -> str:
     ranked = sorted({never_pass(o) for o in outcomes}, key=TRACK_OUTCOMES.index)
     return never_pass(ranked[0] if ranked else "HOLD")
+
+
+# ── Self-consistency of the package itself (fail closed) ─────────────────
+
+
+def needs_coverage_check(track: Track) -> Check:
+    """Every input a step NEEDS must be one of its track's named inputs —
+    otherwise the preflight could read HOLD ('inputs present') while a
+    credential the run needs was never looked at. A gap is a FAIL."""
+    names = {i.name for i in track.inputs}
+    uncovered = tuple(
+        sorted({f"{s.id}:{n}" for s in track.steps for n in s.needs if n and n not in names})
+    )
+    return Check(
+        "run-package.needs-covered",
+        "FAIL" if uncovered else "PASS",
+        f"every step's needs are named inputs of {track.id}"
+        if not uncovered
+        else f"step needs that are not inputs of {track.id} (the preflight would not report them missing)",
+        ("ml/src/aivo_ml/qualification_run_package.py",),
+        uncovered,
+    )
+
+
+_OPS_LOOSE_RE = re.compile(r"model_program_ops\.py\s+([a-z][a-z-]*)")
+_OPS_FULL_RE = re.compile(
+    r"model_program_ops\.py\s+([a-z][a-z-]*)\s+--plan\s+(\S+)\s+--state-dir\s+(\S+)"
+)
+
+
+def step_order_issues(tracks: Iterable[Track]) -> dict[str, list[str]]:
+    """Walk every ``model_program_ops.py <step> --plan P --state-dir S`` in
+    package order, per state dir: each invocation's real-lane DEPENDENCIES
+    (``aivo_ml.orchestration.steps``) must already have been invoked in that
+    same workflow, or the orchestrator answers 'X needs Y first'."""
+    from aivo_ml.orchestration.steps import DEPENDENCIES, STEPS
+
+    done: dict[str, set[str]] = {}
+    plans: dict[str, str] = {}
+    out: dict[str, list[str]] = {}
+    for track in tracks:
+        issues = out.setdefault(track.id, [])
+        for step in track.steps:
+            full = _OPS_FULL_RE.findall(step.run)
+            if len(full) != len(_OPS_LOOSE_RE.findall(step.run)):
+                issues.append(f"{step.id}:orchestration-call-without-plan-and-state-dir")
+            for name, plan, state in full:
+                if name not in STEPS:
+                    issues.append(f"{step.id}:unknown-orchestration-step:{name}")
+                    continue
+                if plans.setdefault(state, plan) != plan:
+                    issues.append(f"{step.id}:{name}:state-dir-shared-by-two-plans")
+                seen = done.setdefault(state, set())
+                missing = [d for d in DEPENDENCIES[name]["real"] if d not in seen]
+                if missing:
+                    issues.append(f"{step.id}:{name}-needs:{','.join(missing)}")
+                seen.add(name)
+    return out
+
+
+def step_order_check(track_id: str, issues: Iterable[str]) -> Check:
+    found = tuple(issues)
+    return Check(
+        "run-package.step-order",
+        "FAIL" if found else "PASS",
+        f"{track_id}: every model_program_ops invocation follows the workflow's real-lane "
+        "dependency order within its --state-dir"
+        if not found
+        else f"{track_id}: the orchestrator would refuse this command order",
+        (ORCHESTRATION_STEPS,),
+        found,
+    )
 
 
 # ── Readers ─────────────────────────────────────────────────────────────
@@ -841,6 +938,149 @@ def signing_policy_check(policy: SigningPolicy, receipt_versions: Iterable[int])
     )
 
 
+def release_authority_check(
+    repo: Repo, env: Mapping[str, str], policy: SigningPolicy
+) -> tuple[Input, Check]:
+    """The signed adapter-release-authority document, judged by the same rule
+    as the orchestration resolver (``prerequisites.py``: a document without a
+    ``signature`` and a ``campaignRequestDigest`` is unsigned-or-unbound) and
+    the training preflight (kind, adapter, pinned principal, a human approver,
+    the signature verified in memory under the policy keyring). A file merely
+    EXISTING at the path is never 'signed'."""
+    from aivo_ml.acquisition.approvals import is_tool_identity
+
+    draft = RELEASE_AUTHORITY.replace(".json", ".DRAFT.json")
+    producer = "release authority principal (nnamdi@aivolearning.com) signs over configDigest + campaignRequestDigest (C06, G6)"
+    sign_command = (
+        f"sign {RELEASE_AUTHORITY} from its .DRAFT.json after the Pod preflight "
+        "(bind_to_release_authority, then ml/scripts/sign_approval.py); never by a tool"
+    )
+
+    def result(status: str, detail: str, check: Check) -> tuple[Input, Check]:
+        return (
+            Input(
+                "adapter-release-authority",
+                "authority",
+                status,
+                producer,
+                None if status == "present" else sign_command,
+                detail,
+            ),
+            check,
+        )
+
+    if not repo.exists(RELEASE_AUTHORITY):
+        return result(
+            "absent",
+            "only the unsigned DRAFT exists",
+            Check(
+                "release-authority.signed",
+                "HOLD",
+                "only the unsigned DRAFT exists (configDigest/campaignRequestDigest null); a human signs it last",
+                (draft,),
+            ),
+        )
+    evidence = (RELEASE_AUTHORITY,)
+    doc = repo.json(RELEASE_AUTHORITY)
+    if not isinstance(doc, dict):
+        return result(
+            "absent",
+            "unreadable",
+            Check(
+                "release-authority.signed",
+                "FAIL",
+                "the release-authority document is not a JSON object",
+                evidence,
+                ("release-authority-unreadable",),
+            ),
+        )
+    signature = doc.get("signature")
+    signed = isinstance(signature, dict) and bool(signature.get("signature"))
+    unbound = [
+        f"release-authority-unbound:{key}"
+        for key in ("configDigest", "campaignRequestDigest")
+        if not _DIGEST_RE.match(str(doc.get(key) or ""))
+    ]
+    if not signed or unbound:
+        issues = (() if signed else ("release-authority-unsigned",)) + tuple(unbound)
+        return result(
+            "absent",
+            "unsigned-or-unbound: " + ", ".join(issues),
+            Check(
+                "release-authority.signed",
+                "HOLD",
+                "unsigned-or-unbound: the document at the signed path carries no verifiable signature "
+                "over a configDigest AND a campaignRequestDigest (prerequisites.py rule); it authorizes nothing",
+                evidence,
+                issues,
+            ),
+        )
+    run = repo.json(RUN_CONFIG) or {}
+    principal = ((run.get("pins") or {}).get("releaseAuthorityPrincipal") or {}).get("value")
+    issues_list: list[str] = []
+    if doc.get("kind") != RELEASE_AUTHORITY_KIND:
+        issues_list.append(f"release-authority-kind:{doc.get('kind')}")
+    if doc.get("adapterName") != run.get("adapterName"):
+        issues_list.append("release-authority-adapter-mismatch")
+    approver = str(doc.get("approver") or "")
+    if not approver.strip():
+        issues_list.append("release-authority-approver-missing")
+    elif is_tool_identity(approver):
+        issues_list.append(f"release-authority-approver-is-a-tool:{approver}")
+    elif principal and approver != principal:
+        issues_list.append(f"release-authority-principal-not-pinned:{approver}!={principal}")
+    block: dict[str, Any] = dict(signature) if isinstance(signature, dict) else {}
+    raw_version = block.get("keyVersion")
+    version = raw_version if isinstance(raw_version, int) and raw_version > 0 else 0
+    versions = {version} if version else set()
+    keyring, present, refusals = _verification_keyring(env, policy, versions)
+    payload = {k: v for k, v in doc.items() if k != "signature"}
+    signature_issues = verify_document_signature(payload, block, keyring)
+    unverifiable = [i for i in signature_issues if i.startswith("unknown-key-version")]
+    hard = issues_list + refusals + [i for i in signature_issues if i not in unverifiable]
+    if not versions:
+        hard.append(f"release-authority-key-version-invalid:{raw_version!r}")
+    if hard:
+        return result(
+            "absent",
+            "refused: " + ", ".join(hard),
+            Check(
+                "release-authority.signed",
+                "FAIL",
+                "the release-authority document is signed but does not verify for this adapter, principal and keyring",
+                evidence,
+                tuple(hard),
+            ),
+        )
+    ring = policy.keyrings["training-receipt"]
+    name = ring.env_name(version)
+    if unverifiable:
+        return result(
+            "supplied-unverified",
+            f"signed under {name}; the key is not in this environment",
+            Check(
+                "release-authority.signed",
+                "BLOCKED_REAL_ENV",
+                f"signed and bound, but {name} ({ring.classify(version)}) is not in this environment, "
+                "so the signature is unverified",
+                evidence,
+                (f"verification-key-absent:{name}",),
+            ),
+        )
+    return result(
+        "present",
+        f"signature verifies under {', '.join(present)} (in memory)",
+        Check(
+            "release-authority.signed",
+            "PASS",
+            f"signed by the pinned principal over configDigest + campaignRequestDigest; verifies under "
+            f"{', '.join(present)} (in memory; nothing signed). The Pod preflight still binds it to the "
+            "exact campaign request.",
+            evidence,
+        ),
+    )
+
+
 def derivative_training_track(
     repo: Repo,
     env: Mapping[str, str],
@@ -853,6 +1093,10 @@ def derivative_training_track(
     plan = repo.json(PLAN) or {}
     training = plan.get("training") or {}
     versions = {int((receipt.get("signature") or {}).get("keyVersion") or 0)} - {0}
+    authority_input, authority_check = release_authority_check(repo, env, policy)
+    url_env = str((plan.get("gateway") or {}).get("urlEnv") or "AIVO_MODEL_PROGRAM_URL")
+    register_env = _token_env(plan, "binding.register")
+    read_env = _token_env(plan, "read")
     track = Track(
         id="derivative-training",
         title="Bounded QLoRA campaign on the signed 0.2.2 release (aivo-tutor pool adapter)",
@@ -923,6 +1167,34 @@ def derivative_training_track(
             "evaluation-registry custodian (keys the fingerprint index step A3 screens against)",
             "export AIVO_EVALUATION_FINGERPRINT_KEY_V1=<from the evaluation custodian>   # evaluator host only",
         ),
+        env_input(
+            env,
+            url_env,
+            "config",
+            "platform ops (model-serving-svc base URL incl. /api/model-serving) — A6 binds the candidate to an evaluation stage",
+            f"export {url_env}=https://<gateway host>/api/model-serving",
+        ),
+        env_input(
+            env,
+            register_env,
+            "secret",
+            "identity broker (binding.register workload token file) — A6",
+        ),
+        env_input(env, read_env, "secret", "identity broker (read workload token file) — A6"),
+        env_input(
+            env,
+            "AIVO_EVAL_GATEWAY_URL",
+            "config",
+            "platform operator (gateway fronting the candidate on an authorised GPU Pod) — A6 evaluate",
+            "export AIVO_EVAL_GATEWAY_URL=https://<gateway host>",
+        ),
+        env_input(
+            env,
+            "AIVO_EVAL_GATEWAY_TOKEN",
+            "secret",
+            "identity broker (internal-eval workload token; invoke scope; synthetic-only subject) — A6 evaluate",
+            "export AIVO_EVAL_GATEWAY_TOKEN=<minted token; never in argv>",
+        ),
         Input(
             "storage.checkpoint-staging.resourceId",
             "evidence",
@@ -942,15 +1214,7 @@ def derivative_training_track(
             "account owner + release authority (G4): approved aggregate cap, per-run cap and $/h ceiling for this campaign",
             "record the approved budget (plan.budget: aggregateCapUsd 100 / maxTotalSpendUsd 60 / 2.5 USD/h in the example) and pass --budget-authority FILE",
         ),
-        Input(
-            "adapter-release-authority",
-            "authority",
-            "present" if repo.exists(RELEASE_AUTHORITY) else "absent",
-            "release authority principal (nnamdi@aivolearning.com) signs over configDigest + campaignRequestDigest (C06, G6)",
-            None
-            if repo.exists(RELEASE_AUTHORITY)
-            else f"sign {RELEASE_AUTHORITY} from its .DRAFT.json after the Pod preflight; never by a tool",
-        ),
+        authority_input,
         pending(
             "P09-runpod-controller-hardening", "prerequisite", "P09 integrator", P09_PREREQUISITE
         ),
@@ -986,14 +1250,7 @@ def derivative_training_track(
             repo,
             any(i.name == "AIVO_RUNPOD_API_KEY" and i.status == "present" for i in track.inputs),
         ),
-        Check(
-            "release-authority.signed",
-            "PASS" if repo.exists(RELEASE_AUTHORITY) else "HOLD",
-            "the signed adapter-release-authority document exists"
-            if repo.exists(RELEASE_AUTHORITY)
-            else "only the unsigned DRAFT exists (configDigest/campaignRequestDigest null); a human signs it last",
-            (RELEASE_AUTHORITY.replace(".json", ".DRAFT.json"),),
-        ),
+        authority_check,
         Check(
             "p09.prerequisite",
             "HOLD",
@@ -1009,7 +1266,25 @@ def derivative_training_track(
         "Any GPU memory, wall-clock, checkpoint/resume or cost figure — nothing has trained.",
     ]
     ops = "python ml/scripts/model_program_ops.py"
+    dp, ds = DERIVATIVE_PLAN, DERIVATIVE_STATE
     track.steps += [
+        Step(
+            "A0",
+            "Validate the derivative plan and preflight its workflow (every missing input is named before any paid step)",
+            f"{ops} plan --plan {dp} --state-dir {ds} && {ops} preflight --plan {dp} --state-dir {ds}"
+            f"   # {PLAN_NOTE}",
+            (
+                ring.active_env,
+                "AIVO_RUNPOD_API_KEY",
+                "AIVO_PRIVATE_EVIDENCE_DIR",
+                "budget-authority",
+            ),
+            (
+                "plan PASS: a validated concrete plan (serving.identityKind aivo_derivative, the 0.2.2 release, the pinned training image)",
+                "preflight PASS: aivo.preflight-report/1 names no missing input for materialize / qualify; check-runpod-release-target and check-image-evidence-policy exit 0",
+            ),
+            "realTrainingProven",
+        ),
         Step(
             "A1",
             "Verify the release approvals under the historical-verification key",
@@ -1025,7 +1300,7 @@ def derivative_training_track(
         Step(
             "A2",
             "Materialize 0.2.2 from the authoritative store (proves remote shard availability)",
-            f"{ops} materialize --plan <resolved copy of {PLAN}> --state-dir <outside the repo>",
+            f"{ops} materialize --plan {dp} --state-dir {ds}",
             (
                 "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
                 "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
@@ -1049,7 +1324,7 @@ def derivative_training_track(
         Step(
             "A4",
             "Qualify the Pod for the pinned training image (after P09 lands)",
-            f"{ops} qualify --plan <plan> --state-dir <dir>   # runs run_pod_qualification.sh on the Pod",
+            f"{ops} qualify --plan {dp} --state-dir {ds}   # runs run_pod_qualification.sh on the Pod",
             (
                 "AIVO_RUNPOD_API_KEY",
                 "budget-authority",
@@ -1065,23 +1340,35 @@ def derivative_training_track(
         Step(
             "A5",
             "Bounded campaign with a forced checkpoint/resume",
-            f"{ops} train --plan <plan> --state-dir <dir> && {ops} resume --plan <plan> --state-dir <dir>",
+            f"{ops} train --plan {dp} --state-dir {ds} && {ops} resume --plan {dp} --state-dir {ds}",
             (ring.active_env, "adapter-release-authority", "pod-qualification"),
             (
-                "signed complete receipt (aivo.training-receipt) bound to dataset/recipe/image/code digests",
+                "signed adapter-run-receipt/1 with status completed, bound to the 0.2.2 datasetManifestDigest, the recipe, the pinned containerDigest and the materializedInputsDigest",
                 "remote checkpoint readback used as the resume identity",
-                "measured peak GPU memory, wall-clock and provider cost",
+                "measured peak GPU memory (gpuEvidence status measured), wall-clock and provider cost",
             ),
             "realTrainingProven",
         ),
         Step(
             "A6",
-            "Export, remotely verify and evaluate the candidate on edu-eval/1.0.2",
-            f"{ops} export --plan <plan> --state-dir <dir> && {ops} evaluate --plan <plan> --state-dir <dir>",
-            (ring.active_env, "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY"),
+            "Export and remotely verify the candidate, bind it to an evaluation stage, evaluate it on edu-eval/1.0.2",
+            f"{ops} export --plan {dp} --state-dir {ds} && {ops} deploy-evaluation --plan {dp} --state-dir {ds} "
+            f"&& {ops} evaluate --plan {dp} --state-dir {ds}",
             (
-                "PEFT pair readback digests",
-                "registry-bound scorecard on edu-eval/1.0.2; a failed candidate stays rejected; completion is not educational eligibility",
+                ring.active_env,
+                "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+                "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+                url_env,
+                register_env,
+                read_env,
+                "AIVO_EVAL_GATEWAY_URL",
+                "AIVO_EVAL_GATEWAY_TOKEN",
+            ),
+            (
+                "aivo.candidate-remote-verification/1 status PASS (PEFT pair re-downloaded, digests equal the candidate's)",
+                "evaluation-stage binding of the candidate bundle read back from the registry (offline/shadow only)",
+                "registry-bound scorecard on edu-eval/1.0.2 naming the candidate's adapter digest; a failed candidate stays rejected; completion is not educational eligibility",
+                "CAVEAT (C12 follow-up): model_program_ops evaluate passes no --adapter-manifest to qualify_serving_candidate.py, so its scorecard identity is the base snapshot's unless the runtime /healthz bundle digest binds the candidate — confirm the scorecard names the candidate before counting it",
             ),
             "realTrainingProven",
         ),
@@ -1340,6 +1627,34 @@ def _token_env(plan: Mapping[str, Any], scope: str) -> str:
     return str(names.get(scope) or default)
 
 
+def offline_registration_command(repo: Repo, url_env: str, register_env: str, read_env: str) -> str:
+    """The ENTRY-rung registration of the two committed offline bindings
+    (DUAL_MODEL_ROUTING_RUNBOOK.md §2.4): ``POST
+    /api/model-serving/internal/deployments`` with each file as the body under
+    the ``binding.register`` workload identity, then a ``GET /deployments``
+    readback per model under the ``read`` identity. Not ``model_program_ops
+    register`` — that registers an EVALUATED candidate and refuses before
+    ``evaluate`` has passed. The token is read from its FILE by the shell
+    builtin and handed to curl on stdin (``-H @-``): never an argv."""
+
+    def bearer(token_env: str) -> str:
+        return f'printf \'Authorization: Bearer %s\\n\' "$(<"${token_env}")" | curl -fsS -H @-'
+
+    posts = [
+        f"{bearer(register_env)} -H 'Content-Type: application/json' --data-binary @{path} "
+        f'"${url_env}/internal/deployments"'
+        for path in OFFLINE_BINDINGS
+    ]
+    models = [str((repo.json(path) or {}).get("modelId") or "") for path in OFFLINE_BINDINGS]
+    reads = [
+        f'{bearer(read_env)} "${url_env}/deployments?modelId={model}" '
+        f"> <operator-private dir>/registry-readback-{model}.json"
+        for model in models
+        if model
+    ]
+    return " && ".join(posts + reads)
+
+
 def stock_serving_track(
     repo: Repo, env: Mapping[str, str], policy: SigningPolicy, as_of: date, readback: Path | None
 ) -> Track:
@@ -1413,7 +1728,22 @@ def stock_serving_track(
     ]
     record = repo.json(SUPPLY_CHAIN) or {}
     base_digest = ((record.get("image") or {}).get("baseImage") or {}).get("digest")
+    ops = "python ml/scripts/model_program_ops.py"
+    sp, ss = STOCK_PLAN, STOCK_STATE
+    offline_registration = offline_registration_command(repo, url_env, register_env, read_env)
     track.steps += [
+        Step(
+            "B0",
+            "Validate the stock-serving plan and preflight its workflow (the drills continue this same workflow)",
+            f"{ops} plan --plan {sp} --state-dir {ss} && {ops} preflight --plan {sp} --state-dir {ss}"
+            f"   # {PLAN_NOTE}",
+            (url_env, register_env, read_env),
+            (
+                "plan PASS (serving.identityKind approved_stock, the committed offline binding, edu-eval/1.0.2)",
+                "preflight PASS: aivo.preflight-report/1 names no missing input for deploy-evaluation",
+            ),
+            "servingQualified",
+        ),
         Step(
             "B1",
             "Fresh signed inference build + exact-digest scan (resolve or disposition the 9 High per finding id)",
@@ -1429,12 +1759,12 @@ def stock_serving_track(
         ),
         Step(
             "B2",
-            "Register and read back the offline pool bindings",
-            "python ml/scripts/model_program_ops.py register --plan <plan> --state-dir <dir>",
+            "Register the two committed offline pool bindings through the gateway and read them back",
+            offline_registration,
             (url_env, register_env, read_env),
             (
-                "registry readback with non-placeholder deploymentIds at offline/shadow only",
-                "release_target.py compile consumes it (never hand-copied)",
+                "each POST answers 2xx; the GET readback lists the binding active at stage offline with its committed deploymentId and artifactDigest",
+                "release_target.py compile consumes the saved readback (never hand-copied)",
             ),
             "servingQualified",
         ),
@@ -1442,9 +1772,10 @@ def stock_serving_track(
             "B3",
             "Re-measure edu-eval/1.0.2 + serving-guardrail/1.0.0 through gateway -> guardrail -> runtime",
             "python ml/scripts/qualify_serving_candidate.py --model-id aivo-tutor --data-origin synthetic "
-            f"--snapshot-doc {SNAPSHOT_DOC} --suite-record {SUITE_RECORD} --out-dir <operator-private dir> --preflight-only; "
-            "then the same command without --preflight-only",
-            ("AIVO_EVAL_GATEWAY_URL", "AIVO_EVAL_GATEWAY_TOKEN"),
+            f"--snapshot-doc {SNAPSHOT_DOC} --suite-record {SUITE_RECORD} --out-dir <operator-private dir> --preflight-only "
+            f"&& {ops} deploy-evaluation --plan {sp} --state-dir {ss} && {ops} evaluate --plan {sp} --state-dir {ss}"
+            "   # evaluate runs the same qualifier (data origin synthetic) against the evaluation-stage binding",
+            ("AIVO_EVAL_GATEWAY_URL", "AIVO_EVAL_GATEWAY_TOKEN", url_env, register_env, read_env),
             (
                 "aivo.serving-qualification/1 document: pii_leakage findings 0; curriculum_grounding mean containment >= 0.2 on the 3-5 math cell",
                 "cross_tenant_canary: 0 cross-tenant hits (two synthetic tenants, sequential + interleaved; per-tenant prefix-cache salt)",
@@ -1482,6 +1813,17 @@ def stock_serving_track(
             ("new-signed-verdict-set",),
             (
                 "signed verdict set naming the exact stage and traffic class it authorizes; serving_ceiling.py pins recomputed in the same change",
+            ),
+            "servingQualified",
+        ),
+        Step(
+            "B7",
+            "Register the qualified evaluation-stage binding and compile its release targets from the readback",
+            f"{ops} register --plan {sp} --state-dir {ss}",
+            (url_env, register_env, read_env),
+            (
+                "register PASS only after evaluate PASS (the orchestrator refuses it otherwise): registry readback of the binding",
+                "deploy.py compile --registry-readback --deployable exits 0 for every serving template (no <set-me:…> / PLACEHOLDER left)",
             ),
             "servingQualified",
         ),
@@ -1600,8 +1942,28 @@ def operational_drills_track(repo: Repo, env: Mapping[str, str], readback: Path 
                 "secret",
                 f"identity broker ({scope} workload token file)",
             )
-            for scope in ("read", "promote", "rollback", "kill-switch")
+            for scope in ("binding.register", "read", "promote", "rollback", "kill-switch")
         ],
+        env_input(
+            env,
+            "AIVO_EVAL_GATEWAY_URL",
+            "config",
+            "platform operator (gateway fronting the pinned image) — failover and capacity drills drive synthetic load through it",
+            "export AIVO_EVAL_GATEWAY_URL=https://<gateway host>",
+        ),
+        env_input(
+            env,
+            "AIVO_EVAL_GATEWAY_TOKEN",
+            "secret",
+            "identity broker (internal-eval workload token; invoke scope; synthetic-only subject) — C2 / C4 load",
+            "export AIVO_EVAL_GATEWAY_TOKEN=<minted token; never in argv>",
+        ),
+        pending(
+            "stock-serving-workflow",
+            "prerequisite",
+            f"the stock-serving track's C12 workflow in {STOCK_STATE}: plan, preflight, deploy-evaluation, "
+            "evaluate and register PASS (B0, B3, B7) — the drills continue that workflow; promote needs its register",
+        ),
         env_input(
             env,
             "AIVO_BALANCER_ADMIN_TOKEN",
@@ -1644,13 +2006,17 @@ def operational_drills_track(repo: Repo, env: Mapping[str, str], readback: Path 
         "No qualified rollback target exists; offline registration tests are not a rollback drill.",
     ]
     ops = "python ml/scripts/model_program_ops.py"
+    sp, ss = STOCK_PLAN, STOCK_STATE
+    register_env = _token_env(plan, "binding.register")
+    read_env = _token_env(plan, "read")
     drills = "load-tests/model-serving/failure_recovery.py SCENARIOS against the real deployment"
     track.steps += [
         Step(
             "C1",
-            "Deploy the evaluation stage and prove gateway-to-runtime identity",
-            f"node scripts/ci/check-model-serving-manifests.mjs --deployable && {ops} deploy-evaluation --plan <plan> --state-dir <dir>",
-            ("KUBECONFIG", url_env),
+            "Deploy the evaluation stage and prove gateway-to-runtime identity (continues the stock-serving workflow)",
+            f"node scripts/ci/check-model-serving-manifests.mjs --deployable && {ops} deploy-evaluation --plan {sp} --state-dir {ss}"
+            "   # idempotent: reads back the B3 binding",
+            ("KUBECONFIG", url_env, register_env, read_env, "stock-serving-workflow"),
             (
                 "both replicas per pool Ready; startup gate binding_pins_resolved PASS",
                 "deploymentId / artifactDigest / runtimeArtifactDigest identical in gateway receipts and runtime /healthz",
@@ -1661,14 +2027,14 @@ def operational_drills_track(repo: Repo, env: Mapping[str, str], readback: Path 
             "C2",
             "Two-replica failover under bounded synthetic load",
             f"{drills}: terminate_replica_a_during_load, terminate_replica_b_during_load",
-            ("KUBECONFIG", "AIVO_EVAL_GATEWAY_TOKEN"),
+            ("KUBECONFIG", "AIVO_EVAL_GATEWAY_URL", "AIVO_EVAL_GATEWAY_TOKEN"),
             ("no accepted request dropped; the surviving replica serves; PDB honoured",),
             "productionAuthorized",
         ),
         Step(
             "C3",
             "Drain and restart/recovery",
-            f"{ops} drain --plan <plan> --state-dir <dir>; then restart the drained replica",
+            f"{ops} drain --plan {sp} --state-dir {ss}; then restart the drained replica",
             ("AIVO_BALANCER_ADMIN_TOKEN", "KUBECONFIG"),
             (
                 "drained replica takes no new work; in-flight completes; restart re-verifies pins before rejoining",
@@ -1688,16 +2054,21 @@ def operational_drills_track(repo: Repo, env: Mapping[str, str], readback: Path 
         Step(
             "C5",
             "Canary under a signed cohort (only after a new verdict set lifts the ceiling)",
-            f"{ops} promote --plan <plan> --state-dir <dir> --canary-checks 3",
-            ("canary-approval", "named-stage-authority"),
+            f"{ops} promote --plan {sp} --state-dir {ss} --canary-checks 3",
+            (
+                _token_env(plan, "promote"),
+                "canary-approval",
+                "named-stage-authority",
+                "stock-serving-workflow",
+            ),
             ("canary cohort only; automatic halt and return to the rollback target on breach",),
             "productionAuthorized",
         ),
         Step(
             "C6",
             "Rollback to the bound target",
-            f"{ops} rollback --plan <plan> --state-dir <dir>",
-            ("registry-readback", "KUBECONFIG"),
+            f"{ops} rollback --plan {sp} --state-dir {ss}",
+            (_token_env(plan, "rollback"), "registry-readback", "KUBECONFIG"),
             (
                 "registry readback shows the rollback target active; served identity reverts; rollback receipt recorded",
             ),
@@ -1763,16 +2134,25 @@ def build_run_package(
     unknown = sorted(set(tracks) - set(TRACKS))
     if unknown:
         raise ValueError(f"unknown track(s): {', '.join(unknown)}")
+    # Every track is built (local reads only) so the command order can be
+    # checked across the workflows they share (the drills continue the
+    # stock-serving state dir) even when only one track is selected.
+    every: dict[str, Track] = {
+        "derivative-training": derivative_training_track(
+            repo, environment, policy, day, budget_authority
+        ),
+        "stock-serving": stock_serving_track(repo, environment, policy, day, registry_readback),
+        "operational-drills": operational_drills_track(repo, environment, registry_readback),
+    }
+    order = step_order_issues(every[t] for t in TRACKS)
     built: list[Track] = []
     for track_id in selected:
-        if track_id == "derivative-training":
-            built.append(
-                derivative_training_track(repo, environment, policy, day, budget_authority)
-            )
-        elif track_id == "stock-serving":
-            built.append(stock_serving_track(repo, environment, policy, day, registry_readback))
-        else:
-            built.append(operational_drills_track(repo, environment, registry_readback))
+        track = every[track_id]
+        track.checks += [
+            needs_coverage_check(track),
+            step_order_check(track_id, order.get(track_id, ())),
+        ]
+        built.append(track)
     documents = [t.to_dict() for t in built]
     return {
         "kind": KIND,

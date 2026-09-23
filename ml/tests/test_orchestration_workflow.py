@@ -633,3 +633,51 @@ def test_the_console_copy_of_the_vocabulary_map_equals_the_cli_source():
     body = tokens[start : tokens.index("};", start)]
     console = dict(re.findall(r'"?([a-z0-9-]+)"?:\s*"([a-z0-9:-]+)"', body))
     assert console == rd.C13_BLOCKED_REASON_MAP
+
+
+# ── The real-lane evaluate step drives the real qualification CLI ──────
+
+
+def test_the_real_lane_evaluate_step_passes_every_argument_the_qualifier_requires(
+    tmp_path, monkeypatch
+):
+    """P10 review: the real-lane ``evaluate`` built an argv without the
+    qualifier's REQUIRED ``--data-origin``, so argparse exited 2 and the step
+    reported that as BLOCKED_REAL_ENV forever — an environment gap that was
+    really a driver defect, which also made register/promote unreachable.
+    The argv the step builds must parse under the real CLI and name the only
+    origin the serving ceilings permit (synthetic)."""
+    captured: list[list[str]] = []
+
+    def runner(argv, env, cwd):
+        captured.append(list(argv))
+        return 2, json.dumps({"outcome": "BLOCKED_REAL_ENV"}), ""
+
+    wf = Workflow(
+        plan_path=EXAMPLE,
+        state_dir=tmp_path / "state",
+        lane="real",
+        env={"PATH": "/usr/bin:/bin"},
+        context_overrides={"runner": runner},
+    )
+    monkeypatch.setattr(st, "_issues_from_prereqs", lambda _report: None)
+    state = wf.open_state()
+    outcome = st.step_evaluate(wf.context(state))
+    assert outcome.outcome == "BLOCKED_REAL_ENV"
+    assert len(captured) == 1
+    argv = captured[0]
+    assert argv[0] == sys.executable
+    assert argv[1].endswith("qualify_serving_candidate.py")
+    assert "--data-origin" in argv, argv
+    assert argv[argv.index("--data-origin") + 1] == "synthetic"
+    probe = subprocess.run(
+        [sys.executable, *argv[1:], "--preflight-only"],
+        capture_output=True,
+        text=True,
+        cwd=str(ML_ROOT),
+        env={"PATH": "/usr/bin:/bin", "PYTHONPATH": str(ML_ROOT / "src")},
+        timeout=120,
+        check=False,
+    )
+    assert "arguments are required" not in probe.stderr, probe.stderr
+    assert "unrecognized arguments" not in probe.stderr, probe.stderr

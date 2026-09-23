@@ -257,7 +257,12 @@ def test_every_input_present_is_hold_never_pass(tree: Path, tmp_path: Path) -> N
     probe = qrp.build_run_package(tree, {}, as_of=AS_OF)
     env = {name: f"value-for-{name.lower()}-{STRONG_KEY[:12]}" for name in _all_env_names(probe)}
     env["AIVO_TRAINING_RECEIPT_KEY_V2"] = STRONG_KEY
-    (tree / qrp.RELEASE_AUTHORITY).write_text("{}", encoding="utf-8")
+    env["AIVO_TRAINING_RECEIPT_KEY_V4"] = STRONG_KEY
+    # a SIGNED and BOUND authority (an empty document is never 'signed': see
+    # test_an_empty_or_unsigned_release_authority_is_never_pass)
+    (tree / qrp.RELEASE_AUTHORITY).write_text(
+        json.dumps(_signed(_authority_doc(), STRONG_KEY)), encoding="utf-8"
+    )
     readback = tmp_path / "readback.json"
     readback.write_text(
         json.dumps({"deployments": [{"rollbackDeploymentId": "dep-aivo-tutor-prev"}]}),
@@ -451,3 +456,208 @@ def test_cli_exit_codes_and_outputs(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "missing: AIVO_TRAINING_RECEIPT_KEY_V4" in printed
     assert cli.main(["--as-of", "not-a-date"], env={}) == 4
     assert cli.main(["--track", "everything"], env={}) == 4
+
+
+# ── P10 review: every step's needs are named inputs of its own track ──
+
+
+def _env_inputs(track: dict) -> set[str]:
+    return {
+        i["name"]
+        for i in track["inputs"]
+        if i["kind"] in ("secret", "config") and not i["name"].startswith(("training.", "storage."))
+    }
+
+
+@pytest.mark.parametrize("track_id", qrp.TRACKS)
+def test_each_track_alone_names_every_input_its_steps_need(track_id: str) -> None:
+    doc = qrp.build_run_package(REPO, {}, as_of=AS_OF, tracks=[track_id])
+    track = _track(doc, track_id)
+    names = {i["name"] for i in track["inputs"]}
+    for step in track["steps"]:
+        uncovered = set(step["needs"]) - names
+        assert not uncovered, (step["id"], sorted(uncovered))
+    assert _check(doc, track_id, "run-package.needs-covered")["status"] == "PASS"
+
+
+def test_a_drills_run_without_the_eval_gateway_credentials_is_blocked(tmp_path: Path) -> None:
+    probe = qrp.build_run_package(REPO, {}, as_of=AS_OF, tracks=["operational-drills"])
+    drills = _track(probe, "operational-drills")
+    assert {"AIVO_EVAL_GATEWAY_URL", "AIVO_EVAL_GATEWAY_TOKEN"} <= _env_inputs(drills)
+    readback = tmp_path / "readback.json"
+    readback.write_text(json.dumps({"deployments": []}), encoding="utf-8")
+    env = {
+        name: f"value-for-{name.lower()}"
+        for name in _env_inputs(drills)
+        if name != "AIVO_EVAL_GATEWAY_TOKEN"
+    }
+    doc = qrp.build_run_package(
+        REPO, env, as_of=AS_OF, tracks=["operational-drills"], registry_readback=readback
+    )
+    track = _track(doc, "operational-drills")
+    assert track["outcome"] == "BLOCKED_REAL_ENV"
+    assert track["missingInputs"] == ["AIVO_EVAL_GATEWAY_TOKEN"]
+
+
+def test_a_step_needing_an_unlisted_input_fails_closed() -> None:
+    track = qrp.Track(id="t", title="t", results=("productionAuthorized",))
+    track.inputs.append(qrp.Input("KUBECONFIG", "config", "present", "ops"))
+    track.steps.append(
+        qrp.Step("X1", "x", "true", ("KUBECONFIG", "AIVO_UNLISTED"), ("e",), "productionAuthorized")
+    )
+    check = qrp.needs_coverage_check(track)
+    assert check.status == "FAIL" and check.issues == ("X1:AIVO_UNLISTED",)
+    track.checks.append(check)
+    assert track.outcome() == "FAIL"
+
+
+# ── P10 review: the command sequence is one the orchestrator accepts ───
+
+
+def test_orchestrated_commands_follow_the_workflow_dependencies() -> None:
+    """Walk every ``model_program_ops.py <step>`` in package order, per
+    ``--state-dir``: each step's real-lane DEPENDENCIES must already have run
+    in that same workflow (the orchestrator refuses 'X needs Y first')."""
+    import re
+
+    from aivo_ml.orchestration.steps import DEPENDENCIES, STEPS
+
+    doc = qrp.build_run_package(REPO, {}, as_of=AS_OF)
+    done: dict[str, list[str]] = {}
+    plans: dict[str, str] = {}
+    invoked = 0
+    for track in doc["tracks"]:
+        for step in track["steps"]:
+            loose = re.findall(r"model_program_ops\.py\s+([a-z][a-z-]*)", step["run"])
+            full = re.findall(
+                r"model_program_ops\.py\s+([a-z][a-z-]*)\s+--plan\s+(\S+)\s+--state-dir\s+(\S+)",
+                step["run"],
+            )
+            assert len(loose) == len(full), (step["id"], step["run"])
+            for name, plan, state in full:
+                assert name in STEPS, (step["id"], name)
+                assert plans.setdefault(state, plan) == plan, (step["id"], state)
+                seen = done.setdefault(state, [])
+                missing = [d for d in DEPENDENCIES[name]["real"] if d not in seen]
+                assert not missing, f"{step['id']}: {name} needs {missing} first"
+                seen.append(name)
+                invoked += 1
+        assert _check(doc, track["id"], "run-package.step-order")["status"] == "PASS"
+    assert invoked >= 12
+    derivative = next(v for k, v in done.items() if "derivative" in k)
+    assert derivative.index("deploy-evaluation") < derivative.index("evaluate")
+    assert derivative[:2] == ["plan", "preflight"]
+    stock = next(v for k, v in done.items() if "stock" in k)
+    assert stock.index("evaluate") < stock.index("register") < stock.index("promote")
+
+
+def test_a_reordered_command_sequence_fails_the_step_order_check() -> None:
+    track = qrp.Track(id="t", title="t", results=("realTrainingProven",))
+    ops = "python ml/scripts/model_program_ops.py"
+    track.steps.append(
+        qrp.Step(
+            "Z1",
+            "evaluate before deploy-evaluation",
+            f"{ops} plan --plan <p> --state-dir <s> && {ops} evaluate --plan <p> --state-dir <s>",
+            (),
+            ("e",),
+            "realTrainingProven",
+        )
+    )
+    issues = qrp.step_order_issues([track])
+    assert issues == {"t": ["Z1:evaluate-needs:deploy-evaluation"]}
+
+
+def test_offline_bindings_are_registered_through_the_gateway_route() -> None:
+    doc = qrp.build_run_package(REPO, {}, as_of=AS_OF, tracks=["stock-serving"])
+    b2 = next(s for s in _track(doc, "stock-serving")["steps"] if s["id"] == "B2")
+    run = b2["run"]
+    assert "model_program_ops.py register" not in run
+    assert "/internal/deployments" in run
+    for binding in qrp.OFFLINE_BINDINGS:
+        assert f"--data-binary @{binding}" in run
+    assert "/deployments?modelId=aivo-tutor" in run and "/deployments?modelId=aivo-reasoner" in run
+    # the token is read from its FILE by the shell and handed to curl on stdin,
+    # never through an argument list
+    assert "-H @-" in run and "$(<" in run
+    assert "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE" in run
+    assert "AIVO_MODEL_SERVING_READ_TOKEN_FILE" in run
+
+
+# ── P10 review: a release authority reads PASS only when signed and bound ─
+
+
+def _authority_doc(**overrides: object) -> dict:
+    draft = json.loads(
+        (REPO / qrp.RELEASE_AUTHORITY.replace(".json", ".DRAFT.json")).read_text(encoding="utf-8")
+    )
+    draft.update(
+        configDigest="sha256:" + "c" * 64,
+        campaignRequestDigest="sha256:" + "d" * 64,
+        decidedAt="2026-09-23T12:00:00Z",
+    )
+    draft.update(overrides)
+    return draft
+
+
+def _signed(doc: dict, key: str, version: int = 4) -> dict:
+    doc = dict(doc)
+    doc.pop("signature", None)
+    digest = payload_digest(doc)
+    signer, when = "nnamdi@aivolearning.com", "2026-09-23T12:00:00Z"
+    doc["signature"] = {
+        "alg": "hmac-sha256",
+        "keyVersion": version,
+        "signer": signer,
+        "signedAt": when,
+        "payloadSha256": digest,
+        "signature": hmac.new(
+            key.encode(), f"{signer}\n{when}\n{digest}".encode(), hashlib.sha256
+        ).hexdigest(),
+    }
+    return doc
+
+
+def _authority(tree: Path, doc: object, env: dict | None = None) -> tuple[dict, dict]:
+    (tree / qrp.RELEASE_AUTHORITY).write_text(json.dumps(doc), encoding="utf-8")
+    pkg = qrp.build_run_package(tree, env or {}, as_of=AS_OF, tracks=["derivative-training"])
+    track = _track(pkg, "derivative-training")
+    item = next(i for i in track["inputs"] if i["name"] == "adapter-release-authority")
+    return _check(pkg, "derivative-training", "release-authority.signed"), item
+
+
+def test_an_empty_or_unsigned_release_authority_is_never_pass(tree: Path) -> None:
+    for doc in (
+        {},
+        _authority_doc(signature=None),
+        _signed(_authority_doc(), STRONG_KEY) | {"campaignRequestDigest": None},
+    ):
+        check, item = _authority(tree, doc)
+        assert check["status"] == "HOLD", (doc.keys(), check)
+        assert item["status"] == "absent" and "unsigned-or-unbound" in item["detail"]
+
+
+def test_a_signed_bound_release_authority_verifies_or_is_blocked(tree: Path) -> None:
+    doc = _signed(_authority_doc(), STRONG_KEY)
+    check, item = _authority(tree, doc)
+    assert check["status"] == "BLOCKED_REAL_ENV"
+    assert item["status"] == "supplied-unverified"
+    check, item = _authority(tree, doc, {"AIVO_TRAINING_RECEIPT_KEY_V4": STRONG_KEY})
+    assert check["status"] == "PASS", check["issues"]
+    assert item["status"] == "present"
+    wrong = hashlib.sha256(b"another-strong-key").hexdigest()
+    check, _ = _authority(tree, doc, {"AIVO_TRAINING_RECEIPT_KEY_V4": wrong})
+    assert check["status"] == "FAIL" and "signature-mismatch" in check["issues"]
+
+
+def test_a_release_authority_from_the_wrong_approver_or_adapter_fails(tree: Path) -> None:
+    env = {"AIVO_TRAINING_RECEIPT_KEY_V4": STRONG_KEY}
+    check, _ = _authority(
+        tree, _signed(_authority_doc(approver="someone@else.example"), STRONG_KEY), env
+    )
+    assert check["status"] == "FAIL"
+    assert any(i.startswith("release-authority-principal-not-pinned") for i in check["issues"])
+    check, _ = _authority(tree, _signed(_authority_doc(adapterName="other"), STRONG_KEY), env)
+    assert check["status"] == "FAIL" and "release-authority-adapter-mismatch" in check["issues"]
+    check, _ = _authority(tree, _signed(_authority_doc(kind="x/1"), STRONG_KEY), env)
+    assert check["status"] == "FAIL" and "release-authority-kind:x/1" in check["issues"]
