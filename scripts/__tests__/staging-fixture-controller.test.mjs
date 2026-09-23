@@ -41,7 +41,7 @@ import {
   fingerprint,
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
-import { buildFixturesApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
+import { buildFixturesApi, buildLiveApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource } from "../ops/fixture-lease.mts";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
@@ -139,6 +139,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     putSubjects: [],
     acceptInvite: [],
     teamInvite: [],
+    teamRemove: [],
     languageSet: [],
     // fixtures capability group (staging /api/__test__ routes)
     mintInvite: [],
@@ -303,10 +304,35 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         state.therapistLinks.push(link);
         return { id: link.id, status: link.status };
       },
+      // PRODUCTION-LIKE: the caseload lists the learner's STORED name (the
+      // chip text TherapistNotes renders), across every parent's learners.
       async therapistCaseload(session) {
+        const nameOf = (learnerId) => {
+          for (const acc of state.accounts.values()) {
+            const l = acc.learners.find((x) => x.id === learnerId);
+            if (l) return String(l.firstName ?? "");
+          }
+          return "Learner";
+        };
         return state.therapistLinks
           .filter((l) => l.userId === session.userId && l.status === "ACCEPTED")
-          .map((l) => ({ id: l.learnerId }));
+          .map((l) => ({ id: l.learnerId, name: nameOf(l.learnerId) }));
+      },
+    },
+    // The parent's OWN learner-team routes: requireParentOwner, soft revoke.
+    team: {
+      async members(session, learnerId) {
+        if (!bySession(session).learners.some((l) => l.id === learnerId)) throw new Error("HTTP 403 not the learner's parent");
+        return state.therapistLinks
+          .filter((l) => l.learnerId === learnerId)
+          .map((l) => ({ id: l.id, role: "therapist", email: l.email, userId: l.userId, status: l.status }));
+      },
+      async removeMember(session, learnerId, memberId) {
+        if (!bySession(session).learners.some((l) => l.id === learnerId)) throw new Error("HTTP 403 not the learner's parent");
+        const link = state.therapistLinks.find((l) => l.id === memberId && l.learnerId === learnerId);
+        if (!link) throw new Error("HTTP 404 Member not found");
+        calls.teamRemove.push({ learnerId, memberId, email: link.email });
+        link.status = "REVOKED"; // soft: the row (history) stays
       },
     },
     pin: {
@@ -427,6 +453,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   // A staging deployment without the roster-repair route: extras must then be
   // REPORTED and the verb must FAIL — never silently tolerated.
   if (capabilities.roster === false) delete api.roster;
+  if (capabilities.team === false) delete api.team;
   if (capabilities.grantRevoke === false) delete api.grants.revoke;
 
   if (capabilities.fixtures) {
@@ -2725,6 +2752,156 @@ test("a preflight that does NOT hold subjects:learner.alpha never re-arms the se
   assert.deepEqual(calls.putSubjects, [], "no subjects write without the subject lease");
   assert.deepEqual((await api.billing.subjects(session, alphaId)).selected.map((o) => o.name), ["Science"]);
   assert.match(pcOf(other, "subject-selection.exact").detail, /does not hold the subject lease/);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOUNDED therapist caseload (P06 review). Nightly 35815707186's android
+// shard 3 therapist-journey hierarchy (step 060): 17 client chips — 2 "Alpha
+// E2E", "Mia", and 14 "E2E Alpha" linked by a pre-#182 converge.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const THERAPIST_EMAIL = derive(PARENT_EMAIL, "e2e-therapist");
+
+/** A converged fixture plus the accreted caseload of the nightly, in miniature. */
+async function accretedCaseload() {
+  const fx = await convergedFixture();
+  const { api, state } = fx;
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const therapistUserId = state.accounts.get(THERAPIST_EMAIL).userId;
+  const link = (learnerId, email = THERAPIST_EMAIL, userId = therapistUserId) =>
+    state.therapistLinks.push({ id: `link-${state.therapistLinks.length}-${learnerId}`, learnerId, email, userId, status: "ACCEPTED" });
+  // Three pre-#182 "E2E Alpha" learners on THIS parent, linked to the E2E therapist.
+  const retired = [];
+  for (let i = 0; i < 3; i++) {
+    const l = await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
+    retired.push(l.id);
+    link(l.id);
+  }
+  // One of them ALSO has a real (non-E2E) therapist: that membership is not ours.
+  link(retired[0], "real-therapist@example.com", null);
+  // A real child on the fixture parent linked to the E2E therapist ("Mia").
+  const mia = await api.family.createLearner(session, { firstName: "Mia", gradeBand: "k2" });
+  link(mia.id);
+  // Another fixture parent (another platform's) with its own linked "E2E Alpha".
+  const otherEmail = "e2e-ios-parent@example.com";
+  await api.family.register(otherEmail, "other-parent-pw", "Other", "PARENT");
+  const otherSession = await api.family.login(otherEmail, "other-parent-pw");
+  const foreign = await api.family.createLearner(otherSession, { firstName: "E2E Alpha", gradeBand: "g35" });
+  link(foreign.id);
+  fx.calls.teamRemove.length = 0;
+  return { ...fx, retired, mia, foreign, therapistUserId };
+}
+
+test("THERAPIST CASELOAD: the roster-lease holder soft-revokes stale links on THIS parent's retired-canon learners — and nothing else", async () => {
+  const { api, calls, state, env, retired, mia, foreign, therapistUserId } = await accretedCaseload();
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  const before = await api.family.therapistCaseload({ userId: therapistUserId });
+  assert.equal(before.length, 6, "alpha + 3 retired + Mia + the other parent's learner");
+
+  // The seeding converge cycles every lease, parent.roster included.
+  const run = await runController(...opts("converge", api, { env }));
+  assert.equal(run.blockingFailures.length, 0, JSON.stringify(run.blockingFailures));
+  assert.deepEqual(
+    calls.teamRemove.map((c) => c.learnerId).sort(),
+    [...retired].sort(),
+    "exactly the E2E therapist's links on this parent's retired-canon learners",
+  );
+  assert.ok(calls.teamRemove.every((c) => c.email === THERAPIST_EMAIL), "never another therapist's membership");
+  assert.equal(
+    state.therapistLinks.find((l) => l.learnerId === retired[0] && l.email === "real-therapist@example.com").status,
+    "ACCEPTED",
+    "the real therapist on the same learner is untouched",
+  );
+  assert.ok(state.therapistLinks.filter((l) => retired.includes(l.learnerId) && l.email === THERAPIST_EMAIL).every((l) => l.status === "REVOKED"), "soft revoke: the rows (history) remain");
+  assert.equal(parentLearners(state).filter((l) => l.firstName === "E2E Alpha").length, 3, "no learner is deleted");
+
+  const after = (await api.family.therapistCaseload({ userId: therapistUserId })).map((c) => c.id).sort();
+  assert.deepEqual(after, [alphaId, mia.id, foreign.id].sort(), "canonical alpha, the real child and the other parent's learner remain");
+  const pc = pcOf(run, "therapist.caseload.bounded");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /parent\.roster holder revoked 3 stale link\(s\); 0 remain/);
+  assert.match(pc.detail, /1 E2E-named client\(s\) belong to OTHER parents' rosters \(reported, never touched/);
+});
+
+test("THERAPIST CASELOAD: a lane WITHOUT the roster lease revokes nothing and fails above the bound", async () => {
+  const { api, calls, env } = await accretedCaseload();
+  const leaseStore = new InMemoryLeaseStore();
+  const lane = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android",
+      only: [...PREFLIGHT_ALIASES, "therapist.primary"], leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.deepEqual(calls.teamRemove, [], "no roster lease, no revocation");
+  const pc = pcOf(lane, "therapist.caseload.bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /3 stale link\(s\) on this parent's learners \(bound 0; revoked by the parent\.roster lease holder\)/);
+  assert.ok(lane.blockingFailures.some((f) => /therapist\.caseload\.bounded/.test(f.detail)), "unbounded growth stops the lane");
+});
+
+test("THERAPIST CASELOAD: without the team capability the holder fails honestly instead of tolerating stale links", async () => {
+  const { api, calls, env } = await accretedCaseload();
+  delete api.team;
+  const run = await runController(...opts("converge", api, { env }));
+  assert.deepEqual(calls.teamRemove, []);
+  const pc = pcOf(run, "therapist.caseload.bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /unimplemented-api: team capability not wired/);
+});
+
+test("live wiring: the caseload keeps each client's NAME, and team reads/removals hit the parent's own learner-team routes", async () => {
+  const seen = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    seen.push({ method: init?.method, url: String(url), cookie: init?.headers?.cookie ?? null });
+    const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    if (String(url).endsWith("/api/bff/family/api/family/therapist/caseload")) {
+      return json([{ id: "l-1", name: "E2E Alpha", initials: "EA" }, { id: "l-2", name: "Alpha E2E" }, { id: "l-3" }]);
+    }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members") && init?.method === "GET") {
+      return json({ members: [{ id: "m-1", role: "therapist", email: "t@example.com", userId: "u-9", status: "ACCEPTED" }, { id: "", role: "therapist" }], seats: {} });
+    }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members/m-1") && init?.method === "DELETE") {
+      return json({ status: "removed" });
+    }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members/m-404") && init?.method === "DELETE") {
+      return json({ error: "Member not found" }, 404);
+    }
+    return json({ error: "unexpected" }, 500);
+  };
+  try {
+    const live = buildLiveApi(BASE, {});
+    const parent = { userId: "p", tenantId: "t", cookie: "aivo_session=abc" };
+    assert.deepEqual(await live.family.therapistCaseload({ userId: "u-9", tenantId: "t", accessToken: "tok" }), [
+      { id: "l-1", name: "E2E Alpha" },
+      { id: "l-2", name: "Alpha E2E" },
+      { id: "l-3" },
+    ]);
+    assert.deepEqual(await live.team.members(parent, "l-1"), [
+      { id: "m-1", role: "therapist", email: "t@example.com", userId: "u-9", status: "ACCEPTED" },
+    ]);
+    await live.team.removeMember(parent, "l-1", "m-1");
+    await assert.rejects(() => live.team.removeMember(parent, "l-1", "m-404"), /learner-team member removal failed: HTTP 404 Member not found/);
+    const team = seen.filter((s) => s.url.includes("/team/members"));
+    assert.deepEqual(team.map((s) => s.method), ["GET", "DELETE", "DELETE"]);
+    assert.ok(team.every((s) => s.cookie === "aivo_session=abc"), "the parent's own session drives the team routes");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("the contract refuses a retired canon name that is not the old spelling of a canonical row", () => {
+  for (const bad of ["E2E Mia", "Alpha", "E2E Alpha Beta", "e2e Alpha"]) {
+    const edited = REQUIRED_STATE.replace("      - E2E Beta\n", `      - ${bad}\n`);
+    assert.notEqual(edited, REQUIRED_STATE, "the fixture edit applied");
+    assert.throws(() => parseRequiredState(edited), /retiredCanonNames entry .* must be exactly "E2E <Token>"/, bad);
+  }
+  const parsed = parseRequiredState(REQUIRED_STATE);
+  assert.deepEqual(parsed.canonical.therapistCaseload, {
+    learnerAlias: "learner.alpha",
+    retiredCanonNames: ["E2E Alpha", "E2E Beta", "E2E Setup", "E2E Foreign"],
+    maxStaleResident: 0,
+  });
 });
 
 test("the contract refuses a transient pattern that could match a name OUTSIDE the namespace", () => {

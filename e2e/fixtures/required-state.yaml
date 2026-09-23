@@ -122,6 +122,32 @@ canonical:
     requiredPermissions: [caregiver.dashboard.view]
     withheldSection: reports
 
+  # BOUNDED therapist caseload (mobile E2E P06 review). The E2E therapist's
+  # client list is its ordinary caseload read, and every learner on it is a
+  # chip therapist-journey renders above the note composer. Nightly
+  # 35815707186's android shard 3 therapist-journey hierarchy (step 060)
+  # lists 17 client chips: 2 "Alpha E2E" (learner.alpha of two fixture
+  # parents), "Mia", and 14 "E2E Alpha" — learners the pre-#182 converge
+  # created under the RETIRED canon name (distinguishing token last) and
+  # linked to this therapist; nothing ever unlinked them.
+  # A caseload link is STALE when it joins the E2E therapist to a learner
+  # of THIS parent other than learner.alpha whose name is E2E-managed or
+  # EXACTLY one of the retired canon names below. The parent.roster lease
+  # holder (the seeding converge cycles every lease) revokes stale links
+  # through the parent's own learner-team route — a soft REVOKED status:
+  # history kept, no learner and no record deleted — and every run then
+  # asserts at most maxStaleResident remain. Links on OTHER parents'
+  # learners are counted and reported, never touched (this parent can
+  # neither see nor act on them).
+  therapistCaseload:
+    learner: learner.alpha
+    retiredCanonNames:
+      - E2E Alpha
+      - E2E Beta
+      - E2E Setup
+      - E2E Foreign
+    maxStaleResident: 0
+
   # Subscription / entitlement state for learner.alpha.
   entitlement:
     subject: learner.alpha

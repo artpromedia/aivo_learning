@@ -150,6 +150,23 @@ roster, reaped only by the lane holding `parent.roster` through the
 namespace-guarded removal route, and bounded (`maxResident`) for every other
 lane. Pre-namespace debris is reported, never deleted.
 
+### The therapist caseload is bounded (P06 review)
+
+The same growth hit the E2E therapist: nightly 35815707186's android shard 3
+therapist-journey hierarchy lists 17 client chips — "Alpha E2E" twice (the
+canonical learner.alpha of two fixture parents), "Mia", and 14 "E2E Alpha"
+learners a pre-#182 converge created under the retired canon name and linked
+to the therapist; nothing ever unlinked them. `canonical.therapistCaseload`
+declares the bound: a link from the E2E therapist to a learner of THIS parent
+other than learner.alpha, named E2E-managed or exactly a declared retired
+canon name (validated as the old spelling of a canonical row), is stale. The
+`parent.roster` holder on a converging verb soft-revokes the E2E therapist's
+membership through the parent's own learner-team route (history kept, no
+learner deleted) and re-reads the caseload; `therapist.caseload.bounded`
+fails any run where stale links remain above `maxStaleResident` (0). Links on
+other parents' learners are counted and reported, never touched — the
+converge only speaks for its own fixture parent.
+
 ### Device lanes (P06 review)
 
 Before this change the device-matrix smoke lanes leased only their READ (the

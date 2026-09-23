@@ -175,6 +175,21 @@ the namespace, never counted against the exact roster, reaped by the
 (`roster.transient-bounded`). Pre-namespace leftovers (no marker) are reported,
 never touched.
 
+**Bounded therapist caseload** (P06 review). `canonical.therapistCaseload`
+bounds the E2E therapist's client list (nightly 35815707186: 14 "E2E Alpha"
+chips beside the canonical "Alpha E2E", linked by a pre-#182 converge and
+never unlinked). The therapist.primary pass classifies the therapist's own
+caseload read: a client of THIS parent other than learner.alpha whose name is
+E2E-managed or exactly one of `retiredCanonNames` (each validated as the old
+"E2E <Token>" spelling of a canonical row) is a STALE link. The `parent.roster`
+holder on a converging verb (the seeding converge cycles every lease) revokes
+the E2E therapist's membership on those learners through the parent's own
+learner-team route (`DELETE /api/learners/:id/team/members/:memberId`: soft
+REVOKED, history kept, no learner deleted), re-reads the caseload, and requires
+none to remain; every other lane fails above `maxStaleResident`
+(`therapist.caseload.bounded`). Clients on OTHER parents' learners are counted
+and reported, never touched.
+
 ## Manifest evidence
 
 Beyond the per-alias entries, every manifest now carries:

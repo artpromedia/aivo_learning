@@ -497,7 +497,7 @@ export function buildFixturesApi(
   };
 }
 
-function buildLiveApi(base: string, env: Record<string, string | undefined>): ControllerApi {
+export function buildLiveApi(base: string, env: Record<string, string | undefined>): ControllerApi {
   const NATIVE = { "x-aivo-client": "native", accept: "application/json" };
 
   async function req(
@@ -638,11 +638,42 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
       async therapistCaseload(session) {
         // Ordinary therapist caseload read (the mobile Clients tab's source).
         const r = await req("GET", "/api/bff/family/api/family/therapist/caseload", undefined, session);
-        const j = r.json as Array<{ id?: string }> | { error?: string } | null;
+        const j = r.json as Array<{ id?: string; name?: string }> | { error?: string } | null;
         if (r.status !== 200 || !Array.isArray(j)) {
           throw new Error(`therapist caseload read failed: HTTP ${r.status}`);
         }
-        return j.filter((c): c is { id: string } => Boolean(c?.id)).map((c) => ({ id: c.id }));
+        // `name` is what the client list renders (TherapistNotes chips) —
+        // the caseload bound classifies stale links by it.
+        return j
+          .filter((c): c is { id: string; name?: string } => Boolean(c?.id))
+          .map((c) => ({ id: c.id, ...(typeof c.name === "string" ? { name: c.name } : {}) }));
+      },
+    },
+    team: {
+      // The parent's OWN learner-team routes (family-svc learner-team.ts via
+      // the BFF, requireParentOwner): the caseload bound reads the stale
+      // learner's team and soft-revokes only the E2E therapist's membership.
+      async members(session, learnerId) {
+        const r = await req("GET", `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/members`, undefined, session);
+        const j = r.json as { members?: Array<{ id?: string; role?: string; email?: string; userId?: string; status?: string }> } | null;
+        if (r.status !== 200 || !Array.isArray(j?.members)) {
+          throw new Error(`learner-team members read failed: HTTP ${r.status}`);
+        }
+        return j.members
+          .filter((m): m is { id: string; role: string; email?: string; userId?: string; status?: string } => Boolean(m?.id && m?.role))
+          .map((m) => ({ id: m.id, role: m.role, email: m.email, userId: m.userId, status: m.status }));
+      },
+      async removeMember(session, learnerId, memberId) {
+        const r = await req(
+          "DELETE",
+          `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}`,
+          undefined,
+          session,
+        );
+        const j = r.json as { status?: string; error?: string } | null;
+        if (r.status !== 200 || j?.status !== "removed") {
+          throw new Error(`learner-team member removal failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
+        }
       },
     },
     pin: {

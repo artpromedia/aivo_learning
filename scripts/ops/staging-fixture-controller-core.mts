@@ -183,6 +183,17 @@ export interface CanonicalContract {
    * outside the namespace, never removable) now fails loudly instead.
    */
   transientLearners: { pattern: RegExp; source: string; maxResident: number } | null;
+  /**
+   * BOUNDED therapist caseload (`canonical.therapistCaseload`, mobile E2E P06
+   * review), or null when the contract declares none. A caseload link from
+   * the E2E therapist to a learner of THIS parent other than `learner` is
+   * STALE when the learner's name is E2E-managed or EXACTLY one of the
+   * `retiredCanonNames` (the pre-#182 spelling of a current canon name —
+   * validated against the roster rows, never a pattern). The parent.roster
+   * lease holder revokes stale links (soft, through the parent's own team
+   * route); every run asserts at most `maxStaleResident` remain.
+   */
+  therapistCaseload: { learnerAlias: FixtureAlias; retiredCanonNames: string[]; maxStaleResident: number } | null;
   roster: { rosterCount: number; learners: CanonicalLearnerSpec[] };
   foreignRoster: { rosterCount: number; learners: CanonicalLearnerSpec[] };
   grants: {
@@ -387,10 +398,42 @@ function parseCanonical(node: { [k: string]: YamlNode } | undefined): CanonicalC
     return { pattern, source, maxResident };
   })();
 
+  const therapistCaseload = (() => {
+    const c = map(node.therapistCaseload);
+    if (Object.keys(c).length === 0) return null;
+    const learnerAlias = str(c.learner, "learner.alpha");
+    if (!roster.learners.some((l) => l.alias === learnerAlias)) {
+      throw new Error(`required-state.yaml canonical.therapistCaseload.learner "${learnerAlias}" is not a canonical roster alias`);
+    }
+    // FAIL CLOSED: a retired canon name must be EXACTLY "<marker> <Token>"
+    // where "<Token> <marker>" is a current canonical row — the old spelling
+    // of a learner this contract owns, never a free-form name that could
+    // match real data.
+    const current = new Set(
+      [...roster.learners, ...foreignRosterRows].map((l) => l.name.trim().split(/\s+/)[0].toLowerCase()),
+    );
+    const retiredCanonNames = list(c.retiredCanonNames).map((n) => n.trim());
+    for (const n of retiredCanonNames) {
+      const tokens = n.split(/\s+/);
+      if (tokens.length !== 2 || tokens[0] !== marker || !current.has(tokens[1].toLowerCase())) {
+        throw new Error(
+          `required-state.yaml canonical.therapistCaseload.retiredCanonNames entry "${n}" must be exactly "${marker} <Token>" ` +
+            `for a current canonical row "<Token> ${marker}" — a retired canon name, never a pattern or free-form name`,
+        );
+      }
+    }
+    const maxStaleResident = Number(str(c.maxStaleResident, "0"));
+    if (!Number.isInteger(maxStaleResident) || maxStaleResident < 0) {
+      throw new Error("required-state.yaml canonical.therapistCaseload.maxStaleResident must be a non-negative integer");
+    }
+    return { learnerAlias: learnerAlias as FixtureAlias, retiredCanonNames, maxStaleResident };
+  })();
+
   return {
     learnerNameMarker: marker,
     accountTags: list(ns.accountTags),
     transientLearners,
+    therapistCaseload,
     roster,
     foreignRoster: {
       rosterCount: Number(str(foreignNode.rosterCount, "0")),
@@ -886,9 +929,28 @@ export interface ControllerApi {
      * GET /api/bff/family/api/family/therapist/caseload — the REAL caseload
      * read the mobile therapist surfaces use, called AS THE THERAPIST. The
      * relationship is verified through this ordinary read, never inferred
-     * from the invite response alone.
+     * from the invite response alone. `name` is the display name the client
+     * list renders (the caseload bound classifies stale links by it).
      */
-    therapistCaseload(session: Session): Promise<Array<{ id: string }>>;
+    therapistCaseload(session: Session): Promise<Array<{ id: string; name?: string }>>;
+  };
+  /**
+   * The parent's OWN learner-team routes (family-svc via the BFF), used only
+   * to keep the E2E therapist's caseload BOUNDED (mobile E2E P06 review).
+   * Absent, stale links are reported and the bound fails — never tolerated.
+   */
+  team?: {
+    /** GET /api/learners/:learnerId/team/members — parent-owner read of the learner's team. */
+    members(
+      session: Session,
+      learnerId: string,
+    ): Promise<Array<{ id: string; role: string; email?: string; userId?: string; status?: string }>>;
+    /**
+     * DELETE /api/learners/:learnerId/team/members/:memberId — the parent's
+     * remove-member action: a SOFT revoke (status REVOKED, history and
+     * contributions preserved, seat released). Never deletes a learner.
+     */
+    removeMember(session: Session, learnerId: string, memberId: string): Promise<void>;
   };
   pin?: {
     /** POST /api/parent/learners/:id/pin — trusted guardian transaction (never a sign-in). */
@@ -3051,6 +3113,100 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   //   therapist — parent learner-team invitation (auto-accepts for an existing
   //               account; seat-gated → the Pro entitlement above runs first),
   //               verified through the therapist's OWN ordinary caseload read.
+  // ── BOUNDED therapist caseload (mobile E2E P06 review) ────────────────────
+  // Nightly 35815707186's therapist-journey hierarchy listed 14 "E2E Alpha"
+  // clients beside the canonical "Alpha E2E": learners a pre-#182 converge
+  // created under the retired canon name and linked to the E2E therapist,
+  // never unlinked. The bound classifies the therapist's ORDINARY caseload
+  // read and acts only through the parent's own learner-team route:
+  //   stale   — a learner of THIS parent (its roster lists it), not
+  //             learner.alpha, whose name is E2E-managed or exactly a
+  //             declared retired canon name;
+  //   foreign — the same kind of name on ANOTHER parent's learner (another
+  //             platform's fixture parent): counted, reported, never touched.
+  // Only the parent.roster lease holder on a converging verb revokes (soft:
+  // status REVOKED, history kept, no learner deleted), and only the E2E
+  // therapist's own membership. Everyone asserts the bound.
+  const retiredCanon = new Set((canonical.therapistCaseload?.retiredCanonNames ?? []).map((n) => n.toLowerCase()));
+  const caseloadE2ENamed = (name: string): boolean =>
+    isE2EManagedName(name, marker) || retiredCanon.has(String(name ?? "").trim().toLowerCase());
+  const boundTherapistCaseload = async (therapistSession: Session, therapistEmail: string): Promise<void> => {
+    const bound = canonical.therapistCaseload!;
+    const facts: string[] = [];
+    try {
+      const ownIds = new Set((await api.family.listLearners(session!)).map((l) => l.id));
+      const classify = (rows: Array<{ id: string; name?: string }>) => {
+        const unnamed = rows.filter((r) => typeof r.name !== "string" || r.name.trim() === "");
+        const e2e = rows.filter((r) => r.id !== alphaId && caseloadE2ENamed(r.name ?? ""));
+        return { unnamed, stale: e2e.filter((r) => ownIds.has(r.id)), foreign: e2e.filter((r) => !ownIds.has(r.id)) };
+      };
+      let rows = await api.family.therapistCaseload(therapistSession);
+      let cls = classify(rows);
+      const mayReap = convergesNamespace && holdsRoster;
+      let revoked = 0;
+      if (cls.stale.length > 0 && mayReap) {
+        if (!api.team) {
+          facts.push("unimplemented-api: team capability not wired — stale links can be neither read nor revoked");
+        } else {
+          for (const r of cls.stale) {
+            try {
+              const members = await api.team.members(session!, r.id);
+              const mine = members.filter(
+                (m) =>
+                  m.role.toLowerCase() === "therapist" &&
+                  ((m.email ?? "").toLowerCase() === therapistEmail.toLowerCase() ||
+                    (!!therapistSession.userId && m.userId === therapistSession.userId)) &&
+                  !/revoked|removed|declined|cancel|expired/i.test(m.status ?? ""),
+              );
+              if (mine.length === 0) {
+                facts.push(`${r.id}: no live membership of the E2E therapist on this learner's team to revoke`);
+                continue;
+              }
+              for (const m of mine) {
+                await api.team.removeMember(session!, r.id, m.id);
+                revoked++;
+                log(`[therapist.primary] revoked stale caseload link ${m.id} (learner ${r.id}, "${r.name}")`);
+              }
+            } catch (err) {
+              facts.push(`${r.id}: revoke failed — ${err instanceof Error ? err.message : String(err)}`);
+            }
+          }
+          // Derived, never asserted: the ordinary caseload read decides.
+          rows = await api.family.therapistCaseload(therapistSession);
+          cls = classify(rows);
+        }
+      }
+      const ok = cls.unnamed.length === 0 && (mayReap ? cls.stale.length === 0 : cls.stale.length <= bound.maxStaleResident);
+      postcondition(
+        "therapist.caseload.bounded",
+        ok,
+        [
+          `${rows.length} client(s) on the E2E therapist's caseload`,
+          cls.unnamed.length > 0
+            ? `${cls.unnamed.length} caseload row(s) carry no name — stale links cannot be classified`
+            : "",
+          mayReap
+            ? `parent.roster holder revoked ${revoked} stale link(s); ${cls.stale.length} remain`
+            : `${cls.stale.length} stale link(s) on this parent's learners (bound ${bound.maxStaleResident}; revoked by the parent.roster lease holder)`,
+          cls.stale.length > 0 ? `stale: ${cls.stale.map((r) => `"${r.name}"`).join(", ")}` : "",
+          cls.foreign.length > 0
+            ? `${cls.foreign.length} E2E-named client(s) belong to OTHER parents' rosters (reported, never touched: ` +
+              "their own fixture parent's roster-lease holder can revoke them)"
+            : "",
+          ...facts,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    } catch (err) {
+      postcondition(
+        "therapist.caseload.bounded",
+        false,
+        `caseload bound could not be evaluated: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  };
+
   let caregiverUserId = "";
   let caregiverGrant: GrantRecord | null = null;
   for (const which of [
@@ -3246,6 +3402,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               continue;
             }
           }
+          if (canonical.therapistCaseload) await boundTherapistCaseload(therapistSession, email);
           put(
             which.alias,
             action,
