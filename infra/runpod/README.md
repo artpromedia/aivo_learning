@@ -33,7 +33,12 @@ its shutdown deadline, a create is sent once (a 5xx or lost response is
 reconciled by name + tag over the provider's visibility window), the Pod must
 be POSITIVELY observed (identity, data center, volume, price), and a Pod's
 reservation stays held until its stop is verified, then is settled at the
-accounted spend. A watchdog lease file never admits a create. Design,
+accounted spend. Deadlines, spend caps and operator shutdowns are enforced
+by the recorded Pod id even while the provider cannot be read, and
+`supervisor alerts` re-evaluates the durable state at read time (a dead
+owner or a stale alerts file is exit 3, never "ok"). The orchestration's
+resume adopts only a Pod whose operation is `running`. A watchdog lease file
+never admits a create. Design,
 operator procedure and the capped real-provider drill package:
 `docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md`.
 

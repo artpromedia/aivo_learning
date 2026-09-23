@@ -28,6 +28,18 @@ treated as compliant) and `provision.mjs apply` (admitted by an environment
 marker). The orchestration's `cleanup` step released every `reserved`
 reservation **before** terminating Pods.
 
+A review of the first implementation then found five more ways to leave
+spend unenforced or unaccounted; each was reproduced with a probe and is now
+covered by a test that fails on the earlier code:
+
+| Finding | What happened | Fix |
+| --- | --- | --- |
+| Owner fail-open on an unreadable Pod | with `GET /pods/{id}` failing, the owner's pass returned `observe-failed` before any breach: a training Pod ran 5 h past its fixed deadline and over its spend cap, an operator shutdown was never sent, and no alert was raised; `shutdown_step` (and so `terminate`) sent no stop/delete when its pre-read failed | invariant 12 |
+| Operator gate trusted a dead owner's file | after a `kill -9` (no `stoppedAt`) `supervisor alerts` printed the last `0 unresolved` — and `ok` with no `alerts.json` at all — while a funded Pod ran unsupervised | invariant 11 |
+| A slow create call lost its claim | the claim was heartbeated only between steps; a paged list-before-POST plus the POST outlasts the 300 s TTL, so the owner took the live executor for dead, anchored the window at the pre-lookup mark, "verified" absence and released the budget while the POST was in flight; a late response could also rewind the owner's `shutdown-pending` | invariants 2 and 5 |
+| Orchestration adopted by name | a resumed `provision` side effect committed ANY same-named, non-terminated Pod — including a quarantined wrong-DC Pod still being stopped — as the training Pod and trained on it | invariant 13 |
+| Untested absence guards | weakening `minEmptyReads` to one read, or carrying an earlier send's empty streak over, survived the suite | §6 |
+
 ## 2. Invariants the code now enforces
 
 1. **Intent before mutation.** Before any provider write, a durable operation
@@ -38,8 +50,17 @@ reservation **before** terminating Pods.
    One open operation per idempotency key; a concurrent or restarted caller
    resumes it (`operation-in-progress` / adopted) and sends nothing.
 2. **One accountable executor.** The executor claims the operation
-   (compare-and-set, heartbeated, TTL 300 s). A dead executor's claim goes
-   stale and the supervisor owns the reconciliation.
+   (compare-and-set, TTL 300 s) and a daemon keeper thread renews the claim
+   every 30 s for as long as the executor PROCESS lives — including while a
+   provider call blocks. An attempt still `sending` and younger than
+   `createCallMaxSeconds` (420 s: the transport's bounded lookup + the single
+   POST, see 5) also counts as live, so nobody else reconciles a POST that
+   may still be in flight even if the keeper cannot beat. A dead executor's
+   claim goes stale and the supervisor owns the reconciliation; a send it
+   never resolved is recorded `ambiguous` (`executor-lost-during-send`) at
+   the END of its bounded call. A response that arrives after the owner
+   moved the operation on is recorded (`lateResponse`,
+   `abandonedResolution`) and never rewinds its state.
 3. **Supervisor acknowledgment before the POST.** A RESIDENT supervisor —
    separate process (the executor refuses an ack from its own host+pid on the
    real lane), never on a Pod — registers with a fencing `generation`,
@@ -56,10 +77,17 @@ reservation **before** terminating Pods.
 5. **Reconcile before anything else, over the visibility window.** After an
    ambiguous outcome the Pod list is read for the intent's name, matched on
    the tag. Found → adopted. `absent-verified` needs `minEmptyReads` (3)
-   CONSECUTIVE successful empty reads with the last at or after
-   send-time + `visibilityWindowSeconds` (180 s); a failed read breaks the
-   streak. Only then may a bounded re-attempt happen (`maxCreateAttempts` 2)
-   or the reservation be released. The supervisor never re-sends a create.
+   CONSECUTIVE successful empty reads, each taken at or after the send's
+   RESOLUTION (the instant its call returned — never the pre-lookup mark),
+   with the last at or after resolution + `visibilityWindowSeconds` (180 s);
+   a failed read breaks the streak, a new send starts a new streak, and an
+   unresolved send can be found but never proven absent. Only then may a
+   bounded re-attempt happen (`maxCreateAttempts` 2) or the reservation be
+   released. The supervisor never re-sends a create. The REST v2 create's
+   list-before-POST is bounded by `lookupBudgetSeconds` (180 s, checked before
+   every page and retry and again before the POST; past it nothing is POSTed
+   → `RunPodNotSent`), so one create call lasts at most 180 s + the POST's
+   120 s timeout, inside `createCallMaxSeconds` (420 s).
 6. **Positive post-create observation.** Name, tag, image, GPU type/count,
    Secure Cloud, data center (∈ allowed and = the bound volume's DC), the
    bound network volume and a price ≤ ceiling must each be OBSERVED. A
@@ -99,12 +127,44 @@ reservation **before** terminating Pods.
     tagged Pod of an intent still being reconciled is left to that
     reconciliation; an untagged Pod with a managed name is only reported
     (`unmanaged.json`), never touched.
-11. **Operators see unresolved items.** `<state-dir>/alerts.json` lists
-    `unresolved-shutdown`, `create-outcome-unknown`, `quarantined`,
-    `orphan(-running)`, `serving-budget-exhausted`, `operations-unsupervised`
-    and `budget-over-cap`, each with bounded identifiers (operation id,
-    `pod#<sha256[:12]>`, reservation id — never a raw Pod id) and the required
-    action (≤ 400 chars). `supervisor alerts` exits 3 while any exist.
+11. **Operators see unresolved items — evaluated now, not remembered.** The
+    owner writes `<state-dir>/alerts.json` each pass: `unresolved-shutdown`,
+    `create-outcome-unknown`, `create-call-overrun`, `quarantined`,
+    `orphan(-running)`, `serving-budget-exhausted`, `deadline-passed`,
+    `spend-cap-reached` (spend projected from the durable record, so it
+    shows with no owner running), `observation-failing`,
+    `operations-unsupervised` and `budget-over-cap`,
+    each with bounded identifiers (operation id, `pod#<sha256[:12]>`,
+    reservation id — never a raw Pod id) and the required action (≤ 400
+    chars). `supervisor alerts` / `status` do NOT just print that file: they
+    re-derive every alert from the durable operation records at read time
+    (`evaluatedAt`, `supervisorLive`). No LIVE owner (none registered, stopped,
+    or a heartbeat older than its TTL — the `kill -9` case) while any funded
+    operation is open is a critical `operations-unsupervised`
+    (`reason: heartbeat-stale`, the operation ids); a missing `alerts.json`
+    or one older than the owner's TTL + tick interval is a critical
+    `alerts-stale`. `supervisor alerts` exits 3 while any exist. The owner
+    also heartbeats between operations, so a long pass never makes it look
+    dead.
+12. **An unreadable provider never suspends enforcement.** The deadline, the
+    spend cap (accrued from the durable record), an operator/dispatch
+    shutdown and idleness are decided from the durable record on every pass,
+    whether or not `GET /pods/{id}` succeeds; the stop (and, where the policy
+    says, the delete) is sent by the RECORDED id — both are convergent — and
+    only a later successful read verifies it (until then `shutdown-pending`,
+    budget held, critical alert). A failed pre-read in `shutdown_step` (and
+    so in `terminate`) no longer withholds the stop/delete. Crash / exit /
+    price drift need a successful read; while reads fail the owner raises
+    `observation-failing`, and a serving horizon is only extended after a
+    successful, breach-free read.
+13. **Resume adopts only what the operation verified.** The orchestration's
+    pending-`provision` readback adopts a Pod only when THIS idempotency
+    key's operation, under THIS configuration, is `running` (bound,
+    positively observed, supervised). An unverified, quarantined or
+    shutting-down operation — or a same-named Pod no operation accounts for —
+    re-enters the funded executor, which resumes the durable operation
+    (observe / quarantine / stop) and HOLDs; it is never committed as the
+    training Pod.
 
 ## 3. The operation state machine
 
@@ -119,6 +179,10 @@ running ─deadline│spend│idle│crash│exited│missing│price-drift│op
 ```
 
 Closed states: `settled`, `closed-not-attempted`, `closed-not-created`.
+Deadline, spend, operator shutdown and idleness move `running` →
+`shutdown-pending` from the durable record even while the Pod cannot be
+read. A create response that arrives after the owner moved the operation on
+never moves it back.
 
 ## 4. Where it lives
 
@@ -150,7 +214,7 @@ python3 infra/runpod/scripts/deploy.py supervisor run --state-dir "$STATE" --bud
 # the dispatch (another process/job, same filesystem)
 python3 infra/runpod/scripts/deploy.py create --config <template> --state-dir "$STATE" --budget-ledger "$LEDGER"
 python3 infra/runpod/scripts/deploy.py supervisor status --state-dir "$STATE" --budget-ledger "$LEDGER"
-python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir "$STATE"          # exit 3 = unresolved
+python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir "$STATE"          # exit 3 = unresolved (re-evaluated now; a dead owner is unresolved)
 python3 infra/runpod/scripts/deploy.py supervisor shutdown --state-dir "$STATE" --operation-id <op-…>
 ```
 
@@ -202,8 +266,23 @@ reconciliation; executor death and restart; supervisor crash, fencing,
 takeover and the original deadline enforced; worker crash; orphans; serving
 horizon extensions and their refusal; the watchdog's provider-clock anchor;
 the ledger's own guards; the CLI surfaces; and the drill package's caps.
-`ml/tests/test_runpod_training_replacement.py` proves the replacement runs
-through the same executor.
+The review follow-up adds: deadline, spend cap, operator shutdown and
+terminate enforced by id while `GET /pods/{id}` fails (verified and settled
+once reads recover); an unreadable serving Pod alerted and never extended;
+the alerts gate after a `kill -9` (unsupervised + stale, a missing file, a
+restarted owner clearing it); the owner staying live through a slow pass; a
+create call outlasting the claim TTL (keeper thread — never a false absence,
+never a release, with and without delayed visibility), the call bound alone
+keeping the owner off, and a late response (Pod or lost) never rewinding
+the owner's shutdown; the bounded pre-create lookup posting nothing when
+late; sparse-read absence proofs (one empty read after the window is not
+proof; a failed read restarts the streak; a new send starts a new streak;
+the owner alone after an executor died mid-call). A local mutation run
+reverting each new guard (21 of them) failed the suite every time.
+`ml/tests/test_orchestration_workflow.py` proves a crash-resume never adopts
+the Pod of a `created-unverified`, `quarantined` or `shutdown-pending`
+operation. `ml/tests/test_runpod_training_replacement.py` proves the
+replacement runs through the same executor.
 
 It does **not** prove the real provider's visibility latency, status
 vocabulary or stop/delete semantics. That is the drill below.
@@ -216,10 +295,12 @@ Pod, ≤ 2 concurrent, ≤ 5 Pods, worst-case compute $1.50 under a dedicated
 ledger capped at **$5.00**; one EXISTING read-only cache volume, volumes
 created 0 / deleted 0. Scenarios: S1 happy path, S2 lost response (a 0.5 s
 client timeout on the create in the drill process only), S3 dispatch
-cancellation (SIGTERM mid-create), S4 supervisor `kill -9` + takeover with
-the original deadline enforced; then cleanup verification (no open
-operation, no held reservation, no unresolved alert, no drill Pod running,
-volume present, billing-measured spend ≤ settled ≤ cap). It runs ONLY under
+cancellation (SIGTERM mid-create), S4 supervisor `kill -9` (the alerts gate
+must exit 3 with `operations-unsupervised` while no owner runs) + takeover
+with the original deadline enforced; then cleanup verification (no open
+operation, no held reservation, `supervisor alerts` exit 0 as evaluated at
+read time, no drill Pod running, volume present, billing-measured spend ≤
+settled ≤ cap). It runs ONLY under
 an existing explicit budget authority record (`budgetAuthority.reference`
 is null in the committed file = not authorized) and needs
 `AIVO_RUNPOD_API_KEY`, an operator host and the pinned drill template — none
@@ -247,9 +328,22 @@ of which exist in CI or in this change's authoring environment.
   crashed owner's still-fresh heartbeat can admit an already-acknowledged
   create; that Pod is then observed, deadline-enforced and settled by the
   next owner after takeover. Once the heartbeat is stale nothing is admitted.
-* A provider that surfaces a created Pod later than the visibility window can
-  cause at most `maxCreateAttempts` Pods for one intent; the orphan scan stops
-  the duplicate and accounts it under the same reservation.
+* A provider that surfaces a created Pod later than the visibility window
+  (measured from the send's resolution) can cause at most
+  `maxCreateAttempts` Pods for one intent; the orphan scan stops the
+  duplicate and accounts it (under the same reservation while the intent is
+  open, otherwise under its own over-cap record).
+* `createCallMaxSeconds` is an enforced bound only on the REST v2 transport
+  (its lookup is budgeted). The replacement script's REST v1 plane client
+  relies on its own request timeouts plus the executor's keeper thread. A
+  keeper keeps a live-but-hung executor's claim alive indefinitely; the owner
+  then raises `create-call-overrun` (the budget stays reserved) and an
+  operator must look at the dispatch host.
+* While `GET /pods/{id}` keeps failing, a crash, an exit or a price drift is
+  unobserved (deadline, spend, operator shutdown and idleness are still
+  enforced by id; `observation-failing` is raised); a stop sent blind is
+  verified only once a read succeeds, so its reservation stays held until
+  then.
 * A provider record that does not echo the Pod `env` (the REST v1 lane the
   replacement script still reads) carries no tag: during reconciliation a
   same-named untagged Pod is treated as a candidate (never proof of absence),

@@ -100,9 +100,11 @@
         "python3 infra/runpod/scripts/deploy.py create --config \"$T_S4\" --state-dir \"$STATE\" --budget-ledger \"$LEDGER\"",
         "kill -9 <supervisor pid>   # host A",
         "sleep 150   # > supervisorTtlSeconds (120)",
+        "python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir \"$STATE\"; echo \"exit=$?\"   # while NO owner runs",
         "python3 infra/runpod/scripts/deploy.py supervisor run --state-dir \"$STATE\" --budget-ledger \"$LEDGER\" --interval-seconds 15   # restart"
       ],
       "expect": [
+        "while no owner runs: `supervisor alerts` exits 3 with a critical operations-unsupervised alert (reason heartbeat-stale, the S4 operation id listed) and alerts-stale — FAIL if it exits 0 (the gate re-evaluates the durable state; the dead owner's last alerts.json is never taken as ok)",
         "supervisor.json takeovers[-1].previousWasLive == false and generation increased by 1",
         "the operation's shutdownDeadline is UNCHANGED from the intent (createdAt + 0.25 h)",
         "the Pod is stopped at that deadline (breach kind deadline) and the reservation settled at ~0.25 h x the observed price"
@@ -111,13 +113,14 @@
   ],
   "cleanupVerification": [
     "python3 infra/runpod/scripts/deploy.py supervisor status --state-dir \"$STATE\" --budget-ledger \"$LEDGER\"   # openOperations == [] ; budget.heldReservations == 0 ; budget.overCap == false",
-    "python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir \"$STATE\"   # exit 0 (no unresolved alert)",
+    "python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir \"$STATE\"   # exit 0: evaluated NOW from the durable state (evaluatedAt, supervisorLive); a stale or missing alerts file, a dead owner or a running Pod past its deadline with an operation still open is exit 3",
     "provider list (read-only): no aivo-p09-drill-* Pod in RUNNING; every drill Pod EXITED or TERMINATED",
     "python3 infra/runpod/scripts/release_target.py observe --volumes --out \"$AIVO_PRIVATE_EVIDENCE_DIR/p09-drill/volumes-after.json\"   # the weights-cache volume present, same size",
     "RunPod billing export for the window → record_measured per drill Pod; sum(measured) <= sum(settledUsd) <= ledgerAggregateCapUsd"
   ],
   "abortCriteria": [
     "any alert of kind unresolved-shutdown older than 10 minutes → stop + delete the drill Pods in the RunPod console by the ids in the PRIVATE operation records, then `supervisor tick` to verify and settle",
+    "any alert of kind operations-unsupervised, alerts-stale, deadline-passed or observation-failing outside the S4 crash window → restart the supervisor; if the provider stays unreadable, stop the drill Pods in the console",
     "ledger outstandingUsd > ledgerAggregateCapUsd or budget.overCap true",
     "more than maxConcurrentPods drill Pods listed at once"
   ],
