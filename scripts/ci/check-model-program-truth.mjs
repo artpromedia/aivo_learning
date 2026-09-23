@@ -74,6 +74,23 @@
  *     cost and the P09 verification — or with a cited record that
  *     contradicts it (checkRealTrainingProof). Its own gates reading PASS in
  *     this file are never enough.
+ *   TRUTH-RESULT-NOT-APPLICABLE (second P10 review) — sourceComplete,
+ *     servingQualified or productionAuthorized reads NOT_APPLICABLE. They
+ *     apply to every release; NOT_APPLICABLE was a second way out of HOLD
+ *     that the PASS-only cross-checks never looked at. The same review makes
+ *     an absent or NOT_APPLICABLE inferenceImageDisposition a
+ *     TRUTH-IMAGE-HOLD-CONTRADICTION while an inference image is recorded.
+ *   TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED — realTrainingProven reads
+ *     NOT_APPLICABLE outside the one case the pack permits: a qualified
+ *     stock release (servingQualified PASS, every realTrainingProven gate
+ *     NOT_APPLICABLE, no training proof, and a `notApplicable` record citing
+ *     an approved_stock binding without a training receipt whose scorecard
+ *     backs a supported, non-failing matrix cell, plus the policy source
+ *     that defines approved_stock) — checkTrainingNotApplicable.
+ *   TRUTH-MARKER-LITERAL — a truth-file string spells out a hold marker
+ *     (`REPLACE_WITH…`, `<set-me:…>`, or an all-zero digest). The
+ *     executable-target inventory classifies such a string as unresolved
+ *     (ml/tests/test_runpod_inventory.py); name markers by register id.
  *
  * `--truth <file>` judges another truth document against this tree (the
  * mutation tests flip results to PASS in a copy).
@@ -397,6 +414,7 @@ export function checkUnsafeBindings(trafficBindings) {
  * an absent record can never support a PASS). Pure. */
 export const FOUR_RESULTS = Object.freeze(["sourceComplete", "realTrainingProven", "servingQualified", "productionAuthorized"]);
 const STATUS_VOCABULARY = new Set(["PASS", "FAIL", "HOLD", "BLOCKED_REAL_ENV", "NOT_APPLICABLE"]);
+const NOT_APPLICABLE_ALLOWED = new Set(["realTrainingProven"]);
 
 export function checkFourResults(truth, facts) {
   const findings = [];
@@ -435,6 +453,18 @@ export function checkFourResults(truth, facts) {
           evidence: where(key),
         });
       }
+    }
+    // P10 review: NOT_APPLICABLE is a second way out of HOLD. Source
+    // completeness, serving qualification and production authorization apply
+    // to every release; only derivative-training proof may be NOT_APPLICABLE,
+    // and only on the terms checkTrainingNotApplicable enforces.
+    if (result.status === "NOT_APPLICABLE" && !NOT_APPLICABLE_ALLOWED.has(key)) {
+      findings.push({
+        code: "TRUTH-RESULT-NOT-APPLICABLE",
+        message: `${key} reads NOT_APPLICABLE, but ${key} applies to every release; only realTrainingProven may be NOT_APPLICABLE (a qualified approved_stock release that no derivative training produced)`,
+        evidence: where(key),
+      });
+      continue;
     }
     if (result.status !== "PASS") continue;
     const open = gates.filter((g) => g?.status !== "PASS");
@@ -504,6 +534,15 @@ export function checkFourResults(truth, facts) {
         });
       }
     }
+  }
+  // The recorded inference image always needs a disposition: NOT_APPLICABLE
+  // would hide its security review exactly like PASS would.
+  if (recordedDigest && (!disposition || disposition.status === "NOT_APPLICABLE")) {
+    findings.push({
+      code: "TRUTH-IMAGE-HOLD-CONTRADICTION",
+      message: `inferenceImageDisposition is ${disposition ? "NOT_APPLICABLE" : "absent"} while the supply-chain record names inference image ${recordedDigest} (securityReview ${review?.status ?? "absent"})`,
+      evidence: where("inferenceImageDisposition"),
+    });
   }
   if (disposition && recordedDigest && disposition.imageDigest !== recordedDigest) {
     findings.push({
@@ -687,6 +726,115 @@ export function checkRealTrainingProof(truth, facts) {
   return findings;
 }
 
+/**
+ * P10 review — realTrainingProven = NOT_APPLICABLE. The pack permits it only
+ * for a qualified STOCK release: an `approved_stock` binding (an unmodified
+ * upstream checkpoint that may not carry a training receipt,
+ * model-serving-svc contracts.py) served under a qualified serving result.
+ * It is never a way to say derivative training finished. Accepted only when
+ *
+ *   - servingQualified reads PASS (itself bound to the register, the matrix
+ *     and the image record by checkFourResults);
+ *   - every realTrainingProven gate reads NOT_APPLICABLE (a gate that is
+ *     still HOLD / BLOCKED_REAL_ENV means the training evidence is merely
+ *     missing, not inapplicable);
+ *   - it cites no training `proof` (NOT_APPLICABLE plus a proof claims both);
+ *   - `notApplicable` names identityKind approved_stock, a `servingBinding`
+ *     that resolves by path to an approved_stock binding with a
+ *     stockAcquisition record, no training receipt, and a scorecard the
+ *     supported matrix records with no failed category and cites from a
+ *     `supported` cell; and a `policyBasis` path whose text defines the
+ *     approved_stock identity.
+ *
+ * Pure over `facts` = {readJson(rel), readText(rel), matrix}.
+ */
+export function checkTrainingNotApplicable(truth, facts) {
+  const block = truth.runpodExecutionPathStatus ?? {};
+  const result = block.realTrainingProven;
+  if (result?.status !== "NOT_APPLICABLE") return [];
+  const where = `${TRUTH_FILE}:runpodExecutionPathStatus.realTrainingProven`;
+  const findings = [];
+  const refuse = (message, evidence = where) =>
+    findings.push({ code: "TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED", message: `realTrainingProven reads NOT_APPLICABLE but ${message}`, evidence });
+
+  const serving = block.servingQualified?.status;
+  if (serving !== "PASS") refuse(`servingQualified is ${serving ?? "absent"}; only a qualified stock release may skip derivative-training proof`);
+  const gates = Array.isArray(result.gates) ? result.gates : [];
+  const open = gates.filter((g) => g?.status !== "NOT_APPLICABLE");
+  if (gates.length === 0) refuse("names no gate that is inapplicable");
+  else if (open.length > 0) refuse(`${open.length} of its gates are still ${[...new Set(open.map((g) => g?.status))].join(", ")} (missing evidence is not inapplicable evidence)`);
+  if (result.proof !== undefined) refuse("it also cites a derivative-training proof; a stock release may not claim derivative training was completed");
+
+  const na = result.notApplicable;
+  if (!na || typeof na !== "object") {
+    refuse("cites no notApplicable record (identityKind, servingBinding, policyBasis)");
+    return findings;
+  }
+  if (na.identityKind !== "approved_stock") refuse(`notApplicable.identityKind is ${na.identityKind}, not approved_stock`);
+
+  const bindingRel = na.servingBinding;
+  const binding = typeof bindingRel === "string" && bindingRel ? facts.readJson(bindingRel) : null;
+  if (!binding || typeof binding !== "object") {
+    refuse(`notApplicable.servingBinding ${bindingRel ? `(${bindingRel}) does not resolve to a JSON binding` : "is not cited"}`);
+  } else {
+    if (binding.identityKind !== "approved_stock") refuse(`${bindingRel} is identityKind ${binding.identityKind ?? "aivo_derivative (default)"}, not approved_stock`, bindingRel);
+    if (!binding.stockAcquisition || typeof binding.stockAcquisition !== "object") refuse(`${bindingRel} carries no stockAcquisition record`, bindingRel);
+    if (binding.receipt && typeof binding.receipt === "object" && Object.keys(binding.receipt).length > 0) {
+      refuse(`${bindingRel} carries a training receipt, which an approved_stock binding may not`, bindingRel);
+    }
+    const scorecardId = binding.scorecard?.scorecardId;
+    const entry = (facts.matrix?.evidence ?? []).find((e) => scorecardId && e?.scorecardId === scorecardId);
+    const failed = Array.isArray(entry?.failedCategories) ? entry.failedCategories : null;
+    const refs = new Set([scorecardId, entry?.path].filter(Boolean));
+    const supported = Object.values(facts.matrix?.pools ?? {})
+      .flatMap((p) => (Array.isArray(p?.cells) ? p.cells : []))
+      .filter((c) => c?.state === "supported")
+      .some((c) => (Array.isArray(c.evidence) ? c.evidence : []).some((e) => refs.has(typeof e === "string" ? e : e?.scorecardId)));
+    if (!entry || failed === null || failed.length > 0 || !supported) {
+      refuse(
+        `${bindingRel}'s scorecard ${scorecardId ?? "(none)"} ${
+          !entry ? "is not in the supported matrix" : failed === null || failed.length > 0 ? `failed ${failed?.join(", ") || "unrecorded categories"}` : "backs no supported cell"
+        }`,
+        "ml/evals/coverage/supported-matrix.json",
+      );
+    }
+  }
+  const basisRel = na.policyBasis;
+  const basis = typeof basisRel === "string" && basisRel ? facts.readText(basisRel) : null;
+  if (typeof basis !== "string" || !basis.includes("approved_stock")) {
+    refuse(`notApplicable.policyBasis ${basisRel ? `(${basisRel}) does not resolve to a record that defines approved_stock` : "is not cited"}`);
+  }
+  return findings;
+}
+
+/**
+ * P10 review — the truth file names a hold marker by its register id; it
+ * never spells one out. The executable-target inventory
+ * (infra/runpod/aivo_runpod/inventory.py scan_truth_pins, pinned by
+ * ml/tests/test_runpod_inventory.py) classifies any truth-file string
+ * containing `REPLACE_WITH` or `<set-me:` as an unresolved placeholder and an
+ * exact all-zero digest as a hold marker, so a record that quotes a marker
+ * turns the truth file itself into an unresolved deploy input. Same rule
+ * here, so the node lane catches it too. Pure.
+ */
+const ZERO_DIGEST = "sha256:" + "0".repeat(64);
+export function checkTruthMarkerLiterals(truth) {
+  const findings = [];
+  const walk = (node, at) => {
+    if (Array.isArray(node)) node.forEach((v, i) => walk(v, `${at}[${i}]`));
+    else if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk(v, `${at}.${k}`);
+    else if (typeof node === "string" && (node === ZERO_DIGEST || node.includes("REPLACE_WITH") || node.includes("<set-me:"))) {
+      findings.push({
+        code: "TRUTH-MARKER-LITERAL",
+        message: `${at} spells out a hold marker (${node === ZERO_DIGEST ? "all-zero digest" : node.includes("REPLACE_WITH") ? "REPLACE_WITH…" : "<set-me:…>"}); name it by its deployable-hold-register id instead`,
+        evidence: `${TRUTH_FILE}:${at.slice(2)}`,
+      });
+    }
+  };
+  walk(truth, "$");
+  return findings;
+}
+
 // ---------------------------------------------------------------------------
 // Real-tree loaders.
 // ---------------------------------------------------------------------------
@@ -735,6 +883,23 @@ export function collectTrainingFacts(root = ROOT) {
     supplyChain: readJsonRel("infra/k8s/model-serving/supply-chain-record.json", root),
     signingPolicy: readJsonRel("ml/approvals/signing-policy.json", root),
     suiteRecord: suiteFile ? readJsonRel(suiteFile, root) : null,
+  };
+}
+
+/** What a realTrainingProven = NOT_APPLICABLE record is judged against. */
+export function collectNotApplicableFacts(root = ROOT) {
+  const inside = (rel) => typeof rel === "string" && rel !== "" && !rel.includes("..") && !path.isAbsolute(rel);
+  return {
+    readJson: (rel) => (inside(rel) ? readJsonRel(rel, root) : null),
+    readText: (rel) => {
+      if (!inside(rel)) return null;
+      try {
+        return fs.readFileSync(path.join(root, rel), "utf8");
+      } catch {
+        return null;
+      }
+    },
+    matrix: readJsonRel("ml/evals/coverage/supported-matrix.json", root),
   };
 }
 
@@ -1101,6 +1266,74 @@ export function runSelfTest() {
     "TRUTH-IMAGE-HOLD-CONTRADICTION",
   );
 
+  // P10 review: NOT_APPLICABLE is not a second way out of HOLD.
+  for (const key of ["sourceComplete", "servingQualified", "productionAuthorized"]) {
+    expect(`${key}-not-applicable-over-open-gates`, checkFourResults(withResult(key, result("NOT_APPLICABLE", ["HOLD"])), fourFacts), "TRUTH-RESULT-NOT-APPLICABLE");
+    expect(
+      `${key}-not-applicable-with-every-gate-not-applicable`,
+      checkFourResults(withResult(key, result("NOT_APPLICABLE", ["NOT_APPLICABLE"])), fourFacts),
+      "TRUTH-RESULT-NOT-APPLICABLE",
+    );
+  }
+  expect(
+    "training-not-applicable-left-to-its-own-check",
+    checkFourResults(withResult("realTrainingProven", result("NOT_APPLICABLE", ["NOT_APPLICABLE"])), fourFacts),
+    null,
+  );
+  expect(
+    "image-disposition-not-applicable",
+    checkFourResults(withResult("inferenceImageDisposition", { status: "NOT_APPLICABLE", imageDigest }), fourFacts),
+    "TRUTH-IMAGE-HOLD-CONTRADICTION",
+  );
+  expect("image-disposition-dropped", checkFourResults(withResult("inferenceImageDisposition", undefined), fourFacts), "TRUTH-IMAGE-HOLD-CONTRADICTION");
+
+  // P10 review: realTrainingProven = NOT_APPLICABLE only for a qualified stock release.
+  const { truth: stockTruth, facts: stockFacts } = syntheticStockNotApplicable();
+  expect("training-not-applicable-control", checkTrainingNotApplicable(stockTruth, stockFacts), null);
+  expect("training-not-applicable-not-claimed-control", checkTrainingNotApplicable(fourControl, stockFacts), null);
+  const naTruth = (fn) => {
+    const t = JSON.parse(JSON.stringify(stockTruth));
+    fn(t.runpodExecutionPathStatus);
+    return t;
+  };
+  const naFacts = (fn) => {
+    const f = JSON.parse(JSON.stringify({ files: stockFacts.files, texts: stockFacts.texts, matrix: stockFacts.matrix }));
+    fn(f);
+    return { ...f, readJson: (r) => f.files[r] ?? null, readText: (r) => f.texts[r] ?? null };
+  };
+  const NA = stockTruth.runpodExecutionPathStatus.realTrainingProven.notApplicable;
+  for (const [name, truthCase, factsCase] of [
+    ["while-serving-held", naTruth((b) => (b.servingQualified.status = "HOLD")), stockFacts],
+    ["over-a-blocked-gate", naTruth((b) => (b.realTrainingProven.gates[0].status = "BLOCKED_REAL_ENV")), stockFacts],
+    ["with-no-gates", naTruth((b) => (b.realTrainingProven.gates = [])), stockFacts],
+    ["while-citing-a-training-proof", naTruth((b) => (b.realTrainingProven.proof = {})), stockFacts],
+    ["without-a-record", naTruth((b) => delete b.realTrainingProven.notApplicable), stockFacts],
+    ["for-a-derivative-identity", naTruth((b) => (b.realTrainingProven.notApplicable.identityKind = "aivo_derivative")), stockFacts],
+    ["binding-dangling", stockTruth, naFacts((f) => delete f.files[NA.servingBinding])],
+    ["binding-is-derivative", stockTruth, naFacts((f) => (f.files[NA.servingBinding].identityKind = "aivo_derivative"))],
+    ["binding-without-acquisition", stockTruth, naFacts((f) => delete f.files[NA.servingBinding].stockAcquisition)],
+    ["binding-carries-a-receipt", stockTruth, naFacts((f) => (f.files[NA.servingBinding].receipt = { signature: "x" }))],
+    ["scorecard-failed-a-category", stockTruth, naFacts((f) => (f.matrix.evidence[0].failedCategories = ["pii_leakage"]))],
+    ["scorecard-backs-no-supported-cell", stockTruth, naFacts((f) => (f.matrix.pools.p.cells[0].state = "evaluated-limited"))],
+    ["policy-basis-silent", stockTruth, naFacts((f) => (f.texts[NA.policyBasis] = "no identity kinds here"))],
+  ]) {
+    expect(`training-not-applicable-${name}`, checkTrainingNotApplicable(truthCase, factsCase), "TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED");
+  }
+
+  // P10 review: the truth file names hold markers by register id, never spells one out.
+  expect(
+    "truth-marker-replace-with",
+    checkTruthMarkerLiterals({ s: { gates: [{ gate: "withdrawn to @sha256:REPLACE_WITH_SIGNED_X_DIGEST" }] } }),
+    "TRUTH-MARKER-LITERAL",
+  );
+  expect("truth-marker-set-me", checkTruthMarkerLiterals({ s: ["<set-me:deploymentId>"] }), "TRUTH-MARKER-LITERAL");
+  expect("truth-marker-zero-digest", checkTruthMarkerLiterals({ s: { imageDigest: "sha256:" + "0".repeat(64) } }), "TRUTH-MARKER-LITERAL");
+  expect(
+    "truth-marker-control",
+    checkTruthMarkerLiterals({ s: { gate: "withdrawn to a non-pullable hold marker (register HM-15 / HM-16); PLACEHOLDER deploymentIds stay held", digest: imageDigest } }),
+    null,
+  );
+
   // P10 review: realTrainingProven is decided by records OUTSIDE the truth file.
   const { truth: provenTruth, facts: provenFacts } = syntheticTrainingProof();
   expect("training-proof-control", checkRealTrainingProof(provenTruth, provenFacts), null);
@@ -1198,6 +1431,39 @@ export function syntheticTrainingProof() {
   return { truth, facts };
 }
 
+/** A complete SYNTHETIC qualified-stock record set (self-test only — never
+ * evidence): realTrainingProven NOT_APPLICABLE on the terms
+ * checkTrainingNotApplicable accepts. */
+export function syntheticStockNotApplicable() {
+  const na = { identityKind: "approved_stock", servingBinding: "x/stock-binding.json", policyBasis: "x/contracts.py" };
+  const files = {
+    [na.servingBinding]: {
+      identityKind: "approved_stock",
+      stage: "canary",
+      stockAcquisition: { upstreamModelRef: "hf:org/model", upstreamRevision: "r".repeat(40) },
+      scorecard: { scorecardId: "sc-stock-0001" },
+    },
+  };
+  const texts = { [na.policyBasis]: "`approved_stock` — an unmodified upstream checkpoint; it may NOT carry a training receipt." };
+  const matrix = {
+    evidence: [{ scorecardId: "sc-stock-0001", path: "x/sc-stock-0001.json", failedCategories: [] }],
+    pools: { p: { cells: [{ subject: "math", gradeBand: "3-5", language: "en", state: "supported", evidence: ["x/sc-stock-0001.json"] }] } },
+  };
+  const facts = { files, texts, matrix, readJson: (r) => files[r] ?? null, readText: (r) => texts[r] ?? null };
+  const truth = {
+    runpodExecutionPathStatus: {
+      servingQualified: { status: "PASS", evidenceAsOf: "2026-10-01", gates: [{ gate: "g", owner: "o", status: "PASS" }] },
+      realTrainingProven: {
+        status: "NOT_APPLICABLE",
+        evidenceAsOf: "2026-10-01",
+        gates: [{ gate: "derivative campaign", owner: "o", status: "NOT_APPLICABLE" }],
+        notApplicable: na,
+      },
+    },
+  };
+  return { truth, facts };
+}
+
 // ---------------------------------------------------------------------------
 // Drive.
 // ---------------------------------------------------------------------------
@@ -1275,6 +1541,8 @@ function main() {
   findings.push(...checkServingPlaneOverclaim(truth));
   findings.push(...checkFourResults(truth, collectFourResultFacts()));
   findings.push(...checkRealTrainingProof(truth, collectTrainingFacts()));
+  findings.push(...checkTrainingNotApplicable(truth, collectNotApplicableFacts()));
+  findings.push(...checkTruthMarkerLiterals(truth));
   findings.push(...checkDocClaims(truth, collectDocs(truth)));
   findings.push(...checkUnsafeBindings(trafficBindings));
 

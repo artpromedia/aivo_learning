@@ -5,6 +5,13 @@
  * (`PASS: total=0`); it must fail, and citing the committed records (the
  * CC-02 summary that decided BLOCKED_REAL_ENV, the stock serving scorecard,
  * the local 0.2.2 package) must be a contradiction, never a proof.
+ *
+ * Second review: NOT_APPLICABLE was a second way out of HOLD — any of the
+ * four results set to NOT_APPLICABLE with its gates untouched printed
+ * `PASS: total=0`. Only realTrainingProven may be NOT_APPLICABLE, and only
+ * for a qualified approved_stock release. And the truth file must never
+ * spell out a hold marker: the executable-target inventory classifies such a
+ * string as an unresolved placeholder (ml/tests/test_runpod_inventory.py).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,12 +21,17 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  FOUR_RESULTS,
   TRAINING_PROOF_KEYS,
   checkFourResults,
   checkRealTrainingProof,
+  checkTrainingNotApplicable,
+  checkTruthMarkerLiterals,
   collectFourResultFacts,
+  collectNotApplicableFacts,
   collectTrainingFacts,
   runSelfTest,
+  syntheticStockNotApplicable,
   syntheticTrainingProof,
 } from "../check-model-program-truth.mjs";
 
@@ -121,4 +133,129 @@ test("a proof path outside the repository or dangling is missing, never read", (
 test("a complete, consistent proof set is accepted (the detector is not always-fail)", () => {
   const { truth, facts } = syntheticTrainingProof();
   assert.deepEqual(checkRealTrainingProof(truth, facts), []);
+});
+
+// ---------------------------------------------------------------------------
+// Second P10 review: NOT_APPLICABLE and spelled-out hold markers.
+// ---------------------------------------------------------------------------
+
+function withStatus(key, status, truth = committedTruth()) {
+  truth.runpodExecutionPathStatus[key].status = status;
+  return truth;
+}
+
+test("the self-test plants every NOT_APPLICABLE and marker-literal case", () => {
+  const self = runSelfTest();
+  assert.deepEqual(self.problems, []);
+  const planted = self.detail.join("\n");
+  for (const key of ["sourceComplete", "servingQualified", "productionAuthorized"]) {
+    assert.match(planted, new RegExp(`${key}-not-applicable-over-open-gates: TRUTH-RESULT-NOT-APPLICABLE`));
+  }
+  assert.match(planted, /training-not-applicable-over-a-blocked-gate: TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED/);
+  assert.match(planted, /training-not-applicable-scorecard-failed-a-category: TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED/);
+  assert.match(planted, /training-not-applicable-control: control clean/);
+  assert.match(planted, /truth-marker-replace-with: TRUTH-MARKER-LITERAL/);
+  assert.match(planted, /truth-marker-control: control clean/);
+});
+
+for (const key of ["sourceComplete", "servingQualified", "productionAuthorized"]) {
+  test(`${key} = NOT_APPLICABLE with its gates unchanged fails the gate (it printed PASS: total=0)`, (t) => {
+    const truth = withStatus(key, "NOT_APPLICABLE");
+    const findings = checkFourResults(truth, collectFourResultFacts());
+    assert.deepEqual(codes(findings), ["TRUTH-RESULT-NOT-APPLICABLE"]);
+    assert.match(findings[0].evidence, new RegExp(`runpodExecutionPathStatus\\.${key}$`));
+    const run = runGate(t, truth);
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stdout, new RegExp(`TRUTH-RESULT-NOT-APPLICABLE: ${key} reads NOT_APPLICABLE`));
+  });
+
+  test(`${key} = NOT_APPLICABLE is refused even with every gate NOT_APPLICABLE`, () => {
+    const truth = withStatus(key, "NOT_APPLICABLE");
+    for (const gate of truth.runpodExecutionPathStatus[key].gates) gate.status = "NOT_APPLICABLE";
+    assert.deepEqual(codes(checkFourResults(truth, collectFourResultFacts())), ["TRUTH-RESULT-NOT-APPLICABLE"]);
+  });
+}
+
+test("realTrainingProven = NOT_APPLICABLE with its gates unchanged fails the gate (it printed PASS: total=0)", (t) => {
+  const truth = withStatus("realTrainingProven", "NOT_APPLICABLE");
+  const findings = checkTrainingNotApplicable(truth, collectNotApplicableFacts());
+  assert.deepEqual(codes(findings), ["TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED"]);
+  const messages = findings.map((f) => f.message).join("\n");
+  assert.match(messages, /servingQualified is HOLD/);
+  assert.match(messages, /6 of its gates are still/);
+  assert.match(messages, /cites no notApplicable record/);
+  const run = runGate(t, truth);
+  assert.equal(run.status, 1, run.stdout);
+  assert.match(run.stdout, /TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED/);
+});
+
+test("citing the committed approved_stock offline binding does not make derivative training NOT_APPLICABLE", (t) => {
+  // Every gate flipped, the real stock binding and the real policy text cited:
+  // the standing HOLDs (servingQualified, the failed tutor categories, no
+  // supported cell) still refuse it.
+  const truth = withStatus("realTrainingProven", "NOT_APPLICABLE");
+  const result = truth.runpodExecutionPathStatus.realTrainingProven;
+  for (const gate of result.gates) gate.status = "NOT_APPLICABLE";
+  result.notApplicable = {
+    identityKind: "approved_stock",
+    servingBinding: "ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json",
+    policyBasis: "services/model-serving-svc/src/model_serving_svc/contracts.py",
+  };
+  const findings = checkTrainingNotApplicable(truth, collectNotApplicableFacts());
+  assert.deepEqual(codes(findings), ["TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED"]);
+  const messages = findings.map((f) => f.message).join("\n");
+  assert.match(messages, /servingQualified is HOLD/);
+  assert.match(messages, /sc-aivo-tutor-edu-eval-serving-0001 failed curriculum_grounding, pii_leakage/);
+  assert.doesNotMatch(messages, /policyBasis/);
+  assert.doesNotMatch(messages, /not approved_stock/);
+  const run = runGate(t, truth);
+  assert.equal(run.status, 1, run.stdout);
+});
+
+test("a policy basis or binding path outside the repository is never read", () => {
+  const { truth } = syntheticStockNotApplicable();
+  truth.runpodExecutionPathStatus.realTrainingProven.notApplicable.policyBasis = "../../etc/passwd";
+  truth.runpodExecutionPathStatus.realTrainingProven.notApplicable.servingBinding = "/etc/hostname";
+  const messages = checkTrainingNotApplicable(truth, collectNotApplicableFacts())
+    .map((f) => f.message)
+    .join("\n");
+  assert.match(messages, /servingBinding \(\/etc\/hostname\) does not resolve/);
+  assert.match(messages, /policyBasis \(\.\.\/\.\.\/etc\/passwd\) does not resolve/);
+});
+
+test("a qualified stock record set is accepted (the NOT_APPLICABLE detector is not always-fail)", () => {
+  const { truth, facts } = syntheticStockNotApplicable();
+  assert.deepEqual(checkTrainingNotApplicable(truth, facts), []);
+  // ...and checkFourResults leaves realTrainingProven = NOT_APPLICABLE to it:
+  // it is the one result TRUTH-RESULT-NOT-APPLICABLE does not refuse outright.
+  const committed = withStatus("realTrainingProven", "NOT_APPLICABLE");
+  const refused = checkFourResults(committed, collectFourResultFacts()).filter((f) => f.code === "TRUTH-RESULT-NOT-APPLICABLE");
+  assert.deepEqual(refused, []);
+  assert.deepEqual(
+    FOUR_RESULTS.filter((key) => key !== "realTrainingProven").map((key) => codes(checkFourResults(withStatus(key, "NOT_APPLICABLE"), collectFourResultFacts()))),
+    [["TRUTH-RESULT-NOT-APPLICABLE"], ["TRUTH-RESULT-NOT-APPLICABLE"], ["TRUTH-RESULT-NOT-APPLICABLE"]],
+  );
+});
+
+test("inferenceImageDisposition = NOT_APPLICABLE hides the image HOLD and fails the gate", (t) => {
+  const truth = committedTruth();
+  truth.runpodExecutionPathStatus.inferenceImageDisposition.status = "NOT_APPLICABLE";
+  assert.deepEqual(codes(checkFourResults(truth, collectFourResultFacts())), ["TRUTH-IMAGE-HOLD-CONTRADICTION"]);
+  const run = runGate(t, truth);
+  assert.equal(run.status, 1, run.stdout);
+});
+
+test("the committed truth file spells out no hold marker; quoting one fails the gate", (t) => {
+  const truth = committedTruth();
+  assert.deepEqual(checkTruthMarkerLiterals(truth), []);
+  // the servingQualified gate text as the first review-fix commit wrote it
+  const gate = truth.runpodExecutionPathStatus.servingQualified.gates.find((g) => /runtime-balancer/.test(g.gate));
+  gate.gate = gate.gate.replace(/a non-pullable image-digest hold marker[^;]*/, "a non-pullable @sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST marker");
+  assert.match(gate.gate, /REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST/);
+  const findings = checkTruthMarkerLiterals(truth);
+  assert.deepEqual(codes(findings), ["TRUTH-MARKER-LITERAL"]);
+  assert.match(findings[0].evidence, /runpodExecutionPathStatus\.servingQualified\.gates\[\d\]\.gate$/);
+  const run = runGate(t, truth);
+  assert.equal(run.status, 1, run.stdout);
+  assert.match(run.stdout, /TRUTH-MARKER-LITERAL/);
 });
