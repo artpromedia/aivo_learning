@@ -248,6 +248,11 @@ onFlowComplete:
     id: "lesson-complete-error-code-NETWORK"
 - assertNotVisible:
     id: "lesson-root-completed"
+# The learner is never locked in: the way out (sets the intent aside, keeps
+# it replaying) is offered next to "Try again" — asserted, not taken, so the
+# walk still proves the relaunch path below.
+- assertVisible:
+    id: "lesson-complete-leave"
 # ── 2. RETRY while still offline: still queued, never claimed or refused ──
 - tapOn:
     id: "lesson-complete-retry"

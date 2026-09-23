@@ -3,9 +3,10 @@
  * P04 — the lesson COMPLETION recovers durably and honestly (the real hook,
  * a mocked transport).
  *
- * Nightly 35815707186 (android shard 1 job 107041748628, tablet job
- * 107051867848): the final Next led to "We couldn't save your lesson" and
- * the card stayed for 136 s / 15 min — the machine never retried by itself
+ * Nightly 35815707186 (android shard 1 job 107041748628, hierarchy step
+ * 250; tablet job 107051867848, debug artifact 10733934885 step 251): the
+ * final Next led to "We couldn't save your lesson" and the card stayed for
+ * the rest of the walk (minutes) — the machine never retried by itself
  * on native, dropped the server's answer (only setErrorCode("save")), and
  * the screen promised a device save that did not exist. Pins:
  *
