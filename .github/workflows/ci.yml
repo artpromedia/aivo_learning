@@ -360,10 +360,10 @@ jobs:
 
   verify-test:
     runs-on: ubuntu-latest
-    # vitest alone measures ~35 min cold (2026-09-16, four consecutive runs:
-    # 34.5 / 35.0 / 35.6 / 35.7 min) on top of install + ^build; 55 leaves
-    # real headroom while still bounding a hang.
-    timeout-minutes: 55
+    # CI #2780 (2026-09-22): all 142 turbo tasks passed after 52m28s, but
+    # setup pushed the job past 55 min before coverage and i18n could run.
+    # Budget for the measured cold path plus those required checks and cache save.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
