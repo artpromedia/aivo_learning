@@ -1801,16 +1801,33 @@ EVIDENCE_ROOT_ENV = "AIVO_MODEL_PROGRAM_EVIDENCE_ROOT"
 DEFAULT_EVIDENCE_MAX_AGE_DAYS = 30
 
 
+def _source_anchor() -> Path:
+    """This module's own location — the anchor the evidence search walks up
+    from. A function (not a module constant) so the container-layout
+    regression tests can place it at the image's path depth."""
+    return Path(__file__).resolve()
+
+
 def evidence_root(env: Mapping[str, str] | None = None) -> Path | None:
-    """Where the committed evidence lives: ``AIVO_MODEL_PROGRAM_EVIDENCE_ROOT``
-    or the repository root when this file runs from a checkout; ``None`` in a
-    container that ships no docs (every item then reads ``missing``)."""
+    """Where the committed evidence lives: ``AIVO_MODEL_PROGRAM_EVIDENCE_ROOT``,
+    else the nearest ancestor of this module that holds the truth record — the
+    repository root in a checkout
+    (``services/model-serving-svc/src/model_serving_svc/``), ``/app`` in the
+    image (``/app/src/model_serving_svc/``; docker/Dockerfile.python-service
+    packages the committed evidence there). ``None`` when no ancestor holds it
+    (every item then reads ``missing``).
+
+    Never a fixed ``parents[N]``: the image is shallower than the checkout, and
+    ``parents[4]`` raised ``IndexError: 4`` on every
+    ``GET /model-program/status/readiness`` in the deployed gateway (staging
+    audit run 35845416553, operator readiness HTTP 500) — the same class of
+    defect as the import-time ``IndexError: 5`` of staging deploy 35769424638."""
     import os
 
     env = os.environ if env is None else env
     configured = env.get(EVIDENCE_ROOT_ENV)
     candidates = [Path(configured)] if configured else []
-    candidates.append(Path(__file__).resolve().parents[4])
+    candidates.extend(_source_anchor().parents)
     for root in candidates:
         if (root / EVIDENCE_FILES["truth"]).is_file():
             return root

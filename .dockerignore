@@ -41,6 +41,9 @@ infra
 !infra/runtime-proxy/**
 !infra/backup/verify-restore.sh
 !infra/backup/pgbackrest.sh
+# …and the committed supply-chain record docker/Dockerfile.python-service packages
+# for the model-serving operator readiness read model (operator_status.EVIDENCE_FILES)
+!infra/k8s/model-serving/supply-chain-record.json
 design_handoff_aivo_lms
 frontend-starter
 apps/mobile
