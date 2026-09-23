@@ -66,7 +66,7 @@ function respond(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, json: async () => body } as unknown as Response;
 }
 
-const fetchMock = vi.fn(async (input: string | URL | Request) => {
+const fetchMock = vi.fn(async (input: string | URL | Request, _init?: RequestInit) => {
   const url = String(input);
   if (url.includes("/free/activate")) return respond(h.activateAnswer.status, h.activateAnswer.body);
   // The live catalog is not the subject here: the step falls back to PLAN_CATALOG.
@@ -120,7 +120,7 @@ describe("web PlanStep — Free answered 'already covered'", () => {
     await mount();
     await clickButton("Continue with Free");
     const activation = fetchMock.mock.calls.find(([u]) => String(u).includes("/free/activate"));
-    expect(JSON.parse(String((activation![1] as RequestInit).body))).toEqual({ tenantId: "t-1", learnerId: LEARNER });
+    expect(JSON.parse(String(activation![1]?.body))).toEqual({ tenantId: "t-1", learnerId: LEARNER });
 
     expect(container.querySelector('[data-testid="onboarding-plan-active"]')).not.toBeNull();
     expect(container.textContent).toContain("Your plan is already active");
