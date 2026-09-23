@@ -29,6 +29,7 @@ import {
   leaseDomainsForFlows,
   packUnits,
   preflightAliasesForFlows,
+  splitDeviceSegment,
   splitPhases,
 } from "./e2e-journey-groups.mjs";
 import { loadBaseline, overheadFor, planSeconds } from "./e2e-timing-baseline.mjs";
@@ -493,6 +494,156 @@ export function deviceMatrix(p, event) {
   };
 }
 
+/**
+ * Device-matrix LANE PLANS (P06 review: the device lanes' writes were
+ * unleased and ran concurrently with the iOS shard that held the same
+ * domains exclusively).
+ *
+ * Every device lane runs the SMOKE selection. Its flows are split by what
+ * they WRITE (e2e-journey-groups.mjs splitDeviceSegment):
+ *   main  — flows that write nothing; run first, in parallel with the other
+ *           device lanes, under the lane's reader leases only;
+ *   gated — flows that write a leased domain (learner-lesson-complete →
+ *           learner.alpha.progress + tenant.entitlements); run as the lane's
+ *           exclusive segment behind the same gate the shard lanes use, so
+ *           they write — and read the entitlement projection — only while
+ *           this lane holds those domains EXCLUSIVELY.
+ * All device lanes of a run start together (both device jobs need the iOS
+ * shards — mobile-e2e.yml), so a lane's gate may wait for every PEER lane
+ * whose segment shares a domain to hold it once: each peer takes the gate at
+ * most once, so the wait is bounded by the sum of the peers' MEASURED
+ * segment holds (e2e-timing-baseline.json device profiles) plus one poll
+ * hand-off per peer. A peer that runs to its hang cap can outlast that; the
+ * waiting lane then records its segment NOT-EXECUTED (a FAIL) rather than
+ * the plan hiding a pathological hold behind a larger timeout.
+ * Budgets, lease windows and the job timeout use the SAME arithmetic as the
+ * shards (shardBudget / overshootSeconds), with the device profile's
+ * measured setup and teardown. FAIL-CLOSED: a smoke flow with no device
+ * measurement, or a lease window past the TTL, throws.
+ */
+/** Controller gate preflight + cleanup round-trips against staging (each ~10–30 s), bounded. */
+export const GATE_TRANSITION_SECONDS = 90;
+/** The controller's lease poll interval (staging-fixture-controller-core acquireWithWait). */
+export const GATE_POLL_SECONDS = 15;
+
+export const DEVICE_PLACEHOLDER_FIELDS = Object.freeze({
+  profileKey: "",
+  flows: "",
+  exclusiveFlows: "",
+  exclusiveResources: "",
+  sharedLeaseResources: "",
+  flowTimeouts: "",
+  estimatedSeconds: 0,
+  gateWaitSeconds: 0,
+  gatePeers: [],
+  mainBudgetSeconds: 0,
+  budgetSeconds: 0,
+  leaseWindowSeconds: 0,
+  timeoutMinutes: 10,
+});
+
+export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
+  const matrix = deviceMatrix(p, event);
+  if (!matrix.enabled) return { enabled: false, android: [], ios: [] };
+  const drafts = [];
+  for (const platform of ["android", "ios"]) {
+    if (platform === "android" ? !p.runAndroid : !p.runIos) continue;
+    const smoke = Object.keys(manifest({ suite: "smoke", platform }).flows).map((f) => f.replace(/\.yaml$/, ""));
+    for (const device of matrix[platform]) {
+      const profileKey = `${platform}-device:${device.label}`;
+      const secondsOf = (f) => planSeconds(profileKey, f, baseline);
+      const timeoutOf = (f) => flowTimeoutSeconds(platform, f, secondsOf);
+      const { main, gated, gatedDomains } = splitDeviceSegment(smoke);
+      drafts.push({
+        platform,
+        device,
+        profileKey,
+        smoke,
+        secondsOf,
+        timeoutOf,
+        mainFlows: orderFlows(main, timeoutOf, secondsOf),
+        gatedFlows: orderFlows(gated, timeoutOf, secondsOf),
+        gatedDomains,
+        overhead: overheadFor(profileKey, baseline),
+      });
+    }
+  }
+  const holdOf = (d) =>
+    d.gatedFlows.length ? d.gatedFlows.reduce((s, f) => s + d.secondsOf(f), 0) + GATE_TRANSITION_SECONDS : 0;
+
+  const lanes = drafts.map((d) => {
+    const peers = drafts.filter((o) => o !== d && o.gatedDomains.some((x) => d.gatedDomains.includes(x)));
+    const gateWaitSeconds = d.gatedFlows.length
+      ? peers.reduce((s, o) => s + holdOf(o) + GATE_POLL_SECONDS, 0) + GATE_POLL_SECONDS
+      : 0;
+    const { platform, secondsOf, timeoutOf, mainFlows, gatedFlows } = d;
+    const b = shardBudget({ platform, mainFlows, exclusiveFlows: gatedFlows, gateWaitSeconds, secondsOf, timeoutOf });
+    const mainBudgetSeconds = gatedFlows.length
+      ? shardBudget({ platform, mainFlows, secondsOf, timeoutOf }).budgetSeconds
+      : b.budgetSeconds;
+    const all = [...mainFlows, ...gatedFlows];
+    const overshoot = overshootSeconds(platform, all, timeoutOf);
+    // Leases are not renewed by time, only by re-acquisition, so each window
+    // must end inside the TTL:
+    //   preflight — the READER lease is taken before the device boots (the
+    //               lease step precedes the runner) and must cover the
+    //               measured setup and the main phase (its budget + the one
+    //               overshoot) — every flow that reads under it;
+    //   gate      — the gate takes the segment's writes EXCLUSIVELY and
+    //               RE-ACQUIRES the lane's reader slots for the segment (a
+    //               fresh expiry; a slot that lapsed during the wait is taken
+    //               back only if no writer got in — otherwise the gate fails
+    //               and the segment is NOT-EXECUTED, never run unguarded),
+    //               bounded by its flows' caps (two attempts each + the
+    //               recover-cmd) and the transition.
+    // No flow runs during the gate wait, so no lease has to span it.
+    const readerWindow = gatedFlows.length
+      ? d.overhead.setupSeconds + mainBudgetSeconds + overshootSeconds(platform, mainFlows, timeoutOf)
+      : d.overhead.setupSeconds + b.budgetSeconds + overshoot;
+    const segmentWindow = gatedFlows.length
+      ? gatedFlows.reduce((s, f) => s + 2 * timeoutOf(f) + RECOVERY_COMMAND_SECONDS[platform], 0) + GATE_TRANSITION_SECONDS
+      : 0;
+    const leaseWindowSeconds = Math.max(readerWindow, segmentWindow);
+    if (leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS) {
+      throw new Error(
+        `${d.profileKey}: lease window ${leaseWindowSeconds} s exceeds ${MAX_LEASE_WINDOW_SECONDS} s (TTL ${LEASE_TTL_SECONDS} s − margin) — ` +
+          `gate wait ${gateWaitSeconds} s for ${peers.length} peer lane(s); split the device lanes' domains, never stretch the TTL`,
+      );
+    }
+    const domains = leaseDomainsForFlows(all);
+    const overrides = all
+      .filter((f) => timeoutOf(f) !== DEFAULT_PER_FLOW_TIMEOUT_SECONDS)
+      .map((f) => `${f}=${timeoutOf(f)}`)
+      .join(",");
+    return {
+      ...d.device,
+      profileKey: d.profileKey,
+      platform: d.platform,
+      flows: all.map((f) => `${f}.yaml`).join(" "),
+      exclusiveFlows: gatedFlows.map((f) => `${f}.yaml`).join(" "),
+      exclusiveResources: d.gatedDomains.join(","),
+      // The lane holds only READS at its preflight; its writes are taken at
+      // the gate (never for the whole device window).
+      sharedLeaseResources: domains.shared.join(","),
+      flowTimeouts: overrides,
+      estimatedSeconds: Math.round(b.plannedSeconds),
+      gateWaitSeconds,
+      gatePeers: peers.map((o) => o.profileKey),
+      mainBudgetSeconds,
+      budgetSeconds: b.budgetSeconds,
+      leaseWindowSeconds,
+      timeoutMinutes: Math.ceil(
+        (d.overhead.setupSeconds + PREFLIGHT_LEASE_WAIT_SECONDS + b.budgetSeconds + overshoot + d.overhead.teardownSeconds + TIMEOUT_MARGIN_SECONDS) / 60,
+      ),
+    };
+  });
+  return {
+    enabled: true,
+    android: lanes.filter((l) => l.platform === "android").map(({ platform, ...rest }) => rest),
+    ios: lanes.filter((l) => l.platform === "ios").map(({ platform, ...rest }) => rest),
+  };
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const arg = (name) => {
@@ -517,7 +668,7 @@ if (isMain) {
   // KEY=VALUE lines, appended to $GITHUB_OUTPUT by the workflow step.
   const androidShards = p.runAndroid ? shardMatrix(p, "android") : [];
   const iosShards = p.runIos ? shardMatrix(p, "ios") : [];
-  const devices = deviceMatrix(p, arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "");
+  const devices = deviceLanes(p, arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "");
   const out = [
     `suite=${p.suite}`,
     `android_tags=${p.androidTags}`,
@@ -534,8 +685,8 @@ if (isMain) {
     `android_shard_count=${androidShards.length}`,
     `ios_shard_count=${iosShards.length}`,
     `device_matrix=${devices.enabled}`,
-    `android_devices=${JSON.stringify(devices.android.length ? devices.android : [{ profile: "", apiLevel: 0, label: "none", a11y: false }])}`,
-    `ios_devices=${JSON.stringify(devices.ios.length ? devices.ios : [{ device: "", label: "none", a11y: false }])}`,
+    `android_devices=${JSON.stringify(devices.android.length ? devices.android : [{ profile: "", apiLevel: 0, label: "none", a11y: false, ...DEVICE_PLACEHOLDER_FIELDS }])}`,
+    `ios_devices=${JSON.stringify(devices.ios.length ? devices.ios : [{ device: "", label: "none", a11y: false, ...DEVICE_PLACEHOLDER_FIELDS }])}`,
     // The device-matrix lanes run the SMOKE selection on every secondary
     // device — same manifest source as everything else, so the device lane
     // and the fixture preflight can never drift apart.

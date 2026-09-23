@@ -1928,15 +1928,21 @@ jobs:
   # motion (the per-release accessibility smoke). Each device generates its
   # own certification manifest in-job.
   android-device-e2e:
-    # Waits for the android shards like ios-device-e2e waits for ios-e2e
-    # (nightly 34009744164): the smoke lane signs in as the SAME parent the
-    # shards' language flows mutate. Since P06 it also holds a SHARED lease on
-    # that account language for its device window, so the iOS shards' gated
-    # language segment (running concurrently with this lane) waits for it to
-    # drain instead of flipping the account under it. Same `always()` shape
-    # as the iOS lane — a red shard never hides device evidence, and the
-    # verdict still counts a skipped lane as not-green.
-    needs: [plan, seed-preflight, android-build, android-e2e]
+    # Waits for the android shards AND the iOS shards (P06 review): the smoke
+    # lane signs in as the SAME parent and walks learner alpha's lesson
+    # (learner-lesson-complete writes learner.alpha.progress, and the tutor
+    # cards it renders read tenant.entitlements). The iOS shard carrying the
+    # learner-work/billing/onboarding unit holds exactly those domains
+    # EXCLUSIVELY for its main phase; in nightly 35815707186 this lane ran
+    # 05:02-05:40 beside the iOS shards (05:02-06:16), so that "exclusive"
+    # lease was not exclusive. Now no device lane overlaps a shard of this
+    # run, and inside the device phase every WRITE is leased: the lane's
+    # writing flows run as a gated segment that takes their domains
+    # exclusively (the plan's exclusiveResources) after the read-only smoke
+    # flows ran under reader leases. Same `always()` shape as the iOS lane —
+    # a red or skipped shard never hides device evidence, and the verdict
+    # still counts a skipped lane as not-green.
+    needs: [plan, seed-preflight, android-build, android-e2e, ios-e2e]
     if: >-
       always() &&
       needs.plan.outputs.device_matrix == 'true' &&
@@ -1944,7 +1950,12 @@ jobs:
       needs.seed-preflight.outputs.run_android == 'true' &&
       needs.android-build.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # DERIVED per device by the plan (scripts/e2e-plan.mjs deviceLanes):
+    # measured device setup + the bounded reader-lease wait + the lane budget
+    # (main phase, the bounded gate wait for the peer device lanes' measured
+    # segments, the gated segment, one retry reserve) + the one admitted
+    # overshoot + measured teardown.
+    timeout-minutes: ${{ matrix.device.timeoutMinutes }}
     strategy:
       fail-fast: false
       matrix:
@@ -2021,13 +2032,14 @@ jobs:
 
       # READERS ARE PART OF THE LOCK (P06): the smoke flows sign in as the
       # canonical parent and assert English copy, so this lane holds the
-      # account-language domain SHARED for its device window — a language
-      # writer (another run, or this run's gated segment on the other
-      # platform) waits for it to drain instead of flipping the account under
-      # it (nightly 35815707186). The scope comes from the same journey-group
-      # declarations the shard packer uses. The smoke's WRITES (learner-work,
-      # parent-navigation) are not leased here — see
-      # docs/mobile-app/28-fixture-lease-authority.md "Device lanes".
+      # account-language domain SHARED — a language writer (another run's
+      # gated segment) waits for it to drain instead of flipping the account
+      # under it (nightly 35815707186). The lane's WRITES are NOT taken here
+      # (that would lock every peer device lane out for the whole window):
+      # its writing flows run last, behind the exclusive gate, which takes
+      # matrix.device.exclusiveResources and re-acquires these reader slots.
+      # Both scopes come from the plan (scripts/e2e-plan.mjs deviceLanes, over
+      # the same journey-group declarations the shard packer uses).
       - name: Hold this device lane's reader leases (blocking)
         working-directory: ${{ github.workspace }}
         env:
@@ -2038,10 +2050,14 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
-          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          SHARED: ${{ matrix.device.sharedLeaseResources }}
+          GATED: ${{ matrix.device.exclusiveResources }}
         run: |
           set -euo pipefail
-          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
+          if [ -z "$SHARED" ] && [ -n "$GATED" ]; then
+            echo "::error title=Device lane plan incomplete::the lane writes [$GATED] at its gate but reads nothing under a lease — every smoke flow signs in as the canonical parent; re-plan (scripts/e2e-plan.mjs deviceLanes)."
+            exit 1
+          fi
           if [ -z "$SHARED" ]; then
             echo "The smoke selection reads no leased domain — nothing to hold."
             exit 0
@@ -2050,7 +2066,7 @@ jobs:
             echo "::error title=FIXTURE_AUTH_TOKEN required::the device lane's reader lease goes through the staging fixture routes — there is no fallback that could honestly claim the account language is stable."
             exit 1
           fi
-          echo "Device lane reader scope: $SHARED"
+          echo "Device lane reader scope: $SHARED (gated writes: ${GATED:-none})"
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-d-${{ matrix.device.label }}" \
@@ -2075,7 +2091,29 @@ jobs:
           DEVICE_LABEL: ${{ matrix.device.label }}
           DEVICE_A11Y: ${{ matrix.device.a11y }}
           DEVICE_PROFILE: ${{ matrix.device.profile }}
-          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          # The plan's per-device lane (scripts/e2e-plan.mjs deviceLanes):
+          # the smoke flows in execution order — read-only main phase, then
+          # the gated writers — and the measured budget arithmetic.
+          DEVICE_FLOWS: ${{ matrix.device.flows }}
+          DEVICE_FLOW_TIMEOUTS: ${{ matrix.device.flowTimeouts }}
+          DEVICE_BUDGET_SECONDS: ${{ matrix.device.budgetSeconds }}
+          DEVICE_MAIN_BUDGET_SECONDS: ${{ matrix.device.mainBudgetSeconds }}
+          DEVICE_EXCLUSIVE_FLOWS: ${{ matrix.device.exclusiveFlows }}
+          DEVICE_GATE_WAIT_SECONDS: ${{ matrix.device.gateWaitSeconds }}
+          # The EXCLUSIVE gate for the lane's writing flows: same lease owner
+          # (lane + namespace) as the reader preflight above, so it re-enters
+          # this lane's reader slots. The runner strips FIXTURE_AUTH_TOKEN and
+          # E2E_STAGING_* from every Maestro child.
+          GATE_RESOURCES: ${{ matrix.device.exclusiveResources }}
+          GATE_SHARED_RESOURCES: ${{ matrix.device.sharedLeaseResources }}
+          GATE_LANE: android-device-${{ matrix.device.label }}
+          GATE_NAMESPACE: mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-d-${{ matrix.device.label }}
+          GATE_PLATFORM: android
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_AUTH_TOKEN: ${{ matrix.device.exclusiveFlows != '' && secrets.FIXTURE_AUTH_TOKEN || '' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ matrix.device.exclusiveFlows != '' && (secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL) || '' }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ matrix.device.exclusiveFlows != '' && (secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD) || '' }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
         with:
@@ -2100,11 +2138,13 @@ jobs:
             adb shell am force-stop "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
             adb logcat -G 16M || true
             node -e 'const{execSync:x}=require("node:child_process");const g=c=>{try{return x(c,{encoding:"utf8"}).trim()}catch{return null}};const l=process.env.DEVICE_LABEL||"";require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/device-info.json",JSON.stringify({platform:"android",lane:"android-device-"+l,formFactor:/tablet/i.test(l)?"tablet":"phone",avdProfile:process.env.DEVICE_PROFILE||null,model:g("adb shell getprop ro.product.model"),apiLevel:g("adb shell getprop ro.build.version.sdk"),osVersion:g("adb shell getprop ro.build.version.release"),locale:g("adb shell getprop persist.sys.locale")||g("adb shell settings get system system_locales"),fontScale:g("adb shell settings get system font_scale"),density:g("adb shell wm density"),serial:g("adb get-serialno"),a11y:process.env.DEVICE_A11Y==="true"},null,2)+"\n")'
-            # The same per-flow override the shard lanes carry: learner-lesson-complete
-            # is a ~8-minute journey, and the small-phone lane (nightly 34434510318,
-            # api30) lost it twice at 481 s to the 480 s default — an exit-143 "infra"
-            # verdict that was really the lane's own timeout.
-            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            # Per-flow caps, budgets and the gate come from the plan (the
+            # lesson walk keeps its 1200 s floor — nightly 34434510318 lost it
+            # twice at the 480 s default). The read-only smoke flows run
+            # first; the writing flows (DEVICE_EXCLUSIVE_FLOWS) run only after
+            # the gate took their domains exclusively, and are recorded
+            # NOT-EXECUTED — a FAIL — when it cannot within the plan's wait.
+            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$DEVICE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --flow-timeout "$DEVICE_FLOW_TIMEOUTS" --budget-seconds "$DEVICE_BUDGET_SECONDS" --main-budget-seconds "$DEVICE_MAIN_BUDGET_SECONDS" --exclusive-flows "$DEVICE_EXCLUSIVE_FLOWS" --gate-cmd "node apps/mobile/scripts/e2e-exclusive-gate.mjs" --gate-wait-seconds "$DEVICE_GATE_WAIT_SECONDS" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       - name: Release this device lane's reader leases
         if: always()
@@ -2117,20 +2157,26 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
-          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          SHARED: ${{ matrix.device.sharedLeaseResources }}
+          # The gate's domains too: if the runner died between the gate's
+          # acquire and its release, THIS step releases them. Releasing a
+          # lease this lane does not hold is a no-op.
+          GATED: ${{ matrix.device.exclusiveResources }}
         run: |
           set -euo pipefail
-          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
-          [ -n "$SHARED" ] || exit 0
+          [ -n "$SHARED" ] || [ -n "$GATED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          SCOPE=()
+          if [ -n "$GATED" ]; then SCOPE+=(--lease-resources "$GATED"); fi
+          if [ -n "$SHARED" ]; then SCOPE+=(--lease-shared-resources "$SHARED"); fi
           # Never fail the job on release: the flow result is the signal, and
-          # an unreleased reader slot expires by itself.
+          # an unreleased lease expires by itself.
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-d-${{ matrix.device.label }}" \
             --platform android \
             --lane "android-device-${{ matrix.device.label }}" \
-            --lease-shared-resources "$SHARED" \
+            ${SCOPE[@]+"${SCOPE[@]}"} \
             --only parent.primary \
             --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl" || \
             echo "::notice title=Reader lease release best-effort::the reader slot was not released cleanly; it expires on its own."
@@ -2139,7 +2185,7 @@ jobs:
         if: always()
         working-directory: ${{ github.workspace }}
         env:
-          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          SMOKE_FLOWS: ${{ matrix.device.flows }}
           DEVICE_LABEL: ${{ matrix.device.label }}
         run: |
           node scripts/ci/e2e-lane-result.mjs \
@@ -3234,7 +3280,9 @@ jobs:
   # Small iPhone + iPad (app.json ios.supportsTablet: true) run the smoke
   # suite; the a11y device re-runs it under accessibility text size + reduced
   # motion. Sequenced after the primary iOS shards (same shared fixture
-  # identities — see the ios-e2e needs comment).
+  # identities — see the ios-e2e needs comment), and — like the Android
+  # device lanes, which now start at the same moment — every smoke WRITE is
+  # leased: the writing flows run behind the exclusive gate (P06 review).
   ios-device-e2e:
     needs: [plan, seed-preflight, ios-build, ios-e2e]
     if: >-
@@ -3244,7 +3292,12 @@ jobs:
       needs.seed-preflight.outputs.run_ios == 'true' &&
       needs.ios-build.result == 'success'
     runs-on: macos-15
-    timeout-minutes: 50
+    # DERIVED per device by the plan (scripts/e2e-plan.mjs deviceLanes) —
+    # see the android-device-e2e note. The gate wait is bounded by the peer
+    # device lanes' MEASURED segments; the macOS minutes it can cost are the
+    # honest price of four lanes sharing one learner until per-run
+    # identities exist (docs/mobile-app/28-fixture-lease-authority.md §5).
+    timeout-minutes: ${{ matrix.device.timeoutMinutes }}
     strategy:
       fail-fast: false
       matrix:
@@ -3430,13 +3483,11 @@ jobs:
 
       # READERS ARE PART OF THE LOCK (P06): the smoke flows sign in as the
       # canonical parent and assert English copy, so this lane holds the
-      # account-language domain SHARED for its device window — a language
-      # writer (another run, or this run's gated segment on the other
-      # platform) waits for it to drain instead of flipping the account under
-      # it (nightly 35815707186). The scope comes from the same journey-group
-      # declarations the shard packer uses. The smoke's WRITES (learner-work,
-      # parent-navigation) are not leased here — see
-      # docs/mobile-app/28-fixture-lease-authority.md "Device lanes".
+      # account-language domain SHARED — a language writer (another run's
+      # gated segment) waits for it to drain instead of flipping the account
+      # under it (nightly 35815707186). The lane's WRITES are taken only at
+      # its gate (matrix.device.exclusiveResources), which also re-acquires
+      # these reader slots for the segment — see the android device lane.
       - name: Hold this device lane's reader leases (blocking)
         working-directory: ${{ github.workspace }}
         env:
@@ -3447,10 +3498,14 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
-          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          SHARED: ${{ matrix.device.sharedLeaseResources }}
+          GATED: ${{ matrix.device.exclusiveResources }}
         run: |
           set -euo pipefail
-          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
+          if [ -z "$SHARED" ] && [ -n "$GATED" ]; then
+            echo "::error title=Device lane plan incomplete::the lane writes [$GATED] at its gate but reads nothing under a lease — every smoke flow signs in as the canonical parent; re-plan (scripts/e2e-plan.mjs deviceLanes)."
+            exit 1
+          fi
           if [ -z "$SHARED" ]; then
             echo "The smoke selection reads no leased domain — nothing to hold."
             exit 0
@@ -3459,7 +3514,7 @@ jobs:
             echo "::error title=FIXTURE_AUTH_TOKEN required::the device lane's reader lease goes through the staging fixture routes — there is no fallback that could honestly claim the account language is stable."
             exit 1
           fi
-          echo "Device lane reader scope: $SHARED"
+          echo "Device lane reader scope: $SHARED (gated writes: ${GATED:-none})"
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-d-${{ matrix.device.label }}" \
@@ -3482,22 +3537,47 @@ jobs:
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
           DEVICE_LABEL: ${{ matrix.device.label }}
-          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          # The plan's per-device lane (scripts/e2e-plan.mjs deviceLanes).
+          DEVICE_FLOWS: ${{ matrix.device.flows }}
+          DEVICE_FLOW_TIMEOUTS: ${{ matrix.device.flowTimeouts }}
+          DEVICE_BUDGET_SECONDS: ${{ matrix.device.budgetSeconds }}
+          DEVICE_MAIN_BUDGET_SECONDS: ${{ matrix.device.mainBudgetSeconds }}
+          DEVICE_EXCLUSIVE_FLOWS: ${{ matrix.device.exclusiveFlows }}
+          DEVICE_GATE_WAIT_SECONDS: ${{ matrix.device.gateWaitSeconds }}
+          # The EXCLUSIVE gate for the lane's writing flows (same lease owner
+          # as the reader preflight; the runner strips FIXTURE_AUTH_TOKEN and
+          # E2E_STAGING_* from every Maestro child).
+          GATE_RESOURCES: ${{ matrix.device.exclusiveResources }}
+          GATE_SHARED_RESOURCES: ${{ matrix.device.sharedLeaseResources }}
+          GATE_LANE: ios-device-${{ matrix.device.label }}
+          GATE_NAMESPACE: mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-d-${{ matrix.device.label }}
+          GATE_PLATFORM: ios
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_AUTH_TOKEN: ${{ matrix.device.exclusiveFlows != '' && secrets.FIXTURE_AUTH_TOKEN || '' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ matrix.device.exclusiveFlows != '' && (secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL) || '' }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ matrix.device.exclusiveFlows != '' && (secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD) || '' }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
         run: |
-          # Same per-flow override as the shard lanes (learner-lesson-complete is a
-          # ~8-minute journey; the 480 s default is the lane's own timeout, not infra).
+          # Per-flow caps (the lesson walk keeps its 1200 s floor), budgets
+          # and the gate come from the plan: the read-only smoke flows run
+          # first; the writing flows run only after the gate took their
+          # domains exclusively, else they are recorded NOT-EXECUTED (FAIL).
           MRC=0
           node "$GITHUB_WORKSPACE/scripts/ci/run-maestro-with-secure-pin.mjs" -- \
             node scripts/run-maestro-flows.mjs \
-            --flows "$SMOKE_FLOWS" \
+            --flows "$DEVICE_FLOWS" \
             --flows-dir .maestro/flows \
             --report-dir "$RUNNER_TEMP/maestro-report" \
             --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
             --merged-junit "$RUNNER_TEMP/maestro-ios-device-report.xml" \
             --suite-name "ios-device-$DEVICE_LABEL" \
-            --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 2100 \
+            --per-flow-timeout 480 --flow-timeout "$DEVICE_FLOW_TIMEOUTS" \
+            --budget-seconds "$DEVICE_BUDGET_SECONDS" --main-budget-seconds "$DEVICE_MAIN_BUDGET_SECONDS" \
+            --exclusive-flows "$DEVICE_EXCLUSIVE_FLOWS" \
+            --gate-cmd "node $GITHUB_WORKSPACE/apps/mobile/scripts/e2e-exclusive-gate.mjs" \
+            --gate-wait-seconds "$DEVICE_GATE_WAIT_SECONDS" \
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC
@@ -3513,20 +3593,24 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
-          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          SHARED: ${{ matrix.device.sharedLeaseResources }}
+          # The gate's domains too (runner died between acquire and release).
+          GATED: ${{ matrix.device.exclusiveResources }}
         run: |
           set -euo pipefail
-          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
-          [ -n "$SHARED" ] || exit 0
+          [ -n "$SHARED" ] || [ -n "$GATED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          SCOPE=()
+          if [ -n "$GATED" ]; then SCOPE+=(--lease-resources "$GATED"); fi
+          if [ -n "$SHARED" ]; then SCOPE+=(--lease-shared-resources "$SHARED"); fi
           # Never fail the job on release: the flow result is the signal, and
-          # an unreleased reader slot expires by itself.
+          # an unreleased lease expires by itself.
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-d-${{ matrix.device.label }}" \
             --platform ios \
             --lane "ios-device-${{ matrix.device.label }}" \
-            --lease-shared-resources "$SHARED" \
+            ${SCOPE[@]+"${SCOPE[@]}"} \
             --only parent.primary \
             --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl" || \
             echo "::notice title=Reader lease release best-effort::the reader slot was not released cleanly; it expires on its own."
@@ -3551,7 +3635,7 @@ jobs:
         if: always()
         working-directory: ${{ github.workspace }}
         env:
-          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          SMOKE_FLOWS: ${{ matrix.device.flows }}
           DEVICE_LABEL: ${{ matrix.device.label }}
         run: |
           node scripts/ci/e2e-lane-result.mjs \

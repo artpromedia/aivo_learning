@@ -150,19 +150,46 @@ roster, reaped only by the lane holding `parent.roster` through the
 namespace-guarded removal route, and bounded (`maxResident`) for every other
 lane. Pre-namespace debris is reported, never deleted.
 
-### Device lanes
+### Device lanes (P06 review)
 
-The device-matrix smoke lanes hold the **shared** account-language lease for
-their window (so the other platform's gated language segment, which runs
-concurrently with the android device lanes, waits for them). Their smoke
-WRITES (`learner-lesson-complete` → `learner.alpha.progress` /
-`tenant.entitlements`; parent-navigation → `lesson_run.beta`) are **not
-leased**: an exclusive hold would wait out the iOS billing-unit shard that
-runs concurrently with the android device lanes and fail every night.
-Residual risk, tracked: the android device lanes can overlap that shard's
-writes in-run (pre-existing). The fix is either gating the device lanes'
-learner-work flow as an exclusive segment with device-profile budget
-planning, or the per-run identities of §5.
+Before this change the device-matrix smoke lanes leased only their READ (the
+account language). Their smoke WRITE — `learner-lesson-complete`, which walks
+learner alpha's lesson (`learner.alpha.progress`) and renders tutor cards
+from the tenant entitlement projection (`tenant.entitlements`) — was not
+leased at all, and `android-device-e2e` started together with `ios-e2e`
+(nightly 35815707186: device lanes 05:02–05:40 beside the iOS shards
+05:02–06:16, whose shard 1 held exactly those domains exclusively). The two
+small-phone/tablet lanes also walked that same lesson at the same time.
+
+Now:
+
+- **Ordering.** `android-device-e2e` needs `ios-e2e` as well as
+  `android-e2e`; `ios-device-e2e` already followed `ios-e2e`. No device lane
+  of a run can overlap a shard lane of that run (a workflow-graph test pins
+  it).
+- **Per-flow writes.** A journey group may name `readOnlyFlows`: members that
+  write none of the group's domains (`android-back-navigation`,
+  `parent-learner-switch` in parent-navigation — a static test proves they
+  reach no write trigger, and that the group's writer does). Shards still
+  schedule and lease whole groups; a device lane's smoke subset leases exactly
+  what its own flows write.
+- **Gated device writes.** Each device lane runs its read-only smoke flows
+  first, under the shared account-language lease, and its writing flows
+  (`learner-lesson-complete`) as a trailing segment behind the same
+  `e2e-exclusive-gate.mjs` the shards use: the gate takes
+  `learner.alpha.progress` + `tenant.entitlements` EXCLUSIVELY and re-acquires
+  the lane's reader slot for the segment (re-entrant: a fresh expiry — leases
+  are never renewed by time). Four device lanes share learner alpha, so the
+  gate serializes their lesson walks; a gate that cannot acquire within the
+  plan's wait records the segment NOT-EXECUTED (a FAIL).
+- **Measured device budgets.** `e2e-plan.mjs deviceLanes` plans every device
+  lane from the device profiles in `e2e-timing-baseline.json`: the gate wait
+  is the sum of the peer lanes' measured segment holds (each peer holds once)
+  plus a poll hand-off each; budgets, the one retry reserve, the overshoot,
+  lease windows and the job timeout use the shard arithmetic with the device
+  profile's measured setup/teardown. The worst-case caps (135–171 minutes)
+  are the honest cost of four lanes sharing one learner until the per-run
+  identities of §5 exist.
 
 ### Shard plans come from measured timings (P06)
 

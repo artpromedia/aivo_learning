@@ -12,14 +12,15 @@ import {
   plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS,
   DEVICE_OWNER_EXCLUDED_TAGS, shardMatrix, MAX_SHARDS, TARGET_SHARD_BUDGET_SECONDS, DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
   PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, LEASE_TTL_SECONDS,
-  MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD,
+  MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD, deviceLanes, DEVICE_PLACEHOLDER_FIELDS, GATE_TRANSITION_SECONDS,
+  GATE_POLL_SECONDS,
 } from "../../scripts/e2e-plan.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { loadBaseline, overheadFor, planSeconds } from "../../scripts/e2e-timing-baseline.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { buildUnits } from "../../scripts/e2e-journey-groups.mjs";
+import { buildUnits, writesOf, LOCALE_DOMAIN } from "../../scripts/e2e-journey-groups.mjs";
 import { readFileSync } from "node:fs";
 
 /** Every first-release selection drops post-v1, flag-gated and device-owner
@@ -397,4 +398,178 @@ test("the disabled-platform placeholder carries every field the shard jobs read"
   const real = shardsOf(scheduled, "android")[0];
   assert.deepEqual(Object.keys(PLACEHOLDER_SHARD).sort(), Object.keys(real).sort());
   assert.ok(PLACEHOLDER_SHARD.timeoutMinutes > 0, "timeout-minutes must still resolve");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Device-matrix lanes (P06 review). The smoke lanes wrote learner alpha's
+// progress (learner-lesson-complete) and read the tenant entitlements its
+// tutor cards render from with NO lease, while the iOS shard that holds those
+// domains exclusively ran beside them (35815707186: android-device-e2e
+// 05:02–05:40, ios-e2e 05:02–06:16). Now every device write is gated and no
+// device lane overlaps a shard lane.
+// ─────────────────────────────────────────────────────────────────────────────
+
+type DeviceLane = Shard & { label: string; profileKey: string; gatePeers: string[] };
+const lanesOf = (p: unknown, event: string): DeviceLane[] => {
+  const d = deviceLanes(p, event);
+  return [...d.android, ...d.ios];
+};
+const nightlyLanes = lanesOf(scheduled, "schedule");
+
+test("device lanes are planned only for the full scheduled/dispatched lanes, all four of them", () => {
+  assert.deepEqual(nightlyLanes.map((l) => l.profileKey).sort(), [
+    "android-device:small-phone-api30",
+    "android-device:tablet-api36",
+    "ios-device:ipad",
+    "ios-device:small-iphone",
+  ]);
+  for (const event of ["pull_request", "push", "workflow_run"]) {
+    assert.equal(deviceLanes(plan({ event }), event).enabled, false, `${event}: no device matrix`);
+  }
+  const androidOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "android" });
+  const d = deviceLanes(androidOnly, "workflow_dispatch");
+  assert.equal(d.ios.length, 0, "a platform that does not run contributes no lane (and no gate peer)");
+  for (const l of d.android) assert.ok(l.gatePeers.every((p: string) => p.startsWith("android-device:")));
+});
+
+test("every device-lane WRITE runs behind the gate, which takes exactly the domains those flows write", () => {
+  for (const l of nightlyLanes) {
+    const platform = l.profileKey.split("-")[0];
+    const smoke = Object.keys(manifest({ suite: "smoke", platform }).flows).sort();
+    assert.deepEqual([...list(l.flows)].sort(), smoke, `${l.label}: every smoke flow exactly once`);
+    const gated = list(l.exclusiveFlows).map(stem);
+    const main = list(l.flows).map(stem).filter((f) => !gated.includes(f));
+    for (const f of main) assert.deepEqual(writesOf(f), [], `${l.label}: main-phase ${f} would write unleased`);
+    const written = [...new Set(gated.flatMap((f) => writesOf(f) as string[]))].sort();
+    assert.deepEqual(list(l.exclusiveResources), written, `${l.label}: the gate must take every gated write`);
+    assert.deepEqual(written, ["learner.alpha.progress", "tenant.entitlements"]);
+    assert.deepEqual(list(l.flows).slice(-gated.length).map(stem), gated, `${l.label}: the gated segment is trailing`);
+    assert.deepEqual(list(l.sharedLeaseResources), [LOCALE_DOMAIN], `${l.label}: readers hold the account language`);
+    assert.ok(l.mainBudgetSeconds < l.budgetSeconds);
+  }
+});
+
+test("a device lane's gate wait covers every peer lane's MEASURED segment hold (each peer holds once)", () => {
+  const byKey = new Map(nightlyLanes.map((l) => [l.profileKey, l]));
+  for (const l of nightlyLanes) {
+    assert.deepEqual([...l.gatePeers].sort(), nightlyLanes.filter((o) => o !== l).map((o) => o.profileKey).sort(), `${l.label}: all device lanes share learner alpha`);
+    const need = l.gatePeers.reduce((s: number, key: string) => {
+      const peer = byKey.get(key)!;
+      const hold = list(peer.exclusiveFlows).reduce((h: number, f: string) => h + planSeconds(key, stem(f)), 0) + GATE_TRANSITION_SECONDS;
+      return s + hold + GATE_POLL_SECONDS;
+    }, 0);
+    assert.ok(l.gateWaitSeconds >= need, `${l.label}: gate wait ${l.gateWaitSeconds}s < peers' measured holds ${need}s`);
+  }
+});
+
+test("device lanes: every flow STARTS at planned durations (and after a worst-placed retry); timeouts and lease windows hold", () => {
+  for (const l of nightlyLanes) {
+    const platform = l.profileKey.split("-")[0];
+    const n = list(l.flows).length;
+    assert.equal(simulateGuard(l, l.profileKey), n, `${l.label}: flows would be budget-cut`);
+    const mainFlows = list(l.flows).filter((f) => !list(l.exclusiveFlows).includes(f));
+    const retry = RECOVERY_COMMAND_SECONDS[platform] + Math.max(...mainFlows.map((f) => planSeconds(l.profileKey, stem(f))));
+    assert.equal(simulateGuard(l, l.profileKey, retry), n, `${l.label}: one retry would cut flows`);
+
+    const { setupSeconds, teardownSeconds } = overheadFor(l.profileKey);
+    const caps = timeoutsOf(l);
+    const cap = (f: string) => caps.get(stem(f)) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+    const maxCap = Math.max(...list(l.flows).map(cap));
+    const need = setupSeconds + PREFLIGHT_LEASE_WAIT_SECONDS + l.budgetSeconds + RECOVERY_COMMAND_SECONDS[platform] + maxCap + teardownSeconds;
+    assert.ok(l.timeoutMinutes * 60 >= need, `${l.label}: ${l.timeoutMinutes}m < ${need}s`);
+    assert.ok(l.timeoutMinutes <= 360, `${l.label}: beyond the hosted-runner job cap`);
+
+    // Reader lease (taken before the device boots) spans setup + the main
+    // phase; the gate re-acquires it and takes the writes for the segment.
+    const mainMaxCap = Math.max(...mainFlows.map(cap));
+    assert.ok(setupSeconds + l.mainBudgetSeconds + RECOVERY_COMMAND_SECONDS[platform] + mainMaxCap <= MAX_LEASE_WINDOW_SECONDS, `${l.label}: reader lease could expire under a main-phase flow`);
+    const segment = list(l.exclusiveFlows).reduce((s, f) => s + 2 * cap(f) + RECOVERY_COMMAND_SECONDS[platform], 0) + GATE_TRANSITION_SECONDS;
+    assert.ok(segment <= MAX_LEASE_WINDOW_SECONDS, `${l.label}: the gate's lease could expire under the segment`);
+    assert.ok(l.leaseWindowSeconds <= MAX_LEASE_WINDOW_SECONDS);
+  }
+});
+
+test("device-lane planning FAILS CLOSED on a smoke flow with no device measurement", () => {
+  const missing = JSON.parse(JSON.stringify(loadBaseline()));
+  delete missing.flows["ios-device:ipad"]["learner-lesson-complete"];
+  assert.throws(() => deviceLanes(scheduled, "schedule", { baseline: missing }), /no timing baseline for learner-lesson-complete on ios-device:ipad/);
+});
+
+test("the disabled device-matrix placeholder carries every plan field the device jobs read", () => {
+  const real = nightlyLanes[0] as unknown as Record<string, unknown>;
+  const planKeys = Object.keys(real).filter((k) => !["profile", "apiLevel", "label", "a11y", "device"].includes(k)).sort();
+  assert.deepEqual(Object.keys(DEVICE_PLACEHOLDER_FIELDS).sort(), planKeys);
+});
+
+/** mobile-e2e.yml `needs:` per job (inline list, block list or scalar). */
+function workflowJobs(): Map<string, { needs: string[]; text: string }> {
+  const wf = readFileSync(new URL("../../../../.github/workflows/mobile-e2e.yml", import.meta.url), "utf8");
+  const body = wf.slice(wf.indexOf("\njobs:\n"));
+  const heads = [...body.matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)];
+  const jobs = new Map<string, { needs: string[]; text: string }>();
+  heads.forEach((h, i) => {
+    const text = body.slice(h.index, i + 1 < heads.length ? heads[i + 1].index : undefined);
+    const inline = /^ {4}needs:\s*\[([^\]]*)\]/m.exec(text);
+    const block = /^ {4}needs:\s*\n((?: {6}- .*\n)+)/m.exec(text);
+    const scalar = /^ {4}needs:\s*([a-z0-9-]+)\s*$/m.exec(text);
+    const needs = inline
+      ? inline[1].split(",").map((x) => x.trim()).filter(Boolean)
+      : block
+        ? [...block[1].matchAll(/- ([a-z0-9-]+)/g)].map((m) => m[1])
+        : scalar
+          ? [scalar[1]]
+          : [];
+    jobs.set(h[1], { needs, text });
+  });
+  return jobs;
+}
+function ancestorsOf(jobs: Map<string, { needs: string[] }>, job: string): Set<string> {
+  const out = new Set<string>();
+  const stack = [...(jobs.get(job)?.needs ?? [])];
+  while (stack.length) {
+    const j = stack.pop()!;
+    if (out.has(j)) continue;
+    out.add(j);
+    stack.push(...(jobs.get(j)?.needs ?? []));
+  }
+  return out;
+}
+
+test("no job that writes a leased domain runs beside a job that holds it: shard lanes and device lanes are ordered", () => {
+  const jobs = workflowJobs();
+  const SHARD_JOBS = ["android-e2e", "ios-e2e"];
+  const DEVICE_JOBS = ["android-device-e2e", "ios-device-e2e"];
+  for (const j of [...SHARD_JOBS, ...DEVICE_JOBS]) assert.ok(jobs.has(j), `job ${j} parsed`);
+  // Shard lanes of both platforms hold the same learner-work/billing domains
+  // exclusively (one unit per platform): they must never overlap.
+  assert.ok(ancestorsOf(jobs, "ios-e2e").has("android-e2e"), "ios-e2e must follow android-e2e");
+  // Every device lane writes learner.alpha.progress (gated) — so it must
+  // follow EVERY shard lane of the run, never run beside one.
+  for (const d of DEVICE_JOBS) {
+    const before = ancestorsOf(jobs, d);
+    for (const s of SHARD_JOBS) assert.ok(before.has(s), `${d} can run concurrently with ${s} (it must need it)`);
+  }
+  // The device lanes DO run beside each other — so each must lease its writes
+  // through the plan's gate, its reader scope and its derived timeout.
+  for (const d of DEVICE_JOBS) {
+    const t = jobs.get(d)!.text;
+    for (const needle of [
+      "timeout-minutes: ${{ matrix.device.timeoutMinutes }}",
+      "DEVICE_FLOWS: ${{ matrix.device.flows }}",
+      "DEVICE_EXCLUSIVE_FLOWS: ${{ matrix.device.exclusiveFlows }}",
+      "GATE_RESOURCES: ${{ matrix.device.exclusiveResources }}",
+      "GATE_SHARED_RESOURCES: ${{ matrix.device.sharedLeaseResources }}",
+      '--exclusive-flows "$DEVICE_EXCLUSIVE_FLOWS"',
+      "--gate-cmd \"node ",
+      "e2e-exclusive-gate.mjs",
+      '--gate-wait-seconds "$DEVICE_GATE_WAIT_SECONDS"',
+      '--main-budget-seconds "$DEVICE_MAIN_BUDGET_SECONDS"',
+      "SHARED: ${{ matrix.device.sharedLeaseResources }}",
+      "GATED: ${{ matrix.device.exclusiveResources }}",
+      'SCOPE+=(--lease-resources "$GATED")',
+    ]) {
+      assert.ok(t.includes(needle), `${d}: missing ${needle}`);
+    }
+    assert.doesNotMatch(t, /--budget-seconds (2100|2400)\b/, `${d}: a fixed budget would ignore the plan`);
+  }
 });

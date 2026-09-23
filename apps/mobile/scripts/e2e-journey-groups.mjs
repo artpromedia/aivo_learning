@@ -51,6 +51,12 @@ export const LOCALE_DOMAIN = "parent.language-preferences";
 /**
  * group    — the deterministic scheduling unit (never split across shards).
  * mutates  — staging fixture domains the group's flows WRITE (exclusive).
+ * readOnlyFlows — (optional) flows of the group that write NONE of its
+ *            `mutates` domains. Scheduling still merges whole groups by
+ *            `mutates` (a shard always carries the group's writer too), but
+ *            a lane that runs a SUBSET of flows — the device-matrix smoke
+ *            lanes — leases exactly what its flows write. Each entry is a
+ *            verified claim about the flow, not a convenience.
  * reads    — domains the group's flows CONSUME without writing (shared).
  *            Every flow that signs in as the canonical parent — directly or
  *            through helpers/learner-sign-in.yaml, which bootstraps the
@@ -85,6 +91,12 @@ export const JOURNEY_GROUPS = {
     // a concurrent lane must never start the run this lane's preflight proved
     // not-started. Every flow here asserts English parent copy.
     mutates: ["lesson_run.beta"],
+    // READ-ONLY members (device-matrix smoke subset): android-back-navigation
+    // walks Messages/Care team and back; parent-learner-switch only changes
+    // the device-local active learner (AppContext setActiveLearnerId) and
+    // reads each child's data. Neither opens learner two's lesson run — only
+    // deeplink-multichild-pin-handoff consumes lesson_run.beta.
+    readOnlyFlows: ["android-back-navigation", "parent-learner-switch"],
     reads: [LOCALE_DOMAIN],
     flows: [
       "android-back-navigation",
@@ -266,15 +278,45 @@ function requireMapped(flowNames) {
 }
 
 /**
+ * FAIL-CLOSED declaration check: a `readOnlyFlows` entry must be a member of
+ * its group, and a group that declares `mutates` must keep at least one
+ * writer (otherwise its domains are fiction and the merge is wrong).
+ * Returns the problems (empty when healthy).
+ */
+export function declarationProblems(groups = JOURNEY_GROUPS) {
+  const problems = [];
+  for (const [name, def] of Object.entries(groups)) {
+    for (const f of def.readOnlyFlows ?? []) {
+      if (!def.flows.includes(f)) problems.push(`${name}: readOnlyFlows names ${f}, which is not a flow of the group`);
+    }
+    if (def.mutates.length > 0 && def.flows.every((f) => (def.readOnlyFlows ?? []).includes(f))) {
+      problems.push(`${name}: declares mutates [${def.mutates.join(", ")}] but lists every flow read-only`);
+    }
+  }
+  return problems;
+}
+
+/** The domains ONE flow writes: its group's `mutates`, or none for a declared read-only member. */
+export function writesOf(flowName) {
+  requireMapped([flowName]);
+  const name = stem(flowName);
+  const def = JOURNEY_GROUPS[groupOf(name)];
+  return (def.readOnlyFlows ?? []).includes(name) ? [] : [...def.mutates];
+}
+
+/**
  * The fixture-lease scopes a set of flows needs, derived from the same
  * declarations the packer schedules by (one source of truth: the lease scope
  * can never drift from the shard plan). Domains map 1:1 onto
  * required-state.yaml mutableLeases.resources; parent.billing additionally
  * implies the legacy subjects:learner.alpha resource (the mutable subject
  * selection lives on the billing surface).
- *   exclusive — every domain some flow WRITES;
+ *   exclusive — every domain some flow WRITES (per flow: a declared
+ *               read-only member of a writing group writes nothing);
  *   shared    — every domain some flow READS and none writes (a domain held
  *               exclusively already covers the lane's reads of it).
+ * A shard carries whole groups, so its scope equals the group-level one; a
+ * device lane's smoke SUBSET leases exactly what its own flows write.
  */
 export function leaseDomainsForFlows(flowNames) {
   requireMapped(flowNames);
@@ -282,7 +324,7 @@ export function leaseDomainsForFlows(flowNames) {
   const reads = new Set();
   for (const raw of flowNames) {
     const def = JOURNEY_GROUPS[groupOf(raw)];
-    for (const d of def.mutates) exclusive.add(d);
+    for (const d of writesOf(raw)) exclusive.add(d);
     for (const d of def.reads ?? []) reads.add(d);
   }
   if (exclusive.has("parent.billing")) exclusive.add("subjects:learner.alpha");
@@ -314,6 +356,27 @@ export function preflightAliasesForFlows(flowNames) {
   const aliases = ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete"];
   if (exclusive.includes("subjects:learner.alpha")) aliases.push("billing.pro_upgrade_subject");
   return aliases;
+}
+
+/**
+ * A device-matrix lane's two phases (P06 review): its smoke flows that write
+ * NOTHING run in the parallel main phase under reader leases only; the flows
+ * that WRITE a leased domain run as the lane's gated segment, behind the
+ * same exclusive gate the shard lanes use (run-maestro-flows --gate-cmd), so
+ * no device lane ever writes learner alpha's progress — or reads the tenant
+ * entitlements it renders from — while another lane holds them.
+ * Returns { main: [flow], gated: [flow], gatedDomains: [domain] }.
+ */
+export function splitDeviceSegment(flowNames) {
+  requireMapped(flowNames);
+  const names = flowNames.map(stem);
+  const gated = names.filter((f) => writesOf(f).length > 0);
+  const main = names.filter((f) => !gated.includes(f));
+  return {
+    main,
+    gated,
+    gatedDomains: gated.length ? leaseDomainsForFlows(gated).exclusive : [],
+  };
 }
 
 /**
@@ -449,6 +512,11 @@ if (isMain) {
       process.stdout.write(flows.length ? fn(flows).join(",") : "");
       process.exit(0);
     }
+  }
+  const declared = declarationProblems();
+  if (declared.length) {
+    for (const p of declared) console.error(`BAD DECLARATION: ${p}`);
+    process.exit(1);
   }
   const cov = coverage();
   if (cov.unmapped.length || cov.stale.length) {

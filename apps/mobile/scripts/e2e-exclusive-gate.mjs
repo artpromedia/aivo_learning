@@ -14,6 +14,12 @@
  *      GATE_WAIT_SECONDS for every other lane's reader to drain, and returns
  *      the account canonical before the writer flows start. Non-zero exit =
  *      not acquired; the runner then records the segment NOT-EXECUTED.
+ *      With GATE_SHARED_RESOURCES (a device lane, whose gated flows still
+ *      READ what its main phase read — P06 review) the same call RE-ACQUIRES
+ *      the lane's reader slots on those domains: re-entrant, so the slot's
+ *      expiry restarts for the segment (leases are never renewed by time).
+ *      A reader slot that lapsed while the lane waited is taken back only if
+ *      no writer got in; otherwise the gate fails and nothing runs unguarded.
  * release:
  *   `cleanup --lease-resources <domains>` — the controller restores the
  *   domain canonical (restore on release) and only then releases it, so a
@@ -21,6 +27,8 @@
  *
  * Inputs (env only — credentials never on argv):
  *   GATE_RESOURCES      comma list of domains (the plan's exclusiveResources)
+ *   GATE_SHARED_RESOURCES optional comma list the segment keeps READING
+ *                       (re-acquired shared at the gate; never a GATE_RESOURCES entry)
  *   GATE_LANE           the shard's lease lane (same owner as its preflight)
  *   GATE_NAMESPACE      the shard's lease namespace
  *   GATE_PLATFORM       android | ios
@@ -45,6 +53,11 @@ export function gateCommands(phase, env) {
     .filter(Boolean)
     .join(",");
   if (!resources) throw new Error("GATE_RESOURCES is empty — an exclusive gate must name the domains it takes");
+  const exclusiveSet = new Set(resources.split(","));
+  const shared = String(env.GATE_SHARED_RESOURCES ?? "")
+    .split(/[\s,]+/)
+    .filter((r) => r && !exclusiveSet.has(r))
+    .join(",");
   for (const k of ["GATE_LANE", "GATE_NAMESPACE", "GATE_PLATFORM", "FIXTURE_BASE"]) {
     if (!env[k]) throw new Error(`${k} is required for the exclusive gate`);
   }
@@ -70,12 +83,15 @@ export function gateCommands(phase, env) {
         args: [
           "preflight", ...common,
           "--lease-resources", resources,
+          ...(shared ? ["--lease-shared-resources", shared] : []),
           "--lease-wait-seconds", String(Math.floor(wait)),
           ...(env.RELEASE_SHA ? ["--release-sha", env.RELEASE_SHA] : []),
           "--manifest-out", join(temp, "exclusive-gate-manifest.json"),
         ],
         required: true,
-        why: "take the segment's domains exclusively once every reader lane drained",
+        why: shared
+          ? "take the segment's domains exclusively once every reader lane drained, and re-acquire this lane's reader slots for the segment"
+          : "take the segment's domains exclusively once every reader lane drained",
       },
     ];
   }

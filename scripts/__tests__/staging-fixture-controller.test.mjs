@@ -2562,6 +2562,65 @@ test("GATE-SHARD cleanup when the gate never ran releases the lane's READER slot
   assert.equal(writer.leases.find((l) => l.resource === LOCALE).status, "held");
 });
 
+test("DEVICE lanes: the gate refuses a device write while a shard (or a peer device lane) holds it, and re-acquires the reader slot", async () => {
+  // P06 review: the device-matrix smoke lanes wrote learner alpha's progress
+  // and read tenant.entitlements with NO lease, beside the iOS shard holding
+  // both exclusively. Their writers now run behind the exclusive gate
+  // (e2e-exclusive-gate: preflight --lease-resources <writes>
+  // --lease-shared-resources <reads>), under the same lane owner as their
+  // reader preflight.
+  const { api, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const WRITES = ["learner.alpha.progress", "tenant.entitlements"];
+  const t0 = Date.parse("2026-09-23T05:02:00Z");
+  const at = (min) => () => new Date(t0 + min * 60_000);
+  const lane = (label, extra) =>
+    opts(extra.verb, api, { env, leaseStore, lane: `android-device-${label}`, platform: "android", only: ["parent.primary"], leaseWaitSeconds: 0, ...extra });
+
+  // The iOS shard carrying the learner-work unit holds the writes.
+  const shard = await runController(...opts("preflight", api, {
+    env, leaseStore, lane: "ios-shard1", platform: "ios", only: ["parent.primary"], leaseResources: [...WRITES, "parent.billing"], now: at(0),
+  }));
+  assert.equal(shard.blockingFailures.length, 0);
+
+  // Device lane reader preflight (main phase: reads only).
+  const reader = await runController(...lane("small-phone-api30", { verb: "preflight", leaseSharedResources: [LOCALE], now: at(1) }));
+  assert.equal(reader.blockingFailures.length, 0);
+  const slotBefore = reader.leases.find((l) => l.resource === LOCALE).expiresAt;
+
+  // Its gate is REFUSED while the shard holds the writes — nothing runs unguarded.
+  const refused = await runController(...lane("small-phone-api30", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(30) }));
+  assert.ok(refused.blockingFailures.length > 0, "the device gate must not acquire under the shard");
+  assert.match(refused.leases.find((l) => l.resource === "learner.alpha.progress").detail, /held by .*#ios-shard1/);
+
+  await runController(...opts("cleanup", api, {
+    env, leaseStore, lane: "ios-shard1", platform: "ios", only: ["parent.primary"], leaseResources: [...WRITES, "parent.billing"], now: at(40),
+  }));
+
+  // Now the gate takes the writes AND re-enters the reader slot with a fresh expiry.
+  const gate = await runController(...lane("small-phone-api30", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(50) }));
+  assert.equal(gate.blockingFailures.length, 0);
+  assert.deepEqual(
+    gate.leases.filter((l) => l.status === "held").map((l) => `${l.resource}|${l.mode}`).sort(),
+    ["learner.alpha.progress|exclusive", `${LOCALE}|shared`, "tenant.entitlements|exclusive"],
+  );
+  const slotAfter = gate.leases.find((l) => l.resource === LOCALE).expiresAt;
+  assert.ok(Date.parse(slotAfter) > Date.parse(slotBefore), `the reader slot's expiry restarts at the gate (${slotBefore} → ${slotAfter})`);
+  assert.equal(Date.parse(slotAfter) - (t0 + 50 * 60_000), 120 * 60_000);
+
+  // A PEER device lane's gate is refused while this lane's segment runs.
+  await runController(...lane("tablet-api36", { verb: "preflight", leaseSharedResources: [LOCALE], now: at(51) }));
+  const peer = await runController(...lane("tablet-api36", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(52) }));
+  assert.ok(peer.blockingFailures.length > 0, "two device lanes never write learner alpha at once");
+
+  // Gate release (cleanup --lease-resources <writes>) hands the writes on; the lane cleanup gives the reader back.
+  await runController(...lane("small-phone-api30", { verb: "cleanup", leaseResources: WRITES, now: at(60) }));
+  const peer2 = await runController(...lane("tablet-api36", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(61) }));
+  assert.equal(peer2.blockingFailures.length, 0);
+  const done = await runController(...lane("small-phone-api30", { verb: "cleanup", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(62) }));
+  assert.equal(done.leases.find((l) => l.resource === LOCALE && l.mode === "shared").status, "released");
+});
+
 test("a cleanup that does NOT hold the writer lease never touches the locale", async () => {
   const { api, calls, state, env } = await convergedFixture();
   const leaseStore = new InMemoryLeaseStore();

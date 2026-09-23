@@ -26,11 +26,14 @@ import {
   LOCALE_DOMAIN,
   buildUnits,
   coverage,
+  declarationProblems,
   groupOf,
   leaseDomainsForFlows,
   packShards,
   preflightAliasesForFlows,
+  splitDeviceSegment,
   splitPhases,
+  writesOf,
   // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 } from "../../scripts/e2e-journey-groups.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
@@ -38,7 +41,7 @@ import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { plan } from "../../scripts/e2e-plan.mjs";
 
-type Group = { mutates: string[]; reads: string[]; flows: string[] };
+type Group = { mutates: string[]; reads: string[]; flows: string[]; readOnlyFlows?: string[] };
 type Unit = { name: string; groups: string[]; flows: string[]; mutates: Set<string>; reads: Set<string> };
 const GROUPS = JOURNEY_GROUPS as Record<string, Group>;
 
@@ -254,4 +257,76 @@ test("CLI lease helpers print the derived scopes for the workflow (comma-joined,
     cli("--preflight-aliases-for-flows", "login-parent.yaml").stdout,
     "parent.primary,learner.alpha,learner.beta,learner.setup_incomplete",
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Per-flow WRITES + the device-lane split (P06 review: the device-matrix
+// smoke lanes wrote learner alpha's progress with no lease at all)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The tap that consumes each leased domain. A flow declared read-only must
+ * reach none of them (through helpers too); the writer must reach its own —
+ * so the detector is proven to see what it forbids.
+ */
+const WRITE_TRIGGERS: Record<string, RegExp> = {
+  "lesson_run.beta": /id:\s*"learner-detail-homework-start"/,
+  "learner.alpha.progress": /id:\s*"(lesson-start|tutor-preview-start|lesson-next)"/,
+  [LOCALE_DOMAIN]: /id:\s*"language-option-(?!en")[a-z-]+"/,
+};
+
+test("a declared READ-ONLY flow reaches none of its group's write triggers; the group's writer does", () => {
+  assert.deepEqual(declarationProblems(), []);
+  let checked = 0;
+  for (const [name, def] of Object.entries(GROUPS)) {
+    for (const f of def.readOnlyFlows ?? []) {
+      const text = flowClosureText(join(FLOWS_DIR, `${f}.yaml`));
+      for (const d of def.mutates) {
+        const trigger = WRITE_TRIGGERS[d];
+        assert.ok(trigger, `${name}: no write trigger registered for ${d} — cannot verify a read-only claim against it`);
+        assert.doesNotMatch(text, trigger, `${f} is declared read-only but reaches a ${d} write trigger`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 2, "the read-only declarations were checked");
+  assert.match(flowClosureText(join(FLOWS_DIR, "deeplink-multichild-pin-handoff.yaml")), WRITE_TRIGGERS["lesson_run.beta"]);
+  assert.match(flowClosureText(join(FLOWS_DIR, "learner-lesson-complete.yaml")), WRITE_TRIGGERS["learner.alpha.progress"]);
+});
+
+test("per-flow writes: a read-only member leases no write, the group as a whole still does", () => {
+  assert.deepEqual(writesOf("parent-learner-switch"), []);
+  assert.deepEqual(writesOf("android-back-navigation.yaml"), []);
+  assert.deepEqual(writesOf("deeplink-multichild-pin-handoff"), ["lesson_run.beta"]);
+  assert.deepEqual(leaseDomainsForFlows(["parent-learner-switch"]), { exclusive: [], shared: [LOCALE_DOMAIN] });
+  // A shard always carries the whole group, so its scope is the group's.
+  assert.deepEqual(leaseDomainsForFlows(GROUPS["parent-navigation"].flows).exclusive, ["lesson_run.beta"]);
+  // Scheduling still merges by the GROUP's domains.
+  const unit = (buildUnits(GROUPS["parent-navigation"].flows) as Unit[])[0];
+  assert.deepEqual([...unit.mutates], ["lesson_run.beta"]);
+});
+
+test("declarationProblems fails closed on a read-only entry outside the group, or a group with no writer left", () => {
+  const bad = {
+    a: { mutates: ["x"], reads: [], flows: ["f1"], readOnlyFlows: ["f2"] },
+    b: { mutates: ["y"], reads: [], flows: ["g1", "g2"], readOnlyFlows: ["g1", "g2"] },
+    c: { mutates: [], reads: [], flows: ["h1"], readOnlyFlows: ["h1"] },
+  };
+  const problems = declarationProblems(bad);
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /a: readOnlyFlows names f2/);
+  assert.match(problems[1], /b: declares mutates \[y\] but lists every flow read-only/);
+});
+
+test("a device lane's smoke splits into read-only main flows and GATED writers that take every domain they write", () => {
+  for (const platform of ["android", "ios"]) {
+    const smoke = selected("smoke", platform);
+    const { main, gated, gatedDomains } = splitDeviceSegment(smoke);
+    assert.deepEqual([...main, ...gated].sort(), [...smoke].sort(), `${platform}: every smoke flow runs exactly once`);
+    for (const f of main) assert.deepEqual(writesOf(f), [], `${platform}: main-phase ${f} writes nothing`);
+    const written = [...new Set(gated.flatMap((f: string) => writesOf(f)))].sort();
+    assert.deepEqual(gatedDomains, written, `${platform}: the gate takes exactly what the gated flows write`);
+    assert.ok(gated.includes("learner-lesson-complete"), `${platform}: the lesson walk is gated`);
+    assert.deepEqual(gatedDomains, ["learner.alpha.progress", "tenant.entitlements"]);
+  }
 });

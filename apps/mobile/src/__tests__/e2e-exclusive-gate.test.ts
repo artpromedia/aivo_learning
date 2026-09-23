@@ -47,6 +47,34 @@ test("acquire: drop our own reader slot (best effort), then take the domain excl
   }
 });
 
+test("a DEVICE lane's gate takes its writes exclusively and RE-ACQUIRES its reader slots for the segment", () => {
+  // learner-lesson-complete writes learner alpha's progress and reads the
+  // tenant entitlements + the account language (P06 review): the gate takes
+  // the writes and re-enters the lane's reader slot, restarting its expiry
+  // for the segment (a lease is never renewed by time).
+  const device = {
+    ...env,
+    GATE_RESOURCES: "learner.alpha.progress,tenant.entitlements",
+    GATE_SHARED_RESOURCES: "parent.language-preferences,tenant.entitlements",
+    GATE_LANE: "ios-device-ipad",
+    GATE_NAMESPACE: "mobile-1-1-ios-d-ipad",
+    GATE_PLATFORM: "ios",
+  };
+  const [drop, take] = gateCommands("acquire", device) as Step[];
+  assert.equal(flag(drop.args, "--lease-shared-resources"), "learner.alpha.progress,tenant.entitlements", "drops only reader slots on the WRITE domains");
+  assert.equal(flag(take.args, "--lease-resources"), "learner.alpha.progress,tenant.entitlements");
+  assert.equal(
+    flag(take.args, "--lease-shared-resources"),
+    "parent.language-preferences",
+    "the reader re-acquisition never names a domain the gate takes exclusively",
+  );
+  const [release] = gateCommands("release", device) as Step[];
+  assert.equal(release.args.includes("--lease-shared-resources"), false, "the lane cleanup — not the gate — gives the reader slot back");
+  // A shard gate (no GATE_SHARED_RESOURCES) is unchanged.
+  const [, shardTake] = gateCommands("acquire", env) as Step[];
+  assert.equal(shardTake.args.includes("--lease-shared-resources"), false);
+});
+
 test("release: restore the domain canonical, then release it — required", () => {
   const steps: Step[] = gateCommands("release", env);
   assert.equal(steps.length, 1);
