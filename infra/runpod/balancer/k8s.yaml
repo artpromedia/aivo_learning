@@ -37,9 +37,18 @@
 #   python3 infra/runpod/scripts/verify_bridge.py --url https://<pod-a>-9090.proxy.runpod.net \
 #     --expected-artifact-digest sha256:… --expected-model-id aivo-educore --token-env AIVO_BALANCER_UPSTREAM_TOKEN_A
 #
+# Image HOLD (P10 review, register HM-15 / SH-02): the Deployment pinned
+# aivo-runtime-balancer:2026-09-04@sha256:dd8a0323…, an image no workflow
+# builds, scans or signs and whose code predates the C09 expected-identity
+# quarantine and placeholder refusal. That pin is WITHDRAWN: the image below is
+# a non-pullable marker (the kubelet refuses it, InvalidImageName), so even an
+# apply that skips the gate cannot start an unsigned balancer. A signed lane
+# for the CURRENT balancer.py records the digest in supply-chain-record.json;
+# only that recorded digest may replace the marker (never a hand re-pin).
+#
 # Apply (P10: the pre-apply gate comes FIRST and must exit 0 — it refuses the
-# <set-me:…> identity values and the unsigned 2026-09-04 balancer image,
-# docs/aivo-model-program/deployable-hold-register.json HM-10 / SH-02):
+# <set-me:…> identity values and the image marker,
+# docs/aivo-model-program/deployable-hold-register.json HM-10 / HM-15 / SH-02):
 #   node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer
 #   kubectl apply -f infra/runpod/balancer/k8s.yaml
 # =============================================================================
@@ -126,7 +135,7 @@ spec:
     spec:
       containers:
         - name: balancer
-          image: ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323d8d070b73d9fcf2ab6fa4d9d022fdb9b1cc7f97a9eddd5e80094fceb
+          image: ghcr.io/artpromedia/aivo-runtime-balancer@sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST
           env:
             # The plane's proxy-port convention; the raw runtime port 8000 is
             # refused by scripts/ci/check-network-policy-render.mjs.

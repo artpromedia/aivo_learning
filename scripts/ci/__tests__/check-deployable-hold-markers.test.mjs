@@ -19,11 +19,14 @@ import {
   REGISTER,
   ROOT,
   SCAN_ROOTS,
+  applyDocFiles,
   evaluateDeploySet,
   evaluateTree,
   markersInFile,
   runSelfTest,
+  ungatedApplies,
 } from "../check-deployable-hold-markers.mjs";
+import { parseYamlDocuments } from "../check-network-policy-render.mjs";
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "check-deployable-hold-markers.mjs");
 const codes = (findings) => [...new Set(findings.map((f) => f.code))].sort();
@@ -142,11 +145,69 @@ test("an apply path that stops naming its pre-apply gate is no longer enforced",
     s.replace("node scripts/ci/check-deployable-hold-markers.mjs --deployable training-campaign-job", "kubectl create -f it"),
   );
   const findings = evaluateTree(tree.root);
-  assert.deepEqual(codes(findings), ["HOLD-UNENFORCED"]);
-  assert.ok(findings.every((f) => f.message.startsWith("HM-09")));
+  // the header's own `kubectl create -f infra/k8s/training-campaign-job.yaml`
+  // is now an ungated apply as well
+  assert.deepEqual(codes(findings), ["HOLD-APPLY-UNGATED", "HOLD-UNENFORCED"]);
+  assert.ok(findings.filter((f) => f.code === "HOLD-UNENFORCED").every((f) => f.message.startsWith("HM-09")));
   const balancer = treeCopy(t);
   balancer.edit("infra/runpod/balancer/k8s.yaml", (s) => s.replace("--deployable runtime-balancer", "--deployable"));
   assert.ok(evaluateTree(balancer.root).some((f) => f.code === "HOLD-UNENFORCED" && f.message.startsWith("HM-10")));
+});
+
+test("a runbook that applies a held set without its gate fails CI and un-enforces the set's entries", (t) => {
+  const tree = treeCopy(t);
+  const doc = path.join(tree.root, "docs", "ops", "runbook.md");
+  fs.mkdirSync(path.dirname(doc), { recursive: true });
+  fs.writeFileSync(doc, "Wire the balancer:\n\n```bash\nkubectl apply -f infra/runpod/balancer/k8s.yaml\n```\n");
+  const findings = evaluateTree(tree.root);
+  assert.deepEqual(codes(findings), ["HOLD-APPLY-UNGATED", "HOLD-UNENFORCED"]);
+  const ungated = findings.find((f) => f.code === "HOLD-APPLY-UNGATED");
+  assert.equal(ungated.evidence, "docs/ops/runbook.md:4");
+  const unenforced = new Set(findings.filter((f) => f.code === "HOLD-UNENFORCED").map((f) => f.message.split(":")[0]));
+  assert.deepEqual([...unenforced].sort(), ["HM-10", "HM-11", "HM-15", "HM-16"]);
+  // the gate on the line above guards the path again
+  fs.writeFileSync(
+    doc,
+    "```bash\nnode scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer\nkubectl apply -f infra/runpod/balancer/k8s.yaml\n```\n",
+  );
+  assert.deepEqual(evaluateTree(tree.root), []);
+});
+
+test("the committed operator docs run the gate before every apply of a deploy set", () => {
+  const docs = applyDocFiles();
+  assert.deepEqual(ungatedApplies(docs), []);
+  // the three applies the review found ungated are among the scanned ones
+  for (const rel of ["infra/runpod/README.md", "docs/aivo-model-program/DUAL_MODEL_ROUTING_RUNBOOK.md"]) {
+    assert.ok(docs[rel], `${rel} is scanned`);
+    assert.match(docs[rel], /--deployable runtime-balancer\n(?:.*\n)?.*kubectl apply -f infra\/runpod\/balancer\/k8s/);
+  }
+});
+
+test("the held balancer manifests fail closed on their own: every balancer image is a non-pullable marker", () => {
+  for (const rel of ["infra/runpod/balancer/k8s.yaml", "infra/runpod/balancer/k8s-dual-model.yaml"]) {
+    const docs = parseYamlDocuments(fs.readFileSync(path.join(ROOT, rel), "utf8"));
+    const images = docs
+      .filter((d) => d?.kind === "Deployment")
+      .flatMap((d) => d.spec.template.spec.containers.map((c) => c.image));
+    assert.ok(images.length >= 1, rel);
+    for (const image of images) {
+      assert.match(image, /^ghcr\.io\/artpromedia\/aivo-runtime-balancer@sha256:REPLACE_WITH_[A-Z_]+$/, `${rel}: ${image}`);
+      assert.doesNotMatch(image, /dd8a0323/, "the withdrawn unsigned pin is back");
+    }
+  }
+});
+
+test("re-pinning the withdrawn unsigned balancer image is refused, never a resolution", (t) => {
+  const tree = treeCopy(t);
+  const withdrawn =
+    "ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323d8d070b73d9fcf2ab6fa4d9d022fdb9b1cc7f97a9eddd5e80094fceb";
+  tree.edit("infra/runpod/balancer/k8s.yaml", (s) =>
+    s.replace("ghcr.io/artpromedia/aivo-runtime-balancer@sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST", withdrawn),
+  );
+  const messages = evaluateTree(tree.root).map((f) => `${f.code} ${f.message}`);
+  assert.ok(messages.some((m) => m.startsWith("HOLD-REGISTER-STALE HM-15")), messages.join("\n"));
+  assert.ok(messages.some((m) => m.startsWith("HOLD-UNENFORCED HM-10: enforcer non-pullable-image-marker lost its refusal")));
+  assert.ok(evaluateDeploySet("runtime-balancer", tree.root).some((f) => f.message.includes("ungoverned-first-party-image:aivo-runtime-balancer:balancer")));
 });
 
 test("a register entry cannot drop its enforcer or claim a scope it lacks", (t) => {

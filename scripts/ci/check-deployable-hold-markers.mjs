@@ -21,8 +21,20 @@
  *   HOLD-REGISTER-INVALID     an entry outside the closed vocabulary, a
  *                             duplicate (path × marker), a missing field.
  *   HOLD-UNENFORCED           an entry names no enforcer, an unknown one, one
- *                             whose scope does not cover the path, or one
- *                             whose refusal code no longer exists in the tree.
+ *                             whose scope does not cover the path, one whose
+ *                             refusal code no longer exists in the tree, or —
+ *                             for the pre-apply gate — a documented apply of
+ *                             its deploy set that does not run the gate first.
+ *   HOLD-APPLY-UNGATED        a runbook / README / script / workflow line that
+ *                             applies a deploy-set file (`kubectl apply|create|
+ *                             replace -f …`) without that set's gate on the
+ *                             line or within APPLY_GATE_WINDOW lines above it
+ *                             (P10 review: the balancer runbooks did exactly
+ *                             that). Held workloads whose image has no signed
+ *                             lane additionally pin a non-pullable
+ *                             @sha256:REPLACE_WITH_… marker (enforcer
+ *                             non-pullable-image-marker), so they fail closed
+ *                             even when applied without the gate.
  *
  * Apply lane: `--deployable <set>` refuses a deploy set while ANY hold marker
  * remains in it, including the kinds only a parser sees (malformed image
@@ -60,6 +72,7 @@ export const CODES = Object.freeze([
   "HOLD-REGISTER-STALE",
   "HOLD-REGISTER-INVALID",
   "HOLD-UNENFORCED",
+  "HOLD-APPLY-UNGATED",
   "IMAGE-PIN-UNRECORDED",
   "DEPLOY-SET-HELD",
   "SELF-TEST",
@@ -145,7 +158,70 @@ export function deploySetOf(rel) {
   return Object.keys(DEPLOY_SETS).find((set) => DEPLOY_SETS[set].some((f) => inSetEntry(f, rel))) ?? null;
 }
 
+/** Where operators READ apply instructions (runbooks, READMEs, manifests'
+ * own headers, scripts, workflows, the run package generator). Every
+ * `kubectl apply|create|replace -f <deploy-set file>` found there must be
+ * preceded — on its line or within APPLY_GATE_WINDOW lines above — by that
+ * set's pre-apply gate; otherwise an operator following the doc ships the
+ * held set unrefused (P10 review: infra/runpod/README.md and
+ * DUAL_MODEL_ROUTING_RUNBOOK.md applied the balancer with no gate). */
+export const APPLY_DOC_ROOTS = Object.freeze([
+  "README.md",
+  "docs",
+  "infra",
+  "ops",
+  "scripts",
+  ".github/workflows",
+  "ml/scripts",
+  "ml/src/aivo_ml/qualification_run_package.py",
+]);
+/** Generated or historical evidence records and test fixtures are not
+ * instructions (and signed records are never edited). */
+const APPLY_DOC_EXCLUDE = [
+  /^docs\/aivo-model-program\/evidence\//,
+  /(^|\/)(node_modules|__tests__|tests?|fixtures|\.venv|dist|build)\//,
+  /^scripts\/ci\/check-deployable-hold-markers\.mjs$/,
+];
+const APPLY_DOC_EXT = /\.(md|sh|ya?ml|py|mjs|js|txt)$/;
+export const APPLY_GATE_WINDOW = 8;
+const APPLY_RE = /kubectl\b[^\n]*?\b(?:apply|create|replace)\b[^\n]*?(?:\s-f|\s--filename)[=\s]+["'`]?([^\s"'`|;&)]+)/g;
+
+/** `[{rel, line, set, target}]` apply commands of a deploy-set file that do
+ * not name the set's gate first. `files` = `{rel: text}`. Pure. */
+export function ungatedApplies(files) {
+  const out = [];
+  for (const [rel, text] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
+    const lines = text.split("\n");
+    lines.forEach((line, index) => {
+      for (const match of line.matchAll(APPLY_RE)) {
+        const target = match[1].replace(/^\.\//, "");
+        const set = deploySetOf(target);
+        if (set === null) continue;
+        const needle = DEPLOY_SET_APPLY_DOCS[set][1];
+        const window = lines.slice(Math.max(0, index - APPLY_GATE_WINDOW), index + 1).join("\n");
+        if (!window.includes(needle)) out.push({ rel, line: index + 1, set, target });
+      }
+    });
+  }
+  return out;
+}
+
 const FIRST_PARTY_IMAGE_RE = /^ghcr\.io\/artpromedia\//;
+
+/** Held manifests whose first-party image has no signed lane yet: the image
+ * VALUE is a non-pullable marker until the lane records a digest (then the
+ * register entry leaves with the resolution). */
+export const NON_PULLABLE_IMAGE_PINS = Object.freeze({
+  "infra/k8s/training-campaign-job.yaml": [
+    "image: ghcr.io/artpromedia/aivo-ml-runner@sha256:REPLACE_WITH_SIGNED_RUNNER_IMAGE_DIGEST",
+  ],
+  "infra/runpod/balancer/k8s.yaml": [
+    "image: ghcr.io/artpromedia/aivo-runtime-balancer@sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST",
+  ],
+  "infra/runpod/balancer/k8s-dual-model.yaml": [
+    "image: ghcr.io/artpromedia/aivo-runtime-balancer@sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST",
+  ],
+});
 
 /**
  * The CLOSED enforcer table. The register references ids only, so a data
@@ -176,6 +252,15 @@ export const ENFORCERS = Object.freeze({
       const [doc, needle] = DEPLOY_SET_APPLY_DOCS[set];
       return [[doc ?? p, needle]];
     },
+  },
+  // A held workload whose ONLY image is a non-hex @sha256:REPLACE_WITH_…
+  // marker cannot start even when applied without the gate: the kubelet
+  // refuses the reference (InvalidImageName) and a rolling update never
+  // replaces a Ready pod with it. The proof is the image VALUE itself.
+  "non-pullable-image-marker": {
+    command: "the held workload's image is a non-hex @sha256:REPLACE_WITH_… marker the kubelet refuses (InvalidImageName)",
+    covers: (p) => Object.hasOwn(NON_PULLABLE_IMAGE_PINS, p),
+    proofs: (p) => (NON_PULLABLE_IMAGE_PINS[p] ?? []).map((needle) => [p, needle]),
   },
   "runpod-legacy-provision-retired": {
     command: "node infra/runpod/provision.mjs apply (refused without the retirement acknowledgement; <set-me:…> refused)",
@@ -317,6 +402,9 @@ export function reconcileRegister(register, found, ctx) {
         findings.push(finding("HOLD-UNENFORCED", `${entry.id}: enforcer ${id} does not cover ${entry.path}`, key));
       }
       const proofs = typeof enforcer.proofs === "function" ? enforcer.proofs(entry.path) : enforcer.proofs;
+      if (proofs.length === 0) {
+        findings.push(finding("HOLD-UNENFORCED", `${entry.id}: enforcer ${id} has no proof for ${entry.path}`, key));
+      }
       for (const [proofPath, needle] of proofs) {
         const text = ctx.readFile(proofPath);
         if (text == null || !text.includes(needle)) {
@@ -324,6 +412,20 @@ export function reconcileRegister(register, found, ctx) {
             finding(
               "HOLD-UNENFORCED",
               `${entry.id}: enforcer ${id} lost its refusal (${proofPath} no longer contains ${JSON.stringify(needle)})`,
+              key,
+            ),
+          );
+        }
+      }
+      // The pre-apply gate enforces only where EVERY documented apply of the
+      // set runs it first; one ungated runbook line is an unrefused path.
+      if (id === "hold-register-deployable") {
+        const set = deploySetOf(entry.path);
+        for (const u of (ctx.ungatedApplies ?? []).filter((a) => a.set === set)) {
+          findings.push(
+            finding(
+              "HOLD-UNENFORCED",
+              `${entry.id}: ${u.rel}:${u.line} applies ${u.target} without ${DEPLOY_SET_APPLY_DOCS[set][1]} — the gate does not guard that path`,
               key,
             ),
           );
@@ -553,6 +655,40 @@ export function reconcileSetHolds(register, issuesBySet) {
   return findings;
 }
 
+/** `{rel: text}` of every instruction-bearing file under APPLY_DOC_ROOTS. */
+export function applyDocFiles(root = ROOT) {
+  const out = {};
+  const visit = (rel) => {
+    if (APPLY_DOC_EXCLUDE.some((re) => re.test(rel))) return;
+    const abs = path.join(root, rel);
+    let stat;
+    try {
+      stat = fs.statSync(abs);
+    } catch {
+      return;
+    }
+    if (stat.isDirectory()) {
+      for (const name of fs.readdirSync(abs).sort()) visit(path.posix.join(rel, name));
+    } else if (APPLY_DOC_EXT.test(rel) && stat.size < 4 * 1024 * 1024) {
+      const text = fs.readFileSync(abs, "utf8");
+      if (text.includes("kubectl")) out[rel] = text;
+    }
+  };
+  for (const docRoot of APPLY_DOC_ROOTS) visit(docRoot);
+  return out;
+}
+
+/** Default-lane findings for apply instructions that skip their gate. Pure. */
+export function ungatedApplyFindings(ungated) {
+  return ungated.map((u) =>
+    finding(
+      "HOLD-APPLY-UNGATED",
+      `${u.rel}:${u.line} applies ${u.target} (deploy set ${u.set}) without running ${DEPLOY_SET_APPLY_DOCS[u.set][1]} first — put the gate on that line or within ${APPLY_GATE_WINDOW} lines above it`,
+      `${u.rel}:${u.line}`,
+    ),
+  );
+}
+
 export function evaluateTree(root = ROOT) {
   const text = readRel(REGISTER, root);
   let register = null;
@@ -561,9 +697,12 @@ export function evaluateTree(root = ROOT) {
   } catch {
     register = null;
   }
+  const ungated = ungatedApplies(applyDocFiles(root));
   const findings = reconcileRegister(register, occurrences(scannedFiles(root)), {
     readFile: (rel) => readRel(rel, root),
+    ungatedApplies: ungated,
   });
+  findings.push(...ungatedApplyFindings(ungated));
   const issuesBySet = {};
   for (const set of Object.keys(DEPLOY_SETS)) {
     const { issues, errors } = deploySetIssueList(set, root);
@@ -678,6 +817,53 @@ export function runSelfTest() {
   const textualAsSetHold = clone(setRegister);
   textualAsSetHold.setHolds[0].issues = ["placeholder-deployment-id:b"];
   expect("set-holds-textual-code-refused", reconcileSetHolds(textualAsSetHold, { "runtime-balancer": [] }), "HOLD-REGISTER-INVALID");
+  // Apply instructions: every documented apply of a deploy set runs its gate first.
+  const gate = "node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer";
+  const apply = "kubectl apply -f infra/runpod/balancer/k8s.yaml";
+  expect("apply-ungated", ungatedApplyFindings(ungatedApplies({ "docs/r.md": `\`\`\`bash\n${apply}\n\`\`\`\n` })), "HOLD-APPLY-UNGATED");
+  expect("apply-gated-control", ungatedApplyFindings(ungatedApplies({ "docs/r.md": `${gate}\n${apply}\n` })), null);
+  expect(
+    "apply-gated-inline-control",
+    ungatedApplyFindings(ungatedApplies({ "docs/r.md": `run \`${gate} && ${apply}\`` })),
+    null,
+  );
+  expect(
+    "apply-another-sets-gate",
+    ungatedApplyFindings(ungatedApplies({ "docs/r.md": `${gate.replace("runtime-balancer", "netpol-conformance")}\n${apply}\n` })),
+    "HOLD-APPLY-UNGATED",
+  );
+  expect(
+    "apply-gate-too-far-above",
+    ungatedApplyFindings(ungatedApplies({ "docs/r.md": `${gate}\n${"x\n".repeat(APPLY_GATE_WINDOW + 1)}${apply}\n` })),
+    "HOLD-APPLY-UNGATED",
+  );
+  const balancerRegister = {
+    kind: REGISTER_KIND,
+    entries: [
+      { id: "T4", path: "infra/runpod/balancer/k8s.yaml", marker: "set-me", count: 1, disposition: "hold", owner: "o", resolution: "r", blocks: ["servingQualified"], enforcedBy: ["hold-register-deployable", "non-pullable-image-marker"] },
+    ],
+  };
+  const balancerFound = [{ path: "infra/runpod/balancer/k8s.yaml", marker: "set-me", count: 1 }];
+  const balancerText = `# ${gate}\n#   ${apply}\n          ${NON_PULLABLE_IMAGE_PINS["infra/runpod/balancer/k8s.yaml"][0]}\n`;
+  const balancerCtx = (text, ungated = []) => ({
+    readFile: (rel) => (rel === "infra/runpod/balancer/k8s.yaml" ? text : null),
+    ungatedApplies: ungated,
+  });
+  expect("balancer-control", reconcileRegister(balancerRegister, balancerFound, balancerCtx(balancerText)), null);
+  expect(
+    "balancer-gate-bypassed-by-a-runbook",
+    reconcileRegister(balancerRegister, balancerFound, balancerCtx(balancerText, [{ rel: "docs/r.md", line: 2, set: "runtime-balancer", target: "infra/runpod/balancer/k8s.yaml" }])),
+    "HOLD-UNENFORCED",
+  );
+  expect(
+    "balancer-image-pullable-again",
+    reconcileRegister(
+      balancerRegister,
+      balancerFound,
+      balancerCtx(balancerText.replace(/@sha256:REPLACE_WITH_[A-Z_]+/, `:2026-09-04@sha256:${"a".repeat(64)}`)),
+    ),
+    "HOLD-UNENFORCED",
+  );
   return { ok: problems.length === 0, problems, detail };
 }
 

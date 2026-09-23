@@ -120,7 +120,7 @@
       "owner": "supply-chain workflow owner",
       "resolution": "Either add a signed aivo-ml-runner lane and record its digest in supply-chain-record.json, or retire the generic Kubernetes Job lane (inventory, NetworkPolicy caller, console copy) in a reviewed change. Until then --deployable training-campaign-job refuses the apply (malformed and ungoverned image; see SH-01).",
       "gates": ["G2"],
-      "enforcedBy": ["hold-register-deployable"]
+      "enforcedBy": ["hold-register-deployable", "non-pullable-image-marker"]
     },
     {
       "id": "HM-10",
@@ -131,9 +131,9 @@
       "what": "aivo-runtime-balancer-identity: AIVO_BALANCER_EXPECTED_MODEL_VERSION / _ARTIFACT_DIGEST / _STAGE of the educore balancer.",
       "blocks": ["servingQualified", "productionAuthorized"],
       "owner": "platform ops + operator with a binding.register identity",
-      "resolution": "The expected identity of the registered, read-back binding. balancer.py refuses these markers at start (expected-identity-placeholder) since 2026-09-22 — but the pinned balancer image predates that code (SH-02), so the pre-apply refusal is this register's --deployable runtime-balancer lane.",
+      "resolution": "The expected identity of the registered, read-back binding. balancer.py refuses these markers at start (expected-identity-placeholder) since 2026-09-22, but no signed image of that code exists (SH-02). Until one does, the Deployment's image is a non-pullable marker (HM-15), so these values can never be served even by an apply that skips the pre-apply gate; every documented apply runs --deployable runtime-balancer first (HOLD-APPLY-UNGATED).",
       "gates": ["G11"],
-      "enforcedBy": ["hold-register-deployable"]
+      "enforcedBy": ["hold-register-deployable", "non-pullable-image-marker"]
     },
     {
       "id": "HM-11",
@@ -144,9 +144,9 @@
       "what": "aivo-runtime-balancer-{tutor,reasoner}-identity: AIVO_BALANCER_EXPECTED_MODEL_VERSION and _STAGE.",
       "blocks": ["servingQualified", "productionAuthorized"],
       "owner": "platform ops + operator with a binding.register identity",
-      "resolution": "As HM-10, per pool, from the registered tutor / reasoner bindings.",
+      "resolution": "As HM-10, per pool, from the registered tutor / reasoner bindings (image marker: HM-16).",
       "gates": ["G11"],
-      "enforcedBy": ["hold-register-deployable"]
+      "enforcedBy": ["hold-register-deployable", "non-pullable-image-marker"]
     },
     {
       "id": "HM-12",
@@ -186,6 +186,32 @@
       "resolution": "model-runtime-proxy-supply-chain.yml takes the reviewed python:3.11-slim digest as base_digest (recorded: runtimeProxyImage.baseImage.digest sha256:da047cb8…) and refuses the placeholder before building.",
       "gates": [],
       "enforcedBy": ["image-lane-refuses-placeholder-base"]
+    },
+    {
+      "id": "HM-15",
+      "path": "infra/runpod/balancer/k8s.yaml",
+      "marker": "replace",
+      "count": 1,
+      "disposition": "hold",
+      "what": "The educore balancer Deployment image ghcr.io/artpromedia/aivo-runtime-balancer@sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST. P10 review (2026-09-23) WITHDREW the former pin aivo-runtime-balancer:2026-09-04@sha256:dd8a0323d8d070b73d9fcf2ab6fa4d9d022fdb9b1cc7f97a9eddd5e80094fceb (unsigned, unscanned, older than the C09 quarantine and placeholder refusal): the operator runbooks applied this manifest with no gate, so the pullable pin let an unsigned balancer serve <set-me:…> identities. The marker is non-pullable (InvalidImageName), so the manifest fails closed on its own.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "platform ops + supply-chain workflow owner",
+      "resolution": "As SH-02: a signed lane for the CURRENT balancer.py records its digest in supply-chain-record.json; that recorded digest replaces this marker (and this entry leaves the register) in the same change. Never a hand re-pin, never the withdrawn dd8a0323 digest.",
+      "gates": ["G11"],
+      "enforcedBy": ["hold-register-deployable", "non-pullable-image-marker"]
+    },
+    {
+      "id": "HM-16",
+      "path": "infra/runpod/balancer/k8s-dual-model.yaml",
+      "marker": "replace",
+      "count": 2,
+      "disposition": "hold",
+      "what": "The tutor and reasoner balancer Deployment images, withdrawn from the same unsigned 2026-09-04 dd8a0323… pin to the non-pullable marker as HM-15.",
+      "blocks": ["servingQualified", "productionAuthorized"],
+      "owner": "platform ops + supply-chain workflow owner",
+      "resolution": "As HM-15.",
+      "gates": ["G11"],
+      "enforcedBy": ["hold-register-deployable", "non-pullable-image-marker"]
     }
   ],
   "setHolds": [
@@ -206,12 +232,15 @@
       "id": "SH-02",
       "set": "runtime-balancer",
       "issues": [
+        "malformed-image-digest:aivo-runtime-balancer:balancer",
+        "malformed-image-digest:aivo-runtime-balancer-tutor:balancer",
+        "malformed-image-digest:aivo-runtime-balancer-reasoner:balancer",
         "ungoverned-first-party-image:aivo-runtime-balancer:balancer",
         "ungoverned-first-party-image:aivo-runtime-balancer-tutor:balancer",
         "ungoverned-first-party-image:aivo-runtime-balancer-reasoner:balancer"
       ],
       "disposition": "hold",
-      "what": "All three balancer Deployments pin ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323…: no workflow builds, scans or signs this image, supply-chain-record.json has no entry for it, and its tag date (2026-09-04) predates every later change to infra/runpod/balancer/balancer.py (d4589150 on 2026-09-19; 3cf5fe5c and 8ba98d07 on 2026-09-22, which added the C09 expected-identity quarantine and the placeholder refusal), so the pinned image cannot enforce them. The infra/runpod/balancer/Dockerfile base (python:3.12-slim) is a mutable tag.",
+      "what": "No signed balancer image exists. All three balancer Deployments pinned ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323…: no workflow builds, scans or signs this image, supply-chain-record.json has no entry for it, and its tag date (2026-09-04) predates every later change to infra/runpod/balancer/balancer.py (d4589150 on 2026-09-19; 3cf5fe5c and 8ba98d07 on 2026-09-22, which added the C09 expected-identity quarantine and the placeholder refusal), so the pinned image cannot enforce them. The P10 review withdrew that pin in favour of the non-pullable marker (HM-15 / HM-16; the parser view is malformed + ungoverned). The infra/runpod/balancer/Dockerfile base (python:3.12-slim) is a mutable tag.",
       "blocks": ["servingQualified", "productionAuthorized"],
       "owner": "platform ops + supply-chain workflow owner",
       "resolution": "Build the CURRENT balancer.py through a signed lane (mirror model-runtime-proxy-supply-chain.yml: reviewed base digest, SBOM, grype, keyless cosign + SLSA provenance, in-image contract check), record it in supply-chain-record.json, and pin the emitted digest in both manifests. Never re-pin by hand."

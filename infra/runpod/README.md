@@ -230,6 +230,11 @@ vault kv put secret/aivo-prod/model-plane \
 python3 infra/runpod/scripts/verify_bridge.py --url https://<pod-a>-9090.proxy.runpod.net \
   --expected-artifact-digest sha256:… --expected-model-id aivo-educore --token-env AIVO_BALANCER_UPSTREAM_TOKEN_A
 
+# Pre-apply gate FIRST (must exit 0). Today it refuses: the balancer image has no
+# signed lane (the manifests pin a non-pullable HOLD marker) and the expected
+# identity is <set-me:…> — docs/aivo-model-program/deployable-hold-register.json
+# HM-10 / HM-15 / SH-02.
+node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer
 kubectl apply -f infra/runpod/balancer/k8s.yaml
 
 # Gateway env (the token is the balancer's inbound token, from the gateway's Secret):
@@ -385,8 +390,10 @@ steps 5–7 are the repo's own governance doing its job, not obstacles.
    python3 infra/runpod/scripts/deploy.py sync --config infra/runpod/deployments/dual-model/<name>.json --execute
    ```
 5. **Wire the balancer + gateway** (the balanced path above): seed the
-   Vault upstream map, `kubectl apply -f infra/runpod/balancer/k8s.yaml`,
-   set the two gateway env URLs. The gateway still answers
+   Vault upstream map, run the pre-apply gate
+   `node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer`
+   (it must exit 0; today it refuses, register HM-10 / HM-15 / SH-02), then
+   `kubectl apply -f infra/runpod/balancer/k8s.yaml`, and set the two gateway env URLs. The gateway still answers
    `UnavailableStateEnvelope` — capacity is not permission.
 6. **Register bindings up the ladder** with the receipt from step 3
    (`POST /api/model-serving/internal/deployments`, service-token gated):

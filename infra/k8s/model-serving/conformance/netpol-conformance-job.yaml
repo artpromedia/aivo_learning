@@ -20,6 +20,7 @@
 #
 # Run (kubeconfig from the environment secret; namespace from the overlay):
 #   NS=aivo-model-serving-staging   # or aivo-model-serving
+#   node scripts/ci/check-deployable-hold-markers.mjs --deployable netpol-conformance   # must exit 0 first
 #   kubectl -n "$NS" delete -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml --ignore-not-found
 #   kubectl -n "$NS" apply  -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml
 #   for j in runtime-egress cache-sync default-deny; do

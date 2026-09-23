@@ -117,9 +117,11 @@ jobs:
           ( cd ml && python -m pytest -q tests/test_qualification_run_package.py tests/test_adapter_run_eval_pins.py )
       # P10: key custody follows the versioned signing policy. The Vault
       # helper never mints a retired / verify-only training-receipt version
-      # (it used to mint V1 into an empty KV path), never re-mints the
-      # policy-active version, rotates only after a reviewed policy bump and
-      # keeps values out of argv and output — proven against a fake vault.
+      # (it used to mint V1 into an empty KV path), mints a policy version
+      # only where the policy records Vault as its origin (training-receipt
+      # V4 and evaluation-suite V1 are imported, never re-minted), rotates
+      # only after a reviewed policy bump and keeps values out of argv and
+      # output — proven against a fake vault.
       - name: Signing-policy key custody (Vault helper against a fake vault)
         run: node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs
       # C12: the resumable operator workflow in its REHEARSAL lane — the
