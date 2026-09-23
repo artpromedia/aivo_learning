@@ -1,0 +1,88 @@
+name: Model Production Readiness Audit
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to inspect without changing traffic or training"
+        type: choice
+        options: [production, staging]
+        default: production
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-production-readiness-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 10
+    env:
+      AUDIT_ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Validate audit contract
+        run: |
+          node --test scripts/ci/__tests__/model-production-readiness.test.mjs
+          printf 'AUDIT_OUTPUT_DIR=%s/model-readiness-audit\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Install verified kubectl
+        run: |
+          set -euo pipefail
+          base=https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/kubectl" "$base"
+          digest="$(curl --fail --silent --show-error --location "$base.sha256")"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/kubectl"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Configure selected cluster
+        env:
+          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+          STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [[ "$AUDIT_ENVIRONMENT" == "production" ]]; then
+            bash scripts/ci/write-kubeconfig.sh PRODUCTION_KUBE_CONFIG
+          else
+            bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG
+          fi
+
+      - name: Observe model readiness without mutations
+        id: audit
+        run: node scripts/ci/model-production-readiness.mjs
+
+      - name: Publish sanitized summary
+        if: always()
+        run: |
+          if [[ -f "$AUDIT_OUTPUT_DIR/summary.md" ]]; then
+            cat "$AUDIT_OUTPUT_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Retain sanitized observations
+        if: ${{ always() && steps.audit.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-readiness-${{ inputs.environment }}-${{ github.run_id }}
+          path: ${{ env.AUDIT_OUTPUT_DIR }}
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Remove cluster credentials
+        if: always()
+        run: |
+          if [[ -n "${KUBECONFIG:-}" && -f "$KUBECONFIG" ]]; then
+            rm -f -- "$KUBECONFIG"
+          fi

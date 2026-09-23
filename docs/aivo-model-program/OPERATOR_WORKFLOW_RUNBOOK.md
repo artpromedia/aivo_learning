@@ -140,3 +140,23 @@ V4 receipt key; the gateway URL and the read / binding.register / promote / roll
 token files; the internal-eval gateway URL + token; the balancer admin token and URLs; the signed
 release authority; the Pod qualification summary; the adaptation-compatibility receipt; a registered
 rollback deployment.
+
+## 6. Read-only deployed readiness audit
+
+Run **Model Production Readiness Audit** (`.github/workflows/model-production-readiness.yml`)
+with `environment=production` to inspect the deployed service using the existing protected
+GitHub Environment and its kubeconfig. The job retains the environment's approval rules. It
+reads deployment metadata and uses a loopback-only port-forward for GET requests to the model
+service's health, operator readiness, binding readiness, and dataset-release list endpoints.
+It does not deploy, start GPUs, change registry records, mint workload identities, or train.
+
+The service reads are anonymous under the service's existing policy. A 401/403 is an
+`AUTH_REQUIRED` blocker, never a reason to relax authentication. A 404 is `ENDPOINT_MISSING`,
+which can identify an older deployed service. Reports contain allowlisted status fields and
+aggregate counts only: no tokens, dataset contents, learner identifiers, or raw error bodies.
+The sanitized JSON and summary are retained for seven days, including failed audits.
+
+Exit 0 requires all four endpoints to be readable and all four canonical readiness results to
+be PASS. A healthy process, an existing dataset, or a successful artifact upload is not release
+authority. In particular, dataset counts do not establish consent or permission to train on
+learner data; that still requires the dataset-release and human-approval paths above.
