@@ -77,12 +77,12 @@
         "python3 infra/runpod/scripts/deploy.py supervisor status --state-dir \"$STATE\" --budget-ledger \"$LEDGER\""
       ],
       "expect": [
-        "exit 0 with posted true and lostResponseInjected true; firstAttempt.outcome ambiguous with cause RunPodResponseLost",
+        "exit 0 with posted true, createPost answered, createPosts 1 and lostResponseInjected true; firstAttempt.outcome ambiguous with cause RunPodResponseLost (an injected loss recorded any other way, a second POST or an executor outcome other than ok / hold is exit 1, EXERCISED, FAILED)",
         "outcome ok/adopted (reconciled by name + tag) OR hold then the supervisor adopts and stops it — both acceptable",
         "FAIL if the provider ever lists two Pods carrying the S2 tag, or if the reservation is released while one exists"
       ],
       "faultInjection": "ONLY the answer to a createPod POST the provider received is dropped (ResponseDroppingClient in p09_s2_lost_response.py); every price, storage, lookup and reconciliation call keeps the contract's own timeouts. A client-wide short timeout is never used: it would also cut those reads and could end blocked_real_env or mark a never-sent POST ambiguous",
-      "notExercised": "exit 2 (posted false: blocked before the POST, refused, or a live Pod already carried the S2 tag) is NOT an S2 result: confirm with `supervisor status` that the operation closed never-attempted / not-sent with its reservation released, then retry ONCE with a fresh idempotency key; a second exit 2 aborts the drill"
+      "notExercised": "exit 2 (retryPermitted true: no create POST left — createPost not-attempted / not-sent — AND the script read back that no operation of the S2 deployment is open, this run's operation closed closed-not-attempted / closed-not-created with no Pod, and its reservation is released) is NOT an S2 result: retry ONCE with a fresh idempotency key; a second exit 2 aborts the drill. exit 3 (retryPermitted false) is NOT an S2 result either and NEVER retry it with a fresh idempotency key: a create POST LEFT but was answered with an error / refusal / no Pod record or its answer was lost naturally (a paid Pod may exist), or a live Pod carrying the S2 tag was served by the lookup, or an operation is still open (retryBlockers). Let the executor / supervisor reconcile and settle it until `supervisor alerts` and `supervisor status` exit 0, record S2 NOT exercised, and decide any rerun under the budget authority (it counts against maxTotalPods)"
     },
     {
       "id": "S3-dispatch-cancellation",
@@ -128,7 +128,8 @@
     "an executor-stalled alert that persists past one supervisor interval → the dispatch host is hung: stop the drill",
     "ledger outstandingUsd > ledgerAggregateCapUsd or budget.overCap true",
     "more than maxConcurrentPods drill Pods listed at once",
-    "S2 not exercised twice (p09_s2_lost_response.py exit 2: no create POST left) → stop: the provider or the drill template blocks the create before the POST"
+    "S2 not exercised twice (p09_s2_lost_response.py exit 2: no create POST left) → stop: the provider or the drill template blocks the create before the POST",
+    "p09_s2_lost_response.py exit 3 (a create POST left without the injected loss, a live Pod was served by the lookup, or an operation is still open) → NEVER retry with a fresh idempotency key; stop S2, let the supervisor settle the operation, run the cleanup verification, and rerun S2 only under a new budget-authority decision"
   ],
   "evidence": [
     "$STATE/operations/op-*.json (private; the podRef hashes, attempts, reconcile reads, verification, shutdown attempts, settlement)",

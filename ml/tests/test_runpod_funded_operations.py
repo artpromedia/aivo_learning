@@ -267,14 +267,17 @@ def test_provider_timestamps_survive_normalization():
 
 class StatefulV2:
     """POST /pods ACCEPTS (records the Pod) and then answers as scripted;
-    GET /pods lists it after ``hide_lists`` list calls; stop/delete move it."""
+    GET /pods lists it after ``hide_lists`` list calls; stop/delete move it.
+    ``post_answer_delay`` holds the answer to an accepted ``POST /pods``
+    back that many real seconds (a real socket timeout on the create)."""
 
-    def __init__(self, *, answers=(), hide_lists=0, price=1.89):
+    def __init__(self, *, answers=(), hide_lists=0, price=1.89, post_answer_delay=0.0):
         self.pods: dict[str, dict] = {}
         self.hidden: dict[str, int] = {}
         self.answers = list(answers)
         self.hide_lists = hide_lists
         self.price = price
+        self.post_answer_delay = post_answer_delay
         self.posts: list[dict] = []
         self.lock = threading.Lock()
         self.counter = 0
@@ -355,17 +358,21 @@ def _stateful_server(provider: StatefulV2):
         def _handle(self):
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length) if length else b""
-            status, doc = provider.handle(
-                self.command, urlsplit(self.path).path, json.loads(raw) if raw else None
-            )
+            path = urlsplit(self.path).path
+            status, doc = provider.handle(self.command, path, json.loads(raw) if raw else None)
+            if self.command == "POST" and path == "/v2/pods" and provider.post_answer_delay:
+                time.sleep(provider.post_answer_delay)  # accepted; the answer is late
             data = json.dumps(doc).encode() if doc is not None else b""
-            self.send_response(status)
-            if data:
-                self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            if data:
-                self.wfile.write(data)
+            try:
+                self.send_response(status)
+                if data:
+                    self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                if data:
+                    self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError):
+                return  # the caller timed out and hung up: its answer is lost
 
         do_GET = do_POST = do_DELETE = _handle
 
@@ -3192,7 +3199,9 @@ def test_drill_s2_is_refused_without_budget_authority_and_reports_not_exercised(
     )
     assert code == 1 and "state-dir-inside-repository" in doc["detail"]
     # a live Pod already carrying the S2 tag: the lookup serves it, no POST
-    # leaves, nothing is lost — S2 was NOT exercised (exit 2), never "passed"
+    # leaves, nothing is lost — S2 was NOT exercised, never "passed". The Pod
+    # is now RUNNING under this operation, so a fresh-key retry would run a
+    # second paid Pod beside it: exit 3 (no retry), never exit 2
     monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
     provider = StatefulV2()
     server, base = _stateful_server(provider)
@@ -3223,9 +3232,280 @@ def test_drill_s2_is_refused_without_budget_authority_and_reports_not_exercised(
     finally:
         server.shutdown()
         server.server_close()
-    assert code == 2 and doc["exercised"] is False and doc["posted"] is False
+    assert code == 3 and doc["exercised"] is False and doc["posted"] is False
     assert doc["lostResponseInjected"] is False and "NOT-EXERCISED" in doc["verdict"]
+    assert doc["createPost"] == "served-by-lookup" and doc["retryPermitted"] is False
+    assert "Retry once" not in doc["verdict"] and "live Pod" in doc["verdict"]
     assert len(provider.posts) == 1, "only the pre-existing Pod's POST"
+
+
+def _run_drill_s2(tmp_path, monkeypatch, provider, *, post_timeout=None):
+    """One drill run against a loopback provider; ``post_timeout`` shortens
+    ONLY the create POST's socket timeout (every read keeps the contract's)."""
+    drill = _drill_s2()
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    server, base = _stateful_server(provider)
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        if post_timeout is not None:
+            table = dict(client.contract.get("timeoutSeconds") or {})
+            table["createPod"] = post_timeout
+            client.contract = {**client.contract, "timeoutSeconds": table}
+        clock = FakeClock(datetime.now(UTC).replace(microsecond=0))
+        from runpod_funded_testkit import Owner
+
+        owner = Owner(tmp_path, RunPodRestV2Client(base, sleep=lambda _s: None), clock=clock)
+        owner.ledger.ensure()
+        monkeypatch.setattr(drill, "load_config_file", lambda _p: c04._training())
+        code, doc = drill.run(
+            _drill_args(tmp_path),
+            client=client,
+            lifecycle_kwargs={
+                "operation_policy": owner.policy,
+                "clock": clock,
+                "sleep": owner.sleep,
+                "on_wait": owner.on_wait,
+                "executor_identity": DISPATCH_IDENTITY,
+            },
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+    return code, doc, owner
+
+
+@pytest.mark.parametrize(
+    ("answer", "create_post", "cause"),
+    [
+        (503, "answered-error", "RunPodCreateAmbiguous:http-503"),
+        (400, "answered-refusal", "http-400"),
+        (200, "answered-unreadable", "RunPodCreateAmbiguous"),
+    ],
+    ids=["gateway-503", "definitive-400", "2xx-without-a-pod"],
+)
+def test_drill_s2_never_calls_a_create_post_that_left_a_run_where_no_post_left(
+    tmp_path, monkeypatch, answer, create_post, cause
+):
+    """The verifier's probe: the provider RECEIVED the POST (StatefulV2 accepts
+    every create, then answers 503 / 400 / a 2xx without a Pod record). The
+    injector set ``posted`` only when the answer came back as a success, so
+    the run said "NOT-EXERCISED: no create POST left ... Retry once with a
+    fresh idempotency key" — while a paid Pod existed. It must say a POST
+    left, that this was NOT the injected loss, and never permit a retry."""
+    provider = StatefulV2(answers=[answer])
+    code, doc, owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert len(provider.posts) == 1 and len(provider.pods) == 1
+    assert code == 3, doc
+    assert doc["posted"] is True and doc["createPost"] == create_post
+    assert doc["lostResponseInjected"] is False and doc["exercised"] is False
+    assert doc["retryPermitted"] is False
+    assert "no create POST left" not in doc["verdict"]
+    assert "Retry once" not in doc["verdict"]
+    assert "a create POST LEFT" in doc["verdict"] and "not the injected loss" in doc["verdict"]
+    assert cause in str(doc["firstAttempt"]["cause"]), doc["firstAttempt"]
+    # the executor reconciled the Pod the POST created; its spend stays held
+    assert doc["fundedOperation"]["podRef"] or doc["outcome"] == "hold", doc
+    reservation = owner.ledger.get(doc["fundedOperation"]["reservationId"])
+    assert reservation is not None and reservation.status != "released"
+
+
+def test_drill_s2_a_later_call_never_masks_a_post_that_left_earlier(monkeypatch):
+    """Classification is per create CALL: a first POST answered 503 (a Pod
+    exists) followed by a call the lookup serves (no POST) is still a run in
+    which a POST left — a single "last call" slot would report posted false."""
+    drill = _drill_s2()
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    provider = StatefulV2(answers=[503])
+    server, base = _stateful_server(provider)
+    spec = {"name": "aivo-ali-training-a100", "imageName": "img", "gpuTypeId": c04.GPU_A100}
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        with pytest.raises(RunPodCreateAmbiguous):
+            client.create_pod(spec, "s2-key-1")
+        assert client.create_pod(spec, "s2-key-1")["id"] == "pod-0001"
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert client.create_calls == ["answered-error", "served-by-lookup"]
+    assert client.posted is True and client.create_post == "answered-error"
+    assert client.create_posts == 1 and len(provider.posts) == 1
+    assert client.lost_response_injected is False
+
+
+def test_drill_s2_a_create_whose_answer_times_out_is_a_natural_loss_never_no_post(
+    tmp_path, monkeypatch
+):
+    """A REAL socket timeout on the create POST (the provider accepted it and
+    answered late): the transport raises RunPodResponseLost. That is a lost
+    response the drill did not inject — reported as such (exit 3), never as
+    "no create POST left", never a fresh-key retry; the one Pod is adopted."""
+    provider = StatefulV2(post_answer_delay=1.5)
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider, post_timeout=0.3)
+    assert len(provider.posts) == 1 and len(provider.pods) == 1, "the create was re-sent"
+    assert code == 3, doc
+    assert doc["posted"] is True and doc["createPost"] == "lost-in-transit"
+    assert doc["lostResponseInjected"] is False and doc["retryPermitted"] is False
+    assert "no create POST left" not in doc["verdict"] and "Retry once" not in doc["verdict"]
+    assert "lost in transit NATURALLY" in doc["verdict"]
+    assert doc["firstAttempt"]["outcome"] == "ambiguous"
+    assert doc["firstAttempt"]["cause"] == "RunPodResponseLost"
+    assert doc["outcome"] == "ok" and doc["detail"] == "adopted"
+
+
+def _refuse_the_create_post(monkeypatch):
+    """Connection refused on ``POST /v2/pods`` only: provably never sent."""
+    import urllib.error
+    import urllib.request
+
+    real_urlopen = urllib.request.urlopen
+
+    def refusing_create(request, *args, **kwargs):
+        if request.get_method() == "POST" and urlsplit(request.full_url).path == "/v2/pods":
+            raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+        return real_urlopen(request, *args, **kwargs)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refusing_create)
+
+
+def test_drill_s2_permits_a_retry_only_when_the_post_provably_never_left(tmp_path, monkeypatch):
+    """The ONLY retryable miss: the create POST was refused before a byte was
+    sent (connection refused -> RunPodNotSent), the operation closed
+    ``not-sent`` and its reservation reads back RELEASED from the ledger."""
+    _refuse_the_create_post(monkeypatch)
+    provider = StatefulV2()
+    code, doc, owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert provider.posts == [] and provider.pods == {}
+    assert code == 2, doc
+    assert doc["posted"] is False and doc["createPost"] == "not-sent"
+    assert doc["retryPermitted"] is True and "Retry once" in doc["verdict"]
+    operation = doc["fundedOperation"]
+    assert operation["state"] == "closed-not-created"
+    assert operation["closure"]["verdict"] == "not-sent"
+    reservation = owner.ledger.get(operation["reservationId"])
+    assert reservation is not None and reservation.status == "released"
+
+
+def test_drill_s2_an_unclassified_transport_failure_on_the_post_is_never_no_post(
+    tmp_path, monkeypatch
+):
+    """The transport failed on the create POST in a way it does not type
+    (not "never sent", not an answer, not a timeout): whether the POST left
+    is UNKNOWN, and unknown is never "no create POST left" — exit 3."""
+    import urllib.request
+
+    real_urlopen = urllib.request.urlopen
+
+    def failing_create(request, *args, **kwargs):
+        if request.get_method() == "POST" and urlsplit(request.full_url).path == "/v2/pods":
+            raise RuntimeError("synthetic: the TLS layer failed mid-request")
+        return real_urlopen(request, *args, **kwargs)
+
+    monkeypatch.setattr(urllib.request, "urlopen", failing_create)
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, StatefulV2())
+    assert code == 3, doc
+    assert doc["posted"] is True and doc["createPost"] == "unknown"
+    assert doc["retryPermitted"] is False and "Retry once" not in doc["verdict"]
+    assert doc["firstAttempt"]["outcome"] == "ambiguous", doc["firstAttempt"]
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "reservation-still-held",
+        "reservation-held-but-unnamed",
+        "named-reservation-missing",
+        "store-says-open",
+        "summary-settled",
+        "summary-holds-a-pod",
+        "unreadable-record",
+        "unreadable-ledger",
+    ],
+)
+def test_drill_s2_retry_check_fails_closed_on_every_unproven_condition(
+    tmp_path, monkeypatch, damage
+):
+    """The retry check after a no-POST run reads the store and the ledger
+    back: a held reservation, an operation the store still has open, a
+    summary that is not closed-as-nothing-created or that holds a Pod, and
+    an unreadable record or ledger each block the fresh-key retry."""
+    _refuse_the_create_post(monkeypatch)
+    code, doc, owner = _run_drill_s2(tmp_path, monkeypatch, StatefulV2())
+    assert code == 2 and doc["retryPermitted"] is True, doc
+    drill = _drill_s2()
+    operation = dict(doc["fundedOperation"])
+    deployment = operation["deployment"]
+    assert drill._retry_blockers(operation, owner.store, owner.ledger, deployment) == []
+    if damage in ("reservation-still-held", "reservation-held-but-unnamed"):
+        ledger = json.loads(owner.ledger.path.read_text())
+        for row in ledger["reservations"]:
+            if row["reservationId"] == operation["reservationId"]:
+                row["status"] = "reserved"
+        owner.ledger.path.write_text(json.dumps(ledger))
+        if damage == "reservation-held-but-unnamed":
+            # the record never named it (a crash inside record_intent): the
+            # ledger still holds it by the operation id
+            operation["reservationId"] = None
+    elif damage == "named-reservation-missing":
+        operation["reservationId"] = "res-that-the-ledger-does-not-have"
+    elif damage == "store-says-open":
+        path = owner.store.path_for(operation["operationId"])
+        record = json.loads(path.read_text())
+        record["state"] = "reconcile-pending"
+        path.write_text(json.dumps(record))
+    elif damage == "summary-settled":
+        operation["state"] = "settled"
+    elif damage == "summary-holds-a-pod":
+        operation["podRef"] = "pod#1234"
+    elif damage == "unreadable-record":
+        owner.store.path_for("op-torn").write_text("{")
+    elif damage == "unreadable-ledger":
+        owner.ledger.path.write_text("{")
+    blockers = drill._retry_blockers(operation, owner.store, owner.ledger, deployment)
+    assert blockers, f"{damage}: a fresh-key retry was permitted"
+
+
+def test_drill_s2_never_permits_a_retry_while_the_operation_is_still_open(tmp_path, monkeypatch):
+    """No POST left because this key's operation is already RUNNING (an
+    earlier S2 run adopted its Pod): the executor adopts it and sends
+    nothing. Retrying with a fresh key would run a second paid Pod beside
+    it, so the run is NOT exercised and a retry is NOT permitted."""
+    provider = StatefulV2()
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert code == 0 and doc["exercised"] is True, doc
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert len(provider.posts) == 1 and len(provider.pods) == 1, "a second POST left"
+    assert code == 3, doc
+    assert doc["posted"] is False and doc["createPost"] == "not-attempted"
+    assert doc["exercised"] is False and doc["retryPermitted"] is False
+    assert doc["fundedOperation"]["state"] == "running"
+    assert "still open" in doc["verdict"] and "Retry once" not in doc["verdict"]
+
+
+@pytest.mark.parametrize(
+    ("outcome", "attempts", "posts", "problem"),
+    [
+        ("ok", [{"outcome": "accepted", "cause": None}], 1, "not an ambiguous"),
+        ("ok", [{"outcome": "ambiguous", "cause": "RunPodCreateAmbiguous:http-503"}], 1, "not an"),
+        ("ok", [{"outcome": "ambiguous", "cause": "RunPodResponseLost"}], 2, "2 create POSTs"),
+        ("failed", [{"outcome": "ambiguous", "cause": "RunPodResponseLost"}], 1, "'failed'"),
+        ("ok", [], 1, "not an ambiguous"),
+    ],
+    ids=["recorded-accepted", "recorded-other-cause", "second-post", "executor-failed", "none"],
+)
+def test_drill_s2_an_injected_loss_passes_only_as_one_reconciled_ambiguous_post(
+    outcome, attempts, posts, problem
+):
+    """EXERCISED is not PASS: the dropped answer must be recorded as an
+    ambiguous RunPodResponseLost, exactly one POST handed to the transport,
+    and the executor must end ok / hold — otherwise exit 1."""
+    drill = _drill_s2()
+    code, doc = drill._injected({}, outcome, attempts, posts)
+    assert code == 1 and doc["exercised"] is True, doc
+    assert doc["verdict"].startswith("EXERCISED, FAILED") and problem in doc["verdict"]
+    code, doc = drill._injected(
+        {}, "ok", [{"outcome": "ambiguous", "cause": "RunPodResponseLost"}], 1
+    )
+    assert code == 0 and doc["verdict"].startswith("EXERCISED:")
 
 
 def test_the_drill_package_injects_the_s2_loss_on_the_create_only():
@@ -3238,6 +3518,11 @@ def test_the_drill_package_injects_the_s2_loss_on_the_create_only():
     assert (REPO_ROOT / "infra" / "runpod" / "drills" / "p09_s2_lost_response.py").is_file()
     assert "exit 2" in s2["notExercised"] and "aborts the drill" in s2["notExercised"]
     assert any("S2 not exercised" in c for c in plan["abortCriteria"])
+    # exit 3 (a POST left, a Pod runs, or an operation is still open) is
+    # never a fresh-key retry — the package must say so where the operator reads
+    assert "exit 3" in s2["notExercised"] and "retryPermitted" in s2["notExercised"]
+    assert "NEVER retry" in s2["notExercised"]
+    assert any("exit 3" in c and "NEVER retry" in c for c in plan["abortCriteria"])
 
 
 # ── operator documentation never instructs a retired paid lane ────────
