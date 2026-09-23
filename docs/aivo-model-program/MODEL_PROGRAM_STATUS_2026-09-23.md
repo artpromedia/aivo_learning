@@ -10,6 +10,7 @@
 | Run package | `evidence/p10/qualification-run-package-2026-09-23.{json,md}` — `python ml/scripts/qualification_run_package.py` |
 | Gates touched | `pnpm audit:model-program-truth[:test]`, `node scripts/ci/check-model-serving-manifests.mjs [--deployable]`, `node scripts/ci/check-deployable-hold-markers.mjs [--deployable <set>]` |
 | Review round | The first P10 revision was reviewed on 2026-09-23. The Vault fork, the run-package order / needs / authority, the unbound realTrainingProven and the ungated balancer applies are fixed below. No result changed. |
+| Second review | The review-fix head `8ad8e284` was reviewed on 2026-09-23. It found two defects. First, `ml/tests/test_runpod_inventory.py` failed because this record's truth twin spelled out the balancer hold marker. Second, the truth gate let any result leave HOLD as NOT_APPLICABLE. Both are fixed (§1, §8). No result changed. |
 
 This addendum reconciles the model-program records against the source at `125545ab` and
 the evidence reachable from this environment (read-only GitHub, no cluster, no GPU, no
@@ -21,7 +22,7 @@ BLOCKED_REAL_ENV with the exact run package that would produce its evidence.
 
 | Result | 2026-09-22 | 2026-09-23 | What changed | Why still not PASS |
 |---|---|---|---|---|
-| Source complete (M0) | HOLD | **HOLD** | Gate 1 (merged-tree verification) is now observed: CI [35845291805](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/35845291805) at `125545ab` succeeded (ml-validate 2990 passed / 1 skipped; model-serving-svc 1052 passed / 158 DATABASE_URL-gated skips; model-program-integration green), and the 158 DB-gated model-serving-svc cases ran here against a migrated PostgreSQL 16: 1208 passed / 2 skipped (torch, tiktoken absent). Every deployable hold marker is registered and enforced (§3). | Gate 2: no signed `aivo-ml-runner` image exists (register HM-09 / SH-01). |
+| Source complete (M0) | HOLD | **HOLD** | Gate 1 (merged-tree verification at reviewed main `125545ab`) is observed there only: CI [35845291805](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/35845291805) at `125545ab` succeeded (ml-validate 2990 passed / 1 skipped; model-serving-svc 1052 passed / 158 DATABASE_URL-gated skips; model-program-integration green), and the 158 DB-gated model-serving-svc cases ran here against a migrated PostgreSQL 16: 1208 passed / 2 skipped (torch, tiktoken absent). It says nothing about the P10 branch head: the second review found the full `ml` suite failing at `8ad8e284`. Every deployable hold marker is registered and enforced (§3). | Gate 2: no signed `aivo-ml-runner` image exists (register HM-09 / SH-01). Gate 3 (added in the second review): the P10 changes have not run in CI at their own integration commit; the local runs in §8 do not replace it. |
 | Real training proven (M2) | BLOCKED_REAL_ENV | **BLOCKED_REAL_ENV** | The 0.2.2 package's lineage and internal held-out separation verify locally (§4); two gates added: P09 prerequisite, and the evaluation-suite contamination screen the release never applied. | No bounded run has executed; remote shard availability, keyring signature verification, checkpoint/resume, memory, wall-clock and cost are all unmeasured. |
 | Serving qualified (M4) | HOLD | **HOLD** | One gate added: no signed runtime-balancer image exists; the unsigned pin, which predated its own code, was withdrawn to a non-pullable HOLD marker (register HM-15 / HM-16 / SH-02). | `pii_leakage` and `curriculum_grounding` still FAILED on the only measured cell; ceilings unchanged; no binding registered; re-measure not run. |
 | Production authorized (M5) | HOLD | **HOLD** | — | Dated inference-image HOLD, no rollback target, no failover/drain/canary/rollback drill, no stage authority. |
@@ -57,6 +58,30 @@ A missing proof is `TRUTH-TRAINING-PROOF-MISSING`. Citing the committed records 
 package is local, and the scorecard is a stock scorecard, not the candidate's. The
 `--truth <copy>` mutation tests in `scripts/ci/__tests__/check-model-program-truth.test.mjs`
 cover both findings.
+
+The second review found that the gate cross-checked a result only when it read exactly PASS.
+Setting any of the four results to NOT_APPLICABLE, with its gates unchanged, printed
+`PASS: total=0`. The gate now refuses that:
+
+- `TRUTH-RESULT-NOT-APPLICABLE`: sourceComplete, servingQualified and productionAuthorized
+  apply to every release and may never read NOT_APPLICABLE.
+- `TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED`: realTrainingProven may read NOT_APPLICABLE
+  only in the case the pack permits, a qualified stock release. That needs:
+  - servingQualified reads PASS;
+  - every realTrainingProven gate reads NOT_APPLICABLE, and no training `proof` is cited;
+  - a `notApplicable` record cites an `approved_stock` binding that has a `stockAcquisition`
+    record and no training receipt;
+  - the supported matrix records that binding's scorecard with no failed category and cites
+    it from a `supported` cell;
+  - the record cites the policy source that defines `approved_stock`.
+
+  Citing the committed tutor offline binding is still refused: servingQualified is HOLD, and
+  its scorecard failed `curriculum_grounding` and `pii_leakage`.
+- An absent or NOT_APPLICABLE `inferenceImageDisposition` is a
+  `TRUTH-IMAGE-HOLD-CONTRADICTION` while an inference image is recorded.
+- `TRUTH-MARKER-LITERAL`: the truth file names a hold marker by register id and never spells
+  one out. The executable-target inventory treats such a string as an unresolved
+  placeholder. That is how the review-fix commit broke `ml/tests/test_runpod_inventory.py`.
 
 ## 2. Reconciliation against current source
 
@@ -264,7 +289,10 @@ corrected:
 
 A qualified stock-model release may record derivative training as NOT_APPLICABLE where policy
 permits; it may not claim derivative training was completed, and it still needs the serving,
-security, privacy, quality and stage evidence above.
+security, privacy, quality and stage evidence above. The truth gate enforces this in
+`checkTrainingNotApplicable` (§1): servingQualified must be PASS, every training gate must be
+NOT_APPLICABLE, and the record must cite an `approved_stock` binding with no training receipt,
+on a scorecard behind a supported, non-failing cell. No other result may read NOT_APPLICABLE.
 
 ## 7. P09 coordination
 
@@ -327,3 +355,49 @@ edit those modules; the run package names P09 as a HOLD prerequisite.
 - `actionlint` on the touched workflows; `shellcheck` on the Vault helper.
 - No workflow was dispatched, no RunPod API called, no GPU used, no credential value read, no
   signature created, no registry row written.
+
+### Second review (head `8ad8e284` → this branch)
+
+- **Reproduced.** At `8ad8e284`, `cd ml && pytest tests/test_runpod_inventory.py` gives 1 failed
+  and 5 passed. The failing case is `test_classification_of_known_repository_entries`: the
+  truth row `runpodExecutionPathStatus.servingQualified.gates[3].gate` is classified
+  `placeholder`. With the gate naming the marker by register id, 6 pass.
+- **Reproduced.** At `8ad8e284`, a `--truth` copy with any one of the four results set to
+  NOT_APPLICABLE (gates unchanged) exits 0 with `PASS: total=0`, for all four. Now each copy
+  exits 1:
+  - sourceComplete, servingQualified and productionAuthorized each report
+    `TRUTH-RESULT-NOT-APPLICABLE`;
+  - realTrainingProven reports `TRUTH-TRAINING-NOT-APPLICABLE-UNSUPPORTED` three times
+    (servingQualified HOLD, 6 open gates, no `notApplicable` record).
+- **Full `ml` suite** (`cd ml && pytest`, a venv with `requirements.txt` (CPU torch) and
+  `requirements-dev.txt`, `test_full_evaluation_toy_run.py` included), run at `1bb84cd8`:
+  3031 passed, 1 skipped, 0 failed, in 21 min 37 s. The next commit, `94b12959`, changed only
+  the node truth gate. The ml suites that read the truth file or run that gate were re-run
+  after it (`test_runpod_qualification.py`, `test_eval_all_categories.py`,
+  `test_runpod_inventory.py`, `test_qualification_run_package.py`): 171 passed. This is a
+  local run; it does not replace sourceComplete gate 3.
+- **Truth gate tests.**
+  - `node --test scripts/ci/__tests__/check-model-program-truth.test.mjs`: 19 passed, 13 of
+    them new. Against the `8ad8e284` checker the file does not load (the new detectors do not
+    exist).
+  - Disabling each new detector in turn fails between 4 and 10 of the 19 tests. The
+    detectors disabled were: NOT_APPLICABLE allowed for every result; training
+    NOT_APPLICABLE always accepted; open gates accepted; marker literals ignored; image
+    disposition NOT_APPLICABLE ignored.
+  - `--self-test`: PASS, with 30 new planted cases (controls included).
+  - The gate on the committed file: `PASS: total=0`.
+- **Other gates, re-run at this head.** All exit 0:
+  - the `check-deployable-hold-markers.mjs` register lane and self-test;
+  - `check-model-serving-manifests.mjs` and its self-test;
+  - `check-runpod-release-target.mjs`;
+  - `check-image-evidence-policy.mjs` (3 HOLD findings, which fail only with `--release`);
+  - `check-operator-status-drift.mjs`, `check-no-mock-inference.mjs` and
+    `check-network-policy-render.mjs`;
+  - the node suites for hold markers (15), Vault (19) and operator-status drift (9).
+- **Run package.** Regenerating it with `--as-of 2026-09-23 --source-sha f31f213c…` is
+  byte-identical to the committed JSON and markdown, and exits 2 (BLOCKED_REAL_ENV). It does
+  not read the truth file.
+- **`services/model-serving-svc` pytest.** Without a database: 1052 passed, 158 skipped. The
+  operator-status readiness test reads the committed truth file. Against a freshly migrated
+  PostgreSQL 16 database of this item's own (dropped afterwards): 1208 passed, 2 skipped.
+- `actionlint .github/workflows/ci.yml` is clean.
