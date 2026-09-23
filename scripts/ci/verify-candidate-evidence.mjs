@@ -30,6 +30,14 @@
 //                --waiver <gate>=<justification>                (repeatable)
 //                --db-cert-manifest <path> the CANDIDATE's committed
 //                                          db-certification-manifest.json
+//                --db-cert-floor <path>    the evaluator-ref required-suite
+//                                          manifest floor (default: this
+//                                          verifier's own committed manifest;
+//                                          the SAME bytes as the candidate's
+//                                          when the candidate is main HEAD —
+//                                          the policy's pinned requiredSuites
+//                                          is the floor a candidate's tree
+//                                          cannot lower)
 //                --pre-mutation-verdict <path>   (post-rollout: this run's)
 //                --out <path>              verdict file (required)
 //                --snapshot-out <path>     also write the observed snapshot
@@ -56,10 +64,18 @@
 //                [--same-run]              inside the producing workflow run only:
 //                                          the verdict came from THIS run's own
 //                                          artifact (evaluator run == GITHUB_RUN_ID)
+//                [--max-age-hours <n>]     the verdict may be at most n hours old
+//                [--enforce-max-age]       ... the phase's policy maxVerdictAgeHours
+//                                          (consumption right before a mutation,
+//                                          after an Environment approval wait)
+//                [--policy <path>]         the policy the verdict must have been
+//                                          evaluated under (default: committed)
 //              A HOLD verdict only needs integrity. Anything else is accepted
-//              only from the phase's trusted ONLINE evaluator with established
-//              provenance (verified HMAC, --run, or --same-run) — a sha256 seal
-//              alone proves self-consistency, never who produced the verdict.
+//              only from the phase's trusted ONLINE evaluator, under the
+//              committed policy (policy.sha256), with established provenance
+//              (--run / --same-run = run identity; a verified HMAC = a holder
+//              of the key sealed it) — a sha256 seal alone proves
+//              self-consistency, never who produced the verdict.
 //   summarize  --verdict <path>: print the operator markdown.
 //
 // Offline reproductions (evaluate --snapshot) and local previews (evaluate
@@ -77,6 +93,7 @@ import { loadManifest as loadDbCertificationManifest } from "./db-certification.
 import {
   DECISION,
   EVALUATOR_MODES,
+  HMAC_PROVENANCE_LABEL,
   PHASES,
   PROVENANCE_HINT,
   REASON,
@@ -95,6 +112,8 @@ import { collectSnapshot, createGitHubClient, fetchRunVerdict, sanitizeError } f
 const __filename = fileURLToPath(import.meta.url);
 export const REPO_ROOT = resolve(dirname(__filename), "..", "..");
 export const DEFAULT_POLICY = join(REPO_ROOT, "scripts", "ci", "candidate-evidence-policy.json");
+/** The P07 manifest floor: THIS (evaluator-ref) tree's manifest — see also the policy's pinned requiredSuites. */
+export const DEFAULT_DB_CERT_FLOOR = join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
 const REPEATABLE = new Set(["image", "not-applicable", "waiver"]);
 const HMAC_ENV = "CANDIDATE_EVIDENCE_HMAC_KEY";
 
@@ -168,13 +187,16 @@ export function loadPolicy(path = DEFAULT_POLICY) {
  */
 export function evaluatorFromEnv(env, { offline }) {
   if (offline) {
-    return { mode: EVALUATOR_MODES.OFFLINE, repository: null, workflowRef: null, runId: null, runAttempt: null, job: null, reproducesRunId: env.GITHUB_RUN_ID ?? null };
+    return { mode: EVALUATOR_MODES.OFFLINE, repository: null, workflowRef: null, workflowSha: null, runId: null, runAttempt: null, job: null, reproducesRunId: env.GITHUB_RUN_ID ?? null };
   }
   const inActions = env.GITHUB_ACTIONS === "true" && /^[1-9]\d*$/.test(String(env.GITHUB_RUN_ID ?? ""));
   return {
     mode: inActions ? EVALUATOR_MODES.ONLINE : EVALUATOR_MODES.ONLINE_LOCAL,
     repository: env.GITHUB_REPOSITORY ?? null,
     workflowRef: env.GITHUB_WORKFLOW_REF ?? null,
+    // The commit whose verifier + policy produced this verdict (lets an
+    // operator verify an older verdict under the policy it was evaluated with).
+    workflowSha: env.GITHUB_WORKFLOW_SHA ?? null,
     runId: env.GITHUB_RUN_ID ?? null,
     runAttempt: env.GITHUB_RUN_ATTEMPT ?? null,
     job: env.GITHUB_JOB ?? null,
@@ -268,7 +290,13 @@ async function cmdEvaluate(args, env, log) {
     }),
   });
   const hmacKey = hmacKeyFromEnv(env);
-  const context = { dbCertification: loadDbCertification(args["db-cert-manifest"]), hmacKey };
+  const context = {
+    dbCertification: loadDbCertification(args["db-cert-manifest"]),
+    // The floor comes from the verifier's own (trusted) tree unless an
+    // explicit path is given; missing/invalid => the core HOLDs.
+    dbCertificationFloor: loadDbCertification(typeof args["db-cert-floor"] === "string" ? args["db-cert-floor"] : DEFAULT_DB_CERT_FLOOR),
+    hmacKey,
+  };
   const currentRun = env.GITHUB_RUN_ID ? { id: Number(env.GITHUB_RUN_ID), attempt: Number(env.GITHUB_RUN_ATTEMPT ?? "1") } : null;
   if (phase === "post-rollout") {
     const path = args["pre-mutation-verdict"];
@@ -309,8 +337,25 @@ async function cmdEvaluate(args, env, log) {
   return sealed.decision === DECISION.HOLD ? 1 : 0;
 }
 
+/** The consumption age bound: --max-age-hours <n>, or --enforce-max-age (policy). */
+function maxAgeFromArgs(args, policy) {
+  if (args["max-age-hours"] !== undefined) {
+    const n = Number(args["max-age-hours"]);
+    if (!(Number.isFinite(n) && n > 0)) throw new UsageError("--max-age-hours must be a positive number of hours");
+    return n;
+  }
+  if (args["enforce-max-age"] === true) {
+    const phase = args["expect-phase"];
+    const n = typeof phase === "string" ? policy.phases?.[phase]?.maxVerdictAgeHours : undefined;
+    if (!(Number.isFinite(n) && n > 0)) throw new UsageError("--enforce-max-age needs --expect-phase <phase> whose policy sets maxVerdictAgeHours");
+    return n;
+  }
+  return null;
+}
+
 async function cmdVerify(args, env) {
-  const { policy } = loadPolicy(typeof args.policy === "string" ? args.policy : DEFAULT_POLICY);
+  const { policy, sha256: policySha256 } = loadPolicy(typeof args.policy === "string" ? args.policy : DEFAULT_POLICY);
+  const maxAgeHours = maxAgeFromArgs(args, policy);
   const hmacKey = hmacKeyFromEnv(env);
   const local = typeof args.verdict === "string" ? readJsonFile(args.verdict, "verdict") : null;
   const runId = args.run === undefined ? null : String(args.run);
@@ -344,6 +389,10 @@ async function cmdVerify(args, env) {
       expectEnvironment: typeof args["expect-environment"] === "string" ? args["expect-environment"] : null,
       expectDecisions: typeof args["expect-decision"] === "string" ? args["expect-decision"].split(",").map((s) => s.trim()).filter(Boolean) : null,
       policy,
+      // A decision is only this policy's decision when it was evaluated
+      // under exactly this (committed, or explicitly --policy) policy.
+      policySha256,
+      maxAgeHours,
     }),
   );
   if (typeof args["expect-manifest"] === "string") {
@@ -363,16 +412,18 @@ async function cmdVerify(args, env) {
       /^[1-9]\d*$/.test(String(env.GITHUB_RUN_ID ?? "")) &&
       String(verdict.evaluator?.runId ?? "") === String(env.GITHUB_RUN_ID);
     if (args["same-run"] === true && !sameRun) problems.push(`--same-run: the verdict was produced by run ${verdict.evaluator?.runId ?? "?"}, not this workflow run`);
-    if (integrity.signature === "verified") established = "HMAC verified";
-    else if (prov?.ok) established = `published by run ${prov.runId} (artifact ${prov.artifactId}, API)`;
-    else if (sameRun) established = `this workflow run's own artifact (run ${env.GITHUB_RUN_ID})`;
+    // Run identity first (what the gates bind); a verified HMAC proves only
+    // that a holder of the key sealed the verdict.
+    if (prov?.ok) established = `published by run ${prov.runId} (artifact ${prov.artifactId}, API) — run identity`;
+    else if (sameRun) established = `this workflow run's own artifact (run ${env.GITHUB_RUN_ID}) — run identity`;
+    else if (integrity.signature === "verified") established = HMAC_PROVENANCE_LABEL;
     else problems.push(PROVENANCE_HINT);
   }
   for (const w of integrity.warnings) console.error(`::warning title=Candidate evidence verdict::${escapeAnnotation(w)}`);
   for (const p of problems) console.error(`::error title=Candidate evidence verdict rejected::${escapeAnnotation(p)}`);
   if (problems.length) return 1;
   console.log(
-    `[candidate-evidence] ${args.verdict ?? `run ${runId}`}: ${verdict.decision} (${verdict.phase}) for ${verdict.candidate?.sha} — integrity verified${integrity.signature === "verified" ? " (HMAC)" : " (sha256)"}${established ? `; provenance: ${established}` : ""}`,
+    `[candidate-evidence] ${args.verdict ?? `run ${runId}`}: ${verdict.decision} (${verdict.phase}) for ${verdict.candidate?.sha} — integrity verified${integrity.signature === "verified" ? " (HMAC)" : " (sha256 — self-consistency only)"}${established ? `; provenance: ${established}` : ""}${maxAgeHours !== null ? `; generated ${verdict.generatedAt} (within ${maxAgeHours}h)` : ""}`,
   );
   return 0;
 }
@@ -385,13 +436,16 @@ async function cmdVerify(args, env) {
  */
 export async function loadVerdictForSurface(env = process.env) {
   let policy = null;
+  let policySha256 = null;
   try {
-    ({ policy } = loadPolicy(DEFAULT_POLICY));
+    ({ policy, sha256: policySha256 } = loadPolicy(DEFAULT_POLICY));
   } catch {
     policy = null;
   }
+  // Reading another phase's artifact is allowed (it is rendered), but only
+  // the post-rollout production verdict is ever shown as the decision.
   const phase = env.CANDIDATE_EVIDENCE_PHASE || "post-rollout";
-  const base = { policy, hmacKey: hmacKeyFromEnv(env) };
+  const base = { policy, policySha256, hmacKey: hmacKeyFromEnv(env) };
   const path = env.CANDIDATE_EVIDENCE_VERDICT || null;
   const runId = env.CANDIDATE_EVIDENCE_RUN_ID || null;
   let local = null;

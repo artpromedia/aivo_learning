@@ -42,7 +42,7 @@ display name, a staging tag or an old attempt):
 | `build` | `build-artifacts.yml` (302784704) | setup, certification-inputs, `certify / certify`, manifest, ≥1 `matrix-build (…)`; `release-manifest` (bytes == the manifest deployed, `commit` == SHA, `runId` == this run), `agent-certification-scorecard` |
 | `staging` | `deploy-staging.yml` (302713687) | resolve, verify-certification, `deploy / deploy`, `deploy-backend / deploy`, `smoke-backend / smoke`, journey-evidence, certify; its `release-manifest` bytes == the manifest deployed (dispatch lanes bind through the manifest's `commit`) |
 | `ci` | `ci.yml` (299163572) | verify-static/-test/-build, verify, release-gate, cross-platform-status, admin-svc-district-certification, `migration-cycle / migration-cycle`, billing/infra/model integration jobs, `ml-validate / validate`, every `python-validate (…) / validate` |
-| `db-certification` (P07) | `ci.yml` | db-certification-family, db-certification-iep, db-certification; `db-certification-attestation` verified with `db-certification.mjs verifyCombined` against the **candidate's** committed required-suite manifest (PASS, zero skips, this SHA, family-svc + iep-svc) |
+| `db-certification` (P07) | `ci.yml` | db-certification-family, db-certification-iep, db-certification; `db-certification-attestation` verified with `db-certification.mjs verifyCombined` against the **candidate's** committed required-suite manifest (PASS, zero skips, this SHA), then against two floors. (1) **Policy-pinned suites** (`requiredSuites` in `candidate-evidence-policy.json`): every required family-svc and iep-svc suite of the reviewed manifest — all acceptance groups plus the authorization/IDOR/scope suites such as `learner-read-authorization`, `session-notes-authorization`, `caregiver-invite-idor`, `therapist-scope` and IEP `team` — must be in the attestation with suite verdict PASS, zero failed/skipped/todo and **at least the pinned number of executed cases** (e.g. all 18 `observations-atomic` cases). This floor does not move with the candidate's manifest, so a candidate that deletes a suite or lowers its `minCases` HOLDs (`db-certification-below-floor`) — also when the candidate **is** main HEAD. Removing a suite or lowering a count is an explicit edit to the policy (it changes `policy.sha256`; the verifier test suite fails while the manifest drops a pinned suite). Nothing in-repo stops one unreviewed commit from editing the manifest **and** the policy together; that needs code-owner review of the policy (no CODEOWNERS exists today). (2) **Evaluator-ref manifest** (the verifier's own checkout, `--db-cert-floor`): every service it names is required (data-driven — a third certified DB service such as `web` is required as soon as the reviewed manifest lists it) and its acceptance-group suites must be certified and executed. It catches an older or divergent candidate; it adds nothing when the candidate is the evaluator ref itself (same bytes) |
 | `security` | `security.yml` (302784719) | gitleaks, trivy-fs, trivy-config, kube-policy, actions-security, sbom-validate, security-gate |
 | `gitleaks`, `sbom-sign` | `gitleaks.yml` (299515337), `sbom-sign.yml` (300215689) | scan; sbom |
 | `e2e-api-ui` | `e2e.yml` (299518286) | api-e2e |
@@ -51,26 +51,78 @@ display name, a staging tag or an old attempt):
 | `mobile-store-release` (mobile scope) | `mobile-release.yml` (302784710) | certification-gate, release; `mobile-release-evidence` (`gitSha` == SHA, production track/profile, PASS) |
 | `model-runtime-qualification` (model scope) | `model-runtime-qualification.yml` (345023937) | the three source-level qualification jobs |
 | `production-rollout` (post-rollout) | **this** `deploy-production.yml` run (302713686) | verify-candidate-evidence, promotion-ready, publish-scorecard-secret, `deploy / deploy`, verify-release-identity, `deploy-backend / deploy`, `smoke-backend / smoke`, finished ≤ 72 h ago; `deploy-report-production` (ok, not a dry run, same manifest, no unjustified HELD component) |
-| `production-quiescence` (post-rollout) | `deploy-production.yml`, `rollback.yml` (302713691), `migrations.yml` (302784708) | no other promotion, production rollback or production migration ran — or is pending — after this run's `deploy-backend / deploy` completed |
-| `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit dispatched **after** this rollout completed (≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>` |
-| `production-release` (rollback-target, mobile-ota) | `deploy-production.yml` runs bound through their `candidate-evidence-post-rollout` artifact | verify-post-rollout-evidence, release-metadata; the post-rollout verdict of that run: sealed (HMAC when configured), online, evaluated by that run, a GO for this commit (and, for a re-pin, byte-identical manifest) — ≤ 90 days |
+| `production-quiescence` (post-rollout) | `deploy-production.yml`, `rollback.yml` (302713691), `migrations.yml` (302784708) | no other promotion, production rollback or production migration ran — or is pending — after this run's `deploy-backend / deploy` completed. Runs that cannot touch production do not count: a run title naming a non-production target (`Rollback staging …`, `Database Migrations staging|schedule — …` — both workflows' `run-name` carries the target; untitled/legacy runs stay watched) and a watched reusable call GitHub lists under its bare caller name because it was **skipped** (`migrate-production` on the nightly migration cycle, real run 35822511972) |
+| `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit whose evidence began **after** this rollout completed (its `audit` job and its latest attempt both started after it — re-running some other job of a pre-rollout audit does not count; ≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`. A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
+| `production-release` (rollback-target, mobile-ota) | `deploy-production.yml` runs bound through their `candidate-evidence-post-rollout` artifact | `deploy-backend / deploy`, verify-post-rollout-evidence, release-metadata; the post-rollout verdict of that run: sealed (HMAC when configured), online, evaluated by that run, a GO for this commit (and, for a re-pin, byte-identical manifest) — ≤ 90 days. Its policy digest is recorded, not compared (a release made under an earlier main policy stays re-pinnable) |
+| `release-currency` (mobile-ota) | `deploy-production.yml`, `rollback.yml` | that GO release is what production **currently** runs: no promotion or production rollback mutated production — or is pending — after the accepted release run's `deploy-backend / deploy` completed (a later promotion that HOLDs before mutating does not count; production migrations are forward-compatible and not watched here) |
 
 Identity rules for every run: repository and head repository
 `artpromedia/AIVO-LEARNING-ENTERPRISE-READY` (no forks), workflow path **and**
 numeric id, an allowed event, head branch `main` (the staging-certification
-phase also accepts `claude/**` pushes), exact head SHA. The **newest**
-identity-matching run is the evidence and its **latest attempt** is judged
-(`jobs?filter=latest`); artifacts must come from that run, that head SHA and
-the producing job's latest execution window, not expired, with the downloaded
-zip matching the API digest.
+phase also accepts `claude/**` pushes), exact head SHA. The most recently
+**executed** identity-matching run is the evidence — ordered by its latest
+attempt's start (`run_started_at` resets on a re-run), so a failed re-run of an
+older-created run outvotes a green run created after it — and its **latest
+attempt** is judged (`jobs?filter=latest`); artifacts must come from that run,
+that head SHA and the producing job's latest execution window, not expired,
+with the downloaded zip matching the API digest.
 
 * **Negative evidence is never discarded.** A completed run of the same
-  trusted workflow for the exact SHA that **failed after** the accepted run
-  HOLDs the candidate (`newer-run-failed`) even when its event is not one the
-  policy accepts as positive evidence — e.g. the post-deploy `workflow_run`
-  device lane (35810184806) failing after a green scheduled full lane.
-  Pull-request runs (a synthetic merge commit), forks, cancellations and older
-  runs do not count.
+  trusted workflow for the exact candidate whose latest attempt **executed
+  after the accepted run's evidence began** and **failed** HOLDs the
+  candidate (`newer-run-failed`) even when its event is not one the policy
+  accepts as positive evidence — e.g. the post-deploy `workflow_run` device
+  lane (35810184806) failing after a green scheduled full lane. "Evidence
+  began" is the earliest start of the accepted run's required jobs in its
+  latest-attempt job list (`evidenceSince` in the verdict), never later than
+  its latest attempt's start: a **partial** re-run ("Re-run this job" on a
+  cheap gate job, "Re-run failed jobs") wins selection above but carries the
+  other jobs over with their original times, so it can never launder a
+  failure observed since; a **"Re-run all jobs"** re-executes everything and
+  legitimately supersedes an earlier failure. An identity-matching run for
+  the candidate still **in progress** since then HOLDs as
+  `evidence-pending`. "For the candidate" means its head SHA or, for a lane
+  that tests a SHA other than its own head, its bound certification artifact
+  or its policy-pinned run title (`negativeEvidenceTitle`: the
+  operator-dispatched `Mobile E2E — exact-release lane: <sha>` runs at main
+  HEAD and, failing at seed-preflight, uploads no artifact). Pull-request runs
+  (a synthetic merge commit), forks, other branches and runs executed before
+  the accepted evidence began do not count.
+* **A cancelled run is judged, not dropped.** A run for the candidate that
+  concluded `cancelled` (or `neutral`, `stale`, `action_required`, unknown)
+  after the accepted evidence began HOLDs as `newer-run-failed` when a job
+  **failed before the cancellation** (a failed job that completed no later
+  than the first cancelled job — the scan that failed before
+  cancel-in-progress stopped the run), and as `newer-run-inconclusive` /
+  `newer-run-failed` when it is a **re-run** whose earlier attempt was not
+  observed / failed: GitHub reports only the latest attempt, so the fetch
+  layer reads each earlier attempt (`/attempts/{n}` and `jobs?filter=all`) and
+  a read failure is never "fine". A job that fails only **after** the
+  cancellation is the cancellation's consequence (the `always()` gate judging
+  cancelled inputs: real Security run 35843762180 — scans cancelled, then
+  `security-gate` "failure"; exact-release lane 34181232340 — every leg
+  cancelled, then `mobile-e2e-verdict` "failure"), so a post-deploy lane that
+  is merely superseded mid-suite (the designed `cancel-in-progress` of the
+  shared `staging-fixtures-mutation` group) is not a verdict about the code.
+* **A partial re-run never yields a better verdict.** The newest
+  identity-matching run executed since the accepted evidence began is the run
+  that would be THE evidence without that partial re-run; it is judged in full
+  (recursively, for every binding — head SHA, artifact-bound, the model
+  audit) and each reason it would HOLD for holds the candidate:
+  `newer-run-failed` (it failed), `newer-run-inconclusive` (cancelled, a
+  skipped required job, an artifact problem, ...), `evidence-pending` /
+  `evidence-unobservable` passed through. Its age is not re-judged (the
+  accepted run's is). One click can no longer launder: "Re-run this job" on an
+  old run's gate joins the same `cancel-in-progress` group
+  (`security.yml`, `ci.yml`, `e2e-realinfra.yml`, `mobile-e2e.yml`) and
+  cancels the newer in-progress run — that cancelled run now HOLDs. The
+  remedy is evidence that began after it: "Re-run all jobs" of the accepted
+  run, or re-running the cancelled run.
+* The fetch layer keeps failed, cancelled or unfinished runs for the
+  candidate even beyond the per-evidence run cap (too many =>
+  `evidence-unobservable`, never a silent cut). The model audit's "after this
+  rollout" bound is judged the same way as negative evidence (evidence start,
+  not attempt start).
 * **Freshness is measured from the OLDEST required job** of the judged run.
   "Re-run failed jobs" carries the untouched siblings over with their
   original completion times, so re-running one job never refreshes an expired
@@ -83,18 +135,19 @@ zip matching the API digest.
 `evidence-missing`, `evidence-pending`, `evidence-stale`,
 `evidence-unobservable` (API failure — unknown is never a pass),
 `evidence-timestamp-invalid`, `evidence-predates-rollout`, `run-failed`,
-`run-cancelled`, `run-skipped`, `newer-run-failed`, `job-missing`,
+`run-cancelled`, `run-skipped`, `newer-run-failed`, `newer-run-inconclusive`, `job-missing`,
 `job-failed`, `job-cancelled`, `job-skipped` (a skipped required job HOLDs
 although GitHub calls the run "success"), `identity-repository-mismatch`,
 `identity-workflow-mismatch`, `identity-event-mismatch`,
 `identity-branch-mismatch`, `identity-sha-mismatch`, `identity-run-mismatch`,
-`artifact-missing`, `artifact-expired`, `artifact-not-from-run`,
+`identity-environment-mismatch` (recorded on an ignored run), `artifact-missing`, `artifact-expired`, `artifact-not-from-run`,
 `artifact-not-from-latest-attempt`, `artifact-ambiguous`,
 `artifact-unreadable`, `artifact-content-invalid`, `manifest-missing`,
 `manifest-digest-mismatch`, `manifest-commit-mismatch`,
 `manifest-run-mismatch`, `image-digest-mismatch`, `image-not-in-manifest`,
 `component-held`, `production-changed-after-rollout`,
-`db-certification-manifest-missing`,
+`db-certification-manifest-missing`, `db-certification-floor-missing`,
+`db-certification-below-floor`,
 `pre-mutation-verdict-missing|invalid|mismatch`, `evaluator-untrusted`,
 `scope-invalid`, `policy-invalid`, `candidate-invalid`. Each is reported as
 `<evidenceId>:<code>` with a one-line detail.
@@ -104,10 +157,10 @@ although GitHub calls the run "success"), `identity-repository-mismatch`,
 | Phase | Where (trusted evaluator workflow) | Requires | Possible decisions |
 | --- | --- | --- | --- |
 | `staging-certification` | `deploy-staging.yml` → `verify-candidate-ci` (needed by `certify`) | CI + P07 DB certification for the exact SHA; waits up to 60 min while CI is only pending | `PHASE_PASS`, `HOLD` |
-| `pre-mutation` | `deploy-production.yml` → `verify-candidate-evidence` (needed by `promotion-ready`) | everything above except the live production audit and this run's rollout | `PHASE_PASS`, `HOLD` |
+| `pre-mutation` | `deploy-production.yml` → `verify-candidate-evidence` (needed by `promotion-ready`; re-checked by `publish-scorecard-secret` after the Environment approval — at most `maxVerdictAgeHours` = 4 h old) | everything above except the live production audit and this run's rollout | `PHASE_PASS`, `HOLD` |
 | `post-rollout` | `deploy-production.yml` → `verify-post-rollout-evidence` (needed by `release-metadata`) | everything again + this run's sealed pre-mutation verdict + rollout jobs + deploy report + quiescence (+ model audit bound to the manifest digest for model scope) | `FULL_PRODUCTION_GO` (full scope), `PARTIAL_SCOPED_GO` (emergency-partial), `HOLD` |
 | `production-migration` | `migrations.yml` → `verify-migration-evidence` (needed by `migrate-production`) | the migrated commit (`github.sha`): build, staging, CI incl. migration cycle, P07, Security, gitleaks, sbom-sign | `PHASE_PASS`, `HOLD` |
-| `mobile-ota` | `mobile.yml` → `verify-ota-evidence` (needed by `publish-update`) | a GO production release of the commit + its device certification + CI/P07/Security/supply chain | `PHASE_PASS`, `HOLD` |
+| `mobile-ota` | `mobile.yml` → `verify-ota-evidence` (needed by `publish-update`, which re-checks it after the `mobile-production` approval — at most 4 h old) | a GO production release of the commit that production **still runs** (`release-currency`: its backend is what the OTA talks to) + its device certification + CI/P07/Security/supply chain | `PHASE_PASS`, `HOLD` |
 | `rollback-target` | `rollback.yml` → `verify-rollback-target` (needed by `rollback`, production re-pin only) | a GO production release of the commit for byte-identical manifest bytes (never current CI) | `PHASE_PASS`, `HOLD` |
 
 A complete candidate passes **its own phase only**: a pre-mutation
@@ -134,6 +187,23 @@ unless the pre-mutation decision is `PHASE_PASS`, and `release-metadata`
 unless the post-rollout decision is a GO. All of this is graph-tested in
 `scripts/ci/__tests__/production-mutation-graph.test.mjs` with injected
 mutants.
+
+**Verdict TOCTOU (approval waits).** A verdict is evaluated *before* the
+Environment approval wait, which can take days while evidence goes stale or a
+newer run for the SHA goes red. The first production mutation job
+(`publish-scorecard-secret` in `deploy-production.yml`; `deploy` and
+`deploy-backend` need it) and `publish-update` in `mobile.yml` bind their
+Environment, so their steps run only after approval; before any mutating step
+they re-check THIS run's verdict artifact with the workflow ref's verifier:
+`verify --same-run --expect-sha … --expect-phase <phase> --expect-decision
+PHASE_PASS --enforce-max-age` (policy `phases.<phase>.maxVerdictAgeHours`,
+4 h). Too old ⇒ nothing is mutated; **Re-run all jobs** to re-evaluate (a
+"re-run failed jobs" keeps the old verdict). The frontend `deploy` therefore
+waits for that re-check (one more approval click than before). Residual,
+tracked as a follow-up: the reusable `deploy`/`deploy-backend`/`smoke-backend`
+jobs (`reusable-deploy.yml`, `reusable-helm-deploy.yml`) and `migrate-production`
+(`reusable-db-migrate.yml`) carry their own later approvals without an in-job
+re-check.
 
 **No installation deadlock.** The pre-mutation phase never requires a live
 production audit, so a not-yet-installed production service (e.g.
@@ -186,7 +256,9 @@ before promotion, so the migrate-then-promote order has no cycle.
    `candidate-evidence-pre-mutation` (`pre-mutation-verdict.json`,
    `pre-mutation-snapshot.json`) and the job summary table. HOLD → fix the
    named evidence and re-dispatch; nothing was mutated.
-5. Approve the `production` Environment only after reading that summary.
+5. Approve the `production` Environment only after reading that summary, and
+   within 4 h of it (`publish-scorecard-secret` re-checks the verdict's age and
+   decision after the approval; later ⇒ nothing is mutated, Re-run all jobs).
 6. After rollout, `verify-post-rollout-evidence` publishes
    `candidate-evidence-post-rollout`. For model scope, dispatch
    `gh workflow run model-production-readiness.yml -f environment=production`
@@ -199,7 +271,9 @@ before promotion, so the migrate-then-promote order has no cycle.
 7. Mobile JS/asset hotfix over the air (never on push):
    `gh workflow run mobile.yml --ref main -f publish_ota=true -f ota_sha=<released sha> [-f ota_base_sha=<previous OTA sha>]`
    — `verify-ota-evidence` requires a GO production release of `<released sha>`
-   and its full device certification; then the `mobile-production` reviewer.
+   that production still runs (no later promotion or production rollback) and
+   its full device certification; then the `mobile-production` reviewer
+   (within 4 h — `publish-update` re-checks the verdict after approval).
 8. Rollback is the separate emergency path (`docs/devops/rollback-runbook.md`):
    previous-ReplicaSet revert, or a production re-pin gated by `rollback-target`.
 
@@ -213,8 +287,12 @@ RUN=<deploy-production run id>; SHA=<candidate sha>
 GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify \
   --run "$RUN" --expect-sha "$SHA" --expect-phase post-rollout \
   --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO
-# 2. A downloaded copy: must equal the published one (with --run) or carry a
-#    verified HMAC (with the key).
+# 2. A downloaded copy: must equal the published one (with --run — run identity)
+#    or carry a verified HMAC (with the key — proves only that a key holder sealed
+#    it). Both refuse a verdict evaluated under a policy other than the committed
+#    one; for a release made before a policy change, extract that policy
+#    (git show <evaluator.workflowSha>:scripts/ci/candidate-evidence-policy.json > /tmp/policy.json)
+#    and add --policy /tmp/policy.json — only if you trust that policy.
 gh run download "$RUN" -n candidate-evidence-post-rollout -D verdict
 GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify \
   --run "$RUN" --verdict verdict/post-rollout-verdict.json --expect-sha "$SHA" \
@@ -250,35 +328,70 @@ Exit codes: `0` PASS/GO, `1` HOLD (or a rejected verdict), `2` usage/config erro
   * `CANDIDATE_EVIDENCE_RUN_ID=<deploy-production run id>` + `GITHUB_TOKEN`
     (optionally `CANDIDATE_EVIDENCE_PHASE`, default `post-rollout`): the
     surface reads the verdict from that run's artifact through the API —
-    provenance without a key;
+    run-identity provenance without a key;
   * or `CANDIDATE_EVIDENCE_VERDICT=<verdict.json>`: a decision other than HOLD
-    is shown only with `CANDIDATE_EVIDENCE_HMAC_KEY` (verified HMAC).
-  They render the verdict's decision verbatim after re-checking integrity,
-  SHA, the trusted online evaluator and provenance; absent, unreadable,
-  tampered, foreign, offline-reproduced or unproven verdicts render as
-  **HOLD**. The enterprise report's own "GO" is the admin-certification
-  *lane* decision, not a production decision.
+    is shown only with `CANDIDATE_EVIDENCE_HMAC_KEY` (verified HMAC — labelled
+    as "sealed by a key holder, not run identity").
+  They render the verdict's decision verbatim only for the **post-rollout
+  verdict for `production`** of the SHA the surface names, after re-checking
+  integrity, SHA, the trusted online evaluator, the committed policy digest
+  (`policy.sha256`) and provenance. A pre-mutation verdict (in flight), a
+  staging-certification or any other phase's verdict, a verdict for another
+  environment, a surface that does not know its SHA ("SHA unknown"), and
+  absent, unreadable, tampered, foreign, offline-reproduced, other-policy or
+  unproven verdicts all render as **HOLD**. The enterprise report's own "GO"
+  is the admin-certification *lane* decision, not a production decision.
 
 ## Integrity, signing and provenance
 
 * **sha256** over canonical JSON (`integrity.sha256`) is always present. It
   proves only **self-consistency**: anyone can recompute it after an edit.
-* **HMAC-SHA256** over the same bytes when `CANDIDATE_EVIDENCE_HMAC_KEY` is set
-  (optional repository secret, not an Environment secret so the read-only
-  verdict jobs need no approval). Only the trusted **online** evaluation inside
-  GitHub Actions is signed; offline reproductions (`--snapshot`) and local
-  previews never are, even with the key in the environment. With the key set
-  the post-rollout phase **requires** the pre-mutation verdict's signature,
-  and the `production-release` evidence requires the release verdict's.
-  Same convention as `verify-restore-receipt.mjs`.
+* **HMAC-SHA256** over the same bytes when `CANDIDATE_EVIDENCE_HMAC_KEY` is set.
+  Only the trusted **online** evaluation inside GitHub Actions is signed;
+  offline reproductions (`--snapshot`) and local previews never are, even with
+  the key in the environment. With the key set the post-rollout phase
+  **requires** the pre-mutation verdict's signature, and the
+  `production-release` evidence requires the release verdict's. Same
+  convention as `verify-restore-receipt.mjs`.
+  **What a verified HMAC proves — and what it does not:** only that a holder of
+  the key sealed the verdict. Provisioned as a *repository* secret (the run
+  package's default, so the read-only verdict jobs need no Environment), it is
+  readable by a workflow run on **any branch** of this repository: anyone who
+  can push a branch can make a workflow sign a hand-written verdict that claims
+  `evaluator.mode online` and a `deploy-production.yml@refs/heads/main`
+  workflow ref. It is therefore **not run identity**. The gates themselves
+  never rely on it (they bind provenance by run identity: same-run artifacts,
+  or the producing run's artifact read through the API), and `verify` /
+  surfaces label it "sealed by a key holder — not run identity". For the
+  provenance of a production decision use `verify --run <id>`
+  (`CANDIDATE_EVIDENCE_RUN_ID` for surfaces). Making the HMAC mean more is an
+  operator/security-owner decision: store the key only as a secret of an
+  Environment whose deployment-branch policy is `main` with no required
+  reviewers, and bind the verdict jobs to it (not done here — the
+  staging-certification evaluator also runs on `claude/**` branches, and an
+  Environment that does not exist is auto-created unprotected).
+* **Policy digest**: `policy.sha256` is the sha256 of the policy bytes the
+  verdict was evaluated under. `verify` and every surface refuse a decision
+  evaluated under any policy other than the committed one (a weakened policy —
+  e.g. from a `claude/**` staging evaluation — is not this policy's decision).
+  To check an older verdict after a policy change, pass the policy it was
+  evaluated with explicitly: `git show <evaluator.workflowSha>:scripts/ci/candidate-evidence-policy.json > /tmp/p.json`
+  then `verify … --policy /tmp/p.json` (new verdicts record
+  `evaluator.workflowSha`).
 * **Evaluator provenance**: every verdict records `evaluator` (`mode`
-  `online` | `online-local` | `offline-snapshot`, repository, workflow ref, run
-  id). A decision other than HOLD is consumed only when the evaluator is the
-  phase's trusted workflow (policy `phases.<phase>.evaluatorWorkflow`) on a
-  trusted ref, online — and provenance is **established**: a verified HMAC,
-  `verify --run <id>` (the verdict as published by that run's artifact, read
-  through the API), or `verify --same-run` inside the producing run. A HOLD
-  verdict needs only integrity (it can never authorize anything).
+  `online` | `online-local` | `offline-snapshot`, repository, workflow ref,
+  workflow sha, run id). A decision other than HOLD is consumed only when the
+  evaluator is the phase's trusted workflow (policy
+  `phases.<phase>.evaluatorWorkflow`) on a trusted ref, online, under the
+  committed policy — and provenance is **established**: `verify --run <id>`
+  (the verdict as published by that run's artifact, read through the API — run
+  identity), `verify --same-run` inside the producing run (run identity), or a
+  verified HMAC (key possession only, see above). A HOLD verdict needs only
+  integrity (it can never authorize anything).
+* **Consumption age**: `verify --enforce-max-age` (policy
+  `phases.<phase>.maxVerdictAgeHours`) or `--max-age-hours <n>` refuses a
+  verdict that is older than the bound when it is consumed (see "Verdict
+  TOCTOU" above).
 
 ## Run package (BLOCKED_REAL_ENV — cannot be executed from a source workspace)
 
@@ -303,5 +416,13 @@ Exit codes: `0` PASS/GO, `1` HOLD (or a rejected verdict), `2` usage/config erro
    and `verify --run <run id>` output. Expected honest outcome now: **HOLD**
    (full scope), or `PARTIAL_SCOPED_GO` only for a reviewed emergency-partial
    scope whose every remaining component is green.
-5. Only after a GO release: an OTA via `mobile.yml` (`publish_ota`) and, if
-   ever needed, a production re-pin via `rollback.yml` can pass their gates.
+5. Only after a GO release: an OTA via `mobile.yml` (`publish_ota`) — of the
+   release production still runs — and, if ever needed, a production re-pin
+   via `rollback.yml` can pass their gates.
+6. Expected on the first real production dispatch after this change: the
+   `production` approval is asked first for `publish-scorecard-secret` (its
+   log shows `verify … --enforce-max-age` passing "within 4h") and then,
+   separately, for `deploy`; approving `publish-scorecard-secret` more than
+   4 h after the pre-mutation verdict must fail that job before any `kubectl`.
+   The first nightly `Database Migrations` run after the merge must be titled
+   `Database Migrations schedule — migration cycle`.

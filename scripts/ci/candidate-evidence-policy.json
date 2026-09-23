@@ -1,6 +1,6 @@
 {
   "schema": "aivo.candidate-evidence.policy/v1",
-  "description": "P01 trusted-evidence policy for promoting ONE exact candidate SHA. Workflows are pinned by file path AND numeric workflow id (a display name, a staging tag, an older successful attempt or a same-named job in another workflow never counts). Every run is judged on its LATEST attempt; pending, missing, failed, cancelled, skipped-required, stale and identity-mismatched evidence all HOLD. Consumed by scripts/ci/verify-candidate-evidence.mjs; operator flow in docs/devops/candidate-evidence-verdict.md. Changing a requirement here is a reviewed release-policy decision.",
+  "description": "P01 trusted-evidence policy for promoting ONE exact candidate SHA. Workflows are pinned by file path AND numeric workflow id (a display name, a staging tag, an older successful attempt or a same-named job in another workflow never counts). The most recently EXECUTED identity-matching run is the evidence and it is judged on its LATEST attempt; pending, missing, failed, cancelled, skipped-required, stale and identity-mismatched evidence all HOLD. Consumed by scripts/ci/verify-candidate-evidence.mjs; operator flow in docs/devops/candidate-evidence-verdict.md. Changing a requirement here is a reviewed release-policy decision; a non-HOLD verdict is only consumed under the policy it was evaluated with (policy.sha256).",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "defaults": {
     "branches": ["main"],
@@ -21,7 +21,8 @@
       "requiresManifest": true,
       "evaluatorWorkflow": { "path": ".github/workflows/deploy-production.yml", "id": 302713686, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-pre-mutation", "file": "pre-mutation-verdict.json", "producerJob": "verify-candidate-evidence" },
-      "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held)."
+      "maxVerdictAgeHours": 4,
+      "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held). The first production mutation job re-checks this verdict AFTER its Environment approval and refuses it when it is older than maxVerdictAgeHours (evidence can go stale or red while an approval waits)."
     },
     "post-rollout": {
       "environment": "production",
@@ -42,7 +43,8 @@
       "requiresManifest": false,
       "evaluatorWorkflow": { "path": ".github/workflows/mobile.yml", "id": 300415873, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-mobile-ota", "file": "mobile-ota-verdict.json", "producerJob": "verify-ota-evidence" },
-      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit must have been released to production with a GO verdict (its backend is what the OTA talks to) and must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA."
+      "maxVerdictAgeHours": 4,
+      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit's GO production release must be what production CURRENTLY runs (releaseCurrency: no later promotion or production rollback mutated production after that release's backend rollout — its backend is what the OTA talks to), and the commit must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA. publish-update re-checks this verdict after the mobile-production approval (maxVerdictAgeHours)."
     },
     "rollback-target": {
       "environment": "production",
@@ -75,13 +77,23 @@
     "model-serving-svc": "model"
   },
   "postRolloutQuiescence": {
-    "description": "The post-rollout verdict describes the state THIS run installed. Any other production mutation (another promotion, a rollback or a production migration) that ran or is pending after this run's backend rollout completed makes that description unreliable => HOLD; promote again instead.",
+    "description": "The post-rollout verdict describes the state THIS run installed. Any other production mutation (another promotion, a rollback or a production migration) that ran or is pending after this run's backend rollout completed makes that description unreliable => HOLD; promote again instead. Runs that cannot touch production are not mutations: a run whose title names a non-production target (rollback/migrations run-name), and a watched reusable call that GitHub lists under its bare caller name because it was SKIPPED (e.g. migrate-production on the nightly migration-cycle run).",
     "anchor": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
     "maxRuns": 50,
     "workflows": [
       { "workflowPath": ".github/workflows/deploy-production.yml", "workflowId": 302713686, "mutationJobs": ["publish-scorecard-secret", "deploy / deploy", "deploy-backend / deploy"] },
       { "workflowPath": ".github/workflows/rollback.yml", "workflowId": 302713691, "mutationJobs": ["rollback"], "nonProductionTitle": "^Rollback staging\\b" },
-      { "workflowPath": ".github/workflows/migrations.yml", "workflowId": 302784708, "mutationJobs": ["migrate-production / migrate"] }
+      { "workflowPath": ".github/workflows/migrations.yml", "workflowId": 302784708, "mutationJobs": ["migrate-production / migrate"], "nonProductionTitle": "^Database Migrations (staging|schedule) — " }
+    ]
+  },
+  "releaseCurrency": {
+    "description": "mobile-ota: an OTA of commit X talks to the production backend, so X's GO release must be what production CURRENTLY runs: no promotion or production rollback mutated production (or is pending) after the accepted release run's backend rollout completed. A later promotion that HOLDs before mutating does not count; production migrations (forward-compatible expand/contract schema changes) are not watched here.",
+    "phases": ["mobile-ota"],
+    "anchor": { "evidence": "production-release", "job": "deploy-backend / deploy" },
+    "maxRuns": 100,
+    "workflows": [
+      { "workflowPath": ".github/workflows/deploy-production.yml", "workflowId": 302713686, "mutationJobs": ["publish-scorecard-secret", "deploy / deploy", "deploy-backend / deploy"] },
+      { "workflowPath": ".github/workflows/rollback.yml", "workflowId": 302713691, "mutationJobs": ["rollback"], "nonProductionTitle": "^Rollback staging\\b" }
     ]
   },
   "evidence": [
@@ -157,7 +169,130 @@
           "producerJob": "db-certification",
           "file": "db-certification-attestation.json",
           "content": "db-certification",
-          "requiredServices": ["family-svc", "iep-svc"]
+          "requiredServices": ["family-svc", "iep-svc"],
+          "floor": "trusted-manifest",
+          "requiredSuites": {
+            "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc and iep-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
+            "services": {
+              "family-svc": {
+                "test/aac-board.test.ts": 2,
+                "test/accommodation-requests.test.ts": 7,
+                "test/badge-counters.test.ts": 2,
+                "test/brain-approval-sync.test.ts": 2,
+                "test/brain-corrections.test.ts": 1,
+                "test/c01-fix3-canonical-teacher-surfaces.test.ts": 5,
+                "test/c01-fix4-task-requests-and-writes.test.ts": 5,
+                "test/c01-fix5-holiday-plans-and-clues.test.ts": 4,
+                "test/c01-probe-tombstone-legacy.test.ts": 5,
+                "test/c01-verify1-probe-lists-and-codes.test.ts": 5,
+                "test/c01-verify2-probe-legacy-lists.test.ts": 4,
+                "test/c01-verify3-probe-scoped-brain-reads.test.ts": 6,
+                "test/c01-verify4-probe-task-inbox-and-clues.test.ts": 3,
+                "test/c01-verify5-probe-role-gates.test.ts": 4,
+                "test/c09-probe-v3-roster-rate-limit.test.ts": 1,
+                "test/caregiver-invite-idor.test.ts": 1,
+                "test/caseload-reassign.test.ts": 4,
+                "test/child-profile-disclosure.test.ts": 1,
+                "test/co-parent-invite-lifecycle.test.ts": 6,
+                "test/collaboration.test.ts": 3,
+                "test/curriculum-alignment-lifecycle.test.ts": 5,
+                "test/curriculum-legacy-reconcile.test.ts": 1,
+                "test/curriculum-publication-atomic.test.ts": 8,
+                "test/db-certification-gate.test.ts": 3,
+                "test/education-context.test.ts": 7,
+                "test/family-calendar-roundtrip.test.ts": 2,
+                "test/full-chain-invite-flows.test.ts": 1,
+                "test/guardian-and-pin-help.test.ts": 4,
+                "test/holiday-plans.test.ts": 12,
+                "test/iep-cutover.test.ts": 3,
+                "test/inbox-merge.test.ts": 7,
+                "test/internal-guardians.test.ts": 2,
+                "test/invite-hygiene.test.ts": 5,
+                "test/invite-rate-limit.test.ts": 8,
+                "test/language-legacy-migration.test.ts": 5,
+                "test/language-profile-cascade.test.ts": 19,
+                "test/learner-access.test.ts": 6,
+                "test/learner-interests.test.ts": 7,
+                "test/learner-notify.test.ts": 5,
+                "test/learner-quizzes.test.ts": 1,
+                "test/learner-read-authorization.test.ts": 5,
+                "test/learner-read-policy-rls-role.test.ts": 3,
+                "test/learner-read-policy-routes.test.ts": 4,
+                "test/learner-team-seats.test.ts": 11,
+                "test/mastery-normalization.test.ts": 4,
+                "test/observation-edit-window.test.ts": 5,
+                "test/observation-therapist-access.test.ts": 3,
+                "test/planning-assistant-ops.test.ts": 4,
+                "test/planning-assistant-redteam.test.ts": 10,
+                "test/planning-assistant-teacher.test.ts": 4,
+                "test/planning-assistant.test.ts": 18,
+                "test/quiz-fixture-helper.test.ts": 3,
+                "test/recommendations-honest.test.ts": 2,
+                "test/relationship-outbox-mirror.test.ts": 6,
+                "test/report-request.test.ts": 1,
+                "test/reports-live-timestamps.test.ts": 1,
+                "test/revocation-tombstones.test.ts": 6,
+                "test/role-tasks.test.ts": 21,
+                "test/schema-drift-resilience.test.ts": 2,
+                "test/seed-team-fixture.test.ts": 2,
+                "test/session-notes-authorization.test.ts": 8,
+                "test/session-notes-client-shape.test.ts": 9,
+                "test/session-notes-unified.test.ts": 16,
+                "test/syllabus-link.test.ts": 5,
+                "test/task-requests.test.ts": 10,
+                "test/teacher-enroll.test.ts": 1,
+                "test/teacher-gradebook.test.ts": 2,
+                "test/teacher-insights.test.ts": 4,
+                "test/teacher-parent-invite.test.ts": 4,
+                "test/teacher-parity-concurrency.test.ts": 2,
+                "test/teacher-quizzes.test.ts": 1,
+                "test/teacher-roster-bounded.test.ts": 10,
+                "test/teacher-syllabus.test.ts": 5,
+                "test/team-invite-comms-fail-loud.test.ts": 5,
+                "test/therapist-scope.test.ts": 1,
+                "test/therapy-truth.test.ts": 28,
+                "test/weekly-plan-parse-bridge.test.ts": 5,
+                "test/weekly-plans-hardening.test.ts": 8,
+                "test/weekly-plans.test.ts": 6
+              },
+              "iep-svc": {
+                "src/lib/apply-saga-runner.test.ts": 4,
+                "src/lib/evidence-ingestion.test.ts": 3,
+                "src/lib/observation-event-reconciliation.test.ts": 6,
+                "src/routes/__tests__/agent-artifacts.test.ts": 10,
+                "src/routes/__tests__/agent.test.ts": 7,
+                "src/routes/__tests__/c06-probe-replay-identity.test.ts": 6,
+                "src/routes/__tests__/c06-probe-verify1.test.ts": 4,
+                "src/routes/__tests__/c06-probe-verify2.test.ts": 6,
+                "src/routes/__tests__/c06-probe-verify3.test.ts": 2,
+                "src/routes/__tests__/c06-probe-verify4.test.ts": 2,
+                "src/routes/__tests__/c06-probe-verify5.test.ts": 4,
+                "src/routes/__tests__/c06-probe-verify6.test.ts": 3,
+                "src/routes/__tests__/c07-probe-consent-binding.test.ts": 3,
+                "src/routes/__tests__/c07-probe-verify2.test.ts": 2,
+                "src/routes/__tests__/c07-probe-verify3-deadlock.test.ts": 1,
+                "src/routes/__tests__/c07-probe-verify3.test.ts": 3,
+                "src/routes/__tests__/c07-probe-verify4.test.ts": 3,
+                "src/routes/__tests__/c07-probe-verify5.test.ts": 2,
+                "src/routes/__tests__/case-manager.test.ts": 3,
+                "src/routes/__tests__/consents-apply-time.test.ts": 5,
+                "src/routes/__tests__/consents-bound-change.test.ts": 6,
+                "src/routes/__tests__/consents-reference-binding.test.ts": 15,
+                "src/routes/__tests__/idea-events.test.ts": 4,
+                "src/routes/__tests__/implementation-loop.test.ts": 3,
+                "src/routes/__tests__/notices.test.ts": 1,
+                "src/routes/__tests__/observations-atomic.test.ts": 18,
+                "src/routes/__tests__/progress-report-scope.test.ts": 1,
+                "src/routes/__tests__/read-models-wave2.test.ts": 12,
+                "src/routes/__tests__/recommendations.test.ts": 3,
+                "src/routes/__tests__/service-deliveries.test.ts": 1,
+                "src/routes/__tests__/signatures.test.ts": 1,
+                "src/routes/__tests__/team.test.ts": 2,
+                "src/routes/__tests__/version-sections.test.ts": 2,
+                "src/workers/consumers.test.ts": 11
+              }
+            }
+          }
         }
       ]
     },
@@ -220,6 +355,7 @@
       "events": ["schedule", "workflow_dispatch"],
       "shaBinding": "head_sha_or_artifact",
       "shaArtifact": { "name": "e2e-certification-android", "field": "sha" },
+      "negativeEvidenceTitle": "^Mobile E2E — exact-release lane: {sha}$",
       "requiredJobs": ["plan", "seed-preflight", "android-build", "android-e2e-cert", "ios-build", "ios-e2e-cert", "mobile-e2e-verdict"],
       "jobPatterns": [
         { "pattern": "android-e2e (shard *)", "min": 1 },
@@ -292,6 +428,7 @@
       "workflowId": 364996276,
       "events": ["workflow_dispatch"],
       "shaBinding": "none",
+      "otherEnvironmentArtifacts": ["model-readiness-staging-{runId}"],
       "notBefore": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
       "maxAgeHours": 24,
       "requiredJobs": ["audit"],
@@ -310,7 +447,7 @@
       "shaArtifact": { "name": "candidate-evidence-post-rollout", "field": "candidate.sha" },
       "maxAgeHours": 2160,
       "maxRuns": 30,
-      "requiredJobs": ["verify-post-rollout-evidence", "release-metadata"],
+      "requiredJobs": ["deploy-backend / deploy", "verify-post-rollout-evidence", "release-metadata"],
       "artifacts": [
         { "name": "candidate-evidence-post-rollout", "producerJob": "verify-post-rollout-evidence", "file": "post-rollout-verdict.json", "content": "production-release-verdict" }
       ]

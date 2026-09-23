@@ -56,7 +56,9 @@ environment; optionally paste the affected (existing, unverified) address as
 it. The job summary walks the whole rail — deep health, both services'
 outbox views (masked), the identity→comms auth/reachability probe, and the
 per-row Postmark outcome — and every step below is a manual version of what
-it prints.
+it prints. The job binds the chosen GitHub Environment: a `production` run
+waits for the production Environment's reviewer before it uses the
+production kubeconfig (it runs `kubectl exec` inside production pods).
 
 ### 1. Check the transactional-email readiness endpoint
 

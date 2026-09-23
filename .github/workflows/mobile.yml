@@ -386,6 +386,42 @@ jobs:
     timeout-minutes: 20
     environment: mobile-production
     steps:
+      # P01 (TOCTOU): these steps run only AFTER the mobile-production
+      # reviewer approved, which can be long after verify-ota-evidence ran.
+      # Re-check THIS run's mobile-ota verdict first (same run, same commit,
+      # PHASE_PASS, no older than the policy's maxVerdictAgeHours) with the
+      # verifier of this workflow's ref — never the OTA commit's tree. The
+      # checkout of the OTA commit below replaces this workspace afterwards.
+      - uses: actions/checkout@v4
+        with:
+          path: p01-trusted
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: "p01-trusted/.nvmrc"
+
+      - name: Download this run's mobile-ota verdict
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-evidence-mobile-ota
+          path: p01-ota-verdict
+
+      - name: Re-check the mobile-ota verdict after approval (fail closed)
+        working-directory: ${{ github.workspace }}
+        env:
+          OTA_SHA: ${{ inputs.ota_sha }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          node p01-trusted/scripts/ci/verify-candidate-evidence.mjs verify \
+            --verdict p01-ota-verdict/mobile-ota-verdict.json \
+            --expect-sha "${OTA_SHA}" \
+            --expect-phase mobile-ota \
+            --expect-decision PHASE_PASS \
+            --same-run \
+            --enforce-max-age
+
       - uses: actions/checkout@v4
         with:
           # The EXACT verified commit; full history so the PRE-publish OTA gate

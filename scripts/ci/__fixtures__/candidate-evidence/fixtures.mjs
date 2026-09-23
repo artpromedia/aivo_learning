@@ -82,22 +82,32 @@ export const DB_CERT = (() => {
   return { manifest, sha256 };
 })();
 
-export function dbAttestation({ sha = SHA, skipped = 0, verdict = "PASS", drop = null } = {}) {
+/**
+ * A combined P07 attestation shaped like db-certification.mjs
+ * combineAttestations (per-service totals, per-suite verdict + counts, the
+ * acceptance groups), built from `manifest` (default: the committed one — so
+ * it stays valid whatever services/suites the manifest names).
+ */
+export function dbAttestation({ sha = SHA, skipped = 0, verdict = "PASS", drop = null, manifest = DB_CERT.manifest, manifestSha = DB_CERT.sha256 } = {}) {
   return {
     schema: COMBINED_SCHEMA,
     artifact: "db-certification-attestation",
     verdict,
     subject: { sha },
-    manifest: { sha256: DB_CERT.sha256 },
+    manifest: { sha256: manifestSha },
     schemaRevision: { latestMigration: "0300_fixture" },
     totals: { executed: 534, passed: 534, failed: 0, skipped, todo: 0 },
-    services: DB_CERT.manifest.services
+    services: manifest.services
       .filter((svc) => svc.id !== drop)
       .map((svc) => ({
         service: svc.id,
         verdict,
         totals: { executed: 100, passed: 100, failed: 0, skipped, todo: 0 },
-        suites: svc.suites.map((s) => ({ file: s.file })),
+        suites: svc.suites.map((s) => {
+          const n = Math.max(1, s.minCases ?? 1);
+          return { file: s.file, minCases: s.minCases, verdict, counts: { cases: n, passed: n, failed: 0, skipped, todo: 0, executed: n } };
+        }),
+        acceptance: Object.entries(svc.acceptance ?? {}).map(([name, files]) => ({ name, suites: files, executedCases: files.length, verdict })),
       })),
   };
 }
@@ -292,7 +302,7 @@ export function goodRun(def, { cand = candidate(), createdHoursAgo = 4, override
 }
 
 /** Complete snapshot for a phase; `mutate(def, runs)` may edit per evidence. */
-export function completeSnapshot(phase, { cand = candidate(), skip = [], mutate = null, quiescenceRuns = [] } = {}) {
+export function completeSnapshot(phase, { cand = candidate(), skip = [], mutate = null, quiescenceRuns = [], currencyRuns = [] } = {}) {
   const p = policy();
   const evidence = {};
   for (const def of requiredEvidence(p, phase)) {
@@ -303,10 +313,11 @@ export function completeSnapshot(phase, { cand = candidate(), skip = [], mutate 
   }
   const snapshot = { schema: SNAPSHOT_SCHEMA, repository: REPO, candidateSha: SHA, phase, collectedAt: new Date(NOW).toISOString(), evidence };
   if (phase === "post-rollout") snapshot.quiescence = { since: iso(1.5), runs: quiescenceRuns, errors: [] };
+  if (p.releaseCurrency?.phases?.includes(phase)) snapshot.releaseCurrency = { since: iso(4), runs: currencyRuns, errors: [] };
   return snapshot;
 }
 
-/** A production-mutator run observed by the post-rollout quiescence check. */
+/** A production-mutator run observed by the post-rollout quiescence / release-currency checks. */
 export function mutatorRun(workflowPath, { id = newId(), status = "completed", conclusion = "success", displayTitle = null, jobs = [] } = {}) {
   const w = policy().postRolloutQuiescence.workflows.find((x) => x.workflowPath === workflowPath);
   return {

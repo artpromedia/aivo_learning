@@ -27,6 +27,14 @@ name: Database Migrations
 #    candidate-evidence verdict for the exact commit being applied
 #    (verify-migration-evidence); read-only production actions do not.
 
+# The run title names the target (P01 post-rollout quiescence reads it): only
+# a `production` dispatch can run migrate-production, so a title naming
+# staging or a scheduled migration cycle is not a production mutation and
+# must not HOLD a post-rollout verdict (policy nonProductionTitle
+# "^Database Migrations (staging|schedule) — "). A title without a target
+# (runs from before this line) is treated as production — fail closed.
+run-name: "Database Migrations ${{ github.event_name == 'workflow_dispatch' && format('{0} — {1}', inputs.environment, inputs.action) || format('{0} — migration cycle', github.event_name) }}"
+
 on:
   # Blocking PR/push gate — invoked from ci.yml so the check is required on
   # every merge (ci.yml decides path-based necessity; pushes to main always run).

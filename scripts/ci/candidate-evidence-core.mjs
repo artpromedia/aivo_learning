@@ -14,9 +14,15 @@
 //     (or, for lanes that deploy/test a SHA other than their own head, the
 //     SHA recorded in a bound artifact). A same-named job in any other
 //     workflow never counts.
-//   * latest wins: the most recent identity-matching run is THE evidence;
-//     its LATEST attempt is judged. An older successful run or attempt does
-//     not count. Pending/queued/in-progress => HOLD (never "probably fine").
+//   * latest wins: the most recently EXECUTED identity-matching run (its
+//     latest attempt's start — a re-run of an older run is newer than a run
+//     created after it) is THE evidence; its LATEST attempt is judged. An
+//     older successful run or attempt does not count. Pending/queued/
+//     in-progress => HOLD (never "probably fine"). A notBefore bound (e.g.
+//     "audited after this rollout") is judged by when the run's evidence
+//     began, not its latest attempt's start. A run that positively
+//     identifies ANOTHER environment (e.g. a staging model audit) is not
+//     evidence for this one; a run of unknown environment is kept.
 //   * every required job must have EXECUTED and succeeded — a skipped
 //     required job is a HOLD even though GitHub reports the run "success".
 //   * freshness: evidence older than the policy maximum is stale.
@@ -29,23 +35,58 @@
 //     explicit justification for every not-applicable component (waivable
 //     components only) and can NEVER emit FULL_PRODUCTION_GO.
 //   * unknown is never a pass: an unobservable API read is a HOLD.
-//   * negative evidence is never discarded: a NEWER completed run of the
-//     trusted workflow for the exact SHA that FAILED holds the candidate even
-//     when its event is not one the policy accepts as positive evidence
-//     (e.g. the post-deploy workflow_run device lane after a green full lane).
+//   * negative evidence is never discarded: a completed run of the trusted
+//     workflow for the exact candidate that FAILED and executed after the
+//     accepted run's EVIDENCE began (its oldest required job — a partial
+//     re-run of an older run carries its old evidence over) holds the
+//     candidate even when its event is not one the policy accepts as positive
+//     evidence (e.g. the post-deploy workflow_run device lane after a green
+//     full lane). So does such a run that concluded CANCELLED (or neutral/
+//     stale/...) when a job failed BEFORE the cancellation, or when it is a
+//     re-run whose earlier attempt failed or was not observed (cancelling a
+//     re-run hides the failed attempt); a job failing only AFTER the
+//     cancellation — an always() gate judging cancelled inputs — is not a
+//     verdict about the code, and a plain superseded (cancel-in-progress) lane
+//     of a non-positive event is not evidence. An identity-matching run still
+//     in progress since then is pending. "For the candidate" is its head SHA
+//     or — for lanes that test a SHA other than their own head — its bound
+//     artifact or its policy-pinned run title (the exact-release device lane
+//     that failed before producing any artifact).
+//   * a partial re-run never yields a better verdict: the NEWEST
+//     identity-matching run executed since the accepted evidence began (the
+//     run that would be THE evidence without that partial re-run) is judged
+//     in full, recursively, and each reason it would HOLD for (cancelled,
+//     failed, skipped required job, unbound artifact, ...) holds the candidate
+//     as newer-run-failed / newer-run-inconclusive (its age aside). Only
+//     evidence that began after it ("Re-run all jobs", or a newer complete
+//     run) supersedes it — for every binding, not only head-SHA lanes.
 //   * freshness is measured from the OLDEST required job of the judged run: a
 //     "re-run failed jobs" attempt carries the untouched siblings over with
 //     their original completion time and must not make them look fresh.
+//   * the P07 DB attestation is verified against the candidate's own
+//     required-suite manifest, against the evaluator ref's manifest (every
+//     service it names and its acceptance-group suites — this catches an
+//     older/divergent candidate, but is the SAME bytes when the candidate is
+//     the evaluator ref, i.e. main HEAD) AND against the suite floor pinned
+//     in this policy (requiredSuites: every required family/IEP suite with a
+//     minimum of executed cases). A candidate that drops a required suite or
+//     lowers its case count from its own manifest therefore HOLDs unless the
+//     release policy itself is changed — an explicit, reviewed edit that
+//     changes policy.sha256. Nothing in-repo stops ONE unreviewed commit
+//     from editing both (that needs code-owner review of this policy).
 //
 // Tamper evidence: the verdict carries sha256 over its canonical JSON (sorted
 // keys, no whitespace) and — when a key is configured — HMAC-SHA256 over the
 // same bytes (the repo's receipt convention: verify-restore-receipt.mjs).
-// A sha256 alone only proves self-consistency, so a verdict is CONSUMED as a
-// decision (anything but HOLD) only with provenance: its evaluator must be the
+// A sha256 alone only proves self-consistency. A verified HMAC proves only
+// that a HOLDER OF THE KEY sealed the verdict (a repository secret is readable
+// by a workflow run on any branch) — it is not run identity. A verdict is
+// CONSUMED as a decision (anything but HOLD) only when its evaluator is the
 // phase's trusted workflow on a trusted ref, online (never an offline
-// reproduction), AND either its HMAC verifies with the configured key or the
-// verdict was read from that workflow run's own artifact through the API
-// (checkVerdictRunProvenance / `verify --run`).
+// reproduction), under the committed policy (policy.sha256), AND either its
+// HMAC verifies with the configured key or the verdict was read from that
+// workflow run's own artifact through the API (checkVerdictRunProvenance /
+// `verify --run` — run identity, the preferred provenance).
 // =============================================================================
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -111,6 +152,7 @@ export const REASON = Object.freeze({
   IDENTITY_BRANCH_MISMATCH: "identity-branch-mismatch",
   IDENTITY_SHA_MISMATCH: "identity-sha-mismatch",
   IDENTITY_RUN_MISMATCH: "identity-run-mismatch",
+  IDENTITY_ENVIRONMENT_MISMATCH: "identity-environment-mismatch",
   ARTIFACT_MISSING: "artifact-missing",
   ARTIFACT_EXPIRED: "artifact-expired",
   ARTIFACT_NOT_FROM_RUN: "artifact-not-from-run",
@@ -126,10 +168,13 @@ export const REASON = Object.freeze({
   IMAGE_NOT_IN_MANIFEST: "image-not-in-manifest",
   COMPONENT_HELD: "component-held",
   DB_CERTIFICATION_MANIFEST_MISSING: "db-certification-manifest-missing",
+  DB_CERTIFICATION_FLOOR_MISSING: "db-certification-floor-missing",
+  DB_CERTIFICATION_BELOW_FLOOR: "db-certification-below-floor",
   PRE_MUTATION_VERDICT_MISSING: "pre-mutation-verdict-missing",
   PRE_MUTATION_VERDICT_INVALID: "pre-mutation-verdict-invalid",
   PRE_MUTATION_VERDICT_MISMATCH: "pre-mutation-verdict-mismatch",
   NEWER_RUN_FAILED: "newer-run-failed",
+  NEWER_RUN_INCONCLUSIVE: "newer-run-inconclusive",
   PRODUCTION_CHANGED_AFTER_ROLLOUT: "production-changed-after-rollout",
   EVALUATOR_UNTRUSTED: "evaluator-untrusted",
 });
@@ -156,6 +201,139 @@ const toMs = (iso) => {
   return Number.isFinite(t) ? t : NaN;
 };
 const round2 = (n) => Math.round(n * 100) / 100;
+const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * When a run's LATEST attempt started: run_started_at resets on every re-run,
+ * so a re-run of an older run is newer than a run created after it. An
+ * unreadable time sorts as the NEWEST (unknown order is never "older" — the
+ * run must then pass on its own, or count as negative evidence).
+ */
+export function executedAtMs(run) {
+  const created = toMs(run?.createdAt);
+  const started = toMs(run?.runStartedAt);
+  if (Number.isFinite(created) && Number.isFinite(started)) return Math.max(created, started);
+  if (Number.isFinite(started)) return started;
+  if (Number.isFinite(created)) return created;
+  return Infinity;
+}
+
+/** Newest execution first (ties: newer creation, then higher id). */
+function byExecutionDesc(a, b) {
+  const ea = executedAtMs(a);
+  const eb = executedAtMs(b);
+  if (ea !== eb) return eb > ea ? 1 : -1;
+  const ca = toMs(a.createdAt);
+  const cb = toMs(b.createdAt);
+  if (Number.isFinite(ca) && Number.isFinite(cb) && ca !== cb) return cb - ca;
+  return (b.id ?? 0) - (a.id ?? 0);
+}
+
+/** A completed run conclusion that is NEGATIVE evidence about its code. */
+export const isNegativeConclusion = (conclusion) => NEGATIVE_CONCLUSIONS.has(conclusion);
+
+/**
+ * A completed run conclusion that is neither a pass nor, by itself, negative
+ * evidence: cancelled (e.g. superseded by cancel-in-progress), neutral,
+ * stale, action_required or unknown. A whole-run "skipped" is not evidence
+ * at all and is excluded.
+ */
+export const isInconclusiveConclusion = (conclusion) => conclusion !== "success" && conclusion !== "skipped" && !NEGATIVE_CONCLUSIONS.has(conclusion);
+
+/**
+ * The jobs of an INCONCLUSIVE (e.g. cancelled) attempt that FAILED before it
+ * was cancelled: a negative job conclusion completed no later than the
+ * earliest cancelled job. A job that fails AFTER the cancellation is its
+ * consequence, not a verdict about the code — the `always()` aggregate gate
+ * judging cancelled inputs (real Security run 35843762180: scans cancelled
+ * 09:36:03-09:36:17, security-gate "failure" 09:36:23; exact-release lane
+ * 34181232340: every leg cancelled by 02:47:03, mobile-e2e-verdict "failure"
+ * 02:47:17). An unreadable time fails closed (the failure counts); with no
+ * cancelled job at all, every failed job counts.
+ */
+export function failedBeforeCancellation(jobs) {
+  const list = Array.isArray(jobs) ? jobs.filter(isObject) : [];
+  const cancelTimes = list.filter((j) => j.conclusion === "cancelled").map((j) => toMs(j.completedAt)).filter(Number.isFinite);
+  const cancelledAt = cancelTimes.length ? Math.min(...cancelTimes) : Infinity;
+  return list.filter((j) => NEGATIVE_CONCLUSIONS.has(j.conclusion) && !(toMs(j.completedAt) > cancelledAt));
+}
+
+/**
+ * What a completed INCONCLUSIVE (e.g. cancelled) run for the candidate says
+ * about it since `sinceMs` — {failed: [detail], inconclusive: [detail]}:
+ *   * its latest attempt executed after `sinceMs` and a job failed before
+ *     the cancellation => failed;
+ *   * it is a RE-RUN: GitHub reports only the latest attempt, and cancelling
+ *     a re-run hides a failed earlier attempt. Each earlier attempt that
+ *     started after `sinceMs` is judged from `previousAttempts` (the fetch
+ *     layer reads /attempts/{n} and that attempt's jobs): negative, or a job
+ *     failed before its cancellation => failed; an attempt that was not
+ *     observed (or whose jobs were not, when it was itself inconclusive) =>
+ *     inconclusive — unknown is never a pass.
+ */
+export function inconclusiveRunFindings(r, sinceMs, accepted) {
+  const out = { failed: [], inconclusive: [] };
+  if (r?.status !== "completed" || !isInconclusiveConclusion(r.conclusion) || !executedAfterSince(r, sinceMs, accepted)) return out;
+  const early = failedBeforeCancellation(r.jobs);
+  if (early.length) out.failed.push(`concluded ${r.conclusion}, but ${early.map((j) => `"${j.name}" (${j.conclusion})`).join(", ")} failed before it was cancelled`);
+  const attempts = Number.isInteger(r.runAttempt) && r.runAttempt > 1 ? r.runAttempt : 1;
+  if (attempts === 1) return out;
+  const prev = new Map((Array.isArray(r.previousAttempts) ? r.previousAttempts : []).filter(isObject).map((a) => [a.attempt, a]));
+  for (let k = 1; k < attempts; k++) {
+    const a = prev.get(k);
+    if (r.previousAttemptsError || !a) {
+      out.inconclusive.push(`attempt ${attempts} concluded ${r.conclusion} and earlier attempt ${k} was not observed${r.previousAttemptsError ? ` (${r.previousAttemptsError})` : ""} — a cancelled re-run can hide a failed attempt`);
+      continue;
+    }
+    const started = toMs(a.runStartedAt);
+    if (Number.isFinite(started) && !(started > sinceMs)) continue; // it ran before the accepted evidence began
+    if (NEGATIVE_CONCLUSIONS.has(a.conclusion)) out.failed.push(`earlier attempt ${k} concluded ${a.conclusion} (latest attempt ${attempts}: ${r.conclusion})`);
+    else if (isInconclusiveConclusion(a.conclusion)) {
+      if (!Array.isArray(a.jobs)) out.inconclusive.push(`earlier attempt ${k} concluded ${a.conclusion ?? "?"} and its jobs were not observed`);
+      else {
+        const f = failedBeforeCancellation(a.jobs);
+        if (f.length) out.failed.push(`earlier attempt ${k} concluded ${a.conclusion}, but ${f.map((j) => `"${j.name}" (${j.conclusion})`).join(", ")} failed before it was cancelled`);
+      }
+    }
+  }
+  return out;
+}
+
+/** The jobs a run presents as `def`'s evidence: its required jobs + job-pattern matches. */
+function evidenceJobs(run, def) {
+  const out = new Set();
+  for (const name of def.requiredJobs ?? []) for (const j of jobsNamed(run, name)) out.add(j);
+  for (const jp of def.jobPatterns ?? []) for (const j of run.jobs ?? []) if (globMatch(jp.pattern, j.name)) out.add(j);
+  return [...out];
+}
+
+/**
+ * When the EVIDENCE a run presents began: the earliest start of its required
+ * jobs in the latest-attempt job list, and never later than its latest
+ * attempt's start. A PARTIAL re-run ("Re-run this job", "Re-run failed
+ * jobs") resets run_started_at, but the jobs it did not re-run are carried
+ * over with their ORIGINAL times — re-running one cheap job of an old green
+ * run must not make its old evidence "newer" than a failure observed since.
+ * A "Re-run all jobs" re-executes everything, so its evidence begins with
+ * that attempt. An unreadable job start counts as the run's creation (the
+ * lower bound of any job start); nothing readable => -Infinity (unknown is
+ * never "newer" than a failure).
+ */
+export function evidenceSinceMs(run, def) {
+  let since = executedAtMs(run);
+  const created = toMs(run?.createdAt);
+  for (const j of evidenceJobs(run, def)) {
+    const t = toMs(j.startedAt);
+    since = Math.min(since, Number.isFinite(t) ? t : Number.isFinite(created) ? created : -Infinity);
+  }
+  return Number.isFinite(since) ? since : -Infinity;
+}
+
+/** Did run `r`'s latest attempt start after `sinceMs` (ties: a higher id than the accepted run)? */
+function executedAfterSince(r, sinceMs, accepted) {
+  const er = executedAtMs(r);
+  return er > sinceMs || (er === sinceMs && (r.id ?? 0) > (accepted.id ?? 0));
+}
 
 /** Glob with `*` (any run of characters, including "/") — branch and job-name patterns. */
 export function globMatch(pattern, value) {
@@ -212,6 +390,7 @@ export function validatePolicy(policy) {
     }
     const va = ph.verdictArtifact;
     if (!isObject(va) || !nonEmptyString(va.name) || !nonEmptyString(va.file) || !nonEmptyString(va.producerJob)) problems.push(`phase ${p}: verdictArtifact needs {name, file, producerJob}`);
+    if (ph.maxVerdictAgeHours !== undefined && !(Number.isFinite(ph.maxVerdictAgeHours) && ph.maxVerdictAgeHours > 0)) problems.push(`phase ${p}: maxVerdictAgeHours must be > 0`);
   }
   for (const p of Object.keys(policy.phases ?? {})) if (!PHASES.includes(p)) problems.push(`unknown phase ${p}`);
   if (!isObject(policy.components) || Object.keys(policy.components).length === 0) problems.push("components must be a non-empty object");
@@ -247,6 +426,24 @@ export function validatePolicy(policy) {
     for (const a of e.artifacts ?? []) {
       if (!nonEmptyString(a?.name) || !nonEmptyString(a?.producerJob)) problems.push(`${where}: artifacts need name + producerJob`);
       if (a?.content !== undefined && (!CONTENT_KINDS.has(a.content) || !nonEmptyString(a.file))) problems.push(`${where}: artifact ${a?.name} content must be a known kind with a file`);
+      if (a?.floor !== undefined && !(a.floor === "trusted-manifest" && a.content === "db-certification")) problems.push(`${where}: artifact ${a?.name} floor must be "trusted-manifest" on a db-certification artifact`);
+      if (a?.requiredSuites !== undefined) problems.push(...requiredSuitesProblems(a, where));
+    }
+    if (e.negativeEvidenceTitle !== undefined) {
+      // Only for lanes that test a SHA other than their own head: the title
+      // (with {sha} = the candidate) binds a failed lane that left no artifact.
+      if (e.shaBinding !== "head_sha_or_artifact" || typeof e.negativeEvidenceTitle !== "string" || !e.negativeEvidenceTitle.includes("{sha}")) {
+        problems.push(`${where}: negativeEvidenceTitle must be a pattern containing {sha} on head_sha_or_artifact evidence`);
+      } else {
+        try {
+          new RegExp(e.negativeEvidenceTitle.replaceAll("{sha}", "0".repeat(40)));
+        } catch {
+          problems.push(`${where}: negativeEvidenceTitle is not a valid regular expression`);
+        }
+      }
+    }
+    if (e.otherEnvironmentArtifacts !== undefined && !(Array.isArray(e.otherEnvironmentArtifacts) && e.otherEnvironmentArtifacts.length > 0 && e.otherEnvironmentArtifacts.every(nonEmptyString))) {
+      problems.push(`${where}: otherEnvironmentArtifacts must list artifact names`);
     }
     if (e.maxAgeHours !== undefined && !(Number.isFinite(e.maxAgeHours) && e.maxAgeHours > 0)) problems.push(`${where}: maxAgeHours must be > 0`);
     if (e.notBefore !== undefined) {
@@ -258,21 +455,54 @@ export function validatePolicy(policy) {
   for (const [comp, target] of Object.entries(policy.heldComponentScopes ?? {})) {
     if (!policy.components?.[target]) problems.push(`heldComponentScopes.${comp} names unknown component ${target}`);
   }
-  const q = policy.postRolloutQuiescence;
-  if (q !== undefined) {
+  const mutatorWatchProblems = (label, q, phases) => {
+    const out = [];
     const ref = policy.evidence.find((x) => x?.id === q?.anchor?.evidence);
-    if (!ref || !nonEmptyString(q?.anchor?.job) || !ref.phases?.includes("post-rollout")) problems.push("postRolloutQuiescence.anchor must name a post-rollout evidence id + job");
-    if (!Array.isArray(q?.workflows) || q.workflows.length === 0) problems.push("postRolloutQuiescence.workflows must be non-empty");
+    if (!ref || !nonEmptyString(q?.anchor?.job) || !phases.every((p) => ref.phases?.includes(p))) out.push(`${label}.anchor must name an evidence id required in ${phases.join(", ")} + job`);
+    // The anchor is read from the judged run's evaluated jobs: it must be a required job.
+    else if (!(ref.requiredJobs ?? []).includes(q.anchor.job)) out.push(`${label}.anchor job "${q.anchor.job}" must be a required job of ${ref.id}`);
+    if (!Array.isArray(q?.workflows) || q.workflows.length === 0) out.push(`${label}.workflows must be non-empty`);
     for (const w of q?.workflows ?? []) {
-      if (!WORKFLOW_PATH_RE.test(String(w?.workflowPath)) || !(Number.isInteger(w?.workflowId) && w.workflowId > 0)) problems.push("postRolloutQuiescence.workflows[] need workflowPath + numeric workflowId");
-      if (!Array.isArray(w?.mutationJobs) || w.mutationJobs.length === 0 || !w.mutationJobs.every(nonEmptyString)) problems.push(`postRolloutQuiescence ${w?.workflowPath}: mutationJobs must list job names`);
+      if (!WORKFLOW_PATH_RE.test(String(w?.workflowPath)) || !(Number.isInteger(w?.workflowId) && w.workflowId > 0)) out.push(`${label}.workflows[] need workflowPath + numeric workflowId`);
+      if (!Array.isArray(w?.mutationJobs) || w.mutationJobs.length === 0 || !w.mutationJobs.every(nonEmptyString)) out.push(`${label} ${w?.workflowPath}: mutationJobs must list job names`);
       if (w?.nonProductionTitle !== undefined) {
         try {
           new RegExp(w.nonProductionTitle);
         } catch {
-          problems.push(`postRolloutQuiescence ${w?.workflowPath}: nonProductionTitle is not a valid regular expression`);
+          out.push(`${label} ${w?.workflowPath}: nonProductionTitle is not a valid regular expression`);
         }
       }
+    }
+    if (q?.maxRuns !== undefined && !(Number.isInteger(q.maxRuns) && q.maxRuns > 0 && q.maxRuns <= 100)) out.push(`${label}.maxRuns must be an integer in 1..100`);
+    return out;
+  };
+  if (policy.postRolloutQuiescence !== undefined) problems.push(...mutatorWatchProblems("postRolloutQuiescence", policy.postRolloutQuiescence, ["post-rollout"]));
+  const rc = policy.releaseCurrency;
+  if (rc !== undefined) {
+    if (!Array.isArray(rc?.phases) || rc.phases.length === 0 || !rc.phases.every((p) => PHASES.includes(p))) problems.push("releaseCurrency.phases must name known phases");
+    else problems.push(...mutatorWatchProblems("releaseCurrency", rc, rc.phases));
+  }
+  return problems;
+}
+
+/**
+ * The policy-pinned P07 suite floor (artifact requiredSuites): only on a
+ * db-certification artifact, {services: {<requiredService>: {<file>: minCases >= 1}}}.
+ */
+function requiredSuitesProblems(a, where) {
+  const label = `${where}: artifact ${a?.name} requiredSuites`;
+  const rs = a.requiredSuites;
+  if (a.content !== "db-certification") return [`${label} is only valid on a db-certification artifact`];
+  if (!isObject(rs) || !isObject(rs.services) || Object.keys(rs.services).length === 0) return [`${label} needs a non-empty services object`];
+  const problems = [];
+  for (const [svc, suites] of Object.entries(rs.services)) {
+    if (!(a.requiredServices ?? []).includes(svc)) problems.push(`${label}: ${svc} must also be a requiredServices entry`);
+    if (!isObject(suites) || Object.keys(suites).length === 0) {
+      problems.push(`${label}: ${svc} must pin at least one suite`);
+      continue;
+    }
+    for (const [file, min] of Object.entries(suites)) {
+      if (!nonEmptyString(file) || !(Number.isInteger(min) && min >= 1)) problems.push(`${label}: ${svc} ${file} needs an integer minimum of executed cases >= 1`);
     }
   }
   return problems;
@@ -388,15 +618,31 @@ function runIdentityProblems(run, def, { policy, candidateSha, currentRun }) {
   // head may bind through its artifact. artifact: ONLY the artifact binds
   // (a deploy-production run's head is the workflow ref, never the candidate).
   if ((def.shaBinding === "head_sha_or_artifact" && run.headSha !== candidateSha) || def.shaBinding === "artifact") {
-    const bound = (run.artifacts ?? []).filter((a) => a.name === def.shaArtifact.name && a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha && !a.expired && isObject(a.content));
-    if (!bound.some((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase() === candidateSha)) {
+    if (!artifactNamesCandidate(run, def, candidateSha)) {
       problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
+    }
+  }
+  // A run that POSITIVELY identifies another environment (its own artifact is
+  // named for it, e.g. model-readiness-staging-<runId>) is not evidence for
+  // this phase's environment. A run of unknown environment is kept (a failed
+  // production audit that uploaded nothing must still count).
+  for (const pattern of def.otherEnvironmentArtifacts ?? []) {
+    const name = pattern.replaceAll("{runId}", String(run.id));
+    if ((run.artifacts ?? []).some((a) => a.name === name && a.workflowRunId === run.id)) {
+      problems.push({ code: REASON.IDENTITY_ENVIRONMENT_MISMATCH, detail: `run ${run.id} uploaded ${name}: it observed another environment` });
     }
   }
   if (def.shaBinding === "current-run" && !(currentRun && run.id === currentRun.id && run.runAttempt === currentRun.attempt)) {
     problems.push({ code: REASON.IDENTITY_RUN_MISMATCH, detail: `run ${run.id} attempt ${run.runAttempt} is not the evaluating run ${currentRun?.id ?? "?"} attempt ${currentRun?.attempt ?? "?"}` });
   }
   return problems;
+}
+
+/** Does the run's own (unexpired, content-read) shaArtifact name the candidate? */
+function artifactNamesCandidate(run, def, candidateSha) {
+  if (!def.shaArtifact) return false;
+  const bound = (run.artifacts ?? []).filter((a) => a.name === def.shaArtifact.name && a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha && !a.expired && isObject(a.content));
+  return bound.some((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase() === candidateSha);
 }
 
 function jobsNamed(run, name) {
@@ -456,14 +702,37 @@ const CONTENT_VALIDATORS = {
     const problems = verifyDbCertificationCombined(doc, { expectSha: candidateSha, manifest: dbm.manifest, manifestSha: dbm.sha256 })
       .map((f) => contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `${f.code}: ${f.message}`));
     const services = new Map((isObject(doc) && Array.isArray(doc.services) ? doc.services : []).map((s) => [s?.service, s]));
-    for (const svc of spec.requiredServices ?? []) {
+    // Required services: the policy's explicit minimum PLUS (floor) every
+    // service the trusted manifest names — data-driven, so a service added to
+    // the reviewed manifest (e.g. a third certified DB service) is required
+    // as soon as it is present there.
+    const floor = spec.floor === "trusted-manifest" ? context.dbCertificationFloor : null;
+    const floorOk = spec.floor !== "trusted-manifest" || (isObject(floor?.manifest) && Array.isArray(floor.manifest.services) && HEX64_RE.test(String(floor.sha256 ?? "")));
+    if (!floorOk) problems.push(contentProblem(REASON.DB_CERTIFICATION_FLOOR_MISSING, "the trusted (evaluator-ref) required-suite manifest was not provided — the candidate's own manifest alone could drop required suites"));
+    const required = [...new Set([...(spec.requiredServices ?? []), ...(floorOk && floor ? floor.manifest.services.map((s) => s.id) : [])])];
+    for (const svc of required) {
       const s = services.get(svc);
       const t = s?.totals ?? {};
       if (!s || s.verdict !== "PASS" || !(t.executed > 0) || t.skipped !== 0 || t.todo !== 0 || t.failed !== 0) {
         problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `db-certification service ${svc} not certified (executed=${t.executed} skipped=${t.skipped} failed=${t.failed})`));
       }
     }
-    return { problems, facts: { verdict: doc?.verdict ?? null, totals: doc?.totals ?? null, schemaRevision: doc?.schemaRevision?.latestMigration ?? null } };
+    if (floorOk && floor) problems.push(...dbCertificationFloorProblems(services, floor.manifest));
+    // The release policy's OWN pinned suite set + minimum executed cases: it
+    // does not move with the candidate's manifest (nor with the evaluator
+    // ref's, which IS the candidate in the usual promotion of main HEAD).
+    if (spec.requiredSuites) problems.push(...dbCertificationPinnedProblems(services, spec.requiredSuites));
+    return {
+      problems,
+      facts: {
+        verdict: doc?.verdict ?? null,
+        totals: doc?.totals ?? null,
+        schemaRevision: doc?.schemaRevision?.latestMigration ?? null,
+        requiredServices: required,
+        floorManifestSha256: floorOk && floor ? floor.sha256 : null,
+        policyPinnedSuites: Object.values(spec.requiredSuites?.services ?? {}).reduce((n, s) => n + Object.keys(s).length, 0),
+      },
+    };
   },
   "e2e-certification"(doc, { candidateSha, spec }) {
     if (!isObject(doc)) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, "not a certification manifest")] };
@@ -555,9 +824,66 @@ const CONTENT_VALIDATORS = {
     if (candidate.manifest && doc.candidate?.manifest?.sha256 !== candidate.manifest.sha256) {
       problems.push(contentProblem(REASON.MANIFEST_DIGEST_MISMATCH, `released manifest sha256 ${doc.candidate?.manifest?.sha256 ?? "?"} != ${candidate.manifest.sha256}`));
     }
-    return { problems, facts: { decision: doc.decision ?? null, scope: doc.scope?.mode ?? null, verdictSha256: doc.integrity?.sha256 ?? null, manifestSha256: doc.candidate?.manifest?.sha256 ?? null } };
+    // policy.sha256 is recorded, not compared: a release made under an older
+    // (then-committed, main-only evaluator) policy must stay re-pinnable.
+    return { problems, facts: { decision: doc.decision ?? null, scope: doc.scope?.mode ?? null, verdictSha256: doc.integrity?.sha256 ?? null, manifestSha256: doc.candidate?.manifest?.sha256 ?? null, policySha256: doc.policy?.sha256 ?? null } };
   },
 };
+
+/**
+ * The evaluator-ref manifest floor: every acceptance-group suite of every
+ * service in the evaluator workflow's OWN checkout of the manifest must be in
+ * the attestation, certified (suite verdict PASS) and executed. It catches an
+ * OLDER or divergent candidate whose manifest dropped such a suite, and makes
+ * a service added there (e.g. a third DB service) required. It gives nothing
+ * when the candidate IS the evaluator ref (the usual promotion of main HEAD):
+ * then both manifests are the same bytes. The policy-pinned floor
+ * (dbCertificationPinnedProblems) is what a candidate's own tree cannot lower.
+ */
+export function dbCertificationFloorProblems(servicesById, floorManifest) {
+  const problems = [];
+  for (const svc of floorManifest?.services ?? []) {
+    const attested = servicesById.get(svc.id);
+    if (!attested) continue; // reported by the required-services check
+    const suites = new Map((Array.isArray(attested.suites) ? attested.suites : []).map((x) => [x?.file, x]));
+    for (const [group, files] of Object.entries(svc.acceptance ?? {})) {
+      for (const file of Array.isArray(files) ? files : []) {
+        const s = suites.get(file);
+        if (!s) problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc.id}: ${file} (acceptance group ${group} of the trusted manifest) is absent from the attestation — the candidate's manifest dropped a required suite`));
+        else if (s.verdict !== "PASS" || !(s.counts?.executed >= 1)) problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc.id}: ${file} (acceptance group ${group}) is not certified (verdict ${s.verdict ?? "?"}, executed ${s.counts?.executed ?? "?"})`));
+      }
+    }
+  }
+  return problems;
+}
+
+/**
+ * The release policy's pinned P07 floor (db-certification artifact
+ * requiredSuites): every pinned suite must be in the attestation with suite
+ * verdict PASS, zero failed/skipped/todo cases and at least the pinned number
+ * of EXECUTED cases — whatever the candidate's manifest (and so its
+ * attestation's own minCases) says. Removing a suite or lowering a count is a
+ * reviewed change to the policy file (and its policy.sha256), not a silent
+ * side effect of editing the test manifest.
+ */
+export function dbCertificationPinnedProblems(servicesById, requiredSuites) {
+  const problems = [];
+  for (const [svc, pinned] of Object.entries(requiredSuites?.services ?? {})) {
+    const attested = servicesById.get(svc);
+    if (!attested) continue; // reported by the required-services check (a pinned service is a required service)
+    const suites = new Map((Array.isArray(attested.suites) ? attested.suites : []).map((x) => [x?.file, x]));
+    for (const [file, min] of Object.entries(pinned ?? {})) {
+      const s = suites.get(file);
+      const c = s?.counts ?? {};
+      if (!s) {
+        problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc}: ${file} (pinned by the release policy, >= ${min} executed) is absent from the attestation — dropping it needs a reviewed change to requiredSuites in candidate-evidence-policy.json`));
+      } else if (s.verdict !== "PASS" || !(c.executed >= min) || c.failed !== 0 || c.skipped !== 0 || c.todo !== 0) {
+        problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc}: ${file} executed ${c.executed ?? "?"} case(s) (verdict ${s.verdict ?? "?"}, failed ${c.failed ?? "?"}, skipped ${c.skipped ?? "?"}, todo ${c.todo ?? "?"}) — the release policy pins >= ${min} executed, none failed/skipped/todo`));
+      }
+    }
+  }
+  return problems;
+}
 
 /** Repository part of an image reference (strip @digest, else :tag after the last "/"). */
 export function imageRepository(ref) {
@@ -612,9 +938,14 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
       entry.ignoredRuns = ignored;
       return entry;
     }
-    const before = candidates.filter((r) => !(toMs(r.createdAt) >= anchor));
-    candidates = candidates.filter((r) => toMs(r.createdAt) >= anchor);
-    for (const r of before) ignored.push({ runId: r.id, reasons: [{ code: REASON.EVIDENCE_PREDATES_ROLLOUT, detail: `run ${r.id} started before ${def.notBefore.job} completed` }] });
+    // Judged by when the run's EVIDENCE began (its oldest required job, never
+    // later than its latest attempt's start): a re-run of the audit after the
+    // rollout is an observation after the rollout, but re-running some OTHER
+    // job of a pre-rollout audit carries the old observation over unchanged.
+    const since = new Map(candidates.map((r) => [r, evidenceSinceMs(r, def)]));
+    const before = candidates.filter((r) => !(since.get(r) >= anchor));
+    candidates = candidates.filter((r) => since.get(r) >= anchor);
+    for (const r of before) ignored.push({ runId: r.id, reasons: [{ code: REASON.EVIDENCE_PREDATES_ROLLOUT, detail: `run ${r.id}: its evidence began before ${def.notBefore.job} completed` }] });
   }
   if (ignored.length) entry.ignoredRuns = ignored;
   if (candidates.length === 0) {
@@ -624,7 +955,11 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
     for (const code of [...codes].sort()) hold(code, `${ignored.filter((i) => i.reasons.some((r) => r.code === code)).length} run(s) rejected`);
     return entry;
   }
-  candidates.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt) || b.id - a.id);
+  // Latest EXECUTION wins (run_started_at resets on a re-run): a failed re-run
+  // of an older-created run that executed after a green, later-created run
+  // is the newest evidence about this candidate — never outvoted by creation
+  // order.
+  candidates.sort(byExecutionDesc);
   const run = candidates[0];
   Object.assign(entry, {
     runId: run.id,
@@ -637,35 +972,122 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
     htmlUrl: run.htmlUrl ?? null,
   });
   if (candidates.length > 1) entry.supersededRuns = candidates.slice(1).map((r) => ({ runId: r.id, runAttempt: r.runAttempt, conclusion: r.conclusion }));
-  if (Array.isArray(run.previousAttempts) && run.previousAttempts.length) entry.previousAttempts = run.previousAttempts;
+  if (Array.isArray(run.previousAttempts) && run.previousAttempts.length) {
+    // Recorded compactly (attempt, conclusion, start) — never the job lists.
+    entry.previousAttempts = run.previousAttempts.filter(isObject).map((a) => ({ attempt: a.attempt, conclusion: a.conclusion ?? null, ...(a.runStartedAt ? { runStartedAt: a.runStartedAt } : {}) }));
+  }
+  // "Newer than the accepted run" is measured against when its EVIDENCE
+  // began, not when its latest attempt started: a partial re-run of an older
+  // run (e.g. "Re-run this job" on its cheap gate job) wins selection above
+  // but carries its old evidence over — every failure (or still-running run)
+  // for the candidate observed since that evidence began still counts.
+  const acceptedSince = evidenceSinceMs(run, def);
+  entry.evidenceSince = Number.isFinite(acceptedSince) ? new Date(acceptedSince).toISOString() : null;
 
   // --- negative evidence is never discarded --------------------------------
   // A run of the SAME trusted workflow (repository, no fork, path + id,
-  // allowed branch) for the EXACT candidate SHA that completed as a failure
-  // AFTER the accepted run is negative evidence about this candidate even if
-  // its event is not one the policy accepts as positive evidence (e.g. the
-  // post-deploy workflow_run device lane failing after a green scheduled full
-  // lane). Merge-commit events (pull_request*) test other code and are
-  // excluded; a bound-by-artifact or current-run evidence has no such lanes.
+  // allowed branch) FOR THE EXACT CANDIDATE whose latest attempt executed
+  // AFTER the accepted run's evidence began and completed as a failure is
+  // negative evidence about this candidate even if its event is not one the
+  // policy accepts as positive evidence (e.g. the post-deploy workflow_run
+  // device lane failing after a green scheduled full lane). "For the
+  // candidate": its head SHA; for a lane that tests a SHA other than its own
+  // head (head_sha_or_artifact) also its bound artifact, or its policy-pinned
+  // run title — the operator-dispatched exact-release device lane runs at
+  // main HEAD and, when it fails before producing any artifact (e.g. at
+  // seed-preflight), only its title names the candidate. Merge-commit events
+  // (pull_request*) test other code and are excluded; artifact-only /
+  // current-run evidence has no such lanes.
   if (def.shaBinding === "head_sha" || def.shaBinding === "head_sha_or_artifact") {
-    const newer = (r) => toMs(r.createdAt) > toMs(run.createdAt) || (toMs(r.createdAt) === toMs(run.createdAt) && r.id > run.id);
-    const negatives = runs.filter(
-      (r) =>
-        r.id !== run.id &&
-        r.headSha === candidateSha &&
-        r.status === "completed" &&
-        NEGATIVE_CONCLUSIONS.has(r.conclusion) &&
-        !MERGE_COMMIT_EVENTS.has(r.event) &&
-        newer(r) &&
-        runIdentityProblems(r, { ...def, events: [r.event] }, { policy, candidateSha, currentRun }).length === 0,
-    );
-    for (const r of negatives) {
-      hold(REASON.NEWER_RUN_FAILED, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this exact SHA concluded ${r.conclusion} after the accepted run ${run.id}`);
+    const titleRe = def.shaBinding === "head_sha_or_artifact" && def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", escapeRegExp(candidateSha))) : null;
+    const forCandidate = (r) => {
+      if (r.headSha === candidateSha) return "head";
+      if (def.shaBinding !== "head_sha_or_artifact") return null;
+      if (artifactNamesCandidate(r, def, candidateSha)) return "artifact";
+      if (titleRe && titleRe.test(String(r.displayTitle ?? ""))) return "title";
+      return null;
+    };
+    const negatives = [];
+    const inconclusive = [];
+    for (const r of runs) {
+      if (r.id === run.id || r.status !== "completed" || MERGE_COMMIT_EVENTS.has(r.event)) continue;
+      const negative = NEGATIVE_CONCLUSIONS.has(r.conclusion) && executedAfterSince(r, acceptedSince, run);
+      // A cancelled (or otherwise inconclusive) run is not a verdict by
+      // itself — post-deploy device lanes are superseded by cancel-in-progress
+      // as a matter of course — but a job that failed BEFORE the cancellation
+      // is, and so is a failed earlier attempt a cancelled re-run hides.
+      const findings = negative ? null : inconclusiveRunFindings(r, acceptedSince, run);
+      if (!negative && findings.failed.length === 0 && findings.inconclusive.length === 0) continue;
+      const via = forCandidate(r);
+      if (!via) continue;
+      // Trusted-workflow identity (event and SHA binding aside — the binding is `via`).
+      if (runIdentityProblems(r, { ...def, events: [r.event], shaBinding: "none" }, { policy, candidateSha, currentRun }).length) continue;
+      if (negative) negatives.push({ r, via, detail: `concluded ${r.conclusion}` });
+      else if (findings.failed.length) negatives.push({ r, via, detail: findings.failed.join("; ") });
+      else inconclusive.push({ r, via, detail: findings.inconclusive.join("; ") });
     }
-    if (negatives.length) entry.newerFailedRuns = negatives.map((r) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, conclusion: r.conclusion, htmlUrl: r.htmlUrl ?? null }));
+    const since = entry.evidenceSince ?? "an unknown time";
+    for (const { r, via, detail } of negatives) {
+      hold(REASON.NEWER_RUN_FAILED, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this candidate (bound by ${via}) ${detail} after the accepted run ${run.id}'s evidence began (${since})`);
+    }
+    for (const { r, via, detail } of inconclusive) {
+      hold(REASON.NEWER_RUN_INCONCLUSIVE, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this candidate (bound by ${via}): ${detail} — after the accepted run ${run.id}'s evidence began (${since})`);
+    }
+    if (negatives.length) entry.newerFailedRuns = negatives.map(({ r, via }) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, conclusion: r.conclusion, boundBy: via, htmlUrl: r.htmlUrl ?? null }));
+    if (inconclusive.length) entry.newerInconclusiveRuns = inconclusive.map(({ r, via }) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, conclusion: r.conclusion, boundBy: via, htmlUrl: r.htmlUrl ?? null }));
   }
+  // An identity-matching run for the candidate that is still running and
+  // started after the accepted evidence began has an outcome nobody knows
+  // yet: pending, never "probably fine" (only reachable when the accepted
+  // run was re-run in part — otherwise the newer run would BE the evidence).
+  const pending = candidates.filter((r) => r !== run && r.status !== "completed" && executedAfterSince(r, acceptedSince, run));
+  for (const r of pending) {
+    hold(REASON.EVIDENCE_PENDING, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) for this candidate is ${r.status} and started after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"})`);
+  }
+  if (pending.length) entry.newerPendingRuns = pending.map((r) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, status: r.status, htmlUrl: r.htmlUrl ?? null }));
 
   const isCurrent = def.shaBinding === "current-run";
+  // --- a partial re-run never yields a better verdict ----------------------
+  // The accepted run wins selection by its latest attempt, but its evidence
+  // began earlier. Without that partial re-run the NEWEST identity-matching
+  // run executed since would be THE evidence and judged in full — a
+  // cancelled run, a skipped required job, an unbound artifact (the base
+  // judged the newest run and HOLDs on all of these). So that run is judged
+  // here exactly as if it had been selected (recursively: its own newer runs
+  // count against it) and every reason it would HOLD for holds the
+  // candidate. Its age is not re-judged (the accepted run's is). Only a
+  // "Re-run all jobs" — evidence that began after it — supersedes it.
+  const newest = isCurrent ? null : candidates.find((r) => r !== run && executedAfterSince(r, acceptedSince, run));
+  if (newest && newest.status === "completed" && !(entry.newerFailedRuns ?? []).some((n) => n.runId === newest.id)) {
+    const sub = evaluateEvidence(def, {
+      snapshot: { ...snapshot, evidence: { ...snapshot.evidence, [def.id]: { ...observed, runs: runs.filter((r) => r !== run) } } },
+      policy,
+      phase,
+      candidate,
+      candidateSha,
+      scope,
+      context,
+      now,
+      currentRun,
+      anchors: new Map(anchors),
+    });
+    const carried = sub.reasons.filter((r) => r.code !== REASON.EVIDENCE_STALE);
+    // A failed job is a failure about the code unless the run was cancelled
+    // and it failed only afterwards (an always() gate judging cancelled inputs).
+    const jobFailureIsVerdict = !isInconclusiveConclusion(newest.conclusion) || failedBeforeCancellation(newest.jobs).length > 0;
+    const codeFor = (c) => {
+      if (c === REASON.RUN_FAILED || c === REASON.NEWER_RUN_FAILED || (c === REASON.JOB_FAILED && jobFailureIsVerdict)) return REASON.NEWER_RUN_FAILED;
+      if (c === REASON.EVIDENCE_PENDING || c === REASON.EVIDENCE_UNOBSERVABLE) return c; // unknown stays unknown
+      return REASON.NEWER_RUN_INCONCLUSIVE;
+    };
+    for (const r of carried) {
+      const code = codeFor(r.code);
+      hold(code, `run ${newest.id} (${newest.event}, attempt ${newest.runAttempt}) executed after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"}) and, judged as the evidence, HOLDs: ${r.code} — ${r.detail}`);
+    }
+    if (carried.length) {
+      entry.newerRuns = [{ runId: newest.id, event: newest.event, runAttempt: newest.runAttempt, conclusion: newest.conclusion, reasonCodes: [...new Set(carried.map((r) => r.code))].sort(), htmlUrl: newest.htmlUrl ?? null }];
+    }
+  }
   // An unfinished run cannot be judged: jobs that have not been scheduled yet
   // are pending (not missing), artifacts are not produced yet and age is not
   // final. Only already-final job failures are reported alongside "pending".
@@ -812,39 +1234,85 @@ function candidateChecks({ candidate, candidateSha, phase, policy }) {
  */
 function evaluateQuiescence({ policy, snapshot, anchors, currentRun }) {
   const q = policy.postRolloutQuiescence;
-  const entry = {
+  return evaluateMutatorsQuiet({
+    policy,
+    watch: q,
     id: "production-quiescence",
     component: "production-rollout",
-    workflowPath: q.workflows.map((w) => w.workflowPath).join(", "),
+    observation: snapshot?.quiescence,
+    anchor: anchors.get(`${q.anchor.evidence}::${q.anchor.job}`),
+    anchorLabel: `this run's ${q.anchor.job}`,
+    excludeRunIds: currentRun ? [currentRun.id] : [],
+    consequence: "the verdict would describe a state production no longer runs (promote again)",
+  });
+}
+
+/**
+ * Release currency (mobile-ota): the commit's GO release must be what
+ * production CURRENTLY runs — no promotion or production rollback mutated
+ * production after that release run's backend rollout completed. Anchored on
+ * the ACCEPTED production-release run (excluded itself).
+ */
+function evaluateReleaseCurrency({ policy, snapshot, anchors, evidence }) {
+  const rc = policy.releaseCurrency;
+  const release = evidence.find((e) => e.id === rc.anchor.evidence);
+  return evaluateMutatorsQuiet({
+    policy,
+    watch: rc,
+    id: "release-currency",
+    component: policy.evidence.find((e) => e.id === rc.anchor.evidence)?.component ?? "production-release",
+    observation: snapshot?.releaseCurrency,
+    anchor: anchors.get(`${rc.anchor.evidence}::${rc.anchor.job}`),
+    anchorLabel: `the release run ${release?.runId ?? "?"}'s ${rc.anchor.job}`,
+    excludeRunIds: release?.runId != null ? [release.runId] : [],
+    consequence: "that release is no longer what production runs (publish an OTA of the current GO release instead)",
+  });
+}
+
+/**
+ * Shared mutator watch: HOLD when any watched production mutation job of the
+ * watched workflows ran (completed at/after the anchor) or is pending, or a
+ * watched run is active with its mutation jobs not yet scheduled. A watched
+ * reusable-workflow call (`caller / callee`) that GitHub lists under its bare
+ * caller name — it never expanded because it was SKIPPED (e.g. migrate-
+ * production on the nightly migration-cycle run or a staging dispatch) — is
+ * judged under that name: skipped is not a mutation, anything else is.
+ */
+function evaluateMutatorsQuiet({ policy, watch, id, component, observation, anchor, anchorLabel, excludeRunIds, consequence }) {
+  const entry = {
+    id,
+    component,
+    workflowPath: watch.workflows.map((w) => w.workflowPath).join(", "),
     status: "HOLD",
     reasons: [],
   };
   const hold = (code, detail) => entry.reasons.push({ code, detail });
-  const anchor = anchors.get(`${q.anchor.evidence}::${q.anchor.job}`);
   if (!Number.isFinite(anchor)) {
-    hold(REASON.EVIDENCE_PREDATES_ROLLOUT, `no completed ${q.anchor.job} in ${q.anchor.evidence} to anchor the quiescence check`);
+    hold(REASON.EVIDENCE_PREDATES_ROLLOUT, `no completed ${watch.anchor.job} in ${watch.anchor.evidence} to anchor the ${id} check`);
     return entry;
   }
   entry.since = new Date(anchor).toISOString();
-  const obs = snapshot?.quiescence;
+  const obs = observation;
   if (!isObject(obs)) {
     hold(REASON.EVIDENCE_UNOBSERVABLE, "no observation of the production mutators was collected");
     return entry;
   }
   for (const err of obs.errors ?? []) hold(REASON.EVIDENCE_UNOBSERVABLE, String(err));
+  const excluded = new Set((excludeRunIds ?? []).map(String));
   const intervening = [];
   let observed = 0;
   for (const run of Array.isArray(obs.runs) ? obs.runs : []) {
-    const wf = q.workflows.find((w) => w.workflowPath === run.path && w.workflowId === run.workflowId);
+    const wf = watch.workflows.find((w) => w.workflowPath === run.path && w.workflowId === run.workflowId);
     if (!wf || run.repository !== policy.repository) continue;
     observed++;
-    if (currentRun && run.id === currentRun.id) continue;
+    if (excluded.has(String(run.id))) continue;
     if (wf.nonProductionTitle && new RegExp(wf.nonProductionTitle).test(String(run.displayTitle ?? ""))) continue;
     if (run.jobsComplete !== true) {
       hold(REASON.EVIDENCE_UNOBSERVABLE, `job list of ${wf.workflowPath} run ${run.id} was not fully observed`);
       continue;
     }
-    const mjobs = (run.jobs ?? []).filter((j) => wf.mutationJobs.includes(j.name));
+    const callers = new Set(wf.mutationJobs.filter((m) => m.includes(" / ")).map((m) => m.slice(0, m.indexOf(" / "))));
+    const mjobs = (run.jobs ?? []).filter((j) => wf.mutationJobs.includes(j.name) || callers.has(j.name));
     let why = null;
     for (const j of mjobs) {
       if (j.status !== "completed") {
@@ -862,7 +1330,7 @@ function evaluateQuiescence({ policy, snapshot, anchors, currentRun }) {
     if (why) intervening.push({ runId: run.id, workflowPath: wf.workflowPath, displayTitle: run.displayTitle ?? null, why });
   }
   for (const i of intervening) {
-    hold(REASON.PRODUCTION_CHANGED_AFTER_ROLLOUT, `${i.workflowPath} run ${i.runId}${i.displayTitle ? ` (${i.displayTitle})` : ""}: ${i.why} — after this run's ${q.anchor.job} completed; the verdict would describe a state production no longer runs (promote again)`);
+    hold(REASON.PRODUCTION_CHANGED_AFTER_ROLLOUT, `${i.workflowPath} run ${i.runId}${i.displayTitle ? ` (${i.displayTitle})` : ""}: ${i.why} — after ${anchorLabel} completed; ${consequence}`);
   }
   entry.observedRuns = observed;
   if (intervening.length) entry.interveningRuns = intervening;
@@ -1019,6 +1487,11 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
         for (const r of q.reasons) push(q.id, r);
       }
     }
+    if (policy.releaseCurrency?.phases?.includes(phase)) {
+      const c = evaluateReleaseCurrency({ policy, snapshot, anchors, evidence });
+      evidence.push(c);
+      for (const r of c.reasons) push(c.id, r);
+    }
   }
   // An evaluation that runs inside Actions but NOT in this phase's trusted
   // workflow on a trusted ref is not this gate — it can never pass.
@@ -1127,13 +1600,39 @@ export function verifyVerdictIntegrity(verdict, { hmacKey = null, requireSignatu
   return { ok: errors.length === 0, errors, warnings, signature };
 }
 
+/** Problems with the committed policy digest a non-HOLD verdict must carry. */
+export function policyDigestProblems(verdict, policySha256) {
+  if (verdict?.decision === DECISION.HOLD) return [];
+  if (!HEX64_RE.test(String(policySha256 ?? ""))) return ["no committed policy digest is available to compare the verdict's policy with — never a decision"];
+  if (verdict?.policy?.sha256 !== policySha256) {
+    return [
+      `policy: the verdict was evaluated under policy sha256 ${verdict?.policy?.sha256 ?? "unknown"}, not the committed policy ${policySha256} — a verdict evaluated under another (possibly weakened) policy is not this policy's decision (to check a release made under an earlier committed policy, pass that policy file with --policy: git show <evaluator.workflowSha>:scripts/ci/candidate-evidence-policy.json)`,
+    ];
+  }
+  return [];
+}
+
+/** Problems with a verdict's age at the moment it is CONSUMED (TOCTOU bound). */
+export function verdictAgeProblems(verdict, { maxAgeHours, now = Date.now() }) {
+  const t = toMs(verdict?.generatedAt);
+  if (!Number.isFinite(t)) return [`verdict generatedAt ${verdict?.generatedAt ?? "missing"} is not a timestamp — its age is unknown`];
+  if (t > now + FUTURE_TOLERANCE_MS) return [`verdict generatedAt ${verdict.generatedAt} is in the future`];
+  const age = round2((now - t) / HOUR_MS);
+  if (age > maxAgeHours) {
+    return [`verdict is ${age}h old (generated ${verdict.generatedAt}); it may be consumed for at most ${maxAgeHours}h — evidence can go stale or red while an approval waits: re-evaluate (re-run the whole workflow run) instead`];
+  }
+  return [];
+}
+
 /**
  * Consumer-side expectations: returns problems (empty = acceptable). With a
  * policy, a verdict that is anything but HOLD must also name the phase's
  * trusted, online evaluator (evaluatorProvenanceProblems) — an offline
- * reproduction or a local preview is never a decision.
+ * reproduction or a local preview is never a decision — and, with
+ * `policySha256`, must have been evaluated under exactly that committed
+ * policy. `maxAgeHours` bounds how old the verdict may be when consumed.
  */
-export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, policy = undefined } = {}) {
+export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, policy = undefined, policySha256 = undefined, maxAgeHours = null, now = Date.now() } = {}) {
   const problems = [];
   if (expectSha && verdict?.candidate?.sha !== String(expectSha).toLowerCase()) problems.push(`verdict is for ${verdict?.candidate?.sha}, expected ${expectSha}`);
   if (expectPhase && verdict?.phase !== expectPhase) problems.push(`verdict phase ${verdict?.phase}, expected ${expectPhase} — a verdict passes its own phase only`);
@@ -1145,11 +1644,16 @@ export function checkVerdictExpectations(verdict, { expectSha = null, expectPhas
   if (policy !== undefined && verdict?.decision !== DECISION.HOLD) {
     for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
   }
+  if (policySha256 !== undefined) problems.push(...policyDigestProblems(verdict, policySha256));
+  if (maxAgeHours !== null && maxAgeHours !== undefined) problems.push(...verdictAgeProblems(verdict, { maxAgeHours, now }));
   return problems;
 }
 
 export const PROVENANCE_HINT =
-  "provenance not established — a sha256 seal only proves self-consistency: configure CANDIDATE_EVIDENCE_HMAC_KEY (signed chain) or read the verdict from its workflow run (`verify --run <id>`; surfaces: CANDIDATE_EVIDENCE_RUN_ID=<id>)";
+  "provenance not established — a sha256 seal only proves self-consistency: read the verdict from its workflow run (`verify --run <id>`; surfaces: CANDIDATE_EVIDENCE_RUN_ID=<id> — run identity) or verify its HMAC with CANDIDATE_EVIDENCE_HMAC_KEY (proves only that a key holder sealed it)";
+
+/** How a verified HMAC is labelled: key possession, not run identity. */
+export const HMAC_PROVENANCE_LABEL = "HMAC verified (sealed by a CANDIDATE_EVIDENCE_HMAC_KEY holder — not run identity; prefer --run)";
 
 // ---------------------------------------------------------------------------
 // operator surfaces
@@ -1162,30 +1666,51 @@ export const PROVENANCE_HINT =
  * upgrades a decision. `expectSha` may be a full SHA or an unambiguous prefix
  * (>= 7 hex) when a surface only knows a short snapshot id. A decision other
  * than HOLD is displayed only with PROVENANCE: the phase's trusted online
- * evaluator AND (a verified HMAC, or `provenance` — the result of
- * checkVerdictRunProvenance for the run the surface read it from).
+ * evaluator, the committed policy (`policySha256`) AND (a verified HMAC, or
+ * `provenance` — the result of checkVerdictRunProvenance for the run the
+ * surface read it from). A surface renders the PRODUCTION decision, so only
+ * a post-rollout verdict for the production environment can be one: a
+ * pre-mutation (in flight), staging-certification or any other phase's
+ * verdict is shown as HOLD — "not a production decision". A surface that does
+ * not know which SHA it describes never shows a decision ("SHA unknown").
  */
-export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null, policy = null, provenance = null } = {}) {
+export const PRODUCTION_DECISION_PHASE = "post-rollout";
+export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null } = {}) {
   const integrity = verifyVerdictIntegrity(verdict, { hmacKey });
   const problems = [...integrity.errors];
+  const scopeProblems = [];
   if (integrity.errors.length === 0) {
     problems.push(...checkVerdictExpectations(verdict, {}));
-    const want = typeof expectSha === "string" ? expectSha.toLowerCase() : null;
-    if (want && !(/^[0-9a-f]{7,40}$/.test(want) && String(verdict.candidate?.sha ?? "").startsWith(want))) {
+    const want = typeof expectSha === "string" ? expectSha.trim().toLowerCase() : "";
+    if (!want) problems.push("SHA unknown — the surface did not name the commit it describes, so no verdict can be its production decision");
+    else if (!(/^[0-9a-f]{7,40}$/.test(want) && String(verdict.candidate?.sha ?? "").startsWith(want))) {
       problems.push(`verdict is for ${verdict.candidate?.sha}, not ${expectSha}`);
     }
+    // Only the production post-rollout verdict is a production decision.
+    const productionEnv = policy?.phases?.[PRODUCTION_DECISION_PHASE]?.environment ?? "production";
+    if (verdict.phase !== PRODUCTION_DECISION_PHASE) {
+      scopeProblems.push(
+        verdict.phase === "pre-mutation"
+          ? "not a production decision: a pre-mutation verdict is IN FLIGHT (candidate qualification before the controlled installation) — only the post-rollout verdict is the production decision"
+          : `not a production decision: a ${verdict.phase ?? "unknown"}-phase verdict — only the post-rollout verdict for ${productionEnv} is`,
+      );
+    }
+    if (verdict.environment !== productionEnv) scopeProblems.push(`not a production decision: the verdict is for environment ${verdict.environment ?? "unknown"}, not ${productionEnv}`);
     if (verdict.decision !== DECISION.HOLD) {
       for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
+      problems.push(...policyDigestProblems(verdict, policySha256));
       if (provenance && !provenance.ok) for (const p of provenance.problems ?? []) problems.push(`run provenance: ${p}`);
       if (!(integrity.signature === "verified" || provenance?.ok === true)) problems.push(PROVENANCE_HINT);
     }
   }
-  const valid = problems.length === 0;
+  const valid = problems.length === 0 && scopeProblems.length === 0;
   return {
     valid,
-    problems,
+    notProductionDecision: problems.length === 0 && scopeProblems.length > 0,
+    problems: [...scopeProblems, ...problems],
     integrity,
-    provenance: valid && verdict.decision !== DECISION.HOLD ? (integrity.signature === "verified" ? "hmac" : "run") : null,
+    // Run identity (the API artifact) is preferred and reported when present.
+    provenance: valid && verdict.decision !== DECISION.HOLD ? (provenance?.ok === true ? "run" : "hmac") : null,
     decision: valid ? verdict.decision : DECISION.HOLD,
   };
 }
@@ -1199,26 +1724,27 @@ export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = n
  *   - invalid/foreign/tampered/unproven verdict => HOLD (with the reasons)
  *   - valid verdict with provenance => its own decision, verbatim
  */
-export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, provenance = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
+export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
   const lines = [`## ${heading}`, ""];
   let decision = DECISION.HOLD;
   if (!source) {
     lines.push("**Production decision: HOLD — not established.** No candidate-evidence verdict was supplied for this SHA.");
     lines.push("Read the post-rollout verdict of the `deploy-production.yml` run from its artifact (`CANDIDATE_EVIDENCE_RUN_ID=<run id>` with a");
-    lines.push("GITHUB_TOKEN — API provenance), or supply the downloaded `post-rollout-verdict.json` (`CANDIDATE_EVIDENCE_VERDICT=<path>`, HMAC-verified");
-    lines.push("with `CANDIDATE_EVIDENCE_HMAC_KEY`).");
+    lines.push("GITHUB_TOKEN — run-identity provenance), or supply the downloaded `post-rollout-verdict.json` (`CANDIDATE_EVIDENCE_VERDICT=<path>`,");
+    lines.push("HMAC-verified with `CANDIDATE_EVIDENCE_HMAC_KEY` — proves only that a key holder sealed it).");
   } else if (readError || !verdict) {
     lines.push(`**Production decision: HOLD** — the verdict at \`${source}\` is unreadable (${readError ?? "empty"}).`);
   } else {
-    const a = assessVerdictForSurface(verdict, { expectSha, hmacKey, policy, provenance });
+    const a = assessVerdictForSurface(verdict, { expectSha, hmacKey, policy, policySha256, provenance });
     decision = a.decision;
-    lines.push(`**Production decision: ${a.decision}**${a.valid ? ` (${verdict.phase})` : " — verdict INVALID, treated as HOLD"} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? "HMAC verified" : `workflow run ${provenance?.runId} artifact (API)`}` : ""}`);
+    const label = a.valid ? ` (${verdict.phase})` : a.notProductionDecision ? ` — not a production decision (${verdict.phase ?? "unknown"} verdict for ${verdict.environment ?? "unknown"}), treated as HOLD` : " — verdict INVALID, treated as HOLD";
+    lines.push(`**Production decision: ${a.decision}**${label} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? HMAC_PROVENANCE_LABEL : `workflow run ${provenance?.runId} artifact (API) — run identity`}` : ""}`);
     for (const p of a.problems) lines.push(`- invalid: ${p}`);
     lines.push("");
     lines.push(renderVerdictMarkdown(verdict, { heading: "Candidate evidence verdict", integrity: a.integrity }));
   }
   lines.push("");
-  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` (GITHUB_TOKEN; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY).");
+  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` (GITHUB_TOKEN — run identity, preferred; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY — proves only that a key holder sealed it).");
   lines.push("");
   return { decision, markdown: lines.join("\n") };
 }
@@ -1235,7 +1761,7 @@ export function renderVerdictMarkdown(verdict, { heading = "Candidate evidence v
   lines.push(`- scope: ${verdict.scope?.mode}${(verdict.scope?.notApplicable ?? []).length ? ` — not applicable: ${verdict.scope.notApplicable.map((n) => `${n.component} (${n.justification})`).join("; ")}` : ""}${(verdict.scope?.waivers ?? []).length ? ` — waivers: ${verdict.scope.waivers.map((w) => `${w.gate} (${w.justification})`).join("; ")}` : ""}`);
   lines.push(`- generated: ${verdict.generatedAt}; policy sha256 \`${verdict.policy?.sha256 ?? "?"}\``);
   const ev = verdict.evaluator ?? {};
-  lines.push(`- evaluator: ${ev.mode ?? "unknown"}${ev.runId ? ` run ${ev.runId}${ev.runAttempt ? ` attempt ${ev.runAttempt}` : ""}` : ""}${ev.workflowRef ? ` (\`${ev.workflowRef}\`)` : ""}${ev.mode && ev.mode !== EVALUATOR_MODES.ONLINE ? " — NOT a decision (reproduction/preview only)" : ""}`);
+  lines.push(`- evaluator: ${ev.mode ?? "unknown"}${ev.runId ? ` run ${ev.runId}${ev.runAttempt ? ` attempt ${ev.runAttempt}` : ""}` : ""}${ev.workflowRef ? ` (\`${ev.workflowRef}\`${ev.workflowSha ? ` @ \`${String(ev.workflowSha).slice(0, 12)}\`` : ""})` : ""}${ev.mode && ev.mode !== EVALUATOR_MODES.ONLINE ? " — NOT a decision (reproduction/preview only)" : ""}`);
   if (integrity) lines.push(`- integrity: ${integrity.ok ? "verified" : `INVALID (${integrity.errors.join("; ")})`}${integrity.warnings?.length ? ` — ${integrity.warnings.join("; ")}` : ""}`);
   else lines.push(`- integrity: sha256 \`${verdict.integrity?.sha256 ?? "unsealed"}\`${verdict.integrity?.hmac ? " + HMAC" : " (unsigned)"}`);
   lines.push("");

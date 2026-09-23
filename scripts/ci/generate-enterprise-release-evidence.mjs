@@ -182,8 +182,10 @@ const exceptions = readJson(
 
 // ── production decision (canonical verdict, P01) ───────────────────────────
 // Read from the deploy-production run's artifact (CANDIDATE_EVIDENCE_RUN_ID,
-// API provenance) or a downloaded file (CANDIDATE_EVIDENCE_VERDICT, decision
-// needs CANDIDATE_EVIDENCE_HMAC_KEY); absent/invalid/unproven => HOLD.
+// run-identity provenance) or a downloaded file (CANDIDATE_EVIDENCE_VERDICT,
+// decision needs CANDIDATE_EVIDENCE_HMAC_KEY — a key holder sealed it). Only
+// the production post-rollout verdict of this SHA under the committed policy
+// is a decision; anything else (incl. absent/invalid/unproven) => HOLD.
 const productionVerdict = productionDecisionSection({ ...(await loadVerdictForSurface(process.env)), expectSha: sha });
 
 // ── decision ───────────────────────────────────────────────────────────────

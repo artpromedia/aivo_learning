@@ -853,7 +853,15 @@ jobs:
     # Was: [verify-promotion, preflight, verify-certification] — it could
     # publish the Secret before mobile/identity/manifest/migration gates ran.
     # Now every mutation waits for the full barrier.
-    needs: [promotion-ready, verify-certification]
+    # P01 (TOCTOU): this is the FIRST production mutation job — `deploy` and
+    # `deploy-backend` need it — and it binds the `production` Environment,
+    # so its steps run only AFTER the reviewer approved. The pre-mutation
+    # verdict was evaluated BEFORE that approval wait (which can take days, while
+    # evidence goes stale or a newer run for the SHA goes red), so it is
+    # re-checked here, before anything is mutated: same run, same SHA,
+    # PHASE_PASS, and no older than the policy's maxVerdictAgeHours. Too old
+    # => nothing is mutated; re-run the whole run to re-evaluate.
+    needs: [promotion-ready, verify-certification, verify-promotion]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: production
@@ -863,6 +871,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false # kubectl only — no git operations after checkout
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download this run's pre-mutation verdict
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-evidence-pre-mutation
+          path: pre-mutation
+
+      - name: Re-check the pre-mutation verdict after approval (fail closed)
+        env:
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-candidate-evidence.mjs verify \
+            --verdict pre-mutation/pre-mutation-verdict.json \
+            --expect-sha "${SHA}" \
+            --expect-phase pre-mutation \
+            --expect-decision PHASE_PASS \
+            --same-run \
+            --enforce-max-age
 
       - name: Download verified scorecard
         uses: actions/download-artifact@v4
@@ -888,7 +920,11 @@ jobs:
     # its image-digest outputs consumed below; verify-certification is named
     # explicitly as well so the certification gate is visible on the job
     # itself (check-agentic-release reads this list literally).
-    needs: [promotion-ready, verify-promotion, verify-certification]
+    # P01: it also waits for publish-scorecard-secret, whose first steps
+    # re-check the pre-mutation verdict AFTER the production approval — so no
+    # frontend rollout can precede that re-check (a days-late approval can no
+    # longer roll the frontend while the backend refuses: no mixed release).
+    needs: [promotion-ready, verify-promotion, verify-certification, publish-scorecard-secret]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production

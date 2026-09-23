@@ -20,6 +20,11 @@
 //   verdict is consumed as a decision only with provenance (online trusted
 //   evaluator + verified HMAC or the run's own artifact via the API) — the
 //   offline-forgery probe is refused.
+// Verifier r4 adds: a partial re-run of an older green run never launders a
+//   newer run that concluded CANCELLED (the one-click cancel-in-progress
+//   shape of real run 35843762180), a job that failed before a cancellation,
+//   or a failed attempt hidden by a cancelled re-run — while a lane merely
+//   superseded mid-suite (real 34181232340) stays no verdict.
 //
 // Run: node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs
 // =============================================================================
@@ -38,7 +43,10 @@ import {
   canonicalJson,
   checkVerdictExpectations,
   evaluateCandidate,
+  evidenceSinceMs,
+  failedBeforeCancellation,
   globMatch,
+  inconclusiveRunFindings,
   productionDecisionSection,
   renderVerdictMarkdown,
   requiredEvidence,
@@ -46,10 +54,12 @@ import {
   sealVerdict,
   sha256Hex,
   validatePolicy,
+  verdictAgeProblems,
   verifyVerdictIntegrity,
 } from "../candidate-evidence-core.mjs";
 import {
   collectQuiescence,
+  collectReleaseCurrency,
   collectSnapshot,
   createGitHubClient,
   normalizeRun,
@@ -69,7 +79,8 @@ function evaluate({ phase = "pre-mutation", snapshot, cand = F.candidate(), scop
     candidate: cand,
     scope,
     snapshot: snapshot ?? F.completeSnapshot(phase, { cand }),
-    context: { dbCertification: F.DB_CERT, ...context },
+    // The candidate's manifest AND the trusted floor (both the committed one here).
+    context: { dbCertification: F.DB_CERT, dbCertificationFloor: F.DB_CERT, ...context },
     currentRun,
     evaluator: evaluator ?? F.evaluatorFor(phase, evaluatorRunId),
     now,
@@ -571,6 +582,18 @@ describe("negative evidence and freshness cannot be laundered", () => {
     return r;
   };
   const withLane = (lane) => F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", (runs) => [...runs, lane]) });
+  // A post-deploy lane SUPERSEDED mid-suite (cancel-in-progress in the shared
+  // "staging-fixtures-mutation" group): the running legs are cancelled and
+  // the always() verdict job then fails on its cancelled inputs — the shape
+  // of the real cancelled lane 34181232340 (every leg cancelled by 02:47:03,
+  // mobile-e2e-verdict "failure" at 02:47:17).
+  const supersededLane = (overrides = {}) => {
+    const r = postDeployLane({ conclusion: "cancelled" });
+    for (const j of r.jobs) if (j.name !== "plan") Object.assign(j, { conclusion: "cancelled", startedAt: F.iso(0.9), completedAt: F.iso(0.6) });
+    setJob(r, "mobile-e2e-verdict", { conclusion: "failure", startedAt: F.iso(0.59), completedAt: F.iso(0.55) });
+    r.artifacts = [];
+    return Object.assign(r, overrides);
+  };
 
   test("a NEWER failed exact-SHA run of the trusted workflow HOLDs even though its event is not positive evidence", () => {
     const v = evaluate({ snapshot: withLane(postDeployLane()) });
@@ -587,7 +610,7 @@ describe("negative evidence and freshness cannot be laundered", () => {
     };
     pass(postDeployLane({ createdAt: F.iso(10) }), "older than the accepted run");
     pass(postDeployLane({ conclusion: "success" }), "a newer success");
-    pass(postDeployLane({ conclusion: "cancelled" }), "a cancelled lane is not a verdict about the code");
+    pass(supersededLane(), "a lane cancelled mid-suite (its aggregate job failing only AFTER the cancellation) is not a verdict about the code");
     pass(postDeployLane({ status: "in_progress", conclusion: null }), "still running");
     pass(postDeployLane({ headSha: F.OTHER_SHA }), "another commit");
     pass(postDeployLane({ event: "pull_request" }), "a PR run tests a synthetic merge commit");
@@ -609,6 +632,202 @@ describe("negative evidence and freshness cannot be laundered", () => {
     });
     // workflow_dispatch IS an accepted Security event: the newer run is simply the evidence.
     has(v, "security:run-failed");
+  });
+
+  // Review r1 minor 6 / r2 minor (probe P1): ordering by created_at let a
+  // green later-CREATED run outvote a failed re-run that EXECUTED after it.
+  test("latest EXECUTION wins: a failed re-run of an older-created run outvotes a green run created after it", () => {
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (runs, d) => {
+          const accepted = runs[0]; // created 4h ago, green, jobs completed 2h ago
+          accepted.event = "schedule";
+          const rerun = F.goodRun(d, { createdHoursAgo: 30 });
+          Object.assign(rerun, { event: "push", runAttempt: 2, runStartedAt: F.iso(1), conclusion: "failure", updatedAt: F.iso(0.4) });
+          for (const j of rerun.jobs) Object.assign(j, { startedAt: F.iso(29.5), completedAt: F.iso(29) }); // carried over from attempt 1
+          setJob(rerun, "trivy-fs", { conclusion: "failure", startedAt: F.iso(0.9), completedAt: F.iso(0.5), runAttempt: 2 });
+          setJob(rerun, "security-gate", { conclusion: "failure", startedAt: F.iso(0.6), completedAt: F.iso(0.5), runAttempt: 2 });
+          return [accepted, rerun];
+        }),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:run-failed");
+    has(v, "security:job-failed");
+    const e = v.evidence.find((x) => x.id === "security");
+    assert.equal(e.runAttempt, 2, "the most recently executed attempt is THE evidence");
+    assert.deepEqual(e.supersededRuns.map((r) => r.runAttempt), [1]);
+  });
+
+  // Verifier r3 blocker (probes A/A2): "latest execution" alone let a PARTIAL
+  // re-run launder a newer failure — re-running ONE cheap job of an older green
+  // run resets its run_started_at while the other required jobs are carried
+  // over with their ORIGINAL times, so the newer failed run looked "older"
+  // than the accepted one and was dropped. "Newer" is measured against when
+  // the accepted run's EVIDENCE began.
+  const olderGreenSecurity = (d, { rerunAll = false } = {}) => {
+    const a = F.goodRun(d, { createdHoursAgo: 30 });
+    Object.assign(a, { event: "schedule", updatedAt: F.iso(0.4) });
+    for (const j of a.jobs) Object.assign(j, { startedAt: F.iso(29.5), completedAt: F.iso(29) });
+    // Operator "Re-run this job" on security-gate (or "Re-run all jobs") 1h ago.
+    Object.assign(a, { runAttempt: 2, runStartedAt: F.iso(1) });
+    for (const j of rerunAll ? a.jobs : a.jobs.filter((x) => x.name === "security-gate")) Object.assign(j, { startedAt: F.iso(0.9), completedAt: F.iso(0.8), runAttempt: 2 });
+    return a;
+  };
+  const newerSecurity = (d, patch = {}) => {
+    const b = F.goodRun(d, { createdHoursAgo: 10 });
+    Object.assign(b, { event: "push", runStartedAt: F.iso(10), updatedAt: F.iso(9) });
+    for (const j of b.jobs) Object.assign(j, { startedAt: F.iso(9.8), completedAt: F.iso(9.5) });
+    return Object.assign(b, patch);
+  };
+
+  test("a PARTIAL re-run of an older green run never launders a newer failure (probe A: Security)", () => {
+    const failedB = (d) => {
+      const b = newerSecurity(d, { conclusion: "failure" });
+      setJob(b, "trivy-fs", { conclusion: "failure" });
+      setJob(b, "security-gate", { conclusion: "failure" });
+      return b;
+    };
+    let failedId;
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (_runs, d) => {
+          const b = failedB(d);
+          failedId = b.id;
+          return [olderGreenSecurity(d), b];
+        }),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-failed");
+    const e = v.evidence.find((x) => x.id === "security");
+    assert.equal(e.runAttempt, 2, "the partially re-run attempt still wins selection (latest execution)...");
+    assert.equal(e.evidenceSince, F.iso(29.5), "...but its evidence began when the carried-over scans ran");
+    assert.deepEqual(e.newerFailedRuns.map((r) => [r.runId, r.boundBy]), [[failedId, "head"]]);
+    // "Re-run all jobs" re-executes every required job after the failure: that legitimately supersedes it.
+    const w = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("security", (_runs, d) => [olderGreenSecurity(d, { rerunAll: true }), failedB(d)]) }) });
+    assert.equal(w.evidence.find((x) => x.id === "security").status, "PASS", JSON.stringify(w.reasons));
+    assert.equal(w.evidence.find((x) => x.id === "security").evidenceSince, F.iso(1));
+  });
+
+  test("a PARTIAL re-run of an older green run never hides a newer run that is still in progress", () => {
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (_runs, d) => [olderGreenSecurity(d), newerSecurity(d, { status: "in_progress", conclusion: null })]),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:evidence-pending");
+    assert.equal(v.evidence.find((x) => x.id === "security").newerPendingRuns.length, 1);
+    // A run still in progress that started BEFORE the accepted evidence began is older evidence, not pending news.
+    const w = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (_runs, d) => [olderGreenSecurity(d, { rerunAll: true }), newerSecurity(d, { status: "in_progress", conclusion: null })]),
+      }),
+    });
+    assert.equal(w.evidence.find((x) => x.id === "security").status, "PASS", JSON.stringify(w.reasons));
+  });
+
+  test("a PARTIAL re-run of the older green device lane never launders the newer failed post-deploy lane (probe A2: 35810184806)", () => {
+    const lane = () => postDeployLane({ createdAt: F.iso(1.5), runStartedAt: F.iso(1.5) });
+    const partial = (runs) => {
+      const a = runs[0]; // green scheduled full lane, jobs 3h -> 2h ago
+      Object.assign(a, { runAttempt: 2, runStartedAt: F.iso(0.5), updatedAt: F.iso(0.4) });
+      setJob(a, "mobile-e2e-verdict", { startedAt: F.iso(0.5), completedAt: F.iso(0.45), runAttempt: 2 });
+      return a;
+    };
+    const v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", (runs) => [partial(runs), lane()]) }) });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "mobile-device-certification:newer-run-failed");
+    assert.deepEqual(v.evidence.find((x) => x.id === "mobile-device-certification").newerFailedRuns.map((r) => r.runId), [35810184806]);
+  });
+
+  test("evidenceSinceMs: the oldest required job start, never after the latest attempt; unknown is the oldest possible", () => {
+    const d = F.defOf("security");
+    const r = olderGreenSecurity(d);
+    assert.equal(evidenceSinceMs(r, d), Date.parse(F.iso(29.5)));
+    // A job start that cannot be read counts as the run's creation (lower bound of any job start).
+    setJob(r, "trivy-fs", { startedAt: null });
+    assert.equal(evidenceSinceMs(r, d), Date.parse(F.iso(30)));
+    // Nothing readable at all: -Infinity, so every later failure still counts.
+    assert.equal(evidenceSinceMs({ jobs: [] }, d), -Infinity);
+    // A first attempt: its creation (jobs start after it).
+    const first = F.goodRun(d, { createdHoursAgo: 4 });
+    assert.equal(evidenceSinceMs(first, d), Date.parse(F.iso(4)));
+  });
+
+  test("a failed RE-RUN of an older-created lane that executed after the accepted run is negative evidence", () => {
+    let v = evaluate({ snapshot: withLane(postDeployLane({ createdAt: F.iso(10), runStartedAt: F.iso(1), runAttempt: 2 })) });
+    has(v, "mobile-device-certification:newer-run-failed");
+    // ...a re-run that executed BEFORE the accepted run (4h ago) is not newer.
+    v = evaluate({ snapshot: withLane(postDeployLane({ createdAt: F.iso(10), runStartedAt: F.iso(6), runAttempt: 2 })) });
+    assert.ok(!v.reasonCodes.includes("mobile-device-certification:newer-run-failed"), JSON.stringify(v.reasonCodes));
+  });
+
+  // Review r2 minor (probe P2): the operator-dispatched exact-release lane
+  // runs at main HEAD (head_sha != candidate) and, failing at seed-preflight,
+  // uploads no certification artifact — only its run title names the
+  // candidate (real shape: run 34181232340, title "…exact-release lane:
+  // dd2fa5de…", head 1867e5b5…).
+  const exactReleaseLane = (overrides = {}) => {
+    const r = F.goodRun(def(), { createdHoursAgo: 1 });
+    Object.assign(r, { id: 34181232340, event: "workflow_dispatch", headSha: F.OTHER_SHA, displayTitle: `Mobile E2E — exact-release lane: ${F.SHA}`, conclusion: "failure", artifacts: [] });
+    for (const j of r.jobs) Object.assign(j, { conclusion: "skipped" });
+    setJob(r, "plan", { conclusion: "success" });
+    setJob(r, "seed-preflight", { conclusion: "failure" });
+    return Object.assign(r, overrides);
+  };
+
+  // The real 34181232340 (conclusion cancelled): plan's checkout cancelled at
+  // 02:47:02, every other leg cancelled at 02:47:03, then the always()
+  // verdict job failed at 02:47:17 on its cancelled inputs.
+  const realCancelledExactReleaseLane = () => {
+    const r = exactReleaseLane({ conclusion: "cancelled" });
+    for (const j of r.jobs) Object.assign(j, { conclusion: "cancelled", startedAt: F.iso(0.95), completedAt: F.iso(0.9) });
+    setJob(r, "plan", { completedAt: F.iso(0.91) });
+    setJob(r, "mobile-e2e-verdict", { conclusion: "failure", startedAt: F.iso(0.89), completedAt: F.iso(0.88) });
+    return r;
+  };
+
+  test("an exact-release lane at main HEAD that failed before producing any artifact is negative evidence (bound by its title)", () => {
+    const v = evaluate({ snapshot: withLane(exactReleaseLane()) });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "mobile-device-certification:newer-run-failed");
+    const e = v.evidence.find((x) => x.id === "mobile-device-certification");
+    assert.deepEqual(e.newerFailedRuns.map((r) => [r.runId, r.boundBy]), [[34181232340, "title"]]);
+    assert.ok(e.ignoredRuns.some((i) => i.runId === 34181232340), "it is still never POSITIVE evidence");
+    for (const [lane, why] of [
+      [exactReleaseLane({ displayTitle: `Mobile E2E — exact-release lane: ${F.OTHER_SHA}` }), "another release"],
+      [exactReleaseLane({ displayTitle: `Mobile E2E — exact-release lane: ${F.SHA}0` }), "not exactly the candidate"],
+      [exactReleaseLane({ displayTitle: "Mobile E2E — workflow_dispatch" }), "no release named"],
+      [exactReleaseLane({ createdAt: F.iso(10) }), "older than the accepted run"],
+      [realCancelledExactReleaseLane(), "cancelled before any leg ran (the real run 34181232340's job shape)"],
+      [exactReleaseLane({ path: ".github/workflows/other.yml" }), "another workflow"],
+      [exactReleaseLane({ headRepository: "someone/fork" }), "a fork"],
+      [exactReleaseLane({ headBranch: "feature/x" }), "a non-release branch"],
+    ]) {
+      const w = evaluate({ snapshot: withLane(lane) });
+      assert.ok(!w.reasonCodes.includes("mobile-device-certification:newer-run-failed"), `${why}: ${JSON.stringify(w.reasonCodes)}`);
+    }
+    // A lane at another head whose own certification artifact names the candidate binds by artifact.
+    const bound = postDeployLane({ headSha: F.OTHER_SHA });
+    for (const a of bound.artifacts) Object.assign(a, { workflowRunId: bound.id, workflowRunHeadSha: F.OTHER_SHA });
+    const b = evaluate({ snapshot: withLane(bound) });
+    has(b, "mobile-device-certification:newer-run-failed");
+    assert.equal(b.evidence.find((x) => x.id === "mobile-device-certification").newerFailedRuns[0].boundBy, "artifact");
+  });
+
+  test("the negative-evidence title is policy data: pinned to the lane's run-name, validated", () => {
+    const d = F.defOf("mobile-device-certification");
+    assert.equal(d.negativeEvidenceTitle, "^Mobile E2E — exact-release lane: {sha}$");
+    const run = readFileSync(join(F.REPO_ROOT, ".github", "workflows", "mobile-e2e.yml"), "utf8");
+    assert.match(run, /format\('Mobile E2E — exact-release lane: \{0\}', inputs\.release_sha\)/);
+    const p = F.policy();
+    p.evidence.find((e) => e.id === "mobile-device-certification").negativeEvidenceTitle = "exact-release lane";
+    p.evidence.find((e) => e.id === "ci").negativeEvidenceTitle = "^{sha}$";
+    const problems = validatePolicy(p).join("\n");
+    assert.match(problems, /evidence mobile-device-certification: negativeEvidenceTitle must be a pattern containing \{sha\}/);
+    assert.match(problems, /evidence ci: negativeEvidenceTitle must be a pattern containing \{sha\} on head_sha_or_artifact evidence/);
   });
 
   test("age is measured from the OLDEST required job: re-running one job never refreshes an expired run", () => {
@@ -645,6 +864,278 @@ describe("negative evidence and freshness cannot be laundered", () => {
     const v = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot });
     has(v, "production-rollout:evidence-stale");
     assert.notEqual(v.decision, DECISION.FULL_PRODUCTION_GO);
+  });
+});
+
+// Verifier r4 blocker: a partial re-run of an older green run won selection
+// (latest execution) and silently dropped a NEWER run for the candidate that
+// completed CANCELLED — neither negative (not failure/timed_out) nor pending
+// (completed). The base judged the newest run and HOLDs. Realistic in one
+// click: security.yml / ci.yml / e2e-realinfra.yml / mobile-e2e.yml use
+// cancel-in-progress, so "Re-run this job" on the old run's cheap gate joins
+// the same group and CANCELS the newer in-progress run.
+describe("a cancelled newer run is never laundered by a partial re-run (verifier r4)", () => {
+  const sec = () => F.defOf("security");
+  /** Older green Security run A (scans 29.5h -> 29h ago), "Re-run this job" on security-gate `rerunHoursAgo`. */
+  const olderGreen = ({ rerunHoursAgo = 1, rerunAll = false } = {}) => {
+    const a = F.goodRun(sec(), { createdHoursAgo: 30 });
+    Object.assign(a, { event: "schedule", updatedAt: F.iso(rerunHoursAgo - 0.1) });
+    for (const j of a.jobs) Object.assign(j, { startedAt: F.iso(29.5), completedAt: F.iso(29) });
+    if (rerunHoursAgo !== null) {
+      Object.assign(a, { runAttempt: 2, runStartedAt: F.iso(rerunHoursAgo) });
+      for (const j of rerunAll ? a.jobs : a.jobs.filter((x) => x.name === "security-gate")) Object.assign(j, { startedAt: F.iso(rerunHoursAgo - 0.02), completedAt: F.iso(rerunHoursAgo - 0.05), runAttempt: 2 });
+    }
+    return a;
+  };
+  /**
+   * The real cancelled push run 35843762180 (c71e74e4): actions-security,
+   * kube-policy, sbom-validate success; gitleaks, trivy-fs, trivy-config
+   * cancelled (09:36:03-09:36:17); security-gate "failure" at 09:36:23 —
+   * AFTER the cancellation, judging its cancelled inputs. Scaled to start
+   * `hoursAgo` (the real run took ~100 s: cancelled at +0.02h, gate +0.03h).
+   */
+  const realCancelled = (hoursAgo) => {
+    const b = F.goodRun(sec(), { createdHoursAgo: hoursAgo });
+    Object.assign(b, { event: "push", runStartedAt: F.iso(hoursAgo), conclusion: "cancelled", updatedAt: F.iso(hoursAgo - 0.03) });
+    for (const j of b.jobs) Object.assign(j, { startedAt: F.iso(hoursAgo - 0.002), completedAt: F.iso(hoursAgo - 0.008) });
+    for (const n of ["gitleaks", "trivy-fs", "trivy-config"]) setJob(b, n, { conclusion: "cancelled", completedAt: F.iso(hoursAgo - 0.02) });
+    setJob(b, "security-gate", { conclusion: "failure", startedAt: F.iso(hoursAgo - 0.025), completedAt: F.iso(hoursAgo - 0.03) });
+    return b;
+  };
+  const secVerdict = (runsFn) => evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("security", (_runs, d) => runsFn(d)) }) });
+  const secEntry = (v) => v.evidence.find((x) => x.id === "security");
+
+  test("one click — 'Re-run this job' on the old run's gate cancels the newer in-progress run (real 35843762180 shape): HOLD, never PHASE_PASS", () => {
+    let bId;
+    const v = secVerdict(() => {
+      const b = realCancelled(0.5);
+      bId = b.id;
+      return [olderGreen({ rerunHoursAgo: 0.3 }), b];
+    });
+    assert.equal(v.decision, DECISION.HOLD, "was PHASE_PASS at 7af970b6");
+    has(v, "security:newer-run-inconclusive");
+    const e = secEntry(v);
+    assert.equal(e.runAttempt, 2, "the partially re-run attempt still wins selection (latest execution)");
+    assert.equal(e.evidenceSince, F.iso(29.5));
+    assert.deepEqual(e.newerRuns.map((r) => r.runId), [bId]);
+    assert.deepEqual(e.newerRuns[0].reasonCodes, ["job-cancelled", "job-failed", "run-cancelled"], "judged exactly as if it were the evidence");
+    // Accurate wording: the gate failed only AFTER its inputs were cancelled — inconclusive, not a failure verdict.
+    assert.ok(!v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+    // Without the partial re-run the cancelled run IS the evidence (the base's HOLD).
+    const w = secVerdict(() => [olderGreen({ rerunHoursAgo: null }), realCancelled(0.5)]);
+    has(w, "security:run-cancelled");
+  });
+
+  test("a job that failed BEFORE the newer run was cancelled is negative evidence (probe midrun: trivy-fs failed, then cancelled)", () => {
+    let bId;
+    const v = secVerdict(() => {
+      const b = realCancelled(10);
+      setJob(b, "trivy-fs", { conclusion: "failure", completedAt: F.iso(9.99) }); // failed 36 s before the cancellation
+      bId = b.id;
+      return [olderGreen({ rerunHoursAgo: 1 }), b];
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-failed");
+    const e = secEntry(v);
+    assert.deepEqual(e.newerFailedRuns.map((r) => [r.runId, r.conclusion, r.boundBy]), [[bId, "cancelled", "head"]]);
+    assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /"trivy-fs" \(failure\) failed before it was cancelled/);
+  });
+
+  test("a cancelled RE-RUN never hides a failed earlier attempt (probe rerun): unobserved => inconclusive, observed failure => failed", () => {
+    const failedThenCancelledRerun = (previousAttempts) => {
+      const b = realCancelled(10);
+      setJob(b, "trivy-fs", { conclusion: "failure", completedAt: F.iso(9.99) });
+      // attempt 2 ("Re-run failed jobs") 3h ago re-ran trivy-fs + the gate and was cancelled.
+      Object.assign(b, { runAttempt: 2, runStartedAt: F.iso(3), updatedAt: F.iso(2.9) });
+      setJob(b, "trivy-fs", { conclusion: "cancelled", startedAt: F.iso(3), completedAt: F.iso(2.95), runAttempt: 2 });
+      setJob(b, "security-gate", { conclusion: "failure", startedAt: F.iso(2.94), completedAt: F.iso(2.93), runAttempt: 2 });
+      if (previousAttempts !== undefined) b.previousAttempts = previousAttempts;
+      return b;
+    };
+    // The online collector's shape before r4: earlier attempts never read.
+    let v = secVerdict(() => [olderGreen(), failedThenCancelledRerun(undefined)]);
+    assert.equal(v.decision, DECISION.HOLD, "was PHASE_PASS at 7af970b6");
+    has(v, "security:newer-run-inconclusive");
+    assert.match(v.reasons.find((r) => r.code === "newer-run-inconclusive").detail, /earlier attempt 1 was not observed/);
+    // Observed: attempt 1 (started 10h ago, after A's evidence began 29.5h ago) failed.
+    const attempt1 = { attempt: 1, status: "completed", conclusion: "failure", runStartedAt: F.iso(10), jobs: [{ name: "trivy-fs", status: "completed", conclusion: "failure", completedAt: F.iso(9.99) }] };
+    v = secVerdict(() => [olderGreen(), failedThenCancelledRerun([attempt1])]);
+    has(v, "security:newer-run-failed");
+    assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /earlier attempt 1 concluded failure/);
+    // A read failure of the earlier attempts is never "fine".
+    v = secVerdict(() => {
+      const b = failedThenCancelledRerun(undefined);
+      b.previousAttemptsError = "GitHub API 502";
+      return [olderGreen(), b];
+    });
+    has(v, "security:newer-run-inconclusive");
+  });
+
+  test("no false HOLD: a newer COMPLETE green observation supersedes a cancelled run; so does 'Re-run all jobs'; a stale older re-run is not re-aged", () => {
+    // A partial (evidence 29.5h), B cancelled 10h (nothing failed before the cancel), C green 5h.
+    let v = secVerdict((d) => [olderGreen(), realCancelled(10), F.goodRun(d, { createdHoursAgo: 5 })]);
+    assert.equal(secEntry(v).status, "PASS", JSON.stringify(v.reasons, null, 2));
+    // "Re-run all jobs" of A after the cancelled run: its evidence began after it.
+    v = secVerdict(() => [olderGreen({ rerunAll: true }), realCancelled(10)]);
+    assert.equal(secEntry(v).status, "PASS", JSON.stringify(v.reasons, null, 2));
+    // A (evidence 99h, 98h old: fresh) partially re-run 1h ago; N green but its own
+    // evidence began 199h ago (partially re-run 50h ago). N's age is N's business:
+    // both are green and A is fresh — the only HOLD would be an artifact of selection.
+    v = secVerdict((d) => {
+      const a = olderGreen();
+      a.createdAt = F.iso(100);
+      for (const j of a.jobs) if (j.runAttempt !== 2) Object.assign(j, { startedAt: F.iso(99), completedAt: F.iso(98) });
+      const n = F.goodRun(d, { createdHoursAgo: 200 });
+      Object.assign(n, { runAttempt: 2, runStartedAt: F.iso(50), updatedAt: F.iso(49) });
+      for (const j of n.jobs) Object.assign(j, { startedAt: F.iso(199), completedAt: F.iso(198) });
+      setJob(n, "security-gate", { startedAt: F.iso(50), completedAt: F.iso(49.9), runAttempt: 2 });
+      return [a, n];
+    });
+    assert.equal(secEntry(v).status, "PASS", JSON.stringify(v.reasons, null, 2));
+  });
+
+  test("chained partial re-runs are judged recursively: the cancelled run behind a second partially re-run run still HOLDs", () => {
+    const v = secVerdict((d) => {
+      const c = F.goodRun(d, { createdHoursAgo: 20 });
+      Object.assign(c, { runAttempt: 2, runStartedAt: F.iso(5), updatedAt: F.iso(4.9) });
+      for (const j of c.jobs) Object.assign(j, { startedAt: F.iso(19.5), completedAt: F.iso(19) });
+      setJob(c, "security-gate", { startedAt: F.iso(5), completedAt: F.iso(4.95), runAttempt: 2 });
+      return [olderGreen(), c, realCancelled(10)];
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-inconclusive");
+  });
+
+  test("a newer identity-matching run that would HOLD for a skipped required job is not hidden either", () => {
+    const v = secVerdict((d) => {
+      const b = F.goodRun(d, { createdHoursAgo: 10 });
+      for (const j of b.jobs) Object.assign(j, { startedAt: F.iso(9.8), completedAt: F.iso(9.5) });
+      setJob(b, "trivy-fs", { conclusion: "skipped" }); // GitHub still calls the run "success"
+      return [olderGreen(), b];
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-inconclusive");
+    assert.deepEqual(secEntry(v).newerRuns[0].reasonCodes, ["job-skipped"]);
+  });
+
+  test("non-head bindings too: a partial re-run of an older production model audit never hides a newer failed or cancelled audit", () => {
+    const def = () => F.defOf("model-production-readiness", "post-rollout");
+    const olderAudit = () => {
+      const a = F.goodRun(def());
+      // Audited 0.47h -> 0.46h ago (after this rollout completed 0.5h ago), then a
+      // non-required job re-run 0.1h ago resets run_started_at only.
+      Object.assign(a, { createdAt: F.iso(0.48), runAttempt: 2, runStartedAt: F.iso(0.1), updatedAt: F.iso(0.05) });
+      setJob(a, "audit", { startedAt: F.iso(0.47), completedAt: F.iso(0.46) });
+      a.artifacts[0].createdAt = F.iso(0.465);
+      a.jobs.push(F.job("summary", { startedHoursAgo: 0.1, completedHoursAgo: 0.08, attempt: 2 }));
+      return a;
+    };
+    const newerAudit = (conclusion) => {
+      const b = F.goodRun(def());
+      Object.assign(b, { createdAt: F.iso(0.3), runStartedAt: F.iso(0.3), updatedAt: F.iso(0.25), conclusion });
+      setJob(b, "audit", { startedAt: F.iso(0.29), completedAt: F.iso(0.26), conclusion });
+      b.artifacts = [];
+      return b;
+    };
+    const post = (runs) => evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", () => runs) }) });
+    let v = post([olderAudit(), newerAudit("failure")]);
+    assert.equal(v.decision, DECISION.HOLD, "was FULL_PRODUCTION_GO at 7af970b6");
+    has(v, "model-production-readiness:newer-run-failed");
+    v = post([olderAudit(), newerAudit("cancelled")]);
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "model-production-readiness:newer-run-inconclusive");
+    // The older audit alone is a complete production observation after the rollout.
+    v = post([olderAudit()]);
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+  });
+
+  describe("lanes that are not positive evidence (post-deploy workflow_run device lane)", () => {
+    const dev = () => F.defOf("mobile-device-certification");
+    const lane = ({ createdHoursAgo = 1, runAttempt = 1, runStartedAt = null } = {}) => {
+      const r = F.goodRun(dev(), { createdHoursAgo });
+      Object.assign(r, { event: "workflow_run", conclusion: "cancelled", runAttempt, runStartedAt: runStartedAt ?? F.iso(createdHoursAgo), artifacts: [] });
+      for (const j of r.jobs) Object.assign(j, { conclusion: "cancelled", startedAt: F.iso(0.9), completedAt: F.iso(0.6), runAttempt });
+      setJob(r, "plan", { conclusion: "success" });
+      setJob(r, "mobile-e2e-verdict", { conclusion: "failure", startedAt: F.iso(0.59), completedAt: F.iso(0.55) });
+      return r;
+    };
+    const withLane = (l) => evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", (runs) => [...runs, l]) }) });
+    const devCodes = (v) => v.reasonCodes.filter((c) => c.startsWith("mobile-device-certification:"));
+
+    test("superseded mid-suite (verdict fails only after the cancel) is no verdict; a shard that FAILED before the cancel is", () => {
+      assert.deepEqual(devCodes(withLane(lane())), []);
+      const l = lane();
+      setJob(l, "android-e2e (shard fixture-0)", { conclusion: "failure", completedAt: F.iso(0.7) });
+      const v = withLane(l);
+      has(v, "mobile-device-certification:newer-run-failed");
+      assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /"android-e2e \(shard fixture-0\)" \(failure\) failed before it was cancelled/);
+      // A lane with failed jobs and NO cancelled job (concluded "cancelled" anyway): every failure counts.
+      const old = lane();
+      for (const j of old.jobs) Object.assign(j, { conclusion: "success" });
+      setJob(old, "android-e2e-cert", { conclusion: "failure" });
+      has(withLane(old), "mobile-device-certification:newer-run-failed");
+    });
+
+    test("a cancelled RE-RUN of a failed lane: earlier attempts unobserved => inconclusive; judged when observed", () => {
+      // Created 3.5h ago (after the accepted full lane's evidence began 4h ago), re-run 1h ago, cancelled.
+      const rerun = (prev, createdHoursAgo = 3.5) => {
+        const l = lane({ createdHoursAgo, runAttempt: 2, runStartedAt: F.iso(1) });
+        if (prev !== undefined) l.previousAttempts = prev;
+        return l;
+      };
+      let v = withLane(rerun(undefined));
+      has(v, "mobile-device-certification:newer-run-inconclusive");
+      assert.deepEqual(v.evidence.find((e) => e.id === "mobile-device-certification").newerInconclusiveRuns.map((r) => r.event), ["workflow_run"]);
+      v = withLane(rerun([{ attempt: 1, status: "completed", conclusion: "failure", runStartedAt: F.iso(3.5), jobs: [] }]));
+      has(v, "mobile-device-certification:newer-run-failed");
+      // Attempt 1 cancelled with a shard that failed first: failed.
+      v = withLane(rerun([{ attempt: 1, status: "completed", conclusion: "cancelled", runStartedAt: F.iso(3.5), jobs: [{ name: "android-e2e (shard 1)", conclusion: "failure", completedAt: F.iso(3.2) }, { name: "ios-e2e (shard 1)", conclusion: "cancelled", completedAt: F.iso(3.1) }] }]));
+      has(v, "mobile-device-certification:newer-run-failed");
+      // ...but a cancelled earlier attempt whose jobs were not observed is unknown.
+      v = withLane(rerun([{ attempt: 1, status: "completed", conclusion: "cancelled", runStartedAt: F.iso(3.5) }]));
+      has(v, "mobile-device-certification:newer-run-inconclusive");
+      // Observed and clean — attempt 1 succeeded, or failed BEFORE the accepted evidence began: nothing to hold.
+      for (const [prev, created] of [
+        [[{ attempt: 1, status: "completed", conclusion: "success", runStartedAt: F.iso(3.5) }], 3.5],
+        [[{ attempt: 1, status: "completed", conclusion: "failure", runStartedAt: F.iso(4.5) }], 4.5],
+      ]) {
+        assert.deepEqual(devCodes(withLane(rerun(prev, created))), [], JSON.stringify(prev));
+      }
+    });
+  });
+
+  test("failedBeforeCancellation / inconclusiveRunFindings: the real job timings decide; unknown fails closed", () => {
+    // Real 35843762180 latest-attempt jobs (completed_at): the gate failed after every cancelled scan.
+    const real = [
+      { name: "actions-security", conclusion: "success", completedAt: "2026-09-23T09:35:28Z" },
+      { name: "kube-policy", conclusion: "success", completedAt: "2026-09-23T09:35:09Z" },
+      { name: "gitleaks", conclusion: "cancelled", completedAt: "2026-09-23T09:36:17Z" },
+      { name: "trivy-fs", conclusion: "cancelled", completedAt: "2026-09-23T09:36:06Z" },
+      { name: "trivy-config", conclusion: "cancelled", completedAt: "2026-09-23T09:36:05Z" },
+      { name: "sbom-validate", conclusion: "success", completedAt: "2026-09-23T09:35:04Z" },
+      { name: "dependency-review", conclusion: "skipped", completedAt: "2026-09-23T09:34:44Z" },
+      { name: "security-gate", conclusion: "failure", completedAt: "2026-09-23T09:36:23Z" },
+    ];
+    assert.deepEqual(failedBeforeCancellation(real), []);
+    const early = real.map((j) => (j.name === "trivy-fs" ? { ...j, conclusion: "failure", completedAt: "2026-09-23T09:35:51Z" } : j));
+    assert.deepEqual(failedBeforeCancellation(early).map((j) => j.name), ["trivy-fs"]);
+    // Same second as the first cancellation: counted (fail closed); unreadable time: counted.
+    assert.deepEqual(failedBeforeCancellation(real.map((j) => (j.name === "security-gate" ? { ...j, completedAt: "2026-09-23T09:36:05Z" } : j))).map((j) => j.name), ["security-gate"]);
+    assert.deepEqual(failedBeforeCancellation(real.map((j) => (j.name === "security-gate" ? { ...j, completedAt: null } : j))).map((j) => j.name), ["security-gate"]);
+    // No cancelled job at all: every failure is final.
+    assert.deepEqual(failedBeforeCancellation([{ name: "x", conclusion: "timed_out", completedAt: "2026-09-23T09:36:05Z" }]).map((j) => j.name), ["x"]);
+    // A cancelled run that executed BEFORE the accepted evidence began says nothing new.
+    const run = { id: 5, status: "completed", conclusion: "cancelled", createdAt: "2026-09-23T09:34:43Z", runStartedAt: "2026-09-23T09:34:43Z", runAttempt: 1, jobs: early };
+    assert.equal(inconclusiveRunFindings(run, Date.parse("2026-09-23T09:00:00Z"), { id: 1 }).failed.length, 1);
+    assert.deepEqual(inconclusiveRunFindings(run, Date.parse("2026-09-23T10:00:00Z"), { id: 1 }), { failed: [], inconclusive: [] });
+    // Success, skipped and plain negative conclusions are not "inconclusive".
+    for (const conclusion of ["success", "skipped", "failure", "timed_out", "startup_failure"]) {
+      assert.deepEqual(inconclusiveRunFindings({ ...run, conclusion }, -Infinity, { id: 1 }), { failed: [], inconclusive: [] }, conclusion);
+    }
+    // neutral / stale / action_required / unknown are inconclusive like cancelled.
+    for (const conclusion of ["neutral", "stale", "action_required", null]) {
+      assert.equal(inconclusiveRunFindings({ ...run, conclusion, runAttempt: 2 }, -Infinity, { id: 1 }).inconclusive.length, 1, String(conclusion));
+    }
   });
 });
 
@@ -731,6 +1222,42 @@ describe("post-rollout quiescence: the verdict describes the state THIS run inst
     const partial = F.mutatorRun(".github/workflows/deploy-production.yml", { jobs: [] });
     partial.jobsComplete = false;
     has(post([partial]), "production-quiescence:evidence-unobservable");
+  });
+
+  // Review r2 minor (probe P5): the nightly migration cycle (real run
+  // 35822511972: event schedule, title "Database Migrations", its skipped
+  // reusable call listed as plain "migrate-production") and staging
+  // dispatches cannot touch production, yet HOLD-ed every post-rollout verdict
+  // evaluated while they ran.
+  const MIG = ".github/workflows/migrations.yml";
+  test("runs that cannot touch production never HOLD: the nightly cycle (real job shape) and staging dispatches", () => {
+    const nightly = F.mutatorRun(MIG, {
+      id: 35822511972,
+      status: "in_progress",
+      displayTitle: "Database Migrations",
+      jobs: [job("migration-cycle", { status: "in_progress" }), job("plan", { conclusion: "skipped" }), job("migrate-production", { conclusion: "skipped" }), job("migrate-staging", { conclusion: "skipped" })],
+    });
+    nightly.event = "schedule";
+    const stagingDispatch = F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations staging — migrate", jobs: [job("plan", { status: "in_progress" })] });
+    const titledNightly = F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations schedule — migration cycle", jobs: [] });
+    const finishedStaging = F.mutatorRun(MIG, { displayTitle: "Database Migrations", jobs: [job("migrate-staging / migrate"), job("migrate-production", { conclusion: "skipped" })] });
+    const v = post([nightly, stagingDispatch, titledNightly, finishedStaging]);
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.evidence.find((e) => e.id === "production-quiescence").status, "PASS");
+  });
+
+  test("...while a production migration, an untitled run with nothing scheduled, or a pending/ran migrate-production call HOLD", () => {
+    for (const run of [
+      F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations production — migrate", jobs: [job("plan", { status: "in_progress" })] }),
+      F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations", jobs: [] }), // legacy title: fail closed
+      F.mutatorRun(MIG, { status: "waiting", displayTitle: "Database Migrations production — migrate", jobs: [job("migrate-production", { status: "waiting" })] }),
+      F.mutatorRun(MIG, { displayTitle: "Database Migrations production — migrate", jobs: [job("migrate-production", { conclusion: "failure" })] }),
+      F.mutatorRun(MIG, { displayTitle: "Database Migrations", jobs: [job("migrate-production / migrate")] }),
+    ]) {
+      const v = post([run]);
+      has(v, "production-quiescence:production-changed-after-rollout");
+      assert.equal(v.decision, DECISION.HOLD, run.displayTitle);
+    }
   });
 
   test("the policy watches every production mutator named for quiescence", () => {
@@ -952,40 +1479,40 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
     assert.match(productionDecisionSection({}).markdown, /HOLD — not established/);
     assert.equal(productionDecisionSection({ source: "x.json", readError: "ENOENT" }).decision, DECISION.HOLD);
     const good = fullGo();
-    const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P });
+    const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(ok.decision, DECISION.FULL_PRODUCTION_GO);
     assert.match(ok.markdown, /Production decision: FULL_PRODUCTION_GO\*\* \(post-rollout\)/);
     assert.match(ok.markdown, /provenance: HMAC verified/);
     assert.match(ok.markdown, /verify-candidate-evidence\.mjs verify --run/);
-    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY, policy: P });
+    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(tampered.decision, DECISION.HOLD);
     assert.match(tampered.markdown, /INVALID/);
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA, hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD);
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12), hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD);
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12), hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
     // A HOLD verdict stays HOLD on every surface.
     const hold = sealVerdict(evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; return runs; }) }) }));
-    assert.equal(assessVerdictForSurface(hold, { policy: P }).decision, DECISION.HOLD);
+    assert.equal(assessVerdictForSurface(hold, { policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD);
   });
 
   test("a sha256 seal alone never shows a GO: provenance needs a verified HMAC or the run's own artifact (API)", () => {
     const P = F.policy();
     const good = fullGo();
     // Genuine verdict, no key, no run provenance => HOLD (self-consistency only).
-    const noKey = assessVerdictForSurface(good, { expectSha: F.SHA, policy: P });
+    const noKey = assessVerdictForSurface(good, { expectSha: F.SHA, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(noKey.decision, DECISION.HOLD);
     assert.match(noKey.problems.join("\n"), /provenance not established/);
     // The same bytes read from the trusted run's artifact through the API.
-    const viaRun = productionDecisionSection({ source: "workflow run 900000001", verdict: good, expectSha: F.SHA, policy: P, provenance: { ok: true, problems: [], runId: F.CURRENT_RUN.id } });
+    const viaRun = productionDecisionSection({ source: "workflow run 900000001", verdict: good, expectSha: F.SHA, policy: P, policySha256: F.POLICY_SHA, provenance: { ok: true, problems: [], runId: F.CURRENT_RUN.id } });
     assert.equal(viaRun.decision, DECISION.FULL_PRODUCTION_GO);
     assert.match(viaRun.markdown, /workflow run 900000001 artifact \(API\)/);
     // A failed run-provenance check is never overruled by the verdict itself.
-    const badRun = assessVerdictForSurface(good, { policy: P, provenance: { ok: false, problems: ["run 1 is .github/workflows/ci.yml"] } });
+    const badRun = assessVerdictForSurface(good, { policy: P, policySha256: F.POLICY_SHA, provenance: { ok: false, problems: ["run 1 is .github/workflows/ci.yml"] } });
     assert.equal(badRun.decision, DECISION.HOLD);
     // The offline forgery: a hand-written snapshot evaluated offline yields a
     // verdict whose evaluator says so — refused everywhere, even if someone
     // re-seals it with the key.
     const offline = sealVerdict({ ...structuredClone(good), evaluator: { mode: "offline-snapshot", repository: null, workflowRef: null, runId: null } }, { hmacKey: F.HMAC_KEY });
-    const a = assessVerdictForSurface(offline, { hmacKey: F.HMAC_KEY, policy: P });
+    const a = assessVerdictForSurface(offline, { hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(a.decision, DECISION.HOLD);
     assert.match(a.problems.join("\n"), /offline-snapshot/);
     // An online evaluation from a non-trusted ref / workflow / repository.
@@ -996,7 +1523,7 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
       F.evaluatorFor("post-rollout", F.CURRENT_RUN.id, { mode: "online-local" }),
     ]) {
       const v = sealVerdict({ ...structuredClone(good), evaluator }, { hmacKey: F.HMAC_KEY });
-      assert.equal(assessVerdictForSurface(v, { hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD, JSON.stringify(evaluator));
+      assert.equal(assessVerdictForSurface(v, { hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD, JSON.stringify(evaluator));
     }
     // Without a policy there is nothing to check the evaluator against.
     assert.equal(assessVerdictForSurface(good, { hmacKey: F.HMAC_KEY }).decision, DECISION.HOLD);
@@ -1033,6 +1560,361 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+// ── hardening residuals (review rounds 1-2, never fixed before) ─────────────
+
+describe("model-production-readiness: only an audit of the PRODUCTION environment is production evidence", () => {
+  const def = () => F.defOf("model-production-readiness", "post-rollout");
+  // Real staging audit 35845416553: workflow_dispatch, failure, artifact model-readiness-staging-35845416553.
+  const stagingAudit = () => {
+    const r = F.goodRun(def());
+    Object.assign(r, { id: 35845416553, createdAt: F.iso(0.2), updatedAt: F.iso(0.1), conclusion: "failure" });
+    for (const j of r.jobs) Object.assign(j, { startedAt: F.iso(0.18), completedAt: F.iso(0.12), conclusion: "failure" });
+    r.artifacts = [F.artifact(r, `model-readiness-staging-${r.id}`, { ...F.modelAudit({ exitCode: 1, blockers: ["operator-readiness-http-500"] }), environment: "staging" }, { createdHoursAgo: 0.15 })];
+    return r;
+  };
+  const post = (extra) => evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => [...runs, ...extra]) }) });
+
+  test("a newer STAGING audit never supersedes the production audit (was: false HOLD artifact-missing)", () => {
+    const v = post([stagingAudit()]);
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    const e = v.evidence.find((x) => x.id === "model-production-readiness");
+    assert.ok(e.ignoredRuns.some((i) => i.runId === 35845416553 && i.reasons.some((r) => r.code === REASON.IDENTITY_ENVIRONMENT_MISMATCH)), JSON.stringify(e.ignoredRuns));
+  });
+
+  test("...but a newer audit of UNKNOWN environment (failed before uploading anything) is never discarded", () => {
+    const unknown = stagingAudit();
+    unknown.artifacts = [];
+    const v = post([unknown]);
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "model-production-readiness:run-failed");
+  });
+
+  test("an audit RE-RUN after the rollout counts as observed after it (latest attempt start)", () => {
+    const v = evaluate({
+      phase: "post-rollout",
+      context: preMutationContext(),
+      snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.4), runAttempt: 2 }); return runs; }) }),
+    });
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    // ...while one whose latest attempt started before the rollout finished does not.
+    const w = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.6) }); return runs; }) }) });
+    has(w, "model-production-readiness:evidence-predates-rollout");
+  });
+
+  test("re-running some OTHER job of a pre-rollout audit never makes its old observation post-rollout (evidence start, not attempt start)", () => {
+    const v = evaluate({
+      phase: "post-rollout",
+      context: preMutationContext(),
+      snapshot: F.completeSnapshot("post-rollout", {
+        mutate: mutateEvidence("model-production-readiness", (runs) => {
+          const r = runs[0];
+          // Audited 0.68h -> 0.6h ago: BEFORE this rollout completed (0.5h ago).
+          Object.assign(r, { createdAt: F.iso(0.7), runStartedAt: F.iso(0.3), runAttempt: 2 });
+          setJob(r, "audit", { startedAt: F.iso(0.68), completedAt: F.iso(0.6) });
+          r.artifacts[0].createdAt = F.iso(0.64);
+          // A non-required job re-run after the rollout resets run_started_at only.
+          r.jobs.push(F.job("summary", { startedHoursAgo: 0.3, completedHoursAgo: 0.25, attempt: 2 }));
+          return runs;
+        }),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "model-production-readiness:evidence-predates-rollout");
+  });
+});
+
+describe("operator surfaces show a decision only for the PRODUCTION post-rollout verdict of a named SHA under the committed policy", () => {
+  const P = F.policy();
+  const S = { hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA };
+  const fullGo = () => sealVerdict(evaluate({ phase: "post-rollout", context: preMutationContext() }), { hmacKey: F.HMAC_KEY });
+
+  test("a pre-mutation PHASE_PASS is in flight and a staging-certification PHASE_PASS is not production: both HOLD", () => {
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
+    let s = productionDecisionSection({ source: "pre.json", verdict: pre, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD, s.markdown);
+    assert.match(s.markdown, /Production decision: HOLD\*\* — not a production decision \(pre-mutation verdict for production\)/);
+    assert.match(s.markdown, /IN FLIGHT/);
+    const stg = sealVerdict(evaluate({ phase: "staging-certification", cand: { sha: F.SHA, images: [] } }), { hmacKey: F.HMAC_KEY });
+    s = productionDecisionSection({ source: "stg.json", verdict: stg, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD);
+    assert.match(s.markdown, /not a production decision \(staging-certification verdict for staging\)/);
+    // A post-rollout GO re-sealed by a key holder for another environment.
+    const good = fullGo();
+    const otherEnv = sealVerdict({ ...good, environment: "staging" }, { hmacKey: F.HMAC_KEY });
+    s = productionDecisionSection({ source: "x.json", verdict: otherEnv, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD);
+    assert.match(s.markdown, /environment staging, not production/);
+    // The genuine production GO still renders verbatim.
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, ...S }).decision, DECISION.FULL_PRODUCTION_GO);
+  });
+
+  test("SHA unknown: an empty or missing expected SHA never shows a decision", () => {
+    const good = fullGo();
+    for (const expectSha of ["", "   ", null, undefined]) {
+      const s = productionDecisionSection({ source: "post.json", verdict: good, expectSha, ...S });
+      assert.equal(s.decision, DECISION.HOLD, `expectSha=${JSON.stringify(expectSha)}`);
+      assert.match(s.markdown, /SHA unknown/);
+    }
+  });
+
+  test("a verdict evaluated under another (e.g. weakened) policy is never this policy's decision", () => {
+    const good = fullGo();
+    const weak = sealVerdict({ ...good, policy: { ...good.policy, sha256: "0".repeat(64) } }, { hmacKey: F.HMAC_KEY });
+    const s = productionDecisionSection({ source: "weak.json", verdict: weak, expectSha: F.SHA, ...S });
+    assert.equal(s.decision, DECISION.HOLD);
+    assert.match(s.markdown, /evaluated under policy sha256 0{64}, not the committed policy/);
+    // A surface that cannot name the committed policy digest shows no decision either.
+    assert.equal(assessVerdictForSurface(good, { expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD);
+    // The consumer-side check (verify) applies the same rule.
+    assert.match(checkVerdictExpectations(weak, { policy: P, policySha256: F.POLICY_SHA }).join("\n"), /evaluated under policy sha256 0{64}/);
+    assert.deepEqual(checkVerdictExpectations(good, { policy: P, policySha256: F.POLICY_SHA }), []);
+  });
+
+  test("provenance wording is accurate: an HMAC proves a key holder sealed it — run identity comes from the run's artifact", () => {
+    const good = fullGo();
+    const hmac = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, ...S });
+    assert.match(hmac.markdown, /provenance: HMAC verified \(sealed by a CANDIDATE_EVIDENCE_HMAC_KEY holder — not run identity; prefer --run\)/);
+    const run = productionDecisionSection({ source: "run 1", verdict: good, expectSha: F.SHA, ...S, provenance: { ok: true, problems: [], runId: 1 } });
+    assert.match(run.markdown, /workflow run 1 artifact \(API\) — run identity/);
+  });
+});
+
+describe("a verdict consumed after an approval wait is bounded in age (pre-mutation TOCTOU)", () => {
+  const H = 3_600_000;
+  test("verdictAgeProblems refuses a stale, future or undated verdict", () => {
+    assert.match(verdictAgeProblems({ generatedAt: new Date(F.NOW - 5 * H).toISOString() }, { maxAgeHours: 4, now: F.NOW }).join(), /5h old .* at most 4h/);
+    assert.deepEqual(verdictAgeProblems({ generatedAt: new Date(F.NOW - 3 * H).toISOString() }, { maxAgeHours: 4, now: F.NOW }), []);
+    assert.match(verdictAgeProblems({ generatedAt: new Date(F.NOW + H).toISOString() }, { maxAgeHours: 4, now: F.NOW }).join(), /in the future/);
+    assert.match(verdictAgeProblems({}, { maxAgeHours: 4, now: F.NOW }).join(), /age is unknown/);
+  });
+
+  test("the pre-mutation PHASE_PASS evaluated before a days-long approval is refused when it is consumed", () => {
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY }); // generated at F.NOW
+    const maxAgeHours = F.policy().phases["pre-mutation"].maxVerdictAgeHours;
+    assert.ok(maxAgeHours > 0 && maxAgeHours <= 24, "a short, reviewed bound");
+    assert.deepEqual(checkVerdictExpectations(pre, { expectPhase: "pre-mutation", expectDecisions: [DECISION.PHASE_PASS], maxAgeHours, now: F.NOW + 0.5 * H }), []);
+    assert.match(checkVerdictExpectations(pre, { expectPhase: "pre-mutation", expectDecisions: [DECISION.PHASE_PASS], maxAgeHours, now: F.NOW + 3 * 24 * H }).join(), /72h old/);
+  });
+});
+
+describe("P07 DB certification: the release policy and the evaluator-ref manifest pin floors the candidate's own tree cannot shrink", () => {
+  const clone = () => structuredClone(F.DB_CERT.manifest);
+  const digest = (m) => sha256Hex(Buffer.from(JSON.stringify(m)));
+  const snapshotFor = (candManifest, att = null) =>
+    F.completeSnapshot("pre-mutation", {
+      mutate: mutateEvidence("db-certification", (runs) => {
+        runs[0].artifacts[0].content = att ?? F.dbAttestation({ manifest: candManifest, manifestSha: digest(candManifest) });
+        return runs;
+      }),
+    });
+  const withDb = (candManifest, { floor = F.DB_CERT, att = null } = {}) =>
+    evaluate({ snapshot: snapshotFor(candManifest, att), context: { dbCertification: { manifest: candManifest, sha256: digest(candManifest) }, dbCertificationFloor: floor } });
+  const OBS = "src/routes/__tests__/observations-atomic.test.ts";
+  const withoutSuite = (file) => {
+    const m = clone();
+    const iep = m.services.find((s) => s.id === "iep-svc");
+    assert.ok(iep.suites.some((s) => s.file === file), `fixture: ${file} is a required iep-svc suite`);
+    iep.suites = iep.suites.filter((s) => s.file !== file);
+    for (const [g, files] of Object.entries(iep.acceptance)) iep.acceptance[g] = files.filter((f) => f !== file);
+    return m;
+  };
+
+  test("a candidate that deleted the IEP observation-atomicity suite from its OWN manifest HOLDs (self-consistent attestation)", () => {
+    const m = withoutSuite(OBS);
+    const v = withDb(m);
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "db-certification:db-certification-below-floor");
+    assert.ok(v.reasons.some((r) => r.code === REASON.DB_CERTIFICATION_BELOW_FLOOR && r.detail.includes(OBS) && r.detail.includes("observation-atomicity-and-replay")), JSON.stringify(v.reasons));
+    // Each floor alone still HOLDs it; without both the same bytes verified: this is the gap they close.
+    const withPolicy = (edit, context) => {
+      const p = F.policy();
+      edit(p.evidence.find((e) => e.id === "db-certification").artifacts[0]);
+      return evaluateCandidate({ policy: p, policySha256: F.POLICY_SHA, phase: "pre-mutation", candidate: F.candidate(), scope: F.fullScope(), snapshot: snapshotFor(m), context, currentRun: F.CURRENT_RUN, evaluator: F.evaluatorFor("pre-mutation"), now: F.NOW });
+    };
+    const own = { dbCertification: { manifest: m, sha256: digest(m) } };
+    has(withPolicy((a) => delete a.floor, own), "db-certification:db-certification-below-floor");
+    has(withPolicy((a) => delete a.requiredSuites, { ...own, dbCertificationFloor: F.DB_CERT }), "db-certification:db-certification-below-floor");
+    const v0 = withPolicy((a) => {
+      delete a.floor;
+      delete a.requiredSuites;
+    }, own);
+    assert.equal(v0.evidence.find((e) => e.id === "db-certification").status, "PASS", JSON.stringify(v0.reasons));
+  });
+
+  // Verifier r3 major (probe B): the evaluator ref IS the candidate in the
+  // usual promotion of main HEAD, the manifest floor pinned only acceptance
+  // groups, and minCases were not pinned. The policy's own requiredSuites is
+  // the floor a candidate's tree cannot lower.
+  test("the usual promotion — the candidate IS the evaluator ref — that deleted the observation-atomicity suite still HOLDs (probe B1)", () => {
+    const m = withoutSuite(OBS);
+    const same = { manifest: m, sha256: digest(m) };
+    const v = withDb(m, { floor: same });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "db-certification:db-certification-below-floor");
+    assert.ok(v.reasons.some((r) => r.detail.includes(`${OBS} (pinned by the release policy, >= 18 executed) is absent`)), JSON.stringify(v.reasons));
+  });
+
+  test("dropping a required NON-acceptance authorization/IDOR/scope suite HOLDs (probe B2)", () => {
+    const drop = (svcId, file) => {
+      const m = clone();
+      const svc = m.services.find((s) => s.id === svcId);
+      assert.ok(svc.suites.some((s) => s.file === file), `fixture: ${file} is a required ${svcId} suite`);
+      assert.ok(!Object.values(svc.acceptance).flat().includes(file), `fixture: ${file} is NOT in an acceptance group`);
+      svc.suites = svc.suites.filter((s) => s.file !== file);
+      return m;
+    };
+    for (const [svcId, file] of [
+      ["family-svc", "test/learner-read-authorization.test.ts"],
+      ["family-svc", "test/session-notes-authorization.test.ts"],
+      ["family-svc", "test/caregiver-invite-idor.test.ts"],
+      ["family-svc", "test/therapist-scope.test.ts"],
+      ["iep-svc", "src/routes/__tests__/team.test.ts"],
+    ]) {
+      // Both an older candidate (floor = full trusted manifest) and the evaluator ref itself.
+      for (const floorOf of [() => F.DB_CERT, (m) => ({ manifest: m, sha256: digest(m) })]) {
+        const m = drop(svcId, file);
+        const v = withDb(m, { floor: floorOf(m) });
+        assert.equal(v.decision, DECISION.HOLD, `${svcId} ${file}`);
+        assert.ok(v.reasons.some((r) => r.code === REASON.DB_CERTIFICATION_BELOW_FLOOR && r.detail.includes(file)), JSON.stringify(v.reasons));
+      }
+    }
+  });
+
+  test("lowering a pinned suite's case count HOLDs: observation atomicity 18 -> 1 (probe B3) or one case short", () => {
+    const lowered = (n) => {
+      const m = clone();
+      m.services.find((s) => s.id === "iep-svc").suites.find((s) => s.file === OBS).minCases = n;
+      return m;
+    };
+    for (const n of [1, 17]) {
+      const m = lowered(n); // the attestation executes exactly the candidate's own minCases
+      const v = withDb(m, { floor: { manifest: m, sha256: digest(m) } });
+      assert.equal(v.decision, DECISION.HOLD, `minCases ${n}`);
+      assert.ok(v.reasons.some((r) => r.code === REASON.DB_CERTIFICATION_BELOW_FLOOR && r.detail.includes(`${OBS} executed ${n} case(s)`) && r.detail.includes(">= 18")), JSON.stringify(v.reasons));
+    }
+    // A suite with a skipped case is below the floor even at full count.
+    const m = clone();
+    const att = F.dbAttestation({ manifest: m, manifestSha: digest(m) });
+    Object.assign(att.services.find((s) => s.service === "iep-svc").suites.find((s) => s.file === OBS).counts, { skipped: 1 });
+    has(withDb(m, { att }), "db-certification:db-certification-below-floor");
+  });
+
+  test("the policy pins every required family/IEP suite (P07-critical ones named) with at most the manifest's case count", () => {
+    const art = F.policy().evidence.find((e) => e.id === "db-certification").artifacts[0];
+    const pinned = art.requiredSuites.services;
+    assert.deepEqual(Object.keys(pinned).sort(), ["family-svc", "iep-svc"]);
+    for (const [svcId, suites] of Object.entries(pinned)) {
+      assert.ok(art.requiredServices.includes(svcId));
+      const svc = F.DB_CERT.manifest.services.find((s) => s.id === svcId);
+      const minCases = new Map(svc.suites.map((s) => [s.file, s.minCases]));
+      // Removing or weakening a DB suite in the manifest fails HERE until the policy is changed on purpose.
+      for (const [file, min] of Object.entries(suites)) {
+        assert.ok(minCases.has(file), `${svcId}: pinned ${file} is no longer in db-certification-manifest.json — removing a required DB suite is a reviewed change to requiredSuites in candidate-evidence-policy.json`);
+        assert.ok(min <= minCases.get(file), `${svcId}: ${file} pins ${min} cases, the manifest requires ${minCases.get(file)}`);
+      }
+    }
+    const must = {
+      "family-svc": ["test/learner-read-policy-routes.test.ts", "test/learner-read-policy-rls-role.test.ts", "test/revocation-tombstones.test.ts", "test/c01-verify5-probe-role-gates.test.ts", "test/learner-read-authorization.test.ts", "test/session-notes-authorization.test.ts", "test/caregiver-invite-idor.test.ts", "test/therapist-scope.test.ts", "test/teacher-syllabus.test.ts", "test/weekly-plans.test.ts"],
+      "iep-svc": [OBS, "src/routes/__tests__/consents-reference-binding.test.ts", "src/routes/__tests__/c07-probe-verify3-deadlock.test.ts", "src/routes/__tests__/signatures.test.ts", "src/routes/__tests__/c06-probe-replay-identity.test.ts", "src/routes/__tests__/team.test.ts"],
+    };
+    for (const [svcId, files] of Object.entries(must)) for (const f of files) assert.ok(pinned[svcId][f] >= 1, `${svcId} ${f} is pinned`);
+    assert.equal(pinned["iep-svc"][OBS], 18, "all 18 observation-atomicity cases");
+    // Malformed pins never validate.
+    const bad = (edit) => {
+      const p = F.policy();
+      edit(p.evidence.find((e) => e.id === "db-certification").artifacts[0], p);
+      return validatePolicy(p).join("\n");
+    };
+    assert.match(bad((a) => (a.requiredSuites.services["iep-svc"][OBS] = 0)), /needs an integer minimum of executed cases >= 1/);
+    assert.match(bad((a) => (a.requiredSuites.services.web = { "x.test.ts": 1 })), /web must also be a requiredServices entry/);
+    assert.match(bad((a) => (a.requiredSuites = { services: {} })), /needs a non-empty services object/);
+    assert.match(bad((a, p) => (p.evidence.find((e) => e.id === "ci").artifacts = [{ name: "x", producerJob: "verify", requiredSuites: { services: { a: { b: 1 } } } }])), /only valid on a db-certification artifact/);
+  });
+
+  test("the floor must be provided, and an attested floor suite must be certified and executed", () => {
+    has(withDb(clone(), { floor: null }), "db-certification:db-certification-floor-missing");
+    const m = clone();
+    const att = F.dbAttestation({ manifest: m, manifestSha: digest(m) });
+    const suite = att.services.find((s) => s.service === "iep-svc").suites.find((s) => s.file === OBS);
+    suite.counts.executed = 0;
+    has(withDb(m, { att }), "db-certification:db-certification-below-floor");
+    assert.equal(F.policy().evidence.find((e) => e.id === "db-certification").artifacts[0].floor, "trusted-manifest", "the committed policy pins the floor");
+  });
+
+  test("required services are data-driven: a service the trusted manifest adds (a third certified DB service 'web') is required once present", () => {
+    const floorM = clone();
+    if (!floorM.services.some((s) => s.id === "web")) {
+      const web = structuredClone(floorM.services.find((s) => s.id === "family-svc"));
+      Object.assign(web, { id: "web", dir: "apps/web" });
+      floorM.services.push(web);
+    }
+    const floor = { manifest: floorM, sha256: digest(floorM) };
+    // A candidate whose manifest (and attestation) predates the service.
+    const older = clone();
+    older.services = older.services.filter((s) => s.id !== "web");
+    const v = withDb(older, { floor });
+    assert.equal(v.decision, DECISION.HOLD);
+    assert.ok(v.reasons.some((r) => /db-certification service web not certified/.test(r.detail)), JSON.stringify(v.reasons));
+    // A candidate that certifies it passes, and the verdict records the requirement.
+    const ok = withDb(floorM, { floor });
+    const e = ok.evidence.find((x) => x.id === "db-certification");
+    assert.equal(e.status, "PASS", JSON.stringify(ok.reasons));
+    assert.ok(e.facts["db-certification-attestation"].requiredServices.includes("web"));
+    assert.equal(e.facts["db-certification-attestation"].floorManifestSha256, floor.sha256);
+  });
+});
+
+describe("mobile-ota: the GO release must be what production currently runs (release currency)", () => {
+  const cand = { sha: F.SHA, images: [] };
+  // The release run's deploy-backend completed 2h ago (fixture): the anchor.
+  const job = (name, over = {}) => F.job(name, { startedHoursAgo: 1.1, completedHoursAgo: 1, ...over });
+  const ota = (runs, mutateSnapshot = null) => {
+    const snapshot = F.completeSnapshot("mobile-ota", { currencyRuns: runs });
+    if (mutateSnapshot) mutateSnapshot(snapshot);
+    return evaluate({ phase: "mobile-ota", cand, snapshot });
+  };
+  const DP = ".github/workflows/deploy-production.yml";
+  const RB = ".github/workflows/rollback.yml";
+
+  test("no later production mutation => current; a later promotion that never mutated, a staging rollback or an earlier rollback do not count", () => {
+    const v = ota([
+      F.mutatorRun(DP, { jobs: [job("verify-candidate-evidence", { conclusion: "failure" }), job("publish-scorecard-secret", { conclusion: "skipped" }), job("deploy / deploy", { conclusion: "skipped" }), job("deploy-backend / deploy", { conclusion: "skipped" })] }),
+      F.mutatorRun(RB, { displayTitle: "Rollback staging — web both, backend all", jobs: [job("rollback")] }),
+      F.mutatorRun(RB, { displayTitle: "Rollback production — web none, backend all", jobs: [job("rollback", { startedHoursAgo: 3.2, completedHoursAgo: 3 })] }),
+    ]);
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.evidence.find((e) => e.id === "release-currency").status, "PASS");
+  });
+
+  test("a production rollback, a newer promotion or a pending one after the release HOLDs (the OTA would talk to another backend)", () => {
+    for (const run of [
+      F.mutatorRun(RB, { displayTitle: "Rollback production — web none, backend all", jobs: [job("rollback")] }),
+      F.mutatorRun(RB, { displayTitle: "Rollback", jobs: [job("rollback")] }), // legacy title: fail closed
+      F.mutatorRun(DP, { jobs: [job("publish-scorecard-secret"), job("deploy / deploy"), job("deploy-backend / deploy")] }),
+      F.mutatorRun(DP, { status: "waiting", jobs: [job("publish-scorecard-secret", { status: "waiting" })] }),
+    ]) {
+      const v = ota([run]);
+      has(v, "release-currency:production-changed-after-rollout");
+      assert.equal(v.decision, DECISION.HOLD);
+    }
+  });
+
+  test("the release run itself is not an intervening mutation; unobservable or unanchored currency never passes", () => {
+    let v = ota([], (snap) => {
+      const rel = snap.evidence["production-release"].runs[0];
+      snap.releaseCurrency.runs.push(F.mutatorRun(DP, { id: rel.id, jobs: [job("deploy-backend / deploy", { startedHoursAgo: 2.5, completedHoursAgo: 2 })] }));
+    });
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    v = ota([], (snap) => { snap.releaseCurrency = { runs: [], errors: ["GitHub API 503 for /repos/x/actions/workflows/302713691/runs"] }; });
+    has(v, "release-currency:evidence-unobservable");
+    v = ota([], (snap) => { delete snap.releaseCurrency; });
+    has(v, "release-currency:evidence-unobservable");
+    v = ota([], (snap) => { snap.evidence["production-release"].runs = []; });
+    has(v, "production-release:evidence-missing");
+    has(v, "release-currency:evidence-predates-rollout");
   });
 });
 
@@ -1134,7 +2016,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
   });
 
   test("collects evidence with GETs only, never forwards the token to the artifact blob, and checks the zip digest", async () => {
-    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "db-certification"), postRolloutQuiescence: undefined };
+    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "db-certification"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
     const att = F.dbAttestation();
     const zip = makeZip({ "db-certification-attestation.json": JSON.stringify(att) });
     const good = `sha256:${sha256Hex(zip)}`;
@@ -1162,7 +2044,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     assert.equal(a.contentSha256, sha256Hex(Buffer.from(JSON.stringify(att))));
     assert.deepEqual(a.content, att);
     // Evaluate the collected snapshot end-to-end through the pure core.
-    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, context: { dbCertification: F.DB_CERT }, now: F.NOW });
+    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, context: { dbCertification: F.DB_CERT, dbCertificationFloor: F.DB_CERT }, now: F.NOW });
     assert.equal(v.evidence[0].status, "PASS", JSON.stringify(v.reasons));
 
     // A blob whose bytes do not match the API digest is unreadable, not trusted.
@@ -1172,8 +2054,134 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     assert.doesNotMatch(JSON.stringify(again), /secret-signature/, "pre-signed URLs never enter the snapshot");
   });
 
+  test("runs cut off by the per-evidence cap are still kept when they can contradict (failed or unfinished, for the candidate)", async () => {
+    const base = F.policy();
+    const policy = { ...base, defaults: { ...base.defaults, maxRunsPerEvidence: 1 }, evidence: base.evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
+    const R = `/repos/${REPO}`;
+    const d = policy.evidence[0];
+    const jobsOf = (startedHoursAgo) => d.requiredJobs.map((name, i) => ({ id: i + 1, name, status: "completed", conclusion: "success", started_at: F.iso(startedHoursAgo), completed_at: F.iso(startedHoursAgo - 0.2), run_attempt: 1 }));
+    const runs = [
+      // 601: older green run, ONE job re-run 1h ago => newest execution; its scans are 29.5h old.
+      apiRun({ id: 601, event: "schedule", created_at: F.iso(30), run_started_at: F.iso(1), run_attempt: 2 }),
+      apiRun({ id: 603, created_at: F.iso(5), run_started_at: F.iso(5) }),
+      // 602: a NEWER failure than 601's evidence, but third by execution (beyond the cap of 2).
+      apiRun({ id: 602, created_at: F.iso(10), run_started_at: F.iso(10), conclusion: "failure" }),
+      // 604: an old green run beyond the cap: dropped as before.
+      apiRun({ id: 604, created_at: F.iso(40), run_started_at: F.iso(40) }),
+    ];
+    const routes = { [`${R}/actions/workflows/${d.workflowId}/runs`]: { body: { total_count: runs.length, workflow_runs: runs } } };
+    for (const [id, started] of [[601, 29.5], [602, 9.8], [603, 4.8], [604, 39.8]]) {
+      const jobs = jobsOf(started);
+      if (id === 601) Object.assign(jobs.find((j) => j.name === "security-gate"), { started_at: F.iso(0.9), completed_at: F.iso(0.8), run_attempt: 2 });
+      if (id === 602) Object.assign(jobs.find((j) => j.name === "trivy-fs"), { conclusion: "failure" });
+      routes[`${R}/actions/runs/${id}/jobs`] = { body: { total_count: jobs.length, jobs } };
+      routes[`${R}/actions/runs/${id}/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    }
+    const client = () => createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} });
+    const snapshot = await collectSnapshot({ client: client(), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.deepEqual(snapshot.evidence.security.errors, []);
+    assert.deepEqual(snapshot.evidence.security.runs.map((r) => r.id), [601, 603, 602], "the failed run beyond the cap is kept; the old green one is not");
+    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.ok(v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+    // More contradicting runs than can be observed: unknown, never truncated silently.
+    routes[`${R}/actions/workflows/${d.workflowId}/runs`] = {
+      body: { total_count: 7, workflow_runs: [...runs, ...[605, 606, 607].map((id) => apiRun({ id, created_at: F.iso(50), run_started_at: F.iso(50), conclusion: "failure" }))] },
+    };
+    const truncated = await collectSnapshot({ client: client(), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.match(truncated.evidence.security.errors[0], /negative evidence would be truncated/);
+  });
+
+  // Verifier r4: a cancelled run for the candidate is evidence too (a job that
+  // failed before the cancellation, or a failed attempt a cancelled re-run
+  // hides) — the cap must not cut it, and a cancelled re-run's earlier
+  // attempts are read.
+  const securityOnly = (maxRunsPerEvidence = 10) => {
+    const base = F.policy();
+    return { ...base, defaults: { ...base.defaults, maxRunsPerEvidence }, evidence: base.evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
+  };
+  const secJobs = (d, startedHoursAgo, attempt = 1) => d.requiredJobs.map((name, i) => ({ id: attempt * 100 + i + 1, name, status: "completed", conclusion: "success", started_at: F.iso(startedHoursAgo), completed_at: F.iso(startedHoursAgo - 0.2), run_attempt: attempt }));
+  const partiallyRerun601 = (routes, d) => {
+    const jobs = secJobs(d, 29.5);
+    Object.assign(jobs.find((j) => j.name === "security-gate"), { started_at: F.iso(0.9), completed_at: F.iso(0.8), run_attempt: 2 });
+    routes[`/repos/${REPO}/actions/runs/601/jobs`] = { body: { total_count: jobs.length, jobs } };
+    routes[`/repos/${REPO}/actions/runs/601/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    return apiRun({ id: 601, event: "schedule", created_at: F.iso(30), run_started_at: F.iso(1), run_attempt: 2 });
+  };
+
+  test("a CANCELLED run for the candidate beyond the per-evidence cap is still kept (a job failed before the cancel)", async () => {
+    const policy = securityOnly(1);
+    const d = policy.evidence[0];
+    const R = `/repos/${REPO}`;
+    const routes = {};
+    const runs = [
+      partiallyRerun601(routes, d),
+      apiRun({ id: 603, created_at: F.iso(5), run_started_at: F.iso(5) }),
+      // 602: cancelled 9.5h ago after trivy-fs FAILED at 9.6h — third by execution (beyond the cap of 2).
+      apiRun({ id: 602, created_at: F.iso(10), run_started_at: F.iso(10), conclusion: "cancelled" }),
+    ];
+    routes[`${R}/actions/workflows/${d.workflowId}/runs`] = { body: { total_count: runs.length, workflow_runs: runs } };
+    const j603 = secJobs(d, 4.8);
+    const j602 = secJobs(d, 9.8).map((j) => ({ ...j, conclusion: "cancelled", completed_at: F.iso(9.5) }));
+    Object.assign(j602.find((j) => j.name === "trivy-fs"), { conclusion: "failure", completed_at: F.iso(9.6) });
+    for (const [id, jobs] of [[603, j603], [602, j602]]) {
+      routes[`${R}/actions/runs/${id}/jobs`] = { body: { total_count: jobs.length, jobs } };
+      routes[`${R}/actions/runs/${id}/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    }
+    const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.deepEqual(snapshot.evidence.security.errors, []);
+    assert.deepEqual(snapshot.evidence.security.runs.map((r) => r.id), [601, 603, 602], "the cancelled run beyond the cap is kept");
+    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.ok(v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+  });
+
+  test("a cancelled RE-RUN's earlier attempts are read (GET /attempts/{n} + jobs?filter=all); a read failure is recorded, never 'fine'", async () => {
+    const policy = securityOnly();
+    const d = policy.evidence[0];
+    const R = `/repos/${REPO}`;
+    const build = ({ attemptsRoute = true } = {}) => {
+      const routes = {};
+      const runs = [
+        partiallyRerun601(routes, d),
+        // 602: attempt 1 (10h ago) FAILED at trivy-fs; attempt 2 ("Re-run failed jobs", 3h ago) was cancelled.
+        apiRun({ id: 602, created_at: F.iso(10), run_started_at: F.iso(3), run_attempt: 2, conclusion: "cancelled" }),
+      ];
+      routes[`${R}/actions/workflows/${d.workflowId}/runs`] = { body: { total_count: runs.length, workflow_runs: runs } };
+      const attempt1 = secJobs(d, 9.8, 1);
+      Object.assign(attempt1.find((j) => j.name === "trivy-fs"), { conclusion: "failure" });
+      Object.assign(attempt1.find((j) => j.name === "security-gate"), { conclusion: "failure" });
+      const reran = new Set(["trivy-fs", "security-gate"]);
+      const attempt2 = secJobs(d, 3, 2).filter((j) => reran.has(j.name)).map((j) => ({ ...j, conclusion: "cancelled", completed_at: F.iso(2.9) }));
+      const latest = [...attempt1.filter((j) => !reran.has(j.name)), ...attempt2];
+      routes[`${R}/actions/runs/602/jobs`] = (u) => {
+        const jobs = u.searchParams.get("filter") === "all" ? [...attempt1, ...attempt2] : latest;
+        return { body: { total_count: jobs.length, jobs } };
+      };
+      routes[`${R}/actions/runs/602/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+      if (attemptsRoute) routes[`${R}/actions/runs/602/attempts/1`] = { body: { id: 602, run_attempt: 1, status: "completed", conclusion: "failure", created_at: F.iso(10), run_started_at: F.iso(10) } };
+      return routes;
+    };
+    let fake = fakeFetch(build());
+    let snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fake.impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.ok(fake.calls.every((c) => c.method === "GET"), "the verifier must only read");
+    assert.ok(fake.calls.some((c) => c.url.includes("/actions/runs/602/jobs") && c.url.includes("filter=all")));
+    const r602 = snapshot.evidence.security.runs.find((r) => r.id === 602);
+    assert.deepEqual(r602.previousAttempts.map((a) => [a.attempt, a.conclusion, a.runStartedAt]), [[1, "failure", F.iso(10)]]);
+    assert.deepEqual(r602.previousAttempts[0].jobs.filter((j) => j.conclusion === "failure").map((j) => j.name).sort(), ["security-gate", "trivy-fs"]);
+    assert.equal(snapshot.evidence.security.runs.find((r) => r.id === 601).previousAttempts, undefined, "a successful re-run needs no earlier attempts");
+    let v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.ok(v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+    assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /earlier attempt 1 concluded failure/);
+    // The attempts read fails (404): recorded, and the core HOLDs it as inconclusive.
+    fake = fakeFetch(build({ attemptsRoute: false }));
+    snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fake.impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.match(String(snapshot.evidence.security.runs.find((r) => r.id === 602).previousAttemptsError), /404/);
+    v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.equal(v.decision, DECISION.HOLD);
+    assert.ok(v.reasonCodes.includes("security:newer-run-inconclusive"), JSON.stringify(v.reasonCodes));
+  });
+
   test("API failures become evidence-unobservable (never a pass)", async () => {
-    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined };
+    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
     const { impl } = fakeFetch({ "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/302784719/runs": { status: 503, body: { message: "unavailable" } } });
     const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
     assert.match(snapshot.evidence.security.errors[0], /503/);
@@ -1218,6 +2226,32 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     delete routes[`${R}/actions/workflows/${mg.workflowId}/runs`];
     const broken = await collectQuiescence({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, currentRun: F.CURRENT_RUN });
     assert.match(broken.errors[0], /404/);
+  });
+
+  test("mobile-ota collection observes production mutators since the candidate's release run (GET only)", async () => {
+    const policy = F.policy();
+    const R = `/repos/${REPO}`;
+    const [dp, rb] = policy.releaseCurrency.workflows;
+    const wfRun = (id, w, over = {}) => ({ id, workflow_id: w.workflowId, path: w.workflowPath, display_title: "t", repository: { full_name: REPO }, head_repository: { full_name: REPO }, event: "workflow_dispatch", head_branch: "main", head_sha: F.OTHER_SHA, run_attempt: 1, status: "completed", conclusion: "success", created_at: F.iso(20), updated_at: F.iso(19), ...over });
+    const release = (id, sha, hoursAgo) => ({ id, createdAt: F.iso(hoursAgo), artifacts: [{ name: "candidate-evidence-post-rollout", workflowRunId: id, content: { candidate: { sha } } }] });
+    const snapshot = { evidence: { "production-release": { runs: [release(31, F.SHA, 50), release(32, F.OTHER_SHA, 10)] } } };
+    const routes = {
+      [`${R}/actions/workflows/${dp.workflowId}/runs`]: { body: { total_count: 2, workflow_runs: [wfRun(41, dp), wfRun(42, dp, { created_at: F.iso(61), updated_at: F.iso(60) })] } },
+      [`${R}/actions/workflows/${rb.workflowId}/runs`]: { body: { total_count: 1, workflow_runs: [wfRun(51, rb, { display_title: "Rollback production — web none, backend all", updated_at: F.iso(5) })] } },
+      [`${R}/actions/runs/41/jobs`]: { body: { total_count: 0, jobs: [] } },
+      [`${R}/actions/runs/51/jobs`]: { body: { total_count: 1, jobs: [{ id: 7, name: "rollback", status: "completed", conclusion: "success", started_at: F.iso(5.2), completed_at: F.iso(5), run_attempt: 1 }] } },
+    };
+    const { impl, calls } = fakeFetch(routes);
+    const client = createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} });
+    const obs = await collectReleaseCurrency({ client, policy, snapshot, candidateSha: F.SHA });
+    assert.deepEqual(obs.errors, []);
+    assert.equal(obs.since, F.iso(50), "anchored on the candidate's release run, not another commit's");
+    assert.deepEqual(obs.runs.map((r) => r.id).sort((a, b) => a - b), [41, 51], "runs finished before that release are not fetched");
+    assert.ok(calls.every((c) => c.method === "GET"));
+    // Nothing names the candidate: nothing to anchor (the core HOLDs).
+    const none = await collectReleaseCurrency({ client, policy, snapshot: { evidence: { "production-release": { runs: [release(32, F.OTHER_SHA, 10)] } } }, candidateSha: F.SHA });
+    assert.equal(none.since, null);
+    assert.deepEqual(none.runs, []);
   });
 
   test("a client cannot be created without a token", () => {
@@ -1315,6 +2349,64 @@ describe("CLI", () => {
     assert.equal(run(["evaluate", "--phase", "pre-mutation", "--sha", "abc", "--out", out]).status, 2);
     assert.equal(run(["verify"]).status, 2);
     assert.equal(run(["verify", "--run", "123"]).status, 2, "--run needs a phase");
+  });
+
+  test("verify --enforce-max-age refuses a verdict older than the phase's bound (consumed after an approval wait)", () => {
+    const H = 3_600_000;
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
+    const at = (hoursAgo) => {
+      const file = join(scratch, `pre-${hoursAgo}h.json`);
+      writeFileSync(file, JSON.stringify(sealVerdict({ ...pre, generatedAt: new Date(Date.now() - hoursAgo * H).toISOString() }, { hmacKey: F.HMAC_KEY })));
+      return file;
+    };
+    const args = (file, extra = []) => ["verify", "--verdict", file, "--expect-sha", F.SHA, "--expect-phase", "pre-mutation", "--expect-decision", "PHASE_PASS", ...extra];
+    const env = { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY };
+    let r = run(args(at(0.5), ["--enforce-max-age"]), env);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    assert.match(r.stdout, /within 4h/);
+    r = run(args(at(50), ["--enforce-max-age"]), env);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /verdict is 50h old/);
+    r = run(args(at(50), ["--max-age-hours", "72"]), env);
+    assert.equal(r.status, 0, r.stderr);
+    // Without a bound the old verdict still verifies (it is not a consumption).
+    assert.equal(run(args(at(50)), env).status, 0);
+    // The bound needs a phase whose policy sets it; a bad number is a usage error.
+    assert.equal(run(["verify", "--verdict", at(1), "--enforce-max-age"], env).status, 2);
+    assert.equal(run(args(at(1), ["--max-age-hours", "0"]), env).status, 2);
+  });
+
+  test("verify refuses a decision evaluated under another policy unless that policy is explicitly chosen (--policy)", () => {
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
+    const weakPath = join(scratch, "weak-policy.json");
+    const weak = F.policy();
+    weak.evidence = weak.evidence.filter((e) => e.id !== "security");
+    writeFileSync(weakPath, JSON.stringify(weak, null, 2));
+    const weakSha = sha256Hex(readFileSync(weakPath));
+    const file = join(scratch, "weak-verdict.json");
+    writeFileSync(file, JSON.stringify(sealVerdict({ ...pre, policy: { ...pre.policy, sha256: weakSha } }, { hmacKey: F.HMAC_KEY })));
+    const env = { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY };
+    const expect = ["--expect-sha", F.SHA, "--expect-phase", "pre-mutation", "--expect-decision", "PHASE_PASS"];
+    let r = run(["verify", "--verdict", file, ...expect], env);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, new RegExp(`evaluated under policy sha256 ${weakSha}, not the committed policy ${F.POLICY_SHA}`));
+    r = run(["verify", "--verdict", file, ...expect, "--policy", weakPath], env);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /provenance: HMAC verified \(sealed by a CANDIDATE_EVIDENCE_HMAC_KEY holder — not run identity/);
+    // The genuine verdict verifies under the committed policy.
+    const good = join(scratch, "good-pre.json");
+    writeFileSync(good, JSON.stringify(pre));
+    assert.equal(run(["verify", "--verdict", good, ...expect], env).status, 0);
+  });
+
+  test("evaluate: a missing trusted DB-certification floor HOLDs (the floor defaults to the verifier's own manifest)", () => {
+    const f = files();
+    const out = join(scratch, "no-floor.json");
+    const r = run([...base(f, out), "--db-cert-floor", join(scratch, "does-not-exist.json")]);
+    assert.equal(r.status, 1, r.stderr);
+    assert.ok(JSON.parse(readFileSync(out, "utf8")).reasonCodes.includes("db-certification:db-certification-floor-missing"));
+    // Default floor: the committed manifest — the complete fixture passes.
+    assert.equal(run(base(f, join(scratch, "default-floor.json"))).status, 0);
   });
 
   test("--not-applicable and --waiver drive the scope (partial, recorded)", () => {
@@ -1428,11 +2520,16 @@ describe("CLI", () => {
       assert.equal(r.code, 1, r.output);
       assert.match(r.output, /not the staging-certification evaluator/);
       routes[`${R}/actions/runs/${STAGING_RUN}`] = { body: stagingRun };
-      // Operator surfaces read the same verdict through the API (no key).
+      // Operator surfaces read the same verdict through the API (no key) with
+      // run-identity provenance — but a staging-certification PHASE_PASS is
+      // never rendered as the PRODUCTION decision (review finding: it was).
       const loaded = await withFakeApi(() => loadVerdictForSurface({ CANDIDATE_EVIDENCE_RUN_ID: String(STAGING_RUN), CANDIDATE_EVIDENCE_PHASE: "staging-certification", ...tokenEnv }));
+      assert.equal(loaded.code.provenance.ok, true, JSON.stringify(loaded.code.provenance));
+      assert.equal(loaded.code.verdict.decision, DECISION.PHASE_PASS);
+      assert.equal(loaded.code.policySha256, F.POLICY_SHA, "the surface compares against the committed policy");
       const section = productionDecisionSection({ ...loaded.code, expectSha: F.SHA });
-      assert.equal(section.decision, DECISION.PHASE_PASS, section.markdown);
-      assert.match(section.markdown, /workflow run 5555 artifact \(API\)/);
+      assert.equal(section.decision, DECISION.HOLD, section.markdown);
+      assert.match(section.markdown, /Production decision: HOLD\*\* — not a production decision \(staging-certification verdict for staging\)/);
     });
   });
 
