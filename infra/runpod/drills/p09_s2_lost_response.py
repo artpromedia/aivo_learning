@@ -14,8 +14,20 @@ left, else the last call), never inferred from a success alone:
 
 * ``answered`` — the provider received the POST and answered it with a Pod
   record; that answer is dropped (``lostResponseInjected``). The only
-  EXERCISED run (exit 0 when the executor recorded the loss as ambiguous,
-  sent no second POST and reconciled the one Pod: ok / hold).
+  EXERCISED run, judged from the operation's DURABLE record: exit 0 only
+  when the transport saw exactly that one create call, the executor
+  recorded exactly one sent attempt — ambiguous ``RunPodResponseLost``,
+  resolved ``found`` — and bound that one Pod by reconciliation (ok /
+  adopted), never quarantined, no second Pod. Attempt 1 resolved
+  ``absent-verified`` is a FALSE absence (the Pod stayed unlisted past the
+  visibility window: the provider's listing lag is longer than the
+  contract's window) and a second create call — even one the transport's
+  list-before-POST lookup happened to rescue (ok / created) — is a re-sent
+  create: both exit 1, EXERCISED, FAILED. An executor that held before the
+  attempt was decided is exit 4, EXERCISED, NOT YET JUDGED: never a pass,
+  never a retry — once the supervisor has settled it, ``--judge
+  <operationId>`` applies the same criteria to the durable record and the
+  run record this script wrote (exit 0 / 1 / 4), with no provider call.
 * ``answered-error`` (408 / 429 / 5xx), ``answered-refusal`` (a definitive
   4xx), ``answered-unreadable`` (a 2xx without a Pod record),
   ``lost-in-transit`` (a NATURAL timeout / reset after sending) and
@@ -35,13 +47,18 @@ left, else the last call), never inferred from a success alone:
 Operator-only, under the drill's explicit budget authority (see
 ``p09-funded-operations-drill.json``); a resident supervisor must own
 ``--state-dir``. Exit 0 when the loss was injected and the executor
-reconciled; 2 when no POST left and a retry is permitted (retry once, else
-abort); 3 when S2 was not exercised and a retry is NOT permitted (a POST
-left, a Pod runs or an operation is still open: let the supervisor settle
-it); 1 on a refusal or anything else.
+reconciled the one POST; 2 when no POST left and a retry is permitted
+(retry once, else abort); 3 when S2 was not exercised and a retry is NOT
+permitted (a POST left, a Pod runs or an operation is still open: let the
+supervisor settle it); 4 when the loss was injected but its reconciliation
+is not decided yet (judge it later, never retry); 1 on a refusal, a failed
+S2 or anything else — including a command-line usage error, which never
+reads as exit 2.
 
   python3 infra/runpod/drills/p09_s2_lost_response.py --config "$T_S2" \\
       --state-dir "$STATE" --budget-ledger "$LEDGER" --budget-authority <approving record>
+  python3 infra/runpod/drills/p09_s2_lost_response.py --judge <operationId> \\
+      --state-dir "$STATE"      # only after an exit 4; reads files, spends nothing
 """
 
 from __future__ import annotations
@@ -55,7 +72,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from aivo_runpod.budget import BudgetLedger, BudgetRefused
+from aivo_runpod.budget import BudgetLedger, BudgetRefused, durable_write_json
 from aivo_runpod.client import (
     RunPodCreateAmbiguous,
     RunPodNotSent,
@@ -63,17 +80,41 @@ from aivo_runpod.client import (
     RunPodResponseLost,
 )
 from aivo_runpod.lifecycle import DeploymentLifecycle
-from aivo_runpod.operations import CLOSED_STATES, OperationPolicy, OperationStore
+from aivo_runpod.operations import (
+    CLOSED_STATES,
+    OperationConflict,
+    OperationPolicy,
+    OperationStore,
+    parse_operation_id,
+    summarize,
+)
 from aivo_runpod.restv2 import RunPodRestV2Client
 from aivo_runpod.sync import ConfigLoadError, load_config_file
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCENARIO = "S2-lost-response"
 EXIT_EXERCISED, EXIT_REFUSED, EXIT_NOT_EXERCISED, EXIT_NOT_EXERCISED_NO_RETRY = 0, 1, 2, 3
+# the loss was injected, but whether the executor / supervisor reconciled
+# the one POST is not decided yet: never a pass, never a fresh-key retry
+EXIT_EXERCISED_UNJUDGED = 4
 # the create POST provably did not leave this process
 NO_POST = frozenset({"not-attempted", "not-sent", "served-by-lookup"})
 # the only closures that prove this run's operation created nothing
 NOTHING_CREATED = frozenset({"closed-not-attempted", "closed-not-created"})
+# the one POST may still be reconciled (or its Pod still verified) here
+UNDECIDED_STATES = frozenset(
+    {
+        "intent-recorded",
+        "acknowledged",
+        "create-in-flight",
+        "reconcile-pending",
+        "created-unverified",
+    }
+)
+# a Pod reconciled and admitted — possibly since stopped at its deadline
+RECONCILED_STATES = frozenset({"running", "shutdown-pending", "stopped-verified", "settled"})
+# the run record ``--judge`` needs: <receipts>/p09-s2/<operationId>.json
+RUN_RECORD_DIR = "p09-s2"
 
 
 class ResponseDroppingClient(RunPodRestV2Client):
@@ -225,6 +266,275 @@ def _refused(detail: str) -> tuple[int, dict[str, Any]]:
     return EXIT_REFUSED, {"scenario": SCENARIO, "outcome": "refused", "detail": detail}
 
 
+def _receipts_dir(args: argparse.Namespace) -> Path | None:
+    if getattr(args, "receipts_dir", None):
+        return Path(args.receipts_dir)
+    private = (os.environ.get("AIVO_PRIVATE_EVIDENCE_DIR") or "").strip()
+    return Path(private) / "runpod-receipts" if private else None
+
+
+def _private_paths_refusal(
+    paths: tuple[tuple[str, Path], ...],
+) -> tuple[int, dict[str, Any]] | None:
+    for label, path in paths:
+        if _inside_repo(path):
+            return _refused(f"{label}-inside-repository: drill evidence is private")
+    return None
+
+
+def _read_record(store: OperationStore, op_id: str) -> tuple[dict[str, Any] | None, str | None]:
+    """``(record, why unreadable)``: ``(None, None)`` when there is none."""
+    if not op_id:
+        return None, "unnamed (the run's receipt carries no operation id)"
+    try:
+        record = store.read(op_id)
+    except (OSError, ValueError, AttributeError, OperationConflict) as exc:
+        return None, f"unreadable ({type(exc).__name__})"
+    return record, None
+
+
+def _judge(
+    record: dict[str, Any] | None,
+    *,
+    outcome: Any,
+    detail: Any,
+    create_calls: Any,
+    posts: Any,
+    unreadable: str | None = None,
+) -> tuple[list[str], list[str]]:
+    """``(problems, undecided)`` for an INJECTED loss, judged from the
+    operation's DURABLE record plus what the transport saw and how the
+    executor ended. Both empty is the only pass: exactly one create call,
+    answered and dropped; exactly one sent attempt, recorded ambiguous
+    ``RunPodResponseLost`` and resolved ``found``; the one Pod bound by
+    reconciliation, never quarantined, no second Pod; the executor ending
+    ok / adopted, or holding and the owner since reconciling the POST.
+    ``undecided`` (the attempt or the Pod not decided yet, the record
+    unreadable) is never a pass and never a retry."""
+    problems: list[str] = []
+    undecided: list[str] = []
+    if create_calls != ["answered"]:
+        problems.append(
+            f"the transport saw the create calls {create_calls!r}, not exactly one answered POST "
+            "— a create call after the dropped answer is a RE-SENT create, even when the "
+            "transport's list-before-POST lookup happens to serve it (that lookup is not provider "
+            "idempotency)"
+        )
+    if posts != 1:
+        problems.append(f"{posts} create POSTs were handed to the transport, not one")
+    if outcome not in ("ok", "hold"):
+        problems.append(f"the executor ended {outcome!r}, not ok / hold")
+    elif outcome == "ok" and detail != "adopted":
+        problems.append(
+            f"the executor ended ok / {detail!r}, not ok / 'adopted': it did not bind the Pod by "
+            "reconciling the one POST"
+        )
+    if record is None:
+        undecided.append(
+            f"the operation's durable record is {unreadable or 'missing'}: nothing can be judged "
+            "from it"
+        )
+        return problems, undecided
+    sent = [a for a in record.get("attempts") or [] if a.get("outcome") != "not-sent"]
+    first = sent[0] if sent else {}
+    if len(sent) != 1:
+        problems.append(
+            f"the executor recorded {len(sent)} sent create attempts, not one"
+            + (": it re-armed and made another create call after attempt 1" if sent else "")
+        )
+    if first.get("outcome") != "ambiguous" or first.get("cause") != "RunPodResponseLost":
+        problems.append(
+            f"the executor recorded the dropped answer as {first.get('outcome')!r} / "
+            f"{first.get('cause')!r}, not an ambiguous RunPodResponseLost"
+        )
+    resolution = first.get("resolution")
+    if resolution == "absent-verified":
+        problems.append(
+            "FALSE ABSENCE: attempt 1 was resolved absent-verified although the provider had "
+            "accepted that POST — its Pod stayed unlisted past the visibility window "
+            "(createReconciliation.visibilityWindowSeconds / minEmptyReads), so the provider's "
+            "listing lag is longer than the contract's window: one more read of lag re-sends the "
+            "create and runs two paid Pods for one intent"
+        )
+    elif resolution is None and first.get("outcome") == "ambiguous":
+        undecided.append("attempt 1 is not resolved yet (the owner keeps reconciling it)")
+    elif resolution != "found":
+        problems.append(f"attempt 1 was resolved {resolution!r}, not found")
+    pod = record.get("pod") or {}
+    if pod.get("id") and pod.get("boundBy") != "reconciliation":
+        problems.append(
+            f"the Pod was bound by {pod.get('boundBy')!r}, not by reconciling the one POST by "
+            "name + tag"
+        )
+    if record.get("orphans"):
+        problems.append(
+            f"{len(record['orphans'])} further Pod(s) carrying the S2 tag were detected (orphans)"
+        )
+    quarantine = record.get("quarantine")
+    if quarantine:
+        listed = quarantine.get("issues") if isinstance(quarantine, dict) else None
+        issues = "; ".join(str(i) for i in (listed or []))[:300]
+        problems.append(
+            f"the reconciled Pod was quarantined by post-create verification ({issues})"
+        )
+    state = str(record.get("state"))
+    if state in UNDECIDED_STATES:
+        undecided.append(f"the operation is still {state}")
+    elif state in RECONCILED_STATES:
+        if not pod.get("id"):
+            problems.append(f"the operation is {state} with no Pod bound")
+    elif not quarantine:
+        problems.append(f"the operation is {state}, not a reconciled Pod")
+    return problems, undecided
+
+
+def _decide(
+    doc: dict[str, Any], problems: list[str], undecided: list[str], judge_command: str
+) -> tuple[int, dict[str, Any]]:
+    doc["exercised"] = True
+    doc["retryPermitted"] = False
+    doc["falseAbsence"] = any(p.startswith("FALSE ABSENCE") for p in problems)
+    if problems:
+        doc["verdict"] = "EXERCISED, FAILED: " + "; ".join(problems)
+        return EXIT_REFUSED, doc
+    if undecided:
+        doc["judgeCommand"] = judge_command
+        doc["verdict"] = (
+            "EXERCISED, NOT YET JUDGED: the POST left and its answer was dropped, but "
+            + "; ".join(undecided)
+            + ". S2 has NOT passed. NEVER retry with a fresh idempotency key (the one Pod may be "
+            "running): once `supervisor alerts` and `supervisor status` exit 0, judge it from the "
+            f"durable record — `{judge_command}` (exit 0 passed, 1 failed, 4 still undecided)"
+        )
+        return EXIT_EXERCISED_UNJUDGED, doc
+    doc["verdict"] = (
+        "EXERCISED: the POST left and its answer was dropped; the executor recorded exactly one "
+        "sent attempt — ambiguous RunPodResponseLost, resolved found — and bound that one Pod by "
+        "reconciliation (name + tag): no second create call, no second Pod"
+    )
+    return EXIT_EXERCISED, doc
+
+
+def _judge_command(op_id: str, args: argparse.Namespace) -> str:
+    command = (
+        f'python3 infra/runpod/drills/p09_s2_lost_response.py --judge {op_id} --state-dir "$STATE"'
+    )
+    if getattr(args, "receipts_dir", None):
+        command += " --receipts-dir <the run's --receipts-dir>"
+    return command
+
+
+def _injected(
+    doc: dict[str, Any],
+    *,
+    outcome: str,
+    detail: str,
+    client: ResponseDroppingClient,
+    store: OperationStore,
+    receipts: Path,
+    args: argparse.Namespace,
+) -> tuple[int, dict[str, Any]]:
+    """The loss was injected: judge it from the durable record, and write
+    the run record ``--judge`` needs (the ONLY attestation that this
+    operation's lost response was the injected one, not a natural loss)."""
+    op_id = str((doc.get("fundedOperation") or {}).get("operationId") or "")
+    record, unreadable = _read_record(store, op_id)
+    problems, undecided = _judge(
+        record,
+        outcome=outcome,
+        detail=detail,
+        create_calls=list(client.create_calls),
+        posts=client.create_posts,
+        unreadable=unreadable,
+    )
+    code, doc = _decide(doc, problems, undecided, _judge_command(op_id, args))
+    if parse_operation_id(op_id) is None:
+        doc["runRecord"] = None
+        return code, doc
+    path = receipts / RUN_RECORD_DIR / f"{op_id}.json"
+    try:
+        durable_write_json(path, doc)
+    except OSError as exc:
+        doc["runRecord"] = None
+        if code == EXIT_EXERCISED_UNJUDGED:
+            doc["verdict"] += (
+                f"; the run record could not be written ({type(exc).__name__}), so this run "
+                "cannot be judged later: record S2 NOT exercised"
+            )
+        return code, doc
+    doc["runRecord"] = f"{RUN_RECORD_DIR}/{op_id}.json"
+    return code, doc
+
+
+def judge(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
+    """``--judge <operationId>``: the injected-loss verdict of an exit-4 run,
+    re-applied to the operation's durable record once the supervisor has
+    decided it. Reads the store and the run record only — no provider
+    call, no reservation, no spend. Only a run of this script that
+    injected the loss (its run record) can be judged: a natural loss never
+    is."""
+    op_id = str(args.judge).strip()
+    if parse_operation_id(op_id) is None:
+        return _refused(
+            "judge-operation-id-invalid: pass the operationId an exit-4 run printed "
+            "(op-<16 hex>-g<generation>)"
+        )
+    receipts = _receipts_dir(args)
+    if receipts is None:
+        return _refused("receipts-dir-required: set AIVO_PRIVATE_EVIDENCE_DIR or --receipts-dir")
+    refused = _private_paths_refusal(
+        (("state-dir", Path(args.state_dir)), ("receipts-dir", receipts))
+    )
+    if refused is not None:
+        return refused
+    path = receipts / RUN_RECORD_DIR / f"{op_id}.json"
+    try:
+        run_doc = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return _refused(
+            f"s2-run-record-missing:{op_id}: only an operation whose lost response this script "
+            "injected (and recorded) can be judged — a natural loss (exit 3) never is"
+        )
+    except (OSError, ValueError) as exc:
+        return _refused(f"s2-run-record-unreadable:{op_id} ({type(exc).__name__})")
+    if (
+        not isinstance(run_doc, dict)
+        or run_doc.get("scenario") != SCENARIO
+        or run_doc.get("lostResponseInjected") is not True
+        or (run_doc.get("fundedOperation") or {}).get("operationId") != op_id
+    ):
+        return _refused(
+            f"s2-run-record-mismatch:{op_id}: the run record does not attest an injected loss "
+            "for this operation"
+        )
+    record, unreadable = _read_record(OperationStore(Path(args.state_dir)), op_id)
+    if record is None and unreadable is None:
+        return _refused(f"operation-record-missing:{op_id}")
+    summary = summarize(record)
+    doc: dict[str, Any] = {
+        "scenario": SCENARIO,
+        "mode": "judge",
+        "operationId": op_id,
+        "budgetAuthority": run_doc.get("budgetAuthority"),
+        "outcome": run_doc.get("outcome"),
+        "detail": run_doc.get("detail"),
+        "createCalls": run_doc.get("createCalls"),
+        "createPosts": run_doc.get("createPosts"),
+        "lostResponseInjected": True,
+        "firstAttempt": ((summary or {}).get("attempts") or [None])[0],
+        "fundedOperation": summary,
+    }
+    problems, undecided = _judge(
+        record,
+        outcome=run_doc.get("outcome"),
+        detail=run_doc.get("detail"),
+        create_calls=run_doc.get("createCalls"),
+        posts=run_doc.get("createPosts"),
+        unreadable=unreadable,
+    )
+    return _decide(doc, problems, undecided, _judge_command(op_id, args))
+
+
 def run(
     args: argparse.Namespace,
     *,
@@ -232,25 +542,32 @@ def run(
     lifecycle_kwargs: dict[str, Any] | None = None,
 ) -> tuple[int, dict[str, Any]]:
     """The drill run (``client`` / ``lifecycle_kwargs`` are test seams: a
-    loopback provider and a fake clock)."""
+    loopback provider and a fake clock), or ``--judge`` of an earlier one."""
     if os.environ.get("RUNPOD_POD_ID"):
         return _refused("operator-only-command: never run the drill on a Pod")
+    if getattr(args, "judge", None):
+        return judge(args)
     if not str(args.budget_authority or "").strip():
         return _refused(
             "budget-authority-required: the drill spends real money; name the approving budget "
             "authority record (p09-funded-operations-drill.json budgetAuthority)"
         )
-    private = (os.environ.get("AIVO_PRIVATE_EVIDENCE_DIR") or "").strip()
-    if not args.receipts_dir and not private:
+    if not getattr(args, "config", None):
+        return _refused("config-required: pass the pinned S2 drill template with --config")
+    if not getattr(args, "budget_ledger", None):
+        return _refused("budget-ledger-required: pass the drill's capped ledger")
+    receipts = _receipts_dir(args)
+    if receipts is None:
         return _refused("receipts-dir-required: set AIVO_PRIVATE_EVIDENCE_DIR or --receipts-dir")
-    receipts = Path(args.receipts_dir) if args.receipts_dir else Path(private) / "runpod-receipts"
-    for label, path in (
-        ("state-dir", Path(args.state_dir)),
-        ("budget-ledger", Path(args.budget_ledger)),
-        ("receipts-dir", receipts),
-    ):
-        if _inside_repo(path):
-            return _refused(f"{label}-inside-repository: drill evidence is private")
+    refused = _private_paths_refusal(
+        (
+            ("state-dir", Path(args.state_dir)),
+            ("budget-ledger", Path(args.budget_ledger)),
+            ("receipts-dir", receipts),
+        )
+    )
+    if refused is not None:
+        return refused
     try:
         config = load_config_file(args.config)
     except ConfigLoadError as exc:
@@ -283,7 +600,15 @@ def run(
         "retryPermitted": False,
     }
     if client.lost_response_injected:
-        return _injected(doc, result.outcome, attempts, client.create_posts)
+        return _injected(
+            doc,
+            outcome=result.outcome,
+            detail=result.detail,
+            client=client,
+            store=OperationStore(Path(args.state_dir)),
+            receipts=receipts,
+            args=args,
+        )
     if client.posted:
         cause = _SENT_NOT_INJECTED.get(client.create_post, _SENT_NOT_INJECTED["unknown"])
         doc["verdict"] = (
@@ -325,47 +650,29 @@ def run(
     return EXIT_NOT_EXERCISED, doc
 
 
-def _injected(
-    doc: dict[str, Any], outcome: str, attempts: list[dict[str, Any]], posts: int
-) -> tuple[int, dict[str, Any]]:
-    """The loss was injected: EXERCISED, and a pass only when the executor
-    recorded that POST as an ambiguous lost response, handed the transport
-    no second POST and reconciled (ok / hold)."""
-    doc["exercised"] = True
-    sent = [a for a in attempts if a.get("outcome") != "not-sent"]
-    first = sent[0] if sent else {}
-    problems = []
-    if first.get("outcome") != "ambiguous" or first.get("cause") != "RunPodResponseLost":
-        problems.append(
-            f"the executor recorded the dropped answer as {first.get('outcome')!r} / "
-            f"{first.get('cause')!r}, not an ambiguous RunPodResponseLost"
-        )
-    if posts != 1:
-        problems.append(f"{posts} create POSTs were handed to the transport, not one")
-    if outcome not in ("ok", "hold"):
-        problems.append(f"the executor ended {outcome!r}, not ok / hold")
-    if problems:
-        doc["verdict"] = "EXERCISED, FAILED: " + "; ".join(problems)
-        return EXIT_REFUSED, doc
-    doc["verdict"] = (
-        "EXERCISED: the POST left and its answer was dropped; the executor recorded "
-        "attempts[0].outcome ambiguous and reconciled by name + tag (ok/adopted, or hold with the "
-        "supervisor adopting it) — never a second POST"
-    )
-    return EXIT_EXERCISED, doc
-
-
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", required=True, help="the pinned S2 drill template")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--config", help="the pinned S2 drill template (required for a run)")
     parser.add_argument("--state-dir", required=True, help="the resident supervisor's store")
-    parser.add_argument("--budget-ledger", required=True, help="the drill's capped ledger")
+    parser.add_argument("--budget-ledger", help="the drill's capped ledger (required for a run)")
     parser.add_argument("--receipts-dir", help="default $AIVO_PRIVATE_EVIDENCE_DIR/runpod-receipts")
     parser.add_argument(
         "--budget-authority",
         help="the approving budget-authority record (required; the drill spends real money)",
     )
-    args = parser.parse_args(argv)
+    parser.add_argument(
+        "--judge",
+        metavar="OPERATION_ID",
+        help="judge an exit-4 run from its durable record (reads files only, spends nothing)",
+    )
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        # argparse exits 2 on a usage error, and exit 2 here means "no POST
+        # left, a retry is permitted": a mistyped flag never reads as that
+        return 0 if exc.code in (0, None) else EXIT_REFUSED
     code, doc = run(args)
     print(json.dumps(doc, indent=2, sort_keys=True))
     return code

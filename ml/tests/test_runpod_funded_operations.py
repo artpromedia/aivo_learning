@@ -3239,9 +3239,12 @@ def test_drill_s2_is_refused_without_budget_authority_and_reports_not_exercised(
     assert len(provider.posts) == 1, "only the pre-existing Pod's POST"
 
 
-def _run_drill_s2(tmp_path, monkeypatch, provider, *, post_timeout=None):
+def _run_drill_s2(tmp_path, monkeypatch, provider, *, post_timeout=None, policy=None, then=None):
     """One drill run against a loopback provider; ``post_timeout`` shortens
-    ONLY the create POST's socket timeout (every read keeps the contract's)."""
+    ONLY the create POST's socket timeout (every read keeps the contract's);
+    ``policy`` replaces the default operation policy; ``then(owner, doc)``
+    runs while the provider is still up (the resident supervisor's later
+    passes)."""
     drill = _drill_s2()
     monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
     server, base = _stateful_server(provider)
@@ -3254,7 +3257,9 @@ def _run_drill_s2(tmp_path, monkeypatch, provider, *, post_timeout=None):
         clock = FakeClock(datetime.now(UTC).replace(microsecond=0))
         from runpod_funded_testkit import Owner
 
-        owner = Owner(tmp_path, RunPodRestV2Client(base, sleep=lambda _s: None), clock=clock)
+        owner = Owner(
+            tmp_path, RunPodRestV2Client(base, sleep=lambda _s: None), clock=clock, policy=policy
+        )
         owner.ledger.ensure()
         monkeypatch.setattr(drill, "load_config_file", lambda _p: c04._training())
         code, doc = drill.run(
@@ -3268,6 +3273,8 @@ def _run_drill_s2(tmp_path, monkeypatch, provider, *, post_timeout=None):
                 "executor_identity": DISPATCH_IDENTITY,
             },
         )
+        if then is not None:
+            then(owner, doc)
     finally:
         server.shutdown()
         server.server_close()
@@ -3481,31 +3488,357 @@ def test_drill_s2_never_permits_a_retry_while_the_operation_is_still_open(tmp_pa
     assert "still open" in doc["verdict"] and "Retry once" not in doc["verdict"]
 
 
+_S2_LOST = {"attempt": 1, "outcome": "ambiguous", "cause": "RunPodResponseLost"}
+
+
+def _s2_reconciled(**changes):
+    """The durable record of an injected loss the executor reconciled: ONE
+    sent attempt, ambiguous RunPodResponseLost, resolved found, its Pod
+    bound by reconciliation and running."""
+    record = {
+        "state": "running",
+        "attempts": [{**_S2_LOST, "resolution": "found"}],
+        "pod": {"id": "pod-0001", "boundBy": "reconciliation"},
+        "orphans": [],
+    }
+    record.update(changes)
+    return record
+
+
+_S2_SEEN = {"outcome": "ok", "detail": "adopted", "create_calls": ["answered"], "posts": 1}
+
+
 @pytest.mark.parametrize(
-    ("outcome", "attempts", "posts", "problem"),
+    ("record", "seen", "code", "problem"),
     [
-        ("ok", [{"outcome": "accepted", "cause": None}], 1, "not an ambiguous"),
-        ("ok", [{"outcome": "ambiguous", "cause": "RunPodCreateAmbiguous:http-503"}], 1, "not an"),
-        ("ok", [{"outcome": "ambiguous", "cause": "RunPodResponseLost"}], 2, "2 create POSTs"),
-        ("failed", [{"outcome": "ambiguous", "cause": "RunPodResponseLost"}], 1, "'failed'"),
-        ("ok", [], 1, "not an ambiguous"),
+        # the five cases the first judge already refused
+        (_s2_reconciled(attempts=[{"attempt": 1, "outcome": "accepted"}]), {}, 1, "not an ambig"),
+        (
+            _s2_reconciled(
+                attempts=[
+                    {**_S2_LOST, "cause": "RunPodCreateAmbiguous:http-503", "resolution": "found"}
+                ]
+            ),
+            {},
+            1,
+            "not an ambiguous RunPodResponseLost",
+        ),
+        (_s2_reconciled(), {"posts": 2}, 1, "2 create POSTs"),
+        (_s2_reconciled(), {"outcome": "failed"}, 1, "'failed'"),
+        (_s2_reconciled(attempts=[]), {}, 1, "0 sent create attempts"),
+        # the verifier's false pass: a false absence, a re-armed second
+        # attempt the transport's lookup served, the executor ending ok/created
+        (
+            _s2_reconciled(attempts=[{**_S2_LOST, "resolution": "absent-verified"}]),
+            {},
+            1,
+            "FALSE ABSENCE",
+        ),
+        (_s2_reconciled(), {"create_calls": ["answered", "served-by-lookup"]}, 1, "RE-SENT create"),
+        (
+            _s2_reconciled(attempts=[{**_S2_LOST, "resolution": "abandoned"}]),
+            {},
+            1,
+            "resolved 'abandoned', not found",
+        ),
+        (
+            _s2_reconciled(
+                attempts=[
+                    {**_S2_LOST, "resolution": "found"},
+                    {"attempt": 2, "outcome": "accepted"},
+                ]
+            ),
+            {},
+            1,
+            "2 sent create attempts",
+        ),
+        (_s2_reconciled(), {"detail": "created"}, 1, "not ok / 'adopted'"),
+        (
+            _s2_reconciled(pod={"id": "pod-0001", "boundBy": "create-response"}),
+            {},
+            1,
+            "bound by 'create-response'",
+        ),
+        (_s2_reconciled(orphans=[{"id": "pod-0002"}]), {}, 1, "further Pod"),
+        (
+            _s2_reconciled(
+                state="shutdown-pending", quarantine={"issues": ["post-create-price-exceeded"]}
+            ),
+            {"outcome": "hold"},
+            1,
+            "quarantined",
+        ),
+        (_s2_reconciled(state="closed-not-created"), {}, 1, "not a reconciled Pod"),
+        (_s2_reconciled(state="settled", pod={}), {"outcome": "hold"}, 1, "no Pod bound"),
+        # undecided: never a pass, never a retry
+        (
+            _s2_reconciled(state="reconcile-pending", attempts=[_S2_LOST], pod={}),
+            {"outcome": "hold", "detail": "create-outcome-unknown"},
+            4,
+            "not resolved yet",
+        ),
+        (
+            _s2_reconciled(state="created-unverified"),
+            {"outcome": "hold", "detail": "x"},
+            4,
+            "still created-unverified",
+        ),
+        (None, {"outcome": "hold"}, 4, "unreadable (JSONDecodeError)"),
+        # the two passes: adopted inline, or held and the supervisor adopted
+        # (and since stopped) it
+        (_s2_reconciled(), {}, 0, "resolved found"),
+        (_s2_reconciled(state="settled"), {"outcome": "hold", "detail": "x"}, 0, "resolved found"),
     ],
-    ids=["recorded-accepted", "recorded-other-cause", "second-post", "executor-failed", "none"],
+    ids=[
+        "recorded-accepted",
+        "recorded-other-cause",
+        "second-post",
+        "executor-failed",
+        "none",
+        "false-absence",
+        "lookup-served-second-call",
+        "resolved-otherwise",
+        "second-sent-attempt",
+        "ok-created-not-adopted",
+        "bound-by-create-response",
+        "second-pod",
+        "quarantined",
+        "closed-not-created",
+        "reconciled-state-without-a-pod",
+        "held-unresolved",
+        "held-still-observing",
+        "record-unreadable",
+        "pass-adopted",
+        "pass-held-then-supervisor-adopted",
+    ],
 )
 def test_drill_s2_an_injected_loss_passes_only_as_one_reconciled_ambiguous_post(
-    outcome, attempts, posts, problem
+    record, seen, code, problem
 ):
-    """EXERCISED is not PASS: the dropped answer must be recorded as an
-    ambiguous RunPodResponseLost, exactly one POST handed to the transport,
-    and the executor must end ok / hold — otherwise exit 1."""
+    """EXERCISED is not PASS: judged from the DURABLE record, the dropped
+    answer must be exactly one create call and one sent attempt, recorded
+    ambiguous RunPodResponseLost and resolved found, its one Pod bound by
+    reconciliation (ok / adopted, or held and the supervisor adopting it)
+    — anything else is exit 1, and anything not decided yet exit 4."""
     drill = _drill_s2()
-    code, doc = drill._injected({}, outcome, attempts, posts)
-    assert code == 1 and doc["exercised"] is True, doc
-    assert doc["verdict"].startswith("EXERCISED, FAILED") and problem in doc["verdict"]
-    code, doc = drill._injected(
-        {}, "ok", [{"outcome": "ambiguous", "cause": "RunPodResponseLost"}], 1
+    judged = {**_S2_SEEN, **seen}
+    problems, undecided = drill._judge(
+        record, unreadable="unreadable (JSONDecodeError)" if record is None else None, **judged
     )
-    assert code == 0 and doc["verdict"].startswith("EXERCISED:")
+    got, doc = drill._decide({}, problems, undecided, "JUDGE-COMMAND")
+    assert got == code, doc
+    assert doc["exercised"] is True and doc["retryPermitted"] is False
+    assert problem in doc["verdict"], doc["verdict"]
+    assert doc["falseAbsence"] is (problem == "FALSE ABSENCE")
+    if code == 1:
+        assert doc["verdict"].startswith("EXERCISED, FAILED: ")
+    elif code == 4:
+        assert doc["verdict"].startswith("EXERCISED, NOT YET JUDGED: ")
+        assert "S2 has NOT passed" in doc["verdict"] and "NEVER retry" in doc["verdict"]
+        assert doc["judgeCommand"] == "JUDGE-COMMAND" and "JUDGE-COMMAND" in doc["verdict"]
+    else:
+        assert doc["verdict"].startswith("EXERCISED: ") and "judgeCommand" not in doc
+
+
+def test_drill_s2_a_false_absence_the_lookup_rescued_is_never_a_pass(tmp_path, monkeypatch):
+    """The verifier's probe: the accepted Pod stays unlisted just past the
+    visibility window. Reconciliation records a FALSE absent-verified on
+    attempt 1, the executor re-arms a second create, and only the REST v2
+    list-before-POST happens to find the Pod — so no second POST leaves and
+    the executor ends ok / created. The injector passed that (exit 0,
+    "reconciled by name + tag … never a second POST"): the very failure S2
+    exists to measure, one read of listing lag from two paid Pods."""
+    provider = StatefulV2(hide_lists=19)
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    # the scenario is the verifier's (if the harness's read count moves,
+    # this pins it loudly instead of silently testing something else)
+    attempts = doc["fundedOperation"]["attempts"]
+    assert doc["createCalls"] == ["answered", "served-by-lookup"], doc["createCalls"]
+    assert attempts[0]["resolution"] == "absent-verified" and attempts[1]["outcome"] == "accepted"
+    assert doc["outcome"] == "ok" and doc["detail"] == "created"
+    assert len(provider.posts) == 1 and len(provider.pods) == 1
+    assert doc["lostResponseInjected"] is True and doc["exercised"] is True
+    assert code == 1, doc
+    assert doc["verdict"].startswith("EXERCISED, FAILED: ")
+    assert "FALSE ABSENCE" in doc["verdict"] and "visibility window" in doc["verdict"]
+    assert "RE-SENT create" in doc["verdict"] and "2 sent create attempts" in doc["verdict"]
+    assert doc["falseAbsence"] is True and doc["retryPermitted"] is False
+    assert "never a second POST" not in doc["verdict"]
+
+
+def test_drill_s2_no_listing_lag_near_the_window_produces_a_false_pass(tmp_path, monkeypatch):
+    """Sweep the listing lag across the visibility-window boundary: every
+    exit 0 is exactly one answered create call, one POST, one Pod, attempt
+    1 resolved found and ok / adopted — and the boundary's lookup-rescued
+    second attempt is among the runs (so the sweep crosses it)."""
+    rescued = passed = 0
+    for hide in range(15, 23):
+        provider = StatefulV2(hide_lists=hide)
+        run_dir = tmp_path / f"lag-{hide}"
+        run_dir.mkdir()
+        code, doc, _owner = _run_drill_s2(run_dir, monkeypatch, provider)
+        attempts = doc["fundedOperation"]["attempts"]
+        assert code in (0, 1), (hide, doc)
+        rescued += doc["createCalls"] == ["answered", "served-by-lookup"]
+        if code == 0:
+            passed += 1
+            assert doc["createCalls"] == ["answered"], (hide, doc)
+            assert len(provider.posts) == 1 and len(provider.pods) == 1, hide
+            assert len(attempts) == 1 and attempts[0]["resolution"] == "found", (hide, attempts)
+            assert doc["detail"] == "adopted", (hide, doc["detail"])
+    assert rescued >= 1 and passed >= 1, (rescued, passed)
+
+
+def _judge_args(tmp_path, op_id, **overrides):
+    import argparse
+
+    values = {
+        "judge": op_id,
+        "state_dir": str(tmp_path / "ops"),
+        "receipts_dir": str(tmp_path / "receipts"),
+        "config": None,
+        "budget_ledger": None,
+        "budget_authority": None,
+    }
+    values.update(overrides)
+    return argparse.Namespace(**values)
+
+
+def _judged_after_the_supervisor(tmp_path, monkeypatch, hide_lists):
+    """The executor's inline budget (60 s) ends before the visibility window
+    (180 s): it holds with attempt 1 unresolved. Then the resident
+    supervisor keeps reconciling, and ``--judge`` decides from the durable
+    record — with no provider credential and no budget authority."""
+    drill = _drill_s2()
+    policy = OperationPolicy(inline_reconcile_budget_seconds=60.0)
+    judged = {}
+
+    def supervise(owner, doc):
+        op_id = doc["fundedOperation"]["operationId"]
+        monkeypatch.delenv("AIVO_RUNPOD_API_KEY")
+        judged["before"] = drill.run(_judge_args(tmp_path, op_id))
+        monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+        for _ in range(40):
+            owner.clock.advance(seconds=20)
+            owner.supervisor.tick()
+            if owner.store.read(op_id)["state"] not in ("create-in-flight", "reconcile-pending"):
+                break
+        monkeypatch.delenv("AIVO_RUNPOD_API_KEY")
+        judged["after"] = drill.run(_judge_args(tmp_path, op_id))
+        judged["record"] = owner.store.read(op_id)
+
+    provider = StatefulV2(hide_lists=hide_lists)
+    code, doc, _owner = _run_drill_s2(
+        tmp_path, monkeypatch, provider, policy=policy, then=supervise
+    )
+    return code, doc, judged, provider
+
+
+def test_drill_s2_a_held_executor_is_exit_4_until_judged_and_passes_only_on_adoption(
+    tmp_path, monkeypatch
+):
+    """An executor that held with attempt 1 unresolved used to exit 0
+    ("hold with the supervisor adopting it") before anyone had adopted
+    anything. It is exit 4 — NOT YET JUDGED, never a retry — and ``--judge``
+    passes it only once the supervisor has found the one Pod."""
+    code, doc, judged, provider = _judged_after_the_supervisor(tmp_path, monkeypatch, 10)
+    assert doc["outcome"] == "hold" and doc["lostResponseInjected"] is True
+    assert doc["fundedOperation"]["attempts"][0]["resolution"] is None
+    assert code == 4, doc
+    assert doc["verdict"].startswith("EXERCISED, NOT YET JUDGED: ")
+    assert "S2 has NOT passed" in doc["verdict"] and "NEVER retry" in doc["verdict"]
+    assert doc["retryPermitted"] is False and "Retry once" not in doc["verdict"]
+    op_id = doc["fundedOperation"]["operationId"]
+    assert f"--judge {op_id}" in doc["judgeCommand"]
+    run_record = json.loads((tmp_path / "receipts" / doc["runRecord"]).read_text())
+    assert run_record["lostResponseInjected"] is True and run_record["createCalls"] == ["answered"]
+    before_code, before = judged["before"]
+    assert before_code == 4 and before["mode"] == "judge", before
+    assert "attempt 1 is not resolved yet" in before["verdict"]
+    after_code, after = judged["after"]
+    record = judged["record"]
+    assert record["attempts"][0]["resolution"] == "found"
+    assert record["pod"]["boundBy"] == "reconciliation"
+    assert after_code == 0, after
+    assert after["verdict"].startswith("EXERCISED: ")
+    assert len(provider.posts) == 1 and len(provider.pods) == 1
+
+
+def test_drill_s2_a_held_executor_the_supervisor_then_misses_is_judged_a_false_absence(
+    tmp_path, monkeypatch
+):
+    """Held, then the Pod stays unlisted past the supervisor's visibility
+    window too: the supervisor closes the operation absent-verified while
+    the Pod runs. The run said exit 0 at the hold; ``--judge`` says FAILED,
+    naming the false absence."""
+    code, doc, judged, provider = _judged_after_the_supervisor(tmp_path, monkeypatch, 1000)
+    assert code == 4, doc
+    after_code, after = judged["after"]
+    assert judged["record"]["state"] == "closed-not-created"
+    assert after_code == 1, after
+    assert (
+        after["verdict"].startswith("EXERCISED, FAILED: ") and "FALSE ABSENCE" in after["verdict"]
+    )
+    assert after["falseAbsence"] is True and after["retryPermitted"] is False
+    assert len(provider.pods) == 1, "the Pod the provider accepted is still there"
+
+
+def test_drill_s2_judge_refuses_anything_but_a_recorded_injected_loss(tmp_path, monkeypatch):
+    """``--judge`` never turns a natural loss (exit 3, no run record) into
+    an S2 pass, nor a tampered or foreign run record, nor a bad id, nor a
+    store inside the repository."""
+    drill = _drill_s2()
+    provider = StatefulV2(answers=[503])  # a POST left, answered 503: exit 3
+    code, doc, _owner = _run_drill_s2(tmp_path, monkeypatch, provider)
+    assert code == 3 and "runRecord" not in doc, doc
+    op_id = doc["fundedOperation"]["operationId"]
+    assert doc["fundedOperation"]["attempts"][0]["outcome"] == "ambiguous"
+    code, out = drill.run(_judge_args(tmp_path, op_id))
+    assert code == 1 and out["detail"].startswith(f"s2-run-record-missing:{op_id}"), out
+    record_path = tmp_path / "receipts" / "p09-s2" / f"{op_id}.json"
+    record_path.parent.mkdir(parents=True)
+    forged = {
+        "scenario": "S2-lost-response",
+        "lostResponseInjected": False,
+        "fundedOperation": {"operationId": op_id},
+        "createCalls": ["answered"],
+        "createPosts": 1,
+        "outcome": "ok",
+        "detail": "adopted",
+    }
+    for damage in ({}, {"lostResponseInjected": True, "fundedOperation": {"operationId": "x"}}):
+        record_path.write_text(json.dumps({**forged, **damage}))
+        code, out = drill.run(_judge_args(tmp_path, op_id))
+        assert code == 1 and out["detail"].startswith("s2-run-record-mismatch"), (damage, out)
+    record_path.write_text("{")
+    code, out = drill.run(_judge_args(tmp_path, op_id))
+    assert code == 1 and out["detail"].startswith("s2-run-record-unreadable"), out
+    for bad in ("../../etc/passwd", "op-orphan-1", ""):
+        code, out = drill.run(_judge_args(tmp_path, bad or " "))
+        assert code == 1 and "judge-operation-id-invalid" in out["detail"], (bad, out)
+    inside = str(REPO_ROOT / "infra" / "runpod" / "state")
+    code, out = drill.run(_judge_args(tmp_path, op_id, state_dir=inside))
+    assert code == 1 and "state-dir-inside-repository" in out["detail"], out
+    # a well-formed run record whose operation record is gone
+    record_path.write_text(json.dumps({**forged, "lostResponseInjected": True}))
+    (tmp_path / "ops" / "operations" / f"{op_id}.json").unlink()
+    code, out = drill.run(_judge_args(tmp_path, op_id))
+    assert code == 1 and out["detail"] == f"operation-record-missing:{op_id}", out
+
+
+def test_drill_s2_a_usage_error_never_exits_2(tmp_path, capsys):
+    """argparse exits 2 on a usage error — and exit 2 is "no POST left, a
+    retry is permitted" in this drill. A mistyped flag or a missing option
+    is exit 1 (refused), never 2."""
+    drill = _drill_s2()
+    assert drill.main([]) == 1
+    assert drill.main(["--state-dir", str(tmp_path / "ops"), "--budget-autority", "x"]) == 1
+    capsys.readouterr()
+    common = ["--state-dir", str(tmp_path / "ops"), "--receipts-dir", str(tmp_path / "r")]
+    assert drill.main([*common, "--budget-authority", "b", "--budget-ledger", "l"]) == 1
+    assert "config-required" in capsys.readouterr().out
+    assert drill.main([*common, "--budget-authority", "b", "--config", "c.json"]) == 1
+    assert "budget-ledger-required" in capsys.readouterr().out
 
 
 def test_the_drill_package_injects_the_s2_loss_on_the_create_only():
@@ -3523,6 +3856,15 @@ def test_the_drill_package_injects_the_s2_loss_on_the_create_only():
     assert "exit 3" in s2["notExercised"] and "retryPermitted" in s2["notExercised"]
     assert "NEVER retry" in s2["notExercised"]
     assert any("exit 3" in c and "NEVER retry" in c for c in plan["abortCriteria"])
+    # a false absence / a lookup-rescued second attempt is a FAIL, and a
+    # held executor is exit 4 until --judge decides it from the record
+    expect = " ".join(s2["expect"])
+    assert "absent-verified" in expect and "FALSE absence" in expect
+    assert "lookup" in expect and "ok/created" in expect and "FAIL" in expect
+    assert "hold then the supervisor adopts" not in expect
+    assert "exit 4" in s2["exercisedNotYetJudged"] and "NEVER retry" in s2["exercisedNotYetJudged"]
+    assert any("--judge" in c for c in s2["commands"])
+    assert any("FALSE absence" in c for c in plan["abortCriteria"])
 
 
 # ── operator documentation never instructs a retired paid lane ────────
