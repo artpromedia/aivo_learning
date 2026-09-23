@@ -53,32 +53,42 @@ tags:
 # learners every run (nightly #525: 20+ chips — E2E duplicates, plus the
 # onboarding-school Ext<run>/Ctl<run> learners), so the canonical A can sit
 # far past the fold and a name is neither unique nor reliably in the a11y
-# tree. Scroll the switcher to A's chip, then tap it.
-- scrollUntilVisible:
-    element:
-      id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
-    direction: DOWN
-    timeout: 30000
-    centerElement: true
+# tree. Every chip lookup is SCOPED to the switcher container and looks both
+# ways (helpers/reveal-learner-chip.yaml): a selection re-renders the home
+# under the switcher, so the next chip can be above OR below the viewport
+# (nightly 35815707186: small-phone lost B above the fold, small-iphone lost
+# A's selected chip below it).
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
 - tapOn:
     id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
 - extendedWaitUntil:
     visible:
       id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
     timeout: 30000
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
 - assertVisible:
     id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
     selected: true
 
 # ── Switch to learner B ──────────────────────────────────────────────────────
-- scrollUntilVisible:
-    element:
-      id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
-    direction: DOWN
-    timeout: 30000
-    centerElement: true
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER2_ID}
 - tapOn:
     id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+    childOf:
+      id: "learner-switcher"
 # The chip selection and the home underneath must move together. Asserting the
 # chip alone is what the old bug would have passed: it flipped to B while the
 # composition stayed keyed to A. The home root's id IS the learner id the
@@ -90,23 +100,40 @@ tags:
     timeout: 30000
 - assertNotVisible:
     id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER2_ID}
 - assertVisible:
     id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+    childOf:
+      id: "learner-switcher"
     selected: true
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
 - assertVisible:
     id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
     selected: false
 
 # ── The selection follows the parent across surfaces ─────────────────────────
-- tapOn: "Progress"
-- scrollUntilVisible:
-    element:
-      id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
-    direction: DOWN
-    timeout: 30000
-    centerElement: true
+# The Progress TAB by its contract id (the label is copy, and on a
+# 3-button-navigation device text taps have hit system chrome — see Home
+# below). The selection persists here; the child's DATA following it is
+# proven on the IEP surface below, which renders no switcher chips.
+- tapOn:
+    id: "nav-tab-progress"
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER2_ID}
 - assertVisible:
     id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+    childOf:
+      id: "learner-switcher"
     selected: true
 
 # The IEP surface renders no switcher chips — the learner's name is in the

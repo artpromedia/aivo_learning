@@ -31,13 +31,19 @@ test("App.tsx: phone lesson mode suppresses the greeting header and hands the st
 
 test("TutorStage: phone owns its scroll and floats the ONE Support control in a safe-area slot", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
-  // The stage renders its own ScrollView on phone…
-  assert.match(stage, /<ScrollView contentContainerStyle=\{s\.phoneScroll\}/);
-  // …with the W2 §4.7 Support FAB OUTSIDE it, floating over the column…
-  assert.match(stage, /<SupportFabSlot>\s*<SupportLauncher variant="fab"/);
+  const frame = read("apps/mobile/src/components/PhoneLessonFrame.tsx");
+  // The stage renders its own phone column (PhoneLessonFrame, P06)…
+  assert.match(stage, /<PhoneLessonFrame\s/);
+  // …with the W2 §4.7 Support FAB handed to the frame, which floats it
+  // OUTSIDE the column's ScrollView…
+  assert.match(stage, /fab=\{inLesson && !supportOpen \? <SupportLauncher variant="fab"/);
+  assert.match(frame, /<\/ScrollView>\s*\{fab \? \(\s*<View\s+style=\{\[s\.fabSlot/);
   // …padded by the real safe-area insets (null-safe context, no throw).
-  assert.match(stage, /SafeAreaInsetsContext/);
-  assert.match(stage, /Math\.max\(insets\?\.bottom \?\? 0, 0\) \+ 16/);
+  assert.match(frame, /SafeAreaInsetsContext/);
+  assert.match(frame, /Math\.max\(insets\?\.bottom \?\? 0, 0\)/);
+  assert.match(frame, /bottom: bottomInset \+ FAB_EDGE_GAP/);
+  // …and it reveals the scored step's Next when it arms.
+  assert.match(stage, /revealEnd=\{inLesson && session\.awaitingNext\}/);
 });
 
 test("TutorStage: stage UI + AAC strip come from the SHARED presentation contract, never per-screen rules", () => {

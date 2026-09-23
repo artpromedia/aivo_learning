@@ -24,6 +24,8 @@ import {
   isExpired,
   leaseOwner,
   sanitizeLane,
+  DEFAULT_READER_SLOTS,
+  readerSlotResource,
 } from "../ops/fixture-lease.mts";
 
 const RESOURCE = "subjects:learner.alpha";
@@ -339,7 +341,17 @@ test("createRouteLeaseStore forwards read/cas to the staging fixture-lease route
   const m = manager(store, { owner: "repo/1/1#preflight" });
   const got = await m.acquire(RESOURCE);
   assert.equal(got.acquired, true);
-  assert.deepEqual(seen.map((s) => s.op), ["read", "cas"], "one read, one atomic compare-and-set");
+  // One read + one atomic compare-and-set on the resource itself, then the
+  // writer-priority reader check: every reader slot is READ (never written)
+  // so a lane still consuming the resource is seen before anything mutates.
+  assert.deepEqual(seen.slice(0, 2).map((s) => s.op), ["read", "cas"], "one read, one atomic compare-and-set");
+  const slotReads = seen.slice(2);
+  assert.equal(slotReads.length, DEFAULT_READER_SLOTS, "every reader slot is checked exactly once");
+  assert.ok(slotReads.every((s) => s.op === "read"), "the exclusive path never writes a reader slot");
+  assert.deepEqual(
+    slotReads.map((s) => s.resource),
+    Array.from({ length: DEFAULT_READER_SLOTS }, (_, i) => readerSlotResource(RESOURCE, i)),
+  );
   assert.equal(seen[1].expectedVersion, null, "the CAS carries the exact version the read returned");
   assert.equal(seen[1].record.resource, RESOURCE);
   assert.equal(seen[1].record.tenantId, TENANT, "the route receives the tenant so it can scope the row");
@@ -364,4 +376,170 @@ test("a lost compare-and-set never overwrites the winner", async () => {
   const loser = await manager(store, { owner: "repo/1/1#loser" }).acquire(RESOURCE);
   assert.equal(loser.acquired, false, "the loser is refused rather than clobbering the held lease");
   assert.equal(record.owner, "repo/1/1#winner", "the winner's record survives the race");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SHARED (reader) leases — mobile E2E P06, nightly 35815707186
+// ─────────────────────────────────────────────────────────────────────────────
+// Android shard 3's deeplink-parent-curriculum-tab asserted English copy on the
+// canonical parent while shard 2's language flows had saved Arabic to that
+// account: the reader held NO lease, so nothing arbitrated. These cases prove
+// a consumer now participates in the lock and a writer waits for it.
+
+const LOCALE = "parent.language-preferences";
+
+async function slotOwners(store, resource) {
+  const owners = [];
+  for (let i = 0; i < DEFAULT_READER_SLOTS; i++) {
+    const rec = (await store.read(readerSlotResource(resource, i))).record;
+    if (rec) owners.push(rec.owner);
+  }
+  return owners;
+}
+
+test("a live READER blocks another lane's writer; the writer's intent bars NEW readers until it is done", async () => {
+  const store = new InMemoryLeaseStore();
+  const reader = manager(store, { owner: "repo/9/1#android-shard3" });
+  const writer = manager(store, { owner: "repo/9/1#android-shard2" });
+  const lateReader = manager(store, { owner: "repo/9/1#android-device-small-phone-api30" });
+
+  const r = await reader.acquireShared(LOCALE);
+  assert.equal(r.acquired, true, "a consumer of the locale takes a shared lease");
+
+  const w = await writer.acquire(LOCALE);
+  assert.equal(w.acquired, false, "the writer must NOT mutate while another lane reads");
+  assert.equal(w.reason, "readers");
+  assert.equal(w.heldBy.owner, "repo/9/1#android-shard3", "the writer is told exactly who is reading");
+
+  // The writer's intent is recorded: a reader arriving now is refused, so the
+  // writer cannot be starved by a stream of new readers.
+  const late = await lateReader.acquireShared(LOCALE);
+  assert.equal(late.acquired, false);
+  assert.equal(late.reason, "held");
+  assert.match(late.detail, /held EXCLUSIVELY by repo\/9\/1#android-shard2/);
+  assert.deepEqual(await slotOwners(store, LOCALE), ["repo/9/1#android-shard3"], "a refused reader holds no slot");
+
+  // The reader finishes and releases; the writer's retry now acquires.
+  const rel = await reader.releaseShared(LOCALE);
+  assert.equal(rel.released, true);
+  const w2 = await writer.acquire(LOCALE);
+  assert.equal(w2.acquired, true, "once the readers drain the writer proceeds");
+
+  // …and while it holds the lease no reader gets in.
+  const blocked = await reader.acquireShared(LOCALE);
+  assert.equal(blocked.acquired, false);
+  // Release: readers are admitted again.
+  await writer.release(LOCALE);
+  assert.equal((await reader.acquireShared(LOCALE)).acquired, true);
+});
+
+test("many lanes read concurrently; the reader slots are finite and exhaustion is an honest refusal", async () => {
+  const store = new InMemoryLeaseStore();
+  const lanes = Array.from({ length: 3 }, (_, i) =>
+    new FixtureLeaseManager({
+      store,
+      owner: `repo/9/1#reader-${i}`,
+      tenantId: TENANT,
+      ttlMinutes: 20,
+      now: at("2026-08-28T10:00:00.000Z"),
+      readerSlots: 2,
+    }),
+  );
+  const results = await Promise.all(lanes.map((m) => m.acquireShared(LOCALE)));
+  assert.equal(results.filter((r) => r.acquired).length, 2, "two slots, two concurrent readers");
+  const refused = results.find((r) => !r.acquired);
+  assert.equal(refused.reason, "held");
+  assert.match(refused.detail, /all 2 reader slot\(s\) are occupied/);
+});
+
+test("a lane's OWN reader slot never blocks its own writer (read-then-upgrade within one shard)", async () => {
+  const store = new InMemoryLeaseStore();
+  const shard = manager(store, { owner: "repo/9/1#ios-shard3" });
+  assert.equal((await shard.acquireShared(LOCALE)).acquired, true);
+  const upgraded = await shard.acquire(LOCALE);
+  assert.equal(upgraded.acquired, true, "the exclusive segment of the same shard upgrades its own read");
+  // Re-entrant shared acquisition keeps ONE slot, not a growing pile.
+  assert.equal((await shard.acquireShared(LOCALE)).reason, "reentrant");
+  assert.deepEqual(await slotOwners(store, LOCALE), ["repo/9/1#ios-shard3"]);
+});
+
+test("a DEAD reader's expired slot cannot wedge a writer past its expiry", async () => {
+  const store = new InMemoryLeaseStore();
+  await manager(store, { owner: "repo/8/1#crashed", ttlMinutes: 20, now: at("2026-08-28T10:00:00.000Z") }).acquireShared(LOCALE);
+  const early = await manager(store, { owner: "repo/9/1#writer", now: at("2026-08-28T10:10:00.000Z") }).acquire(LOCALE);
+  assert.equal(early.acquired, false, "a live slot blocks");
+  const later = await manager(store, { owner: "repo/9/1#writer", now: at("2026-08-28T10:21:00.000Z") }).acquire(LOCALE);
+  assert.equal(later.acquired, true, "an expired slot does not");
+});
+
+test("a reader and a writer racing through every interleaving never BOTH proceed", async () => {
+  // A store that yields a varying number of turns before every operation, so
+  // across seeds the two acquisitions interleave at every step boundary.
+  for (let seed = 0; seed < 60; seed++) {
+    const base = new InMemoryLeaseStore();
+    let tick = 0;
+    const yieldSome = async () => {
+      const n = (seed * 7 + tick++ * 3) % 5;
+      for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r));
+    };
+    const store = {
+      async read(res) {
+        await yieldSome();
+        return base.read(res);
+      },
+      async compareAndSet(res, v, rec) {
+        await yieldSome();
+        return base.compareAndSet(res, v, rec);
+      },
+    };
+    const reader = manager(store, { owner: "repo/9/1#reader" });
+    const writer = manager(store, { owner: "repo/9/1#writer" });
+    const [r, w] = await Promise.all([reader.acquireShared(LOCALE), writer.acquire(LOCALE)]);
+    assert.ok(!(r.acquired && w.acquired), `seed ${seed}: a reader and a writer both proceeded`);
+    assert.ok(r.acquired || w.acquired || w.reason === "readers", `seed ${seed}: the race resolved to nobody`);
+  }
+});
+
+test("releaseShared is idempotent and never touches another lane's slot", async () => {
+  const store = new InMemoryLeaseStore();
+  const a = manager(store, { owner: "repo/9/1#a" });
+  const b = manager(store, { owner: "repo/9/1#b" });
+  await a.acquireShared(LOCALE);
+  await b.acquireShared(LOCALE);
+  assert.equal((await a.releaseShared(LOCALE)).released, true);
+  assert.equal((await a.releaseShared(LOCALE)).reason, "not-held", "twice is fine");
+  assert.deepEqual(await slotOwners(store, LOCALE), ["repo/9/1#b"], "b's read is untouched");
+});
+
+test("a reader refuses an exclusive record minted under ANOTHER tenant", async () => {
+  const store = new InMemoryLeaseStore();
+  await manager(store, { owner: "repo/9/1#other", tenantId: "tenant-other-0002" }).acquire(LOCALE);
+  const r = await manager(store, { owner: "repo/9/1#reader" }).acquireShared(LOCALE);
+  assert.equal(r.acquired, false);
+  assert.equal(r.reason, "cross-tenant");
+});
+
+test("releaseAll gives back shared AND exclusive leases, each tagged with its mode", async () => {
+  const store = new InMemoryLeaseStore();
+  const m = manager(store, { owner: "repo/9/1#lane" });
+  await m.acquireShared(LOCALE);
+  await m.acquire(RESOURCE);
+  const out = await m.releaseAll();
+  assert.deepEqual(
+    out.map((o) => `${o.resource}|${o.mode}|${o.outcome.released}`).sort(),
+    [`${LOCALE}|shared|true`, `${RESOURCE}|exclusive|true`].sort(),
+  );
+  assert.equal(m.heldSharedLeases().length, 0);
+  assert.equal(m.heldLeases().length, 0);
+});
+
+test("FileLeaseStore carries reader slots too (slot keys are filesystem-safe)", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "lease-rw-"));
+  const store = new FileLeaseStore(dir);
+  const reader = manager(store, { owner: "repo/9/1#reader" });
+  const writer = manager(store, { owner: "repo/9/1#writer" });
+  assert.equal((await reader.acquireShared(LOCALE)).acquired, true);
+  assert.equal((await writer.acquire(LOCALE)).reason, "readers");
+  await reader.releaseShared(LOCALE);
+  assert.equal((await writer.acquire(LOCALE)).acquired, true);
 });

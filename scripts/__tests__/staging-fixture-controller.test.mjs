@@ -41,8 +41,8 @@ import {
   fingerprint,
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
-import { buildFixturesApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
-import { InMemoryLeaseStore } from "../ops/fixture-lease.mts";
+import { buildFixturesApi, buildLiveApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
+import { InMemoryLeaseStore, readerSlotResource } from "../ops/fixture-lease.mts";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -139,6 +139,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     putSubjects: [],
     acceptInvite: [],
     teamInvite: [],
+    teamRemove: [],
     languageSet: [],
     // fixtures capability group (staging /api/__test__ routes)
     mintInvite: [],
@@ -303,10 +304,35 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         state.therapistLinks.push(link);
         return { id: link.id, status: link.status };
       },
+      // PRODUCTION-LIKE: the caseload lists the learner's STORED name (the
+      // chip text TherapistNotes renders), across every parent's learners.
       async therapistCaseload(session) {
+        const nameOf = (learnerId) => {
+          for (const acc of state.accounts.values()) {
+            const l = acc.learners.find((x) => x.id === learnerId);
+            if (l) return String(l.firstName ?? "");
+          }
+          return "Learner";
+        };
         return state.therapistLinks
           .filter((l) => l.userId === session.userId && l.status === "ACCEPTED")
-          .map((l) => ({ id: l.learnerId }));
+          .map((l) => ({ id: l.learnerId, name: nameOf(l.learnerId) }));
+      },
+    },
+    // The parent's OWN learner-team routes: requireParentOwner, soft revoke.
+    team: {
+      async members(session, learnerId) {
+        if (!bySession(session).learners.some((l) => l.id === learnerId)) throw new Error("HTTP 403 not the learner's parent");
+        return state.therapistLinks
+          .filter((l) => l.learnerId === learnerId)
+          .map((l) => ({ id: l.id, role: "therapist", email: l.email, userId: l.userId, status: l.status }));
+      },
+      async removeMember(session, learnerId, memberId) {
+        if (!bySession(session).learners.some((l) => l.id === learnerId)) throw new Error("HTTP 403 not the learner's parent");
+        const link = state.therapistLinks.find((l) => l.id === memberId && l.learnerId === learnerId);
+        if (!link) throw new Error("HTTP 404 Member not found");
+        calls.teamRemove.push({ learnerId, memberId, email: link.email });
+        link.status = "REVOKED"; // soft: the row (history) stays
       },
     },
     pin: {
@@ -427,6 +453,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   // A staging deployment without the roster-repair route: extras must then be
   // REPORTED and the verb must FAIL — never silently tolerated.
   if (capabilities.roster === false) delete api.roster;
+  if (capabilities.team === false) delete api.team;
   if (capabilities.grantRevoke === false) delete api.grants.revoke;
 
   if (capabilities.fixtures) {
@@ -557,11 +584,13 @@ function opts(
     leaseStore = undefined,
     releaseSha = undefined,
     leaseResources = undefined,
+    leaseSharedResources = undefined,
     leaseWaitSeconds = undefined,
+    requiredStateText = REQUIRED_STATE,
   } = {},
 ) {
   return [
-    { verb, base, namespace, platform, requiredStateText: REQUIRED_STATE, env, only, lane, now, releaseSha, leaseResources, leaseWaitSeconds },
+    { verb, base, namespace, platform, requiredStateText, env, only, lane, now, releaseSha, leaseResources, leaseSharedResources, leaseWaitSeconds },
     { api, ...(leaseStore ? { leaseStore } : {}) },
   ];
 }
@@ -1914,15 +1943,18 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
   assert.equal(converge.leases[0].status, "released", "it held the lease across its writes, then gave it back");
   assert.match(converge.leases[0].detail, /then released for the lanes that follow/);
   assert.deepEqual(converge.audit.leasesHeld, [], "nothing is still held when converge returns");
+  // Every contract resource, acquired (and so reported) in the ONE global
+  // order every lane uses — sorted by name, across exclusive and shared
+  // modes — so two lanes can never deadlock on an ordering inversion.
   assert.deepEqual(converge.audit.leasesReleased, [
-    "subjects:learner.alpha",
-    "parent.billing",
-    "tenant.entitlements",
     "learner.alpha.progress",
     "lesson_run.beta",
-    "parent.school-affiliation",
-    "parent.roster",
+    "parent.billing",
     "parent.language-preferences",
+    "parent.roster",
+    "parent.school-affiliation",
+    "subjects:learner.alpha",
+    "tenant.entitlements",
   ]);
   assert.equal(
     (await leaseStore.read("subjects:learner.alpha")).record,
@@ -1948,7 +1980,8 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
 test("an ABANDONED lease is recovered by the next lane once it expires", async () => {
   const leaseStore = new InMemoryLeaseStore();
   const { api, env } = await convergedFixture();
-  // required-state.yaml: mutableLeases.ttlMinutes = 75 (a lease must outlast a device shard window).
+  // required-state.yaml: mutableLeases.ttlMinutes = 120 (a lease must outlast a device shard window;
+  // e2e-plan.mjs refuses any shard whose lease window does not end inside it).
   const at = (iso) => () => new Date(iso);
   const dead = await runController(
     ...opts("preflight", api, {
@@ -1957,13 +1990,13 @@ test("an ABANDONED lease is recovered by the next lane once it expires", async (
     }),
   );
   assert.equal(dead.leases[0].status, "held");
-  assert.equal(dead.leases[0].expiresAt, "2026-08-28T11:15:00.000Z");
+  assert.equal(dead.leases[0].expiresAt, "2026-08-28T12:00:00.000Z");
 
   // The lane dies without releasing. Inside the TTL the identity stays locked.
   const tooEarly = await runController(
     ...opts("preflight", api, {
       env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
-      now: at("2026-08-28T11:14:00.000Z"),
+      now: at("2026-08-28T11:59:00.000Z"),
     }),
   );
   assert.equal(tooEarly.leases[0].status, "refused", "a live lease is honored right up to its expiry");
@@ -1973,7 +2006,7 @@ test("an ABANDONED lease is recovered by the next lane once it expires", async (
   const recovered = await runController(
     ...opts("preflight", api, {
       env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
-      now: at("2026-08-28T11:16:00.000Z"),
+      now: at("2026-08-28T12:01:00.000Z"),
     }),
   );
   assert.equal(recovered.leases[0].status, "held");
@@ -2384,4 +2417,495 @@ test("two concurrent runs cannot both hold a scoped resource; the loser is told 
   assert.equal(losers.length, 1);
   assert.match(losers[0].leases.find((l) => l.status === "refused").detail, /held by .*#android-shard3/);
   assert.ok(losers[0].blockingFailures.length > 0, "the loser fails before Maestro instead of consuming the winner's state");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// READERS participate in the lock; the locale is restored on release; the
+// roster stays bounded (mobile E2E P06 · nightly 35815707186)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const LOCALE = "parent.language-preferences";
+
+test("a READER lane holds the locale SHARED; another lane's writer is refused until the reader releases", async () => {
+  // deeplink-parent-curriculum-tab (shard 3) asserted English while shard 2's
+  // language flows had saved Arabic: the reader leased nothing. It now holds
+  // the locale shared, so the writer cannot start under it.
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const reader = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.equal(reader.blockingFailures.length, 0);
+  const shared = reader.leases.find((l) => l.resource === LOCALE);
+  assert.equal(shared.mode, "shared");
+  assert.equal(shared.status, "held");
+  assert.deepEqual(
+    reader.leases.filter((l) => l.mode === "exclusive").map((l) => l.resource),
+    ["lesson_run.beta"],
+    "a reader of the locale holds only its own mutation domain exclusively",
+  );
+  assert.doesNotThrow(() => assertValidManifest(reader.manifest), "the shared-mode lease entry is a valid manifest");
+  assert.throws(
+    () => assertValidManifest({ ...reader.manifest, lease: { ...reader.manifest.lease, mutable: [{ ...shared, mode: "upgradable" }] } }),
+    /mode must be exclusive\|shared/,
+    "an unknown lease mode is refused",
+  );
+
+  calls.languageSet.length = 0;
+  const writer = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"],
+      leaseResources: [LOCALE], leaseWaitSeconds: 0,
+    }),
+  );
+  assert.ok(writer.blockingFailures.length > 0, "the writer lane stops before Maestro instead of flipping the reader's locale");
+  const refused = writer.leases.find((l) => l.resource === LOCALE);
+  assert.equal(refused.status, "refused");
+  assert.match(refused.detail, /live reader\(s\) of another lane still consume it .*android-shard3/);
+  assert.deepEqual(calls.languageSet, [], "a refused writer writes nothing");
+  assert.equal((await leaseStore.read(LOCALE)).record, null, "and a refused writer leaves no intent behind");
+
+  // The reader's lane ends; its cleanup releases the shared lease; the writer now proceeds.
+  const cleaned = await runController(
+    ...opts("cleanup", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: ["parent.primary"],
+      leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.deepEqual(
+    cleaned.leases.map((l) => `${l.resource}|${l.mode}|${l.status}`).sort(),
+    ["lesson_run.beta|exclusive|released", `${LOCALE}|shared|released`],
+  );
+  const writer2 = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"],
+      leaseResources: [LOCALE], leaseWaitSeconds: 0,
+    }),
+  );
+  assert.equal(writer2.blockingFailures.length, 0);
+  assert.equal(writer2.leases.find((l) => l.resource === LOCALE).status, "held");
+  assert.equal(state.uiLocaleNative ?? "en", "en");
+});
+
+test("a lane holding NO lease on the locale never writes it — a writer may own it right now", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  state.uiLocaleNative = "ar"; // a legitimate writer's mid-flow value, as far as this lane can know
+  calls.languageSet.length = 0;
+  const billing = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.billing"],
+    }),
+  );
+  assert.deepEqual(calls.languageSet, [], "no write without the lease");
+  assert.equal(state.uiLocaleNative, "ar");
+  const pc = pcOf(billing, "parent.uiLocale");
+  assert.equal(pc.status, "pass", "a lane that does not consume the locale is not failed by it");
+  assert.match(pc.detail, /holds no lease on parent\.language-preferences/);
+});
+
+test("a READER heals locale RESIDUE (no writer can be active while it holds the shared lease)", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  state.uiLocaleNative = "ar"; // a dead writer's leftover
+  calls.languageSet.length = 0;
+  const reader = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "ios-shard2", platform: "ios", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.equal(reader.blockingFailures.length, 0);
+  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }]);
+  assert.equal(state.uiLocaleNative, "en");
+});
+
+test("RESTORE ON RELEASE: the writer's cleanup returns the account canonical before it lets readers in", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const gate = await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  assert.equal(gate.blockingFailures.length, 0);
+  // The writer flow died after saving Arabic (a timeout kill skips onFlowComplete).
+  state.uiLocaleNative = "ar";
+  calls.languageSet.length = 0;
+  const released = await runController(
+    ...opts("cleanup", api, { env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  assert.equal(state.uiLocaleNative, "en", "restored before release");
+  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }]);
+  assert.equal(pcOf(released, "parent.uiLocale.restored-on-release").status, "pass");
+  assert.equal((await leaseStore.read(LOCALE)).record, null, "then released");
+});
+
+test("GATE-SHARD cleanup when the gate never ran releases the lane's READER slot too (no 120-minute leak)", async () => {
+  // The workflow's gate-shard cleanup names the segment domain in BOTH lists
+  // (EXCL = leaseResources + exclusiveResources; the main phase read it
+  // shared). The runner died before its gate (emulator/app install failure,
+  // cancellation): only the reader slot exists. Releasing just the exclusive
+  // record left that slot standing for the lease TTL, and every later writer
+  // of the domain — the other platform's gate shard, the next run — was
+  // refused with "readers" (P06 review, reproduced exactly).
+  const { api, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const pre = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"],
+      leaseResources: ["parent.billing"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.equal(pre.blockingFailures.length, 0);
+  assert.equal(pre.leases.find((l) => l.resource === LOCALE).mode, "shared");
+
+  const cleaned = await runController(
+    ...opts("cleanup", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"],
+      leaseResources: ["parent.billing", LOCALE], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.deepEqual(
+    cleaned.leases.map((l) => `${l.resource}|${l.mode}|${l.status}`).sort(),
+    ["parent.billing|exclusive|released", `${LOCALE}|exclusive|refused`, `${LOCALE}|shared|released`],
+    "the gate's exclusive record was never taken (nothing to release); the READER slot is given back",
+  );
+  assert.equal(pcOf(cleaned, "lease.released").status, "pass");
+  for (let i = 0; i < 12; i++) {
+    const slot = (await leaseStore.read(readerSlotResource(LOCALE, i))).record;
+    assert.equal(slot, null, `reader slot ${i} is empty after cleanup`);
+  }
+  // The other platform's gate shard can now take the domain at once.
+  const writer = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "ios-shard1", platform: "ios", only: ["parent.primary"],
+      leaseResources: [LOCALE], leaseWaitSeconds: 0,
+    }),
+  );
+  assert.equal(writer.blockingFailures.length, 0, "no leaked reader refuses the next writer");
+  assert.equal(writer.leases.find((l) => l.resource === LOCALE).status, "held");
+});
+
+test("DEVICE lanes: the gate refuses a device write while a shard (or a peer device lane) holds it, and re-acquires the reader slot", async () => {
+  // P06 review: the device-matrix smoke lanes wrote learner alpha's progress
+  // and read tenant.entitlements with NO lease, beside the iOS shard holding
+  // both exclusively. Their writers now run behind the exclusive gate
+  // (e2e-exclusive-gate: preflight --lease-resources <writes>
+  // --lease-shared-resources <reads>), under the same lane owner as their
+  // reader preflight.
+  const { api, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const WRITES = ["learner.alpha.progress", "tenant.entitlements"];
+  const t0 = Date.parse("2026-09-23T05:02:00Z");
+  const at = (min) => () => new Date(t0 + min * 60_000);
+  const lane = (label, extra) =>
+    opts(extra.verb, api, { env, leaseStore, lane: `android-device-${label}`, platform: "android", only: ["parent.primary"], leaseWaitSeconds: 0, ...extra });
+
+  // The iOS shard carrying the learner-work unit holds the writes.
+  const shard = await runController(...opts("preflight", api, {
+    env, leaseStore, lane: "ios-shard1", platform: "ios", only: ["parent.primary"], leaseResources: [...WRITES, "parent.billing"], now: at(0),
+  }));
+  assert.equal(shard.blockingFailures.length, 0);
+
+  // Device lane reader preflight (main phase: reads only).
+  const reader = await runController(...lane("small-phone-api30", { verb: "preflight", leaseSharedResources: [LOCALE], now: at(1) }));
+  assert.equal(reader.blockingFailures.length, 0);
+  const slotBefore = reader.leases.find((l) => l.resource === LOCALE).expiresAt;
+
+  // Its gate is REFUSED while the shard holds the writes — nothing runs unguarded.
+  const refused = await runController(...lane("small-phone-api30", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(30) }));
+  assert.ok(refused.blockingFailures.length > 0, "the device gate must not acquire under the shard");
+  assert.match(refused.leases.find((l) => l.resource === "learner.alpha.progress").detail, /held by .*#ios-shard1/);
+
+  await runController(...opts("cleanup", api, {
+    env, leaseStore, lane: "ios-shard1", platform: "ios", only: ["parent.primary"], leaseResources: [...WRITES, "parent.billing"], now: at(40),
+  }));
+
+  // Now the gate takes the writes AND re-enters the reader slot with a fresh expiry.
+  const gate = await runController(...lane("small-phone-api30", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(50) }));
+  assert.equal(gate.blockingFailures.length, 0);
+  assert.deepEqual(
+    gate.leases.filter((l) => l.status === "held").map((l) => `${l.resource}|${l.mode}`).sort(),
+    ["learner.alpha.progress|exclusive", `${LOCALE}|shared`, "tenant.entitlements|exclusive"],
+  );
+  const slotAfter = gate.leases.find((l) => l.resource === LOCALE).expiresAt;
+  assert.ok(Date.parse(slotAfter) > Date.parse(slotBefore), `the reader slot's expiry restarts at the gate (${slotBefore} → ${slotAfter})`);
+  assert.equal(Date.parse(slotAfter) - (t0 + 50 * 60_000), 120 * 60_000);
+
+  // A PEER device lane's gate is refused while this lane's segment runs.
+  await runController(...lane("tablet-api36", { verb: "preflight", leaseSharedResources: [LOCALE], now: at(51) }));
+  const peer = await runController(...lane("tablet-api36", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(52) }));
+  assert.ok(peer.blockingFailures.length > 0, "two device lanes never write learner alpha at once");
+
+  // Gate release (cleanup --lease-resources <writes>) hands the writes on; the lane cleanup gives the reader back.
+  await runController(...lane("small-phone-api30", { verb: "cleanup", leaseResources: WRITES, now: at(60) }));
+  const peer2 = await runController(...lane("tablet-api36", { verb: "preflight", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(61) }));
+  assert.equal(peer2.blockingFailures.length, 0);
+  const done = await runController(...lane("small-phone-api30", { verb: "cleanup", leaseResources: WRITES, leaseSharedResources: [LOCALE], now: at(62) }));
+  assert.equal(done.leases.find((l) => l.resource === LOCALE && l.mode === "shared").status, "released");
+});
+
+test("a cleanup that does NOT hold the writer lease never touches the locale", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  state.uiLocaleNative = "ar"; // the holder's flow is mid-switch
+  calls.languageSet.length = 0;
+  const other = await runController(
+    ...opts("cleanup", api, { env, leaseStore, lane: "android-shard9", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  assert.deepEqual(calls.languageSet, [], "another lane's in-flight language is left alone");
+  assert.equal(pcOf(other, "parent.uiLocale.restored-on-release"), undefined);
+  assert.match((await leaseStore.read(LOCALE)).record.owner, /#android-shard2$/, "and so is its lease");
+});
+
+test("TRANSIENT onboarding learners never block another lane, and only the parent.roster holder reaps them", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  // Mid-run: the onboarding shard's flows just added their per-run learners.
+  await api.family.createLearner(session, { firstName: "Ext582s1 E2E", gradeBand: "g35" });
+  await api.family.createLearner(session, { firstName: "Ctl582s1 E2E", gradeBand: "g35" });
+  const leaseStore = new InMemoryLeaseStore();
+  calls.removeLearner.length = 0;
+
+  const other = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.equal(other.blockingFailures.length, 0, "another lane is never blocked by in-flight transients");
+  assert.deepEqual(calls.removeLearner, [], "and never deletes the onboarding lane's learner mid-flow");
+  assert.equal(other.manifest.roster.exact, true, "transients are not counted against the exact roster");
+  assert.match(pcOf(other, "roster.transient-bounded").detail, /2 transient learner\(s\) resident \(bound 6/);
+
+  const holder = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.roster", "tenant.entitlements"],
+    }),
+  );
+  assert.equal(holder.blockingFailures.length, 0);
+  assert.deepEqual(calls.removeLearner.map((c) => c.expectedName).sort(), ["Ctl582s1 E2E", "Ext582s1 E2E"]);
+  assert.equal(parentLearners(state).length, 3, "the roster is back to the canonical three");
+  assert.match(pcOf(holder, "roster.transient-bounded").detail, /reaped 2 transient learner\(s\); none remain/);
+});
+
+test("transients above the contract bound FAIL a non-holder loudly (a reaper that stopped working)", async () => {
+  const { api, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  for (let run = 580; run < 587; run++) {
+    await api.family.createLearner(session, { firstName: `Ext${run}s1 E2E`, gradeBand: "g35" });
+  }
+  const leaseStore = new InMemoryLeaseStore();
+  const other = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  const pc = pcOf(other, "roster.transient-bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /7 transient learner\(s\) resident, above the contract bound 6/);
+  assert.ok(other.blockingFailures.length > 0, "unbounded growth stops the lane instead of accreting chips");
+});
+
+test("a pre-namespace per-run learner (no marker) is NEVER touched — only reported as debt", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  await api.family.createLearner(session, { firstName: "Ext451s1", gradeBand: "g35" });
+  calls.removeLearner.length = 0;
+  const leaseStore = new InMemoryLeaseStore();
+  const holder = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.roster"],
+    }),
+  );
+  assert.deepEqual(calls.removeLearner, [], "outside the namespace nothing is ever offered to the removal route");
+  assert.ok(parentLearners(state).some((l) => l.firstName === "Ext451s1"));
+  assert.match(pcOf(holder, "roster.transient-bounded").detail, /1 pre-namespace per-run learner\(s\) remain OUTSIDE the namespace/);
+});
+
+test("a preflight that does NOT hold subjects:learner.alpha never re-arms the selection another shard is toggling", async () => {
+  // parent-pro-subject-selection (billing shard) toggles Science on, saves,
+  // then reverts. Before P06 EVERY shard's preflight reset the selection, so
+  // a late-starting parent-navigation shard could undo the billing flow's
+  // save between its write and its server-confirmed assertion.
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, ["science"]); // the billing flow, mid-toggle
+  calls.putSubjects.length = 0;
+  const other = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.deepEqual(calls.putSubjects, [], "no subjects write without the subject lease");
+  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected.map((o) => o.name), ["Science"]);
+  assert.match(pcOf(other, "subject-selection.exact").detail, /does not hold the subject lease/);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOUNDED therapist caseload (P06 review). Nightly 35815707186's android
+// shard 3 therapist-journey hierarchy (step 060): 17 client chips — 2 "Alpha
+// E2E", "Mia", and 14 "E2E Alpha" linked by a pre-#182 converge.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const THERAPIST_EMAIL = derive(PARENT_EMAIL, "e2e-therapist");
+
+/** A converged fixture plus the accreted caseload of the nightly, in miniature. */
+async function accretedCaseload() {
+  const fx = await convergedFixture();
+  const { api, state } = fx;
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const therapistUserId = state.accounts.get(THERAPIST_EMAIL).userId;
+  const link = (learnerId, email = THERAPIST_EMAIL, userId = therapistUserId) =>
+    state.therapistLinks.push({ id: `link-${state.therapistLinks.length}-${learnerId}`, learnerId, email, userId, status: "ACCEPTED" });
+  // Three pre-#182 "E2E Alpha" learners on THIS parent, linked to the E2E therapist.
+  const retired = [];
+  for (let i = 0; i < 3; i++) {
+    const l = await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
+    retired.push(l.id);
+    link(l.id);
+  }
+  // One of them ALSO has a real (non-E2E) therapist: that membership is not ours.
+  link(retired[0], "real-therapist@example.com", null);
+  // A real child on the fixture parent linked to the E2E therapist ("Mia").
+  const mia = await api.family.createLearner(session, { firstName: "Mia", gradeBand: "k2" });
+  link(mia.id);
+  // Another fixture parent (another platform's) with its own linked "E2E Alpha".
+  const otherEmail = "e2e-ios-parent@example.com";
+  await api.family.register(otherEmail, "other-parent-pw", "Other", "PARENT");
+  const otherSession = await api.family.login(otherEmail, "other-parent-pw");
+  const foreign = await api.family.createLearner(otherSession, { firstName: "E2E Alpha", gradeBand: "g35" });
+  link(foreign.id);
+  fx.calls.teamRemove.length = 0;
+  return { ...fx, retired, mia, foreign, therapistUserId };
+}
+
+test("THERAPIST CASELOAD: the roster-lease holder soft-revokes stale links on THIS parent's retired-canon learners — and nothing else", async () => {
+  const { api, calls, state, env, retired, mia, foreign, therapistUserId } = await accretedCaseload();
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  const before = await api.family.therapistCaseload({ userId: therapistUserId });
+  assert.equal(before.length, 6, "alpha + 3 retired + Mia + the other parent's learner");
+
+  // The seeding converge cycles every lease, parent.roster included.
+  const run = await runController(...opts("converge", api, { env }));
+  assert.equal(run.blockingFailures.length, 0, JSON.stringify(run.blockingFailures));
+  assert.deepEqual(
+    calls.teamRemove.map((c) => c.learnerId).sort(),
+    [...retired].sort(),
+    "exactly the E2E therapist's links on this parent's retired-canon learners",
+  );
+  assert.ok(calls.teamRemove.every((c) => c.email === THERAPIST_EMAIL), "never another therapist's membership");
+  assert.equal(
+    state.therapistLinks.find((l) => l.learnerId === retired[0] && l.email === "real-therapist@example.com").status,
+    "ACCEPTED",
+    "the real therapist on the same learner is untouched",
+  );
+  assert.ok(state.therapistLinks.filter((l) => retired.includes(l.learnerId) && l.email === THERAPIST_EMAIL).every((l) => l.status === "REVOKED"), "soft revoke: the rows (history) remain");
+  assert.equal(parentLearners(state).filter((l) => l.firstName === "E2E Alpha").length, 3, "no learner is deleted");
+
+  const after = (await api.family.therapistCaseload({ userId: therapistUserId })).map((c) => c.id).sort();
+  assert.deepEqual(after, [alphaId, mia.id, foreign.id].sort(), "canonical alpha, the real child and the other parent's learner remain");
+  const pc = pcOf(run, "therapist.caseload.bounded");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /parent\.roster holder revoked 3 stale link\(s\); 0 remain/);
+  assert.match(pc.detail, /1 E2E-named client\(s\) belong to OTHER parents' rosters \(reported, never touched/);
+});
+
+test("THERAPIST CASELOAD: a lane WITHOUT the roster lease revokes nothing and fails above the bound", async () => {
+  const { api, calls, env } = await accretedCaseload();
+  const leaseStore = new InMemoryLeaseStore();
+  const lane = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android",
+      only: [...PREFLIGHT_ALIASES, "therapist.primary"], leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.deepEqual(calls.teamRemove, [], "no roster lease, no revocation");
+  const pc = pcOf(lane, "therapist.caseload.bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /3 stale link\(s\) on this parent's learners \(bound 0; revoked by the parent\.roster lease holder\)/);
+  assert.ok(lane.blockingFailures.some((f) => /therapist\.caseload\.bounded/.test(f.detail)), "unbounded growth stops the lane");
+});
+
+test("THERAPIST CASELOAD: without the team capability the holder fails honestly instead of tolerating stale links", async () => {
+  const { api, calls, env } = await accretedCaseload();
+  delete api.team;
+  const run = await runController(...opts("converge", api, { env }));
+  assert.deepEqual(calls.teamRemove, []);
+  const pc = pcOf(run, "therapist.caseload.bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /unimplemented-api: team capability not wired/);
+});
+
+test("live wiring: the caseload keeps each client's NAME, and team reads/removals hit the parent's own learner-team routes", async () => {
+  const seen = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    seen.push({ method: init?.method, url: String(url), cookie: init?.headers?.cookie ?? null });
+    const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    if (String(url).endsWith("/api/bff/family/api/family/therapist/caseload")) {
+      return json([{ id: "l-1", name: "E2E Alpha", initials: "EA" }, { id: "l-2", name: "Alpha E2E" }, { id: "l-3" }]);
+    }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members") && init?.method === "GET") {
+      return json({ members: [{ id: "m-1", role: "therapist", email: "t@example.com", userId: "u-9", status: "ACCEPTED" }, { id: "", role: "therapist" }], seats: {} });
+    }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members/m-1") && init?.method === "DELETE") {
+      return json({ status: "removed" });
+    }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members/m-404") && init?.method === "DELETE") {
+      return json({ error: "Member not found" }, 404);
+    }
+    return json({ error: "unexpected" }, 500);
+  };
+  try {
+    const live = buildLiveApi(BASE, {});
+    const parent = { userId: "p", tenantId: "t", cookie: "aivo_session=abc" };
+    assert.deepEqual(await live.family.therapistCaseload({ userId: "u-9", tenantId: "t", accessToken: "tok" }), [
+      { id: "l-1", name: "E2E Alpha" },
+      { id: "l-2", name: "Alpha E2E" },
+      { id: "l-3" },
+    ]);
+    assert.deepEqual(await live.team.members(parent, "l-1"), [
+      { id: "m-1", role: "therapist", email: "t@example.com", userId: "u-9", status: "ACCEPTED" },
+    ]);
+    await live.team.removeMember(parent, "l-1", "m-1");
+    await assert.rejects(() => live.team.removeMember(parent, "l-1", "m-404"), /learner-team member removal failed: HTTP 404 Member not found/);
+    const team = seen.filter((s) => s.url.includes("/team/members"));
+    assert.deepEqual(team.map((s) => s.method), ["GET", "DELETE", "DELETE"]);
+    assert.ok(team.every((s) => s.cookie === "aivo_session=abc"), "the parent's own session drives the team routes");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("the contract refuses a retired canon name that is not the old spelling of a canonical row", () => {
+  for (const bad of ["E2E Mia", "Alpha", "E2E Alpha Beta", "e2e Alpha"]) {
+    const edited = REQUIRED_STATE.replace("      - E2E Beta\n", `      - ${bad}\n`);
+    assert.notEqual(edited, REQUIRED_STATE, "the fixture edit applied");
+    assert.throws(() => parseRequiredState(edited), /retiredCanonNames entry .* must be exactly "E2E <Token>"/, bad);
+  }
+  const parsed = parseRequiredState(REQUIRED_STATE);
+  assert.deepEqual(parsed.canonical.therapistCaseload, {
+    learnerAlias: "learner.alpha",
+    retiredCanonNames: ["E2E Alpha", "E2E Beta", "E2E Setup", "E2E Foreign"],
+    maxStaleResident: 0,
+  });
+});
+
+test("the contract refuses a transient pattern that could match a name OUTSIDE the namespace", () => {
+  const unanchored = REQUIRED_STATE.replace('pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+ E2E$"', 'pattern: "^(Ext|Ctl)[0-9]+.*$"');
+  assert.notEqual(unanchored, REQUIRED_STATE, "the fixture edit applied");
+  assert.throws(() => parseRequiredState(unanchored), /must be anchored .* and end with " E2E\$"/);
 });

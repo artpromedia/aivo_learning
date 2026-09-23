@@ -160,6 +160,13 @@
                 ],
                 "description": "held = this lane owns it now; released = it held and gave it back; refused = another live lane owns it."
               },
+              "mode": {
+                "enum": [
+                  "exclusive",
+                  "shared"
+                ],
+                "description": "exclusive = this lane mutates the resource; shared = this lane only consumes it (a reader: many at once, never alongside another lane's writer). Absent = exclusive."
+              },
               "acquisition": {
                 "enum": [
                   "fresh",

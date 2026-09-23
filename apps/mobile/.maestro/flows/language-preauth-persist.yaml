@@ -11,6 +11,19 @@ name: language-preauth-persist
 tags:
   - language
   - i18n
+# RESTORE-ON-EXIT (P06): this flow commits a non-English ANONYMOUS choice,
+# which expo-secure-store keeps in the iOS Keychain — launchApp clearState
+# does not touch it. A run that dies before its in-flow restore would hand
+# that choice to the next flow on the device: its signed-out door renders in
+# that language while the sign-in helpers assert English copy, and a sign-in
+# to an account with no stored language row promotes the pick to the account
+# (device_hint). However this flow ends, relaunch with the app data AND the
+# Keychain cleared (clearKeychain is a no-op on Android, where clearState
+# already wipes secure storage and the persisted RTL flag).
+onFlowComplete:
+  - launchApp:
+      clearState: true
+      clearKeychain: true
 ---
 - launchApp:
     clearState: true

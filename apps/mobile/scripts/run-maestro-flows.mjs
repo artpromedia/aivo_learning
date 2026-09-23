@@ -23,9 +23,22 @@
  *    the rest are recorded as not-executed (a FAILURE in the merged JUnit —
  *    a required flow that did not run is never green) and the runner exits
  *    nonzero. Honest partial evidence beats a runner kill.
+ *  - EXCLUSIVE SEGMENT (P06): the trailing `exclusiveFlows` run only after
+ *    `gateCmd acquire` has taken the plan's exclusive fixture domains (every
+ *    reader lane drained — e2e-journey-groups.mjs), and `gateCmd release`
+ *    always runs afterwards (it restores the domain canonical, then releases).
+ *    A gate that cannot be acquired within the plan's wait records the
+ *    segment NOT-EXECUTED (a failure) — never run unguarded, never green.
+ *  - MAIN-PHASE BUDGET (P06): `mainBudgetSeconds` guards the flows before
+ *    the segment the way `budgetSeconds` guards the run — the lane's
+ *    preflight leases are not renewed, and the plan sizes this bound to end
+ *    inside their TTL. Main flows past it are NOT-EXECUTED (failures); the
+ *    segment still gets its gate attempt.
+ *  - The Maestro process never receives the fixture-control credentials the
+ *    gate needs (Maestro embeds its environment in debug artifacts).
  *  - Exit 0 iff every selected flow's final status is passed.
  */
-import { execSync, spawn } from "node:child_process";
+import { execSync, spawn, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, createWriteStream } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,6 +148,52 @@ export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
   return "infrastructure"; // no verdict of any kind → not a product signal
 }
 
+/**
+ * Environment the gate needs and flows never do: the staging fixture-route
+ * secret and the controller's parent credentials. Stripped from every Maestro
+ * child — Maestro copies its environment into the debug artifacts CI uploads.
+ */
+export const GATE_ONLY_ENV = [/^FIXTURE_AUTH_TOKEN$/, /^E2E_STAGING_/];
+
+/** The environment a Maestro attempt receives (GATE_ONLY_ENV removed). */
+export function maestroEnv(env) {
+  return Object.fromEntries(Object.entries(env).filter(([k]) => !GATE_ONLY_ENV.some((re) => re.test(k))));
+}
+
+/**
+ * The exclusive segment must be the TRAILING part of the flow list: the gate
+ * waits for every reader lane, so anything scheduled after the segment would
+ * run under a lease it does not need, and anything in it but earlier would
+ * run unguarded. Fail loudly on any other shape.
+ */
+export function validateExclusiveFlows(flows, exclusiveFlows) {
+  if (exclusiveFlows.length === 0) return;
+  const tail = flows.slice(flows.length - exclusiveFlows.length);
+  const same = tail.length === exclusiveFlows.length && tail.every((f, i) => f === exclusiveFlows[i]);
+  if (!same) {
+    throw new Error(
+      `--exclusive-flows must be the trailing segment of --flows in the same order (got [${exclusiveFlows.join(" ")}], ` +
+        `flows end with [${tail.join(" ")}]) — a gated flow must never run before its gate`,
+    );
+  }
+}
+
+/** Run `gateCmd <phase>` with the FULL environment; never throws. */
+function runGate(gateCmd, phase, { env, waitSeconds, log }) {
+  const startedAt = Date.now();
+  const res = spawnSync(`${gateCmd} ${phase}`, {
+    shell: true,
+    env: { ...env, GATE_PHASE: phase, GATE_WAIT_SECONDS: String(Math.max(0, Math.floor(waitSeconds))) },
+    stdio: ["ignore", "inherit", "inherit"],
+    // The acquire may legitimately wait; its own wait is bounded by
+    // GATE_WAIT_SECONDS, so this is only a backstop for a wedged command.
+    timeout: (Math.max(0, waitSeconds) + 600) * 1000,
+  });
+  const exitCode = res.status ?? (res.error ? -1 : 1);
+  if (res.error) log(`::warning title=Exclusive gate ${phase} errored::${String(res.error).slice(0, 200)}`);
+  return { ok: exitCode === 0, exitCode, durationMs: Date.now() - startedAt };
+}
+
 /** XML-escape for the merged JUnit. */
 const esc = (s) =>
   String(s).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c]);
@@ -241,7 +300,24 @@ export async function runFlows(opts) {
     extraArgs = [],
     env = process.env,
     log = console.error,
+    /** Trailing flows run only under the gate (see the contract above). */
+    exclusiveFlows = [],
+    /** Shell command; invoked as `<gateCmd> acquire` / `<gateCmd> release`. */
+    gateCmd = null,
+    /** The plan's bound on how long the acquire may wait for readers to drain. */
+    gateWaitSeconds = 0,
+    /**
+     * Guard for the flows BEFORE the exclusive segment (null = budgetSeconds):
+     * the lane's preflight leases are not renewed, so the plan bounds the
+     * main phase to keep them inside their TTL on the shard that also waits
+     * at the gate (e2e-plan.mjs mainBudgetSeconds).
+     */
+    mainBudgetSeconds = null,
   } = opts;
+  validateExclusiveFlows(flows, exclusiveFlows);
+  const firstExclusive = exclusiveFlows.length > 0 ? flows.length - exclusiveFlows.length : -1;
+  const childEnv = maestroEnv(env);
+  let gateAttempted = false;
 
   mkdirSync(reportDir, { recursive: true });
   writeFileSync(journalPath, "");
@@ -250,7 +326,27 @@ export async function runFlows(opts) {
   const persist = () => writeFileSync(mergedJunitPath, renderMergedJunit(records, { suiteName }));
   const runStart = Date.now();
 
-  journal({ kind: "run-start", suiteName, flows, perFlowTimeoutSeconds, flowTimeoutOverrides, budgetSeconds, at: new Date().toISOString() });
+  journal({
+    kind: "run-start",
+    suiteName,
+    flows,
+    exclusiveFlows,
+    gateWaitSeconds,
+    mainBudgetSeconds,
+    perFlowTimeoutSeconds,
+    flowTimeoutOverrides,
+    budgetSeconds,
+    at: new Date().toISOString(),
+  });
+
+  const notExecutedFrom = (i, reason) => {
+    for (const skipped of flows.slice(i)) {
+      const rec = { flow: skipped, status: "not-executed", reason, attempts: 0, durationMs: 0, classification: "not-executed" };
+      records.push(rec);
+      journal({ kind: "flow-final", ...rec });
+    }
+    persist();
+  };
 
   for (let i = 0; i < flows.length; i++) {
     const flow = flows[i];
@@ -259,14 +355,38 @@ export async function runFlows(opts) {
     // an un-overridden flow must not be refused because some other flow is
     // allowed to run long.
     const flowTimeoutSeconds = flowTimeoutOverrides[basename(flow, ".yaml")] ?? perFlowTimeoutSeconds;
-    const remainingBudget = budgetSeconds === null ? Infinity : budgetSeconds - (Date.now() - runStart) / 1000;
-    if (remainingBudget < flowTimeoutSeconds) {
-      // Honest exhaustion: everything not yet run is recorded as a failure.
-      for (const skipped of flows.slice(i)) {
+    if (i === firstExclusive) {
+      // THE GATE: take the plan's exclusive domains before the segment. The
+      // wait is bounded by the plan AND by what the budget can still spare
+      // after reserving the first gated flow's own cap.
+      gateAttempted = true;
+      const remaining = budgetSeconds === null ? Infinity : budgetSeconds - (Date.now() - runStart) / 1000;
+      const waitSeconds = Math.max(0, Math.min(gateWaitSeconds, remaining - flowTimeoutSeconds));
+      const gate = gateCmd
+        ? runGate(gateCmd, "acquire", { env, waitSeconds, log })
+        : { ok: false, exitCode: null, durationMs: 0 };
+      journal({ kind: "gate", phase: "acquire", ok: gate.ok, exitCode: gate.exitCode, waitSeconds: Math.floor(waitSeconds), durationMs: gate.durationMs, at: new Date().toISOString() });
+      if (!gate.ok) {
+        const why = gateCmd
+          ? `exclusive gate not acquired (exit ${gate.exitCode}) within ${Math.floor(waitSeconds)}s — another lane still reads or writes the segment's fixture domain`
+          : "no --gate-cmd: an exclusive segment never runs without its lease";
+        notExecutedFrom(i, why);
+        log(`::error title=Exclusive segment not executed::${flows.length - i} flow(s) recorded as failures — ${why}`);
+        break;
+      }
+    }
+    const elapsedSeconds = (Date.now() - runStart) / 1000;
+    const remainingBudget = budgetSeconds === null ? Infinity : budgetSeconds - elapsedSeconds;
+    const inMainPhase = firstExclusive < 0 || i < firstExclusive;
+    const remainingMain = inMainPhase && mainBudgetSeconds !== null ? mainBudgetSeconds - elapsedSeconds : Infinity;
+    if (remainingMain < flowTimeoutSeconds && remainingBudget >= flowTimeoutSeconds && firstExclusive > i) {
+      // The main phase's lease window is spent: its remaining flows are
+      // failures, and the exclusive segment still gets its gate attempt.
+      for (const skipped of flows.slice(i, firstExclusive)) {
         const rec = {
           flow: skipped,
           status: "not-executed",
-          reason: `run budget exhausted after ${Math.round((Date.now() - runStart) / 1000)}s (${i}/${flows.length} flows executed)`,
+          reason: `main-phase budget (${mainBudgetSeconds}s, the lane's lease window) exhausted after ${Math.round(elapsedSeconds)}s`,
           attempts: 0,
           durationMs: 0,
           classification: "not-executed",
@@ -275,6 +395,13 @@ export async function runFlows(opts) {
         journal({ kind: "flow-final", ...rec });
       }
       persist();
+      log(`::error title=E2E main-phase budget exhausted::${firstExclusive - i} flow(s) not executed — recorded as failures, never as green.`);
+      i = firstExclusive - 1; // the loop's i++ lands on the first exclusive flow (the gate)
+      continue;
+    }
+    if (remainingBudget < flowTimeoutSeconds || remainingMain < flowTimeoutSeconds) {
+      // Honest exhaustion: everything not yet run is recorded as a failure.
+      notExecutedFrom(i, `run budget exhausted after ${Math.round(elapsedSeconds)}s (${i}/${flows.length} flows executed)`);
       log(
         `::error title=E2E run budget exhausted::${flows.length - i} flow(s) not executed — recorded as failures, never as green. Shard is over-packed or the device is slow; see the journal.`,
       );
@@ -295,7 +422,7 @@ export async function runFlows(opts) {
         logPath,
         timeoutSeconds: flowTimeoutSeconds,
         extraArgs,
-        env,
+        env: childEnv,
       });
       const junitText = existsSync(junitPath) ? readFileSync(junitPath, "utf8") : null;
       const logText = existsSync(logPath) ? readFileSync(logPath, "utf8") : "";
@@ -351,6 +478,17 @@ export async function runFlows(opts) {
     persist(); // evidence survives an external kill from here on
   }
 
+  // RELEASE, whatever happened in the segment (idempotent when the acquire
+  // failed): the gate restores the domain canonical, then releases it, so a
+  // writer flow that died mid-switch never leaks into the next reader lane.
+  if (gateAttempted && gateCmd) {
+    const rel = runGate(gateCmd, "release", { env, waitSeconds: 0, log });
+    journal({ kind: "gate", phase: "release", ok: rel.ok, exitCode: rel.exitCode, durationMs: rel.durationMs, at: new Date().toISOString() });
+    if (!rel.ok) {
+      log(`::warning title=Exclusive gate release failed::exit ${rel.exitCode} — the lane cleanup step retries the restore-and-release; an unreleased lease expires on its own`);
+    }
+  }
+
   const passed = records.filter((r) => r.status === "passed").length;
   const failed = records.filter((r) => r.status === "failed").length;
   const notExecuted = records.filter((r) => r.status === "not-executed").length;
@@ -385,6 +523,10 @@ if (isMain) {
     flowTimeoutOverrides: parseFlowTimeoutOverrides(arg("flow-timeout", "")),
     budgetSeconds: budget === "" ? null : Number(budget),
     recoverCmd: arg("recover-cmd", "") || null,
+    exclusiveFlows: (arg("exclusive-flows", "") ?? "").split(/[\s,]+/).filter(Boolean),
+    gateCmd: arg("gate-cmd", "") || null,
+    gateWaitSeconds: Number(arg("gate-wait-seconds", "0")) || 0,
+    mainBudgetSeconds: arg("main-budget-seconds", "") === "" ? null : Number(arg("main-budget-seconds", "")),
   }).then(
     (r) => process.exit(r.ok ? 0 : 1),
     (err) => {

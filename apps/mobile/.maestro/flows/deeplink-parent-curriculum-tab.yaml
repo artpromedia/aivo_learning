@@ -25,11 +25,26 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}/curriculum"
     autoVerify: true
-# The RIGHT learner's profile…
+# STRUCTURE BY CONTRACT ID, COPY SEPARATELY. Nightly 35815707186 (android
+# shard 3) failed "Curriculum" is visible while a concurrent shard held the
+# parent account in Arabic: the right profile had opened on the right tab,
+# only its LABELS were translated. The routing contract is asserted on ids
+# and state; the English copy after it is the (separate) language check this
+# flow can make because its lane holds the account language as a reader.
+# The RIGHT learner's profile — its record attribute, never a display name…
 - extendedWaitUntil:
-    visible: "${MAESTRO_LEARNER_A_NAME}.*"
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER_ID}"
     timeout: 30000
-# …with the Curriculum tab label present…
+# …with the Curriculum subview SELECTED (the tab strip reveals late tabs).
+- extendedWaitUntil:
+    visible:
+      id: "learner-detail-tab-curriculum"
+      selected: true
+    timeout: 20000
+# ── Copy (English account language) ──
+- assertVisible: "${MAESTRO_LEARNER_A_NAME}.*"
 - assertVisible: "Curriculum"
 # …and the curriculum PANE rendered: either the connected hub's subtitle
 # (parent.curriculum.subtitle) or the honest not-connected empty state

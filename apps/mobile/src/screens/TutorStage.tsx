@@ -1,6 +1,5 @@
 import * as React from "react";
 import { View, Text, Pressable, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -31,6 +30,7 @@ import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
+import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
@@ -1016,30 +1016,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   // ScrollView plus the floating Support control pinned over the column
   // (safe-area aware; the Shell's SafeAreaView covers the top only). Back
   // navigation folds into the stage header's save-and-exit control, so
-  // exactly one compact header sits above the activity.
+  // exactly one compact header sits above the activity. The frame keeps the
+  // column's end clear of the FAB and reveals the scored step's Next when it
+  // arms (PhoneLessonFrame — small-phone reachability).
   return (
-    <View style={s.phoneRoot}>
-      <ScrollView contentContainerStyle={s.phoneScroll} showsVerticalScrollIndicator={false}>
-        {column}
-      </ScrollView>
-      {inLesson && !supportOpen ? (
-        <SupportFabSlot>
-          <SupportLauncher variant="fab" onOpen={() => setSupportOpen(true)} />
-        </SupportFabSlot>
-      ) : null}
-    </View>
-  );
-}
-
-/** Floating slot for the phone Support FAB, bottom-right over the lesson
- *  column, safe-area-aware (null-safe: renders with the 16px floor when no
- *  SafeAreaProvider is mounted, e.g. under test). */
-function SupportFabSlot({ children }: { children: React.ReactNode }) {
-  const insets = React.useContext(SafeAreaInsetsContext);
-  return (
-    <View style={[s.fabSlot, { bottom: Math.max(insets?.bottom ?? 0, 0) + 16 }]} testID="lesson-support-fab-slot">
-      {children}
-    </View>
+    <PhoneLessonFrame
+      revealEnd={inLesson && session.awaitingNext}
+      fab={inLesson && !supportOpen ? <SupportLauncher variant="fab" onOpen={() => setSupportOpen(true)} /> : null}
+    >
+      {column}
+    </PhoneLessonFrame>
   );
 }
 
@@ -1049,7 +1035,6 @@ const s = StyleSheet.create({
   phoneRoot: { flex: 1 },
   phoneScroll: { padding: 18, paddingBottom: 96 },
   phonePresym: { padding: 18 },
-  fabSlot: { position: "absolute", right: 16 },
   gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
   gateTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 6 },
   gateBody: { fontFamily: FONT.body, color: C.muted, fontWeight: "600", lineHeight: 20 },
