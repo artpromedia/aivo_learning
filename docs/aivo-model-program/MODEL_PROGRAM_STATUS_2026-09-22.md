@@ -1,5 +1,9 @@
 # Model program status — reconciliation record, 2026-09-22 (C13)
 
+> Addendum 2026-09-23 (P10): `MODEL_PROGRAM_STATUS_2026-09-23.md` — the four statuses below
+> are unchanged; gate G1 is observed, gates were added, and the deployable hold markers are
+> registered in `deployable-hold-register.json`. This record is kept as written.
+
 | | |
 | --- | --- |
 | Pack | `Aivo: unlock real RunPod training and production deployment`, 2026-09-22 (C01–C13, D01) |

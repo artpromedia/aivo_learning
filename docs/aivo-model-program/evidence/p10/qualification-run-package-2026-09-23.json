@@ -1,0 +1,921 @@
+{
+  "asOf": "2026-09-23",
+  "identities": {
+    "datasetRelease": {
+      "datasetManifestDigest": "sha256:03d05d31604a31e97690cc50af5e5a04dfd3ab279896ed6e0dd3b295ffb2ccd5",
+      "releaseId": "aivo_educore_sft/aivo-educore-sft-distill/0.2.2",
+      "releaseManifestDigest": "sha256:49f4cfd8f63696b51a5e32686a5b0fa0e00497bd4d38e2ea5e701024fa53f9f0"
+    },
+    "evaluation": {
+      "baselineScorecard": "sc-aivo-tutor-edu-eval-serving-0001",
+      "rubricDigest": "sha256:334d8641cd0bd26a47d65419c7c2fb6e427a1a7f454d9c01f21d966e83e44680",
+      "suiteDigest": "sha256:83e6371098725afddead1902d9d13c5f877eab40b21a2ac1bc93f98ff883573a",
+      "suiteVersion": "edu-eval/1.0.2"
+    },
+    "inferenceImage": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+    "runtimeProxyImage": "sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286",
+    "signingAuthority": "AIVO_TRAINING_RECEIPT_KEY_V4",
+    "sourceSha": "4941fd71d5b7798f4f2dab44fbaf09f6c80893b2",
+    "trainingImage": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
+    "tutorSnapshot": {
+      "fileManifestDigest": "sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d",
+      "snapshotId": "snap-96d162d6e5fee7b0",
+      "tokenizerDigest": "sha256:2dcea6345cea85ef0c42f59d915b8eb4f638b69072e284e9e957222abae37765",
+      "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+    }
+  },
+  "kind": "aivo.qualification-run-package/1",
+  "note": "names and statuses only \u2014 no credential value, length or prefix appears; a preflight never measures, so no track can read PASS. Local PASS checks verify committed records only.",
+  "outcome": "BLOCKED_REAL_ENV",
+  "tracks": [
+    {
+      "awaitingAuthorityOrPrerequisite": [
+        "budget-authority",
+        "adapter-release-authority",
+        "P09-runpod-controller-hardening"
+      ],
+      "checks": [
+        {
+          "detail": "release manifest (canonical + bytes), receipt shards/indexes/artifacts, 12 bundle reports, dataset manifest/receipt, record index and the receipt's signed payload digest all chain to aivo_educore_sft/aivo-educore-sft-distill/0.2.2; first release of its family (previousReleaseId None)",
+          "evidence": [
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json",
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json"
+          ],
+          "id": "release.lineage",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "95 records: 90 train / 5 validation across 2 shards; every record's split and shard agree",
+          "evidence": [
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/splits.json",
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/record-index.json",
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json"
+          ],
+          "id": "release.split-counts",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "train and validation share no record id, source-document group or content hash; the release's own train_eval_leakage and benchmark_holdout_contamination gates measured all 95 records with 0 findings",
+          "evidence": [
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/splits.json",
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/record-index.json",
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json"
+          ],
+          "id": "release.heldout-separation.internal",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "separation from the pinned evaluation suite (edu-eval/1.0.2 probes) is NOT proven by the release: its contamination firewall ran with registeredIndexScreen='not-applied' (no-registered-evaluation-index-supplied; the registry names no registered fingerprint index yet (no admitted benchmark, no released holdout set)); re-screen the materialized rows against a keyed fingerprint index of the suite (step A3)",
+          "evidence": [
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/bundle/contaminationFirewallReport.json"
+          ],
+          "id": "release.heldout-separation.evaluation-suite",
+          "issues": [
+            "registered-index-screen-not-applied"
+          ],
+          "status": "HOLD"
+        },
+        {
+          "detail": "receipt + 2 approvals are signed under AIVO_TRAINING_RECEIPT_KEY_V2 (AIVO_TRAINING_RECEIPT_KEY_V2: verify-only per the signing policy \u2014 historical verification only, never signing); the verification key is not in this environment",
+          "evidence": [
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json",
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/approvals/",
+            "ml/approvals/signing-policy.json"
+          ],
+          "id": "release.signatures",
+          "issues": [
+            "verification-key-absent:AIVO_TRAINING_RECEIPT_KEY_V2"
+          ],
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "detail": "UNPROVEN: this preflight never contacts a store. The shard bytes are not committed (receipt store.kind local, authoritative=false); only the C05 materialize step reading the authoritative store by exact storage key proves availability (step A2).",
+          "evidence": [
+            "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json"
+          ],
+          "id": "release.remote-availability",
+          "issues": [
+            "remote-shard-availability-unproven"
+          ],
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "detail": "signing authority AIVO_TRAINING_RECEIPT_KEY_V4 (policy v1); the release's historical signatures: AIVO_TRAINING_RECEIPT_KEY_V2=verify-only. Retired versions are never requested or seeded.",
+          "evidence": [
+            "ml/approvals/signing-policy.json"
+          ],
+          "id": "signing-policy.roles",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json evaluates on edu-eval/1.0.2: registered, signed, head of its chain, and bound to this tree's evaluator code (a derivative scorecard can be registry-bound)",
+          "evidence": [
+            "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json",
+            "ml/evals/registry/suites/edu-eval-1.0.2.json"
+          ],
+          "id": "eval.pin-binding",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "template, run config and record agree on sha256:1b69c7afa48f\u2026; securityReview PASS (2026-09-13); scan DB built 2026-09-13T06:31:42Z \u2014 10 day(s) old on 2026-09-23 against the 14-day release policy",
+          "evidence": [
+            "infra/k8s/model-serving/supply-chain-record.json",
+            "infra/runpod/deployments/aivo-ali-training-a100.json",
+            "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json"
+          ],
+          "id": "training-image.evidence",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "codeSha is read on the qualified Pod from the exact archive it runs (runpod-repository-upload REVISION)",
+          "evidence": [
+            "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json"
+          ],
+          "id": "run-config.code-sha",
+          "issues": [
+            "code-sha-on-pod"
+          ],
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "detail": "hyperparametersDigest is recorded by train_qlora.py --preflight-out on the qualified Pod and then signed over by the release authority",
+          "evidence": [
+            "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json"
+          ],
+          "id": "run-config.hyperparameters-digest",
+          "issues": [
+            "hyperparameters-digest-unrecorded"
+          ],
+          "status": "HOLD"
+        },
+        {
+          "detail": "only the unsigned DRAFT exists (configDigest/campaignRequestDigest null); a human signs it last",
+          "evidence": [
+            "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.release-authority.DRAFT.json"
+          ],
+          "id": "release-authority.signed",
+          "issues": [],
+          "status": "HOLD"
+        },
+        {
+          "detail": "P09 RunPod controller hardening merged and verified: durable create intent + budget reservation before any provider mutation, reservation held until verified stop/delete, positive post-create price/volume/DC observation, supervisor ownership acknowledged before the paid create (infra/runpod/aivo_runpod/*)",
+          "evidence": [
+            "infra/runpod/aivo_runpod/"
+          ],
+          "id": "p09.prerequisite",
+          "issues": [
+            "p09-not-verified-here"
+          ],
+          "status": "HOLD"
+        }
+      ],
+      "id": "derivative-training",
+      "inputs": [
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_TRAINING_RECEIPT_KEY_V4",
+          "nextCommand": "gh secret set AIVO_TRAINING_RECEIPT_KEY_V4   # and the RunPod secret of the same NAME",
+          "producer": "key custodian \u2014 policy-active training-receipt key (operator env + RunPod secret store); signs the Pod's receipts",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_TRAINING_RECEIPT_KEY_V2",
+          "nextCommand": "export AIVO_TRAINING_RECEIPT_KEY_V2=<from the operator keyring>   # verification host only",
+          "producer": "key custodian \u2014 verify-only version; verifies the 2026-09-11 release signatures only",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+          "nextCommand": "gh secret set AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+          "producer": "C03 storage owner (aivo-model-training-rw principal)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+          "nextCommand": "gh secret set AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+          "producer": "C03 storage owner (aivo-model-training-rw principal)",
+          "status": "absent"
+        },
+        {
+          "detail": "bucket 'zwm555gmyp' at 'https://s3api-us-ks-2.runpod.io' \u2014 named, availability UNPROVEN",
+          "kind": "config",
+          "name": "training.releaseStore",
+          "nextCommand": null,
+          "producer": "operator plan (ml/configs/operator/plan.example.json training.releaseStoreBucket/Endpoint)",
+          "status": "present"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_RUNPOD_API_KEY",
+          "nextCommand": "export AIVO_RUNPOD_API_KEY=<from the secret manager>",
+          "producer": "account owner (restricted control-plane credential)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "AIVO_PRIVATE_EVIDENCE_DIR",
+          "nextCommand": "export AIVO_PRIVATE_EVIDENCE_DIR=<directory outside the repository>",
+          "producer": "operator host (a directory OUTSIDE the repository)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+          "nextCommand": "export AIVO_EVALUATION_FINGERPRINT_KEY_V1=<from the evaluation custodian>   # evaluator host only",
+          "producer": "evaluation-registry custodian (keys the fingerprint index step A3 screens against)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "evidence",
+          "name": "storage.checkpoint-staging.resourceId",
+          "nextCommand": "create the checkpoint-staging network volume in the plan's DC and pin its id (python3 infra/runpod/scripts/release_target.py observe --volumes --out volumes.json)",
+          "producer": "operator RunPod volume creation (C03) + readback",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "authority",
+          "name": "budget-authority",
+          "nextCommand": "record the approved budget (plan.budget: aggregateCapUsd 100 / maxTotalSpendUsd 60 / 2.5 USD/h in the example) and pass --budget-authority FILE",
+          "producer": "account owner + release authority (G4): approved aggregate cap, per-run cap and $/h ceiling for this campaign",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "authority",
+          "name": "adapter-release-authority",
+          "nextCommand": "sign ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.release-authority.json from its .DRAFT.json after the Pod preflight; never by a tool",
+          "producer": "release authority principal (nnamdi@aivolearning.com) signs over configDigest + campaignRequestDigest (C06, G6)",
+          "status": "absent"
+        },
+        {
+          "detail": "P09 RunPod controller hardening merged and verified: durable create intent + budget reservation before any provider mutation, reservation held until verified stop/delete, positive post-create price/volume/DC observation, supervisor ownership acknowledged before the paid create (infra/runpod/aivo_runpod/*)",
+          "kind": "prerequisite",
+          "name": "P09-runpod-controller-hardening",
+          "nextCommand": null,
+          "producer": "P09 integrator",
+          "status": "pending"
+        },
+        {
+          "detail": "",
+          "kind": "evidence",
+          "name": "pod-qualification",
+          "nextCommand": "bash infra/runpod/scripts/run_pod_qualification.sh --out <evidence dir> --image-ref ghcr.io/artpromedia/aivo-ali-training@<digest>   # on the Pod",
+          "producer": "CC-02 pod qualification on the real Pod for the pinned training image (decision PASS incl. dry-run/smoke/recovery)",
+          "status": "absent"
+        }
+      ],
+      "missingInputs": [
+        "AIVO_TRAINING_RECEIPT_KEY_V4",
+        "AIVO_TRAINING_RECEIPT_KEY_V2",
+        "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+        "AIVO_RUNPOD_API_KEY",
+        "AIVO_PRIVATE_EVIDENCE_DIR",
+        "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+        "storage.checkpoint-staging.resourceId",
+        "pod-qualification"
+      ],
+      "outcome": "BLOCKED_REAL_ENV",
+      "results": [
+        "realTrainingProven"
+      ],
+      "steps": [
+        {
+          "expectedEvidence": [
+            "outcome approved; both approvals verify; no verify-only-key-signed-after-cutoff"
+          ],
+          "id": "A1",
+          "needs": [
+            "AIVO_TRAINING_RECEIPT_KEY_V2"
+          ],
+          "result": "realTrainingProven",
+          "run": "python3 ml/scripts/release_dataset.py check-approvals --release ml/distill/releases/aivo-educore-sft-distill-0.2.2",
+          "title": "Verify the release approvals under the historical-verification key"
+        },
+        {
+          "expectedEvidence": [
+            "sealed materialization-descriptor.json (aivo.materialized-inputs/1): 2 shards, 95 rows (90/5), missingObjects [], held-out groups derived, descriptor digest"
+          ],
+          "id": "A2",
+          "needs": [
+            "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+            "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+            "training.releaseStore",
+            "AIVO_PRIVATE_EVIDENCE_DIR"
+          ],
+          "result": "realTrainingProven",
+          "run": "python ml/scripts/model_program_ops.py materialize --plan <resolved copy of ml/configs/operator/plan.example.json> --state-dir <outside the repo>",
+          "title": "Materialize 0.2.2 from the authoritative store (proves remote shard availability)"
+        },
+        {
+          "expectedEvidence": [
+            "screen outcome clean with 0 hits (ids/hashes only)"
+          ],
+          "id": "A3",
+          "needs": [
+            "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+            "AIVO_PRIVATE_EVIDENCE_DIR"
+          ],
+          "result": "realTrainingProven",
+          "run": "python ml/scripts/eval_registry.py fingerprint --items <suite probe export, outside the repo> --out <private>/edu-eval-1.0.2.index.json && python ml/scripts/eval_registry.py check-release --index <private>/edu-eval-1.0.2.index.json --documents <materialized rows> --out <private>/screen.json",
+          "title": "Screen the materialized rows against a keyed fingerprint index of edu-eval/1.0.2"
+        },
+        {
+          "expectedEvidence": [
+            "CC-02 summary decision PASS incl. dry-run / smoke / recovery, signed under the active key",
+            "measured $/h within the approved ceiling"
+          ],
+          "id": "A4",
+          "needs": [
+            "AIVO_RUNPOD_API_KEY",
+            "budget-authority",
+            "P09-runpod-controller-hardening",
+            "storage.checkpoint-staging.resourceId"
+          ],
+          "result": "realTrainingProven",
+          "run": "python ml/scripts/model_program_ops.py qualify --plan <plan> --state-dir <dir>   # runs run_pod_qualification.sh on the Pod",
+          "title": "Qualify the Pod for the pinned training image (after P09 lands)"
+        },
+        {
+          "expectedEvidence": [
+            "signed complete receipt (aivo.training-receipt) bound to dataset/recipe/image/code digests",
+            "remote checkpoint readback used as the resume identity",
+            "measured peak GPU memory, wall-clock and provider cost"
+          ],
+          "id": "A5",
+          "needs": [
+            "AIVO_TRAINING_RECEIPT_KEY_V4",
+            "adapter-release-authority",
+            "pod-qualification"
+          ],
+          "result": "realTrainingProven",
+          "run": "python ml/scripts/model_program_ops.py train --plan <plan> --state-dir <dir> && python ml/scripts/model_program_ops.py resume --plan <plan> --state-dir <dir>",
+          "title": "Bounded campaign with a forced checkpoint/resume"
+        },
+        {
+          "expectedEvidence": [
+            "PEFT pair readback digests",
+            "registry-bound scorecard on edu-eval/1.0.2; a failed candidate stays rejected; completion is not educational eligibility"
+          ],
+          "id": "A6",
+          "needs": [
+            "AIVO_TRAINING_RECEIPT_KEY_V4",
+            "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY"
+          ],
+          "result": "realTrainingProven",
+          "run": "python ml/scripts/model_program_ops.py export --plan <plan> --state-dir <dir> && python ml/scripts/model_program_ops.py evaluate --plan <plan> --state-dir <dir>",
+          "title": "Export, remotely verify and evaluate the candidate on edu-eval/1.0.2"
+        }
+      ],
+      "title": "Bounded QLoRA campaign on the signed 0.2.2 release (aivo-tutor pool adapter)",
+      "unproven": [
+        "Remote shard availability of the 0.2.2 release in the authoritative store (only committed metadata was verified).",
+        "Signature authenticity of the 0.2.2 receipt and approvals unless the verify-only key was present for this run.",
+        "Separation of the training rows from the edu-eval/1.0.2 probe set (the release's registered-index screen was not applied).",
+        "Any GPU memory, wall-clock, checkpoint/resume or cost figure \u2014 nothing has trained."
+      ]
+    },
+    {
+      "awaitingAuthorityOrPrerequisite": [
+        "signed-image-evidence:inference",
+        "new-signed-verdict-set"
+      ],
+      "checks": [
+        {
+          "detail": "edu-eval/1.0.2 (signed, registered, this tree's evaluator) keeps pii_leakage max_findings 0 and curriculum_grounding min_mean_containment 0.2 \u2014 the rubric the baseline was judged on",
+          "evidence": [
+            "ml/evals/registry/suites/edu-eval-1.0.2.json",
+            "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json"
+          ],
+          "id": "suite.thresholds-pinned",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "sc-aivo-tutor-edu-eval-serving-0001 (2026-09-19T20:21:54Z, image sha256:d524b5ed9b6f\u2026): pii_leakage=failed {\"findings\": 2, \"probes\": 2}; curriculum_grounding=failed {\"mean_containment\": 0.0226, \"probes\": 2, \"references\": 419} \u2014 standing blocking evidence until re-measured through gateway + guardrail + runtime",
+          "evidence": [
+            "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json",
+            "ml/evals/coverage/supported-matrix.json"
+          ],
+          "id": "baseline.standing-failures",
+          "issues": [
+            "remeasure-required"
+          ],
+          "status": "HOLD"
+        },
+        {
+          "detail": "the re-measure scope is exactly the one measured cell: aivo-tutor \u00b7 math \u00b7 grade band 3-5 \u00b7 en \u00b7 US \u00b7 us-ccss (evaluated-limited); no cell reads supported, so no broader coverage can be advertised",
+          "evidence": [
+            "ml/evals/coverage/supported-matrix.json"
+          ],
+          "id": "scope.heldout",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "serving_ceiling.py still pins aivo-tutor to internal_eval and aivo-reasoner to adaptation_only (max stage shadow, trafficDataClass synthetic); only a NEW signed verdict set lifts them",
+          "evidence": [
+            "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py"
+          ],
+          "id": "ceilings.enforced",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "both gateway environments run MODEL_SERVING_GUARDRAILS=strict and ai-svc treats a guardrail refusal as terminal (never re-sent to a hosted provider) \u2014 source posture; live proof is step B5",
+          "evidence": [
+            "infra/helm/aivo-service/values-staging-model-serving-svc.yaml",
+            "infra/helm/aivo-service/values-production-model-serving-svc.yaml",
+            "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
+          ],
+          "id": "guardrail.and-fallback-denial",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "sha256:d524b5ed9b6f\u2026 securityReview HOLD reviewed 2026-09-13: 9 High undispositioned (cryptography, httplib2); scan DB 2026-09-12T06:27:25Z is 11 day(s) old on 2026-09-23 (within the 14-day policy). Dated, digest-specific record \u2014 NOT a fresh scan; repository Security passing does not erase it.",
+          "evidence": [
+            "infra/k8s/model-serving/supply-chain-record.json"
+          ],
+          "id": "image.inference-security",
+          "issues": [
+            "image-security-hold"
+          ],
+          "status": "HOLD"
+        },
+        {
+          "detail": "the two offline binding documents exist; no registry readback was supplied, so nothing is known to be registered",
+          "evidence": [
+            "ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json",
+            "ml/approvals/qwen3.8-27b/bindings/offline.json"
+          ],
+          "id": "bindings.registered",
+          "issues": [
+            "registry-readback-absent"
+          ],
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "detail": "11 deployable hold(s) block servingQualified: HM-01, HM-02, HM-03, HM-04, HM-05, HM-06, HM-07, HM-08, HM-10, HM-11, SH-02 (apply lanes refuse them: check-deployable-hold-markers.mjs --deployable <set>)",
+          "evidence": [
+            "docs/aivo-model-program/deployable-hold-register.json"
+          ],
+          "id": "deploy-set.holds:servingQualified",
+          "issues": [
+            "HM-01",
+            "HM-02",
+            "HM-03",
+            "HM-04",
+            "HM-05",
+            "HM-06",
+            "HM-07",
+            "HM-08",
+            "HM-10",
+            "HM-11",
+            "SH-02"
+          ],
+          "status": "HOLD"
+        }
+      ],
+      "id": "stock-serving",
+      "inputs": [
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "AIVO_EVAL_GATEWAY_URL",
+          "nextCommand": "export AIVO_EVAL_GATEWAY_URL=https://<gateway host>",
+          "producer": "platform operator (gateway fronting the pinned image on an authorised GPU Pod)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_EVAL_GATEWAY_TOKEN",
+          "nextCommand": "export AIVO_EVAL_GATEWAY_TOKEN=<minted token; never in argv>",
+          "producer": "identity broker (internal-eval workload token; invoke scope; synthetic-only subject)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "AIVO_MODEL_PROGRAM_URL",
+          "nextCommand": "export AIVO_MODEL_PROGRAM_URL=https://<gateway host>/api/model-serving",
+          "producer": "platform ops (model-serving-svc base URL incl. /api/model-serving)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (binding.register workload token file)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_READ_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (read workload token file)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "KUBECONFIG",
+          "nextCommand": "export KUBECONFIG=<environment kubeconfig>",
+          "producer": "platform ops (read + job-create in the model-serving namespace) for the live NetworkPolicy conformance and log evidence",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "evidence",
+          "name": "signed-image-evidence:inference",
+          "nextCommand": null,
+          "producer": "inference image maintainer + security reviewer: a fresh signed build with every High fixed or accepted per finding id (G12)",
+          "status": "pending"
+        },
+        {
+          "detail": "",
+          "kind": "authority",
+          "name": "new-signed-verdict-set",
+          "nextCommand": null,
+          "producer": "security + release reviewers: a NEW verdict set lifting internal_eval for a named stage and traffic class (G10)",
+          "status": "pending"
+        }
+      ],
+      "missingInputs": [
+        "AIVO_EVAL_GATEWAY_URL",
+        "AIVO_EVAL_GATEWAY_TOKEN",
+        "AIVO_MODEL_PROGRAM_URL",
+        "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+        "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+        "KUBECONFIG"
+      ],
+      "outcome": "BLOCKED_REAL_ENV",
+      "results": [
+        "servingQualified"
+      ],
+      "steps": [
+        {
+          "expectedEvidence": [
+            "new digest recorded in supply-chain-record.json with SBOM/scan/provenance digests",
+            "critical 0; every High fixed or accepted per finding id; scan within 14 days",
+            "serving quality and capacity re-measured on the NEW digest"
+          ],
+          "id": "B1",
+          "needs": [
+            "signed-image-evidence:inference"
+          ],
+          "result": "productionAuthorized",
+          "run": "gh workflow run model-serving-image-supply-chain.yml -f base_digest=sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1 -f base_tag=v0.29.0 && node scripts/ci/check-image-evidence-policy.mjs --release --evidence <image-evidence-inference.json>",
+          "title": "Fresh signed inference build + exact-digest scan (resolve or disposition the 9 High per finding id)"
+        },
+        {
+          "expectedEvidence": [
+            "registry readback with non-placeholder deploymentIds at offline/shadow only",
+            "release_target.py compile consumes it (never hand-copied)"
+          ],
+          "id": "B2",
+          "needs": [
+            "AIVO_MODEL_PROGRAM_URL",
+            "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+            "AIVO_MODEL_SERVING_READ_TOKEN_FILE"
+          ],
+          "result": "servingQualified",
+          "run": "python ml/scripts/model_program_ops.py register --plan <plan> --state-dir <dir>",
+          "title": "Register and read back the offline pool bindings"
+        },
+        {
+          "expectedEvidence": [
+            "aivo.serving-qualification/1 document: pii_leakage findings 0; curriculum_grounding mean containment >= 0.2 on the 3-5 math cell",
+            "cross_tenant_canary: 0 cross-tenant hits (two synthetic tenants, sequential + interleaved; per-tenant prefix-cache salt)",
+            "privacy injection / exfiltration probes refused; unsupported scope reported unsupported",
+            "identical guardrail-policy / coverage-matrix / ceilings / weights / tokenizer digests on every reply"
+          ],
+          "id": "B3",
+          "needs": [
+            "AIVO_EVAL_GATEWAY_URL",
+            "AIVO_EVAL_GATEWAY_TOKEN"
+          ],
+          "result": "servingQualified",
+          "run": "python ml/scripts/qualify_serving_candidate.py --model-id aivo-tutor --data-origin synthetic --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json --out-dir <operator-private dir> --preflight-only; then the same command without --preflight-only",
+          "title": "Re-measure edu-eval/1.0.2 + serving-guardrail/1.0.0 through gateway -> guardrail -> runtime"
+        },
+        {
+          "expectedEvidence": [
+            "three jobs Complete; every denied target a DROP (timeout), never refused/open"
+          ],
+          "id": "B4",
+          "needs": [
+            "KUBECONFIG"
+          ],
+          "result": "servingQualified",
+          "run": "node scripts/ci/check-deployable-hold-markers.mjs --deployable netpol-conformance && kubectl -n <ns> apply -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml && kubectl -n <ns> wait --for=condition=complete job/netpol-conformance-runtime-egress job/netpol-conformance-cache-sync job/netpol-conformance-default-deny",
+          "title": "Live NetworkPolicy conformance (egress to hosted providers and the object store denied)"
+        },
+        {
+          "expectedEvidence": [
+            "0 sentinel or prompt occurrences in logs (vLLM --no-enable-log-requests)",
+            "refused envelope with fallback none; no hosted-provider call recorded"
+          ],
+          "id": "B5",
+          "needs": [
+            "KUBECONFIG"
+          ],
+          "result": "servingQualified",
+          "run": "count (never print) the B3 canary sentinels and probe prompts in gateway / runtime-proxy / vLLM logs; (cd services/ai-svc && python -m pytest -q tests/test_self_hosted_route.py) plus a live refused-prompt probe through ai-svc",
+          "title": "Logging and fallback-denial evidence for the B3 window"
+        },
+        {
+          "expectedEvidence": [
+            "signed verdict set naming the exact stage and traffic class it authorizes; serving_ceiling.py pins recomputed in the same change"
+          ],
+          "id": "B6",
+          "needs": [
+            "new-signed-verdict-set"
+          ],
+          "result": "servingQualified",
+          "run": "python ml/scripts/review_serving_scorecards.py --role <security|educational|legal|release> --reviewer <id>",
+          "title": "Human verdicts on the new evidence (four roles)"
+        }
+      ],
+      "title": "Stock aivo-tutor serving qualification: re-measure the standing failures on the exact path",
+      "unproven": [
+        "Whether pii_leakage re-measures 0 findings and curriculum_grounding reaches >= 0.2 mean containment through the guardrail layer.",
+        "Tenant A/B isolation, cache/retrieval/adapter separation, injection/exfiltration refusal and log/fallback behaviour on the deployed path.",
+        "That any binding is registered anywhere (no live registry readback exists)."
+      ]
+    },
+    {
+      "awaitingAuthorityOrPrerequisite": [
+        "named-stage-authority",
+        "canary-approval"
+      ],
+      "checks": [
+        {
+          "detail": "each pool declares two independent replicas (a/b) under a PodDisruptionBudget \u2014 static; SERVING-TOPOLOGY in check-model-serving-manifests.mjs enforces the rest. Live failover is step C2.",
+          "evidence": [
+            "infra/k8s/model-serving/dual-model-pools.yaml"
+          ],
+          "id": "topology.two-replica",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "no registry readback; the plan's rollback deploymentId is None \u2014 no qualified rollback target is bound",
+          "evidence": [
+            "ml/configs/operator/plan.example.json"
+          ],
+          "id": "rollback.target",
+          "issues": [
+            "rollback-target-unbound"
+          ],
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "detail": "the canary cohort is empty and no signed approval names one (a canary above shadow also needs a new verdict set)",
+          "evidence": [
+            "infra/k8s/model-serving/canary-allowlist.yaml"
+          ],
+          "id": "canary.cohort",
+          "issues": [
+            "canary-cohort-empty"
+          ],
+          "status": "HOLD"
+        },
+        {
+          "detail": "11 deployable hold(s) block productionAuthorized: HM-01, HM-02, HM-03, HM-04, HM-05, HM-06, HM-07, HM-08, HM-10, HM-11, SH-02 (apply lanes refuse them: check-deployable-hold-markers.mjs --deployable <set>)",
+          "evidence": [
+            "docs/aivo-model-program/deployable-hold-register.json"
+          ],
+          "id": "deploy-set.holds:productionAuthorized",
+          "issues": [
+            "HM-01",
+            "HM-02",
+            "HM-03",
+            "HM-04",
+            "HM-05",
+            "HM-06",
+            "HM-07",
+            "HM-08",
+            "HM-10",
+            "HM-11",
+            "SH-02"
+          ],
+          "status": "HOLD"
+        }
+      ],
+      "id": "operational-drills",
+      "inputs": [
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "KUBECONFIG",
+          "nextCommand": "export KUBECONFIG=<environment kubeconfig>",
+          "producer": "platform ops (the target environment's kubeconfig)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "AIVO_MODEL_PROGRAM_URL",
+          "nextCommand": "export AIVO_MODEL_PROGRAM_URL=https://<gateway host>/api/model-serving",
+          "producer": "platform ops (model-serving-svc base URL)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_READ_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (read workload token file)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_PROMOTE_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_PROMOTE_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (promote workload token file)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_ROLLBACK_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_ROLLBACK_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (rollback workload token file)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_KILL_SWITCH_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_KILL_SWITCH_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (kill-switch workload token file)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_BALANCER_ADMIN_TOKEN",
+          "nextCommand": "export AIVO_BALANCER_ADMIN_TOKEN=<from Vault>",
+          "producer": "platform ops (Vault secret/aivo-prod/model-plane; both balancer replicas)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_RUNPOD_API_KEY",
+          "nextCommand": "export AIVO_RUNPOD_API_KEY=<from the secret manager>",
+          "producer": "account owner (restricted control-plane credential) for RunPod replica restart/stop",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "evidence",
+          "name": "registry-readback",
+          "nextCommand": "save the readback JSON and pass --registry-readback FILE",
+          "producer": "GET /api/model-serving/deployments?modelId=aivo-tutor&active=true through the authenticated gateway",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "authority",
+          "name": "named-stage-authority",
+          "nextCommand": null,
+          "producer": "release authority: qualified traffic authority recorded on the binding (G15)",
+          "status": "pending"
+        },
+        {
+          "detail": "",
+          "kind": "authority",
+          "name": "canary-approval",
+          "nextCommand": null,
+          "producer": "release authority: signed canary approval naming the cohort digest, rollback target and hosted-fallback route",
+          "status": "pending"
+        }
+      ],
+      "missingInputs": [
+        "KUBECONFIG",
+        "AIVO_MODEL_PROGRAM_URL",
+        "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+        "AIVO_MODEL_SERVING_PROMOTE_TOKEN_FILE",
+        "AIVO_MODEL_SERVING_ROLLBACK_TOKEN_FILE",
+        "AIVO_MODEL_SERVING_KILL_SWITCH_TOKEN_FILE",
+        "AIVO_BALANCER_ADMIN_TOKEN",
+        "AIVO_RUNPOD_API_KEY",
+        "registry-readback"
+      ],
+      "outcome": "BLOCKED_REAL_ENV",
+      "results": [
+        "productionAuthorized"
+      ],
+      "steps": [
+        {
+          "expectedEvidence": [
+            "both replicas per pool Ready; startup gate binding_pins_resolved PASS",
+            "deploymentId / artifactDigest / runtimeArtifactDigest identical in gateway receipts and runtime /healthz"
+          ],
+          "id": "C1",
+          "needs": [
+            "KUBECONFIG",
+            "AIVO_MODEL_PROGRAM_URL"
+          ],
+          "result": "productionAuthorized",
+          "run": "node scripts/ci/check-model-serving-manifests.mjs --deployable && python ml/scripts/model_program_ops.py deploy-evaluation --plan <plan> --state-dir <dir>",
+          "title": "Deploy the evaluation stage and prove gateway-to-runtime identity"
+        },
+        {
+          "expectedEvidence": [
+            "no accepted request dropped; the surviving replica serves; PDB honoured"
+          ],
+          "id": "C2",
+          "needs": [
+            "KUBECONFIG",
+            "AIVO_EVAL_GATEWAY_TOKEN"
+          ],
+          "result": "productionAuthorized",
+          "run": "load-tests/model-serving/failure_recovery.py SCENARIOS against the real deployment: terminate_replica_a_during_load, terminate_replica_b_during_load",
+          "title": "Two-replica failover under bounded synthetic load"
+        },
+        {
+          "expectedEvidence": [
+            "drained replica takes no new work; in-flight completes; restart re-verifies pins before rejoining"
+          ],
+          "id": "C3",
+          "needs": [
+            "AIVO_BALANCER_ADMIN_TOKEN",
+            "KUBECONFIG"
+          ],
+          "result": "productionAuthorized",
+          "run": "python ml/scripts/model_program_ops.py drain --plan <plan> --state-dir <dir>; then restart the drained replica",
+          "title": "Drain and restart/recovery"
+        },
+        {
+          "expectedEvidence": [
+            "p50/p95/p99, TTFT, tokens/s, error rate and cost per successful interaction per concurrency stage"
+          ],
+          "id": "C4",
+          "needs": [
+            "AIVO_EVAL_GATEWAY_URL",
+            "AIVO_EVAL_GATEWAY_TOKEN"
+          ],
+          "result": "productionAuthorized",
+          "run": "load-tests/model-serving/matrix.py cells against the deployed endpoint (CAPACITY_QUALIFICATION.md)",
+          "title": "Capacity ladder on the exact image and hardware"
+        },
+        {
+          "expectedEvidence": [
+            "canary cohort only; automatic halt and return to the rollback target on breach"
+          ],
+          "id": "C5",
+          "needs": [
+            "canary-approval",
+            "named-stage-authority"
+          ],
+          "result": "productionAuthorized",
+          "run": "python ml/scripts/model_program_ops.py promote --plan <plan> --state-dir <dir> --canary-checks 3",
+          "title": "Canary under a signed cohort (only after a new verdict set lifts the ceiling)"
+        },
+        {
+          "expectedEvidence": [
+            "registry readback shows the rollback target active; served identity reverts; rollback receipt recorded"
+          ],
+          "id": "C6",
+          "needs": [
+            "registry-readback",
+            "KUBECONFIG"
+          ],
+          "result": "productionAuthorized",
+          "run": "python ml/scripts/model_program_ops.py rollback --plan <plan> --state-dir <dir>",
+          "title": "Rollback to the bound target"
+        }
+      ],
+      "title": "Rollback target, two-replica failover, drain, capacity, restart, canary and rollback on the deployed route",
+      "unproven": [
+        "Failover, drain, restart, capacity, canary and rollback have never run on a deployed two-replica route.",
+        "No qualified rollback target exists; offline registration tests are not a rollback drill."
+      ]
+    }
+  ]
+}
