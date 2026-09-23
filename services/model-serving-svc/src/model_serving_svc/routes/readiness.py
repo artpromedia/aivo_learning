@@ -41,6 +41,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import ProgrammingError
 
+from model_serving_svc import serving_ceiling
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES, TRAFFIC_STAGES
 from model_serving_svc.db import get_session
 from model_serving_svc.runtime_identity import (
@@ -68,6 +69,27 @@ ACTIVE_TRAFFIC_SQL = (
 )
 LEDGER_UNAVAILABLE = "scorecard-ledger-unavailable"
 NO_ACTIVE_TRAFFIC = "no-active-traffic-deployment"
+#: A signed serving ceiling caps this model BELOW every traffic stage: it is
+#: outside any learner-traffic release scope, whatever its bindings say.
+CEILING_HOLD = "serving-ceiling-active"
+
+
+def ceiling_posture(model_id: str) -> tuple[dict[str, str] | None, list[str]]:
+    """``(ceiling, holdReasonCodes)`` for the readiness row: the signed
+    ceiling in force (serving_ceiling.py — the gateway's own enforcement,
+    not a flag) and ``serving-ceiling-active`` when it keeps the model below
+    canary. Makes the HOLD explicit on the row instead of leaving a capped
+    pool indistinguishable from one merely not yet deployed."""
+    ceiling = serving_ceiling.ceiling_for(model_id)
+    if ceiling is None:
+        return None, []
+    below_traffic = DEPLOYMENT_STAGES.index(ceiling.max_stage) < DEPLOYMENT_STAGES.index(
+        TRAFFIC_STAGES[0]
+    )
+    return (
+        {"name": ceiling.name, "maxStage": ceiling.max_stage},
+        [CEILING_HOLD] if below_traffic else [],
+    )
 
 
 def serve_posture(serving: Mapping[str, Any] | None) -> tuple[bool, list[str]]:
@@ -149,6 +171,7 @@ def readiness_matrix(
     models: list[dict[str, Any]] = []
     for model_id in AIVO_MODEL_FAMILY:
         bindings = by_model.get(model_id, [])
+        ceiling, ceiling_hold = ceiling_posture(model_id)
         if not bindings:
             # Unknown is not zero: this family member has NEVER been
             # deployed, and the row says exactly that.
@@ -157,8 +180,9 @@ def readiness_matrix(
                     "modelId": model_id,
                     "observed": None,
                     "observedAt": observed_at,
-                    "reasonCodes": ["never-deployed"],
+                    "reasonCodes": ["never-deployed", *ceiling_hold],
                     "servable": False,
+                    "ceiling": ceiling,
                 }
             )
             continue
@@ -222,10 +246,11 @@ def readiness_matrix(
                     else None,
                 },
                 "observedAt": observed_at,
-                "reasonCodes": reason_codes,
+                "reasonCodes": [*reason_codes, *ceiling_hold],
                 # The exact condition the invoke route enforces — derived
                 # from the binding AND the authority's ledger, never asserted.
                 "servable": servable,
+                "ceiling": ceiling,
             }
         )
 
