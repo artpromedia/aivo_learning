@@ -298,6 +298,21 @@ jobs:
             scripts/ci/__tests__/release-dag-seams.test.mjs \
             scripts/deploy/__tests__/deploy-from-manifest.test.mjs \
             scripts/rollback/__tests__/rollback-from-manifest.test.mjs
+      # P11: the production certificate can never be FULL_GO on unknown, red,
+      # skipped, waived, stale, rehearsal or mismatched evidence; the launch
+      # coverage matrix is unqualified by default; planted public overclaims
+      # fail the real claims gate. Then the committed requirements, matrix
+      # and scope must validate (every path / P01 evidence id / P07 suite /
+      # journey id / Maestro flow resolves). Evidence only — gates nothing
+      # else; the P01 verdict remains the production gate.
+      - name: Production certificate, launch coverage and public-scope rules (P11)
+        run: |
+          node --test \
+            scripts/release/__tests__/production-certificate.test.mjs \
+            scripts/release/__tests__/launch-coverage.test.mjs \
+            scripts/release/__tests__/public-scope-claims.test.mjs
+          node scripts/release/production-certificate.mjs validate
+
       # A reusable workflow's job may never request more GITHUB_TOKEN scope
       # than its caller grants — GitHub rejects the WHOLE caller file
       # otherwise (CI run #2789 never started: migrations.yml's P01 job asked
