@@ -7,14 +7,19 @@
  *   - a certification run without DATABASE_URL FAILS at load — never a skip;
  *   - a certification run that hands the RLS runtime-role matrix an
  *     over-privileged connection (the owner/superuser) FAILS — the matrix is
- *     never "proven" on a role RLS does not bind, and never quietly skipped.
+ *     never "proven" on a role RLS does not bind, and never quietly skipped;
+ *   - the teacher-syllabus OCR cases, whose in-suite prerequisite is the
+ *     tesseract/pdftoppm CLIs, skip without them in an ordinary run and FAIL
+ *     without them in a certification run.
  *
- * The first two cases need no database and run everywhere; the third is
- * DB-gated like every real-Postgres suite (it runs in the certification job).
+ * All but the runtime-role case need no database and run everywhere; that one
+ * is DB-gated like every real-Postgres suite (it runs in the certification job).
  */
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
@@ -34,8 +39,8 @@ function childEnv(overrides: Record<string, string>): NodeJS.ProcessEnv {
   return { ...env, ...overrides };
 }
 
-function runSuite(file: string, env: NodeJS.ProcessEnv) {
-  const res = spawnSync(process.execPath, [TSX_CLI, "--test", "--test-reporter=tap", file], {
+function runSuite(file: string, env: NodeJS.ProcessEnv, extraArgs: string[] = []) {
+  const res = spawnSync(process.execPath, [TSX_CLI, "--test", "--test-reporter=tap", ...extraArgs, file], {
     cwd: SERVICE_DIR,
     env,
     encoding: "utf8",
@@ -60,6 +65,38 @@ test("certification run (AIVO_REQUIRE_DB_CERTIFICATION=1) without DATABASE_URL: 
   assert.equal(r.skipped, 0, r.out);
   assert.ok(r.fail >= 1, r.out);
   assert.match(r.out, /AIVO_REQUIRE_DB_CERTIFICATION=1 but DATABASE_URL is not set/);
+});
+
+// The teacher-syllabus OCR cases carry a second, in-suite prerequisite: the
+// tesseract / pdftoppm CLIs. They are checked before the app (or the
+// database) is touched, so these runs need no database: DATABASE_URL only has
+// to be set for the suite's DB gate to let the cases start, and PATH is
+// emptied of the CLIs (node and tsx are launched by absolute path).
+const NEVER_CONTACTED_DB = "postgres://nobody@127.0.0.1:1/never_contacted";
+const OCR_CASES = ["--test-name-pattern", "OCR'd \\(tesseract\\)|takes the OCR branch"];
+const PATH_WITHOUT_OCR = mkdtempSync(path.join(tmpdir(), "aivo-no-ocr-path-"));
+after(() => rmSync(PATH_WITHOUT_OCR, { recursive: true, force: true }));
+
+test("ordinary run without the OCR CLIs: the syllabus OCR cases skip loudly (dev convention)", () => {
+  const r = runSuite("test/teacher-syllabus.test.ts", childEnv({ DATABASE_URL: NEVER_CONTACTED_DB, PATH: PATH_WITHOUT_OCR }), OCR_CASES);
+  assert.equal(r.status, 0, r.out);
+  assert.equal(r.fail, 0, r.out);
+  assert.equal(r.pass, 0, r.out);
+  assert.equal(r.skipped, 2, r.out);
+  assert.match(r.out, /# SKIP tesseract\/pdftoppm not installed on this host/);
+});
+
+test("certification run without the OCR CLIs: the syllabus OCR cases FAIL, never skip", () => {
+  const r = runSuite(
+    "test/teacher-syllabus.test.ts",
+    childEnv({ AIVO_REQUIRE_DB_CERTIFICATION: "1", DATABASE_URL: NEVER_CONTACTED_DB, PATH: PATH_WITHOUT_OCR }),
+    OCR_CASES,
+  );
+  assert.notEqual(r.status, 0, r.out);
+  assert.equal(r.skipped, 0, r.out);
+  assert.equal(r.pass, 0, r.out);
+  assert.equal(r.fail, 2, r.out);
+  assert.match(r.out, /AIVO_REQUIRE_DB_CERTIFICATION=1: required prerequisite missing — tesseract\/pdftoppm not installed/);
 });
 
 test(

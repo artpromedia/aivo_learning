@@ -158,7 +158,7 @@
         },
         {
           "file": "test/db-certification-gate.test.ts",
-          "minCases": 3
+          "minCases": 5
         },
         {
           "file": "test/education-context.test.ts",
