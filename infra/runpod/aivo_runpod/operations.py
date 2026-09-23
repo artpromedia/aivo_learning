@@ -2220,6 +2220,13 @@ class FundedCreateExecutor(OperationController):
             if op.get("state") not in ("intent-recorded", "acknowledged"):
                 raise OperationConflict(f"state-moved:{op.get('state')}")
             issues = admission_issues(self.store, op, now, executor_identity=self.identity)
+            if op.get("specDigest") != _digest(spec):
+                # the ack covers specDigest: what is POSTed must be exactly
+                # the request the intent recorded and the owner acknowledged
+                issues.append(
+                    "spec-digest-mismatch: the request this dispatch would send is not the one "
+                    "the intent recorded and the supervisor acknowledged"
+                )
             if issues:
                 raise AdmissionRefused(issues)
             sent = [a for a in op.get("attempts") or [] if a.get("outcome") != "not-sent"]
@@ -2263,7 +2270,8 @@ class FundedCreateExecutor(OperationController):
             closed = self.close_not_created(op_id, "not-sent", f"not-sent:{exc}"[:300])
             return ExecutionResult(
                 "blocked_real_env",
-                f"control plane unreachable or unconfigured; nothing was sent: {exc}",
+                f"nothing was sent (control plane unreachable, unconfigured or the request "
+                f"refused before sending): {exc}",
                 closed,
             )
         except RunPodProviderError as exc:

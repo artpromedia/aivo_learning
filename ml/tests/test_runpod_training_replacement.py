@@ -412,3 +412,68 @@ def test_cli_blocks_without_credentials_and_refuses_on_a_pod(monkeypatch, capsys
     monkeypatch.setenv("RUNPOD_POD_ID", "on-pod")
     assert replacement.main(args) == 1
     assert "operator-only-command" in capsys.readouterr().out
+
+
+# ── hardening h5: the acknowledged spec is exactly what is POSTed ─────
+
+
+def test_the_acknowledged_spec_digest_covers_the_exact_request_body_posted(tmp_path):
+    """Review rounds 1 and 2 (unfixed): the operation's ``specDigest`` —
+    which the supervisor's ack covers — was the digest of a 5-field intent
+    (image, GPU, count, cloud, DCs) while the client POSTed its own
+    ``payload``: env, ports, disks, mount path and registry credential were
+    outside what was acknowledged. The body is part of the spec now and the
+    client POSTs exactly that body."""
+    from aivo_runpod.operations import _digest, ack_digest
+
+    plane = FakePlane(_created())
+    funded, owner = _funded(tmp_path, plane)
+    code, result = replacement.run(
+        plane,
+        "original-pod",
+        "source-volume",
+        tmp_path,
+        execute=True,
+        watchdog_hours=0,
+        verify_image=lambda image: None,
+        funded=funded,
+    )
+    assert (code, result["outcome"]) == (0, "created")
+    [posted] = plane.created_payloads
+    [op] = owner.store.all()
+    identity = {
+        "imageName": posted["imageName"],
+        "gpuTypeId": replacement.GPU_TYPE_ID,
+        "gpuCount": posted["gpuCount"],
+        "cloudType": "SECURE",
+        "dataCenterIds": list(posted["dataCenterIds"]),
+    }
+    assert op["specDigest"] != _digest(identity), "the ack covers only 5 identity fields"
+    assert op["specDigest"] == _digest({**identity, "createBody": posted})
+    ack = op["supervisorAck"]
+    assert ack["ackDigest"] == ack_digest(op, ack["supervisorId"], ack["supervisorGeneration"])
+    assert posted["containerRegistryAuthId"] == "auth-id" and posted["ports"] == ["22/tcp"]
+
+
+def test_a_body_other_than_the_acknowledged_one_is_never_posted(tmp_path):
+    """Adversarial: the dispatch's client holds a reviewed payload that is
+    NOT the acknowledged body (an extra port), or the spec carries no body
+    at all: nothing is sent (typed not-sent, so the intent closes with
+    evidence), and only the acknowledged, reviewed body is ever POSTed."""
+    from aivo_runpod.client import RunPodNotSent
+
+    spec = replacement.rendered_spec()
+    reviewed = replacement.build_payload(spec, "source-volume", "auth-id")
+    other = {**reviewed, "ports": ["22/tcp", "8888/http"]}
+    plane = FakePlane(_created())
+    client = replacement.ReplacementPlaneClient(plane, reviewed)
+    key = replacement.REPLACEMENT_NAME + "-v1"
+    acknowledged = replacement.replacement_intent_spec(reviewed)
+    with pytest.raises(RunPodNotSent, match="acknowledged"):
+        client.create_pod(replacement.replacement_intent_spec(other), key)
+    bodiless = {k: v for k, v in acknowledged.items() if k != "createBody"}
+    with pytest.raises(RunPodNotSent, match="acknowledged"):
+        client.create_pod(bodiless, key)
+    assert plane.created_payloads == [], "an unacknowledged body was POSTed"
+    created = client.create_pod(acknowledged, key)
+    assert created["id"] == "new-pod" and plane.created_payloads == [reviewed]

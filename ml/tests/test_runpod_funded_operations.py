@@ -2530,6 +2530,45 @@ def test_a_refused_intent_never_claims_a_release_the_ledger_refused(tmp_path, mo
     assert _reservation(lifecycle)["status"] == "reserved"
 
 
+# ── the acknowledged spec is exactly what is POSTed ───────────────────
+
+
+def test_a_resumed_intent_never_posts_a_request_other_than_the_acknowledged_one(tmp_path):
+    """The ack covers ``specDigest``; nothing checked that the request a
+    (resumed) dispatcher POSTs is that spec. A different body under the same
+    configuration is refused before anything is sent."""
+    from aivo_runpod.operations import FundedCreateExecutor, record_intent
+
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    config = c04._training()
+    acknowledged = lifecycle.render_spec(config)
+    _op_doc, _created = record_intent(
+        lifecycle.operations,
+        lifecycle.budget_ledger,
+        config,
+        acknowledged,
+        policy=OperationPolicy(),
+        lane="real",
+        now=clock.now,
+    )
+    supervisor.tick()
+    assert _op(lifecycle)["state"] == "acknowledged"
+    tampered = {**acknowledged, "ports": ["22/tcp", "8888/http"]}  # an unreviewed port
+    executor = FundedCreateExecutor(
+        lifecycle.operations,
+        client,
+        lifecycle.budget_ledger,
+        clock=clock,
+        sleep=clock.sleep,
+        identity=DISPATCH_IDENTITY,
+    )
+    result = executor.run(config, tampered)
+    assert result.outcome == "refused" and "spec-digest-mismatch" in result.detail
+    assert _creates(client) == 0, "an unacknowledged request was POSTed"
+    assert _op(lifecycle)["state"] == "closed-not-attempted"
+    assert _reservation(lifecycle)["status"] == "released"
+
+
 # ── unmanaged Pods: alerted and accounted, never silently escaping ────
 
 
