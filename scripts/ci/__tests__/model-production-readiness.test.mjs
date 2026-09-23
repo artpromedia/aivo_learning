@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  auditExitCode, canonicalTarget, collectAudit, ENDPOINTS, REGISTRY_REASONS, summarizeDeployment, summarizeResponse,
+  acquireReadAssertion, AUTH_REASONS, auditExitCode, canonicalTarget, collectAudit, ENDPOINTS, evaluateAudit,
+  explainBlocker, expectedIdentity, GITHUB_OIDC_ISSUER, MODEL_FAMILY, REGISTRY_REASONS, renderSummary, resolveScope,
+  SERVING_ENDPOINTS, summarizeDeployment, summarizeResponse,
 } from "../model-production-readiness.mjs";
 
 const secret = "sensitive-value-must-never-appear";
@@ -12,6 +14,150 @@ const offline = {
   clusterFingerprint: async () => "sha256:0123456789abcdef",
 };
 const keys = ["sourceComplete", "realTrainingProven", "servingQualified", "productionAuthorized"];
+// ── Shared fixtures (P03): a complete, healthy observation — the positive
+// control every stronger predicate must still admit — built from the same
+// projections the collector uses. ─────────────────────────────────────────
+const NOW_MS = Date.now();
+const iso = (offsetMs = 0) => new Date(NOW_MS + offsetMs).toISOString();
+const DAY = 24 * 60 * 60 * 1000;
+const CANDIDATE = "a".repeat(40);
+const IMAGE_DIGEST = `sha256:${"b".repeat(64)}`;
+const SERVED_DIGEST = `sha256:${"c".repeat(64)}`;
+const REPOSITORY = "ghcr.io/artpromedia/aivo-model-serving-svc";
+const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+const WORKFLOW_REF = `${REPO}/.github/workflows/model-production-readiness.yml@refs/heads/main`;
+const TABLE = "model-serving-svc.model_deployment_bindings";
+const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+
+/** A GitHub-OIDC-shaped read assertion (the gateway verifies signatures; the audit screens claims). */
+function oidcToken(overrides = {}, environment = "production") {
+  const iat = Math.floor(NOW_MS / 1000) - 10;
+  const claims = {
+    iss: GITHUB_OIDC_ISSUER, aud: "model-serving:read", iat, nbf: iat, exp: iat + 300, environment,
+    job_workflow_ref: WORKFLOW_REF, jti: secret,
+    sub: `repo:${REPO}:environment:${environment}:job_workflow_ref:${WORKFLOW_REF}`,
+    ...overrides,
+  };
+  return `${b64({ alg: "RS256", typ: "JWT" })}.${b64(claims)}.${Buffer.from(secret).toString("base64url")}`;
+}
+const READ_TOKEN = oidcToken();
+
+const manifestText = (overrides = {}, image = {}) => JSON.stringify({
+  schemaVersion: 1, commit: CANDIDATE, ref: "refs/heads/main", runId: "35805408074",
+  images: { "model-serving-svc": { repository: REPOSITORY, tag: `sha-${CANDIDATE}`, digest: IMAGE_DIGEST, kind: "python-service", ...image } },
+  ...overrides,
+});
+
+const deploymentDoc = (overrides = {}) => ({
+  metadata: { generation: 7, annotations: { secret } },
+  spec: { replicas: 3, template: { spec: { containers: [
+    { name: "model-serving-svc", image: `${REPOSITORY}@${IMAGE_DIGEST}`, env: [{ value: secret }] },
+  ] } } },
+  status: { readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 7 },
+  ...overrides,
+});
+const healthDoc = (overrides = {}) => ({
+  status: "ok", registryConfigured: true, authMode: "identity",
+  sharedState: { replicaLocal: false, killSwitchStoreStatus: "ok", replayStore: "registry" }, ...overrides,
+});
+const passingReadiness = (status = "PASS") => ({
+  kind: "aivo.operator-status.readiness/1", observedAt: iso(), registry: TABLE, registryError: null,
+  results: Object.fromEntries(keys.map((key) => [key, {
+    status, derivedStatus: status, committedStatus: status, reasonCodes: [], note: secret,
+    evidence: [{ name: "evidence", state: "measured", provenance: secret, asOf: iso(-DAY) }], evidenceAsOf: iso(-DAY),
+  }])),
+  campaigns: { total: 1, completedWithReceipt: 1, eligibleCandidates: 1 },
+});
+const servableModel = (modelId) => ({
+  modelId, servable: true, reasonCodes: [], ceiling: null, receipt: secret,
+  observed: { totalBindings: 3, activeTraffic: { stage: "production", rollbackDeploymentId: "dep_previous" } },
+});
+const bindingsDoc = (pools) => ({ observedAt: iso(), models: pools.map(servableModel) });
+const readyDoc = (overrides = {}) => ({
+  kind: "aivo.model-serving.dependency-readiness/1", service: "model-serving-svc", status: "ready", checkedAt: iso(),
+  checks: { registry: "ok", schema: "ok", sharedState: "ok" }, reasonCodes: [], correlationId: null, ...overrides,
+});
+const gatePool = (modelId, overrides = {}) => ({
+  modelId, decision: "PASS", servable: true, ceiling: null, killSwitch: "clear", reasonCodes: [],
+  binding: { deploymentId: `dep_${modelId}`, modelVersion: "1.0.0", stage: "production", artifactDigest: SERVED_DIGEST, identityKind: "approved_stock" },
+  runtimeIdentity: { status: "accepted", reportedDigest: SERVED_DIGEST, reportedVersion: "1.0.0", reason: null },
+  ...overrides,
+});
+const gateDoc = (pools, overrides = {}) => ({
+  kind: "aivo.model-serving.serving-gate/1", observedAt: iso(), requiredPools: pools, ledgerState: "ok",
+  decision: "PASS", pools: pools.map((id) => gatePool(id)),
+  canaryTransaction: { observedHere: false, provenBy: "python -m model_serving_svc.serving_gate" }, ...overrides,
+});
+
+/** A complete GO observation (hand-built from the collector's own projections). */
+function goReport({ scope = "aivo-derivative", pools = ["aivo-educore"] } = {}) {
+  return {
+    observedAt: iso(),
+    access: { mode: "workload-identity" },
+    scope: { releaseKind: scope, requiredPools: pools },
+    expected: { sourceSha: CANDIDATE, repository: REPOSITORY, imageDigest: IMAGE_DIGEST, blockers: [] },
+    deployment: summarizeDeployment(deploymentDoc()),
+    endpoints: {
+      health: summarizeResponse("health", 200, healthDoc()),
+      readiness: summarizeResponse("readiness", 200, passingReadiness()),
+      bindings: summarizeResponse("bindings", 200, bindingsDoc(pools), { pools }),
+      datasets: summarizeResponse("datasets", 200, { releases: [{ status: "released" }] }),
+      dependencies: summarizeResponse("dependencies", 200, readyDoc()),
+      servingGate: summarizeResponse("servingGate", 200, gateDoc(pools), { pools }),
+    },
+    blockers: [],
+  };
+}
+
+/** Which audited route a tunnelled URL names. */
+function endpointName(url) {
+  const path = new URL(url).pathname;
+  const all = { ...ENDPOINTS, ...SERVING_ENDPOINTS };
+  return Object.keys(all).find((name) => all[name] === path);
+}
+const AUTHENTICATED = new Set(["readiness", "bindings", "datasets", "servingGate"]);
+
+/** Collector dependencies for an explicit scope, a candidate manifest and an identity. */
+function scoped({
+  token = READ_TOKEN, pools = "aivo-educore", scope = "aivo-derivative", manifest = manifestText(), now = () => NOW_MS,
+} = {}) {
+  return {
+    env: {
+      AUDIT_RELEASE_SCOPE: scope, AUDIT_REQUIRED_POOLS: pools, AUDIT_CANDIDATE_SHA: CANDIDATE,
+      GITHUB_REPOSITORY: REPO, AUDIT_IDENTITY_SOURCE: "github-oidc",
+    },
+    manifestText: manifest,
+    acquireIdentity: async () => (token === null
+      ? { source: "github-oidc", status: "unconfigured" }
+      : { source: "github-oidc", status: "acquired", token }),
+    now,
+  };
+}
+
+/** A healthy gateway behind the tunnel; `bodies` overrides per endpoint (a Response is returned as is). */
+function gateway(pools = ["aivo-educore"], bodies = {}, seen = []) {
+  const answers = {
+    health: healthDoc(), readiness: passingReadiness(), bindings: bindingsDoc(pools),
+    datasets: { releases: [{ status: "released", receipt: secret }] }, dependencies: readyDoc(), servingGate: gateDoc(pools),
+    ...bodies,
+  };
+  return async (url, options) => {
+    const name = endpointName(url);
+    seen.push({ name, url, options });
+    const body = typeof answers[name] === "function" ? answers[name]() : answers[name];
+    if (body instanceof Response) return body;
+    const status = name === "dependencies" && body?.status === "not-ready" ? 503 : 200;
+    return new Response(JSON.stringify(body), { status });
+  };
+}
+const cluster = (deployment = deploymentDoc()) => ({
+  ...offline,
+  readResource: async (_namespace, kind) => (kind === "service" ? { spec: { ports: [{ name: "http", port: 3000 }] } } : deployment),
+  openTunnel: async () => ({ baseUrl: "http://127.0.0.1:18080", close() {} }),
+});
+/** The cluster-read classes a report carries (the P02 inventory contract). */
+const clusterBlockers = (report) => report.blockers.filter((code) => /^(cluster-|tunnel-|service-port-|deploy-held:)/.test(code));
+
 const readiness = (status = "HOLD") => ({
   kind: "aivo.operator-status.readiness/1",
   results: Object.fromEntries(keys.map((key) => [key, {
@@ -83,9 +229,10 @@ test("audit uses GET only, rejects redirects, closes its tunnel, and fails close
   let closed = false;
   const report = await collectAudit("production", {
     ...offline,
+    ...scoped(),
     readResource: async (namespace, kind) => {
       resources.push([namespace, kind]);
-      return kind === "service" ? { spec: { ports: [{ name: "http", port: 8000 }] } } : {};
+      return kind === "service" ? { spec: { ports: [{ name: "http", port: 8000 }] } } : deploymentDoc();
     },
     openTunnel: async (namespace, port) => {
       assert.equal(namespace, "aivo-prod");
@@ -96,23 +243,30 @@ test("audit uses GET only, rejects redirects, closes its tunnel, and fails close
       requests.push(url);
       assert.equal(options.method, "GET");
       assert.equal(options.redirect, "error");
-      assert.equal(options.headers, undefined);
-      const name = Object.keys(ENDPOINTS).find((entry) => url.endsWith(ENDPOINTS[entry]));
-      const bodies = { health: { status: "ok" }, readiness: readiness(), bindings: { models: [] }, datasets: { releases: [] } };
+      const name = endpointName(url);
+      // P03: the read identity rides ONLY on the read-scoped routes, as a
+      // bearer — never on the probe/health routes, never anything else.
+      if (AUTHENTICATED.has(name)) assert.deepEqual(options.headers, { authorization: `Bearer ${READ_TOKEN}` });
+      else assert.equal(options.headers, undefined);
+      const bodies = {
+        health: healthDoc(), readiness: readiness(), bindings: { models: [] }, datasets: { releases: [] },
+        dependencies: readyDoc(), servingGate: gateDoc(["aivo-educore"]),
+      };
       return new Response(JSON.stringify(bodies[name]), { status: 200 });
     },
   });
-  assert.equal(requests.length, 4);
+  assert.equal(requests.length, 6);
   assert.deepEqual(resources, [["aivo-prod", "deployment"], ["aivo-prod", "service"]]);
   assert.equal(closed, true);
   assert.equal(report.inventory.canonicalInstall, "installed");
   assert.equal(report.exitCode, 2);
+  assert.ok(report.blockers.includes("dimension-not-pass:productionAuthorized:HOLD"));
 });
 
 test("cluster failures do not leak raw errors or pass the audit", async () => {
   const report = await collectAudit("production", { ...offline, readResource: async () => { throw new Error(secret); } });
   assert.equal(report.exitCode, 2);
-  assert.deepEqual(report.blockers, ["cluster-resource-or-tunnel-unavailable"]);
+  assert.deepEqual(clusterBlockers(report), ["cluster-resource-or-tunnel-unavailable"]);
   assert.ok(!JSON.stringify(report).includes(secret));
   await assert.rejects(collectAudit("production; other-command"), /invalid-environment/);
 });
@@ -131,18 +285,22 @@ test("cluster read failures surface only their allowlisted class (audit run 3584
   ]) {
     const report = await collectAudit("production", { ...offline, readResource: async () => { throw new Error(thrown); } });
     assert.equal(report.exitCode, 2, `${expected} can never pass the audit`);
-    assert.deepEqual(report.blockers, [expected]);
+    assert.deepEqual(clusterBlockers(report), [expected]);
     assert.ok(!JSON.stringify(report).includes(secret));
   }
 });
 
 test("every readiness result and endpoint must be available before an audit can pass", () => {
-  const report = { endpoints: Object.fromEntries(Object.keys(ENDPOINTS).map((name) => [name, { observation: "OBSERVED" }])) };
-  report.endpoints.readiness = summarizeResponse("readiness", 200, readiness("PASS"));
+  // P03: the positive control is now a COMPLETE observation (replicas,
+  // image, identity, scope, dependency readiness, serving gate) — the
+  // stronger predicates must still admit a genuinely healthy release.
+  const report = goReport();
+  assert.deepEqual(evaluateAudit(report).blockers, []);
   assert.equal(auditExitCode(report), 0);
-  report.endpoints.datasets.observation = "AUTH_REQUIRED";
+  report.endpoints.datasets = { httpStatus: 401, observation: "AUTH_REQUIRED", authReason: null };
   assert.equal(auditExitCode(report), 2);
-  report.endpoints.datasets.observation = "OBSERVED";
+  report.endpoints.datasets = summarizeResponse("datasets", 200, { releases: [] });
+  assert.equal(auditExitCode(report), 0);
   report.endpoints.readiness.results.realTrainingProven.status = "HOLD";
   assert.equal(auditExitCode(report), 2);
 });
@@ -151,7 +309,9 @@ test("workflow retains environment approval, explicit credential selection, and 
   const workflow = readFileSync(new URL("../../../.github/workflows/model-production-readiness.yml", import.meta.url), "utf8");
   assert.match(workflow, /environment: \$\{\{ inputs\.environment \}\}/);
   assert.match(workflow, /permissions:\n  contents: read/);
-  assert.match(workflow, /if \[\[ "\$AUDIT_ENVIRONMENT" == "production" \]\]; then\s+bash scripts\/ci\/write-kubeconfig\.sh PRODUCTION_KUBE_CONFIG\s+else\s+bash scripts\/ci\/write-kubeconfig\.sh STAGING_KUBE_CONFIG/);
+  // P03: the kubeconfig lands at ONE explicit private path ($KUBECONFIG,
+  // exported before it exists) — never the helper's $HOME/.kube/config default.
+  assert.match(workflow, /if \[\[ "\$AUDIT_ENVIRONMENT" == "production" \]\]; then\s+bash scripts\/ci\/write-kubeconfig\.sh PRODUCTION_KUBE_CONFIG "\$KUBECONFIG"\s+else\s+bash scripts\/ci\/write-kubeconfig\.sh STAGING_KUBE_CONFIG "\$KUBECONFIG"/);
   assert.match(workflow, /if: \$\{\{ always\(\) && steps\.audit\.outcome != 'skipped' \}\}/);
   assert.match(workflow, /sha256sum --check/);
   assert.doesNotMatch(workflow, /continue-on-error|secrets: inherit|kubectl (?:apply|patch|delete)|model_program_ops\.py (?:promote|train)/);
@@ -291,7 +451,7 @@ test("a NotFound deployment with its operator prerequisite absent is reported HE
     resources: { "deployment/model-serving-svc": "absent", "configmap/model-serving-workload-trust": "absent" },
     canonicalInstall: "held-missing-prerequisite",
   });
-  assert.deepEqual(report.blockers, ["cluster-read-not-found:deployment", "deploy-held:configmap/model-serving-workload-trust"]);
+  assert.deepEqual(clusterBlockers(report), ["cluster-read-not-found:deployment", "deploy-held:configmap/model-serving-workload-trust"]);
   assert.equal(report.exitCode, 2);
 });
 
@@ -304,7 +464,7 @@ test("inventory distinguishes not-installed, forbidden and unreachable, and neve
   const notInstalled = await run("cluster-read-not-found:deployment", "present", `https://${secret}.example:6443`);
   assert.equal(notInstalled.inventory.canonicalInstall, "not-installed");
   assert.equal(notInstalled.inventory.clusterFingerprint, null);
-  assert.deepEqual(notInstalled.blockers, ["cluster-read-not-found:deployment"]);
+  assert.deepEqual(clusterBlockers(notInstalled), ["cluster-read-not-found:deployment"]);
   const forbidden = await run("cluster-read-forbidden:deployment", "present", null);
   assert.equal(forbidden.inventory.canonicalInstall, "unknown");
   assert.deepEqual(forbidden.inventory.resources, { "deployment/model-serving-svc": "forbidden" });
@@ -315,4 +475,552 @@ test("inventory distinguishes not-installed, forbidden and unreachable, and neve
     assert.equal(report.exitCode, 2);
     assert.ok(!JSON.stringify(report).includes(secret));
   }
+});
+
+// ── P03: readiness is a trustworthy, authenticated observation ─────────────
+
+test("the review's constructed probe no longer exits 0 (zero ready replicas, registry unconfigured, both pools unservable, four PASS)", () => {
+  // Release review 2026-09-23 F3 — reproduced FIRST against the old
+  // predicate ("four endpoints observed + four summary PASS values"), which
+  // returned 0 for exactly this report.
+  const report = {
+    deployment: summarizeDeployment({
+      metadata: { generation: 3 }, spec: { replicas: 2 },
+      status: { readyReplicas: 0, availableReplicas: 0, observedGeneration: 3 },
+    }),
+    endpoints: {
+      health: summarizeResponse("health", 200, {
+        status: "ok", registryConfigured: false, authMode: "dual",
+        sharedState: { replicaLocal: true, killSwitchStoreStatus: "process-local" },
+      }),
+      readiness: summarizeResponse("readiness", 200, {
+        kind: "aivo.operator-status.readiness/1", registry: "unconfigured",
+        results: Object.fromEntries(keys.map((key) => [key, { status: "PASS" }])), campaigns: {},
+      }),
+      bindings: summarizeResponse("bindings", 200, {
+        models: [{ modelId: "aivo-tutor", servable: false }, { modelId: "aivo-reasoner", servable: false }],
+      }),
+      datasets: summarizeResponse("datasets", 200, { releases: [] }),
+    },
+  };
+  assert.equal(auditExitCode(report), 2);
+  const { blockers } = evaluateAudit(report);
+  for (const code of [
+    "replicas-not-ready:0/2", "replicas-unavailable", "registry-unconfigured", "shared-state-replica-local",
+    "registry-store:process-local", "registry-state:unconfigured", "release-scope-undefined",
+    "audit-identity-unconfigured", "expected-image-digest-missing", "endpoint-unobserved:dependencies",
+    "endpoint-unobserved:servingGate", "summary-contradiction:productionAuthorized:derived-unknown",
+    "summary-contradiction:sourceComplete:pass-without-registry",
+  ]) assert.ok(blockers.includes(code), `${code} missing from ${blockers.join(", ")}`);
+  // With the scope naming both pools, their unservability is named too.
+  report.scope = { releaseKind: "approved-stock", requiredPools: ["aivo-tutor", "aivo-reasoner"] };
+  const scoped = evaluateAudit(report).blockers;
+  assert.ok(scoped.includes("required-pool-unservable:aivo-tutor") && scoped.includes("required-pool-unservable:aivo-reasoner"));
+  assert.ok(scoped.includes("summary-contradiction:production-authorized-without-servable-pool"));
+});
+
+test("zero, absent and unavailable replicas can never be GO", () => {
+  for (const [status, spec, expected] of [
+    [{ readyReplicas: 0, availableReplicas: 0, updatedReplicas: 0, observedGeneration: 7 }, { replicas: 3 }, "replicas-not-ready:0/3"],
+    [{ readyReplicas: 0, availableReplicas: 0, updatedReplicas: 0, observedGeneration: 7 }, { replicas: 0 }, "replicas-absent"],
+    [{ availableReplicas: 0, updatedReplicas: 0, observedGeneration: 7 }, { replicas: 1 }, "replicas-not-ready:0/1"],
+    [{ readyReplicas: 3, availableReplicas: 2, updatedReplicas: 3, observedGeneration: 7 }, { replicas: 3 }, "replicas-unavailable"],
+    [{ readyReplicas: 2, availableReplicas: 2, updatedReplicas: 2, observedGeneration: 7 }, { replicas: 3 }, "replicas-not-ready:2/3"],
+  ]) {
+    const report = goReport();
+    const doc = deploymentDoc();
+    report.deployment = summarizeDeployment({ ...doc, spec: { ...doc.spec, ...spec }, status });
+    const { decision, blockers } = evaluateAudit(report);
+    assert.equal(decision, "HOLD");
+    assert.ok(blockers.includes(expected), `${expected} not in ${blockers.join(", ")}`);
+  }
+  const unobserved = goReport();
+  unobserved.deployment = null;
+  assert.ok(evaluateAudit(unobserved).blockers.includes("deployment-unobserved"));
+});
+
+test("a stale or incomplete rollout is not GO (observedGeneration, updatedReplicas)", () => {
+  const stale = goReport();
+  stale.deployment = summarizeDeployment(deploymentDoc({
+    status: { readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 6 },
+  }));
+  assert.deepEqual(evaluateAudit(stale).blockers, ["rollout-generation-stale"]);
+  const unknown = goReport();
+  unknown.deployment = summarizeDeployment(deploymentDoc({ status: { readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3 } }));
+  assert.deepEqual(evaluateAudit(unknown).blockers, ["rollout-generation-unknown"]);
+  const midRollout = goReport();
+  midRollout.deployment = summarizeDeployment(deploymentDoc({
+    status: { readyReplicas: 3, availableReplicas: 3, updatedReplicas: 1, observedGeneration: 7 },
+  }));
+  assert.deepEqual(evaluateAudit(midRollout).blockers, ["rollout-incomplete"]);
+});
+
+test("malformed and contradictory PASS values are never GO", () => {
+  // Malformed: the status vocabulary is closed; the whole document is rejected.
+  const malformed = passingReadiness();
+  malformed.results.productionAuthorized.status = "pass";
+  assert.equal(summarizeResponse("readiness", 200, malformed).observation, "INVALID_RESPONSE");
+  const withMalformed = goReport();
+  withMalformed.endpoints.readiness = summarizeResponse("readiness", 200, malformed);
+  assert.deepEqual(evaluateAudit(withMalformed).blockers, ["endpoint-schema-invalid:readiness:200"]);
+
+  // Contradictory: a PASS the gateway did not derive, the committed record
+  // does not carry, that still lists reasons, or that has no registry behind it.
+  for (const [mutate, expected] of [
+    [(r) => { r.results.servingQualified.derivedStatus = "HOLD"; }, "summary-contradiction:servingQualified:derived-HOLD"],
+    [(r) => { r.results.servingQualified.committedStatus = "BLOCKED_REAL_ENV"; }, "summary-contradiction:servingQualified:committed-BLOCKED_REAL_ENV"],
+    [(r) => { r.results.sourceComplete.reasonCodes = ["truth-record-unavailable"]; }, "summary-contradiction:sourceComplete:reasons-on-pass"],
+    [(r) => { r.results.sourceComplete.reasonCodes = [secret]; }, "summary-contradiction:sourceComplete:reasons-on-pass"],
+    [(r) => { r.registry = "unavailable"; }, "summary-contradiction:productionAuthorized:pass-without-registry"],
+  ]) {
+    const doc = passingReadiness();
+    mutate(doc);
+    const report = goReport();
+    report.endpoints.readiness = summarizeResponse("readiness", 200, doc);
+    const { decision, blockers } = evaluateAudit(report);
+    assert.equal(decision, "HOLD");
+    assert.ok(blockers.includes(expected), `${expected} not in ${blockers.join(", ")}`);
+    assert.ok(!JSON.stringify(blockers).includes(secret));
+  }
+  // productionAuthorized PASS while no required pool is servable.
+  const report = goReport();
+  report.endpoints.bindings = summarizeResponse("bindings", 200, {
+    observedAt: iso(), models: [{ ...servableModel("aivo-educore"), servable: false }],
+  }, { pools: ["aivo-educore"] });
+  assert.ok(evaluateAudit(report).blockers.includes("summary-contradiction:production-authorized-without-servable-pool"));
+  // A serving-gate PASS that the binding read contradicts.
+  assert.ok(evaluateAudit(report).blockers.includes("summary-contradiction:serving-gate-vs-bindings:aivo-educore"));
+});
+
+test("missing or unservable required pools are never GO", () => {
+  const cases = [
+    [{ models: [] }, "required-pool-missing:aivo-educore"],
+    [{ models: [{ ...servableModel("aivo-educore"), servable: false }] }, "required-pool-unservable:aivo-educore"],
+    [{ models: [{ ...servableModel("aivo-educore"), observed: { totalBindings: 1, activeTraffic: null } }] }, "required-pool-no-traffic-stage:aivo-educore"],
+    [{ models: [{ ...servableModel("aivo-educore"), ceiling: { name: "internal_eval", maxStage: "shadow" } }] }, "required-pool-ceiling:aivo-educore"],
+  ];
+  for (const [doc, expected] of cases) {
+    const report = goReport();
+    report.endpoints.bindings = summarizeResponse("bindings", 200, { observedAt: iso(), ...doc }, { pools: ["aivo-educore"] });
+    assert.ok(evaluateAudit(report).blockers.includes(expected), expected);
+  }
+  // The serving gate's own per-pool verdict and runtime identity.
+  for (const [pool, expected] of [
+    [gatePool("aivo-educore", { decision: "HOLD", servable: false, reasonCodes: ["kill-switch-engaged"] }), "serving-pool-hold:aivo-educore:kill-switch-engaged"],
+    [gatePool("aivo-educore", { decision: "HOLD", runtimeIdentity: { status: "mismatch" }, reasonCodes: ["runtime-identity-mismatch"] }), "runtime-identity-unaccepted:aivo-educore:mismatch"],
+    [gatePool("aivo-educore", { decision: "PASS", killSwitch: "engaged" }), "summary-contradiction:serving-gate:aivo-educore"],
+  ]) {
+    const report = goReport();
+    report.endpoints.servingGate = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], {
+      decision: pool.decision, pools: [pool],
+    }), { pools: ["aivo-educore"] });
+    const { blockers, serving } = evaluateAudit(report);
+    assert.ok(blockers.includes(expected), `${expected} not in ${blockers.join(", ")}`);
+    assert.equal(serving, "HOLD");
+  }
+  // The gate's own document-level verdict is binding even when every pool row reads PASS.
+  const heldDocument = goReport();
+  heldDocument.endpoints.servingGate = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], { decision: "HOLD" }), { pools: ["aivo-educore"] });
+  assert.deepEqual(evaluateAudit(heldDocument).blockers, ["serving-gate-hold"]);
+  assert.equal(evaluateAudit(heldDocument).serving, "HOLD");
+  // A gate answer for a different pool set is not trusted at all.
+  assert.equal(summarizeResponse("servingGate", 200, gateDoc(["aivo-tutor"]), { pools: ["aivo-educore"] }).observation, "INVALID_RESPONSE");
+});
+
+test("an anonymous or withheld observation is never GO, however healthy the gateway looks", () => {
+  for (const [access, expected] of [
+    [{ mode: "anonymous-diagnostic" }, "audit-identity-unconfigured"],
+    [{ mode: "withheld" }, "audit-identity-withheld"],
+    [null, "audit-identity-unconfigured"],
+  ]) {
+    const report = goReport();
+    report.access = access;
+    assert.deepEqual(evaluateAudit(report).blockers, [expected]);
+    assert.equal(auditExitCode(report), 2);
+  }
+});
+
+test("an unavailable registry is never GO and every refusal is a named blocker (a 500 never leaves an empty list)", () => {
+  const report = goReport();
+  report.endpoints.health = summarizeResponse("health", 200, healthDoc({
+    sharedState: { replicaLocal: false, killSwitchStoreStatus: "unavailable" },
+  }));
+  report.endpoints.dependencies = summarizeResponse("dependencies", 503, readyDoc({
+    status: "not-ready", reasonCodes: ["registry-database-unreachable"], correlationId: "msreg-0123456789abcdef",
+    checks: { registry: "registry-database-unreachable", schema: "not-checked", sharedState: "not-checked" },
+  }));
+  report.endpoints.readiness = summarizeResponse("readiness", 200, {
+    ...passingReadiness("BLOCKED_REAL_ENV"), registry: "unavailable",
+    registryError: { reasonCode: "registry-database-unreachable", correlationId: "msreg-0123456789abcdef" },
+  });
+  report.endpoints.bindings = summarizeResponse("bindings", 503, typed503("registry-database-unreachable"));
+  report.endpoints.datasets = summarizeResponse("datasets", 500, null);
+  report.endpoints.servingGate = { observation: "UNAVAILABLE", httpStatus: null, failure: "timeout" };
+  const { decision, serviceReady, blockers } = evaluateAudit(report);
+  assert.equal(decision, "HOLD");
+  assert.equal(serviceReady, "NOT_READY");
+  for (const code of [
+    "registry-store:unavailable", "service-not-ready:registry-database-unreachable",
+    "registry-state:unavailable", "registry-error:registry-database-unreachable",
+    "endpoint-unavailable:bindings:registry-database-unreachable", "endpoint-http-error:datasets:500",
+    "endpoint-unreachable:servingGate:timeout", "dimension-not-pass:servingQualified:BLOCKED_REAL_ENV",
+  ]) assert.ok(blockers.includes(code), `${code} not in ${blockers.join(", ")}`);
+  // Any single untyped 500 yields a blocker of its own.
+  for (const name of [...Object.keys(ENDPOINTS), ...Object.keys(SERVING_ENDPOINTS)]) {
+    const one = goReport();
+    one.endpoints[name] = summarizeResponse(name, 500, { detail: secret });
+    const result = evaluateAudit(one);
+    assert.ok(result.blockers.includes(`endpoint-http-error:${name}:500`), name);
+    assert.ok(!JSON.stringify(result).includes(secret));
+  }
+});
+
+test("auth 401/403 name the gateway's closed reason; post-sunset dual mode and a static gateway are never GO", () => {
+  const cases = [
+    [401, { detail: { error: "unauthorized", reason: "static-token-sunset", message: secret } }, "endpoint-auth-refused:readiness:401:static-token-sunset"],
+    [401, { detail: { error: "unauthorized", reason: "token-expired" } }, "endpoint-auth-refused:readiness:401:token-expired"],
+    [403, { detail: { error: "forbidden", reason: "scope-not-granted" } }, "endpoint-auth-refused:readiness:403:scope-not-granted"],
+    [403, { detail: { error: "forbidden", reason: secret } }, "endpoint-auth-refused:readiness:403:unknown"],
+    [503, { detail: { error: "auth_unavailable", reason: "dual-mode-sunset-unconfigured" } }, "endpoint-auth-unavailable:readiness:dual-mode-sunset-unconfigured"],
+    [503, { detail: { error: "auth_unavailable", reason: "trust-unconfigured" } }, "endpoint-auth-unavailable:readiness:trust-unconfigured"],
+  ];
+  for (const [status, body, expected] of cases) {
+    const report = goReport();
+    report.endpoints.readiness = summarizeResponse("readiness", status, body);
+    const { decision, blockers } = evaluateAudit(report);
+    assert.equal(decision, "HOLD");
+    assert.deepEqual(blockers, [expected]);
+    assert.ok(!JSON.stringify(report.endpoints.readiness).includes(secret));
+  }
+  for (const mode of ["static", null]) {
+    const report = goReport();
+    report.endpoints.health = summarizeResponse("health", 200, healthDoc({ authMode: mode }));
+    assert.deepEqual(evaluateAudit(report).blockers, [`gateway-auth-mode:${mode ?? "unknown"}`]);
+  }
+});
+
+test("post-sunset dual mode: an anonymous audit is refused and blocked; the same audit with its read identity observes", async () => {
+  // The gateway after MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: anonymous reads
+  // answer 401 static-token-sunset; a presented read assertion is verified.
+  const sunset = (seen) => async (url, options) => {
+    const name = endpointName(url);
+    seen.push({ name, options });
+    if (AUTHENTICATED.has(name) && !options.headers?.authorization) {
+      return new Response(JSON.stringify({ detail: { error: "unauthorized", reason: "static-token-sunset" } }), { status: 401 });
+    }
+    return gateway(["aivo-educore"], { health: healthDoc({ authMode: "dual" }) })(url, options);
+  };
+  const anonymousSeen = [];
+  const anonymous = await collectAudit("production", { ...cluster(), ...scoped({ token: null }), request: sunset(anonymousSeen) });
+  assert.equal(anonymous.access.mode, "anonymous-diagnostic");
+  assert.equal(anonymous.exitCode, 2);
+  for (const name of AUTHENTICATED) {
+    assert.ok(anonymous.blockers.includes(`endpoint-auth-refused:${name}:401:static-token-sunset`), name);
+  }
+  assert.ok(anonymous.blockers.includes("audit-identity-unconfigured"));
+  assert.ok(anonymousSeen.every(({ options }) => options.headers === undefined));
+
+  const identified = await collectAudit("production", { ...cluster(), ...scoped(), request: sunset([]) });
+  assert.equal(identified.access.mode, "workload-identity");
+  assert.deepEqual(identified.blockers, []);
+  assert.equal(identified.exitCode, 0);
+});
+
+test("a complete, authenticated, exact-image observation is GO end to end — and names the identity without carrying it", async () => {
+  const seen = [];
+  const report = await collectAudit("production", { ...cluster(), ...scoped(), request: gateway(["aivo-educore"], {}, seen) });
+  assert.deepEqual(report.blockers, []);
+  assert.equal(report.exitCode, 0);
+  assert.deepEqual(report.verdict, { decision: "GO", serviceReady: "READY", serving: "PASS", blockers: [] });
+  assert.equal(report.access.mode, "workload-identity");
+  assert.equal(report.access.issuer, GITHUB_OIDC_ISSUER);
+  assert.equal(report.access.workflowBound, true);
+  assert.equal(report.access.lifetimeSeconds, 300);
+  assert.match(report.access.subject, /:job_workflow_ref:artpromedia\/AIVO-LEARNING-ENTERPRISE-READY\/\.github\/workflows\/model-production-readiness\.yml@/);
+  assert.deepEqual(report.expected, {
+    sourceSha: CANDIDATE, repository: REPOSITORY, imageDigest: IMAGE_DIGEST,
+    manifestSha256: report.expected.manifestSha256, buildRunId: "35805408074", blockers: [],
+  });
+  assert.equal(report.scope.releaseKind, "aivo-derivative");
+  // All four governance results are preserved, whatever the scope requires.
+  assert.deepEqual(Object.keys(report.endpoints.readiness.results), keys);
+  const serialized = JSON.stringify(report);
+  assert.ok(!serialized.includes(READ_TOKEN) && !serialized.includes(secret));
+  assert.equal(seen.length, 6);
+  const summary = renderSummary(report);
+  assert.match(summary, /\*\*Decision: GO\*\*/);
+  assert.ok(!summary.includes(READ_TOKEN));
+});
+
+test("identity acquisition that fails is an explicit blocker and is never downgraded to anonymous", async () => {
+  for (const failing of [
+    async () => { throw new Error(secret); },
+    async () => new Response(secret, { status: 500 }),
+    async () => new Response(JSON.stringify({ value: "" }), { status: 200 }),
+  ]) {
+    const acquired = await acquireReadAssertion({
+      env: { AUDIT_IDENTITY_SOURCE: "github-oidc", ACTIONS_ID_TOKEN_REQUEST_URL: "https://pipelines.invalid/idtoken?api-version=2.0", ACTIONS_ID_TOKEN_REQUEST_TOKEN: secret },
+      request: failing,
+    });
+    assert.deepEqual(acquired, { source: "github-oidc", status: "acquisition-failed" });
+  }
+  // The job lacks `id-token: write`: no request URL/token → unconfigured.
+  assert.deepEqual(await acquireReadAssertion({ env: { AUDIT_IDENTITY_SOURCE: "github-oidc" } }), { source: "github-oidc", status: "unconfigured" });
+  assert.deepEqual(await acquireReadAssertion({ env: {} }), { source: null, status: "unconfigured" });
+
+  const seen = [];
+  const report = await collectAudit("production", {
+    ...cluster(), ...scoped(),
+    acquireIdentity: async () => ({ source: "github-oidc", status: "acquisition-failed" }),
+    request: gateway(["aivo-educore"], {}, seen),
+  });
+  assert.equal(report.exitCode, 2);
+  assert.equal(report.access.mode, "withheld");
+  assert.ok(report.blockers.includes("audit-identity-acquisition-failed"));
+  for (const name of AUTHENTICATED) {
+    assert.deepEqual(report.endpoints[name], { observation: "NOT_ATTEMPTED", httpStatus: null, failure: "identity-unusable" });
+    assert.ok(report.blockers.includes(`endpoint-not-attempted:${name}:identity-unusable`));
+  }
+  // Only the anonymous probe/health routes were read; no read route was tried unauthenticated.
+  assert.deepEqual(seen.map(({ name }) => name).sort(), ["dependencies", "health"]);
+});
+
+test("the GitHub OIDC request asks for exactly the read audience and never leaks its request token", async () => {
+  const calls = [];
+  const acquired = await acquireReadAssertion({
+    env: {
+      AUDIT_IDENTITY_SOURCE: "github-oidc",
+      ACTIONS_ID_TOKEN_REQUEST_URL: "https://pipelines.actions.githubusercontent.com/abc/idtoken/1?api-version=2.0",
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: secret,
+    },
+    request: async (url, options) => {
+      calls.push({ url, options });
+      return new Response(JSON.stringify({ value: READ_TOKEN }), { status: 200 });
+    },
+  });
+  assert.equal(acquired.status, "acquired");
+  assert.equal(calls.length, 1);
+  const url = new URL(calls[0].url);
+  assert.equal(url.searchParams.get("audience"), "model-serving:read");
+  assert.equal(url.searchParams.get("api-version"), "2.0");
+  assert.equal(calls[0].options.headers.authorization, `bearer ${secret}`);
+  assert.equal(calls[0].options.redirect, "error");
+  // A plain-http request URL is refused before any request is made.
+  const insecure = await acquireReadAssertion({
+    env: { AUDIT_IDENTITY_SOURCE: "github-oidc", ACTIONS_ID_TOKEN_REQUEST_URL: "http://x.invalid/t", ACTIONS_ID_TOKEN_REQUEST_TOKEN: secret },
+    request: async () => { throw new Error("must not be called"); },
+  });
+  assert.equal(insecure.status, "acquisition-failed");
+});
+
+test("expired, long-lived, elevated or foreign assertions are never presented", async () => {
+  const past = Math.floor(NOW_MS / 1000) - 3600;
+  for (const [token, issue] of [
+    [oidcToken({ iat: past, nbf: past, exp: past + 300 }), "audit-identity-expired"],
+    [oidcToken({ exp: Math.floor(NOW_MS / 1000) + 5 }), "audit-identity-expired"],
+    [oidcToken({ exp: Math.floor(NOW_MS / 1000) + 3600 }), "audit-identity-lifetime-too-long"],
+    [oidcToken({ aud: ["model-serving:read", "model-serving:promote"] }), "audit-identity-audience-invalid"],
+    [oidcToken({ aud: "model-serving:program.govern" }), "audit-identity-audience-invalid"],
+    [oidcToken({ iss: "https://token.example.invalid" }), "audit-identity-issuer-unexpected"],
+    ["not.a-jwt", "audit-identity-malformed"],
+  ]) {
+    const seen = [];
+    const report = await collectAudit("production", { ...cluster(), ...scoped({ token }), request: gateway(["aivo-educore"], {}, seen) });
+    assert.equal(report.exitCode, 2);
+    assert.equal(report.access.mode, "withheld");
+    assert.ok(report.blockers.includes(issue), `${issue} not in ${report.blockers.join(", ")}`);
+    assert.ok(seen.every(({ options }) => options.headers === undefined), "an unsafe assertion was presented");
+    assert.ok(!JSON.stringify(report).includes(token));
+  }
+});
+
+test("an assertion that expires DURING the audit is not presented after it lapses", async () => {
+  const clock = { now: NOW_MS };
+  const token = oidcToken({ exp: Math.floor(NOW_MS / 1000) + 60 });
+  const seen = [];
+  const report = await collectAudit("production", {
+    ...cluster(), ...scoped({ token, now: () => clock.now }),
+    request: async (url, options) => {
+      // Each read takes 30 s: the assertion lapses before the later reads.
+      clock.now += 30000;
+      return gateway(["aivo-educore"], {}, seen)(url, options);
+    },
+  });
+  assert.equal(report.exitCode, 2);
+  assert.ok(report.blockers.includes("audit-identity-expired"));
+  const notAttempted = Object.entries(report.endpoints).filter(([, value]) => value.failure === "identity-expired");
+  assert.ok(notAttempted.length > 0);
+  for (const { options } of seen) {
+    if (options.headers) assert.equal(options.headers.authorization, `Bearer ${token}`);
+  }
+});
+
+test("a subject not bound to this workflow, or to another environment, is observed but never GO", async () => {
+  const shared = oidcToken({ sub: `repo:${REPO}:environment:production`, job_workflow_ref: WORKFLOW_REF });
+  const other = oidcToken({ job_workflow_ref: `${REPO}/.github/workflows/deploy-production.yml@refs/heads/main` });
+  const staging = oidcToken({}, "staging");
+  for (const [token, issue] of [
+    [shared, "audit-identity-subject-not-workflow-bound"],
+    [other, "audit-identity-subject-not-workflow-bound"],
+    [staging, "audit-identity-environment-mismatch"],
+  ]) {
+    const report = await collectAudit("production", { ...cluster(), ...scoped({ token }), request: gateway() });
+    // The assertion is read-only (one audience), so presenting it is safe…
+    assert.equal(report.access.mode, "workload-identity");
+    // …but the grant it relies on is not this workflow's: never GO.
+    assert.deepEqual(report.blockers, [issue]);
+    assert.equal(report.exitCode, 2);
+  }
+});
+
+test("the running image must be the candidate's digest-pinned image, mapped from its release manifest", async () => {
+  const cases = [
+    [{ deployment: deploymentDoc({ spec: { replicas: 3, template: { spec: { containers: [{ name: "model-serving-svc", image: `${REPOSITORY}@${SERVED_DIGEST}` }] } } } }) }, ["image-unexpected"]],
+    [{ deployment: deploymentDoc({ spec: { replicas: 3, template: { spec: { containers: [{ name: "model-serving-svc", image: `${REPOSITORY}:sha-${CANDIDATE}` }] } } } }) }, ["image-not-digest-pinned"]],
+    [{ deployment: deploymentDoc({ spec: { replicas: 3, template: { spec: { containers: [{ name: "model-serving-svc", image: `docker.io/evil/model-serving@${IMAGE_DIGEST}` }] } } } }) }, ["image-unrecognized"]],
+    [{ manifest: undefined }, ["expected-image-digest-missing:release-manifest", "expected-image-digest-missing", "source-mapping-missing"]],
+    [{ manifest: manifestText({ commit: "f".repeat(40) }) }, ["source-mapping-mismatch", "expected-image-digest-missing", "source-mapping-missing"]],
+    [{ manifest: manifestText({}, { digest: `sha256:${"0".repeat(64)}` }) }, ["expected-identity-invalid:digest", "expected-image-digest-missing", "source-mapping-missing"]],
+    [{ manifest: manifestText({ images: {} }) }, ["expected-image-digest-missing:model-serving-svc", "expected-image-digest-missing", "source-mapping-missing"]],
+  ];
+  for (const [change, expected] of cases) {
+    const dependencies = { ...cluster(change.deployment), ...scoped(), request: gateway() };
+    if ("manifest" in change) dependencies.manifestText = change.manifest;
+    const report = await collectAudit("production", dependencies);
+    assert.equal(report.exitCode, 2);
+    assert.deepEqual(report.blockers, expected);
+    assert.ok(!JSON.stringify(report).includes("evil"));
+  }
+  // The mapping is recomputed from the manifest bytes, never trusted from the caller.
+  const direct = expectedIdentity({ manifestText: manifestText(), candidateSha: "not-a-sha", components: JSON.parse(readFileSync(new URL("../../../ci/components.json", import.meta.url), "utf8")) });
+  assert.deepEqual(direct.blockers, ["source-mapping-missing:candidate-sha"]);
+});
+
+test("stale evidence and stale observations are never GO", () => {
+  const cases = [
+    [(r) => { r.endpoints.readiness.observedAt = iso(-60 * 60 * 1000); }, "evidence-stale:readiness-observation"],
+    [(r) => { r.endpoints.bindings.observedAt = null; }, "evidence-stale:bindings-observation"],
+    [(r) => { r.endpoints.servingGate.observedAt = iso(-10 * 60 * 1000); }, "evidence-stale:serving-gate-observation"],
+    [(r) => { r.endpoints.readiness.results.productionAuthorized.evidenceAsOf = iso(-45 * DAY); }, "evidence-stale:productionAuthorized"],
+    [(r) => { r.endpoints.readiness.results.servingQualified.evidence.stale = 1; }, "evidence-stale:servingQualified"],
+    [(r) => { r.endpoints.readiness.results.servingQualified.evidence.missing = 1; }, "evidence-missing:servingQualified"],
+    [(r) => { r.endpoints.readiness.results.servingQualified.evidence.measured = 0; }, "evidence-missing:servingQualified"],
+    [(r) => { r.endpoints.readiness.results.sourceComplete.evidence.synthetic = 1; }, "evidence-synthetic:sourceComplete"],
+    [(r) => { delete r.observedAt; }, "audit-observation-time-missing"],
+  ];
+  for (const [mutate, expected] of cases) {
+    const report = goReport();
+    mutate(report);
+    const { blockers } = evaluateAudit(report);
+    assert.ok(blockers.includes(expected), `${expected} not in ${blockers.join(", ")}`);
+  }
+});
+
+test("release scope is explicit: a stock release does not demand a nonexistent training receipt; nothing is implied", () => {
+  // The same observation with realTrainingProven BLOCKED_REAL_ENV (no
+  // derivative training exists): GO for an approved-stock release, HOLD for
+  // an aivo-derivative one — and the result is preserved either way.
+  const doc = passingReadiness();
+  doc.results.realTrainingProven = {
+    ...doc.results.realTrainingProven, status: "BLOCKED_REAL_ENV", derivedStatus: "BLOCKED_REAL_ENV",
+    committedStatus: "BLOCKED_REAL_ENV", reasonCodes: ["no-completed-campaign-with-signed-receipt"],
+  };
+  const stock = goReport({ scope: "approved-stock" });
+  stock.endpoints.readiness = summarizeResponse("readiness", 200, doc);
+  assert.deepEqual(evaluateAudit(stock).blockers, []);
+  assert.equal(stock.endpoints.readiness.results.realTrainingProven.status, "BLOCKED_REAL_ENV");
+  const derivative = goReport({ scope: "aivo-derivative" });
+  derivative.endpoints.readiness = summarizeResponse("readiness", 200, doc);
+  assert.deepEqual(evaluateAudit(derivative).blockers, ["dimension-not-pass:realTrainingProven:BLOCKED_REAL_ENV"]);
+  // …but a stock release still needs every other result PASS.
+  stock.endpoints.readiness.results.servingQualified.status = "HOLD";
+  assert.ok(evaluateAudit(stock).blockers.includes("dimension-not-pass:servingQualified:HOLD"));
+
+  for (const [env, expected] of [
+    [{}, ["release-scope-undefined", "release-scope-invalid:required-pools"]],
+    [{ AUDIT_RELEASE_SCOPE: "unspecified", AUDIT_REQUIRED_POOLS: "aivo-educore" }, ["release-scope-undefined"]],
+    [{ AUDIT_RELEASE_SCOPE: "approved-stock", AUDIT_REQUIRED_POOLS: "" }, ["release-scope-invalid:required-pools"]],
+    [{ AUDIT_RELEASE_SCOPE: "approved-stock", AUDIT_REQUIRED_POOLS: "aivo-educore,gpt-4o" }, ["release-scope-invalid:required-pools"]],
+    [{ AUDIT_RELEASE_SCOPE: "approved-stock", AUDIT_REQUIRED_POOLS: "aivo-educore,aivo-educore" }, ["release-scope-invalid:required-pools"]],
+    [{ AUDIT_RELEASE_SCOPE: "approved-stock", AUDIT_REQUIRED_POOLS: " aivo-educore , aivo-kt " }, []],
+  ]) assert.deepEqual(resolveScope(env).blockers, expected, JSON.stringify(env));
+  const hollow = goReport();
+  hollow.scope = { releaseKind: "approved-stock", requiredPools: [] };
+  assert.ok(evaluateAudit(hollow).blockers.includes("release-scope-invalid:required-pools"));
+});
+
+test("the collector's closed vocabularies are the gateway's own (auth reasons, model family, readiness reasons)", () => {
+  const read = (path) => readFileSync(new URL(`../../../services/model-serving-svc/src/model_serving_svc/${path}`, import.meta.url), "utf8");
+  const identity = read("workload_identity.py");
+  const gatewayReasons = new Set([
+    ...[...identity.matchAll(/AuthRejected\(\s*\d{3},\s*"([a-z0-9-]+)"/g)].map((match) => match[1]),
+    ...[...identity.matchAll(/return "((?:static|dual)-[a-z-]+)"/g)].map((match) => match[1]),
+    ...[...identity.matchAll(/``(replay-store-[a-z]+)``/g)].map((match) => match[1]),
+  ]);
+  assert.ok(gatewayReasons.size >= 30, "the parity parser stopped seeing the gateway's reasons");
+  for (const reason of gatewayReasons) assert.ok(AUTH_REASONS.includes(reason), `${reason} is not allowlisted`);
+
+  const family = /AIVO_MODEL_FAMILY = \(([\s\S]*?)\n\)/.exec(read("contracts.py"))?.[1] ?? "";
+  assert.deepEqual([...family.matchAll(/"(aivo-[a-z-]+)"/g)].map((match) => match[1]), [...MODEL_FAMILY]);
+
+  const dependency = read("dependency_readiness.py");
+  for (const code of ["shared-state-unprovisioned", "dependency-check-overdue"]) assert.ok(dependency.includes(`"${code}"`), code);
+  const readyz = summarizeResponse("dependencies", 503, readyDoc({ status: "not-ready", reasonCodes: ["shared-state-unprovisioned", "dependency-check-overdue", secret] }));
+  assert.deepEqual(readyz.reasonCodes, ["shared-state-unprovisioned", "dependency-check-overdue"]);
+  assert.equal(readyz.otherReasonCount, 1);
+});
+
+test("dependency readiness and serving-gate responses are schema-checked and sanitized", () => {
+  // A 200 "ready" that carries failure reasons, a wrong kind, or a status
+  // outside the vocabulary is not an observation.
+  for (const [status, body] of [
+    [200, readyDoc({ reasonCodes: ["registry-schema-missing"] })],
+    [200, readyDoc({ kind: "something-else" })],
+    [200, readyDoc({ status: "not-ready" })],
+    [503, readyDoc({ status: "ready" })],
+    [200, null],
+  ]) assert.equal(summarizeResponse("dependencies", status, body).observation, "INVALID_RESPONSE");
+  const notReady = summarizeResponse("dependencies", 503, readyDoc({
+    status: "not-ready", reasonCodes: ["registry-schema-missing"], correlationId: `msreg-${secret}`,
+    checks: { registry: "ok", schema: `registry-schema-missing ${secret}`, sharedState: "unprovisioned" },
+  }));
+  assert.equal(notReady.observation, "NOT_READY");
+  assert.equal(notReady.correlationId, null);
+  assert.equal(notReady.checks.schema, null);
+  assert.ok(!JSON.stringify(notReady).includes(secret));
+
+  const gate = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], {
+    pools: [gatePool("aivo-educore", {
+      binding: { deploymentId: `dep x ${secret}`, artifactDigest: "sha256:short", stage: "production" },
+      runtimeIdentity: { status: "accepted", reportedDigest: secret },
+      reasonCodes: ["scorecard-authority-refused:binding-receipt-unverified", `runtime-identity-unreachable:${secret} bad`],
+      note: secret,
+    })],
+  }), { pools: ["aivo-educore"] });
+  const [pool] = gate.pools;
+  assert.equal(pool.deploymentId, null);
+  assert.equal(pool.artifactDigest, null);
+  assert.equal(pool.runtimeReportedDigest, null);
+  assert.deepEqual(pool.reasonCodes, ["scorecard-authority-refused:binding-receipt-unverified"]);
+  assert.equal(pool.otherReasonCount, 1);
+  assert.ok(!JSON.stringify(gate).includes(secret));
+  for (const body of [{ ...gateDoc(["aivo-educore"]), kind: "x" }, { ...gateDoc(["aivo-educore"]), pools: [] }, []]) {
+    assert.equal(summarizeResponse("servingGate", 200, body, { pools: ["aivo-educore"] }).observation, "INVALID_RESPONSE");
+  }
+});
+
+test("every blocker the evaluation can emit has an explanation in the summary", () => {
+  const report = goReport();
+  report.deployment = null;
+  report.endpoints = {};
+  report.scope = null;
+  report.expected = null;
+  report.access = null;
+  delete report.observedAt;
+  const { blockers } = evaluateAudit(report);
+  assert.ok(blockers.length > 5);
+  for (const code of blockers) assert.notEqual(explainBlocker(code), "Unrecognized blocker — treated as HOLD.", code);
+  const summary = renderSummary({ ...report, environment: "production" });
+  assert.match(summary, /\*\*Decision: HOLD\*\*/);
+  for (const code of blockers) assert.ok(summary.includes(`\`${code}\``), code);
 });

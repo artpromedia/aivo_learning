@@ -1,5 +1,20 @@
 name: Model Production Readiness Audit
 
+# A read-only, AUTHENTICATED observation of the model plane (P03). Exit 0 only
+# when scripts/ci/model-production-readiness.mjs evaluateAudit() finds no
+# blocker: the canonical Deployment fully rolled out on the candidate's exact
+# image, dependency-ready (/readyz), required pools servable with accepted
+# runtime identities (serving gate read), the four governance results as the
+# release scope requires them — all read with a short-lived model-serving:read
+# workload assertion. Nothing is mutated; no traffic, training or stage moves.
+#
+# Operator prerequisites (docs/ops/model-readiness-audit.md):
+#   - the repository's OIDC subject claim includes job_workflow_ref, and the
+#     gateway's trust document grants ONLY `read` to this workflow's subject
+#     (the audit refuses GO on a subject that is not bound to this workflow);
+#   - PRODUCTION_KUBE_CONFIG / STAGING_KUBE_CONFIG environment secrets
+#     (read-only get + port-forward on model-serving-svc).
+
 on:
   workflow_dispatch:
     inputs:
@@ -8,6 +23,20 @@ on:
         type: choice
         options: [production, staging]
         default: production
+        required: true
+      candidate_sha:
+        description: "Release candidate commit (40 hex). Its Build & Publish release manifest names the expected image."
+        type: string
+        required: true
+      release_scope:
+        description: "What the release claims. approved-stock does not require a derivative-training receipt."
+        type: choice
+        options: [unspecified, approved-stock, aivo-derivative]
+        default: unspecified
+        required: true
+      required_pools:
+        description: "Comma-separated model ids the release requires to be servable (e.g. aivo-educore)."
+        type: string
         required: true
 
 permissions:
@@ -22,6 +51,13 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 10
+    # Job-scoped and minimal: read the repo, read the candidate's build
+    # artifacts, and request ONE OIDC assertion (audience model-serving:read,
+    # requested inside the collector). No write scope of any kind.
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
     env:
       AUDIT_ENVIRONMENT: ${{ inputs.environment }}
     steps:
@@ -35,8 +71,21 @@ jobs:
 
       - name: Validate audit contract
         run: |
-          node --test scripts/ci/__tests__/model-production-readiness.test.mjs
-          printf 'AUDIT_OUTPUT_DIR=%s/model-readiness-audit\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          node --test scripts/ci/__tests__/model-production-readiness.test.mjs \
+                      scripts/ci/__tests__/model-readiness-kubeconfig.test.mjs
+
+      # The ONE private kubeconfig path, exported to every later step BEFORE
+      # any credential exists, so the always() cleanup can remove exactly it.
+      # It is a sibling of (never inside) the uploaded observation directory.
+      - name: Prepare private audit paths
+        run: |
+          set -euo pipefail
+          umask 077
+          install -d -m 700 "$RUNNER_TEMP/model-readiness-kube"
+          {
+            printf 'AUDIT_OUTPUT_DIR=%s\n' "$RUNNER_TEMP/model-readiness-audit"
+            printf 'KUBECONFIG=%s\n' "$RUNNER_TEMP/model-readiness-kube/config"
+          } >> "$GITHUB_ENV"
 
       - name: Install verified kubectl
         run: |
@@ -48,21 +97,64 @@ jobs:
           chmod 700 "$RUNNER_TEMP/kubectl"
           printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
+      # Expected identity: the release manifest of the successful Build &
+      # Publish run for the candidate (the same artifact the canonical deploy
+      # consumes). Not found → the audit reports expected-image-digest-missing.
+      - name: Resolve the candidate's release manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::warning title=Candidate SHA invalid::expected a 40-hex commit; the audit will report source-mapping-missing."
+            exit 0
+          fi
+          dir="$RUNNER_TEMP/model-readiness-manifest"
+          mkdir -p "$dir"
+          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build & Publish Artifacts" \
+            --commit "$CANDIDATE_SHA" --status success --limit 20 \
+            --json databaseId --jq '.[0].databaseId // empty')"
+          if [[ -z "$run_id" ]]; then
+            echo "::warning title=No build for candidate::no successful Build & Publish Artifacts run for the candidate."
+            exit 0
+          fi
+          if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name release-manifest --dir "$dir" \
+            && [[ -f "$dir/release-manifest.json" ]]; then
+            printf 'AUDIT_RELEASE_MANIFEST=%s\n' "$dir/release-manifest.json" >> "$GITHUB_ENV"
+          else
+            echo "::warning title=No release manifest::the candidate's build run has no release-manifest artifact."
+          fi
+
       - name: Configure selected cluster
         env:
           PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
           STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
         run: |
           set -euo pipefail
+          case "${KUBECONFIG:?the private kubeconfig path was not prepared}" in
+            "$RUNNER_TEMP"/*) ;;
+            *) echo "::error title=Kubeconfig path::KUBECONFIG must be under RUNNER_TEMP."; exit 1 ;;
+          esac
           if [[ "$AUDIT_ENVIRONMENT" == "production" ]]; then
-            bash scripts/ci/write-kubeconfig.sh PRODUCTION_KUBE_CONFIG
+            bash scripts/ci/write-kubeconfig.sh PRODUCTION_KUBE_CONFIG "$KUBECONFIG"
           else
-            bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG
+            bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG "$KUBECONFIG"
           fi
 
       - name: Observe model readiness without mutations
         id: audit
+        env:
+          AUDIT_IDENTITY_SOURCE: github-oidc
+          AUDIT_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          AUDIT_RELEASE_SCOPE: ${{ inputs.release_scope }}
+          AUDIT_REQUIRED_POOLS: ${{ inputs.required_pools }}
         run: node scripts/ci/model-production-readiness.mjs
+
+      # Success, failure AND cancellation: exactly the prepared path.
+      - name: Remove cluster credentials
+        if: always()
+        run: bash scripts/ci/remove-kubeconfig.sh "${KUBECONFIG:-}"
 
       - name: Publish sanitized summary
         if: always()
@@ -79,10 +171,3 @@ jobs:
           path: ${{ env.AUDIT_OUTPUT_DIR }}
           retention-days: 7
           if-no-files-found: error
-
-      - name: Remove cluster credentials
-        if: always()
-        run: |
-          if [[ -n "${KUBECONFIG:-}" && -f "$KUBECONFIG" ]]; then
-            rm -f -- "$KUBECONFIG"
-          fi
