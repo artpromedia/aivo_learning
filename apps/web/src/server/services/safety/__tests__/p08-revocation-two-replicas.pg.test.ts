@@ -39,6 +39,9 @@ const LEARNER = randomUUID();
 const OWNER = randomUUID();
 const GUARDIAN = randomUUID();
 const GRANT = randomUUID();
+/** A second co-parent whose row is still UNACKNOWLEDGED when the grant is revoked. */
+const COPARENT = randomUUID();
+const COPARENT_GRANT = randomUUID();
 const FAMILY_BASE = "https://family.internal.test";
 
 interface Replica {
@@ -64,15 +67,16 @@ describe.skipIf(!URL_)("P08 — two web replicas on two connection pools (real P
       authority: await import("../authority"),
     };
   };
-  const guardianRow = async () => {
+  const rowOf = async (recipientId: string) => {
     const [row] = await A.db
       .select({ status: schema.safetyNotifications.status, acknowledgedAt: schema.safetyNotifications.acknowledgedAt, version: schema.safetyNotifications.version })
       .from(schema.safetyNotifications)
-      .where(and(eq(schema.safetyNotifications.tenantId, T), eq(schema.safetyNotifications.reviewId, reviewId), eq(schema.safetyNotifications.recipientId, GUARDIAN)));
+      .where(and(eq(schema.safetyNotifications.tenantId, T), eq(schema.safetyNotifications.reviewId, reviewId), eq(schema.safetyNotifications.recipientId, recipientId)));
     return row;
   };
-  const transition = async (kind: "revoke" | "suspend" | "restore", ownerToken: string) => {
-    const res = await family.fetch(`${FAMILY_BASE}/api/access/grants/${GRANT}/${kind}`, { method: "POST", headers: { authorization: `Bearer ${ownerToken}` } });
+  const guardianRow = () => rowOf(GUARDIAN);
+  const transition = async (kind: "revoke" | "suspend" | "restore", ownerToken: string, grantId = GRANT) => {
+    const res = await family.fetch(`${FAMILY_BASE}/api/access/grants/${grantId}/${kind}`, { method: "POST", headers: { authorization: `Bearer ${ownerToken}` } });
     expect(res.status).toBe(200);
   };
 
@@ -109,15 +113,17 @@ describe.skipIf(!URL_)("P08 — two web replicas on two connection pools (real P
     family = new FakeFamilySvc(FAMILY_BASE, "p08-pg-key", keys.publicKey);
     family.addLearner({ tenantId: T, learnerId: LEARNER, ownerId: OWNER });
     family.addGrant({ id: GRANT, tenantId: T, learnerId: LEARNER, userId: GUARDIAN, relationship: "guardian", grantedBy: OWNER });
+    family.addGrant({ id: COPARENT_GRANT, tenantId: T, learnerId: LEARNER, userId: COPARENT, relationship: "guardian", grantedBy: OWNER });
     vi.stubEnv("FAMILY_SVC_URL", FAMILY_BASE);
     vi.stubEnv("INTERNAL_SERVICE_KEY", "p08-pg-key");
     vi.stubGlobal("fetch", family.fetch);
 
     await dbA.insert(schema.tenants).values({ id: T, name: "P08 PG", type: "district" }).onConflictDoNothing();
-    await dbA.insert(schema.learners).values({ id: LEARNER, tenantId: T, firstName: "Pia", lastName: "Grey", guardianIds: [OWNER, GUARDIAN] });
+    await dbA.insert(schema.learners).values({ id: LEARNER, tenantId: T, firstName: "Pia", lastName: "Grey", guardianIds: [OWNER, GUARDIAN, COPARENT] });
     await dbA.insert(schema.people).values([
       { id: OWNER, tenantId: T, name: "Owen", role: "parent", email: `owner-${T}@pg.local` },
       { id: GUARDIAN, tenantId: T, name: "Gwen", role: "parent", email: `guardian-${T}@pg.local` },
+      { id: COPARENT, tenantId: T, name: "Cleo", role: "parent", email: `coparent-${T}@pg.local` },
     ]);
     const [review] = await dbA.insert(schema.guardrailReviews).values({ tenantId: T, learnerId: LEARNER, kind: "crisis", status: "open", note: "p08 pg" }).returning();
     reviewId = review.id;
@@ -132,7 +138,7 @@ describe.skipIf(!URL_)("P08 — two web replicas on two connection pools (real P
       .select({ recipientId: schema.safetyNotifications.recipientId, status: schema.safetyNotifications.status })
       .from(schema.safetyNotifications)
       .where(eq(schema.safetyNotifications.tenantId, T));
-    expect(mine.map((r) => `${r.recipientId}:${r.status}`).sort()).toEqual([`${GUARDIAN}:accepted`, `${OWNER}:accepted`].sort());
+    expect(mine.map((r) => `${r.recipientId}:${r.status}`).sort()).toEqual([`${GUARDIAN}:accepted`, `${OWNER}:accepted`, `${COPARENT}:accepted`].sort());
   }, 180_000);
 
   afterAll(async () => {
@@ -203,5 +209,28 @@ describe.skipIf(!URL_)("P08 — two web replicas on two connection pools (real P
     const [rA, rB] = await Promise.all([ack(A), ack(B)]);
     for (const r of [rA, rB]) expect(r).toEqual({ rows: [], changed: 0, acknowledgedAt: null, unavailable: false });
     expect(await guardianRow()).toEqual(after);
+  });
+
+  it("revoked through the canonical family route while the row is still UNACKNOWLEDGED: both replicas refuse the notice and the acknowledge and mutate nothing", async () => {
+    // The previous case revokes an already-acknowledged row, which the
+    // monotonic acknowledge could not change anyway. This one revokes a
+    // co-parent whose row is still `accepted`, after BOTH replicas were
+    // primed with a positive decision, so a write before (or without) the
+    // authority check would change status / acknowledged_at / version here.
+    const viewOf = (r: Replica) => r.load.loadSafetyNoticeView(r.db, { tenantId: T, recipientId: COPARENT, reviewId });
+    const ackOf = (r: Replica) => r.delivery.acknowledgeSafetyNoticeForRecipient(r.db, { tenantId: T, reviewId, recipientId: COPARENT });
+    const [primeA, primeB] = await Promise.all([viewOf(A), viewOf(B)]);
+    expect(primeA.state).toBe("notice");
+    expect(primeB.state).toBe("notice");
+    const before = await rowOf(COPARENT);
+    expect(before.status).toBe("accepted");
+    expect(before.acknowledgedAt).toBeNull();
+
+    await transition("revoke", ownerToken, COPARENT_GRANT);
+    const [vA, vB, aA, aB] = await Promise.all([viewOf(A), viewOf(B), ackOf(A), ackOf(B)]);
+    expect(vA).toEqual({ state: "none" });
+    expect(vB).toEqual({ state: "none" });
+    for (const a of [aA, aB]) expect(a).toEqual({ rows: [], changed: 0, acknowledgedAt: null, unavailable: false });
+    expect(await rowOf(COPARENT)).toEqual(before);
   });
 });

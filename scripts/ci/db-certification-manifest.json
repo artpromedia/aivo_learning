@@ -665,7 +665,7 @@
         },
         {
           "file": "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts",
-          "minCases": 4
+          "minCases": 5
         }
       ]
     }

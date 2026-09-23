@@ -624,7 +624,7 @@ jobs:
   # as its database's owner, as it does in production.
   db-certification-web:
     runs-on: ubuntu-latest
-    # 17 cases in ~12 s of suites (serial) measured locally on a contended
+    # 18 cases in ~12 s of suites (serial) measured locally on a contended
     # 4-CPU host; install dominates. The runner kills the suites at 15 min.
     timeout-minutes: 25
     services:
