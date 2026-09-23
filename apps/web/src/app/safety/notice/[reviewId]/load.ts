@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
-import { resolveSafetyAuthority } from "@/server/services/safety/authority";
+import { resolveSafetyAuthority, type RosterReadGate } from "@/server/services/safety/authority";
 import { isAcknowledgeableStatus } from "@/server/services/safety/status";
 
 /**
@@ -103,6 +103,12 @@ export async function loadSafetyNotice(
 export async function loadSafetyNoticeView(
   db: Db,
   input: { tenantId: string; recipientId: string; reviewId: string },
+  /**
+   * The page's budget for the canonical roster read (h4). Asked only when
+   * the guardian question needs family-svc — after this caller's own rows
+   * are known and after any web-local counselor decision.
+   */
+  opts: { rosterGate?: RosterReadGate } = {},
 ): Promise<SafetyNoticeView> {
   const mine = await db
     .select({
@@ -128,12 +134,20 @@ export async function loadSafetyNoticeView(
   if (mine.length === 0) return { state: "none" };
 
   const learnerId = mine[0].learnerId;
-  const authority = await resolveSafetyAuthority(db, {
-    tenantId: input.tenantId,
-    learnerId,
-    personId: input.recipientId,
-    expectedRole: mine[0].recipientRole,
-  });
+  const authority = await resolveSafetyAuthority(
+    db,
+    {
+      tenantId: input.tenantId,
+      learnerId,
+      personId: input.recipientId,
+      expectedRole: mine[0].recipientRole,
+    },
+    { rosterGate: opts.rosterGate },
+  );
+  // Over budget: the roster was not read, so nothing was decided about this
+  // adult — the same empty "right now" state, and no denial on the audit
+  // chain (a flood of over-budget loads must not become a flood of rows).
+  if (authority.throttled) return { state: "unavailable" };
   if (!authority.authorized) {
     await appendAudit(db, {
       tenantId: input.tenantId,
