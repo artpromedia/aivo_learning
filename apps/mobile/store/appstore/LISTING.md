@@ -30,7 +30,7 @@ Compliance guardrails baked into this copy (do not "improve" them away):
 
 **Name (30 max):** AIVO Learning
 
-**Subtitle (30 max):** Adaptive tutoring for K-12
+**Subtitle (30 max):** Calm, adaptive learning
 
 **Category:** Education (secondary: none)
 
@@ -43,7 +43,7 @@ Compliance guardrails baked into this copy (do not "improve" them away):
 **Keywords (100 max):**
 
 ```
-iep,special education,adaptive,tutor,dyslexia,autism,adhd,math,reading,homeschool,sel,k-12
+iep,special education,adaptive,tutor,dyslexia,autism,adhd,math,reading,homeschool,sel
 ```
 
 ## Promotional text (170 max — editable without review)

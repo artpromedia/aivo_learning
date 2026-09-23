@@ -157,12 +157,18 @@ export function itemListSchema(name: string, items: { name: string; path: string
  * free was false structured data. The property is emitted ONLY when the caller
  * explicitly passes `true`; when access is paid or ambiguous it is omitted
  * entirely (an absent flag is honest; a false claim is not).
+ *
+ * P11: `educationalLevel` is emitted only when the caller passes a level the
+ * launch coverage matrix qualifies (docs/release/launch-coverage-matrix.json).
+ * Every tutor used to declare "K–12", a per-subject grade-range claim no
+ * evaluated slice supports; an absent level is honest, an unqualified one is
+ * not.
  */
 export function courseSchema(opts: {
   name: string;
   description: string;
   subject: string;
-  level: string;
+  level?: string;
   path: string;
   inLanguage?: string;
   isAccessibleForFree?: boolean;
@@ -172,7 +178,7 @@ export function courseSchema(opts: {
     name: opts.name,
     description: opts.description,
     about: opts.subject,
-    educationalLevel: opts.level,
+    ...(opts.level ? { educationalLevel: opts.level } : {}),
     url: abs(opts.path),
     provider: { "@id": `${SITE_URL}/#organization` },
     ...(opts.isAccessibleForFree === true ? { isAccessibleForFree: true } : {}),
