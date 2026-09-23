@@ -111,6 +111,7 @@ if TYPE_CHECKING:
 OPERATION_KIND = "runpod-funded-operation/1"
 SUPERVISOR_KIND = "runpod-supervisor/1"
 ALERTS_KIND = "runpod-operator-alerts/1"
+UNMANAGED_KIND = "runpod-unmanaged-pods/2"
 
 #: The operation state machine. ``closed-*`` and ``settled`` are terminal.
 STATES: tuple[str, ...] = (
@@ -431,6 +432,7 @@ class OperationStore:
         self.ops_dir = self.root / "operations"
         self.supervisor_path = self.root / "supervisor.json"
         self.alerts_path = self.root / "alerts.json"
+        self.unmanaged_path = self.root / "unmanaged.json"
         self._lock = _path_lock(self.root / "operations.lock")
 
     def lock(self) -> contextlib.AbstractContextManager[None]:
@@ -555,6 +557,27 @@ class OperationStore:
         with self.lock():
             durable_write_json(self.alerts_path, doc)
         return doc
+
+    # ── unmanaged Pods (same-named, not ours by tag; see the supervisor) ──
+
+    def unmanaged(self) -> dict[str, Any]:
+        """``unmanaged.json``: PRIVATE (it holds provider Pod ids, like the
+        operation records). Missing → no entries; unparsable →
+        ``unreadable: True`` (the operator gate alerts it, never "none")."""
+        empty: dict[str, Any] = {"kind": UNMANAGED_KIND, "pods": {}}
+        if not self.unmanaged_path.is_file():
+            return empty
+        try:
+            doc = json.loads(self.unmanaged_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {**empty, "unreadable": True}
+        if not isinstance(doc, dict) or not isinstance(doc.get("pods") or {}, dict):
+            return {**empty, "unreadable": True}
+        return {**doc, "pods": dict(doc.get("pods") or {})}
+
+    def write_unmanaged(self, pods: dict[str, Any]) -> None:
+        with self.lock():
+            durable_write_json(self.unmanaged_path, {"kind": UNMANAGED_KIND, "pods": pods})
 
     def alerts(self) -> dict[str, Any]:
         """The owner's last written alerts. A missing or unparsable file

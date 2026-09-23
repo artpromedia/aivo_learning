@@ -2424,3 +2424,144 @@ def test_a_short_write_is_completed_or_refused_never_renamed_into_place(tmp_path
         budget_module.durable_write_json(target, {"v": 3})
     assert json.loads(target.read_text()) == doc, "a failed write replaced the record"
     assert [p.name for p in tmp_path.iterdir()] == ["doc.json"], "a temp file was left behind"
+
+
+# ══ hardening h5: residuals of the adversarial P09 reviews ═══════════
+#
+# Each test below fails on the integration head before its fix (or, for
+# a guard that already existed, kills the reviewer's surviving mutant).
+
+
+# ── unmanaged Pods: alerted and accounted, never silently escaping ────
+
+
+def _unmanaged_doc(tmp_path) -> dict:
+    return json.loads((tmp_path / "ops" / "unmanaged.json").read_text())
+
+
+def _unmanaged_rows(lifecycle) -> list[dict]:
+    return [
+        r
+        for r in lifecycle.budget_ledger.status()["reservations"]
+        if (r.get("assumptions") or {}).get("unmanagedPod")
+    ]
+
+
+@pytest.mark.parametrize("tag", ["untagged", "foreign-tag"])
+def test_an_unmanaged_same_named_pod_is_alerted_and_accounted_until_verified_stopped(
+    tmp_path, capsys, monkeypatch, tag
+):
+    """Round 1 and round 2 (unfixed): a running Pod under a managed name
+    that carries no tag of this store (the REST v1 plane echoes none) was
+    written only to ``unmanaged.json``: ``supervisor alerts`` exited 0 and
+    its spend was outside the ledger. It is a critical alert now, its spend
+    is reserved + accrued (past the cap if need be) and settled only at a
+    VERIFIED stop; the owner itself never stops a Pod it cannot prove is
+    its own."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    before = lifecycle.budget_ledger.status()["outstandingUsd"]
+    stray = client.create_pod(
+        {"name": "aivo-ali-training-a100", "gpuTypeId": c04.GPU_A100,
+         "dataCenterIds": ["US-KS-2"]},
+        "someone-elses-key",
+    )  # fmt: skip
+    stray_id = stray["id"]
+    if tag == "untagged":
+        client.pods[stray_id]["idempotencyKey"] = None
+        client.pods[stray_id]["env"] = {}
+    supervisor.tick()
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    alert = next(a for a in doc["alerts"] if a["kind"] == "unmanaged-pod")
+    assert rc == 3 and alert["severity"] == "critical"
+    assert alert["podRef"] == pod_ref(stray_id) and alert["deployment"] == "aivo-ali-training-a100"
+    assert alert["tag"] == ("none" if tag == "untagged" else "foreign")
+    assert stray_id not in json.dumps(doc), "bounded identifiers only"
+    assert "unmanaged-pod" in _alert_kinds(tmp_path), "the owner's alerts.json omits it"
+    rows = _unmanaged_rows(lifecycle)
+    assert len(rows) == 1 and rows[0]["status"] == "reserved" and rows[0]["podId"] == stray_id
+    assert alert["reservationId"] == rows[0]["reservationId"]
+    with pytest.raises(BudgetRefused, match="pod-attached"):
+        lifecycle.budget_ledger.release(rows[0]["reservationId"])
+    assert lifecycle.budget_ledger.status()["outstandingUsd"] > before
+    # it runs on: accrued conservatively, never stopped by the owner
+    clock.advance(hours=4)
+    supervisor.tick()
+    rows = _unmanaged_rows(lifecycle)
+    assert rows[0]["accruedUsd"] >= 2.5 * 4
+    assert _writes(client, stray_id) == [], "the owner stopped a Pod it cannot prove is its own"
+    # a crashed owner does not hide it: the gate re-derives it from the file
+    monkeypatch.setattr("aivo_runpod.operations._utcnow", lambda: clock.now + timedelta(hours=2))
+    rc = deploy.main(["supervisor", "alerts", "--state-dir", str(tmp_path / "ops")])
+    kinds = {a["kind"] for a in json.loads(capsys.readouterr().out)["alerts"]}
+    assert rc == 3 and "unmanaged-pod" in kinds
+    # an operator stops it in the console: verified, settled, resolved
+    client.stop_pod(stray_id)
+    clock.advance(minutes=5)
+    supervisor.tick()
+    rows = _unmanaged_rows(lifecycle)
+    assert rows[0]["status"] == "settled" and rows[0]["settledUsd"] >= 2.5 * 4
+    assert rows[0]["settlement"]["verified"] is True
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray_id)]
+    assert entry["state"] == "stopped-verified"
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    assert rc == 0, doc["alerts"]
+
+
+def test_an_unmanaged_pod_that_vanishes_needs_consecutive_404s(tmp_path, capsys, monkeypatch):
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    stray = client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    client.pods.pop(stray["id"])  # 404 from now on
+    need = OperationPolicy().min_empty_reads
+    for read in range(1, need):
+        clock.advance(minutes=1)
+        supervisor.tick()
+        entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+        assert entry["state"] == "running" and entry["absentReads"] == read
+        assert "unmanaged-pod" in {
+            a["kind"] for a in _gate(tmp_path, capsys, monkeypatch, clock)[1]["alerts"]
+        }
+    clock.advance(minutes=1)
+    supervisor.tick()
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+    assert entry["state"] == "stopped-verified" and entry["observed"] == f"absent-x{need}"
+    assert _unmanaged_rows(lifecycle)[0]["status"] == "settled"
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
+
+
+def test_an_untagged_pod_being_reconciled_is_left_to_the_reconciler(tmp_path):
+    """An untagged same-named Pod IS a candidate of an intent whose create
+    outcome is being reconciled: it is never accounted a second time as
+    unmanaged behind the reconciler's back."""
+    from aivo_runpod.supervisor import Supervisor as _Supervisor
+
+    policy = OperationPolicy(inline_reconcile_budget_seconds=0)
+    client, _clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    client.create_script = ["reject-503"]  # nothing created; the outcome is unknown
+    assert lifecycle.create(c04._training()).outcome == "hold"
+    assert _op(lifecycle)["state"] == "reconcile-pending"
+    untagged = client.create_pod({"name": "aivo-ali-training-a100"}, "x")
+    client.pods[untagged["id"]]["idempotencyKey"] = None
+    client.pods[untagged["id"]]["env"] = {}
+    report = _Supervisor._orphan_scan(supervisor)
+    assert report == [{"podRef": pod_ref(untagged["id"]), "deployment": "aivo-ali-training-a100",
+                       "action": "left-to-reconciliation"}]  # fmt: skip
+    assert not _unmanaged_rows(lifecycle)
+    assert not (tmp_path / "ops" / "unmanaged.json").exists()
+
+
+def test_an_unreadable_unmanaged_record_is_alerted(tmp_path, capsys, monkeypatch):
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    (tmp_path / "ops" / "unmanaged.json").write_text('{"kind": "runpod-unmanaged-po')
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"] for a in doc["alerts"]}
+    # the file is unreadable AND its open reservation is still cross-checked
+    assert rc == 3 and {"unmanaged-record-unreadable", "unmanaged-pod"} <= kinds
