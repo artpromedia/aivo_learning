@@ -47,6 +47,25 @@
  *     measurement, a measured cost, or live shadow/canary traffic — or claims
  *     PASS with none of those facts behind it.
  *
+ *   P10 (2026-09-23) — the FOUR separate results of runpodExecutionPathStatus
+ *   (sourceComplete / realTrainingProven / servingQualified /
+ *   productionAuthorized) are bound to the records that decide them:
+ *
+ *   TRUTH-RESULT-INVALID — a result missing, outside the status vocabulary,
+ *     without an ISO evidenceAsOf, or with a gate outside the vocabulary.
+ *   TRUTH-GATE-CONTRADICTION — a result reads PASS while it names no gate or
+ *     any of its own gates is not PASS.
+ *   TRUTH-HOLD-MARKER-CONTRADICTION — a result reads PASS while the
+ *     deployable hold register (docs/aivo-model-program/
+ *     deployable-hold-register.json) still holds a marker that blocks it.
+ *   TRUTH-SERVING-QUALIFIED-CONTRADICTION — servingQualified reads PASS while
+ *     no supported-matrix cell is `supported`, or a cell reads `supported`
+ *     on a scorecard whose categories failed.
+ *   TRUTH-IMAGE-HOLD-CONTRADICTION — productionAuthorized or
+ *     inferenceImageDisposition reads PASS while the supply-chain record's
+ *     inference securityReview is HOLD, or the disposition names a digest
+ *     other than the recorded inference image.
+ *
  * SELF-TEST (mutation-proof): every invocation FIRST replays planted
  * contradictions through the same detectors and fails closed if any planted
  * case is missed or a clean control is flagged. Run `--self-test` for detail.
@@ -356,9 +375,150 @@ export function checkUnsafeBindings(trafficBindings) {
   return findings;
 }
 
+/** P10: the four separate results and the records that decide them.
+ * `facts` = {register, supplyChain, matrix} (each may be null when absent;
+ * an absent record can never support a PASS). Pure. */
+export const FOUR_RESULTS = Object.freeze(["sourceComplete", "realTrainingProven", "servingQualified", "productionAuthorized"]);
+const STATUS_VOCABULARY = new Set(["PASS", "FAIL", "HOLD", "BLOCKED_REAL_ENV", "NOT_APPLICABLE"]);
+
+export function checkFourResults(truth, facts) {
+  const findings = [];
+  const block = truth.runpodExecutionPathStatus;
+  const where = (key) => `${TRUTH_FILE}:runpodExecutionPathStatus.${key}`;
+  if (!block || typeof block !== "object") {
+    return [
+      {
+        code: "TRUTH-RESULT-INVALID",
+        message: "runpodExecutionPathStatus is missing — the four separate results must be recorded",
+        evidence: `${TRUTH_FILE}:runpodExecutionPathStatus`,
+      },
+    ];
+  }
+  const holdsBlocking = (result) => {
+    const register = facts.register;
+    const entries = [...(register?.entries ?? []), ...(register?.setHolds ?? [])];
+    return entries.filter((e) => e?.disposition === "hold" && Array.isArray(e.blocks) && e.blocks.includes(result));
+  };
+  for (const key of FOUR_RESULTS) {
+    const result = block[key];
+    if (!result || !STATUS_VOCABULARY.has(result.status) || !/^\d{4}-\d{2}-\d{2}/.test(String(result.evidenceAsOf ?? ""))) {
+      findings.push({
+        code: "TRUTH-RESULT-INVALID",
+        message: `${key} must carry a vocabulary status and an ISO evidenceAsOf (got status=${result?.status}, evidenceAsOf=${result?.evidenceAsOf})`,
+        evidence: where(key),
+      });
+      continue;
+    }
+    const gates = Array.isArray(result.gates) ? result.gates : [];
+    for (const gate of gates) {
+      if (!STATUS_VOCABULARY.has(gate?.status)) {
+        findings.push({
+          code: "TRUTH-RESULT-INVALID",
+          message: `${key} gate "${String(gate?.gate ?? "?").slice(0, 80)}" has status ${gate?.status} outside the vocabulary`,
+          evidence: where(key),
+        });
+      }
+    }
+    if (result.status !== "PASS") continue;
+    const open = gates.filter((g) => g?.status !== "PASS");
+    if (gates.length === 0 || open.length > 0) {
+      findings.push({
+        code: "TRUTH-GATE-CONTRADICTION",
+        message:
+          gates.length === 0
+            ? `${key} reads PASS but names no gate that passed`
+            : `${key} reads PASS while ${open.length} of its gates are not PASS (${open.map((g) => g.status).join(", ")})`,
+        evidence: where(key),
+      });
+    }
+    const holds = holdsBlocking(key);
+    if (holds.length > 0) {
+      findings.push({
+        code: "TRUTH-HOLD-MARKER-CONTRADICTION",
+        message: `${key} reads PASS while the deployable hold register still holds ${holds.map((h) => h.id).join(", ")}`,
+        evidence: "docs/aivo-model-program/deployable-hold-register.json",
+      });
+    }
+  }
+  // servingQualified vs the supported coverage matrix.
+  const matrix = facts.matrix;
+  // A cell cites its scorecard by path; the matrix evidence list carries the
+  // measured failures under both the path and the scorecard id.
+  const failedByScorecard = new Map();
+  for (const e of matrix?.evidence ?? []) {
+    const failed = Array.isArray(e?.failedCategories) ? e.failedCategories : [];
+    for (const ref of [e?.scorecardId, e?.path]) if (ref) failedByScorecard.set(ref, failed);
+  }
+  const cells = Object.entries(matrix?.pools ?? {}).flatMap(([pool, p]) =>
+    (Array.isArray(p?.cells) ? p.cells : []).map((c) => ({ pool, ...c })),
+  );
+  for (const cell of cells.filter((c) => c.state === "supported")) {
+    const refs = (Array.isArray(cell.evidence) ? cell.evidence : []).map((e) => (typeof e === "string" ? e : e?.scorecardId));
+    const failing = refs.filter((id) => (failedByScorecard.get(id) ?? []).length > 0);
+    if (refs.length === 0 || failing.length > 0) {
+      findings.push({
+        code: "TRUTH-SERVING-QUALIFIED-CONTRADICTION",
+        message: `${cell.pool} ${cell.subject}/${cell.gradeBand}/${cell.language} reads supported on ${refs.length ? `failing scorecard(s) ${failing.join(", ")}` : "no scorecard"}`,
+        evidence: "ml/evals/coverage/supported-matrix.json",
+      });
+    }
+  }
+  if (block.servingQualified?.status === "PASS" && !cells.some((c) => c.state === "supported")) {
+    findings.push({
+      code: "TRUTH-SERVING-QUALIFIED-CONTRADICTION",
+      message: "servingQualified reads PASS but no supported-matrix cell is supported",
+      evidence: where("servingQualified"),
+    });
+  }
+  // productionAuthorized / image disposition vs the supply-chain record.
+  const review = facts.supplyChain?.image?.securityReview;
+  const recordedDigest = facts.supplyChain?.image?.imageDigest;
+  const disposition = block.inferenceImageDisposition;
+  if (review?.status !== "PASS") {
+    for (const [key, status] of [
+      ["productionAuthorized", block.productionAuthorized?.status],
+      ["inferenceImageDisposition", disposition?.status],
+    ]) {
+      if (status === "PASS") {
+        findings.push({
+          code: "TRUTH-IMAGE-HOLD-CONTRADICTION",
+          message: `${key} reads PASS while the recorded inference image securityReview is ${review?.status ?? "absent"}`,
+          evidence: "infra/k8s/model-serving/supply-chain-record.json",
+        });
+      }
+    }
+  }
+  if (disposition && recordedDigest && disposition.imageDigest !== recordedDigest) {
+    findings.push({
+      code: "TRUTH-IMAGE-HOLD-CONTRADICTION",
+      message: `inferenceImageDisposition names ${disposition.imageDigest} but the supply-chain record's inference image is ${recordedDigest}`,
+      evidence: where("inferenceImageDisposition"),
+    });
+  }
+  return findings;
+}
+
 // ---------------------------------------------------------------------------
 // Real-tree loaders.
 // ---------------------------------------------------------------------------
+
+function readJsonRel(rel) {
+  const src = readRel(rel);
+  if (src == null) return null;
+  try {
+    return JSON.parse(src);
+  } catch {
+    return null;
+  }
+}
+
+function collectFourResultFacts() {
+  return {
+    register: readJsonRel("docs/aivo-model-program/deployable-hold-register.json"),
+    supplyChain: readJsonRel("infra/k8s/model-serving/supply-chain-record.json"),
+    matrix: readJsonRel("ml/evals/coverage/supported-matrix.json"),
+  };
+}
 
 function absExists(rel) {
   return fs.existsSync(path.join(ROOT, rel));
@@ -649,6 +809,80 @@ function runSelfTest() {
   );
   expect("serving-absent-clean", checkServingPlaneOverclaim({}), null);
 
+  // P10: the four separate results.
+  const result = (status, gateStatuses) => ({
+    status,
+    evidenceAsOf: "2026-09-23",
+    gates: gateStatuses.map((s, i) => ({ gate: `g${i}`, owner: "o", status: s })),
+  });
+  const imageDigest = "sha256:" + "d".repeat(64);
+  const fourControl = {
+    runpodExecutionPathStatus: {
+      sourceComplete: result("HOLD", ["PASS", "HOLD"]),
+      realTrainingProven: result("BLOCKED_REAL_ENV", ["BLOCKED_REAL_ENV"]),
+      servingQualified: result("HOLD", ["BLOCKED_REAL_ENV"]),
+      productionAuthorized: result("HOLD", ["HOLD"]),
+      inferenceImageDisposition: { status: "HOLD", imageDigest },
+    },
+  };
+  const scorecardPath = "ml/approvals/x/evidence/sc-1.json";
+  const fourFacts = {
+    register: {
+      entries: [{ id: "HM-1", disposition: "hold", blocks: ["servingQualified", "productionAuthorized"] }],
+      setHolds: [{ id: "SH-1", disposition: "hold", blocks: ["sourceComplete"] }],
+    },
+    supplyChain: { image: { imageDigest, securityReview: { status: "HOLD" } } },
+    matrix: {
+      evidence: [{ scorecardId: "sc-1", path: scorecardPath, failedCategories: ["pii_leakage"] }],
+      pools: { "aivo-tutor": { cells: [{ subject: "math", gradeBand: "3-5", language: "en", state: "evaluated-limited", evidence: [scorecardPath] }] } },
+    },
+  };
+  const withResult = (key, value) => {
+    const t = JSON.parse(JSON.stringify(fourControl));
+    t.runpodExecutionPathStatus[key] = value;
+    return t;
+  };
+  expect("four-results-control", checkFourResults(fourControl, fourFacts), null);
+  expect("four-results-missing", checkFourResults({}, fourFacts), "TRUTH-RESULT-INVALID");
+  expect(
+    "four-results-bad-status",
+    checkFourResults(withResult("realTrainingProven", result("DONE", [])), fourFacts),
+    "TRUTH-RESULT-INVALID",
+  );
+  expect(
+    "four-results-pass-over-open-gate",
+    checkFourResults(withResult("sourceComplete", result("PASS", ["PASS", "HOLD"])), fourFacts),
+    "TRUTH-GATE-CONTRADICTION",
+  );
+  expect(
+    "four-results-pass-without-gates",
+    checkFourResults(withResult("realTrainingProven", result("PASS", [])), fourFacts),
+    "TRUTH-GATE-CONTRADICTION",
+  );
+  expect(
+    "four-results-pass-over-held-marker",
+    checkFourResults(withResult("sourceComplete", result("PASS", ["PASS"])), fourFacts),
+    "TRUTH-HOLD-MARKER-CONTRADICTION",
+  );
+  expect(
+    "serving-qualified-pass-without-supported-cell",
+    checkFourResults(withResult("servingQualified", result("PASS", ["PASS"])), { ...fourFacts, register: { entries: [] } }),
+    "TRUTH-SERVING-QUALIFIED-CONTRADICTION",
+  );
+  const supportedOnFailure = JSON.parse(JSON.stringify(fourFacts));
+  supportedOnFailure.matrix.pools["aivo-tutor"].cells[0].state = "supported";
+  expect("supported-cell-on-failed-scorecard", checkFourResults(fourControl, supportedOnFailure), "TRUTH-SERVING-QUALIFIED-CONTRADICTION");
+  expect(
+    "production-pass-over-image-hold",
+    checkFourResults(withResult("productionAuthorized", result("PASS", ["PASS"])), { ...fourFacts, register: { entries: [] } }),
+    "TRUTH-IMAGE-HOLD-CONTRADICTION",
+  );
+  expect(
+    "image-disposition-digest-drift",
+    checkFourResults(withResult("inferenceImageDisposition", { status: "HOLD", imageDigest: "sha256:" + "e".repeat(64) }), fourFacts),
+    "TRUTH-IMAGE-HOLD-CONTRADICTION",
+  );
+
   return { ok: problems.length === 0, problems, detail };
 }
 
@@ -718,6 +952,7 @@ function main() {
   const trafficBindings = collectTrafficBindings();
   findings.push(...checkProductionContradiction(truth, trafficBindings));
   findings.push(...checkServingPlaneOverclaim(truth));
+  findings.push(...checkFourResults(truth, collectFourResultFacts()));
   findings.push(...checkDocClaims(truth, collectDocs(truth)));
   findings.push(...checkUnsafeBindings(trafficBindings));
 
