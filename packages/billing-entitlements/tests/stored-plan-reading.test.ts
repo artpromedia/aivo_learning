@@ -14,11 +14,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   accessInputsForPlan,
+  freeChoiceFor,
+  isFamilyTenantType,
   isLivePaidCoverage,
   normalizeStoredPlan,
   resolveLearnerTutorAccess,
+  tenantRowGrant,
   tenantSubscriptionStatusAt,
   TENANT_PERIOD_ENDED_STATUS,
+  type FreeChoiceReading,
   type StoredPlanReading,
 } from "../src/index.js";
 
@@ -164,5 +168,130 @@ test("a stored tenant row means the same thing to Free activation and to tutor a
     });
     const served = access.allowed ? access.planId : "denied";
     assert.equal(served, row.access, `${label}: access (${access.entitlementSource}, ${access.denialReason})`);
+  }
+});
+
+/*
+ * What an ENDED sponsorship means, and what an explicit Free choice means
+ * (h4, P05 verifier finding). The rows above are read as an organization's
+ * rows: an ended contract denies. For a FAMILY tenant an ended sponsorship
+ * row grants nothing, so the child resolves as having no billing record
+ * (Free). Otherwise, aligning the entitlement runtime with the period-end
+ * rule would lock a family on an ended pilot out of all learning, although
+ * its parent explicitly chose Free.
+ */
+
+test("isFamilyTenantType: only B2C_FAMILY (trimmed, any case); unknown is not a family", () => {
+  for (const t of ["B2C_FAMILY", " b2c_family ", "b2c_Family"]) assert.equal(isFamilyTenantType(t), true, JSON.stringify(t));
+  for (const t of ["B2B_SCHOOL", "B2B_DISTRICT", "B2B_NONPROFIT", "B2B_FOUNDATION", "", null, undefined, "FAMILY"]) {
+    assert.equal(isFamilyTenantType(t), false, JSON.stringify(t));
+  }
+});
+
+/** tenantType, stored row → the grant, written by hand (null = grants nothing). */
+const GRANTS: ReadonlyArray<{
+  tenantType: string | null;
+  plan: string;
+  stripeStatus: string;
+  periodEnd: number | null;
+  grant: { planId: string; status: string; sponsorshipType: string } | null;
+}> = [
+  // A family's ENDED sponsorship grants nothing: past its period end, or stored as ended.
+  { tenantType: "B2C_FAMILY", plan: "enterprise", stripeStatus: "ACTIVE", periodEnd: -2 * DAY, grant: null },
+  { tenantType: "B2C_FAMILY", plan: "district", stripeStatus: "active", periodEnd: -1, grant: null },
+  { tenantType: "B2C_FAMILY", plan: "school", stripeStatus: "active", periodEnd: -DAY, grant: null },
+  { tenantType: "B2C_FAMILY", plan: "enterprise", stripeStatus: "expired", periodEnd: 20 * DAY, grant: null },
+  { tenantType: " b2c_family ", plan: "enterprise", stripeStatus: " EXPIRED ", periodEnd: null, grant: null },
+  // An organization's ended sponsorship keeps governing (the resolver denies).
+  { tenantType: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
+  { tenantType: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
+  { tenantType: "B2B_NONPROFIT", plan: "enterprise", stripeStatus: "active", periodEnd: -DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
+  // An unknown tenant type changes nothing about what is served.
+  { tenantType: null, plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, grant: { planId: "enterprise", status: "expired", sponsorshipType: "enterprise" } },
+  // A LIVE sponsorship is granted on every tenant type, a family's included.
+  { tenantType: "B2C_FAMILY", plan: "enterprise", stripeStatus: "active", periodEnd: 20 * DAY, grant: { planId: "enterprise", status: "active", sponsorshipType: "enterprise" } },
+  { tenantType: "B2C_FAMILY", plan: "district", stripeStatus: "ACTIVE", periodEnd: null, grant: { planId: "enterprise", status: "active", sponsorshipType: "enterprise" } },
+  // A stored `canceled` does not end a sponsorship: only `expired` does (`isEnterpriseSponsorshipExpired`).
+  { tenantType: "B2C_FAMILY", plan: "enterprise", stripeStatus: "canceled", periodEnd: 20 * DAY, grant: { planId: "enterprise", status: "canceled", sponsorshipType: "enterprise" } },
+  // Consumer rows are granted as stored; the resolver's consumer floor makes an ended one Free.
+  { tenantType: "B2C_FAMILY", plan: "pro", stripeStatus: "active", periodEnd: -2 * DAY, grant: { planId: "pro", status: "expired", sponsorshipType: "consumer" } },
+  { tenantType: "B2C_FAMILY", plan: "premium", stripeStatus: "TRIALING", periodEnd: 20 * DAY, grant: { planId: "premium", status: "trialing", sponsorshipType: "consumer" } },
+  { tenantType: "B2C_FAMILY", plan: "free", stripeStatus: "active", periodEnd: null, grant: { planId: "free", status: "active", sponsorshipType: "free" } },
+];
+
+test("tenantRowGrant: an ended sponsorship grants a family's child nothing; an organization's keeps governing", () => {
+  for (const row of GRANTS) {
+    const label = `${JSON.stringify(row.tenantType)} ${row.plan}/${JSON.stringify(row.stripeStatus)}/${row.periodEnd === null ? "no end" : `${row.periodEnd}ms`}`;
+    const grant = tenantRowGrant(
+      { plan: row.plan, stripeStatus: row.stripeStatus, currentPeriodEnd: row.periodEnd === null ? null : at(row.periodEnd) },
+      row.tenantType,
+      NOW,
+    );
+    if (row.grant === null) {
+      assert.equal(grant, null, `${label}: grants nothing`);
+    } else {
+      assert.ok(grant, `${label}: grants ${row.grant.planId}`);
+      assert.equal(grant.planId, row.grant.planId, `${label}: plan`);
+      assert.equal(grant.status, row.grant.status, `${label}: status`);
+      assert.equal(grant.sponsorshipType, row.grant.sponsorshipType, `${label}: sponsorship`);
+      assert.equal(grant.storedPlan, row.plan, `${label}: the stored plan string is kept`);
+    }
+  }
+});
+
+/** A resolved plan → what an explicit Free choice means, and what the resolver serves, by hand. */
+const CHOICES: ReadonlyArray<{
+  plan: StoredPlanReading & { planId: string };
+  choice: FreeChoiceReading;
+  served: "pro" | "premium" | "enterprise" | "free" | "denied";
+}> = [
+  { plan: { source: "none", planId: "free", storedPlan: null, status: "active", sponsorshipType: "free" }, choice: "free", served: "free" },
+  { plan: { source: "tenant", planId: "free", storedPlan: "free", status: "active", sponsorshipType: "free" }, choice: "free", served: "free" },
+  { plan: { source: "assignment", planId: "pro", storedPlan: "pro", status: "active", sponsorshipType: "consumer" }, choice: "covered", served: "pro" },
+  { plan: { source: "tenant", planId: "pro", storedPlan: "pro", status: " active", sponsorshipType: "consumer" }, choice: "covered", served: "pro" },
+  { plan: { source: "tenant", planId: "pro", storedPlan: "pro", status: "expired", sponsorshipType: "consumer" }, choice: "free", served: "free" },
+  { plan: { source: "tenant", planId: "pro", storedPlan: "pro", status: "canceled", sponsorshipType: "consumer" }, choice: "free", served: "free" },
+  { plan: { source: "tenant", planId: "pro", storedPlan: "pro", status: "unpaid", sponsorshipType: "consumer" }, choice: "free", served: "free" },
+  { plan: { source: "tenant", planId: "premium", storedPlan: "premium", status: "trialing", sponsorshipType: "consumer" }, choice: "covered", served: "premium" },
+  // past_due keeps access in Stripe's retry window (the default grace policy), so it is coverage.
+  { plan: { source: "assignment", planId: "premium", storedPlan: "premium", status: "past_due", sponsorshipType: "consumer" }, choice: "covered", served: "premium" },
+  { plan: { source: "tenant", planId: "enterprise", storedPlan: "enterprise", status: "active", sponsorshipType: "enterprise" }, choice: "covered", served: "enterprise" },
+  { plan: { source: "assignment", planId: "enterprise", storedPlan: "enterprise", status: "active", sponsorshipType: "enterprise", enterpriseContractId: "c-1" }, choice: "covered", served: "enterprise" },
+  // An organization's ended sponsorship: denied, so Free is NOT what this learner gets.
+  { plan: { source: "tenant", planId: "enterprise", storedPlan: "district", status: "expired", sponsorshipType: "enterprise" }, choice: "sponsorship_ended", served: "denied" },
+  { plan: { source: "tenant", planId: "enterprise", storedPlan: "enterprise", status: " EXPIRED ", sponsorshipType: "enterprise" }, choice: "sponsorship_ended", served: "denied" },
+];
+
+test("freeChoiceFor: 'free' exactly when the resolver serves Free; an organization's ended sponsorship is never 'free'", () => {
+  for (const row of CHOICES) {
+    const label = `${row.plan.source} ${row.plan.storedPlan}/${JSON.stringify(row.plan.status)}`;
+    assert.equal(freeChoiceFor(row.plan), row.choice, `${label}: Free choice`);
+    const access = resolveLearnerTutorAccess({
+      tutorKey: "nova",
+      subjectId: "math",
+      requestedAt: NOW,
+      selectedSubjects: [],
+      usage: { committedSeconds: 0, reservedSeconds: 0 },
+      ...accessInputsForPlan(row.plan),
+    });
+    assert.equal(access.allowed ? access.planId : "denied", row.served, `${label}: served (${access.denialReason})`);
+  }
+});
+
+test("a family's ended sponsorship, read end to end: no grant, so the child is Free and the Free choice is true", () => {
+  for (const [plan, stripeStatus, periodEnd] of [
+    ["enterprise", "ACTIVE", -2 * DAY],
+    ["district", "active", -1],
+  ] as const) {
+    const row = { plan, stripeStatus, currentPeriodEnd: at(periodEnd) };
+    // The loaders resolve a learner with no applicable record as `none` (Free).
+    assert.equal(tenantRowGrant(row, "B2C_FAMILY", NOW), null);
+    const none = { source: "none" as const, planId: "free", storedPlan: null, status: "active", sponsorshipType: "free" as const };
+    assert.equal(freeChoiceFor(none), "free");
+
+    // The same row on a district tenant: an expired contract that denies, and a refused Free choice.
+    const org = tenantRowGrant(row, "B2B_DISTRICT", NOW);
+    assert.ok(org);
+    assert.equal(freeChoiceFor({ source: "tenant", ...org }), "sponsorship_ended");
   }
 });
