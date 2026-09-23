@@ -2723,6 +2723,35 @@ def test_a_crashed_intent_nobody_resumes_is_acknowledged_then_released_in_one_pa
     assert _creates(client) == 0
 
 
+def test_a_crashed_intent_closed_before_any_ack_releases_its_reservation_in_that_pass(
+    tmp_path, monkeypatch
+):
+    """No resident owner ever acknowledges it (a one-shot owner never
+    acks): the close itself finds the reservation by the operation id and
+    releases it in the pass that closes the expired intent."""
+    client, clock, lifecycle, _unregistered = _setup(tmp_path, _client(), register=False)
+    _crash_between_reserve_and_record(lifecycle, monkeypatch)
+    owner = Supervisor(
+        lifecycle.operations,
+        client,
+        lifecycle.budget_ledger,
+        mode="one-shot",
+        clock=clock,
+        identity=SUPERVISOR_IDENTITY,
+    )
+    owner.register()
+    assert owner.tick()["operations"][0]["outcome"] == "awaiting-resident-owner"
+    assert not _op(lifecycle)["budget"]["reservationId"]
+    clock.advance(seconds=OperationPolicy().admission_window_seconds + 1)
+    assert owner.tick()["operations"][0]["outcome"] == "closed-not-attempted"
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "released", "held behind a closed operation"
+    assert reservation["releaseEvidence"]["verdict"] == "never-attempted"
+    op = _op(lifecycle)
+    assert op["budget"]["reservationId"] == reservation["reservationId"]
+    assert op["budgetRecovered"]["reservationId"] == reservation["reservationId"]
+
+
 def test_a_refused_intent_never_claims_a_release_the_ledger_refused(tmp_path, monkeypatch):
     """The refusal text said "its reservation released" whether or not the
     ledger released it; it is read back now."""
@@ -2937,6 +2966,42 @@ def test_an_unmanaged_pods_read_error_clears_once_a_read_succeeds(tmp_path, caps
         if a["kind"] == "unmanaged-pod"
     )
     assert alert["lastReadError"] is None
+
+
+def test_an_unmanaged_pod_stays_alerted_until_its_spend_is_actually_settled(
+    tmp_path, capsys, monkeypatch
+):
+    """A verified stop resolves the alert only together with the ledger
+    settlement: a settlement the ledger refuses leaves the Pod alerted (and
+    says why), never "resolved" with its reservation still held."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    stray = client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    client.stop_pod(stray["id"])  # stopped in the console
+    real_settle = lifecycle.budget_ledger.settle
+
+    def refuse(*_a, **_k):
+        raise BudgetRefused("simulated: the ledger cannot be written")
+
+    monkeypatch.setattr(supervisor.ledger, "settle", refuse)
+    clock.advance(minutes=1)
+    supervisor.tick()
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+    assert (
+        entry["state"] == "running" and "ledger cannot be written" in entry["settleError"]["error"]
+    )
+    assert _unmanaged_rows(lifecycle)[0]["status"] == "reserved"
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    assert rc == 3 and "unmanaged-pod" in {a["kind"] for a in doc["alerts"]}
+    monkeypatch.setattr(supervisor.ledger, "settle", real_settle)
+    clock.advance(minutes=1)
+    supervisor.tick()
+    entry = _unmanaged_doc(tmp_path)["pods"][pod_ref(stray["id"])]
+    assert entry["state"] == "stopped-verified" and "settleError" not in entry
+    assert _unmanaged_rows(lifecycle)[0]["status"] == "settled"
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
 
 
 # ── dispatch cancellation through the REAL CLI process ────────────────
