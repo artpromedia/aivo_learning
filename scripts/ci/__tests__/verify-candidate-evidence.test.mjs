@@ -1805,7 +1805,7 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
   test("the policy pins every required family/IEP suite (P07-critical ones named) with at most the manifest's case count", () => {
     const art = F.policy().evidence.find((e) => e.id === "db-certification").artifacts[0];
     const pinned = art.requiredSuites.services;
-    assert.deepEqual(Object.keys(pinned).sort(), ["family-svc", "iep-svc"]);
+    assert.deepEqual(Object.keys(pinned).sort(), ["family-svc", "iep-svc", "web"]);
     for (const [svcId, suites] of Object.entries(pinned)) {
       assert.ok(art.requiredServices.includes(svcId));
       const svc = F.DB_CERT.manifest.services.find((s) => s.id === svcId);
@@ -1822,6 +1822,8 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
     };
     for (const [svcId, files] of Object.entries(must)) for (const f of files) assert.ok(pinned[svcId][f] >= 1, `${svcId} ${f} is pinned`);
     assert.equal(pinned["iep-svc"][OBS], 18, "all 18 observation-atomicity cases");
+    // The web leg certifies the P08 two-replica revocation proof and the C09/C10 real-Postgres suites.
+    assert.ok(pinned.web["src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts"] >= 5, "P08 two-replica revocation proof is pinned");
     // Malformed pins never validate.
     const bad = (edit) => {
       const p = F.policy();
@@ -1829,7 +1831,7 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
       return validatePolicy(p).join("\n");
     };
     assert.match(bad((a) => (a.requiredSuites.services["iep-svc"][OBS] = 0)), /needs an integer minimum of executed cases >= 1/);
-    assert.match(bad((a) => (a.requiredSuites.services.web = { "x.test.ts": 1 })), /web must also be a requiredServices entry/);
+    assert.match(bad((a) => (a.requiredSuites.services["ghost-svc"] = { "x.test.ts": 1 })), /ghost-svc must also be a requiredServices entry/);
     assert.match(bad((a) => (a.requiredSuites = { services: {} })), /needs a non-empty services object/);
     assert.match(bad((a, p) => (p.evidence.find((e) => e.id === "ci").artifacts = [{ name: "x", producerJob: "verify", requiredSuites: { services: { a: { b: 1 } } } }])), /only valid on a db-certification artifact/);
   });
@@ -2024,7 +2026,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     const job = (name, id) => ({ id, name, status: "completed", conclusion: "success", started_at: F.iso(3), completed_at: F.iso(2), run_attempt: 1 });
     const routes = {
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/299163572/runs": { body: { total_count: 1, workflow_runs: [ciRun] } },
-      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/jobs": { body: { total_count: 3, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification", 3)] } },
+      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/jobs": { body: { total_count: 4, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification-web", 4), job("db-certification", 3)] } },
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/artifacts": { body: { total_count: 1, artifacts: [{ id: 91, name: "db-certification-attestation", digest: good, expired: false, created_at: F.iso(2.5), workflow_run: { id: 777, head_sha: F.SHA } }] } },
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/artifacts/91/zip": { status: 302, headers: { location: "https://blob.example.net/a.zip?sig=secret-signature" } },
       "https://blob.example.net/a.zip": { buffer: zip },

@@ -162,14 +162,14 @@
       "events": ["push"],
       "phaseOverrides": { "staging-certification": { "branches": ["main", "claude/**"] } },
       "shaBinding": "head_sha",
-      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification"],
+      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification-web", "db-certification"],
       "artifacts": [
         {
           "name": "db-certification-attestation",
           "producerJob": "db-certification",
           "file": "db-certification-attestation.json",
           "content": "db-certification",
-          "requiredServices": ["family-svc", "iep-svc"],
+          "requiredServices": ["family-svc", "iep-svc", "web"],
           "floor": "trusted-manifest",
           "requiredSuites": {
             "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc and iep-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
@@ -290,6 +290,14 @@
                 "src/routes/__tests__/team.test.ts": 2,
                 "src/routes/__tests__/version-sections.test.ts": 2,
                 "src/workers/consumers.test.ts": 11
+              },
+              "web": {
+                "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts": 2,
+                "src/server/__tests__/event-consumer-claims.pg.test.ts": 4,
+                "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts": 1,
+                "src/server/services/safety/__tests__/c09-probe-v7-concurrent-recompute.pg.test.ts": 1,
+                "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts": 5,
+                "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts": 5
               }
             }
           }
