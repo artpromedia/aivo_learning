@@ -1,8 +1,13 @@
 name: CI
 
 # Green-gate: typecheck + lint + test + build on every push/PR, via pnpm + turbo.
-# Runs with zero external infra — the web backend defaults to in-process PGlite and the brain LLM
-# falls back to deterministic output, so no DATABASE_URL / ANTHROPIC_API_KEY is required.
+# The general verify-static/-test/-build jobs need no external infra — the web backend defaults to
+# in-process PGlite and the brain LLM falls back to deterministic output, so they need no
+# DATABASE_URL / ANTHROPIC_API_KEY. That is NOT true of the whole workflow: the jobs that
+# certify real-database behaviour start their own disposable service containers — the P07
+# db-certification-family / -iep / -web legs (postgres:16, which `verify` depends on),
+# model-program-integration, billing-integration, infra-integration and
+# admin-svc-district-certification — and none of them uses a shared or production database.
 
 on:
   push:
@@ -442,26 +447,31 @@ jobs:
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
 
   # ---------------------------------------------------------------------------
-  # P07 — real-Postgres family + IEP certification, no required skips.
-  # verify-test runs the DB-gated family-svc / iep-svc suites WITHOUT a
-  # database, where they skip: green run 35805408452 (job 107004991344)
-  # skipped 375 family and 159 IEP cases — the app_runtime RLS read matrix,
-  # all 18 observations-atomic cases, the C06 replay/repair and C07
-  # consent-binding/race probes. These legs run exactly the suites the
-  # committed manifest (scripts/ci/db-certification-manifest.json) lists —
-  # which must equal source discovery — against a fresh postgres:16 carrying
-  # the COMPLETE migration journal, with each service's own DB env contract,
-  # a per-run disposable app_runtime login (random, masked, only a SCRAM
-  # verifier reaches the server) and AIVO_REQUIRE_DB_CERTIFICATION=1. A
-  # skipped/todo/failed case, a missing suite, zero executed cases, an
-  # incomplete schema or an over-privileged runtime role fails the leg. The
-  # fan-in re-verifies both attestations and is a `verify` dependency, so
-  # main/PR cannot be green without it. No continue-on-error anywhere.
+  # P07 — real-Postgres family + IEP + web certification, no required skips.
+  # verify-test runs the DB-gated family-svc / iep-svc / apps/web suites
+  # WITHOUT a database, where they skip: green run 35805408452 (job
+  # 107004991344) skipped 375 family and 159 IEP cases — the app_runtime RLS
+  # read matrix, all 18 observations-atomic cases, the C06 replay/repair and
+  # C07 consent-binding/race probes — and CI 35845291805 (job 107130379524)
+  # skipped every apps/web *.pg.test.ts suite. These legs run exactly the
+  # suites the committed manifest (scripts/ci/db-certification-manifest.json)
+  # lists — which must equal source discovery — against a fresh postgres:16
+  # carrying the service's COMPLETE migration journal, with each service's
+  # own DB env contract, a per-run disposable app_runtime login where the
+  # service has a runtime role (random, masked, only a SCRAM verifier reaches
+  # the server) and AIVO_REQUIRE_DB_CERTIFICATION=1. A skipped/todo/failed
+  # case, a missing suite, zero executed cases, an incomplete schema, an
+  # over-privileged runtime role or a timed-out / surviving suite process
+  # tree fails the leg. The fan-in re-verifies every leg's attestation and is
+  # a `verify` dependency, so main/PR cannot be green without it. No
+  # continue-on-error anywhere.
   # ---------------------------------------------------------------------------
   db-certification-family:
     runs-on: ubuntu-latest
-    # ~6 min of suites at concurrency 2 measured locally; install + OCR tools
-    # + migrate add ~5 min cold. The runner kills the suites at 30 min.
+    # ~6 min of suites at the manifest's concurrency 3 measured locally on a
+    # contended 4-CPU host (371 s; 358 s at concurrency 2); install + OCR
+    # tools + migrate add ~5 min cold. The runner kills the whole suite
+    # process tree at 30 min.
     timeout-minutes: 40
     services:
       postgres:

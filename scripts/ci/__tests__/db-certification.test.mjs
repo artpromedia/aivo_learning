@@ -2,22 +2,31 @@
 // db-certification.test.mjs — negative harness for the P07 real-Postgres
 // certification (scripts/ci/db-certification.mjs).
 // -----------------------------------------------------------------------------
-// Runs WITHOUT a database: reporter output comes from committed fixtures that
-// were captured from REAL node:test (certification reporter) and vitest runs
-// (scripts/ci/__fixtures__/db-certification/), and the Postgres checks go
-// through an injected fake `psql`. A certification that cannot fail certifies
-// nothing, so almost every case here proves a FAIL:
+// Runs WITHOUT a database: reporter output comes from committed fixtures
+// SHAPED from real node:test (certification reporter) and vitest output —
+// normalised, not verbatim: paths rewritten to /fixture-root/…, durations set
+// to 1 ms, credentials and e-mail addresses planted to prove the sanitizer
+// (scripts/ci/__fixtures__/db-certification/) — plus vitest reports built in
+// the test for the web-shaped service. One case runs the real certification
+// reporter against a live node:test process, so the parser is also checked
+// against this node's genuine event stream. The Postgres checks go through an
+// injected fake `psql`; the process-tree cases spawn real processes. A
+// certification that cannot fail certifies nothing, so almost every case
+// here proves a FAIL:
 //
 //   missing DB / runtime credential, unreachable or over-privileged runtime
 //   role (superuser, BYPASSRLS, owner, wrong role, other database), incomplete
 //   schema, missing tool, a required suite filtered out, a skipped / todo /
 //   failed case, zero executed cases, a suite below its floor, a missing
-//   report, a non-zero exit, a timeout, manifest drift, SHA mismatch, tracked
-//   changes, RLS probe leaks — and the fan-in / release-binding checks.
+//   report, a non-zero exit, a timeout, a suite process tree that outlives
+//   the run, manifest drift, SHA mismatch, tracked changes, RLS probe leaks,
+//   a web leg on another journal's database, a provisioning target that is
+//   not disposable — and the fan-in / release-binding checks.
 //
 // It also pins the REAL wiring: the committed manifest equals source
-// discovery, the P07 acceptance groups exist, and ci.yml runs both legs
-// against postgres:16 and makes `verify` depend on them.
+// discovery, the P07 acceptance groups exist, and ci.yml runs one leg per
+// manifest service (family, IEP, web) against postgres:16 and makes
+// `verify` depend on all of them.
 //
 // Run: node --test scripts/ci/__tests__/db-certification.test.mjs
 // =============================================================================
