@@ -60,12 +60,19 @@ was not retrieved here, so the pinned training image remains `sha256:1b69c7af…
 
 **Retired V1 key seeding — found and fixed.** `ops/vault/vault-model-plane-keys.sh ensure`
 minted `AIVO_TRAINING_RECEIPT_KEY_V1` into an empty Vault path, and `rotate-receipt` minted
-versions the policy did not know. The helper now follows the policy: it never mints a
-verify-only or retired version, never re-mints the active one (V4 was minted by its custodian
-outside Vault — a second value would fork its signatures), imports the custodian's value by
-hidden prompt, rotates only after a reviewed policy bump, and passes values on stdin
-(`scripts/ci/__tests__/vault-model-plane-keys.test.mjs`, 11 cases, 10 failing against the old
-script). Remaining `…_V1` names are not the retired training key: serving replicas receive
+versions the policy did not know. The helper now follows the policy for both keyrings it holds
+(training-receipt, evaluation-suite): it never mints a verify-only or retired version, and it
+mints a policy version only when that version's `history` entry records `"mintedIn": "vault"`.
+Every other version is imported from its custodian by hidden prompt (`import-key <keyring>`).
+This matters for two versions today. Training-receipt V4 was minted outside Vault on 2026-09-20.
+Evaluation-suite V1 has signed the registered `edu-eval/1.0.1` and `1.0.2` suite records since
+2026-08-29. A second value under either version would fork its signatures. A review of the first
+P10 revision found that `rotate-receipt` still minted a fresh V4 over a stored V1–V3 and that
+`ensure` still minted a fresh evaluation-suite V1. Both are now refused and covered by tests.
+Rotation happens only after a reviewed policy bump that designates Vault as the origin, and values
+travel on stdin (`scripts/ci/__tests__/vault-model-plane-keys.test.mjs`, 19 cases; the 8 new
+cases fail against the previous revision, including the V4-over-V1..V3 fork). Remaining `…_V1`
+names are not the retired training key: serving replicas receive
 `AIVO_SERVING_RECEIPT_KEY_V1` (the serving keyring's own active V1) under the runtime's env
 name (`signing-policy.json` → `serving-receipt.deliveredAs`), the `model-intake.yml` smoke lane
 uses a test-pattern value that real/ci contexts refuse, and unit tests set synthetic values.
@@ -191,8 +198,9 @@ edit those modules; the run package names P09 as a HOLD prerequisite.
 
 ## 8. Verification performed for this record (this checkout)
 
-- `node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs` — 11 passed (10 fail
-  against the previous script).
+- `node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs` — 19 passed (10 of the
+  original 11 fail against the pre-P10 script; the 8 cases added in review fail against the first
+  P10 revision, which minted a second V4 over stored V1–V3 and a second evaluation-suite V1).
 - `node scripts/ci/check-model-serving-manifests.mjs --self-test` and the default lane — PASS;
   `--deployable` — refuses the committed deploy set (as it must); 5 new self-test cases fail
   against the previous detector.

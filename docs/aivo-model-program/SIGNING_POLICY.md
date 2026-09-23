@@ -118,12 +118,20 @@ The diagnostics report (`aivo.signing-identity-report/1`) per keyring: `activeVe
    instant), record `rotatedAt`. Retire versions past the retention window into `retiredVersions`.
    Commit the policy — it holds no material.
    - Vault copy (`ops/vault/vault-model-plane-keys.sh`, P10 2026-09-23): the helper reads THIS
-     policy and is policy-first. After the bump, either `import-receipt` stores the value minted in
-     step 1 (hidden prompt; refuses short/test-pattern values and an existing field) or, when Vault
-     is the origin, `rotate-receipt` mints exactly the new active version and `get` distributes it.
-     It never mints a verify-only or retired version (the pre-P10 `ensure` minted `…_V1` into an
-     empty KV path) and never re-mints an already-active version (a second value under one version
-     forks its signatures); values travel on stdin, never in argv. Proven by
+     policy and is policy-first for the two keyrings it holds (`training-receipt`,
+     `evaluation-suite`). The default origin of a new version is step 1 (the secret system,
+     outside Vault): after the bump, `import-key <keyring>` (`import-receipt` for the receipt ring)
+     stores that value (hidden prompt; refuses short/test-pattern values and an existing field).
+     Vault mints a version ONLY when the reviewed bump's new `history` entry records
+     `"mintedIn": "vault"`; then `rotate-key <keyring>` mints exactly the new active version and
+     `get` distributes it. Any other or unrecorded origin is refused — training-receipt V4
+     (minted 2026-09-20 outside Vault) and evaluation-suite V1 (signing the registered edu-eval
+     suites since 2026-08-29) are therefore imported, never minted: a second value under one version
+     forks every signature made under it. It never mints a verify-only or retired version (the
+     pre-P10 `ensure` minted `…_V1` into an empty KV path; the P10 revision still minted a fresh V4
+     over a stored V1–V3 and a fresh evaluation-suite V1 — both refused since); `ensure` mints only
+     `AIVO_EVALUATION_FINGERPRINT_KEY_V1`, which this policy lists as `notCovered` and no record has
+     used, and refuses once the policy covers it. Values travel on stdin, never in argv. Proven by
      `node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs`.
 3. Run the preflight in every projected environment (`--context real` on the operator host and the
    Pod, `--context ci` in the workflow). `BLOCKED_REAL_ENV` names the missing secret; `FAIL` names a

@@ -3,10 +3,13 @@
 // (ml/approvals/signing-policy.json): it never mints a retired or
 // verify-only training-receipt version (the old `ensure` minted
 // AIVO_TRAINING_RECEIPT_KEY_V1 into an empty KV path — a version retired
-// since 2026-09-18), never re-mints the policy-active version (V4 was minted
-// by its custodian outside Vault; a second value would fork its signatures),
-// rotates only after the policy was bumped, and never prints or passes a
-// value through a process argument list.
+// since 2026-09-18), never mints a policy version whose history does not
+// record Vault as its origin (`"mintedIn": "vault"`): training-receipt V4 was
+// minted by its custodian outside Vault on 2026-09-20 and evaluation-suite V1
+// has signed the registered edu-eval suites since 2026-08-29, so a second
+// value under either would fork its signatures — both are IMPORTED. It
+// rotates only after a reviewed policy bump that designates Vault, and never
+// prints or passes a value through a process argument list.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -58,9 +61,28 @@ process.stderr.write("fake vault: unsupported " + JSON.stringify(args));
 process.exit(3);
 `;
 
-function policyWith(overrides = {}) {
+function policyWith(overrides = {}, ring = "training-receipt") {
   const policy = JSON.parse(readFileSync(COMMITTED_POLICY, "utf8"));
-  Object.assign(policy.keyrings["training-receipt"], overrides);
+  Object.assign(policy.keyrings[ring], overrides);
+  return policy;
+}
+
+/** A reviewed policy bump of the training-receipt ring to V5. `mintedIn`
+ * is the new history entry's recorded origin (undefined = not recorded). */
+function bumpedToV5(mintedIn) {
+  const policy = JSON.parse(readFileSync(COMMITTED_POLICY, "utf8"));
+  const ring = policy.keyrings["training-receipt"];
+  ring.activeVersion = 5;
+  ring.verifyOnlyVersions = [4, 3, 2];
+  ring.retiredVersions = [1];
+  ring.history = ring.history.map((h) =>
+    h.version === 4 ? { ...h, verifyOnlySince: "2026-10-01" } : h,
+  );
+  ring.history.push({
+    version: 5,
+    activeFrom: "2026-10-01",
+    ...(mintedIn === undefined ? {} : { mintedIn }),
+  });
   return policy;
 }
 
@@ -119,7 +141,7 @@ function assertNoValueLeaked(h, result) {
   }
 }
 
-test("ensure on an empty KV path mints the evaluation keys but NO training-receipt version (V1 is retired)", (t) => {
+test("ensure on an empty KV path mints only the policy-uncovered fingerprint key: NO training-receipt version (V1 is retired) and NO evaluation-suite V1 (already active, signs registry suites)", (t) => {
   const h = harness(t);
   const r = h.run(["ensure"]);
   assert.equal(r.status, 2, r.output);
@@ -129,16 +151,56 @@ test("ensure on an empty KV path mints the evaluation keys but NO training-recei
     [],
     "a training-receipt key was minted",
   );
-  assert.ok(
-    fields.AIVO_EVALUATION_SUITE_KEY_V1 &&
-      fields.AIVO_EVALUATION_FINGERPRINT_KEY_V1,
+  assert.equal(
+    fields.AIVO_EVALUATION_SUITE_KEY_V1,
+    undefined,
+    "evaluation-suite V1 was minted in Vault — a second value under V1 forks every signed suite record (edu-eval/1.0.1, 1.0.2)",
+  );
+  assert.ok(fields.AIVO_EVALUATION_FINGERPRINT_KEY_V1);
+  assert.match(
+    r.stderr,
+    /AIVO_TRAINING_RECEIPT_KEY_V4 \(the signing policy's ACTIVE training-receipt/,
   );
   assert.match(
     r.stderr,
-    /AIVO_TRAINING_RECEIPT_KEY_V4 \(the signing policy's ACTIVE/,
+    /AIVO_EVALUATION_SUITE_KEY_V1 \(the signing policy's ACTIVE evaluation-suite/,
   );
-  assert.match(r.stderr, /import-receipt/);
+  assert.match(r.stderr, /import-key training-receipt/);
+  assert.match(r.stderr, /import-key evaluation-suite/);
   assertNoValueLeaked(h, r);
+});
+
+test("ensure reports the policy-active evaluation-suite key present and never rewrites it", (t) => {
+  const h = harness(t, {
+    fields: {
+      AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128),
+      AIVO_EVALUATION_SUITE_KEY_V1: "e".repeat(64),
+    },
+  });
+  const r = h.run(["ensure"]);
+  assert.equal(r.status, 0, r.output);
+  assert.match(
+    r.stdout,
+    /exists: AIVO_EVALUATION_SUITE_KEY_V1 \(policy-active evaluation-suite\)/,
+  );
+  assert.equal(h.state().AIVO_EVALUATION_SUITE_KEY_V1, "e".repeat(64));
+  assert.ok(h.state().AIVO_EVALUATION_FINGERPRINT_KEY_V1);
+  assertNoValueLeaked(h, r);
+});
+
+test("ensure refuses to mint the fingerprint key once the policy covers it (it must then be imported policy-first)", (t) => {
+  const policy = policyWith();
+  policy.notCovered = policy.notCovered.filter(
+    (n) => !n.startsWith("AIVO_EVALUATION_FINGERPRINT_KEY_V"),
+  );
+  const h = harness(t, {
+    fields: { AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128) },
+    policy,
+  });
+  const r = h.run(["ensure"]);
+  assert.equal(r.status, 1, r.output);
+  assert.match(r.stderr, /AIVO_EVALUATION_FINGERPRINT_KEY_V1 is no longer notCovered/);
+  assert.equal(h.state().AIVO_EVALUATION_FINGERPRINT_KEY_V1, undefined);
 });
 
 test("ensure with only historical versions stored still refuses to mint any receipt version", (t) => {
@@ -156,21 +218,31 @@ test("ensure with only historical versions stored still refuses to mint any rece
 
 test("ensure reports the policy-active key present and writes nothing for it", (t) => {
   const h = harness(t, {
-    fields: { AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128) },
+    fields: {
+      AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128),
+      AIVO_EVALUATION_SUITE_KEY_V1: "e".repeat(64),
+    },
   });
   const r = h.run(["ensure"]);
   assert.equal(r.status, 0, r.output);
   assert.match(
     r.stdout,
-    /exists: AIVO_TRAINING_RECEIPT_KEY_V4 \(policy-active\)/,
+    /exists: AIVO_TRAINING_RECEIPT_KEY_V4 \(policy-active training-receipt\)/,
   );
   assert.equal(h.state().AIVO_TRAINING_RECEIPT_KEY_V4, "k".repeat(128));
   assertNoValueLeaked(h, r);
 });
 
 test("rotate-receipt is policy-first: refused while the policy still names the stored version active", (t) => {
+  // Even where the policy records Vault as the active version's origin, a
+  // stored active version is never minted again: rotation needs a bump.
+  const policy = policyWith();
+  for (const entry of policy.keyrings["training-receipt"].history) {
+    if (entry.version === 4) entry.mintedIn = "vault";
+  }
   const h = harness(t, {
     fields: { AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128) },
+    policy,
   });
   const r = h.run(["rotate-receipt"]);
   assert.equal(r.status, 1, r.output);
@@ -178,14 +250,50 @@ test("rotate-receipt is policy-first: refused while the policy still names the s
   assert.deepEqual(receiptVersions(h.state()), [4]);
 });
 
-test("rotate-receipt mints exactly the newly active version after a policy bump", (t) => {
+for (const stored of [[3], [1, 2, 3]]) {
+  test(`rotate-receipt never mints the ALREADY-ACTIVE V4 (minted outside Vault on 2026-09-20) over stored V${stored.join(",V")}`, (t) => {
+    const fields = Object.fromEntries(
+      stored.map((v) => [`AIVO_TRAINING_RECEIPT_KEY_V${v}`, String(v).repeat(64)]),
+    );
+    const h = harness(t, { fields });
+    const before = h.state();
+    const r = h.run(["rotate-receipt"]);
+    assert.equal(r.status, 1, r.output);
+    assert.match(
+      r.stderr,
+      /does not designate Vault as the origin of AIVO_TRAINING_RECEIPT_KEY_V4/,
+    );
+    assert.match(r.stderr, /import-key training-receipt/);
+    assert.deepEqual(h.state(), before, "rotate-receipt wrote a second value under V4");
+    assert.doesNotMatch(r.output, /wrote:/);
+  });
+}
+
+test("rotate-receipt refuses a policy bump that does not record Vault as the new version's origin", (t) => {
+  for (const mintedIn of [undefined, "operator-host", "Vault"]) {
+    const h = harness(t, {
+      fields: { AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128) },
+      policy: bumpedToV5(mintedIn),
+    });
+    const r = h.run(["rotate-receipt"]);
+    assert.equal(r.status, 1, `${mintedIn}: ${r.output}`);
+    assert.match(r.stderr, /does not designate Vault as the origin/);
+    assert.deepEqual(receiptVersions(h.state()), [4]);
+  }
+});
+
+test("rotate-key evaluation-suite never mints over the policy-active suite key", (t) => {
+  const h = harness(t, { fields: {} });
+  const r = h.run(["rotate-key", "evaluation-suite"]);
+  assert.equal(r.status, 1, r.output);
+  assert.match(r.stderr, /import-key evaluation-suite/);
+  assert.deepEqual(h.state(), {});
+});
+
+test("rotate-receipt mints exactly the newly active version after a policy bump that designates Vault", (t) => {
   const h = harness(t, {
     fields: { AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128) },
-    policy: policyWith({
-      activeVersion: 5,
-      verifyOnlyVersions: [4, 3, 2],
-      retiredVersions: [1],
-    }),
+    policy: bumpedToV5("vault"),
   });
   const r = h.run(["rotate-receipt"]);
   assert.equal(r.status, 0, r.output);
@@ -205,13 +313,16 @@ test("rotate-receipt mints exactly the newly active version after a policy bump"
 });
 
 test("rotate-receipt refuses a policy that skips versions or activates a retired one", (t) => {
+  const skipPolicy = bumpedToV5("vault");
+  skipPolicy.keyrings["training-receipt"].activeVersion = 6;
+  skipPolicy.keyrings["training-receipt"].history.push({
+    version: 6,
+    activeFrom: "2026-10-02",
+    mintedIn: "vault",
+  });
   const skip = harness(t, {
     fields: { AIVO_TRAINING_RECEIPT_KEY_V4: "k".repeat(128) },
-    policy: policyWith({
-      activeVersion: 6,
-      verifyOnlyVersions: [4, 3, 2],
-      retiredVersions: [1],
-    }),
+    policy: skipPolicy,
   });
   const r1 = skip.run(["rotate-receipt"]);
   assert.equal(r1.status, 1, r1.output);
@@ -230,7 +341,7 @@ test("rotate-receipt refuses a policy that skips versions or activates a retired
   assert.equal(r2.status, 1, r2.output);
   assert.match(
     r2.stderr,
-    /inconsistent: active V1 is also verify-only\/retired/,
+    /inconsistent: training-receipt active V1 is also verify-only\/retired/,
   );
   assert.deepEqual(
     retired.state(),
@@ -262,6 +373,32 @@ test("import-receipt stores the custodian's value under the policy-active versio
   assert.equal(again.status, 1, again.output);
   assert.match(again.stderr, /already exists — never overwritten/);
   assert.equal(h.state().AIVO_TRAINING_RECEIPT_KEY_V4, value);
+});
+
+test("import-key evaluation-suite stores the custodian's suite key under the policy-active version only, via stdin", (t) => {
+  const h = harness(t);
+  const value = "9f8e7d6c".repeat(8);
+  const r = h.run(["import-key", "evaluation-suite"], `${value}\n`);
+  assert.equal(r.status, 0, r.output);
+  assert.deepEqual(Object.keys(h.state()), ["AIVO_EVALUATION_SUITE_KEY_V1"]);
+  assert.equal(h.state().AIVO_EVALUATION_SUITE_KEY_V1, value);
+  assertNoValueLeaked(h, r);
+  const again = h.run(["import-key", "evaluation-suite"], `${"f".repeat(80)}\n`);
+  assert.equal(again.status, 1, again.output);
+  assert.equal(h.state().AIVO_EVALUATION_SUITE_KEY_V1, value);
+});
+
+test("import-key and rotate-key refuse a keyring this helper does not hold", (t) => {
+  const h = harness(t);
+  for (const args of [
+    ["import-key", "serving-receipt"],
+    ["rotate-key", "service-assertion"],
+    ["import-key"],
+  ]) {
+    const r = h.run(args, `${"a".repeat(80)}\n`);
+    assert.equal(r.status, 1, `${args.join(" ")}: ${r.output}`);
+  }
+  assert.deepEqual(h.state(), {});
 });
 
 test("import-receipt refuses short and test-pattern values", (t) => {
