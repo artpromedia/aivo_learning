@@ -169,6 +169,20 @@ describe("AcknowledgeNotice", () => {
     expect(document.activeElement).toBe(button());
   });
 
+  it("P08: the route's 503 UNAVAILABLE (authority could not be confirmed right now) is retryable — never 'no longer available', never done", async () => {
+    fetchMock.mockResolvedValueOnce(errorRes(503, "UNAVAILABLE"));
+    await mount(null);
+    await click();
+    expect(q('[data-testid="safety-notice-ack-done"]')).toBeNull();
+    expect(q('[data-testid="safety-notice-ack-gone"]')).toBeNull();
+    expect(q('[data-testid="safety-notice-ack-failed"]')?.textContent).toContain(labels.failed);
+    expect(document.activeElement).toBe(button());
+    // The retry succeeds once the authority answers again.
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ status: "success", data: { acknowledgedAt: "2026-09-23T10:00:00.000Z" } }) });
+    await click();
+    expect(q('[data-testid="safety-notice-ack-done"]')).not.toBeNull();
+  });
+
   it("a 429 is a transient failure too: retry offered, no done state", async () => {
     fetchMock.mockResolvedValueOnce(errorRes(429, "RATE_LIMITED"));
     await mount(null);
