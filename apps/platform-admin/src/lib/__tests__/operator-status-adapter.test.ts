@@ -53,6 +53,7 @@ describe("operator-status fixtures are the producer's documents", () => {
       "stale-heartbeat",
       "deployment-with-rollback",
       "blocked-real-env",
+      "registry-unavailable",
       "pre-migration-schema",
       "campaign-detail",
     ]) {
@@ -224,6 +225,22 @@ describe("readiness: four separate results", () => {
     const pkg = doc.results.realTrainingProven.evidence.find((e) => e.name === "dataset-release-package")!;
     expect(pkg.state).toBe("measured");
     expect(pkg.note).toContain("90 train / 5 validation");
+    expect(doc.models.every((m) => m.servable === null)).toBe(true);
+    expect(doc.registryError).toBeNull();
+  });
+
+  it("an unreadable registry is BLOCKED under its typed code, never an empty healthy one", () => {
+    const doc = adaptReadiness(load("registry-unavailable"));
+    expect(doc.registry).toBe("unavailable");
+    expect(doc.registryError).toEqual({
+      reasonCode: "registry-schema-missing",
+      correlationId: "msreg-00000000000000a1",
+    });
+    for (const name of ["realTrainingProven", "servingQualified", "productionAuthorized"] as const) {
+      expect(doc.results[name].status).toBe("BLOCKED_REAL_ENV");
+      expect(doc.results[name].reasonCodes).toContain("registry-schema-missing");
+    }
+    expect(Object.values(doc.results).some((r) => r.status === "PASS")).toBe(false);
     expect(doc.models.every((m) => m.servable === null)).toBe(true);
   });
 });
