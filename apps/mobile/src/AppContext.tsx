@@ -745,10 +745,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // race it; local state clears REGARDLESS of any server-side outcome —
     // a user is never trapped signed-in.
     setSigningOut(true);
-    // P04: learner data never outlives a sign-out on a shared device. The
+    // P04: learner caches never outlive a sign-out on a shared device. The
     // teardown captures the signing-out credential FIRST (one bounded replay
     // of that account's queues), then purges the learner-scoped durable
-    // stores; it never delays the token deletion below.
+    // stores — except an undelivered offline assessment submit / profile
+    // correction, which the UI promised to send: it stays owner-scoped on the
+    // device and is sent when this account signs in again. It never delays
+    // the token deletion below.
     void beginSignOutTeardown();
     setDurableAccount(null);
     void authSignOut().finally(() => setSigningOut(false));
