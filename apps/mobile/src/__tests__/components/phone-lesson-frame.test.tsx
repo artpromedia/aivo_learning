@@ -5,10 +5,13 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 /**
  * Small-phone lesson reachability (mobile E2E P06). Nightly 35815707186's
- * small-phone-api30 lane (accessibility font) stopped on a scored step whose
- * Next button [47,1499][1033,1637] sat UNDER the floating Support FAB
- * [713,1605][1038,1752], below the fold of a column that ended with a fixed
- * 96pt of space. The phone lesson frame now
+ * small-phone-api30 lane (accessibility font) showed a scored step whose
+ * Next button [47,1499][1033,1637] was partly overlapped by the floating
+ * Support FAB [713,1605][1038,1752] at the end of a column that ended with a
+ * fixed 96pt of space — a real visual overlap. (The E2E step that FAILED
+ * there was the flow's centring reveal of that end-of-column Next, a harness
+ * selector/scroll defect fixed in the flow; Maestro saw Next 100% visible.)
+ * The phone lesson frame fixes the overlap itself:
  *   1. sizes the column's end space from the FAB's MEASURED footprint (inset
  *      + edge gap + height) plus a clearance gap, so scrolled to the end the
  *      last control is fully above the FAB — at any inset and any font scale;

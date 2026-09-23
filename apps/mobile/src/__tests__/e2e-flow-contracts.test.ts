@@ -183,6 +183,91 @@ test("learner-switcher chips are looked up inside the switcher and in both direc
   assert.deepEqual(problems, []);
 });
 
+type Reveal = { id: string | null; text: string | null; center: boolean; timeout: number | null };
+/** Every scrollUntilVisible block (nested ones included) with its selector, centring and timeout. */
+function revealsOf(text: string): Reveal[] {
+  const lines = commandsOf(text).split("\n");
+  const out: Reveal[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const head = /^(\s*)-\s*scrollUntilVisible:\s*$/.exec(lines[i]);
+    if (!head) continue;
+    const indent = head[1].length;
+    const body: string[] = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      if (lines[j].trim() === "") continue;
+      if (lines[j].length - lines[j].trimStart().length <= indent) break;
+      body.push(lines[j]);
+    }
+    const block = body.join("\n");
+    out.push({
+      id: /^\s*id:\s*"([^"]+)"/m.exec(block)?.[1] ?? null,
+      text: /^\s*text:\s*"([^"]+)"/m.exec(block)?.[1] ?? null,
+      center: /^\s*centerElement:\s*true\s*$/m.test(block),
+      timeout: Number(/^\s*timeout:\s*(\d+)/m.exec(block)?.[1] ?? NaN) || null,
+    });
+  }
+  return out;
+}
+
+/**
+ * Controls that END their scroll content, so Maestro can never centre them:
+ * UiElement.isElementNearScreenCenter (2.8.0) wants the element within
+ * screen/5 of the middle, and Orchestra.scrollUntilVisible falls back to the
+ * plain visibility check only after FIVE centring swipes (retry cap 4). An
+ * end-of-content element therefore costs ≥ 6 iterations — ~12 s on the
+ * Android emulator, ~17–21 s on the iOS simulator (measured 3.0–3.5 s per
+ * iteration) — and fails any shorter timeout while fully visible.
+ * Evidence: small-phone-api30 in nightly 35815707186, learner-lesson-complete
+ * (maestro.log: lesson-next "Visibility Percent: 1.0" on tries 0–3, then
+ * "No visible element found" at 10 s).
+ */
+const END_OF_CONTENT: Array<{ id: string; why: string; source: [string, RegExp] }> = [
+  {
+    id: "lesson-next",
+    why: "the scored step's advance control closes the phone lesson column (after FeedbackBanner)",
+    source: ["src/screens/TutorStage.tsx", /<FeedbackBanner[\s\S]*?testID="lesson-next"/],
+  },
+  {
+    id: "lesson-complete-done",
+    why: "the completion card's bottom-most control",
+    source: ["src/components/lessonShell.tsx", /testID="lesson-complete-done"[\s\S]{0,200}<\/ScanTarget>\s*<\/View>/],
+  },
+  ...SUPPORTED_LOCALES.map((tag) => ({
+    id: `language-option-${tag}`,
+    why: "a row of the language sheet's capped list (the late rows sit at its end)",
+    source: ["src/components/LanguageSheet.tsx", /testID=\{`language-option-\$\{option\.tag\}`\}/] as [string, RegExp],
+  })),
+];
+
+test("a reveal of a control that ENDS its scroll content never asks Maestro to centre it", () => {
+  for (const e of END_OF_CONTENT) {
+    assert.match(readFileSync(join(MOBILE, e.source[0]), "utf8"), e.source[1], `${e.id}: ${e.why} — the source shape this rule relies on moved`);
+  }
+  const problems: string[] = [];
+  const seen: Record<string, number> = {};
+  for (const f of flowFiles()) {
+    for (const r of revealsOf(readFlow(f))) {
+      if (!r.id) continue;
+      let re: RegExp;
+      try {
+        re = new RegExp(`^(?:${r.id})$`);
+      } catch {
+        continue; // ${MAESTRO_*} placeholders etc. — not an end-of-content id
+      }
+      const hits = END_OF_CONTENT.filter((e) => re.test(e.id)).map((e) => e.id);
+      for (const h of hits) seen[h] = (seen[h] ?? 0) + 1;
+      if (hits.length > 0 && r.center) {
+        problems.push(`${f}: scrollUntilVisible "${r.id}" uses centerElement on ${hits.join(", ")} (end of its scroll content — never centrable)`);
+      }
+    }
+  }
+  // The detector must see the reveals this rule exists for.
+  assert.ok((seen["lesson-next"] ?? 0) >= 3, `lesson-next reveals seen: ${seen["lesson-next"] ?? 0}`);
+  assert.ok((seen["lesson-complete-done"] ?? 0) >= 1, "the completion Done reveal must be seen");
+  assert.ok((seen["language-option-ar"] ?? 0) >= 2, `language-option-ar reveals seen: ${seen["language-option-ar"] ?? 0}`);
+  assert.deepEqual(problems, []);
+});
+
 test("the shared adult sign-in dismisses Save Password as text AND as an obscuring remote alert, never via Save", () => {
   const helper = commandsOf(readFileSync(join(HELPERS, "adult-sign-in.yaml"), "utf8"));
   assert.match(helper, /visible: "Save Password\.\*"[\s\S]*tapOn: "\.\*Not Now\.\*"/);

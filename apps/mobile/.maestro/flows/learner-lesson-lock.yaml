@@ -116,6 +116,9 @@ tags:
 # (feedback-support) verdict guarantees lesson-next exists below the banner,
 # so it is scrolled into view by contract id before the optional tap — on a
 # tall step it would otherwise sit below the fold and the tap would no-op.
+# No centerElement on those reveals: lesson-next ends the lesson column and
+# can never be centred (Maestro 2.8.0 retries centring five times first — see
+# learner-lesson-complete, small-phone-api30 in nightly 35815707186).
 - repeat:
     times: 40
     commands:
@@ -135,7 +138,6 @@ tags:
                         id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - runFlow:
                 when:
                   visible:
@@ -148,7 +150,6 @@ tags:
                         id: "lesson-next"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - runFlow:
                 when:
                   visible:
@@ -161,7 +162,6 @@ tags:
                         id: "lesson-next"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - tapOn:
                 id: "lesson-start"
                 optional: true

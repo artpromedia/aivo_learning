@@ -12,7 +12,9 @@
  *      a 56pt FAB at a zero inset only; a home-indicator inset (34pt) or a
  *      large Dynamic Type / font-scale FAB grew past it. Nightly 35815707186
  *      (small-phone-api30, accessibility font): Next [47,1499][1033,1637]
- *      under the FAB [713,1605][1038,1752].
+ *      partly under the FAB [713,1605][1038,1752]. (That lane's E2E failure
+ *      itself was the flow's centring reveal of this end-of-column control —
+ *      fixed in the flow; this frame fixes the visual overlap.)
  *   2. REVEAL THE ADVANCE CONTROL. When a step is scored the feedback banner
  *      and Next mount at the END of the column — on a small phone below the
  *      fold, where a learner sees nothing change after answering. When

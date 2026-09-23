@@ -106,13 +106,14 @@ tags:
 # text size the hero alone fills the screen (nightly 35815707186,
 # small-iphone: Nova's hero + promise reached the tab bar and the heading was
 # below the fold — a correct preview failed a bare visibility assert).
-# Reveal it first; a no-op where it already shows.
+# Reveal it first; a no-op where it already shows (no centerElement: an
+# assertion needs the heading visible, not centred, and Maestro's centring
+# retries keep swiping even while the heading is fully on screen).
 - scrollUntilVisible:
     element:
       text: "What we can do together"
     direction: DOWN
     timeout: 20000
-    centerElement: true
 - assertVisible: "What we can do together"
 # The preview CTA starts the real lesson shell for THAT tutor. The workbench
 # cards above it (Spark/Chrono/Pixel/Harmony ship several per tutor) push the
@@ -221,6 +222,20 @@ tags:
 # solve-together verdict (feedback-support) arms awaitingNext the same way,
 # and with the honest walk below it is a routine outcome, so it gets the
 # same reveal.
+#
+# NO centerElement on these reveals (P06 review, small-phone-api30 in nightly
+# 35815707186): lesson-next is the LAST control of the column, and Maestro
+# 2.8.0 can never centre the end of its scroll content — the centring check
+# wants the element within screen-height/5 of the middle, and the plain
+# visibility fallback is reached only after five centring swipes. At ~2 s per
+# iteration only four tries fit the 10 s timeout, so the step failed with
+# "No visible element found: id: (lesson-next|feedback-…)" while its own log
+# printed lesson-next at Visibility Percent 1.0 on every try. That was a
+# harness selector/scroll failure, not a missing or occluded control.
+# Fully visible is all the taps need: a reveal now returns on its first check
+# whenever the control already shows, and scrolls only when it does not.
+# (PhoneLessonFrame separately keeps the column's end clear of the Support
+# FAB and scrolls it into view when Next arms — the visual overlap fix.)
 - repeat:
     times: 40
     commands:
@@ -240,7 +255,6 @@ tags:
                         id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - runFlow:
                 when:
                   visible:
@@ -253,7 +267,6 @@ tags:
                         id: "lesson-next"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - runFlow:
                 when:
                   visible:
@@ -266,7 +279,6 @@ tags:
                         id: "lesson-next"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - tapOn:
                 id: "lesson-next"
                 optional: true
@@ -336,15 +348,15 @@ tags:
 # Same offscreen class, one screen later: the completion card's Done control
 # is its bottom-most element and can sit past the fold when the card is tall
 # (or the column is still scrolled from the walk). Reveal it by contract id
-# first — centering it keeps the mastery line directly above it on screen.
-# No optional: if Done cannot be revealed, the tap below fails anyway; fail
-# at the honest step.
+# first. No centerElement: as the card's LAST control it can never be centred
+# (the same Maestro 2.8.0 centring trap as lesson-next above). No optional:
+# if Done cannot be revealed, the tap below fails anyway; fail at the honest
+# step.
 - scrollUntilVisible:
     element:
       id: "lesson-complete-done"
     direction: DOWN
     timeout: 10000
-    centerElement: true
 # The summary is the durable one: mastery movement is rendered on the card.
 - assertVisible: "Skill mastery.*"
 - tapOn:

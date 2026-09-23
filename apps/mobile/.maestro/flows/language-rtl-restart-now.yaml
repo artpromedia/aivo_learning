@@ -49,13 +49,18 @@ onFlowComplete:
 # (title + "keep" subtitle, list capped at 80 % of the screen) ends above it.
 # Nightly 35815707186 (android shard 2) died here with "Element not found:
 # language-option-ar" — the row was simply below the sheet's fold. Reveal it
-# inside the sheet's scrolling list first (a no-op where it already shows).
+# inside the sheet's scrolling list first. NO centerElement: the row sits at
+# the END of the list, where Maestro 2.8.0 can never centre it (tolerance
+# screen/5; the visibility fallback comes only after five centring swipes —
+# ~17–20 s at the iOS simulator's measured 3.0–3.5 s per iteration, past this
+# timeout). Fully visible is all a tap needs, so the step returns on its first
+# check wherever the row already shows (both iOS runs of this flow in
+# 35815707186 passed without a scroll).
 - scrollUntilVisible:
     element:
       id: "language-option-ar"
     direction: DOWN
     timeout: 15000
-    centerElement: true
 - tapOn:
     id: "language-option-ar"
 - extendedWaitUntil:
