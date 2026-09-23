@@ -228,7 +228,8 @@ describe("plan truth", () => {
       status: "error",
       error: { code: "BILLING_SERVICE_UNCONFIGURED", message: "down" },
     });
-    await expect(bind().activateFree()).rejects.toThrow(/activateFreePlan/);
-    expect(mocked.activateFreePlan).toHaveBeenCalledWith("t-1");
+    await expect(bind().activateFree("l-1")).rejects.toThrow(/activateFreePlan/);
+    // The learner rides with the choice: coverage is decided per child (P05).
+    expect(mocked.activateFreePlan).toHaveBeenCalledWith("t-1", "l-1");
   });
 });
