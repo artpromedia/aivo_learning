@@ -70,7 +70,6 @@ def _empty_list(state) -> None:
 # ── (a) 503 on create ─────────────────────────────────────────────────
 
 
-@pytest.mark.xfail(strict=True, reason="F7 probe (a): a 503 on create is retried blindly")
 def test_probe_a_a_503_on_create_is_never_followed_by_a_second_post(v2fake):
     state, client = v2fake
     _empty_list(state)

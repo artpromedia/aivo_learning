@@ -18,11 +18,21 @@ Discipline, enforced here rather than in prose:
     material and every secret-NAMED env value is redacted — a
     ``{{ RUNPOD_SECRET_name }}`` reference is kept verbatim (it is a name,
     not a value);
-  * bounded retries (max 3, exponential backoff) only on 429/5xx, on a
-    connection that was never established, and — for SAFE methods only —
-    on a timeout/reset; a mutating request whose response was lost raises
-    :class:`RunPodResponseLost` and is NEVER retried blindly: the caller
-    reconciles by idempotency key first;
+  * bounded retries (max 3, exponential backoff) on a connection that was
+    never established (every method: nothing was sent — surfaced as
+    :class:`RunPodNotSent` once exhausted), and on 429/5xx or a
+    timeout/reset ONLY for safe reads and for CONVERGENT writes
+    (stop/start/terminate/delete — ``writeSafety: convergent`` in the
+    contract: a duplicate cannot allocate anything). A create is
+    ``writeSafety: not-idempotent`` and the provider documents no
+    idempotency key for it (``providerIdempotency`` in the contract), so
+    the transport NEVER re-sends it (P09 / F7 probe (a): a 503 used to
+    produce a second POST). A 408/429/5xx answering a create, or a 2xx
+    without a readable Pod record, raises :class:`RunPodCreateAmbiguous`;
+    a lost response raises :class:`RunPodResponseLost`; both are
+    POTENTIALLY APPLIED and the caller reconciles by the intent's name +
+    tag first (:mod:`aivo_runpod.operations`). Only the statuses the
+    contract lists in ``definitiveRefusalStatuses`` are a refusal;
   * pagination follows ``pagination.nextCursor`` (or ``next``) until
     exhausted, with a page cap and a repeated-cursor guard;
   * ``start_pod`` exists because RunPod has it; a DRAIN must never call it
@@ -49,6 +59,8 @@ from typing import Any
 
 from aivo_runpod.client import (
     RUNPOD_API_KEY_ENV,
+    RunPodCreateAmbiguous,
+    RunPodNotSent,
     RunPodProviderError,
     RunPodResponseLost,
     RunPodUnavailable,
@@ -105,6 +117,10 @@ def load_contract(path: Path | str = CONTRACT_PATH) -> dict[str, Any]:
 #                               request id kept; message truncated + scrubbed);
 #   * ``RunPodResponseLost``  — a mutating request may have been applied but
 #                               no response was read; reconcile before retry.
+#   * ``RunPodCreateAmbiguous`` — a create ANSWERED with a status that does
+#                               not prove non-application (408/429/5xx, or a
+#                               2xx without a Pod record); reconcile first.
+#   * ``RunPodNotSent``       — provably never sent (no key / refused / DNS).
 
 
 def _lost(operation: str, method: str, path: str, cause: str) -> RunPodResponseLost:
@@ -217,7 +233,8 @@ def normalize_pod(raw: dict[str, Any], contract: dict[str, Any] | None = None) -
             if value is not None:
                 break
         out[key] = value
-    raw_env = raw.get("env") if isinstance(raw.get("env"), dict) else {}
+    env_value = raw.get("env")
+    raw_env: dict[str, Any] = env_value if isinstance(env_value, dict) else {}
     out["idempotencyKey"] = raw_env.get(contract["createRequest"]["idempotencyEnv"])
     out["env"] = scrub_env(raw_env)
     ports = out.get("ports")
@@ -349,11 +366,10 @@ def build_create_body(
     env = {str(k): ("" if v is None else str(v)) for k, v in (spec.get("env") or {}).items()}
     env[table["idempotencyEnv"]] = idempotency_key
     flat["env"] = env
-    protocols = {
-        int(p.get("port")): str(p.get("protocol") or "tcp")
-        for p in (spec.get("portPolicies") or [])
-        if isinstance(p, dict) and p.get("port") is not None
-    }
+    protocols: dict[int, str] = {}
+    for policy in spec.get("portPolicies") or []:
+        if isinstance(policy, dict) and policy.get("port") is not None:
+            protocols[int(policy["port"])] = str(policy.get("protocol") or "tcp")
     ports = [
         str(p) if "/" in str(p) else f"{int(p)}/{protocols.get(int(p), 'tcp')}"
         for p in (spec.get("ports") or [])
@@ -425,7 +441,7 @@ class RunPodRestV2Client:
     def _api_key(self) -> str:
         key = self._env().get(self.contract["auth"]["keyEnv"], "").strip()
         if not key:
-            raise RunPodUnavailable(
+            raise RunPodNotSent(
                 f"{RUNPOD_API_KEY_ENV} is not configured; the RunPod control plane "
                 "is unavailable in this environment"
             )
@@ -469,7 +485,12 @@ class RunPodRestV2Client:
         body: dict[str, Any] | None = None,
     ) -> tuple[int, dict[str, str], Any]:
         """One operation with bounded retries. Returns (status, headers, json)
-        for a success or a not-found status; raises typed errors otherwise."""
+        for a success or a not-found status; raises typed errors otherwise.
+
+        A retryable STATUS is retried only for a safe method or a
+        ``writeSafety: convergent`` write; a ``not-idempotent`` write (the
+        create) is sent exactly once and any answer that does not prove
+        non-application is :class:`RunPodCreateAmbiguous`."""
         op = self.contract["operations"][op_name]
         method = op["method"]
         url = self._url(op["path"], path_params, query)
@@ -477,6 +498,8 @@ class RunPodRestV2Client:
         retry = self.contract["retry"]
         attempts = int(retry.get("maxAttempts", 3))
         safe = method in (retry.get("safeMethods") or ["GET"])
+        write_safety = str(op.get("writeSafety") or ("safe" if safe else "not-idempotent"))
+        retry_on_status = safe or write_safety == "convergent"
         timeout = self._timeout_for(op)
         for attempt in range(attempts):
             headers = {
@@ -510,7 +533,7 @@ class RunPodRestV2Client:
                     if attempt < attempts - 1:
                         self._sleep(self._backoff(attempt, None))
                         continue
-                    raise RunPodUnavailable(
+                    raise RunPodNotSent(
                         f"{op_name}: control plane unreachable ({type(reason).__name__})"
                     ) from None
                 self._handle_lost(op_name, method, op["path"], safe, attempt, attempts, reason)
@@ -518,7 +541,11 @@ class RunPodRestV2Client:
             except (TimeoutError, ConnectionError, HTTPException, OSError) as exc:
                 self._handle_lost(op_name, method, op["path"], safe, attempt, attempts, exc)
                 continue
-            if status in (retry.get("retryStatuses") or []) and attempt < attempts - 1:
+            if (
+                retry_on_status
+                and status in (retry.get("retryStatuses") or [])
+                and attempt < attempts - 1
+            ):
                 self._sleep(self._backoff(attempt, resp_headers))
                 continue
             parsed = self._parse(raw)
@@ -526,7 +553,20 @@ class RunPodRestV2Client:
                 return status, resp_headers, parsed
             if status in op.get("notFound", []):
                 return status, resp_headers, None
-            raise self._provider_error(op_name, status, resp_headers, parsed, raw)
+            error = self._provider_error(op_name, status, resp_headers, parsed, raw)
+            if write_safety == "not-idempotent" and status not in (
+                op.get("definitiveRefusalStatuses") or []
+            ):
+                # the provider answered, but not with a refusal that proves
+                # the write was NOT applied: potentially applied, reconcile
+                raise RunPodCreateAmbiguous(
+                    f"{error.message}; potentially applied — reconcile by the intent's name + "
+                    "tag before any further create",
+                    status=error.status,
+                    code=error.code,
+                    request_id=error.request_id,
+                )
+            raise error
         raise RunPodUnavailable(
             f"{op_name}: retries exhausted"
         )  # pragma: no cover — loop exits above
@@ -645,7 +685,14 @@ class RunPodRestV2Client:
     # ── provider protocol ────────────────────────────────────────────
 
     def create_pod(self, spec: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
-        """Idempotent by key: a live Pod already carrying it is returned as-is."""
+        """ONE ``POST /pods``, never re-sent by the transport.
+
+        A live Pod already VISIBLE in the list and carrying the key is
+        returned instead of posting (a read before the write). That lookup
+        is not provider idempotency — a Pod accepted moments ago may not be
+        listed yet — so every ambiguous outcome is raised typed
+        (:class:`RunPodCreateAmbiguous` / :class:`RunPodResponseLost`) for
+        the caller's durable reconciliation (:mod:`aivo_runpod.operations`)."""
         if not str(idempotency_key or "").strip():
             raise ValueError("missing:idempotencyKey")
         self._api_key()  # fail closed before any lookup
@@ -673,9 +720,10 @@ class RunPodRestV2Client:
             docker_start_cmd=list(start_cmd) if start_cmd else None,
         )
         _status, _headers, doc = self._request("createPod", body=body)
-        if not isinstance(doc, dict):
-            raise RunPodProviderError(
-                "createPod: unexpected response (no Pod record)",
+        if not isinstance(doc, dict) or not doc.get("id"):
+            # a success status without a readable Pod: the create may exist
+            raise RunPodCreateAmbiguous(
+                "createPod: success status without a readable Pod record; potentially applied",
                 status=int(_status),
                 code="unexpected-create-response",
             )
@@ -719,12 +767,12 @@ class RunPodRestV2Client:
             record = normalize_pod(doc, self.contract)
             record["desiredStatus"] = "TERMINATED"
             return record
-        record = normalize_pod_record(
+        fallback = normalize_pod_record(
             {"id": pod_id, "status": "TERMINATED", "desiredStatus": "TERMINATED"}
         )
-        assert record is not None
-        record["httpStatus"] = status
-        return record
+        assert fallback is not None
+        fallback["httpStatus"] = status
+        return fallback
 
     def get_network_volume(self, volume_id: str) -> dict[str, Any] | None:
         _status, _headers, doc = self._request("getNetworkVolume", path_params={"id": volume_id})
