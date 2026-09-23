@@ -2296,6 +2296,7 @@
       "completeRetryingBody": "Suas respostas chegaram até nós. Ainda estamos terminando sua lição e vamos continuar tentando.",
       "completeQueuedBody": "Você está sem internet. Sua lição terminada está salva neste aparelho e será sincronizada quando você voltar a ficar online.",
       "completeRefusedBody": "Não conseguimos terminar esta lição. Volte para o seu mundo e comece uma nova.",
+      "completeDeferredBody": "Suas respostas chegaram até nós. Ainda não conseguimos terminar de salvar esta lição, então vamos terminar por você. Você pode continuar aprendendo.",
       "offlineBanner": "📡 Sem internet — sua lição salva continua funcionando. O progresso sincroniza quando você voltar a ficar online.",
       "completeConfidence": "Como foi: {start} → {end}",
       "hearItFirst": "Ouça primeiro",

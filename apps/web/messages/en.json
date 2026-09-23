@@ -5441,6 +5441,7 @@
       "completeRetryingBody": "Your answers reached us. We're still finishing your lesson and will keep trying.",
       "completeQueuedBody": "You're offline. Your finished lesson is saved on this device and will sync when you're back online.",
       "completeRefusedBody": "We couldn't finish this lesson. Head back to your world and start a new one.",
+      "completeDeferredBody": "Your answers reached us. We couldn't finish saving this lesson yet, so we'll finish it for you. You can keep learning.",
       "offlineBanner": "📡 No internet, your saved lesson still works. Progress syncs when you're back online.",
       "completeConfidence": "How it felt: {start} → {end}",
       "hearItFirst": "Hear it first",

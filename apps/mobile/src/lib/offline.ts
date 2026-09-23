@@ -35,7 +35,28 @@ import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
 import { IepCanonicalCache } from "./iepCanonicalCache";
 import { boundFetch } from "./boundFetch";
 
-export const outbox = new OfflineOutbox(secureKeyValueStore);
+/**
+ * P04: the signed-in account the durable learner stores belong to. The
+ * stores persist for real (SecureStore keys fixed) — on iOS in the Keychain,
+ * which survives an app reinstall / Maestro `clearState` — so a queue left
+ * behind by one account must never replay under another account's bearer
+ * token, and learner data must not outlive a sign-out. AppContext sets this
+ * from the current user; the outbox stamps it on every op and flushOutbox
+ * sends only that account's ops (none while signed out).
+ */
+let durableAccount: string | null = null;
+
+export function setDurableAccount(accountId: string | null): void {
+  durableAccount = accountId;
+}
+
+export function currentDurableAccount(): string | null {
+  return durableAccount;
+}
+
+export const outbox = new OfflineOutbox(secureKeyValueStore, undefined, undefined, {
+  accountScope: () => durableAccount,
+});
 export const lessonCache = new LessonCache(secureKeyValueStore);
 // Mobile-local queue for offline assessment submissions. Its OutboxKind-shaped
 // sibling above has a closed union owned by the web workspace, so assessment
@@ -79,8 +100,9 @@ export async function flushBrainCorrections(): Promise<void> {
   }
 }
 
-/** Replay queued writes with the CURRENT session's bearer token. Safe to call
- *  any time; transient failures keep ops queued for the next flush. */
+/** Replay queued writes with the CURRENT session's bearer token — ONLY the
+ *  ops the current account queued (P04; nothing while signed out). Safe to
+ *  call any time; transient failures keep ops queued for the next flush. */
 export async function flushOutbox(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
@@ -89,10 +111,57 @@ export async function flushOutbox(): Promise<void> {
       // apiUrl("") yields the configured API origin (EXPO_PUBLIC_API_URL).
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
+      accountId: durableAccount,
     });
   } catch {
     /* flush must never throw into UI code — ops stay queued */
   }
+}
+
+/**
+ * P04: drop the LEARNER-scoped durable data of the account that is signing
+ * out — its queued writes (and their dead letters; ops another account queued
+ * meanwhile are kept), the prepared-lesson cache, the IEP read-model cache,
+ * the queued assessment submits and brain-profile corrections. Device-scoped
+ * enforcement state (Focus / lesson-lock policy) is NOT learner data and is
+ * left alone. Never throws.
+ */
+export async function purgeLearnerDurableStores(accountId: string | null): Promise<void> {
+  await Promise.all(
+    [
+      outbox.purgeAccount(accountId),
+      lessonCache.clear(),
+      iepCanonicalCache.clear(),
+      assessmentSubmitOutbox.clear(),
+      brainCorrectionOutbox.clear(),
+    ].map((p) => p.catch(() => undefined)),
+  );
+}
+
+/**
+ * P04: sign-out teardown of learner data, started BEFORE the tokens are
+ * dropped (it captures the credential synchronously) and never delaying
+ * them: one bounded, best-effort replay of the signing-out account's queues
+ * with the credential it still holds, then the purge — learner data never
+ * outlives a sign-out on a shared device. A finished lesson's completion
+ * that still could not land is not lost: its final verdict is already on
+ * the server, whose unclaimed-completion sweeper finishes the claim.
+ */
+export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
+  const accountId = durableAccount;
+  const authHeader = (authHeaders() as Record<string, string>).Authorization;
+  return (async () => {
+    if (accountId && authHeader) {
+      const deps = { fetchFn: boundFetch, apiBase: apiUrl(""), authHeader };
+      const replay = Promise.all([
+        outbox.flush({ ...deps, accountId }).catch(() => undefined),
+        assessmentSubmitOutbox.flush(deps).catch(() => undefined),
+        brainCorrectionOutbox.flush(deps).catch(() => undefined),
+      ]);
+      await Promise.race([replay, new Promise((r) => setTimeout(r, timeoutMs))]);
+    }
+    await purgeLearnerDurableStores(accountId);
+  })();
 }
 
 let autoFlushArmed = false;

@@ -22,6 +22,7 @@ import {
   pendingLessonShellCompletion,
   queueExplainerEvent,
   queueLessonShellCompletion,
+  setAsideLessonShellCompletion,
 } from "@/lib/offline/offlineOutbox";
 import { completionDiagnosticToken } from "@/lib/lesson-shell/completionSync";
 import { lessonShellPresentation, type LearnerPresentationMode } from "@/components/home/contract";
@@ -184,7 +185,13 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       clear: async (sessionId: string): Promise<void> => {
         await outbox.remove(lessonShellCompletionOpId(sessionId));
       },
+      // Bounded: set-aside, stale (>24 h) or thrice-refused intents are not
+      // brought back (they keep replaying until parked; the server's
+      // unclaimed-completion sweeper finishes the claim otherwise).
       pending: async (): Promise<string | null> => (owner ? pendingLessonShellCompletion(outbox, owner) : null),
+      setAside: async (sessionId: string): Promise<void> => {
+        await setAsideLessonShellCompletion(outbox, sessionId);
+      },
     };
   }, [learnerId, stageTutor, sessionMode]);
   const session = useLessonSession({
@@ -589,31 +596,49 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // claim is exactly what is true (useLessonSession / completionSync):
     //  retrying — every answer already has its server receipt; the lesson
     //             claim is still pending and the machine keeps retrying;
-    //  queued   — offline, and the completion intent was READ BACK from the
-    //             durable outbox: it is saved on this device and syncs later;
+    //  queued   — the DEVICE is offline, and the completion intent was READ
+    //             BACK from the durable outbox: it is saved on this device
+    //             and syncs later (the only phase that says "offline");
+    //  deferred — the server said this failure cannot heal by resending:
+    //             nothing is resent, nothing is dropped, the server finishes
+    //             the claim; the learner keeps learning;
     //  refused  — the server answered definitively; retrying cannot help.
-    // The phase, the failure code and the correlation id are stamped as ids
-    // on layout-neutral wrappers of the body copy (same bounds, so they are
-    // in every view-hierarchy dump — a zero-size marker is not), so device
-    // evidence names the FIRST actual failure (nightly 35815707186 carried
-    // no code at all). Codes and correlation ids only — never free text.
+    // Every phase but refused offers BOTH "Try again" and a way out: leaving
+    // sets the durable intent ASIDE (it keeps replaying in the background;
+    // the server's unclaimed-completion sweeper finishes it otherwise), so
+    // a completion that cannot land never locks the learner out.
+    // The phase, the failure code, the server stage and the correlation id
+    // are stamped as ids on layout-neutral wrappers of the body copy (same
+    // bounds, so they are in every view-hierarchy dump — a zero-size marker
+    // is not), so device evidence names the FIRST actual failure (nightly
+    // 35815707186 carried no code at all). Codes, operation names and
+    // correlation ids only — never free text.
     const sync = session.completionSync;
     const phase = sync?.phase ?? "retrying";
     const code = completionDiagnosticToken(sync?.code);
     const ref = completionDiagnosticToken(sync?.correlationId);
+    const stage = completionDiagnosticToken(sync?.stage);
+    const leaveForNow = () => {
+      session.setAsideCompletion();
+      setScreen("home");
+    };
     body = (
       <View style={s.gate} testID="lesson-complete-error" collapsable={false}>
         <Text style={s.gateTitle}>{t("completeErrorTitle")}</Text>
         <View testID={`lesson-complete-sync-${phase}`} collapsable={false}>
           <View testID={code ? `lesson-complete-error-code-${code}` : undefined} collapsable={false}>
             <View testID={ref ? `lesson-complete-error-ref-${ref}` : undefined} collapsable={false}>
-              <Text style={s.gateBody} accessibilityLiveRegion="polite">
-                {phase === "queued"
-                  ? t("completeQueuedBody")
-                  : phase === "refused"
-                    ? t("completeRefusedBody")
-                    : t("completeRetryingBody")}
-              </Text>
+              <View testID={stage ? `lesson-complete-error-stage-${stage}` : undefined} collapsable={false}>
+                <Text style={s.gateBody} accessibilityLiveRegion="polite">
+                  {phase === "queued"
+                    ? t("completeQueuedBody")
+                    : phase === "refused"
+                      ? t("completeRefusedBody")
+                      : phase === "deferred"
+                        ? t("completeDeferredBody")
+                        : t("completeRetryingBody")}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
@@ -624,11 +649,18 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
             </Pressable>
           </ScanTarget>
         ) : (
-          <ScanTarget onActivate={session.retryCompletion} label={t("tryAgain")} radius={RADIUS.md}>
-            <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn} testID="lesson-complete-retry">
-              <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
-            </Pressable>
-          </ScanTarget>
+          <>
+            <ScanTarget onActivate={session.retryCompletion} label={t("tryAgain")} radius={RADIUS.md}>
+              <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn} testID="lesson-complete-retry">
+                <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
+              </Pressable>
+            </ScanTarget>
+            <ScanTarget onActivate={leaveForNow} label={t("completeBack")} radius={RADIUS.md}>
+              <Pressable onPress={leaveForNow} accessibilityRole="button" style={s.gateBtnSecondary} testID="lesson-complete-leave">
+                <Text style={s.gateBtnSecondaryText}>{t("completeBack")}</Text>
+              </Pressable>
+            </ScanTarget>
+          </>
         )}
         {sync?.inFlight ? (
           <View style={{ marginTop: 10 }} testID="lesson-complete-retry-inflight">
@@ -1107,6 +1139,8 @@ const s = StyleSheet.create({
   gateBody: { fontFamily: FONT.body, color: C.muted, fontWeight: "600", lineHeight: 20 },
   gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnText: { color: "#fff", fontWeight: "800" },
+  gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtnSecondaryText: { color: C.ink, fontWeight: "800" },
   // W6 §1: the advance CTA wrapper, the violet gradient fill renders inside
   // (PrimaryCtaLabel); the wrapper clips and spaces.
   nextBtn: { borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 12 },

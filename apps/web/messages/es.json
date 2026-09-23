@@ -2296,6 +2296,7 @@
       "completeRetryingBody": "Tus respuestas nos llegaron. Todavía estamos terminando tu lección y seguiremos intentándolo.",
       "completeQueuedBody": "Estás sin conexión. Tu lección terminada está guardada en este dispositivo y se sincronizará cuando vuelvas a estar en línea.",
       "completeRefusedBody": "No pudimos terminar esta lección. Vuelve a tu mundo y empieza una nueva.",
+      "completeDeferredBody": "Tus respuestas nos llegaron. Aún no pudimos terminar de guardar esta lección, así que la terminaremos por ti. Puedes seguir aprendiendo.",
       "offlineBanner": "📡 Sin internet — tu lección guardada sigue funcionando. Tu progreso se sincroniza cuando vuelvas a conectarte.",
       "completeConfidence": "Cómo te sentiste: {start} → {end}",
       "hearItFirst": "Escúchalo primero",

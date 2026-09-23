@@ -7,7 +7,7 @@ import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLo
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 import { noteScreenContext } from "@mobile/crashReport";
-import { flushOutbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { beginSignOutTeardown, flushOutbox, setDurableAccount, startOutboxAutoFlush } from "@mobile/lib/offline";
 import {
   activeDestination,
   canGoBack as canGoBackOf,
@@ -641,7 +641,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // foreground listener it arms replays on every return to 'active', and a
   // slow interval covers connectivity that returns while the app stays in
   // the foreground (no NetInfo dependency). An empty queue is one local read.
+  //
+  // P04 (review round): the queue is OWNER-SCOPED. Every op records the
+  // account that queued it and a replay sends only the signed-in account's
+  // ops — a queue left behind by one account (a killed app; the iOS
+  // Keychain survives reinstall and Maestro's clearState) is never replayed
+  // under another account's bearer token. Signed out: nothing replays.
   React.useEffect(() => {
+    setDurableAccount(currentUser?.userId ?? null);
     if (!currentUser?.userId) return;
     startOutboxAutoFlush();
     void flushOutbox();
@@ -735,6 +742,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // race it; local state clears REGARDLESS of any server-side outcome —
     // a user is never trapped signed-in.
     setSigningOut(true);
+    // P04: learner data never outlives a sign-out on a shared device. The
+    // teardown captures the signing-out credential FIRST (one bounded replay
+    // of that account's queues), then purges the learner-scoped durable
+    // stores; it never delays the token deletion below.
+    void beginSignOutTeardown();
+    setDurableAccount(null);
     void authSignOut().finally(() => setSigningOut(false));
     resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
     // A held link must never apply to the next user (handoff §01.1): drop the

@@ -230,6 +230,25 @@ export class OfflineOutbox {
   }
 
   /**
+   * P04 sign-out purge: drop every op (queued AND dead-lettered) that
+   * `accountId` queued, plus ops no account owns (they can never replay
+   * under an account-scoped flush). Ops another account queued are kept.
+   * Returns how many ops were dropped.
+   */
+  async purgeAccount(accountId: string | null): Promise<number> {
+    return this.serialized(async () => {
+      const mine = (o: OutboxOperation) => !o.context?.accountId || (accountId !== null && o.context.accountId === accountId);
+      const queue = await this.list();
+      const dlq = await this.deadLetters();
+      const keptQueue = queue.filter((o) => !mine(o));
+      const keptDlq = dlq.filter((o) => !mine(o));
+      await writeJson(this.store, this.outboxKey, keptQueue);
+      await writeJson(this.store, this.dlqKey, keptDlq);
+      return queue.length - keptQueue.length + (dlq.length - keptDlq.length);
+    });
+  }
+
+  /**
    * Remove a queued operation by id (true if it was present). Used for
    * PAIR-CANCELLATION: a queued lesson-lock start whose lesson already
    * completed offline is dropped instead of replayed — otherwise the replay

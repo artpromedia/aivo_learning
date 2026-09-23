@@ -2296,6 +2296,7 @@
       "completeRetryingBody": "我们已经收到你的答案。我们还在完成你的课程，会继续尝试。",
       "completeQueuedBody": "你现在离线了。你完成的课程已保存在这台设备上，恢复联网后会自动同步。",
       "completeRefusedBody": "我们没能完成这节课。回到你的世界，开始一节新课吧。",
+      "completeDeferredBody": "我们已经收到你的答案。这节课暂时还没能保存完成，我们会替你完成。你可以继续学习。",
       "offlineBanner": "📡 没有网络 — 你保存好的课程照样能上。等你重新联网，进度就会同步。",
       "completeConfidence": "感觉的变化：{start} → {end}",
       "hearItFirst": "先听一听",

@@ -89,6 +89,7 @@ jest.mock("@/lib/offline/offlineOutbox", () => ({
   queueLessonShellCompletion: jest.fn(async () => {}),
   lessonShellCompletionOpId: (sessionId: string) => `lessonshell-complete:${sessionId}`,
   pendingLessonShellCompletion: jest.fn(async () => "sess-before-kill"),
+  setAsideLessonShellCompletion: jest.fn(async () => true),
 }));
 
 let mockLearner: Record<string, unknown> = {};
@@ -119,7 +120,7 @@ import { C, GRADIENT_CTA } from "@mobile/theme";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { _resetPresentationResolutionState } from "@mobile/presentationResolution";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
-import { pendingLessonShellCompletion, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
+import { pendingLessonShellCompletion, queueLessonShellCompletion, setAsideLessonShellCompletion } from "@/lib/offline/offlineOutbox";
 import { outbox } from "@mobile/lib/offline";
 
 /**
@@ -232,6 +233,7 @@ function viewAt(overrides: Record<string, unknown> = {}) {
     voiceFallback: jest.fn(),
     stageEvent: jest.fn(),
     retryCompletion: jest.fn(),
+    setAsideCompletion: jest.fn(),
     dismissBreakNudge: jest.fn(),
     beginExplainer: jest.fn(),
     completeExplainer: jest.fn(),
@@ -848,4 +850,63 @@ test("P04 durable intent wiring: owned by this learner + tutor + mode, read back
 
   expect(await store.pending()).toBe("sess-before-kill");
   expect(pendingLessonShellCompletion).toHaveBeenCalledWith(outbox, owner);
+
+  // P04 review round: the learner's way out sets the intent ASIDE (it keeps
+  // replaying), never drops it.
+  await store.setAside("sess-9");
+  expect(setAsideLessonShellCompletion).toHaveBeenCalledWith(outbox, "sess-9");
+});
+
+/**
+ * P04 review round — a completion the server cannot land must never lock
+ * the learner out: every non-refused phase offers "Try again" AND a way out
+ * that sets the intent aside (background replay + the server's
+ * unclaimed-completion sweeper finish it), and the server's stage is named
+ * in the tree next to the code and correlation id.
+ */
+test("P04 completion retrying: the learner can leave — the intent is set aside, not dropped, and the stage is named", async () => {
+  const view = viewAt({
+    status: "completeError",
+    errorCode: "save",
+    completionSync: { ...COMPLETION_SYNC, phase: "retrying", sqlstate: "40001", stage: "policy_outcome" },
+  });
+  mockView = view;
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-retrying", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-complete-error-stage-policy_outcome", Q)).toBeTruthy();
+  expect(screen.getByTestId("lesson-complete-retry", Q)).toBeTruthy();
+  fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
+  expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);
+  expect(mockSetScreen).toHaveBeenCalledWith("home");
+  expect(view.retryCompletion).not.toHaveBeenCalled();
+});
+
+test("P04 completion deferred (server said resending cannot heal it): honest copy, no offline claim, a way out", async () => {
+  const view = viewAt({
+    status: "completeError",
+    errorCode: "save",
+    completionSync: { ...COMPLETION_SYNC, phase: "deferred", retryable: false, sqlstate: "23505", stage: "engagement", savedOnDevice: true },
+  });
+  mockView = view;
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-deferred", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByText(msg("learner.lesson.completeDeferredBody"), Q)).toBeTruthy();
+  expect(screen.queryByText(msg("learner.lesson.completeQueuedBody"), Q)).toBeNull();
+  expect(screen.queryByText(msg("learner.lesson.completeRefusedBody"), Q)).toBeNull();
+  expect(screen.getByTestId("lesson-complete-error-stage-engagement", Q)).toBeTruthy();
+  expect(screen.getByTestId("lesson-complete-error-code-SVC_500", Q)).toBeTruthy();
+  fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
+  expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);
+  expect(mockSetScreen).toHaveBeenCalledWith("home");
+});
+
+test("P04 completion queued (offline): the way out is offered too", async () => {
+  mockView = viewAt({
+    status: "completeError",
+    errorCode: "save",
+    completionSync: { ...COMPLETION_SYNC, phase: "queued", code: "NETWORK", savedOnDevice: true },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-queued", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-complete-leave", Q)).toBeTruthy();
 });

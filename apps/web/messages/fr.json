@@ -2296,6 +2296,7 @@
       "completeRetryingBody": "Tes réponses nous sont parvenues. Nous terminons encore ta leçon et nous continuons d’essayer.",
       "completeQueuedBody": "Tu es hors ligne. Ta leçon terminée est enregistrée sur cet appareil et sera synchronisée dès que tu seras de nouveau en ligne.",
       "completeRefusedBody": "Nous n’avons pas pu terminer cette leçon. Retourne dans ton monde et commences-en une nouvelle.",
+      "completeDeferredBody": "Tes réponses nous sont parvenues. Nous n’avons pas encore pu terminer d’enregistrer cette leçon, alors nous la terminerons pour toi. Tu peux continuer à apprendre.",
       "offlineBanner": "📡 Pas d’internet — ta leçon enregistrée fonctionne quand même. Tes progrès se synchronisent dès ton retour en ligne.",
       "completeConfidence": "Comment c’était : {start} → {end}",
       "hearItFirst": "Écoute-le d’abord",

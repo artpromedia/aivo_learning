@@ -390,6 +390,26 @@ describe("OfflineOutbox — owner-scoped replay (P04)", () => {
     expect(await outbox.size()).toBe(0);
   });
 
+  it("sign-out purge drops the signing-out account's queued and parked ops (and unowned ones), never another account's", async () => {
+    const store = createMemoryStore();
+    let account: string | null = "a";
+    const outbox = new OfflineOutbox(store, undefined, undefined, { accountScope: () => account });
+    await queueLessonShellCompletion(outbox, "sess-a1");
+    await queueLessonShellCompletion(outbox, "sess-a2");
+    // Park sess-a1 (the server kept refusing it) so the DLQ holds a's data too.
+    const fail = vi.fn(async () => ({ status: 500, ok: false }) as Response) as unknown as typeof fetch;
+    for (let i = 0; i < 8; i++) await outbox.flush({ fetchFn: fail, apiBase: API, accountId: "a", maxServerAttempts: 8 });
+    expect((await outbox.deadLetters()).map((d) => d.id)).toContain("lessonshell-complete:sess-a1");
+    account = null;
+    await queueLessonShellCompletion(outbox, "unowned");
+    account = "b";
+    await queueLessonShellCompletion(outbox, "sess-b");
+
+    expect(await outbox.purgeAccount("a")).toBe(3);
+    expect((await outbox.list()).map((o) => o.id)).toEqual(["lessonshell-complete:sess-b"]);
+    expect(await outbox.deadLetters()).toEqual([]);
+  });
+
   it("another account's op never blocks the current account's queue", async () => {
     const store = createMemoryStore();
     let account: string | null = "a";
