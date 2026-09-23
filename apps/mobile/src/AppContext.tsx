@@ -7,7 +7,7 @@ import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLo
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 import { noteScreenContext } from "@mobile/crashReport";
-import { beginSignOutTeardown, flushOutbox, setDurableAccount, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { beginSignOutTeardown, flushAccountDurableQueues, setDurableAccount, startOutboxAutoFlush } from "@mobile/lib/offline";
 import {
   activeDestination,
   canGoBack as canGoBackOf,
@@ -647,12 +647,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // ops — a queue left behind by one account (a killed app; the iOS
   // Keychain survives reinstall and Maestro's clearState) is never replayed
   // under another account's bearer token. Signed out: nothing replays.
+  // The same holds for the offline assessment-submit and profile-correction
+  // queues, which a sign-out KEEPS for their account (the UI promised to
+  // send them): they replay here as soon as that account is back.
   React.useEffect(() => {
     setDurableAccount(currentUser?.userId ?? null);
     if (!currentUser?.userId) return;
     startOutboxAutoFlush();
-    void flushOutbox();
-    const replay = setInterval(() => void flushOutbox(), OUTBOX_REPLAY_INTERVAL_MS);
+    void flushAccountDurableQueues();
+    const replay = setInterval(() => void flushAccountDurableQueues(), OUTBOX_REPLAY_INTERVAL_MS);
     return () => clearInterval(replay);
   }, [currentUser?.userId]);
 

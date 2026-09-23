@@ -20313,7 +20313,7 @@
         "checking": "Verificando…",
         "queuedTitle": "Guardado en este dispositivo",
         "queuedBadge": "Esperando conexión",
-        "queuedBody": "Está sin conexión. Su envío para {name} está guardado en este dispositivo y se enviará automáticamente cuando vuelva a estar en línea. No cuenta hasta que se confirme.",
+        "queuedBody": "Está sin conexión. Su envío para {name} está guardado en este dispositivo y se enviará automáticamente cuando vuelva a estar en línea con su sesión iniciada. No cuenta hasta que se confirme.",
         "sendNow": "Intentar enviar ahora"
       },
       "errorBoundary": {

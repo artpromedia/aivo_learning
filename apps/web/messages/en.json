@@ -21187,7 +21187,7 @@
         "checking": "Checking…",
         "queuedTitle": "Saved on this device",
         "queuedBadge": "Waiting for a connection",
-        "queuedBody": "You’re offline. Your submission for {name} is saved on this device and will be sent automatically when you’re back online. It doesn’t count until it’s confirmed.",
+        "queuedBody": "You’re offline. Your submission for {name} is saved on this device and will be sent automatically when you’re back online and signed in. It doesn’t count until it’s confirmed.",
         "sendNow": "Try sending now"
       },
       "errorBoundary": {

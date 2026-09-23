@@ -474,8 +474,18 @@ test("offline outbox + lesson cache are wired into the lesson stage", () => {
   // arms it, so a completion queued before an app kill syncs on relaunch.
   assert.match(
     read("apps/mobile/src/AppContext.tsx"),
-    /setDurableAccount\(currentUser\?\.userId \?\? null\);\s*if \(!currentUser\?\.userId\) return;\s*startOutboxAutoFlush\(\);\s*void flushOutbox\(\);\s*const replay = setInterval\(\(\) => void flushOutbox\(\), OUTBOX_REPLAY_INTERVAL_MS\);/,
+    /setDurableAccount\(currentUser\?\.userId \?\? null\);\s*if \(!currentUser\?\.userId\) return;\s*startOutboxAutoFlush\(\);\s*void flushAccountDurableQueues\(\);\s*const replay = setInterval\(\(\) => void flushAccountDurableQueues\(\), OUTBOX_REPLAY_INTERVAL_MS\);/,
   );
+  // P04 review round 3: the offline assessment-submit and profile-correction
+  // queues are owner-scoped too, replay with the account's queues, and a
+  // sign-out KEEPS their undelivered entries (the UI promised to send them)
+  // instead of clearing them.
+  assert.match(offline, /new AssessmentSubmitOutbox\(secureKeyValueStore, undefined, undefined, \{\s*accountScope: \(\) => durableAccount,\s*\}\)/);
+  assert.match(offline, /new BrainCorrectionOutbox\(secureKeyValueStore, undefined, undefined, \{\s*accountScope: \(\) => durableAccount,\s*\}\)/);
+  assert.match(offline, /assessmentSubmitOutbox\.purgeForSignOut\(accountId\)/);
+  assert.match(offline, /brainCorrectionOutbox\.purgeForSignOut\(accountId\)/);
+  assert.doesNotMatch(offline, /assessmentSubmitOutbox\.clear\(\)|brainCorrectionOutbox\.clear\(\)/);
+  assert.match(offline, /export async function flushAccountDurableQueues\(\)[\s\S]{0,200}flushOutbox\(\), flushAssessmentSubmits\(\), flushBrainCorrections\(\)/);
   const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
   assert.match(hook, /store\.record\(sid\)/);
   const builders = read("apps/web/src/lib/offline/offlineOutbox.ts");

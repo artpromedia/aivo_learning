@@ -20313,7 +20313,7 @@
         "checking": "Wird geprüft…",
         "queuedTitle": "Auf diesem Gerät gespeichert",
         "queuedBadge": "Wartet auf eine Verbindung",
-        "queuedBody": "Sie sind offline. Ihre Übermittlung für {name} ist auf diesem Gerät gespeichert und wird automatisch gesendet, sobald Sie wieder online sind. Sie zählt erst nach der Bestätigung.",
+        "queuedBody": "Sie sind offline. Ihre Übermittlung für {name} ist auf diesem Gerät gespeichert und wird automatisch gesendet, sobald Sie wieder online und angemeldet sind. Sie zählt erst nach der Bestätigung.",
         "sendNow": "Jetzt senden"
       },
       "errorBoundary": {

@@ -20313,7 +20313,7 @@
         "checking": "Vérification…",
         "queuedTitle": "Enregistrée sur cet appareil",
         "queuedBadge": "En attente de connexion",
-        "queuedBody": "Vous êtes hors ligne. Votre envoi pour {name} est enregistré sur cet appareil et partira automatiquement dès que vous serez de nouveau en ligne. Il ne compte pas tant qu'il n'est pas confirmé.",
+        "queuedBody": "Vous êtes hors ligne. Votre envoi pour {name} est enregistré sur cet appareil et partira automatiquement dès que vous serez de nouveau en ligne et que votre session sera ouverte. Il ne compte pas tant qu'il n'est pas confirmé.",
         "sendNow": "Essayer d'envoyer maintenant"
       },
       "errorBoundary": {

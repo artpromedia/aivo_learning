@@ -15,13 +15,23 @@
  *     credential, and nothing is sent while signed out;
  *  2. the sign-out teardown replays the signing-out account's queue once
  *     with the credential it still holds, then purges the learner-scoped
- *     stores (queue + dead letters, lesson cache, IEP cache).
+ *     stores (queue + dead letters, lesson cache, IEP cache);
+ *  3. an offline assessment SUBMIT / profile CORRECTION — which the UI
+ *     promised to send ("Saved on this device … sent automatically") and
+ *     which nothing server-side can finish — SURVIVES a sign-out made while
+ *     still offline (the parent → child PIN hand-off), is never shown to or
+ *     replayed under another account (nor after an auth-level forced
+ *     sign-out that skips the teardown), and is sent under its own
+ *     account's credential as soon as that account signs in again.
  */
 import * as SecureStore from "expo-secure-store";
 import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
 import { setAuthHeaderProvider } from "@/lib/api/wire/base";
 import {
+  assessmentSubmitOutbox,
   beginSignOutTeardown,
+  brainCorrectionOutbox,
+  flushAccountDurableQueues,
   flushOutbox,
   iepCanonicalCache,
   lessonCache,
@@ -120,4 +130,112 @@ test("sign-out replays the signing-out account's queue once with its still-valid
   expect(await outbox.deadLetters()).toEqual([]);
   expect(await lessonCache.list("alpha")).toEqual([]);
   expect(await iepCanonicalCache.get("alpha", "learner_overview")).toBeNull();
+});
+
+/** The device is offline: every request fails before reaching a server. */
+function goOffline() {
+  global.fetch = jest.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
+    calls.push({ url, authorization: init?.headers?.Authorization ?? null });
+    throw new Error("offline");
+  }) as unknown as typeof fetch;
+}
+
+function goOnline() {
+  global.fetch = jest.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
+    calls.push({ url, authorization: init?.headers?.Authorization ?? null });
+    return { status: 200, ok: true, json: async () => ({}) } as unknown as Response;
+  }) as unknown as typeof fetch;
+}
+
+test("an offline assessment submit and profile correction survive a sign-out made while offline, stay invisible to the next account, and are sent under their own account when it returns", async () => {
+  // The parent finishes the child's assessment and files a profile
+  // correction with no connection: the UI says "Saved on this device … will
+  // be sent automatically".
+  token = "parent-a-token";
+  setDurableAccount("parent-a");
+  goOffline();
+  await assessmentSubmitOutbox.enqueue({ learnerId: "kid", relationship: "parent" });
+  await brainCorrectionOutbox.enqueue({ learnerId: "kid", fieldPath: "learning.pace", correctedValue: "steady" });
+  expect(await assessmentSubmitOutbox.pending("kid")).toMatchObject({ learnerId: "kid", accountId: "parent-a" });
+
+  // Household hand-off while still offline: the parent signs out (the
+  // bounded replay cannot reach the server), then the child signs in by PIN.
+  const teardown = beginSignOutTeardown(200);
+  token = "";
+  setDurableAccount(null);
+  await teardown;
+  expect(calls.map((c) => c.authorization)).toEqual(["Bearer parent-a-token", "Bearer parent-a-token"]);
+  // The promised work is still on the device…
+  expect(await assessmentSubmitOutbox.list()).toHaveLength(1);
+  expect(await brainCorrectionOutbox.list()).toHaveLength(1);
+
+  // …but the child's (and a co-parent's) session neither sees nor sends it.
+  calls = [];
+  goOnline();
+  for (const [acct, tok] of [["learner-kid", "kid-token"], ["parent-b", "parent-b-token"]] as const) {
+    token = tok;
+    setDurableAccount(acct);
+    await flushAccountDurableQueues();
+    expect(await assessmentSubmitOutbox.pending("kid")).toBeNull();
+    expect(await brainCorrectionOutbox.pendingForLearner("kid")).toEqual([]);
+  }
+  expect(calls).toEqual([]);
+
+  // The parent signs back in (back online): both go out under THEIR token.
+  token = "parent-a-token";
+  setDurableAccount("parent-a");
+  await flushAccountDurableQueues();
+  expect(calls).toHaveLength(2);
+  expect(calls).toEqual(
+    expect.arrayContaining([
+      { url: expect.stringContaining("/api/assessments/kid/submit"), authorization: "Bearer parent-a-token" },
+      { url: expect.stringContaining("/api/family/learners/kid/brain/corrections"), authorization: "Bearer parent-a-token" },
+    ]),
+  );
+  expect(await assessmentSubmitOutbox.list()).toEqual([]);
+  expect(await brainCorrectionOutbox.list()).toEqual([]);
+});
+
+test("an auth-level forced sign-out (no teardown) never lets the next account replay another account's queued submit", async () => {
+  token = "parent-a-token";
+  setDurableAccount("parent-a");
+  goOffline();
+  await assessmentSubmitOutbox.enqueue({ learnerId: "kid", relationship: "parent" });
+  // auth.ts signOut() on a dead refresh token: tokens gone, no teardown ran.
+  token = "";
+  setDurableAccount(null);
+  calls = [];
+  goOnline();
+  await flushAccountDurableQueues();
+  expect(calls).toEqual([]);
+  token = "parent-b-token";
+  setDurableAccount("parent-b");
+  await flushAccountDurableQueues();
+  expect(calls).toEqual([]);
+  expect(await assessmentSubmitOutbox.list()).toHaveLength(1);
+});
+
+test("sign-out drops only what can never be delivered: unowned entries and the account's dead letters", async () => {
+  // An entry no account owns (queued without a signed-in owner) and a dead
+  // letter the server already refused permanently.
+  setDurableAccount(null);
+  await assessmentSubmitOutbox.enqueue({ learnerId: "orphan", relationship: "parent" });
+  token = "parent-a-token";
+  setDurableAccount("parent-a");
+  global.fetch = jest.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
+    calls.push({ url, authorization: init?.headers?.Authorization ?? null });
+    return { status: 403, ok: false, json: async () => ({}) } as unknown as Response;
+  }) as unknown as typeof fetch;
+  await brainCorrectionOutbox.enqueue({ learnerId: "kid", fieldPath: "learning.pace", correctedValue: "steady" });
+  for (let i = 0; i < 5; i++) await flushAccountDurableQueues();
+  expect(await brainCorrectionOutbox.deadLetters()).toHaveLength(1);
+  goOffline();
+  await assessmentSubmitOutbox.enqueue({ learnerId: "kid", relationship: "parent" });
+
+  const teardown = beginSignOutTeardown(200);
+  token = "";
+  setDurableAccount(null);
+  await teardown;
+  expect((await assessmentSubmitOutbox.list()).map((q) => [q.learnerId, q.accountId])).toEqual([["kid", "parent-a"]]);
+  expect(await brainCorrectionOutbox.deadLetters()).toEqual([]);
 });

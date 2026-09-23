@@ -208,6 +208,47 @@ test("(d) an offline submit is queued durably and shown as pending — never suc
   // Reconnect retry via the existing AppState foreground pattern.
   assert.match(formSrc, /AppState\.addEventListener\("change"/);
   assert.match(en.mobile.components.assessmentForm.queuedBody, /doesn.t count until it.s confirmed/i);
+  // P04: the promise is exactly what the owner-scoped queue does — it is sent
+  // when the device is online AND the account that queued it is signed in.
+  assert.match(en.mobile.components.assessmentForm.queuedBody, /back online and signed in/);
+});
+
+test("(d) P04: an owner-scoped AssessmentSubmitOutbox shows and sends ONLY the signed-in account's submit, and keeps it across sign-out", async () => {
+  const bag = new Map<string, string>();
+  const store: KeyValueStore = {
+    async getItem(k) { return bag.has(k) ? (bag.get(k) as string) : null; },
+    async setItem(k, v) { bag.set(k, v); },
+    async removeItem(k) { bag.delete(k); },
+  };
+  let account: string | null = "parent-a";
+  const outbox = new AssessmentSubmitOutbox(store, undefined, undefined, { accountScope: () => account });
+  await outbox.enqueue({ learnerId: "kid", relationship: "parent" });
+  assert.equal((await outbox.list())[0].accountId, "parent-a");
+
+  const sent: string[] = [];
+  const okFetch = (async (_url: string, init: RequestInit) => {
+    sent.push((init.headers as Record<string, string>).Authorization);
+    return { status: 200 } as Response;
+  }) as unknown as typeof fetch;
+
+  // Signed out: invisible and never sent; sign-out keeps the owned entry.
+  account = null;
+  assert.equal(await outbox.pending("kid"), null);
+  assert.equal(await outbox.purgeForSignOut("parent-a"), 1);
+  assert.deepEqual(await outbox.flush({ fetchFn: okFetch, apiBase: "https://api.test", authHeader: "Bearer none" }), { sent: 0, kept: 1, deadLettered: 0 });
+  // A co-parent on the same device queues their own submit for the same child.
+  account = "parent-b";
+  assert.equal(await outbox.pending("kid"), null, "another account's queued submit is never shown");
+  await outbox.enqueue({ learnerId: "kid", relationship: "caregiver" });
+  assert.equal((await outbox.list()).length, 2, "one entry per (account, learner)");
+  await outbox.flush({ fetchFn: okFetch, apiBase: "https://api.test", authHeader: "Bearer b" });
+  assert.deepEqual(sent, ["Bearer b"]);
+  // The original account returns: its own submit goes under its own token.
+  account = "parent-a";
+  assert.equal((await outbox.pending("kid"))?.relationship, "parent");
+  await outbox.flush({ fetchFn: okFetch, apiBase: "https://api.test", authHeader: "Bearer a" });
+  assert.deepEqual(sent, ["Bearer b", "Bearer a"]);
+  assert.deepEqual(await outbox.list(), []);
 });
 
 test("(d) AssessmentSubmitOutbox: durable, idempotent per learner, honest flush semantics", async () => {

@@ -20313,7 +20313,7 @@
         "checking": "Verificando…",
         "queuedTitle": "Salva neste dispositivo",
         "queuedBadge": "Aguardando conexão",
-        "queuedBody": "Você está offline. Seu envio sobre {name} está salvo neste dispositivo e será mandado automaticamente quando você voltar a ficar online. Ele só conta depois de confirmado.",
+        "queuedBody": "Você está offline. Seu envio sobre {name} está salvo neste dispositivo e será mandado automaticamente quando você voltar a ficar online com sua sessão iniciada. Ele só conta depois de confirmado.",
         "sendNow": "Tentar enviar agora"
       },
       "errorBoundary": {
