@@ -1,0 +1,252 @@
+{
+  "schema": "aivo.launch-coverage-matrix/v1",
+  "version": "2026-09-23.1",
+  "$comment": "P11 launch coverage matrix. What the product may claim to cover at launch, along seven dimensions. A slice is QUALIFIED only when its content rights/provenance record is cleared, its serving-path evaluation cell is 'supported' in ml/evals/coverage/supported-matrix.json, AND its P11 journey requirement is SATISFIED for the exact candidate in a production certificate (scripts/release/production-certificate.mjs). Qualification is COMPUTED by scripts/release/launch-coverage-core.mjs and may never be declared here. Every coverage-bearing phrase in public copy must be explained by an advertisedClaims entry (scripts/check-public-claims.mjs, P1). As recorded on 2026-09-23 NO slice is qualified: the one measured slice (math / en / US-CCSS / grades 3-5) is evaluated-limited with pii_leakage and curriculum_grounding failed under an internal_eval, synthetic-only ceiling, and the 95-record synthetic 0.2.2 training release is not coverage evidence at all.",
+  "servingMatrix": "ml/evals/coverage/supported-matrix.json",
+  "dimensions": {
+    "curriculum": [
+      { "id": "us-ccss", "version": "2010", "catalogue": "packages/content-pack/data/us-ccss/catalogue.imported.json", "note": "Common Core State Standards, K-8 Mathematics and ELA standard text only (grounding references)." },
+      { "id": "aivo-authored", "version": "fall-2026", "catalogue": "packages/content-pack/src/seeds/index.ts", "note": "First-party authored content packs anchored on CCSS skill graphs." },
+      { "id": "gb-nc", "version": "ks1-year1", "catalogue": "packages/content-pack/data/gb-nc/catalogue.json", "note": "UK National Curriculum (England), Key Stage 1 Year 1 Mathematics and English starter skills." },
+      { "id": "ng-nerdc", "version": "lower-basic-primary3", "catalogue": "packages/content-pack/data/ng-nerdc/catalogue.json", "note": "NERDC Nigeria Basic Education Curriculum (revised), Lower Basic Primary 3 starter skills." },
+      { "id": "ae-moe", "version": "cycle1-grade1", "catalogue": "packages/content-pack/data/ae-moe/catalogue.json", "note": "UAE Ministry of Education national curriculum, Cycle 1 Grade 1 starter skills." },
+      { "id": "adult-supplied", "version": "per-learner", "catalogue": "services/family-svc/test/weekly-plans.test.ts", "note": "A syllabus or weekly plans supplied by an authorized adult (parent, homeschool teacher) for a homeschool, out-of-school or no-LMS learner, without district enrollment." }
+    ],
+    "subject": ["reading", "writing", "math", "science", "social", "speech", "executive-function", "life", "art", "social-studies", "world-languages", "coding", "geography", "music", "physical-education", "engineering"],
+    "gradeBand": ["pre-k", "K-2", "3-5", "6-8", "9-12"],
+    "language": ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"],
+    "learningProfile": [
+      "functioning:standard",
+      "functioning:supported",
+      "functioning:low-verbal",
+      "functioning:non-verbal",
+      "functioning:pre-symbolic",
+      "at:voiceover",
+      "at:talkback",
+      "at:nvda",
+      "at:switch-os",
+      "at:keyboard",
+      "at:aac-companion"
+    ],
+    "device": ["web", "ios-phone", "ios-tablet", "android-phone", "android-tablet"],
+    "connectivity": ["online", "offline"]
+  },
+  "rights": {
+    "rights:us-ccss-k8-standards": {
+      "status": "cleared",
+      "license": "CC BY 3.0 US (recorded per source file under data.license)",
+      "provenance": "Common Standards Project API, jurisdiction 'Common Core State Standards' (c) 2010 NGA Center / CCSSO; imported verbatim by services/curriculum-svc/scripts/import_ccss.py and verified with --check in CI",
+      "covers": "The K-8 Math and ELA standard text used as grounding references. It is not lesson content and grants no coverage for grades 9-12.",
+      "evidence": [
+        "packages/content-pack/data/sources/README.md",
+        "packages/content-pack/data/sources/ccss/math-grade-3.json",
+        "packages/content-pack/data/us-ccss/catalogue.imported.json"
+      ]
+    },
+    "rights:aivo-packs-k2-core": {
+      "status": "cleared",
+      "license": "CC-BY-4.0 (per pack)",
+      "provenance": "First-party packs authored by the AIVO Curriculum Team, sealed by the content-pack publish floor (sealAuthoredPack), publishedAt 2026-07-01",
+      "covers": "Math K / 1 / 2, ELA K / 1 / 2 and Writing K authored packs only.",
+      "evidence": [
+        "packages/content-pack/src/seeds/math-k-fall-2026.ts",
+        "packages/content-pack/src/seeds/math-1-fall-2026.ts",
+        "packages/content-pack/src/seeds/math-2-fall-2026.ts",
+        "packages/content-pack/src/seeds/ela-k-fall-2026.ts",
+        "packages/content-pack/src/seeds/ela-1-fall-2026.ts",
+        "packages/content-pack/src/seeds/ela-2-fall-2026.ts",
+        "packages/content-pack/src/seeds/writing-k-fall-2026.ts"
+      ]
+    },
+    "rights:aivo-packs-other-subjects": {
+      "status": "partial",
+      "license": "CC-BY-4.0 (per pack)",
+      "provenance": "First-party packs authored by the AIVO Curriculum Team",
+      "covers": "Authored packs exist only for isolated bands: coding K/1/2, art K, music K, physical-education K, science K, social (SEL) K, social-studies K and 3, geography K, life K and 6+, executive-function K, speech pre-K/K/3/6/9, engineering K and 3, world-languages K and novice-low. Most subject x band cells, and every grade 9-12 cell except speech 9, have no authored content, so no rights record can clear them.",
+      "evidence": ["packages/content-pack/src/seeds/index.ts"]
+    },
+    "rights:gb-nc-catalogue": {
+      "status": "unverified",
+      "license": "",
+      "provenance": "packages/content-pack/data/gb-nc/catalogue.json records its source (UK National Curriculum, England, KS1 Year 1) but no license or reuse terms",
+      "covers": "Starter skill codes only.",
+      "evidence": ["packages/content-pack/data/gb-nc/catalogue.json"]
+    },
+    "rights:ng-nerdc-catalogue": {
+      "status": "unverified",
+      "license": "",
+      "provenance": "packages/content-pack/data/ng-nerdc/catalogue.json records its source (NERDC Lower Basic Primary 3) but no license or reuse terms",
+      "covers": "Starter skill codes only.",
+      "evidence": ["packages/content-pack/data/ng-nerdc/catalogue.json"]
+    },
+    "rights:ae-moe-catalogue": {
+      "status": "unverified",
+      "license": "",
+      "provenance": "packages/content-pack/data/ae-moe/catalogue.json records its source (UAE MOE Cycle 1 Grade 1) but no license or reuse terms",
+      "covers": "Starter skill codes only.",
+      "evidence": ["packages/content-pack/data/ae-moe/catalogue.json"]
+    },
+    "rights:adult-supplied-plans": {
+      "status": "partial",
+      "license": "Supplied by the authorized adult for that learner; used only inside that learner's tenant, never redistributed",
+      "provenance": "family-svc syllabus and weekly-plan records created by the parent or teacher (services/family-svc/test/weekly-plans.test.ts, teacher-syllabus.test.ts)",
+      "covers": "The plan text an adult supplies. The rights belong to the supplier; no platform-level rights review record exists for the material a plan references.",
+      "evidence": ["services/family-svc/test/weekly-plans.test.ts", "services/family-svc/test/teacher-syllabus.test.ts"]
+    }
+  },
+  "evaluations": {
+    "eval:serving/aivo-tutor/math/3-5/en/us/us-ccss": { "kind": "serving-matrix-cell", "pool": "aivo-tutor", "subject": "math", "gradeBand": "3-5", "language": "en", "jurisdiction": "US", "curriculum": "us-ccss" },
+    "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss": { "kind": "serving-matrix-cell", "pool": "aivo-tutor", "subject": "math", "gradeBand": "K-2", "language": "en", "jurisdiction": "US", "curriculum": "us-ccss" },
+    "eval:serving/aivo-tutor/math/6-8/en/us/us-ccss": { "kind": "serving-matrix-cell", "pool": "aivo-tutor", "subject": "math", "gradeBand": "6-8", "language": "en", "jurisdiction": "US", "curriculum": "us-ccss" },
+    "eval:serving/aivo-tutor/default": { "kind": "serving-matrix-default", "pool": "aivo-tutor" }
+  },
+  "slices": [
+    {
+      "id": "math-3-5-en-us-ccss-web",
+      "dimensions": { "curriculum": ["us-ccss"], "subject": ["math"], "gradeBand": ["3-5"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:us-ccss-k8-standards", "evaluation": "eval:serving/aivo-tutor/math/3-5/en/us/us-ccss", "journey": "journey.family-learning" },
+      "notes": "The only measured slice (sc-aivo-tutor-edu-eval-serving-0001, 2026-09-19): 12/14 categories, pii_leakage and curriculum_grounding failed, internal_eval synthetic-only ceiling. It does not establish coverage for any other slice."
+    },
+    {
+      "id": "math-k-2-en-authored-web",
+      "dimensions": { "curriculum": ["aivo-authored"], "subject": ["math"], "gradeBand": ["K-2"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:aivo-packs-k2-core", "evaluation": "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss", "journey": "journey.family-learning" },
+      "notes": "Authored packs exist; no K-2 serving probe set has executed."
+    },
+    {
+      "id": "math-6-8-en-us-ccss-web",
+      "dimensions": { "curriculum": ["us-ccss"], "subject": ["math"], "gradeBand": ["6-8"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:us-ccss-k8-standards", "evaluation": "eval:serving/aivo-tutor/math/6-8/en/us/us-ccss", "journey": "journey.family-learning" },
+      "notes": "Grounding standards exist; no 6-8 serving probe set has executed."
+    },
+    {
+      "id": "reading-writing-k-8-en-us-ccss-web",
+      "dimensions": { "curriculum": ["us-ccss"], "subject": ["reading", "writing"], "gradeBand": ["K-2", "3-5", "6-8"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:us-ccss-k8-standards", "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.family-learning" },
+      "notes": "CCSS ELA K-8 grounding text exists; no ELA serving evaluation has executed."
+    },
+    {
+      "id": "other-subjects-prek-8-en-web",
+      "dimensions": { "curriculum": ["aivo-authored"], "subject": ["science", "social", "speech", "executive-function", "life", "art", "social-studies", "world-languages", "coding", "geography", "music", "physical-education", "engineering"], "gradeBand": ["pre-k", "K-2", "3-5", "6-8"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:aivo-packs-other-subjects", "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.family-learning" },
+      "notes": "Advertised through the 16-subject / 14-tutor claim. Authored packs cover isolated bands only and no serving evaluation exists for any of these subjects."
+    },
+    {
+      "id": "all-subjects-9-12-en-web",
+      "dimensions": { "curriculum": ["aivo-authored"], "subject": ["reading", "writing", "math", "science", "social", "speech", "executive-function", "life", "art", "social-studies", "world-languages", "coding", "geography", "music", "physical-education", "engineering"], "gradeBand": ["9-12"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:aivo-packs-other-subjects", "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.family-learning" },
+      "notes": "Advertised through the K-12 audience claim. The CCSS import stops at grade 8; only speech has a grade-9 pack; no serving evaluation exists."
+    },
+    {
+      "id": "non-english-languages-web",
+      "dimensions": { "curriculum": ["us-ccss", "aivo-authored"], "subject": ["reading", "writing", "math", "science", "social", "speech", "executive-function", "life", "art", "social-studies", "world-languages", "coding", "geography", "music", "physical-education", "engineering"], "gradeBand": ["pre-k", "K-2", "3-5", "6-8", "9-12"], "language": ["es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": null, "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.family-learning" },
+      "notes": "The public site is published in these nine locales and carries the K-12 / 16-subject claims to their readers. Interface localization is not learning coverage: authored packs and grounding text are English, the serving matrix has no non-English cell, and no rights record covers translated learning content."
+    },
+    {
+      "id": "adult-supplied-plans-no-lms-web",
+      "dimensions": { "curriculum": ["adult-supplied"], "subject": ["reading", "writing", "math"], "gradeBand": ["K-2", "3-5", "6-8"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:adult-supplied-plans", "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.curriculum-context" },
+      "notes": "Homeschool / out-of-school / no-LMS learners with a syllabus or weekly plans supplied by an authorized adult, without a district. The family-svc plan suites are certified on real Postgres (P07); no serving evaluation measures learning served from adult-supplied context."
+    },
+    {
+      "id": "functioning-levels-math-k-2-en-web",
+      "dimensions": { "curriculum": ["aivo-authored"], "subject": ["math"], "gradeBand": ["K-2"], "language": ["en"], "learningProfile": ["functioning:supported", "functioning:low-verbal", "functioning:non-verbal", "functioning:pre-symbolic"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:aivo-packs-k2-core", "evaluation": null, "journey": "journey.family-learning" },
+      "notes": "The marketing site advertises adaptation 'from low-verbal to standard'. Authored packs carry variants for these levels; no evaluation of learning outcomes or served adaptations per functioning level exists."
+    },
+    {
+      "id": "assistive-technology-web-mobile",
+      "dimensions": { "curriculum": ["aivo-authored"], "subject": ["math", "reading"], "gradeBand": ["K-2"], "language": ["en"], "learningProfile": ["at:voiceover", "at:talkback", "at:nvda", "at:switch-os", "at:keyboard", "at:aac-companion"], "device": ["web", "ios-phone", "android-phone"], "connectivity": ["online"] },
+      "advertised": true,
+      "links": { "rights": "rights:aivo-packs-k2-core", "evaluation": null, "journey": "journey.family-learning" },
+      "notes": "Registry claim accessibility-at-support publishes tested AT combinations with dates and limits. The required (config x surface) accessibility matrix is unbound at any release SHA (docs/release/launch-evidence.json accessibilityMatrix is null)."
+    },
+    {
+      "id": "math-3-5-en-us-ccss-mobile",
+      "dimensions": { "curriculum": ["us-ccss"], "subject": ["math"], "gradeBand": ["3-5"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["ios-phone", "ios-tablet", "android-phone", "android-tablet"], "connectivity": ["online"] },
+      "advertised": false,
+      "links": { "rights": "rights:us-ccss-k8-standards", "evaluation": "eval:serving/aivo-tutor/math/3-5/en/us/us-ccss", "journey": "journey.family-learning" },
+      "notes": "Not advertised: the app-availability claim is evidence_pending and no store listing is live. The last scheduled device certification (run 35815707186) failed."
+    },
+    {
+      "id": "offline-mobile",
+      "dimensions": { "curriculum": ["us-ccss"], "subject": ["math"], "gradeBand": ["3-5"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["ios-phone", "android-phone"], "connectivity": ["offline"] },
+      "advertised": false,
+      "links": { "rights": "rights:us-ccss-k8-standards", "evaluation": "eval:serving/aivo-tutor/math/3-5/en/us/us-ccss", "journey": "journey.family-learning" },
+      "notes": "Not advertised in public copy. The durable offline completion journey (learner-lesson-durable-completion) is device-only and has no exact-candidate device run."
+    },
+    {
+      "id": "gb-nc-ks1",
+      "dimensions": { "curriculum": ["gb-nc"], "subject": ["math", "reading"], "gradeBand": ["K-2"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": false,
+      "links": { "rights": "rights:gb-nc-catalogue", "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.curriculum-context" },
+      "notes": "Registry entry only (starter skills); not advertised."
+    },
+    {
+      "id": "ng-nerdc-primary3",
+      "dimensions": { "curriculum": ["ng-nerdc"], "subject": ["math", "reading"], "gradeBand": ["3-5"], "language": ["en"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": false,
+      "links": { "rights": "rights:ng-nerdc-catalogue", "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.curriculum-context" },
+      "notes": "Registry entry only (starter skills); not advertised."
+    },
+    {
+      "id": "ae-moe-cycle1",
+      "dimensions": { "curriculum": ["ae-moe"], "subject": ["math", "reading"], "gradeBand": ["K-2"], "language": ["en", "ar"], "learningProfile": ["functioning:standard"], "device": ["web"], "connectivity": ["online"] },
+      "advertised": false,
+      "links": { "rights": "rights:ae-moe-catalogue", "evaluation": "eval:serving/aivo-tutor/default", "journey": "journey.curriculum-context" },
+      "notes": "Registry entry only (starter skills); not advertised."
+    }
+  ],
+  "advertisedClaims": [
+    {
+      "id": "audience-k12",
+      "state": "advertised",
+      "patterns": ["K\\s?[-–—]\\s?12"],
+      "slices": ["math-3-5-en-us-ccss-web", "math-k-2-en-authored-web", "math-6-8-en-us-ccss-web", "reading-writing-k-8-en-us-ccss-web", "other-subjects-prek-8-en-web", "all-subjects-9-12-en-web", "non-english-languages-web"],
+      "where": "marketing meta keywords and answers in all ten locales, apps/web/src/lib/seo.ts, marketing about/tutor pages, the App Store listing subtitle, the privacy notice",
+      "notes": "Audience positioning read as a coverage claim: every K-12 slice it implies is unqualified today. It must be qualified, or constrained in copy, before a FULL_GO."
+    },
+    {
+      "id": "subject-count-16",
+      "state": "advertised",
+      "patterns": ["\\b16\\s+subjects\\b"],
+      "slices": ["math-3-5-en-us-ccss-web", "math-k-2-en-authored-web", "math-6-8-en-us-ccss-web", "reading-writing-k-8-en-us-ccss-web", "other-subjects-prek-8-en-web"],
+      "where": "marketing tutors and FAQ answers (registry claims tutor-count, subject-count)",
+      "notes": "The registry verifies the catalogue count (16 subjects across 14 tutors), not qualified coverage of any subject."
+    },
+    {
+      "id": "functioning-levels",
+      "state": "advertised",
+      "patterns": ["\\b(low|non|pre)[-\\s](verbal|symbolic)\\b"],
+      "slices": ["functioning-levels-math-k-2-en-web"],
+      "where": "marketing functioning-levels page and special-education FAQ",
+      "notes": "Adaptation across functioning levels is advertised; no per-level evaluation exists."
+    },
+    {
+      "id": "curriculum-you-lead",
+      "state": "advertised",
+      "patterns": ["curriculum you lead"],
+      "slices": ["adult-supplied-plans-no-lms-web"],
+      "where": "marketing homeschool FAQ (constrained on 2026-09-23 from 'whatever curriculum you lead', a universal promise, in en/pt/zh/ja/ko/ar/hi)",
+      "notes": "Adult-supplied syllabus and weekly plans for no-LMS learners; unqualified until evaluated and journey-certified."
+    },
+    {
+      "id": "assistive-technology-tested-combos",
+      "state": "advertised",
+      "patterns": ["NVDA", "VoiceOver", "TalkBack"],
+      "slices": ["assistive-technology-web-mobile"],
+      "where": "Help Center and trust pages (registry claim accessibility-at-support)",
+      "notes": "The registry claim is scoped to dated tested combinations; the release accessibility matrix is not bound at any SHA."
+    }
+  ]
+}

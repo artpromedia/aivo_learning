@@ -28,6 +28,16 @@
  *        affirmatively outside an approved rendering or denial
  *   P1 — unavailable-report claims (a pen-test/VPAT/ACR/SOC 2 report described
  *        as available when none exists)
+ *   P0 — launch scope (P11, scripts/release/public-scope-claims.mjs) in public
+ *        scope: universal coverage ("all curricula"), diagnostic/autism-test
+ *        equivalence, savings claims, provider/model internals outside the
+ *        legal subprocessor register, and a Free claim that contradicts the
+ *        plan catalog ($0, no card)
+ *   P1 — a coverage-bearing phrase (grade band, subject/language count,
+ *        curriculum name, offline, functioning level) that no advertised claim
+ *        of docs/release/launch-coverage-matrix.json explains
+ *   P0 — the launch coverage matrix itself is invalid, or a launch-scope rule
+ *        no longer detects its own inline samples
  *
  * There is NO allowlist for defects. The only pass conditions are: the exact
  * approved renderings in the registry, explicit denial phrasing, and
@@ -40,11 +50,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-coverage-core.mjs";
+import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine } from "./release/public-scope-claims.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+const argv = process.argv.slice(2);
+// --root <dir>: scan another checkout (the planted-overclaim tests run the
+// real gate against a disposable copy; production runs never pass it).
+const rootIdx = argv.indexOf("--root");
+const ROOT = rootIdx >= 0 && argv[rootIdx + 1] ? path.resolve(argv[rootIdx + 1]) : path.resolve(__dirname, "..");
 
-const args = new Set(process.argv.slice(2));
+const args = new Set(argv);
 const JSON_OUT = args.has("--json");
 const QUIET = args.has("--quiet");
 
@@ -130,6 +146,57 @@ const add = (file, line, severity, message, evidence) =>
       if (r.evidenceType !== "external_report") add(regRel, 1, "P0", `${r.claimId}: independently_verified without external_report evidence`, "");
     }
   }
+}
+
+/* --------------------------- Launch scope (P11) ------------------------ */
+// Advertised coverage must match docs/release/launch-coverage-matrix.json, and
+// the Free claim must match the plan catalog. A matrix that does not validate,
+// or a rule that stopped detecting its own samples, fails the gate (P0).
+const MATRIX_FILE = path.join(ROOT, "docs/release/launch-coverage-matrix.json");
+const SERVING_MATRIX_FILE = path.join(ROOT, "ml/evals/coverage/supported-matrix.json");
+const REQUIREMENTS_FILE = path.join(ROOT, "docs/release/production-certificate-requirements.json");
+const PLANS_FILE = path.join(ROOT, "packages/billing-entitlements/src/plans.ts");
+const readJsonOrNull = (file) => {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+};
+const CLAIM_PATTERNS = [];
+let FREE_FACTS = null;
+{
+  const matrixRel = rel(MATRIX_FILE);
+  const matrix = readJsonOrNull(MATRIX_FILE);
+  const requirements = readJsonOrNull(REQUIREMENTS_FILE);
+  if (!matrix) {
+    add(matrixRel, 1, "P0", "launch coverage matrix is missing or unreadable — advertised coverage cannot be checked", "");
+  } else {
+    const journeyIds = requirements ? new Set((requirements.journeys ?? []).map((j) => j.id)) : null;
+    const { problems } = validateLaunchMatrix(matrix, {
+      servingMatrix: readJsonOrNull(SERVING_MATRIX_FILE),
+      fileExists: (p) => fs.existsSync(path.join(ROOT, p)),
+      journeyIds,
+    });
+    for (const problem of problems) add(matrixRel, 1, "P0", `launch coverage matrix: ${problem}`, "");
+    for (const c of matrix.advertisedClaims ?? []) {
+      if (c?.state !== "advertised") continue;
+      for (const src of c.patterns ?? []) {
+        try {
+          CLAIM_PATTERNS.push({ id: c.id, re: compileClaimPattern(src) });
+        } catch {
+          /* reported by validateLaunchMatrix */
+        }
+      }
+    }
+  }
+  try {
+    FREE_FACTS = freePlanFacts(fs.readFileSync(PLANS_FILE, "utf8"));
+  } catch {
+    FREE_FACTS = null;
+  }
+  if (!FREE_FACTS) add(rel(PLANS_FILE), 1, "P0", "the Free plan's amountCents / requiresPaymentMethodForTrial could not be read — the Free claim cannot be checked against the product", "");
+  for (const failure of launchScopeSelfTest()) add("scripts/release/public-scope-claims.mjs", 1, "P0", `launch-scope rule self-test failed: ${failure}`, "");
 }
 
 /* ------------------------------ Vocab -------------------------------- */
@@ -298,12 +365,24 @@ for (const file of files) {
   const raw = fs.readFileSync(file, "utf8");
   const lines = raw.split("\n");
   const publicLines = isMessages ? messagePublicPaths(raw) : null;
+  // Block comments in ts/tsx (incl. JSX {/* … */}) span lines; the launch-scope
+  // rules judge rendered copy, so a line inside one is not public text.
+  const isSource = /\.(ts|tsx)$/.test(file);
+  let inBlockComment = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const norm = normalize(line);
     const lineNo = i + 1;
     const inPublicScope = publicLines === null || publicLines.has(lineNo);
+    const startsInBlockComment = inBlockComment;
+    if (isSource) {
+      const open = line.lastIndexOf("/*");
+      const close = line.lastIndexOf("*/");
+      if (open > close) inBlockComment = true;
+      else if (close >= 0) inBlockComment = false;
+    }
+    const lineIsComment = isSource && (startsInBlockComment || /^\s*(\/\/|\/?\*|\{\s*\/\*)/.test(line));
 
     // Draft markers apply everywhere in public content.
     for (const [re, label] of DRAFT_MARKERS) {
@@ -374,6 +453,16 @@ for (const file of files) {
       !CERT_ALLOWED.some((re) => re.test(norm))
     ) {
       add(fileRel, lineNo, "P1", "certification language (certified/audited/compliant) outside an approved claim rendering", line.trim());
+    }
+
+    // Launch scope (P11): universal coverage, diagnostic equivalence, savings,
+    // provider internals, Free-claim drift, unregistered coverage phrases.
+    if (inPublicScope && !lineIsComment) {
+      const english = !isMessages || path.basename(file) === "en.json";
+      const legalDisclosure = fileRel.startsWith("apps/web/src/content/legal/");
+      for (const f of scanPublicLine(norm, { english, legalDisclosure, claimPatterns: CLAIM_PATTERNS, freeFacts: FREE_FACTS })) {
+        add(fileRel, lineNo, f.severity, f.message, line.trim());
+      }
     }
 
     // Reports described as available when none exists.
