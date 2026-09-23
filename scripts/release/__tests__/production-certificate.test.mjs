@@ -1291,6 +1291,12 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.equal(cert.p01.postRollout.decision, null, "no deploy run has produced a production verdict for it");
     assert.ok(cert.reasonCodes.includes("db.real-postgres-certification:evidence-sha-mismatch"), "the only P07 attestation is the parent's");
     assert.ok(cert.reasonCodes.includes("coverage.launch-matrix:coverage-evaluation-failed"));
+    // The P11 review's rules are in force in the record: declared producer gaps HOLD, claims under exception are named.
+    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "journey.family-learning", "journey.public-enquiry-claims"]) {
+      assert.ok(cert.reasonCodes.includes(`${id}:${REASON.PRODUCER_MISSING}`), id);
+    }
+    assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNDER_EXCEPTION}`));
+    assert.equal(cert.requirements.sha256, sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json"))), "evaluated under the committed requirements");
     for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
   });
 });
