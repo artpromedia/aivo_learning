@@ -39,7 +39,11 @@ the registry engine's connect/pre-ping/I-O deadlines (db.py). Results are
 cached for :data:`CACHE_TTL_SECONDS` and checks are single-flight: kubelet
 probes and audits share one in-flight check instead of stacking threads, and
 a check still running after :data:`OVERDUE_SECONDS` answers not-ready
-(``dependency-check-overdue``) rather than replaying a stale "ready".
+(``dependency-check-overdue``) rather than replaying a stale "ready". A
+caller that arrives while a check runs gets the cached document only while
+it is inside its TTL (or when it is not-ready, which fails closed); an
+EXPIRED "ready" is never replayed — it waits for the running check or its
+overdue answer instead.
 """
 
 from __future__ import annotations
@@ -182,6 +186,19 @@ class DependencyReadiness:
             None,
         )
 
+    def _servable_cached(self, now: float) -> dict[str, Any] | None:
+        """The cached document a caller may be given while a check runs:
+        one still inside its TTL, or a NOT-ready one (failing closed). An
+        expired "ready" is never replayed (P03 review: waiters returned the
+        last document whatever its age, so for up to OVERDUE_SECONDS a
+        registry that had just started hanging still answered "ready")."""
+        cached = self._cached
+        if cached is None or self._cached_at is None:
+            return None
+        if now - self._cached_at < self._ttl or cached.get("status") != "ready":
+            return cached
+        return None
+
     def evaluate(self) -> dict[str, Any]:
         with self._cond:
             now = self._clock()
@@ -195,13 +212,19 @@ class DependencyReadiness:
                 # Single flight: never a second check beside a running one.
                 deadline = self._in_flight_since + self._overdue
                 while self._in_flight_since is not None:
-                    remaining = deadline - self._clock()
+                    current = self._clock()
+                    remaining = deadline - current
                     if remaining <= 0:
                         return self._overdue_document()
-                    if self._cached is not None:
-                        return self._cached
+                    served = self._servable_cached(current)
+                    if served is not None:
+                        return served
                     self._cond.wait(remaining)
-                return self._cached if self._cached is not None else self._overdue_document()
+                # The running check finished while we waited: its result is
+                # fresh — unless it produced none (it was interrupted), in
+                # which case an expired "ready" is still never replayed.
+                served = self._servable_cached(self._clock())
+                return served if served is not None else self._overdue_document()
             self._in_flight_since = now
         result: dict[str, Any] | None = None
         try:

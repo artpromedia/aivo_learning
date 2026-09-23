@@ -26,6 +26,7 @@ import logging
 import socket
 import threading
 import time
+from typing import ClassVar
 
 import pytest
 from fastapi.testclient import TestClient
@@ -170,6 +171,96 @@ def test_checks_are_single_flight_and_an_overdue_check_is_not_ready():
     # The finished result is cached: no third connect inside the TTL.
     assert state.evaluate()["reasonCodes"] == ["registry-database-unreachable"]
     assert engine.connects == 1
+
+
+class _Scripted(dependency_readiness.DependencyReadiness):
+    """A check whose FIRST run answers ready and whose later runs hang until
+    released (a registry that has just stopped answering)."""
+
+    READY: ClassVar[dict[str, str]] = {"registry": "ok", "schema": "ok", "sharedState": "ok"}
+
+    def __init__(self, **kwargs):
+        super().__init__(engine_provider=lambda: None, **kwargs)
+        self.release = threading.Event()
+        self.hanging = threading.Event()
+        self.runs = 0
+        self.first_ready = True
+
+    def _check(self):
+        self.runs += 1
+        if self.runs == 1:
+            if self.first_ready:
+                return dependency_readiness._document(dict(self.READY), [], None)
+            return dependency_readiness._document(
+                {
+                    "registry": "registry-query-timeout",
+                    "schema": "not-checked",
+                    "sharedState": "not-checked",
+                },
+                ["registry-query-timeout"],
+                None,
+            )
+        self.hanging.set()
+        self.release.wait(10)
+        return dependency_readiness._document(dict(self.READY), [], None)
+
+
+def _start_hanging_check(state: _Scripted) -> threading.Thread:
+    worker = threading.Thread(target=state.evaluate, daemon=True)
+    worker.start()
+    assert state.hanging.wait(5), "the second check never started"
+    return worker
+
+
+def test_a_waiter_never_gets_an_expired_ready_while_a_check_hangs():
+    """P03 review (rounds 1 and 2): while a check was in flight, waiters got
+    the cached document whatever its age — an expired "ready" for up to
+    OVERDUE_SECONDS after the registry started hanging."""
+    state = _Scripted(cache_ttl_seconds=0.2, overdue_seconds=1.0)
+    assert state.evaluate()["status"] == "ready"
+    time.sleep(0.3)  # the cached "ready" has expired
+    worker = _start_hanging_check(state)
+    try:
+        started = time.monotonic()
+        waiter = state.evaluate()
+        waited = time.monotonic() - started
+        assert waiter["status"] == "not-ready", waiter
+        assert waiter["reasonCodes"] == ["dependency-check-overdue"]
+        # It waited for the running check's overdue deadline, never beyond it.
+        assert 0.4 < waited < 3.0, waited
+        assert state.runs == 2  # still single-flight
+    finally:
+        state.release.set()
+        worker.join(5)
+
+
+def test_a_waiter_gets_the_running_checks_fresh_result_when_it_finishes_in_time():
+    state = _Scripted(cache_ttl_seconds=0.2, overdue_seconds=5.0)
+    assert state.evaluate()["status"] == "ready"
+    time.sleep(0.3)
+    worker = _start_hanging_check(state)
+    threading.Timer(0.2, state.release.set).start()
+    fresh = state.evaluate()
+    worker.join(5)
+    assert fresh["status"] == "ready"
+    assert state.runs == 2
+
+
+def test_an_expired_not_ready_is_served_at_once_to_a_waiter_failing_closed():
+    state = _Scripted(cache_ttl_seconds=0.2, overdue_seconds=5.0)
+    state.first_ready = False
+    assert state.evaluate()["status"] == "not-ready"
+    time.sleep(0.3)
+    worker = _start_hanging_check(state)
+    try:
+        started = time.monotonic()
+        waiter = state.evaluate()
+        assert time.monotonic() - started < 1.0
+        assert waiter["status"] == "not-ready"
+        assert waiter["reasonCodes"] == ["registry-query-timeout"]
+    finally:
+        state.release.set()
+        worker.join(5)
 
 
 def test_results_expire_and_failures_log_once_per_change(caplog):
