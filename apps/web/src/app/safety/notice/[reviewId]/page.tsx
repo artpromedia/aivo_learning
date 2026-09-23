@@ -4,8 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { DEFAULT_TENANT_ID } from "@/server/core/rbac";
-import { checkRateLimitPolicy, DEFAULT_LIMIT, DEFAULT_TENANT_LIMIT, DEFAULT_WINDOW_MS } from "@/server/core/ratelimit";
 import { getDb } from "@/server/db/client";
+import { admitNoticeRosterRead } from "@/server/services/safety/notice-budget";
 import { getCrisisResources } from "@/server/brain/crisisResources";
 import { AcknowledgeNotice } from "./AcknowledgeNotice";
 import { SentenceWithTime } from "./LocalTime";
@@ -33,15 +33,18 @@ export const dynamic = "force-dynamic";
  * (P08) → a distinct "can't be opened right now" state with a retry, the
  * generic lifelines and nothing about the child or the review.
  *
- * Every load asks the canonical guardian authority afresh (no roster is
- * cached on any replica — services/safety/authority.ts), so the load itself
- * is rate limited per user and per tenant through the shared limiter, like
- * the acknowledge route; a load over budget gets the same "right now" state
- * and costs the authority nothing.
+ * Every guardian decision asks the canonical guardian authority afresh (no
+ * roster is cached on any replica — services/safety/authority.ts), so that
+ * READ is rate limited per user and per tenant through the shared limiter;
+ * a guardian load over budget gets the same "right now" state and costs the
+ * authority nothing. Only the roster read spends budget (h4): a counselor
+ * (decided from the web store) and a caller with no rows never depend on
+ * the limiter, and a limiter outage (Redis down, REDIS_URL missing) degrades
+ * to a per-replica window instead of turning this urgent page into
+ * "can't be opened" — or a server error — for recipients whose authority is
+ * decidable (services/safety/notice-budget.ts).
  */
 type Params = { params: Promise<{ reviewId: string }> };
-
-const VIEW_BUCKET = "safety:notice:view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("safety.notice");
@@ -69,13 +72,16 @@ export default async function SafetyNoticePage({ params }: Params) {
 
   let view: SafetyNoticeView = { state: "none" };
   if (tenantId) {
-    const rl = await checkRateLimitPolicy([
-      { scope: "user", id: session.userId, bucket: VIEW_BUCKET, limit: DEFAULT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
-      { scope: "tenant", id: tenantId, bucket: VIEW_BUCKET, limit: DEFAULT_TENANT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
-    ]);
-    view = rl.ok
-      ? await loadSafetyNoticeView(await getDb(), { tenantId, recipientId: session.userId, reviewId })
-      : { state: "unavailable" };
+    // The budget is spent on the canonical roster read ONLY (h4): a
+    // counselor, a caller with no rows and the self-contained topology never
+    // consult the limiter, and a limiter outage degrades to a per-replica
+    // window rather than denying the notice (services/safety/notice-budget.ts).
+    const userId = session.userId;
+    view = await loadSafetyNoticeView(
+      await getDb(),
+      { tenantId, recipientId: userId, reviewId },
+      { rosterGate: { admit: async () => (await admitNoticeRosterRead({ userId, tenantId })).admitted } },
+    );
   }
 
   if (view.state === "unavailable") {

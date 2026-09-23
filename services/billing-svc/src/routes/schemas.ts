@@ -244,20 +244,36 @@ export const activateFreeSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    // Typed "already covered by a live paid plan" — a state answer the
-    // client continues from, never a generic conflict.
+    // Typed state answers, never a generic conflict:
+    //   SUBSCRIPTION_ACTIVE: already covered by a live paid plan, a state the
+    //     client continues from;
+    //   SPONSORSHIP_ENDED: an organization's ended sponsorship still governs
+    //     the learner (access denied), so Free was NOT activated. Clients
+    //     must not continue from it.
     409: {
       type: "object",
       required: ["error", "code", "plan"],
       additionalProperties: true,
       properties: {
         error: { type: "string" },
-        code: { type: "string", enum: ["SUBSCRIPTION_ACTIVE"] },
+        code: { type: "string", enum: ["SUBSCRIPTION_ACTIVE", "SPONSORSHIP_ENDED"] },
         plan: { type: "string" },
         status: { type: "string" },
         source: { type: "string" },
         sponsorshipType: { type: "string" },
         learnerId: { type: "string" },
+      },
+    },
+    // A learner-less request for a tenant whose learners do not all resolve
+    // the same way: the client must name the learner. Never a 409, so it can
+    // never be read as "already covered".
+    422: {
+      type: "object",
+      required: ["error", "code"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        code: { type: "string", enum: ["LEARNER_REQUIRED"] },
       },
     },
   },

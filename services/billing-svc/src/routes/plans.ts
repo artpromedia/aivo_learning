@@ -54,7 +54,14 @@ import {
   StripeNotConfiguredError,
 } from "../lib/stripe.js";
 import { enqueueFreeActivated } from "../lib/subscription-emails.js";
-import { isUuid, paidCoverage, SUBSCRIPTION_ACTIVE_CODE } from "../lib/free-activation.js";
+import {
+  decideLegacyFreeActivation,
+  freeChoice,
+  isUuid,
+  LEARNER_REQUIRED_CODE,
+  SPONSORSHIP_ENDED_CODE,
+  SUBSCRIPTION_ACTIVE_CODE,
+} from "../lib/free-activation.js";
 import { loadLearnerEffectivePlan, loadLearnerRow } from "../lib/learner-assignments.js";
 import { resolveHouseholdPolicy } from "../lib/household-billing.js";
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
@@ -823,7 +830,9 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
    * With `learnerId` (the onboarding plan station always has one) coverage
    * is decided PER LEARNER from the canonical effective plan — see
    * lib/free-activation.ts for why the tenant row alone was wrong. Without
-   * it, the legacy tenant-level check applies.
+   * it, the same per-learner rule decides across the tenant's learners, and
+   * a tenant whose learners resolve differently is asked to name the learner
+   * (decideLegacyFreeActivation).
    */
   app.post(
     "/api/billing/free/activate",
@@ -856,8 +865,9 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         }
         learnerId = learner.id;
 
-        const coverage = paidCoverage(await loadLearnerEffectivePlan(db, learner.id, tenantId));
-        if (coverage) {
+        const choice = freeChoice(await loadLearnerEffectivePlan(db, learner.id, tenantId));
+        if (choice.kind === "covered") {
+          const { coverage } = choice;
           // Already covered by a live paid/sponsored plan: a STATE answer, not
           // a failure. Nothing is written — a paid plan is never silently
           // downgraded by a Free click — and the typed body names the plan so
@@ -872,21 +882,64 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             learnerId,
           });
         }
-      } else {
-        // Legacy tenant-level activation (no learner named): a tenant with a
-        // live PAID subscription doesn't "activate Free" — they cancel
-        // (POST /subscription/:tenantId/cancel) and downgrade at period end.
-        // A stored Free row is not a conflict: Free is already what it has.
-        const row = await loadSubscriptionRow(db, tenantId);
-        const status = row ? normalizeStatus(row.stripeStatus ?? null, row.status ?? null) : null;
-        const plan = row ? normalizeStoredPlan(row.plan).planId : null;
-        if (row && plan !== "free" && (status === "active" || status === "trialing")) {
+        if (choice.kind === "sponsorship_ended") {
+          // An organization's ended sponsorship still governs this learner and
+          // the resolver denies every lesson, Free included: "Free activated"
+          // would be false (h4). Nothing is written and no email is sent.
+          const { ended } = choice;
           return reply.code(409).send({
-            error: "Tenant has an active subscription; cancel it to downgrade to Free",
+            error: "This learner's sponsored access has ended; the sponsoring organization manages their plan",
+            code: SPONSORSHIP_ENDED_CODE,
+            plan: ended.plan,
+            status: ended.status,
+            source: ended.source,
+            sponsorshipType: ended.sponsorshipType,
+            learnerId,
+          });
+        }
+      } else {
+        // No learner named (builds that predate P05; the web plan step
+        // reached without a learner). Decided with the SAME per-learner rule,
+        // never from the tenant row alone — see decideLegacyFreeActivation
+        // (h4): a tenant row covers nobody once the tenant has 2+ learners.
+        // A covered answer is a typed 409 naming the plan (a live paid plan
+        // is cancelled, not "downgraded" by a Free click); an organization's
+        // ended sponsorship is a typed 409 SPONSORSHIP_ENDED; an ambiguous
+        // tenant is a typed 422 asking for the learner; nothing is written
+        // on any of them.
+        const decision = await decideLegacyFreeActivation(db, tenantId);
+        if (decision.kind === "covered") {
+          const { coverage } = decision;
+          return reply.code(409).send({
+            error:
+              decision.basis === "tenant_row"
+                ? "Tenant has an active subscription; cancel it to downgrade to Free"
+                : "The tenant's only learner is already covered by an active paid plan",
             code: SUBSCRIPTION_ACTIVE_CODE,
-            plan,
-            status,
-            source: "tenant",
+            plan: coverage.plan,
+            status: coverage.status,
+            source: coverage.source,
+            sponsorshipType: coverage.sponsorshipType,
+          });
+        }
+        if (decision.kind === "sponsorship_ended") {
+          const { ended } = decision;
+          return reply.code(409).send({
+            error:
+              decision.basis === "tenant_row"
+                ? "The tenant's sponsored access has ended; the sponsoring organization manages its plan"
+                : "The tenant's only learner's sponsored access has ended; the sponsoring organization manages their plan",
+            code: SPONSORSHIP_ENDED_CODE,
+            plan: ended.plan,
+            status: ended.status,
+            source: ended.source,
+            sponsorshipType: ended.sponsorshipType,
+          });
+        }
+        if (decision.kind === "ambiguous") {
+          return reply.code(422).send({
+            error: "Name the learner this Free choice is for: this family's learners are not all on the same plan",
+            code: LEARNER_REQUIRED_CODE,
           });
         }
       }

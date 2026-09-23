@@ -102,6 +102,8 @@ type Schema = typeof import("@/server/db/schema");
 interface Replica {
   name: string;
   authority: typeof import("@/server/services/safety/authority");
+  /** This replica's own limiter module instance (its store override is per replica). */
+  ratelimit: typeof import("@/server/core/ratelimit");
   render: (reviewId: string) => Promise<string>;
   ack: (reviewId: string, init?: { body?: string; headers?: Record<string, string> }) => Promise<{ status: number; retryAfter: string | null; text: string; body: { status?: string; data?: { acknowledgedAt?: string }; error?: { code?: string } } }>;
   bff: (req: Request, svc: string, path: string[]) => Promise<Response>;
@@ -127,9 +129,11 @@ async function bootReplica(name: string): Promise<Replica> {
   const ackRoute = await import("@/app/api/safety/notice/[reviewId]/ack/route");
   const bffRoute = await import("@/app/api/bff/[svc]/[...path]/route");
   const authority = await import("@/server/services/safety/authority");
+  const ratelimit = await import("@/server/core/ratelimit");
   return {
     name,
     authority,
+    ratelimit,
     render: async (id) => renderToStaticMarkup(await page.default({ params: Promise.resolve({ reviewId: id }) })),
     ack: async (id, init = {}) => {
       const res = await ackRoute.POST(
@@ -351,7 +355,12 @@ describe("P08 — two web replicas, one canonical guardian authority", () => {
     expect((await as(undefined, () => A.ack(reviewId), token)).status).toBe(200);
     const acked = await rowsOf(GUARDIAN);
     expect(acked[0].status).toBe("acknowledged");
-    // … a second review for the same adult, still unacknowledged, then the revocation.
+    // … a second review for the same adult, LEFT UNACKNOWLEDGED (accepted by
+    // the channel, acknowledgeable), then the revocation. h4 (P08 review):
+    // this test used to acknowledge review 2 before the revocation and then
+    // re-send the acknowledge for review 1, so both rows it compared were
+    // already `acknowledged` — an acknowledge that wrote before checking
+    // authority could not change them, and the test could not fail.
     const [review2] = await db()
       .insert(s.guardrailReviews)
       .values({ tenantId: TENANT, learnerId: LEARNER, kind: "crisis", status: "open", note: SECRET_REASON, createdAt: REVIEW_OPENED })
@@ -360,21 +369,34 @@ describe("P08 — two web replicas, one canonical guardian authority", () => {
     const { deliverDueSafetyNotifications } = await import("@/server/services/safety/delivery");
     await notifyCrisis(db(), { tenantId: TENANT, learnerId: LEARNER, reason: SECRET_REASON, reviewId: review2.id, eventKey: "p08-2" });
     await deliverDueSafetyNotifications(db(), { channel: async (m) => ({ outcome: "accepted", providerMessageId: `pm2-${m.toContact}` }), concurrency: 1 });
-    expect((await as(undefined, () => B.ack(review2.id), token)).status).toBe(200);
-    await familyAction("revoke", B);
-
     const guardianRows2 = () =>
       db()
         .select({ status: s.safetyNotifications.status, acknowledgedAt: s.safetyNotifications.acknowledgedAt, version: s.safetyNotifications.version })
         .from(s.safetyNotifications)
         .where(and(eq(s.safetyNotifications.reviewId, review2.id), eq(s.safetyNotifications.recipientId, GUARDIAN)));
     const before = await guardianRows2();
+    // Precondition that makes the no-change assertion meaningful: the row an
+    // acknowledge WOULD change.
+    expect(before).toHaveLength(1);
+    expect(before[0].status).toBe("accepted");
+    expect(before[0].acknowledgedAt).toBeNull();
+
+    await familyAction("revoke", B);
+
+    // The revoked adult's native client acknowledges the UNACKNOWLEDGED review
+    // on both replicas: refused, and that row is exactly as it was.
+    for (const replica of [A, B]) {
+      const res = await as(undefined, () => replica.ack(review2.id), token);
+      expect(res.status).toBe(404);
+      expectNothingDisclosed(res.text);
+    }
+    expect(await guardianRows2()).toEqual(before);
+    // And the already-acknowledged review is untouched too.
     for (const replica of [A, B]) {
       const res = await as(undefined, () => replica.ack(reviewId), token);
       expect(res.status).toBe(404);
       expectNothingDisclosed(res.text);
     }
-    expect(await guardianRows2()).toEqual(before);
     expect(await rowsOf(GUARDIAN)).toEqual(acked);
   });
 
@@ -500,5 +522,142 @@ describe("P08 — the notice page's own budget", () => {
     expect(limited).toContain('data-testid="safety-notice-unavailable"');
     expectNothingDisclosed(limited);
     expect(family.rosterReads().length).toBe(reads);
+  });
+
+  it("the budget is spent on the ROSTER READ only: an assigned counselor is never limited by it (h4)", async () => {
+    vi.stubEnv("RATE_LIMIT_MAX", "1");
+    const C = await bootReplica("C (RATE_LIMIT_MAX=1)");
+    const reads = family.rosterReads().length;
+    for (let i = 0; i < 4; i++) expectNotice(await as(cookies.counselor, () => C.render(reviewId)));
+    expect(family.rosterReads().length).toBe(reads);
+    // The guardian's budget is untouched by the counselor's loads.
+    expectNotice(await as(cookies.guardian, () => C.render(reviewId)));
+    expect(await as(cookies.guardian, () => C.render(reviewId))).toContain('data-testid="safety-notice-unavailable"');
+  });
+
+  it("the acknowledge service takes the same gate: a counselor never asks it; a declined guardian read changes and audits nothing (h4)", async () => {
+    const { acknowledgeSafetyNoticeForRecipient } = await import("@/server/services/safety/delivery");
+    const decline = vi.fn(async () => false);
+    const before = await rowsOf(GUARDIAN);
+    const reads = family.rosterReads().length;
+    const declined = await acknowledgeSafetyNoticeForRecipient(db(), { tenantId: TENANT, reviewId, recipientId: GUARDIAN }, { rosterGate: { admit: decline } });
+    expect(declined).toMatchObject({ unavailable: true, throttled: true, changed: 0, acknowledgedAt: null });
+    expect(decline).toHaveBeenCalledTimes(1);
+    expect(family.rosterReads().length).toBe(reads);
+    expect(await rowsOf(GUARDIAN)).toEqual(before);
+    expect((await denials()).filter((d) => d.actorId === GUARDIAN)).toHaveLength(0);
+
+    const counselorGate = vi.fn(async () => false);
+    const counselor = await acknowledgeSafetyNoticeForRecipient(db(), { tenantId: TENANT, reviewId, recipientId: COUNSELOR }, { rosterGate: { admit: counselorGate } });
+    expect(counselorGate).not.toHaveBeenCalled();
+    expect(counselor.acknowledgedAt).not.toBeNull();
+
+    const admitted = await acknowledgeSafetyNoticeForRecipient(db(), { tenantId: TENANT, reviewId, recipientId: GUARDIAN }, { rosterGate: { admit: async () => true } });
+    expect(admitted.acknowledgedAt).not.toBeNull();
+    expect(family.rosterReads().length).toBe(reads + 1);
+  });
+});
+
+/*
+ * h4 (P08 review) — a rate-limiter OUTAGE is not a reason to withhold an
+ * urgent safety notice from a recipient whose authority is decidable.
+ *
+ * P08 checked the shared limiter before any authority decision. In
+ * production a Redis error makes that limiter deny every request, so every
+ * recipient — including an assigned counselor, whose authority needs no
+ * family-svc read — got "can't be opened right now"; a missing REDIS_URL
+ * made the page throw. These run the page in production mode with the REAL
+ * RedisRateLimitStore over a Redis client that fails every command (and with
+ * no REDIS_URL at all), with fresh production-keyed session cookies.
+ */
+describe("h4 — a limiter outage never becomes a denial of the notice", () => {
+  const COOKIE_SECRET = "h4-safety-notice-cookie-secret-0123456789abcdef";
+  const redisDown = {
+    incr: async () => {
+      throw new Error("connect ECONNREFUSED 10.0.0.9:6379");
+    },
+    pexpire: async () => {
+      throw new Error("connect ECONNREFUSED 10.0.0.9:6379");
+    },
+    pttl: async () => {
+      throw new Error("connect ECONNREFUSED 10.0.0.9:6379");
+    },
+    get: async () => {
+      throw new Error("connect ECONNREFUSED 10.0.0.9:6379");
+    },
+    del: async () => {
+      throw new Error("connect ECONNREFUSED 10.0.0.9:6379");
+    },
+  };
+
+  async function productionReplica(name: string, store: "redis-down" | "no-redis-url") {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("COOKIE_SECRET", COOKIE_SECRET);
+    if (store === "no-redis-url") vi.stubEnv("REDIS_URL", "");
+    const replica = await bootReplica(name);
+    if (store === "redis-down") replica.ratelimit._setRateLimitStore(new replica.ratelimit.RedisRateLimitStore(redisDown));
+    const { sealSession } = await import("@/lib/auth/cookie-crypto");
+    const prod = {
+      guardian: await sealSession({ userId: GUARDIAN, role: "parent", tenantId: TENANT }),
+      counselor: await sealSession({ userId: COUNSELOR, role: "therapist", tenantId: TENANT }),
+      stranger: await sealSession({ userId: STRANGER, role: "parent", tenantId: TENANT }),
+    };
+    return { replica, prod };
+  }
+
+  it("Redis down in production: the counselor and the guardian are served, a stranger still sees nothing", async () => {
+    const { replica, prod } = await productionReplica("P (redis down)", "redis-down");
+    // Precondition: the shared limiter really is failing closed right now.
+    const probe = await replica.ratelimit.checkRateLimit("h4:probe", 5, 60_000);
+    expect(probe.ok).toBe(false);
+
+    const reads = family.rosterReads().length;
+    expectNotice(await as(prod.counselor, () => replica.render(reviewId)));
+    expect(family.rosterReads().length).toBe(reads); // decided web-locally
+    expectNotice(await as(prod.guardian, () => replica.render(reviewId)));
+    expect(family.rosterReads().length).toBe(reads + 1); // one canonical read, decided on it
+
+    const stranger = await as(prod.stranger, () => replica.render(reviewId));
+    expect(stranger).toContain('data-testid="safety-notice-empty"');
+    expect(stranger).not.toContain('data-testid="safety-notice-unavailable"');
+    expectNothingDisclosed(stranger);
+  });
+
+  it("Redis down: abuse protection stays — the per-replica window still sheds a guardian flood with no roster read", async () => {
+    vi.stubEnv("RATE_LIMIT_MAX", "2");
+    const { replica, prod } = await productionReplica("P (redis down, RATE_LIMIT_MAX=2)", "redis-down");
+    expectNotice(await as(prod.guardian, () => replica.render(reviewId)));
+    expectNotice(await as(prod.guardian, () => replica.render(reviewId)));
+    const reads = family.rosterReads().length;
+    const limited = await as(prod.guardian, () => replica.render(reviewId));
+    expect(limited).toContain('data-testid="safety-notice-unavailable"');
+    expectNothingDisclosed(limited);
+    expect(family.rosterReads().length).toBe(reads);
+    // Over-budget loads decide nothing about the adult: no denial is audited.
+    expect((await denials()).filter((d) => d.actorId === GUARDIAN)).toHaveLength(0);
+  });
+
+  it("REDIS_URL missing in production: the page answers (no server error), a revoked guardian is still refused", async () => {
+    const { replica, prod } = await productionReplica("P (no REDIS_URL)", "no-redis-url");
+    // Precondition: the shared limiter cannot even be resolved.
+    await expect(replica.ratelimit.checkRateLimit("h4:probe", 5, 60_000)).rejects.toThrow(/REDIS_URL/);
+
+    expectNotice(await as(prod.guardian, () => replica.render(reviewId)));
+    expectNotice(await as(prod.counselor, () => replica.render(reviewId)));
+
+    // The authority decision itself is unchanged: canonical and fail-closed.
+    // (The revocation is committed in family-svc's store directly here: the
+    // BFF the product revokes through is itself behind the fail-closed
+    // limiter in production, so it cannot run without Redis. The route-level
+    // revoke is exercised by the two-replica cases above.)
+    family.addGrant({ id: GRANT, tenantId: TENANT, learnerId: LEARNER, userId: GUARDIAN, relationship: "guardian", grantedBy: OWNER, status: "REVOKED" });
+    expect(family.currentGuardianIds(TENANT, LEARNER)).toEqual([OWNER]);
+    const html = await as(prod.guardian, () => replica.render(reviewId));
+    expect(html).toContain('data-testid="safety-notice-empty"');
+    expectNothingDisclosed(html);
+    family.outage = 503;
+    const down = await as(prod.guardian, () => replica.render(reviewId));
+    expect(down).toContain('data-testid="safety-notice-unavailable"');
+    expectNothingDisclosed(down);
   });
 });

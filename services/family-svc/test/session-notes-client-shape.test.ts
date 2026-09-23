@@ -20,7 +20,9 @@
  *     submit; two racing finals yield one note of record and one amendment,
  *     never two version-1 finals;
  *   - a draft never clears notes-due; filing supersedes it;
- *   - a key reused for a DIFFERENT write is refused, never "saved";
+ *   - a key reused for a DIFFERENT write is refused, never "saved" — drafts
+ *     included: an edited draft under a used key is not answered with the
+ *     old text, and a stale replay never overwrites a newer working copy;
  *   - a stale baseVersion is a conflict; revoked and wrong-learner writes are
  *     refused and store nothing;
  *   - a storage failure is a typed 500 that does not echo the note text.
@@ -269,6 +271,68 @@ test("a key reused for a DIFFERENT write is refused — never answered 'saved' w
   }
 });
 
+test("a DRAFT key re-sent with EDITED text is refused — never answered 'saved' with the old draft", { skip: SKIP }, async () => {
+  // h4 (P05 review): a composer that keeps ONE key across edits — the web
+  // Sessions page did, and prep notes on upcoming sessions are drafts — sent
+  // the edited text under the key the first draft was created with. The
+  // service answered 200 {deduped:true, body:<old text>} and the edit was
+  // silently dropped.
+  const h = await seed();
+  try {
+    const key = "sn-h4-draft-key-1";
+    const first = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: "draft text A", state: "draft", clientRequestId: key });
+    assert.equal(first.statusCode, 201, first.body.slice(0, 200));
+
+    const edited = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: "edited draft text B", state: "draft", clientRequestId: key });
+    assert.equal(edited.statusCode, 409, `an edit under a used key must not be answered 'saved': ${edited.body.slice(0, 200)}`);
+    assert.equal(edited.json().error, "idempotency_key_conflict");
+    assert.ok(!edited.body.includes("draft text A"), "the refusal does not hand back the old text as if it were saved");
+
+    // Nothing was overwritten or added, and a refresh reads what is stored.
+    const rows = await entries(h, h.sessionA);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].body, "draft text A");
+
+    // A true retry (same key, same text) is still the same draft.
+    const retry = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: "draft text A", state: "draft", clientRequestId: key });
+    assert.equal(retry.statusCode, 200);
+    assert.equal(retry.json().deduped, true);
+    assert.equal(retry.json().note.body, "draft text A");
+
+    // The edit re-sent under a FRESH key (what the shared per-submission
+    // helper and every composer now do on idempotency_key_conflict) saves.
+    const fresh = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: "edited draft text B", state: "draft", clientRequestId: "sn-h4-draft-key-2" });
+    assert.ok(fresh.statusCode === 200 || fresh.statusCode === 201, fresh.body.slice(0, 200));
+    assert.equal(fresh.json().deduped, false);
+    assert.equal(fresh.json().note.body, "edited draft text B");
+    const [after] = await entries(h, h.sessionA);
+    assert.equal(after.body, "edited draft text B", "one working copy, holding the latest text");
+    assert.equal((await entries(h, h.sessionA)).length, 1);
+  } finally {
+    await close(h);
+  }
+});
+
+test("a STALE replay of an older draft submit never overwrites the newer working copy", { skip: SKIP }, async () => {
+  const h = await seed();
+  try {
+    const older = { sessionId: h.sessionA, learnerId: h.learnerA, body: "prep v1", state: "draft", clientRequestId: "sn-h4-stale-1" };
+    assert.equal((await post(h, older)).statusCode, 201);
+    const newer = await post(h, { ...older, body: "prep v2 (newer)", clientRequestId: "sn-h4-stale-2" });
+    assert.equal(newer.statusCode, 201, newer.body.slice(0, 200));
+    // The first submit's request is replayed late (a proxy retry of a lost
+    // response): it is refused, not answered 'saved', and not applied.
+    const replay = await post(h, older);
+    assert.equal(replay.statusCode, 409);
+    assert.equal(replay.json().error, "idempotency_key_conflict");
+    const rows = await entries(h, h.sessionA);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].body, "prep v2 (newer)");
+  } finally {
+    await close(h);
+  }
+});
+
 test("a stale baseVersion is a version conflict carrying the current note", { skip: SKIP }, async () => {
   const h = await seed();
   try {
@@ -316,19 +380,80 @@ test("revoked and wrong-learner writes are refused and store nothing", { skip: S
 
 test("a malformed session id is 404 and a storage failure is a typed 500 that does not echo the note", { skip: SKIP }, async () => {
   const h = await seed();
+  let broken: any = null;
   try {
     const malformed = await post(h, { sessionId: "not-a-session", learnerId: h.learnerA, body: NOTE, state: "final" });
     assert.equal(malformed.statusCode, 404);
 
-    // PostgreSQL text cannot hold NUL: the INSERT fails in the driver. The
-    // answer is the typed failure, not "Failed query: … params: <note>".
+    // A storage failure mid-write (injected at the transaction, carrying the
+    // driver's "Failed query: … params: <note>" text the way drizzle does).
+    // The answer is the typed failure, never that text. (This case used a
+    // NUL byte to make the INSERT fail; a NUL is now refused up front as a
+    // validation error — see the next test — so the fault is injected.)
     const secret = "confidential clinical wording";
-    const broken = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: `${secret}\u0000`, state: "final", clientRequestId: "sn-nul" });
-    assert.equal(broken.statusCode, 500);
-    assert.equal(broken.json().error, "session_note_write_failed");
-    assert.ok(!broken.body.includes(secret), "the response must not carry the note text");
-    assert.ok(!/insert into|params/i.test(broken.body), "the response must not carry the SQL");
+    const Fastify = (await import("fastify")).default;
+    const { registerTherapistRoutes } = await import("../src/routes/therapist.js");
+    broken = Fastify({ logger: false });
+    // Only the note INSERT fails (the authorization reads are untouched).
+    const failingInsert = () => {
+      const err = new Error(`Failed query: insert into "therapy_session_note_entries" ("body") values ($1) params: ${secret}`);
+      (err as any).cause = { code: "53100" };
+      throw err;
+    };
+    broken.db = new Proxy(h.db, {
+      get(target, prop, receiver) {
+        if (prop === "transaction") {
+          return (fn: (tx: any) => Promise<unknown>, ...rest: unknown[]) =>
+            target.transaction(
+              (tx: any) => fn(new Proxy(tx, { get: (t, p, r) => (p === "insert" ? failingInsert : Reflect.get(t, p, r)) })),
+              ...rest,
+            );
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    await registerTherapistRoutes(broken);
+    await broken.ready();
+    const res = await broken.inject({
+      method: "POST",
+      url: "/api/family/therapist/session-notes",
+      headers: auth(h.token),
+      payload: { sessionId: h.sessionA, learnerId: h.learnerA, body: `${secret} — session summary`, state: "final", clientRequestId: "sn-storage-fault" },
+    });
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.json().error, "session_note_write_failed");
+    assert.ok(!res.body.includes(secret), "the response must not carry the note text");
+    assert.ok(!/insert into|params/i.test(res.body), "the response must not carry the SQL");
     assert.equal((await entries(h, h.sessionA)).length, 0, "nothing half-written");
+  } finally {
+    await broken?.close();
+    await close(h);
+  }
+});
+
+test("a note PostgreSQL cannot store (a NUL byte) is a 400 validation answer — never a retryable 500 — and nothing is stored", { skip: SKIP }, async () => {
+  // P05 unresolved (closed in h4): the NUL reached the INSERT and came back
+  // as the sanitized RETRYABLE 500, although retrying the same text can
+  // never succeed. The text is refused as written, never silently altered.
+  const h = await seed();
+  try {
+    const secret = "confidential clinical wording";
+    const nulBody = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: `${secret}\u0000`, state: "final", clientRequestId: "sn-nul" });
+    assert.equal(nulBody.statusCode, 400, nulBody.body.slice(0, 200));
+    assert.equal(nulBody.json().error, "body_contains_unstorable_characters");
+    assert.ok(!nulBody.body.includes(secret), "the refusal must not echo the note text");
+
+    const nulStructured = await post(h, {
+      sessionId: h.sessionA, learnerId: h.learnerA, body: NOTE, state: "draft", clientRequestId: "sn-nul-2",
+      structured: { goal: "g\u0000" },
+    });
+    assert.equal(nulStructured.statusCode, 400, nulStructured.body.slice(0, 200));
+    assert.equal(nulStructured.json().error, "body_contains_unstorable_characters");
+
+    assert.equal((await entries(h, h.sessionA)).length, 0, "nothing stored");
+    // The same session still files a storable note normally.
+    const ok = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: NOTE, state: "final", clientRequestId: "sn-after-nul" });
+    assert.equal(ok.statusCode, 201, ok.body.slice(0, 200));
   } finally {
     await close(h);
   }

@@ -31,7 +31,7 @@ const LEARNER = "5e4b6fd1-b51d-4462-b2c3-ac5f97964142";
 const OTHER = "2d1f5ff6-7bdd-47ac-9b27-564f5696283b";
 const SESSION = "0a8c7d3e-1111-4222-8333-444455556666";
 
-const mockListNotes = jest.fn(async () => ({ status: "success", data: [] as unknown[] }));
+const mockListNotes = jest.fn(async (_filter?: { sessionId?: string; learnerId?: string }) => ({ status: "success", data: [] as unknown[] }));
 
 jest.mock("@mobile/shared", () => {
   const actual = jest.requireActual("@mobile/shared");
@@ -48,7 +48,7 @@ jest.mock("@mobile/shared", () => {
         ]),
       listTherapySessions: () =>
         ok([{ id: SESSION, learnerId: LEARNER, title: "SLP session", kind: "therapy", startsAt: new Date().toISOString(), endsAt: null, hasNote: false }]),
-      listSessionNotes: () => mockListNotes(),
+      listSessionNotes: (filter?: { sessionId?: string; learnerId?: string }) => mockListNotes(filter),
     },
   };
 });
@@ -151,5 +151,69 @@ describe("TherapistNotes — File note through the real client", () => {
     await waitFor(() => expect(mockListNotes.mock.calls.length).toBeGreaterThan(reads));
     expect(screen.queryByText(/Something changed while you were working/)).toBeNull();
     expect(screen.getByTestId("therapist-note-input").props.value).toBe(NOTE);
+  });
+});
+
+/**
+ * h4 (P05 review): the component suite used to answer every history read
+ * with [], so "the same note is visible after refresh" was proven only by the
+ * family-svc route test. The history here is a server-shaped fake — it
+ * filters exactly as GET /api/family/therapist/session-notes does, and an
+ * UNFILTERED read returns the whole caseload, as the real route does.
+ */
+describe("TherapistNotes — the history is the filed note, in the selected context", () => {
+  const stored: Array<Record<string, unknown>> = [];
+  const serverList = async (filter?: { sessionId?: string; learnerId?: string }) => ({
+    status: "success",
+    data: stored.filter(
+      (n) => (!filter?.sessionId || n.sessionId === filter.sessionId) && (!filter?.learnerId || n.learnerId === filter.learnerId),
+    ) as unknown[],
+  });
+
+  beforeEach(() => {
+    stored.length = 0;
+    mockListNotes.mockImplementation(serverList);
+  });
+  afterEach(() => {
+    mockListNotes.mockImplementation(async () => ({ status: "success", data: [] as unknown[] }));
+  });
+
+  it("the filed note is in the history, and still there after navigating away and back", async () => {
+    const answer = filed(true);
+    // The service stores what it answered 201 for.
+    fetchMock.mockImplementationOnce(async () => {
+      stored.push(answer.body.note);
+      return { ok: true, status: answer.status, json: async () => answer.body } as Response;
+    });
+    const first = render(<TherapistNotes />);
+    fireEvent.press(await screen.findByTestId(`therapist-client-${LEARNER}`));
+    fireEvent.changeText(await screen.findByTestId("therapist-note-input"), NOTE);
+    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    await screen.findByText("Note filed — this session no longer needs one.");
+    // The composer is cleared, so the text on screen is the HISTORY's row.
+    expect(screen.getByTestId("therapist-note-input").props.value).toBe("");
+    expect(await screen.findByText(NOTE)).toBeTruthy();
+
+    // Navigate away and back: a fresh mount reads the history again.
+    first.unmount();
+    render(<TherapistNotes />);
+    fireEvent.press(await screen.findByTestId(`therapist-client-${LEARNER}`));
+    expect(await screen.findByText(NOTE)).toBeTruthy();
+    expect(screen.getByText("Version 1")).toBeTruthy();
+    expect(mockListNotes).toHaveBeenLastCalledWith({ sessionId: SESSION });
+  });
+
+  it("a learner with NO session never shows another child's notes (no unfiltered caseload read)", async () => {
+    stored.push({ ...filed(true).body.note, id: "note-alpha", body: "Alpha clinical wording", learnerId: LEARNER, sessionId: SESSION });
+    // OTHER is first in the caseload and has no session.
+    render(<TherapistNotes />);
+    expect(await screen.findByText("No sessions on file")).toBeTruthy();
+    await waitFor(() => expect(mockListNotes).toHaveBeenCalledWith({ learnerId: OTHER }));
+    expect(mockListNotes.mock.calls.every(([f]) => !!f && (!!f.sessionId || !!f.learnerId))).toBe(true);
+    expect(screen.queryByText("Alpha clinical wording")).toBeNull();
+
+    // Selecting the learner who owns the note shows it — scoped, not hidden.
+    fireEvent.press(screen.getByTestId(`therapist-client-${LEARNER}`));
+    expect(await screen.findByText("Alpha clinical wording")).toBeTruthy();
   });
 });

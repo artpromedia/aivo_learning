@@ -20,6 +20,7 @@
  */
 import type { Result } from "../contracts/types";
 import { apiUrl, authHeaders } from "./wire/base";
+import { normalizeFreeActivation } from "./wire/free-activation";
 import {
   PLAN_CATALOG,
   ALL_PLAN_IDS,
@@ -277,29 +278,25 @@ export async function activateFreePlan(
     // topology mismatch, not the user's answer. The BFF's own 401 is final.
     if (!isBff && (res.status === 401 || res.status === 403)) continue;
     if (res.status === 409) {
-      // billing-svc refuses tenant-level Free activation while the tenant
-      // holds an active or trialing subscription ("cancel it to downgrade").
-      // That is a STATE answer, not a failure of this request: the family is
-      // already covered by a paid plan. Surface it as its own code, with the
-      // plan the server named, so onboarding can render the honest
-      // plan-active state instead of a dead-end conflict banner.
+      // billing-svc answers a learner (or, on the legacy learner-less call, a
+      // tenant) already covered by a live paid plan with 409
+      // SUBSCRIPTION_ACTIVE. That is a STATE answer, not a failure of this
+      // request, so it surfaces as its own code with the plan and WHOSE
+      // coverage the server decided — through the same normalizer the shared
+      // client uses (wire/free-activation.ts). Any OTHER 409 stays what it
+      // is: this used to relabel every 409 as SUBSCRIPTION_ACTIVE, i.e. claim
+      // "already covered" for a conflict that said nothing of the kind (h4).
       const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-      return {
+      const code = typeof body?.code === "string" ? body.code : "SVC_409";
+      return normalizeFreeActivation<FreeActivation>({
         status: "error",
         error: {
-          code: "SUBSCRIPTION_ACTIVE",
-          message:
-            typeof body?.error === "string" ? body.error : "Tenant has an active subscription",
+          code,
+          message: typeof body?.error === "string" ? body.error : "Request conflicted",
           ref: "AIVO-SIGNUP-PLAN-409",
-          details: {
-            ...(typeof body?.plan === "string" ? { plan: body.plan } : {}),
-            ...(typeof body?.status === "string" ? { status: body.status } : {}),
-            ...(typeof body?.source === "string" ? { source: body.source } : {}),
-            // Present only when the server decided coverage for this child.
-            ...(typeof body?.learnerId === "string" ? { learnerId: body.learnerId } : {}),
-          },
+          details: { ...(body ?? {}) },
         },
-      };
+      });
     }
     last = await readResult<FreeActivation>(res, (data) => {
       if (data.status === "activated" || data.activated === true || data.plan === "free") {

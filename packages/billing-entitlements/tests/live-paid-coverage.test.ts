@@ -8,12 +8,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  isEnterpriseSponsorshipExpired,
   isLivePaidCoverage,
   normalizeSubscriptionStatus,
   resolveLearnerTutorAccess,
+  type SubscriptionStatus,
 } from "../src/index.js";
 
 const NOW = new Date("2026-06-25T12:00:00.000Z");
+
+/**
+ * What each RAW stored status means in the resolver's vocabulary — written
+ * out here, independently of `normalizeSubscriptionStatus`, which is under
+ * test (h4, P05 review: the cross-check below used to feed the resolver
+ * `normalizeSubscriptionStatus(status)`, so a drift in the normalizer moved
+ * both sides of the comparison together and could never be caught).
+ */
+const RAW_MEANS: ReadonlyArray<readonly [string, SubscriptionStatus]> = [
+  ["active", "active"],
+  ["trialing", "trialing"],
+  ["past_due", "past_due"],
+  ["unpaid", "unpaid"],
+  ["canceled", "canceled"],
+  ["cancelled", "canceled"],
+  ["incomplete", "incomplete"],
+  ["incomplete_expired", "incomplete_expired"],
+  ["inactive", "inactive"],
+  ["ACTIVE", "active"],
+  [" trialing ", "trialing"],
+  ["Cancelled", "canceled"],
+  ["PAST_DUE\n", "past_due"],
+  // Not in the vocabulary: never assumed live.
+  ["grace", "inactive"],
+  ["expired", "inactive"],
+  ["paused", "inactive"],
+  ["", "inactive"],
+];
 
 test("normalizeSubscriptionStatus never assumes an unknown status is live", () => {
   assert.equal(normalizeSubscriptionStatus("ACTIVE"), "active");
@@ -32,22 +62,30 @@ test("Free is never paid coverage, whatever its status", () => {
 test("enterprise sponsorship covers until it expires", () => {
   assert.equal(isLivePaidCoverage("enterprise", "active"), true);
   assert.equal(isLivePaidCoverage("enterprise", "expired"), false);
+  // An ended sponsorship is ended however the row spells it.
+  for (const s of ["EXPIRED", " expired", "Expired\t"]) {
+    assert.equal(isEnterpriseSponsorshipExpired(s), true, JSON.stringify(s));
+    assert.equal(isLivePaidCoverage("enterprise", s), false, JSON.stringify(s));
+  }
+});
+
+test("normalizeSubscriptionStatus reads every raw status as the vocabulary means it", () => {
+  for (const [raw, means] of RAW_MEANS) {
+    assert.equal(normalizeSubscriptionStatus(raw), means, `raw ${JSON.stringify(raw)}`);
+  }
 });
 
 test("Pro/Premium coverage agrees with the resolver's consumer floor for every status", () => {
-  const statuses = [
-    "active", "trialing", "past_due", "unpaid", "canceled", "cancelled",
-    "incomplete", "incomplete_expired", "inactive", "grace", "expired", "",
-  ];
   for (const planId of ["pro", "premium"] as const) {
-    for (const status of statuses) {
+    for (const [status, means] of RAW_MEANS) {
       const access = resolveLearnerTutorAccess({
         learnerId: "l-1",
         tutorKey: "nova",
         subjectId: "math",
         requestedAt: NOW,
         storedPlan: planId,
-        subscriptionStatus: normalizeSubscriptionStatus(status),
+        // The INDEPENDENT reading of the raw status, not the normalizer's.
+        subscriptionStatus: means,
         selectedSubjects: [],
         usage: { committedSeconds: 0, reservedSeconds: 0 },
       } as any);

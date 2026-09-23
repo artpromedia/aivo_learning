@@ -81,6 +81,11 @@
  * (shared across replicas through the distributed limiter,
  * server/core/ratelimit.ts); a request over budget makes no roster read (the
  * page shows its temporarily-unavailable state, the route a retryable 429).
+ * The notice page spends that budget only on the read itself (h4 —
+ * `RosterReadGate`, services/safety/notice-budget.ts): a counselor, a caller
+ * without rows and the self-contained topology never touch the limiter, and
+ * a limiter OUTAGE degrades to a per-replica window instead of denying an
+ * urgent notice whose authority is decidable.
  * family-svc's route is key-gated and deliberately outside its per-IP
  * limiter (services/family-svc/src/routes/internal-guardians.ts), so no
  * caller can make the roster answer 429 for a whole pod.
@@ -145,6 +150,13 @@ export interface SafetyAuthority {
    */
   transient?: boolean;
   /**
+   * True only with `canonical_unavailable` when the roster was not read
+   * because the caller's budget declined it (`RosterReadGate`, h4): load
+   * shedding, not a decision about the adult — callers need not audit it as
+   * a denial.
+   */
+  throttled?: boolean;
+  /**
    * The guardian roster this decision consulted (C09 fix round 7), present
    * whenever the guardian question decided the answer — absent for an
    * authorized counselor (decided web-locally, no roster read) and for a
@@ -182,9 +194,27 @@ export type CanonicalGuardianRoster =
   | { source: "canonical"; guardianIds: string[] }
   /** family-svc is not configured: the web store is the store of record. */
   | { source: "mirror" }
-  | { source: "unavailable"; error: string };
+  /**
+   * Not read. `throttled` marks a read the caller's budget declined
+   * (`RosterReadGate`) — no request was sent; everything else is a failed
+   * or unanswerable request.
+   */
+  | { source: "unavailable"; error: string; throttled?: true };
 
 export const CANONICAL_ROSTER_TIMEOUT_MS = 5_000;
+
+/**
+ * A caller's budget for canonical roster reads (h4). `admit` is asked ONLY
+ * when a network read to family-svc is about to be made — never for a
+ * counselor decision, never in the self-contained topology — and `false`
+ * means "do not read now": the roster is `unavailable` + `throttled`, which
+ * decides nothing (a guardian intent is `canonical_unavailable`, transient).
+ * The notice page passes one (services/safety/notice-budget.ts); the drainer
+ * and the notifier do not.
+ */
+export interface RosterReadGate {
+  admit: () => Promise<boolean>;
+}
 
 /**
  * The canonical roster for (tenant, learner), requested for THIS decision
@@ -195,11 +225,18 @@ export const CANONICAL_ROSTER_TIMEOUT_MS = 5_000;
  * along explicitly (`SafetyAuthority.roster` → `listCurrentResponsibleAdults
  * { guardianRoster }`) instead of asking twice.
  */
-export async function canonicalGuardianRoster(tenantId: string, learnerId: string): Promise<CanonicalGuardianRoster> {
+export async function canonicalGuardianRoster(
+  tenantId: string,
+  learnerId: string,
+  opts: { gate?: RosterReadGate } = {},
+): Promise<CanonicalGuardianRoster> {
   const base = serviceBaseUrl("family");
   if (!base) return { source: "mirror" };
   const key = process.env.INTERNAL_SERVICE_KEY;
   if (!key) return { source: "unavailable", error: "INTERNAL_SERVICE_KEY is not configured" };
+  if (opts.gate && !(await opts.gate.admit())) {
+    return { source: "unavailable", error: "roster read declined by the caller's budget", throttled: true };
+  }
   return fetchCanonicalGuardianRoster(base, key, tenantId, learnerId);
 }
 
@@ -357,6 +394,8 @@ export async function resolveSafetyAuthority(
     personId: string;
     expectedRole?: string;
   },
+  /** The caller's roster-read budget (h4) — consulted only if the guardian question needs family-svc. */
+  opts: { rosterGate?: RosterReadGate } = {},
 ): Promise<SafetyAuthority> {
   if (!input.personId || !input.learnerId) return { authorized: false, role: null, reason: "no_relationship" };
   const [learner] = await db
@@ -381,7 +420,7 @@ export async function resolveSafetyAuthority(
   // mirror is additive-only and cannot prove a revocation), the web store
   // otherwise. Fetched only now, when the guardian question decides.
   const mirrorMember = (learner.guardianIds ?? []).includes(input.personId);
-  const roster = await canonicalGuardianRoster(input.tenantId, input.learnerId);
+  const roster = await canonicalGuardianRoster(input.tenantId, input.learnerId, { gate: opts.rosterGate });
   // From here on every answer carries the roster it was decided on
   // (`SafetyAuthority.roster`), so a caller that must decide something ELSE
   // on the same facts — the drainer's recipient recompute — need not fetch
@@ -394,7 +433,14 @@ export async function resolveSafetyAuthority(
   // guardian: say "unknown" — before any definitive counselor code, so the
   // drainer defers instead of suppressing an adult the recompute would keep.
   if (roster.source === "unavailable" && (mirrorMember || input.expectedRole === "guardian")) {
-    return { authorized: false, role: null, reason: "canonical_unavailable", transient: true, roster };
+    return {
+      authorized: false,
+      role: null,
+      reason: "canonical_unavailable",
+      transient: true,
+      roster,
+      ...(roster.throttled ? { throttled: true } : {}),
+    };
   }
 
   // 4. Definitive denials, most specific to the intent first.

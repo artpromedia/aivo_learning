@@ -21,8 +21,18 @@ import {
   type SignupPlanId,
   type SignupPlanView,
 } from "@/lib/api/signupPlan";
+import { getLearnerPlan } from "@/lib/api";
+import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
+import { isLivePaidCoverage } from "@aivo/billing-entitlements";
 
-type Phase = "choose" | "freeDone";
+/**
+ * choose    — the parent has not made a server-confirmed choice yet
+ * freeDone  — Free was recorded ($0, no card)
+ * covered   — the server confirmed THIS learner already holds a live paid or
+ *             sponsored plan: Free was not applied (nothing downgraded) and
+ *             the step continues on that plan
+ */
+type Phase = "choose" | "freeDone" | "covered";
 type PaidError = null | "unavailable" | "generic";
 
 /**
@@ -43,6 +53,8 @@ type PaidError = null | "unavailable" | "generic";
 export function PlanStep({ tenantId }: { tenantId?: string }) {
   const t = useTranslations("onboarding");
   const tp = useTranslations("onboarding.plan");
+  // The "already on a plan" copy the activation flow ships in every locale.
+  const tr = useTranslations("activation.plan");
   const locale = useLocale();
   const router = useRouter();
   const params = useSearchParams();
@@ -120,14 +132,38 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
     // Name the child: coverage is decided per learner, so a family whose
     // OTHER child is on a paid plan can still start this one on Free.
     const res = await activateFreePlan(tenantId, learnerId || undefined);
-    setBusy(false);
     if (res.status === "success") {
+      setBusy(false);
       clearSignupPlan();
       setSelected("free");
       setPhase("freeDone");
-    } else {
-      setFreeError(true);
+      return;
     }
+    // Parity with the mobile PlanStep (h4, P05 review): billing-svc answers
+    // a learner who is ALREADY covered by a live paid/sponsored plan with a
+    // typed SUBSCRIPTION_ACTIVE. That is a state answer, not a failure — but
+    // only a verdict that names THIS learner says so. A tenant-level verdict
+    // (a service that predates per-learner coverage) says nothing about this
+    // child, so THIS learner's plan is re-read and only live coverage there
+    // counts. Anything else is the honest "Free was not saved" error.
+    const verdict = subscriptionActiveVerdict(res.error);
+    if (verdict && learnerId && verdict.learnerId === learnerId && verdict.plan) {
+      setBusy(false);
+      clearSignupPlan();
+      setPhase("covered");
+      return;
+    }
+    if (verdict && learnerId && verdict.learnerId === null) {
+      const lp = await getLearnerPlan(learnerId);
+      if (lp.status === "success" && lp.data && isLivePaidCoverage(lp.data.planId, lp.data.status)) {
+        setBusy(false);
+        clearSignupPlan();
+        setPhase("covered");
+        return;
+      }
+    }
+    setBusy(false);
+    setFreeError(true);
   };
 
   const continuePaid = async () => {
@@ -161,8 +197,8 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
     // nothing confirms.
     { label: t("steps.aboutYou"), state: "done" },
     { label: t("steps.addLearner"), state: learnerId ? "done" : "visited" },
-    { label: t("steps.plan"), state: phase === "freeDone" ? "done" : "active", num: "3" },
-    { label: t("steps.assessment"), state: phase === "freeDone" ? "active" : "todo", num: "4" },
+    { label: t("steps.plan"), state: phase === "choose" ? "active" : "done", num: "3" },
+    { label: t("steps.assessment"), state: phase === "choose" ? "todo" : "active", num: "4" },
     { label: t("steps.ready"), state: "todo", num: "5" },
   ];
 
@@ -186,7 +222,28 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
           <StepperRow steps={steps} />
         </div>
 
-        {phase === "freeDone" && freePlan ? (
+        {phase === "covered" ? (
+          <div
+            className="rounded-3xl border border-default bg-card px-8 py-9 shadow-[0_14px_40px_rgba(42,39,35,0.06)]"
+            data-testid="onboarding-plan-active"
+          >
+            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-[15px] bg-teal-50">
+              <ShieldCheck className="size-[26px] text-teal-600" aria-hidden />
+            </span>
+            <h1 className="font-heading text-[26px] font-bold text-ink">{tr("resolvedTitle")}</h1>
+            <p className="mb-7 mt-1.5 text-[14.5px] leading-relaxed text-muted">
+              {tr("resolvedBody", { name: learnerName || tp("summaryYourLearner") })}
+            </p>
+            <Button
+              shape="rounded"
+              fullWidth
+              rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
+              onClick={() => router.push(assessmentHref)}
+            >
+              {tp("freeDoneCta")}
+            </Button>
+          </div>
+        ) : phase === "freeDone" && freePlan ? (
           <div className="rounded-3xl border border-default bg-card px-8 py-9 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
             <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-[15px] bg-teal-50">
               <ShieldCheck className="size-[26px] text-teal-600" aria-hidden />

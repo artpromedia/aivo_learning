@@ -80,6 +80,26 @@ describe("api.activateFreePlan (shared web/mobile client)", () => {
     const other = await api.activateFreePlan("t-1", LEARNER);
     expect(other.error?.code).toBe("SVC_409");
   });
+
+  it("a TYPED refusal that is not SUBSCRIPTION_ACTIVE is never relabelled 'already covered', whatever its text (h4)", async () => {
+    // billing-svc answers an organization's ENDED sponsorship with 409
+    // SPONSORSHIP_ENDED: Free was NOT activated and the learner is not
+    // covered. The legacy-shape heuristic (untyped 409 + "active
+    // subscription" + plan) must never turn a typed answer into a claim of
+    // coverage — "no active subscription" would otherwise read as "covered".
+    for (const error of [
+      "This learner's sponsored access has ended; the sponsoring organization manages their plan",
+      "No active subscription covers this learner: the sponsor's contract has ended",
+    ]) {
+      fetchMock.mockResolvedValue(
+        respond(409, { error, code: "SPONSORSHIP_ENDED", plan: "enterprise", status: "expired", source: "tenant", sponsorshipType: "enterprise", learnerId: LEARNER }),
+      );
+      const res = await api.activateFreePlan("t-1", LEARNER);
+      expect(res.status).toBe("error");
+      expect(res.error?.code).not.toBe(SUBSCRIPTION_ACTIVE);
+      expect(subscriptionActiveVerdict(res.error)).toBeNull();
+    }
+  });
 });
 
 describe("signupPlan.activateFreePlan (web onboarding)", () => {
@@ -91,5 +111,40 @@ describe("signupPlan.activateFreePlan (web onboarding)", () => {
     expect(sentBody()).toEqual({ tenantId: "t-1", learnerId: LEARNER });
     expect(res.error?.code).toBe(SUBSCRIPTION_ACTIVE);
     expect(res.error?.details).toMatchObject({ plan: "premium", learnerId: LEARNER, source: "assignment" });
+  });
+
+  it("the bare legacy 409 is SUBSCRIPTION_ACTIVE as a TENANT verdict — it names no learner", async () => {
+    fetchMock.mockResolvedValue(
+      respond(409, { error: "Tenant has an active subscription; cancel it to downgrade to Free", plan: "pro", status: "active" }),
+    );
+    const res = await signupActivateFreePlan("t-1", LEARNER);
+    expect(res.error?.code).toBe(SUBSCRIPTION_ACTIVE);
+    expect(subscriptionActiveVerdict(res.error)).toEqual({ plan: "pro", status: "active", source: null, learnerId: null });
+  });
+
+  it("an unrelated 409 is NOT relabelled 'already covered' (h4)", async () => {
+    // This client used to turn EVERY 409 into SUBSCRIPTION_ACTIVE — a claim
+    // of paid coverage the server never made.
+    fetchMock.mockResolvedValue(respond(409, { error: "state_changed" }));
+    const res = await signupActivateFreePlan("t-1", LEARNER);
+    expect(res.status).toBe("error");
+    expect(res.error?.code).not.toBe(SUBSCRIPTION_ACTIVE);
+    expect(subscriptionActiveVerdict(res.error)).toBeNull();
+  });
+
+  it("SPONSORSHIP_ENDED keeps its own code: Free was not saved and nothing is 'covered' (h4)", async () => {
+    fetchMock.mockResolvedValue(
+      respond(409, {
+        error: "No active subscription covers this learner: the sponsor's contract has ended",
+        code: "SPONSORSHIP_ENDED",
+        plan: "enterprise",
+        status: "expired",
+        learnerId: LEARNER,
+      }),
+    );
+    const res = await signupActivateFreePlan("t-1", LEARNER);
+    expect(res.status).toBe("error");
+    expect(res.error?.code).toBe("SPONSORSHIP_ENDED");
+    expect(subscriptionActiveVerdict(res.error)).toBeNull();
   });
 });

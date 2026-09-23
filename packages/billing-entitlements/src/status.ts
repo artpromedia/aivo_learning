@@ -60,6 +60,19 @@ export function normalizeSubscriptionStatus(raw: string | null | undefined): Sub
 }
 
 /**
+ * Has an enterprise sponsorship ended? Its stored status is the tenant
+ * entitlement's (or seat assignment's) own lifecycle: `expired` — in any
+ * case, with any surrounding whitespace — ends it; anything else keeps the
+ * contract live. The ONE reading shared by `isLivePaidCoverage` and the
+ * services that build the resolver's `enterpriseContract` (billing-svc
+ * learner-access), so "is this child covered?" and "does this child get
+ * enterprise access?" cannot disagree about a stored status.
+ */
+export function isEnterpriseSponsorshipExpired(status: string | null | undefined): boolean {
+  return String(status ?? "").trim().toLowerCase() === "expired";
+}
+
+/**
  * Does a RESOLVED learner plan (`planId` + `status`, as the per-learner plan
  * read returns them) cover the learner with a live paid or sponsored plan
  * right now?
@@ -76,7 +89,7 @@ export function isLivePaidCoverage(
   status: string | null | undefined,
   policy: PastDueGracePolicy = DEFAULT_PAST_DUE_GRACE,
 ): boolean {
-  if (planId === "enterprise") return String(status ?? "").trim().toLowerCase() !== "expired";
+  if (planId === "enterprise") return !isEnterpriseSponsorshipExpired(status);
   if (planId !== "pro" && planId !== "premium") return false;
   return isSubscriptionActive(normalizeSubscriptionStatus(status), policy);
 }

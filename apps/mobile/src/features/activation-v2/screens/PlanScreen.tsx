@@ -21,6 +21,7 @@ import { useTranslations } from "@mobile/i18n";
 import { MIN_TARGET } from "../accessibility/a11y";
 import { emitActivationEvent } from "../analytics/events";
 import { ActivationScaffold, StepHeading } from "../components/ActivationScaffold";
+import { AlreadyCoveredError, type CoveringPlan } from "../api/activationApi";
 
 export interface PlanScreenProps {
   learnerName: string;
@@ -41,12 +42,17 @@ export function PlanScreen(p: PlanScreenProps) {
   const t = useTranslations("activation.plan");
   const [freeBusy, setFreeBusy] = React.useState(false);
   const [freeError, setFreeError] = React.useState<string | null>(null);
+  // The server answered "Continue with Free" by confirming THIS learner is
+  // already covered by a live paid/sponsored plan (AlreadyCoveredError):
+  // the same no-resell surface as an existing subscriber, never the failure
+  // copy (h4 — parity with the onboarding PlanStep).
+  const [coveredBy, setCoveredBy] = React.useState<CoveringPlan | null>(null);
   React.useEffect(() => {
     emitActivationEvent("activation_plan_viewed", { placement: "after_preview" });
   }, []);
 
   // Journey 4 — an existing subscriber is never re-sold: acknowledge and move on.
-  if (p.alreadyResolvedPlan) {
+  if (p.alreadyResolvedPlan || coveredBy) {
     return (
       <ActivationScaffold
         testID="act-plan-resolved"
@@ -65,8 +71,9 @@ export function PlanScreen(p: PlanScreenProps) {
       await p.onContinueFree(); // no fake success: throws on failure
       emitActivationEvent("activation_plan_resolved", { plan: "free", rail: "none", outcome: "confirmed" });
       p.onResolved();
-    } catch {
-      setFreeError(t("failedBody"));
+    } catch (err) {
+      if (err instanceof AlreadyCoveredError) setCoveredBy(err.plan);
+      else setFreeError(t("failedBody"));
     } finally {
       setFreeBusy(false);
     }

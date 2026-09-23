@@ -34,12 +34,21 @@ export interface SubscriptionActiveVerdict {
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 
-/** True for the typed verdict and for the bare legacy 409 of the same state. */
+/**
+ * True for the typed verdict and for the bare legacy 409 of the same state.
+ *
+ * The legacy heuristic applies ONLY to an untyped body. A service that types
+ * its answer has said what it means: billing-svc's 409 `SPONSORSHIP_ENDED`
+ * (h4) says Free was NOT activated and the learner is NOT covered, and its
+ * text must never be read as "already covered" — "no active subscription"
+ * matches the same pattern.
+ */
 function isSubscriptionActiveError(error: NonNullable<Result<unknown>["error"]>): boolean {
   const d = (error.details ?? {}) as Record<string, unknown>;
   if (error.code === SUBSCRIPTION_ACTIVE || d.code === SUBSCRIPTION_ACTIVE) return true;
   return (
     error.code === "SVC_409" &&
+    d.code === undefined &&
     typeof d.error === "string" &&
     /active subscription/i.test(d.error) &&
     typeof d.plan === "string"
