@@ -28,6 +28,10 @@ on:
       - "docker/Dockerfile.ali-inference"
       - "docker/Dockerfile.ali-training"
       - "ops/vault/**"
+      # P10 run package inputs outside the paths above
+      - "docs/aivo-model-program/deployable-hold-register.json"
+      - "infra/helm/aivo-service/values-*-model-serving-svc.yaml"
+      - "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
       - ".github/workflows/model-runtime-qualification.yml"
   pull_request:
     paths:
@@ -39,6 +43,10 @@ on:
       - "docker/Dockerfile.ali-inference"
       - "docker/Dockerfile.ali-training"
       - "ops/vault/**"
+      # P10 run package inputs outside the paths above
+      - "docs/aivo-model-program/deployable-hold-register.json"
+      - "infra/helm/aivo-service/values-*-model-serving-svc.yaml"
+      - "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
       - ".github/workflows/model-runtime-qualification.yml"
   workflow_dispatch:
 
