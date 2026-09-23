@@ -132,6 +132,9 @@ FAILURES=()
 DEPLOYED=()
 SKIPPED=()
 HELD=()
+# Structured twins of HELD for the machine-readable deploy report.
+HELD_NAMES=()
+HELD_MISSING=()
 
 # -----------------------------------------------------------------------------
 # helm_has_deployed_revision: 0 when the release has at least one revision in
@@ -177,6 +180,7 @@ hold_component() { # name "<kind>/<name> ..."
   echo "    HELD ${name}: prerequisite(s) not provisioned in ${NAMESPACE}: ${missing}"
   echo "::warning title=Deploy held — ${name}::${name} is HELD in ${ENVIRONMENT} (namespace ${NAMESPACE}): ${missing} not found.${reason:+ ${reason}.} Provision it${runbook:+ per ${runbook}} and re-run the deploy — the component installs on the next run. Every other component still deploys."
   HELD+=("${name} (missing ${missing})")
+  HELD_NAMES+=("${name}"); HELD_MISSING+=("${missing}")
   if helm status "${name}" -n "${NAMESPACE}" >/dev/null 2>&1 \
      && ! helm_has_deployed_revision "${name}"; then
     echo "    HELD ${name}: uninstalling the never-deployed release left by a failed first install"
@@ -605,6 +609,7 @@ for name in "${OPS_NAMES[@]}"; do
     echo "    HELD ${name}: prerequisite(s) not provisioned in ${ops_ns}: ${missing}"
     echo "::warning title=Deploy held — ${name}::${name} is HELD (namespace ${ops_ns}): ${missing} not found. Provision them per infra/backup/restore-verify-cronjob.yaml and re-run the deploy — the CronJob applies on the next run. Every other component still deploys."
     HELD+=("${name} (missing ${missing})")
+    HELD_NAMES+=("${name}"); HELD_MISSING+=("${missing}")
     rm -f "${rendered}"; continue
   fi
   support_failed=0
@@ -647,11 +652,49 @@ if [ -n "${ONLY}" ]; then
   done
 fi
 
+# --- machine-readable deploy report (P01) -----------------------------------
+# DEPLOY_REPORT=<path> records what THIS run actually installed, skipped and
+# HELD, bound to the manifest bytes (sha256) and commit. The production
+# post-rollout verdict (scripts/ci/verify-candidate-evidence.mjs) reads it: a
+# HELD component was NOT installed, so a release that held it can never be
+# certified as a full production GO. Written on success AND failure.
+json_array() {
+  if [ "$#" -eq 0 ]; then echo '[]'; else printf '%s\n' "$@" | jq -R . | jq -sc .; fi
+}
+write_deploy_report() {
+  [ -n "${DEPLOY_REPORT:-}" ] || return 0
+  local ok=true dry=false held_json='[]' i
+  if [ "${#FAILURES[@]}" -gt 0 ] || { [ "${#DEPLOYED[@]}" -eq 0 ] && [ "${#SKIPPED[@]}" -eq 0 ]; }; then ok=false; fi
+  [ "${DRY_RUN}" -eq 1 ] && dry=true
+  if [ "${#HELD_NAMES[@]}" -gt 0 ]; then
+    held_json="$(for i in "${!HELD_NAMES[@]}"; do
+      jq -nc --arg n "${HELD_NAMES[$i]}" --arg m "${HELD_MISSING[$i]}" '{name: $n, missing: $m}'
+    done | jq -sc .)"
+  fi
+  mkdir -p "$(dirname "${DEPLOY_REPORT}")"
+  jq -n \
+    --arg env "${ENVIRONMENT}" \
+    --arg ns "${NAMESPACE}" \
+    --arg commit "$(jq -r '.commit // ""' "${MANIFEST}")" \
+    --arg msha "$(sha256sum "${MANIFEST}" | cut -d' ' -f1)" \
+    --argjson ok "${ok}" \
+    --argjson dry "${dry}" \
+    --argjson deployed "$(json_array "${DEPLOYED[@]}")" \
+    --argjson skipped "$(json_array "${SKIPPED[@]}")" \
+    --argjson held "${held_json}" \
+    --argjson failures "$(json_array "${FAILURES[@]}")" \
+    '{schema: "aivo.deploy-report/v1", environment: $env, namespace: $ns, commit: $commit,
+      manifestSha256: $msha, dryRun: $dry, ok: $ok, deployed: $deployed, skipped: $skipped,
+      held: $held, failures: $failures, generatedAt: (now | todate)}' > "${DEPLOY_REPORT}"
+  echo "deploy report: ${DEPLOY_REPORT} (ok=${ok}, held=${#HELD_NAMES[@]})"
+}
+
 echo
 echo "==================== deploy summary (${ENVIRONMENT}) ===================="
 echo "deployed: ${DEPLOYED[*]:-<none>}"
 echo "skipped:  ${SKIPPED[*]:-<none>}"
 echo "held:     ${HELD[*]:-<none>}"
+write_deploy_report
 if [ "${#FAILURES[@]}" -gt 0 ]; then
   echo "FAILURES:" >&2
   for f in "${FAILURES[@]}"; do echo "  - ${f}" >&2; done

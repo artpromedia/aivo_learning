@@ -1,0 +1,985 @@
+// =============================================================================
+// production-mutation-graph.test.mjs — P01 graph tests over the workflows that
+// can reach production.
+//
+// Parses the workflow YAML (python3 + PyYAML, the repo's existing test
+// toolchain) and proves structurally:
+//   deploy-production.yml
+//     * every production MUTATION job — publish-scorecard-secret, deploy,
+//       deploy-backend, any job with write permissions, any job whose inline
+//       steps run mutating kubectl/helm, any call of a mutating reusable
+//       workflow — transitively needs promotion-ready AND the pre-mutation
+//       candidate-evidence verdict (verify-candidate-evidence);
+//     * promotion-ready keeps every pre-existing gate and adds the verdict;
+//     * the pre-mutation verdict itself needs no mutation, no production
+//       credentials and no Environment (no installation deadlock);
+//     * the post-rollout verdict runs after every mutation + smoke + served
+//       identity, and release-metadata (the deployment record / GO) needs it;
+//     * the verdict jobs are least-privilege (actions:read, contents:read)
+//       and never tolerate failure; no step enables model traffic.
+//     * no job on any barrier path carries an `if:` that overrides the
+//       implicit success() (always(), !cancelled(), failure(), success() ||
+//       …, in ANY letter case — GitHub function names are case-insensitive)
+//       unless it re-requires EVERY need's success — a `needs` edge is only a
+//       barrier under success() semantics (self-tested with mutants);
+//   every barrier of every production-reaching gated workflow (deploy-
+//   production mutations/record/post-rollout verdict, the staging-certified
+//   marker, production migrations, the production OTA, the rollback re-pin):
+//     * no job and no step on the barrier path — including every job/step of
+//       the reusable workflows those jobs call — sets `continue-on-error`
+//       (a tolerated HOLD exit would conclude the verdict job "success");
+//       the single tolerated step is an artifact fetch followed by a
+//       fail-closed check (closed allowlist, self-tested with mutants);
+//     * every phase's verdict job is on its consumer's barrier path, runs its
+//       verdict step unconditionally, and its consumer ALSO requires the
+//       verdict job's decision output (defence in depth, as release-metadata);
+//   every other production-reaching workflow — cluster credentials/namespace/
+//   Environment AND off-cluster channels (EAS OTA/submit, store APIs) — is
+//   discovered from source and must be classified in
+//   scripts/ci/production-mutation-inventory.json:
+//     * emergency-rollback (rollback.yml): dispatch-only, Environment-bound,
+//       shares the production deploy lock, re-pins only a successful Build &
+//       Publish run on main (path + id) and, in production, only a manifest
+//       production released with a GO verdict (rollback-target phase);
+//     * gated-migration (migrations.yml): changing production actions need
+//       the exact-commit production-migration verdict;
+//     * gated-ota (mobile.yml): the production OTA is dispatch-only, needs the
+//       exact-commit mobile-ota verdict and the mobile-production Environment;
+//     * operator-maintenance: dispatch-gated and Environment-bound;
+//     * read-only audits/diagnostics: no mutating kubectl/helm;
+//     * the post-rollout quiescence policy watches every production mutation
+//       job of the mutator workflows.
+//   and the candidate-evidence POLICY names only jobs that exist in the
+//   trusted workflows (a typo would HOLD forever), and covers the branch-
+//   protection required checks (policy) with per-SHA results.
+//
+// Run: node --test scripts/ci/__tests__/production-mutation-graph.test.mjs
+// =============================================================================
+
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { globMatch, requiredEvidence } from "../candidate-evidence-core.mjs";
+import { PROMOTE_WHEN_GREEN, REQUIRED_CHECKS } from "../check-branch-protection.mjs";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(__dirname, "..", "..", "..");
+const WF_DIR = join(REPO_ROOT, ".github", "workflows");
+const PYTHON = process.platform === "win32" ? "python" : "python3";
+const INVENTORY = JSON.parse(readFileSync(join(REPO_ROOT, "scripts", "ci", "production-mutation-inventory.json"), "utf8"));
+const POLICY = JSON.parse(readFileSync(join(REPO_ROOT, "scripts", "ci", "candidate-evidence-policy.json"), "utf8"));
+
+const cache = new Map();
+function loadWorkflow(rel) {
+  if (cache.has(rel)) return cache.get(rel);
+  const res = spawnSync(PYTHON, ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", join(REPO_ROOT, rel)], { encoding: "utf8" });
+  assert.equal(res.status, 0, `${rel} is not valid YAML: ${res.stderr}`);
+  const doc = JSON.parse(res.stdout);
+  // PyYAML reads the bare `on:` key as boolean true.
+  doc.on = doc.on ?? doc.true;
+  cache.set(rel, doc);
+  return doc;
+}
+
+const needsOf = (job) => (job?.needs === undefined ? [] : Array.isArray(job.needs) ? job.needs : [job.needs]);
+
+/** Transitive `needs` closure of one job. */
+export function ancestors(jobs, id) {
+  const seen = new Set();
+  const stack = [...needsOf(jobs[id])];
+  while (stack.length) {
+    const n = stack.pop();
+    if (seen.has(n)) continue;
+    assert.ok(jobs[n], `job ${id} needs unknown job ${n}`);
+    seen.add(n);
+    stack.push(...needsOf(jobs[n]));
+  }
+  return seen;
+}
+
+const MUTATING_SHELL = [
+  /\bkubectl\b[^\n]*\s(apply|create|delete|patch|replace|scale|annotate|label|edit|drain|cordon|taint|set)\b/,
+  /\bkubectl\b[^\n]*\srollout\s+(undo|restart|resume|pause)\b/,
+  /\bhelm\s+(upgrade|install|uninstall|rollback|delete)\b/,
+  /\bimagetools\s+create\b/,
+  /\bterraform\s+(apply|destroy|import)\b/,
+  /\bgh\s+api\b[^\n]*(-X|--method)\s+(POST|PUT|PATCH|DELETE)/,
+];
+const MUTATING_REUSABLE = new Set(["./.github/workflows/reusable-deploy.yml", "./.github/workflows/reusable-helm-deploy.yml"]);
+const READ_ONLY_REUSABLE = new Set(["./.github/workflows/reusable-smoke.yml", "./.github/workflows/secret-preflight.yml"]);
+
+/** Inline run text without comment lines. */
+function runText(job) {
+  return (job.steps ?? [])
+    .map((s) => String(s.run ?? ""))
+    .join("\n")
+    .split("\n")
+    .filter((l) => !/^\s*#/.test(l))
+    .join("\n");
+}
+
+/** Repo scripts a job's steps invoke (bash/sh <path>). */
+function invokedScripts(job) {
+  return [...runText(job).matchAll(/\b(?:bash|sh)\s+(scripts\/[\w./-]+\.sh)\b/g)].map((m) => m[1]);
+}
+
+const WRITE_PERMS = (job) => Object.entries(job.permissions && typeof job.permissions === "object" ? job.permissions : {}).filter(([, v]) => v === "write").map(([k]) => k);
+
+/** The ONLY migration `action` expression treated as read-only: it can evaluate to nothing but status | validate | dry-run. */
+export const READ_ONLY_MIGRATION_ACTION = "${{ contains(fromJSON('[\"status\",\"validate\",\"dry-run\"]'), inputs.action) && inputs.action || 'status' }}";
+
+/** Why a job mutates production (empty = read-only). Fail-safe: unknown reusable / unclassified script => mutation. */
+export function mutationReasons(job) {
+  const reasons = [];
+  if (job.uses) {
+    if (MUTATING_REUSABLE.has(job.uses)) reasons.push(`calls ${job.uses}`);
+    else if (job.uses === "./.github/workflows/reusable-db-migrate.yml") {
+      const readOnly = job.with?.verify_only === true || job.with?.verify_pending === true || job.with?.action === READ_ONLY_MIGRATION_ACTION;
+      if (!readOnly) reasons.push("applies migrations");
+    } else if (!READ_ONLY_REUSABLE.has(job.uses)) reasons.push(`calls unclassified reusable ${job.uses}`);
+    return reasons;
+  }
+  const text = runText(job);
+  for (const re of MUTATING_SHELL) if (re.test(text)) reasons.push(`inline ${re.source}`);
+  for (const script of invokedScripts(job)) if (!INVENTORY.readOnlyScripts.includes(script)) reasons.push(`runs unclassified script ${script}`);
+  for (const perm of WRITE_PERMS(job)) reasons.push(`${perm}: write`);
+  if (OFF_CLUSTER_RE.test(text)) reasons.push("publishes to a production store/OTA channel");
+  return reasons;
+}
+
+/** Off-cluster production channels: EAS OTA/submit/channel edits and store APIs. */
+const OFF_CLUSTER_RE = /\beas\s+(update|submit|channel:edit)\b|\bfastlane\b|\baltool\b|appstoreconnect|androidpublisher/;
+
+// ── `if:` guards: a `needs` edge is a barrier ONLY under success() semantics ──
+// GitHub adds an implicit success() to a job `if` that calls no status
+// function: the job is skipped when any need failed or was skipped. A status
+// function (always(), failure(), cancelled(), !cancelled(), success() || …)
+// replaces that implicit check, so the job can run although a barrier it
+// "needs" failed. Accepted: no status function; a pure conjunction whose
+// status function is success(); or a pure conjunction (no ||) that
+// explicitly re-requires `needs.<id>.result == 'success'` for EVERY need.
+// GitHub expression function names are case-insensitive (`Always()` and
+// `ALWAYS()` are always()), and so are its string comparisons — every match
+// here is case-insensitive.
+const STATUS_FN_RE = /\b(always|failure|cancelled|success)\s*\(\s*\)/i;
+export function ifGuardProblems(job, id) {
+  if (job?.if === undefined || job.if === null) return [];
+  const raw = String(job.if).trim();
+  const expr = raw.replace(/^\$\{\{/, "").replace(/\}\}$/, "").trim();
+  if (!STATUS_FN_RE.test(expr)) return [];
+  if (/\|\|/.test(expr)) return [`${id}: if "${raw}" combines a status function with || — it can run when a barrier it needs failed or was skipped`];
+  const balanced = (x) => {
+    let depth = 0;
+    for (const ch of x) {
+      depth += ch === "(" ? 1 : ch === ")" ? -1 : 0;
+      if (depth < 0) return false;
+    }
+    return depth === 0;
+  };
+  const unwrap = (c) => {
+    let x = c.trim();
+    while (x.startsWith("(") && x.endsWith(")") && balanced(x.slice(1, -1))) x = x.slice(1, -1).trim();
+    return x;
+  };
+  const conj = expr.split("&&").map(unwrap);
+  // Fail closed on anything the conjunction split cannot attribute (a status
+  // function inside a parenthesised sub-expression spanning several terms).
+  if (!conj.every(balanced)) return [`${id}: if "${raw}" uses a status function in an expression this check cannot analyze — keep barrier-path conditions a flat conjunction`];
+  const statusConj = conj.filter((c) => STATUS_FN_RE.test(c));
+  if (statusConj.length > 0 && statusConj.every((c) => /^success\s*\(\s*\)$/i.test(c))) return [];
+  const required = new Set(conj.map((c) => /^needs\.([\w-]+)\.result\s*==\s*'success'$/i.exec(c)?.[1]?.toLowerCase()).filter(Boolean));
+  const missing = needsOf(job).filter((n) => !required.has(n.toLowerCase()));
+  return missing.length ? [`${id}: if "${raw}" overrides the implicit success() and does not re-require success of ${missing.join(", ")}`] : [];
+}
+
+/** Every `if:` guard problem on `ids` and all of their `needs` ancestors. */
+export function barrierPathProblems(jobs, ids) {
+  const seen = new Set();
+  const problems = [];
+  for (const id of ids) {
+    for (const j of [id, ...ancestors(jobs, id)]) {
+      if (seen.has(j)) continue;
+      seen.add(j);
+      problems.push(...ifGuardProblems(jobs[j], j));
+    }
+  }
+  return problems;
+}
+
+// ── continue-on-error: a tolerated failure turns a barrier into a no-op ──────
+// `continue-on-error` on a step makes a failed step (e.g. the verifier's HOLD
+// exit 1) count as success for the job; on a job it makes a failed job count
+// as success for every job that `needs` it. Either lets the mutation behind
+// the verdict run on a HOLD. Nothing on a barrier path — no job, no step, and
+// no job/step of a reusable workflow a barrier-path job calls (the caller's
+// result is the called jobs' result) — may set it, whatever its value
+// (`true` or an expression). The ONLY tolerated entry is listed here: an
+// artifact fetch whose miss the very next steps handle fail-closed (the test
+// below proves that shape, and that the list is exactly what the workflows
+// contain, so a stale or widened entry fails).
+export const TOLERATED_STEP_FAILURES = [
+  {
+    workflow: ".github/workflows/deploy-production.yml",
+    job: "verify-manifest",
+    step: "Download the release manifest built for this commit",
+    why: "Re-uses this run's already-verified manifest on a re-run; a miss falls through to the fail-closed fetch from the build run, then verify-release-manifest.mjs + the commit binding",
+  },
+];
+
+const tolerates = (v) => v !== undefined && v !== null && v !== false && String(v).trim().toLowerCase() !== "false";
+
+/**
+ * Every `continue-on-error` on the barrier path of `ids` in workflow `file`
+ * (jobs, their steps, and — recursively — every job/step of the local
+ * reusable workflows they call). `load` is injectable for mutant self-tests.
+ */
+export function failureToleranceProblems(file, ids, { jobs = loadWorkflow(file).jobs, load = loadWorkflow, tolerated = TOLERATED_STEP_FAILURES } = {}) {
+  const problems = [];
+  const seenFiles = new Set();
+  const isTolerated = (wf, jobId, step) => tolerated.some((t) => t.workflow === wf && t.job === jobId && t.step === step.name);
+  const checkJob = (wf, jobId, job) => {
+    if (tolerates(job["continue-on-error"])) problems.push(`${wf}:${jobId}: job sets continue-on-error: ${job["continue-on-error"]}`);
+    for (const [i, step] of (job.steps ?? []).entries()) {
+      if (tolerates(step["continue-on-error"]) && !isTolerated(wf, jobId, step)) {
+        problems.push(`${wf}:${jobId}: step "${step.name ?? step.uses ?? `#${i}`}" sets continue-on-error: ${step["continue-on-error"]}`);
+      }
+    }
+    if (typeof job.uses === "string" && job.uses.startsWith("./")) {
+      const called = job.uses.slice(2);
+      if (seenFiles.has(called)) return;
+      seenFiles.add(called);
+      for (const [cid, cjob] of Object.entries(load(called).jobs)) checkJob(called, cid, cjob);
+    }
+  };
+  const seen = new Set();
+  for (const id of ids) {
+    for (const j of [id, ...ancestors(jobs, id)]) {
+      if (seen.has(j)) continue;
+      seen.add(j);
+      checkJob(file, j, jobs[j]);
+    }
+  }
+  return problems;
+}
+
+/** Top-level conjuncts of a flat `a && b && c` job condition (null when it has `||`). */
+export function flatConjuncts(cond) {
+  if (cond === undefined || cond === null) return [];
+  const expr = String(cond).trim().replace(/^\$\{\{/, "").replace(/\}\}$/, "").trim();
+  if (/\|\|/.test(expr)) return null;
+  return expr.split("&&").map((c) => c.trim());
+}
+
+const DEPLOY_PRODUCTION = ".github/workflows/deploy-production.yml";
+
+/**
+ * Every barrier of every gated production path: the jobs whose `needs`
+ * closure must hold under success() AND fail closed. The phase verdict jobs
+ * are named explicitly so each is covered even if a graph edit drops it from
+ * a consumer's closure (a separate test asserts it is in that closure).
+ */
+export function gatedBarriers(load = loadWorkflow) {
+  const prod = load(DEPLOY_PRODUCTION).jobs;
+  const prodMutations = Object.keys(prod).filter((id) => mutationReasons(prod[id]).length > 0);
+  const mig = load(".github/workflows/migrations.yml").jobs;
+  const migMutations = Object.keys(mig).filter((id) => mig[id].uses === "./.github/workflows/reusable-db-migrate.yml" && mig[id].with?.environment === "production" && mutationReasons(mig[id]).length > 0);
+  const mutating = (file) => {
+    const jobs = load(file).jobs;
+    return Object.keys(jobs).filter((id) => mutationReasons(jobs[id]).length > 0);
+  };
+  const verdictJobs = (file) => Object.values(POLICY.phases).filter((p) => p.evaluatorWorkflow.path === file).map((p) => p.verdictArtifact.producerJob);
+  const barriers = [
+    { file: DEPLOY_PRODUCTION, ids: [...prodMutations, "release-metadata", "verify-post-rollout-evidence"] },
+    { file: ".github/workflows/deploy-staging.yml", ids: ["certify"] },
+    { file: ".github/workflows/migrations.yml", ids: migMutations },
+    { file: ".github/workflows/mobile.yml", ids: mutating(".github/workflows/mobile.yml") },
+    { file: ".github/workflows/rollback.yml", ids: mutating(".github/workflows/rollback.yml") },
+  ];
+  for (const b of barriers) b.ids = [...new Set([...b.ids, ...verdictJobs(b.file)])];
+  return barriers;
+}
+
+/**
+ * How each phase's consumer re-requires the verdict job's decision output
+ * (defence in depth: the job concluding success is not enough).
+ */
+export const DECISION_CONSUMERS = {
+  "staging-certification": { consumer: "certify", kind: "if-conjunct" },
+  "pre-mutation": { consumer: "promotion-ready", kind: "failing-step" },
+  "post-rollout": { consumer: "release-metadata", kind: "script" },
+  "production-migration": { consumer: "migrate-production", kind: "if-conjunct" },
+  "mobile-ota": { consumer: "publish-update", kind: "if-conjunct" },
+  "rollback-target": {
+    consumer: "rollback",
+    kind: "if-exact",
+    if: "${{ !(inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1') || needs.verify-rollback-target.outputs.decision == 'PHASE_PASS' }}",
+  },
+};
+
+/** Problems with how `phase`'s consumer re-requires the verdict decision. */
+export function decisionConsumerProblems(phase, jobs) {
+  const cfg = POLICY.phases[phase];
+  const producer = cfg.verdictArtifact.producerJob;
+  const spec = DECISION_CONSUMERS[phase];
+  if (!spec) return [`${phase}: no decision consumer declared`];
+  const job = jobs[spec.consumer];
+  if (!job) return [`${phase}: consumer ${spec.consumer} missing`];
+  const want = `needs.${producer}.outputs.decision`;
+  const problems = [];
+  if (!needsOf(job).includes(producer)) problems.push(`${spec.consumer} does not directly need ${producer}`);
+  if (spec.kind === "if-conjunct") {
+    const conj = flatConjuncts(job.if);
+    if (conj === null) problems.push(`${spec.consumer}: if "${job.if}" is not a flat conjunction`);
+    else if (!conj.some((c) => c === `${want} == 'PHASE_PASS'`)) problems.push(`${spec.consumer}: if "${job.if ?? ""}" does not require ${want} == 'PHASE_PASS'`);
+  } else if (spec.kind === "if-exact") {
+    if (job.if !== spec.if) problems.push(`${spec.consumer}: if "${job.if ?? ""}" is not the reviewed decision guard`);
+  } else if (spec.kind === "failing-step") {
+    const step = (job.steps ?? []).find((s) => s.env?.DECISION === `\${{ ${want} }}`);
+    if (!step) problems.push(`${spec.consumer}: no step reads ${want}`);
+    else {
+      if (step.if !== undefined) problems.push(`${spec.consumer}: the decision step is conditional`);
+      if (!/if \[ "\$\{DECISION\}" != "PHASE_PASS" \]; then[\s\S]*?exit 1/.test(String(step.run ?? ""))) problems.push(`${spec.consumer}: the decision step does not fail on a non-PHASE_PASS decision`);
+    }
+  } else if (spec.kind === "script") {
+    const step = (job.steps ?? []).find((s) => s.env?.DECISION === `\${{ ${want} }}`);
+    if (!step || !/\['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'\]\.includes\(decision\)/.test(String(step.with?.script ?? ""))) problems.push(`${spec.consumer}: does not re-check ${want}`);
+  }
+  if (job["continue-on-error"] !== undefined) problems.push(`${spec.consumer}: continue-on-error`);
+  return problems;
+}
+
+// ── deploy-production.yml ────────────────────────────────────────────────────
+
+describe("deploy-production.yml: every mutation sits behind promotion-ready + the pre-mutation verdict", () => {
+  const wf = loadWorkflow(".github/workflows/deploy-production.yml");
+  const jobs = wf.jobs;
+  const PRE = "verify-candidate-evidence";
+  const POST = "verify-post-rollout-evidence";
+  const mutations = Object.keys(jobs).filter((id) => mutationReasons(jobs[id]).length > 0);
+
+  test("mutation detection finds the known production mutations (it can fail)", () => {
+    for (const id of ["publish-scorecard-secret", "deploy", "deploy-backend", "release-metadata"]) {
+      assert.ok(mutations.includes(id), `${id} must be detected as a production mutation; detected: ${mutations.join(", ")}`);
+    }
+    // Read-only gates stay read-only (no self-dependency paradox).
+    for (const id of ["verify-identity-schema", "verify-migrations-current", "verify-restore-drill", "smoke-backend", "preflight", PRE, POST]) {
+      assert.deepEqual(mutationReasons(jobs[id]), [], `${id} must be read-only`);
+    }
+  });
+
+  test("every mutation transitively needs promotion-ready AND verify-candidate-evidence", () => {
+    for (const id of mutations) {
+      const up = ancestors(jobs, id);
+      assert.ok(up.has("promotion-ready"), `${id} (${mutationReasons(jobs[id]).join("; ")}) bypasses promotion-ready`);
+      assert.ok(up.has(PRE), `${id} (${mutationReasons(jobs[id]).join("; ")}) bypasses the pre-mutation candidate-evidence verdict`);
+    }
+  });
+
+  test("no job on a barrier path can run when a barrier failed or was skipped (no if: always()/!cancelled()/failure())", () => {
+    // Every mutation + everything it needs (incl. promotion-ready and the
+    // gates promotion-ready needs), and the deployment record + its path to
+    // the post-rollout verdict: success() semantics must hold on every edge.
+    assert.deepEqual(barrierPathProblems(jobs, [...mutations, "release-metadata", POST]), []);
+  });
+
+  test("self-test: the if-guard check catches every status-override mutant (it can fail)", () => {
+    const mutants = [
+      ["deploy-backend", "${{ always() }}"],
+      ["publish-scorecard-secret", "${{ !cancelled() }}"],
+      ["deploy", "${{ failure() || success() }}"],
+      ["promotion-ready", "${{ always() }}"], // the barrier itself ignoring a failed gate
+      [PRE, "${{ always() && needs.verify-promotion.result == 'success' }}"], // re-requires only one need
+      ["release-metadata", "${{ success() || github.event_name == 'workflow_dispatch' }}"],
+      [POST, "${{ !cancelled() }}"],
+      // GitHub function names are case-insensitive: actionlint accepts these
+      // and GitHub evaluates them as the status functions they spell.
+      ["deploy-backend", "${{ Always() }}"],
+      [POST, "${{ ALWAYS() }}"],
+      ["deploy", "${{ !Cancelled() }}"],
+      ["publish-scorecard-secret", "${{ Failure() || Success() }}"],
+      [PRE, "${{ SUCCESS() || true }}"],
+      ["promotion-ready", "${{ aLwAyS ( ) && needs.preflight.result == 'success' }}"],
+    ];
+    for (const [id, cond] of mutants) {
+      const mutated = structuredClone(jobs);
+      mutated[id].if = cond;
+      const found = barrierPathProblems(mutated, [...mutations, "release-metadata", POST]);
+      assert.ok(found.some((p) => p.startsWith(`${id}:`)), `mutant ${id} if=${cond} must be caught; got ${JSON.stringify(found)}`);
+    }
+    // Accepted shapes: no status function; plain success(); an explicit
+    // re-requirement of EVERY need's success.
+    const ok = structuredClone(jobs);
+    ok["deploy-backend"].if = "${{ inputs.require_mobile || true }}";
+    ok.deploy.if = "${{ Success() && inputs.require_mobile }}";
+    ok["publish-scorecard-secret"].if = `\${{ !cancelled() && ${needsOf(ok["publish-scorecard-secret"]).map((n) => `needs.${n}.result == 'success'`).join(" && ")} }}`;
+    assert.deepEqual(barrierPathProblems(ok, [...mutations, "release-metadata", POST]), []);
+  });
+
+  test("promotion-ready keeps every pre-existing gate and adds the candidate-evidence verdict", () => {
+    const needs = needsOf(jobs["promotion-ready"]);
+    for (const gate of ["preflight", "verify-branch-governance", "verify-promotion", "verify-certification", "verify-mobile-evidence", "clerk-capability-gate", "verify-identity-schema", "verify-migrations-current", "verify-manifest", "verify-restore-drill", PRE]) {
+      assert.ok(needs.includes(gate), `promotion-ready must need ${gate}`);
+    }
+    assert.deepEqual(mutationReasons(jobs["promotion-ready"]), []);
+  });
+
+  test("the pre-mutation verdict cannot deadlock: no mutation upstream, no Environment, no production credentials", () => {
+    const up = ancestors(jobs, PRE);
+    for (const m of mutations) assert.ok(!up.has(m), `${PRE} must not wait on mutation ${m}`);
+    assert.equal(jobs[PRE].environment, undefined, `${PRE} must not bind an Environment`);
+    assert.doesNotMatch(JSON.stringify(jobs[PRE]), /PRODUCTION_[A-Z_]+|KUBE_CONFIG/, `${PRE} must not touch production credentials`);
+    assert.ok(up.has("verify-promotion") && up.has("verify-manifest"), `${PRE} binds the resolved SHA and the verified manifest`);
+    assert.match(runText(jobs[PRE]), /--phase pre-mutation/);
+  });
+
+  test("the post-rollout verdict follows every mutation, the smoke and the served identity; release-metadata needs it", () => {
+    const up = ancestors(jobs, POST);
+    for (const m of mutations.filter((x) => x !== "release-metadata")) assert.ok(up.has(m), `${POST} must run after mutation ${m}`);
+    for (const id of ["smoke-backend", "verify-release-identity", PRE, "promotion-ready"]) assert.ok(up.has(id), `${POST} must need ${id}`);
+    assert.match(runText(jobs[POST]), /--phase post-rollout/);
+    assert.match(runText(jobs[POST]), /--pre-mutation-verdict pre-mutation\/pre-mutation-verdict\.json/);
+    // Every job that records the deployment (deployments: write) needs the post-rollout verdict.
+    const recorders = Object.keys(jobs).filter((id) => WRITE_PERMS(jobs[id]).includes("deployments"));
+    assert.deepEqual(recorders, ["release-metadata"]);
+    for (const id of recorders) assert.ok(ancestors(jobs, id).has(POST), `${id} records deployment success without the post-rollout verdict`);
+    const script = jobs["release-metadata"].steps.map((s) => String(s.with?.script ?? "")).join("\n");
+    assert.match(script, /\['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'\]\.includes\(decision\)/);
+  });
+
+  test("verdict jobs are least-privilege, fail closed and upload their verdicts", () => {
+    for (const id of [PRE, POST]) {
+      const j = jobs[id];
+      assert.deepEqual(j.permissions, { actions: "read", contents: "read" }, `${id} permissions`);
+      assert.equal(j["continue-on-error"], undefined);
+      for (const s of j.steps) assert.equal(s["continue-on-error"], undefined, `${id}: step "${s.name}" must not tolerate failure`);
+      const upload = j.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
+      assert.ok(upload, `${id} uploads its verdict`);
+      assert.equal(upload.with["if-no-files-found"], "error");
+      const run = runText(j);
+      assert.match(run, /node scripts\/ci\/verify-candidate-evidence\.mjs "\$\{args\[@\]\}"/);
+      assert.match(run, /--manifest release\/release-manifest\.json/);
+      assert.match(run, /--db-cert-manifest candidate\/scripts\/ci\/db-certification-manifest\.json/);
+      const candidateCheckout = j.steps.find((s) => s.with?.path === "candidate");
+      assert.equal(candidateCheckout.with["sparse-checkout-cone-mode"], false, "only the candidate's manifest file is read");
+      assert.match(candidateCheckout.with["sparse-checkout"], /^scripts\/ci\/db-certification-manifest\.json\s*$/);
+    }
+    // Both phases derive the SAME scope from the same inputs.
+    const scopeLines = (id) => runText(jobs[id]).split("\n").filter((l) => /--not-applicable|--waiver/.test(l)).map((l) => l.trim());
+    assert.deepEqual(scopeLines(PRE), scopeLines(POST));
+    assert.ok(scopeLines(PRE).length >= 4, "mobile N/A + restore/governance/clerk waivers are all mapped");
+  });
+
+  test("no step enables model traffic (installation keeps traffic closed)", () => {
+    const all = Object.values(jobs).map((j) => `${runText(j)}\n${(j.steps ?? []).map((s) => String(s.with?.script ?? "")).join("\n")}`).join("\n");
+    assert.doesNotMatch(all, /\/internal\/deployments|\/internal\/kill-switch|traffic[-_ ]stage|traffic[-_ ]binding/i);
+    assert.doesNotMatch(all, /curl[^\n]*(-X|--request)\s+(POST|PUT|PATCH)/);
+  });
+
+  test("the model-serving HELD path is honoured: the deploy report is produced by the backend rollout", () => {
+    const helm = loadWorkflow(".github/workflows/reusable-helm-deploy.yml").jobs.deploy;
+    const deployStep = helm.steps.find((s) => /deploy-from-manifest\.sh/.test(String(s.run ?? "")));
+    assert.match(String(deployStep.env?.DEPLOY_REPORT), /deploy-report\/deploy-report\.json$/);
+    const upload = helm.steps.find((s) => String(s.with?.name ?? "").startsWith("deploy-report-"));
+    assert.equal(upload.with.name, "deploy-report-${{ inputs.environment }}");
+    assert.equal(upload.if, "${{ !cancelled() }}");
+  });
+});
+
+// ── deploy-staging.yml ───────────────────────────────────────────────────────
+
+describe("deploy-staging.yml: the staging-certified marker requires green CI for the exact SHA", () => {
+  const jobs = loadWorkflow(".github/workflows/deploy-staging.yml").jobs;
+
+  test("certify (which mints the marker production trusts) needs verify-candidate-ci", () => {
+    assert.ok(needsOf(jobs.certify).includes("verify-candidate-ci"));
+    assert.deepEqual(barrierPathProblems(jobs, ["certify"]), [], "certify cannot run past a failed/skipped CI verdict");
+    const mutated = structuredClone(jobs);
+    mutated.certify.if = "${{ !cancelled() && needs.deploy.result == 'success' }}";
+    assert.ok(barrierPathProblems(mutated, ["certify"]).some((p) => p.startsWith("certify:")), "self-test: a certify that ignores verify-candidate-ci is caught");
+    assert.match(runText(jobs["verify-candidate-ci"]), /--phase staging-certification/);
+    assert.match(runText(jobs["verify-candidate-ci"]), /--wait-pending-minutes \d+/);
+    assert.deepEqual(jobs["verify-candidate-ci"].permissions, { actions: "read", contents: "read" });
+  });
+
+  test("no deadlock: the CI check waits on nothing staging deploys, and CI never waits on staging", () => {
+    assert.deepEqual(needsOf(jobs["verify-candidate-ci"]), ["resolve"]);
+    const ci = loadWorkflow(".github/workflows/ci.yml");
+    assert.deepEqual(Object.keys(ci.on).sort(), ["pull_request", "push"], "CI is push/PR triggered — never by a staging run");
+    assert.doesNotMatch(JSON.stringify(ci.jobs), /deploy-staging|Deploy — Staging/);
+    // Staging itself still deploys with red CI (diagnosable); only the marker waits.
+    for (const id of ["deploy", "deploy-backend", "smoke-backend", "journey-evidence"]) {
+      assert.ok(!ancestors(jobs, id).has("verify-candidate-ci"), `${id} must not wait on the CI check`);
+    }
+  });
+});
+
+// ── every other production path ──────────────────────────────────────────────
+
+describe("every production-reaching workflow is classified and behind its barrier", () => {
+  // Cluster credentials/namespace/Environment AND off-cluster production
+  // channels (EAS OTA to the production branch, store submission, store APIs).
+  const PROD_RE = new RegExp(`PRODUCTION_[A-Z_]+|environment:\\s*production\\b|aivo-prod\\b|mobile-production|${OFF_CLUSTER_RE.source}|--branch\\s+production\\b`);
+  const files = readdirSync(WF_DIR).filter((f) => /\.ya?ml$/.test(f)).map((f) => `.github/workflows/${f}`);
+  // Comment lines do not reach production; code (keys, expressions, scripts) does.
+  const code = (f) => readFileSync(join(REPO_ROOT, f), "utf8").split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
+  const reaching = files.filter((f) => PROD_RE.test(code(f)));
+
+  test("discovery: every production-reaching workflow is in the inventory (and every entry exists)", () => {
+    for (const f of reaching) assert.ok(INVENTORY.workflows[f], `${f} reaches production but is not classified in production-mutation-inventory.json`);
+    for (const f of Object.keys(INVENTORY.workflows)) assert.ok(existsSync(join(REPO_ROOT, f)), `inventory names missing workflow ${f}`);
+    for (const s of INVENTORY.readOnlyScripts) {
+      const text = readFileSync(join(REPO_ROOT, s), "utf8").split("\n").filter((l) => !/^\s*#/.test(l) && !/echo|::error|::warning/.test(l)).join("\n");
+      for (const re of MUTATING_SHELL) assert.doesNotMatch(text, re, `${s} is listed read-only but mutates`);
+    }
+    // The discovery must see off-cluster channels (the push-triggered OTA it once missed).
+    assert.ok(reaching.includes(".github/workflows/mobile.yml"), "mobile.yml (EAS OTA to the production branch) is discovered");
+    assert.ok(reaching.includes(".github/workflows/mobile-release.yml"), "mobile-release.yml (store submission) is discovered");
+  });
+
+  test("rollback.yml is the documented EMERGENCY path — and cannot promote a build production has not released", () => {
+    assert.equal(INVENTORY.workflows[".github/workflows/rollback.yml"].class, "emergency-rollback");
+    const wf = loadWorkflow(".github/workflows/rollback.yml");
+    const jobs = wf.jobs;
+    assert.deepEqual(Object.keys(wf.on), ["workflow_dispatch"]);
+    assert.equal(wf.concurrency.group, "deploy-${{ inputs.environment }}");
+    assert.equal(loadWorkflow(".github/workflows/deploy-production.yml").concurrency.group, "deploy-production", "rollback(production) shares the production deploy lock");
+    // Only the rollback job mutates, binds the target Environment, and sits
+    // behind the resolved target + the rollback-target gate (success() only).
+    const mutating = Object.keys(jobs).filter((id) => mutationReasons(jobs[id]).length > 0);
+    assert.deepEqual(mutating, ["rollback"]);
+    assert.equal(jobs.rollback.environment, "${{ inputs.environment }}");
+    for (const id of ["resolve-target", "verify-rollback-target"]) {
+      assert.ok(ancestors(jobs, "rollback").has(id), `rollback needs ${id}`);
+      assert.equal(jobs[id].environment, undefined, `${id} is read-only and binds no Environment`);
+      assert.doesNotMatch(JSON.stringify(jobs[id]), /PRODUCTION_[A-Z_]+|KUBE_CONFIG/, `${id} touches no production credentials`);
+    }
+    assert.deepEqual(barrierPathProblems(jobs, ["rollback"]), []);
+    assert.deepEqual(jobs["verify-rollback-target"].permissions, { actions: "read", contents: "read" });
+    // The target is a successful Build & Publish Artifacts run on main, pinned by path AND id.
+    const resolve = runText(jobs["resolve-target"]);
+    assert.equal(wf.env.BUILD_WORKFLOW_PATH, ".github/workflows/build-artifacts.yml");
+    assert.equal(wf.env.BUILD_WORKFLOW_ID, String(POLICY.evidence.find((e) => e.id === "build").workflowId));
+    for (const check of [".path == $p", ".workflow_id == $id", '.conclusion == "success"', '.head_branch == "main"', ".repo == $r", ".head_repo == $r", '"${manifest_run}" != "${run_id}"', '"${commit}" != "${TO_COMMIT}"']) {
+      assert.ok(resolve.includes(check), `resolve-target checks ${check}`);
+    }
+    // A production re-pin needs the rollback-target verdict (GO production release of these manifest bytes).
+    const verify = jobs["verify-rollback-target"].steps.find((s) => /--phase rollback-target/.test(String(s.run ?? "")));
+    assert.ok(verify, "verify-rollback-target evaluates the rollback-target phase");
+    assert.match(String(verify.run), /--sha "\$\{COMMIT\}"/);
+    assert.match(String(verify.run), /--manifest target\/release-manifest\.json/);
+    assert.equal(verify.if, "${{ inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}");
+    for (const s of jobs["verify-rollback-target"].steps) assert.equal(s["continue-on-error"], undefined);
+    assert.deepEqual(requiredEvidence(POLICY, "rollback-target").map((e) => e.id), ["production-release"]);
+    // ...and the rollback job re-verifies it (same run) before re-pinning — see
+    // scripts/rollback/__tests__/rollback-from-manifest.test.mjs for the seam.
+    const text = Object.values(jobs).map(runText).join("\n");
+    assert.doesNotMatch(text, /\/internal\/deployments|traffic[-_ ]stage/i, "rollback never enables model traffic");
+    const doc = readFileSync(join(REPO_ROOT, "docs", "devops", "rollback-runbook.md"), "utf8");
+    assert.match(doc, /emergency/i);
+    assert.match(doc, /rollback-target/);
+    assert.doesNotMatch(INVENTORY.workflows[".github/workflows/rollback.yml"].barrier, /never promotes a new candidate/, "the claim is enforced, not asserted");
+  });
+
+  test("production migrations are a gated mutation: changing actions need the exact-commit production-migration verdict", () => {
+    const entry = INVENTORY.workflows[".github/workflows/migrations.yml"];
+    assert.equal(entry.class, "gated-migration");
+    const wf = loadWorkflow(".github/workflows/migrations.yml");
+    const jobs = wf.jobs;
+    const prodMigrations = Object.keys(jobs).filter((id) => jobs[id].uses === "./.github/workflows/reusable-db-migrate.yml" && jobs[id].with?.environment === "production");
+    assert.deepEqual(prodMigrations.sort(), ["inspect-production", "migrate-production"]);
+    // Read-only inspection: structurally read-only action, no verdict needed.
+    assert.equal(jobs["inspect-production"].with.action, READ_ONLY_MIGRATION_ACTION);
+    assert.deepEqual(mutationReasons(jobs["inspect-production"]), []);
+    // Everything else that reaches the production database mutates and is gated.
+    for (const id of prodMigrations.filter((x) => mutationReasons(jobs[x]).length > 0)) {
+      assert.ok(ancestors(jobs, id).has("verify-migration-evidence"), `${id} bypasses the production-migration verdict`);
+      assert.match(String(jobs[id].if), /workflow_dispatch/, `${id} is dispatch-only`);
+    }
+    assert.deepEqual(barrierPathProblems(jobs, prodMigrations), []);
+    const verifyJob = jobs["verify-migration-evidence"];
+    assert.equal(
+      jobs["migrate-production"].if,
+      String(verifyJob.if).replace(/\s*\}\}$/, " && needs.verify-migration-evidence.outputs.decision == 'PHASE_PASS' }}"),
+      "the verdict runs for exactly the changing actions, and migrate-production also requires its PHASE_PASS decision",
+    );
+    assert.match(String(verifyJob.if), /contains\(fromJSON\('\["migrate","backfill-journal","backfill-journal-heal"\]'\), inputs\.action\)/);
+    assert.deepEqual(verifyJob.permissions, { actions: "read", contents: "read" });
+    assert.equal(verifyJob.environment, undefined);
+    const step = verifyJob.steps.find((s) => /--phase production-migration/.test(String(s.run ?? "")));
+    assert.ok(step);
+    assert.equal(step.env.MIGRATED_SHA, "${{ github.sha }}", "the verdict binds the commit whose migrations are applied");
+    assert.match(String(step.run), /--sha "\$\{MIGRATED_SHA\}"/);
+    // The reusable workflow applies the dispatched commit (its default checkout), never another ref.
+    const reusable = loadWorkflow(".github/workflows/reusable-db-migrate.yml").jobs.migrate;
+    for (const s of reusable.steps.filter((x) => String(x.uses ?? "").startsWith("actions/checkout"))) assert.equal(s.with?.ref, undefined, "reusable-db-migrate checks out github.sha");
+    // Self-test: an ungated production migration is caught.
+    const mutated = structuredClone(jobs);
+    mutated["migrate-production"].needs = "plan";
+    assert.ok(!ancestors(mutated, "migrate-production").has("verify-migration-evidence"));
+    mutated["inspect-production"].with.action = "${{ inputs.action }}";
+    assert.ok(mutationReasons(mutated["inspect-production"]).length > 0, "an inspect job with a free-form action is a mutation");
+  });
+
+  test("the production OTA is a gated mutation: never on push, exact-commit mobile-ota verdict + mobile-production approval", () => {
+    const entry = INVENTORY.workflows[".github/workflows/mobile.yml"];
+    assert.equal(entry.class, "gated-ota");
+    const wf = loadWorkflow(".github/workflows/mobile.yml");
+    const jobs = wf.jobs;
+    const ota = Object.keys(jobs).filter((id) => OFF_CLUSTER_RE.test(runText(jobs[id])));
+    assert.deepEqual(ota, ["publish-update"], "only publish-update publishes over the air");
+    const pub = jobs["publish-update"];
+    assert.equal(pub.environment, "mobile-production");
+    assert.ok(ancestors(jobs, "publish-update").has("verify-ota-evidence"));
+    assert.deepEqual(barrierPathProblems(jobs, ["publish-update"]), []);
+    // Never triggered by a push: the job (and its verdict) run only on an operator dispatch.
+    assert.equal(jobs["verify-ota-evidence"].if, "${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota }}", "verify-ota-evidence runs only on an explicit OTA dispatch");
+    assert.equal(
+      pub.if,
+      "${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota && needs.verify-ota-evidence.outputs.decision == 'PHASE_PASS' }}",
+      "publish-update runs only on an explicit OTA dispatch whose verdict decision is PHASE_PASS",
+    );
+    // The published commit IS the verified commit.
+    const checkout = pub.steps.find((s) => String(s.uses ?? "").startsWith("actions/checkout"));
+    assert.equal(checkout.with.ref, "${{ inputs.ota_sha }}");
+    assert.ok(pub.steps.some((s) => /git rev-parse HEAD/.test(String(s.run ?? "")) && s.env?.OTA_SHA === "${{ inputs.ota_sha }}"), "the checkout is bound to the verified commit");
+    const verify = jobs["verify-ota-evidence"];
+    assert.deepEqual(verify.permissions, { actions: "read", contents: "read" });
+    const evalStep = verify.steps.find((s) => /--phase mobile-ota/.test(String(s.run ?? "")));
+    assert.ok(evalStep);
+    assert.equal(evalStep.env.OTA_SHA, "${{ inputs.ota_sha }}");
+    assert.match(String(evalStep.run), /--sha "\$\{OTA_SHA\}"/);
+    for (const id of ["mobile-device-certification", "production-release", "ci", "db-certification", "security"]) {
+      assert.ok(requiredEvidence(POLICY, "mobile-ota").some((e) => e.id === id), `mobile-ota requires ${id}`);
+    }
+    // A later push must never cancel a production OTA mid-publish.
+    assert.match(String(wf.concurrency.group), /inputs\.publish_ota && 'mobile-ota-production'/);
+    assert.equal(wf.concurrency["cancel-in-progress"], "${{ !inputs.publish_ota }}");
+    // Self-test: the push-triggered shape this replaced is caught.
+    const mutated = structuredClone(jobs);
+    mutated["publish-update"].if = "github.event_name == 'push' && github.ref == 'refs/heads/main'";
+    mutated["publish-update"].needs = "validate";
+    assert.ok(!ancestors(mutated, "publish-update").has("verify-ota-evidence"));
+  });
+
+  test("operator-maintenance and store-release paths are dispatch-gated and Environment-bound", () => {
+    for (const [file, entry] of Object.entries(INVENTORY.workflows)) {
+      if (!["operator-maintenance", "store-release"].includes(entry.class)) continue;
+      const wf = loadWorkflow(file);
+      for (const [id, job] of Object.entries(wf.jobs)) {
+        const touchesProd = PROD_RE.test(JSON.stringify(job)) || job.environment !== undefined || job.uses;
+        if (!touchesProd) continue;
+        if (job.uses) continue;
+        if (/PRODUCTION_[A-Z_]+|mobile-production/.test(JSON.stringify(job))) {
+          assert.ok(job.environment !== undefined, `${file}:${id} uses production credentials without a GitHub Environment`);
+        }
+      }
+      const on = Object.keys(wf.on);
+      assert.ok(on.includes("workflow_dispatch") || on.includes("workflow_call"), `${file} must be operator-dispatched`);
+    }
+    const release = loadWorkflow(".github/workflows/mobile-release.yml").jobs.release;
+    assert.ok(needsOf(release).includes("certification-gate"));
+    assert.match(release.environment, /mobile-production/);
+  });
+
+  test("read-only audits/diagnostics never mutate; the one diagnostic side effect is input-gated", () => {
+    for (const [file, entry] of Object.entries(INVENTORY.workflows)) {
+      if (!["read-only-audit", "read-only-diagnostic", "operator-diagnostic"].includes(entry.class)) continue;
+      const wf = loadWorkflow(file);
+      assert.deepEqual(Object.keys(wf.on), ["workflow_dispatch"], `${file} must be dispatch-only`);
+      for (const job of Object.values(wf.jobs)) for (const re of MUTATING_SHELL) assert.doesNotMatch(runText(job), re, `${file} mutates`);
+    }
+    const email = loadWorkflow(".github/workflows/email-rail-diagnose.yml").jobs.diagnose;
+    const live = email.steps.filter((s) => /LIVE_SEND_EMAIL/.test(String(s.run ?? "")));
+    assert.equal(live.length, 1);
+    assert.equal(live[0].if, "${{ inputs.test_email != '' }}");
+    assert.ok(INVENTORY.workflows[".github/workflows/email-rail-diagnose.yml"].followUp, "the missing Environment binding is recorded as a follow-up");
+  });
+
+  test("post-rollout quiescence watches every production mutation job of the mutator workflows (names exist)", () => {
+    const q = POLICY.postRolloutQuiescence;
+    for (const w of q.workflows) {
+      const { exact } = checkRunNames(w.workflowPath);
+      for (const name of w.mutationJobs) assert.ok(exact.has(name), `${w.workflowPath} has no job "${name}" (has: ${[...exact].join(", ")})`);
+      const jobs = loadWorkflow(w.workflowPath).jobs;
+      for (const [id, job] of Object.entries(jobs)) {
+        if (mutationReasons(job).length === 0) continue;
+        if (id === "release-metadata") continue; // records the deployment; changes no production state
+        if (job.uses === "./.github/workflows/reusable-db-migrate.yml" && job.with?.environment !== "production") continue;
+        const names = job.uses?.startsWith("./") ? Object.keys(loadWorkflow(job.uses.slice(2)).jobs).map((c) => `${id} / ${c}`) : [id];
+        assert.ok(names.some((n) => w.mutationJobs.includes(n)), `${w.workflowPath}:${id} mutates production but is not watched by postRolloutQuiescence`);
+      }
+    }
+    // rollback.yml's run title carries the environment the quiescence check reads.
+    const rb = readFileSync(join(REPO_ROOT, ".github", "workflows", "rollback.yml"), "utf8");
+    assert.match(rb, /^run-name: "Rollback \$\{\{ inputs\.environment \}\}/m);
+    assert.ok(new RegExp(q.workflows.find((w) => w.workflowPath.endsWith("rollback.yml")).nonProductionTitle).test("Rollback staging — web both, backend all"));
+    assert.ok(!new RegExp(q.workflows.find((w) => w.workflowPath.endsWith("rollback.yml")).nonProductionTitle).test("Rollback production — web both, backend all"));
+  });
+});
+
+// ── every gated barrier fails closed (no tolerated failure, decision re-checked) ─
+
+describe("every gated production barrier fails closed: no continue-on-error, verdict decision re-required", () => {
+  const barriers = gatedBarriers();
+
+  test("the barriers cover every phase's verdict job and every gated mutation", () => {
+    const byFile = new Map(barriers.map((b) => [b.file, b.ids]));
+    assert.ok(byFile.get(DEPLOY_PRODUCTION).includes("deploy-backend") && byFile.get(DEPLOY_PRODUCTION).includes("publish-scorecard-secret"));
+    assert.deepEqual(byFile.get(".github/workflows/migrations.yml").sort(), ["migrate-production", "verify-migration-evidence"]);
+    assert.deepEqual(byFile.get(".github/workflows/mobile.yml").sort(), ["publish-update", "verify-ota-evidence"]);
+    assert.deepEqual(byFile.get(".github/workflows/rollback.yml").sort(), ["rollback", "verify-rollback-target"]);
+    assert.deepEqual(byFile.get(".github/workflows/deploy-staging.yml").sort(), ["certify", "verify-candidate-ci"]);
+    for (const [phase, cfg] of Object.entries(POLICY.phases)) {
+      const { path } = cfg.evaluatorWorkflow;
+      const b = barriers.find((x) => x.file === path);
+      assert.ok(b, `${phase}: evaluator ${path} has no gated barrier`);
+      const jobs = loadWorkflow(path).jobs;
+      const consumer = DECISION_CONSUMERS[phase].consumer;
+      assert.ok(b.ids.includes(consumer) || b.ids.some((id) => ancestors(jobs, id).has(consumer)), `${phase}: consumer ${consumer} is not on a barrier path`);
+      assert.ok(ancestors(jobs, consumer).has(cfg.verdictArtifact.producerJob), `${phase}: ${consumer} does not need ${cfg.verdictArtifact.producerJob}`);
+    }
+  });
+
+  test("no job or step on any barrier path (incl. called reusable workflows) sets continue-on-error", () => {
+    for (const { file, ids } of barriers) {
+      assert.deepEqual(failureToleranceProblems(file, ids), [], `${file}: a tolerated failure on a barrier path lets its mutation run on a HOLD`);
+      assert.deepEqual(barrierPathProblems(loadWorkflow(file).jobs, ids), [], `${file}: if-guard on a barrier path`);
+    }
+  });
+
+  test("self-test: every continue-on-error mutant on a barrier path is caught (it can fail)", () => {
+    const mutantsCaught = (file, ids, mutate, { load = loadWorkflow } = {}) => {
+      const jobs = structuredClone(loadWorkflow(file).jobs);
+      mutate(jobs);
+      return failureToleranceProblems(file, ids, { jobs, load });
+    };
+    const verdictStepIndex = (job) => job.steps.findIndex((s) => s.id === "verdict");
+    for (const { file, ids } of barriers) {
+      for (const [phase, cfg] of Object.entries(POLICY.phases)) {
+        if (cfg.evaluatorWorkflow.path !== file) continue;
+        const v = cfg.verdictArtifact.producerJob;
+        const cases = [
+          [`${phase}: verdict job continue-on-error: true`, (j) => (j[v]["continue-on-error"] = true)],
+          [`${phase}: verdict job continue-on-error expression`, (j) => (j[v]["continue-on-error"] = "${{ inputs.anything }}")],
+          [`${phase}: verdict step continue-on-error: true`, (j) => (j[v].steps[verdictStepIndex(j[v])]["continue-on-error"] = true)],
+          [`${phase}: verdict step continue-on-error: "true"`, (j) => (j[v].steps[verdictStepIndex(j[v])]["continue-on-error"] = "true")],
+          [`${phase}: every step of the verdict job`, (j) => j[v].steps.forEach((s) => (s["continue-on-error"] = true))],
+        ];
+        for (const [name, mutate] of cases) {
+          const found = mutantsCaught(file, ids, mutate);
+          assert.ok(found.some((p) => p.startsWith(`${file}:${v}:`)), `mutant "${name}" must be caught; got ${JSON.stringify(found)}`);
+        }
+      }
+      // Any other job/step on the path — the mutations themselves and their
+      // upstream gates — is caught too.
+      const jobs = loadWorkflow(file).jobs;
+      for (const id of new Set(ids.flatMap((i) => [i, ...ancestors(jobs, i)]))) {
+        const job = jobs[id];
+        let found = mutantsCaught(file, ids, (j) => (j[id]["continue-on-error"] = true));
+        assert.ok(found.some((p) => p.startsWith(`${file}:${id}: job`)), `job-level continue-on-error on ${file}:${id} must be caught`);
+        if (job.steps?.length) {
+          const last = job.steps.length - 1;
+          found = mutantsCaught(file, ids, (j) => (j[id].steps[last]["continue-on-error"] = true));
+          assert.ok(found.some((p) => p.startsWith(`${file}:${id}: step`)), `step-level continue-on-error on ${file}:${id} must be caught`);
+        }
+      }
+    }
+    // A step inside a reusable workflow a mutation calls is part of the path.
+    const load = (rel) => {
+      const wf = structuredClone(loadWorkflow(rel));
+      if (rel === ".github/workflows/reusable-helm-deploy.yml") wf.jobs.deploy.steps.at(-1)["continue-on-error"] = true;
+      if (rel === ".github/workflows/reusable-db-migrate.yml") wf.jobs.migrate["continue-on-error"] = true;
+      return wf;
+    };
+    const prod = barriers.find((b) => b.file === DEPLOY_PRODUCTION);
+    assert.ok(failureToleranceProblems(prod.file, prod.ids, { load }).some((p) => p.startsWith(".github/workflows/reusable-helm-deploy.yml:deploy: step")), "a tolerated step in the called helm deploy is caught");
+    const mig = barriers.find((b) => b.file === ".github/workflows/migrations.yml");
+    assert.ok(failureToleranceProblems(mig.file, mig.ids, { load }).some((p) => p.startsWith(".github/workflows/reusable-db-migrate.yml:migrate: job")), "a tolerated job in the called migration is caught");
+    // `continue-on-error: false` is the default and is accepted.
+    const explicitFalse = structuredClone(loadWorkflow(DEPLOY_PRODUCTION).jobs);
+    explicitFalse["verify-candidate-evidence"]["continue-on-error"] = false;
+    assert.deepEqual(failureToleranceProblems(DEPLOY_PRODUCTION, prod.ids, { jobs: explicitFalse }), []);
+  });
+
+  test("the only tolerated step failure is a fetch that the next steps handle fail-closed (closed allowlist)", () => {
+    // Without the allowlist, exactly the listed steps are reported — the list
+    // is neither stale nor wider than what the workflows contain.
+    const found = barriers.flatMap(({ file, ids }) => failureToleranceProblems(file, ids, { tolerated: [] }));
+    assert.deepEqual(
+      found.sort(),
+      TOLERATED_STEP_FAILURES.map((t) => `${t.workflow}:${t.job}: step "${t.step}" sets continue-on-error: true`).sort(),
+    );
+    for (const t of TOLERATED_STEP_FAILURES) {
+      const job = loadWorkflow(t.workflow).jobs[t.job];
+      const i = job.steps.findIndex((s) => s.name === t.step);
+      const step = job.steps[i];
+      assert.match(String(step.uses), /^actions\/download-artifact@/, `${t.job}: a tolerated step may only FETCH (never a gate or a mutation)`);
+      assert.equal(step.run, undefined);
+      assert.equal(step.id, undefined, "no later step may branch on the tolerated step's outcome");
+      assert.equal(step.with.path, "release");
+      const rest = job.steps.slice(i + 1).map((s) => String(s.run ?? "")).join("\n");
+      assert.match(rest, /test -f release\/release-manifest\.json/, "a miss is re-fetched and must then exist");
+      assert.match(rest, /node scripts\/ci\/verify-release-manifest\.mjs --manifest release\/release-manifest\.json/, "whatever was fetched is verified");
+      assert.match(rest, /if \[ "\$\{mcommit\}" != "\$\{SHA\}" \]; then[\s\S]*?exit 1/, "and bound to the promoted commit");
+      for (const s of job.steps.slice(i + 1)) assert.equal(s.if, undefined, "the fail-closed steps after the fetch are unconditional");
+    }
+  });
+
+  test("every phase's verdict step runs unconditionally and its consumer re-requires the decision output", () => {
+    for (const [phase, cfg] of Object.entries(POLICY.phases)) {
+      const jobs = loadWorkflow(cfg.evaluatorWorkflow.path).jobs;
+      const vjob = jobs[cfg.verdictArtifact.producerJob];
+      assert.equal(vjob.outputs?.decision, "${{ steps.verdict.outputs.decision }}", `${phase}: decision output`);
+      const step = vjob.steps.find((s) => s.id === "verdict");
+      assert.ok(step && String(step.run).includes(`--phase ${phase}`), `${phase}: the verdict step evaluates the phase`);
+      // A skipped verdict step leaves a green verdict job with no decision;
+      // only rollback's production-only evaluation is conditional (and its
+      // consumer requires the decision exactly when the condition holds).
+      if (phase === "rollback-target") assert.equal(step.if, "${{ inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1' }}");
+      else assert.equal(step.if, undefined, `${phase}: the verdict step must be unconditional`);
+      assert.deepEqual(decisionConsumerProblems(phase, jobs), [], `${phase}: decision defence in depth`);
+    }
+  });
+
+  test("self-test: dropping or weakening a consumer's decision check is caught (it can fail)", () => {
+    const mutants = [
+      ["staging-certification", (j) => delete j.certify.if],
+      ["staging-certification", (j) => (j.certify.if = "${{ needs.verify-candidate-ci.outputs.decision != 'HOLD' }}")],
+      ["staging-certification", (j) => (j.certify.if = "${{ needs.verify-candidate-ci.outputs.decision == 'PHASE_PASS' || true }}")],
+      ["production-migration", (j) => (j["migrate-production"].if = "${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' }}")],
+      ["mobile-ota", (j) => (j["publish-update"].if = "${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota }}")],
+      ["mobile-ota", (j) => (j["publish-update"].if = "${{ inputs.publish_ota || needs.verify-ota-evidence.outputs.decision == 'PHASE_PASS' }}")],
+      ["rollback-target", (j) => delete j.rollback.if],
+      ["rollback-target", (j) => (j.rollback.if = "${{ inputs.environment != 'production' || needs.verify-rollback-target.outputs.decision == 'PHASE_PASS' }}")],
+      ["pre-mutation", (j) => (j["promotion-ready"].steps[0].env.DECISION = "PHASE_PASS")],
+      ["pre-mutation", (j) => (j["promotion-ready"].steps[0].run = 'echo "${DECISION}"')],
+      ["pre-mutation", (j) => (j["promotion-ready"].steps[0].if = "${{ inputs.require_mobile }}")],
+      ["post-rollout", (j) => (j["release-metadata"].steps[0].with.script = "core.info('ok')")],
+    ];
+    for (const [phase, mutate] of mutants) {
+      const jobs = structuredClone(loadWorkflow(POLICY.phases[phase].evaluatorWorkflow.path).jobs);
+      mutate(jobs);
+      assert.ok(decisionConsumerProblems(phase, jobs).length > 0, `mutant on ${phase} (${mutate}) must be caught`);
+    }
+  });
+
+  test("promotion-ready's decision step executes fail-closed (HOLD, empty, lowercase => exit 1; PHASE_PASS => 0)", () => {
+    const step = loadWorkflow(DEPLOY_PRODUCTION).jobs["promotion-ready"].steps.find((s) => s.env?.DECISION);
+    const dir = mkdtempSync(join(tmpdir(), "p01-promotion-ready-"));
+    const summary = join(dir, "summary.md");
+    const exec = (decision) =>
+      spawnSync("bash", ["-c", String(step.run)], { encoding: "utf8", env: { PATH: process.env.PATH, DECISION: decision, GITHUB_STEP_SUMMARY: summary } });
+    for (const d of ["HOLD", "", "phase_pass", "FULL_PRODUCTION_GO", "PHASE_PASS "]) {
+      const r = exec(d);
+      assert.equal(r.status, 1, `decision '${d}' must fail the barrier`);
+      assert.match(r.stdout, /Pre-mutation verdict not PHASE_PASS/);
+    }
+    const ok = exec("PHASE_PASS");
+    assert.equal(ok.status, 0, ok.stderr);
+    rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+// ── the candidate-evidence policy vs the real workflows ──────────────────────
+
+/** Check-run names a workflow produces: exact names + templates for dynamic ones. */
+function checkRunNames(rel) {
+  const wf = loadWorkflow(rel);
+  const exact = new Set();
+  const templates = [];
+  const dyn = (s) => String(s).replace(/\$\{\{[^}]*\}\}/g, "*");
+  for (const [id, job] of Object.entries(wf.jobs)) {
+    const matrix = Boolean(job.strategy?.matrix);
+    let base = job.name !== undefined ? dyn(job.name) : id;
+    if (matrix && job.name === undefined) base = `${id} (*)`;
+    if (job.uses?.startsWith("./")) {
+      const called = loadWorkflow(job.uses.slice(2));
+      for (const [cid, cjob] of Object.entries(called.jobs)) {
+        const n = `${base} / ${cjob.name !== undefined ? dyn(cjob.name) : cid}`;
+        if (n.includes("*")) templates.push(n);
+        else exact.add(n);
+      }
+      continue;
+    }
+    if (base.includes("*")) templates.push(base);
+    else exact.add(base);
+  }
+  return { exact, templates, on: Object.keys(wf.on ?? {}) };
+}
+
+describe("candidate-evidence policy names real jobs of the trusted workflows", () => {
+  test("every required job exists (a typo would HOLD every promotion) and every pattern can match", () => {
+    for (const e of POLICY.evidence) {
+      const { exact, templates, on } = checkRunNames(e.workflowPath);
+      for (const name of e.requiredJobs) assert.ok(exact.has(name), `${e.id}: ${e.workflowPath} has no job "${name}" (has: ${[...exact].join(", ")})`);
+      for (const jp of e.jobPatterns ?? []) {
+        assert.ok(templates.some((t) => globMatch(jp.pattern, t.replaceAll("*", "x"))), `${e.id}: pattern "${jp.pattern}" matches no dynamic job of ${e.workflowPath} (${templates.join(", ")})`);
+      }
+      for (const ev of e.events) assert.ok(on.includes(ev), `${e.id}: ${e.workflowPath} is not triggered by ${ev}`);
+      for (const a of e.artifacts ?? []) assert.ok(exact.has(a.producerJob), `${e.id}: producer job ${a.producerJob} missing`);
+    }
+  });
+
+  test("artifact names are uploaded by their workflows (or the reusable workflows they call)", () => {
+    const uploads = (rel, seen = new Set()) => {
+      if (seen.has(rel)) return [];
+      seen.add(rel);
+      const out = [];
+      for (const job of Object.values(loadWorkflow(rel).jobs)) {
+        if (job.uses?.startsWith("./")) out.push(...uploads(job.uses.slice(2), seen));
+        for (const step of job.steps ?? []) {
+          if (String(step.uses ?? "").startsWith("actions/upload-artifact") && step.with?.name) out.push(String(step.with.name).replace(/\$\{\{[^}]*\}\}/g, "*"));
+        }
+      }
+      return out;
+    };
+    for (const e of POLICY.evidence) {
+      const names = uploads(e.workflowPath);
+      for (const a of e.artifacts ?? []) {
+        const concrete = a.name.replaceAll("{runId}", "123456789");
+        assert.ok(names.some((n) => globMatch(n, concrete)), `${e.id}: ${e.workflowPath} never uploads an artifact named like ${a.name} (uploads: ${names.join(", ")})`);
+      }
+    }
+    // Every phase's trusted evaluator: its verdict job exists, evaluates THAT
+    // phase, uploads the named verdict artifact containing the named file, and
+    // its numeric id agrees with every other pin of the same workflow file.
+    const idsByPath = new Map();
+    for (const e of POLICY.evidence) idsByPath.set(e.workflowPath, e.workflowId);
+    for (const w of POLICY.postRolloutQuiescence.workflows) idsByPath.set(w.workflowPath, w.workflowId);
+    for (const [phase, cfg] of Object.entries(POLICY.phases)) {
+      const { path, id } = cfg.evaluatorWorkflow;
+      const { producerJob, name, file } = cfg.verdictArtifact;
+      if (idsByPath.has(path)) assert.equal(id, idsByPath.get(path), `${phase}: ${path} pinned to two different workflow ids`);
+      const job = loadWorkflow(path).jobs[producerJob];
+      assert.ok(job, `${phase}: ${path} has no verdict job ${producerJob}`);
+      const run = runText(job);
+      assert.ok(run.includes(`--phase ${phase}`), `${phase}: ${path}:${producerJob} does not evaluate --phase ${phase}`);
+      assert.ok(run.includes(`candidate-evidence/${file}`), `${phase}: ${producerJob} does not write ${file}`);
+      const upload = (job.steps ?? []).find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact") && s.with?.name === name);
+      assert.ok(upload, `${phase}: ${producerJob} does not upload ${name}`);
+      assert.equal(upload.with.path, "candidate-evidence/");
+    }
+  });
+
+  test("branch protection describes POLICY; the verdict demands the same checks as per-SHA RESULTS", () => {
+    const pre = requiredEvidence(POLICY, "pre-mutation");
+    const covered = (workflow, context) =>
+      pre.some((e) => (e.workflowPath === workflow || (workflow === ".github/workflows/migrations.yml" && e.workflowPath === ".github/workflows/ci.yml")) && e.requiredJobs.includes(context));
+    // mobile.yml `validate` is path-filtered; CI's cross-platform-status (required) asserts it per SHA.
+    const transitive = new Map([["validate", "cross-platform-status"]]);
+    for (const { context, workflow } of REQUIRED_CHECKS) {
+      if (transitive.has(context)) {
+        assert.ok(covered(".github/workflows/ci.yml", transitive.get(context)), `${context} must be enforced via ${transitive.get(context)}`);
+        continue;
+      }
+      assert.ok(covered(workflow, context), `required check ${context} (${workflow}) is not demanded as candidate evidence`);
+    }
+    for (const { context, workflow } of PROMOTE_WHEN_GREEN) assert.ok(covered(workflow, context), `device check ${context} must be candidate evidence for mobile scope`);
+    // ...and the P07 certification legs.
+    for (const leg of ["db-certification-family", "db-certification-iep", "db-certification"]) assert.ok(covered(".github/workflows/ci.yml", leg), `P07 ${leg}`);
+  });
+});

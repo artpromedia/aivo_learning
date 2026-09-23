@@ -1,0 +1,54 @@
+{
+  "schema": "aivo.production-mutation-inventory/v1",
+  "description": "Every workflow that can reach production (production credentials, the production/mobile-production GitHub Environment, the aivo-prod namespace, or an off-cluster production channel: EAS OTA to the production branch, store submission, store APIs) with the barrier that governs it. scripts/ci/__tests__/production-mutation-graph.test.mjs discovers such workflows from source and FAILS on any workflow missing here, and graph-checks each class rule. Adding a production path means classifying it here in a reviewed change.",
+  "workflows": {
+    ".github/workflows/deploy-production.yml": {
+      "class": "promotion",
+      "barrier": "Every mutation job (publish-scorecard-secret, deploy, deploy-backend, and any job with write permissions or mutating kubectl/helm) transitively needs promotion-ready AND verify-candidate-evidence (P01 pre-mutation verdict); release-metadata (records the deployment as successful) needs verify-post-rollout-evidence (P01 post-rollout verdict). promotion-ready fails unless the pre-mutation decision output is PHASE_PASS, and release-metadata unless the post-rollout decision is a GO. No job or step on any barrier path (incl. called reusable workflows) sets continue-on-error, except the verify-manifest artifact fetch whose miss the next steps handle fail-closed. Mutations bind the production Environment (required reviewer)."
+    },
+    ".github/workflows/rollback.yml": {
+      "class": "emergency-rollback",
+      "barrier": "EMERGENCY ROLLBACK PATH (documented, deliberately NOT behind the forward-promotion evidence verdict — rollback must stay available when evidence is red). workflow_dispatch only; binds the target GitHub Environment (production reviewer approval); shares the deploy-production concurrency lock (deploy-${environment}). Two modes: (1) kubectl rollout undo to the PREVIOUS ReplicaSet (a state production already ran); (2) re-pin, where resolve-target accepts only a successful Build & Publish Artifacts run on main (workflow path + numeric id, manifest commit/runId bound) and, for production, verify-rollback-target requires the rollback-target candidate-evidence verdict: the target commit's newest deploy-production installation ended in a GO post-rollout verdict for byte-identical manifest bytes; the rollback job's if also requires that verdict's PHASE_PASS decision for a production re-pin and re-verifies the verdict (same run, --expect-manifest) before re-pinning; no job or step on the path sets continue-on-error. It cannot re-pin a build production never released with a GO, and never enables model traffic. Runbook: docs/devops/rollback-runbook.md."
+    },
+    ".github/workflows/migrations.yml": {
+      "class": "gated-migration",
+      "barrier": "Production schema changes are a production mutation. Dispatch-only. Changing actions (migrate, backfill-journal, backfill-journal-heal) run migrate-production only after verify-migration-evidence passed (job success AND decision output PHASE_PASS; no continue-on-error on the path) the production-migration candidate-evidence verdict for the EXACT commit being applied (github.sha: its CI incl. the migration cycle and P07 DB certification, Security, supply chain, build, staging), then bind the production Environment through reusable-db-migrate.yml. Read-only actions (status, validate, dry-run) run inspect-production, whose action expression can only yield a read-only action. The scheduled/called migration-cycle never touches production."
+    },
+    ".github/workflows/mobile.yml": {
+      "class": "gated-ota",
+      "barrier": "The production OTA (eas update --branch production, served by the store binaries' production channel) is a production mutation. It is NEVER triggered by a push: publish-update runs only on an operator workflow_dispatch (publish_ota=true, ota_sha=<commit>), needs verify-ota-evidence and requires its decision output PHASE_PASS (no continue-on-error on the path; mobile-ota candidate-evidence verdict for that exact commit: GO production release + CI incl. P07 + Security + supply chain + real device certification), checks out exactly ota_sha and binds the mobile-production Environment (required reviewer). validate/build never publish."
+    },
+    ".github/workflows/infra-deploy.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; the apply job binds the selected GitHub Environment." },
+    ".github/workflows/secrets-infra.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
+    ".github/workflows/seed-clerk-vault.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
+    ".github/workflows/clerk-legacy-migration.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
+    ".github/workflows/import-assessment-bank.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
+    ".github/workflows/mobile-release.yml": {
+      "class": "store-release",
+      "barrier": "workflow_dispatch only; the release job needs the E2E certification-gate and binds the mobile-production Environment on the production track."
+    },
+    ".github/workflows/model-production-readiness.yml": {
+      "class": "read-only-audit",
+      "barrier": "GET-only observation through kubectl get/port-forward; binds the selected Environment; never changes traffic or training."
+    },
+    ".github/workflows/identity-auth-diagnose.yml": {
+      "class": "read-only-diagnostic",
+      "barrier": "workflow_dispatch only; kubectl get/logs reads with redacted output."
+    },
+    ".github/workflows/email-rail-diagnose.yml": {
+      "class": "operator-diagnostic",
+      "barrier": "workflow_dispatch only; in-pod read queries plus ONE optional user-equivalent action (the verification-email resend a user can trigger themselves), gated on a non-empty test_email input.",
+      "followUp": "Uses the production kubeconfig without a GitHub Environment binding (kubectl exec into production pods). Recommended: bind environment: ${{ inputs.environment }} so production diagnostics need reviewer approval."
+    },
+    ".github/workflows/secret-preflight.yml": { "class": "reusable-read-only", "barrier": "Presence/shape/live probes of pipeline credentials; binds the caller's Environment." },
+    ".github/workflows/reusable-db-migrate.yml": { "class": "reusable-caller-gated", "barrier": "Binds the caller's Environment; read-only when called with verify_only/verify_pending." },
+    ".github/workflows/reusable-deploy.yml": { "class": "reusable-caller-gated", "barrier": "Binds the caller's Environment; mutation — callers must sit behind their barrier." },
+    ".github/workflows/reusable-helm-deploy.yml": { "class": "reusable-caller-gated", "barrier": "Binds the caller's Environment; mutation — callers must sit behind their barrier." },
+    ".github/workflows/reusable-smoke.yml": { "class": "reusable-read-only", "barrier": "Read-only health/readiness probes; binds the caller's Environment." }
+  },
+  "readOnlyScripts": [
+    "scripts/ci/write-kubeconfig.sh",
+    "scripts/ci/fetch-restore-receipt.sh",
+    "scripts/ci/verify-release-identity.sh"
+  ]
+}

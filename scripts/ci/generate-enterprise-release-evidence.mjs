@@ -18,8 +18,11 @@
  *   - platform-admin visual/interaction matrix results;
  *   - release-gate findings (destination audit, admin separation, RBAC);
  *   - known exceptions (reviewed file, never inferred);
- *   - the release decision, COMPUTED from the above — GO only when every
- *     required artifact exists and passed.
+ *   - the admin-certification LANE decision, computed from the above — GO
+ *     only when every required artifact exists and passed. It is NOT a
+ *     production decision: the production decision is the canonical P01
+ *     candidate-evidence verdict (CANDIDATE_EVIDENCE_VERDICT=<path>),
+ *     rendered verbatim after integrity + SHA checks; absent/invalid => HOLD.
  *
  * MISSING EVIDENCE IS A FAILURE: every required artifact must exist and be
  * fresh — a lane that silently skipped leaves a hole this generator refuses
@@ -33,6 +36,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { productionDecisionSection } from "./candidate-evidence-core.mjs";
+import { loadVerdictForSurface } from "./verify-candidate-evidence.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = path.join(ROOT, "docs", "production-readiness", "enterprise-release-evidence.md");
@@ -175,6 +180,12 @@ const exceptions = readJson(
   "known exceptions",
 );
 
+// ── production decision (canonical verdict, P01) ───────────────────────────
+// Read from the deploy-production run's artifact (CANDIDATE_EVIDENCE_RUN_ID,
+// API provenance) or a downloaded file (CANDIDATE_EVIDENCE_VERDICT, decision
+// needs CANDIDATE_EVIDENCE_HMAC_KEY); absent/invalid/unproven => HOLD.
+const productionVerdict = productionDecisionSection({ ...(await loadVerdictForSurface(process.env)), expectSha: sha });
+
 // ── decision ───────────────────────────────────────────────────────────────
 const decision = problems.length === 0 ? "GO" : "NO-GO";
 if (decision === "NO-GO") {
@@ -196,7 +207,14 @@ lines.push(`> \`node scripts/ci/generate-enterprise-release-evidence.mjs\` after
 lines.push(`> certification lanes (\`pnpm e2e:fullstack\`, a11y, \`pnpm e2e:plane\`,`);
 lines.push(`> visual matrix) and release-gate auditors have run.`);
 lines.push("");
-lines.push(`## Release decision: **${decision}**`);
+// P01: the PRODUCTION decision is never computed here — it is the canonical
+// candidate-evidence verdict of the deploy-production run, consumed verbatim
+// (integrity + SHA re-checked; absent/invalid => HOLD). The lane decision
+// below only states whether THIS admin-certification evidence set is complete.
+lines.push(productionVerdict.markdown);
+lines.push(`## Admin-certification lane decision: **${decision}**`);
+lines.push("");
+lines.push("_This lane decision covers only the administration evidence below. It is not a production GO — the production decision is the candidate-evidence verdict above._");
 lines.push("");
 if (decision === "GO") {
   lines.push(
@@ -313,5 +331,5 @@ lines.push("");
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, lines.join("\n"));
-console.log(`${decision === "GO" ? "✓" : "✗"} evidence written to ${path.relative(ROOT, OUT)} — decision ${decision}`);
+console.log(`${decision === "GO" ? "✓" : "✗"} evidence written to ${path.relative(ROOT, OUT)} — admin-certification lane ${decision}; production decision (candidate-evidence verdict) ${productionVerdict.decision}`);
 process.exit(decision === "GO" ? 0 : 1);

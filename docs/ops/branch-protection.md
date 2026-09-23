@@ -12,6 +12,15 @@
 > (`REQUIRED_CHECKS`). Change that list and this document **in the same
 > commit** — `scripts/ci/e2e-closure.mjs` consumes the same list for the
 > same-SHA closure verdict.
+>
+> **Policy, not results.** These rules govern what may merge; they say nothing
+> about whether a *selected release commit's* runs succeeded. Production
+> promotion reads the actual per-SHA results through the P01 candidate-evidence
+> verdict (`scripts/ci/verify-candidate-evidence.mjs`,
+> `docs/devops/candidate-evidence-verdict.md`), whose policy demands every
+> required check below (and the device checks listed for promotion) as latest-
+> attempt evidence for the exact SHA — `production-mutation-graph.test.mjs`
+> fails if a required check here is not demanded there.
 
 ## 1. Required status checks
 

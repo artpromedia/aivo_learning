@@ -44,6 +44,36 @@ const buildArtifacts = readWorkflow("build-artifacts.yml");
 const deployStaging = readWorkflow("deploy-staging.yml");
 const deployProduction = readWorkflow("deploy-production.yml");
 
+/** Parsed jobs of a workflow (python3 + PyYAML, as elsewhere in this file). */
+function parsedJobs(name) {
+  const res = spawnSync(
+    PYTHON,
+    ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", WF(name)],
+    { encoding: "utf8" },
+  );
+  assert.equal(res.status, 0, res.stderr);
+  return JSON.parse(res.stdout).jobs;
+}
+
+/**
+ * Transitive `needs` closure. A12 consolidated deploy-production's gate list
+ * into the promotion-ready barrier ("the individual gate list is subsumed by
+ * promotion-ready so it cannot drift"), so "job X waits on gate G" means G is
+ * an ANCESTOR of X, not necessarily a literal entry of X's needs list.
+ */
+function upstream(jobs, id) {
+  const needsOf = (j) => (j?.needs === undefined ? [] : Array.isArray(j.needs) ? j.needs : [j.needs]);
+  const seen = new Set();
+  const stack = [...needsOf(jobs[id])];
+  while (stack.length) {
+    const n = stack.pop();
+    if (seen.has(n)) continue;
+    seen.add(n);
+    stack.push(...needsOf(jobs[n]));
+  }
+  return seen;
+}
+
 /** The lines of the named step's `run:` block (up to the next step/`- name:`). */
 function stepBlock(src, stepName) {
   const start = src.indexOf(`- name: ${stepName}`);
@@ -335,10 +365,10 @@ for (const [name, src] of [
   });
 
   test(`${name}: backend deploy waits on the pending-migration gate`, () => {
-    const backendNeeds = src.match(/\n {2}deploy-backend:\n(?:.*\n)*?\s+needs:\s*\n?\s*\[([^\]]*)\]/)?.[1] ?? "";
+    const up = upstream(parsedJobs(name), "deploy-backend");
     assert.ok(
-      backendNeeds.includes("verify-migrations-current"),
-      `deploy-backend needs [${backendNeeds.trim()}] must include verify-migrations-current — otherwise services can roll onto a database missing their columns`,
+      up.has("verify-migrations-current"),
+      `deploy-backend (upstream: ${[...up].sort().join(", ")}) must wait on verify-migrations-current — otherwise services can roll onto a database missing their columns`,
     );
   });
 
@@ -348,10 +378,10 @@ for (const [name, src] of [
   // journey certification correctly skipped — but the frontend deployed
   // anyway. Incompatible parts of the stack must never advance separately.
   test(`${name}: frontend deploy waits on the pending-migration gate`, () => {
-    const frontendNeeds = src.match(/\n {2}deploy:\n(?:.*\n)*?\s+needs:\s*\n?\s*\[([^\]]*)\]/)?.[1] ?? "";
+    const up = upstream(parsedJobs(name), "deploy");
     assert.ok(
-      frontendNeeds.includes("verify-migrations-current"),
-      `deploy (frontend) needs [${frontendNeeds.trim()}] must include verify-migrations-current — a failed migration check must block frontend advancement as well as backend changes`,
+      up.has("verify-migrations-current"),
+      `deploy (frontend; upstream: ${[...up].sort().join(", ")}) must wait on verify-migrations-current — a failed migration check must block frontend advancement as well as backend changes`,
     );
   });
 }
