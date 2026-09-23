@@ -24,7 +24,7 @@
 
 import { createHash } from "node:crypto";
 import zlib from "node:zlib";
-import { SNAPSHOT_SCHEMA, requiredEvidence } from "./candidate-evidence-core.mjs";
+import { SNAPSHOT_SCHEMA, executedAtMs, getPath, requiredEvidence } from "./candidate-evidence-core.mjs";
 
 export const MAX_ARTIFACT_BYTES = 25 * 1024 * 1024;
 const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
@@ -320,36 +320,43 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
   const recentEvents = def.shaBinding === "head_sha_or_artifact" ? ["workflow_dispatch"] : def.shaBinding === "none" || def.shaBinding === "artifact" ? def.events : [];
   for (const event of recentEvents) {
     const { items } = await client.listAll(`${wf}?event=${encodeURIComponent(event)}&exclude_pull_requests=true`, "workflow_runs", { maxPages: 1 });
-    const recent = items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, maxRuns);
+    const recent = items.sort(byExecutionDescRaw).slice(0, maxRuns);
     take(recent);
   }
-  return [...byId.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id).slice(0, maxRuns * 2);
+  // Newest EXECUTION first (run_started_at resets on a re-run): a recently
+  // re-run older run is never cut off behind runs created after it.
+  return [...byId.values()].sort(byExecutionDescRaw).slice(0, maxRuns * 2);
+}
+
+/** Raw API runs, newest latest-attempt start first (the core's ordering). */
+function byExecutionDescRaw(a, b) {
+  const ea = executedAtMs({ createdAt: a.created_at, runStartedAt: a.run_started_at });
+  const eb = executedAtMs({ createdAt: b.created_at, runStartedAt: b.run_started_at });
+  if (ea !== eb) return eb > ea ? 1 : -1;
+  return (b.id ?? 0) - (a.id ?? 0);
 }
 
 /**
- * Post-rollout quiescence observation: every run of each production mutator
- * workflow that was still active, or changed, after the evaluating run was
- * created (only such runs can have mutated production after its rollout),
- * with its latest-attempt jobs. The core decides against the rollout anchor.
+ * Observation of the production mutator workflows `watch` names (policy
+ * postRolloutQuiescence / releaseCurrency): every run that was still active,
+ * or changed, at/after `sinceIso` (only such runs can have mutated production
+ * after the anchor), with its latest-attempt jobs. The core decides against
+ * the anchor. A truncated history is an error (unknown is never quiet).
  */
-export async function collectQuiescence({ client, policy, currentRun, log = () => {} }) {
-  const q = policy.postRolloutQuiescence;
-  const obs = { runs: [], errors: [] };
+export async function collectMutators({ client, policy, watch, sinceIso, label = "mutators", log = () => {} }) {
+  const obs = { since: sinceIso ?? null, runs: [], errors: [] };
   try {
-    if (!currentRun?.id) throw new Error("post-rollout quiescence needs the evaluating run id (GITHUB_RUN_ID)");
-    const self = normalizeRun(await client.getJson(`/repos/${policy.repository}/actions/runs/${currentRun.id}`));
-    const since = Date.parse(self.createdAt);
-    if (!Number.isFinite(since)) throw new Error(`run ${currentRun.id} has no creation time`);
-    obs.since = self.createdAt;
-    const perPage = Math.min(100, q.maxRuns ?? 50);
-    for (const w of q.workflows) {
+    const since = Date.parse(String(sinceIso));
+    if (!Number.isFinite(since)) throw new Error(`${label}: no anchor time to observe production mutators from`);
+    const perPage = Math.min(100, watch.maxRuns ?? 50);
+    for (const w of watch.workflows) {
       const data = await client.getJson(`/repos/${policy.repository}/actions/workflows/${w.workflowId}/runs?per_page=${perPage}&page=1&exclude_pull_requests=true`);
       const items = Array.isArray(data?.workflow_runs) ? data.workflow_runs : [];
       const relevant = items.filter((r) => r.status !== "completed" || Date.parse(r.updated_at) >= since);
       // Newest-first listing: if even the oldest listed run is relevant and
       // more exist, runs may be missing — unknown is never quiet.
       if (items.length >= perPage && relevant.length === items.length && (data?.total_count ?? 0) > items.length) {
-        throw new Error(`${w.workflowPath}: more than ${perPage} runs since ${self.createdAt}; the mutator history is truncated`);
+        throw new Error(`${w.workflowPath}: more than ${perPage} runs since ${sinceIso}; the mutator history is truncated`);
       }
       for (const raw of relevant) {
         const run = normalizeRun(raw);
@@ -358,13 +365,49 @@ export async function collectQuiescence({ client, policy, currentRun, log = () =
         run.jobsComplete = jobs.complete;
         obs.runs.push(run);
       }
-      log(`[candidate-evidence] quiescence: ${relevant.length} ${w.workflowPath} run(s) active or updated since ${self.createdAt}`);
+      log(`[candidate-evidence] ${label}: ${relevant.length} ${w.workflowPath} run(s) active or updated since ${sinceIso}`);
     }
   } catch (err) {
     obs.errors.push(sanitizeError(err));
-    log(`[candidate-evidence] quiescence observation failed — ${sanitizeError(err)}`);
+    log(`[candidate-evidence] ${label} observation failed — ${sanitizeError(err)}`);
   }
   return obs;
+}
+
+/**
+ * Post-rollout quiescence observation: every production mutator run active,
+ * or changed, since the evaluating run was created.
+ */
+export async function collectQuiescence({ client, policy, currentRun, log = () => {} }) {
+  try {
+    if (!currentRun?.id) throw new Error("post-rollout quiescence needs the evaluating run id (GITHUB_RUN_ID)");
+    const self = normalizeRun(await client.getJson(`/repos/${policy.repository}/actions/runs/${currentRun.id}`));
+    if (!Number.isFinite(Date.parse(self.createdAt))) throw new Error(`run ${currentRun.id} has no creation time`);
+    return await collectMutators({ client, policy, watch: policy.postRolloutQuiescence, sinceIso: self.createdAt, label: "quiescence", log });
+  } catch (err) {
+    log(`[candidate-evidence] quiescence observation failed — ${sanitizeError(err)}`);
+    return { since: null, runs: [], errors: [sanitizeError(err)] };
+  }
+}
+
+/**
+ * Release-currency observation (mobile-ota): every production mutator run
+ * active, or changed, since the OLDEST observed run of the anchor evidence
+ * whose bound artifact names the candidate was created (the core anchors on
+ * the accepted release run's backend rollout, which completed after that).
+ */
+export async function collectReleaseCurrency({ client, policy, snapshot, candidateSha, log = () => {} }) {
+  const rc = policy.releaseCurrency;
+  const def = policy.evidence.find((e) => e.id === rc.anchor.evidence);
+  const releaseRuns = (snapshot.evidence?.[rc.anchor.evidence]?.runs ?? []).filter((r) =>
+    (r.artifacts ?? []).some((a) => a.name === def?.shaArtifact?.name && a.workflowRunId === r.id && String(getPath(a.content, def?.shaArtifact?.field) ?? "").toLowerCase() === candidateSha),
+  );
+  const created = releaseRuns.map((r) => Date.parse(r.createdAt)).filter(Number.isFinite);
+  if (created.length === 0) {
+    // Nothing to anchor: the core HOLDs (no release, no anchor) — never "current".
+    return { since: null, runs: [], errors: [], note: `no ${rc.anchor.evidence} run naming ${candidateSha} was observed` };
+  }
+  return collectMutators({ client, policy, watch: rc, sinceIso: new Date(Math.min(...created)).toISOString(), label: "release currency", log });
 }
 
 /**
@@ -419,5 +462,6 @@ export async function collectSnapshot({ client, policy, phase, candidateSha, cur
     }
   }
   if (phase === "post-rollout" && policy.postRolloutQuiescence) snapshot.quiescence = await collectQuiescence({ client, policy, currentRun, log });
+  if (policy.releaseCurrency?.phases?.includes(phase)) snapshot.releaseCurrency = await collectReleaseCurrency({ client, policy, snapshot, candidateSha, log });
   return snapshot;
 }

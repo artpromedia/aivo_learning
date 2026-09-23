@@ -30,6 +30,10 @@
 //                --waiver <gate>=<justification>                (repeatable)
 //                --db-cert-manifest <path> the CANDIDATE's committed
 //                                          db-certification-manifest.json
+//                --db-cert-floor <path>    the TRUSTED required-suite floor
+//                                          (default: this verifier's own
+//                                          committed manifest — the evaluator
+//                                          ref, never the candidate's tree)
 //                --pre-mutation-verdict <path>   (post-rollout: this run's)
 //                --out <path>              verdict file (required)
 //                --snapshot-out <path>     also write the observed snapshot
@@ -95,6 +99,8 @@ import { collectSnapshot, createGitHubClient, fetchRunVerdict, sanitizeError } f
 const __filename = fileURLToPath(import.meta.url);
 export const REPO_ROOT = resolve(dirname(__filename), "..", "..");
 export const DEFAULT_POLICY = join(REPO_ROOT, "scripts", "ci", "candidate-evidence-policy.json");
+/** The P07 required-suite floor: THIS (trusted, evaluator-ref) tree's manifest. */
+export const DEFAULT_DB_CERT_FLOOR = join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
 const REPEATABLE = new Set(["image", "not-applicable", "waiver"]);
 const HMAC_ENV = "CANDIDATE_EVIDENCE_HMAC_KEY";
 
@@ -268,7 +274,13 @@ async function cmdEvaluate(args, env, log) {
     }),
   });
   const hmacKey = hmacKeyFromEnv(env);
-  const context = { dbCertification: loadDbCertification(args["db-cert-manifest"]), hmacKey };
+  const context = {
+    dbCertification: loadDbCertification(args["db-cert-manifest"]),
+    // The floor comes from the verifier's own (trusted) tree unless an
+    // explicit path is given; missing/invalid => the core HOLDs.
+    dbCertificationFloor: loadDbCertification(typeof args["db-cert-floor"] === "string" ? args["db-cert-floor"] : DEFAULT_DB_CERT_FLOOR),
+    hmacKey,
+  };
   const currentRun = env.GITHUB_RUN_ID ? { id: Number(env.GITHUB_RUN_ID), attempt: Number(env.GITHUB_RUN_ATTEMPT ?? "1") } : null;
   if (phase === "post-rollout") {
     const path = args["pre-mutation-verdict"];

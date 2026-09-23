@@ -50,6 +50,7 @@ import {
 } from "../candidate-evidence-core.mjs";
 import {
   collectQuiescence,
+  collectReleaseCurrency,
   collectSnapshot,
   createGitHubClient,
   normalizeRun,
@@ -69,7 +70,8 @@ function evaluate({ phase = "pre-mutation", snapshot, cand = F.candidate(), scop
     candidate: cand,
     scope,
     snapshot: snapshot ?? F.completeSnapshot(phase, { cand }),
-    context: { dbCertification: F.DB_CERT, ...context },
+    // The candidate's manifest AND the trusted floor (both the committed one here).
+    context: { dbCertification: F.DB_CERT, dbCertificationFloor: F.DB_CERT, ...context },
     currentRun,
     evaluator: evaluator ?? F.evaluatorFor(phase, evaluatorRunId),
     now,
@@ -611,6 +613,94 @@ describe("negative evidence and freshness cannot be laundered", () => {
     has(v, "security:run-failed");
   });
 
+  // Review r1 minor 6 / r2 minor (probe P1): ordering by created_at let a
+  // green later-CREATED run outvote a failed re-run that EXECUTED after it.
+  test("latest EXECUTION wins: a failed re-run of an older-created run outvotes a green run created after it", () => {
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (runs, d) => {
+          const accepted = runs[0]; // created 4h ago, green, jobs completed 2h ago
+          accepted.event = "schedule";
+          const rerun = F.goodRun(d, { createdHoursAgo: 30 });
+          Object.assign(rerun, { event: "push", runAttempt: 2, runStartedAt: F.iso(1), conclusion: "failure", updatedAt: F.iso(0.4) });
+          for (const j of rerun.jobs) Object.assign(j, { startedAt: F.iso(29.5), completedAt: F.iso(29) }); // carried over from attempt 1
+          setJob(rerun, "trivy-fs", { conclusion: "failure", startedAt: F.iso(0.9), completedAt: F.iso(0.5), runAttempt: 2 });
+          setJob(rerun, "security-gate", { conclusion: "failure", startedAt: F.iso(0.6), completedAt: F.iso(0.5), runAttempt: 2 });
+          return [accepted, rerun];
+        }),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:run-failed");
+    has(v, "security:job-failed");
+    const e = v.evidence.find((x) => x.id === "security");
+    assert.equal(e.runAttempt, 2, "the most recently executed attempt is THE evidence");
+    assert.deepEqual(e.supersededRuns.map((r) => r.runAttempt), [1]);
+  });
+
+  test("a failed RE-RUN of an older-created lane that executed after the accepted run is negative evidence", () => {
+    let v = evaluate({ snapshot: withLane(postDeployLane({ createdAt: F.iso(10), runStartedAt: F.iso(1), runAttempt: 2 })) });
+    has(v, "mobile-device-certification:newer-run-failed");
+    // ...a re-run that executed BEFORE the accepted run (4h ago) is not newer.
+    v = evaluate({ snapshot: withLane(postDeployLane({ createdAt: F.iso(10), runStartedAt: F.iso(6), runAttempt: 2 })) });
+    assert.ok(!v.reasonCodes.includes("mobile-device-certification:newer-run-failed"), JSON.stringify(v.reasonCodes));
+  });
+
+  // Review r2 minor (probe P2): the operator-dispatched exact-release lane
+  // runs at main HEAD (head_sha != candidate) and, failing at seed-preflight,
+  // uploads no certification artifact — only its run title names the
+  // candidate (real shape: run 34181232340, title "…exact-release lane:
+  // dd2fa5de…", head 1867e5b5…).
+  const exactReleaseLane = (overrides = {}) => {
+    const r = F.goodRun(def(), { createdHoursAgo: 1 });
+    Object.assign(r, { id: 34181232340, event: "workflow_dispatch", headSha: F.OTHER_SHA, displayTitle: `Mobile E2E — exact-release lane: ${F.SHA}`, conclusion: "failure", artifacts: [] });
+    for (const j of r.jobs) Object.assign(j, { conclusion: "skipped" });
+    setJob(r, "plan", { conclusion: "success" });
+    setJob(r, "seed-preflight", { conclusion: "failure" });
+    return Object.assign(r, overrides);
+  };
+
+  test("an exact-release lane at main HEAD that failed before producing any artifact is negative evidence (bound by its title)", () => {
+    const v = evaluate({ snapshot: withLane(exactReleaseLane()) });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "mobile-device-certification:newer-run-failed");
+    const e = v.evidence.find((x) => x.id === "mobile-device-certification");
+    assert.deepEqual(e.newerFailedRuns.map((r) => [r.runId, r.boundBy]), [[34181232340, "title"]]);
+    assert.ok(e.ignoredRuns.some((i) => i.runId === 34181232340), "it is still never POSITIVE evidence");
+    for (const [lane, why] of [
+      [exactReleaseLane({ displayTitle: `Mobile E2E — exact-release lane: ${F.OTHER_SHA}` }), "another release"],
+      [exactReleaseLane({ displayTitle: `Mobile E2E — exact-release lane: ${F.SHA}0` }), "not exactly the candidate"],
+      [exactReleaseLane({ displayTitle: "Mobile E2E — workflow_dispatch" }), "no release named"],
+      [exactReleaseLane({ createdAt: F.iso(10) }), "older than the accepted run"],
+      [exactReleaseLane({ conclusion: "cancelled" }), "cancelled (the real run's conclusion)"],
+      [exactReleaseLane({ path: ".github/workflows/other.yml" }), "another workflow"],
+      [exactReleaseLane({ headRepository: "someone/fork" }), "a fork"],
+      [exactReleaseLane({ headBranch: "feature/x" }), "a non-release branch"],
+    ]) {
+      const w = evaluate({ snapshot: withLane(lane) });
+      assert.ok(!w.reasonCodes.includes("mobile-device-certification:newer-run-failed"), `${why}: ${JSON.stringify(w.reasonCodes)}`);
+    }
+    // A lane at another head whose own certification artifact names the candidate binds by artifact.
+    const bound = postDeployLane({ headSha: F.OTHER_SHA });
+    for (const a of bound.artifacts) Object.assign(a, { workflowRunId: bound.id, workflowRunHeadSha: F.OTHER_SHA });
+    const b = evaluate({ snapshot: withLane(bound) });
+    has(b, "mobile-device-certification:newer-run-failed");
+    assert.equal(b.evidence.find((x) => x.id === "mobile-device-certification").newerFailedRuns[0].boundBy, "artifact");
+  });
+
+  test("the negative-evidence title is policy data: pinned to the lane's run-name, validated", () => {
+    const d = F.defOf("mobile-device-certification");
+    assert.equal(d.negativeEvidenceTitle, "^Mobile E2E — exact-release lane: {sha}$");
+    const run = readFileSync(join(F.REPO_ROOT, ".github", "workflows", "mobile-e2e.yml"), "utf8");
+    assert.match(run, /format\('Mobile E2E — exact-release lane: \{0\}', inputs\.release_sha\)/);
+    const p = F.policy();
+    p.evidence.find((e) => e.id === "mobile-device-certification").negativeEvidenceTitle = "exact-release lane";
+    p.evidence.find((e) => e.id === "ci").negativeEvidenceTitle = "^{sha}$";
+    const problems = validatePolicy(p).join("\n");
+    assert.match(problems, /evidence mobile-device-certification: negativeEvidenceTitle must be a pattern containing \{sha\}/);
+    assert.match(problems, /evidence ci: negativeEvidenceTitle must be a pattern containing \{sha\} on head_sha_or_artifact evidence/);
+  });
+
   test("age is measured from the OLDEST required job: re-running one job never refreshes an expired run", () => {
     const v = evaluate({
       snapshot: F.completeSnapshot("pre-mutation", {
@@ -731,6 +821,42 @@ describe("post-rollout quiescence: the verdict describes the state THIS run inst
     const partial = F.mutatorRun(".github/workflows/deploy-production.yml", { jobs: [] });
     partial.jobsComplete = false;
     has(post([partial]), "production-quiescence:evidence-unobservable");
+  });
+
+  // Review r2 minor (probe P5): the nightly migration cycle (real run
+  // 35822511972: event schedule, title "Database Migrations", its skipped
+  // reusable call listed as plain "migrate-production") and staging
+  // dispatches cannot touch production, yet HOLD-ed every post-rollout verdict
+  // evaluated while they ran.
+  const MIG = ".github/workflows/migrations.yml";
+  test("runs that cannot touch production never HOLD: the nightly cycle (real job shape) and staging dispatches", () => {
+    const nightly = F.mutatorRun(MIG, {
+      id: 35822511972,
+      status: "in_progress",
+      displayTitle: "Database Migrations",
+      jobs: [job("migration-cycle", { status: "in_progress" }), job("plan", { conclusion: "skipped" }), job("migrate-production", { conclusion: "skipped" }), job("migrate-staging", { conclusion: "skipped" })],
+    });
+    nightly.event = "schedule";
+    const stagingDispatch = F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations staging — migrate", jobs: [job("plan", { status: "in_progress" })] });
+    const titledNightly = F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations schedule — migration cycle", jobs: [] });
+    const finishedStaging = F.mutatorRun(MIG, { displayTitle: "Database Migrations", jobs: [job("migrate-staging / migrate"), job("migrate-production", { conclusion: "skipped" })] });
+    const v = post([nightly, stagingDispatch, titledNightly, finishedStaging]);
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.evidence.find((e) => e.id === "production-quiescence").status, "PASS");
+  });
+
+  test("...while a production migration, an untitled run with nothing scheduled, or a pending/ran migrate-production call HOLD", () => {
+    for (const run of [
+      F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations production — migrate", jobs: [job("plan", { status: "in_progress" })] }),
+      F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations", jobs: [] }), // legacy title: fail closed
+      F.mutatorRun(MIG, { status: "waiting", displayTitle: "Database Migrations production — migrate", jobs: [job("migrate-production", { status: "waiting" })] }),
+      F.mutatorRun(MIG, { displayTitle: "Database Migrations production — migrate", jobs: [job("migrate-production", { conclusion: "failure" })] }),
+      F.mutatorRun(MIG, { displayTitle: "Database Migrations", jobs: [job("migrate-production / migrate")] }),
+    ]) {
+      const v = post([run]);
+      has(v, "production-quiescence:production-changed-after-rollout");
+      assert.equal(v.decision, DECISION.HOLD, run.displayTitle);
+    }
   });
 
   test("the policy watches every production mutator named for quiescence", () => {
@@ -1036,6 +1162,167 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
   });
 });
 
+// ── hardening residuals (review rounds 1-2, never fixed before) ─────────────
+
+describe("model-production-readiness: only an audit of the PRODUCTION environment is production evidence", () => {
+  const def = () => F.defOf("model-production-readiness", "post-rollout");
+  // Real staging audit 35845416553: workflow_dispatch, failure, artifact model-readiness-staging-35845416553.
+  const stagingAudit = () => {
+    const r = F.goodRun(def());
+    Object.assign(r, { id: 35845416553, createdAt: F.iso(0.2), updatedAt: F.iso(0.1), conclusion: "failure" });
+    for (const j of r.jobs) Object.assign(j, { startedAt: F.iso(0.18), completedAt: F.iso(0.12), conclusion: "failure" });
+    r.artifacts = [F.artifact(r, `model-readiness-staging-${r.id}`, { ...F.modelAudit({ exitCode: 1, blockers: ["operator-readiness-http-500"] }), environment: "staging" }, { createdHoursAgo: 0.15 })];
+    return r;
+  };
+  const post = (extra) => evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => [...runs, ...extra]) }) });
+
+  test("a newer STAGING audit never supersedes the production audit (was: false HOLD artifact-missing)", () => {
+    const v = post([stagingAudit()]);
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    const e = v.evidence.find((x) => x.id === "model-production-readiness");
+    assert.ok(e.ignoredRuns.some((i) => i.runId === 35845416553 && i.reasons.some((r) => r.code === REASON.IDENTITY_ENVIRONMENT_MISMATCH)), JSON.stringify(e.ignoredRuns));
+  });
+
+  test("...but a newer audit of UNKNOWN environment (failed before uploading anything) is never discarded", () => {
+    const unknown = stagingAudit();
+    unknown.artifacts = [];
+    const v = post([unknown]);
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "model-production-readiness:run-failed");
+  });
+
+  test("an audit RE-RUN after the rollout counts as observed after it (latest attempt start)", () => {
+    const v = evaluate({
+      phase: "post-rollout",
+      context: preMutationContext(),
+      snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.4), runAttempt: 2 }); return runs; }) }),
+    });
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    // ...while one whose latest attempt started before the rollout finished does not.
+    const w = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.6) }); return runs; }) }) });
+    has(w, "model-production-readiness:evidence-predates-rollout");
+  });
+});
+
+describe("P07 DB certification: the trusted manifest pins a floor the candidate cannot shrink", () => {
+  const clone = () => structuredClone(F.DB_CERT.manifest);
+  const digest = (m) => sha256Hex(Buffer.from(JSON.stringify(m)));
+  const snapshotFor = (candManifest, att = null) =>
+    F.completeSnapshot("pre-mutation", {
+      mutate: mutateEvidence("db-certification", (runs) => {
+        runs[0].artifacts[0].content = att ?? F.dbAttestation({ manifest: candManifest, manifestSha: digest(candManifest) });
+        return runs;
+      }),
+    });
+  const withDb = (candManifest, { floor = F.DB_CERT, att = null } = {}) =>
+    evaluate({ snapshot: snapshotFor(candManifest, att), context: { dbCertification: { manifest: candManifest, sha256: digest(candManifest) }, dbCertificationFloor: floor } });
+  const OBS = "src/routes/__tests__/observations-atomic.test.ts";
+  const withoutSuite = (file) => {
+    const m = clone();
+    const iep = m.services.find((s) => s.id === "iep-svc");
+    assert.ok(iep.suites.some((s) => s.file === file), `fixture: ${file} is a required iep-svc suite`);
+    iep.suites = iep.suites.filter((s) => s.file !== file);
+    for (const [g, files] of Object.entries(iep.acceptance)) iep.acceptance[g] = files.filter((f) => f !== file);
+    return m;
+  };
+
+  test("a candidate that deleted the IEP observation-atomicity suite from its OWN manifest HOLDs (self-consistent attestation)", () => {
+    const m = withoutSuite(OBS);
+    const v = withDb(m);
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "db-certification:db-certification-below-floor");
+    assert.ok(v.reasons.some((r) => r.code === REASON.DB_CERTIFICATION_BELOW_FLOOR && r.detail.includes(OBS) && r.detail.includes("observation-atomicity-and-replay")), JSON.stringify(v.reasons));
+    // Without the floor the same bytes verified: this is the gap it closes.
+    const p = F.policy();
+    delete p.evidence.find((e) => e.id === "db-certification").artifacts[0].floor;
+    const v0 = evaluateCandidate({ policy: p, policySha256: F.POLICY_SHA, phase: "pre-mutation", candidate: F.candidate(), scope: F.fullScope(), snapshot: snapshotFor(m), context: { dbCertification: { manifest: m, sha256: digest(m) } }, currentRun: F.CURRENT_RUN, evaluator: F.evaluatorFor("pre-mutation"), now: F.NOW });
+    assert.equal(v0.evidence.find((e) => e.id === "db-certification").status, "PASS", JSON.stringify(v0.reasons));
+  });
+
+  test("the floor must be provided, and an attested floor suite must be certified and executed", () => {
+    has(withDb(clone(), { floor: null }), "db-certification:db-certification-floor-missing");
+    const m = clone();
+    const att = F.dbAttestation({ manifest: m, manifestSha: digest(m) });
+    const suite = att.services.find((s) => s.service === "iep-svc").suites.find((s) => s.file === OBS);
+    suite.counts.executed = 0;
+    has(withDb(m, { att }), "db-certification:db-certification-below-floor");
+    assert.equal(F.policy().evidence.find((e) => e.id === "db-certification").artifacts[0].floor, "trusted-manifest", "the committed policy pins the floor");
+  });
+
+  test("required services are data-driven: a service the trusted manifest adds (a third certified DB service 'web') is required once present", () => {
+    const floorM = clone();
+    if (!floorM.services.some((s) => s.id === "web")) {
+      const web = structuredClone(floorM.services.find((s) => s.id === "family-svc"));
+      Object.assign(web, { id: "web", dir: "apps/web" });
+      floorM.services.push(web);
+    }
+    const floor = { manifest: floorM, sha256: digest(floorM) };
+    // A candidate whose manifest (and attestation) predates the service.
+    const older = clone();
+    older.services = older.services.filter((s) => s.id !== "web");
+    const v = withDb(older, { floor });
+    assert.equal(v.decision, DECISION.HOLD);
+    assert.ok(v.reasons.some((r) => /db-certification service web not certified/.test(r.detail)), JSON.stringify(v.reasons));
+    // A candidate that certifies it passes, and the verdict records the requirement.
+    const ok = withDb(floorM, { floor });
+    const e = ok.evidence.find((x) => x.id === "db-certification");
+    assert.equal(e.status, "PASS", JSON.stringify(ok.reasons));
+    assert.ok(e.facts["db-certification-attestation"].requiredServices.includes("web"));
+    assert.equal(e.facts["db-certification-attestation"].floorManifestSha256, floor.sha256);
+  });
+});
+
+describe("mobile-ota: the GO release must be what production currently runs (release currency)", () => {
+  const cand = { sha: F.SHA, images: [] };
+  // The release run's deploy-backend completed 2h ago (fixture): the anchor.
+  const job = (name, over = {}) => F.job(name, { startedHoursAgo: 1.1, completedHoursAgo: 1, ...over });
+  const ota = (runs, mutateSnapshot = null) => {
+    const snapshot = F.completeSnapshot("mobile-ota", { currencyRuns: runs });
+    if (mutateSnapshot) mutateSnapshot(snapshot);
+    return evaluate({ phase: "mobile-ota", cand, snapshot });
+  };
+  const DP = ".github/workflows/deploy-production.yml";
+  const RB = ".github/workflows/rollback.yml";
+
+  test("no later production mutation => current; a later promotion that never mutated, a staging rollback or an earlier rollback do not count", () => {
+    const v = ota([
+      F.mutatorRun(DP, { jobs: [job("verify-candidate-evidence", { conclusion: "failure" }), job("publish-scorecard-secret", { conclusion: "skipped" }), job("deploy / deploy", { conclusion: "skipped" }), job("deploy-backend / deploy", { conclusion: "skipped" })] }),
+      F.mutatorRun(RB, { displayTitle: "Rollback staging — web both, backend all", jobs: [job("rollback")] }),
+      F.mutatorRun(RB, { displayTitle: "Rollback production — web none, backend all", jobs: [job("rollback", { startedHoursAgo: 3.2, completedHoursAgo: 3 })] }),
+    ]);
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.evidence.find((e) => e.id === "release-currency").status, "PASS");
+  });
+
+  test("a production rollback, a newer promotion or a pending one after the release HOLDs (the OTA would talk to another backend)", () => {
+    for (const run of [
+      F.mutatorRun(RB, { displayTitle: "Rollback production — web none, backend all", jobs: [job("rollback")] }),
+      F.mutatorRun(RB, { displayTitle: "Rollback", jobs: [job("rollback")] }), // legacy title: fail closed
+      F.mutatorRun(DP, { jobs: [job("publish-scorecard-secret"), job("deploy / deploy"), job("deploy-backend / deploy")] }),
+      F.mutatorRun(DP, { status: "waiting", jobs: [job("publish-scorecard-secret", { status: "waiting" })] }),
+    ]) {
+      const v = ota([run]);
+      has(v, "release-currency:production-changed-after-rollout");
+      assert.equal(v.decision, DECISION.HOLD);
+    }
+  });
+
+  test("the release run itself is not an intervening mutation; unobservable or unanchored currency never passes", () => {
+    let v = ota([], (snap) => {
+      const rel = snap.evidence["production-release"].runs[0];
+      snap.releaseCurrency.runs.push(F.mutatorRun(DP, { id: rel.id, jobs: [job("deploy-backend / deploy", { startedHoursAgo: 2.5, completedHoursAgo: 2 })] }));
+    });
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    v = ota([], (snap) => { snap.releaseCurrency = { runs: [], errors: ["GitHub API 503 for /repos/x/actions/workflows/302713691/runs"] }; });
+    has(v, "release-currency:evidence-unobservable");
+    v = ota([], (snap) => { delete snap.releaseCurrency; });
+    has(v, "release-currency:evidence-unobservable");
+    v = ota([], (snap) => { snap.evidence["production-release"].runs = []; });
+    has(v, "production-release:evidence-missing");
+    has(v, "release-currency:evidence-predates-rollout");
+  });
+});
+
 // ── zip reader + fetch layer ─────────────────────────────────────────────────
 
 /** Minimal zip writer shaped like upload-artifact@v4 (deflate + data-descriptor flag). */
@@ -1134,7 +1421,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
   });
 
   test("collects evidence with GETs only, never forwards the token to the artifact blob, and checks the zip digest", async () => {
-    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "db-certification"), postRolloutQuiescence: undefined };
+    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "db-certification"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
     const att = F.dbAttestation();
     const zip = makeZip({ "db-certification-attestation.json": JSON.stringify(att) });
     const good = `sha256:${sha256Hex(zip)}`;
@@ -1162,7 +1449,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     assert.equal(a.contentSha256, sha256Hex(Buffer.from(JSON.stringify(att))));
     assert.deepEqual(a.content, att);
     // Evaluate the collected snapshot end-to-end through the pure core.
-    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, context: { dbCertification: F.DB_CERT }, now: F.NOW });
+    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, context: { dbCertification: F.DB_CERT, dbCertificationFloor: F.DB_CERT }, now: F.NOW });
     assert.equal(v.evidence[0].status, "PASS", JSON.stringify(v.reasons));
 
     // A blob whose bytes do not match the API digest is unreadable, not trusted.
@@ -1173,7 +1460,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
   });
 
   test("API failures become evidence-unobservable (never a pass)", async () => {
-    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined };
+    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
     const { impl } = fakeFetch({ "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/302784719/runs": { status: 503, body: { message: "unavailable" } } });
     const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
     assert.match(snapshot.evidence.security.errors[0], /503/);
@@ -1218,6 +1505,32 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     delete routes[`${R}/actions/workflows/${mg.workflowId}/runs`];
     const broken = await collectQuiescence({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, currentRun: F.CURRENT_RUN });
     assert.match(broken.errors[0], /404/);
+  });
+
+  test("mobile-ota collection observes production mutators since the candidate's release run (GET only)", async () => {
+    const policy = F.policy();
+    const R = `/repos/${REPO}`;
+    const [dp, rb] = policy.releaseCurrency.workflows;
+    const wfRun = (id, w, over = {}) => ({ id, workflow_id: w.workflowId, path: w.workflowPath, display_title: "t", repository: { full_name: REPO }, head_repository: { full_name: REPO }, event: "workflow_dispatch", head_branch: "main", head_sha: F.OTHER_SHA, run_attempt: 1, status: "completed", conclusion: "success", created_at: F.iso(20), updated_at: F.iso(19), ...over });
+    const release = (id, sha, hoursAgo) => ({ id, createdAt: F.iso(hoursAgo), artifacts: [{ name: "candidate-evidence-post-rollout", workflowRunId: id, content: { candidate: { sha } } }] });
+    const snapshot = { evidence: { "production-release": { runs: [release(31, F.SHA, 50), release(32, F.OTHER_SHA, 10)] } } };
+    const routes = {
+      [`${R}/actions/workflows/${dp.workflowId}/runs`]: { body: { total_count: 2, workflow_runs: [wfRun(41, dp), wfRun(42, dp, { created_at: F.iso(61), updated_at: F.iso(60) })] } },
+      [`${R}/actions/workflows/${rb.workflowId}/runs`]: { body: { total_count: 1, workflow_runs: [wfRun(51, rb, { display_title: "Rollback production — web none, backend all", updated_at: F.iso(5) })] } },
+      [`${R}/actions/runs/41/jobs`]: { body: { total_count: 0, jobs: [] } },
+      [`${R}/actions/runs/51/jobs`]: { body: { total_count: 1, jobs: [{ id: 7, name: "rollback", status: "completed", conclusion: "success", started_at: F.iso(5.2), completed_at: F.iso(5), run_attempt: 1 }] } },
+    };
+    const { impl, calls } = fakeFetch(routes);
+    const client = createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} });
+    const obs = await collectReleaseCurrency({ client, policy, snapshot, candidateSha: F.SHA });
+    assert.deepEqual(obs.errors, []);
+    assert.equal(obs.since, F.iso(50), "anchored on the candidate's release run, not another commit's");
+    assert.deepEqual(obs.runs.map((r) => r.id).sort((a, b) => a - b), [41, 51], "runs finished before that release are not fetched");
+    assert.ok(calls.every((c) => c.method === "GET"));
+    // Nothing names the candidate: nothing to anchor (the core HOLDs).
+    const none = await collectReleaseCurrency({ client, policy, snapshot: { evidence: { "production-release": { runs: [release(32, F.OTHER_SHA, 10)] } } }, candidateSha: F.SHA });
+    assert.equal(none.since, null);
+    assert.deepEqual(none.runs, []);
   });
 
   test("a client cannot be created without a token", () => {
@@ -1315,6 +1628,16 @@ describe("CLI", () => {
     assert.equal(run(["evaluate", "--phase", "pre-mutation", "--sha", "abc", "--out", out]).status, 2);
     assert.equal(run(["verify"]).status, 2);
     assert.equal(run(["verify", "--run", "123"]).status, 2, "--run needs a phase");
+  });
+
+  test("evaluate: a missing trusted DB-certification floor HOLDs (the floor defaults to the verifier's own manifest)", () => {
+    const f = files();
+    const out = join(scratch, "no-floor.json");
+    const r = run([...base(f, out), "--db-cert-floor", join(scratch, "does-not-exist.json")]);
+    assert.equal(r.status, 1, r.stderr);
+    assert.ok(JSON.parse(readFileSync(out, "utf8")).reasonCodes.includes("db-certification:db-certification-floor-missing"));
+    // Default floor: the committed manifest — the complete fixture passes.
+    assert.equal(run(base(f, join(scratch, "default-floor.json"))).status, 0);
   });
 
   test("--not-applicable and --waiver drive the scope (partial, recorded)", () => {

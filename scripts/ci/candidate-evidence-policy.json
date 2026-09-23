@@ -1,6 +1,6 @@
 {
   "schema": "aivo.candidate-evidence.policy/v1",
-  "description": "P01 trusted-evidence policy for promoting ONE exact candidate SHA. Workflows are pinned by file path AND numeric workflow id (a display name, a staging tag, an older successful attempt or a same-named job in another workflow never counts). Every run is judged on its LATEST attempt; pending, missing, failed, cancelled, skipped-required, stale and identity-mismatched evidence all HOLD. Consumed by scripts/ci/verify-candidate-evidence.mjs; operator flow in docs/devops/candidate-evidence-verdict.md. Changing a requirement here is a reviewed release-policy decision.",
+  "description": "P01 trusted-evidence policy for promoting ONE exact candidate SHA. Workflows are pinned by file path AND numeric workflow id (a display name, a staging tag, an older successful attempt or a same-named job in another workflow never counts). The most recently EXECUTED identity-matching run is the evidence and it is judged on its LATEST attempt; pending, missing, failed, cancelled, skipped-required, stale and identity-mismatched evidence all HOLD. Consumed by scripts/ci/verify-candidate-evidence.mjs; operator flow in docs/devops/candidate-evidence-verdict.md. Changing a requirement here is a reviewed release-policy decision; a non-HOLD verdict is only consumed under the policy it was evaluated with (policy.sha256).",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "defaults": {
     "branches": ["main"],
@@ -42,7 +42,8 @@
       "requiresManifest": false,
       "evaluatorWorkflow": { "path": ".github/workflows/mobile.yml", "id": 300415873, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-mobile-ota", "file": "mobile-ota-verdict.json", "producerJob": "verify-ota-evidence" },
-      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit must have been released to production with a GO verdict (its backend is what the OTA talks to) and must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA."
+      "maxVerdictAgeHours": 4,
+      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit's GO production release must be what production CURRENTLY runs (releaseCurrency: no later promotion or production rollback mutated production after that release's backend rollout — its backend is what the OTA talks to), and the commit must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA. publish-update re-checks this verdict after the mobile-production approval (maxVerdictAgeHours)."
     },
     "rollback-target": {
       "environment": "production",
@@ -75,13 +76,23 @@
     "model-serving-svc": "model"
   },
   "postRolloutQuiescence": {
-    "description": "The post-rollout verdict describes the state THIS run installed. Any other production mutation (another promotion, a rollback or a production migration) that ran or is pending after this run's backend rollout completed makes that description unreliable => HOLD; promote again instead.",
+    "description": "The post-rollout verdict describes the state THIS run installed. Any other production mutation (another promotion, a rollback or a production migration) that ran or is pending after this run's backend rollout completed makes that description unreliable => HOLD; promote again instead. Runs that cannot touch production are not mutations: a run whose title names a non-production target (rollback/migrations run-name), and a watched reusable call that GitHub lists under its bare caller name because it was SKIPPED (e.g. migrate-production on the nightly migration-cycle run).",
     "anchor": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
     "maxRuns": 50,
     "workflows": [
       { "workflowPath": ".github/workflows/deploy-production.yml", "workflowId": 302713686, "mutationJobs": ["publish-scorecard-secret", "deploy / deploy", "deploy-backend / deploy"] },
       { "workflowPath": ".github/workflows/rollback.yml", "workflowId": 302713691, "mutationJobs": ["rollback"], "nonProductionTitle": "^Rollback staging\\b" },
-      { "workflowPath": ".github/workflows/migrations.yml", "workflowId": 302784708, "mutationJobs": ["migrate-production / migrate"] }
+      { "workflowPath": ".github/workflows/migrations.yml", "workflowId": 302784708, "mutationJobs": ["migrate-production / migrate"], "nonProductionTitle": "^Database Migrations (staging|schedule) — " }
+    ]
+  },
+  "releaseCurrency": {
+    "description": "mobile-ota: an OTA of commit X talks to the production backend, so X's GO release must be what production CURRENTLY runs: no promotion or production rollback mutated production (or is pending) after the accepted release run's backend rollout completed. A later promotion that HOLDs before mutating does not count; production migrations (forward-compatible expand/contract schema changes) are not watched here.",
+    "phases": ["mobile-ota"],
+    "anchor": { "evidence": "production-release", "job": "deploy-backend / deploy" },
+    "maxRuns": 100,
+    "workflows": [
+      { "workflowPath": ".github/workflows/deploy-production.yml", "workflowId": 302713686, "mutationJobs": ["publish-scorecard-secret", "deploy / deploy", "deploy-backend / deploy"] },
+      { "workflowPath": ".github/workflows/rollback.yml", "workflowId": 302713691, "mutationJobs": ["rollback"], "nonProductionTitle": "^Rollback staging\\b" }
     ]
   },
   "evidence": [
@@ -157,7 +168,8 @@
           "producerJob": "db-certification",
           "file": "db-certification-attestation.json",
           "content": "db-certification",
-          "requiredServices": ["family-svc", "iep-svc"]
+          "requiredServices": ["family-svc", "iep-svc"],
+          "floor": "trusted-manifest"
         }
       ]
     },
@@ -220,6 +232,7 @@
       "events": ["schedule", "workflow_dispatch"],
       "shaBinding": "head_sha_or_artifact",
       "shaArtifact": { "name": "e2e-certification-android", "field": "sha" },
+      "negativeEvidenceTitle": "^Mobile E2E — exact-release lane: {sha}$",
       "requiredJobs": ["plan", "seed-preflight", "android-build", "android-e2e-cert", "ios-build", "ios-e2e-cert", "mobile-e2e-verdict"],
       "jobPatterns": [
         { "pattern": "android-e2e (shard *)", "min": 1 },
@@ -292,6 +305,7 @@
       "workflowId": 364996276,
       "events": ["workflow_dispatch"],
       "shaBinding": "none",
+      "otherEnvironmentArtifacts": ["model-readiness-staging-{runId}"],
       "notBefore": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
       "maxAgeHours": 24,
       "requiredJobs": ["audit"],
@@ -310,7 +324,7 @@
       "shaArtifact": { "name": "candidate-evidence-post-rollout", "field": "candidate.sha" },
       "maxAgeHours": 2160,
       "maxRuns": 30,
-      "requiredJobs": ["verify-post-rollout-evidence", "release-metadata"],
+      "requiredJobs": ["deploy-backend / deploy", "verify-post-rollout-evidence", "release-metadata"],
       "artifacts": [
         { "name": "candidate-evidence-post-rollout", "producerJob": "verify-post-rollout-evidence", "file": "post-rollout-verdict.json", "content": "production-release-verdict" }
       ]
