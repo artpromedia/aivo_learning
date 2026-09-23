@@ -19,6 +19,9 @@
 //     decoder; every kubeconfig consumer calls the shared helper
 //   - mutation: neutered validators / removed cleanup / value-echo mutants of
 //     the helper are KILLED by this suite's assertions
+//   - remove-kubeconfig.sh (P03): removes exactly the named file (securely),
+//     is idempotent, never prints it, and refuses relative paths, symlinks,
+//     directories and paths outside RUNNER_TEMP
 //
 // Run: node --test scripts/ci/__tests__/write-kubeconfig.test.mjs
 // =============================================================================
@@ -27,11 +30,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
+  lstatSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
   existsSync,
 } from "node:fs";
@@ -43,6 +49,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
 const SCRIPT = join(ROOT, "scripts", "ci", "write-kubeconfig.sh");
 const PREFLIGHT = join(ROOT, "scripts", "ci", "secret-preflight.sh");
+const REMOVE = join(ROOT, "scripts", "ci", "remove-kubeconfig.sh");
 
 // A canary token that must never surface in any output stream.
 const CANARY = "S3CRET-CANARY-8f4e2b71";
@@ -333,6 +340,8 @@ const KUBECONFIG_WORKFLOWS = [
   "provision-staging-e2e-fixtures.yml",
   "infra-deploy.yml",
   "secrets-infra.yml",
+  // P03: writes ONE explicit private path and removes exactly it.
+  "model-production-readiness.yml",
 ];
 
 test("no workflow keeps an inline kubeconfig base64 decoder", () => {
@@ -357,6 +366,76 @@ test("every kubeconfig-consuming workflow calls the shared helper", () => {
       src.includes("scripts/ci/write-kubeconfig.sh"),
       `${name}: expected a call to scripts/ci/write-kubeconfig.sh`
     );
+  }
+});
+
+/* ------------------------- remove-kubeconfig.sh -------------------------- */
+
+// P03: the counterpart for jobs that write ONE explicit private path (the
+// Model Production Readiness Audit's $RUNNER_TEMP/model-readiness-kube/config).
+
+function remove(path, env = {}) {
+  const result = spawnSync("bash", [REMOVE, ...(path === undefined ? [] : [path])], {
+    cwd: ROOT, env: { PATH: process.env.PATH, ...env }, encoding: "utf8",
+  });
+  return { status: result.status, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
+}
+
+test("remove-kubeconfig removes exactly the named file, securely, and never prints it", () => {
+  const root = mkdtempSync(join(tmpdir(), "wkc-remove-"));
+  try {
+    const dir = join(root, "kube");
+    mkdirSync(dir, { mode: 0o700 });
+    const path = join(dir, "config");
+    writeFileSync(path, SAMPLE, { mode: 0o600 });
+    const sibling = join(root, "keep.txt");
+    writeFileSync(sibling, "unrelated");
+    const done = remove(path, { RUNNER_TEMP: root });
+    assert.equal(done.status, 0, done.output);
+    assert.ok(!done.output.includes(CANARY) && !done.output.includes(path));
+    assert.equal(existsSync(path), false);
+    assert.equal(existsSync(dir), false); // emptied private dir removed
+    assert.equal(readFileSync(sibling, "utf8"), "unrelated");
+    // Idempotent: absent file, unset path.
+    assert.equal(remove(path, { RUNNER_TEMP: root }).status, 0);
+    assert.equal(remove(undefined).status, 0);
+    assert.equal(remove("").status, 0);
+    // A parent that still holds other files is left in place.
+    mkdirSync(dir);
+    writeFileSync(path, SAMPLE);
+    writeFileSync(join(dir, "other"), "x");
+    assert.equal(remove(path, { RUNNER_TEMP: root }).status, 0);
+    assert.equal(existsSync(path), false);
+    assert.equal(existsSync(join(dir, "other")), true);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("remove-kubeconfig refuses anything but an absolute regular file under RUNNER_TEMP", () => {
+  const root = mkdtempSync(join(tmpdir(), "wkc-refuse-"));
+  try {
+    const outside = join(root, "outside");
+    mkdirSync(outside);
+    const precious = join(outside, "precious");
+    writeFileSync(precious, "must survive");
+    const temp = join(root, "runner-temp");
+    mkdirSync(temp);
+    const link = join(temp, "config");
+    symlinkSync(precious, link);
+    for (const [path, env] of [
+      ["relative/config", { RUNNER_TEMP: temp }],
+      [precious, { RUNNER_TEMP: temp }], // outside RUNNER_TEMP
+      [link, { RUNNER_TEMP: temp }], // a symlink to something else
+      [temp, { RUNNER_TEMP: root }], // a directory
+    ]) {
+      const refused = remove(path, env);
+      assert.notEqual(refused.status, 0, `${path} should be refused`);
+    }
+    assert.equal(readFileSync(precious, "utf8"), "must survive");
+    assert.ok(lstatSync(link).isSymbolicLink());
+  } finally {
+    cleanup(root);
   }
 });
 
