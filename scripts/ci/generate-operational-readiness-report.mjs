@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { productionDecisionSection } from "./candidate-evidence-core.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
@@ -90,6 +91,20 @@ if (mobileEvidencePath) {
     mobileEvidence = null;
   }
 }
+
+// Canonical production decision (P01): the sealed candidate-evidence verdict
+// from deploy-production.yml, read only when CANDIDATE_EVIDENCE_VERDICT points
+// at it. Absent/unreadable/invalid => the report shows HOLD, never a GO.
+const candidateVerdictPath = process.env.CANDIDATE_EVIDENCE_VERDICT || null;
+const candidateVerdictSection = (() => {
+  const base = { source: candidateVerdictPath, expectSha: SHA, hmacKey: process.env.CANDIDATE_EVIDENCE_HMAC_KEY || null };
+  if (!candidateVerdictPath) return productionDecisionSection(base);
+  try {
+    return productionDecisionSection({ ...base, verdict: JSON.parse(readFileSync(resolve(candidateVerdictPath), "utf8")) });
+  } catch (err) {
+    return productionDecisionSection({ ...base, readError: String(err.message).split("\n")[0] });
+  }
+})();
 
 // Store declarations checklist (docs/release/store-submission-checklist.md):
 // count the machine-readable statuses out of its markdown tables. A cell must
@@ -435,6 +450,12 @@ lines.push(`| Android production build ID | ${pending(androidBuildId)} |`);
 lines.push(`| Android store submission ID | ${pending(androidStoreId)} |`);
 lines.push("");
 
+// P01 — the production decision is the canonical candidate-evidence verdict
+// (scripts/ci/verify-candidate-evidence.mjs), consumed as-is: integrity and
+// SHA binding are re-checked, anything invalid renders as HOLD, and nothing
+// here re-derives a GO from job names, pod counts or words like "approved".
+lines.push(candidateVerdictSection.markdown);
+
 lines.push("## Mobile release evidence");
 lines.push("");
 if (mobileEvidence) {
@@ -542,6 +563,7 @@ lines.push("- Provision the live model key and evidence-store credentials for Gi
 lines.push("- Apply Terraform (Cloudflare Access), seed Vault, and confirm ESO sync into the cluster secrets.");
 lines.push("- Provision `EXPO_TOKEN` plus Apple/Google store credentials; the mobile workflow then builds signed production binaries and submits them.");
 lines.push("- Run the staging/production deploy workflows: certification, preflight, and smoke tests gate the rollout.");
+lines.push("- Production GO is only the post-rollout candidate-evidence verdict of an actual `deploy-production.yml` run (FULL_PRODUCTION_GO or PARTIAL_SCOPED_GO); provision the optional `CANDIDATE_EVIDENCE_HMAC_KEY` repository secret to HMAC-sign it (docs/devops/candidate-evidence-verdict.md).");
 
 const outAbs = join(ROOT, OUT);
 writeFileSync(outAbs, lines.join("\n") + "\n", "utf8");

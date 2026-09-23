@@ -20,15 +20,17 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import zlib from "node:zlib";
 import {
   DECISION,
   REASON,
+  assessVerdictForSurface,
   canonicalJson,
   checkVerdictExpectations,
   evaluateCandidate,
   globMatch,
+  productionDecisionSection,
   renderVerdictMarkdown,
   requiredEvidence,
   resolveScope,
@@ -649,6 +651,56 @@ describe("tamper evidence", () => {
     assert.match(md, /\| security \| HOLD \|/);
     assert.match(md, /run-failed/);
     assert.match(md, /integrity: verified/);
+  });
+});
+
+// ── operator surfaces consume the SAME verdict ───────────────────────────────
+
+describe("operator surfaces consume the canonical verdict (never re-derive)", () => {
+  const fullGo = () => sealVerdict(evaluate({ phase: "post-rollout", context: preMutationContext() }), { hmacKey: F.HMAC_KEY });
+
+  test("the production decision section: absent/unreadable/tampered/foreign => HOLD; valid => verbatim", () => {
+    assert.equal(productionDecisionSection({}).decision, DECISION.HOLD);
+    assert.match(productionDecisionSection({}).markdown, /HOLD — not established/);
+    assert.equal(productionDecisionSection({ source: "x.json", readError: "ENOENT" }).decision, DECISION.HOLD);
+    const good = fullGo();
+    const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY });
+    assert.equal(ok.decision, DECISION.FULL_PRODUCTION_GO);
+    assert.match(ok.markdown, /Production decision: FULL_PRODUCTION_GO\*\* \(post-rollout\)/);
+    assert.match(ok.markdown, /verify-candidate-evidence\.mjs verify --verdict/);
+    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY });
+    assert.equal(tampered.decision, DECISION.HOLD);
+    assert.match(tampered.markdown, /INVALID/);
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA }).decision, DECISION.HOLD);
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12) }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
+    // A HOLD verdict stays HOLD on every surface.
+    const hold = sealVerdict(evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; return runs; }) }) }));
+    assert.equal(assessVerdictForSurface(hold).decision, DECISION.HOLD);
+  });
+
+  test("generate-operational-readiness-report renders the verdict's decision (and HOLD when tampered)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "p01-ops-report-"));
+    try {
+      const verdictFile = join(dir, "post-rollout-verdict.json");
+      const good = fullGo();
+      writeFileSync(verdictFile, JSON.stringify(good, null, 2));
+      const out = relative(F.REPO_ROOT, join(dir, "report.md"));
+      const gen = (env) => spawnSync(process.execPath, [join(F.REPO_ROOT, "scripts", "ci", "generate-operational-readiness-report.mjs"), "--sha", F.SHA, "--out", out], { encoding: "utf8", cwd: F.REPO_ROOT, env: { PATH: process.env.PATH, ...env } });
+      let r = gen({ CANDIDATE_EVIDENCE_VERDICT: verdictFile, CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY });
+      assert.equal(r.status, 0, r.stderr);
+      let md = readFileSync(join(dir, "report.md"), "utf8");
+      assert.match(md, /Production decision: FULL_PRODUCTION_GO/);
+      assert.match(md, /\| production-rollout \| PASS \|/);
+      writeFileSync(verdictFile, JSON.stringify({ ...good, decision: DECISION.FULL_PRODUCTION_GO, reasons: [], candidate: { ...good.candidate, sha: F.OTHER_SHA } }));
+      r = gen({ CANDIDATE_EVIDENCE_VERDICT: verdictFile });
+      md = readFileSync(join(dir, "report.md"), "utf8");
+      assert.match(md, /Production decision: HOLD\*\* — verdict INVALID/);
+      r = gen({});
+      md = readFileSync(join(dir, "report.md"), "utf8");
+      assert.match(md, /Production decision: HOLD — not established/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
