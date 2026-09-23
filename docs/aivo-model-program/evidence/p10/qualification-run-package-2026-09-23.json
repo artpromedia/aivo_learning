@@ -15,7 +15,7 @@
     "inferenceImage": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
     "runtimeProxyImage": "sha256:36bd207647910630e97000b1e2cfd80bbebdfe84307c85a29c0a99138f008286",
     "signingAuthority": "AIVO_TRAINING_RECEIPT_KEY_V4",
-    "sourceSha": "4941fd71d5b7798f4f2dab44fbaf09f6c80893b2",
+    "sourceSha": "f31f213c01bc3626921f180007afe08adceed27b",
     "trainingImage": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
     "tutorSnapshot": {
       "fileManifestDigest": "sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d",
@@ -173,6 +173,24 @@
             "p09-not-verified-here"
           ],
           "status": "HOLD"
+        },
+        {
+          "detail": "every step's needs are named inputs of derivative-training",
+          "evidence": [
+            "ml/src/aivo_ml/qualification_run_package.py"
+          ],
+          "id": "run-package.needs-covered",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "derivative-training: every model_program_ops invocation follows the workflow's real-lane dependency order within its --state-dir",
+          "evidence": [
+            "ml/src/aivo_ml/orchestration/steps.py"
+          ],
+          "id": "run-package.step-order",
+          "issues": [],
+          "status": "PASS"
         }
       ],
       "id": "derivative-training",
@@ -243,6 +261,46 @@
         },
         {
           "detail": "",
+          "kind": "config",
+          "name": "AIVO_MODEL_PROGRAM_URL",
+          "nextCommand": "export AIVO_MODEL_PROGRAM_URL=https://<gateway host>/api/model-serving",
+          "producer": "platform ops (model-serving-svc base URL incl. /api/model-serving) \u2014 A6 binds the candidate to an evaluation stage",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (binding.register workload token file) \u2014 A6",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_READ_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (read workload token file) \u2014 A6",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "AIVO_EVAL_GATEWAY_URL",
+          "nextCommand": "export AIVO_EVAL_GATEWAY_URL=https://<gateway host>",
+          "producer": "platform operator (gateway fronting the candidate on an authorised GPU Pod) \u2014 A6 evaluate",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_EVAL_GATEWAY_TOKEN",
+          "nextCommand": "export AIVO_EVAL_GATEWAY_TOKEN=<minted token; never in argv>",
+          "producer": "identity broker (internal-eval workload token; invoke scope; synthetic-only subject) \u2014 A6 evaluate",
+          "status": "absent"
+        },
+        {
+          "detail": "",
           "kind": "evidence",
           "name": "storage.checkpoint-staging.resourceId",
           "nextCommand": "create the checkpoint-staging network volume in the plan's DC and pin its id (python3 infra/runpod/scripts/release_target.py observe --volumes --out volumes.json)",
@@ -258,10 +316,10 @@
           "status": "absent"
         },
         {
-          "detail": "",
+          "detail": "only the unsigned DRAFT exists",
           "kind": "authority",
           "name": "adapter-release-authority",
-          "nextCommand": "sign ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.release-authority.json from its .DRAFT.json after the Pod preflight; never by a tool",
+          "nextCommand": "sign ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.release-authority.json from its .DRAFT.json after the Pod preflight (bind_to_release_authority, then ml/scripts/sign_approval.py); never by a tool",
           "producer": "release authority principal (nnamdi@aivolearning.com) signs over configDigest + campaignRequestDigest (C06, G6)",
           "status": "absent"
         },
@@ -290,6 +348,11 @@
         "AIVO_RUNPOD_API_KEY",
         "AIVO_PRIVATE_EVIDENCE_DIR",
         "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+        "AIVO_MODEL_PROGRAM_URL",
+        "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+        "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+        "AIVO_EVAL_GATEWAY_URL",
+        "AIVO_EVAL_GATEWAY_TOKEN",
         "storage.checkpoint-staging.resourceId",
         "pod-qualification"
       ],
@@ -298,6 +361,22 @@
         "realTrainingProven"
       ],
       "steps": [
+        {
+          "expectedEvidence": [
+            "plan PASS: a validated concrete plan (serving.identityKind aivo_derivative, the 0.2.2 release, the pinned training image)",
+            "preflight PASS: aivo.preflight-report/1 names no missing input for materialize / qualify; check-runpod-release-target and check-image-evidence-policy exit 0"
+          ],
+          "id": "A0",
+          "needs": [
+            "AIVO_TRAINING_RECEIPT_KEY_V4",
+            "AIVO_RUNPOD_API_KEY",
+            "AIVO_PRIVATE_EVIDENCE_DIR",
+            "budget-authority"
+          ],
+          "result": "realTrainingProven",
+          "run": "python ml/scripts/model_program_ops.py plan --plan <derivative-plan.json> --state-dir <derivative-state-dir> && python ml/scripts/model_program_ops.py preflight --plan <derivative-plan.json> --state-dir <derivative-state-dir>   # <derivative-plan.json> / <stock-plan.json> are resolved copies of ml/configs/operator/plan.example.json kept OUTSIDE the repository (the derivative one with serving.identityKind aivo_derivative); <derivative-state-dir> / <stock-state-dir> are two separate durable state dirs, also outside it",
+          "title": "Validate the derivative plan and preflight its workflow (every missing input is named before any paid step)"
+        },
         {
           "expectedEvidence": [
             "outcome approved; both approvals verify; no verify-only-key-signed-after-cutoff"
@@ -322,7 +401,7 @@
             "AIVO_PRIVATE_EVIDENCE_DIR"
           ],
           "result": "realTrainingProven",
-          "run": "python ml/scripts/model_program_ops.py materialize --plan <resolved copy of ml/configs/operator/plan.example.json> --state-dir <outside the repo>",
+          "run": "python ml/scripts/model_program_ops.py materialize --plan <derivative-plan.json> --state-dir <derivative-state-dir>",
           "title": "Materialize 0.2.2 from the authoritative store (proves remote shard availability)"
         },
         {
@@ -351,14 +430,14 @@
             "storage.checkpoint-staging.resourceId"
           ],
           "result": "realTrainingProven",
-          "run": "python ml/scripts/model_program_ops.py qualify --plan <plan> --state-dir <dir>   # runs run_pod_qualification.sh on the Pod",
+          "run": "python ml/scripts/model_program_ops.py qualify --plan <derivative-plan.json> --state-dir <derivative-state-dir>   # runs run_pod_qualification.sh on the Pod",
           "title": "Qualify the Pod for the pinned training image (after P09 lands)"
         },
         {
           "expectedEvidence": [
-            "signed complete receipt (aivo.training-receipt) bound to dataset/recipe/image/code digests",
+            "signed adapter-run-receipt/1 with status completed, bound to the 0.2.2 datasetManifestDigest, the recipe, the pinned containerDigest and the materializedInputsDigest",
             "remote checkpoint readback used as the resume identity",
-            "measured peak GPU memory, wall-clock and provider cost"
+            "measured peak GPU memory (gpuEvidence status measured), wall-clock and provider cost"
           ],
           "id": "A5",
           "needs": [
@@ -367,22 +446,30 @@
             "pod-qualification"
           ],
           "result": "realTrainingProven",
-          "run": "python ml/scripts/model_program_ops.py train --plan <plan> --state-dir <dir> && python ml/scripts/model_program_ops.py resume --plan <plan> --state-dir <dir>",
+          "run": "python ml/scripts/model_program_ops.py train --plan <derivative-plan.json> --state-dir <derivative-state-dir> && python ml/scripts/model_program_ops.py resume --plan <derivative-plan.json> --state-dir <derivative-state-dir>",
           "title": "Bounded campaign with a forced checkpoint/resume"
         },
         {
           "expectedEvidence": [
-            "PEFT pair readback digests",
-            "registry-bound scorecard on edu-eval/1.0.2; a failed candidate stays rejected; completion is not educational eligibility"
+            "aivo.candidate-remote-verification/1 status PASS (PEFT pair re-downloaded, digests equal the candidate's)",
+            "evaluation-stage binding of the candidate bundle read back from the registry (offline/shadow only)",
+            "registry-bound scorecard on edu-eval/1.0.2 naming the candidate's adapter digest; a failed candidate stays rejected; completion is not educational eligibility",
+            "CAVEAT (C12 follow-up): model_program_ops evaluate passes no --adapter-manifest to qualify_serving_candidate.py, so its scorecard identity is the base snapshot's unless the runtime /healthz bundle digest binds the candidate \u2014 confirm the scorecard names the candidate before counting it"
           ],
           "id": "A6",
           "needs": [
             "AIVO_TRAINING_RECEIPT_KEY_V4",
-            "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY"
+            "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+            "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+            "AIVO_MODEL_PROGRAM_URL",
+            "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+            "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+            "AIVO_EVAL_GATEWAY_URL",
+            "AIVO_EVAL_GATEWAY_TOKEN"
           ],
           "result": "realTrainingProven",
-          "run": "python ml/scripts/model_program_ops.py export --plan <plan> --state-dir <dir> && python ml/scripts/model_program_ops.py evaluate --plan <plan> --state-dir <dir>",
-          "title": "Export, remotely verify and evaluate the candidate on edu-eval/1.0.2"
+          "run": "python ml/scripts/model_program_ops.py export --plan <derivative-plan.json> --state-dir <derivative-state-dir> && python ml/scripts/model_program_ops.py deploy-evaluation --plan <derivative-plan.json> --state-dir <derivative-state-dir> && python ml/scripts/model_program_ops.py evaluate --plan <derivative-plan.json> --state-dir <derivative-state-dir>",
+          "title": "Export and remotely verify the candidate, bind it to an evaluation stage, evaluate it on edu-eval/1.0.2"
         }
       ],
       "title": "Bounded QLoRA campaign on the signed 0.2.2 release (aivo-tutor pool adapter)",
@@ -474,7 +561,7 @@
           "status": "BLOCKED_REAL_ENV"
         },
         {
-          "detail": "11 deployable hold(s) block servingQualified: HM-01, HM-02, HM-03, HM-04, HM-05, HM-06, HM-07, HM-08, HM-10, HM-11, SH-02 (apply lanes refuse them: check-deployable-hold-markers.mjs --deployable <set>)",
+          "detail": "13 deployable hold(s) block servingQualified: HM-01, HM-02, HM-03, HM-04, HM-05, HM-06, HM-07, HM-08, HM-10, HM-11, HM-15, HM-16, SH-02 (apply lanes refuse them: check-deployable-hold-markers.mjs --deployable <set>)",
           "evidence": [
             "docs/aivo-model-program/deployable-hold-register.json"
           ],
@@ -490,9 +577,29 @@
             "HM-08",
             "HM-10",
             "HM-11",
+            "HM-15",
+            "HM-16",
             "SH-02"
           ],
           "status": "HOLD"
+        },
+        {
+          "detail": "every step's needs are named inputs of stock-serving",
+          "evidence": [
+            "ml/src/aivo_ml/qualification_run_package.py"
+          ],
+          "id": "run-package.needs-covered",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "stock-serving: every model_program_ops invocation follows the workflow's real-lane dependency order within its --state-dir",
+          "evidence": [
+            "ml/src/aivo_ml/orchestration/steps.py"
+          ],
+          "id": "run-package.step-order",
+          "issues": [],
+          "status": "PASS"
         }
       ],
       "id": "stock-serving",
@@ -577,6 +684,21 @@
       "steps": [
         {
           "expectedEvidence": [
+            "plan PASS (serving.identityKind approved_stock, the committed offline binding, edu-eval/1.0.2)",
+            "preflight PASS: aivo.preflight-report/1 names no missing input for deploy-evaluation"
+          ],
+          "id": "B0",
+          "needs": [
+            "AIVO_MODEL_PROGRAM_URL",
+            "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+            "AIVO_MODEL_SERVING_READ_TOKEN_FILE"
+          ],
+          "result": "servingQualified",
+          "run": "python ml/scripts/model_program_ops.py plan --plan <stock-plan.json> --state-dir <stock-state-dir> && python ml/scripts/model_program_ops.py preflight --plan <stock-plan.json> --state-dir <stock-state-dir>   # <derivative-plan.json> / <stock-plan.json> are resolved copies of ml/configs/operator/plan.example.json kept OUTSIDE the repository (the derivative one with serving.identityKind aivo_derivative); <derivative-state-dir> / <stock-state-dir> are two separate durable state dirs, also outside it",
+          "title": "Validate the stock-serving plan and preflight its workflow (the drills continue this same workflow)"
+        },
+        {
+          "expectedEvidence": [
             "new digest recorded in supply-chain-record.json with SBOM/scan/provenance digests",
             "critical 0; every High fixed or accepted per finding id; scan within 14 days",
             "serving quality and capacity re-measured on the NEW digest"
@@ -591,8 +713,8 @@
         },
         {
           "expectedEvidence": [
-            "registry readback with non-placeholder deploymentIds at offline/shadow only",
-            "release_target.py compile consumes it (never hand-copied)"
+            "each POST answers 2xx; the GET readback lists the binding active at stage offline with its committed deploymentId and artifactDigest",
+            "release_target.py compile consumes the saved readback (never hand-copied)"
           ],
           "id": "B2",
           "needs": [
@@ -601,8 +723,8 @@
             "AIVO_MODEL_SERVING_READ_TOKEN_FILE"
           ],
           "result": "servingQualified",
-          "run": "python ml/scripts/model_program_ops.py register --plan <plan> --state-dir <dir>",
-          "title": "Register and read back the offline pool bindings"
+          "run": "printf 'Authorization: Bearer %s\\n' \"$(<\"$AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE\")\" | curl -fsS -H @- -H 'Content-Type: application/json' --data-binary @ml/approvals/qwen3.5-35b-a3b-fp8/bindings/offline.json \"$AIVO_MODEL_PROGRAM_URL/internal/deployments\" && printf 'Authorization: Bearer %s\\n' \"$(<\"$AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE\")\" | curl -fsS -H @- -H 'Content-Type: application/json' --data-binary @ml/approvals/qwen3.8-27b/bindings/offline.json \"$AIVO_MODEL_PROGRAM_URL/internal/deployments\" && printf 'Authorization: Bearer %s\\n' \"$(<\"$AIVO_MODEL_SERVING_READ_TOKEN_FILE\")\" | curl -fsS -H @- \"$AIVO_MODEL_PROGRAM_URL/deployments?modelId=aivo-tutor\" > <operator-private dir>/registry-readback-aivo-tutor.json && printf 'Authorization: Bearer %s\\n' \"$(<\"$AIVO_MODEL_SERVING_READ_TOKEN_FILE\")\" | curl -fsS -H @- \"$AIVO_MODEL_PROGRAM_URL/deployments?modelId=aivo-reasoner\" > <operator-private dir>/registry-readback-aivo-reasoner.json",
+          "title": "Register the two committed offline pool bindings through the gateway and read them back"
         },
         {
           "expectedEvidence": [
@@ -614,10 +736,13 @@
           "id": "B3",
           "needs": [
             "AIVO_EVAL_GATEWAY_URL",
-            "AIVO_EVAL_GATEWAY_TOKEN"
+            "AIVO_EVAL_GATEWAY_TOKEN",
+            "AIVO_MODEL_PROGRAM_URL",
+            "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+            "AIVO_MODEL_SERVING_READ_TOKEN_FILE"
           ],
           "result": "servingQualified",
-          "run": "python ml/scripts/qualify_serving_candidate.py --model-id aivo-tutor --data-origin synthetic --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json --out-dir <operator-private dir> --preflight-only; then the same command without --preflight-only",
+          "run": "python ml/scripts/qualify_serving_candidate.py --model-id aivo-tutor --data-origin synthetic --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json --suite-record ml/evals/registry/suites/edu-eval-1.0.2.json --out-dir <operator-private dir> --preflight-only && python ml/scripts/model_program_ops.py deploy-evaluation --plan <stock-plan.json> --state-dir <stock-state-dir> && python ml/scripts/model_program_ops.py evaluate --plan <stock-plan.json> --state-dir <stock-state-dir>   # evaluate runs the same qualifier (data origin synthetic) against the evaluation-stage binding",
           "title": "Re-measure edu-eval/1.0.2 + serving-guardrail/1.0.0 through gateway -> guardrail -> runtime"
         },
         {
@@ -656,6 +781,21 @@
           "result": "servingQualified",
           "run": "python ml/scripts/review_serving_scorecards.py --role <security|educational|legal|release> --reviewer <id>",
           "title": "Human verdicts on the new evidence (four roles)"
+        },
+        {
+          "expectedEvidence": [
+            "register PASS only after evaluate PASS (the orchestrator refuses it otherwise): registry readback of the binding",
+            "deploy.py compile --registry-readback --deployable exits 0 for every serving template (no <set-me:\u2026> / PLACEHOLDER left)"
+          ],
+          "id": "B7",
+          "needs": [
+            "AIVO_MODEL_PROGRAM_URL",
+            "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+            "AIVO_MODEL_SERVING_READ_TOKEN_FILE"
+          ],
+          "result": "servingQualified",
+          "run": "python ml/scripts/model_program_ops.py register --plan <stock-plan.json> --state-dir <stock-state-dir>",
+          "title": "Register the qualified evaluation-stage binding and compile its release targets from the readback"
         }
       ],
       "title": "Stock aivo-tutor serving qualification: re-measure the standing failures on the exact path",
@@ -667,6 +807,7 @@
     },
     {
       "awaitingAuthorityOrPrerequisite": [
+        "stock-serving-workflow",
         "named-stage-authority",
         "canary-approval"
       ],
@@ -703,7 +844,7 @@
           "status": "HOLD"
         },
         {
-          "detail": "11 deployable hold(s) block productionAuthorized: HM-01, HM-02, HM-03, HM-04, HM-05, HM-06, HM-07, HM-08, HM-10, HM-11, SH-02 (apply lanes refuse them: check-deployable-hold-markers.mjs --deployable <set>)",
+          "detail": "13 deployable hold(s) block productionAuthorized: HM-01, HM-02, HM-03, HM-04, HM-05, HM-06, HM-07, HM-08, HM-10, HM-11, HM-15, HM-16, SH-02 (apply lanes refuse them: check-deployable-hold-markers.mjs --deployable <set>)",
           "evidence": [
             "docs/aivo-model-program/deployable-hold-register.json"
           ],
@@ -719,9 +860,29 @@
             "HM-08",
             "HM-10",
             "HM-11",
+            "HM-15",
+            "HM-16",
             "SH-02"
           ],
           "status": "HOLD"
+        },
+        {
+          "detail": "every step's needs are named inputs of operational-drills",
+          "evidence": [
+            "ml/src/aivo_ml/qualification_run_package.py"
+          ],
+          "id": "run-package.needs-covered",
+          "issues": [],
+          "status": "PASS"
+        },
+        {
+          "detail": "operational-drills: every model_program_ops invocation follows the workflow's real-lane dependency order within its --state-dir",
+          "evidence": [
+            "ml/src/aivo_ml/orchestration/steps.py"
+          ],
+          "id": "run-package.step-order",
+          "issues": [],
+          "status": "PASS"
         }
       ],
       "id": "operational-drills",
@@ -740,6 +901,14 @@
           "name": "AIVO_MODEL_PROGRAM_URL",
           "nextCommand": "export AIVO_MODEL_PROGRAM_URL=https://<gateway host>/api/model-serving",
           "producer": "platform ops (model-serving-svc base URL)",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+          "nextCommand": "export AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE=<from the secret manager>",
+          "producer": "identity broker (binding.register workload token file)",
           "status": "absent"
         },
         {
@@ -773,6 +942,30 @@
           "nextCommand": "export AIVO_MODEL_SERVING_KILL_SWITCH_TOKEN_FILE=<from the secret manager>",
           "producer": "identity broker (kill-switch workload token file)",
           "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "config",
+          "name": "AIVO_EVAL_GATEWAY_URL",
+          "nextCommand": "export AIVO_EVAL_GATEWAY_URL=https://<gateway host>",
+          "producer": "platform operator (gateway fronting the pinned image) \u2014 failover and capacity drills drive synthetic load through it",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "secret",
+          "name": "AIVO_EVAL_GATEWAY_TOKEN",
+          "nextCommand": "export AIVO_EVAL_GATEWAY_TOKEN=<minted token; never in argv>",
+          "producer": "identity broker (internal-eval workload token; invoke scope; synthetic-only subject) \u2014 C2 / C4 load",
+          "status": "absent"
+        },
+        {
+          "detail": "",
+          "kind": "prerequisite",
+          "name": "stock-serving-workflow",
+          "nextCommand": null,
+          "producer": "the stock-serving track's C12 workflow in <stock-state-dir>: plan, preflight, deploy-evaluation, evaluate and register PASS (B0, B3, B7) \u2014 the drills continue that workflow; promote needs its register",
+          "status": "pending"
         },
         {
           "detail": "",
@@ -818,10 +1011,13 @@
       "missingInputs": [
         "KUBECONFIG",
         "AIVO_MODEL_PROGRAM_URL",
+        "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
         "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
         "AIVO_MODEL_SERVING_PROMOTE_TOKEN_FILE",
         "AIVO_MODEL_SERVING_ROLLBACK_TOKEN_FILE",
         "AIVO_MODEL_SERVING_KILL_SWITCH_TOKEN_FILE",
+        "AIVO_EVAL_GATEWAY_URL",
+        "AIVO_EVAL_GATEWAY_TOKEN",
         "AIVO_BALANCER_ADMIN_TOKEN",
         "AIVO_RUNPOD_API_KEY",
         "registry-readback"
@@ -839,11 +1035,14 @@
           "id": "C1",
           "needs": [
             "KUBECONFIG",
-            "AIVO_MODEL_PROGRAM_URL"
+            "AIVO_MODEL_PROGRAM_URL",
+            "AIVO_MODEL_SERVING_BINDING_REGISTER_TOKEN_FILE",
+            "AIVO_MODEL_SERVING_READ_TOKEN_FILE",
+            "stock-serving-workflow"
           ],
           "result": "productionAuthorized",
-          "run": "node scripts/ci/check-model-serving-manifests.mjs --deployable && python ml/scripts/model_program_ops.py deploy-evaluation --plan <plan> --state-dir <dir>",
-          "title": "Deploy the evaluation stage and prove gateway-to-runtime identity"
+          "run": "node scripts/ci/check-model-serving-manifests.mjs --deployable && python ml/scripts/model_program_ops.py deploy-evaluation --plan <stock-plan.json> --state-dir <stock-state-dir>   # idempotent: reads back the B3 binding",
+          "title": "Deploy the evaluation stage and prove gateway-to-runtime identity (continues the stock-serving workflow)"
         },
         {
           "expectedEvidence": [
@@ -852,6 +1051,7 @@
           "id": "C2",
           "needs": [
             "KUBECONFIG",
+            "AIVO_EVAL_GATEWAY_URL",
             "AIVO_EVAL_GATEWAY_TOKEN"
           ],
           "result": "productionAuthorized",
@@ -868,7 +1068,7 @@
             "KUBECONFIG"
           ],
           "result": "productionAuthorized",
-          "run": "python ml/scripts/model_program_ops.py drain --plan <plan> --state-dir <dir>; then restart the drained replica",
+          "run": "python ml/scripts/model_program_ops.py drain --plan <stock-plan.json> --state-dir <stock-state-dir>; then restart the drained replica",
           "title": "Drain and restart/recovery"
         },
         {
@@ -890,11 +1090,13 @@
           ],
           "id": "C5",
           "needs": [
+            "AIVO_MODEL_SERVING_PROMOTE_TOKEN_FILE",
             "canary-approval",
-            "named-stage-authority"
+            "named-stage-authority",
+            "stock-serving-workflow"
           ],
           "result": "productionAuthorized",
-          "run": "python ml/scripts/model_program_ops.py promote --plan <plan> --state-dir <dir> --canary-checks 3",
+          "run": "python ml/scripts/model_program_ops.py promote --plan <stock-plan.json> --state-dir <stock-state-dir> --canary-checks 3",
           "title": "Canary under a signed cohort (only after a new verdict set lifts the ceiling)"
         },
         {
@@ -903,11 +1105,12 @@
           ],
           "id": "C6",
           "needs": [
+            "AIVO_MODEL_SERVING_ROLLBACK_TOKEN_FILE",
             "registry-readback",
             "KUBECONFIG"
           ],
           "result": "productionAuthorized",
-          "run": "python ml/scripts/model_program_ops.py rollback --plan <plan> --state-dir <dir>",
+          "run": "python ml/scripts/model_program_ops.py rollback --plan <stock-plan.json> --state-dir <stock-state-dir>",
           "title": "Rollback to the bound target"
         }
       ],

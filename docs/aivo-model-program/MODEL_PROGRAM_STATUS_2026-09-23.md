@@ -8,7 +8,8 @@
 | Machine-readable twin | `MODEL_PROGRAM_TRUTH.json` → `runpodExecutionPathStatus` (gates updated, statuses unchanged) |
 | Hold register | `deployable-hold-register.json` — `pnpm audit:deployable-hold-markers` |
 | Run package | `evidence/p10/qualification-run-package-2026-09-23.{json,md}` — `python ml/scripts/qualification_run_package.py` |
-| Gates touched | `pnpm audit:model-program-truth`, `node scripts/ci/check-model-serving-manifests.mjs [--deployable]`, `node scripts/ci/check-deployable-hold-markers.mjs [--deployable <set>]` |
+| Gates touched | `pnpm audit:model-program-truth[:test]`, `node scripts/ci/check-model-serving-manifests.mjs [--deployable]`, `node scripts/ci/check-deployable-hold-markers.mjs [--deployable <set>]` |
+| Review round | The first P10 revision was reviewed on 2026-09-23. The Vault fork, the run-package order / needs / authority, the unbound realTrainingProven and the ungated balancer applies are fixed below. No result changed. |
 
 This addendum reconciles the model-program records against the source at `125545ab` and
 the evidence reachable from this environment (read-only GitHub, no cluster, no GPU, no
@@ -22,15 +23,40 @@ BLOCKED_REAL_ENV with the exact run package that would produce its evidence.
 |---|---|---|---|---|
 | Source complete (M0) | HOLD | **HOLD** | Gate 1 (merged-tree verification) is now observed: CI [35845291805](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/35845291805) at `125545ab` succeeded (ml-validate 2990 passed / 1 skipped; model-serving-svc 1052 passed / 158 DATABASE_URL-gated skips; model-program-integration green), and the 158 DB-gated model-serving-svc cases ran here against a migrated PostgreSQL 16: 1208 passed / 2 skipped (torch, tiktoken absent). Every deployable hold marker is registered and enforced (§3). | Gate 2: no signed `aivo-ml-runner` image exists (register HM-09 / SH-01). |
 | Real training proven (M2) | BLOCKED_REAL_ENV | **BLOCKED_REAL_ENV** | The 0.2.2 package's lineage and internal held-out separation verify locally (§4); two gates added: P09 prerequisite, and the evaluation-suite contamination screen the release never applied. | No bounded run has executed; remote shard availability, keyring signature verification, checkpoint/resume, memory, wall-clock and cost are all unmeasured. |
-| Serving qualified (M4) | HOLD | **HOLD** | One gate added: the runtime balancer image is unsigned and older than its own code (register SH-02). | `pii_leakage` and `curriculum_grounding` still FAILED on the only measured cell; ceilings unchanged; no binding registered; re-measure not run. |
+| Serving qualified (M4) | HOLD | **HOLD** | One gate added: no signed runtime-balancer image exists; the unsigned pin, which predated its own code, was withdrawn to a non-pullable HOLD marker (register HM-15 / HM-16 / SH-02). | `pii_leakage` and `curriculum_grounding` still FAILED on the only measured cell; ceilings unchanged; no binding registered; re-measure not run. |
 | Production authorized (M5) | HOLD | **HOLD** | — | Dated inference-image HOLD, no rollback target, no failover/drain/canary/rollback drill, no stage authority. |
 
-The truth gate now refuses any of these four reading PASS over an open gate, over a
-registered hold marker, over the failed serving categories, or over the inference image's
-security HOLD (`TRUTH-GATE-CONTRADICTION`, `TRUTH-HOLD-MARKER-CONTRADICTION`,
-`TRUTH-SERVING-QUALIFIED-CONTRADICTION`, `TRUTH-IMAGE-HOLD-CONTRADICTION`). Flipping the
-three HOLD results to PASS in the committed file passed the previous gate with zero findings;
-it now yields eight.
+The truth gate now refuses any of these four reading PASS in these cases:
+
+- over an open gate (`TRUTH-GATE-CONTRADICTION`);
+- over a registered hold marker (`TRUTH-HOLD-MARKER-CONTRADICTION`);
+- over the failed serving categories (`TRUTH-SERVING-QUALIFIED-CONTRADICTION`);
+- over the inference image's security HOLD (`TRUTH-IMAGE-HOLD-CONTRADICTION`).
+
+Flipping the three HOLD results to PASS in the committed file passed the previous gate with
+zero findings; it now yields eight.
+
+The review of the first P10 revision found that realTrainingProven was still checked only
+against its own gate strings. A copy with realTrainingProven and all six of its gates set to
+PASS printed `PASS: total=0`. That result is now bound to records outside the truth file
+(`checkRealTrainingProof`). PASS is refused unless a `proof` object cites these records by
+path, and they resolve and agree with the pinned identities:
+
+- a signed, completed `adapter-run-receipt/1`, under a version the signing policy lets sign,
+  bound to the 0.2.2 dataset manifest, the recipe, the recorded training image, the
+  materialization and the campaign request, with measured GPU memory and wall-clock;
+- a signed CC-02 decision of PASS on the Pod;
+- a materialization from the authoritative store;
+- the remote-verified candidate and that candidate's own scorecard on the pinned signed
+  `edu-eval/1.0.2` record;
+- a cost measured by the provider;
+- the P09 verification.
+
+A missing proof is `TRUTH-TRAINING-PROOF-MISSING`. Citing the committed records is
+`TRUTH-TRAINING-PROOF-CONTRADICTION`: the CC-02 summary decided BLOCKED_REAL_ENV, the 0.2.2
+package is local, and the scorecard is a stock scorecard, not the candidate's. The
+`--truth <copy>` mutation tests in `scripts/ci/__tests__/check-model-program-truth.test.mjs`
+cover both findings.
 
 ## 2. Reconciliation against current source
 
@@ -86,6 +112,16 @@ registration. The pins now name the registered, signed head of the chain, `edu-e
 `ml/tests/test_adapter_run_eval_pins.py` keeps it so. The release-authority documents are
 unsigned drafts with a null config digest, so no signed record changed.
 
+**Operator workflow `evaluate` step — found and fixed (P10 review).** The real-lane
+`model_program_ops.py evaluate` (C12) invoked `qualify_serving_candidate.py` without its
+required `--data-origin`. argparse therefore exited 2, and the step recorded that driver
+defect as BLOCKED_REAL_ENV on every run, so `register` and `promote`, which need `evaluate`
+PASS, could never be reached. The step now passes `--data-origin synthetic`, the only origin
+the signed ceilings permit, and `ml/tests/test_orchestration_workflow.py` parses the step's
+argv under the real CLI. One gap remains open: the step passes no `--adapter-manifest` for a
+derivative candidate. The run package flags this at A6. It is a follow-up for the C12 owner;
+it was not changed here.
+
 **Records reviewed and left unchanged:** `supply-chain-record.json` (inference HOLD,
 training PASS, runtime proxy without per-severity counts), `ml/evals/coverage/supported-matrix.json`
 (one `evaluated-limited` cell, no `supported` cell), `signing-policy.json`, the approval
@@ -95,12 +131,21 @@ documents, the CC-02 summary and the 0.2.2 approvals.
 ## 3. Deployable hold markers
 
 `docs/aivo-model-program/deployable-hold-register.json` names every textual HOLD marker in
-the deployable model-program paths (14 groups, 91 markers) and the two holds only a parser
-sees; `scripts/ci/check-deployable-hold-markers.mjs` reconciles register and tree in both
-directions in CI, accepts only enforcers from a closed table whose refusal code must still
-exist (for the apply lanes: the apply instruction of each deploy set must name its gate), and
-refuses each deploy set at apply time (`--deployable model-serving-base | netpol-conformance |
-training-campaign-job | runtime-balancer`).
+the deployable model-program paths (16 groups, 94 markers) and the two holds only a parser
+sees. `scripts/ci/check-deployable-hold-markers.mjs` does four things:
+
+- It reconciles register and tree in both directions in CI.
+- It accepts only enforcers from a closed table whose refusal code must still exist.
+- It refuses each deploy set at apply time (`--deployable model-serving-base |
+  netpol-conformance | training-campaign-job | runtime-balancer`).
+- Since the P10 review, it fails CI on any `kubectl apply|create|replace -f <deploy-set file>`
+  in a README, runbook, manifest, script or workflow that does not run that set's gate on the
+  same line or within 8 lines above (`HOLD-APPLY-UNGATED`). One such line also un-enforces
+  every register-gated entry of the set.
+
+The review found the balancer applied with no gate in `infra/runpod/README.md` (twice) and in
+`DUAL_MODEL_ROUTING_RUNBOOK.md`. The scan also found ungated applies of the conformance Job
+and the canary allowlist. All six now run their gate first.
 `check-model-serving-manifests.mjs --deployable` now also refuses markers inside embedded
 release-target documents, `snapshotPath` markers, env-value markers and non-hex image
 digests, and its default lane refuses any record-governed image pinned to a digest the
@@ -110,20 +155,30 @@ supply-chain record does not name.
 |---|---|---|---|---|
 | HM-01…05 | educore pair: `inference-replicas.yaml`, `model-cache.yaml` (zero digests, PLACEHOLDER ids / snapshotPath, `<set-me:…>` release-target fields) | hold | servingQualified, productionAuthorized | manifests `--deployable`, startup gate step 0, register `--deployable` |
 | HM-06…08 | ADR 0024 pools: `dual-model-pools.yaml` release-target stubs (tokenizer digest, deploymentIds, `<set-me:…>`) | hold | servingQualified, productionAuthorized | manifests `--deployable`, startup gate, register `--deployable` |
-| HM-09 / SH-01 | `training-campaign-job.yaml` runner image `@sha256:REPLACE_WITH_…` | hold | sourceComplete | register `--deployable training-campaign-job` |
-| HM-10, HM-11 / SH-02 | `infra/runpod/balancer/k8s{,-dual-model}.yaml` expected identity + the unsigned 2026-09-04 balancer image | hold | servingQualified, productionAuthorized | register `--deployable runtime-balancer` |
+| HM-09 / SH-01 | `training-campaign-job.yaml` runner image `@sha256:REPLACE_WITH_…` | hold | sourceComplete | register `--deployable training-campaign-job` (every documented apply gated); non-pullable image marker |
+| HM-10, HM-11 | `infra/runpod/balancer/k8s{,-dual-model}.yaml` expected identity `<set-me:…>` | hold | servingQualified, productionAuthorized | register `--deployable runtime-balancer` (every documented apply gated); the Deployment cannot start (HM-15/16) |
+| HM-15, HM-16 / SH-02 | the same manifests' balancer image: the unsigned 2026-09-04 `dd8a0323…` pin was **withdrawn** (P10 review) in favour of the non-pullable `@sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST` | hold | servingQualified, productionAuthorized | register `--deployable runtime-balancer`; kubelet `InvalidImageName` (enforcer `non-pullable-image-marker`) |
 | HM-12 | `infra/runpod/fleet.json` legacy lane | retired | — | `provision.mjs apply` refusal |
 | HM-13, HM-14 | Dockerfile base-image ARG defaults | build-input-hold | — | signed lanes refuse a placeholder base digest |
 
 **Resolved from a recorded artifact:** the live NetworkPolicy conformance job pinned the
 all-zero inference digest and could never run; it now pins the signed, registry-confirmed
 `sha256:d524b5ed…` already recorded in `supply-chain-record.json` and pinned in the pool
-replicas (3 markers). **New finding (SH-02):** all three runtime-balancer Deployments pin
-`aivo-runtime-balancer:2026-09-04@sha256:dd8a0323…`, an image no workflow builds, scans or
-signs, whose tag predates every later `balancer.py` change — including the 2026-09-22
-expected-identity quarantine and placeholder refusal the manifests rely on. The pool
-`deploymentId`s are registry-produced (they exist only after a real binding is registered and
-read back); they block serving qualification, not source completeness.
+replicas (3 markers).
+
+**New finding (SH-02).** All three runtime-balancer Deployments pinned
+`aivo-runtime-balancer:2026-09-04@sha256:dd8a0323…`. No workflow builds, scans or signs that
+image, and its tag predates every later `balancer.py` change, including the 2026-09-22
+expected-identity quarantine and placeholder refusal the manifests rely on. In the first P10
+revision this hold was enforced only by the pre-apply gate that the manifest headers
+mention. The operator runbooks bypassed that gate, and the image could be pulled, so an
+operator following them would have started an unsigned balancer serving `<set-me:…>`
+identities. The review withdrew the pin. The image is now a non-pullable HOLD marker, so the
+manifests fail closed even if the gate is skipped. Only a digest recorded by a signed lane may
+replace it; never a hand re-pin, and never `dd8a0323…`.
+
+The pool `deploymentId`s are produced by the registry: they exist only after a real binding
+is registered and read back. They block serving qualification, not source completeness.
 
 ## 4. The 0.2.2 dataset release (derivative-training track)
 
@@ -174,15 +229,37 @@ reviewer must receive are in `evidence/p10/qualification-run-package-2026-09-23.
 by `python ml/scripts/qualification_run_package.py --as-of 2026-09-23`; outcome
 BLOCKED_REAL_ENV, exit 2).
 
+The review of the first P10 revision found three problems in the package, and all three are
+corrected:
+
+1. **Order.** The command order did not follow the orchestrator:
+   - `materialize` and `qualify` ran without `plan` and `preflight`;
+   - `evaluate` ran without `deploy-evaluation`;
+   - B2 used `model_program_ops register`, which registers an *evaluated* candidate and
+     refuses before `evaluate`.
+
+   The package now runs `plan` and `preflight` first (A0, B0) and runs `deploy-evaluation`
+   before `evaluate`. It registers the two committed offline bindings by
+   `POST /api/model-serving/internal/deployments` followed by a `GET` readback per model, with
+   the token read from its file and passed on stdin. `register` runs only after `evaluate`
+   (B7), and the drills continue the stock-serving workflow. `run-package.step-order` walks
+   every command against the orchestrator's real-lane DEPENDENCIES.
+2. **Uncovered needs.** C2 and C4 needed the eval gateway credentials, but the drills track
+   never listed them. `run-package.needs-covered` now FAILs any step need that is not an input
+   of its own track.
+3. **Release authority.** `release-authority.signed` read PASS for any file at the signed
+   path, even `{}`. It now requires a signature over a bound `configDigest` and
+   `campaignRequestDigest` from the pinned principal, verified in memory.
+
 | Item | Run package | Named inputs (absent here) |
 |---|---|---|
 | Fresh signed inference / training / runtime-proxy builds with exact-digest scans; High findings fixed or accepted per finding id | B1: `gh workflow run model-serving-image-supply-chain.yml -f base_digest=sha256:c2914767… -f base_tag=v0.29.0`, then `check-image-evidence-policy.mjs --release --evidence …`; the training and proxy lanes likewise | registry credential (workflow secret), security authority |
-| Signed runtime-balancer image (no lane exists yet — SH-02) | add a signed lane mirroring `model-runtime-proxy-supply-chain.yml`, record and pin its digest | supply-chain workflow owner |
-| 0.2.2 signature verification and remote shard availability | A1 `release_dataset.py check-approvals`; A2 `model_program_ops.py materialize` | `AIVO_TRAINING_RECEIPT_KEY_V2` (verify-only), `AIVO_TRAINING_OBJECT_STORE_{ACCESS,SECRET}_KEY`, `AIVO_PRIVATE_EVIDENCE_DIR` |
+| Signed runtime-balancer image (no lane exists yet — SH-02; the manifests pin a non-pullable marker until then) | add a signed lane mirroring `model-runtime-proxy-supply-chain.yml`, record its digest, replace HM-15 / HM-16 with it | supply-chain workflow owner |
+| 0.2.2 signature verification and remote shard availability | A0 `model_program_ops.py plan` + `preflight` (derivative plan, own state dir); A1 `release_dataset.py check-approvals`; A2 `model_program_ops.py materialize` | `AIVO_TRAINING_RECEIPT_KEY_V2` (verify-only), `AIVO_TRAINING_OBJECT_STORE_{ACCESS,SECRET}_KEY`, `AIVO_PRIVATE_EVIDENCE_DIR`, `AIVO_RUNPOD_API_KEY`, budget authority |
 | Contamination screen vs `edu-eval/1.0.2` | A3 `eval_registry.py fingerprint` + `check-release` | `AIVO_EVALUATION_FINGERPRINT_KEY_V1` |
-| Pod qualification, bounded campaign with forced checkpoint/resume, export, evaluation, signed receipts, measured memory / wall-clock / cost | A4–A6 `model_program_ops.py qualify | train | resume | export | evaluate` — **after P09** | `AIVO_TRAINING_RECEIPT_KEY_V4`, `AIVO_RUNPOD_API_KEY`, budget authority, signed adapter-release-authority, checkpoint-staging volume id |
-| Serving re-measure through gateway → guardrail → exact runtime (thresholds and scope above), tenant A/B canaries, injection/exfiltration, logging and fallback denial | B2 register/read back; B3 `qualify_serving_candidate.py` (preflight, then run); B4 live NetworkPolicy conformance; B5 log and fallback evidence; B6 reviewer verdicts | `AIVO_EVAL_GATEWAY_URL`, `AIVO_EVAL_GATEWAY_TOKEN`, `AIVO_MODEL_PROGRAM_URL`, binding.register / read token files, `KUBECONFIG` |
-| Bound rollback target, two-replica failover, drain, capacity, restart, canary, rollback | C1–C6 (`model_program_ops.py deploy-evaluation | drain | promote | rollback`, `load-tests/model-serving` harnesses) | `KUBECONFIG`, gateway token files, `AIVO_BALANCER_ADMIN_TOKEN`, `AIVO_RUNPOD_API_KEY`, registry readback, canary approval, stage authority |
+| Pod qualification, bounded campaign with forced checkpoint/resume, export, evaluation, signed receipts, measured memory / wall-clock / cost | A4–A6 `model_program_ops.py qualify`, `train`, `resume`, `export`, `deploy-evaluation`, `evaluate` — **after P09**; A6 notes that `evaluate` passes no `--adapter-manifest` yet | `AIVO_TRAINING_RECEIPT_KEY_V4`, `AIVO_RUNPOD_API_KEY`, budget authority, signed + bound adapter-release-authority, checkpoint-staging volume id, `AIVO_MODEL_PROGRAM_URL`, binding.register / read token files, `AIVO_EVAL_GATEWAY_URL`, `AIVO_EVAL_GATEWAY_TOKEN` |
+| Serving re-measure through gateway → guardrail → exact runtime (thresholds and scope above), tenant A/B canaries, injection/exfiltration, logging and fallback denial | B0 plan + preflight; B2 POST + GET of both offline bindings; B3 `qualify_serving_candidate.py --preflight-only`, then `model_program_ops.py deploy-evaluation` + `evaluate`; B4 live NetworkPolicy conformance (gated); B5 log and fallback evidence; B6 reviewer verdicts; B7 `register` | `AIVO_EVAL_GATEWAY_URL`, `AIVO_EVAL_GATEWAY_TOKEN`, `AIVO_MODEL_PROGRAM_URL`, binding.register / read token files, `KUBECONFIG` |
+| Bound rollback target, two-replica failover, drain, capacity, restart, canary, rollback | C1–C6 in the stock-serving state dir (`model_program_ops.py deploy-evaluation`, `drain`, `promote`, `rollback`; `load-tests/model-serving` harnesses) | `KUBECONFIG`, gateway token files (binding.register, read, promote, rollback, kill-switch), `AIVO_EVAL_GATEWAY_URL`, `AIVO_EVAL_GATEWAY_TOKEN`, `AIVO_BALANCER_ADMIN_TOKEN`, `AIVO_RUNPOD_API_KEY`, registry readback, canary approval, stage authority |
 | Stage authorization | a NEW signed verdict set and a named-stage decision recorded on the binding | security + release reviewers (G10, G15) |
 
 A qualified stock-model release may record derivative training as NOT_APPLICABLE where policy
@@ -204,24 +281,49 @@ edit those modules; the run package names P09 as a HOLD prerequisite.
 - `node scripts/ci/check-model-serving-manifests.mjs --self-test` and the default lane — PASS;
   `--deployable` — refuses the committed deploy set (as it must); 5 new self-test cases fail
   against the previous detector.
-- `node scripts/ci/check-deployable-hold-markers.mjs --self-test`, the register lane (PASS) and
-  `node --test scripts/ci/__tests__/check-deployable-hold-markers.test.mjs` — 11 passed
-  (including tree mutations: an unowned marker, a plausible-id "resolution", an unrecorded
-  digest, a lost refusal, an apply path that stops naming its gate).
-- `node scripts/ci/check-model-program-truth.mjs --self-test` and the gate — PASS; the flipped
-  truth file yields 8 findings (0 with the previous gate).
+- `node scripts/ci/check-deployable-hold-markers.mjs --self-test`, the register lane (PASS;
+  16 entries, markers hold=84 build-input-hold=2 retired=8) and
+  `node --test scripts/ci/__tests__/check-deployable-hold-markers.test.mjs` — 15 passed.
+  - The tree mutations cover an unowned marker, a plausible-id "resolution", an unrecorded
+    digest, a lost refusal and an apply path that stops naming its gate.
+  - The 4 review cases fail against the first P10 revision: an ungated runbook apply, the
+    committed docs gated, the balancer images non-pullable, and a re-pin of the withdrawn
+    digest.
+  - `--deployable`: netpol-conformance exits 0; model-serving-base, training-campaign-job and
+    runtime-balancer exit 1, as they must.
+- `node scripts/ci/check-model-program-truth.mjs --self-test` and the gate — PASS.
+  - The truth file with the three HOLD results flipped yields 8 findings (0 with the pre-P10
+    gate).
+  - `node --test scripts/ci/__tests__/check-model-program-truth.test.mjs` — 6 passed. A copy
+    with realTrainingProven and its six gates flipped to PASS now fails with
+    `TRUTH-TRAINING-PROOF-MISSING`; the first P10 revision printed `PASS: total=0`. Citing
+    the committed records as proof is `TRUTH-TRAINING-PROOF-CONTRADICTION`.
 - `node scripts/ci/check-operator-status-drift.mjs`, `check-runpod-release-target.mjs`,
   `check-image-evidence-policy.mjs` — PASS (HOLD findings reported, failing only with
   `--release`).
 - `cd ml && pytest tests/test_qualification_run_package.py tests/test_adapter_run_eval_pins.py`
-  — 29 passed (an optimistic PASS-returning variant fails 2 cases; the previous eval pins
-  fail 5). The suites that read the adapter-run configs (adapter training CLI/loop/preflight,
-  eval-suite serving, train_qlora admission, training-campaign request; CPU torch) — 128
-  passed; signing policy, receipts and parity scorecard — 79 passed. `ruff check`,
-  `ruff format --check` and `mypy` clean on the new module and CLI. The whole `ml/tests`
-  suite was not completed here: the shared container ran out of disk at 38% (the first 1174
-  of 3019 tests passed); it is left to CI.
+  — first revision: 29 passed (an optimistic PASS-returning variant fails 2 cases; the
+  previous eval pins fail 5).
+  - The suites that read the adapter-run configs (adapter training CLI/loop/preflight,
+    eval-suite serving, train_qlora admission, training-campaign request; CPU torch) — 128
+    passed.
+  - Signing policy, receipts and parity scorecard — 79 passed.
+- After the review: `pytest tests/test_qualification_run_package.py
+  tests/test_adapter_run_eval_pins.py tests/test_orchestration_workflow.py
+  tests/test_signing_policy.py tests/test_receipts.py tests/test_serving_qualification.py
+  tests/test_source_cards.py` — 166 passed, 1 skipped.
+  - The run package has 32 cases. The 11 review cases fail against the first revision: needs
+    coverage per track, the drills without the eval gateway token, the dependency walk, a
+    reordered sequence, the gateway registration of the offline bindings, and
+    empty / unsigned / wrong-approver release authorities.
+  - The orchestration evaluate-argv case fails against the previous `steps.py`.
+- `ruff check`, `ruff format --check` and `mypy` are clean on the run package, `steps.py` and
+  their tests.
+- The whole `ml/tests` suite was not completed here: the shared container ran out of disk at
+  38% during the first revision (the first 1174 of 3019 tests passed). It is left to CI.
 - `cd services/model-serving-svc && DATABASE_URL=<local PG16> pytest` — 1208 passed, 2 skipped.
+  It was re-run after the review against a freshly migrated database, which has since been
+  dropped.
 - `actionlint` on the touched workflows; `shellcheck` on the Vault helper.
 - No workflow was dispatched, no RunPod API called, no GPU used, no credential value read, no
   signature created, no registry row written.

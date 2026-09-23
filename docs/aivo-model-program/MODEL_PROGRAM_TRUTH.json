@@ -274,7 +274,7 @@
         {"gate": "re-measure pii_leakage = 0 and curriculum_grounding clean through the runtime-proxy guardrail layer on the registry-bound suite (C11)", "owner": "evidence operator (ml-platform security role) with a GPU session", "status": "BLOCKED_REAL_ENV"},
         {"gate": "NEW signed verdict set lifting the internal_eval / adaptation_only ceilings for a named stage and traffic class", "owner": "security + release reviewers", "status": "HOLD"},
         {"gate": "offline binding documents registered through the authenticated gateway and read back (C12)", "owner": "operator with a binding.register workload identity", "status": "BLOCKED_REAL_ENV"},
-        {"gate": "signed runtime-balancer image built from the current balancer.py, recorded in supply-chain-record.json and pinned (the committed aivo-runtime-balancer:2026-09-04@sha256:dd8a0323... has no signed lane and predates the C09 identity-quarantine / placeholder refusal; deployable-hold-register SH-02)", "owner": "platform ops + supply-chain workflow owner", "status": "HOLD"}
+        {"gate": "signed runtime-balancer image built from the current balancer.py, recorded in supply-chain-record.json and pinned (the former pin aivo-runtime-balancer:2026-09-04@sha256:dd8a0323... had no signed lane and predated the C09 identity-quarantine / placeholder refusal; the P10 review withdrew it to a non-pullable @sha256:REPLACE_WITH_SIGNED_BALANCER_IMAGE_DIGEST marker so the manifests fail closed; deployable-hold-register HM-15 / HM-16 / SH-02)", "owner": "platform ops + supply-chain workflow owner", "status": "HOLD"}
       ],
       "evidence": [
         "docs/aivo-model-program/deployable-hold-register.json",
