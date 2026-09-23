@@ -270,8 +270,12 @@ mutableLeases:
   # end 5 minutes inside it. P06: onboarding now co-schedules with billing and
   # learner-work (all three write tenant.entitlements), and that unsplittable
   # unit's measured Android window is ~99 minutes (75 would expire under it).
-  # An abandoned lease still self-heals through staleTakeover.
-  ttlMinutes: 120
+  # P04: learner-lesson-complete-recovery (the durable-completion adversarial
+  # flow) joins that unit — it finishes a lesson of learner alpha's — and its
+  # composed-from-measured bound takes the window to ~119 minutes (120 would
+  # leave no release margin). An abandoned lease still self-heals through
+  # staleTakeover.
+  ttlMinutes: 135
   # A lease older than its expiry is STALE and may be taken over by another
   # lane: an interrupted run must never wedge the plane forever.
   staleTakeover: true

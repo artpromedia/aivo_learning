@@ -41,7 +41,11 @@ manifestVersion: 1
 # certification, all in e2e/tests/ui/district-certification.ui.spec.ts against
 # the scenario-controlled upstream. No fixture-alias change — the spec mints
 # its session against the in-spec stub, so fixtureRevision is untouched.
-revision: r2026-08-25.1
+# r2026-09-23.1: learner-lesson-durable-completion added (P04): a finished
+# lesson's completion claim survives a connectivity loss, an offline retry
+# and an app kill, and the server confirms it exactly once. Same fixture
+# aliases as the lesson walk, so fixtureRevision is untouched.
+revision: r2026-09-23.1
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
 # r2026-08-28.1: the fixture contract gained its machine-readable `canonical:`
@@ -774,6 +778,44 @@ journeys:
         owner: e2e-platform
       androidMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
       iosMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
+
+  - id: learner-lesson-durable-completion
+    role: learner
+    feature: lesson
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /learner/stage/[tutorId]
+    mobileScreen: TutorStage
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin]
+    backendReads:
+      - /api/lesson-shell/prepare
+    backendWrites:
+      - /api/lesson-shell/[sessionId]/answer
+      - /api/lesson-shell/[sessionId]/complete
+    expectedStates:
+      success: the final server-verified Next claims the lesson once and the celebration renders only from the server's summary
+      empty: no lesson for the tutor renders the honest system state, never a claim or a celebration
+      wrongRole: a parent session never reaches the learner stage or its completion claim
+      forbidden: another learner's session id is refused (404/403) as a definitive completion refusal with a way home, never retried
+      notFound: a completion for a session the server does not know is refused and its device intent dropped, never a phantom success
+      offlineOrServerError: a lost claim is retrying, or queued only when the device read back its durable intent; it survives a kill and relaunch and the server confirms it exactly once on reconnect
+    backCancelBehavior: leaving the unconfirmed completion keeps its durable intent; returning to the tutor brings the finished lesson back instead of preparing a new one
+    requiredAuditEvent: null
+    requiredTestIds:
+      - lesson-finish-armed
+      - lesson-complete-error
+      - lesson-complete-retry
+      - lesson-complete-refused-home
+      - lesson-complete-done
+    evidence:
+      webPlaywrightSpec: e2e/tests/learner-math-tutor.e2e.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml
+      iosMaestroFlow:
+        debt: "device-lab: the adversarial flow needs setAirplaneMode, which Maestro cannot drive on the iOS simulator; iOS runs the happy claim (learner-lesson-complete.yaml, stop-at-first-error) and the shared recovery machine is unit-tested (p04-completionRecovery.test.tsx)"
+        expires: "2026-12-31"
+        owner: e2e-platform
 
   # ── admin (web-only by approved decision PE-01) ────────────────────────────
   - id: district-admin-console

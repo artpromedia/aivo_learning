@@ -1980,7 +1980,7 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
 test("an ABANDONED lease is recovered by the next lane once it expires", async () => {
   const leaseStore = new InMemoryLeaseStore();
   const { api, env } = await convergedFixture();
-  // required-state.yaml: mutableLeases.ttlMinutes = 120 (a lease must outlast a device shard window;
+  // required-state.yaml: mutableLeases.ttlMinutes = 135 (a lease must outlast a device shard window;
   // e2e-plan.mjs refuses any shard whose lease window does not end inside it).
   const at = (iso) => () => new Date(iso);
   const dead = await runController(
@@ -1990,13 +1990,13 @@ test("an ABANDONED lease is recovered by the next lane once it expires", async (
     }),
   );
   assert.equal(dead.leases[0].status, "held");
-  assert.equal(dead.leases[0].expiresAt, "2026-08-28T12:00:00.000Z");
+  assert.equal(dead.leases[0].expiresAt, "2026-08-28T12:15:00.000Z");
 
   // The lane dies without releasing. Inside the TTL the identity stays locked.
   const tooEarly = await runController(
     ...opts("preflight", api, {
       env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
-      now: at("2026-08-28T11:59:00.000Z"),
+      now: at("2026-08-28T12:14:00.000Z"),
     }),
   );
   assert.equal(tooEarly.leases[0].status, "refused", "a live lease is honored right up to its expiry");
@@ -2006,7 +2006,7 @@ test("an ABANDONED lease is recovered by the next lane once it expires", async (
   const recovered = await runController(
     ...opts("preflight", api, {
       env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
-      now: at("2026-08-28T12:01:00.000Z"),
+      now: at("2026-08-28T12:16:00.000Z"),
     }),
   );
   assert.equal(recovered.leases[0].status, "held");
@@ -2633,7 +2633,7 @@ test("DEVICE lanes: the gate refuses a device write while a shard (or a peer dev
   );
   const slotAfter = gate.leases.find((l) => l.resource === LOCALE).expiresAt;
   assert.ok(Date.parse(slotAfter) > Date.parse(slotBefore), `the reader slot's expiry restarts at the gate (${slotBefore} → ${slotAfter})`);
-  assert.equal(Date.parse(slotAfter) - (t0 + 50 * 60_000), 120 * 60_000);
+  assert.equal(Date.parse(slotAfter) - (t0 + 50 * 60_000), 135 * 60_000);
 
   // A PEER device lane's gate is refused while this lane's segment runs.
   await runController(...lane("tablet-api36", { verb: "preflight", leaseSharedResources: [LOCALE], now: at(51) }));

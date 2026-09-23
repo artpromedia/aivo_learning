@@ -225,7 +225,12 @@ export const TARGET_SHARD_BUDGET_SECONDS = { android: 3300, ios: 3300 };
 export const MAX_SHARDS = { android: 4, ios: 5 };
 /** Runner defaults this plan must agree with (run-maestro-flows.mjs / mobile-e2e.yml). */
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
-/** learner-lesson-complete walks the real staging lesson (runs 33506173643 / 33535154147 timed out at 480 s). */
+/**
+ * learner-lesson-complete walks the real staging lesson (runs 33506173643 / 33535154147 timed out at 480 s).
+ * learner-lesson-complete-recovery (P04) needs no floor: 1.25 × its composed-from-measured bound
+ * (e2e-timing-baseline.mjs COMPOSED_FLOW_BOUNDS) already caps it above the same walk plus its explicit
+ * loss / relaunch / reconciliation waits (30 + 30 + 60 + 120 + 10 s).
+ */
 export const FLOW_TIMEOUT_FLOORS = { "learner-lesson-complete": 1200 };
 /** A flow's hang guard is at least this factor over its planned (worst-measured) duration. */
 export const PER_FLOW_TIMEOUT_FACTOR = 1.25;
@@ -243,7 +248,7 @@ export const TIMEOUT_MARGIN_SECONDS = 300;
  * LEASE_RELEASE_MARGIN_SECONDS to spare: a lease that expires under a live
  * flow invites a stale takeover by another run.
  */
-export const LEASE_TTL_SECONDS = 120 * 60;
+export const LEASE_TTL_SECONDS = 135 * 60;
 export const LEASE_RELEASE_MARGIN_SECONDS = 300;
 export const MAX_LEASE_WINDOW_SECONDS = LEASE_TTL_SECONDS - LEASE_RELEASE_MARGIN_SECONDS;
 

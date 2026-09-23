@@ -19,7 +19,7 @@ import {
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { loadBaseline, overheadFor, planSeconds } from "../../scripts/e2e-timing-baseline.mjs";
+import { COMPOSED_FLOW_BOUNDS, loadBaseline, overheadFor, planBasis, planSeconds } from "../../scripts/e2e-timing-baseline.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { buildUnits, writesOf, LOCALE_DOMAIN } from "../../scripts/e2e-journey-groups.mjs";
 import { readFileSync } from "node:fs";
@@ -262,8 +262,9 @@ function simulateGuard(s: Shard, platform: string, inflateSeconds = 0): number {
 const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
-test("the nightly keeps its coverage: 53 Android / 32 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 53], ["ios", 32]] as const) {
+// P04: +1 Android flow (learner-lesson-complete-recovery, android-only).
+test("the nightly keeps its coverage: 54 Android / 32 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 54], ["ios", 32]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
     const all = shardsOf(scheduled, platform).flatMap((s) => list(s.flows));
@@ -387,6 +388,31 @@ test("planning FAILS CLOSED: an unmeasured flow, or a unit no shard can hold, ne
   slow.flows.android["learner-lesson-complete"].planSeconds = 9000;
   slow.flows.android["learner-lesson-complete"].maxObservedSeconds = 9000;
   assert.throws(() => shardMatrix(scheduled, "android", { baseline: slow }), /do not fit/);
+});
+
+test("a not-yet-measured flow plans ONLY as a declared composition of measured flows (P04), and its own measurement wins", () => {
+  const baseline = loadBaseline();
+  const flow = "learner-lesson-complete-recovery";
+  assert.equal(baseline.flows.android[flow], undefined, "the recovery flow has no device measurement yet");
+  assert.deepEqual(COMPOSED_FLOW_BOUNDS[flow].of, ["learner-lesson-complete", "offline-resume"]);
+  assert.equal(
+    planSeconds("android", flow),
+    planSeconds("android", "learner-lesson-complete") + planSeconds("android", "offline-resume"),
+  );
+  assert.equal(planBasis("android", flow), "composed-from-measured");
+  // Every scheduled Android shard carrying it caps it at ≥ 1.25 × that bound.
+  const shard = shardsOf(scheduled, "android").find((s) => list(s.flows).includes(`${flow}.yaml`));
+  assert.ok(shard, "the nightly schedules the recovery flow");
+  assert.ok((timeoutsOf(shard!).get(flow) ?? 0) >= Math.ceil(planSeconds("android", flow) * 1.25));
+  // Fail-closed: a component without a measurement still refuses to plan.
+  const missing = JSON.parse(JSON.stringify(baseline));
+  delete missing.flows.android["offline-resume"];
+  assert.throws(() => planSeconds("android", flow, missing), /no timing baseline for offline-resume on android/);
+  // The flow's own samples replace the bound the moment a run records them.
+  const measured = JSON.parse(JSON.stringify(baseline));
+  measured.flows.android[flow] = { planSeconds: 700, maxObservedSeconds: 630, basis: "measured", samples: [] };
+  assert.equal(planSeconds("android", flow, measured), 700);
+  assert.equal(planBasis("android", flow, measured), "measured");
 });
 
 test("the PR smoke lane is a single shard with no gate", () => {
@@ -584,7 +610,9 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
 // up to seed-preflight 35 + android-build 50 + android shard 146 + iOS
 // shard 172 = 403 min. The 300-minute TTL expired first, and every device
 // lane would have refused the manifest and run zero flows (the nightly
-// 34434510318 failure class).
+// 34434510318 failure class). P04: the durable-completion recovery flow
+// joins the android learner unit (its shard cap 146 → 166 min), so the
+// device lanes now adopt at up to 423 min (+45 queueing = 468 ≤ 480).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SEED_MANIFEST_ADOPTERS = ["android-e2e", "ios-e2e", "android-device-e2e", "ios-device-e2e"];
@@ -654,7 +682,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 403 min .*= 448 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 423 min .*= 468 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -734,7 +762,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 403 min, ios-device-e2e ≤ 403 min; latest \+ 45 min queueing = 448 min ≤ run lease 480 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 423 min, ios-device-e2e ≤ 423 min; latest \+ 45 min queueing = 468 min ≤ run lease 480 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });

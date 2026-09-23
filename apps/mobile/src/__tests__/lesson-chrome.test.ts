@@ -167,6 +167,7 @@ test("homework surfaces: the dead legacy session pre-open is gone; handoff carri
 test("Maestro lesson flows script the CANONICAL shell, not the retired beat runner", () => {
   for (const f of [
     "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
+    "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
     "apps/mobile/.maestro/flows/learner-lesson-lock.yaml",
   ]) {
     const flow = read(f);
@@ -214,6 +215,7 @@ test("Maestro lesson flows script the CANONICAL shell, not the retired beat runn
 test("Maestro lesson walks reveal the verdict below a saved or verified receipt and return to retry controls", () => {
   for (const file of [
     "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
+    "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
     "apps/mobile/.maestro/flows/learner-lesson-lock.yaml",
   ]) {
     const flow = read(file);
@@ -233,6 +235,63 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
       `${file} must reveal an answer control before retrying from a scrolled verdict`,
     );
   }
+});
+
+/**
+ * P04 (nightly 35815707186): learner-lesson-complete sat on
+ * lesson-root-error-recoverable while its loop kept tapping no-ops and its
+ * completion wait burned another minute. The happy walk now stops at the
+ * FIRST error; the adversarial walk makes that error its scenario.
+ */
+test("the happy lesson walk stops at the first recoverable error, before every step and at the claim", () => {
+  const flow = read("apps/mobile/.maestro/flows/learner-lesson-complete.yaml");
+  const guard = /- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"\s*\n\s*timeout: 1000/g;
+  // Once at the top of every loop iteration, once at the terminal root.
+  assert.equal(flow.match(guard)?.length, 2, "the error guard must open the loop body and follow the terminal wait");
+  assert.match(
+    flow,
+    /notVisible: "You did it!\.\*"\s*\n\s*commands:\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"/,
+    "the guard is the FIRST command of each iteration",
+  );
+  assert.match(
+    flow,
+    /id: "lesson-root-\(completed\|error-recoverable\)"[\s\S]{0,80}timeout: 60000\s*\n- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-root-error-recoverable"[\s\S]{0,60}\n- extendedWaitUntil:\s*\n\s*visible: "You did it!\.\*"/,
+    "the claim resolves to a terminal root, and the error one fails at once",
+  );
+});
+
+test("the recovery walk stops BEFORE the claim, then drives loss → retry → restart → reconciliation", () => {
+  const flow = read("apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml");
+  const [header, body] = flow.split(/^---$/m);
+  assert.match(header, /- android-only/, "setAirplaneMode is Android-only");
+  assert.match(header, /onFlowComplete:\s*\n\s*- setAirplaneMode: disabled/, "the flow restores the radio however it ends");
+  // The walk loops only while the SERVER has not armed the finishing Next,
+  // and every tap is guarded by the same condition — it never sends the claim.
+  assert.match(body, /- repeat:\s*\n\s*while:\s*\n\s*notVisible:\s*\n\s*id: "lesson-finish-armed"/);
+  assert.match(body, /when:\s*\n\s*notVisible:\s*\n\s*id: "lesson-finish-armed"\s*\n\s*commands:\s*\n\s*- tapOn:\s*\n\s*id: "lesson-next"/);
+  const at = (needle: string) => {
+    const i = body.indexOf(needle);
+    assert.ok(i >= 0, `missing step: ${needle}`);
+    return i;
+  };
+  const order = [
+    at('id: "lesson-finish-armed"\n    direction: DOWN'),
+    at("- setAirplaneMode: enabled"),
+    at('- tapOn:\n    id: "lesson-next"'),
+    at('id: "lesson-complete-sync-queued"'),
+    at('id: "lesson-complete-retry"'),
+    at("- stopApp\n- launchApp"),
+    at("- setAirplaneMode: disabled"),
+    at('id: "lesson-root-completed"\n    timeout: 120000'),
+    at('visible: "You did it!.*"'),
+  ];
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "loss → retry → restart → reconciliation, in that order");
+  // Queued is re-asserted AFTER the relaunch: the device claim survived the kill.
+  assert.ok(body.lastIndexOf('id: "lesson-complete-sync-queued"') > at("- stopApp\n- launchApp"));
+  // Never a celebration before the reconnect; never an answer key, never copy of an answer.
+  assert.ok(body.indexOf("You did it!") > at("- setAirplaneMode: disabled"));
+  assert.ok(!body.includes("lesson-choice-correct"));
+  assert.ok(!/inputText/.test(body), "the flow types nothing — it reads no learner text");
 });
 
 /**

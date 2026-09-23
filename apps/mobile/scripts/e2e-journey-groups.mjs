@@ -142,6 +142,9 @@ export const JOURNEY_GROUPS = {
     reads: [LOCALE_DOMAIN],
     flows: [
       "learner-lesson-complete",
+      // P04: finishes a lesson of learner alpha's (through an airplane-mode
+      // loss, a kill/relaunch and the reconnect) — the same progress write.
+      "learner-lesson-complete-recovery",
       "learner-lesson-lock",
       "lesson-explainer-preview",
       "deeplink-homework-assignment",

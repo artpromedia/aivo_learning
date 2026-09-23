@@ -273,14 +273,35 @@ export function loadBaseline(path = BASELINE_PATH) {
 }
 
 /**
+ * A NEW flow may be scheduled before its first measurement ONLY as a
+ * declared composition of MEASURED flows whose work it contains (P04). Its
+ * planning bound is the sum of their measured planning numbers — an upper
+ * bound made of logs, never a guess — and every plan labels it
+ * "composed-from-measured". The first baseline regeneration that sees the
+ * flow's own samples replaces the bound (a measured entry always wins), and
+ * a component missing on the platform still throws (fail-closed).
+ */
+export const COMPOSED_FLOW_BOUNDS = {
+  "learner-lesson-complete-recovery": {
+    of: ["learner-lesson-complete", "offline-resume"],
+    why:
+      "the same sign-in, tutor discovery and lesson walk as learner-lesson-complete (stopping before its last claim), " +
+      "plus one airplane-mode loss / kill / relaunch / reconnect cycle of the kind offline-resume measures",
+  },
+};
+
+/**
  * Planning seconds for `flow` on `platform` ("android" | "ios"). FAIL-CLOSED:
  * a flow with no measurement — and, on iOS, no Android measurement to derive
- * from — throws, so a new flow must get a baseline before it is scheduled.
+ * from, and no composition of measured flows — throws, so a new flow must
+ * get a baseline before it is scheduled.
  */
 export function planSeconds(platform, flow, baseline = loadBaseline()) {
   const name = String(flow).replace(/\.yaml$/, "");
   const own = baseline.flows?.[platform]?.[name];
   if (own) return own.planSeconds;
+  const composed = COMPOSED_FLOW_BOUNDS[name];
+  if (composed) return composed.of.reduce((sum, part) => sum + planSeconds(platform, part, baseline), 0);
   if (platform === "ios") {
     const android = baseline.flows?.android?.[name];
     const ratio = baseline.derivations?.iosFromAndroidRatioP90;
@@ -297,6 +318,7 @@ export function planBasis(platform, flow, baseline = loadBaseline()) {
   const name = String(flow).replace(/\.yaml$/, "");
   const own = baseline.flows?.[platform]?.[name];
   if (own) return own.basis;
+  if (COMPOSED_FLOW_BOUNDS[name]) return "composed-from-measured";
   if (platform === "ios" && baseline.flows?.android?.[name]) return "derived-from-android";
   return "missing";
 }

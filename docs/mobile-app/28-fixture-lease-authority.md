@@ -79,7 +79,7 @@ parent.roster · parent.language-preferences
 
 - **Atomic acquisition** through the shared fixture-lease store (family-svc
   `POST /api/__test__/fixture-lease`, single-statement compare-and-set), with
-  owner `${repo}/${runId}/${attempt}#${lane}`, TTL (120 min — a lease must
+  owner `${repo}/${runId}/${attempt}#${lane}`, TTL (135 min — a lease must
   outlast a device shard window; leases are not renewed, so the shard
   planner refuses any shard whose lease window does not end 5 minutes
   inside it), stale takeover, idempotent release, and cross-tenant refusal —
