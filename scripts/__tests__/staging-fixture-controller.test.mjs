@@ -1440,6 +1440,62 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
   });
 });
 
+test("the lease route retries transient 502/503/504 with backoff; other fixture routes fail fast (Deploy-Staging #581)", async () => {
+  // Run 35807434495 #581: ONE 502 from the staging BFF during pod rollout
+  // killed the entire seed-preflight at fixture-lease. The lease route is a
+  // single database compare-and-set, so a replay is reconciled by version —
+  // it is the only route allowed to retry.
+  const noSleep = async () => {};
+
+  // 502-then-200: the lease call recovers.
+  let leaseCalls = 0;
+  const flaky = buildFixturesApi(
+    BASE,
+    FIXTURE_TOKEN,
+    async () =>
+      ++leaseCalls === 1
+        ? new Response("bad gateway", { status: 502 })
+        : new Response(JSON.stringify({ ok: true, version: "v1" }), { status: 200 }),
+    noSleep,
+  );
+  const got = await flaky.lease("cas", { resource: "device:pixel-8" });
+  assert.deepEqual(got, { ok: true, version: "v1" });
+  assert.equal(leaseCalls, 2, "exactly one retry consumed the transient 502");
+
+  // Persistent 502: bounded — 4 attempts, then the SAME error class as before,
+  // still never echoing the request body.
+  let stuckCalls = 0;
+  const stuck = buildFixturesApi(BASE, FIXTURE_TOKEN, async () => {
+    stuckCalls++;
+    return new Response("bad gateway", { status: 502 });
+  }, noSleep);
+  await assert.rejects(stuck.lease("read", { resource: "device:pixel-8" }), (err) => {
+    assert.match(err.message, /^family-svc \/api\/__test__\/fixture-lease failed: HTTP 502/);
+    assert.ok(!err.message.includes("pixel-8"), "request bodies never leak into errors");
+    return true;
+  });
+  assert.equal(stuckCalls, 4, "retries are bounded, not infinite");
+
+  // 404 on the lease route is NOT transient — test mode off fails immediately.
+  let darkCalls = 0;
+  const dark = buildFixturesApi(BASE, FIXTURE_TOKEN, async () => {
+    darkCalls++;
+    return new Response("not found", { status: 404 });
+  }, noSleep);
+  await assert.rejects(dark.lease("read", { resource: "device:pixel-8" }), (err) => err instanceof FixtureRouteDarkError);
+  assert.equal(darkCalls, 1, "a dark route is a configuration fact, not a hiccup");
+
+  // Non-lease routes keep failing fast on 502: their mutations are NOT
+  // replay-safe, so a blind retry could double-apply.
+  let hwCalls = 0;
+  const hw = buildFixturesApi(BASE, FIXTURE_TOKEN, async () => {
+    hwCalls++;
+    return new Response("bad gateway", { status: 502 });
+  }, noSleep);
+  await assert.rejects(hw.homeworkAssignment({ learnerId: "l-1" }), /tutor-svc \/api\/__test__\/homework-assignment failed: HTTP 502/);
+  assert.equal(hwCalls, 1, "non-idempotent routes never retry");
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // EXACT E2E-NAMESPACE CONVERGENCE
 //

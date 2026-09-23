@@ -278,6 +278,8 @@ export function buildFixturesApi(
   base: string,
   fixtureAuthToken: string,
   fetchImpl: typeof fetch = fetch,
+  // Injectable so the unit tests exercise the retry ladder without real sleeps.
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ): NonNullable<ControllerApi["fixtures"]> {
   // The four services are reached through the BFF proxy; the web app IS the
   // BFF, so its own fixture routes live directly under {base}/api/__test__.
@@ -296,17 +298,26 @@ export function buildFixturesApi(
     route: string,
     body: unknown,
     okStatuses: number[],
+    transientAttempts = 1,
   ): Promise<T> {
-    const res = await fetchImpl(routeUrl(svc, route), {
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        "content-type": "application/json",
-        "x-fixture-auth": fixtureAuthToken,
-      },
-      body: JSON.stringify(body),
-      redirect: "manual",
-    });
+    let res!: Response;
+    for (let attempt = 1; ; attempt++) {
+      res = await fetchImpl(routeUrl(svc, route), {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          "x-fixture-auth": fixtureAuthToken,
+        },
+        body: JSON.stringify(body),
+        redirect: "manual",
+      });
+      // 502/503/504 are the gateway/rollout hiccup class (run #581: one 502
+      // from the staging BFF killed the whole seed-preflight). Only callers
+      // whose route is safe to replay opt in via transientAttempts > 1.
+      if (attempt >= transientAttempts || ![502, 503, 504].includes(res.status)) break;
+      await sleep(Math.min(5_000 * attempt, 15_000));
+    }
     if (res.status === 404) throw new FixtureRouteDarkError(svc);
     const json = (await res.json().catch(() => null)) as (T & { error?: { code?: string; message?: string } }) | null;
     if (!okStatuses.includes(res.status) || json === null) {
@@ -459,11 +470,15 @@ export function buildFixturesApi(
       return { removed: j.removed === true, detail: j.detail ?? j.reason ?? "" };
     },
     async lease(op, body) {
+      // Replay-safe: the route is ONE database compare-and-set keyed on the
+      // read version, so a duplicate of a lost/refused response can only lose
+      // the CAS and re-read — it can never double-acquire.
       const j = await testRoute<{ record?: unknown; version?: string | null; ok?: boolean }>(
         "family-svc",
         "fixture-lease",
         { op, ...body },
         [200, 409],
+        4,
       );
       return j;
     },
