@@ -666,6 +666,9 @@ jobs:
         run: |
           node scripts/ci/check-model-program-truth.mjs --self-test
           pnpm audit:model-program-truth
+          # P10 review: a truth copy with realTrainingProven (and its gates)
+          # flipped to PASS must fail against the records outside the file.
+          pnpm audit:model-program-truth:test
 
       # CC-22: evaluation suites are frozen by version. A semantic
       # probe/threshold/rubric/evaluator change without a new suite version,

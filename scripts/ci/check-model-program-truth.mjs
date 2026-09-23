@@ -65,6 +65,18 @@
  *     inferenceImageDisposition reads PASS while the supply-chain record's
  *     inference securityReview is HOLD, or the disposition names a digest
  *     other than the recorded inference image.
+ *   TRUTH-TRAINING-PROOF-MISSING / TRUTH-TRAINING-PROOF-CONTRADICTION (P10
+ *     review) — realTrainingProven reads PASS without `proof` citing, by
+ *     path, a signed completed adapter-run receipt bound to the pinned
+ *     release / recipe / training image, a signed CC-02 PASS, an
+ *     authoritative-store materialization, a remote-verified candidate, that
+ *     candidate's scorecard on the pinned signed suite, a provider-measured
+ *     cost and the P09 verification — or with a cited record that
+ *     contradicts it (checkRealTrainingProof). Its own gates reading PASS in
+ *     this file are never enough.
+ *
+ * `--truth <file>` judges another truth document against this tree (the
+ * mutation tests flip results to PASS in a copy).
  *
  * SELF-TEST (mutation-proof): every invocation FIRST replays planted
  * contradictions through the same detectors and fails closed if any planted
@@ -85,10 +97,15 @@ const FINDINGS_FILE = path.join(ROOT, ".sweep", "findings-model-program-truth.js
 const TRUTH_FILE = "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json";
 const CONFIG_FILE = "ml/src/aivo_ml/training/config.py";
 
-const args = new Set(process.argv.slice(2));
+const argv = process.argv.slice(2);
+const args = new Set(argv);
 const JSON_OUT = args.has("--json");
 const QUIET = args.has("--quiet");
 const SELF_TEST_ONLY = args.has("--self-test");
+// `--truth <file>`: judge ANOTHER truth document against this tree (mutation
+// tests: a copy with results flipped to PASS must fail). Evidence paths still
+// resolve against the repository.
+const TRUTH_OVERRIDE = argv.includes("--truth") ? argv[argv.indexOf("--truth") + 1] ?? "" : null;
 
 const HOLD_STATUSES = new Set(["HOLD", "BLOCKED_REAL_ENV", "FAIL"]);
 
@@ -498,13 +515,189 @@ export function checkFourResults(truth, facts) {
   return findings;
 }
 
+/**
+ * P10 review — realTrainingProven is decided OUTSIDE the truth file. PASS is
+ * accepted only when `realTrainingProven.proof` cites, by repository path,
+ * records that exist, parse and agree with the pinned identities:
+ *
+ *   adapterRunReceipt           adapter-run-receipt/1, status completed, an
+ *                               hmac-sha256 signature block under a
+ *                               training-receipt version the signing policy
+ *                               allows (active, or verify-only signed before
+ *                               its cutoff — never retired/unknown), bound to
+ *                               the run config's datasetManifestDigest and
+ *                               containerDigest (= the supply-chain training
+ *                               image), the plan's recipe, a materialization
+ *                               and a campaign request; measured GPU memory
+ *                               and wall-clock.
+ *   podQualification            runpod-pod-qualification-summary, decision
+ *                               PASS on hostRole pod, signed (CC-02 incl.
+ *                               dry-run / smoke / recovery).
+ *   materialization             from the AUTHORITATIVE store (artifact-store,
+ *                               verified-from-store) for the pinned release,
+ *                               nothing missing, digest = the receipt's.
+ *   candidateRemoteVerification aivo.candidate-remote-verification/1 PASS.
+ *   scorecard                   on the run config's pinned suite version and
+ *                               digest, bound to the signed suite record.
+ *   costEvidence                a provider-measured cost (measuredCostUsd > 0,
+ *                               a named source) — never the loop's estimate.
+ *   p09Verification             the P09 controller-hardening verification
+ *                               record (item P09, status PASS, the commit).
+ *
+ * Signatures are checked for SHAPE and policy role here (CI holds no key);
+ * their MACs are verified by the operator lane with the keyring. Pure over
+ * `facts` = {readJson(rel), runConfig, recipe, releaseReceipt, supplyChain,
+ * signingPolicy, suiteRecord}.
+ */
+export const TRAINING_PROOF_KEYS = Object.freeze([
+  "adapterRunReceipt",
+  "podQualification",
+  "materialization",
+  "candidateRemoteVerification",
+  "scorecard",
+  "costEvidence",
+  "p09Verification",
+]);
+const SHA256_RE = /^sha256:[0-9a-f]{64}$/;
+
+export function checkRealTrainingProof(truth, facts) {
+  const result = truth.runpodExecutionPathStatus?.realTrainingProven;
+  if (result?.status !== "PASS") return [];
+  const where = `${TRUTH_FILE}:runpodExecutionPathStatus.realTrainingProven.proof`;
+  const findings = [];
+  const missing = (message) => findings.push({ code: "TRUTH-TRAINING-PROOF-MISSING", message: `realTrainingProven reads PASS but ${message}`, evidence: where });
+  const contradiction = (rel, message) =>
+    findings.push({ code: "TRUTH-TRAINING-PROOF-CONTRADICTION", message: `realTrainingProven reads PASS but ${rel}: ${message}`, evidence: rel });
+  const proof = result.proof;
+  if (!proof || typeof proof !== "object") {
+    missing(`cites no proof (${TRAINING_PROOF_KEYS.join(", ")}) — a result in the truth file cannot prove itself`);
+    return findings;
+  }
+  const docs = {};
+  for (const key of TRAINING_PROOF_KEYS) {
+    const rel = proof[key];
+    const doc = typeof rel === "string" && rel ? facts.readJson(rel) : null;
+    if (!doc || typeof doc !== "object") missing(`proof.${key} ${rel ? `(${rel}) does not resolve to a JSON record` : "is not cited"}`);
+    else docs[key] = { rel, doc };
+  }
+  const pins = facts.runConfig?.pins ?? {};
+  const pin = (name) => pins[name]?.value ?? null;
+  const trainingImage = facts.supplyChain?.trainingImage?.imageDigest ?? null;
+
+  if (docs.adapterRunReceipt) {
+    const { rel, doc } = docs.adapterRunReceipt;
+    const sig = doc.signature;
+    if (doc.kind !== "adapter-run-receipt/1") contradiction(rel, `kind ${doc.kind} is not adapter-run-receipt/1`);
+    if (doc.status !== "completed") contradiction(rel, `run status ${doc.status} is not completed`);
+    if (!sig || sig.alg !== "hmac-sha256" || !/^[0-9a-f]{64}$/.test(String(sig.signature ?? "")) || !SHA256_RE.test(String(sig.payloadSha256 ?? ""))) {
+      contradiction(rel, "carries no hmac-sha256 signature block");
+    } else {
+      const ring = facts.signingPolicy?.keyrings?.["training-receipt"] ?? {};
+      const version = sig.keyVersion;
+      const since = (ring.history ?? []).find((h) => h.version === version)?.verifyOnlySince;
+      if (version === ring.activeVersion) {
+        // active: the signing authority
+      } else if ((ring.verifyOnlyVersions ?? []).includes(version)) {
+        if (!since || String(sig.signedAt ?? "") > String(since)) contradiction(rel, `signed under verify-only V${version} after its cutoff ${since}`);
+      } else {
+        contradiction(rel, `signed under training-receipt V${version}, which the signing policy does not allow to sign (retired or unknown)`);
+      }
+    }
+    if (!pin("datasetManifestDigest") || doc.datasetManifestDigest !== pin("datasetManifestDigest")) {
+      contradiction(rel, `datasetManifestDigest ${doc.datasetManifestDigest} is not the pinned ${pin("datasetManifestDigest")}`);
+    }
+    if (!trainingImage || doc.containerDigest !== trainingImage || doc.containerDigest !== pin("containerDigest")) {
+      contradiction(rel, `containerDigest ${doc.containerDigest} is not the recorded training image ${trainingImage} pinned by the run config`);
+    }
+    if (!facts.recipe?.recipeId || doc.recipeId !== facts.recipe.recipeId) contradiction(rel, `recipeId ${doc.recipeId} is not the plan's recipe ${facts.recipe?.recipeId}`);
+    for (const field of ["materializedInputsDigest", "campaignRequestDigest"]) {
+      if (!SHA256_RE.test(String(doc[field] ?? ""))) contradiction(rel, `${field} is not bound`);
+    }
+    if (!(Number(doc.metrics?.wallSeconds) > 0)) contradiction(rel, "no measured wall-clock (metrics.wallSeconds)");
+    if (doc.gpuEvidence?.status !== "measured" || !(Number(doc.gpuEvidence?.peakMemoryAllocatedBytes) > 0)) {
+      contradiction(rel, `GPU memory was not measured (gpuEvidence.status ${doc.gpuEvidence?.status})`);
+    }
+  }
+  if (docs.podQualification) {
+    const { rel, doc } = docs.podQualification;
+    if (doc.kind !== "runpod-pod-qualification-summary" || doc.decision !== "PASS" || doc.hostRole !== "pod" || !doc.signature) {
+      contradiction(rel, `pod qualification decision ${doc.decision} on hostRole ${doc.hostRole} (needs a signed CC-02 PASS on the Pod, incl. dry-run / smoke / recovery)`);
+    }
+  }
+  if (docs.materialization) {
+    const { rel, doc } = docs.materialization;
+    const report = doc.kind === "aivo.materialization-report/1";
+    const descriptor = report ? doc.descriptor ?? {} : doc;
+    const digest = report ? doc.descriptorDigest : doc.contentDigest;
+    const released = facts.releaseReceipt?.releaseManifestDigest ?? null;
+    if (report && (doc.outcome !== "materialized" || (doc.missingObjects ?? []).length > 0)) contradiction(rel, `outcome ${doc.outcome} with missing objects`);
+    if (descriptor.kind !== "aivo.materialized-inputs/1" || descriptor.materializationSource !== "artifact-store" || descriptor.liveSeeding !== "verified-from-store") {
+      contradiction(rel, `not materialized from the authoritative store (source ${descriptor.materializationSource}, liveSeeding ${descriptor.liveSeeding}); the committed release receipt's store is authoritative=${facts.releaseReceipt?.store?.authoritative}`);
+    }
+    if (!released || descriptor.releaseManifestDigest !== released || descriptor.releaseId !== pin("datasetReleaseId")) {
+      contradiction(rel, `materialized ${descriptor.releaseId} / ${descriptor.releaseManifestDigest}, not the pinned release ${pin("datasetReleaseId")} / ${released}`);
+    }
+    const bound = docs.adapterRunReceipt?.doc?.materializedInputsDigest;
+    if (!SHA256_RE.test(String(digest ?? "")) || (bound && digest !== bound)) contradiction(rel, `materialization digest ${digest} is not the receipt's materializedInputsDigest ${bound}`);
+  }
+  if (docs.candidateRemoteVerification) {
+    const { rel, doc } = docs.candidateRemoteVerification;
+    if (
+      doc.kind !== "aivo.candidate-remote-verification/1" ||
+      doc.status !== "PASS" ||
+      !doc.verifiedAt ||
+      (doc.issues ?? []).length > 0 ||
+      !SHA256_RE.test(String(doc.bundleDigest ?? ""))
+    ) {
+      contradiction(rel, `candidate export was not remotely verified (status ${doc.status}, bundle ${doc.bundleDigest})`);
+    }
+  }
+  if (docs.scorecard) {
+    const { rel, doc } = docs.scorecard;
+    const suite = facts.suiteRecord ?? {};
+    if (
+      !pin("evalSuiteVersion") ||
+      doc.evalSuiteVersion !== pin("evalSuiteVersion") ||
+      doc.evalSuiteDigest !== pin("evalSuiteDigest") ||
+      doc.evalSuiteDigest !== suite.suiteDigest ||
+      doc.evalSuiteRecordDigest !== suite.signature?.payloadSha256
+    ) {
+      contradiction(rel, `scorecard on ${doc.evalSuiteVersion} is not bound to the pinned signed suite record ${pin("evalSuiteVersion")}`);
+    }
+    if (!Array.isArray(doc.results) || doc.results.length === 0 || !doc.receiptDigest) contradiction(rel, "scorecard has no results or no receipt binding");
+    // The candidate's OWN evidence: a stock serving scorecard on the same
+    // suite is not the derivative's evaluation.
+    const bundle = docs.candidateRemoteVerification?.doc?.bundleDigest;
+    if (!SHA256_RE.test(String(bundle ?? "")) || doc.artifactDigest !== bundle) {
+      contradiction(rel, `scorecard artifactDigest ${doc.artifactDigest} is not the remotely verified candidate bundle ${bundle}`);
+    }
+  }
+  if (docs.costEvidence) {
+    const { rel, doc } = docs.costEvidence;
+    if (!(Number(doc.measuredCostUsd) > 0) || typeof doc.source !== "string" || !doc.source || /estimate/i.test(doc.source)) {
+      contradiction(rel, "no provider-measured cost (measuredCostUsd > 0 from a named, non-estimate source)");
+    }
+  }
+  if (docs.p09Verification) {
+    const { rel, doc } = docs.p09Verification;
+    if (doc.item !== "P09" || doc.status !== "PASS" || !/^[0-9a-f]{40}$/.test(String(doc.verifiedCommit ?? ""))) {
+      contradiction(rel, "the P09 controller-hardening prerequisite is not recorded as verified at a commit");
+    }
+  }
+  return findings;
+}
+
 // ---------------------------------------------------------------------------
 // Real-tree loaders.
 // ---------------------------------------------------------------------------
 
-function readJsonRel(rel) {
-  const src = readRel(rel);
-  if (src == null) return null;
+function readJsonRel(rel, root = ROOT) {
+  let src;
+  try {
+    src = fs.readFileSync(path.join(root, rel), "utf8");
+  } catch {
+    return null;
+  }
   try {
     return JSON.parse(src);
   } catch {
@@ -512,11 +705,36 @@ function readJsonRel(rel) {
   }
 }
 
-function collectFourResultFacts() {
+export function collectFourResultFacts(root = ROOT) {
   return {
-    register: readJsonRel("docs/aivo-model-program/deployable-hold-register.json"),
-    supplyChain: readJsonRel("infra/k8s/model-serving/supply-chain-record.json"),
-    matrix: readJsonRel("ml/evals/coverage/supported-matrix.json"),
+    register: readJsonRel("docs/aivo-model-program/deployable-hold-register.json", root),
+    supplyChain: readJsonRel("infra/k8s/model-serving/supply-chain-record.json", root),
+    matrix: readJsonRel("ml/evals/coverage/supported-matrix.json", root),
+  };
+}
+
+const TRAINING_RUN_CONFIG = "ml/configs/adapter-runs/aivo-ali-pedagogy-tutor-v0.1.run.json";
+const OPERATOR_PLAN = "ml/configs/operator/plan.example.json";
+const RELEASE_RECEIPT = "ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json";
+
+/** The pinned identities realTrainingProven is judged against. */
+export function collectTrainingFacts(root = ROOT) {
+  const runConfig = readJsonRel(TRAINING_RUN_CONFIG, root);
+  const plan = readJsonRel(OPERATOR_PLAN, root);
+  const recipeFile = plan?.training?.recipeFile;
+  const suiteVersion = runConfig?.pins?.evalSuiteVersion?.value;
+  const suiteFile =
+    typeof suiteVersion === "string" && /^[a-z0-9-]+\/\d+\.\d+\.\d+$/.test(suiteVersion)
+      ? `ml/evals/registry/suites/${suiteVersion.replace("/", "-")}.json`
+      : null;
+  return {
+    readJson: (rel) => (typeof rel === "string" && !rel.includes("..") ? readJsonRel(rel, root) : null),
+    runConfig,
+    recipe: typeof recipeFile === "string" ? readJsonRel(recipeFile, root) : null,
+    releaseReceipt: readJsonRel(RELEASE_RECEIPT, root),
+    supplyChain: readJsonRel("infra/k8s/model-serving/supply-chain-record.json", root),
+    signingPolicy: readJsonRel("ml/approvals/signing-policy.json", root),
+    suiteRecord: suiteFile ? readJsonRel(suiteFile, root) : null,
   };
 }
 
@@ -630,7 +848,7 @@ function collectTrafficBindings() {
 // ---------------------------------------------------------------------------
 // Self-test (mutation-proof).
 // ---------------------------------------------------------------------------
-function runSelfTest() {
+export function runSelfTest() {
   const problems = [];
   const detail = [];
   const expect = (name, findings, wantCode) => {
@@ -883,7 +1101,101 @@ function runSelfTest() {
     "TRUTH-IMAGE-HOLD-CONTRADICTION",
   );
 
+  // P10 review: realTrainingProven is decided by records OUTSIDE the truth file.
+  const { truth: provenTruth, facts: provenFacts } = syntheticTrainingProof();
+  expect("training-proof-control", checkRealTrainingProof(provenTruth, provenFacts), null);
+  expect("training-proof-not-claimed-control", checkRealTrainingProof(fourControl, provenFacts), null);
+  const flipped = JSON.parse(JSON.stringify(provenTruth));
+  delete flipped.runpodExecutionPathStatus.realTrainingProven.proof;
+  expect("training-pass-with-gates-flipped-but-no-proof", checkRealTrainingProof(flipped, provenFacts), "TRUTH-TRAINING-PROOF-MISSING");
+  const mutate = (rel, fn) => {
+    const files = JSON.parse(JSON.stringify(provenFacts.files));
+    fn(files[rel]);
+    return { ...provenFacts, files, readJson: (r) => files[r] ?? null };
+  };
+  const P = provenTruth.runpodExecutionPathStatus.realTrainingProven.proof;
+  expect("training-proof-dangling-path", checkRealTrainingProof(provenTruth, { ...provenFacts, readJson: (r) => (r === P.scorecard ? null : provenFacts.readJson(r)) }), "TRUTH-TRAINING-PROOF-MISSING");
+  for (const [name, rel, fn] of [
+    ["receipt-not-completed", P.adapterRunReceipt, (d) => (d.status = "failed")],
+    ["receipt-signed-under-retired-v1", P.adapterRunReceipt, (d) => (d.signature.keyVersion = 1)],
+    ["receipt-other-image", P.adapterRunReceipt, (d) => (d.containerDigest = "sha256:" + "9".repeat(64))],
+    ["receipt-gpu-not-measured", P.adapterRunReceipt, (d) => (d.gpuEvidence = { status: "BLOCKED_REAL_ENV", peakMemoryAllocatedBytes: null })],
+    ["pod-qualification-blocked", P.podQualification, (d) => (d.decision = "BLOCKED_REAL_ENV")],
+    ["materialized-from-a-local-package", P.materialization, (d) => (d.descriptor.materializationSource = "local")],
+    ["candidate-not-remote-verified", P.candidateRemoteVerification, (d) => (d.status = "BLOCKED_REAL_ENV")],
+    ["scorecard-on-another-suite", P.scorecard, (d) => (d.evalSuiteVersion = "edu-eval/1.0.1")],
+    ["scorecard-of-another-artifact", P.scorecard, (d) => (d.artifactDigest = "sha256:" + "e".repeat(64))],
+    ["cost-is-an-estimate", P.costEvidence, (d) => (d.source = "costEstimateUsd")],
+    ["p09-not-verified", P.p09Verification, (d) => (d.status = "HOLD")],
+  ]) {
+    expect(`training-proof-${name}`, checkRealTrainingProof(provenTruth, mutate(rel, fn)), "TRUTH-TRAINING-PROOF-CONTRADICTION");
+  }
+
   return { ok: problems.length === 0, problems, detail };
+}
+
+/** A complete, internally consistent SYNTHETIC proof set (self-test only —
+ * never evidence): every record the realTrainingProven detector reads. */
+export function syntheticTrainingProof() {
+  const h = (c) => "sha256:" + c.repeat(64);
+  const pins = {
+    datasetReleaseId: { value: "fam/rel/0.2.2" },
+    datasetManifestDigest: { value: h("1") },
+    containerDigest: { value: h("2") },
+    evalSuiteVersion: { value: "edu-eval/1.0.2" },
+    evalSuiteDigest: { value: h("3") },
+  };
+  const P = {
+    adapterRunReceipt: "x/receipt.json",
+    podQualification: "x/pod-qualification.json",
+    materialization: "x/materialization-report.json",
+    candidateRemoteVerification: "x/candidate-remote-verification.json",
+    scorecard: "x/scorecard.json",
+    costEvidence: "x/cost.json",
+    p09Verification: "x/p09.json",
+  };
+  const files = {
+    [P.adapterRunReceipt]: {
+      kind: "adapter-run-receipt/1",
+      status: "completed",
+      datasetManifestDigest: h("1"),
+      containerDigest: h("2"),
+      recipeId: "qwen3_5_moe/fp8/a100-80gb",
+      materializedInputsDigest: h("4"),
+      campaignRequestDigest: h("5"),
+      metrics: { wallSeconds: 3600 },
+      gpuEvidence: { status: "measured", peakMemoryAllocatedBytes: 7e10 },
+      signature: { alg: "hmac-sha256", keyVersion: 4, signedAt: "2026-10-01T00:00:00Z", payloadSha256: h("6"), signature: "a".repeat(64) },
+    },
+    [P.podQualification]: { kind: "runpod-pod-qualification-summary", decision: "PASS", hostRole: "pod", signature: { keyVersion: 4 } },
+    [P.materialization]: {
+      kind: "aivo.materialization-report/1",
+      outcome: "materialized",
+      missingObjects: [],
+      descriptorDigest: h("4"),
+      descriptor: { kind: "aivo.materialized-inputs/1", releaseId: "fam/rel/0.2.2", releaseManifestDigest: h("7"), materializationSource: "artifact-store", liveSeeding: "verified-from-store" },
+    },
+    [P.candidateRemoteVerification]: { kind: "aivo.candidate-remote-verification/1", status: "PASS", verifiedAt: "2026-10-01T02:00:00Z", issues: [], bundleDigest: h("a") },
+    [P.scorecard]: { artifactDigest: h("a"), evalSuiteVersion: "edu-eval/1.0.2", evalSuiteDigest: h("3"), evalSuiteRecordDigest: h("8"), receiptDigest: h("9"), results: [{ category: "c", status: "failed" }] },
+    [P.costEvidence]: { measuredCostUsd: 3.21, source: "runpod-billing-readback" },
+    [P.p09Verification]: { item: "P09", status: "PASS", verifiedCommit: "c".repeat(40) },
+  };
+  const facts = {
+    files,
+    readJson: (r) => files[r] ?? null,
+    runConfig: { pins },
+    recipe: { recipeId: "qwen3_5_moe/fp8/a100-80gb" },
+    releaseReceipt: { releaseManifestDigest: h("7"), store: { authoritative: false } },
+    supplyChain: { trainingImage: { imageDigest: h("2") } },
+    signingPolicy: { keyrings: { "training-receipt": { activeVersion: 4, verifyOnlyVersions: [3, 2], retiredVersions: [1], history: [] } } },
+    suiteRecord: { suiteDigest: h("3"), signature: { payloadSha256: h("8") } },
+  };
+  const truth = {
+    runpodExecutionPathStatus: {
+      realTrainingProven: { status: "PASS", evidenceAsOf: "2026-10-01", gates: [{ gate: "g", owner: "o", status: "PASS" }], proof: P },
+    },
+  };
+  return { truth, facts };
 }
 
 // ---------------------------------------------------------------------------
@@ -923,9 +1235,18 @@ function main() {
     }
   }
 
-  const truthSrc = readRel(TRUTH_FILE);
+  let truthSrc = null;
+  if (TRUTH_OVERRIDE === null) {
+    truthSrc = readRel(TRUTH_FILE);
+  } else {
+    try {
+      truthSrc = fs.readFileSync(path.resolve(TRUTH_OVERRIDE), "utf8");
+    } catch {
+      truthSrc = null;
+    }
+  }
   if (truthSrc == null) {
-    findings.push({ code: "TRUTH-EVIDENCE-MISSING", message: `truth file not found: ${TRUTH_FILE}`, evidence: TRUTH_FILE });
+    findings.push({ code: "TRUTH-EVIDENCE-MISSING", message: `truth file not found: ${TRUTH_OVERRIDE ?? TRUTH_FILE}`, evidence: TRUTH_OVERRIDE ?? TRUTH_FILE });
     finish(findings);
     return;
   }
@@ -953,6 +1274,7 @@ function main() {
   findings.push(...checkProductionContradiction(truth, trafficBindings));
   findings.push(...checkServingPlaneOverclaim(truth));
   findings.push(...checkFourResults(truth, collectFourResultFacts()));
+  findings.push(...checkRealTrainingProof(truth, collectTrainingFacts()));
   findings.push(...checkDocClaims(truth, collectDocs(truth)));
   findings.push(...checkUnsafeBindings(trafficBindings));
 
@@ -974,4 +1296,8 @@ function finish(findings) {
   process.exit(doc.findings.length > 0 ? 1 : 0);
 }
 
-main();
+// Run only as a script: the detectors are imported by
+// scripts/ci/__tests__/check-model-program-truth.test.mjs.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  main();
+}
