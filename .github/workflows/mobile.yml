@@ -377,8 +377,11 @@ jobs:
   publish-update:
     needs: verify-ota-evidence
     # Operator-dispatched only, never on push; runs only when the verdict job
-    # succeeded (implicit success() — no status override).
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota }}
+    # succeeded (implicit success() — no status override) AND, defence in
+    # depth, its decision output reads PHASE_PASS (a verdict job that
+    # succeeded without a passing evaluation never reaches the
+    # mobile-production reviewer). Graph-tested, with mutants.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota && needs.verify-ota-evidence.outputs.decision == 'PHASE_PASS' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: mobile-production

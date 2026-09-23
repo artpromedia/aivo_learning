@@ -833,8 +833,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: All promotion gates passed
-        run: echo "All required promotion gates are green — production mutations may proceed." >> "$GITHUB_STEP_SUMMARY"
+      # Defence in depth (fails loud, never skips): the pre-mutation verdict
+      # job must not only have succeeded — its decision output must read
+      # PHASE_PASS. A verdict job that "succeeded" without a passing
+      # evaluation (skipped/tolerated verdict step, broken output plumbing)
+      # turns the barrier red. Graph-tested and executed in the graph test.
+      - name: All promotion gates passed (pre-mutation verdict PHASE_PASS)
+        env:
+          DECISION: ${{ needs.verify-candidate-evidence.outputs.decision }}
+        run: |
+          set -euo pipefail
+          if [ "${DECISION}" != "PHASE_PASS" ]; then
+            echo "::error title=Pre-mutation verdict not PHASE_PASS::verify-candidate-evidence reported decision '${DECISION}' — refusing every production mutation."
+            exit 1
+          fi
+          echo "All required promotion gates are green — production mutations may proceed." >> "$GITHUB_STEP_SUMMARY"
 
   publish-scorecard-secret:
     # Was: [verify-promotion, preflight, verify-certification] — it could

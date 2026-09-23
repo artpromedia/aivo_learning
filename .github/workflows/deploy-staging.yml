@@ -789,8 +789,11 @@ jobs:
           if-no-files-found: error
 
   certify:
-    # verify-candidate-ci (P01): no marker without green CI for this SHA.
+    # verify-candidate-ci (P01): no marker without green CI for this SHA —
+    # the verdict job must have succeeded (implicit success()) AND, defence in
+    # depth, its decision output must read PHASE_PASS.
     needs: [resolve, deploy, journey-evidence, verify-candidate-ci]
+    if: ${{ needs.verify-candidate-ci.outputs.decision == 'PHASE_PASS' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -209,8 +209,11 @@ jobs:
 
   rollback:
     # Default success() gating (no status override): runs only when the target
-    # was resolved AND the rollback-target gate passed.
+    # was resolved AND the rollback-target gate passed. Defence in depth: a
+    # production re-pin also needs the gate's decision output to read
+    # PHASE_PASS (a revert or a staging rollback evaluates no verdict).
     needs: [resolve-target, verify-rollback-target]
+    if: ${{ !(inputs.environment == 'production' && needs.resolve-target.outputs.have_manifest == '1') || needs.verify-rollback-target.outputs.decision == 'PHASE_PASS' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: ${{ inputs.environment }}

@@ -334,10 +334,13 @@ jobs:
 
   # Changing actions: only after the exact-commit evidence verdict passed
   # (implicit success() of needs — no status override), then the `production`
-  # Environment reviewer inside reusable-db-migrate.yml.
+  # Environment reviewer inside reusable-db-migrate.yml. Defence in depth: the
+  # verdict job's own decision output must also read PHASE_PASS, so a verdict
+  # job that "succeeded" without a passing evaluation (a skipped or tolerated
+  # verdict step) never reaches the reviewer. Graph-tested, with mutants.
   migrate-production:
     needs: [plan, verify-migration-evidence]
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && contains(fromJSON('["migrate","backfill-journal","backfill-journal-heal"]'), inputs.action) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.environment == 'production' && contains(fromJSON('["migrate","backfill-journal","backfill-journal-heal"]'), inputs.action) && needs.verify-migration-evidence.outputs.decision == 'PHASE_PASS' }}
     uses: ./.github/workflows/reusable-db-migrate.yml
     with:
       environment: production
