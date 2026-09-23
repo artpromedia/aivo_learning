@@ -1,0 +1,1167 @@
+#!/usr/bin/env node
+// =============================================================================
+// db-certification.mjs — P07 real-Postgres family + IEP certification.
+// -----------------------------------------------------------------------------
+// Green CI run 35805408452 (verify-test job 107004991344) reported 375
+// family-svc and 159 iep-svc real-Postgres cases as SKIPPED — the app_runtime
+// RLS role matrix, all 18 observations-atomic cases, the C06 replay/repair
+// and C07 consent-binding/race probes — because no job gave them a database.
+// This tool makes that outcome impossible to certify:
+//
+//   * a committed, machine-readable REQUIRED-SUITE MANIFEST
+//     (scripts/ci/db-certification-manifest.json) that must equal what source
+//     discovery finds (every test file carrying a DB marker), so a new DB
+//     suite cannot be left out and a vanished one cannot stay listed;
+//   * explicit PREREQUISITES: the service's own database env contract, a
+//     complete migrated schema (every journal entry applied), and — where the
+//     manifest names one — a provisioned NON-privileged runtime role checked
+//     for current_user, rolsuper=false, rolbypassrls=false, not the owner of
+//     the probed tables, RLS enabled;
+//   * EXECUTION through machine-readable reporters (node:test NDJSON via
+//     db-certification-node-reporter.mjs, vitest JSON) with
+//     AIVO_REQUIRE_DB_CERTIFICATION=1, parsed per case — never log text;
+//   * an ATTESTATION bound to the tested SHA, the schema revision (latest
+//     applied migration + journal digest), the manifest digest, every test id
+//     and its outcome, and a post-run RLS probe proving deny-without-tenant and
+//     an exact tenant-scoped read on the runtime role.
+//
+// FAIL (exit 1) on: manifest drift, a missing prerequisite, an unreachable or
+// over-privileged runtime role, an incomplete schema, a required suite with no
+// results (filtered out / failed to load), zero executed cases, ANY skipped or
+// todo case, any failed case, a suite below its case floor, a non-zero runner
+// exit, a SHA mismatch or tracked changes in the tested tree.
+//
+// Sanitization: attestations carry no connection strings, passwords, tokens,
+// e-mail addresses or test payloads; failure text is reduced to a sanitized
+// first line. Node builtins only (+ the `psql` client for DB checks).
+//
+// Subcommands:
+//   discover                         print discovered DB suites per service
+//   check-manifest                   drift check only (no database)
+//   provision-runtime-role --service <id> [--github-env] [--env-out <p>]
+//                          (not --env-file: node itself claims that flag)
+//                          [--valid-for-minutes <n>]
+//   run --service <id> --out <dir> [--concurrency <n>] [--raw-dir <dir>]
+//   combine --expect-sha <sha> --out <file> <attestation.json...>
+//   verify --file <combined.json> --expect-sha <sha>
+// Common: --manifest <path> (default: the committed manifest).
+// =============================================================================
+
+import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+export const REPO_ROOT = path.resolve(path.dirname(__filename), "..", "..");
+export const DEFAULT_MANIFEST = path.join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
+export const NODE_REPORTER = path.join(REPO_ROOT, "scripts", "ci", "db-certification-node-reporter.mjs");
+export const MANIFEST_SCHEMA = "aivo.db-certification.manifest/v1";
+export const ATTESTATION_SCHEMA = "aivo.db-certification.attestation/v1";
+export const COMBINED_SCHEMA = "aivo.db-certification.combined/v1";
+export const ARTIFACT_NAME = "db-certification-attestation";
+export const STRICT_ENV = "AIVO_REQUIRE_DB_CERTIFICATION";
+export const JOURNAL_PATH = path.join("packages", "db", "drizzle", "meta", "_journal.json");
+
+/** A test file that can skip or todo at all — used to force an explanation for non-DB gates. */
+export const SKIP_MECHANISM_RE = /\{\s*skip\s*:|\.skip\s*\(|\.skipIf\s*\(|\.runIf\s*\(|\.todo\s*\(|\{\s*todo\s*:/;
+const IDENT_RE = /^[a-z_][a-z0-9_]*$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PASSWORD_RE = /^[A-Za-z0-9_-]{16,128}$/;
+
+// ---------------------------------------------------------------------------
+// small utilities
+// ---------------------------------------------------------------------------
+
+const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+const toPosix = (p) => p.split(path.sep).join("/");
+
+function failure(code, message, extra = {}) {
+  return { code, message, ...extra };
+}
+
+/**
+ * Reduce free text to one sanitized line: known secrets, credentialed URLs,
+ * any postgres URL, bearer/JWT tokens, password assignments and e-mail
+ * addresses are redacted; the result is capped.
+ */
+export function sanitize(text, secrets = []) {
+  if (text === undefined || text === null) return undefined;
+  let s = String(text).split("\n", 1)[0];
+  for (const secret of secrets) {
+    if (typeof secret === "string" && secret.length >= 4) s = s.split(secret).join("***");
+  }
+  s = s
+    .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s/?#@]*@[^\s]*/gi, "<redacted-url>")
+    .replace(/\bpostgres(?:ql)?:\/\/[^\s]*/gi, "<redacted-url>")
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g, "<redacted-token>")
+    .replace(/\bBearer\s+[^\s"',]+/gi, "Bearer <redacted-token>")
+    .replace(/\b(password|passwd|pwd|secret|token)(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;]+)/gi, "$1$2<redacted>")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<redacted-email>");
+  return s.length > 300 ? `${s.slice(0, 300)}…` : s;
+}
+
+function parseArgs(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const [k, inline] = a.slice(2).split("=", 2);
+      if (inline !== undefined) out[k] = inline;
+      else if (i + 1 < argv.length && !argv[i + 1].startsWith("--")) out[k] = argv[++i];
+      else out[k] = true;
+    } else out._.push(a);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// manifest
+// ---------------------------------------------------------------------------
+
+/** Validate a parsed manifest; returns a list of problems (empty = valid). */
+export function validateManifest(m) {
+  const problems = [];
+  if (!m || typeof m !== "object") return ["manifest is not an object"];
+  if (m.schema !== MANIFEST_SCHEMA) problems.push(`schema must be ${MANIFEST_SCHEMA}`);
+  if (m.strictEnv !== STRICT_ENV) problems.push(`strictEnv must be ${STRICT_ENV}`);
+  if (!Array.isArray(m.services) || m.services.length === 0) return [...problems, "services must be a non-empty array"];
+  const ids = new Set();
+  for (const s of m.services) {
+    const where = `service ${s?.id ?? "?"}`;
+    if (!s || typeof s.id !== "string" || !s.id) { problems.push("service without id"); continue; }
+    if (ids.has(s.id)) problems.push(`${where}: duplicate id`);
+    ids.add(s.id);
+    if (typeof s.dir !== "string" || !s.dir) problems.push(`${where}: dir required`);
+    if (!["node-test", "vitest"].includes(s.runner)) problems.push(`${where}: runner must be node-test or vitest`);
+    if (typeof s.testRoot !== "string") problems.push(`${where}: testRoot required`);
+    if (typeof s.recursive !== "boolean") problems.push(`${where}: recursive must be boolean`);
+    if (typeof s.databaseEnv !== "string" || !s.databaseEnv) problems.push(`${where}: databaseEnv required`);
+    if (!Array.isArray(s.dbMarkers) || s.dbMarkers.length === 0) problems.push(`${where}: dbMarkers must be non-empty`);
+    if (!Number.isInteger(s.timeoutMinutes) || s.timeoutMinutes < 1) problems.push(`${where}: timeoutMinutes must be a positive integer`);
+    if (s.runtimeRole !== undefined) {
+      const r = s.runtimeRole;
+      if (!r || typeof r.env !== "string" || typeof r.role !== "string" || !IDENT_RE.test(r.role)) problems.push(`${where}: runtimeRole needs env + a plain role name`);
+      if (!Array.isArray(r?.probeTables) || r.probeTables.length === 0 || !r.probeTables.every((t) => IDENT_RE.test(t))) problems.push(`${where}: runtimeRole.probeTables must be plain table names`);
+      if (typeof r?.usedBySuites !== "boolean") problems.push(`${where}: runtimeRole.usedBySuites must be boolean`);
+    }
+    if (!Array.isArray(s.suites) || s.suites.length === 0) { problems.push(`${where}: suites must be non-empty`); continue; }
+    const files = new Set();
+    for (const suite of s.suites) {
+      if (!suite || typeof suite.file !== "string") { problems.push(`${where}: suite without file`); continue; }
+      if (files.has(suite.file)) problems.push(`${where}: duplicate suite ${suite.file}`);
+      files.add(suite.file);
+      if (!Number.isInteger(suite.minCases) || suite.minCases < 1) problems.push(`${where}: ${suite.file} minCases must be an integer >= 1`);
+      if (suite.tools !== undefined && (!Array.isArray(suite.tools) || !suite.tools.every((t) => /^[a-z0-9][a-z0-9._-]*$/i.test(t)))) problems.push(`${where}: ${suite.file} tools must be binary names`);
+    }
+    for (const g of s.nonDbSkipGates ?? []) {
+      if (!g || typeof g.file !== "string" || typeof g.gate !== "string" || typeof g.reason !== "string") problems.push(`${where}: nonDbSkipGates entries need file, gate, reason`);
+    }
+    for (const [name, list] of Object.entries(s.acceptance ?? {})) {
+      if (!Array.isArray(list) || list.length === 0) problems.push(`${where}: acceptance ${name} must list suites`);
+      else for (const f of list) if (!files.has(f)) problems.push(`${where}: acceptance ${name} names ${f}, which is not a required suite`);
+    }
+    if (!s.acceptance || Object.keys(s.acceptance).length === 0) problems.push(`${where}: acceptance groups required`);
+  }
+  return problems;
+}
+
+export function loadManifest(file = DEFAULT_MANIFEST) {
+  const raw = fs.readFileSync(file);
+  const manifest = JSON.parse(raw.toString("utf8"));
+  const problems = validateManifest(manifest);
+  if (problems.length) {
+    const err = new Error(`invalid manifest ${file}: ${problems.join("; ")}`);
+    err.problems = problems;
+    throw err;
+  }
+  return { manifest, sha256: sha256(raw), path: toPosix(path.relative(REPO_ROOT, path.resolve(file))) };
+}
+
+export function serviceConfig(manifest, id) {
+  const svc = manifest.services.find((s) => s.id === id);
+  if (!svc) throw new Error(`unknown service ${id}; manifest has ${manifest.services.map((s) => s.id).join(", ")}`);
+  return svc;
+}
+
+// ---------------------------------------------------------------------------
+// discovery + drift
+// ---------------------------------------------------------------------------
+
+export function listTestFiles(serviceDirAbs, testRoot, recursive) {
+  const root = path.join(serviceDirAbs, testRoot);
+  const out = [];
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      if (e.name === "node_modules" || e.name === "dist") continue;
+      const abs = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (recursive) walk(abs);
+      } else if (e.isFile() && e.name.endsWith(".test.ts")) {
+        out.push(toPosix(path.relative(serviceDirAbs, abs)));
+      }
+    }
+  };
+  walk(root);
+  return out.sort();
+}
+
+/** Every test file under the service's test root, classified from its source. */
+export function discoverService(repoRoot, svc) {
+  const serviceDirAbs = path.join(repoRoot, svc.dir);
+  const files = listTestFiles(serviceDirAbs, svc.testRoot, svc.recursive);
+  const db = [];
+  const skipOnly = [];
+  for (const rel of files) {
+    const src = fs.readFileSync(path.join(serviceDirAbs, rel), "utf8");
+    if (svc.dbMarkers.some((m) => src.includes(m))) db.push(rel);
+    else if (SKIP_MECHANISM_RE.test(src)) skipOnly.push(rel);
+  }
+  return { files, db, skipOnly };
+}
+
+/** Manifest vs discovery. Any entry here fails certification. */
+export function checkDrift(svc, discovered) {
+  const out = [];
+  const listed = new Set(svc.suites.map((s) => s.file));
+  const discoveredDb = new Set(discovered.db);
+  const existing = new Set(discovered.files);
+  for (const f of discovered.db) {
+    if (!listed.has(f)) out.push(failure("manifest.unlisted-db-suite", `${svc.id}: ${f} carries a DB marker but is not a required suite in the manifest`, { file: f }));
+  }
+  for (const f of listed) {
+    if (!existing.has(f)) out.push(failure("manifest.vanished-suite", `${svc.id}: required suite ${f} no longer exists`, { file: f }));
+    else if (!discoveredDb.has(f)) out.push(failure("manifest.not-db-gated", `${svc.id}: required suite ${f} no longer carries any DB marker (${svc.dbMarkers.join(", ")})`, { file: f }));
+  }
+  const gates = new Map((svc.nonDbSkipGates ?? []).map((g) => [g.file, g]));
+  for (const f of discovered.skipOnly) {
+    if (!gates.has(f)) out.push(failure("manifest.unexplained-skip-gate", `${svc.id}: ${f} can skip but carries no DB marker — gate it through the DB contract or record its non-DB gate in nonDbSkipGates`, { file: f }));
+  }
+  const skipOnly = new Set(discovered.skipOnly);
+  for (const f of gates.keys()) {
+    if (!skipOnly.has(f)) out.push(failure("manifest.stale-skip-gate", `${svc.id}: nonDbSkipGates lists ${f}, which is absent, DB-gated, or no longer skips`, { file: f }));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Postgres access (psql; credentials only ever via the child's environment)
+// ---------------------------------------------------------------------------
+
+export function pgTarget(url) {
+  const u = new URL(url);
+  if (!/^postgres(ql)?:$/.test(u.protocol)) throw new Error("not a postgres:// URL");
+  return {
+    host: u.hostname.replace(/^\[|\]$/g, ""),
+    port: u.port || "5432",
+    user: decodeURIComponent(u.username),
+    password: decodeURIComponent(u.password),
+    database: decodeURIComponent(u.pathname.replace(/^\//, "")),
+    sslmode: u.searchParams.get("sslmode") ?? undefined,
+  };
+}
+
+function pgEnv(url) {
+  const t = pgTarget(url);
+  const env = {};
+  for (const [k, v] of Object.entries(process.env)) if (!k.startsWith("PG")) env[k] = v;
+  Object.assign(env, {
+    PGHOST: t.host,
+    PGPORT: t.port,
+    PGUSER: t.user,
+    PGDATABASE: t.database,
+    PGCONNECT_TIMEOUT: "10",
+    PGAPPNAME: "aivo-db-certification",
+  });
+  if (t.password) env.PGPASSWORD = t.password;
+  if (t.sslmode) env.PGSSLMODE = t.sslmode;
+  return env;
+}
+
+/**
+ * Run SQL (stdin, never argv) and return rows as arrays of strings.
+ * Errors are sanitized against the connection's own password.
+ */
+export function psql(url, sqlText) {
+  let secret = "";
+  try {
+    secret = pgTarget(url).password;
+  } catch {
+    /* reported below */
+  }
+  const res = spawnSync("psql", ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-F", "\t"], {
+    input: sqlText,
+    env: pgEnv(url),
+    encoding: "utf8",
+    timeout: 60_000,
+  });
+  if (res.error) throw new Error(sanitize(`psql unavailable: ${res.error.message}`, [secret]));
+  if (res.status !== 0) {
+    const msg = (res.stderr || res.stdout || `psql exited ${res.status}`).trim().split("\n").find((l) => l.trim()) ?? "";
+    throw new Error(sanitize(msg, [secret]));
+  }
+  return res.stdout.split("\n").filter((l) => l.length > 0).map((l) => l.split("\t"));
+}
+
+// ---------------------------------------------------------------------------
+// schema revision + prerequisites
+// ---------------------------------------------------------------------------
+
+export function loadJournal(repoRoot = REPO_ROOT) {
+  const raw = fs.readFileSync(path.join(repoRoot, JOURNAL_PATH));
+  const journal = JSON.parse(raw.toString("utf8"));
+  const entries = [...journal.entries].sort((a, b) => a.when - b.when);
+  return { entries, sha256: sha256(raw), latest: entries[entries.length - 1] };
+}
+
+const bool = (v) => v === "t" || v === "true" || v === true;
+
+/**
+ * Everything the run needs, checked BEFORE a single suite executes.
+ * `deps` = { env, psql, toolExists, fileExists, journal, repoRoot }.
+ */
+export function collectPrerequisites(svc, deps) {
+  const { env, toolExists, fileExists, journal } = deps;
+  const q = deps.psql;
+  const failures = [];
+  const result = { failures, database: null, schemaRevision: null, runtimeRole: null, tools: {}, runnerCli: null, secrets: [] };
+
+  const serviceDirAbs = path.join(deps.repoRoot, svc.dir);
+  const cli = svc.runner === "node-test"
+    ? path.join(serviceDirAbs, "node_modules", "tsx", "dist", "cli.mjs")
+    : path.join(serviceDirAbs, "node_modules", "vitest", "vitest.mjs");
+  if (!fileExists(cli)) failures.push(failure("prereq.runner-missing", `${svc.id}: ${svc.runner} CLI not installed (run pnpm install --frozen-lockfile)`));
+  result.runnerCli = cli;
+
+  for (const tool of [...new Set(svc.suites.flatMap((s) => s.tools ?? []))].sort()) {
+    const ok = toolExists(tool);
+    result.tools[tool] = ok;
+    if (!ok) {
+      const users = svc.suites.filter((s) => (s.tools ?? []).includes(tool)).map((s) => s.file);
+      failures.push(failure("prereq.tool-missing", `${svc.id}: required tool ${tool} is not on PATH (needed by ${users.join(", ")})`));
+    }
+  }
+
+  const ownerUrl = env[svc.databaseEnv];
+  let owner = null;
+  if (!ownerUrl) {
+    failures.push(failure("prereq.database-url-missing", `${svc.id}: ${svc.databaseEnv} is not set — the certification must run against this job's database`));
+  } else {
+    try {
+      owner = pgTarget(ownerUrl);
+      if (owner.password) result.secrets.push(owner.password);
+    } catch (err) {
+      failures.push(failure("prereq.database-url-invalid", `${svc.id}: ${svc.databaseEnv} is not a usable postgres URL (${err.message})`));
+    }
+  }
+
+  let rt = null;
+  const rtUrl = svc.runtimeRole ? env[svc.runtimeRole.env] : undefined;
+  if (svc.runtimeRole) {
+    if (!rtUrl) {
+      failures.push(failure("prereq.runtime-url-missing", `${svc.id}: ${svc.runtimeRole.env} is not set — provision the disposable ${svc.runtimeRole.role} login first (provision-runtime-role)`));
+    } else {
+      try {
+        rt = pgTarget(rtUrl);
+        if (rt.password) result.secrets.push(rt.password);
+      } catch (err) {
+        failures.push(failure("prereq.runtime-url-invalid", `${svc.id}: ${svc.runtimeRole.env} is not a usable postgres URL (${err.message})`));
+      }
+    }
+  }
+
+  if (owner) {
+    try {
+      const [[db, user, superuser, version]] = q(ownerUrl, "select current_database(), current_user, (select rolsuper from pg_roles where rolname = current_user), current_setting('server_version');");
+      result.database = { database: db, serverVersion: version, databaseEnv: svc.databaseEnv, ownerIsSuperuser: bool(superuser), ownerRole: user };
+      const rows = q(ownerUrl, "select count(*)::int, max(created_at)::text from drizzle.__drizzle_migrations;");
+      const [count, maxWhen] = rows[0] ?? ["0", ""];
+      const latestRow = q(ownerUrl, "select created_at::text, hash from drizzle.__drizzle_migrations order by created_at desc limit 1;")[0] ?? [];
+      const byWhen = new Map(journal.entries.map((e) => [String(e.when), e]));
+      const latest = byWhen.get(String(latestRow[0] ?? maxWhen));
+      result.schemaRevision = {
+        latestMigration: latest?.tag ?? null,
+        latestMigrationWhen: latestRow[0] ? Number(latestRow[0]) : null,
+        latestMigrationHash: latestRow[1] ?? null,
+        appliedCount: Number(count),
+        journalCount: journal.entries.length,
+        journalLatest: journal.latest.tag,
+        journalSha256: journal.sha256,
+        complete: Number(count) === journal.entries.length && latest?.tag === journal.latest.tag,
+      };
+      if (!result.schemaRevision.complete) {
+        failures.push(failure("prereq.schema-incomplete", `${svc.id}: database has ${count}/${journal.entries.length} journal migrations applied (latest ${latest?.tag ?? "unknown"}, journal head ${journal.latest.tag}) — run db:migrate on the complete journal`));
+      }
+    } catch (err) {
+      failures.push(failure("prereq.database-unreachable", `${svc.id}: cannot query ${svc.databaseEnv} or its migration journal: ${sanitize(err.message, result.secrets)}`));
+    }
+  }
+
+  if (rt && owner && svc.runtimeRole) {
+    const role = svc.runtimeRole.role;
+    const sameTarget = rt.host === owner.host && rt.port === owner.port && rt.database === owner.database;
+    const rr = { env: svc.runtimeRole.env, expectedRole: role, usedBySuites: svc.runtimeRole.usedBySuites, sameTarget };
+    result.runtimeRole = rr;
+    if (!sameTarget) failures.push(failure("prereq.runtime-target-mismatch", `${svc.id}: ${svc.runtimeRole.env} does not point at the same server/database as ${svc.databaseEnv}`));
+    try {
+      const [[user, db, superuser, bypass]] = q(rtUrl, "select current_user, current_database(), r.rolsuper, r.rolbypassrls from pg_roles r where r.rolname = current_user;");
+      const tables = svc.runtimeRole.probeTables;
+      const rows = q(rtUrl, `select c.relname, pg_get_userbyid(c.relowner), c.relrowsecurity, c.relforcerowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname in (${tables.map((t) => `'${t}'`).join(", ")}) order by 1;`);
+      Object.assign(rr, {
+        currentUser: user,
+        rolsuper: bool(superuser),
+        rolbypassrls: bool(bypass),
+        tables: Object.fromEntries(rows.map(([t, o, rls, force]) => [t, { ownedByRuntimeRole: o === user, rlsEnabled: bool(rls), rlsForced: bool(force) }])),
+      });
+      if (result.database && db !== result.database.database) failures.push(failure("prereq.runtime-target-mismatch", `${svc.id}: runtime connection reached a different database`));
+      if (user !== role) failures.push(failure("prereq.runtime-role-mismatch", `${svc.id}: runtime connection is ${user}, not the production-equivalent ${role} role`));
+      if (bool(superuser)) failures.push(failure("prereq.runtime-role-superuser", `${svc.id}: runtime role ${user} is a superuser — RLS would not be enforced`));
+      if (bool(bypass)) failures.push(failure("prereq.runtime-role-bypassrls", `${svc.id}: runtime role ${user} has BYPASSRLS — RLS would not be enforced`));
+      for (const t of tables) {
+        const info = rr.tables[t];
+        if (!info) failures.push(failure("prereq.rls-probe-table-missing", `${svc.id}: probe table ${t} does not exist`));
+        else {
+          if (info.ownedByRuntimeRole) failures.push(failure("prereq.runtime-role-owns-table", `${svc.id}: runtime role ${user} owns ${t} — RLS without FORCE does not bind the owner`));
+          if (!info.rlsEnabled) failures.push(failure("prereq.rls-disabled", `${svc.id}: row level security is not enabled on ${t}`));
+        }
+      }
+    } catch (err) {
+      failures.push(failure("prereq.runtime-unreachable", `${svc.id}: cannot log in as the runtime role via ${svc.runtimeRole.env}: ${sanitize(err.message, result.secrets)}`));
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// subject (what exactly was tested)
+// ---------------------------------------------------------------------------
+
+export function collectSubject(env, git) {
+  const failures = [];
+  let sha = null;
+  let trackedTreeClean = null;
+  try {
+    sha = git(["rev-parse", "HEAD"]).trim();
+    trackedTreeClean = git(["status", "--porcelain", "--untracked-files=no"]).trim() === "";
+  } catch (err) {
+    failures.push(failure("subject.git-unavailable", `cannot resolve the tested commit: ${sanitize(err.message)}`));
+  }
+  if (sha && env.GITHUB_SHA && env.GITHUB_SHA !== sha) {
+    failures.push(failure("subject.sha-mismatch", `checked-out HEAD ${sha} is not GITHUB_SHA ${env.GITHUB_SHA}`));
+  }
+  if (trackedTreeClean === false) {
+    failures.push(failure("subject.tracked-changes", "tracked files differ from the tested commit — the attestation could not name what ran"));
+  }
+  return {
+    failures,
+    subject: {
+      repository: env.GITHUB_REPOSITORY ?? null,
+      sha,
+      ref: env.GITHUB_REF ?? null,
+      eventName: env.GITHUB_EVENT_NAME ?? null,
+      prHeadSha: env.AIVO_PR_HEAD_SHA || null,
+      workflow: env.GITHUB_WORKFLOW ?? null,
+      job: env.GITHUB_JOB ?? null,
+      runId: env.GITHUB_RUN_ID ?? null,
+      runAttempt: env.GITHUB_RUN_ATTEMPT ?? null,
+      trackedTreeClean,
+    },
+  };
+}
+
+function gitIn(repoRoot) {
+  return (args) => {
+    const r = spawnSync("git", args, { cwd: repoRoot, encoding: "utf8" });
+    if (r.status !== 0) throw new Error((r.stderr || `git ${args[0]} failed`).trim());
+    return r.stdout;
+  };
+}
+
+// ---------------------------------------------------------------------------
+// reporter parsing
+// ---------------------------------------------------------------------------
+
+function outcomeOf(ev) {
+  if (ev.todo !== undefined) return "todo";
+  if (ev.skip !== undefined) return "skipped";
+  return ev.event === "fail" ? "failed" : "passed";
+}
+
+function errorOf(ev) {
+  if (!ev.error) return undefined;
+  return { name: ev.error.name, code: ev.error.code, failureType: ev.error.failureType, message: ev.error.message };
+}
+
+/**
+ * node:test NDJSON (db-certification-node-reporter.mjs) → per-case results.
+ * node reports children BEFORE their parent, at nesting+1; containers
+ * (describe blocks, tests with subtests) are folded into case names.
+ */
+export function parseNodeTestReport(text, serviceDirAbs) {
+  const byFile = new Map(); // file -> Map<nesting, node[]>
+  const summary = {};
+  const parseErrors = [];
+  const lines = text.split("\n").filter((l) => l.trim());
+  lines.forEach((line, i) => {
+    let ev;
+    try {
+      ev = JSON.parse(line);
+    } catch {
+      parseErrors.push(`line ${i + 1} is not JSON`);
+      return;
+    }
+    if (ev.event === "summary") {
+      summary[ev.key] = ev.value;
+      return;
+    }
+    if (ev.event !== "pass" && ev.event !== "fail") return;
+    const fileAbs = ev.file ?? "<unknown>";
+    if (!byFile.has(fileAbs)) byFile.set(fileAbs, new Map());
+    const levels = byFile.get(fileAbs);
+    const n = Number.isInteger(ev.nesting) ? ev.nesting : 0;
+    const children = levels.get(n + 1) ?? [];
+    levels.set(n + 1, []);
+    if (!levels.has(n)) levels.set(n, []);
+    levels.get(n).push({ ...ev, children });
+  });
+
+  const cases = [];
+  const fileFailures = [];
+  for (const [fileAbs, levels] of byFile) {
+    const rel = fileAbs === "<unknown>" ? fileAbs : toPosix(path.relative(serviceDirAbs, fileAbs));
+    const roots = [];
+    for (const [, nodes] of [...levels.entries()].sort((a, b) => a[0] - b[0])) roots.push(...nodes); // orphans kept
+    // node names a file's own wrapper by the path it was given on the command
+    // line (`test/x.test.ts`), or by its basename when run from its directory.
+    const posixAbs = toPosix(fileAbs);
+    const isFileName = (name) => typeof name === "string" && (name === path.basename(fileAbs) || posixAbs.endsWith(`/${toPosix(name)}`));
+    const visit = (node, ancestors) => {
+      const isWrapper = ancestors.length === 0 && node.nesting === 0 && isFileName(node.name);
+      const names = isWrapper ? ancestors : [...ancestors, node.name];
+      if (node.children.length > 0) {
+        for (const c of node.children) visit(c, names);
+        // A container whose OWN body/hook failed (not merely a failing child).
+        if (node.event === "fail" && node.error?.failureType !== "subtestsFailed") {
+          cases.push({ file: rel, name: `${names.join(" > ") || rel} [hook/body]`, outcome: "failed", durationMs: node.durationMs, error: errorOf(node) });
+        }
+        return;
+      }
+      if (isWrapper) {
+        // The file itself, with no subtests: it failed to load or run.
+        if (node.event === "fail") fileFailures.push({ file: rel, error: errorOf(node) });
+        return;
+      }
+      if (node.type === "suite" && node.event === "pass" && outcomeOf(node) === "passed") return; // empty describe
+      cases.push({ file: rel, name: names.join(" > "), outcome: outcomeOf(node), durationMs: node.durationMs, error: node.event === "fail" ? errorOf(node) : undefined });
+    };
+    for (const r of roots) visit(r, []);
+  }
+  return { cases, fileFailures, summary, parseErrors };
+}
+
+/** vitest `--reporter=json` → per-case results. */
+export function parseVitestReport(report, serviceDirAbs) {
+  const cases = [];
+  const fileFailures = [];
+  const parseErrors = [];
+  if (!report || !Array.isArray(report.testResults)) {
+    parseErrors.push("vitest report has no testResults");
+    return { cases, fileFailures, summary: {}, parseErrors };
+  }
+  const map = { passed: "passed", failed: "failed", skipped: "skipped", pending: "skipped", disabled: "skipped", todo: "todo" };
+  for (const tr of report.testResults) {
+    const rel = toPosix(path.relative(serviceDirAbs, tr.name));
+    const results = tr.assertionResults ?? [];
+    for (const a of results) {
+      const outcome = map[a.status] ?? "failed";
+      const msg = Array.isArray(a.failureMessages) && a.failureMessages.length ? a.failureMessages[0] : undefined;
+      cases.push({
+        file: rel,
+        name: [...(a.ancestorTitles ?? []), a.title].join(" > "),
+        outcome,
+        durationMs: typeof a.duration === "number" ? Math.round(a.duration) : undefined,
+        error: outcome === "failed" ? { message: msg } : undefined,
+      });
+    }
+    if (tr.status === "failed" && !results.some((a) => a.status === "failed")) {
+      // Load error, or a beforeAll/afterAll failure outside any case.
+      fileFailures.push({ file: rel, error: { message: tr.message } });
+    }
+  }
+  const summary = {
+    tests: report.numTotalTests,
+    pass: report.numPassedTests,
+    fail: report.numFailedTests,
+    skipped: report.numPendingTests,
+    todo: report.numTodoTests,
+  };
+  return { cases, fileFailures, summary, parseErrors };
+}
+
+// ---------------------------------------------------------------------------
+// evaluation
+// ---------------------------------------------------------------------------
+
+export function caseId(file, name) {
+  return sha256(`${file}\u0000${name}`).slice(0, 16);
+}
+
+/**
+ * The verdict for one service. `run` = { started, exitCode, timedOut,
+ * reportMissing } ; `parsed` = parse*Report output (null when nothing ran).
+ */
+export function evaluateService(svc, { drift = [], prereqFailures = [], subjectFailures = [], run = null, parsed = null, secrets = [] }) {
+  const failures = [...subjectFailures, ...drift, ...prereqFailures];
+  const byFile = new Map();
+  for (const c of parsed?.cases ?? []) {
+    if (!byFile.has(c.file)) byFile.set(c.file, []);
+    byFile.get(c.file).push(c);
+  }
+  const fileFailures = new Map((parsed?.fileFailures ?? []).map((f) => [f.file, f]));
+
+  if (!run || !run.started) {
+    failures.push(failure("run.not-started", `${svc.id}: suites were not executed (prerequisites failed)`));
+  } else {
+    if (run.timedOut) failures.push(failure("run.timeout", `${svc.id}: the suite run exceeded ${svc.timeoutMinutes} minutes and was killed`));
+    if (run.reportMissing) failures.push(failure("run.report-missing", `${svc.id}: the ${svc.runner} run produced no machine-readable report`));
+    for (const e of parsed?.parseErrors ?? []) failures.push(failure("run.report-unparseable", `${svc.id}: ${e}`));
+  }
+
+  const suites = [];
+  const totals = { suites: svc.suites.length, cases: 0, executed: 0, passed: 0, failed: 0, skipped: 0, todo: 0 };
+  const listed = new Set(svc.suites.map((s) => s.file));
+  for (const suite of svc.suites) {
+    const cases = byFile.get(suite.file) ?? [];
+    const counts = { cases: cases.length, passed: 0, failed: 0, skipped: 0, todo: 0 };
+    for (const c of cases) counts[c.outcome]++;
+    const executed = counts.passed + counts.failed;
+    const ff = fileFailures.get(suite.file);
+    if (run?.started) {
+      if (ff) failures.push(failure("suite.load-failed", `${svc.id}: ${suite.file} failed outside any case: ${sanitize(ff.error?.message, secrets) ?? "no message"}`, { file: suite.file }));
+      if (cases.length === 0 && !ff) failures.push(failure("suite.missing", `${svc.id}: required suite ${suite.file} produced no results (filtered out, not collected, or never ran)`, { file: suite.file }));
+      else if (executed === 0 && cases.length > 0) failures.push(failure("suite.zero-executed", `${svc.id}: required suite ${suite.file} executed zero cases`, { file: suite.file }));
+      if (executed < suite.minCases && cases.length > 0) failures.push(failure("suite.below-floor", `${svc.id}: ${suite.file} executed ${executed} case(s), below its manifest floor of ${suite.minCases}`, { file: suite.file }));
+    }
+    for (const c of cases) {
+      if (c.outcome === "skipped") failures.push(failure("case.skipped", `${svc.id}: required case skipped — ${suite.file} :: ${sanitize(c.name, secrets)}`, { file: suite.file }));
+      if (c.outcome === "todo") failures.push(failure("case.todo", `${svc.id}: required case is todo — ${suite.file} :: ${sanitize(c.name, secrets)}`, { file: suite.file }));
+      if (c.outcome === "failed") failures.push(failure("case.failed", `${svc.id}: ${suite.file} :: ${sanitize(c.name, secrets)} — ${sanitize(c.error?.message, secrets) ?? "failed"}`, { file: suite.file }));
+    }
+    totals.cases += counts.cases;
+    totals.executed += executed;
+    totals.passed += counts.passed;
+    totals.failed += counts.failed;
+    totals.skipped += counts.skipped;
+    totals.todo += counts.todo;
+    suites.push({
+      file: suite.file,
+      minCases: suite.minCases,
+      tools: suite.tools ?? [],
+      verdict: run?.started && !ff && executed >= suite.minCases && counts.failed + counts.skipped + counts.todo === 0 ? "PASS" : "FAIL",
+      counts: { ...counts, executed },
+      cases: cases.map((c) => ({
+        id: caseId(suite.file, c.name),
+        name: sanitize(c.name, secrets),
+        outcome: c.outcome,
+        durationMs: c.durationMs,
+        ...(c.outcome === "failed" ? { error: { name: sanitize(c.error?.name, secrets), code: sanitize(c.error?.code, secrets), message: sanitize(c.error?.message, secrets) } } : {}),
+      })),
+    });
+  }
+
+  // Anything the runner executed that the manifest does not list.
+  const unexpected = [...new Set([...byFile.keys(), ...fileFailures.keys()])].filter((f) => !listed.has(f)).sort();
+  for (const f of unexpected) {
+    if (fileFailures.has(f)) failures.push(failure("run.unexpected-file-failed", `${svc.id}: non-manifest file ${f} failed outside any case: ${sanitize(fileFailures.get(f).error?.message, secrets) ?? "no message"}`, { file: f }));
+    if (!byFile.has(f)) continue;
+    for (const c of byFile.get(f)) {
+      if (c.outcome !== "passed") failures.push(failure(`case.${c.outcome}`, `${svc.id}: non-manifest file ${f} :: ${sanitize(c.name, secrets)} — ${c.outcome}`, { file: f }));
+    }
+  }
+  if (run?.started && totals.executed === 0) failures.push(failure("run.zero-executed", `${svc.id}: zero required cases executed`));
+  if (run?.started && !run.timedOut && run.exitCode !== 0 && !failures.some((f) => /^(case|suite)\.|^run\.unexpected-file-failed$/.test(f.code))) {
+    failures.push(failure("run.nonzero-exit", `${svc.id}: the ${svc.runner} run exited ${run.exitCode} although no case failed (unhandled error outside a test?)`));
+  }
+
+  const acceptance = Object.entries(svc.acceptance ?? {}).map(([name, files]) => {
+    const rows = suites.filter((s) => files.includes(s.file));
+    const executed = rows.reduce((n, s) => n + s.counts.executed, 0);
+    return { name, suites: files, executedCases: executed, verdict: rows.length === files.length && executed > 0 && rows.every((s) => s.verdict === "PASS") ? "PASS" : "FAIL" };
+  });
+  for (const a of acceptance) {
+    if (a.verdict !== "PASS") failures.push(failure("acceptance.failed", `${svc.id}: acceptance group ${a.name} is not certified (${a.executedCases} executed case(s))`));
+  }
+  return { failures, suites, totals, acceptance, unexpectedFiles: unexpected };
+}
+
+// ---------------------------------------------------------------------------
+// post-run RLS probe on the runtime role
+// ---------------------------------------------------------------------------
+
+/**
+ * After the suites populated the database: the runtime role must see ZERO
+ * rows without a tenant context, and EXACTLY one tenant's rows with it.
+ */
+export function runRlsProbe(svc, ownerUrl, runtimeUrl, q, secrets = []) {
+  const probes = [];
+  const failures = [];
+  for (const t of svc.runtimeRole.probeTables) {
+    const p = { table: t };
+    probes.push(p);
+    try {
+      p.ownerRows = Number(q(ownerUrl, `select count(*)::int from public.${t};`)[0][0]);
+      p.tenants = Number(q(ownerUrl, `select count(distinct tenant_id)::int from public.${t};`)[0][0]);
+      // NULL-tenant rows (platform staff in `users`) are invisible under any tenant context by design.
+      const top = q(ownerUrl, `select tenant_id::text, count(*)::int from public.${t} where tenant_id is not null group by 1 order by 2 desc, 1 limit 1;`)[0];
+      p.runtimeRowsWithoutTenant = Number(q(runtimeUrl, `select count(*)::int from public.${t};`)[0][0]);
+      if (p.ownerRows === 0 || !top) {
+        failures.push(failure("rls-probe.vacuous", `${svc.id}: ${t} holds no rows after the run — the deny/allow probe would prove nothing`));
+        continue;
+      }
+      if (!UUID_RE.test(top[0])) throw new Error(`unexpected tenant id shape in ${t}`);
+      p.ownerRowsInProbeTenant = Number(top[1]);
+      const scoped = q(runtimeUrl, `begin;\nset local app.tenant_id = '${top[0]}';\nselect count(*)::int from public.${t};\ncommit;`);
+      p.runtimeRowsInProbeTenant = Number(scoped[scoped.length - 1][0]);
+      if (p.runtimeRowsWithoutTenant !== 0) failures.push(failure("rls-probe.leak-without-tenant", `${svc.id}: runtime role reads ${p.runtimeRowsWithoutTenant} ${t} row(s) with no tenant context`));
+      if (p.runtimeRowsInProbeTenant !== p.ownerRowsInProbeTenant) failures.push(failure("rls-probe.scoped-read-mismatch", `${svc.id}: runtime role reads ${p.runtimeRowsInProbeTenant} ${t} row(s) in one tenant's context; the owner counts ${p.ownerRowsInProbeTenant}`));
+      if (p.tenants >= 2 && p.runtimeRowsInProbeTenant >= p.ownerRows) failures.push(failure("rls-probe.cross-tenant", `${svc.id}: a single tenant context exposes every ${t} row across ${p.tenants} tenants`));
+    } catch (err) {
+      failures.push(failure("rls-probe.error", `${svc.id}: RLS probe on ${t} failed: ${sanitize(err.message, secrets)}`));
+    }
+  }
+  return { probes, failures };
+}
+
+// ---------------------------------------------------------------------------
+// execution
+// ---------------------------------------------------------------------------
+
+function childEnv() {
+  const env = { ...process.env, [STRICT_ENV]: "1" };
+  delete env.NODE_TEST_CONTEXT;
+  return env;
+}
+
+export function buildRunnerArgs(svc, prereqs, reportPath, concurrency) {
+  const files = svc.suites.map((s) => s.file);
+  if (svc.runner === "node-test") {
+    return [
+      prereqs.runnerCli,
+      "--test",
+      `--test-concurrency=${concurrency ?? svc.concurrency ?? 1}`,
+      `--test-reporter=${pathToFileURL(NODE_REPORTER).href}`,
+      `--test-reporter-destination=${reportPath}`,
+      "--test-reporter=spec",
+      "--test-reporter-destination=stdout",
+      ...files,
+    ];
+  }
+  return [
+    prereqs.runnerCli,
+    "run",
+    "--reporter=json",
+    `--outputFile=${reportPath}`,
+    "--reporter=default",
+    ...(svc.fileParallelism === false ? ["--no-file-parallelism"] : []),
+    ...(concurrency ? [`--maxWorkers=${concurrency}`] : []),
+    ...files,
+  ];
+}
+
+/** The runner invocation without absolute paths: the flags that decide what ran, and how many suites. */
+export function describeCommand(svc, args) {
+  const files = new Set(svc.suites.map((s) => s.file));
+  const flags = args
+    .slice(1)
+    .filter((a) => !files.has(a))
+    .map((a) => a.replace(/=(file:\/\/)?\/.*$/, "=<path>"));
+  return `${svc.runner === "node-test" ? "tsx" : "vitest"} ${flags.join(" ")} <${files.size} manifest suites>`;
+}
+
+function executeSuites(svc, prereqs, rawDir, concurrency) {
+  fs.mkdirSync(rawDir, { recursive: true });
+  const reportPath = path.join(rawDir, `${svc.id}.${svc.runner === "node-test" ? "node-test.ndjson" : "vitest.json"}`);
+  fs.rmSync(reportPath, { force: true });
+  const args = buildRunnerArgs(svc, prereqs, reportPath, concurrency);
+  const started = Date.now();
+  const res = spawnSync(process.execPath, args, {
+    cwd: path.join(REPO_ROOT, svc.dir),
+    env: childEnv(),
+    stdio: ["ignore", "inherit", "inherit"],
+    timeout: svc.timeoutMinutes * 60_000,
+    killSignal: "SIGKILL",
+  });
+  const run = {
+    started: true,
+    exitCode: res.status,
+    signal: res.signal ?? null,
+    timedOut: res.error?.code === "ETIMEDOUT",
+    durationMs: Date.now() - started,
+    reportMissing: !fs.existsSync(reportPath),
+    command: describeCommand(svc, args),
+  };
+  let parsed = null;
+  if (!run.reportMissing) {
+    const raw = fs.readFileSync(reportPath, "utf8");
+    const serviceDirAbs = path.join(REPO_ROOT, svc.dir);
+    try {
+      parsed = svc.runner === "node-test" ? parseNodeTestReport(raw, serviceDirAbs) : parseVitestReport(JSON.parse(raw), serviceDirAbs);
+    } catch (err) {
+      parsed = { cases: [], fileFailures: [], summary: {}, parseErrors: [`report unreadable: ${sanitize(err.message)}`] };
+    }
+  }
+  return { run, parsed };
+}
+
+function toolOnPath(tool) {
+  const r = spawnSync("sh", ["-c", `command -v "$1" >/dev/null 2>&1`, "sh", tool]);
+  return r.status === 0;
+}
+
+export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, verdictFailures }) {
+  return {
+    schema: ATTESTATION_SCHEMA,
+    artifact: ARTIFACT_NAME,
+    service: svc.id,
+    verdict: verdictFailures.length === 0 ? "PASS" : "FAIL",
+    generatedAt: new Date().toISOString(),
+    subject,
+    manifest: { path: manifestInfo.path, sha256: manifestInfo.sha256 },
+    schemaRevision: prereqs?.schemaRevision ?? null,
+    database: prereqs?.database ?? null,
+    runtimeRole: prereqs?.runtimeRole ?? null,
+    rlsProbe: rlsProbe?.probes ?? null,
+    runner: {
+      kind: svc.runner,
+      strictEnv: `${STRICT_ENV}=1`,
+      command: run?.command ?? null,
+      exitCode: run?.exitCode ?? null,
+      timedOut: run?.timedOut ?? null,
+      durationMs: run?.durationMs ?? null,
+      tools: prereqs?.tools ?? {},
+    },
+    totals: evaluation.totals,
+    acceptance: evaluation.acceptance,
+    unexpectedFiles: evaluation.unexpectedFiles,
+    suites: evaluation.suites,
+    failures: verdictFailures.map((f) => ({ ...f, message: sanitize(f.message, prereqs?.secrets ?? []) })),
+  };
+}
+
+function writeStepSummary(att) {
+  const file = process.env.GITHUB_STEP_SUMMARY;
+  if (!file) return;
+  const t = att.totals;
+  const lines = [
+    `### DB certification — ${att.service}: ${att.verdict}`,
+    "",
+    `- tested SHA: \`${att.subject?.sha ?? "unknown"}\``,
+    `- schema revision: \`${att.schemaRevision?.latestMigration ?? "unknown"}\` (${att.schemaRevision?.appliedCount ?? "?"}/${att.schemaRevision?.journalCount ?? "?"} journal migrations)`,
+    att.runtimeRole ? `- runtime role: \`${att.runtimeRole.currentUser ?? "?"}\` rolsuper=${att.runtimeRole.rolsuper} rolbypassrls=${att.runtimeRole.rolbypassrls}` : "- runtime role: n/a",
+    `- cases: ${t.executed} executed (${t.passed} passed, ${t.failed} failed), ${t.skipped} skipped, ${t.todo} todo across ${t.suites} required suites`,
+    "",
+    "| suite | executed | failed | skipped | todo | verdict |",
+    "| --- | ---: | ---: | ---: | ---: | --- |",
+    ...att.suites.map((s) => `| \`${s.file}\` | ${s.counts.executed} | ${s.counts.failed} | ${s.counts.skipped} | ${s.counts.todo} | ${s.verdict} |`),
+    "",
+    ...(att.failures.length ? ["**Failures**", "", ...att.failures.slice(0, 50).map((f) => `- \`${f.code}\` ${f.message}`)] : []),
+    "",
+  ];
+  fs.appendFileSync(file, `${lines.join("\n")}\n`);
+}
+
+function report(att) {
+  for (const f of att.failures) console.error(`::error title=db-certification ${att.service} (${f.code})::${f.message}`);
+  const t = att.totals;
+  console.log(
+    `[db-certification] ${att.service}: ${att.verdict} — ${t.executed} executed (${t.passed} passed, ${t.failed} failed), ` +
+      `${t.skipped} skipped, ${t.todo} todo, ${t.suites} required suites; schema ${att.schemaRevision?.latestMigration ?? "unknown"}; sha ${att.subject?.sha ?? "unknown"}`,
+  );
+}
+
+export function certifyService({ svc, manifestInfo, env, deps, rawDir, concurrency }) {
+  const { subject, failures: subjectFailures } = collectSubject(env, deps.git);
+  const drift = checkDrift(svc, deps.discover ? deps.discover(svc) : discoverService(deps.repoRoot, svc));
+  const prereqs = collectPrerequisites(svc, { ...deps, env });
+  let run = null;
+  let parsed = null;
+  let rlsProbe = null;
+  if (prereqs.failures.length === 0 && subjectFailures.every((f) => f.code !== "subject.git-unavailable")) {
+    ({ run, parsed } = deps.execute(svc, prereqs, rawDir, concurrency));
+    if (svc.runtimeRole) rlsProbe = runRlsProbe(svc, env[svc.databaseEnv], env[svc.runtimeRole.env], deps.psql, prereqs.secrets);
+  }
+  const evaluation = evaluateService(svc, { drift, prereqFailures: prereqs.failures, subjectFailures, run, parsed, secrets: prereqs.secrets });
+  const verdictFailures = [...evaluation.failures, ...(rlsProbe?.failures ?? [])];
+  return buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, verdictFailures });
+}
+
+// ---------------------------------------------------------------------------
+// provisioning a disposable runtime login
+// ---------------------------------------------------------------------------
+
+/** SCRAM-SHA-256 verifier, so the plaintext password never reaches the server (or its logs). */
+export function scramVerifier(password, salt = crypto.randomBytes(16), iterations = 4096) {
+  const salted = crypto.pbkdf2Sync(password.normalize("NFKC"), salt, iterations, 32, "sha256");
+  const clientKey = crypto.createHmac("sha256", salted).update("Client Key").digest();
+  const storedKey = crypto.createHash("sha256").update(clientKey).digest();
+  const serverKey = crypto.createHmac("sha256", salted).update("Server Key").digest();
+  return `SCRAM-SHA-256$${iterations}:${salt.toString("base64")}$${storedKey.toString("base64")}:${serverKey.toString("base64")}`;
+}
+
+export function provisionRuntimeRole(svc, { env, q, validForMinutes, log = console.log }) {
+  if (!svc.runtimeRole) throw new Error(`${svc.id} declares no runtimeRole`);
+  const ownerUrl = env[svc.databaseEnv];
+  if (!ownerUrl) throw new Error(`${svc.databaseEnv} is not set`);
+  const role = svc.runtimeRole.role;
+  const explicit = env.AIVO_RUNTIME_ROLE_PASSWORD;
+  const password = explicit || crypto.randomBytes(32).toString("base64url");
+  if (!PASSWORD_RE.test(password)) throw new Error("AIVO_RUNTIME_ROLE_PASSWORD must be 16-128 characters of [A-Za-z0-9_-]");
+  if (env.GITHUB_ACTIONS === "true") {
+    // Register the mask before the value can appear anywhere else.
+    process.stdout.write(`::add-mask::${password}\n`);
+  }
+  const secrets = [password, pgTarget(ownerUrl).password].filter(Boolean);
+  const exists = q(ownerUrl, `select count(*)::int from pg_roles where rolname = '${role}';`)[0][0];
+  if (Number(exists) !== 1) throw new Error(`role ${role} does not exist — apply the complete migration journal first (it creates ${role})`);
+  const until = Number.isInteger(validForMinutes) && validForMinutes > 0 ? new Date(Date.now() + validForMinutes * 60_000).toISOString() : null;
+  // Only the SCRAM verifier crosses the wire: the plaintext can appear in no
+  // server log, pg_stat_activity row or error context.
+  const verifier = scramVerifier(password);
+  try {
+    q(ownerUrl, `alter role ${role} with login nosuperuser nobypassrls nocreatedb nocreaterole noreplication password '${verifier}'${until ? ` valid until '${until}'` : ""};`);
+  } catch (err) {
+    throw new Error(`could not set the ${role} login: ${sanitize(err.message, secrets)}`);
+  }
+  const u = new URL(ownerUrl);
+  u.username = role;
+  u.password = password;
+  const runtimeUrl = u.toString();
+  const [[user, superuser, bypass]] = q(runtimeUrl, "select current_user, r.rolsuper, r.rolbypassrls from pg_roles r where r.rolname = current_user;");
+  if (user !== role || bool(superuser) || bool(bypass)) {
+    throw new Error(`runtime login verification failed: current_user=${user} rolsuper=${superuser} rolbypassrls=${bypass}`);
+  }
+  log(
+    `[db-certification] provisioned ${role} login for ${svc.id} (password ${explicit ? "from AIVO_RUNTIME_ROLE_PASSWORD" : "generated for this run"}, never printed` +
+      `${until ? `, valid until ${until}` : ""}); verified current_user=${user} rolsuper=false rolbypassrls=false`,
+  );
+  return { runtimeUrl, envName: svc.runtimeRole.env };
+}
+
+// ---------------------------------------------------------------------------
+// combine + verify (the fan-in and the P01 release binding)
+// ---------------------------------------------------------------------------
+
+export function verifyCombined(doc, { expectSha, manifest, manifestSha }) {
+  const failures = [];
+  if (!doc || doc.schema !== COMBINED_SCHEMA) return [failure("combined.schema", `not a ${COMBINED_SCHEMA} document`)];
+  if (doc.verdict !== "PASS") failures.push(failure("combined.verdict", `combined verdict is ${doc.verdict}`));
+  if (expectSha && doc.subject?.sha !== expectSha) failures.push(failure("combined.sha-mismatch", `attestation is for ${doc.subject?.sha ?? "unknown"}, expected ${expectSha}`));
+  if (manifestSha && doc.manifest?.sha256 !== manifestSha) failures.push(failure("combined.manifest-mismatch", "attestation was produced against a different required-suite manifest"));
+  const services = new Map((doc.services ?? []).map((s) => [s.service, s]));
+  for (const svc of manifest.services) {
+    const s = services.get(svc.id);
+    if (!s) {
+      failures.push(failure("combined.service-missing", `no attestation for ${svc.id}`));
+      continue;
+    }
+    if (s.verdict !== "PASS") failures.push(failure("combined.service-failed", `${svc.id} verdict ${s.verdict}`));
+    const t = s.totals ?? {};
+    if (!(t.executed > 0) || t.skipped !== 0 || t.todo !== 0 || t.failed !== 0) failures.push(failure("combined.service-counts", `${svc.id}: executed=${t.executed} failed=${t.failed} skipped=${t.skipped} todo=${t.todo}`));
+    const suites = new Set((s.suites ?? []).map((x) => x.file));
+    for (const req of svc.suites) if (!suites.has(req.file)) failures.push(failure("combined.suite-missing", `${svc.id}: ${req.file} absent from the attestation`));
+  }
+  return failures;
+}
+
+export function combineAttestations(atts, { manifest, manifestSha, expectSha }) {
+  const failures = [];
+  const seen = new Map();
+  for (const a of atts) {
+    if (!a || a.schema !== ATTESTATION_SCHEMA) {
+      failures.push(failure("combine.not-an-attestation", "input is not a db-certification attestation"));
+      continue;
+    }
+    if (seen.has(a.service)) failures.push(failure("combine.duplicate-service", `two attestations for ${a.service}`));
+    seen.set(a.service, a);
+    if (a.verdict !== "PASS") failures.push(failure("combine.service-failed", `${a.service} attestation verdict ${a.verdict}`));
+    if (a.subject?.sha !== expectSha) failures.push(failure("combine.sha-mismatch", `${a.service} tested ${a.subject?.sha ?? "unknown"}, expected ${expectSha}`));
+    if (a.manifest?.sha256 !== manifestSha) failures.push(failure("combine.manifest-mismatch", `${a.service} ran against a different required-suite manifest`));
+  }
+  for (const svc of manifest.services) {
+    if (!seen.has(svc.id)) failures.push(failure("combine.service-missing", `no attestation for ${svc.id} (leg missing, cancelled or skipped)`));
+  }
+  const revisions = new Set([...seen.values()].map((a) => JSON.stringify([a.schemaRevision?.latestMigration, a.schemaRevision?.latestMigrationHash, a.schemaRevision?.journalSha256])));
+  if (revisions.size > 1) failures.push(failure("combine.schema-mismatch", "legs certified different schema revisions"));
+  const first = [...seen.values()][0];
+  const doc = {
+    schema: COMBINED_SCHEMA,
+    artifact: ARTIFACT_NAME,
+    verdict: "FAIL",
+    generatedAt: new Date().toISOString(),
+    subject: { ...(first?.subject ?? {}), sha: expectSha, job: process.env.GITHUB_JOB ?? null },
+    manifest: { path: first?.manifest?.path ?? null, sha256: manifestSha },
+    schemaRevision: first?.schemaRevision ?? null,
+    totals: [...seen.values()].reduce(
+      (acc, a) => {
+        for (const k of Object.keys(acc)) acc[k] += a.totals?.[k] ?? 0;
+        return acc;
+      },
+      { suites: 0, cases: 0, executed: 0, passed: 0, failed: 0, skipped: 0, todo: 0 },
+    ),
+    services: manifest.services.map((svc) => seen.get(svc.id)).filter(Boolean),
+    failures: [],
+  };
+  if (failures.length === 0) {
+    doc.verdict = "PASS";
+    failures.push(...verifyCombined(doc, { expectSha, manifest, manifestSha }));
+  }
+  if (failures.length) doc.verdict = "FAIL";
+  doc.failures = failures;
+  return { doc, failures };
+}
+
+// ---------------------------------------------------------------------------
+// CLI
+// ---------------------------------------------------------------------------
+
+function realDeps() {
+  return {
+    repoRoot: REPO_ROOT,
+    psql,
+    toolExists: toolOnPath,
+    fileExists: (p) => fs.existsSync(p),
+    journal: loadJournal(REPO_ROOT),
+    git: gitIn(REPO_ROOT),
+    execute: executeSuites,
+  };
+}
+
+function writeJson(file, obj) {
+  fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(obj, null, 2)}\n`);
+}
+
+export function main(argv, env = process.env) {
+  const args = parseArgs(argv.slice(2));
+  const cmd = args._[0];
+  const manifestPath = typeof args.manifest === "string" ? args.manifest : DEFAULT_MANIFEST;
+  let manifestInfo;
+  try {
+    manifestInfo = loadManifest(manifestPath);
+  } catch (err) {
+    console.error(`::error title=db-certification::${sanitize(err.message)}`);
+    return 2;
+  }
+  const { manifest } = manifestInfo;
+
+  if (cmd === "discover") {
+    const out = {};
+    for (const svc of manifest.services) out[svc.id] = discoverService(REPO_ROOT, svc);
+    process.stdout.write(`${JSON.stringify(out, null, 2)}\n`);
+    return 0;
+  }
+
+  if (cmd === "check-manifest") {
+    const drift = manifest.services.flatMap((svc) => checkDrift(svc, discoverService(REPO_ROOT, svc)));
+    for (const d of drift) console.error(`::error title=db-certification manifest drift (${d.code})::${d.message}`);
+    if (drift.length) return 1;
+    const n = manifest.services.map((s) => `${s.id}: ${s.suites.length}`).join(", ");
+    console.log(`[db-certification] manifest matches source discovery (${n} required DB suites)`);
+    return 0;
+  }
+
+  if (cmd === "provision-runtime-role") {
+    const svc = serviceConfig(manifest, String(args.service));
+    try {
+      const validForMinutes = args["valid-for-minutes"] ? Number(args["valid-for-minutes"]) : undefined;
+      const { runtimeUrl, envName } = provisionRuntimeRole(svc, { env, q: psql, validForMinutes });
+      if (args["github-env"]) {
+        if (!env.GITHUB_ENV) throw new Error("--github-env given but GITHUB_ENV is not set");
+        fs.appendFileSync(env.GITHUB_ENV, `${envName}=${runtimeUrl}\n`);
+      }
+      if (typeof args["env-out"] === "string") {
+        fs.writeFileSync(args["env-out"], `export ${envName}='${runtimeUrl}'\n`, { mode: 0o600 });
+      }
+      if (!args["github-env"] && typeof args["env-out"] !== "string") {
+        console.error("::warning::runtime login provisioned but not exported (pass --github-env or --env-out)");
+      }
+      return 0;
+    } catch (err) {
+      console.error(`::error title=db-certification provisioning::${sanitize(err.message, [env.AIVO_RUNTIME_ROLE_PASSWORD])}`);
+      return 1;
+    }
+  }
+
+  if (cmd === "run") {
+    const svc = serviceConfig(manifest, String(args.service));
+    const outDir = typeof args.out === "string" ? args.out : null;
+    if (!outDir) {
+      console.error("::error::run needs --out <dir>");
+      return 2;
+    }
+    const rawDir = typeof args["raw-dir"] === "string" ? args["raw-dir"] : fs.mkdtempSync(path.join(os.tmpdir(), `db-cert-${svc.id}-`));
+    const concurrency = args.concurrency ? Number(args.concurrency) : undefined;
+    const att = certifyService({ svc, manifestInfo, env, deps: realDeps(), rawDir, concurrency });
+    writeJson(path.join(outDir, `${svc.id}.attestation.json`), att);
+    writeStepSummary(att);
+    report(att);
+    return att.verdict === "PASS" ? 0 : 1;
+  }
+
+  if (cmd === "combine") {
+    const expectSha = typeof args["expect-sha"] === "string" ? args["expect-sha"] : null;
+    const out = typeof args.out === "string" ? args.out : null;
+    if (!expectSha || !out) {
+      console.error("::error::combine needs --expect-sha <sha> --out <file> <attestation.json...>");
+      return 2;
+    }
+    const atts = args._.slice(1).map((f) => {
+      try {
+        return JSON.parse(fs.readFileSync(f, "utf8"));
+      } catch {
+        return null;
+      }
+    });
+    const { doc, failures } = combineAttestations(atts, { manifest, manifestSha: manifestInfo.sha256, expectSha });
+    writeJson(out, doc);
+    for (const f of failures) console.error(`::error title=db-certification (${f.code})::${f.message}`);
+    console.log(`[db-certification] combined ${doc.services.length} service attestation(s) for ${expectSha}: ${doc.verdict} — ${doc.totals.executed} executed, ${doc.totals.skipped} skipped, ${doc.totals.failed} failed`);
+    return doc.verdict === "PASS" ? 0 : 1;
+  }
+
+  if (cmd === "verify") {
+    const file = typeof args.file === "string" ? args.file : null;
+    const expectSha = typeof args["expect-sha"] === "string" ? args["expect-sha"] : null;
+    if (!file || !expectSha) {
+      console.error("::error::verify needs --file <combined.json> --expect-sha <sha>");
+      return 2;
+    }
+    let doc = null;
+    try {
+      doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch (err) {
+      console.error(`::error::cannot read ${file}: ${sanitize(err.message)}`);
+      return 1;
+    }
+    const failures = verifyCombined(doc, { expectSha, manifest, manifestSha: manifestInfo.sha256 });
+    for (const f of failures) console.error(`::error title=db-certification verify (${f.code})::${f.message}`);
+    if (failures.length) return 1;
+    console.log(`[db-certification] ${file} certifies ${expectSha}: ${doc.totals.executed} executed, 0 skipped`);
+    return 0;
+  }
+
+  console.error("usage: db-certification.mjs <discover|check-manifest|provision-runtime-role|run|combine|verify> [options]");
+  return 2;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  process.exitCode = main(process.argv);
+}

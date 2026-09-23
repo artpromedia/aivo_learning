@@ -1,0 +1,89 @@
+{
+  "numTotalTestSuites": 5,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 3,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 4,
+  "numPassedTests": 1,
+  "numFailedTests": 1,
+  "numPendingTests": 1,
+  "numTodoTests": 1,
+  "startTime": 0,
+  "success": false,
+  "testResults": [
+    {
+      "assertionResults": [],
+      "startTime": 0,
+      "endTime": 0,
+      "status": "failed",
+      "message": "AIVO_REQUIRE_DB_CERTIFICATION=1 but AIVO_TEST_DATABASE_URL is not set",
+      "name": "/fixture-root/services/iepx/src/broken.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "consent binding"
+          ],
+          "fullName": "consent binding foreign consent is refused",
+          "status": "failed",
+          "title": "foreign consent is refused",
+          "duration": 1,
+          "failureMessages": [
+            "AssertionError: expected 1 to be 2 // Object.is equality"
+          ],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "stale content fails honestly",
+          "status": "passed",
+          "title": "stale content fails honestly",
+          "duration": 1,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 0,
+      "endTime": 0,
+      "status": "failed",
+      "message": "",
+      "name": "/fixture-root/services/iepx/src/lib/consent.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "observations atomic"
+          ],
+          "fullName": "observations atomic injected outbox failure leaves no orphan",
+          "status": "skipped",
+          "title": "injected outbox failure leaves no orphan",
+          "duration": 1,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "observations atomic"
+          ],
+          "fullName": "observations atomic replay restores exactly one event",
+          "status": "todo",
+          "title": "replay restores exactly one event",
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "duration": 1
+        }
+      ],
+      "startTime": 0,
+      "endTime": 0,
+      "status": "passed",
+      "message": "",
+      "name": "/fixture-root/services/iepx/src/obs.test.ts"
+    }
+  ]
+}

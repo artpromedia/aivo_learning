@@ -1,0 +1,79 @@
+{
+  "numTotalTestSuites": 4,
+  "numPassedTestSuites": 4,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 4,
+  "numPassedTests": 4,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "startTime": 0,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "consent binding"
+          ],
+          "fullName": "consent binding foreign consent is refused",
+          "status": "passed",
+          "title": "foreign consent is refused",
+          "duration": 1,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "stale content fails honestly",
+          "status": "passed",
+          "title": "stale content fails honestly",
+          "duration": 1,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 0,
+      "endTime": 0,
+      "status": "passed",
+      "message": "",
+      "name": "/fixture-root/services/iepx/src/lib/consent.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "observations atomic"
+          ],
+          "fullName": "observations atomic injected outbox failure leaves no orphan",
+          "status": "passed",
+          "title": "injected outbox failure leaves no orphan",
+          "duration": 1,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "observations atomic"
+          ],
+          "fullName": "observations atomic replay restores exactly one event",
+          "status": "passed",
+          "title": "replay restores exactly one event",
+          "duration": 1,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 0,
+      "endTime": 0,
+      "status": "passed",
+      "message": "",
+      "name": "/fixture-root/services/iepx/src/obs.test.ts"
+    }
+  ]
+}
