@@ -226,10 +226,16 @@ mutableLeases:
     - parent.school-affiliation
     - parent.roster
     - parent.language-preferences
-  # Must outlast a full device shard window (per-flow budget 55m + overhead):
-  # a lease that expires mid-shard would invite a stale takeover UNDER a live
-  # flow. An abandoned lease still self-heals through staleTakeover.
-  ttlMinutes: 75
+  # Must outlast a full device shard window: a lease that expires mid-shard
+  # would invite a stale takeover UNDER a live flow. Leases are not renewed,
+  # so the shard planner (apps/mobile/scripts/e2e-plan.mjs LEASE_TTL_SECONDS,
+  # pinned to this value by e2e-plan.test.ts) refuses any shard whose lease
+  # window — main-phase budget + one admitted infrastructure retry — does not
+  # end 5 minutes inside it. P06: onboarding now co-schedules with billing and
+  # learner-work (all three write tenant.entitlements), and that unsplittable
+  # unit's measured Android window is ~99 minutes (75 would expire under it).
+  # An abandoned lease still self-heals through staleTakeover.
+  ttlMinutes: 120
   # A lease older than its expiry is STALE and may be taken over by another
   # lane: an interrupted run must never wedge the plane forever.
   staleTakeover: true

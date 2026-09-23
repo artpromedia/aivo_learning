@@ -974,6 +974,8 @@ jobs:
             src/__tests__/recovery-kind-parity.test.ts \
             src/__tests__/e2e-plan.test.ts \
             src/__tests__/e2e-journey-groups.test.ts \
+            src/__tests__/e2e-timing-baseline.test.ts \
+            src/__tests__/e2e-exclusive-gate.test.ts \
             src/__tests__/run-maestro-flows.test.ts
 
       # Maestro is installed here ONLY to syntax-check every flow before the
@@ -1151,12 +1153,15 @@ jobs:
     # seed-preflight instead (see its policy comment).
     if: needs.seed-preflight.outputs.run_android == 'true'
     runs-on: ubuntu-latest
-    # Sharded (Prompt 4 WS3): each shard is a deterministic journey-group
-    # pack (~35 min of flow time) from the unit-tested plan module. The
-    # per-flow runner inside enforces a hard per-flow cap and an overall
-    # run budget, so this job cap is a backstop, not the executioner the
-    # 2026-08-25 run met.
-    timeout-minutes: 75
+    # Sharded (Prompt 4 WS3; measured timings P06): each shard is a
+    # deterministic pack of scheduling units from the unit-tested plan module
+    # (scripts/e2e-plan.mjs shardMatrix over e2e-timing-baseline.json). The
+    # per-flow runner inside enforces a hard per-flow cap and the shard's
+    # computed run budget; this job cap is DERIVED from the same plan —
+    # measured setup + bounded lease wait + budget + one admitted retry +
+    # measured evidence teardown — so a shard that uses its whole budget is
+    # never killed before its evidence uploads.
+    timeout-minutes: ${{ matrix.shard.timeoutMinutes }}
     strategy:
       fail-fast: false
       matrix:
@@ -1191,14 +1196,18 @@ jobs:
         # never fork data. The minted learner names carry the shard index so
         # parallel shards can never collide on the onboarding journeys'
         # per-run learners (WS4: parallel runs must not mutate the same
-        # learner).
+        # learner), and end in the E2E namespace marker so they match
+        # required-state.yaml canonical.namespace.transientLearners — the
+        # roster-lease holder's preflight reaps them (bounded roster growth,
+        # P06) through the namespace-guarded removal route, which never
+        # touches a learner outside the E2E namespace.
         run: | # zizmor: ignore[github-env]
           {
             echo "MAESTRO_SCHOOL_ZIP=${SCHOOL_ZIP:-76063}"
             echo "MAESTRO_SCHOOL_DISTRICT=${SCHOOL_DISTRICT:-Mansfield ISD}"
             echo "MAESTRO_EXTERNAL_SCHOOL=${EXTERNAL_SCHOOL:-Collin Powell Elementary}"
-            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}s${SHARD_ID}"
-            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}s${SHARD_ID}"
+            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}s${SHARD_ID} E2E"
+            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}s${SHARD_ID} E2E"
           } >> "$GITHUB_ENV"
           echo "School-affiliation journey fixtures derived."
 
@@ -1354,16 +1363,24 @@ jobs:
       # shards — or for CONCURRENT RUNS (two PRs, a PR racing the nightly).
       #
       # Every shard whose flows mutate or consume staging fixture state now:
-      #   1. derives the EXACT lease resources its flows touch from the
-      #      journey-group mutation domains (one source of truth with the
-      #      shard packer — the lease scope can never drift from the plan),
-      #   2. acquires those resources EXCLUSIVELY (atomic CAS + TTL in the
-      #      shared fixture-lease store; bounded wait while another live run
-      #      holds them) and HOLDS them for the whole device window,
-      #   3. re-arms the mutable state to the exact canonical set,
+      #   1. takes the EXACT lease scopes its MAIN phase needs from the plan
+      #      (matrix.shard.leaseResources = domains its flows WRITE,
+      #      sharedLeaseResources = domains they only READ — derived from the
+      #      same journey-group declarations the packer schedules by, so the
+      #      lease scope can never drift from the plan),
+      #   2. acquires the writes EXCLUSIVELY and the reads SHARED (atomic CAS
+      #      + TTL in the shared fixture-lease store; bounded wait while
+      #      another live run holds them) and HOLDS them for the device
+      #      window — a reader is part of the lock (P06, nightly 35815707186:
+      #      a language writer flipped the parent account to Arabic under a
+      #      "read-only" shard that leased nothing),
+      #   3. re-arms exactly the aliases its flows use and it may write
+      #      (matrix.shard.preflightAliases),
       #   4. FAILS THIS JOB if any of that cannot be established — before a
       #      single Maestro flow runs, instead of as a mid-flow mystery.
-      # Read-only shards derive an empty resource set and lease nothing.
+      # The shard carrying the EXCLUSIVE SEGMENT (the account-language
+      # writers) takes that domain only at its gate, after every reader lane
+      # drained (run-maestro-flows --gate-cmd), never here.
       # Runs on the trusted PR lane too: a PR that converges shared fixtures
       # participates in exactly the same arbitration as every other run.
       - name: Reconverge mutable fixture state (android preflight, blocking)
@@ -1389,30 +1406,35 @@ jobs:
           # this preflight would re-arm a DIFFERENT subject than the one the
           # flow taps.
           SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
+          LEASE_EXCLUSIVE: ${{ matrix.shard.leaseResources }}
+          LEASE_SHARED: ${{ matrix.shard.sharedLeaseResources }}
+          PREFLIGHT_ALIASES: ${{ matrix.shard.preflightAliases }}
         run: |
           set -euo pipefail
-          # The shard's exclusive lease scope, derived from the same mutation
-          # domains the packer schedules by. Empty = read-only shard.
-          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
-          if [ -z "$RESOURCES" ]; then
-            echo "Read-only shard (no mutation domains) — the shared canonical fixture already applies; nothing to lease."
+          # The shard's lease scopes, from the plan (one source of truth with
+          # the packer). Both empty = the shard neither writes nor reads a
+          # leased domain; the shared canonical fixture already applies.
+          if [ -z "$LEASE_EXCLUSIVE" ] && [ -z "$LEASE_SHARED" ]; then
+            echo "Shard holds no leased fixture domain — nothing to lease."
             exit 0
           fi
-          echo "Shard lease scope: $RESOURCES"
+          echo "Shard lease scope: exclusive=[${LEASE_EXCLUSIVE}] shared=[${LEASE_SHARED}] aliases=[${PREFLIGHT_ALIASES}]"
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::the mutable-fixture preflight leases and reconverges through the staging fixture routes — there is no fallback that could honestly claim exclusivity."
             exit 1
           fi
+          SCOPE=()
+          if [ -n "$LEASE_EXCLUSIVE" ]; then SCOPE+=(--lease-resources "$LEASE_EXCLUSIVE"); fi
+          if [ -n "$LEASE_SHARED" ]; then SCOPE+=(--lease-shared-resources "$LEASE_SHARED"); fi
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
             --platform android \
             --lane "android-shard${SHARD_ID}" \
             --release-sha "$RELEASE_SHA" \
-            --lease-resources "$RESOURCES" \
+            ${SCOPE[@]+"${SCOPE[@]}"} \
             --lease-wait-seconds 900 \
-            --only parent.primary,learner.alpha,learner.beta,learner.setup_incomplete,billing.pro_upgrade_subject \
+            --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
 
@@ -1427,6 +1449,27 @@ jobs:
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SHARD_ID: ${{ matrix.shard.id }}
           SHARD_FLOWS: ${{ matrix.shard.flows }}
+          # The plan's per-shard numbers (scripts/e2e-plan.mjs shardMatrix —
+          # measured timings, the runner's own guard arithmetic).
+          SHARD_FLOW_TIMEOUTS: ${{ matrix.shard.flowTimeouts }}
+          SHARD_BUDGET_SECONDS: ${{ matrix.shard.budgetSeconds }}
+          SHARD_MAIN_BUDGET_SECONDS: ${{ matrix.shard.mainBudgetSeconds }}
+          SHARD_EXCLUSIVE_FLOWS: ${{ matrix.shard.exclusiveFlows }}
+          SHARD_GATE_WAIT_SECONDS: ${{ matrix.shard.gateWaitSeconds }}
+          # The EXCLUSIVE-SEGMENT gate (only the shard that carries the
+          # account-language writers gets these; every other shard's runner
+          # has no gate and no fixture-route credential). The runner strips
+          # FIXTURE_AUTH_TOKEN and E2E_STAGING_* from every Maestro child
+          # (Maestro copies its environment into the debug artifacts).
+          GATE_RESOURCES: ${{ matrix.shard.exclusiveResources }}
+          GATE_LANE: android-shard${{ matrix.shard.id }}
+          GATE_NAMESPACE: mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${{ matrix.shard.id }}
+          GATE_PLATFORM: android
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_AUTH_TOKEN: ${{ matrix.shard.exclusiveFlows != '' && secrets.FIXTURE_AUTH_TOKEN || '' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ matrix.shard.exclusiveFlows != '' && (secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL) || '' }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ matrix.shard.exclusiveFlows != '' && (secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD) || '' }}
           # Seed identities — mirrored into the flows' ${MAESTRO_*} placeholders
           # (Maestro injects MAESTRO_-prefixed environment variables).
           # ONLY credentials are declared here. The PIN digits and every
@@ -1519,10 +1562,13 @@ jobs:
             # EVERY flow (a kill can no longer erase completed evidence), at
             # most ONE retry and only for infrastructure-class failures —
             # product assertion failures are final. The run budget stops
-            # launching new flows before the job cap can kill mid-flow.
+            # launching new flows before the job cap can kill mid-flow; the
+            # main-phase budget keeps the preflight leases inside their TTL;
+            # the trailing exclusive segment (if any) runs only after the gate
+            # acquired its domain, and the gate always restores + releases.
             # The runner, the logcat capture, and the exit share ONE line:
             # each script line runs in its own /usr/bin/sh (see NOTE above).
-            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 3300 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --flow-timeout "$SHARD_FLOW_TIMEOUTS" --budget-seconds "$SHARD_BUDGET_SECONDS" --main-budget-seconds "$SHARD_MAIN_BUDGET_SECONDS" --exclusive-flows "$SHARD_EXCLUSIVE_FLOWS" --gate-cmd "node apps/mobile/scripts/e2e-exclusive-gate.mjs" --gate-wait-seconds "$SHARD_GATE_WAIT_SECONDS" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       # Machine-readable results on EVERY run, pass or fail (directive Phase
       # 6.2) — a green run with no evidence is not evidence. The journal +
@@ -1542,20 +1588,29 @@ jobs:
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
+          LEASE_EXCLUSIVE: ${{ matrix.shard.leaseResources }}
+          LEASE_SHARED: ${{ matrix.shard.sharedLeaseResources }}
+          # The gate's domain too: if the runner died between the gate's
+          # acquire and its release, THIS step restores and releases it.
+          # Releasing a lease this lane does not hold is a no-op.
+          LEASE_GATE: ${{ matrix.shard.exclusiveResources }}
         run: |
           set -euo pipefail
-          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
-          [ -n "$RESOURCES" ] || exit 0
+          EXCL=$(printf '%s\n' "$LEASE_EXCLUSIVE" "$LEASE_GATE" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
+          [ -n "$EXCL" ] || [ -n "$LEASE_SHARED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          SCOPE=()
+          if [ -n "$EXCL" ]; then SCOPE+=(--lease-resources "$EXCL"); fi
+          if [ -n "$LEASE_SHARED" ]; then SCOPE+=(--lease-shared-resources "$LEASE_SHARED"); fi
           # Never fail the job on cleanup: the flow result is the signal, and an
-          # unreleased lease expires by itself.
+          # unreleased lease expires by itself. A held account-language lease
+          # is restored canonical BEFORE it is released.
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
             --platform android \
             --lane "android-shard${SHARD_ID}" \
-            --lease-resources "$RESOURCES" \
+            ${SCOPE[@]+"${SCOPE[@]}"} \
             --only parent.primary \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
             echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
@@ -1874,10 +1929,12 @@ jobs:
   android-device-e2e:
     # Waits for the android shards like ios-device-e2e waits for ios-e2e
     # (nightly 34009744164): the smoke lane signs in as the SAME parent the
-    # shards' language flows mutate, and reader lanes hold no lease, so
-    # running concurrently races a legitimate Español/Arabic window. Same
-    # `always()` shape as the iOS lane — a red shard never hides device
-    # evidence, and the verdict still counts a skipped lane as not-green.
+    # shards' language flows mutate. Since P06 it also holds a SHARED lease on
+    # that account language for its device window, so the iOS shards' gated
+    # language segment (running concurrently with this lane) waits for it to
+    # drain instead of flipping the account under it. Same `always()` shape
+    # as the iOS lane — a red shard never hides device evidence, and the
+    # verdict still counts a skipped lane as not-green.
     needs: [plan, seed-preflight, android-build, android-e2e]
     if: >-
       always() &&
@@ -1961,6 +2018,50 @@ jobs:
           ANDROID_API_LEVEL: ${{ matrix.device.apiLevel }}
         run: bash scripts/ci/install-android-system-image.sh "$ANDROID_API_LEVEL"
 
+      # READERS ARE PART OF THE LOCK (P06): the smoke flows sign in as the
+      # canonical parent and assert English copy, so this lane holds the
+      # account-language domain SHARED for its device window — a language
+      # writer (another run, or this run's gated segment on the other
+      # platform) waits for it to drain instead of flipping the account under
+      # it (nightly 35815707186). The scope comes from the same journey-group
+      # declarations the shard packer uses. The smoke's WRITES (learner-work,
+      # parent-navigation) are not leased here — see
+      # docs/mobile-app/28-fixture-lease-authority.md "Device lanes".
+      - name: Hold this device lane's reader leases (blocking)
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+        run: |
+          set -euo pipefail
+          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
+          if [ -z "$SHARED" ]; then
+            echo "The smoke selection reads no leased domain — nothing to hold."
+            exit 0
+          fi
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::the device lane's reader lease goes through the staging fixture routes — there is no fallback that could honestly claim the account language is stable."
+            exit 1
+          fi
+          echo "Device lane reader scope: $SHARED"
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-d-${{ matrix.device.label }}" \
+            --platform android \
+            --lane "android-device-${{ matrix.device.label }}" \
+            --release-sha "$RELEASE_SHA" \
+            --lease-shared-resources "$SHARED" \
+            --lease-wait-seconds 900 \
+            --only parent.primary \
+            --manifest-out "$RUNNER_TEMP/device-reader-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl"
+
       - name: Emulator (${{ matrix.device.label }}) — smoke suite via the per-flow runner
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -2003,6 +2104,35 @@ jobs:
             # api30) lost it twice at 481 s to the 480 s default — an exit-143 "infra"
             # verdict that was really the lane's own timeout.
             MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+
+      - name: Release this device lane's reader leases
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+        run: |
+          set -euo pipefail
+          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
+          [ -n "$SHARED" ] || exit 0
+          [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          # Never fail the job on release: the flow result is the signal, and
+          # an unreleased reader slot expires by itself.
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-d-${{ matrix.device.label }}" \
+            --platform android \
+            --lane "android-device-${{ matrix.device.label }}" \
+            --lease-shared-resources "$SHARED" \
+            --only parent.primary \
+            --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl" || \
+            echo "::notice title=Reader lease release best-effort::the reader slot was not released cleanly; it expires on its own."
 
       - name: Write the machine-readable lane result
         if: always()
@@ -2285,11 +2415,15 @@ jobs:
       needs.ios-build.result == 'success' &&
       github.event_name != 'pull_request'
     runs-on: macos-15
-    # 80, not 60: measured on run 33697394310 — setup ~6 min (boot + driver
-    # warm-up) + the 55-min flow budget below + teardown that has reached
-    # ~16 min (simulator diagnostics + debug/simlog uploads on a red shard).
-    # Mirrors the android shard job's cap-above-budget posture (75 over 3300).
-    timeout-minutes: 80
+    # DERIVED per shard by the plan (scripts/e2e-plan.mjs shardMatrix):
+    # measured setup (worst 510 s: boot + driver warm-up) + the bounded
+    # preflight lease wait + the shard's computed budget + one admitted
+    # infrastructure retry + measured teardown (worst 1340 s: simulator
+    # diagnostics + debug/simlog uploads on a red shard). The fixed 80-minute
+    # cap over a fixed 3300 s budget is what left 6+3 mandatory flows
+    # unexecuted on every scheduled run (35815707186) — the plan now sizes
+    # both from e2e-timing-baseline.json.
+    timeout-minutes: ${{ matrix.shard.timeoutMinutes }}
     strategy:
       fail-fast: false
       matrix:
@@ -2318,14 +2452,15 @@ jobs:
           SHARD_ID: ${{ matrix.shard.id }}
         # Repo VARIABLES (operator-set) + run number + shard index only —
         # never fork data. iOS mints i<shard> names so the two platforms'
-        # per-run onboarding learners can never collide either (WS4).
+        # per-run onboarding learners can never collide either (WS4); the
+        # E2E marker makes them reapable transients (see the android job).
         run: | # zizmor: ignore[github-env]
           {
             echo "MAESTRO_SCHOOL_ZIP=${SCHOOL_ZIP:-76063}"
             echo "MAESTRO_SCHOOL_DISTRICT=${SCHOOL_DISTRICT:-Mansfield ISD}"
             echo "MAESTRO_EXTERNAL_SCHOOL=${EXTERNAL_SCHOOL:-Collin Powell Elementary}"
-            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}i${SHARD_ID}"
-            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}i${SHARD_ID}"
+            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}i${SHARD_ID} E2E"
+            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}i${SHARD_ID} E2E"
           } >> "$GITHUB_ENV"
           echo "School-affiliation journey fixtures derived."
 
@@ -2590,16 +2725,18 @@ jobs:
       # iOS, and the pro-subject flow then opened with its target ALREADY
       # selected. Job ordering also does nothing for parallel shards.
       #
-      # This step closes both. For the ONE shard that carries a mutable flow it:
-      #   1. acquires the EXCLUSIVE lease on the mutable identity (atomic — two
-      #      lanes can never hold it, however they are scheduled),
-      #   2. re-arms the subject selection to the exact canonical set, so the
-      #      flow always starts with its target subject UNSELECTED,
-      #   3. re-asserts the EXACT E2E roster (no stale or duplicate learners),
+      # This step closes both. For every shard it:
+      #   1. acquires the plan's EXCLUSIVE lease scope (domains its main
+      #      phase writes) and SHARED scope (domains it only reads — readers
+      #      are part of the lock, P06) atomically, with a bounded wait,
+      #   2. re-arms exactly the aliases its flows use and it may write
+      #      (the subject selection only on the lane holding it),
+      #   3. re-asserts the EXACT E2E roster (no stale or duplicate learners;
+      #      transient onboarding learners bounded, reaped by the holder),
       #   4. FAILS THIS JOB if any of that cannot be established — before a
       #      single Maestro flow runs, instead of as a mid-flow mystery.
-      # Every other shard inherits the exact canonical fixture from
-      # seed-preflight's converge and needs no lease of its own.
+      # The account-language writers run as the gated EXCLUSIVE SEGMENT of
+      # one shard; that domain is taken at the gate, never here.
       - name: Reconverge mutable fixture state (ios preflight, blocking)
         working-directory: ${{ github.workspace }}
         env:
@@ -2623,30 +2760,35 @@ jobs:
           # this preflight would re-arm a DIFFERENT subject than the one the
           # flow taps.
           SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
+          LEASE_EXCLUSIVE: ${{ matrix.shard.leaseResources }}
+          LEASE_SHARED: ${{ matrix.shard.sharedLeaseResources }}
+          PREFLIGHT_ALIASES: ${{ matrix.shard.preflightAliases }}
         run: |
           set -euo pipefail
-          # The shard's exclusive lease scope, derived from the same mutation
-          # domains the packer schedules by. Empty = read-only shard.
-          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
-          if [ -z "$RESOURCES" ]; then
-            echo "Read-only shard (no mutation domains) — the shared canonical fixture already applies; nothing to lease."
+          # The shard's lease scopes, from the plan (one source of truth with
+          # the packer). Both empty = the shard neither writes nor reads a
+          # leased domain; the shared canonical fixture already applies.
+          if [ -z "$LEASE_EXCLUSIVE" ] && [ -z "$LEASE_SHARED" ]; then
+            echo "Shard holds no leased fixture domain — nothing to lease."
             exit 0
           fi
-          echo "Shard lease scope: $RESOURCES"
+          echo "Shard lease scope: exclusive=[${LEASE_EXCLUSIVE}] shared=[${LEASE_SHARED}] aliases=[${PREFLIGHT_ALIASES}]"
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::the mutable-fixture preflight leases and reconverges through the staging fixture routes — there is no fallback that could honestly claim exclusivity."
             exit 1
           fi
+          SCOPE=()
+          if [ -n "$LEASE_EXCLUSIVE" ]; then SCOPE+=(--lease-resources "$LEASE_EXCLUSIVE"); fi
+          if [ -n "$LEASE_SHARED" ]; then SCOPE+=(--lease-shared-resources "$LEASE_SHARED"); fi
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
             --platform ios \
             --lane "ios-shard${SHARD_ID}" \
             --release-sha "$RELEASE_SHA" \
-            --lease-resources "$RESOURCES" \
+            ${SCOPE[@]+"${SCOPE[@]}"} \
             --lease-wait-seconds 900 \
-            --only parent.primary,learner.alpha,learner.beta,learner.setup_incomplete,billing.pro_upgrade_subject \
+            --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
 
@@ -2660,6 +2802,24 @@ jobs:
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SHARD_ID: ${{ matrix.shard.id }}
           SHARD_FLOWS: ${{ matrix.shard.flows }}
+          # The plan's per-shard numbers (scripts/e2e-plan.mjs shardMatrix).
+          SHARD_FLOW_TIMEOUTS: ${{ matrix.shard.flowTimeouts }}
+          SHARD_BUDGET_SECONDS: ${{ matrix.shard.budgetSeconds }}
+          SHARD_MAIN_BUDGET_SECONDS: ${{ matrix.shard.mainBudgetSeconds }}
+          SHARD_EXCLUSIVE_FLOWS: ${{ matrix.shard.exclusiveFlows }}
+          SHARD_GATE_WAIT_SECONDS: ${{ matrix.shard.gateWaitSeconds }}
+          # The EXCLUSIVE-SEGMENT gate — only on the shard carrying the
+          # account-language writers (see the android job). The runner strips
+          # FIXTURE_AUTH_TOKEN and E2E_STAGING_* from every Maestro child.
+          GATE_RESOURCES: ${{ matrix.shard.exclusiveResources }}
+          GATE_LANE: ios-shard${{ matrix.shard.id }}
+          GATE_NAMESPACE: mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${{ matrix.shard.id }}
+          GATE_PLATFORM: ios
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          FIXTURE_AUTH_TOKEN: ${{ matrix.shard.exclusiveFlows != '' && secrets.FIXTURE_AUTH_TOKEN || '' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ matrix.shard.exclusiveFlows != '' && (secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL) || '' }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ matrix.shard.exclusiveFlows != '' && (secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD) || '' }}
           # The XCUITest driver install + handshake routinely outruns Maestro's
           # default startup timeout on macOS runners: in run #82 all six flows
           # died with "Device became unreachable during deviceInfo" while the
@@ -2693,7 +2853,11 @@ jobs:
             --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
             --merged-junit "$RUNNER_TEMP/maestro-ios-report.xml" \
             --suite-name "ios-shard$SHARD_ID" \
-            --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 3300 \
+            --per-flow-timeout 480 --flow-timeout "$SHARD_FLOW_TIMEOUTS" \
+            --budget-seconds "$SHARD_BUDGET_SECONDS" --main-budget-seconds "$SHARD_MAIN_BUDGET_SECONDS" \
+            --exclusive-flows "$SHARD_EXCLUSIVE_FLOWS" \
+            --gate-cmd "node $GITHUB_WORKSPACE/apps/mobile/scripts/e2e-exclusive-gate.mjs" \
+            --gate-wait-seconds "$SHARD_GATE_WAIT_SECONDS" \
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC
@@ -2716,20 +2880,29 @@ jobs:
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           SHARD_ID: ${{ matrix.shard.id }}
-          SHARD_FLOWS: ${{ matrix.shard.flows }}
+          LEASE_EXCLUSIVE: ${{ matrix.shard.leaseResources }}
+          LEASE_SHARED: ${{ matrix.shard.sharedLeaseResources }}
+          # The gate's domain too (a runner that died between the gate's
+          # acquire and release) — releasing what this lane does not hold is
+          # a no-op.
+          LEASE_GATE: ${{ matrix.shard.exclusiveResources }}
         run: |
           set -euo pipefail
-          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
-          [ -n "$RESOURCES" ] || exit 0
+          EXCL=$(printf '%s\n' "$LEASE_EXCLUSIVE" "$LEASE_GATE" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
+          [ -n "$EXCL" ] || [ -n "$LEASE_SHARED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          SCOPE=()
+          if [ -n "$EXCL" ]; then SCOPE+=(--lease-resources "$EXCL"); fi
+          if [ -n "$LEASE_SHARED" ]; then SCOPE+=(--lease-shared-resources "$LEASE_SHARED"); fi
           # Never fail the job on cleanup: the flow result is the signal, and an
-          # unreleased lease expires by itself.
+          # unreleased lease expires by itself. A held account-language lease
+          # is restored canonical BEFORE it is released.
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
             --platform ios \
             --lane "ios-shard${SHARD_ID}" \
-            --lease-resources "$RESOURCES" \
+            ${SCOPE[@]+"${SCOPE[@]}"} \
             --only parent.primary \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
             echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
@@ -3254,6 +3427,50 @@ jobs:
           echo "::error title=iOS driver warm-up::XCUITest driver failed to start after 4 attempts — runner infrastructure failure (no flow evidence consumed)."
           exit 1
 
+      # READERS ARE PART OF THE LOCK (P06): the smoke flows sign in as the
+      # canonical parent and assert English copy, so this lane holds the
+      # account-language domain SHARED for its device window — a language
+      # writer (another run, or this run's gated segment on the other
+      # platform) waits for it to drain instead of flipping the account under
+      # it (nightly 35815707186). The scope comes from the same journey-group
+      # declarations the shard packer uses. The smoke's WRITES (learner-work,
+      # parent-navigation) are not leased here — see
+      # docs/mobile-app/28-fixture-lease-authority.md "Device lanes".
+      - name: Hold this device lane's reader leases (blocking)
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+        run: |
+          set -euo pipefail
+          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
+          if [ -z "$SHARED" ]; then
+            echo "The smoke selection reads no leased domain — nothing to hold."
+            exit 0
+          fi
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::the device lane's reader lease goes through the staging fixture routes — there is no fallback that could honestly claim the account language is stable."
+            exit 1
+          fi
+          echo "Device lane reader scope: $SHARED"
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-d-${{ matrix.device.label }}" \
+            --platform ios \
+            --lane "ios-device-${{ matrix.device.label }}" \
+            --release-sha "$RELEASE_SHA" \
+            --lease-shared-resources "$SHARED" \
+            --lease-wait-seconds 900 \
+            --only parent.primary \
+            --manifest-out "$RUNNER_TEMP/device-reader-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl"
+
       - name: Run the smoke suite (per-flow runner)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
@@ -3283,6 +3500,35 @@ jobs:
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC
+
+      - name: Release this device lane's reader leases
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+        run: |
+          set -euo pipefail
+          SHARED=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --shared-lease-resources-for-flows "$SMOKE_FLOWS")
+          [ -n "$SHARED" ] || exit 0
+          [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          # Never fail the job on release: the flow result is the signal, and
+          # an unreleased reader slot expires by itself.
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-d-${{ matrix.device.label }}" \
+            --platform ios \
+            --lane "ios-device-${{ matrix.device.label }}" \
+            --lease-shared-resources "$SHARED" \
+            --only parent.primary \
+            --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl" || \
+            echo "::notice title=Reader lease release best-effort::the reader slot was not released cleanly; it expires on its own."
 
       # Diagnostics are collected on SUCCESS and failure (incident 2026-08-28:
       # the red small-iphone lane uploaded nothing a human could diagnose

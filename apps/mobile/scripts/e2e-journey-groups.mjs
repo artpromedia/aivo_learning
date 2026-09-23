@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Deterministic journey groups + shard packing for Mobile E2E (Prompt 4 WS3).
+ * Deterministic journey groups + fixture-domain scheduling for Mobile E2E
+ * (Prompt 4 WS3; readers/writers + exclusive segments: P06).
  *
  * WHY: the 2026-08-25 scheduled run (32806966311) proved a single serial
  * `maestro test .maestro` of the full suite cannot fit the 90-minute job —
@@ -11,17 +12,31 @@
  * trade one deterministic failure for a flaky one.
  *
  * Every flow is therefore EXPLICITLY mapped to a journey group, and each
- * group declares the staging fixture domains its flows MUTATE (write, not
- * read). The packer:
- *   - never splits a group across shards;
- *   - MERGES groups whose mutation domains overlap (they must share an
- *     emulator, where Maestro runs them serially);
- *   - packs the resulting units into N shards by estimated duration,
- *     deterministically (sorted greedy, name tie-break) — the same inputs
- *     always produce the same shards, so a re-run reproduces the schedule.
+ * group declares the staging fixture domains its flows
+ *   MUTATE (`mutates`) — written; held EXCLUSIVELY for the shard window, and
+ *                        groups with overlapping writes are MERGED into one
+ *                        scheduling unit (serial on one emulator);
+ *   READ   (`reads`)   — consumed without writing; held SHARED (a reader
+ *                        lease) so another lane's writer waits for them.
+ *
+ * WHY `reads` (P06, nightly 35815707186): mutation-only leases let the
+ * language group save العربية to the canonical parent's account (android
+ * shard 2, language-settings-restart-later 04:34:23–04:37:06) while shard 3's
+ * deeplink-parent-curriculum-tab — "read-only", so it leased nothing —
+ * signed in as that parent and found the learner-detail tabs in Arabic
+ * (04:34:41–04:36:41). A consumer is part of the lock.
+ *
+ * Almost every group signs in as the canonical parent, so the writer of the
+ * account language cannot be co-located with all of its readers. A unit that
+ * WRITES a domain some OTHER unit READS is therefore scheduled as an
+ * EXCLUSIVE SEGMENT: appended to the end of one shard, run only after the
+ * shard's runner acquires the domain exclusively (every reader lane has
+ * drained), and released canonical afterwards. The packer never places such
+ * a unit in the parallel main phase.
  *
  * FAIL-CLOSED: a flow file with no mapping fails planning. Adding a flow
- * forces its author to declare where it runs and what it mutates.
+ * forces its author to declare where it runs, what it mutates and what it
+ * consumes. Timing lives in e2e-timing-baseline.json (MEASURED), not here.
  */
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -30,58 +45,59 @@ import { join, resolve } from "node:path";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FLOWS_DIR = join(ROOT, ".maestro", "flows");
 
+/** The canonical parent's server-stored interface language (required-state accountLanguage). */
+export const LOCALE_DOMAIN = "parent.language-preferences";
+
 /**
  * group    — the deterministic scheduling unit (never split across shards).
- * mutates  — staging fixture domains the group's flows WRITE. Groups with
- *            overlapping domains are merged into one shard unit. An empty
- *            list means read-only against fixtures (session/device records,
- *            which are append-only and concurrency-safe, do not count).
- * seconds  — per-flow runtime estimate used for shard balancing (measured
- *            from the 2026-08-25 evidence where available, re-read against
- *            the Android shard journals of nightly 34434510318 on 2026-09-10:
- *            the door/clerk flows run 35–100 s, a full journey with
- *            clear-state relaunch + sign-in 100–180 s, the learner lesson
- *            flows 230–460 s). Balancing-only: a wrong estimate skews
- *            balance, never correctness — but a skewed balance is how
- *            shard 1 exhausted its run budget with a flow unexecuted while
- *            shard 3 finished 1 100 s early.
+ * mutates  — staging fixture domains the group's flows WRITE (exclusive).
+ * reads    — domains the group's flows CONSUME without writing (shared).
+ *            Every flow that signs in as the canonical parent — directly or
+ *            through helpers/learner-sign-in.yaml, which bootstraps the
+ *            learner picker with a parent sign-in — renders in that
+ *            account's server-stored language, and its copy assertions are
+ *            English: it READS parent.language-preferences.
+ * flows    — the group's flow names (without .yaml).
  */
 export const JOURNEY_GROUPS = {
   "auth-doors": {
+    // login-parent / login-learner sign in as the canonical parent.
     mutates: [],
-    flows: {
-      "login-parent": 110,
-      "login-learner": 160,
-      "login-caregiver": 110,
-      "login-teacher": 110,
-      "login-therapist": 110,
-      "clerk-adult-signin": 100,
-      "clerk-email-wrong-code": 90,
-      "clerk-identity-review": 50,
-      "clerk-learner-toggle": 60,
-      "clerk-navigation-back": 60,
-      "clerk-password-escape": 60,
-      "clerk-start-methods": 60,
-    },
+    reads: [LOCALE_DOMAIN],
+    flows: [
+      "login-parent",
+      "login-learner",
+      "login-caregiver",
+      "login-teacher",
+      "login-therapist",
+      "clerk-adult-signin",
+      "clerk-email-wrong-code",
+      "clerk-identity-review",
+      "clerk-learner-toggle",
+      "clerk-navigation-back",
+      "clerk-password-escape",
+      "clerk-start-methods",
+    ],
   },
   "parent-navigation": {
     // deeplink-multichild-pin-handoff CONSUMES learner TWO's not-started
     // lesson run (it starts it) — a consumable, so it is a mutation domain:
     // a concurrent lane must never start the run this lane's preflight proved
-    // not-started.
+    // not-started. Every flow here asserts English parent copy.
     mutates: ["lesson_run.beta"],
-    flows: {
-      "android-back-navigation": 270,
-      "parent-learner-switch": 130,
-      "deeplink-back-restores-context": 120,
-      "deeplink-held-through-relaunch": 140,
-      "deeplink-held-through-signin": 110,
-      "deeplink-multichild-pin-handoff": 120,
-      "deeplink-parent-curriculum-tab": 120,
-      "deeplink-parent-edit-form": 120,
-      "deeplink-resource-slug": 120,
-      "push-deeplink-open": 120,
-    },
+    reads: [LOCALE_DOMAIN],
+    flows: [
+      "android-back-navigation",
+      "parent-learner-switch",
+      "deeplink-back-restores-context",
+      "deeplink-held-through-relaunch",
+      "deeplink-held-through-signin",
+      "deeplink-multichild-pin-handoff",
+      "deeplink-parent-curriculum-tab",
+      "deeplink-parent-edit-form",
+      "deeplink-resource-slug",
+      "push-deeplink-open",
+    ],
   },
   billing: {
     // Plan/billing surfaces of the canonical parent — store sheets, plan
@@ -97,99 +113,123 @@ export const JOURNEY_GROUPS = {
     // shard split let a billing flow mutate the tenant context while shard 2's
     // learner-lesson-complete read every tutor locked.
     mutates: ["parent.billing", "tenant.entitlements"],
-    flows: {
-      "billing-play-lifecycle": 220,
-      "billing-play-no-stripe": 150,
-      "billing-restore-empty": 150,
-      "parent-pro-subject-selection": 180,
-      "deeplink-billing-upgrade-context": 150,
-    },
+    reads: [LOCALE_DOMAIN],
+    flows: [
+      "billing-play-lifecycle",
+      "billing-play-no-stripe",
+      "billing-restore-empty",
+      "parent-pro-subject-selection",
+      "deeplink-billing-upgrade-context",
+    ],
   },
   "learner-work": {
     // Learner alpha's lesson/homework/quiz progress — plus tenant.entitlements
     // (see the billing group note: the tutor cards these flows drive render
     // from the tenant-scoped entitlement projection billing flows mutate).
     mutates: ["learner.alpha.progress", "tenant.entitlements"],
-    flows: {
-      "learner-lesson-complete": 480,
-      "learner-lesson-lock": 230,
-      "lesson-explainer-preview": 150,
-      "deeplink-homework-assignment": 180,
-      "deeplink-homework-assignment-scheme": 180,
-      "deeplink-learner-quiz-cold": 230,
-      "deeplink-learner-quiz-cold-scheme": 270,
-      "deeplink-learner-quiz-warm": 180,
-      "deeplink-stage-homework-mode": 180,
-      "offline-resume": 150,
-    },
+    reads: [LOCALE_DOMAIN],
+    flows: [
+      "learner-lesson-complete",
+      "learner-lesson-lock",
+      "lesson-explainer-preview",
+      "deeplink-homework-assignment",
+      "deeplink-homework-assignment-scheme",
+      "deeplink-learner-quiz-cold",
+      "deeplink-learner-quiz-cold-scheme",
+      "deeplink-learner-quiz-warm",
+      "deeplink-stage-homework-mode",
+      "offline-resume",
+    ],
   },
   "role-journeys": {
+    // cross-tenant-denial signs in as the parent; rbac-learner-denied-parent-
+    // billing and deeplink-wrong-role-recovery reach the learner through the
+    // parent-bootstrapped picker.
     mutates: [],
-    flows: {
-      "caregiver-journey": 240,
-      "caregiver-restricted-section": 150,
-      "teacher-journey": 240,
-      "therapist-journey": 240,
-      "cross-tenant-denial": 120,
-      "rbac-learner-denied-parent-billing": 150,
-      "deeplink-wrong-role-recovery": 150,
-    },
+    reads: [LOCALE_DOMAIN],
+    flows: [
+      "caregiver-journey",
+      "caregiver-restricted-section",
+      "teacher-journey",
+      "therapist-journey",
+      "cross-tenant-denial",
+      "rbac-learner-denied-parent-billing",
+      "deeplink-wrong-role-recovery",
+    ],
   },
   onboarding: {
-    // Adds a learner to the canonical parent's roster (Ctl/Ext<run>), saves
-    // that learner's assessment draft and activates Free for the tenant. The
-    // school affiliation itself is written at assessment submit, which these
-    // flows do not reach (station retired in 0c439fce).
-    mutates: ["parent.roster"],
-    flows: {
-      "onboarding-school-district-control": 240,
-      "onboarding-school-external-only": 240,
-    },
+    // Adds a learner to the canonical parent's roster (per-run TRANSIENT
+    // learner — required-state canonical.namespace.transientLearners) and
+    // explicitly chooses Free for it: PlanStep → api.activateFreePlan(tenantId)
+    // → billing-svc, a TENANT-scoped billing/entitlement write. The group
+    // leased only parent.roster before P06, so its Free activation could run
+    // concurrently with the billing flows (which re-arm the tenant's Pro
+    // context) and with learner-work (whose tutor cards read it). Declaring
+    // the complete write domain co-schedules all three writers of
+    // tenant.entitlements in one unit and makes a concurrent run's writer
+    // wait for this lane's lease instead of mutating under it.
+    mutates: ["parent.roster", "parent.billing", "tenant.entitlements"],
+    reads: [LOCALE_DOMAIN],
+    flows: ["onboarding-school-district-control", "onboarding-school-external-only"],
   },
   activation: {
     // Creates learners on the activation fixture parent (flag-gated lane).
     mutates: ["parent.roster"],
-    flows: {
-      "activation-happy-path": 300,
-      "activation-consent-decline": 180,
-      "activation-plan-free-one-tap": 240,
-      "activation-resume-after-kill": 240,
-    },
+    reads: [],
+    flows: [
+      "activation-happy-path",
+      "activation-consent-decline",
+      "activation-plan-free-one-tap",
+      "activation-resume-after-kill",
+    ],
   },
   focus: {
     // post-v1: excluded from first-release lanes; runs on the
     // production-focus-future profile lane.
     mutates: ["parent.focus-pairing"],
-    flows: {
-      "parent-focus-center": 180,
-    },
+    reads: [LOCALE_DOMAIN],
+    flows: ["parent-focus-center"],
   },
-  language: {
-    // Unified-i18n Waves 7+8. The signed-in flows WRITE the canonical
-    // parent's account-language record (uiLocale saves, and sign-in can
-    // promote an anonymous device selection as source:device_hint), so the
-    // whole group serializes in one shard — two emulators racing the same
-    // preference row would trade a deterministic result for a flaky one.
-    // Every flow restores English (device AND account) before it ends.
-    mutates: ["parent.language-preferences"],
-    flows: {
-      "language-preauth-persist": 120,
-      "language-offline-preauth": 180,
-      "language-pin-gate": 240,
-      "language-signin-reconciliation": 180,
-      "language-settings-change": 240,
-      "language-rtl-restart-now": 240,
-      "language-settings-restart-later": 240,
-      "language-family-parent": 240,
-      "language-family-nonparent": 180,
-    },
+  "language-device": {
+    // Unified-i18n Waves 7+8, the DEVICE-scoped half: pre-auth picks (the
+    // anonymous choice lives on the device, never on the account while
+    // signed out), the RTL restart, the PIN-gate copy and the read-only
+    // family-language views. They sign in as the parent (pin-gate,
+    // family-parent) without committing a language, so they READ the account
+    // locale. Every flow restores English before it ends, and on failure
+    // (onFlowComplete) — including clearing the iOS keychain, where an
+    // anonymous choice would otherwise survive clearState and be promoted to
+    // the account by the next flow's sign-in.
+    mutates: [],
+    reads: [LOCALE_DOMAIN],
+    flows: [
+      "language-preauth-persist",
+      "language-offline-preauth",
+      "language-pin-gate",
+      "language-rtl-restart-now",
+      "language-family-parent",
+      "language-family-nonparent",
+    ],
+  },
+  "language-account": {
+    // The flows that WRITE the canonical parent's account language (settings
+    // row saves; sign-in promotion of an anonymous pick as device_hint).
+    // Nearly every other group reads that record, so this unit runs as an
+    // EXCLUSIVE SEGMENT after the readers drain; the lease release returns
+    // the account canonical (controller cleanup), whatever a failed flow left.
+    mutates: [LOCALE_DOMAIN],
+    reads: [],
+    flows: ["language-settings-change", "language-settings-restart-later", "language-signin-reconciliation"],
   },
 };
 
+const stem = (f) => String(f).replace(/\.yaml$/, "");
+
 /** flow name → group name (derived; single source is JOURNEY_GROUPS). */
 export function groupOf(flowName) {
+  const name = stem(flowName);
   for (const [group, def] of Object.entries(JOURNEY_GROUPS)) {
-    if (flowName in def.flows) return group;
+    if (def.flows.includes(name)) return group;
   }
   return null;
 }
@@ -205,129 +245,208 @@ export function coverage() {
       .filter((f) => f.endsWith(".yaml"))
       .map((f) => f.replace(/\.yaml$/, "")),
   );
-  const mapped = new Set(Object.values(JOURNEY_GROUPS).flatMap((g) => Object.keys(g.flows)));
+  const mapped = new Set(Object.values(JOURNEY_GROUPS).flatMap((g) => g.flows));
   return {
     unmapped: [...onDisk].filter((f) => !mapped.has(f)).sort(),
     stale: [...mapped].filter((f) => !onDisk.has(f)).sort(),
   };
 }
 
-/**
- * The exclusive fixture-lease resources a shard must HOLD for its device
- * window, derived from its flows' mutation domains (the same declarations the
- * packer merges on — one source of truth, so the lease scope can never drift
- * from the shard plan). Domains map 1:1 onto required-state.yaml
- * mutableLeases.resources; parent.billing additionally implies the legacy
- * subjects:learner.alpha resource (the mutable subject selection lives on the
- * billing surface). Read-only shards return [] and lease nothing.
- *
- * Flow names may carry their .yaml extension (the workflow passes file names).
- */
-export function leaseResourcesForFlows(flowNames) {
-  const resources = new Set();
-  for (const raw of flowNames) {
-    const name = String(raw).replace(/\.yaml$/, "");
-    const group = groupOf(name);
-    if (!group) {
-      throw new Error(`leaseResourcesForFlows: unmapped flow "${name}" — declare a journey group first`);
-    }
-    for (const d of JOURNEY_GROUPS[group].mutates) resources.add(d);
-  }
-  if (resources.has("parent.billing")) resources.add("subjects:learner.alpha");
-  return [...resources].sort();
-}
-
-/** Per-flow duration estimate (seconds); balancing input only. */
-export function estimateSeconds(flowName) {
-  for (const def of Object.values(JOURNEY_GROUPS)) {
-    if (flowName in def.flows) return def.flows[flowName];
-  }
-  return 180; // unmapped flows fail planning before this matters
-}
-
-/**
- * Pack the SELECTED flows (already filtered by suite/platform) into at most
- * `maxShards` shards.
- *
- * Deterministic: groups (merged by overlapping mutation domains) are sorted
- * by estimated duration descending with a name tie-break, then greedy-packed
- * into the least-loaded shard (index tie-break). Same input → same output.
- *
- * Returns [{ id, flows: [names…], estimatedSeconds, groups: [names…] }, …]
- * with 1-based contiguous ids and no empty shards.
- */
-export function packShards(selectedFlowNames, maxShards) {
-  if (!Number.isInteger(maxShards) || maxShards < 1) {
-    throw new Error(`maxShards must be a positive integer, got ${maxShards}`);
-  }
-  const { unmapped } = coverage();
-  const unknown = selectedFlowNames.filter((f) => groupOf(f) === null);
+function requireMapped(flowNames) {
+  const unknown = flowNames.map(stem).filter((f) => groupOf(f) === null);
   if (unknown.length > 0) {
+    const { unmapped } = coverage();
     throw new Error(
-      `unmapped flows (declare a journey group + mutation domains in e2e-journey-groups.mjs): ${unknown.join(", ")}` +
+      `unmapped flows (declare a journey group + mutation/read domains in e2e-journey-groups.mjs): ${unknown.join(", ")}` +
         (unmapped.length ? ` (on-disk unmapped: ${unmapped.join(", ")})` : ""),
     );
   }
+}
 
-  // Group the selection.
+/**
+ * The fixture-lease scopes a set of flows needs, derived from the same
+ * declarations the packer schedules by (one source of truth: the lease scope
+ * can never drift from the shard plan). Domains map 1:1 onto
+ * required-state.yaml mutableLeases.resources; parent.billing additionally
+ * implies the legacy subjects:learner.alpha resource (the mutable subject
+ * selection lives on the billing surface).
+ *   exclusive — every domain some flow WRITES;
+ *   shared    — every domain some flow READS and none writes (a domain held
+ *               exclusively already covers the lane's reads of it).
+ */
+export function leaseDomainsForFlows(flowNames) {
+  requireMapped(flowNames);
+  const exclusive = new Set();
+  const reads = new Set();
+  for (const raw of flowNames) {
+    const def = JOURNEY_GROUPS[groupOf(raw)];
+    for (const d of def.mutates) exclusive.add(d);
+    for (const d of def.reads ?? []) reads.add(d);
+  }
+  if (exclusive.has("parent.billing")) exclusive.add("subjects:learner.alpha");
+  return {
+    exclusive: [...exclusive].sort(),
+    shared: [...reads].filter((d) => !exclusive.has(d)).sort(),
+  };
+}
+
+/** Back-compat: the EXCLUSIVE lease resources of a set of flows. */
+export function leaseResourcesForFlows(flowNames) {
+  return leaseDomainsForFlows(flowNames).exclusive;
+}
+
+/** The SHARED (reader) lease resources of a set of flows. */
+export function sharedLeaseResourcesForFlows(flowNames) {
+  return leaseDomainsForFlows(flowNames).shared;
+}
+
+/**
+ * The fixture aliases a lane preflight must converge for its flows — only
+ * the identities those flows use AND this lane is allowed to re-arm. The
+ * subject-selection alias is re-armed only by the lane that holds
+ * subjects:learner.alpha; every other lane would otherwise "repair" the
+ * selection another shard's billing flow is toggling.
+ */
+export function preflightAliasesForFlows(flowNames) {
+  const { exclusive } = leaseDomainsForFlows(flowNames);
+  const aliases = ["parent.primary", "learner.alpha", "learner.beta", "learner.setup_incomplete"];
+  if (exclusive.includes("subjects:learner.alpha")) aliases.push("billing.pro_upgrade_subject");
+  return aliases;
+}
+
+/**
+ * Merge the selected flows' groups into scheduling UNITS: groups whose
+ * mutation domains overlap share one unit (union-find over domains).
+ * Deterministic: groups are visited in name order.
+ * Returns [{ name, groups, flows, mutates:Set, reads:Set }].
+ */
+export function buildUnits(selectedFlowNames) {
+  requireMapped(selectedFlowNames);
   const byGroup = new Map();
-  for (const f of [...selectedFlowNames].sort()) {
+  for (const f of [...selectedFlowNames].map(stem).sort()) {
     const g = groupOf(f);
     if (!byGroup.has(g)) byGroup.set(g, []);
     byGroup.get(g).push(f);
   }
-
-  // Merge groups whose mutation domains overlap (union-find over domains).
-  const units = []; // { name, groups:[..], flows:[..], seconds, domains:Set }
+  let units = [];
   for (const [group, flows] of [...byGroup.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const domains = new Set(JOURNEY_GROUPS[group].mutates);
-    const seconds = flows.reduce((s, f) => s + estimateSeconds(f), 0);
-    const overlapping = units.filter((u) => [...domains].some((d) => u.domains.has(d)));
-    if (overlapping.length > 0) {
-      const target = overlapping[0];
-      target.groups.push(group);
-      target.flows.push(...flows);
-      target.seconds += seconds;
-      for (const d of domains) target.domains.add(d);
-    } else {
-      units.push({ name: group, groups: [group], flows: [...flows], seconds, domains });
+    const def = JOURNEY_GROUPS[group];
+    const unit = { name: group, groups: [group], flows: [...flows], mutates: new Set(def.mutates), reads: new Set(def.reads ?? []) };
+    // Merge transitively: a new group can bridge two existing units.
+    const overlapping = units.filter((u) => [...unit.mutates].some((d) => u.mutates.has(d)));
+    for (const u of overlapping) {
+      unit.groups.push(...u.groups);
+      unit.flows.push(...u.flows);
+      for (const d of u.mutates) unit.mutates.add(d);
+      for (const d of u.reads) unit.reads.add(d);
+    }
+    units = units.filter((u) => !overlapping.includes(u));
+    unit.groups.sort();
+    unit.flows.sort();
+    unit.name = unit.groups[0];
+    units.push(unit);
+  }
+  return units.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Split units into the parallel MAIN phase and the EXCLUSIVE segment: a unit
+ * that writes a domain another selected unit READS must not run alongside
+ * that reader, and a reader of a domain written elsewhere is (almost always)
+ * too common to co-locate, so the writer is gated instead. Returns
+ * { main: [unit], exclusive: [unit], exclusiveDomains: [domain] }.
+ * FAIL-CLOSED: exclusive units that also read each other's writes, or that
+ * write what a main unit mutates, have no safe order — planning throws.
+ */
+export function splitPhases(units) {
+  const exclusive = units.filter((u) =>
+    units.some((other) => other !== u && [...u.mutates].some((d) => other.reads.has(d))),
+  );
+  const main = units.filter((u) => !exclusive.includes(u));
+  const exclusiveDomains = new Set();
+  for (const u of exclusive) for (const d of u.mutates) if (units.some((o) => o !== u && o.reads.has(d))) exclusiveDomains.add(d);
+  for (const u of exclusive) {
+    for (const d of u.reads) {
+      if (exclusive.some((o) => o !== u && o.mutates.has(d))) {
+        throw new Error(
+          `exclusive units ${u.name} and a writer of ${d} read each other's writes — no safe schedule; split the domains`,
+        );
+      }
     }
   }
+  return { main, exclusive, exclusiveDomains: [...exclusiveDomains].sort() };
+}
 
-  // Deterministic greedy bin-packing.
-  const shardCount = Math.min(maxShards, units.length) || 1;
-  const shards = Array.from({ length: shardCount }, () => ({ flows: [], groups: [], seconds: 0 }));
-  const ordered = [...units].sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
-  for (const unit of ordered) {
+/**
+ * Deterministic greedy packing of MAIN units into exactly `shardCount` bins
+ * by `secondsOf(flow)` (sorted descending, least-loaded bin, index
+ * tie-break — the same inputs always produce the same shards). Never splits
+ * a unit. Returns [{ flows, groups, seconds, units }] (possibly with empty
+ * bins when there are fewer units than bins — callers drop them).
+ */
+export function packUnits(units, shardCount, secondsOf) {
+  if (!Number.isInteger(shardCount) || shardCount < 1) {
+    throw new Error(`shardCount must be a positive integer, got ${shardCount}`);
+  }
+  const bins = Array.from({ length: shardCount }, () => ({ flows: [], groups: [], seconds: 0, units: [] }));
+  const sized = units.map((u) => ({ u, seconds: u.flows.reduce((s, f) => s + secondsOf(f), 0) }));
+  sized.sort((a, b) => b.seconds - a.seconds || a.u.name.localeCompare(b.u.name));
+  for (const { u, seconds } of sized) {
     let best = 0;
-    for (let i = 1; i < shards.length; i++) {
-      if (shards[i].seconds < shards[best].seconds) best = i;
-    }
-    shards[best].flows.push(...unit.flows);
-    shards[best].groups.push(...unit.groups);
-    shards[best].seconds += unit.seconds;
+    for (let i = 1; i < bins.length; i++) if (bins[i].seconds < bins[best].seconds) best = i;
+    bins[best].flows.push(...u.flows);
+    bins[best].groups.push(...u.groups);
+    bins[best].units.push(u);
+    bins[best].seconds += seconds;
   }
+  for (const b of bins) {
+    b.flows.sort();
+    b.groups.sort();
+  }
+  return bins;
+}
 
-  return shards
+/**
+ * Back-compat packer (tests / ad-hoc use): main units packed into at most
+ * `maxShards` shards with a uniform per-flow weight unless `secondsOf` is
+ * given; exclusive units are reported separately, never packed.
+ */
+export function packShards(selectedFlowNames, maxShards, secondsOf = () => 1) {
+  if (!Number.isInteger(maxShards) || maxShards < 1) {
+    throw new Error(`maxShards must be a positive integer, got ${maxShards}`);
+  }
+  const { main, exclusive } = splitPhases(buildUnits(selectedFlowNames));
+  const count = Math.max(1, Math.min(maxShards, main.length));
+  const shards = packUnits(main, count, secondsOf)
     .filter((s) => s.flows.length > 0)
-    .map((s, i) => ({
-      id: i + 1,
-      flows: [...s.flows].sort(),
-      groups: [...s.groups].sort(),
-      estimatedSeconds: s.seconds,
-    }));
+    .map((s, i) => ({ id: i + 1, flows: s.flows, groups: s.groups, estimatedSeconds: s.seconds }));
+  return {
+    shards,
+    exclusive: exclusive.length
+      ? { flows: exclusive.flatMap((u) => u.flows).sort(), groups: exclusive.flatMap((u) => u.groups).sort() }
+      : null,
+  };
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  // --lease-resources-for-flows "<a.yaml b.yaml …>" prints the comma-joined
-  // exclusive lease resources the shard must hold (empty output = read-only
-  // shard, nothing to lease). Consumed by mobile-e2e.yml's lane preflight.
-  const flagIdx = process.argv.indexOf("--lease-resources-for-flows");
-  if (flagIdx >= 0) {
-    const flows = (process.argv[flagIdx + 1] ?? "").split(/[\s,]+/).filter(Boolean);
-    process.stdout.write(leaseResourcesForFlows(flows).join(","));
-    process.exit(0);
+  // Lease-scope helpers for mobile-e2e.yml's lane preflight/cleanup. Each
+  // prints a comma-joined list (empty output = nothing to hold):
+  //   --lease-resources-for-flows "<a.yaml b.yaml …>"         EXCLUSIVE (mutates)
+  //   --shared-lease-resources-for-flows "<a.yaml b.yaml …>"  SHARED (reads)
+  //   --preflight-aliases-for-flows "<a.yaml b.yaml …>"       --only aliases
+  const modes = {
+    "--lease-resources-for-flows": leaseResourcesForFlows,
+    "--shared-lease-resources-for-flows": sharedLeaseResourcesForFlows,
+    "--preflight-aliases-for-flows": preflightAliasesForFlows,
+  };
+  for (const [flag, fn] of Object.entries(modes)) {
+    const flagIdx = process.argv.indexOf(flag);
+    if (flagIdx >= 0) {
+      const flows = (process.argv[flagIdx + 1] ?? "").split(/[\s,]+/).filter(Boolean);
+      process.stdout.write(flows.length ? fn(flows).join(",") : "");
+      process.exit(0);
+    }
   }
   const cov = coverage();
   if (cov.unmapped.length || cov.stale.length) {

@@ -79,24 +79,104 @@ parent.roster · parent.language-preferences
 
 - **Atomic acquisition** through the shared fixture-lease store (family-svc
   `POST /api/__test__/fixture-lease`, single-statement compare-and-set), with
-  owner `${repo}/${runId}/${attempt}#${lane}`, TTL (75 min — a lease must
-  outlast a device shard window), stale takeover, idempotent release, and
-  cross-tenant refusal — unchanged properties, all unit-tested.
+  owner `${repo}/${runId}/${attempt}#${lane}`, TTL (120 min — a lease must
+  outlast a device shard window; leases are not renewed, so the shard
+  planner refuses any shard whose lease window does not end 5 minutes
+  inside it), stale takeover, idempotent release, and cross-tenant refusal —
+  all unit-tested.
 - **Converging verbs cycle** the full set (held only across their writes),
   now with a **bounded wait** (`--lease-wait-seconds`) so a run racing
   another's device window serializes instead of failing instantly, and fails
   honestly naming the holder when the wait expires.
-- **Every mutating shard preflight HOLDS exactly its flows' resources** for
-  the whole device window: the scope is derived at runtime from the same
-  `mutates` declarations the shard packer schedules by
-  (`e2e-journey-groups.mjs --lease-resources-for-flows`), so the lease scope
-  can never drift from the shard plan. Read-only shards lease nothing.
+- **Every shard preflight HOLDS exactly its flows' scopes** for the device
+  window, taken from the plan (`matrix.shard.leaseResources` /
+  `sharedLeaseResources`), which derives them from the same journey-group
+  declarations the packer schedules by — the lease scope can never drift from
+  the shard plan. A lane may WRITE a leased resource only while it holds it
+  exclusively (plan re-arm needs `tenant.entitlements`, subject re-arm needs
+  `subjects:learner.alpha`, roster repair and transient reaping need
+  `parent.roster`); everything else is verified read-only.
 - Two concurrent runs therefore **cannot both acquire or mutate the same
   leased resource** (controller-level test), and a killed run's leases expire
   and are recovered as recorded stale takeovers (acceptance #8/#9).
-- The `tenant.entitlements` domain additionally **co-schedules billing with
-  learner-work** on every platform, closing the run-33433327407 cross-shard
+- The `tenant.entitlements` domain **co-schedules every writer of the tenant's
+  billing/entitlement state in one unit** — billing, learner-work and (P06)
+  onboarding, whose explicit Free choice is a tenant-scoped
+  `activateFreePlan` write — closing the run-33433327407 cross-shard
   read/write race inside a single run.
+
+### Readers are part of the lock (P06)
+
+Nightly 35815707186: android shard 2's `language-settings-restart-later`
+saved العربية to the canonical parent's account (04:34:23–04:37:06) while
+shard 3's `deeplink-parent-curriculum-tab` — "read-only", so it leased
+nothing — signed in as that parent and found the learner-detail tabs in
+Arabic. Mutation-only leases cannot see a consumer.
+
+- Journey groups now declare `reads` as well as `mutates`
+  (`e2e-journey-groups.mjs`). Every flow that signs in as the canonical parent
+  — directly or through `helpers/learner-sign-in.yaml` — READS
+  `parent.language-preferences`; a static test walks every flow's helper
+  closure and fails if one does not say so.
+- A read is a **shared (reader) lease** (`--lease-shared-resources`): up to
+  12 reader slots per resource beside the exclusive record. A writer records
+  its exclusive intent first (no NEW reader is admitted), then waits — bounded
+  — for the live readers to drain; a reader re-checks for a writer after
+  claiming its slot and backs out if one arrived (interleaving-tested).
+- The account-language **writers** (`language-account`: settings saves and
+  the sign-in promotion of an anonymous pick) cannot be co-located with their
+  readers — nearly every group reads the account language — so they run as an
+  **exclusive segment**: the trailing flows of the shard whose main phase ends
+  last, started only after `run-maestro-flows --gate-cmd` acquired the domain
+  (`e2e-exclusive-gate.mjs`: drop this lane's own reader slot, then
+  `preflight --lease-resources parent.language-preferences` with the plan's
+  bounded wait). A gate that is not acquired records the segment
+  NOT-EXECUTED — a failure, never an unguarded run. The gate always releases,
+  and **release restores the account canonical first** (as does any lane
+  cleanup that still holds the domain), so a writer that died mid-switch
+  never leaks into the next reader.
+- The runner strips `FIXTURE_AUTH_TOKEN` and `E2E_STAGING_*` from every
+  Maestro child (Maestro copies its environment into the uploaded debug
+  artifacts); only the gate shard's runner step receives them at all.
+
+### Transient learners are bounded (P06)
+
+The onboarding journeys add a learner every run. Their names used to carry
+no namespace marker, so nothing could remove them (the iPad lane's switcher
+showed 40+ chips). They are now minted inside the namespace
+(`Ext<run><platform><shard> E2E`, `required-state.yaml
+canonical.namespace.transientLearners`), never counted against the exact
+roster, reaped only by the lane holding `parent.roster` through the
+namespace-guarded removal route, and bounded (`maxResident`) for every other
+lane. Pre-namespace debris is reported, never deleted.
+
+### Device lanes
+
+The device-matrix smoke lanes hold the **shared** account-language lease for
+their window (so the other platform's gated language segment, which runs
+concurrently with the android device lanes, waits for them). Their smoke
+WRITES (`learner-lesson-complete` → `learner.alpha.progress` /
+`tenant.entitlements`; parent-navigation → `lesson_run.beta`) are **not
+leased**: an exclusive hold would wait out the iOS billing-unit shard that
+runs concurrently with the android device lanes and fail every night.
+Residual risk, tracked: the android device lanes can overlap that shard's
+writes in-run (pre-existing). The fix is either gating the device lanes'
+learner-work flow as an exclusive segment with device-profile budget
+planning, or the per-run identities of §5.
+
+### Shard plans come from measured timings (P06)
+
+Every scheduled iOS run since 35179413228 exhausted its fixed 3300 s budget
+with mandatory flows unexecuted (35815707186: 6 on shard 1, 3 on shard 2):
+the plan counted flows (`names.length * 150`) and capped iOS at two shards.
+`e2e-timing-baseline.json` now records per-flow wall clock from the runner
+journals of four scheduled runs (every sample names its run, job and SHA);
+`e2e-plan.mjs` packs units into the fewest shards whose main-phase budget —
+the runner's own guard over those numbers plus one retry reserve — fits,
+checks every lease window against the TTL, and derives each job's timeout
+from measured setup + bounded lease wait + budget + one admitted retry +
+measured teardown. A flow with no measurement, or a unit no shard can hold,
+fails planning; not-executed flows remain failures downstream.
 
 **What generation fencing means here:** the manifest's `generation` +
 `lease.leaseId` + `owner` uniquely identify the producing run; adoption
