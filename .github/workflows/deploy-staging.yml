@@ -6,8 +6,10 @@ name: Deploy — Staging
 # build run (verify-certification job: sealed scorecard + manifest binding —
 # a missing/pre-image/stale/mismatched certification blocks every deployment
 # job), deploys them to the aivo-staging namespace, and — only after the
-# rollout health gate AND the exact-SHA journey-evidence gate pass — stamps a
-# `staging-certified-<sha>` marker tag on that exact digest.
+# rollout health gate, the exact-SHA journey-evidence gate AND green CI for
+# the exact SHA (verify-candidate-ci, P01: incl. the P07 real-Postgres
+# family/IEP certification) pass — stamps a `staging-certified-<sha>` marker
+# tag on that exact digest.
 # deploy-production.yml refuses to promote any digest that does not carry
 # this marker, so production can never run a build staging hasn't proven —
 # by health probe AND by real-browser journeys pinned to the same commit.
@@ -718,8 +720,77 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # ---------------------------------------------------------------------------
+  # verify-candidate-ci (P01): the staging-certified marker is what production
+  # promotion trusts, and at bb496d41 CI (run 35779589215) FAILED while this
+  # workflow (run 35782771730) certified the same SHA — staging is triggered by
+  # the build, independently of CI. The marker now also requires the exact
+  # SHA's CI to be green, including the P07 real-Postgres family/IEP
+  # certification attestation (scripts/ci/verify-candidate-evidence.mjs,
+  # phase staging-certification). Deadlock-free: CI never waits on staging.
+  # It runs IN PARALLEL with the deploy (CI usually finishes first — build
+  # ~37m, CI ~45m after push), re-observing pending CI for at most 60 minutes.
+  # Staging still deploys with red CI (useful for diagnosis); only the marker —
+  # and therefore production promotion — is refused. After a CI re-run turns
+  # green, re-run this workflow's failed jobs to mint the marker.
+  # ---------------------------------------------------------------------------
+  verify-candidate-ci:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.deployable == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      actions: read # list the candidate's CI runs/jobs + download its DB attestation
+      contents: read
+    outputs:
+      decision: ${{ steps.verdict.outputs.decision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # the verifier talks to the REST API with GITHUB_TOKEN only
+
+      - name: Check out the candidate's DB-certification manifest (data only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/ci/db-certification-manifest.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Require green CI + P07 DB certification for this exact SHA (bounded wait, fail closed)
+        id: verdict
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-candidate-evidence.mjs evaluate \
+            --phase staging-certification \
+            --sha "${SHA}" \
+            --db-cert-manifest candidate/scripts/ci/db-certification-manifest.json \
+            --wait-pending-minutes 60 \
+            --poll-seconds 90 \
+            --out candidate-evidence/staging-certification-verdict.json
+
+      - name: Upload the staging-certification verdict
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-evidence-staging-certification
+          path: candidate-evidence/
+          retention-days: 90
+          if-no-files-found: error
+
   certify:
-    needs: [resolve, deploy, journey-evidence]
+    # verify-candidate-ci (P01): no marker without green CI for this SHA.
+    needs: [resolve, deploy, journey-evidence, verify-candidate-ci]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
