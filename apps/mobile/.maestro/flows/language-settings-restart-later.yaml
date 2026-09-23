@@ -131,6 +131,15 @@ onFlowComplete:
     timeout: 20000
 - tapOn:
     id: "language-row-uiLocale"
+# العربية is the 9th of 10 rows: reveal it inside the sheet's list first (the
+# pre-auth twin, language-rtl-restart-now, died on exactly this in nightly
+# 35815707186; a no-op where the row already shows).
+- scrollUntilVisible:
+    element:
+      id: "language-option-ar"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
 - tapOn:
     id: "language-option-ar"
 # Direction flip → the actionable prompt (in Arabic).

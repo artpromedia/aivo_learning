@@ -57,30 +57,65 @@ tags:
 - assertVisible: ".*You can see:.*"
 
 # ── Granted surfaces ─────────────────────────────────────────────────────────
-- tapOn: "Progress"
+# NAVIGATION BY CONTRACT ID (packages/nav-registry: the caregiver phone tabs
+# are Home · Progress · Assignments · Messages, everything else in More).
+# Assignments became phone tab 3; the flow still opened More and looked for
+# an "Assignments" row, and nightly 35815707186 died there on both platforms
+# (android shard 3 hierarchy: the More sheet lists Goals, Main Brain,
+# Sessions, Calendar, Reports, Updates, Access, Tips, Settings — no
+# Assignments). The destination is proven by the tab's SELECTED state (a
+# label on screen proves nothing: the tab bar always carries it); the
+# English copy each surface renders is asserted separately below each hop.
+- tapOn:
+    id: "nav-tab-progress"
+- extendedWaitUntil:
+    visible:
+      id: "nav-tab-progress"
+      selected: true
+    timeout: 20000
 - extendedWaitUntil:
     visible: ".*Progress.*"
     timeout: 20000
 
-- tapOn: "More"
-- tapOn: "Assignments"
+- tapOn:
+    id: "nav-tab-assignments"
+- extendedWaitUntil:
+    visible:
+      id: "nav-tab-assignments"
+      selected: true
+    timeout: 20000
 - extendedWaitUntil:
     visible: ".*Assignments.*"
     timeout: 20000
 
-- tapOn: "More"
-- tapOn: "Goals"
+# Goals lives in More (phoneTab null): open the sheet and pick the row by id.
+- tapOn:
+    id: "nav-tab-more"
+- tapOn:
+    id: "more-item-goals"
+- extendedWaitUntil:
+    visible:
+      id: "nav-tab-assignments"
+      selected: false
+    timeout: 20000
 - extendedWaitUntil:
     visible: ".*Goals.*"
     timeout: 20000
 
 # ── Back unwinds the trail rather than closing the app ───────────────────────
-# …through helpers/nav-back.yaml (Maestro's `back` is a no-op on iOS).
-- runFlow:
-    file: ../helpers/nav-back.yaml
-- assertVisible: ".*Assignments.*"
+# …through helpers/nav-back.yaml (Maestro's `back` is a no-op on iOS): Goals →
+# Assignments → Progress, each proven by the selected tab.
 - runFlow:
     file: ../helpers/nav-back.yaml
 - extendedWaitUntil:
-    visible: ".*Progress.*"
+    visible:
+      id: "nav-tab-assignments"
+      selected: true
+    timeout: 20000
+- runFlow:
+    file: ../helpers/nav-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: "nav-tab-progress"
+      selected: true
     timeout: 20000

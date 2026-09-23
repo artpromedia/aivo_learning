@@ -102,6 +102,17 @@ tags:
     visible:
       id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"
     timeout: 20000
+# The copy canary sits under the hero; at the small iPhone's accessibility
+# text size the hero alone fills the screen (nightly 35815707186,
+# small-iphone: Nova's hero + promise reached the tab bar and the heading was
+# below the fold — a correct preview failed a bare visibility assert).
+# Reveal it first; a no-op where it already shows.
+- scrollUntilVisible:
+    element:
+      text: "What we can do together"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - assertVisible: "What we can do together"
 # The preview CTA starts the real lesson shell for THAT tutor. The workbench
 # cards above it (Spark/Chrono/Pixel/Harmony ship several per tutor) push the

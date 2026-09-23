@@ -165,7 +165,10 @@ export function LearnerSwitcher({ list, activeId, onPick }: {
 }) {
   if (list.length <= 1) return null;
   return (
-    <View style={s.row} accessibilityRole="tablist">
+    // learner-switcher: the CONTAINER id E2E scopes chip lookups to
+    // (childOf), so a chip id is only ever matched inside the switcher that
+    // drives the selection — never another surface's echo of the same id.
+    <View style={s.row} accessibilityRole="tablist" testID="learner-switcher">
       {list.map((l) => {
         const selected = l.id === activeId;
         return (

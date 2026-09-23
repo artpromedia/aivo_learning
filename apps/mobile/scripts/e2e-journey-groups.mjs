@@ -196,10 +196,12 @@ export const JOURNEY_GROUPS = {
     // signed out), the RTL restart, the PIN-gate copy and the read-only
     // family-language views. They sign in as the parent (pin-gate,
     // family-parent) without committing a language, so they READ the account
-    // locale. Every flow restores English before it ends, and on failure
-    // (onFlowComplete) — including clearing the iOS keychain, where an
-    // anonymous choice would otherwise survive clearState and be promoted to
-    // the account by the next flow's sign-in.
+    // locale. Every flow that commits a pre-auth pick restores English
+    // before it ends and, however it ends, relaunches with clearState +
+    // clearKeychain (onFlowComplete): the iOS Keychain keeps the anonymous
+    // choice across clearState, so it would otherwise render the next flow's
+    // door in that language (and be promoted to an account with no stored
+    // row by its sign-in).
     mutates: [],
     reads: [LOCALE_DOMAIN],
     flows: [

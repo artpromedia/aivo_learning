@@ -976,6 +976,7 @@ jobs:
             src/__tests__/e2e-journey-groups.test.ts \
             src/__tests__/e2e-timing-baseline.test.ts \
             src/__tests__/e2e-exclusive-gate.test.ts \
+            src/__tests__/e2e-flow-contracts.test.ts \
             src/__tests__/run-maestro-flows.test.ts
 
       # Maestro is installed here ONLY to syntax-check every flow before the

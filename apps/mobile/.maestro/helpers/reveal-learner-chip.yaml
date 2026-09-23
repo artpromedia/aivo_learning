@@ -1,0 +1,45 @@
+# Bring ONE learner-switcher chip into view, whatever the current scroll.
+#
+# The switcher wraps every learner on the canonical parent's roster (the
+# staging roster carries pre-namespace onboarding debris: 60+ chips on the
+# iPad lane, one chip per row on the small iPhone's accessibility font), and
+# picking a learner re-renders the home under it — so after a tap the chip
+# the flow needs next can sit ABOVE or BELOW the viewport:
+#   nightly 35815707186, small-phone-api30: after picking learner A the
+#     switcher was above the fold and a DOWN-only scroll to B's chip timed out;
+#   same run, small-iphone: A's chip left the viewport on selection and the
+#     `selected: true` assert failed on a correct selection.
+# Look UP first (bounded, optional — a chip below the fold is not an error
+# here), then DOWN; the lookup is scoped to the switcher container, so the
+# chip matched is the one that drives the selection.
+#
+# Env: CHIP_LEARNER_ID — the learner id whose chip to reveal.
+#
+# The config section below is REQUIRED at runtime (see
+# assert-lesson-tutor-unlocked.yaml); the iOS lanes rewrite the appId line.
+appId: com.aivo.mobile
+---
+# Off-screen only: a chip already on screen skips the upward look (it costs
+# its whole timeout when the chip is below).
+- runFlow:
+    when:
+      notVisible:
+        id: "learner-switch-chip-${CHIP_LEARNER_ID}"
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "learner-switch-chip-${CHIP_LEARNER_ID}"
+            childOf:
+              id: "learner-switcher"
+          direction: UP
+          timeout: 10000
+          centerElement: true
+          optional: true
+- scrollUntilVisible:
+    element:
+      id: "learner-switch-chip-${CHIP_LEARNER_ID}"
+      childOf:
+        id: "learner-switcher"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
