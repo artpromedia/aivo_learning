@@ -30,6 +30,14 @@ paid Pod. This supervisor is the accountable owner instead:
   * deadline, spend-cap, operator-shutdown and idle breaches are decided
     from the DURABLE record and enforced (stop by the recorded id) whether
     or not the provider can be read; only verification needs a read;
+  * a live dispatch executor does not suspend that: past a fixed limit, or
+    stalled in a provider call, it is fenced (:meth:`_over_live_executor`)
+    and the owner stops the Pod itself; only a create call that may still
+    be in flight with no Pod bound is left alone (its Pod is looked for);
+  * an operation record the store cannot parse, or that is missing while
+    this store's reservation is held, is rebuilt from that reservation
+    (:meth:`_recover_records`) and stopped / reconciled and settled under
+    it — never skipped;
   * unresolved items (a shutdown that is not verified, an unknown create
     outcome, an orphan, an unreadable Pod, an over-cap ledger) are written
     to ``<state-dir>/alerts.json`` with BOUNDED identifiers (operation id,
@@ -52,11 +60,18 @@ from pathlib import Path
 from typing import Any
 
 from aivo_runpod import operations as _operations
-from aivo_runpod.budget import BudgetLedger, BudgetRefused
+from aivo_runpod.budget import (
+    PROVIDER_CAP_GUARANTEED,
+    BudgetLedger,
+    BudgetRefused,
+    Reservation,
+    durable_write_bytes,
+)
 from aivo_runpod.client import RunPodClient, RunPodUnavailable
 from aivo_runpod.operations import (
     ALERTS_KIND,
     CLOSED_STATES,
+    EXECUTOR_OWNED,
     OPERATION_KIND,
     POTENTIALLY_ALLOCATED,
     STOPPED_STATUSES,
@@ -70,16 +85,22 @@ from aivo_runpod.operations import (
     _bound_pod_ids,
     _history,
     _pod_facts,
+    _sending,
     _tag,
     ack_digest,
     conservative_spend,
     executor_live,
+    executor_stalled,
     fmt,
     ledger_identity,
+    limit_breaches,
     local_identity,
+    parse_operation_id,
     parse_ts,
     pod_ref,
     resolve_abandoned_sends,
+    stall_seconds,
+    store_identity,
     supervisor_live,
 )
 
@@ -241,6 +262,16 @@ class Supervisor(OperationController):
             "orphans": [],
             "errors": [],
         }
+        # first: nothing this store holds a budget for may escape enforcement
+        # because its record cannot be parsed or has gone missing
+        try:
+            report["recovered"] = self._recover_records()
+        except (BudgetRefused, OSError, ValueError) as exc:
+            report["recovered"] = []
+            report["errors"].append({"recovery": f"{type(exc).__name__}:{str(exc)[:160]}"})
+        for row in report["recovered"]:
+            if not str(row.get("recovery") or "").startswith("recovered:"):
+                report["errors"].append(row)
         for op in self.store.open_operations():
             if op.get("lane") != self.lane:
                 continue
@@ -324,14 +355,15 @@ class Supervisor(OperationController):
         active_executor = executor_live(op, now)
         if state in ("intent-recorded", "acknowledged"):
             return self._pre_send(op, active_executor, now)
-        if active_executor and state in (
-            "create-in-flight",
-            "reconcile-pending",
-            "created-unverified",
-            "quarantined",
-            "shutdown-pending",
-        ):
-            return "executor-owns"
+        if active_executor and state in EXECUTOR_OWNED:
+            kept = self._over_live_executor(op, now)
+            if kept is not None:
+                return kept
+            # displaced: this owner drives the operation from here on
+            op = self.store.read(op_id) or op
+            state = str(op.get("state"))
+            if state in CLOSED_STATES:
+                return "closed"
         if state in ("create-in-flight", "reconcile-pending"):
             try:
                 self._mark_executor_lost(op_id)
@@ -353,9 +385,14 @@ class Supervisor(OperationController):
             return f"reconcile:{step.detail}"
         if state == "created-unverified":
             self.accrue(op_id)
-            reason = "dispatch-cancelled" if op.get("cancelRequested") else "executor-lost"
-            # an allocation whose dispatcher vanished before admission
-            # completed is not wanted: stop it under the same budget record
+            reason = (
+                (op.get("executorFenced") or {}).get("reason")
+                or ("record-unreadable" if op.get("recovered") else None)
+                or ("dispatch-cancelled" if op.get("cancelRequested") else "executor-lost")
+            )
+            # an allocation whose dispatcher vanished (or hung) before
+            # admission completed is not wanted: stop it under the same
+            # budget record
             self.request_shutdown(op_id, f"{reason}-before-verification")
             return self._shutdown(op_id, delete=True)
         if state == "running":
@@ -365,8 +402,10 @@ class Supervisor(OperationController):
                 self.request_shutdown(op_id, "quarantine")
             self.accrue(op_id)
             reason = str((op.get("shutdown") or {}).get("reason") or "quarantine")
+            # a limit / idle / crash / operator stop — and the stop of a Pod
+            # whose record had to be recovered — keeps the stopped Pod
             delete = self.delete_after_stop or not reason.startswith(
-                ("deadline", "spend", "idle", "crash", "operator", "missing")
+                ("deadline", "spend", "idle", "crash", "operator", "missing", "record-unreadable")
             )
             return self._shutdown(op_id, delete=delete)
         if state == "stopped-verified":
@@ -445,6 +484,193 @@ class Supervisor(OperationController):
 
         self._mutate(op_id, fn)
         return "ack-blocked:" + ",".join(problems) if problems else "acknowledged"
+
+    def _over_live_executor(self, op: dict[str, Any], now: datetime) -> str | None:
+        """A LIVE executor owns this operation — unless the operation has
+        reached a FIXED limit (shutdown deadline, spend cap) or the executor
+        has STALLED (its keeper thread beats while its main thread hangs in
+        a provider call). Neither may depend on the dispatch job: the owner
+        then displaces the executor (fences its claim, so every later write
+        of it is refused) and drives the operation itself; returns ``None``.
+
+        The one thing never displaced is a create call that may still be in
+        the transport's hands with no Pod bound (``create-call-overrun``
+        alerts it): past a limit its Pod is LOOKED FOR by name + tag (a
+        read), and a Pod that exists is bound, then displaced and stopped at
+        the limit like any other. Returns the outcome when the executor
+        keeps the operation."""
+        op_id = str(op["operationId"])
+        breaches = limit_breaches(op, now)
+        stalled = executor_stalled(op, now)
+        if not breaches and not stalled:
+            return "executor-owns"
+        bound = bool((op.get("pod") or {}).get("id"))
+        if _sending(op) and not bound:
+            if not breaches:
+                return "executor-owns"
+            step = self.reconcile_step(op_id, find_only=True)
+            if step.detail == "found":
+                # bound now: the next pass displaces the executor and stops it
+                return f"limit-reached:{','.join(breaches)}:pod-found"
+            return f"executor-owns:limit-reached:{','.join(breaches)}:pod-not-found"
+        reason = ",".join(breaches) if breaches else "executor-stalled"
+        self._displace_executor(op_id, reason, bool(breaches), now)
+        current = self.store.read(op_id) or op
+        if breaches and current.get("state") in ("created-unverified", "quarantined"):
+            # the limit is the reason, recorded before any later default
+            self.request_shutdown(op_id, reason)
+        return None
+
+    def _displace_executor(self, op_id: str, reason: str, cancel: bool, now: datetime) -> None:
+        def fn(op: dict[str, Any]) -> None:
+            claim = op.get("executor") or {}
+            if not claim or claim.get("releasedAt"):
+                return
+            claim["releasedAt"] = fmt(now)
+            claim["fencedBy"] = {
+                "supervisorGeneration": self.generation,
+                "reason": reason,
+                "at": fmt(now),
+            }
+            op["executorFenced"] = {
+                "at": fmt(now),
+                "reason": reason,
+                "executorId": claim.get("executorId"),
+                "lastHeartbeatAt": claim.get("heartbeatAt"),
+                "stateWas": op.get("state"),
+                "stateSince": op.get("stateSince"),
+                "stallSeconds": stall_seconds(op),
+            }
+            if cancel and not op.get("cancelRequested"):
+                op["cancelRequested"] = {"at": fmt(now), "by": "supervisor", "reason": reason}
+            # a send it never resolved (a Pod is bound, or this is not
+            # reached) is potentially applied, at the end of its bounded call
+            resolve_abandoned_sends(op, now, "executor-displaced-during-send")
+
+        self._mutate(op_id, fn)
+
+    # ── records the store cannot parse, or has lost ──────────────────
+
+    def _recover_records(self) -> list[dict[str, Any]]:
+        """An operation record the store cannot parse — or that is missing
+        while this store's reservation is still open — is RECOVERED from the
+        budget ledger, the independent durable record of the same operation
+        (id, deployment, attached Pod ids, rate, creation time):
+
+          * a reservation with a Pod attached → ``quarantined``: the Pod is
+            stopped by id (kept, never deleted), verified and SETTLED under
+            that same reservation;
+          * a held reservation without a Pod → ``reconcile-pending`` (a create
+            may have been sent): its Pod is looked for by name + the key hash
+            in the operation id, from the end of a create call's bound; found
+            → stopped and settled, verified absent → closed and released;
+          * a released / settled reservation → the closed record it proves.
+
+        The damaged bytes are kept under ``operations/damaged/``. With no
+        budget record of this store for it (or a file that cannot even be
+        read) nothing is guessed: the gate keeps alerting and admission
+        stays refused until an operator resolves it."""
+        rows: list[dict[str, Any]] = []
+        mine = store_identity(self.store)
+        try:
+            reservations = self.ledger.reservations()
+        except (BudgetRefused, OSError, ValueError) as exc:
+            unreadable = self.store.unreadable()
+            return [
+                {
+                    "unreadableRecord": row["file"],
+                    "problem": row["problem"],
+                    "recovery": f"alert-only:ledger-unreadable:{type(exc).__name__}",
+                }
+                for row in unreadable
+            ]
+        by_op = _by_operation(reservations)
+        for row in self.store.unreadable():
+            try:
+                outcome = self._recover_one(
+                    str(row["operationId"]), row, _pick(by_op.get(str(row["operationId"])), mine)
+                )
+            except (OperationConflict, BudgetRefused, OSError, ValueError) as exc:
+                outcome = f"error:{type(exc).__name__}:{str(exc)[:120]}"
+            rows.append(
+                {"unreadableRecord": row["file"], "problem": row["problem"], "recovery": outcome}
+            )
+        for op_id, owned in sorted(by_op.items()):
+            reservation = _pick(owned, mine)
+            if (
+                reservation is None
+                or reservation.status != "reserved"
+                or reservation.assumptions.get("operationStore") != mine
+                or self.store.path_for(op_id).exists()
+            ):
+                continue
+            try:
+                outcome = self._recover_one(op_id, None, reservation)
+            except (OperationConflict, BudgetRefused, OSError, ValueError) as exc:
+                outcome = f"error:{type(exc).__name__}:{str(exc)[:120]}"
+            rows.append({"missingRecord": op_id[:80], "recovery": outcome})
+        for op in self.store.all():
+            # a crash between closing an operation that provably created
+            # nothing and releasing its reservation: finish the release (the
+            # ledger's own guards still refuse it with a Pod or a hold)
+            op_id = str(op["operationId"])
+            reservation = _pick(by_op.get(op_id), mine)
+            if (
+                op.get("state") not in ("closed-not-created", "closed-not-attempted")
+                or reservation is None
+                or reservation.status != "reserved"
+            ):
+                continue
+            closure = op.get("closure") or {}
+            evidence = {
+                "verdict": closure.get("verdict"),
+                "operationId": op_id,
+                "reason": f"repair: {closure.get('reason')}"[:300],
+                "at": fmt(self.clock()),
+            }
+            try:
+                self.ledger.release(reservation.reservation_id, evidence)
+                outcome = "recovered:ledger-release-completed"
+            except BudgetRefused as exc:
+                outcome = f"error:release-refused:{str(exc)[:120]}"
+            rows.append({"closedRecord": op_id[:80], "recovery": outcome})
+        return rows
+
+    def _recover_one(
+        self, op_id: str, row: dict[str, Any] | None, reservation: Reservation | None
+    ) -> str:
+        if row is not None and str(row["problem"]).startswith("io-error"):
+            return "alert-only:io-error"
+        if reservation is None:
+            return "alert-only:no-budget-record-of-this-store"
+        now = self.clock()
+        doc = recovered_operation(
+            op_id,
+            reservation,
+            now,
+            lane=self.lane,
+            ledger=ledger_identity(self.ledger),
+            policy=self.policy,
+            problem=str(row["problem"]) if row is not None else "record-missing",
+        )
+        if doc is None:
+            return "alert-only:nothing-to-reconcile-by"
+        with self.store.lock():
+            self._fence()
+            path = self.store.path_for(op_id)
+            if row is None:
+                if path.exists():
+                    return "present-again"
+            else:
+                if not any(r["operationId"] == op_id for r in self.store.unreadable()):
+                    return "readable-again"
+                keep = self.store.ops_dir / "damaged" / f"{path.name}.{now:%Y%m%dT%H%M%SZ}"
+                durable_write_bytes(keep, path.read_bytes())
+                doc["recovered"]["damagedCopy"] = f"operations/damaged/{keep.name}"
+            self.store.write(doc)
+        if doc["state"] in ("quarantined", "reconcile-pending"):
+            self._ledger_hold(doc, str(doc["state"]))
+        return f"recovered:{doc['state']}"
 
     def _mark_executor_lost(self, op_id: str) -> None:
         now = self.clock()
@@ -759,14 +985,19 @@ class Supervisor(OperationController):
         created = parse_ts(pod.get("createdAt")) or now
         hours = max((now - created).total_seconds() / 3600.0, 0.0) + 1.0
         estimate = round(max(ceiling, float(pod.get("costPerHr") or 0.0)) * hours, 6) or 0.01
-        reservation = self.ledger.reserve(
+        # a crash after reserving and before writing the record must not
+        # reserve a second time on the next scan (the id is deterministic)
+        reservation = self.ledger.find_by_campaign(op_id) or self.ledger.reserve(
             campaign_id=op_id,
             estimated_usd=estimate,
             hourly_rate=ceiling,
             max_hours=hours,
             storage_usd=0.0,
             deployment=str(pod.get("name") or ""),
-            assumptions={"orphan": "detected by the supervisor's scan; forced past the cap"},
+            assumptions={
+                "orphan": "detected by the supervisor's scan; forced past the cap",
+                "operationStore": store_identity(self.store),
+            },
             operation_id=op_id,
             force_over_cap=True,
         )
@@ -780,6 +1011,7 @@ class Supervisor(OperationController):
             "lane": self.lane,
             "orphan": True,
             "state": "quarantined",
+            "stateSince": fmt(now),
             "createdAt": fmt(now),
             "updatedAt": fmt(now),
             "deployment": pod.get("name"),
@@ -815,7 +1047,7 @@ class Supervisor(OperationController):
             "closure": None,
             "history": [],
         }
-        _history(doc, "none", "quarantined", self.actor, "orphan-detected")
+        _history(doc, "none", "quarantined", self.actor, "orphan-detected", at=now)
         with self.store.lock():
             self._fence()
             if self.store.read(op_id) is None:
@@ -840,6 +1072,190 @@ class Supervisor(OperationController):
         return compute_alerts(self.store, now, ledger=self.ledger)
 
 
+# ── recovery of an operation from its budget record ──────────────────
+
+
+def _by_operation(reservations: list[Reservation]) -> dict[str, list[Reservation]]:
+    """A funded operation's reservations, by operation id."""
+    out: dict[str, list[Reservation]] = {}
+    for item in reservations:
+        if item.operation_id:
+            out.setdefault(str(item.operation_id), []).append(item)
+    return out
+
+
+def _pick(rows: list[Reservation] | None, store_id: str) -> Reservation | None:
+    """The reservation that accounts for one operation of THIS store: the
+    open one first, else the latest closed one. A reservation recorded for
+    another store (a ledger shared by several stores) is never taken."""
+    candidates = [r for r in rows or [] if r.assumptions.get("operationStore") in (None, store_id)]
+    if not candidates:
+        return None
+    open_rows = [r for r in candidates if r.status == "reserved"]
+    return sorted(open_rows or candidates, key=lambda r: str(r.created_at))[-1]
+
+
+def recovered_operation(
+    op_id: str,
+    reservation: Reservation,
+    now: datetime,
+    *,
+    lane: str,
+    ledger: str,
+    policy: OperationPolicy,
+    problem: str,
+) -> dict[str, Any] | None:
+    """An enforceable operation record rebuilt from the budget ledger when
+    the store's own record is unreadable or missing (see
+    :meth:`Supervisor._recover_records`). Nothing is invented: the Pod ids,
+    deployment name, rate, horizon and spend come from the reservation; the
+    idempotency key is known only by the hash in a keyed operation id;
+    unknown configuration stays ``None``. ``None`` when there is nothing to
+    enforce by (an open reservation with no Pod and no keyed id)."""
+    parsed = parse_operation_id(op_id)
+    pods = [str(p) for p in [reservation.pod_id, *reservation.extra_pod_ids] if p]
+    rate = float(reservation.hourly_rate or 0.0)
+    hours = float(reservation.max_hours or 0.0)
+    created = parse_ts(reservation.created_at)
+    since = fmt(created) if created is not None else fmt(now)
+    # the fixed deadline the intent recorded: reserved moments after it, for
+    # the same horizon (a serving extension grows both)
+    deadline = fmt(created + timedelta(hours=hours)) if created is not None else fmt(now)
+    evidence = dict(reservation.release_evidence or {})
+    attempts: list[dict[str, Any]] = []
+    closure: dict[str, Any] | None = None
+    shutdown: dict[str, Any] | None = None
+    quarantine: dict[str, Any] | None = None
+    final: float | None = None
+    if reservation.status == "released":
+        verdict = str(evidence.get("verdict") or "released")
+        state = "closed-not-attempted" if verdict == "never-attempted" else "closed-not-created"
+        closure = {
+            "verdict": verdict,
+            "reason": "recovered: the budget ledger released this reservation with evidence "
+            "nothing was created",
+            "at": fmt(now),
+        }
+    elif reservation.status in ("settled", "measured"):
+        state = "settled"
+        final = (
+            float(reservation.measured_usd)
+            if reservation.measured_usd is not None
+            else float(reservation.settled_usd or 0.0)
+        )
+        closure = {
+            "verdict": "settled",
+            "reason": "recovered: the budget ledger settled this reservation after a verified stop",
+            "at": fmt(now),
+        }
+    elif pods:
+        # a Pod may run with no enforceable limits: stop it (kept, never
+        # deleted), verify, settle under the SAME reservation
+        state = "quarantined"
+        shutdown = {"requestedAt": fmt(now), "reason": "record-unreadable"}
+        quarantine = {"at": fmt(now), "issues": [f"operation-record-recovered:{problem}"]}
+    elif parsed is not None:
+        # budget held, no Pod known: a create MAY have been sent. Reconcile
+        # by name + key hash, with the window anchored at the end of a create
+        # call's bound from now (nothing is proven absent before that)
+        state = "reconcile-pending"
+        resolved = now + timedelta(seconds=policy.create_call_max_seconds)
+        attempts = [
+            {
+                "attempt": 1,
+                "sentAt": since,
+                "callBoundAt": fmt(resolved),
+                "outcome": "ambiguous",
+                "cause": f"record-recovered:{problem}",
+                "resolvedAt": fmt(resolved),
+            }
+        ]
+    else:
+        return None
+    doc: dict[str, Any] = {
+        "kind": OPERATION_KIND,
+        "operationId": op_id,
+        "generation": parsed[1] if parsed else 0,
+        "version": 0,
+        "lane": lane,
+        "state": state,
+        "stateSince": fmt(now),
+        "createdAt": since,
+        "updatedAt": fmt(now),
+        "recovered": {
+            "at": fmt(now),
+            "problem": problem,
+            "source": "budget-ledger",
+            "reservationId": reservation.reservation_id,
+            "reservationStatus": reservation.status,
+            "damagedCopy": None,
+        },
+        "deployment": reservation.deployment,
+        "idempotencyKey": None,
+        "idempotencyKeyHash": parsed[0] if parsed else None,
+        "configDigest": None,
+        "specDigest": None,
+        "intent": {
+            "name": reservation.deployment,
+            "idempotencyKey": None,
+            "costCeilingUsdPerHour": rate,
+            "preservedVolumes": [],
+            "storageGb": 0.0,
+            "recovered": True,
+        },
+        "limits": {
+            "maxRunHours": hours,
+            "maxTotalSpendUsd": float(reservation.requested_usd or 0.0),
+            "idleShutdownMinutes": 0,
+            "costCeilingUsdPerHour": rate,
+            "reservationHours": hours,
+            "horizon": "recovered-from-ledger",
+        },
+        "admissionExpiresAt": fmt(now),
+        "shutdownDeadline": deadline,
+        "policy": policy.to_dict(),
+        "budget": {
+            "ledger": ledger,
+            "reservationId": reservation.reservation_id,
+            "estimatedUsd": float(reservation.estimated_usd),
+            "hourlyRateUsd": rate,
+            "hours": hours,
+            "storageUsd": float(reservation.storage_usd or 0.0),
+            "requestedUsd": reservation.requested_usd,
+        },
+        "supervisorAck": None,
+        "executor": None,
+        "attempts": attempts,
+        "reconcile": None,
+        "pod": {"id": pods[0], "ref": pod_ref(pods[0]), "boundBy": "recovered-from-ledger"}
+        if pods
+        else None,
+        "orphans": [
+            {"id": p, "ref": pod_ref(p), "detectedAt": fmt(now), "state": "detected"}
+            for p in pods[1:]
+        ],
+        "verification": None,
+        "spend": {
+            "since": since,
+            "accruedUsd": float(reservation.accrued_usd or 0.0),
+            "asOf": None,
+            "basis": None,
+            "finalUsd": final,
+            "providerCapGuaranteed": PROVIDER_CAP_GUARANTEED,
+        },
+        "shutdown": shutdown,
+        "quarantine": quarantine,
+        "cancelRequested": None,
+        "executorLost": None,
+        "closure": closure,
+        "history": [],
+    }
+    if op_id.startswith("op-orphan-"):
+        doc["orphan"] = True
+    _history(doc, "unreadable", state, "supervisor", f"recovered-from-ledger:{problem}", at=now)
+    return doc
+
+
 # ── the operator surface (shared by the owner and read-only readers) ──
 
 
@@ -848,6 +1264,116 @@ def _retry_command(state_dir: str, ledger: str) -> str:
         "python3 infra/runpod/scripts/deploy.py supervisor tick "
         f"--state-dir {state_dir} --budget-ledger {ledger}"
     )
+
+
+def _registered_ledger(store: OperationStore) -> BudgetLedger | None:
+    """Read-only: the budget ledger the owner registered in
+    ``supervisor.json``, else one the operation records name. A gate run
+    without ``--budget-ledger`` still cross-checks the budget."""
+    candidates = [(store.supervisor() or {}).get("ledger")]
+    candidates += [(op.get("budget") or {}).get("ledger") for op in store.all()]
+    for candidate in candidates:
+        if candidate and Path(str(candidate)).is_file():
+            return BudgetLedger(Path(str(candidate)))
+    return None
+
+
+def _pods_of(reservation: Reservation | None) -> list[str]:
+    if reservation is None:
+        return []
+    return [str(p) for p in [reservation.pod_id, *reservation.extra_pod_ids] if p]
+
+
+def _record_alerts(
+    store: OperationStore,
+    records: list[dict[str, Any]],
+    unreadable: list[dict[str, Any]],
+    reservations: list[Reservation] | None,
+    retry: str,
+) -> list[dict[str, Any]]:
+    """Operation records the store cannot parse, and open reservations of
+    this store that no readable open operation accounts for. Both mean a
+    Pod may run with nobody enforcing its deadline or spend cap."""
+    mine = store_identity(store)
+    by_op = _by_operation(reservations or [])
+    alerts: list[dict[str, Any]] = []
+    for row in unreadable:
+        reservation = _pick(by_op.get(str(row["operationId"])), mine)
+        pods = _pods_of(reservation)
+        where = f"operations/{row['file']} cannot be parsed ({row['problem']})"
+        if reservation is None:
+            action = (
+                f"{where} and no budget record of this store names it: nothing enforces its "
+                "deadline or spend cap and no funded create is admitted in this store. Confirm in "
+                "the RunPod console that none of its Pods runs, then move the file to "
+                "operations/damaged/"
+            )
+        elif reservation.status == "reserved":
+            action = (
+                f"{where}; its reservation {reservation.reservation_id} is still held"
+                + (" with a Pod attached" if pods else "")
+                + ". The resident owner rebuilds it from that reservation, then stops / "
+                f"reconciles and settles it on its next pass — run: {retry}"
+            )
+        else:
+            action = (
+                f"{where}; its reservation is {reservation.status}. The resident owner rebuilds "
+                f"the closed record on its next pass — run: {retry}"
+            )
+        alerts.append(
+            {
+                "alertId": _alert_id(str(store.root), "record-unreadable", str(row["file"])),
+                "severity": "critical",
+                "kind": "operation-record-unreadable",
+                "operationId": str(row["operationId"])[:80],
+                "file": f"operations/{row['file']}",
+                "problem": row["problem"],
+                "reservationId": reservation.reservation_id if reservation else None,
+                "reservationStatus": reservation.status if reservation else None,
+                "deployment": reservation.deployment[:64] if reservation else None,
+                "podRefs": [pod_ref(p) for p in pods[:5]],
+                "requiredAction": action[:ALERT_ACTION_MAX],
+            }
+        )
+    if reservations is None:
+        return alerts
+    readable = {str(op.get("operationId")): op for op in records}
+    damaged = {str(row["operationId"]) for row in unreadable}
+    for op_id, rows in sorted(by_op.items()):
+        reservation = _pick(rows, mine)
+        if reservation is None or reservation.status != "reserved" or op_id in damaged:
+            continue
+        op = readable.get(op_id)
+        if op is None and reservation.assumptions.get("operationStore") != mine:
+            continue  # another store's reservation (a shared ledger), or unattributable
+        if op is not None and op.get("state") not in CLOSED_STATES:
+            continue
+        pods = _pods_of(reservation)
+        state = str(op.get("state")) if op is not None else "missing"
+        alerts.append(
+            {
+                "alertId": _alert_id(str(store.root), "reservation", reservation.reservation_id),
+                "severity": "critical" if pods or reservation.hold_reason or op is None else "high",
+                "kind": "reservation-without-open-operation",
+                "operationId": op_id[:80],
+                "operationState": state,
+                "reservationId": reservation.reservation_id,
+                "holdReason": reservation.hold_reason,
+                "deployment": reservation.deployment[:64],
+                "podRefs": [pod_ref(p) for p in pods[:5]],
+                "requiredAction": (
+                    f"Reservation {reservation.reservation_id} is held but "
+                    + (
+                        "no operation record of this store exists for it: the resident owner "
+                        "rebuilds it from the reservation (stop / reconcile, then settle)"
+                        if op is None
+                        else f"its operation is {state}: the resident owner completes the release"
+                    )
+                    + f" on its next pass — run: {retry}"
+                )[:ALERT_ACTION_MAX],
+            }
+        )
+    return alerts
 
 
 def _owned(ops: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -905,6 +1431,57 @@ def _operation_findings(
                 "while it lives. Check the dispatch host; never re-run the create by hand",
             )
         )
+    if executor_stalled(op, now):
+        found.append(
+            (
+                "executor-stalled",
+                "high",
+                f"The dispatch executor owning this operation is alive but has left it in "
+                f"{state} since {op.get('stateSince')} (over {stall_seconds(op):.0f} s): it is "
+                "hung in a provider call. The resident owner displaces it and takes the "
+                f"operation over on its next pass; if this persists, run: {retry}",
+            )
+        )
+    if op.get("recovered") and state not in CLOSED_STATES:
+        found.append(
+            (
+                "operation-record-recovered",
+                "high",
+                "This operation's record was unreadable or missing and was rebuilt from its "
+                "budget reservation (damaged bytes kept under operations/damaged/); its Pod is "
+                "stopped (kept) or reconciled and settled under that reservation. Review why the "
+                "record was damaged",
+            )
+        )
+    if not op.get("orphan"):
+        # the FIXED limits bind in every state in which a Pod may exist and
+        # is not verifiably stopped — whoever owns it, executor or supervisor
+        breaches = limit_breaches(op, now)
+        if "spend" in breaches:
+            max_spend = float((op.get("limits") or {}).get("maxTotalSpendUsd") or 0.0)
+            projected = max(
+                conservative_spend(op, now)[0],
+                float((op.get("spend") or {}).get("accruedUsd") or 0.0),
+            )
+            found.append(
+                (
+                    "spend-cap-reached",
+                    "critical",
+                    f"{ref or 'A Pod that may exist'} has accrued ${projected:.2f} against its "
+                    f"${max_spend:.2f} spend cap and is not verifiably stopped (state {state}) — "
+                    f"run: {retry}",
+                )
+            )
+        if "deadline" in breaches:
+            found.append(
+                (
+                    "deadline-passed",
+                    "critical",
+                    f"{ref or 'A Pod that may exist'} is past its fixed shutdown deadline "
+                    f"{op.get('shutdownDeadline')} and is not verifiably stopped (state {state}) — "
+                    f"run: {retry}",
+                )
+            )
     if state != "running":
         return found
     if any(o.get("state") != "stopped-verified" for o in op.get("orphans") or []):
@@ -923,30 +1500,6 @@ def _operation_findings(
                 "The next serving horizon does not fit the aggregate cap: the Pod is STOPPED at "
                 f"{op.get('shutdownDeadline')} unless budget authority raises the ledger cap (an "
                 "explicit, reviewed ledger edit — never a caller argument)",
-            )
-        )
-    max_spend = float((op.get("limits") or {}).get("maxTotalSpendUsd") or 0.0)
-    projected, _basis = conservative_spend(op, now)
-    projected = max(projected, float((op.get("spend") or {}).get("accruedUsd") or 0.0))
-    if max_spend > 0 and projected >= max_spend:
-        found.append(
-            (
-                "spend-cap-reached",
-                "critical",
-                f"{ref or 'The Pod'} has accrued ${projected:.2f} against its "
-                f"${max_spend:.2f} spend cap and is still recorded as running: nobody has "
-                f"stopped it — run: {retry}",
-            )
-        )
-    deadline = parse_ts(op.get("shutdownDeadline"))
-    if deadline is not None and now >= deadline:
-        found.append(
-            (
-                "deadline-passed",
-                "critical",
-                f"{ref or 'The Pod'} is past its fixed shutdown deadline "
-                f"{op.get('shutdownDeadline')} and still recorded as running: nobody has stopped "
-                f"it — run: {retry}",
             )
         )
     failing = op.get("lastObservationError") or {}
@@ -971,12 +1524,20 @@ def compute_alerts(
     owner writes each tick AND what a read-only ``supervisor alerts``
     re-derives for itself, so a crashed owner can never leave a stale "ok"
     behind. Bounded identifiers only (operation id, ``pod#`` ref,
-    reservation id) plus the required action."""
+    reservation id) plus the required action.
+
+    Nothing the store cannot parse is skipped: every unreadable operation
+    record is a critical ``operation-record-unreadable``, and every open
+    reservation of this store's budget ledger (the one passed, else the one
+    the owner registered) is cross-checked against a READABLE OPEN
+    operation — ``reservation-without-open-operation`` otherwise."""
     alerts: list[dict[str, Any]] = []
     state_dir = str(store.root)
+    ledger = ledger if ledger is not None else _registered_ledger(store)
     ledger_path = str(ledger.path) if ledger is not None else "<budget-ledger>"
     retry = _retry_command(state_dir, ledger_path)
-    open_ops = store.open_operations()
+    records, unreadable = store.scan()
+    open_ops = [op for op in records if op.get("state") not in CLOSED_STATES]
     for op in open_ops:
         op_id = str(op.get("operationId"))
         pod = op.get("pod") or {}
@@ -1011,8 +1572,27 @@ def compute_alerts(
                     "requiredAction": str(action)[:ALERT_ACTION_MAX],
                 }
             )
+    reservations: list[Reservation] | None = None
+    if ledger is not None:
+        try:
+            reservations = ledger.reservations()
+        except (BudgetRefused, OSError, ValueError) as exc:
+            alerts.append(
+                {
+                    "alertId": _alert_id(ledger_path, "ledger-unreadable"),
+                    "severity": "critical",
+                    "kind": "budget-ledger-unreadable",
+                    "error": type(exc).__name__,
+                    "requiredAction": (
+                        "The budget ledger cannot be read: no reservation can be cross-checked, "
+                        "no funded create is admitted and nothing can be settled. Restore it from "
+                        f"its backup / fix it by hand: {ledger_path}"
+                    )[:ALERT_ACTION_MAX],
+                }
+            )
+    alerts.extend(_record_alerts(store, records, unreadable, reservations, retry))
     sup = store.supervisor()
-    owned = _owned(open_ops)
+    owned: list[Any] = [*_owned(open_ops), *unreadable]
     if owned and not supervisor_live(sup, now):
         reason = (
             "no-supervisor"
@@ -1027,7 +1607,7 @@ def compute_alerts(
                 "reason": reason,
                 "lastHeartbeatAt": (sup or {}).get("heartbeatAt"),
                 "openOperations": len(owned),
-                "operationIds": [str(op.get("operationId"))[:48] for op in owned[:10]],
+                "operationIds": [str(op.get("operationId"))[:80] for op in owned[:10]],
                 "requiredAction": (
                     "No LIVE supervisor owns open funded operations (deadlines, spend caps and "
                     "shutdowns are NOT being enforced): restart it — "
@@ -1071,14 +1651,18 @@ def operator_alerts(
     now = now or _operations._utcnow()  # read at call time (tests pin the clock)
     stored = store.alerts()
     alerts = compute_alerts(store, now, ledger=ledger)
-    ids = {a.get("alertId") for a in alerts}
+    kinds = {a.get("kind") for a in alerts}
     for row in stored.get("alerts") or []:
-        # only the owner holds the ledger it accounts: keep its over-cap verdict
-        if row.get("kind") == "budget-over-cap" and row.get("alertId") not in ids:
+        # without a readable ledger here, keep the owner's over-cap verdict
+        if row.get("kind") == "budget-over-cap" and "budget-over-cap" not in kinds:
             alerts.append(row)
-            ids.add(row.get("alertId"))
+            kinds.add("budget-over-cap")
     sup = store.supervisor()
-    owned = _owned(store.open_operations())
+    records, unreadable = store.scan()
+    owned: list[Any] = [
+        *_owned([op for op in records if op.get("state") not in CLOSED_STATES]),
+        *unreadable,
+    ]
     ttl = float(
         (sup or {}).get("ttlSeconds") or (policy or OperationPolicy()).supervisor_ttl_seconds
     )

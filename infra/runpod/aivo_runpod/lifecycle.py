@@ -70,6 +70,7 @@ from aivo_runpod.operations import (
     OperationPolicy,
     OperationStore,
     observe_pod,
+    operation_has_key,
     summarize,
 )
 from aivo_runpod.redact import leak_scan, pod_summary
@@ -637,7 +638,7 @@ class DeploymentLifecycle:
             {"operationId": op.get("operationId"), "pending": True}
             for op in self.operations.open_operations()
             if replica_set(str(op.get("deployment") or "")) == replica_set(config.name)
-            and op.get("idempotencyKey") != config.idempotency_key
+            and not operation_has_key(op, config.idempotency_key)
             and str((op.get("pod") or {}).get("id") or "") not in listed
         ]
         return [*live, *pending]

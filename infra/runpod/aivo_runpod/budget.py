@@ -45,6 +45,7 @@ null until measured). Nothing here calls a quote a "hard cap". Stdlib-only.
 from __future__ import annotations
 
 import contextlib
+import errno
 import fcntl
 import json
 import os
@@ -86,18 +87,40 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _write_all(fd: int, data: bytes) -> None:
+    """``os.write`` may write FEWER bytes than asked (a full disk, a signal,
+    a quota): keep writing the remainder, and fail loudly on no progress —
+    a short write must never be fsynced and renamed into place."""
+    view = memoryview(data)
+    while view:
+        written = os.write(fd, view)
+        if written <= 0:
+            raise OSError(errno.EIO, f"short-write: {len(view)} of {len(data)} bytes unwritten")
+        view = view[written:]
+
+
 def durable_write_json(path: Path, doc: dict[str, Any]) -> None:
-    """tmp → fsync → rename → fsync(dir): a crash leaves the old or the new
-    document, never a torn one, and a returned write survives power loss."""
+    """tmp → write ALL bytes → fsync → rename → fsync(dir): a crash or a
+    failed write leaves the old document (the temp file is removed), a
+    returned write is the complete new one and survives power loss."""
+    durable_write_bytes(path, (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+
+
+def durable_write_bytes(path: Path, data: bytes) -> None:
+    """:func:`durable_write_json` for raw bytes."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    data = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     try:
-        os.write(fd, data)
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+        try:
+            _write_all(fd, data)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
     os.replace(tmp, path)
     with contextlib.suppress(OSError):
         dir_fd = os.open(path.parent, os.O_RDONLY)
@@ -348,6 +371,13 @@ class BudgetLedger:
                 if reservation.reservation_id == reservation_id:
                     return reservation
         return None
+
+    def reservations(self) -> list[Reservation]:
+        """Every reservation, read-only (raises :class:`BudgetRefused` /
+        ``ValueError`` when the ledger cannot be read — never an empty
+        list for an unreadable ledger)."""
+        with self.lock():
+            return self._reservations(self._read())
 
     def find_by_campaign(self, campaign_id: str) -> Reservation | None:
         """The OPEN reservation of a campaign (operation), if any."""

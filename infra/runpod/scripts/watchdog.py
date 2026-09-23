@@ -23,8 +23,11 @@ reconciliation, verification, deadlines, spend accrual, compensating
 shutdown, settlement and the orphan scan; unresolved items land in
 ``<state-dir>/alerts.json``. ``supervisor alerts`` / ``status`` re-evaluate
 the durable operation records at READ time (never just that file): no live
-owner while a funded operation is open, or a missing / stale alerts file, is
-itself a critical alert; ``alerts`` exits 3 while any exist.
+owner while a funded operation is open, a missing / stale alerts file, an
+operation record the store cannot parse, or a held reservation with no
+readable open operation (the ledger the owner registered is used when
+``--budget-ledger`` is not given) is itself a critical alert; ``alerts``
+exits 3 while any exist.
 ``watchdog start`` only writes a per-Pod liveness LEASE and exits —
 that proves no controller is running, so it never admits a create.
 ``watchdog tick`` renews it, derives spend (provider-side, conservative
@@ -296,6 +299,9 @@ def _supervisor_status(store: OperationStore, ledger: BudgetLedger | None) -> di
             "live": supervisor_live(sup, now),
         },
         "openOperations": [summarize(op) for op in store.open_operations()],
+        # bounded rows (file, problem): a record nobody can parse is listed,
+        # never silently left out of the open set
+        "unreadableRecords": store.unreadable(),
         # re-evaluated NOW, never the last file a (possibly dead) owner wrote
         "alerts": operator_alerts(store, now, ledger=ledger),
         "at": fmt(now),

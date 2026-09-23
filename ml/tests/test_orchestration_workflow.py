@@ -367,6 +367,26 @@ def test_a_crash_resume_never_adopts_a_pod_its_funded_operation_has_not_verified
     assert rows and rows[0]["status"] == "reserved" and rows[0]["holdReason"] == "shutdown-pending"
 
 
+def test_cleanup_never_passes_over_an_unreadable_funded_operation_record(tmp_path):
+    """P09: an operation record the store cannot parse may be a funded Pod
+    nobody enforces. ``cleanup`` counted only the records it could parse,
+    so it reported PASS over one; it now HOLDs and names it."""
+    wf = _prepared(tmp_path)
+    state = wf.open_state()
+    provider = st.open_provider(wf.context(state))
+    stray = provider.operations.ops_dir / "op-0123456789abcdef-g1.json"
+    stray.parent.mkdir(parents=True, exist_ok=True)
+    stray.write_text('{"kind": "runpod-funded-operation/1", "state": "runn')
+    record = wf.run("cleanup")
+    assert record.outcome == "HOLD", (record.outcome, record.issues)
+    assert any("record-unreadable" in issue for issue in record.issues), record.issues
+    evidence = json.loads(Path(record.evidence[0]["ref"]).read_text(encoding="utf-8"))
+    body = json.dumps(evidence)
+    assert "op-0123456789abcdef-g1" in body and "record-unreadable" in body
+    stray.unlink()
+    assert wf.run("cleanup").outcome == "PASS"
+
+
 def test_a_crash_between_checkpoints_resumes_from_the_last_verified_one(tmp_path):
     wf = _prepared(tmp_path)
     assert wf.run("train").outcome == "HOLD"

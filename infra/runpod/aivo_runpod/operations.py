@@ -23,7 +23,16 @@ create path with a durable operation record and one accountable owner:
     claim fails gets ``operation-in-progress`` and sends nothing; a dead
     executor's claim goes stale and the supervisor owns the
     reconciliation. A late create response is recorded and never rewinds
-    the state an owner moved the operation to.
+    the state an owner moved the operation to. A LIVE claim is not
+    unconditional: past the operation's fixed deadline / spend cap, or when
+    the executor has STALLED (no state change for ``executorStallSeconds``
+    while its keeper beats), the supervisor fences the claim and stops the
+    Pod itself — except for a create call that may still be in flight with
+    no Pod bound, whose Pod it only looks for.
+  * **No record is silently unreadable.** :meth:`OperationStore.scan`
+    returns every unparsable ``op-*.json`` beside the records; admission
+    refuses while any exists, a same-key intent never reuses its id, and
+    the supervisor alerts it and rebuilds it from its budget reservation.
   * **Supervisor acknowledgment before the POST.** A resident supervisor
     (:mod:`aivo_runpod.supervisor`), running outside the GPU worker and
     outside the dispatch job, must have acknowledged the EXACT operation
@@ -68,6 +77,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import socket
 import threading
 import uuid
@@ -130,6 +140,22 @@ POTENTIALLY_ALLOCATED: frozenset[str] = frozenset(
         "stopped-verified",
     }
 )
+#: A Pod may exist and is NOT verifiably stopped: the operation's FIXED
+#: shutdown deadline and spend cap bind, whoever owns it.
+LIMITED_STATES: frozenset[str] = POTENTIALLY_ALLOCATED - {"stopped-verified"}
+#: States a LIVE executor keeps to itself while it drives them.
+EXECUTOR_OWNED: frozenset[str] = frozenset(
+    {
+        "create-in-flight",
+        "reconcile-pending",
+        "created-unverified",
+        "quarantined",
+        "shutdown-pending",
+    }
+)
+#: Executor-owned states entered only after the create call resolved: a
+#: stalled executor here holds no POST that might still be in flight.
+STALLABLE_STATES: frozenset[str] = EXECUTOR_OWNED - {"create-in-flight"}
 STOPPED_STATUSES: frozenset[str] = frozenset({"EXITED", "TERMINATED"})
 SECURE_CLOUD_VALUES: frozenset[str] = frozenset({"SECURE", "SECURE_CLOUD"})
 HISTORY_CAP = 200
@@ -174,9 +200,48 @@ def _digest(doc: Any) -> str:
     return "sha256:" + hashlib.sha256(_canonical(doc).encode("utf-8")).hexdigest()
 
 
+def key_hash(idempotency_key: str) -> str:
+    """The 16-hex sha256 prefix every operation id of this key carries
+    (``op-<hash>-g<generation>``)."""
+    return hashlib.sha256(idempotency_key.encode("utf-8")).hexdigest()[:16]
+
+
 def operation_id_for(idempotency_key: str, generation: int) -> str:
-    key = hashlib.sha256(idempotency_key.encode("utf-8")).hexdigest()[:16]
-    return f"op-{key}-g{generation}"
+    return f"op-{key_hash(idempotency_key)}-g{generation}"
+
+
+_KEYED_OP_ID = re.compile(r"^op-([0-9a-f]{16})-g(\d+)$")
+
+
+def parse_operation_id(op_id: str) -> tuple[str, int] | None:
+    """``(key hash, generation)`` of a keyed operation id; ``None`` for an
+    orphan's ``op-orphan-…`` id or anything else."""
+    match = _KEYED_OP_ID.match(str(op_id))
+    return (match.group(1), int(match.group(2))) if match else None
+
+
+def operation_has_key(op: dict[str, Any], idempotency_key: str) -> bool:
+    """Is ``op`` this key's operation? A record recovered from the ledger
+    knows only the key's hash (``idempotencyKeyHash``)."""
+    if op.get("idempotencyKey") is not None:
+        return bool(op.get("idempotencyKey") == idempotency_key)
+    digest = op.get("idempotencyKeyHash")
+    return bool(digest) and digest == key_hash(idempotency_key)
+
+
+def tag_matches(op: dict[str, Any], pod: dict[str, Any]) -> bool | None:
+    """Does the Pod carry THIS operation's tag? ``True``/``False`` when the
+    Pod echoes a tag; ``None`` when it echoes none (never proof it is
+    foreign). A record recovered from the ledger knows only the key's hash
+    (``idempotencyKeyHash``) and matches on that."""
+    tag = _tag(pod)
+    if tag is None:
+        return None
+    key = op.get("idempotencyKey")
+    if key is not None:
+        return bool(tag == key)
+    digest = op.get("idempotencyKeyHash")
+    return bool(digest) and key_hash(str(tag)) == digest
 
 
 def local_identity() -> dict[str, Any]:
@@ -187,6 +252,13 @@ def ledger_identity(ledger: BudgetLedger) -> str:
     """The canonical path of a budget ledger (relative / absolute spellings
     of one file are the same budget)."""
     return str(Path(ledger.path).expanduser().resolve())
+
+
+def store_identity(store: OperationStore) -> str:
+    """The canonical path of an operation store (recorded on each of its
+    reservations, so a ledger shared by several stores is cross-checked
+    only against the store that owns each reservation)."""
+    return str(Path(store.root).expanduser().resolve())
 
 
 class OperationConflict(RuntimeError):
@@ -235,6 +307,24 @@ class OperationPolicy:
     #: while a provider call blocks (``0`` disables the keeper — tests only).
     executor_heartbeat_seconds: float = 30.0
     supervisor_ttl_seconds: float = 120.0
+    #: A LIVE executor (its keeper still beats) that has not moved its
+    #: operation to another state for longer than this is STALLED: hung
+    #: inside a provider call. ``None`` derives it from the longest step the
+    #: executor legitimately takes in one state (the inline reconcile
+    #: budget, the observation window or one create call) plus one claim TTL.
+    executor_stall_seconds: float | None = None
+
+    def stall_seconds(self) -> float:
+        if self.executor_stall_seconds is not None:
+            return float(self.executor_stall_seconds)
+        return (
+            max(
+                self.inline_reconcile_budget_seconds,
+                self.observation_window_seconds,
+                self.create_call_max_seconds,
+            )
+            + self.executor_ttl_seconds
+        )
 
     @classmethod
     def from_contract(cls, contract: dict[str, Any] | None = None) -> OperationPolicy:
@@ -279,6 +369,8 @@ class OperationPolicy:
             "admissionWindowSeconds": self.admission_window_seconds,
             "executorTtlSeconds": self.executor_ttl_seconds,
             "executorHeartbeatSeconds": self.executor_heartbeat_seconds,
+            "executorStallSeconds": self.stall_seconds(),
+            "inlineReconcileBudgetSeconds": self.inline_reconcile_budget_seconds,
             "supervisorTtlSeconds": self.supervisor_ttl_seconds,
         }
 
@@ -358,23 +450,50 @@ class OperationStore:
             raise OperationConflict(f"operation-kind-mismatch:{doc.get('kind')!r}")
         return doc
 
-    def all(self) -> list[dict[str, Any]]:
+    def scan(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """``(records, unreadable)``: every well-formed operation record, and
+        a BOUNDED row for every ``op-*.json`` that cannot be read or parsed,
+        or is not an operation record of its own id. An unreadable record is
+        never silently dropped: it may be the only record of a funded Pod
+        (the operator gate alerts it, admission refuses, and the owner
+        recovers it from the budget ledger)."""
+        records: list[dict[str, Any]] = []
+        unreadable: list[dict[str, Any]] = []
         if not self.ops_dir.is_dir():
-            return []
-        out: list[dict[str, Any]] = []
+            return records, unreadable
         for path in sorted(self.ops_dir.glob("op-*.json")):
-            with contextlib.suppress(ValueError, OSError):
+            problem: str | None
+            try:
                 doc = json.loads(path.read_text(encoding="utf-8"))
-                if doc.get("kind") == OPERATION_KIND:
-                    out.append(doc)
-        return out
+            except OSError as exc:
+                problem = f"io-error:{type(exc).__name__}"
+            except ValueError:
+                problem = "json-invalid"
+            else:
+                problem = record_problem(doc, path.stem)
+            if problem is None:
+                records.append(doc)
+            else:
+                unreadable.append(_unreadable_row(path, problem))
+        return records, unreadable
+
+    def all(self) -> list[dict[str, Any]]:
+        """Every WELL-FORMED record. Where an unreadable one must count
+        (admission, the operator gate, the owner's tick) use :meth:`scan`
+        or :meth:`unreadable`."""
+        return self.scan()[0]
+
+    def unreadable(self) -> list[dict[str, Any]]:
+        return self.scan()[1]
 
     def open_operations(self) -> list[dict[str, Any]]:
         return [op for op in self.all() if op.get("state") not in CLOSED_STATES]
 
     def open_for_key(self, idempotency_key: str) -> dict[str, Any] | None:
+        """The open operation of this key, including one RECOVERED from the
+        ledger, which knows only the key's hash (from its operation id)."""
         for op in self.open_operations():
-            if op.get("idempotencyKey") == idempotency_key:
+            if operation_has_key(op, idempotency_key):
                 return op
         return None
 
@@ -385,11 +504,18 @@ class OperationStore:
         return op
 
     def mutate(
-        self, op_id: str, fn: Callable[[dict[str, Any]], None], *, by: str = ""
+        self,
+        op_id: str,
+        fn: Callable[[dict[str, Any]], None],
+        *,
+        by: str = "",
+        at: datetime | None = None,
     ) -> dict[str, Any]:
         """Compare-and-set: ``fn`` sees the CURRENT record under the lock
         and raises :class:`OperationConflict` / :class:`AdmissionRefused` to
-        abort; nothing is written then."""
+        abort; nothing is written then. A state change stamps ``stateSince``
+        with the caller's clock (``at``): how long an owner has left an
+        operation in one state is what shows a stalled executor."""
         with self.lock():
             op = self.read(op_id)
             if op is None:
@@ -397,7 +523,9 @@ class OperationStore:
             before = op.get("state")
             fn(op)
             if op.get("state") != before:
-                _history(op, str(before), str(op.get("state")), by)
+                moment = at or _utcnow()
+                _history(op, str(before), str(op.get("state")), by, at=moment)
+                op["stateSince"] = fmt(moment)
             op["updatedAt"] = fmt(_utcnow())
             return self.write(op)
 
@@ -429,14 +557,61 @@ class OperationStore:
         return doc
 
     def alerts(self) -> dict[str, Any]:
+        """The owner's last written alerts. A missing or unparsable file
+        reads as never written (``at: None``), which the gate calls stale."""
+        missing: dict[str, Any] = {"kind": ALERTS_KIND, "at": None, "unresolved": 0, "alerts": []}
         if not self.alerts_path.is_file():
-            return {"kind": ALERTS_KIND, "at": None, "unresolved": 0, "alerts": []}
-        return dict(json.loads(self.alerts_path.read_text(encoding="utf-8")))
+            return missing
+        try:
+            doc = json.loads(self.alerts_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {**missing, "unreadable": True}
+        return dict(doc) if isinstance(doc, dict) else {**missing, "unreadable": True}
 
 
-def _history(op: dict[str, Any], before: str, after: str, by: str, detail: str = "") -> None:
+def record_problem(doc: Any, stem: str) -> str | None:
+    """Why a parsed ``operations/<stem>.json`` is not a usable operation
+    record (``None``: it is one)."""
+    if not isinstance(doc, dict):
+        return "not-an-object"
+    if doc.get("kind") != OPERATION_KIND:
+        return "kind-mismatch"
+    if doc.get("operationId") != stem:
+        return "operation-id-mismatch"
+    if doc.get("state") not in STATES:
+        return "state-unknown"
+    return None
+
+
+def _unreadable_row(path: Path, problem: str) -> dict[str, Any]:
+    """A bounded description of an unreadable record: never its content."""
+    row: dict[str, Any] = {
+        "file": path.name[:96],
+        "operationId": path.stem[:80],
+        "problem": problem[:80],
+        "bytes": None,
+        "modifiedAt": None,
+    }
+    with contextlib.suppress(OSError):
+        stat = path.stat()
+        row["bytes"] = stat.st_size
+        row["modifiedAt"] = fmt(datetime.fromtimestamp(stat.st_mtime, UTC))
+    return row
+
+
+def _history(
+    op: dict[str, Any],
+    before: str,
+    after: str,
+    by: str,
+    detail: str = "",
+    *,
+    at: datetime | None = None,
+) -> None:
     rows = list(op.get("history") or [])
-    rows.append({"at": fmt(_utcnow()), "from": before, "to": after, "by": by, "detail": detail})
+    rows.append(
+        {"at": fmt(at or _utcnow()), "from": before, "to": after, "by": by, "detail": detail}
+    )
     op["history"] = rows[-HISTORY_CAP:]
 
 
@@ -476,6 +651,51 @@ def executor_live(op: dict[str, Any], now: datetime) -> bool:
         if sent is not None and sent + timedelta(seconds=bound) > now:
             return True
     return False
+
+
+def stall_seconds(op: dict[str, Any]) -> float:
+    """The executor-stall bound recorded with the operation's policy."""
+    recorded = (op.get("policy") or {}).get("executorStallSeconds")
+    if isinstance(recorded, (int, float)) and not isinstance(recorded, bool) and recorded > 0:
+        return float(recorded)
+    return OperationPolicy().stall_seconds()
+
+
+def executor_stalled(op: dict[str, Any], now: datetime) -> bool:
+    """A LIVE executor that has left its operation in one post-send state
+    for longer than any step it legitimately takes there. The keeper thread
+    beats for as long as the PROCESS lives, so a hung provider call keeps
+    the claim live forever; progress, not liveness, is what is measured
+    here (from the later of the state's entry and the claim)."""
+    if op.get("state") not in STALLABLE_STATES or _sending(op):
+        return False
+    if not executor_live(op, now):
+        return False
+    marks = [
+        parse_ts(op.get("stateSince")) or parse_ts(op.get("createdAt")),
+        parse_ts((op.get("executor") or {}).get("claimedAt")),
+    ]
+    since = max((m for m in marks if m is not None), default=None)
+    return since is not None and (now - since).total_seconds() > stall_seconds(op)
+
+
+def limit_breaches(op: dict[str, Any], now: datetime) -> list[str]:
+    """The FIXED limits (``deadline``, ``spend``) a Pod that may exist and is
+    not verifiably stopped has reached, decided from the durable record
+    alone: no provider read, no owner, no executor is needed to know."""
+    if op.get("state") not in LIMITED_STATES:
+        return []
+    breaches: list[str] = []
+    deadline = parse_ts(op.get("shutdownDeadline"))
+    if deadline is not None and now >= deadline:
+        breaches.append("deadline")
+    max_spend = float((op.get("limits") or {}).get("maxTotalSpendUsd") or 0.0)
+    projected = max(
+        conservative_spend(op, now)[0], float((op.get("spend") or {}).get("accruedUsd") or 0.0)
+    )
+    if max_spend > 0 and projected >= max_spend:
+        breaches.append("spend")
+    return breaches
 
 
 def abandoned_send_resolution(op: dict[str, Any]) -> datetime | None:
@@ -593,6 +813,13 @@ def record_intent(
     with store.lock():
         existing = store.open_for_key(key)
         if existing is not None:
+            if existing.get("recovered"):
+                raise OperationConflict(
+                    f"recovered-operation-open:{existing['operationId']}: this key's operation "
+                    "was recovered from the budget ledger after its record became unreadable; the "
+                    "resident supervisor stops / reconciles and settles it before this key is used "
+                    "again"
+                )
             if existing.get("configDigest") != config.digest():
                 raise OperationConflict(
                     f"open-operation-config-mismatch:{existing['operationId']}: an operation for "
@@ -600,15 +827,40 @@ def record_intent(
                     "or close it first (identity is never changed in place)"
                 )
             return existing, False
+        records, unreadable = store.scan()
+        digest = key_hash(key)
+        damaged = [
+            row
+            for row in unreadable
+            if (parse_operation_id(row["operationId"]) or ("", 0))[0] == digest
+        ]
+        if damaged:
+            # it may be THIS key's open operation (a running Pod): opening a
+            # second intent — or overwriting its file — would double-create
+            raise OperationConflict(
+                f"operation-record-unreadable:{damaged[0]['file']}: this key's operation record "
+                "cannot be parsed; the resident supervisor recovers it from the budget ledger "
+                "(deploy.py supervisor alerts) before anything else is sent for this key"
+            )
+        taken = [
+            parsed[1]
+            for path in store.ops_dir.glob(f"op-{digest}-g*.json")
+            if (parsed := parse_operation_id(path.stem)) is not None
+        ]
         generation = 1 + max(
-            (
-                int(op.get("generation") or 0)
-                for op in store.all()
-                if op.get("idempotencyKey") == key
-            ),
+            [
+                *(
+                    int(op.get("generation") or 0)
+                    for op in records
+                    if op.get("idempotencyKey") == key
+                ),
+                *taken,
+            ],
             default=0,
         )
         op_id = operation_id_for(key, generation)
+        if store.path_for(op_id).exists():
+            raise OperationConflict(f"operation-id-collision:{op_id}: never overwritten")
         estimate = conservative_reservation(config)
         hours = float(estimate["hours"])
         spend = config.spend_controls
@@ -619,6 +871,7 @@ def record_intent(
             "version": 0,
             "lane": lane,
             "state": "intent-recorded",
+            "stateSince": fmt(now),
             "createdAt": fmt(now),
             "updatedAt": fmt(now),
             "deployment": config.name,
@@ -678,13 +931,21 @@ def record_intent(
                 storage_usd=float(estimate["storageUsd"]),
                 requested_usd=estimate["requestedSpendUsd"],
                 deployment=config.name,
-                assumptions=dict(estimate["assumptions"]),
+                # which store holds the operation: the owner and the operator
+                # gate cross-check every open reservation against it
+                assumptions={
+                    **dict(estimate["assumptions"]),
+                    "operationStore": store_identity(store),
+                },
                 operation_id=op_id,
             )
         except BudgetRefused as exc:
             op["state"] = "closed-not-attempted"
             op["closure"] = {"verdict": "never-attempted", "reason": f"budget-refused:{exc}"}
-            _history(op, "intent-recorded", "closed-not-attempted", "executor", str(exc)[:200])
+            op["stateSince"] = fmt(now)
+            _history(
+                op, "intent-recorded", "closed-not-attempted", "executor", str(exc)[:200], at=now
+            )
             store.write(op)
             raise
         op["budget"]["reservationId"] = reservation.reservation_id
@@ -741,6 +1002,14 @@ def admission_issues(
             issues.append("supervisor-ack-digest-mismatch: the operation changed after its ack")
     if not (op.get("budget") or {}).get("reservationId"):
         issues.append("budget-reservation-missing")
+    damaged = store.unreadable()
+    if damaged:
+        # an operation record nobody can parse may be a running funded Pod
+        # whose deadline and spend cap nobody enforces: fail closed
+        issues.append(
+            f"operation-store-unreadable:{len(damaged)} record(s) cannot be parsed "
+            f"({damaged[0]['file']}); nothing new is admitted until the owner recovers them"
+        )
     expires = parse_ts(op.get("admissionExpiresAt"))
     if expires is None or now >= expires:
         issues.append("intent-admission-expired: open a new intent")
@@ -983,7 +1252,7 @@ class OperationController:
             self._guard(op)
             fn(op)
 
-        return self.store.mutate(op_id, guarded, by=self.actor)
+        return self.store.mutate(op_id, guarded, by=self.actor, at=self.clock())
 
     def _ledger_hold(self, op: dict[str, Any], reason: str) -> None:
         reservation_id = (op.get("budget") or {}).get("reservationId")
@@ -1018,7 +1287,7 @@ class OperationController:
 
     # ── reconcile (one read) ─────────────────────────────────────────
 
-    def reconcile_step(self, op_id: str) -> StepResult:
+    def reconcile_step(self, op_id: str, *, find_only: bool = False) -> StepResult:
         """ONE list read for the intent's name, matched on its tag.
         ``created-unverified`` when found; ``absent-verified`` only when
         ``minEmptyReads`` CONSECUTIVE successful empty reads, every one
@@ -1026,13 +1295,15 @@ class OperationController:
         returned, or — for a send whose executor vanished — the end of its
         bounded call), reach the end of the visibility window from that
         resolution; otherwise still ``reconcile-pending``. A send nobody has
-        resolved yet can be FOUND but never proven absent."""
+        resolved yet can be FOUND but never proven absent. ``find_only``
+        (the owner looking for the Pod of a create call a live executor
+        still holds): a found Pod is bound as usual, but nothing else moves
+        — no ``reconcile-pending``, never ``absent-verified``."""
         now = self.clock()
         op = self.store.read(op_id)
         if op is None:
             raise OperationConflict(f"operation-unknown:{op_id}")
         intent = op.get("intent") or {}
-        key = op.get("idempotencyKey")
         bound = _bound_pod_ids(self.store)
         read: dict[str, Any] = {"at": fmt(now)}
         found: list[dict[str, Any]] = []
@@ -1045,7 +1316,7 @@ class OperationController:
             found = [
                 p
                 for p in pods
-                if (_tag(p) == key or _tag(p) is None)
+                if tag_matches(op, p) is not False
                 and str(p.get("name") or "") == intent.get("name")
                 and (str(p.get("id") or "") not in bound or bound[str(p["id"])] == op_id)
             ]
@@ -1107,7 +1378,8 @@ class OperationController:
                     ):
                         attempt["resolution"] = "found"
             elif (
-                window_end is not None
+                not find_only
+                and window_end is not None
                 and streak >= self.policy.min_empty_reads
                 and now >= window_end
             ):
@@ -1119,7 +1391,7 @@ class OperationController:
                         attempt["resolution"] = "absent-verified"
             else:
                 rec["verdict"] = "pending"
-                if current.get("state") == "create-in-flight":
+                if current.get("state") == "create-in-flight" and not find_only:
                     current["state"] = "reconcile-pending"
             current["reconcile"] = rec
 
@@ -1543,7 +1815,7 @@ class FundedCreateExecutor(OperationController):
             }
 
         try:
-            self.store.mutate(op_id, fn, by=self.actor)
+            self.store.mutate(op_id, fn, by=self.actor, at=now)
         except OperationConflict:
             return False
         return True
@@ -1612,7 +1884,7 @@ class FundedCreateExecutor(OperationController):
                 claim["releasedAt"] = fmt(now)
 
         with contextlib.suppress(OperationConflict, OSError):
-            op = self.store.mutate(op_id, fn, by=self.actor)
+            op = self.store.mutate(op_id, fn, by=self.actor, at=now)
             if op.get("state") in ("intent-recorded", "acknowledged") and not [
                 a for a in op.get("attempts") or [] if a.get("outcome") != "not-sent"
             ]:
@@ -1761,9 +2033,21 @@ class FundedCreateExecutor(OperationController):
 
     def _rearm(self, op_id: str) -> None:
         """After VERIFIED absence: back to admission for a bounded re-attempt.
-        The absence verdict stays on record until a new send resets it."""
+        The absence verdict stays on record until a new send resets it.
+        Compare-and-set: only from ``reconcile-pending`` with that verdict,
+        no Pod bound and no cancellation — an owner that meanwhile found a
+        Pod, or is stopping one at its deadline, is never rewound into a
+        state that could send another create."""
 
         def fn(op: dict[str, Any]) -> None:
+            if (
+                op.get("state") not in ("create-in-flight", "reconcile-pending")
+                or (op.get("reconcile") or {}).get("verdict") != "absent-verified"
+                or (op.get("pod") or {}).get("id")
+                or op.get("orphans")
+                or op.get("cancelRequested")
+            ):
+                raise OperationConflict(f"rearm-refused:{op.get('state')}")
             op["state"] = "acknowledged"
 
         self._mutate(op_id, fn)
@@ -1803,6 +2087,7 @@ class FundedCreateExecutor(OperationController):
                         "supervisor-not-independent",
                         "budget-reservation-missing",
                         "supervisor-ack-required:no-supervisor",
+                        "operation-store-unreadable",
                     )
                 )
             ]

@@ -1826,3 +1826,601 @@ def test_supervisor_cli_status_alerts_and_refusals(tmp_path, capsys, monkeypatch
     )
     capsys.readouterr()
     assert _op(lifecycle)["cancelRequested"]["by"] == "operator"
+
+
+# ── a hung executor never holds a Pod past its limits (review round 3) ─
+
+
+class _Hang:
+    """Blocks one provider call of the EXECUTOR's thread — the dispatch
+    process hung inside it — while its keeper thread keeps the claim alive.
+    Armed only while the operation is in ``state``; ``after`` applies the
+    call first and hangs before it returns (a create the provider accepted
+    whose response never comes back)."""
+
+    def __init__(self, client, name: str, store: OperationStore, state: str, after=False):
+        self.release = threading.Event()
+        self.entered = threading.Event()
+        self.thread_id: int | None = None
+        original = getattr(client, name)
+
+        def armed() -> bool:
+            ops = store.all()
+            return bool(ops) and ops[0]["state"] == state
+
+        def call(*args, **kwargs):
+            if threading.get_ident() != self.thread_id or self.release.is_set() or not armed():
+                return original(*args, **kwargs)
+            result = original(*args, **kwargs) if after else None
+            self.entered.set()
+            self.release.wait(60)
+            return result if after else original(*args, **kwargs)
+
+        setattr(client, name, call)
+
+    def run(self, lifecycle, config) -> tuple[threading.Thread, dict]:
+        result: dict = {}
+
+        def target() -> None:
+            self.thread_id = threading.get_ident()
+            result["r"] = lifecycle.create(config)
+
+        thread = threading.Thread(target=target, daemon=True)
+        thread.start()
+        assert self.entered.wait(20), "the executor never reached the hung call"
+        return thread, result
+
+
+def _beat_then_tick(lifecycle, supervisor, clock, **delta) -> dict:
+    """Advance the clock; while the executor's claim is held, wait for its
+    keeper to renew it at the new instant (it is ALIVE), then let the owner
+    run one pass."""
+    clock.advance(**delta)
+    if not (_op(lifecycle).get("executor") or {}).get("releasedAt"):
+        _await_beat(lifecycle.operations, clock.now)
+    return supervisor.tick()
+
+
+def _gate(tmp_path, capsys, monkeypatch, clock, *extra: str) -> tuple[int, dict]:
+    """``deploy.py supervisor alerts`` evaluated at the fake clock."""
+    monkeypatch.setattr("aivo_runpod.operations._utcnow", lambda: clock.now)
+    capsys.readouterr()
+    rc = deploy.main(["supervisor", "alerts", "--state-dir", str(tmp_path / "ops"), *extra])
+    return rc, json.loads(capsys.readouterr().out)
+
+
+def _owner_file_says_ok(lifecycle, supervisor, clock) -> None:
+    """A LIVE owner whose last written alerts file lists nothing: the gate
+    must re-derive what is unresolved rather than trust that file."""
+    supervisor.heartbeat()
+    lifecycle.operations.write_alerts([], clock.now)
+
+
+@pytest.mark.parametrize(
+    ("hung_in", "state", "script"),
+    [
+        # the post-create observation read never returns
+        ("get_pod", "created-unverified", {}),
+        # the reconciling list after an ambiguous create never returns
+        ("list_pods", "reconcile-pending", {"create_script": ["accept-then-503"]}),
+        # the compensating stop of a quarantined Pod never returns
+        ("stop_pod", "shutdown-pending", {"post_create_cost_per_hr": 99.0}),
+    ],
+)
+def test_a_hung_executor_is_displaced_and_its_pod_stopped(
+    tmp_path, capsys, monkeypatch, hung_in, state, script
+):
+    """The keeper thread renews the executor's claim for as long as the
+    PROCESS lives, so an executor hung inside a provider call used to keep
+    the owner at ``executor-owns`` forever: its Pod ran on (the review's
+    probe: 6 h past the fixed deadline) and ``supervisor alerts`` said ok.
+    Progress, not liveness, now decides: past the stall bound the owner
+    fences the claim and stops the Pod under the same reservation."""
+    policy = OperationPolicy(executor_heartbeat_seconds=0.01)
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    for attr, value in script.items():
+        setattr(client, attr, value)
+    hang = _Hang(client, hung_in, lifecycle.operations, state)
+    thread, result = hang.run(lifecycle, c04._training())
+    op = _op(lifecycle)
+    assert op["state"] == state and not op["executor"]["releasedAt"]
+    pod_id = next(iter(client.pods))
+    assert client.pods[pod_id]["desiredStatus"] == "RUNNING"
+    # inside the stall bound a live executor keeps its operation
+    report = _beat_then_tick(lifecycle, supervisor, clock, seconds=300)
+    assert report["operations"][0]["outcome"] == "executor-owns"
+    assert policy.stall_seconds() == 720.0
+    clock.advance(seconds=policy.stall_seconds())
+    _await_beat(lifecycle.operations, clock.now)
+    # the gate re-derives it although the live owner's file says nothing
+    _owner_file_says_ok(lifecycle, supervisor, clock)
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"]: a for a in doc["alerts"]}
+    inherent = {"unresolved-shutdown"} if state == "shutdown-pending" else set()
+    assert rc == 3 and set(kinds) == {"executor-stalled", *inherent}, kinds
+    assert kinds["executor-stalled"]["operationId"] == op["operationId"]
+    # the owner displaces the hung executor and stops the Pod itself
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert op["executorFenced"]["reason"] == "executor-stalled"
+    assert op["executor"]["releasedAt"] and op["executor"]["fencedBy"]["reason"]
+    assert op["state"] == "settled", op["state"]
+    assert client.pods[pod_id]["desiredStatus"] in ("EXITED", "TERMINATED")
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "settled" and reservation["settledUsd"] > 0
+    # the dispatch process comes back: every write it attempts is refused
+    hang.release.set()
+    thread.join(30)
+    assert result["r"].outcome == "hold", result["r"].detail
+    assert _op(lifecycle)["state"] == "settled"
+    assert _creates(client) == 1 and len(client.pods) == 1
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
+    _volumes_intact(client)
+
+
+def test_the_stall_bound_runs_from_the_states_entry_not_from_the_claim(tmp_path):
+    """An executor that legitimately spent minutes reconciling (the Pod
+    listed late) and then entered observation is measured from THAT state's
+    entry: it is not displaced for time it spent making progress."""
+    policy = OperationPolicy(executor_heartbeat_seconds=0.01)
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    client.create_script = ["accept-then-lost"]
+    client.visibility_delay_seconds = 150  # listed late, inside the 180 s window
+    hang = _Hang(client, "get_pod", lifecycle.operations, "created-unverified")
+    thread, result = hang.run(lifecycle, c04._training())
+    op = _op(lifecycle)
+    entered = _ts(op["stateSince"])
+    claimed = _ts(op["executor"]["claimedAt"])
+    assert op["state"] == "created-unverified" and (entered - claimed).total_seconds() >= 150
+    assert len(op["attempts"]) == 1 and op["attempts"][0]["resolution"] == "found"
+    # 700 s in this state (1100 s+ since the claim): still progressing
+    report = _beat_then_tick(
+        lifecycle, supervisor, clock, seconds=700 - (clock.now - entered).seconds
+    )
+    assert report["operations"][0]["outcome"] == "executor-owns"
+    report = _beat_then_tick(lifecycle, supervisor, clock, seconds=60)
+    assert _op(lifecycle)["executorFenced"]["reason"] == "executor-stalled"
+    assert _op(lifecycle)["state"] == "settled"
+    hang.release.set()
+    thread.join(30)
+    assert result["r"].outcome == "hold" and _creates(client) == 1
+
+
+@pytest.mark.parametrize(
+    ("breach", "hours"),
+    # $60 cap at $2.50/h + 200 GB of volume storage: spent at ~23.8 h,
+    # before the fixed 24 h deadline
+    [("deadline", 24.5), ("spend", 23.9)],
+)
+def test_a_live_executor_never_holds_a_pod_past_its_deadline_or_spend_cap(
+    tmp_path, capsys, monkeypatch, breach, hours
+):
+    """The fixed deadline and spend cap do not depend on the dispatch job:
+    even an executor the stall bound would still tolerate is displaced the
+    moment its operation reaches a limit, and the Pod is STOPPED there (a
+    limit stop keeps the Pod). The gate names the limit in any state in
+    which a Pod may exist — not only ``running``."""
+    policy = OperationPolicy(executor_heartbeat_seconds=0.01, executor_stall_seconds=10**9)
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    hang = _Hang(client, "get_pod", lifecycle.operations, "created-unverified")
+    thread, result = hang.run(lifecycle, c04._training())
+    pod_id = next(iter(client.pods))
+    report = _beat_then_tick(lifecycle, supervisor, clock, hours=hours - 1)
+    assert report["operations"][0]["outcome"] == "executor-owns"
+    clock.advance(hours=1)
+    _await_beat(lifecycle.operations, clock.now)
+    _owner_file_says_ok(lifecycle, supervisor, clock)
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"]: a for a in doc["alerts"]}
+    want = {"deadline": "deadline-passed", "spend": "spend-cap-reached"}[breach]
+    assert rc == 3 and want in kinds and kinds[want]["severity"] == "critical", kinds
+    assert kinds[want]["state"] == "created-unverified"
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert breach in op["executorFenced"]["reason"].split(",")
+    assert op["cancelRequested"]["by"] == "supervisor"
+    assert op["shutdown"]["reason"].split(",")[0] == op["executorFenced"]["reason"].split(",")[0]
+    assert op["state"] == "settled"
+    # a limit stop keeps the stopped Pod; nothing was deleted
+    assert _writes(client, pod_id) == ["stop_pod"]
+    assert client.pods[pod_id]["desiredStatus"] == "EXITED"
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "settled" and reservation["settledUsd"] >= 2.5 * (hours - 0.1)
+    hang.release.set()
+    thread.join(30)
+    assert result["r"].outcome == "hold"
+    assert _op(lifecycle)["state"] == "settled" and _creates(client) == 1
+    _volumes_intact(client)
+
+
+def test_a_create_call_still_in_the_transport_is_never_displaced_but_its_pod_is_stopped(
+    tmp_path, capsys, monkeypatch
+):
+    """An executor hung INSIDE its create call (the provider accepted it; the
+    response never comes) is never displaced while no Pod is bound: the POST
+    may still be in the transport's hands. Past the fixed deadline the owner
+    LOOKS for its Pod (a read only — no reconcile verdict, no state
+    rewind), binds it, then displaces the executor and stops the Pod."""
+    policy = OperationPolicy(executor_heartbeat_seconds=0.01)
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    hang = _Hang(client, "create_pod", lifecycle.operations, "create-in-flight", after=True)
+    thread, result = hang.run(lifecycle, c04._training())
+    pod_id = next(iter(client.pods))
+    # past the call bound AND the stall bound: still the executor's
+    report = _beat_then_tick(lifecycle, supervisor, clock, hours=2)
+    assert report["operations"][0]["outcome"] == "executor-owns"
+    op = _op(lifecycle)
+    assert op["state"] == "create-in-flight" and op["attempts"][0]["outcome"] == "sending"
+    assert "create-call-overrun" in _alert_kinds(tmp_path)
+    assert "executor-stalled" not in _alert_kinds(tmp_path)
+    # past the deadline, the Pod not listed yet: a read only — the send stays
+    # the executor's, nothing is rewound or proven absent
+    client._hidden_until[pod_id] = clock.now + timedelta(hours=30)
+    report = _beat_then_tick(lifecycle, supervisor, clock, hours=23)
+    assert report["operations"][0]["outcome"] == (
+        "executor-owns:limit-reached:deadline,spend:pod-not-found"
+    )
+    op = _op(lifecycle)
+    assert op["state"] == "create-in-flight" and op["attempts"][0]["outcome"] == "sending"
+    assert op["reconcile"]["verdict"] == "pending" and not op["executor"]["releasedAt"]
+    assert {"deadline-passed", "spend-cap-reached"} <= _alert_kinds(tmp_path)
+    # listed: found by name + tag, bound, displaced, stopped
+    client._hidden_until.clear()
+    report = _beat_then_tick(lifecycle, supervisor, clock, minutes=1)
+    op = _op(lifecycle)
+    assert op["state"] == "settled", (op["state"], report["operations"])
+    assert op["pod"]["id"] == pod_id and op["pod"]["boundBy"] == "reconciliation"
+    assert op["executorFenced"]["stateWas"] == "created-unverified"
+    attempt = op["attempts"][0]
+    assert attempt["outcome"] == "ambiguous" and attempt["resolution"] == "found"
+    assert (op["reconcile"] or {}).get("verdict") == "found"
+    assert client.pods[pod_id]["desiredStatus"] == "EXITED"
+    hang.release.set()
+    thread.join(30)
+    assert result["r"].outcome == "hold"
+    op = _op(lifecycle)
+    assert op["state"] == "settled" and op["orphans"] == []
+    assert _creates(client) == 1 and len(client.pods) == 1
+    assert _reservation(lifecycle)["status"] == "settled"
+
+
+def test_a_re_attempt_is_never_rearmed_under_an_owner_that_moved_the_operation(tmp_path):
+    """After a verified absence the executor re-arms a bounded re-attempt.
+    That step is a compare-and-set: an operation the owner meanwhile bound a
+    Pod to, cancelled or is stopping is never rewound to ``acknowledged``
+    (from where another create could be sent)."""
+    from aivo_runpod.operations import FundedCreateExecutor
+
+    client, _clock, lifecycle, _supervisor = _setup(tmp_path, _client())
+    client.post_create_cost_per_hr = 99.0
+    client.fail_next["stop_pod"] = client.fail_next["delete_pod"] = 10**6
+    assert lifecycle.create(c04._training()).outcome == "hold"
+    op = _op(lifecycle)
+    assert op["state"] == "shutdown-pending"
+    executor = FundedCreateExecutor(
+        lifecycle.operations, client, lifecycle.budget_ledger, clock=_clock
+    )
+    assert executor._claim(op["operationId"])
+    with pytest.raises(Exception, match="rearm-refused:shutdown-pending"):
+        executor._rearm(op["operationId"])
+    assert _op(lifecycle)["state"] == "shutdown-pending"
+
+
+# ── an unreadable or missing operation record is never unsupervised ───
+
+
+def _tear(lifecycle) -> tuple[Path, bytes]:
+    """A torn record (a short write, a bad hand edit)."""
+    path = next((lifecycle.operations.ops_dir).glob("op-*.json"))
+    raw = path.read_bytes()
+    path.write_bytes(raw[: len(raw) // 2])
+    return path, path.read_bytes()
+
+
+def test_an_unreadable_record_is_alerted_refused_and_recovered_from_its_reservation(
+    tmp_path, capsys, monkeypatch
+):
+    """``OperationStore.all()`` silently dropped a record it could not parse:
+    the owner's tick, the orphan scan and the operator gate all skipped it —
+    a funded Pod ran 30 h against a 24 h deadline and ``supervisor alerts``
+    said ok (the review's probe). It is now a critical alert, admission in
+    that store is refused, the same key can never overwrite it, and the
+    owner rebuilds it from its budget reservation: the Pod is stopped (kept)
+    and settled under THAT reservation; the damaged bytes are kept."""
+    # the ledger stamps a reservation with the wall clock: start the test
+    # clock there, so the recovered spend is accounted on one timeline
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), clock=FakeClock())
+    client.volumes["vol-ks2-cache"] = {"id": "vol-ks2-cache", "name": "cache", "sizeGb": 300,
+                                       "dataCenterId": "US-KS-2"}  # fmt: skip
+    client.prices[(c04.GPU_ADA, "US-KS-2")] = 1.1
+    created = lifecycle.create(c04._training())
+    assert created.outcome == "ok", created.detail
+    pod_id = created.pod["id"]
+    client.mark_running(pod_id)
+    supervisor.tick()
+    reservation_id = _reservation(lifecycle)["reservationId"]
+    path, torn = _tear(lifecycle)
+    assert lifecycle.operations.all() == []  # what every caller used to see
+    clock.advance(hours=30)  # far past the fixed 24 h deadline
+    _owner_file_says_ok(lifecycle, supervisor, clock)
+    # the gate: critical, bounded (file, reservation, pod ref), exit 3
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"]: a for a in doc["alerts"]}
+    assert rc == 3 and set(kinds) == {"operation-record-unreadable"}, kinds
+    alert = kinds["operation-record-unreadable"]
+    assert alert["severity"] == "critical" and alert["file"] == f"operations/{path.name}"
+    assert alert["reservationId"] == reservation_id and alert["reservationStatus"] == "reserved"
+    assert alert["podRefs"] == [pod_ref(pod_id)] and pod_id not in json.dumps(doc)
+    # the same key can neither resume nor overwrite it; nothing new is admitted
+    again = lifecycle.create(c04._training())
+    assert again.outcome == "refused" and "operation-record-unreadable" in again.detail
+    assert path.read_bytes() == torn
+    other = lifecycle.create(_serving())
+    assert other.outcome == "refused" and "operation-store-unreadable" in other.detail
+    assert _creates(client) == 1
+    # the owner rebuilds it from the reservation and stops the Pod
+    report = supervisor.tick()
+    assert report["recovered"] == [
+        {
+            "unreadableRecord": path.name,
+            "problem": "json-invalid",
+            "recovery": "recovered:quarantined",
+        }
+    ]
+    op = lifecycle.operations.read(path.stem)
+    assert op is not None and op["state"] == "settled"
+    assert op["recovered"]["reservationId"] == reservation_id
+    assert op["shutdown"]["reason"] == "record-unreadable"
+    assert _writes(client, pod_id) == ["stop_pod"], "a recovered Pod is stopped, never deleted"
+    assert client.pods[pod_id]["desiredStatus"] == "EXITED"
+    kept = tmp_path / "ops" / "operations" / op["recovered"]["damagedCopy"].split("/", 1)[1]
+    assert kept.read_bytes() == torn
+    ledger = lifecycle.budget_ledger.status()
+    rows = [r for r in ledger["reservations"] if r["operationId"] == path.stem]
+    assert len(rows) == 1 and rows[0]["reservationId"] == reservation_id
+    assert rows[0]["status"] == "settled"
+    # accounted from the reservation (before the POST) to the verified stop
+    assert rows[0]["settledUsd"] >= 2.5 * (30 - 0.01)
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    assert rc == 0, doc["alerts"]
+    # the key's next intent is a NEW generation beside the recovered record
+    # (never its id); the stopped Pod still carries the key, so it is refused
+    again = lifecycle.create(c04._training())
+    assert again.outcome == "refused" and "idempotency-key-held" in again.detail, again.detail
+    states = {
+        o["operationId"]: o["state"]
+        for o in lifecycle.operations.all()
+        if o["operationId"].startswith(path.stem[:-1])
+    }
+    assert states == {path.stem: "settled", path.stem[:-1] + "2": "closed-not-created"}, states
+    # the store admits again
+    assert lifecycle.create(_serving()).outcome == "ok"
+    assert {k: v["sizeGb"] for k, v in client.volumes.items()} == {
+        "vol-ks2-train": 750,
+        "vol-ks2-cache": 300,
+    }, "a network volume was touched"
+    assert not [op for op, _ in client.calls if op.endswith("_network_volume")
+                and op != "get_network_volume"]  # fmt: skip
+
+
+@pytest.mark.parametrize("pod", ["appears", "never-created"])
+def test_a_recovered_record_without_a_pod_is_reconciled_by_the_key_hash(
+    tmp_path, capsys, monkeypatch, pod
+):
+    """A record torn while its create outcome was unknown: the reservation
+    is held, no Pod is attached. The owner rebuilds it as
+    ``reconcile-pending`` (only the key's HASH is known, from the operation
+    id) and never proves absence before a create call's bound: a Pod that
+    lists is found by that hash and stopped + settled; absence verified over
+    the window closes it and releases the reservation with evidence."""
+    policy = OperationPolicy(inline_reconcile_budget_seconds=0, max_create_attempts=1)
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    if pod == "appears":
+        client.create_script = ["accept-then-lost"]
+        client.visibility_delay_seconds = 3600  # not listed while the executor looks
+    else:
+        client.create_script = ["reject-lost"]
+    result = lifecycle.create(c04._training())
+    assert result.outcome == "hold" and "create-outcome-unknown" in result.detail
+    path, _torn = _tear(lifecycle)
+    report = supervisor.tick()
+    assert report["recovered"][0]["recovery"] == "recovered:reconcile-pending"
+    op = lifecycle.operations.read(path.stem)
+    assert op["idempotencyKey"] is None and op["idempotencyKeyHash"] in path.stem
+    resolved = _ts(op["attempts"][0]["resolvedAt"])
+    assert resolved >= clock.now + timedelta(seconds=policy.create_call_max_seconds)
+    assert "operation-record-recovered" in _alert_kinds(tmp_path)
+    # the same key stays refused while the recovered operation is open
+    again = lifecycle.create(c04._training())
+    assert again.outcome == "refused" and "recovered-operation-open" in again.detail
+    if pod == "appears":
+        client.visibility_delay_seconds = 0
+        client._hidden_until.clear()
+        supervisor.tick()
+        op = lifecycle.operations.read(path.stem)
+        assert op["state"] == "settled" and op["pod"]["boundBy"] == "reconciliation"
+        assert next(iter(client.pods.values()))["desiredStatus"] == "TERMINATED"
+        assert _reservation(lifecycle)["status"] == "settled"
+    else:
+        outcomes = []
+        for _ in range(20):
+            clock.advance(seconds=60)
+            outcomes.append(supervisor.tick()["operations"][0]["outcome"])
+            if outcomes[-1] == "closed-not-created":
+                break
+        op = lifecycle.operations.read(path.stem)
+        assert op["state"] == "closed-not-created", outcomes
+        # nothing proven before the end of a create call's bound + the window
+        closed_at = _ts(op["closure"]["at"])
+        assert closed_at >= resolved + timedelta(seconds=policy.visibility_window_seconds)
+        reservation = _reservation(lifecycle)
+        assert reservation["status"] == "released"
+        assert reservation["releaseEvidence"]["verdict"] == "absent-verified"
+        assert client.pods == {}
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
+    assert _creates(client) == 1
+
+
+def test_an_unreadable_record_without_a_budget_record_blocks_until_an_operator_moves_it(
+    tmp_path, capsys, monkeypatch
+):
+    """Nothing is guessed without a budget record: the file stays, the gate
+    keeps alerting (critical) and admission stays refused until an operator
+    has checked the console and moved the file aside."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    stray = lifecycle.operations.ops_dir / "op-0123456789abcdef-g1.json"
+    stray.parent.mkdir(parents=True, exist_ok=True)
+    stray.write_text('{"kind": "runpod-funded-operation/1", "operationId": "op-0123')
+    report = supervisor.tick()
+    assert {"unreadableRecord": stray.name, "problem": "json-invalid",
+            "recovery": "alert-only:no-budget-record-of-this-store"} in report["errors"]  # fmt: skip
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    assert rc == 3 and [a["kind"] for a in doc["alerts"]] == ["operation-record-unreadable"]
+    assert doc["alerts"][0]["reservationId"] is None
+    # it may be a funded Pod: with no live owner it is unsupervised work
+    clock.advance(minutes=10)
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"]: a for a in doc["alerts"]}
+    assert {"operations-unsupervised", "alerts-stale"} <= set(kinds), kinds
+    assert kinds["operations-unsupervised"]["operationIds"] == [stray.stem]
+    supervisor.tick()
+    refused = lifecycle.create(c04._training())
+    assert refused.outcome == "refused" and "operation-store-unreadable" in refused.detail
+    assert _creates(client) == 0 and _reservation(lifecycle)["status"] == "released"
+    moved = lifecycle.operations.ops_dir / "damaged" / stray.name
+    moved.parent.mkdir()
+    stray.rename(moved)
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
+    assert lifecycle.create(c04._training()).outcome == "ok"
+
+
+def test_a_ledger_shared_by_two_stores_never_crosses_their_operations(
+    tmp_path, capsys, monkeypatch
+):
+    """Two operation stores accounting against ONE budget ledger: each
+    store's owner cross-checks and recovers only the reservations recorded
+    for its own store — never stops the other store's running Pod as
+    'missing'."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert created.outcome == "ok"
+    other_store = tmp_path / "ops-b"
+    lifecycle_b, supervisor_b = funded(
+        tmp_path, client, ledger=lifecycle.budget_ledger, clock=clock, state_dir=other_store,
+        receipts_dir=tmp_path / "receipts-b",
+    )  # fmt: skip
+    client.volumes["vol-ks2-cache"] = {"id": "vol-ks2-cache", "name": "cache", "sizeGb": 300,
+                                       "dataCenterId": "US-KS-2"}  # fmt: skip
+    client.prices[(c04.GPU_ADA, "US-KS-2")] = 1.1
+    serving = lifecycle_b.create(_serving())
+    assert serving.outcome == "ok", serving.detail
+    for owner in (supervisor, supervisor_b):
+        report = owner.tick()
+        assert report["recovered"] == [] and report["errors"] == [], report
+    assert {p["desiredStatus"] for p in client.pods.values()} == {"RUNNING"}
+    for state_dir in ("ops", "ops-b"):
+        monkeypatch.setattr("aivo_runpod.operations._utcnow", lambda: clock.now)
+        rc = deploy.main(["supervisor", "alerts", "--state-dir", str(tmp_path / state_dir)])
+        doc = json.loads(capsys.readouterr().out)
+        assert rc == 0, doc["alerts"]
+    # store B's record goes missing: only B's owner rebuilds it, A's never
+    next((other_store / "operations").glob("op-*.json")).unlink()
+    assert supervisor.tick()["recovered"] == []
+    assert supervisor_b.tick()["recovered"][0]["recovery"] == "recovered:quarantined"
+    assert created.pod["id"] in client.pods
+    assert client.pods[created.pod["id"]]["desiredStatus"] == "RUNNING"
+
+
+def test_a_missing_record_is_alerted_and_recovered_from_its_reservation(
+    tmp_path, capsys, monkeypatch
+):
+    """A record deleted by hand (or never written after an orphan's
+    reservation): the ledger cross-check finds a held reservation of this
+    store with no readable open operation, and the owner rebuilds it."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    pod_id = created.pod["id"]
+    path = next(lifecycle.operations.ops_dir.glob("op-*.json"))
+    path.unlink()
+    _owner_file_says_ok(lifecycle, supervisor, clock)
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"]: a for a in doc["alerts"]}
+    assert rc == 3 and set(kinds) == {"reservation-without-open-operation"}, kinds
+    alert = kinds["reservation-without-open-operation"]
+    assert alert["severity"] == "critical" and alert["operationState"] == "missing"
+    assert alert["podRefs"] == [pod_ref(pod_id)]
+    report = supervisor.tick()
+    assert report["recovered"] == [
+        {"missingRecord": path.stem, "recovery": "recovered:quarantined"}
+    ]
+    assert lifecycle.operations.read(path.stem)["state"] == "settled"
+    assert client.pods[pod_id]["desiredStatus"] == "EXITED"
+    assert _reservation(lifecycle)["status"] == "settled"
+    assert _gate(tmp_path, capsys, monkeypatch, clock)[0] == 0
+
+
+def test_a_close_whose_release_was_lost_is_released_on_the_next_pass(tmp_path, capsys, monkeypatch):
+    """A crash after an operation closed (nothing was created) and before
+    its reservation was released: the cross-check reports it, the owner
+    completes the release with the operation's own evidence."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), register=False)
+
+    def die(*_args, **_kwargs):
+        raise _ProcessDeath
+
+    monkeypatch.setattr(lifecycle.budget_ledger, "release", die)
+    with pytest.raises(_ProcessDeath):
+        lifecycle.create(c04._training())  # no owner: refused, closed, then killed
+    monkeypatch.undo()
+    assert _op(lifecycle)["state"] == "closed-not-attempted"
+    assert _reservation(lifecycle)["status"] == "reserved"
+    ledger = str(tmp_path / "ledger.json")
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock, "--budget-ledger", ledger)
+    kinds = {a["kind"]: a for a in doc["alerts"]}
+    assert rc == 3 and kinds["reservation-without-open-operation"]["operationState"] == (
+        "closed-not-attempted"
+    )
+    report = supervisor.tick()
+    assert report["recovered"][0]["recovery"] == "recovered:ledger-release-completed"
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "released"
+    assert reservation["releaseEvidence"]["verdict"] == "never-attempted"
+    assert _gate(tmp_path, capsys, monkeypatch, clock, "--budget-ledger", ledger)[0] == 0
+    assert _creates(client) == 0
+
+
+def test_an_unparsable_alerts_file_or_ledger_is_alerted_never_a_crash_or_ok(
+    tmp_path, capsys, monkeypatch
+):
+    _unused, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    assert lifecycle.create(c04._training()).outcome == "ok"
+    supervisor.tick()
+    (tmp_path / "ops" / "alerts.json").write_text('{"kind": "runpod-operator-al')
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    assert rc == 3 and [a["kind"] for a in doc["alerts"]] == ["alerts-stale"]
+    supervisor.tick()
+    (tmp_path / "ledger.json").write_text('{"kind": "runpod-budget-ledger/1", "reserv')
+    rc, doc = _gate(tmp_path, capsys, monkeypatch, clock)
+    kinds = {a["kind"]: a for a in doc["alerts"]}
+    assert rc == 3 and kinds["budget-ledger-unreadable"]["severity"] == "critical", kinds
+
+
+def test_a_short_write_is_completed_or_refused_never_renamed_into_place(tmp_path, monkeypatch):
+    """``durable_write_json`` wrote once and ignored the count ``os.write``
+    returned: a short write (a full disk, a quota) was fsynced and renamed
+    over the record — the torn record above. Every byte is written, or the
+    write fails and the previous document stays."""
+    import aivo_runpod.budget as budget_module
+
+    target = tmp_path / "doc.json"
+    budget_module.durable_write_json(target, {"v": 1})
+    real_write = os.write
+    monkeypatch.setattr(budget_module.os, "write", lambda fd, data: real_write(fd, bytes(data)[:7]))
+    doc = {"kind": "x", "payload": "y" * 500}
+    budget_module.durable_write_json(target, doc)
+    assert json.loads(target.read_text()) == doc
+    monkeypatch.setattr(budget_module.os, "write", lambda fd, data: 0)
+    with pytest.raises(OSError, match="short-write"):
+        budget_module.durable_write_json(target, {"v": 3})
+    assert json.loads(target.read_text()) == doc, "a failed write replaced the record"
+    assert [p.name for p in tmp_path.iterdir()] == ["doc.json"], "a temp file was left behind"

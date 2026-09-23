@@ -384,11 +384,23 @@ class ProviderPlane:
 
     def unresolved(self) -> list[dict[str, Any]]:
         """Open funded operations that are NOT simply running under
-        supervision (a pending shutdown, an unknown outcome, a quarantine)."""
+        supervision (a pending shutdown, an unknown outcome, a quarantine),
+        and every operation record the store cannot parse (it may be a
+        funded Pod nobody enforces — never a silent PASS)."""
+        from aivo_runpod.operations import CLOSED_STATES
+
+        records, unreadable = self.operations.scan()
         return [
-            {"operationId": op.get("operationId"), "state": op.get("state")}
-            for op in self.operations.open_operations()
-            if op.get("state") not in ("running", "intent-recorded", "acknowledged")
+            *(
+                {"operationId": op.get("operationId"), "state": op.get("state")}
+                for op in records
+                if op.get("state") not in CLOSED_STATES
+                and op.get("state") not in ("running", "intent-recorded", "acknowledged")
+            ),
+            *(
+                {"operationId": row["operationId"], "state": "record-unreadable"}
+                for row in unreadable
+            ),
         ]
 
     def _client(self) -> Any:
