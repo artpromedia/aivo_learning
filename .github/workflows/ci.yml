@@ -609,14 +609,87 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-  # Fan-in: proves the harness can fail, then re-verifies BOTH attestations
-  # (not just job colours) — PASS, zero skips, this exact SHA, one schema
-  # revision, the committed manifest — and publishes the combined record under
+  # apps/web's real-Postgres suites (*.pg.test.ts): the C09 safety lease /
+  # abandoned-lease takeover / delivery races, the C10 event-consumer claim
+  # races and legacy offsets ledger, and the P08 two-replica revocation proof.
+  # verify-test runs the web app on PGlite with no DATABASE_URL, where every
+  # one of them skipped (e.g. CI 35845291805 job 107130379524). The web app
+  # owns a SECOND migration journal (apps/web/src/server/db/migrations) and
+  # its OWN database — never the platform (packages/db) one — so this leg's
+  # postgres:16 is migrated with the web journal by the certifier itself
+  # (`migrate --service web`, the drizzle migrator the app runs at boot), and
+  # `run` refuses a database whose ledger does not equal that journal. The
+  # suites migrate/lock shared tables themselves, so files run serially
+  # (manifest fileParallelism: false). No runtime role: the web app connects
+  # as its database's owner, as it does in production.
+  db-certification-web:
+    runs-on: ubuntu-latest
+    # 17 cases in ~12 s of suites (serial) measured locally on a contended
+    # 4-CPU host; install dominates. The runner kills the suites at 15 min.
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_web_cert
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_web_cert"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # The web app's own contract: DATABASE_URL is ITS database.
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_web_cert
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Required-suite manifest equals source discovery (no DB needed)
+        run: node scripts/ci/db-certification.mjs check-manifest
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate the certification DB (complete apps/web journal)
+        run: node scripts/ci/db-certification.mjs migrate --service web
+
+      - name: Certify apps/web real-Postgres suites (zero skips)
+        env:
+          AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/db-certification.mjs run --service web --out db-certification
+
+      - name: Upload the sanitized web attestation (always, incl. failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-certification-web
+          path: db-certification/
+          retention-days: 90
+          if-no-files-found: error
+
+  # Fan-in: proves the harness can fail, then re-verifies EVERY leg's
+  # attestation (not just job colours) — PASS, zero skips, this exact SHA,
+  # one schema revision per migration journal, the committed manifest, and
+  # every manifest service present — and publishes the combined record under
   # the stable artifact name `db-certification-attestation` for the release
   # verifier to bind to. always(): a skipped or cancelled leg is a FAIL here,
   # never a silently passing required check.
   db-certification:
-    needs: [db-certification-family, db-certification-iep]
+    needs: [db-certification-family, db-certification-iep, db-certification-web]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -632,25 +705,28 @@ jobs:
       - name: Certification harness self-test (proves every refusal fires; no DB)
         run: node --test scripts/ci/__tests__/db-certification.test.mjs
 
+      # Every leg uploads `db-certification-<service id>`; the combined record
+      # this job publishes (`db-certification-attestation`) can only match on
+      # a re-run, and combine reads only <service>.attestation.json files.
       - name: Download the leg attestations
         uses: actions/download-artifact@v4
         with:
-          pattern: db-certification-*-svc
+          pattern: db-certification-*
           path: legs
           merge-multiple: true
 
-      - name: Combine and verify (both legs PASS for this exact SHA and schema)
+      # combine requires one PASS attestation per manifest service (family-svc,
+      # iep-svc, web): a leg that never uploaded is combine.service-missing.
+      - name: Combine and verify (every leg PASS for this exact SHA and schema)
         if: always()
         env:
           RESULTS: ${{ toJson(needs) }}
           EXPECT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          shopt -s nullglob
           echo "Leg results: ${RESULTS}"
-          files=()
-          for f in legs/family-svc.attestation.json legs/iep-svc.attestation.json; do
-            if [ -f "${f}" ]; then files+=("${f}"); fi
-          done
+          files=(legs/*.attestation.json)
           status=0
           node scripts/ci/db-certification.mjs combine --expect-sha "${EXPECT_SHA}" \
             --out db-certification-attestation/db-certification-attestation.json "${files[@]}" || status=1
@@ -676,12 +752,13 @@ jobs:
   # cross-platform-status, so the name is load-bearing; it must run even when
   # a leg fails (always()) — a skipped required check counts as passing.
   # The P07 real-Postgres certification legs are verify legs too: main/PR is
-  # not green unless the family + IEP suites executed with zero skips.
+  # not green unless the family, IEP and apps/web DB suites executed with
+  # zero skips.
   # model-program-integration is a leg (P02): its real-Postgres model-plane
   # suites — including the audited-read regressions that may not skip — are
   # otherwise only a red job no required context depends on.
   verify:
-    needs: [verify-static, verify-test, verify-build, db-certification-family, db-certification-iep, db-certification, model-program-integration]
+    needs: [verify-static, verify-test, verify-build, db-certification-family, db-certification-iep, db-certification-web, db-certification, model-program-integration]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -701,7 +778,7 @@ jobs:
             fail=1
           done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
           [ "${fail}" -eq 0 ] || exit 1
-          echo "verify-static, verify-test, verify-build, the real-Postgres family + IEP certification (db-certification-family, db-certification-iep, db-certification) and model-program-integration all passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "verify-static, verify-test, verify-build, the real-Postgres family + IEP + web certification (db-certification-family, db-certification-iep, db-certification-web, db-certification) and model-program-integration all passed." >> "$GITHUB_STEP_SUMMARY"
 
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,

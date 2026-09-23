@@ -1,19 +1,24 @@
 #!/usr/bin/env node
 // =============================================================================
-// db-certification.mjs — P07 real-Postgres family + IEP certification.
+// db-certification.mjs — P07 real-Postgres family + IEP + web certification.
 // -----------------------------------------------------------------------------
 // Green CI run 35805408452 (verify-test job 107004991344) reported 375
 // family-svc and 159 iep-svc real-Postgres cases as SKIPPED — the app_runtime
 // RLS role matrix, all 18 observations-atomic cases, the C06 replay/repair
 // and C07 consent-binding/race probes — because no job gave them a database.
-// This tool makes that outcome impossible to certify:
+// apps/web's *.pg.test.ts suites (C09 safety lease/takeover and delivery
+// races, C10 claim races and legacy ledger, the P08 two-replica revocation
+// proof) skipped the same way. This tool makes that outcome impossible to
+// certify:
 //
 //   * a committed, machine-readable REQUIRED-SUITE MANIFEST
 //     (scripts/ci/db-certification-manifest.json) that must equal what source
 //     discovery finds (every test file carrying a DB marker), so a new DB
 //     suite cannot be left out and a vanished one cannot stay listed;
 //   * explicit PREREQUISITES: the service's own database env contract, a
-//     complete migrated schema (every journal entry applied), and — where the
+//     complete migrated schema (every entry of the service's journal applied:
+//     packages/db's, or apps/web's own — `migrate` applies a service-owned
+//     journal), and — where the
 //     manifest names one — a provisioned NON-privileged runtime role checked
 //     for current_user, rolsuper=false, rolbypassrls=false, not the owner of
 //     the probed tables, RLS enabled;
@@ -42,6 +47,8 @@
 // Subcommands:
 //   discover                         print discovered DB suites per service
 //   check-manifest                   drift check only (no database)
+//   migrate --service <id>           apply a service-owned journal (apps/web)
+//                                    to its database and prove it complete
 //   provision-runtime-role --service <id> [--github-env] [--env-out <p>]
 //                          (not --env-file: node itself claims that flag)
 //                          [--valid-for-minutes <n>] [--disposable-cluster]
@@ -179,8 +186,23 @@ export function validateManifest(m) {
     ids.add(s.id);
     if (typeof s.dir !== "string" || !s.dir) problems.push(`${where}: dir required`);
     if (!["node-test", "vitest"].includes(s.runner)) problems.push(`${where}: runner must be node-test or vitest`);
-    if (typeof s.testRoot !== "string") problems.push(`${where}: testRoot required`);
+    const roots = testRootsOf(s);
+    if (roots.length === 0 || !roots.every((r) => typeof r === "string" && r && !r.startsWith("/") && !r.split("/").includes(".."))) {
+      problems.push(`${where}: testRoot must be a service-relative directory or a non-empty list of them`);
+    }
     if (typeof s.recursive !== "boolean") problems.push(`${where}: recursive must be boolean`);
+    if (s.schema !== undefined) {
+      const sc = s.schema;
+      const rel = (p) => typeof p === "string" && p && !p.startsWith("/") && !p.split("/").includes("..");
+      if (!sc || !rel(sc.journal) || !/(^|\/)meta\/_journal\.json$/.test(sc.journal)) problems.push(`${where}: schema.journal must be a repo-relative drizzle meta/_journal.json path`);
+      else if (sc.migrate !== undefined) {
+        if (sc.migrate?.migrator !== "drizzle-postgres-js" || !rel(sc.migrate?.migrationsFolder)) {
+          problems.push(`${where}: schema.migrate needs migrator "drizzle-postgres-js" and a service-relative migrationsFolder`);
+        } else if (path.posix.join(s.dir, sc.migrate.migrationsFolder, "meta", "_journal.json") !== sc.journal) {
+          problems.push(`${where}: schema.migrate.migrationsFolder must be the folder whose meta/_journal.json is schema.journal`);
+        }
+      }
+    }
     if (typeof s.databaseEnv !== "string" || !s.databaseEnv) problems.push(`${where}: databaseEnv required`);
     if (!Array.isArray(s.dbMarkers) || s.dbMarkers.length === 0) problems.push(`${where}: dbMarkers must be non-empty`);
     if (!Number.isInteger(s.timeoutMinutes) || s.timeoutMinutes < 1) problems.push(`${where}: timeoutMinutes must be a positive integer`);
@@ -210,6 +232,13 @@ export function validateManifest(m) {
     }
     for (const g of s.nonDbSkipGates ?? []) {
       if (!g || typeof g.file !== "string" || typeof g.gate !== "string" || typeof g.reason !== "string") problems.push(`${where}: nonDbSkipGates entries need file, gate, reason`);
+    }
+    for (const g of s.otherDbContractSuites ?? []) {
+      if (!g || typeof g.file !== "string" || typeof g.contract !== "string" || !g.contract || typeof g.reason !== "string" || !g.reason) {
+        problems.push(`${where}: otherDbContractSuites entries need file, contract, reason`);
+      } else if (files.has(g.file)) {
+        problems.push(`${where}: ${g.file} cannot be both a required suite and another database contract's suite`);
+      }
     }
     for (const [name, list] of Object.entries(s.acceptance ?? {})) {
       if (!Array.isArray(list) || list.length === 0) problems.push(`${where}: acceptance ${name} must list suites`);
@@ -242,9 +271,16 @@ export function serviceConfig(manifest, id) {
 // discovery + drift
 // ---------------------------------------------------------------------------
 
+/** `testRoot` is one service-relative directory or a list of them (apps/web: vitest collects src/ and scripts/). */
+export function testRootsOf(svc) {
+  return Array.isArray(svc?.testRoot) ? svc.testRoot : typeof svc?.testRoot === "string" ? [svc.testRoot] : [];
+}
+
+/** Test files the runners collect: `*.test.ts` and `*.test.tsx` (a DB suite written as .tsx is still a DB suite). */
+export const TEST_FILE_RE = /\.test\.tsx?$/;
+
 export function listTestFiles(serviceDirAbs, testRoot, recursive) {
-  const root = path.join(serviceDirAbs, testRoot);
-  const out = [];
+  const out = new Set();
   const walk = (dir) => {
     let entries;
     try {
@@ -253,23 +289,23 @@ export function listTestFiles(serviceDirAbs, testRoot, recursive) {
       return;
     }
     for (const e of entries) {
-      if (e.name === "node_modules" || e.name === "dist") continue;
+      if (e.name === "node_modules" || e.name === "dist" || e.name.startsWith(".")) continue;
       const abs = path.join(dir, e.name);
       if (e.isDirectory()) {
         if (recursive) walk(abs);
-      } else if (e.isFile() && e.name.endsWith(".test.ts")) {
-        out.push(toPosix(path.relative(serviceDirAbs, abs)));
+      } else if (e.isFile() && TEST_FILE_RE.test(e.name)) {
+        out.add(toPosix(path.relative(serviceDirAbs, abs)));
       }
     }
   };
-  walk(root);
-  return out.sort();
+  for (const root of Array.isArray(testRoot) ? testRoot : [testRoot]) walk(path.join(serviceDirAbs, root));
+  return [...out].sort();
 }
 
-/** Every test file under the service's test root, classified from its source. */
+/** Every test file under the service's test root(s), classified from its source. */
 export function discoverService(repoRoot, svc) {
   const serviceDirAbs = path.join(repoRoot, svc.dir);
-  const files = listTestFiles(serviceDirAbs, svc.testRoot, svc.recursive);
+  const files = listTestFiles(serviceDirAbs, testRootsOf(svc), svc.recursive);
   const db = [];
   const skipOnly = [];
   for (const rel of files) {
@@ -286,8 +322,12 @@ export function checkDrift(svc, discovered) {
   const listed = new Set(svc.suites.map((s) => s.file));
   const discoveredDb = new Set(discovered.db);
   const existing = new Set(discovered.files);
+  const other = new Map((svc.otherDbContractSuites ?? []).map((g) => [g.file, g]));
   for (const f of discovered.db) {
-    if (!listed.has(f)) out.push(failure("manifest.unlisted-db-suite", `${svc.id}: ${f} carries a DB marker but is not a required suite in the manifest`, { file: f }));
+    if (!listed.has(f) && !other.has(f)) out.push(failure("manifest.unlisted-db-suite", `${svc.id}: ${f} carries a DB marker but is not a required suite in the manifest`, { file: f }));
+  }
+  for (const f of other.keys()) {
+    if (!discoveredDb.has(f)) out.push(failure("manifest.stale-other-db-contract-suite", `${svc.id}: otherDbContractSuites lists ${f}, which is absent or no longer carries a DB marker`, { file: f }));
   }
   for (const f of listed) {
     if (!existing.has(f)) out.push(failure("manifest.vanished-suite", `${svc.id}: required suite ${f} no longer exists`, { file: f }));
@@ -368,8 +408,23 @@ export function psql(url, sqlText) {
 // schema revision + prerequisites
 // ---------------------------------------------------------------------------
 
-export function loadJournal(repoRoot = REPO_ROOT) {
-  const raw = fs.readFileSync(path.join(repoRoot, JOURNAL_PATH));
+/**
+ * The migration journal a service's database is built from (repo-relative,
+ * posix). packages/db's by default; apps/web owns a SECOND journal and its
+ * own database (manifest `schema.journal`).
+ */
+export function journalPathOf(svc) {
+  return svc?.schema?.journal ?? toPosix(JOURNAL_PATH);
+}
+
+function migrateHint(svc) {
+  return svc.schema?.migrate
+    ? `node scripts/ci/db-certification.mjs migrate --service ${svc.id}`
+    : "pnpm --filter @aivo/db run db:migrate";
+}
+
+export function loadJournal(repoRoot = REPO_ROOT, journalPath = JOURNAL_PATH) {
+  const raw = fs.readFileSync(path.join(repoRoot, journalPath));
   const journal = JSON.parse(raw.toString("utf8"));
   const entries = [...journal.entries].sort((a, b) => a.when - b.when);
   return { entries, sha256: sha256(raw), latest: entries[entries.length - 1] };
@@ -378,13 +433,45 @@ export function loadJournal(repoRoot = REPO_ROOT) {
 const bool = (v) => v === "t" || v === "true" || v === true;
 
 /**
+ * What the database's drizzle ledger says was applied, against the journal
+ * it must equal. A database built from ANOTHER journal (the web app pointed
+ * at the platform database, or the reverse) has a head this journal does not
+ * know and is incomplete.
+ */
+export function readSchemaRevision(url, journal, q, journalPath) {
+  const rows = q(url, "select count(*)::int, max(created_at)::text from drizzle.__drizzle_migrations;");
+  const [count, maxWhen] = rows[0] ?? ["0", ""];
+  const latestRow = q(url, "select created_at::text, hash from drizzle.__drizzle_migrations order by created_at desc limit 1;")[0] ?? [];
+  const byWhen = new Map(journal.entries.map((e) => [String(e.when), e]));
+  const latest = byWhen.get(String(latestRow[0] ?? maxWhen));
+  return {
+    journal: journalPath,
+    latestMigration: latest?.tag ?? null,
+    latestMigrationWhen: latestRow[0] ? Number(latestRow[0]) : null,
+    latestMigrationHash: latestRow[1] ?? null,
+    appliedCount: Number(count),
+    journalCount: journal.entries.length,
+    journalLatest: journal.latest.tag,
+    journalSha256: journal.sha256,
+    complete: Number(count) === journal.entries.length && latest?.tag === journal.latest.tag,
+  };
+}
+
+/**
  * Everything the run needs, checked BEFORE a single suite executes.
- * `deps` = { env, psql, toolExists, fileExists, journal, repoRoot }.
+ * `deps` = { env, psql, toolExists, fileExists, journal, repoRoot }, where
+ * `journal` is a loaded journal or a function (svc) → the service's journal.
  */
 export function collectPrerequisites(svc, deps) {
-  const { env, toolExists, fileExists, journal } = deps;
+  const { env, toolExists, fileExists } = deps;
   const q = deps.psql;
   const failures = [];
+  let journal = null;
+  try {
+    journal = typeof deps.journal === "function" ? deps.journal(svc) : deps.journal;
+  } catch (err) {
+    failures.push(failure("prereq.journal-unreadable", `${svc.id}: cannot read the migration journal ${journalPathOf(svc)}: ${sanitize(err.message)}`));
+  }
   const result = { failures, database: null, schemaRevision: null, runtimeRole: null, tools: {}, runnerCli: null, secrets: [] };
 
   const serviceDirAbs = path.join(deps.repoRoot, svc.dir);
@@ -433,27 +520,14 @@ export function collectPrerequisites(svc, deps) {
     }
   }
 
-  if (owner) {
+  if (owner && journal) {
     try {
       const [[db, user, superuser, version]] = q(ownerUrl, "select current_database(), current_user, (select rolsuper from pg_roles where rolname = current_user), current_setting('server_version');");
       result.database = { database: db, serverVersion: version, databaseEnv: svc.databaseEnv, ownerIsSuperuser: bool(superuser), ownerRole: user };
-      const rows = q(ownerUrl, "select count(*)::int, max(created_at)::text from drizzle.__drizzle_migrations;");
-      const [count, maxWhen] = rows[0] ?? ["0", ""];
-      const latestRow = q(ownerUrl, "select created_at::text, hash from drizzle.__drizzle_migrations order by created_at desc limit 1;")[0] ?? [];
-      const byWhen = new Map(journal.entries.map((e) => [String(e.when), e]));
-      const latest = byWhen.get(String(latestRow[0] ?? maxWhen));
-      result.schemaRevision = {
-        latestMigration: latest?.tag ?? null,
-        latestMigrationWhen: latestRow[0] ? Number(latestRow[0]) : null,
-        latestMigrationHash: latestRow[1] ?? null,
-        appliedCount: Number(count),
-        journalCount: journal.entries.length,
-        journalLatest: journal.latest.tag,
-        journalSha256: journal.sha256,
-        complete: Number(count) === journal.entries.length && latest?.tag === journal.latest.tag,
-      };
+      result.schemaRevision = readSchemaRevision(ownerUrl, journal, q, journalPathOf(svc));
       if (!result.schemaRevision.complete) {
-        failures.push(failure("prereq.schema-incomplete", `${svc.id}: database has ${count}/${journal.entries.length} journal migrations applied (latest ${latest?.tag ?? "unknown"}, journal head ${journal.latest.tag}) — run db:migrate on the complete journal`));
+        const r = result.schemaRevision;
+        failures.push(failure("prereq.schema-incomplete", `${svc.id}: database has ${r.appliedCount}/${r.journalCount} ${r.journal} migrations applied (latest ${r.latestMigration ?? "unknown"}, journal head ${r.journalLatest}) — apply the complete journal (${migrateHint(svc)})`));
       }
     } catch (err) {
       failures.push(failure("prereq.database-unreachable", `${svc.id}: cannot query ${svc.databaseEnv} or its migration journal: ${sanitize(err.message, result.secrets)}`));
@@ -835,7 +909,8 @@ export function buildRunnerArgs(svc, prereqs, reportPath, concurrency) {
     `--outputFile=${reportPath}`,
     "--reporter=default",
     ...(svc.fileParallelism === false ? ["--no-file-parallelism"] : []),
-    ...(concurrency ? [`--maxWorkers=${concurrency}`] : []),
+    // vitest rejects a maxWorkers below its default minWorkers ("minThreads and maxThreads must not conflict").
+    ...(concurrency ? ["--minWorkers=1", `--maxWorkers=${concurrency}`] : []),
     ...files,
   ];
 }
@@ -964,6 +1039,9 @@ export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluati
     totals: evaluation.totals,
     acceptance: evaluation.acceptance,
     unexpectedFiles: evaluation.unexpectedFiles,
+    // DB-gated files that belong to ANOTHER database contract: named so
+    // discovery stays exact, and recorded here as NOT certified by this leg.
+    otherDbContractSuites: (svc.otherDbContractSuites ?? []).map((g) => ({ file: g.file, contract: g.contract, certifiedByThisLeg: false })),
     suites: evaluation.suites,
     failures: verdictFailures.map((f) => ({ ...f, message: sanitize(f.message, prereqs?.secrets ?? []) })),
   };
@@ -1014,6 +1092,60 @@ export function certifyService({ svc, manifestInfo, env, deps, rawDir, concurren
   const evaluation = evaluateService(svc, { drift, prereqFailures: prereqs.failures, subjectFailures, run, parsed, secrets: prereqs.secrets });
   const verdictFailures = [...evaluation.failures, ...(rlsProbe?.failures ?? [])];
   return buildAttestation({ svc, manifestInfo, subject, prereqs, evaluation, run, rlsProbe, verdictFailures });
+}
+
+// ---------------------------------------------------------------------------
+// applying a service-owned migration journal (apps/web)
+// ---------------------------------------------------------------------------
+
+/**
+ * Runs in the SERVICE's directory, so `postgres` and `drizzle-orm` resolve to
+ * the exact versions the service ships (apps/web/src/server/db/client.ts runs
+ * the same migrator at boot). argv: [migrationsFolder, name of the env var
+ * holding the URL] — the URL itself never reaches argv.
+ */
+const DRIZZLE_PG_MIGRATE = [
+  'const { default: postgres } = await import("postgres");',
+  'const { drizzle } = await import("drizzle-orm/postgres-js");',
+  'const { migrate } = await import("drizzle-orm/postgres-js/migrator");',
+  "const client = postgres(process.env[process.argv[2]], { max: 1, onnotice: () => {} });",
+  "try { await migrate(drizzle(client), { migrationsFolder: process.argv[1] }); } finally { await client.end({ timeout: 5 }); }",
+].join("\n");
+
+/**
+ * Apply a service's OWN migration journal to its certification database —
+ * the "pre-migration" step for a service like apps/web whose suites run on a
+ * database built from a journal other than packages/db's — then prove the
+ * ledger equals the journal (a database built from another journal never
+ * does). Throws on any failure.
+ */
+export function migrateService(svc, { env, q = psql, repoRoot = REPO_ROOT, spawn = spawnSync, log = console.log }) {
+  if (!svc.schema?.migrate) {
+    throw new Error(`${svc.id} does not own a journal this tool applies — its database is migrated with ${migrateHint(svc)}`);
+  }
+  const url = env[svc.databaseEnv];
+  if (!url) throw new Error(`${svc.databaseEnv} is not set — the ${svc.id} certification database to migrate`);
+  const t = pgTarget(url);
+  const secrets = [secretFor(t.password, [t.user, t.database])].filter(Boolean);
+  const journalPath = journalPathOf(svc);
+  const serviceDirAbs = path.join(repoRoot, svc.dir);
+  const res = spawn(process.execPath, ["--input-type=module", "-e", DRIZZLE_PG_MIGRATE, path.join(serviceDirAbs, svc.schema.migrate.migrationsFolder), svc.databaseEnv], {
+    cwd: serviceDirAbs,
+    env,
+    encoding: "utf8",
+    timeout: 10 * 60_000,
+  });
+  if (res.error || res.status !== 0) {
+    const lines = `${res.stderr ?? ""}\n${res.stdout ?? ""}\n${res.error?.message ?? ""}`.split("\n").map((l) => l.trim()).filter(Boolean);
+    const msg = lines.find((l) => /error/i.test(l)) ?? lines[0] ?? `exit ${res.status}`;
+    throw new Error(`applying ${journalPath} failed: ${sanitize(msg, secrets)}`);
+  }
+  const rev = readSchemaRevision(url, loadJournal(repoRoot, journalPath), q, journalPath);
+  if (!rev.complete) {
+    throw new Error(`after migrating, ${svc.databaseEnv} holds ${rev.appliedCount}/${rev.journalCount} ${journalPath} migrations (head ${rev.latestMigration ?? "unknown"}, journal head ${rev.journalLatest}) — is it another journal's database?`);
+  }
+  log(`[db-certification] ${svc.id}: applied ${journalPath} — ${rev.appliedCount}/${rev.journalCount} migrations, head ${rev.latestMigration}`);
+  return rev;
 }
 
 // ---------------------------------------------------------------------------
@@ -1137,9 +1269,24 @@ export function combineAttestations(atts, { manifest, manifestSha, expectSha }) 
   for (const svc of manifest.services) {
     if (!seen.has(svc.id)) failures.push(failure("combine.service-missing", `no attestation for ${svc.id} (leg missing, cancelled or skipped)`));
   }
-  const revisions = new Set([...seen.values()].map((a) => JSON.stringify([a.schemaRevision?.latestMigration, a.schemaRevision?.latestMigrationHash, a.schemaRevision?.journalSha256])));
-  if (revisions.size > 1) failures.push(failure("combine.schema-mismatch", "legs certified different schema revisions"));
-  const first = [...seen.values()][0];
+  // One schema revision per migration journal: legs built from the SAME
+  // journal (family + IEP on packages/db) must agree; a leg on its own
+  // journal (web) is compared with the journal the manifest assigns it.
+  const byJournal = new Map();
+  for (const svc of manifest.services) {
+    const a = seen.get(svc.id);
+    if (!a) continue;
+    const expected = journalPathOf(svc);
+    const got = a.schemaRevision?.journal ?? toPosix(JOURNAL_PATH);
+    if (got !== expected) failures.push(failure("combine.schema-journal-mismatch", `${svc.id} certified ${got}, but the manifest builds it from ${expected}`));
+    if (!byJournal.has(expected)) byJournal.set(expected, new Map());
+    byJournal.get(expected).set(svc.id, a.schemaRevision);
+  }
+  for (const [journal, legs] of byJournal) {
+    const revisions = new Set([...legs.values()].map((r) => JSON.stringify([r?.latestMigration, r?.latestMigrationHash, r?.journalSha256])));
+    if (revisions.size > 1) failures.push(failure("combine.schema-mismatch", `legs built from ${journal} certified different schema revisions (${[...legs.keys()].join(", ")})`));
+  }
+  const first = manifest.services.map((svc) => seen.get(svc.id)).find(Boolean) ?? [...seen.values()][0];
   const doc = {
     schema: COMBINED_SCHEMA,
     artifact: ARTIFACT_NAME,
@@ -1147,7 +1294,13 @@ export function combineAttestations(atts, { manifest, manifestSha, expectSha }) 
     generatedAt: new Date().toISOString(),
     subject: { ...(first?.subject ?? {}), sha: expectSha, job: process.env.GITHUB_JOB ?? null },
     manifest: { path: first?.manifest?.path ?? null, sha256: manifestSha },
+    // The first manifest service's (packages/db) revision, as before; every
+    // journal's revision, with the legs that certified it, is below.
     schemaRevision: first?.schemaRevision ?? null,
+    schemaRevisions: [...byJournal].map(([journal, legs]) => {
+      const r = [...legs.values()][0] ?? {};
+      return { journal, latestMigration: r.latestMigration ?? null, latestMigrationHash: r.latestMigrationHash ?? null, journalSha256: r.journalSha256 ?? null, services: [...legs.keys()] };
+    }),
     totals: [...seen.values()].reduce(
       (acc, a) => {
         for (const k of Object.keys(acc)) acc[k] += a.totals?.[k] ?? 0;
@@ -1177,7 +1330,7 @@ function realDeps() {
     psql,
     toolExists: toolOnPath,
     fileExists: (p) => fs.existsSync(p),
-    journal: loadJournal(REPO_ROOT),
+    journal: (svc) => loadJournal(REPO_ROOT, journalPathOf(svc)),
     git: gitIn(REPO_ROOT),
     execute: executeSuites,
   };
@@ -1215,6 +1368,16 @@ export function main(argv, env = process.env) {
     const n = manifest.services.map((s) => `${s.id}: ${s.suites.length}`).join(", ");
     console.log(`[db-certification] manifest matches source discovery (${n} required DB suites)`);
     return 0;
+  }
+
+  if (cmd === "migrate") {
+    try {
+      migrateService(serviceConfig(manifest, String(args.service)), { env });
+      return 0;
+    } catch (err) {
+      console.error(`::error title=db-certification migrate::${sanitize(err.message)}`);
+      return 1;
+    }
   }
 
   if (cmd === "provision-runtime-role") {
@@ -1297,7 +1460,7 @@ export function main(argv, env = process.env) {
     return 0;
   }
 
-  console.error("usage: db-certification.mjs <discover|check-manifest|provision-runtime-role|run|combine|verify> [options]");
+  console.error("usage: db-certification.mjs <discover|check-manifest|migrate|provision-runtime-role|run|combine|verify> [options]");
   return 2;
 }
 

@@ -1,6 +1,6 @@
 {
   "schema": "aivo.db-certification.manifest/v1",
-  "description": "P07 required real-Postgres suites. Must equal source discovery (scripts/ci/db-certification.mjs check-manifest): every test file carrying a DB marker is listed; every listed file exists and is DB-gated. minCases is the executed-case floor per suite (raise it when a suite grows; lowering it is a reviewed decision). A non-DB skip gate must be named with its reason.",
+  "description": "P07 required real-Postgres suites. Must equal source discovery (scripts/ci/db-certification.mjs check-manifest): every test file carrying a DB marker is listed; every listed file exists and is DB-gated. minCases is the executed-case floor per suite (raise it when a suite grows; lowering it is a reviewed decision). A non-DB skip gate must be named with its reason. A DB-gated file that belongs to ANOTHER database contract than its service's leg is named in otherDbContractSuites with that contract and reason, and every attestation records it as not certified by the leg.",
   "strictEnv": "AIVO_REQUIRE_DB_CERTIFICATION",
   "artifact": "db-certification-attestation",
   "services": [
@@ -587,6 +587,85 @@
         {
           "file": "src/workers/consumers.test.ts",
           "minCases": 11
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "dir": "apps/web",
+      "runner": "vitest",
+      "testRoot": [
+        "src",
+        "scripts"
+      ],
+      "recursive": true,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "pgSuiteDatabaseUrl(",
+        "process.env.DATABASE_URL",
+        "drizzle-orm/postgres-js"
+      ],
+      "schema": {
+        "journal": "apps/web/src/server/db/migrations/meta/_journal.json",
+        "migrate": {
+          "migrator": "drizzle-postgres-js",
+          "migrationsFolder": "src/server/db/migrations"
+        }
+      },
+      "fileParallelism": false,
+      "timeoutMinutes": 15,
+      "acceptance": {
+        "c09-safety-lease-takeover-and-delivery-races": [
+          "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts",
+          "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",
+          "src/server/services/safety/__tests__/c09-probe-v7-concurrent-recompute.pg.test.ts"
+        ],
+        "c10-durable-event-claims-and-legacy-ledger": [
+          "src/server/__tests__/event-consumer-claims.pg.test.ts",
+          "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts"
+        ],
+        "p08-two-replica-revocation": [
+          "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [
+        {
+          "file": "src/server/events/transport.contract.test.ts",
+          "gate": "NATS_URL (live JetStream broker)",
+          "reason": "The real nats client against a live broker, not Postgres; the transport contract cases in the same file run everywhere against an in-process fake of the client."
+        }
+      ],
+      "otherDbContractSuites": [
+        {
+          "file": "src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts",
+          "contract": "DATABASE_URL = the shared, packages/db-migrated platform database, with comms-svc and admin-svc route handlers mounted in-process",
+          "reason": "Its DATABASE_URL is the platform database, not the web app's own (web-journal) database this leg certifies, so it cannot run in the web leg. No leg certifies it yet (followup for the C12 owner)."
+        }
+      ],
+      "suites": [
+        {
+          "file": "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "src/server/__tests__/event-consumer-claims.pg.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/server/services/safety/__tests__/c09-probe-v7-concurrent-recompute.pg.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts",
+          "minCases": 4
         }
       ]
     }

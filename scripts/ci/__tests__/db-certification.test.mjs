@@ -54,9 +54,20 @@ const JOURNAL = {
   sha256: "journal-digest",
   latest: { tag: "0002_head", when: 3000 },
 };
+/** The web-shaped service's OWN journal (apps/web keeps a second one). */
+const WEBX_JOURNAL_PATH = "apps/webx/src/server/db/migrations/meta/_journal.json";
+const WEB_JOURNAL = {
+  entries: [
+    { tag: "0000_web_init", when: 500 },
+    { tag: "0001_web_safety_leases", when: 900 },
+  ],
+  sha256: "web-journal-digest",
+  latest: { tag: "0001_web_safety_leases", when: 900 },
+};
+const journalFor = (s) => (s.schema ? WEB_JOURNAL : JOURNAL);
 
 // ---------------------------------------------------------------------------
-// fixture manifest (two services mirroring the real runner kinds)
+// fixture manifest (three services mirroring the real runner kinds)
 // ---------------------------------------------------------------------------
 
 function manifest() {
@@ -102,9 +113,48 @@ function manifest() {
           { file: "src/lib/consent.test.ts", minCases: 2 },
         ],
       },
+      {
+        // apps/web-shaped: vitest, its OWN journal + database, no runtime role,
+        // two test roots, and a DB-gated file of another database contract.
+        id: "webx",
+        dir: "apps/webx",
+        runner: "vitest",
+        testRoot: ["src", "scripts"],
+        recursive: true,
+        databaseEnv: "DATABASE_URL",
+        dbMarkers: ["pgSuiteDatabaseUrl(", "process.env.DATABASE_URL"],
+        schema: { journal: WEBX_JOURNAL_PATH, migrate: { migrator: "drizzle-postgres-js", migrationsFolder: "src/server/db/migrations" } },
+        fileParallelism: false,
+        timeoutMinutes: 5,
+        acceptance: { "p08-two-replica-revocation": ["src/p08-two-replicas.pg.test.ts"] },
+        nonDbSkipGates: [],
+        otherDbContractSuites: [{ file: "src/c12-live-intake.test.ts", contract: "the platform database", reason: "not the web database" }],
+        suites: [
+          { file: "src/c09-lease.pg.test.ts", minCases: 2 },
+          { file: "src/p08-two-replicas.pg.test.ts", minCases: 1 },
+        ],
+      },
     ],
   };
 }
+
+/** A vitest JSON report (the real reporter's shape) with every case of `cases` = { file: [[title, status], …] }. */
+function vitestReport(svc, cases) {
+  const testResults = Object.entries(cases).map(([file, rows]) => ({
+    name: path.join("/fixture-root", svc.dir, file),
+    status: rows.some(([, st]) => st === "failed") ? "failed" : "passed",
+    message: "",
+    assertionResults: rows.map(([title, status]) => ({ ancestorTitles: ["real Postgres"], title, status, duration: 3, failureMessages: status === "failed" ? ["expected one row"] : [] })),
+  }));
+  const all = Object.values(cases).flat();
+  const n = (st) => all.filter(([, s]) => s === st).length;
+  return JSON.stringify({ numTotalTests: all.length, numPassedTests: n("passed"), numFailedTests: n("failed"), numPendingTests: n("pending") + n("skipped"), numTodoTests: n("todo"), testResults });
+}
+
+const WEBX_PASS = {
+  "src/c09-lease.pg.test.ts": [["two drainers, one send", "passed"], ["takeover once", "passed"]],
+  "src/p08-two-replicas.pg.test.ts": [["revoked on both replicas: nothing disclosed or mutated", "passed"]],
+};
 
 const MANIFEST_INFO = { path: "scripts/ci/db-certification-manifest.json", sha256: "manifest-digest" };
 const readFix = (name) => fs.readFileSync(path.join(FIX, name), "utf8");
@@ -158,6 +208,9 @@ function fakeDb(overrides = {}) {
   return { q, calls, st };
 }
 
+/** A database migrated with the web-shaped service's OWN journal. */
+const webDb = (overrides = {}) => fakeDb({ applied: WEB_JOURNAL.entries.length, latestWhen: WEB_JOURNAL.latest.when, ...overrides });
+
 function env(extra = {}) {
   return {
     DATABASE_URL: OWNER_URL,
@@ -192,12 +245,18 @@ function certify(id, { m = manifest(), report, run = {}, db = fakeDb(), envExtra
       psql: db.q,
       toolExists: tools,
       fileExists: () => true,
-      journal: JOURNAL,
+      journal: journalFor,
       git: git ?? ((args) => (args[0] === "rev-parse" ? `${SHA}\n` : "")),
-      discover: discover ?? ((s) => ({ files: s.suites.map((x) => x.file), db: s.suites.map((x) => x.file), skipOnly: [] })),
+      discover:
+        discover ??
+        ((s) => {
+          const other = (s.otherDbContractSuites ?? []).map((g) => g.file);
+          const files = [...s.suites.map((x) => x.file), ...other];
+          return { files, db: files, skipOnly: [] };
+        }),
       execute: (s) => {
         executed = true;
-        const text = report ?? readFix(s.runner === "node-test" ? "node-test-pass.ndjson" : "vitest-pass.json");
+        const text = report ?? (s.id === "webx" ? vitestReport(s, WEBX_PASS) : readFix(s.runner === "node-test" ? "node-test-pass.ndjson" : "vitest-pass.json"));
         return {
           run: { started: true, exitCode: 0, timedOut: false, reportMissing: false, durationMs: 1, command: "fixture", ...run },
           parsed: run.reportMissing ? null : reportFor(s, text),
@@ -272,6 +331,79 @@ describe("baseline — a complete run against a provisioned non-privileged role 
     for (const leak of [OWNER_PASSWORD, RUNTIME_PASSWORD, "postgres://", "db.internal", TENANT]) {
       assert.ok(!blob.includes(leak), `attestation leaks ${leak}`);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// the apps/web-shaped leg: own journal, own database, no runtime role
+// ---------------------------------------------------------------------------
+
+describe("apps/web-shaped leg — its own journal and database, files serialized", () => {
+  const noRuntime = { AIVO_RLS_RUNTIME_DATABASE_URL: undefined };
+  const webx = () => svcOf(manifest(), "webx");
+
+  test("a complete run on its own journal certifies with no runtime role; the other-contract suite is recorded as NOT certified", () => {
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime });
+    assert.deepEqual(r.codes, []);
+    assert.equal(r.att.verdict, "PASS");
+    assert.deepEqual(r.att.totals, { suites: 2, cases: 3, executed: 3, passed: 3, failed: 0, skipped: 0, todo: 0 });
+    assert.deepEqual(
+      { journal: r.att.schemaRevision.journal, head: r.att.schemaRevision.latestMigration, complete: r.att.schemaRevision.complete },
+      { journal: WEBX_JOURNAL_PATH, head: "0001_web_safety_leases", complete: true },
+    );
+    assert.equal(r.att.runtimeRole, null);
+    assert.equal(r.att.rlsProbe, null);
+    assert.deepEqual(r.att.otherDbContractSuites, [{ file: "src/c12-live-intake.test.ts", contract: "the platform database", certifiedByThisLeg: false }]);
+    assert.deepEqual(r.att.acceptance, [{ name: "p08-two-replica-revocation", suites: ["src/p08-two-replicas.pg.test.ts"], executedCases: 1, verdict: "PASS" }]);
+  });
+
+  test("DATABASE_URL removed → FAIL, nothing runs", () => {
+    const r = certify("webx", { db: webDb(), envExtra: { ...noRuntime, DATABASE_URL: undefined } });
+    assertFails(r, "prereq.database-url-missing");
+    assert.ok(r.codes.includes("run.not-started"));
+    assert.equal(r.executed, false);
+  });
+
+  test("its database carries the PLATFORM (packages/db) journal instead of the web one → FAIL before any suite runs", () => {
+    const r = certify("webx", { db: fakeDb(), envExtra: noRuntime });
+    assertFails(r, "prereq.schema-incomplete");
+    assert.equal(r.executed, false);
+    assert.match(r.att.failures.find((f) => f.code === "prereq.schema-incomplete").message, /apps\/webx\/.*_journal\.json migrations applied .*migrate --service webx/);
+  });
+
+  test("the web journal only partly applied → FAIL", () => {
+    assertFails(certify("webx", { db: webDb({ applied: 1, latestWhen: 500 }), envExtra: noRuntime }), "prereq.schema-incomplete");
+  });
+
+  test("the P08 two-replica suite filtered out of the run → FAIL (suite.missing, acceptance not certified)", () => {
+    const report = vitestReport(webx(), { "src/c09-lease.pg.test.ts": WEBX_PASS["src/c09-lease.pg.test.ts"] });
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime, report });
+    assertFails(r, "suite.missing");
+    assert.ok(r.codes.includes("acceptance.failed"));
+  });
+
+  test("a suite that skipped (no database reached it) → FAIL", () => {
+    const report = vitestReport(webx(), { ...WEBX_PASS, "src/p08-two-replicas.pg.test.ts": [["revoked on both replicas: nothing disclosed or mutated", "pending"]] });
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime, report });
+    assertFails(r, "case.skipped");
+    assert.ok(r.codes.includes("suite.zero-executed"));
+  });
+
+  test("a suite whose strict gate threw at collection (no DATABASE_URL in the suite process) → FAIL", () => {
+    const report = JSON.parse(vitestReport(webx(), WEBX_PASS));
+    const p08 = report.testResults.find((t) => t.name.endsWith("p08-two-replicas.pg.test.ts"));
+    Object.assign(p08, { status: "failed", assertionResults: [], message: "AIVO_REQUIRE_DB_CERTIFICATION=1 but DATABASE_URL is not set" });
+    const r = certify("webx", { db: webDb(), envExtra: noRuntime, report: JSON.stringify(report), run: { exitCode: 1 } });
+    assertFails(r, "suite.load-failed");
+  });
+
+  test("the vitest invocation runs exactly the manifest files, serialized", () => {
+    const args = cert.buildRunnerArgs(webx(), { runnerCli: "/x/vitest.mjs" }, "/tmp/web.json");
+    assert.ok(args.includes("--no-file-parallelism"));
+    assert.deepEqual(args.slice(-2), ["src/c09-lease.pg.test.ts", "src/p08-two-replicas.pg.test.ts"]);
+    // A worker cap below vitest's default minimum is rejected by vitest itself unless the minimum is lowered too.
+    const capped = cert.buildRunnerArgs(webx(), { runnerCli: "/x/vitest.mjs" }, "/tmp/web.json", 1);
+    assert.ok(capped.includes("--minWorkers=1") && capped.includes("--maxWorkers=1"));
   });
 });
 
@@ -608,6 +740,66 @@ describe("subject + manifest drift", () => {
     assertFails(r, "manifest.unlisted-db-suite");
   });
 
+  test("discovery walks every test root, sees .test.tsx, skips hidden build dirs; an other-contract DB suite is named, not unlisted", () => {
+    const root = fs.mkdtempSync(path.join(SCRATCH, "webrepo-"));
+    const w = (rel, body) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    };
+    w("apps/webx/src/c09-lease.pg.test.ts", "const URL_ = pgSuiteDatabaseUrl();\n");
+    w("apps/webx/src/p08-two-replicas.pg.test.ts", "const URL_ = pgSuiteDatabaseUrl();\n");
+    w("apps/webx/src/c12-live-intake.test.ts", "const DB_URL = process.env.DATABASE_URL;\n");
+    w("apps/webx/src/new-race.pg.test.tsx", "const URL_ = pgSuiteDatabaseUrl();\n");
+    w("apps/webx/scripts/backfill.test.ts", "const url = process.env.DATABASE_URL;\n");
+    w("apps/webx/src/nats.contract.test.ts", "describe.skipIf(!process.env.NATS_URL)('live', () => {});\n");
+    w("apps/webx/src/pure.test.tsx", "it('renders', () => {});\n");
+    w("apps/webx/.next/server/copied.test.ts", "const url = process.env.DATABASE_URL;\n");
+    const svc = svcOf(manifest(), "webx");
+    const discovered = cert.discoverService(root, svc);
+    assert.deepEqual(discovered.db, [
+      "scripts/backfill.test.ts",
+      "src/c09-lease.pg.test.ts",
+      "src/c12-live-intake.test.ts",
+      "src/new-race.pg.test.tsx",
+      "src/p08-two-replicas.pg.test.ts",
+    ]);
+    assert.ok(discovered.files.includes("src/pure.test.tsx"));
+    assert.ok(!discovered.files.some((f) => f.includes(".next")));
+    const codes = cert.checkDrift(svc, discovered).map((d) => `${d.code}:${d.file}`).sort();
+    assert.deepEqual(codes, [
+      "manifest.unexplained-skip-gate:src/nats.contract.test.ts",
+      "manifest.unlisted-db-suite:scripts/backfill.test.ts",
+      "manifest.unlisted-db-suite:src/new-race.pg.test.tsx",
+    ]);
+  });
+
+  test("other-contract DB suites: a stale entry is drift; listing one as a required suite too, or without a reason, is invalid", () => {
+    const svc = svcOf(manifest(), "webx");
+    const files = svc.suites.map((s) => s.file);
+    assert.deepEqual(cert.checkDrift(svc, { files, db: files, skipOnly: [] }).map((d) => d.code), ["manifest.stale-other-db-contract-suite"]);
+    const m = manifest();
+    svcOf(m, "webx").otherDbContractSuites.push({ file: "src/p08-two-replicas.pg.test.ts", contract: "x", reason: "y" }, { file: "src/z.test.ts", contract: "x" });
+    const problems = cert.validateManifest(m).join("\n");
+    assert.match(problems, /src\/p08-two-replicas\.pg\.test\.ts cannot be both a required suite and another database contract's suite/);
+    assert.match(problems, /otherDbContractSuites entries need file, contract, reason/);
+  });
+
+  test("schema validation: a repo-relative drizzle journal, and a migrate folder that IS that journal's folder", () => {
+    const bad = (schema) => {
+      const m = manifest();
+      svcOf(m, "webx").schema = schema;
+      return cert.validateManifest(m).join("\n");
+    };
+    assert.match(bad({ journal: "/etc/_journal.json" }), /schema\.journal must be a repo-relative drizzle meta\/_journal\.json path/);
+    assert.match(bad({ journal: "apps/webx/../x/meta/_journal.json" }), /schema\.journal must be/);
+    assert.match(bad({ journal: WEBX_JOURNAL_PATH, migrate: { migrator: "psql", migrationsFolder: "src/server/db/migrations" } }), /schema\.migrate needs migrator "drizzle-postgres-js"/);
+    assert.match(bad({ journal: WEBX_JOURNAL_PATH, migrate: { migrator: "drizzle-postgres-js", migrationsFolder: "src/other" } }), /migrationsFolder must be the folder whose meta\/_journal\.json is schema\.journal/);
+    assert.match(bad(undefined) || "ok", /ok/);
+    const m = manifest();
+    svcOf(m, "webx").testRoot = [];
+    assert.match(cert.validateManifest(m).join("\n"), /testRoot must be a service-relative directory or a non-empty list of them/);
+  });
+
   test("a stale non-DB skip-gate entry is drift too", () => {
     const svc = { ...svcOf(manifest(), "fam"), nonDbSkipGates: [{ file: "test/clamd.test.ts", gate: "CLAMAV_HOST", reason: "live clamd" }] };
     const codes = cert.checkDrift(svc, { files: svc.suites.map((s) => s.file), db: svc.suites.map((s) => s.file), skipOnly: [] }).map((d) => d.code);
@@ -647,39 +839,62 @@ describe("subject + manifest drift", () => {
 
 describe("combine (fan-in) + verify (release binding)", () => {
   const m = manifest();
-  const both = () => [certify("fam").att, certify("iepx").att];
+  const web = () => certify("webx", { db: webDb(), envExtra: { AIVO_RLS_RUNTIME_DATABASE_URL: undefined } }).att;
+  const all = () => [certify("fam").att, certify("iepx").att, web()];
   const combine = (atts, extra = {}) => cert.combineAttestations(atts, { manifest: m, manifestSha: "manifest-digest", expectSha: SHA, ...extra });
 
-  test("both legs PASS on the same SHA and schema → combined PASS, verifiable by SHA", () => {
-    const { doc, failures } = combine(both());
+  test("every leg PASS on the same SHA, one revision per journal → combined PASS, verifiable by SHA", () => {
+    const { doc, failures } = combine(all());
     assert.deepEqual(failures, []);
     assert.equal(doc.verdict, "PASS");
     assert.equal(doc.artifact, "db-certification-attestation");
-    assert.deepEqual(doc.totals, { suites: 5, cases: 12, executed: 12, passed: 12, failed: 0, skipped: 0, todo: 0 });
+    assert.deepEqual(doc.totals, { suites: 7, cases: 15, executed: 15, passed: 15, failed: 0, skipped: 0, todo: 0 });
+    assert.deepEqual(doc.services.map((s) => s.service), ["fam", "iepx", "webx"]);
+    // The packages/db revision stays the headline; each journal is recorded with its legs.
+    assert.equal(doc.schemaRevision.latestMigration, "0002_head");
+    assert.deepEqual(
+      doc.schemaRevisions.map((r) => [r.journal, r.latestMigration, r.services]),
+      [
+        ["packages/db/drizzle/meta/_journal.json", "0002_head", ["fam", "iepx"]],
+        [WEBX_JOURNAL_PATH, "0001_web_safety_leases", ["webx"]],
+      ],
+    );
     assert.deepEqual(cert.verifyCombined(doc, { expectSha: SHA, manifest: m, manifestSha: "manifest-digest" }), []);
   });
 
-  test("a missing leg (cancelled / skipped job) → FAIL", () => {
+  test("a missing leg (cancelled / skipped job) → FAIL — the web leg as much as family or IEP", () => {
     const { doc } = combine([certify("fam").att]);
     assert.equal(doc.verdict, "FAIL");
     assert.ok(doc.failures.some((f) => f.code === "combine.service-missing"));
+    const noWeb = combine([certify("fam").att, certify("iepx").att]).doc;
+    assert.equal(noWeb.verdict, "FAIL");
+    assert.deepEqual(noWeb.failures.map((f) => f.code), ["combine.service-missing"]);
+    assert.match(noWeb.failures[0].message, /no attestation for webx/);
   });
 
   test("a red leg → FAIL", () => {
-    const { doc } = combine([certify("fam", { envExtra: { DATABASE_URL: undefined } }).att, certify("iepx").att]);
+    const { doc } = combine([certify("fam", { envExtra: { DATABASE_URL: undefined } }).att, certify("iepx").att, web()]);
     assert.ok(doc.failures.some((f) => f.code === "combine.service-failed"));
   });
 
   test("legs on another SHA, another schema revision or another manifest → FAIL", () => {
-    assert.ok(combine(both(), { expectSha: "e".repeat(40) }).doc.failures.some((f) => f.code === "combine.sha-mismatch"));
-    const [a, b] = both();
+    assert.ok(combine(all(), { expectSha: "e".repeat(40) }).doc.failures.some((f) => f.code === "combine.sha-mismatch"));
+    const [a, b, c] = all();
     b.schemaRevision = { ...b.schemaRevision, latestMigration: "0001_rls_backstop" };
-    assert.ok(combine([a, b]).doc.failures.some((f) => f.code === "combine.schema-mismatch"));
-    assert.ok(combine(both(), { manifestSha: "other" }).doc.failures.some((f) => f.code === "combine.manifest-mismatch"));
+    assert.ok(combine([a, b, c]).doc.failures.some((f) => f.code === "combine.schema-mismatch"));
+    assert.ok(combine(all(), { manifestSha: "other" }).doc.failures.some((f) => f.code === "combine.manifest-mismatch"));
+  });
+
+  test("a web leg that certified the packages/db journal instead of its own → FAIL", () => {
+    const [a, b, c] = all();
+    c.schemaRevision = { ...a.schemaRevision };
+    const { doc } = combine([a, b, c]);
+    assert.equal(doc.verdict, "FAIL");
+    assert.ok(doc.failures.some((f) => f.code === "combine.schema-journal-mismatch" && /webx certified packages\/db/.test(f.message)), JSON.stringify(doc.failures));
   });
 
   test("verify refuses a different SHA and a tampered PASS", () => {
-    const { doc } = combine(both());
+    const { doc } = combine(all());
     assert.ok(cert.verifyCombined(doc, { expectSha: "e".repeat(40), manifest: m, manifestSha: "manifest-digest" }).some((f) => f.code === "combined.sha-mismatch"));
     const tampered = JSON.parse(JSON.stringify(doc));
     tampered.services[0].totals.skipped = 1;
@@ -835,6 +1050,61 @@ describe("reporter, sanitizer, provisioning helpers", () => {
 // the REAL repository: manifest, acceptance groups, CLI, CI wiring
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// migrate: applying a service-owned journal (apps/web)
+// ---------------------------------------------------------------------------
+
+describe("migrate — the web app's own journal, applied and proven complete", () => {
+  const real = cert.loadManifest().manifest;
+  const web = cert.serviceConfig(real, "web");
+  const journal = cert.loadJournal(REPO_ROOT, cert.journalPathOf(web));
+  const WEB_URL = "postgres://postgres:S3cr3t-web-pw-91x@127.0.0.1:5432/aivo_web_cert";
+  const ledger = (applied, when) => (url, sql) => {
+    if (sql.includes("count(*)::int, max(created_at)")) return [[String(applied), String(when)]];
+    if (sql.includes("order by created_at desc limit 1")) return [[String(when), "hash"]];
+    throw new Error(`unexpected SQL ${sql}`);
+  };
+  const ok = () => ({ status: 0, stdout: "", stderr: "" });
+
+  test("runs the app's own drizzle migrator in apps/web — the URL never reaches argv — then proves the ledger equals the journal", () => {
+    const calls = [];
+    const rev = cert.migrateService(web, {
+      env: { DATABASE_URL: WEB_URL },
+      q: ledger(journal.entries.length, journal.latest.when),
+      spawn: (cmd, args, opts) => (calls.push({ cmd, args, opts }), ok()),
+      log: () => {},
+    });
+    assert.equal(rev.complete, true);
+    assert.equal(rev.journal, "apps/web/src/server/db/migrations/meta/_journal.json");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].opts.cwd, path.join(REPO_ROOT, "apps", "web"));
+    assert.ok(calls[0].args.includes("--input-type=module"));
+    assert.match(calls[0].args[calls[0].args.indexOf("-e") + 1], /drizzle-orm\/postgres-js\/migrator/);
+    assert.deepEqual(calls[0].args.slice(-2), [path.join(REPO_ROOT, "apps", "web", "src", "server", "db", "migrations"), "DATABASE_URL"]);
+    assert.ok(!JSON.stringify(calls[0].args).includes("S3cr3t"), "the credential is passed by env var name only");
+  });
+
+  test("a database whose ledger is ANOTHER journal's (the platform one) is refused after migrating", () => {
+    assert.throws(
+      () => cert.migrateService(web, { env: { DATABASE_URL: WEB_URL }, q: ledger(296, 1790000000000), spawn: ok, log: () => {} }),
+      /holds 296\/\d+ apps\/web\/.*migrations .* is it another journal's database\?/,
+    );
+  });
+
+  test("a migrator failure is reported, sanitized", () => {
+    const spawn = () => ({ status: 1, stdout: "", stderr: `file:///x.mjs:1\nPostgresError: relation "users" already exists (postgres://postgres:S3cr3t-web-pw-91x@127.0.0.1:5432/aivo_web_cert)\n    at stack` });
+    assert.throws(
+      () => cert.migrateService(web, { env: { DATABASE_URL: WEB_URL }, q: ledger(0, 0), spawn, log: () => {} }),
+      (err) => /applying apps\/web\/.*_journal\.json failed: PostgresError: relation "users" already exists \(<redacted-url>/.test(err.message) && !err.message.includes("S3cr3t"),
+    );
+  });
+
+  test("services on the platform journal are not migrated by this tool; the database is required", () => {
+    assert.throws(() => cert.migrateService(cert.serviceConfig(real, "iep-svc"), { env: { AIVO_TEST_DATABASE_URL: WEB_URL }, spawn: ok }), /does not own a journal this tool applies/);
+    assert.throws(() => cert.migrateService(web, { env: {}, spawn: ok }), /DATABASE_URL is not set/);
+  });
+});
+
 describe("the committed certification (real repository)", () => {
   const real = cert.loadManifest();
 
@@ -880,8 +1150,10 @@ describe("the committed certification (real repository)", () => {
     for (const svc of ocr) assert.equal(svc.runnerEnv?.OMP_THREAD_LIMIT, "1", `${svc.id}: OMP_THREAD_LIMIT=1`);
   });
 
-  test("CLI: removing the database and runtime credential makes a real leg FAIL without running anything", () => {
-    for (const service of ["family-svc", "iep-svc"]) {
+  test("CLI: removing the database (and runtime credential) makes EVERY real leg FAIL without running anything", () => {
+    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web"]);
+    for (const svc of real.manifest.services) {
+      const service = svc.id;
       const out = fs.mkdtempSync(path.join(SCRATCH, `cli-${service}-`));
       const childEnv = { ...process.env };
       for (const k of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "GITHUB_SHA", "GITHUB_STEP_SUMMARY", "NODE_TEST_CONTEXT"]) delete childEnv[k];
@@ -890,10 +1162,53 @@ describe("the committed certification (real repository)", () => {
       const att = JSON.parse(fs.readFileSync(path.join(out, `${service}.attestation.json`), "utf8"));
       assert.equal(att.verdict, "FAIL");
       const codes = att.failures.map((f) => f.code);
-      for (const c of ["prereq.database-url-missing", "prereq.runtime-url-missing", "run.not-started"]) assert.ok(codes.includes(c), `${service}: ${codes}`);
+      const expected = ["prereq.database-url-missing", "run.not-started", ...(svc.runtimeRole ? ["prereq.runtime-url-missing"] : [])];
+      for (const c of expected) assert.ok(codes.includes(c), `${service}: ${codes}`);
       assert.equal(att.totals.executed, 0);
       assert.ok(!fs.existsSync(path.join(out, "raw")), "no suite was started");
     }
+  });
+
+  test("apps/web is certified as its own service: own journal and database, serial files, exactly its *.pg.test.ts suites", () => {
+    const web = cert.serviceConfig(real.manifest, "web");
+    assert.deepEqual(
+      { dir: web.dir, runner: web.runner, fileParallelism: web.fileParallelism, databaseEnv: web.databaseEnv, runtimeRole: web.runtimeRole },
+      { dir: "apps/web", runner: "vitest", fileParallelism: false, databaseEnv: "DATABASE_URL", runtimeRole: undefined },
+    );
+    // The web app's OWN journal, never the packages/db one, and the certifier applies it.
+    assert.equal(cert.journalPathOf(web), "apps/web/src/server/db/migrations/meta/_journal.json");
+    assert.notEqual(cert.journalPathOf(web), cert.journalPathOf(cert.serviceConfig(real.manifest, "family-svc")));
+    assert.ok(fs.existsSync(path.join(REPO_ROOT, cert.journalPathOf(web))));
+    assert.deepEqual(web.schema.migrate, { migrator: "drizzle-postgres-js", migrationsFolder: "src/server/db/migrations" });
+    // Every *.pg.test.ts(x) in the app is a required suite, and nothing else is.
+    const pg = cert.listTestFiles(path.join(REPO_ROOT, "apps/web"), ["src", "scripts"], true).filter((f) => /\.pg\.test\.tsx?$/.test(f));
+    assert.deepEqual(web.suites.map((s) => s.file).sort(), pg);
+    assert.equal(pg.length, 6);
+    for (const f of pg) {
+      assert.match(fs.readFileSync(path.join(REPO_ROOT, "apps/web", f), "utf8"), /const URL_ = pgSuiteDatabaseUrl\(\)/, `${f} goes through the strict gate`);
+    }
+    const need = {
+      "c09-safety-lease-takeover-and-delivery-races": ["delivery-concurrency.pg.test.ts", "c09-probe-v2-concurrent-takeover.pg.test.ts", "c09-probe-v7-concurrent-recompute.pg.test.ts"],
+      "c10-durable-event-claims-and-legacy-ledger": ["event-consumer-claims.pg.test.ts", "c10-probe3-legacy-ledger.pg.test.ts"],
+      "p08-two-replica-revocation": ["p08-revocation-two-replicas.pg.test.ts"],
+    };
+    for (const [group, names] of Object.entries(need)) {
+      for (const n of names) assert.ok(web.acceptance[group]?.some((f) => f.endsWith(`/${n}`)), `web acceptance ${group} must include ${n}`);
+    }
+    assert.equal(web.suites.reduce((n, s) => n + s.minCases, 0), 17);
+    // The one DB-gated web file of ANOTHER contract is named, and stays uncertified here.
+    assert.deepEqual(web.otherDbContractSuites.map((g) => g.file), ["src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts"]);
+  });
+
+  test("CLI: migrate applies only a service-owned journal, and needs the database", () => {
+    const childEnv = { ...process.env };
+    delete childEnv.DATABASE_URL;
+    const fam = spawnSync(process.execPath, [CLI, "migrate", "--service", "family-svc"], { encoding: "utf8", env: { ...childEnv, DATABASE_URL: "postgres://nobody@127.0.0.1:1/x" } });
+    assert.equal(fam.status, 1);
+    assert.match(fam.stderr, /family-svc does not own a journal this tool applies — its database is migrated with pnpm --filter @aivo\/db run db:migrate/);
+    const web = spawnSync(process.execPath, [CLI, "migrate", "--service", "web"], { encoding: "utf8", env: childEnv });
+    assert.equal(web.status, 1);
+    assert.match(web.stderr, /DATABASE_URL is not set/);
   });
 
   test("CLI: check-manifest passes on the committed tree; combine with no legs fails", () => {
@@ -905,7 +1220,7 @@ describe("the committed certification (real repository)", () => {
     assert.equal(JSON.parse(fs.readFileSync(out, "utf8")).verdict, "FAIL");
   });
 
-  test("ci.yml: both legs run on postgres:16 with provisioning, and `verify` cannot pass without them", () => {
+  test("ci.yml: one postgres:16 leg per manifest service, each fed to the fan-in, and `verify` cannot pass without them", () => {
     const py = spawnSync(
       "python3",
       ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", path.join(REPO_ROOT, ".github", "workflows", "ci.yml")],
@@ -913,27 +1228,42 @@ describe("the committed certification (real repository)", () => {
     );
     assert.equal(py.status, 0, py.stderr);
     const jobs = JSON.parse(py.stdout).jobs;
-    const legs = { "db-certification-family": "family-svc", "db-certification-iep": "iep-svc" };
+    const legs = { "db-certification-family": "family-svc", "db-certification-iep": "iep-svc", "db-certification-web": "web" };
+    assert.deepEqual(Object.values(legs).sort(), real.manifest.services.map((s) => s.id).sort(), "a leg for every manifest service, and no other");
+    const fan = jobs["db-certification"];
+    const download = fan.steps.find((s) => String(s.uses ?? "").startsWith("actions/download-artifact"));
+    const globRe = new RegExp(`^${String(download.with.pattern).split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
     for (const [job, service] of Object.entries(legs)) {
+      const svc = cert.serviceConfig(real.manifest, service);
       const j = jobs[job];
       assert.ok(j, `ci.yml job ${job} missing`);
       assert.match(j.services.postgres.image, /^postgres:16(\b|-)/);
       assert.equal(j["continue-on-error"], undefined);
+      assert.equal(j.env?.[svc.databaseEnv] !== undefined, true, `${job} sets ${svc.databaseEnv}`);
       const runs = j.steps.map((s) => s.run ?? "").join("\n");
-      assert.match(runs, /pnpm --filter @aivo\/db run db:migrate/);
-      assert.match(runs, new RegExp(`db-certification\\.mjs provision-runtime-role --service ${service} --github-env`));
-      assert.match(runs, new RegExp(`db-certification\\.mjs run --service ${service}`));
+      if (svc.schema?.migrate) {
+        // A service-owned journal (apps/web) is applied by the certifier — never the packages/db one.
+        assert.match(runs, new RegExp(`db-certification\\.mjs migrate --service ${service}`));
+        assert.doesNotMatch(runs, /@aivo\/db run db:migrate/);
+      } else {
+        assert.match(runs, /pnpm --filter @aivo\/db run db:migrate/);
+      }
+      if (svc.runtimeRole) assert.match(runs, new RegExp(`db-certification\\.mjs provision-runtime-role --service ${service} --github-env`));
+      else assert.doesNotMatch(runs, /provision-runtime-role/);
+      assert.doesNotMatch(runs, /--disposable-cluster/, `${job}: CI provisions only its own loopback service container`);
+      assert.match(runs, new RegExp(`db-certification\\.mjs run --service ${service} `));
       assert.ok(j.steps.every((s) => s["continue-on-error"] === undefined), `${job}: no tolerated step failure`);
       const upload = j.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
       assert.equal(upload?.if, "always()");
       assert.equal(upload.with.name, `db-certification-${service}`);
+      assert.match(upload.with.name, globRe, `the fan-in downloads ${upload.with.name}`);
     }
-    const fan = jobs["db-certification"];
     assert.deepEqual([...fan.needs].sort(), Object.keys(legs).sort());
     assert.match(String(fan.if), /always\(\)/);
     const fanRuns = fan.steps.map((s) => s.run ?? "").join("\n");
     assert.match(fanRuns, /node --test scripts\/ci\/__tests__\/db-certification\.test\.mjs/);
     assert.match(fanRuns, /db-certification\.mjs combine --expect-sha/);
+    assert.match(fanRuns, /files=\(legs\/\*\.attestation\.json\)/, "combine sees every leg's attestation; the manifest decides which are required");
     assert.equal(fan.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"))?.with?.name, "db-certification-attestation");
     for (const need of ["db-certification", ...Object.keys(legs)]) assert.ok(jobs.verify.needs.includes(need), `verify must need ${need}`);
     assert.match(String(jobs.verify.if), /always\(\)/);
