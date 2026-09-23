@@ -124,7 +124,20 @@ export type SaveSessionNoteResult =
   | { ok: false; code: "not_authorized" }
   | { ok: false; code: "version_conflict"; currentVersion: number; currentBody: string }
   | { ok: false; code: "idempotency_key_conflict" }
-  | { ok: false; code: "empty_body" };
+  | { ok: false; code: "empty_body" }
+  | { ok: false; code: "unstorable_characters" };
+
+/**
+ * PostgreSQL `text` and `jsonb` cannot hold U+0000. A note carrying one used
+ * to reach the INSERT and fail there (SQLSTATE 22021 / 22P05) as the
+ * sanitized, RETRYABLE 500 — but retrying the same text can never succeed
+ * (P05 unresolved, closed in h4). It is refused up front as a validation
+ * error instead, and the text is never altered: a clinical note is stored as
+ * written or not at all.
+ */
+function hasUnstorableCharacters(body: string, structured: Record<string, unknown>): boolean {
+  return body.includes("\u0000") || JSON.stringify(structured).includes("\\u0000");
+}
 
 function toEntry(row: Record<string, any>): SessionNoteEntry {
   return {
@@ -189,6 +202,7 @@ export async function saveSessionNote(
 ): Promise<SaveSessionNoteResult> {
   const body = input.body.trim();
   if (!body) return { ok: false, code: "empty_body" };
+  if (hasUnstorableCharacters(body, input.structured ?? {})) return { ok: false, code: "unstorable_characters" };
 
   const [session] = await db
     .select({

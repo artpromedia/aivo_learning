@@ -770,6 +770,11 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
       if (result.code === "empty_body") {
         return reply.code(400).send({ error: "body is required" });
       }
+      if (result.code === "unstorable_characters") {
+        // A validation answer, not a retryable server fault: the same text
+        // can never be stored. Nothing of the note is echoed.
+        return reply.code(400).send({ error: "body_contains_unstorable_characters" });
+      }
       return reply.code(403).send({ error: "not_authorized" });
     }
 

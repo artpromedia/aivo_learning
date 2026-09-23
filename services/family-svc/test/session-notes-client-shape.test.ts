@@ -380,19 +380,80 @@ test("revoked and wrong-learner writes are refused and store nothing", { skip: S
 
 test("a malformed session id is 404 and a storage failure is a typed 500 that does not echo the note", { skip: SKIP }, async () => {
   const h = await seed();
+  let broken: any = null;
   try {
     const malformed = await post(h, { sessionId: "not-a-session", learnerId: h.learnerA, body: NOTE, state: "final" });
     assert.equal(malformed.statusCode, 404);
 
-    // PostgreSQL text cannot hold NUL: the INSERT fails in the driver. The
-    // answer is the typed failure, not "Failed query: … params: <note>".
+    // A storage failure mid-write (injected at the transaction, carrying the
+    // driver's "Failed query: … params: <note>" text the way drizzle does).
+    // The answer is the typed failure, never that text. (This case used a
+    // NUL byte to make the INSERT fail; a NUL is now refused up front as a
+    // validation error — see the next test — so the fault is injected.)
     const secret = "confidential clinical wording";
-    const broken = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: `${secret}\u0000`, state: "final", clientRequestId: "sn-nul" });
-    assert.equal(broken.statusCode, 500);
-    assert.equal(broken.json().error, "session_note_write_failed");
-    assert.ok(!broken.body.includes(secret), "the response must not carry the note text");
-    assert.ok(!/insert into|params/i.test(broken.body), "the response must not carry the SQL");
+    const Fastify = (await import("fastify")).default;
+    const { registerTherapistRoutes } = await import("../src/routes/therapist.js");
+    broken = Fastify({ logger: false });
+    // Only the note INSERT fails (the authorization reads are untouched).
+    const failingInsert = () => {
+      const err = new Error(`Failed query: insert into "therapy_session_note_entries" ("body") values ($1) params: ${secret}`);
+      (err as any).cause = { code: "53100" };
+      throw err;
+    };
+    broken.db = new Proxy(h.db, {
+      get(target, prop, receiver) {
+        if (prop === "transaction") {
+          return (fn: (tx: any) => Promise<unknown>, ...rest: unknown[]) =>
+            target.transaction(
+              (tx: any) => fn(new Proxy(tx, { get: (t, p, r) => (p === "insert" ? failingInsert : Reflect.get(t, p, r)) })),
+              ...rest,
+            );
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    await registerTherapistRoutes(broken);
+    await broken.ready();
+    const res = await broken.inject({
+      method: "POST",
+      url: "/api/family/therapist/session-notes",
+      headers: auth(h.token),
+      payload: { sessionId: h.sessionA, learnerId: h.learnerA, body: `${secret} — session summary`, state: "final", clientRequestId: "sn-storage-fault" },
+    });
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.json().error, "session_note_write_failed");
+    assert.ok(!res.body.includes(secret), "the response must not carry the note text");
+    assert.ok(!/insert into|params/i.test(res.body), "the response must not carry the SQL");
     assert.equal((await entries(h, h.sessionA)).length, 0, "nothing half-written");
+  } finally {
+    await broken?.close();
+    await close(h);
+  }
+});
+
+test("a note PostgreSQL cannot store (a NUL byte) is a 400 validation answer — never a retryable 500 — and nothing is stored", { skip: SKIP }, async () => {
+  // P05 unresolved (closed in h4): the NUL reached the INSERT and came back
+  // as the sanitized RETRYABLE 500, although retrying the same text can
+  // never succeed. The text is refused as written, never silently altered.
+  const h = await seed();
+  try {
+    const secret = "confidential clinical wording";
+    const nulBody = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: `${secret}\u0000`, state: "final", clientRequestId: "sn-nul" });
+    assert.equal(nulBody.statusCode, 400, nulBody.body.slice(0, 200));
+    assert.equal(nulBody.json().error, "body_contains_unstorable_characters");
+    assert.ok(!nulBody.body.includes(secret), "the refusal must not echo the note text");
+
+    const nulStructured = await post(h, {
+      sessionId: h.sessionA, learnerId: h.learnerA, body: NOTE, state: "draft", clientRequestId: "sn-nul-2",
+      structured: { goal: "g\u0000" },
+    });
+    assert.equal(nulStructured.statusCode, 400, nulStructured.body.slice(0, 200));
+    assert.equal(nulStructured.json().error, "body_contains_unstorable_characters");
+
+    assert.equal((await entries(h, h.sessionA)).length, 0, "nothing stored");
+    // The same session still files a storable note normally.
+    const ok = await post(h, { sessionId: h.sessionA, learnerId: h.learnerA, body: NOTE, state: "final", clientRequestId: "sn-after-nul" });
+    assert.equal(ok.statusCode, 201, ok.body.slice(0, 200));
   } finally {
     await close(h);
   }
