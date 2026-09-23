@@ -20,17 +20,19 @@ anonymous, MODEL_SERVING_AUTH_MODE=dual outside production — over:
   answered as never-deployed / HOLD, never as healthy or PASS;
 * ABSENT tables (a database the migrations never reached) — and a PARTIAL
   schema that lacks only ``training_campaigns``;
-* connection REFUSED, authentication failure, a missing database;
+* connection REFUSED, authentication failure (wrong or NO password), a
+  missing database, a role without CONNECT on the database;
 * a role WITHOUT grants on the registry relations — and one missing SELECT
   on a single relation (``training_campaigns`` / ``model_scorecards``);
 * lock / statement TIMEOUTS (a held ACCESS EXCLUSIVE lock).
 
 Every unavailable answer must be the typed, bounded envelope with a closed
 reason code and a server-minted correlation id; the server log carries the
-same id with the exception class and SQLSTATE only; no SQL text, DSN, host,
-role or password reaches a body or the log line. An unreadable relation is
-never reported as an empty-but-healthy registry. ``TestClient`` re-raises
-server exceptions, so an unhandled error fails the test outright.
+same id with the exception class, SQLSTATE and closed failure class only; no
+SQL text, DSN, host, role or password reaches a body or the log line. An
+unreadable relation is never reported as an empty-but-healthy registry.
+``TestClient`` re-raises server exceptions, so an unhandled error fails the
+test outright.
 
 DATABASE_URL must name a MIGRATED database (``pnpm --filter @aivo/db run
 db:migrate``) reachable as a role that may CREATE DATABASE / ROLE / SCHEMA.
@@ -247,6 +249,17 @@ def role_without_grants(admin: Engine) -> Iterator[tuple[str, str]]:
             conn.execute(text(f'DROP ROLE IF EXISTS "{role}"'))
 
 
+@contextlib.contextmanager
+def connect_revoked_database(admin: Engine, base_url: Any) -> Iterator[Any]:
+    """A scratch database on which PUBLIC has no CONNECT privilege — the
+    least-privilege hardening that leaves a role able to log in but not to
+    open THIS database."""
+    with scratch_database(admin, base_url) as url:
+        with admin.connect() as conn:
+            conn.execute(text(f'REVOKE CONNECT ON DATABASE "{url.database}" FROM PUBLIC'))
+        yield url
+
+
 def _closed_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
@@ -291,7 +304,13 @@ def _forbidden_fragments(url: Any) -> list[str]:
 
 
 def assert_typed_unavailable(
-    response: Any, reason: str, capability: str, url: Any, caplog: Any
+    response: Any,
+    reason: str,
+    capability: str,
+    url: Any,
+    caplog: Any,
+    *,
+    failure_classes: set[str | None] | None = None,
 ) -> str:
     assert response.status_code == 503, response.text
     body = response.json()
@@ -305,11 +324,18 @@ def assert_typed_unavailable(
     raw = response.text
     for fragment in _forbidden_fragments(url):
         assert fragment not in raw, f"response leaks {fragment!r}"
-    assert_logged(caplog, envelope["correlationId"], reason, url)
+    assert_logged(caplog, envelope["correlationId"], reason, url, failure_classes=failure_classes)
     return str(envelope["correlationId"])
 
 
-def assert_logged(caplog: Any, correlation_id: str, reason: str, url: Any) -> None:
+def assert_logged(
+    caplog: Any,
+    correlation_id: str,
+    reason: str,
+    url: Any,
+    *,
+    failure_classes: set[str | None] | None = None,
+) -> None:
     """Exactly one server-side line for this id: class + SQLSTATE, nothing raw."""
     lines = [
         r.getMessage()
@@ -326,10 +352,14 @@ def assert_logged(caplog: Any, correlation_id: str, reason: str, url: Any) -> No
         "exceptionClass",
         "driverClass",
         "sqlstate",
+        "failureClass",
     }
     assert record["event"] == "registry_unavailable"
     assert record["reasonCode"] == reason
     assert record["exceptionClass"]
+    assert record["failureClass"] is None or record["failureClass"] in db_module.FAILURE_CLASSES
+    if failure_classes is not None:
+        assert record["failureClass"] in failure_classes, record
     for fragment in _forbidden_fragments(url):
         if fragment in ("model_deployment_bindings", "dataset_releases"):
             continue  # the route path may legitimately name a resource
@@ -371,13 +401,31 @@ def assert_blocked_readiness(response: Any, reason: str, caplog: Any = None) -> 
 
 
 def assert_all_unavailable(
-    reads: dict[str, Any], reason: str, url: Any, caplog: Any, *, bound: float
+    reads: dict[str, Any],
+    reason: str,
+    url: Any,
+    caplog: Any,
+    *,
+    bound: float,
+    failure_classes: set[str | None] | None = None,
 ) -> None:
     assert reads["health"].status_code == 200, reads["health"].text
     ids = {
-        assert_typed_unavailable(reads["bindings"], reason, "model-serving.readiness", url, caplog),
         assert_typed_unavailable(
-            reads["datasets"], reason, "model-serving.model-program", url, caplog
+            reads["bindings"],
+            reason,
+            "model-serving.readiness",
+            url,
+            caplog,
+            failure_classes=failure_classes,
+        ),
+        assert_typed_unavailable(
+            reads["datasets"],
+            reason,
+            "model-serving.model-program",
+            url,
+            caplog,
+            failure_classes=failure_classes,
         ),
     }
     assert_blocked_readiness(reads["readiness"], reason, caplog)
@@ -497,28 +545,44 @@ def test_connection_refused_is_fast_and_typed(admin, base_url, monkeypatch, capl
 
 
 @pytest.mark.parametrize(
-    ("posture", "reason"),
+    ("posture", "reason", "failure_class"),
     [
-        ("no-grants", "registry-permission-denied"),
-        ("wrong-password", "registry-database-auth-failed"),
-        ("missing-database", "registry-database-missing"),
+        ("no-grants", "registry-permission-denied", None),  # 42501 on the relations
+        ("wrong-password", "registry-database-auth-failed", "password-rejected"),
+        ("missing-database", "registry-database-missing", "database-missing"),
+        # The role may log in but has no CONNECT on the database: a GRANT
+        # fault — before P02's review it was mislabelled "unreachable",
+        # pointing operators at the secret and the NetworkPolicy.
+        ("no-connect", "registry-permission-denied", "connect-privilege-denied"),
+        # A DATABASE_URL without a password (fe_sendauth), not "unreachable".
+        ("no-password", "registry-database-auth-failed", "password-missing"),
     ],
 )
 def test_credential_and_grant_failures_are_typed(
-    admin, base_url, monkeypatch, caplog, posture, reason
+    admin, base_url, monkeypatch, caplog, posture, reason, failure_class
 ):
     caplog.set_level(logging.INFO)
-    with role_without_grants(admin) as (role, password):
+    # libpq must not find a password anywhere but the URL under test.
+    monkeypatch.delenv("PGPASSWORD", raising=False)
+    monkeypatch.setenv("PGPASSFILE", os.devnull)
+    with role_without_grants(admin) as (role, password), contextlib.ExitStack() as stack:
         if posture == "no-grants":
             url = base_url.set(username=role, password=password)
         elif posture == "wrong-password":
             url = base_url.set(username=role, password=secrets.token_hex(16))
-        else:
+        elif posture == "missing-database":
             url = base_url.set(database=f"msreg_missing_{uuid.uuid4().hex[:10]}")
+        elif posture == "no-connect":
+            revoked = stack.enter_context(connect_revoked_database(admin, base_url))
+            url = revoked.set(username=role, password=password)
+        else:
+            # URL.set() ignores None, so build the password-less URL outright.
+            url = base_url.set(username=role)._replace(password=None)
+            assert url.password is None
         with gateway(monkeypatch, url) as client:
             reads = audit_read(client)
     assert reads["health"].json()["sharedState"]["killSwitchStoreStatus"] == "unavailable"
-    assert_all_unavailable(reads, reason, url, caplog, bound=5)
+    assert_all_unavailable(reads, reason, url, caplog, bound=5, failure_classes={failure_class})
 
 
 @pytest.mark.parametrize(

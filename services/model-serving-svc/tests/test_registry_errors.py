@@ -127,9 +127,80 @@ def test_the_log_line_carries_class_sqlstate_and_id_but_no_driver_text(caplog):
         "exceptionClass": "OperationalError",
         "driverClass": "_DriverError",
         "sqlstate": None,
+        "failureClass": "unclassified",
     }
     for leak in ("hunter2", "db.internal", "10.1.2.3", "5432", "SELECT", "secret_column"):
         assert leak not in line
+
+
+@pytest.mark.parametrize(
+    ("message", "reason", "failure_class"),
+    [
+        # A role that may log in but lacks CONNECT (REVOKE CONNECT ... FROM
+        # PUBLIC) is a GRANT fault: not "unreachable", not a secret rotation.
+        (
+            'connection to server at "db" (10.0.0.1), port 5432 failed: FATAL:  '
+            'permission denied for database "aivo"\nDETAIL:  User does not have CONNECT privilege.',
+            "registry-permission-denied",
+            "connect-privilege-denied",
+        ),
+        # A DATABASE_URL secret without a password.
+        (
+            'connection to server at "db" (10.0.0.1), port 5432 failed: '
+            "fe_sendauth: no password supplied",
+            "registry-database-auth-failed",
+            "password-missing",
+        ),
+        (
+            'FATAL:  password authentication failed for user "svc"',
+            "registry-database-auth-failed",
+            "password-rejected",
+        ),
+        (
+            'FATAL:  role "svc" is not permitted to log in',
+            "registry-database-auth-failed",
+            "role-login-disabled",
+        ),
+        ('FATAL:  role "svc" does not exist', "registry-database-auth-failed", "role-missing"),
+        (
+            'FATAL:  no pg_hba.conf entry for host "10.0.0.9", user "svc", database "aivo", SSL off',
+            "registry-database-auth-failed",
+            "hba-rejected",
+        ),
+        ('FATAL:  database "aivo" does not exist', "registry-database-missing", "database-missing"),
+        (
+            'connection to server at "db" (10.0.0.1), port 5432 failed: Connection refused',
+            "registry-database-unreachable",
+            "connection-refused",
+        ),
+        (
+            'could not translate host name "db.invalid" to address',
+            "registry-database-unreachable",
+            "host-unresolvable",
+        ),
+        ("timeout expired", "registry-database-unreachable", "connect-timeout"),
+        (
+            "FATAL:  sorry, too many clients already",
+            "registry-database-unreachable",
+            "connection-limit",
+        ),
+        (
+            "server closed the connection unexpectedly",
+            "registry-database-unreachable",
+            "connection-lost",
+        ),
+        ("SSL error: certificate verify failed", "registry-database-unreachable", "tls-failure"),
+        ("something new", "registry-database-unreachable", "unclassified"),
+    ],
+)
+def test_connect_time_failures_name_the_remedy(message, reason, failure_class):
+    """libpq reports connect-time failures without a SQLSTATE; the reason
+    code (on the wire) and the failure class (log only) are chosen from the
+    closed marker table — the text itself is never emitted."""
+    error = _wrap(sa_exc.OperationalError, message)
+    assert db_module.classify_registry_failure(error) == (reason, failure_class)
+    assert db_module.classify_registry_error(error) == reason
+    assert failure_class in db_module.FAILURE_CLASSES
 
 
 @pytest.mark.parametrize(
