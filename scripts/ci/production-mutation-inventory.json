@@ -33,12 +33,11 @@
     },
     ".github/workflows/identity-auth-diagnose.yml": {
       "class": "read-only-diagnostic",
-      "barrier": "workflow_dispatch only; kubectl get/logs reads with redacted output."
+      "barrier": "workflow_dispatch only; kubectl get/logs reads with redacted output. The only production-secret job without an Environment binding: the graph test allows that only for a read-only class whose job runs no in-pod execution (kubectl exec/cp/attach/debug/run/port-forward), no mutating command and no unclassified script."
     },
     ".github/workflows/email-rail-diagnose.yml": {
       "class": "operator-diagnostic",
-      "barrier": "workflow_dispatch only; in-pod read queries plus ONE optional user-equivalent action (the verification-email resend a user can trigger themselves), gated on a non-empty test_email input.",
-      "followUp": "Uses the production kubeconfig without a GitHub Environment binding (kubectl exec into production pods). Recommended: bind environment: ${{ inputs.environment }} so production diagnostics need reviewer approval."
+      "barrier": "workflow_dispatch only; the diagnose job binds the selected GitHub Environment (environment: ${{ inputs.environment }}), so a production run waits for the production reviewer before its kubeconfig is used to kubectl exec into production pods. In-pod read queries plus ONE optional user-equivalent action (the verification-email resend a user can trigger themselves), gated on a non-empty test_email input."
     },
     ".github/workflows/secret-preflight.yml": { "class": "reusable-read-only", "barrier": "Presence/shape/live probes of pipeline credentials; binds the caller's Environment." },
     ".github/workflows/reusable-db-migrate.yml": { "class": "reusable-caller-gated", "barrier": "Binds the caller's Environment; read-only when called with verify_only/verify_pending." },

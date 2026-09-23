@@ -753,7 +753,50 @@ describe("every production-reaching workflow is classified and behind its barrie
     const live = email.steps.filter((s) => /LIVE_SEND_EMAIL/.test(String(s.run ?? "")));
     assert.equal(live.length, 1);
     assert.equal(live[0].if, "${{ inputs.test_email != '' }}");
-    assert.ok(INVENTORY.workflows[".github/workflows/email-rail-diagnose.yml"].followUp, "the missing Environment binding is recorded as a follow-up");
+    // Review #16/#23c (verifier r3): it runs kubectl exec in production pods with the
+    // production kubeconfig, so it binds the selected Environment (production reviewer).
+    assert.equal(email.environment, "${{ inputs.environment }}");
+  });
+
+  // A job holding a PRODUCTION_* secret binds a GitHub Environment (its
+  // required reviewer gates the use). The ONLY exception: a job of a
+  // read-only audit/diagnostic class proven to read (kubectl get/logs) —
+  // no in-pod execution, no mutating command, no unclassified script. No
+  // inventory entry can carry a "followUp" exemption instead.
+  const PROD_SECRET_RE = /secrets\.PRODUCTION_[A-Z_]+/;
+  const IN_POD_RE = /\bkubectl\b[^\n]*\s(exec|cp|attach|debug|run|port-forward)\b/;
+  function environmentBindingProblems(file, jobs, entry) {
+    const problems = [];
+    for (const [id, job] of Object.entries(jobs)) {
+      if (job.uses || !PROD_SECRET_RE.test(JSON.stringify(job)) || job.environment !== undefined) continue;
+      const why = [];
+      if (!["read-only-audit", "read-only-diagnostic"].includes(entry?.class)) why.push(`class ${entry?.class ?? "unclassified"} is not read-only`);
+      if (IN_POD_RE.test(runText(job))) why.push("executes inside production pods (kubectl exec/cp/attach/debug/run/port-forward)");
+      why.push(...mutationReasons(job));
+      if (why.length) problems.push(`${file}:${id} holds a production secret without a GitHub Environment (${why.join("; ")})`);
+    }
+    return problems;
+  }
+
+  test("every job holding a production secret binds its GitHub Environment (no follow-up exemptions)", () => {
+    for (const [file, entry] of Object.entries(INVENTORY.workflows)) {
+      assert.equal(entry.followUp, undefined, `${file}: a missing barrier is a defect to fix, not a recorded follow-up`);
+      assert.deepEqual(environmentBindingProblems(file, loadWorkflow(file).jobs, entry), []);
+    }
+    // Self-test: the shape this replaced (email-rail-diagnose with no Environment) is caught...
+    const file = ".github/workflows/email-rail-diagnose.yml";
+    const jobs = structuredClone(loadWorkflow(file).jobs);
+    delete jobs.diagnose.environment;
+    assert.match(environmentBindingProblems(file, jobs, INVENTORY.workflows[file]).join("\n"), /email-rail-diagnose\.yml:diagnose holds a production secret without a GitHub Environment \(class operator-diagnostic is not read-only; executes inside production pods/);
+    // ...even if it were reclassified as a read-only diagnostic.
+    assert.match(environmentBindingProblems(file, jobs, { class: "read-only-diagnostic" }).join("\n"), /executes inside production pods/);
+    // The get/logs reader is the one allowed unbound shape; a mutating command in it is not.
+    const reader = ".github/workflows/identity-auth-diagnose.yml";
+    const rjobs = structuredClone(loadWorkflow(reader).jobs);
+    assert.equal(rjobs.diagnose.environment, undefined);
+    assert.deepEqual(environmentBindingProblems(reader, rjobs, INVENTORY.workflows[reader]), []);
+    rjobs.diagnose.steps.push({ run: 'kubectl -n "${NAMESPACE}" rollout restart deploy/identity-svc' });
+    assert.match(environmentBindingProblems(reader, rjobs, INVENTORY.workflows[reader]).join("\n"), /identity-auth-diagnose\.yml:diagnose holds a production secret without a GitHub Environment/);
   });
 
   test("post-rollout quiescence watches every production mutation job of the mutator workflows (names exist)", () => {

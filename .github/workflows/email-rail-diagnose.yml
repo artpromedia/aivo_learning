@@ -36,6 +36,12 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The job holds the selected cluster's kubeconfig and runs code inside its
+    # pods (kubectl exec) — plus the optional live resend. Binding the
+    # Environment puts production behind its required reviewer (P01 graph
+    # rule: a job with a production secret that can execute in production
+    # pods binds its Environment).
+    environment: ${{ inputs.environment }}
     env:
       NAMESPACE: ${{ inputs.environment == 'production' && 'aivo-prod' || 'aivo-staging' }}
       # test_email is user input — only ever consumed via this env var (never
