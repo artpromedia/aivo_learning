@@ -222,7 +222,7 @@ describe("C07 probe (verify 2) — applying the request re-verifies the consent 
     // Wait until the saga is blocked on its INSERT (chain check already passed on the granted consent).
     let blocked = false;
     for (let i = 0; i < 100 && !blocked; i += 1) {
-      const rows = await s.db.execute(sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query ILIKE '%sped_apply_sagas%'`);
+      const rows = await s.db.execute(sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query ILIKE '%sped_apply_sagas%'`);
       blocked = Number((rows as unknown as { n: number }[])[0]?.n ?? 0) > 0;
       if (!blocked) await new Promise((r) => setTimeout(r, 50));
     }

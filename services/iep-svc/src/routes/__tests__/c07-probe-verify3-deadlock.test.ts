@@ -95,8 +95,9 @@ async function waitFor(s: TestStack, predicate: () => Promise<boolean>, label: s
   throw new Error(`timed out waiting for: ${label}`);
 }
 
+/** Lock waits in THIS database only — pg_stat_activity is cluster-wide (see c07-probe-verify4.test.ts). */
 async function countWaiting(s: TestStack, where: string): Promise<number> {
-  const rows = await s.db.execute(sql.raw(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND ${where}`));
+  const rows = await s.db.execute(sql.raw(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND ${where}`));
   return Number((rows as unknown as { n: number }[])[0]?.n ?? 0);
 }
 

@@ -76,8 +76,15 @@ async function waitFor(s: TestStack, predicate: () => Promise<boolean>, label: s
   throw new Error(`timed out waiting for: ${label}`);
 }
 
+/**
+ * Backends blocked on a heavyweight lock in THIS test's database.
+ * pg_stat_activity is cluster-wide: without the datname scope a lock wait in
+ * any other database on the same server (another suite's advisory migration
+ * lock, a concurrent run against a sibling scratch DB) satisfies the wait and
+ * the probe then races ahead of its own request.
+ */
 async function countWaiting(s: TestStack, where: string): Promise<number> {
-  const rows = await s.db.execute(sql.raw(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND ${where}`));
+  const rows = await s.db.execute(sql.raw(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND ${where}`));
   return Number((rows as unknown as { n: number }[])[0]?.n ?? 0);
 }
 
@@ -154,16 +161,22 @@ describe("C07 probe (verify 4) — the apply step's content pin is check-and-act
     // Hold the activation right after its gate evaluation (it writes sped_compliance_results before its transaction).
     let releaseGate!: () => void;
     const heldGate = new Promise<void>((resolve) => (releaseGate = resolve));
-    let gateTaken!: () => void;
-    const gateLocked = new Promise<void>((resolve) => (gateTaken = resolve));
+    let gateTaken!: (pid: number) => void;
+    const gateLocked = new Promise<number>((resolve) => (gateTaken = resolve));
     const gate = s.db.transaction(async (tx) => {
       await tx.execute(sql.raw(`LOCK TABLE "sped_compliance_results" IN EXCLUSIVE MODE`));
-      gateTaken();
+      const pidRows = await tx.execute(sql`SELECT pg_backend_pid()::int AS pid`);
+      gateTaken(Number((pidRows as unknown as { pid: number }[])[0]!.pid));
       await heldGate;
     });
-    await gateLocked;
+    const gatePid = await gateLocked;
     const activation = s.app.inject({ method: "POST", url: `/api/iep/plans/${f.planId}/activate`, headers: auth(f.identity.caseManager.token), payload: {} });
-    await waitFor(s, async () => (await countWaiting(s, `query ILIKE '%sped_compliance_results%'`)) > 0, "activation blocked after its gate evaluation");
+    // Keyed on the holder's pid, not the statement text alone: a compliance
+    // write from any other session must not stand in for THIS activation
+    // having finished its gate evaluation (it then evaluates the gate AFTER
+    // the edit below, is blocked by it, and answers 200 canActivate:false —
+    // the ordering this control exists to exclude).
+    await waitFor(s, async () => (await countWaiting(s, `${gatePid} = ANY(pg_blocking_pids(pid)) AND query ILIKE '%sped_compliance_results%'`)) > 0, "activation blocked after its gate evaluation");
 
     // The edit COMMITS while the activation is held (and the new content is re-signed so only the consent binding can stop it).
     const edit = holdDraftEdit(s, f.identity, f.planId, f.versionId);
