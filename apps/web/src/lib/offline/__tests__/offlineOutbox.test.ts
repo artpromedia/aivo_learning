@@ -7,9 +7,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryStore, type KeyValueStore } from "../storage";
 import {
   OfflineOutbox,
+  PENDING_COMPLETION_MAX_AGE_MS,
   pendingLessonShellCompletion,
+  queueExplainerEvent,
   queueMasteryUpdate,
   queueLessonShellCompletion,
+  setAsideLessonShellCompletion,
 } from "../offlineOutbox";
 
 /** Build a fake fetch that returns the queued statuses in order, then 200. */
@@ -257,5 +260,145 @@ describe("OfflineOutbox — concurrency and honest failure kinds (P04)", () => {
     expect(await pendingLessonShellCompletion(outbox, owner)).toBeNull();
     const sent = net.calls.find((c) => c.url.includes("/s-newest/complete"));
     expect(sent?.init.body).toBe("{}");
+  });
+});
+
+/**
+ * P04 review round — a completion the SERVER keeps refusing must not wedge
+ * the device: probe of the previous build (real OfflineOutbox, memory store,
+ * /complete → 500, everything else 200): after 50 flushes the queue was
+ * [lessonshell.complete attempts=50, explainer.event attempts=0], zero dead
+ * letters, zero non-completion requests ever sent.
+ */
+describe("OfflineOutbox — a completion the server keeps refusing never wedges the queue (P04)", () => {
+  let store: KeyValueStore;
+  let outbox: OfflineOutbox;
+  const owner = { learnerId: "L1", tutorSlug: "nova", mode: "lesson" };
+
+  beforeEach(() => {
+    store = createMemoryStore();
+    outbox = new OfflineOutbox(store);
+  });
+
+  /** /complete answers `completeStatus`; every other endpoint 200. */
+  function serverFailingCompletion(completeStatus: number | "network-error") {
+    const calls: string[] = [];
+    const fn = vi.fn(async (url: string) => {
+      calls.push(url);
+      if (url.includes("/complete")) {
+        if (completeStatus === "network-error") throw new Error("offline");
+        return { status: completeStatus, ok: false } as Response;
+      }
+      return { status: 200, ok: true } as Response;
+    });
+    return { fn: fn as unknown as typeof fetch, calls };
+  }
+
+  it("a persistent 5xx completion is PARKED after maxServerAttempts and later ops are delivered", async () => {
+    await queueLessonShellCompletion(outbox, "sess-A", owner);
+    await queueExplainerEvent(outbox, "sess-A", { eventType: "explainer_offered", explainerId: "x1", payload: {}, clientEventId: "ce-1" });
+    const net = serverFailingCompletion(500);
+    for (let i = 0; i < 50; i++) await outbox.flush({ fetchFn: net.fn, apiBase: API });
+
+    expect(await outbox.list(), "nothing left blocking the queue").toEqual([]);
+    const dlq = await outbox.deadLetters();
+    expect(dlq.map((d) => d.id)).toEqual(["lessonshell-complete:sess-A"]);
+    expect(dlq[0]!.serverFailures).toBe(8);
+    expect(dlq[0]!.error).toMatch(/^HTTP 500 \(parked/);
+    expect(net.calls.filter((u) => u.includes("/complete"))).toHaveLength(8);
+    expect(net.calls.filter((u) => u.includes("/explainer/events")), "the later op got through").toHaveLength(1);
+    // A parked completion is no longer brought back to the tutor's screen.
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBeNull();
+  });
+
+  it("the tutor screen stops re-entering a completion the server already refused 3 times (it keeps replaying until parked)", async () => {
+    await queueLessonShellCompletion(outbox, "sess-A", owner);
+    const net = serverFailingCompletion(503);
+    for (let i = 0; i < 2; i++) await outbox.flush({ fetchFn: net.fn, apiBase: API });
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBe("sess-A");
+    await outbox.flush({ fetchFn: net.fn, apiBase: API });
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBeNull();
+    expect(await outbox.size(), "still queued: the background replay continues").toBe(1);
+  });
+
+  it("network failures and 401s NEVER park an op (offline for days is normal; a stale token is not the op's fault)", async () => {
+    await queueLessonShellCompletion(outbox, "sess-A", owner);
+    for (let i = 0; i < 30; i++) await outbox.flush({ fetchFn: serverFailingCompletion("network-error").fn, apiBase: API });
+    for (let i = 0; i < 30; i++) await outbox.flush({ fetchFn: serverFailingCompletion(401).fn, apiBase: API });
+    expect(await outbox.deadLetters()).toEqual([]);
+    expect((await outbox.list())[0]?.serverFailures ?? 0).toBe(0);
+  });
+
+  it("an op set aside by the learner is not brought back — and still replays", async () => {
+    await queueLessonShellCompletion(outbox, "sess-A", owner);
+    expect(await setAsideLessonShellCompletion(outbox, "sess-A")).toBe(true);
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBeNull();
+    const net = fakeFetch([200]);
+    await outbox.flush({ fetchFn: net.fn, apiBase: API });
+    expect(net.calls).toHaveLength(1);
+    expect(await outbox.size()).toBe(0);
+  });
+
+  it("an intent older than the bound is not brought back", async () => {
+    await outbox.enqueue({
+      id: "lessonshell-complete:old",
+      kind: "lessonshell.complete",
+      endpoint: "/api/bff/learning/api/learning/lesson-shell/old/complete",
+      method: "POST",
+      body: {},
+      context: { sessionId: "old", ...owner },
+      queuedAt: Date.now() - PENDING_COMPLETION_MAX_AGE_MS - 1,
+    });
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBeNull();
+  });
+});
+
+/**
+ * P04 review round — the durable stores persist for real now (SecureStore
+ * keys fixed), so a queue left behind by one account must never replay
+ * under another account's bearer (the iOS Keychain survives Maestro's
+ * clearState; a shared family device switches accounts).
+ */
+describe("OfflineOutbox — owner-scoped replay (P04)", () => {
+  it("stamps the enqueuing account and replays an op ONLY under that account", async () => {
+    const store = createMemoryStore();
+    let account: string | null = "learner-alpha";
+    const outbox = new OfflineOutbox(store, undefined, undefined, { accountScope: () => account });
+    await queueLessonShellCompletion(outbox, "sess-alpha", { learnerId: "alpha", tutorSlug: "nova", mode: "lesson" });
+    expect((await outbox.list())[0]!.context?.accountId).toBe("learner-alpha");
+
+    // A different account signs in on the same device.
+    account = "parent-beta";
+    await queueMasteryUpdate(outbox, { learnerId: "beta", skill: "phonics", level: 2, observationId: "o1" });
+    const asBeta = fakeFetch([200, 200]);
+    const res = await outbox.flush({ fetchFn: asBeta.fn, apiBase: API, authHeader: "Bearer beta", accountId: "parent-beta" });
+    expect(res.sent).toBe(1);
+    expect(asBeta.calls.map((c) => c.url), "alpha's completion never travels with beta's token").toEqual([
+      `${API}/api/learning/learners/beta/mastery`,
+    ]);
+    expect((await outbox.list()).map((o) => o.id)).toEqual(["lessonshell-complete:sess-alpha"]);
+
+    // Signed out: nothing is sent at all.
+    const signedOut = fakeFetch([200]);
+    await outbox.flush({ fetchFn: signedOut.fn, apiBase: API, accountId: null });
+    expect(signedOut.calls).toHaveLength(0);
+
+    // alpha returns: its completion replays under its own credential.
+    const asAlpha = fakeFetch([200]);
+    await outbox.flush({ fetchFn: asAlpha.fn, apiBase: API, authHeader: "Bearer alpha", accountId: "learner-alpha" });
+    expect(asAlpha.calls.map((c) => c.url)).toEqual([`${API}/api/bff/learning/api/learning/lesson-shell/sess-alpha/complete`]);
+    expect(await outbox.size()).toBe(0);
+  });
+
+  it("another account's op never blocks the current account's queue", async () => {
+    const store = createMemoryStore();
+    let account: string | null = "a";
+    const outbox = new OfflineOutbox(store, undefined, undefined, { accountScope: () => account });
+    await queueLessonShellCompletion(outbox, "sess-a");
+    account = "b";
+    await queueLessonShellCompletion(outbox, "sess-b");
+    const net = fakeFetch([200]);
+    const res = await outbox.flush({ fetchFn: net.fn, apiBase: API, accountId: "b" });
+    expect(res).toEqual({ sent: 1, kept: 1, deadLettered: 0 });
   });
 });

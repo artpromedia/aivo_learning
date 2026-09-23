@@ -20,7 +20,18 @@
  *   • Self-healing — transient failures (offline, 5xx, 401/408/429) are retried on
  *                    the next flush; a permanent client error (4xx) is moved to
  *                    a dead-letter list after maxAttempts so one poison op can
- *                    never wedge the queue.
+ *                    never wedge the queue. P04: a SERVER failure (5xx) is
+ *                    transient only up to maxServerAttempts — an op the API
+ *                    keeps refusing with 5xx is PARKED (dead-lettered, visible)
+ *                    instead of blocking every later op forever; a lesson
+ *                    completion parked here is still claimed by the server's
+ *                    unclaimed-completion sweeper. Only a NETWORK failure (the
+ *                    device is cut off) is retried without bound.
+ *   • Owner-scoped — P04: with an `accountScope`, every op records the account
+ *                    that queued it (device-local context, never sent) and a
+ *                    flush given `accountId` sends ONLY that account's ops: a
+ *                    queue left behind by one signed-in user is never replayed
+ *                    under another user's bearer token.
  *
  * Pure + storage-injected: no React, no native imports — unit-tested under Node.
  */
@@ -69,6 +80,8 @@ export interface OutboxOperation {
    * cut off: a server refusal must never be presented as "no internet".
    */
   lastFailure?: "network" | "server" | "client";
+  /** P04: 5xx answers collected so far (an op is parked at maxServerAttempts). */
+  serverFailures?: number;
   /**
    * Device-local facts about the op, NEVER sent (flush sends only `body`):
    * e.g. whose lesson a queued completion is, so the lesson screen can bring
@@ -93,6 +106,15 @@ export interface FlushDeps {
   now?: () => number;
   /** Attempts before a 4xx op is dead-lettered. Default 5. */
   maxAttempts?: number;
+  /** P04: 5xx answers before an op is parked (dead-lettered). Default 8. */
+  maxServerAttempts?: number;
+  /**
+   * P04: the account this flush's credential belongs to. When present, only
+   * ops queued by THIS account are sent (others stay queued, untouched, and
+   * never block); `null` (signed out) sends nothing. Absent: every op (the
+   * device-scoped queues that have no account notion).
+   */
+  accountId?: string | null;
 }
 
 export interface FlushResult {
@@ -104,6 +126,17 @@ export interface FlushResult {
 const DEFAULT_OUTBOX_KEY = "@aivo/outbox";
 const DEFAULT_DLQ_KEY = "@aivo/outbox_dlq";
 const DEFAULT_MAX_ATTEMPTS = 5;
+/** P04: server (5xx) answers an op may collect before it is parked. */
+export const DEFAULT_MAX_SERVER_ATTEMPTS = 8;
+
+export interface OfflineOutboxOptions {
+  /**
+   * P04: the signed-in account at enqueue time (null when signed out). When
+   * given, every enqueued op records it as `context.accountId` (device-local,
+   * never sent) so a flush can be scoped to the account that queued it.
+   */
+  accountScope?: () => string | null;
+}
 
 /**
  * A 4xx other than 408 (timeout) / 429 (rate-limited) / 401 is a permanent
@@ -132,6 +165,7 @@ export class OfflineOutbox {
     private readonly store: KeyValueStore,
     private readonly outboxKey: string = DEFAULT_OUTBOX_KEY,
     private readonly dlqKey: string = DEFAULT_DLQ_KEY,
+    private readonly options: OfflineOutboxOptions = {},
   ) {}
 
   private serialized<T>(fn: () => Promise<T>): Promise<T> {
@@ -148,8 +182,12 @@ export class OfflineOutbox {
       const queue = await this.list();
       const existing = queue.find((o) => o.id === op.id);
       if (existing) return existing;
+      const accountId = this.options.accountScope?.() ?? null;
+      const context =
+        accountId && !op.context?.accountId ? { ...(op.context ?? {}), accountId } : op.context;
       const full: OutboxOperation = {
         ...op,
+        ...(context ? { context } : {}),
         queuedAt: op.queuedAt ?? Date.now(),
         attempts: 0,
       };
@@ -183,7 +221,7 @@ export class OfflineOutbox {
     return readJson<DeadLetter[]>(this.store, this.dlqKey, []);
   }
 
-  /** Drop everything (test/util). */
+  /** Drop everything — the queue AND its dead letters (sign-out purge, tests). */
   async clear(): Promise<void> {
     await this.serialized(async () => {
       await this.store.removeItem(this.outboxKey);
@@ -208,10 +246,30 @@ export class OfflineOutbox {
   }
 
   /**
+   * P04: merge device-local facts into a queued op's `context` (never sent) —
+   * e.g. that the learner set a finished lesson's completion aside, so the
+   * lesson screen stops bringing it back while the queue keeps replaying it.
+   * True if the op was present.
+   */
+  async annotate(id: string, context: Record<string, string>): Promise<boolean> {
+    return this.serialized(async () => {
+      const queue = await this.list();
+      const idx = queue.findIndex((o) => o.id === id);
+      if (idx < 0) return false;
+      queue[idx] = { ...queue[idx], context: { ...(queue[idx].context ?? {}), ...context } };
+      await writeJson(this.store, this.outboxKey, queue);
+      return true;
+    });
+  }
+
+  /**
    * Replay queued operations against the API in FIFO order. Stops draining at
    * the first transient failure so ordering is preserved and the failed op is
    * retried (with later ops) on the next flush. Permanent 4xx ops are moved to
-   * the dead-letter list once they exceed maxAttempts.
+   * the dead-letter list once they exceed maxAttempts; an op the server keeps
+   * answering with 5xx is parked there after maxServerAttempts (P04). With
+   * `accountId`, ops queued by another account are skipped (never sent,
+   * never blocking).
    *
    * Concurrent callers (the foreground hook, a screen's tick, a manual retry)
    * share ONE pass. The result is merged into the queue as it is NOW: an op
@@ -230,6 +288,8 @@ export class OfflineOutbox {
   private async flushOnce(deps: FlushDeps): Promise<FlushResult> {
     const now = deps.now ?? Date.now;
     const maxAttempts = deps.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+    const maxServerAttempts = deps.maxServerAttempts ?? DEFAULT_MAX_SERVER_ATTEMPTS;
+    const scoped = deps.accountId !== undefined;
     const queue = await this.list();
     if (queue.length === 0) return { sent: 0, kept: 0, deadLettered: 0 };
 
@@ -239,6 +299,12 @@ export class OfflineOutbox {
     let stopped = false;
 
     for (const op of queue) {
+      // P04: never replay another account's op under this credential (and a
+      // signed-out flush sends nothing); it stays queued for its owner.
+      if (scoped && (!deps.accountId || op.context?.accountId !== deps.accountId)) {
+        remaining.push(op);
+        continue;
+      }
       if (stopped) {
         remaining.push(op);
         continue;
@@ -280,9 +346,31 @@ export class OfflineOutbox {
         continue;
       }
 
+      // P04: an op the SERVER keeps refusing with 5xx is parked (visible in
+      // the dead-letter list) instead of blocking every later op forever: a
+      // deterministic server failure never heals by resending. Server-side
+      // reconciliation (the unclaimed-completion sweeper for a lesson
+      // completion) owns it from here. Network failures and 401/408/429
+      // (credential / pacing, not the op) never count toward parking.
+      const serverFailures = !networkError && status >= 500 ? (op.serverFailures ?? 0) + 1 : op.serverFailures ?? 0;
+      if (!networkError && status >= 500 && serverFailures >= maxServerAttempts) {
+        newDeadLetters.push({
+          ...attempted,
+          serverFailures,
+          lastFailure: "server",
+          error: `HTTP ${status} (parked after ${serverFailures} server failures)`,
+          deadLetteredAt: now(),
+        });
+        continue;
+      }
+
       // Transient failure (offline / 5xx / 401 / 408 / 429): keep + stop draining to
       // preserve order. Everything after this op is retried next flush.
-      remaining.push({ ...attempted, lastFailure: networkError ? "network" : "server" });
+      remaining.push({
+        ...attempted,
+        lastFailure: networkError ? "network" : "server",
+        ...(serverFailures > 0 ? { serverFailures } : {}),
+      });
       stopped = true;
     }
 
@@ -350,14 +438,29 @@ export interface LessonShellCompletionOwner {
 }
 
 /**
+ * P04: how long, and through how many server refusals, a finished lesson's
+ * queued completion may take over its tutor's screen on return. Past either
+ * bound the op keeps replaying in the background (until parked) but the
+ * learner gets a fresh lesson — a completion that cannot land must never
+ * lock them out of learning.
+ */
+export const PENDING_COMPLETION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+export const PENDING_COMPLETION_MAX_SERVER_FAILURES = 3;
+
+/**
  * P04: the most recent queued completion of THIS learner's lesson with THIS
  * tutor in THIS mode — a lesson the device finished whose claim the server
  * has not confirmed (the queue drops the op on the server's 2xx) — or null.
- * Ops queued without an owner (older builds) are never guessed at.
+ * Ops queued without an owner (older builds) are never guessed at; an op the
+ * learner set aside, one older than PENDING_COMPLETION_MAX_AGE_MS, or one the
+ * server already refused PENDING_COMPLETION_MAX_SERVER_FAILURES times is not
+ * brought back (it still replays in the background; the server's
+ * unclaimed-completion sweeper finishes it otherwise).
  */
 export async function pendingLessonShellCompletion(
   outbox: OfflineOutbox,
   owner: LessonShellCompletionOwner,
+  now: number = Date.now(),
 ): Promise<string | null> {
   const mine = (await outbox.list()).filter(
     (op) =>
@@ -366,9 +469,21 @@ export async function pendingLessonShellCompletion(
       op.context?.tutorSlug === owner.tutorSlug &&
       op.context?.mode === owner.mode &&
       typeof op.context?.sessionId === "string" &&
-      op.id === lessonShellCompletionOpId(op.context.sessionId),
+      op.id === lessonShellCompletionOpId(op.context.sessionId) &&
+      !op.context?.setAsideAt &&
+      now - op.queuedAt < PENDING_COMPLETION_MAX_AGE_MS &&
+      (op.serverFailures ?? 0) < PENDING_COMPLETION_MAX_SERVER_FAILURES,
   );
   return mine.length > 0 ? mine[mine.length - 1].context!.sessionId : null;
+}
+
+/**
+ * P04: the learner left a finished-but-unconfirmed lesson (or started a new
+ * one): stop bringing it back to the screen. The queued completion itself
+ * stays and keeps replaying — nothing the learner did is dropped.
+ */
+export function setAsideLessonShellCompletion(outbox: OfflineOutbox, sessionId: string, now: number = Date.now()): Promise<boolean> {
+  return outbox.annotate(lessonShellCompletionOpId(sessionId), { setAsideAt: String(now) });
 }
 
 /**

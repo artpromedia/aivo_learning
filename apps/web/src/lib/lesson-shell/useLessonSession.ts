@@ -86,6 +86,7 @@ import {
   type AttemptSyncState,
 } from "@/lib/lesson-shell/attemptSync";
 import {
+  COMPLETION_AUTO_RETRY_LIMIT,
   completionRetryDelayMs,
   completionSyncFromFailure,
   type CompletionSyncState,
@@ -409,6 +410,15 @@ export interface LessonSessionActions {
   voiceFallback: () => void;
   stageEvent: (type: string, payload: Record<string, string | number | boolean>) => void;
   retryCompletion: () => void;
+  /**
+   * P04: the learner leaves a finished lesson the server has not confirmed
+   * (retrying / queued / deferred). The machine stops resending and the
+   * durable intent is SET ASIDE, not dropped: the queue keeps replaying it
+   * in the background and the server's unclaimed-completion sweeper
+   * finishes the claim otherwise — but a return to this tutor prepares a
+   * new lesson instead of bringing this one back. The surface navigates.
+   */
+  setAsideCompletion: () => void;
   /**
    * D01 §1: resend the attempt whose response was lost (`attemptSync`
    * `failed` / `awaiting`) with the SAME response and therefore the SAME
@@ -1057,12 +1067,18 @@ export function useLessonSession(options: {
    * claimed about the device. `pending` names a lesson of THIS learner /
    * tutor / mode the device finished whose claim the server never confirmed
    * (the app was killed or offline inside it): the machine brings it back
-   * and claims it before preparing anything new.
+   * and claims it before preparing anything new — unless the learner
+   * explicitly starts / resumes / launches a lesson, which prepares and sets
+   * the pending one aside (`setAside`: it keeps replaying in the background,
+   * it just stops taking over the screen). The store bounds `pending` by age
+   * and server refusals, so a completion that cannot land never locks the
+   * learner out.
    */
   completionIntentStore?: {
     record: (sessionId: string) => Promise<boolean>;
     clear: (sessionId: string) => Promise<void>;
     pending?: () => Promise<string | null>;
+    setAside?: (sessionId: string) => Promise<void>;
   };
 }): LessonSessionView & LessonSessionActions {
   const {
@@ -1178,6 +1194,8 @@ export function useLessonSession(options: {
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
   const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
+  /** P04: the next prepare was requested explicitly by the surface (start()). */
+  const explicitStartRef = React.useRef(false);
   const stepsSinceBreakRef = React.useRef(0);
   const busyRef = React.useRef(false);
   /** C04: the attempt in flight or awaiting a retry. ONE attempt key per
@@ -1737,7 +1755,21 @@ export function useLessonSession(options: {
     // renders only from the server's summary; offline it is honestly
     // "queued". A store that cannot answer (web) prepares exactly as before.
     const pendingLookup = completionIntentStoreRef.current?.pending;
+    // An EXPLICIT launch — start()/resume/start fresh from the surface, or a
+    // holiday-plan item — is the learner choosing what to do next: it
+    // prepares, and any pending finished lesson is set aside (it keeps
+    // replaying in the background), never re-entered over their choice.
+    const explicitLaunch = explicitStartRef.current || Boolean(holidayPlanItemId);
+    explicitStartRef.current = false;
     if (!pendingLookup) {
+      void prepareFresh();
+    } else if (explicitLaunch) {
+      const store = completionIntentStoreRef.current;
+      void pendingLookup()
+        .catch(() => null)
+        .then((pendingSessionId) => {
+          if (pendingSessionId) void store?.setAside?.(pendingSessionId).catch(() => {});
+        });
       void prepareFresh();
     } else {
       void pendingLookup()
@@ -1824,9 +1856,13 @@ export function useLessonSession(options: {
       setCompletionSync(failure);
       setStatus("completeError");
       setErrorCode("save");
-      // A definitive refusal can never succeed: drop the durable intent so
-      // neither the replay nor a return to this tutor keeps re-sending it.
+      // A definitive refusal of the REQUEST can never succeed: drop the
+      // durable intent so neither the replay nor a return to this tutor keeps
+      // re-sending it. A `deferred` server failure keeps its intent (the
+      // server may be fixed) but sets it aside: it must never take over the
+      // stage on every return while the server cannot claim it.
       if (failure.phase === "refused") void completionIntentStoreRef.current?.clear(sid).catch(() => {});
+      else if (failure.phase === "deferred") void completionIntentStoreRef.current?.setAside?.(sid).catch(() => {});
     })().finally(() => {
       completionInFlightRef.current = null;
     });
@@ -1848,6 +1884,9 @@ export function useLessonSession(options: {
     if (status !== "completeError" || !sessionId || !completionSync) return;
     if (!completionSync.retryable || completionSync.inFlight || completionSync.sessionId !== sessionId) return;
     if (!online) return;
+    // P04: the machine's own resends are bounded (a reconnect still resends
+    // at once); past the limit only "Try again" or the durable outbox does.
+    if (!cameBackOnline && completionSync.attempts >= COMPLETION_AUTO_RETRY_LIMIT) return;
     const delay = cameBackOnline ? 0 : completionRetryDelayMs(completionSync.attempts);
     const timer = setTimeout(() => {
       void finishLesson(sessionId, { background: true });
@@ -2566,12 +2605,24 @@ export function useLessonSession(options: {
 
   const start = React.useCallback((opts?: { resumeSessionId?: string; startFresh?: boolean }) => {
     startOptsRef.current = opts ?? {};
+    explicitStartRef.current = true;
     setReloadKey((k) => k + 1);
   }, []);
 
   const retryCompletion = React.useCallback(() => {
     if (sessionId && status === "completeError") void finishLesson(sessionId);
   }, [finishLesson, sessionId, status]);
+
+  const setAsideCompletion = React.useCallback(() => {
+    const sid = completionSync?.sessionId ?? sessionId;
+    if (!sid || status !== "completeError") return;
+    // Stop the machine's own resends for this lesson; the durable intent
+    // stays queued (background replay + server sweeper), set aside so a
+    // return to this tutor prepares a new lesson.
+    setCompletionSync(null);
+    completionTrackRef.current = null;
+    void completionIntentStoreRef.current?.setAside?.(sid).catch(() => {});
+  }, [completionSync?.sessionId, sessionId, status]);
 
   return {
     status,
@@ -2648,6 +2699,7 @@ export function useLessonSession(options: {
     voiceFallback,
     stageEvent,
     retryCompletion,
+    setAsideCompletion,
     retryAnswer,
     discardAttempt,
     dismissBreakNudge: () => setBreakNudge(false),

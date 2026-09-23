@@ -10,23 +10,34 @@
  * by what is actually true:
  *
  *   saving   — the completion request is on the wire (no claim yet);
- *   retrying — not confirmed; the request is retryable and the machine
- *              retries it by itself (bounded back-off; at once on
- *              reconnect). Nothing is claimed to be stored on the device;
- *   queued   — the network is down AND the completion intent was READ BACK
- *              from a durable device store (the native outbox), so it
- *              survives an app kill and replays on relaunch;
- *   refused  — the server answered definitively (403 / 404 / 400 / a 409
- *              that is not the retryable session_changed): retrying cannot
- *              help, and the surface must say so.
+ *   retrying — not confirmed; a resend can succeed (the network dropped the
+ *              response while the device is online, the server or its
+ *              gateway was unavailable — 502/503/504 — or the server said
+ *              the failure was transient) and the machine resends it by
+ *              itself (bounded back-off; at once on reconnect). Nothing is
+ *              claimed about the device or the network;
+ *   queued   — the DEVICE is offline (the request itself could not be sent,
+ *              or the connectivity signal reads offline) AND the completion
+ *              intent was READ BACK from a durable device store (the native
+ *              outbox), so it survives an app kill and replays on relaunch.
+ *              Only here may the surface say "you're offline";
+ *   deferred — the server answered that THIS failure cannot heal by
+ *              resending (`retryable: false`: an integrity or internal
+ *              failure). The device stops resending; nothing is dropped —
+ *              every answer already has its server receipt and the server's
+ *              unclaimed-completion sweeper finishes the claim once fixed —
+ *              and the learner may leave;
+ *   refused  — the server answered definitively about the REQUEST (403 /
+ *              404 / 400 / a 409 that is not the retryable session_changed):
+ *              it can never succeed, and the surface must say so.
  *
  * `confirmed` is not a phase: the summary the server returned IS the
  * confirmation (status "complete"); the celebration renders only from it.
- * Every retry is the SAME idempotent completion — the server claims the
+ * Every resend is the SAME idempotent completion — the server claims the
  * session once and replays the summary to every later delivery.
  */
 
-export type CompletionSyncPhase = "saving" | "retrying" | "queued" | "refused";
+export type CompletionSyncPhase = "saving" | "retrying" | "queued" | "deferred" | "refused";
 
 export interface CompletionSyncState {
   sessionId: string;
@@ -39,6 +50,8 @@ export interface CompletionSyncState {
   correlationId: string | null;
   /** SQLSTATE the server reported for an aborted completion, when it reported one. */
   sqlstate: string | null;
+  /** The server-side operation that failed (closed vocabulary: claim, engagement, …), when reported. */
+  stage: string | null;
   retryable: boolean;
   /** Completion requests sent for this session so far. */
   attempts: number;
@@ -54,8 +67,14 @@ interface CompletionErrorLike {
   details?: unknown;
 }
 
-/** Transport failures: the request (or its response) never reached us. */
-const NETWORK_CODES = new Set(["NETWORK", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503", "SVC_504", "SVC_408"]);
+/** The request itself never reached the server: the only transport failure that says anything about the DEVICE. */
+const NETWORK_CODE = "NETWORK";
+/**
+ * The server side (our API, its gateway / the BFF's upstream) did not answer
+ * this time: a resend can succeed, but the DEVICE is not offline — these
+ * must never read as "you're offline".
+ */
+const SERVER_UNAVAILABLE_CODES = new Set(["SERVICE_UNREACHABLE", "SVC_502", "SVC_503", "SVC_504", "SVC_408", "SVC_429"]);
 /** Definitive answers — the same request will be refused the same way. */
 const DEFINITIVE_CODES = new Set(["SVC_400", "SVC_403", "SVC_404", "SVC_410", "SVC_422", "NOT_FOUND", "FORBIDDEN", "BAD_REQUEST"]);
 
@@ -72,25 +91,34 @@ export function completionFailureReason(error: CompletionErrorLike | null | unde
   return str(d.error) ?? (typeof error?.message === "string" && /^[a-z_]{3,64}$/.test(error.message) ? error.message : null);
 }
 
+/** True when the server itself said this completion failure cannot heal by resending. */
+function serverSaidNotRetryable(error: CompletionErrorLike | null | undefined): boolean {
+  const code = error?.code ?? NETWORK_CODE;
+  return /^SVC_5\d\d$/.test(code) && details(error).retryable === false;
+}
+
 /** Whether resending the SAME completion can succeed. */
 export function completionFailureRetryable(error: CompletionErrorLike | null | undefined): boolean {
-  const code = error?.code ?? "NETWORK";
-  if (NETWORK_CODES.has(code)) return true;
+  const code = error?.code ?? NETWORK_CODE;
+  if (code === NETWORK_CODE || SERVER_UNAVAILABLE_CODES.has(code)) return true;
   if (code === "SVC_409") {
     // Only the documented race (an answer committed while the summary was
     // being built) is retryable; any other 409 is a definitive refusal.
     return details(error).retryable === true || completionFailureReason(error) === "session_changed";
   }
   if (DEFINITIVE_CODES.has(code)) return false;
-  // 5xx (a typed completion_not_saved or an older server's bare 500), 401
-  // (the auth layer refreshes the token before the next attempt), 429 and
-  // anything unknown: the completion is idempotent, so a retry is safe.
+  // The server classified its own failure (P04 learning-svc): integrity /
+  // internal failures fail the same way on every resend.
+  if (serverSaidNotRetryable(error)) return false;
+  // A transient-typed 5xx, an older server's bare 500, 401 (the auth layer
+  // refreshes the token before the next attempt) and anything unknown: the
+  // completion is idempotent, so a resend is safe and can succeed.
   return true;
 }
 
-/** True for failures where the request never reached the server (offline-like). */
+/** True ONLY when the request itself could not be sent (fetch threw): the device is cut off. */
 export function completionFailureIsNetwork(error: CompletionErrorLike | null | undefined): boolean {
-  return NETWORK_CODES.has(error?.code ?? "NETWORK");
+  return (error?.code ?? NETWORK_CODE) === NETWORK_CODE;
 }
 
 export function completionSyncFromFailure(
@@ -98,15 +126,26 @@ export function completionSyncFromFailure(
   ctx: { sessionId: string; attempts: number; savedOnDevice: boolean; online: boolean },
 ): CompletionSyncState {
   const retryable = completionFailureRetryable(error);
-  const offlineLike = completionFailureIsNetwork(error) || !ctx.online;
+  // "Offline" is a fact about the DEVICE: the request could not be sent, or
+  // the connectivity signal reads offline. A 502/503/504 from our side of
+  // the wire is the server being unavailable, never "you're offline".
+  const deviceOffline = completionFailureIsNetwork(error) || !ctx.online;
   const d = details(error);
+  const phase: CompletionSyncPhase = retryable
+    ? deviceOffline && ctx.savedOnDevice
+      ? "queued"
+      : "retrying"
+    : serverSaidNotRetryable(error)
+      ? "deferred"
+      : "refused";
   return {
     sessionId: ctx.sessionId,
-    phase: !retryable ? "refused" : offlineLike && ctx.savedOnDevice ? "queued" : "retrying",
-    code: error?.code ?? "NETWORK",
+    phase,
+    code: error?.code ?? NETWORK_CODE,
     reason: completionFailureReason(error),
     correlationId: str(d.correlationId),
     sqlstate: typeof d.sqlstate === "string" && /^[0-9A-Z]{5}$/.test(d.sqlstate) ? d.sqlstate : null,
+    stage: typeof d.stage === "string" && /^[a-z_]{1,40}$/.test(d.stage) ? d.stage : null,
     retryable,
     attempts: ctx.attempts,
     savedOnDevice: ctx.savedOnDevice,
@@ -119,6 +158,13 @@ export function completionRetryDelayMs(attempts: number): number {
   const ladder = [2_000, 5_000, 15_000, 30_000];
   return ladder[Math.max(0, attempts - 1)] ?? 60_000;
 }
+
+/**
+ * The machine's own resends stop after this many attempts (≈ 9 minutes of
+ * back-off): past it only an explicit "Try again", a reconnect or the
+ * durable outbox resends — and the learner is offered the way out.
+ */
+export const COMPLETION_AUTO_RETRY_LIMIT = 12;
 
 /** A testID-safe token (the native stage stamps code / correlation id as invisible ids). */
 export function completionDiagnosticToken(value: string | null | undefined): string | null {

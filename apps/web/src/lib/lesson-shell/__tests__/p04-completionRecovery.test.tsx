@@ -26,7 +26,14 @@
  *  7. `finishArmed` only from the server's completing verdict;
  *  8. after an app kill, the durable store's pending intent brings the
  *     finished lesson back — claimed again, never re-prepared over — and a
- *     definitive refusal drops the intent.
+ *     definitive refusal drops the intent;
+ *  9. (review round) an online device whose gateway answers 503 is
+ *     `retrying`, never "offline"; a server failure typed NOT retryable is
+ *     `deferred` (never hammered, intent kept but set aside); the machine's
+ *     own resends are bounded; the learner can leave the card
+ *     (setAsideCompletion); and an explicit start / holiday launch prepares
+ *     instead of re-entering a pending lesson — a completion that cannot
+ *     land never locks the learner out of learning.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -91,9 +98,36 @@ const notSaved = {
     code: "SVC_500",
     message: "completion_not_saved",
     ref: "AIVO-LESSON-500",
-    details: { error: "completion_not_saved", retryable: true, sessionId: "sess-1", correlationId: "3f1c9a52-7d7e-4c1b-9d1e-2b8f0a6c5e11", sqlstate: "23514" },
+    details: {
+      error: "completion_not_saved",
+      retryable: true,
+      failureClass: "transient",
+      stage: "policy_outcome",
+      sessionId: "sess-1",
+      correlationId: "3f1c9a52-7d7e-4c1b-9d1e-2b8f0a6c5e11",
+      sqlstate: "40001",
+    },
   },
 };
+/** A deterministic server failure (integrity): resending cannot heal it. */
+const notSavedDeterministic = {
+  status: "error" as const,
+  error: {
+    code: "SVC_500",
+    message: "completion_not_saved",
+    ref: "AIVO-LESSON-500",
+    details: {
+      error: "completion_not_saved",
+      retryable: false,
+      failureClass: "integrity",
+      stage: "engagement",
+      sessionId: "sess-1",
+      correlationId: "0b7f3c1e-2d4a-4e5f-9a8b-7c6d5e4f3a21",
+      sqlstate: "23505",
+    },
+  },
+};
+const gatewayDown = { status: "error" as const, error: { code: "SVC_503", message: "Request failed (503)", ref: "AIVO-LESSON-503", details: { error: "upstream" } } };
 const sessionChanged = {
   status: "error" as const,
   error: { code: "SVC_409", message: "session_changed", ref: "AIVO-LESSON-409", details: { error: "session_changed", retryable: true } },
@@ -130,7 +164,13 @@ const finalVerdict = async (_sessionId: string, input: { clientEventId: string }
 
 type View = ReturnType<typeof useLessonSession>;
 let view: View;
-type IntentStore = { record: ReturnType<typeof vi.fn>; clear: ReturnType<typeof vi.fn>; pending?: ReturnType<typeof vi.fn> };
+type IntentStore = {
+  record: ReturnType<typeof vi.fn>;
+  clear: ReturnType<typeof vi.fn>;
+  pending?: ReturnType<typeof vi.fn>;
+  setAside?: ReturnType<typeof vi.fn>;
+};
+let holidayPlanItemId: string | undefined;
 let intentStore: IntentStore | undefined;
 
 function Harness({ online }: { online: boolean }) {
@@ -139,6 +179,7 @@ function Harness({ online }: { online: boolean }) {
     tutorSlug: "nova",
     connectivity: { online },
     ...(intentStore ? { completionIntentStore: intentStore as never } : {}),
+    ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
   });
   return null;
 }
@@ -149,6 +190,7 @@ let root: Root;
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
   intentStore = undefined;
+  holidayPlanItemId = undefined;
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -332,7 +374,7 @@ describe("useLessonSession — durable completion recovery (P04)", () => {
     expect(view.status).toBe("completeError");
   });
 
-  it("the typed server failure's correlation id and SQLSTATE reach the view (the first actual error, capturable)", async () => {
+  it("the typed server failure's correlation id, SQLSTATE and stage reach the view (the first actual error, capturable)", async () => {
     api.completeLessonShellSession.mockResolvedValue(notSaved);
     await finishOnLastStep(true);
     expect(view.completionSync).toMatchObject({
@@ -340,8 +382,109 @@ describe("useLessonSession — durable completion recovery (P04)", () => {
       code: "SVC_500",
       reason: "completion_not_saved",
       correlationId: "3f1c9a52-7d7e-4c1b-9d1e-2b8f0a6c5e11",
-      sqlstate: "23514",
+      sqlstate: "40001",
+      stage: "policy_outcome",
     });
+  });
+
+  it("an online device whose gateway answers 503 is 'retrying' (never 'queued' / offline) even with a durable intent", async () => {
+    intentStore = { record: vi.fn(async () => true), clear: vi.fn(async () => {}) };
+    api.completeLessonShellSession.mockResolvedValueOnce(gatewayDown).mockResolvedValue(confirmed);
+    await finishOnLastStep(true);
+    expect(view.completionSync).toMatchObject({ phase: "retrying", code: "SVC_503", savedOnDevice: true, retryable: true });
+    await advance(2_000);
+    expect(view.status).toBe("complete");
+  });
+
+  it("a completion the server keeps failing DETERMINISTICALLY is 'deferred': never auto-resent, intent kept but set aside — the learner is not wedged", async () => {
+    intentStore = {
+      record: vi.fn(async () => true),
+      clear: vi.fn(async () => {}),
+      pending: vi.fn(async () => null),
+      setAside: vi.fn(async () => {}),
+    };
+    api.completeLessonShellSession.mockResolvedValue(notSavedDeterministic);
+    await finishOnLastStep(true);
+    expect(view.completionSync).toMatchObject({ phase: "deferred", retryable: false, stage: "engagement", sqlstate: "23505" });
+    await advance(30 * 60_000);
+    expect(completeCalls(), "a deterministic server failure is never hammered").toBe(1);
+    expect(intentStore.clear, "nothing the learner did is dropped (background replay + server sweeper)").not.toHaveBeenCalled();
+    expect(intentStore.setAside).toHaveBeenCalledWith("sess-1");
+  });
+
+  it("a completion that keeps failing with a RETRYABLE 5xx stops auto-resending at the limit; 'Try again' still sends", async () => {
+    api.completeLessonShellSession.mockResolvedValue(notSaved);
+    await finishOnLastStep(true);
+    // Step the clock one back-off rung at a time (each resend re-arms the
+    // next timer on the following render).
+    for (let i = 0; i < 40; i++) await advance(61_000);
+    expect(completeCalls(), "bounded machine resends (COMPLETION_AUTO_RETRY_LIMIT)").toBe(12);
+    for (let i = 0; i < 20; i++) await advance(61_000);
+    expect(completeCalls()).toBe(12);
+    await act(async () => {
+      view.retryCompletion();
+    });
+    await settle();
+    expect(completeCalls(), "an explicit tap still resends").toBe(13);
+  });
+
+  it("setAsideCompletion: the learner leaves the card — resends stop, the durable intent is set aside (not dropped)", async () => {
+    intentStore = {
+      record: vi.fn(async () => true),
+      clear: vi.fn(async () => {}),
+      pending: vi.fn(async () => null),
+      setAside: vi.fn(async () => {}),
+    };
+    api.completeLessonShellSession.mockResolvedValue(notSaved);
+    await finishOnLastStep(true);
+    expect(completeCalls()).toBe(1);
+    await act(async () => {
+      view.setAsideCompletion();
+    });
+    await settle();
+    expect(view.completionSync).toBeNull();
+    expect(intentStore.setAside).toHaveBeenCalledWith("sess-1");
+    expect(intentStore.clear).not.toHaveBeenCalled();
+    await advance(10 * 60_000);
+    expect(completeCalls(), "no machine resend after the learner set it aside").toBe(1);
+  });
+
+  it("a pending finished lesson never overrides an EXPLICIT start fresh: it prepares, and the pending one is set aside", async () => {
+    intentStore = {
+      record: vi.fn(async () => true),
+      clear: vi.fn(async () => {}),
+      pending: vi.fn(async () => "sess-stuck"),
+      setAside: vi.fn(async () => {}),
+    };
+    api.completeLessonShellSession.mockResolvedValue(notSavedDeterministic);
+    await render(true);
+    // Mount: the pending lesson is brought back (not an explicit launch).
+    expect(api.prepareLessonShell).not.toHaveBeenCalled();
+    expect(view.sessionId).toBe("sess-stuck");
+    await act(async () => {
+      view.start({ startFresh: true });
+    });
+    await settle();
+    expect(api.prepareLessonShell, "the learner's explicit choice prepares a lesson").toHaveBeenCalledTimes(1);
+    expect(api.prepareLessonShell.mock.calls[0]![0]).toMatchObject({ startFresh: true });
+    expect(view.sessionId).toBe("sess-1");
+    expect(view.status).toBe("inStep");
+    expect(intentStore.setAside).toHaveBeenCalledWith("sess-stuck");
+  });
+
+  it("a holiday-plan launch is explicit too: it prepares instead of re-entering a pending lesson", async () => {
+    holidayPlanItemId = "item-1";
+    intentStore = {
+      record: vi.fn(async () => true),
+      clear: vi.fn(async () => {}),
+      pending: vi.fn(async () => "sess-stuck"),
+      setAside: vi.fn(async () => {}),
+    };
+    await render(true);
+    expect(api.prepareLessonShell).toHaveBeenCalledTimes(1);
+    expect(api.prepareLessonShell.mock.calls[0]![0]).toMatchObject({ holidayPlanItemId: "item-1" });
+    expect(api.completeLessonShellSession).not.toHaveBeenCalled();
+    expect(intentStore.setAside).toHaveBeenCalledWith("sess-stuck");
   });
 
   it("after an app kill, a lesson finished but never confirmed comes back — claimed again, never re-prepared, celebrated only from the server", async () => {
