@@ -160,3 +160,13 @@ Exit 0 requires all four endpoints to be readable and all four canonical readine
 be PASS. A healthy process, an existing dataset, or a successful artifact upload is not release
 authority. In particular, dataset counts do not establish consent or permission to train on
 learner data; that still requires the dataset-release and human-approval paths above.
+
+An unreadable registry answers a typed, bounded result instead of a 500: a 503 whose
+`unavailable.reasonCodes` names the class (`registry-schema-missing`,
+`registry-permission-denied`, `registry-database-unreachable`, …) with a `correlationId`, or —
+for operator readiness — BLOCKED_REAL_ENV under the same code. The id matches exactly one
+sanitized gateway log line (exception class and SQLSTATE only). The report's `inventory` names
+the canonical target from `ci/components.json`, a fingerprint of the selected cluster, and
+whether the Deployment is installed or HELD on a missing operator prerequisite. Root cause,
+remediation by code and the rollout/re-audit run package:
+`docs/ops/model-plane-p02-root-cause.md`.
