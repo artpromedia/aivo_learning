@@ -33,7 +33,8 @@ const ZERO = "sha256:" + "0".repeat(64);
 function treeCopy(t) {
   const root = fs.mkdtempSync(path.join(tmpdir(), "hold-register-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const proofFiles = Object.values(ENFORCERS).flatMap((e) => e.proofs.map(([p]) => p));
+  // static proofs; the register-lane enforcer's apply docs live under SCAN_ROOTS
+  const proofFiles = Object.values(ENFORCERS).flatMap((e) => (Array.isArray(e.proofs) ? e.proofs.map(([p]) => p) : []));
   for (const rel of [...SCAN_ROOTS, REGISTER, "infra/k8s/model-serving/supply-chain-record.json", ...proofFiles]) {
     const from = path.join(ROOT, rel);
     if (!fs.existsSync(from)) continue;
@@ -133,6 +134,19 @@ test("an enforcer whose refusal disappears from the tree no longer counts", (t) 
   const findings = evaluateTree(tree.root);
   assert.deepEqual(codes(findings), ["HOLD-UNENFORCED"]);
   assert.ok(findings[0].message.startsWith("HM-12"));
+});
+
+test("an apply path that stops naming its pre-apply gate is no longer enforced", (t) => {
+  const tree = treeCopy(t);
+  tree.edit("infra/k8s/training-campaign-job.yaml", (s) =>
+    s.replace("node scripts/ci/check-deployable-hold-markers.mjs --deployable training-campaign-job", "kubectl create -f it"),
+  );
+  const findings = evaluateTree(tree.root);
+  assert.deepEqual(codes(findings), ["HOLD-UNENFORCED"]);
+  assert.ok(findings.every((f) => f.message.startsWith("HM-09")));
+  const balancer = treeCopy(t);
+  balancer.edit("infra/runpod/balancer/k8s.yaml", (s) => s.replace("--deployable runtime-balancer", "--deployable"));
+  assert.ok(evaluateTree(balancer.root).some((f) => f.code === "HOLD-UNENFORCED" && f.message.startsWith("HM-10")));
 });
 
 test("a register entry cannot drop its enforcer or claim a scope it lacks", (t) => {

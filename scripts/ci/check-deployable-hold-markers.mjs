@@ -124,6 +124,27 @@ export const DEPLOY_SETS = Object.freeze({
   "runtime-balancer": ["infra/runpod/balancer/k8s.yaml", "infra/runpod/balancer/k8s-dual-model.yaml"],
 });
 
+/** Where each deploy set's APPLY instruction lives and the gate command it
+ * must name: an apply path that stops naming its pre-apply gate no longer
+ * counts as enforced. A null document means "the covered file itself". */
+export const DEPLOY_SET_APPLY_DOCS = Object.freeze({
+  "model-serving-base": ["infra/k8s/model-serving/kustomization.yaml", "check-model-serving-manifests.mjs --deployable"],
+  "netpol-conformance": [
+    "infra/k8s/model-serving/conformance/netpol-conformance-job.yaml",
+    "check-deployable-hold-markers.mjs --deployable netpol-conformance",
+  ],
+  "training-campaign-job": [
+    "infra/k8s/training-campaign-job.yaml",
+    "check-deployable-hold-markers.mjs --deployable training-campaign-job",
+  ],
+  "runtime-balancer": [null, "check-deployable-hold-markers.mjs --deployable runtime-balancer"],
+});
+
+/** The deploy set a repository-relative path belongs to (first match). */
+export function deploySetOf(rel) {
+  return Object.keys(DEPLOY_SETS).find((set) => DEPLOY_SETS[set].some((f) => inSetEntry(f, rel))) ?? null;
+}
+
 const FIRST_PARTY_IMAGE_RE = /^ghcr\.io\/artpromedia\//;
 
 /**
@@ -147,8 +168,14 @@ export const ENFORCERS = Object.freeze({
   },
   "hold-register-deployable": {
     command: "node scripts/ci/check-deployable-hold-markers.mjs --deployable <set>",
-    covers: (p) => Object.values(DEPLOY_SETS).some((files) => files.some((f) => inSetEntry(f, p))),
-    proofs: [["scripts/ci/check-deployable-hold-markers.mjs", "DEPLOY-SET-HELD"]],
+    covers: (p) => deploySetOf(p) !== null,
+    // The set's apply instruction must name this gate.
+    proofs: (p) => {
+      const set = deploySetOf(p);
+      if (set === null) return [];
+      const [doc, needle] = DEPLOY_SET_APPLY_DOCS[set];
+      return [[doc ?? p, needle]];
+    },
   },
   "runpod-legacy-provision-retired": {
     command: "node infra/runpod/provision.mjs apply (refused without the retirement acknowledgement; <set-me:…> refused)",
@@ -289,7 +316,8 @@ export function reconcileRegister(register, found, ctx) {
       if (!enforcer.covers(entry.path)) {
         findings.push(finding("HOLD-UNENFORCED", `${entry.id}: enforcer ${id} does not cover ${entry.path}`, key));
       }
-      for (const [proofPath, needle] of enforcer.proofs) {
+      const proofs = typeof enforcer.proofs === "function" ? enforcer.proofs(entry.path) : enforcer.proofs;
+      for (const [proofPath, needle] of proofs) {
         const text = ctx.readFile(proofPath);
         if (text == null || !text.includes(needle)) {
           findings.push(
