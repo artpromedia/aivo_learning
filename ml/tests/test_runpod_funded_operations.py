@@ -2914,6 +2914,31 @@ def test_an_unreadable_unmanaged_record_is_alerted(tmp_path, capsys, monkeypatch
     assert rc == 3 and {"unmanaged-record-unreadable", "unmanaged-pod"} <= kinds
 
 
+def test_an_unmanaged_pods_read_error_clears_once_a_read_succeeds(tmp_path, capsys, monkeypatch):
+    """The tracker merged each updated entry INTO the stored row, so a key
+    it had removed (a cleared read error) came back: the alert kept naming
+    a read failure that was over."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    created = lifecycle.create(c04._training())
+    assert lifecycle.terminate(c04._training(), created.pod["id"]).outcome == "ok"
+    stray = client.create_pod({"name": "aivo-ali-training-a100"}, "someone-elses-key")
+    supervisor.tick()
+    client.fail_next["get_pod"] = 1  # the next read by id fails
+    clock.advance(minutes=1)
+    supervisor.tick()
+    ref = pod_ref(stray["id"])
+    assert _unmanaged_doc(tmp_path)["pods"][ref]["lastReadError"]["error"] == "RunPodProviderError"
+    clock.advance(minutes=1)
+    supervisor.tick()
+    assert "lastReadError" not in _unmanaged_doc(tmp_path)["pods"][ref]
+    alert = next(
+        a
+        for a in _gate(tmp_path, capsys, monkeypatch, clock)[1]["alerts"]
+        if a["kind"] == "unmanaged-pod"
+    )
+    assert alert["lastReadError"] is None
+
+
 # ── dispatch cancellation through the REAL CLI process ────────────────
 
 _HANGING_DISPATCH = """

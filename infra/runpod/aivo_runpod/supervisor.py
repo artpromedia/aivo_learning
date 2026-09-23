@@ -1160,8 +1160,11 @@ class Supervisor(OperationController):
                 self._fence()
                 rows = dict(self.store.unmanaged().get("pods") or {})
                 for ref, entry in results.items():
-                    # a concurrent scan's newer sighting keeps its fields
-                    rows[ref] = {**dict(rows.get(ref) or {}), **entry}
+                    # the entry as re-read and updated above, REPLACING the
+                    # row (a merge would resurrect a cleared lastReadError /
+                    # settleError); this fenced owner is the file's only
+                    # writer and its scan ran earlier in the same pass
+                    rows[ref] = entry
                 self.store.write_unmanaged(rows)
         return [
             {"podRef": ref, "state": e.get("state"), "reservationId": e.get("reservationId")}
