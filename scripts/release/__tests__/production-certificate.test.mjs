@@ -56,7 +56,7 @@ import {
   validateRequirements,
   verifyCertificateIntegrity,
 } from "../production-certificate-core.mjs";
-import { fetchAcceptedEvidence, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
+import { fetchAcceptedEvidence, loadEvidenceDir, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const CLI = join(ROOT, "scripts", "release", "production-certificate.mjs");
@@ -174,11 +174,12 @@ function staging(post, { specs = { [STAGING_SPEC]: ["expected", "expected", "exp
     return { title: rel, file: rel, specs: [{ title: "journey", file: rel, tests: statuses.map((status) => ({ status })) }] };
   });
   const stagingRun = runId ?? post?.evidence?.find((e) => e.id === "staging")?.runId ?? null;
-  return { doc: normalizePlaywrightReport({ stats: { startTime }, suites }, { source: "staging-journeys", sha, runId: stagingRun }), source: "staging-journey-report" };
+  return { doc: normalizePlaywrightReport({ stats: { startTime }, suites }, { source: "staging-journeys", sha, runId: stagingRun }), source: "staging-journey-report", provenance: { verified: true, detail: "fixture: producing run verified through the Actions API" } };
 }
-function liveRecord({ statuses = ["passed", "passed"], sha = F.SHA, startTime = F.NOW - 20 * H } = {}) {
+function liveRecord({ statuses = ["passed", "passed"], sha = F.SHA, startTime = F.NOW - 20 * H, provenance = { verified: true, detail: "fixture: producing run verified through the Actions API" } } = {}) {
   const report = { startTime, testResults: [{ name: `/work/${LIVE_SUITE}`, assertionResults: statuses.map((status) => ({ status })) }] };
-  return { doc: normalizeVitestReport(report, { source: "live-provider:google-classroom", sha, repoRoot: "/work" }), source: "gc-live.json" };
+  const workflowRun = { id: 82000001, path: ".github/workflows/lms-live-sandbox.yml" };
+  return { doc: normalizeVitestReport(report, { source: "live-provider:google-classroom", sha, repoRoot: "/work", runId: workflowRun.id, workflowRun }), source: "gc-live.json", provenance };
 }
 
 /** The C08 reference receipt (restore-drill-gate.test.mjs), dated relative to the fixture clock. */
@@ -487,6 +488,8 @@ describe("unknown evidence is never a pass", () => {
     ["no device certification for one platform", (i) => (i.evidence.deviceCertifications = i.evidence.deviceCertifications.filter((c) => c.doc.platform !== "ios")), { path: "journey.family-learning/free-choice", status: STATUS.MISSING, outcome: OUTCOME.BLOCKED_REAL_ENV, code: REASON.EVIDENCE_MISSING }],
     ["no live-provider execution record", (i) => (i.evidence.journeyExecutions = i.evidence.journeyExecutions.filter((r) => r.doc.source !== "live-provider:google-classroom")), { path: "journey.curriculum-context/lms-connector-live", status: STATUS.MISSING, outcome: OUTCOME.BLOCKED_REAL_ENV }],
     ["the public-claims audit was not run", (i) => (i.evidence.publicClaims = null), { path: "claims.public-audit", status: STATUS.MISSING, outcome: OUTCOME.HOLD }],
+    ["a live-provider report whose producing run was not verified (a file on an operator's disk)", (i) => (i.evidence.journeyExecutions[1] = liveRecord({ provenance: { verified: false, detail: "operator-supplied file" } })), { path: "journey.curriculum-context/lms-connector-live", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
+    ["a staging report with no provenance at all", (i) => delete i.evidence.journeyExecutions[0].provenance, { path: "journey.family-learning/lesson-staging", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD }],
   ];
   for (const [name, mutate, want] of cases) test(name, () => assertNotGo(mutate, want));
 
@@ -1038,6 +1041,7 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     assert.equal(out.journeyExecutions.length, 1);
     assert.equal(out.journeyExecutions[0].doc.sha, post.candidate.sha);
     assert.equal(out.journeyExecutions[0].doc.runId, String(ev("staging").runId));
+    assert.equal(out.journeyExecutions[0].provenance.verified, true, "read from the run P01 accepted");
     assert.equal(out.deviceCertifications.length, 2);
     // The model audit read is exactly the bytes P01 judged for this run.
     assert.equal(out.modelAudit.sha256, ev("model-production-readiness").artifacts[0].contentSha256);
@@ -1093,6 +1097,34 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     assert.equal((await verify(null)).verified, false);
     assert.equal((await verifyOpsDrillRun({ client: fakeClient(), repository: REPO, record: {} })).verified, false);
   });
+
+  test("the operator evidence directory: serving gate, drill and execution records; records count only with a verified run", async () => {
+    const d = tmp();
+    writeFileSync(join(d, "serving-gate.json"), bytesOf(servingGate().doc));
+    writeFileSync(join(d, "ops-drill-rollback.json"), bytesOf(drill("deployment-rollback").doc));
+    writeFileSync(join(d, "journey-execution-gc-live.json"), bytesOf(liveRecord().doc));
+    writeFileSync(join(d, "notes.json"), "{}\n");
+    const okRun = { repository: { full_name: REPO }, head_repository: { full_name: REPO }, status: "completed", conclusion: "success" };
+    const client = fakeClient({ runs: { 81000001: { ...okRun, path: ".github/workflows/rollback.yml" }, 82000001: { ...okRun, path: ".github/workflows/lms-live-sandbox.yml" } } });
+    const logs = [];
+    const out = await loadEvidenceDir(d, { client, repository: REPO, log: (m) => logs.push(m) });
+    assert.equal(out.servingGate.doc.kind, SERVING_GATE_EVIDENCE_KIND);
+    assert.equal(out.opsDrills[0].provenance.verified, true);
+    assert.equal(out.journeyExecutions[0].provenance.verified, true);
+    assert.ok(logs.some((l) => /notes\.json: not a recognized evidence file/.test(l)));
+    // The loaded records feed the certificate exactly like the fixtures.
+    const i = input();
+    i.evidence.servingGate = out.servingGate;
+    i.evidence.opsDrills = [...i.evidence.opsDrills.filter((x) => x.doc.drillKind !== "deployment-rollback"), ...out.opsDrills];
+    i.evidence.journeyExecutions = [i.evidence.journeyExecutions[0], ...out.journeyExecutions];
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+    // Without API access nothing is verified; a missing directory is simply empty.
+    const offline = await loadEvidenceDir(d, { client: null, repository: REPO });
+    assert.equal(offline.opsDrills[0].provenance.verified, false);
+    assert.equal(offline.journeyExecutions[0].provenance.verified, false);
+    const none = await loadEvidenceDir(join(d, "absent"), { client, repository: REPO });
+    assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [] });
+  });
 });
 
 // ── CLI ────────────────────────────────────────────────────────────────────
@@ -1146,9 +1178,11 @@ describe("CLI", () => {
     const report = join(d, "vitest.json");
     writeFileSync(report, JSON.stringify({ startTime: F.NOW, testResults: [{ name: join(ROOT, LIVE_SUITE), assertionResults: [{ status: "passed" }] }] }));
     const out = join(d, "record.json");
-    const r = node(["journeys", "--report", report, "--format", "vitest", "--source", "live-provider:google-classroom", "--sha", F.SHA, "--out", out]);
+    const r = node(["journeys", "--report", report, "--format", "vitest", "--source", "live-provider:google-classroom", "--sha", F.SHA, "--run-id", "82000001", "--workflow-path", ".github/workflows/lms-live-sandbox.yml", "--out", out]);
     assert.equal(r.status, 0, r.stderr);
-    assert.deepEqual(JSON.parse(readFileSync(out, "utf8")).specs[LIVE_SUITE], { passed: 1, failed: 0, skipped: 0 });
+    const rec = JSON.parse(readFileSync(out, "utf8"));
+    assert.deepEqual(rec.specs[LIVE_SUITE], { passed: 1, failed: 0, skipped: 0 });
+    assert.deepEqual(rec.workflowRun, { id: "82000001", path: ".github/workflows/lms-live-sandbox.yml" });
     assert.equal(node(["evaluate", "--out", join(d, "x.json")]).status, 2);
     assert.equal(node(["evaluate", "--sha", F.SHA, "--out", join(d, "x.json"), "--run", "not-a-number"]).status, 2);
     assert.equal(node(["resolve"]).status, 2);

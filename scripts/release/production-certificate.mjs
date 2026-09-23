@@ -27,7 +27,9 @@
 //                                               report, device certifications,
 //                                               model audit) and this run's
 //                                               restore-drill receipt + gate job
-//                --manifest <release-manifest.json>
+//                --manifest <release-manifest.json>  (default with --run: the
+//                                               run's own release-manifest
+//                                               artifact, digest-checked)
 //                --candidate-root <dir>         a checkout of the candidate (the
 //                                               matrix, truth, ledger, journals,
 //                                               P07 manifest and public copy are
@@ -38,6 +40,11 @@
 //                --journey-execution <f>        (repeatable) aivo.journey-execution/v1
 //                --device-certification <f>     (repeatable) e2e-certification-*.json
 //                --ops-drill <f>                (repeatable) aivo.ops-drill-record/v1
+//                --evidence-dir <dir>           operator evidence for the candidate:
+//                                               serving-gate.json, ops-drill-*.json,
+//                                               journey-execution-*.json (records
+//                                               count only once the workflow run
+//                                               they name is verified via the API)
 //                --scope-file <f>               (default docs/release/production-certificate-scope.json)
 //                --requirements <f>             (default: the committed requirements)
 //                --now <iso>                    offline reproduction clock (never signed)
@@ -45,7 +52,9 @@
 //              2 = usage/configuration error.
 //   journeys   normalize a real report into an aivo.journey-execution/v1 record
 //                --report <f> --format playwright|vitest --source <id>
-//                --sha <sha> [--run-id <id>] --out <f>
+//                --sha <sha> [--run-id <id> --workflow-path <.github/workflows/x.yml>]
+//                --out <f>   (without the producing workflow run the record is
+//                            never more than UNVERIFIABLE evidence)
 //   verify     --certificate <f> [--expect-sha <sha>] [--expect-outcome A,B]
 //              [--require-signature] [--max-age-hours <n>] [--requirements <f>]
 //   summarize  --certificate <f>   (markdown; flags an invalid certificate)
@@ -344,7 +353,7 @@ export async function fetchAcceptedEvidence({ client, policy, deployRunId, postV
         // run's release-manifest bytes == the promoted manifest); its own head
         // SHA may be the build that triggered it.
         const doc = normalizePlaywrightReport(JSON.parse(bytes.toString("utf8")), { source: "staging-journeys", sha: postVerdict?.candidate?.sha ?? null, runId: staging.runId });
-        out.journeyExecutions.push({ doc, source: `${r.source} ${f}` });
+        out.journeyExecutions.push({ doc, source: `${r.source} ${f}`, provenance: { verified: true, detail: `read from run ${staging.runId}, the staging run the P01 verdict accepted (API)` } });
       }
     });
   }
@@ -386,9 +395,8 @@ export async function fetchAcceptedEvidence({ client, policy, deployRunId, postV
   return out;
 }
 
-/** Verify an ops drill record's workflow run through the API (repository, path, success). */
-export async function verifyOpsDrillRun({ client, repository, record }) {
-  const run = record?.workflowRun;
+/** Verify the workflow run a record names ({id, path}) through the API: this repository, that workflow, success. */
+export async function verifyWorkflowRun({ client, repository, run }) {
   if (!run?.id || !run?.path) return { verified: false, detail: "the record names no workflow run" };
   try {
     const r = await client.getJson(`/repos/${repository}/actions/runs/${run.id}`);
@@ -399,6 +407,46 @@ export async function verifyOpsDrillRun({ client, repository, record }) {
   } catch (err) {
     return { verified: false, detail: `run ${run.id} could not be read: ${sanitizeError(err)}` };
   }
+}
+
+/** Verify an ops drill record's workflow run through the API (repository, path, success). */
+export function verifyOpsDrillRun({ client, repository, record }) {
+  return verifyWorkflowRun({ client, repository, run: record?.workflowRun });
+}
+
+/** Provenance of an operator-supplied record: its named workflow run, verified when the API is available. */
+async function recordProvenance(client, repository, doc) {
+  if (!client) return { verified: false, detail: "operator-supplied file; no --run/GITHUB_TOKEN to verify its workflow run" };
+  return verifyWorkflowRun({ client, repository, run: doc?.workflowRun });
+}
+
+/**
+ * Operator evidence directory (e.g. docs/release/certificate-evidence/<sha>/
+ * on the evaluator's branch): serving-gate.json, ops-drill-*.json and
+ * journey-execution-*.json. Drill and execution records count only once the
+ * workflow run they name is verified through the API.
+ */
+export async function loadEvidenceDir(dir, { client, repository, log = () => {} }) {
+  const out = { servingGate: null, opsDrills: [], journeyExecutions: [] };
+  if (!existsSync(dir)) {
+    log(`[certificate] no operator evidence directory ${dir}`);
+    return out;
+  }
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
+  for (const f of files) {
+    const path = join(dir, f);
+    if (f === "serving-gate.json") out.servingGate = evidenceFile(path, "serving gate evidence");
+    else if (/^ops-drill-.+\.json$/.test(f)) {
+      const rec = evidenceFile(path, "ops drill record");
+      rec.provenance = await recordProvenance(client, repository, rec.doc);
+      out.opsDrills.push(rec);
+    } else if (/^journey-execution-.+\.json$/.test(f)) {
+      const rec = evidenceFile(path, "journey execution record");
+      rec.provenance = await recordProvenance(client, repository, rec.doc);
+      out.journeyExecutions.push(rec);
+    } else log(`[certificate] ${path}: not a recognized evidence file (serving-gate.json, ops-drill-*.json, journey-execution-*.json) — ignored`);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -452,6 +500,20 @@ async function cmdEvaluate(args, env, log) {
     if (localPost) p01.postRollout = { source: args["post-rollout-verdict"], verdict: localPost, provenance: null };
   }
   for (const [k, v] of [["preMutationVerdict", p01.preMutation.verdict], ["postRolloutVerdict", p01.postRollout.verdict]]) if (v?.integrity?.sha256) digests[k] = v.integrity.sha256;
+  // The manifest the deploy run promoted (its own release-manifest artifact,
+  // digest-checked); the core binds it to the verdicts' manifest sha256.
+  if (!manifest && client) {
+    try {
+      const r = await fetchRunArtifactFiles({ client, repository: policy.repository, runId, artifactName: "release-manifest", files: ["release-manifest.json"] });
+      const bytes = r.files["release-manifest.json"];
+      if (bytes) {
+        manifest = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source };
+        digests.releaseManifest = manifest.sha256;
+      }
+    } catch (err) {
+      log(`::warning title=Production certificate evidence::release-manifest of run ${runId}: ${sanitizeError(err)}`);
+    }
+  }
 
   const evidence = { journeyExecutions: [], deviceCertifications: [], opsDrills: [], preparedPackages: tree.preparedPackages };
   if (args["fetch-evidence"] === true) {
@@ -466,12 +528,22 @@ async function cmdEvaluate(args, env, log) {
   if (typeof args["model-audit"] === "string") evidence.modelAudit = evidenceFile(args["model-audit"], "model audit");
   if (typeof args["serving-gate"] === "string") evidence.servingGate = evidenceFile(args["serving-gate"], "serving gate evidence");
   if (typeof args["restore-receipt-dir"] === "string") evidence.restore = loadRestoreDir(args["restore-receipt-dir"], env);
-  for (const f of args["journey-execution"]) evidence.journeyExecutions.push(evidenceFile(f, "journey execution record"));
+  for (const f of args["journey-execution"]) {
+    const rec = evidenceFile(f, "journey execution record");
+    rec.provenance = await recordProvenance(client, policy.repository, rec.doc);
+    evidence.journeyExecutions.push(rec);
+  }
   for (const f of args["device-certification"]) evidence.deviceCertifications.push(evidenceFile(f, "device certification"));
   for (const f of args["ops-drill"]) {
     const rec = evidenceFile(f, "ops drill record");
-    rec.provenance = client ? await verifyOpsDrillRun({ client, repository: policy.repository, record: rec.doc }) : { verified: false, detail: "operator-supplied file; no --run/GITHUB_TOKEN to verify its workflow run" };
+    rec.provenance = await recordProvenance(client, policy.repository, rec.doc);
     evidence.opsDrills.push(rec);
+  }
+  if (typeof args["evidence-dir"] === "string") {
+    const dir = await loadEvidenceDir(args["evidence-dir"], { client, repository: policy.repository, log });
+    if (dir.servingGate && !evidence.servingGate) evidence.servingGate = dir.servingGate;
+    evidence.opsDrills.push(...dir.opsDrills);
+    evidence.journeyExecutions.push(...dir.journeyExecutions);
   }
   if (evidence.dbAttestation?.sha256) digests.dbAttestation = evidence.dbAttestation.sha256;
   if (evidence.modelAudit?.sha256) digests.modelAudit = evidence.modelAudit.sha256;
@@ -508,7 +580,14 @@ function cmdJourneys(args) {
   for (const k of ["report", "format", "source", "sha", "out"]) if (typeof args[k] !== "string") throw new UsageError(`journeys needs --${k}`);
   if (!/^[0-9a-f]{40}$/.test(args.sha)) throw new UsageError("--sha must be a 40-hex commit");
   const report = readJson(args.report, "report");
-  const meta = { source: args.source, sha: args.sha, runId: typeof args["run-id"] === "string" ? args["run-id"] : null, repoRoot: REPO_ROOT };
+  const meta = {
+    source: args.source,
+    sha: args.sha,
+    runId: typeof args["run-id"] === "string" ? args["run-id"] : null,
+    repoRoot: REPO_ROOT,
+    // The workflow run that executed the suite: the evaluator verifies it through the API.
+    workflowRun: typeof args["run-id"] === "string" && typeof args["workflow-path"] === "string" ? { id: args["run-id"], path: args["workflow-path"] } : null,
+  };
   let doc;
   if (args.format === "playwright") doc = normalizePlaywrightReport(report, meta);
   else if (args.format === "vitest") doc = normalizeVitestReport(report, meta);

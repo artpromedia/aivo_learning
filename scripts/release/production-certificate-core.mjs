@@ -834,6 +834,10 @@ function judgeExecution(ctx, it, source, files, { realEnv, cls, p01EvidenceId })
   const parts = [];
   const forCandidate = recs.filter((r) => r.doc.sha === ctx.sha);
   for (const r of recs.filter((x) => x.doc.sha !== ctx.sha)) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.SHA_MISMATCH, `${r.source} executed ${r.doc.sha ?? "an unknown commit"}, not the candidate`)] }));
+  // A report is evidence only when the run that produced it was verified
+  // (fetched from the run P01 accepted, or its named workflow run read back
+  // through the Actions API) — a file on an operator's disk is not.
+  for (const r of forCandidate) if (r.provenance?.verified !== true) parts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${r.source}: the run that produced this report was not verified (${r.provenance?.detail ?? "no provenance"})`)] }));
   if (p01EvidenceId && acceptedVerdict(ctx)) {
     const e = verdictEvidence(ctx, p01EvidenceId);
     for (const r of forCandidate) if (e?.runId && String(r.doc.runId ?? "") !== String(e.runId)) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.RUN_MISMATCH, `${r.source} comes from run ${r.doc.runId ?? "?"}, the P01 verdict accepted ${p01EvidenceId} run ${e.runId}`)] }));
@@ -1282,7 +1286,7 @@ export function checkCertificateExpectations(cert, { expectSha = null, expectOut
 // ---------------------------------------------------------------------------
 
 /** Playwright JSON reporter output -> per-spec counts. */
-export function normalizePlaywrightReport(report, { source, sha, runId = null, observedAt = null } = {}) {
+export function normalizePlaywrightReport(report, { source, sha, runId = null, observedAt = null, workflowRun = null } = {}) {
   const specs = {};
   const walk = (suite) => {
     for (const s of asList(suite?.suites)) walk(s);
@@ -1302,11 +1306,16 @@ export function normalizePlaywrightReport(report, { source, sha, runId = null, o
     }
   };
   for (const s of asList(report?.suites)) walk(s);
-  return { schema: EXECUTION_SCHEMA, source, sha: sha ? String(sha).toLowerCase() : null, runId: runId != null ? String(runId) : null, observedAt: observedAt ?? report?.stats?.startTime ?? null, specs };
+  return { schema: EXECUTION_SCHEMA, source, sha: sha ? String(sha).toLowerCase() : null, runId: runId != null ? String(runId) : null, workflowRun: workflowRunOf(workflowRun), observedAt: observedAt ?? report?.stats?.startTime ?? null, specs };
+}
+
+/** The workflow run that produced a report ({id, path}) — what the CLI verifies through the API. */
+function workflowRunOf(run) {
+  return isObject(run) && run.id != null && nonEmpty(run.path) ? { id: String(run.id), path: run.path } : null;
 }
 
 /** Vitest JSON reporter output (--reporter=json) -> per-file counts, repo-relative. */
-export function normalizeVitestReport(report, { source, sha, runId = null, observedAt = null, repoRoot = "" } = {}) {
+export function normalizeVitestReport(report, { source, sha, runId = null, observedAt = null, repoRoot = "", workflowRun = null } = {}) {
   const specs = {};
   for (const f of asList(report?.testResults)) {
     const name = String(f.name ?? "").replace(repoRoot ? new RegExp(`^${repoRoot.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/?`) : /^$/, "");
@@ -1318,7 +1327,7 @@ export function normalizeVitestReport(report, { source, sha, runId = null, obser
     }
   }
   const started = Number.isFinite(report?.startTime) ? new Date(report.startTime).toISOString() : null;
-  return { schema: EXECUTION_SCHEMA, source, sha: sha ? String(sha).toLowerCase() : null, runId: runId != null ? String(runId) : null, observedAt: observedAt ?? started, specs };
+  return { schema: EXECUTION_SCHEMA, source, sha: sha ? String(sha).toLowerCase() : null, runId: runId != null ? String(runId) : null, workflowRun: workflowRunOf(workflowRun), observedAt: observedAt ?? started, specs };
 }
 
 // ---------------------------------------------------------------------------
