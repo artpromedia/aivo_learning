@@ -8,17 +8,24 @@ plan → create → inspect → update → drain → terminate, all fail-closed:
     since C03 — incoherent or unpinned storage bindings);
   * ``plan`` is a pure dry run — it never touches the control plane;
   * ``create`` SPENDS, so before ANY POST it requires: execute-clean
-    validation, the replica cap, an ACTIVE WATCHDOG LEASE
-    (``watchdog-lease-required``), a BUDGET LEDGER, the provider's current
+    validation, the replica cap, a BUDGET LEDGER, the provider's current
     price at or under the ceiling and fresh (``budget.validate_price``),
-    a reservation under the aggregate cap, and every network storage
-    binding VERIFIED against the provider
-    (``storage_bindings.verify_storage_before_create``). The POST carries
-    the EXACT ``networkVolumeId`` — never ``volumeInGb``, never a bucket.
-    A lost response is RECONCILED by idempotency key before any retry;
-    the created Pod's ``costPerHr`` and volume are re-read and a Pod over
-    the ceiling (or on the wrong volume) is stopped and deleted
-    (``post-create-price-exceeded``);
+    every network storage binding VERIFIED against the provider
+    (``storage_bindings.verify_storage_before_create``) and — since P09 —
+    the durable operation store (``operation-store-required``). The create
+    itself is :class:`aivo_runpod.operations.FundedCreateExecutor`: a
+    durable intent + reservation are written BEFORE the POST, a resident
+    supervisor (:mod:`aivo_runpod.supervisor`) must have acknowledged the
+    exact operation, budget and shutdown deadline (a watchdog lease file
+    alone is refused: ``supervisor-ack-required``), the POST is sent once
+    and every ambiguous outcome (5xx, lost response) is reconciled by name +
+    tag over the provider's visibility window; the created Pod's identity,
+    data center, volume and price must each be POSITIVELY observed (an
+    unknown quarantines like a mismatch: ``post-create-price-exceeded``,
+    ``post-create-price-unknown``, ``post-create-volume-unknown``, …), and a
+    quarantined Pod is stopped + deleted with its reservation HELD until
+    the stop is verified, then settled — never released. The POST carries
+    the EXACT ``networkVolumeId`` — never ``volumeInGb``, never a bucket;
   * ``update`` refuses everything: no supported in-place mutation exists
     (``unsupported-update:<fields>``) and an unapplied change is never
     reported as applied;
@@ -35,8 +42,8 @@ plan → create → inspect → update → drain → terminate, all fail-closed:
 
 from __future__ import annotations
 
-import contextlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,20 +51,28 @@ from typing import Any
 
 from aivo_runpod.budget import (
     BudgetLedger,
-    BudgetRefused,
-    Reservation,
     conservative_reservation,
-    reconcile_create,
     validate_price,
 )
 from aivo_runpod.client import (
     RunPodClient,
-    RunPodResponseLost,
     RunPodUnavailable,
     scrub,
 )
 from aivo_runpod.config import GPU_PROFILES, DeploymentConfig
 from aivo_runpod.drain import AdmissionController, DrainPolicy, run_drain
+from aivo_runpod.operations import (
+    CLOSED_STATES,
+    Clock,
+    FundedCreateExecutor,
+    OperationConflict,
+    OperationController,
+    OperationPolicy,
+    OperationStore,
+    observe_pod,
+    operation_has_key,
+    summarize,
+)
 from aivo_runpod.redact import leak_scan, pod_summary
 from aivo_runpod.storage_bindings import (
     StorageVerification,
@@ -65,7 +80,7 @@ from aivo_runpod.storage_bindings import (
     runtime_bindings_env,
     verify_storage_before_create,
 )
-from aivo_runpod.watchdog import lease_status
+from aivo_runpod.watchdog import lease_status, replica_set
 
 OPERATIONS: tuple[str, ...] = ("plan", "create", "inspect", "update", "drain", "terminate")
 
@@ -129,6 +144,13 @@ class DeploymentLifecycle:
         drain_policy: DrainPolicy | None = None,
         state_dir: Path | None = None,
         expected_volume_owner: str | None = None,
+        operations: OperationStore | None = None,
+        lane: str = "real",
+        operation_policy: OperationPolicy | None = None,
+        clock: Clock | None = None,
+        sleep: Callable[[float], None] | None = None,
+        on_wait: Callable[[], object] | None = None,
+        executor_identity: dict[str, Any] | None = None,
     ) -> None:
         self.client = client
         self.receipts_dir = Path(receipts_dir)
@@ -138,6 +160,15 @@ class DeploymentLifecycle:
         self.drain_policy = drain_policy or DrainPolicy()
         self.state_dir = Path(state_dir) if state_dir else self.receipts_dir / "state"
         self.expected_volume_owner = expected_volume_owner
+        # P09: the durable operation store a resident supervisor owns, and
+        # the executor's timing seams (tests drive a fake clock through them)
+        self.operations = operations
+        self.lane = lane
+        self.operation_policy = operation_policy
+        self.clock = clock
+        self.sleep = sleep
+        self.on_wait = on_wait
+        self.executor_identity = executor_identity
 
     # ── receipts ─────────────────────────────────────────────────────
 
@@ -220,8 +251,10 @@ class DeploymentLifecycle:
     def _operator_create_command(self, config: DeploymentConfig) -> str:
         profile = GPU_PROFILES.get(config.gpu_profile, {})
         return (
-            "export AIVO_RUNPOD_API_KEY=… && python3 infra/runpod/scripts/deploy.py create "
-            "--config <config.json> --watchdog-lease <state-dir>/lease.json "
+            "(resident, separate host/process) python3 infra/runpod/scripts/deploy.py supervisor "
+            "run --state-dir <state-dir> --budget-ledger <ledger.json>; then export "
+            "AIVO_RUNPOD_API_KEY=… && python3 infra/runpod/scripts/deploy.py create "
+            "--config <config.json> --state-dir <state-dir> "
             f"--budget-ledger <ledger.json>  # profile {config.gpu_profile}, "
             f"ceiling ${config.cost_ceiling_usd_per_hour}/h, vram "
             f"{profile.get('vramBytes', 0) // 1024**3}GB"
@@ -254,11 +287,15 @@ class DeploymentLifecycle:
         existing = self._existing_replicas(config)
         if existing is not None and len(existing) >= config.max_replicas:
             issues.append(f"max-replicas-reached:{len(existing)}>={config.max_replicas}")
+        # a lease is a per-Pod watchdog liveness token, recorded for the
+        # receipt — it is NOT admission (P09: a lease file proves no owner)
         lease = lease_status(self.watchdog_lease, config.name)
-        if not lease["active"]:
+        lease["admission"] = "informational: a funded create is admitted by a supervisor ack"
+        if self.operations is None:
             issues.append(
-                f"watchdog-lease-required:{lease['reason']}: execute admission needs an active "
-                "watchdog lease (deploy.py watchdog start …; pass --watchdog-lease)"
+                "operation-store-required: a funded create needs the durable operation store "
+                "(--state-dir) owned by a resident supervisor (deploy.py supervisor run); a "
+                "watchdog lease file alone never admits a create"
             )
         if self.budget_ledger is None:
             issues.append(
@@ -267,9 +304,9 @@ class DeploymentLifecycle:
             )
         if issues:
             return self._refuse_create(config, issues, watchdogLease=lease)
-        assert self.budget_ledger is not None
+        assert self.budget_ledger is not None and self.operations is not None
 
-        # 1. current price / capacity against the approved plan
+        # 1. current price / capacity against the approved plan (read-only)
         try:
             price = validate_price(self.client, config)
         except RunPodUnavailable as exc:
@@ -278,183 +315,162 @@ class DeploymentLifecycle:
             return self._refuse_create(
                 config, price.issues, priceCheck=price.to_dict(), watchdogLease=lease
             )
-
-        # 2. durable reservation under the aggregate cap
         estimate = conservative_reservation(config)
-        try:
-            reservation = self.budget_ledger.reserve(
-                campaign_id=config.idempotency_key,
-                estimated_usd=float(estimate["estimatedSpendUsd"]),
-                hourly_rate=float(estimate["hourlyRateUsd"]),
-                max_hours=float(estimate["hours"]),
-                storage_usd=float(estimate["storageUsd"]),
-                requested_usd=estimate["requestedSpendUsd"],
-                deployment=config.name,
-                assumptions=dict(estimate["assumptions"]),
-            )
-        except BudgetRefused as exc:
-            return self._refuse_create(
-                config, [str(exc)], priceCheck=price.to_dict(), spend=estimate, watchdogLease=lease
-            )
-        spend = {**estimate, "reservationId": reservation.reservation_id}
 
-        # 3. storage identity verified against the provider BEFORE any POST
+        # 2. storage identity verified against the provider (read-only)
         try:
             storage = verify_storage_before_create(
                 self.client, config, expected_owner=self.expected_volume_owner
             )
         except RunPodUnavailable as exc:
-            self._release(reservation)
-            return self._blocked_create(config, f"storage-verification:{exc}", spend=spend)
+            return self._blocked_create(config, f"storage-verification:{exc}", spend=estimate)
         if not storage.verified:
-            self._release(reservation)
             return self._refuse_create(
                 config,
                 storage.issues or [f"storage-not-verified:{storage.summary()}"],
                 priceCheck=price.to_dict(),
-                spend=spend,
+                spend=estimate,
                 storageVerification=storage.to_dict(),
                 watchdogLease=lease,
             )
 
-        # 4. the POST — exact network volume id, reconciled on a lost response
+        # 3. the accountable, durable create (intent → ack → one POST →
+        #    reconcile → positive observation → quarantine/settle)
         spec = self._render_spec(config)
-        try:
-            pod, adoption = self._post_with_reconcile(spec, config)
-        except RunPodUnavailable as exc:
-            self._release(reservation)
-            return self._blocked_create(
-                config, str(exc), spend=spend, storageVerification=storage.to_dict()
-            )
-        if pod is None:
-            self._release(reservation)
-            detail = (
-                "create-response-lost-unreconciled: the provider answered neither the create "
-                "nor the reconciliation; inspect the account before any retry"
-            )
-            receipt = self._receipt("create", config, "failed", detail, None, spend=spend)
+        executor = FundedCreateExecutor(
+            self.operations,
+            self.client,
+            self.budget_ledger,
+            lane=self.lane,
+            policy=self.operation_policy
+            or (OperationPolicy.rehearsal() if self.lane == "rehearsal" else None),
+            clock=self.clock,
+            sleep=self.sleep,
+            on_wait=self.on_wait,
+            identity=self.executor_identity,
+        )
+        result = executor.run(config, spec)
+        return self._create_result(config, result, estimate, price, storage, lease)
+
+    def _create_result(
+        self,
+        config: DeploymentConfig,
+        result: Any,
+        estimate: dict[str, Any],
+        price: Any,
+        storage: StorageVerification,
+        lease: dict[str, Any],
+    ) -> LifecycleResult:
+        op = result.operation or {}
+        budget = op.get("budget") or {}
+        spend = {
+            **estimate,
+            "reservationId": budget.get("reservationId"),
+            "measuredSpendUsd": None,
+            "accruedUsd": (op.get("spend") or {}).get("accruedUsd"),
+            "settledUsd": (op.get("spend") or {}).get("finalUsd"),
+        }
+        verification = dict(op.get("verification") or {})
+        if verification:
+            checks = verification.get("checks") or {}
+            volume = (checks.get("binding.networkVolume") or {}).get("verdict")
+            verification["volumeVerdict"] = volume or "not-applicable"
+        pod = self._pod_record(op)
+        compensation = self._compensation(op)
+        extra: dict[str, Any] = {
+            "spend": spend,
+            "priceCheck": price.to_dict(),
+            "storageVerification": storage.to_dict(),
+            "postCreateVerification": verification or None,
+            "fundedOperation": summarize(op) if op else None,
+            "watchdogLease": lease,
+        }
+        if compensation is not None:
+            extra["compensation"] = compensation
+        outcome = result.outcome
+        if outcome == "ok":
+            detail = "pod adopted after lost response" if result.adopted else "pod created"
+            receipt = self._receipt("create", config, "ok", detail, pod, **extra)
             return LifecycleResult(
-                "create",
-                "failed",
-                detail,
-                receipt=receipt,
-                operator_command="python3 infra/runpod/scripts/deploy.py sync --config <config.json>",
+                "create", "ok", "adopted" if result.adopted else "created", pod=pod, receipt=receipt
             )
-
-        # 5. prompt post-create verification with compensating shutdown
-        verification = self._post_create_verify(config, pod, storage)
-        if verification["issues"]:
-            compensation = self._compensate(str(pod.get("id") or ""))
-            self._release(reservation)
-            detail = "; ".join(f"refused:{i}" for i in verification["issues"])
-            receipt = self._receipt(
-                "create",
-                config,
-                "refused",
-                detail,
-                pod,
-                spend={**spend, "measuredSpendUsd": None},
-                postCreateVerification=verification,
-                compensation=compensation,
-                storageVerification=storage.to_dict(),
+        command = None
+        if outcome in ("hold", "failed"):
+            command = (
+                "python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir <state-dir>; "
+                "the resident supervisor reconciles/stops/settles it — never re-run the create by hand"
             )
-            return LifecycleResult("create", "refused", detail, pod=pod, receipt=receipt)
-        with contextlib.suppress(BudgetRefused):
-            self.budget_ledger.attach_pod(reservation.reservation_id, str(pod.get("id") or ""))
-        receipt = self._receipt(
-            "create",
-            config,
-            "ok",
-            "pod created or idempotently reused"
-            if not adoption
-            else "pod adopted after lost response",
-            pod,
-            spend={**spend, "measuredSpendUsd": None},
-            priceCheck=price.to_dict(),
-            storageVerification=storage.to_dict(),
-            postCreateVerification=verification,
-            watchdogLease=lease,
-        )
+        elif outcome == "blocked_real_env":
+            command = self._operator_create_command(config)
+        receipt = self._receipt("create", config, outcome, result.detail, pod, **extra)
         return LifecycleResult(
-            "create", "ok", "created" if not adoption else "adopted", pod=pod, receipt=receipt
+            "create", outcome, result.detail, pod=pod, receipt=receipt, operator_command=command
         )
 
-    def _release(self, reservation: Reservation) -> None:
-        if self.budget_ledger is None:
-            return
-        with contextlib.suppress(BudgetRefused):
-            self.budget_ledger.release(reservation.reservation_id)
-
-    def _post_with_reconcile(
-        self, spec: dict[str, Any], config: DeploymentConfig
-    ) -> tuple[dict[str, Any] | None, bool]:
-        """POST once; on a lost response reconcile by idempotency key
-        BEFORE any retry, then retry at most once. ``(pod, adopted)``."""
+    def _pod_record(self, op: dict[str, Any]) -> dict[str, Any] | None:
+        """The Pod behind the operation: re-read (full record for callers),
+        else the facts the durable record holds. Receipts project it through
+        the allowlist; the id never reaches a receipt or stdout."""
+        facts = op.get("pod") or {}
+        pod_id = str(facts.get("id") or "")
+        if not pod_id:
+            return None
         try:
-            return self.client.create_pod(spec, config.idempotency_key), False
-        except RunPodResponseLost:
-            found = reconcile_create(self.client, config)
-            if found is not None:
-                return found, True
-            try:
-                return self.client.create_pod(spec, config.idempotency_key), False
-            except RunPodResponseLost:
-                found = reconcile_create(self.client, config)
-                return (found, True) if found is not None else (None, False)
+            record = self.client.get_pod(pod_id)
+        except RunPodUnavailable:
+            record = None
+        if record is not None:
+            return record
+        intent = op.get("intent") or {}
+        return {
+            "id": pod_id,
+            "name": intent.get("name"),
+            "idempotencyKey": intent.get("idempotencyKey"),
+            "desiredStatus": facts.get("desiredStatus"),
+            "status": facts.get("status"),
+            "dataCenterId": facts.get("dataCenterId"),
+            "costPerHr": facts.get("costPerHr"),
+        }
+
+    @staticmethod
+    def _compensation(op: dict[str, Any]) -> dict[str, Any] | None:
+        shutdown = op.get("shutdown") or {}
+        attempts = shutdown.get("attempts") or []
+        if not attempts:
+            return None
+        rows = [row for attempt in attempts for row in attempt.get("pods") or []]
+        return {
+            "reason": shutdown.get("reason"),
+            "stopped": any(r.get("stop") == "ok" for r in rows)
+            or any(r.get("observed") in ("EXITED", "TERMINATED", "absent") for r in rows),
+            "deleted": any(r.get("delete") == "ok" for r in rows),
+            "verified": bool(shutdown.get("verifiedAt")),
+            "verifiedAt": shutdown.get("verifiedAt"),
+            "attempts": len(attempts),
+            "issues": [
+                f"{k}-{v}"
+                for r in rows
+                for k in ("stop", "delete")
+                for v in [r.get(k)]
+                if isinstance(v, str) and v.startswith("failed")
+            ],
+            "volumesPreserved": shutdown.get("volumesPreserved"),
+            "podRefs": sorted({str(r.get("ref")) for r in rows if r.get("ref")}),
+        }
 
     def _post_create_verify(
         self, config: DeploymentConfig, pod: dict[str, Any], storage: StorageVerification
     ) -> dict[str, Any]:
-        """Re-read the created Pod: the reported price must be at or under
-        the ceiling and the attached volume must be the bound one."""
-        pod_id = str(pod.get("id") or "")
-        observed: dict[str, Any] | None = None
-        try:
-            observed = self.client.get_pod(pod_id) if pod_id else None
-        except RunPodUnavailable:
-            observed = None
-        record = observed or pod
-        issues: list[str] = []
-        ceiling = float(config.cost_ceiling_usd_per_hour)
-        cost = record.get("costPerHr")
-        if isinstance(cost, (int, float)) and float(cost) > ceiling:
-            issues.append(f"post-create-price-exceeded:{float(cost)}>{ceiling}")
-        binding = pod_volume_binding(config.storage_bindings, config.workload)
-        reported = record.get("networkVolumeId")
-        if binding is not None and reported is not None and reported != binding.resource_id:
-            issues.append(f"post-create-volume-mismatch:{binding.purpose}")
-        return {
-            "kind": "post-create-verification",
-            "reRead": observed is not None,
-            "costPerHr": cost,
-            "ceilingUsdPerHour": ceiling,
-            "providerCapGuaranteed": False,
-            "volumeVerdict": "verified"
-            if binding is not None and reported == binding.resource_id
-            else ("unknown" if reported is None else "mismatch"),
-            "storageBeforeCreate": storage.summary(),
-            "issues": issues,
-        }
+        """Positive post-create verification of one Pod record against this
+        config (kept for callers of the pre-P09 name): every identity,
+        binding and price property must be OBSERVED — unknown is not
+        compliant."""
+        from aivo_runpod.operations import resource_intent
 
-    def _compensate(self, pod_id: str) -> dict[str, Any]:
-        """Compensating shutdown of a Pod that violated the plan: stop, then
-        delete, by id. Volumes are never touched."""
-        outcome: dict[str, Any] = {"podId": None, "stopped": False, "deleted": False, "issues": []}
-        if not pod_id:
-            outcome["issues"].append("no-pod-id")
-            return outcome
-        try:
-            self.client.stop_pod(pod_id)
-            outcome["stopped"] = True
-        except RunPodUnavailable as exc:
-            outcome["issues"].append(f"stop-failed:{exc}")
-        try:
-            self.client.delete_pod(pod_id)
-            outcome["deleted"] = True
-        except RunPodUnavailable as exc:
-            outcome["issues"].append(f"delete-failed:{exc}")
-        outcome["volumesPreserved"] = True
-        return outcome
+        intent = resource_intent(config, self._render_spec(config))
+        verification = observe_pod({"intent": intent}, pod)
+        verification["storageBeforeCreate"] = storage.summary()
+        return verification
 
     def inspect(self, config: DeploymentConfig, pod_id: str) -> LifecycleResult:
         try:
@@ -530,7 +546,16 @@ class DeploymentLifecycle:
 
     def terminate(self, config: DeploymentConfig, pod_id: str) -> LifecycleResult:
         """Delete by id. Network volumes persist independently and are never
-        deleted by this lifecycle."""
+        deleted by this lifecycle.
+
+        P09: a Pod a funded operation accounts for is terminated THROUGH that
+        operation — stop + delete, read back, and only a verified stop
+        settles its reservation at the accounted spend. A failed or
+        unverified shutdown leaves the reservation held (``hold``) for the
+        supervisor to retry; it is never reported as terminated."""
+        op = self._operation_for_pod(pod_id)
+        if op is not None and self.operations is not None and self.budget_ledger is not None:
+            return self._terminate_operation(config, op)
         try:
             pod = self.client.delete_pod(pod_id)
         except RunPodUnavailable as exc:
@@ -539,16 +564,84 @@ class DeploymentLifecycle:
         receipt = self._receipt("terminate", config, "ok", "terminated", pod, volumesPreserved=True)
         return LifecycleResult("terminate", "ok", "terminated", pod=pod, receipt=receipt)
 
+    def _operation_for_pod(self, pod_id: str) -> dict[str, Any] | None:
+        if self.operations is None or not pod_id:
+            return None
+        for op in self.operations.open_operations():
+            if str((op.get("pod") or {}).get("id") or "") == pod_id:
+                return op
+        return None
+
+    def _terminate_operation(self, config: DeploymentConfig, op: dict[str, Any]) -> LifecycleResult:
+        assert self.operations is not None and self.budget_ledger is not None
+        controller = OperationController(
+            self.operations,
+            self.client,
+            self.budget_ledger,
+            policy=self.operation_policy
+            or (OperationPolicy.rehearsal() if self.lane == "rehearsal" else None),
+            clock=self.clock,
+        )
+        op_id = str(op["operationId"])
+        try:
+            controller.request_shutdown(op_id, "operator-terminate")
+            step = controller.shutdown_step(op_id, delete=True)
+            if step.state == "stopped-verified":
+                controller.settle(op_id)
+        except (OperationConflict, RunPodUnavailable) as exc:
+            detail = f"terminate-unverified:{exc}"
+            receipt = self._receipt("terminate", config, "hold", detail, None)
+            return LifecycleResult("terminate", "hold", detail, receipt=receipt)
+        final = self.operations.read(op_id) or op
+        settled = final.get("state") in CLOSED_STATES
+        pod = self._pod_record(final)
+        outcome = "ok" if settled else "hold"
+        detail = (
+            "terminated; stop verified and the reservation settled at the accounted spend"
+            if settled
+            else "shutdown-pending: the stop/delete is not verified; the reservation stays held and "
+            "the supervisor retries (deploy.py supervisor alerts)"
+        )
+        receipt = self._receipt(
+            "terminate",
+            config,
+            outcome,
+            detail,
+            pod,
+            volumesPreserved=(final.get("shutdown") or {}).get("volumesPreserved"),
+            compensation=self._compensation(final),
+            fundedOperation=summarize(final),
+        )
+        return LifecycleResult("terminate", outcome, detail, pod=pod, receipt=receipt)
+
     # ── helpers ──────────────────────────────────────────────────────
 
     def _existing_replicas(self, config: DeploymentConfig) -> list[dict[str, Any]] | None:
+        """Live replicas of this config's replica set that are NOT this
+        logical allocation (a Pod carrying this config's own key is resumed
+        or adopted by its operation, never counted as a second replica),
+        plus open operations of the set whose Pods are not listed yet."""
         prefix = config.name.rsplit("-", 1)[0]
         try:
-            return [
-                p for p in self.client.list_pods(prefix) if p.get("desiredStatus") != "TERMINATED"
+            live = [
+                p
+                for p in self.client.list_pods(prefix)
+                if p.get("desiredStatus") != "TERMINATED"
+                and p.get("idempotencyKey") != config.idempotency_key
             ]
         except RunPodUnavailable:
             return None  # create() will surface blocked_real_env itself
+        if self.operations is None:
+            return live
+        listed = {str(p.get("id")) for p in live}
+        pending = [
+            {"operationId": op.get("operationId"), "pending": True}
+            for op in self.operations.open_operations()
+            if replica_set(str(op.get("deployment") or "")) == replica_set(config.name)
+            and not operation_has_key(op, config.idempotency_key)
+            and str((op.get("pod") or {}).get("id") or "") not in listed
+        ]
+        return [*live, *pending]
 
     def render_spec(self, config: DeploymentConfig) -> dict[str, Any]:
         """The control-plane request this config renders to. Pure.

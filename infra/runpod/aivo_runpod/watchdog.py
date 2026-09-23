@@ -3,10 +3,15 @@
 A controller on the operator host or a CI job — never inside the Pod it
 guards — with all of its state on disk so it survives its own death:
 
-  * a LEASE (``lease.json``: ``leaseId``, ``expiresAt``, ``renewedAt``).
-    ``lifecycle.create`` in execute mode REQUIRES an active, unexpired
-    lease for the same deployment (``watchdog-lease-required``): no paid
-    Pod exists without a watchdog that will stop it;
+  * a LEASE (``lease.json``: ``leaseId``, ``expiresAt``, ``renewedAt``) —
+    a liveness token for THIS per-Pod watchdog only. P09: a lease file
+    proves nobody is running (``watchdog start`` writes it and exits), so it
+    no longer admits a funded create; admission is the resident
+    supervisor's acknowledgment of the exact operation
+    (:mod:`aivo_runpod.supervisor`, :mod:`aivo_runpod.operations`).
+    Recreating a lease never resets a Pod's runtime or spend: both are
+    anchored on the provider's ``createdAt`` / ``startedAt`` (kept by
+    ``client.normalize_pod_record`` since P09) and the persisted state;
   * :meth:`WatchdogController.tick` renews the lease, reads the provider's
     Pod record, derives spend three ways — provider-side (uptime x
     ``costPerHr``), a CONSERVATIVE interim estimate when the provider
@@ -82,7 +87,12 @@ def _parse(value: Any) -> datetime | None:
     try:
         return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
     except ValueError:
+        pass
+    try:  # provider timestamps may carry fractional seconds or an offset
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
         return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 def _write_json(path: Path, doc: dict[str, Any]) -> None:
@@ -310,12 +320,37 @@ class WatchdogController:
 
     # ── spend derivation ─────────────────────────────────────────────
 
+    def _anchor(self, pod: dict[str, Any] | None, now: datetime) -> datetime:
+        """The EARLIEST credible start of this Pod's billing: the provider's
+        ``createdAt`` / ``startedAt`` (persisted the first time they are
+        seen) and this state's own ``startedAt``. A wiped state file or a
+        recreated lease cannot move it later; a timestamp in the future
+        (clock skew) is ignored rather than trusted."""
+        record = pod or {}
+        for key, state_key in (
+            ("createdAt", "providerCreatedAt"),
+            ("startedAt", "providerStartedAt"),
+        ):
+            if record.get(key) and not self.state.get(state_key):
+                self.state[state_key] = record.get(key)
+        candidates = [
+            _parse(self.state.get("startedAt")),
+            _parse(self.state.get("providerCreatedAt")),
+            _parse(self.state.get("providerStartedAt")),
+            _parse(record.get("createdAt")),
+            _parse(record.get("startedAt")),
+        ]
+        valid = [c for c in candidates if c is not None and c <= now]
+        return min(valid) if valid else now
+
     def _uptime_hours(self, pod: dict[str, Any] | None, now: datetime) -> float:
         reported = (pod or {}).get("uptimeSeconds")
-        if isinstance(reported, (int, float)) and reported >= 0:
-            return float(reported) / 3600.0
-        started = _parse(self.state.get("startedAt")) or now
-        return max((now - started).total_seconds(), 0.0) / 3600.0
+        anchored = max((now - self._anchor(pod, now)).total_seconds(), 0.0) / 3600.0
+        if isinstance(reported, (int, float)) and not isinstance(reported, bool) and reported >= 0:
+            # never LESS than the anchored uptime: a provider counter that
+            # restarted with the container must not shorten the deadline
+            return max(float(reported) / 3600.0, anchored)
+        return anchored
 
     def _spend(self, pod: dict[str, Any] | None, uptime_hours: float) -> dict[str, Any]:
         ceiling = float(self.config.cost_ceiling_usd_per_hour)
@@ -382,7 +417,7 @@ class WatchdogController:
         idle_minutes = int(limits.get("idleShutdownMinutes") or 0)
         if idle_minutes > 0:
             last = read_last_activity(self.activity_file)
-            started = _parse(self.state.get("startedAt")) or now
+            started = self._anchor(pod, now)
             reference = max(last, started) if last is not None else started
             idle_for = (now - reference).total_seconds() / 60.0
             if idle_for >= idle_minutes:
@@ -534,6 +569,12 @@ class WatchdogController:
             return {"outcome": "blocked_real_env", "detail": str(exc), "state": self.state}
         uptime = self._uptime_hours(pod, moment)
         spend = self._spend(pod, uptime)
+        previous = (self.state.get("spend") or {}).get("estimatedSpendUsd")
+        if isinstance(previous, (int, float)) and float(previous) > spend["estimatedSpendUsd"]:
+            # accumulated spend never goes DOWN (a restarted controller or a
+            # provider that stops reporting a price must not un-spend money)
+            spend["estimatedSpendUsd"] = float(previous)
+            spend["estimateBasis"] = f"{spend['estimateBasis']}+monotonic-carry"
         self.state["ticks"] = int(self.state.get("ticks") or 0) + 1
         self.state["lastTickAt"] = _fmt(moment)
         self.state["spend"] = spend

@@ -105,15 +105,21 @@ test("provision.mjs apply is refused before any credential is read, and prints t
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /retired/);
   assert.match(refused.stderr, /release_target\.py/);
-  assert.match(refused.stderr, /AIVO_RUNPOD_LEGACY_PROVISION=I-UNDERSTAND-THIS-LANE-IS-RETIRED/);
+  assert.match(refused.stderr, /supervisor run/);
   assert.doesNotMatch(refused.stderr, /RUNPOD_API_KEY is not set/);
-  // with the acknowledgement the lane still needs its credential (and never runs here)
+  // P09: the former acknowledgement is an environment marker — it no longer
+  // admits a paid create; apply is refused before the credential is read
   const acknowledged = spawnSync("node", [PROVISION, "apply"], {
-    env: cleanEnv({ AIVO_RUNPOD_LEGACY_PROVISION: "I-UNDERSTAND-THIS-LANE-IS-RETIRED" }),
+    env: cleanEnv({
+      AIVO_RUNPOD_LEGACY_PROVISION: "I-UNDERSTAND-THIS-LANE-IS-RETIRED",
+      RUNPOD_API_KEY: "rpa_" + "X".repeat(24),
+    }),
     encoding: "utf8",
   });
   assert.equal(acknowledged.status, 1);
-  assert.match(acknowledged.stderr, /RUNPOD_API_KEY is not set/);
+  assert.match(acknowledged.stderr, /no longer accepted/);
+  assert.doesNotMatch(acknowledged.stderr, /RUNPOD_API_KEY is not set/);
+  assert.doesNotMatch(acknowledged.stdout + acknowledged.stderr, /rpa_X{24}/);
   // read-only commands keep working but announce the legacy lane (and still need the key)
   const plan = spawnSync("node", [PROVISION, "plan"], { env: cleanEnv(), encoding: "utf8" });
   assert.equal(plan.status, 1);

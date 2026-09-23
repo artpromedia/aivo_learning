@@ -63,11 +63,13 @@ unset HISTFILE; set +o history          # secrets and Pod ids never enter shell 
 export AIVO_RUNPOD_API_KEY=…            # never committed, never logged
 export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo>   # signed lifecycle receipts land in $AIVO_PRIVATE_EVIDENCE_DIR/runpod-receipts;
                                                        # a receipts dir inside the repository, or a real operation without one, is refused (exit 4)
-# C04: execute admission needs an ACTIVE watchdog lease and a budget ledger (price quote <= ceiling,
-# reservation under the aggregate cap, storage bindings verified before the POST):
-python3 infra/runpod/scripts/deploy.py watchdog start --config …/aivo-ali-inference-a.json --state-dir "$STATE"
-python3 infra/runpod/scripts/deploy.py budget reserve --config …/aivo-ali-inference-a.json --budget-ledger "$LEDGER" --aggregate-cap-usd <approved cap>
-python3 infra/runpod/scripts/deploy.py create   --config …/aivo-ali-inference-a.json --watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"
+# C04/P09: execute admission needs a budget ledger AND a RESIDENT supervisor that owns the durable
+# operation store and acknowledges the exact operation before the POST (price quote <= ceiling,
+# storage verified, intent + reservation under the aggregate cap, one POST, ambiguous outcomes
+# reconciled, positive post-create observation). A watchdog lease never admits a create.
+# On the operator host (separate process, restart-on-failure; RUNPOD_FUNDED_OPERATIONS.md):
+python3 infra/runpod/scripts/deploy.py supervisor run --state-dir "$STATE" --budget-ledger "$LEDGER"
+python3 infra/runpod/scripts/deploy.py create   --config …/aivo-ali-inference-a.json --state-dir "$STATE" --budget-ledger "$LEDGER" --aggregate-cap-usd <approved cap>
 python3 infra/runpod/scripts/deploy.py inspect  --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID"
 # drain = withdraw admission on EVERY balancer replica, wait (bounded) for in-flight work, then stop_pod;
 # never resume; state persisted under --state-dir so `deploy.py drain … --resume` recovers after a crash
@@ -77,8 +79,8 @@ python3 infra/runpod/scripts/deploy.py terminate --config …/aivo-ali-inference
 # Output and receipts carry the ALLOWLIST projection of the Pod record (name, statuses, cloud type,
 # data center, GPU, hourly cost, image digest) — never the Pod id, public IP, SSH/public ports or endpoints.
 
-# Rehearse the whole lifecycle with the in-memory control plane
-python3 infra/runpod/scripts/deploy.py create --config … --fake
+# Rehearse the whole lifecycle with the in-memory control plane (inline REHEARSAL supervisor)
+python3 infra/runpod/scripts/deploy.py create --config … --fake --state-dir <tmp> --budget-ledger <tmp>/ledger.json --aggregate-cap-usd 500
 
 # CC-03: verify (pure) and idempotent sync
 python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned \

@@ -12,6 +12,28 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "infra/runpod/scripts"))
 
 import replace_training_pod as replacement  # noqa: E402
+from runpod_funded_testkit import DISPATCH_IDENTITY, Owner  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _signing_key(monkeypatch):
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "test-key-replacement")
+
+
+def _funded(tmp_path, plane):
+    """P09: the durable operation store + budget a resident supervisor owns
+    (its own client over the same plane; it never creates)."""
+    owner = Owner(tmp_path / "owner", replacement.ReplacementPlaneClient(plane))
+    admission = replacement.FundedAdmission(
+        owner.store,
+        owner.ledger,
+        policy=owner.policy,
+        clock=owner.clock,
+        sleep=owner.sleep,
+        on_wait=owner.on_wait,
+        identity=DISPATCH_IDENTITY,
+    )
+    return admission, owner
 
 
 @pytest.fixture
@@ -127,10 +149,16 @@ def test_payload_pins_image_volume_datacenter_and_refuses_literal_secrets():
 
 
 class FakePlane:
-    def __init__(self, created):
+    """Faithful enough for the funded path: a created Pod is LISTED, a stop
+    moves it to EXITED and a delete to TERMINATED (the static pre-P09 fake
+    never changed state, which let an unverified stop look like a stop)."""
+
+    def __init__(self, created, create_error=None):
         self._created = created
+        self._create_error = create_error
         self.created_payloads = []
         self.stopped = []
+        self.deleted = []
         self.pods_list = [
             {
                 "id": "original-pod",
@@ -158,6 +186,9 @@ class FakePlane:
 
     def create(self, payload):
         self.created_payloads.append(payload)
+        self.pods_list.append(self._created)  # the provider now holds it
+        if self._create_error is not None:
+            raise self._create_error  # ... answered with an error AFTER accepting
         return {"id": "new-pod"}
 
     def pod(self, pod_id):
@@ -165,11 +196,18 @@ class FakePlane:
 
     def stop(self, pod_id):
         self.stopped.append(pod_id)
+        self._created["desiredStatus"] = "EXITED"
+
+    def delete(self, pod_id):
+        self.deleted.append(pod_id)
+        self._created["desiredStatus"] = "TERMINATED"
 
 
 def _created(**overrides):
     base = {
         "id": "new-pod",
+        "name": replacement.REPLACEMENT_NAME,
+        "env": {"AIVO_IDEMPOTENCY_KEY": replacement.REPLACEMENT_NAME + "-v1"},
         "desiredStatus": "RUNNING",
         "costPerHr": 1.59,
         "imageName": IMAGE,
@@ -220,8 +258,26 @@ def test_image_denial_happens_before_any_create(tmp_path):
     assert plane.created_payloads == []
 
 
+def test_execute_without_the_funded_operation_store_refuses_before_any_create(tmp_path):
+    """P09: the replacement's create is funded — without a supervisor-owned
+    operation store and budget it is refused, nothing is posted."""
+    plane = FakePlane(_created())
+    with pytest.raises(replacement.ReplacementRefused, match="funded-operation-required"):
+        replacement.run(
+            plane,
+            "original-pod",
+            "source-volume",
+            tmp_path,
+            execute=True,
+            watchdog_hours=0,
+            verify_image=lambda image: None,
+        )
+    assert plane.created_payloads == []
+
+
 def test_execute_records_redacted_receipt_outside_repository(tmp_path):
     plane = FakePlane(_created())
+    funded, owner = _funded(tmp_path, plane)
     code, result = replacement.run(
         plane,
         "original-pod",
@@ -230,8 +286,14 @@ def test_execute_records_redacted_receipt_outside_repository(tmp_path):
         execute=True,
         watchdog_hours=0,
         verify_image=lambda image: None,
+        funded=funded,
     )
     assert (code, result["outcome"], plane.stopped) == (0, "created", [])
+    assert len(plane.created_payloads) == 1
+    assert result["operation"]["state"] == "running"
+    assert result["operation"]["supervisorAcknowledged"] is True
+    reservation = owner.ledger.status()["reservations"][0]
+    assert reservation["podId"] == "new-pod" and reservation["status"] == "reserved"
     records = list(tmp_path.glob("replacement-*.json"))
     assert len(records) == 1 and records[0].stat().st_mode & 0o777 == 0o600
     text = records[0].read_text()
@@ -252,6 +314,7 @@ def test_execute_records_redacted_receipt_outside_repository(tmp_path):
 )
 def test_any_post_create_drift_stops_the_new_pod(tmp_path, override, reason):
     plane = FakePlane(_created(**override))
+    funded, owner = _funded(tmp_path, plane)
     code, result = replacement.run(
         plane,
         "original-pod",
@@ -260,9 +323,65 @@ def test_any_post_create_drift_stops_the_new_pod(tmp_path, override, reason):
         execute=True,
         watchdog_hours=0,
         verify_image=lambda image: None,
+        funded=funded,
     )
     assert code == 1 and result["outcome"] == "created-then-stopped"
     assert reason in result["drift"] and plane.stopped == ["new-pod"]
+    # the stop was VERIFIED before the budget moved, and it was settled
+    # (accounted), never released; the source volume was never touched
+    reservation = owner.ledger.status()["reservations"][0]
+    assert reservation["status"] == "settled" and reservation["settlement"]["verified"] is True
+    assert result["operation"]["state"] == "settled"
+
+
+def test_an_omitted_gpu_or_datacenter_is_drift_not_compliance(tmp_path):
+    """Pre-P09 `validate_created` passed a record whose machine block was
+    missing (gpu None, data center None) — unknown is not compliant."""
+    assert "gpu-type-unobserved" in replacement.validate_created(
+        _created(machine={}), {"imageName": IMAGE}, "source-volume"
+    )
+    assert "datacenter-unobserved" in replacement.validate_created(
+        _created(machine={}), {"imageName": IMAGE}, "source-volume"
+    )
+    plane = FakePlane(_created(machine={}))
+    funded, _owner = _funded(tmp_path, plane)
+    code, result = replacement.run(
+        plane,
+        "original-pod",
+        "source-volume",
+        tmp_path,
+        execute=True,
+        watchdog_hours=0,
+        verify_image=lambda image: None,
+        funded=funded,
+    )
+    assert code == 1 and result["outcome"] == "created-then-stopped"
+    assert plane.stopped == ["new-pod"]
+    assert any("unknown" in issue or "unobserved" in issue for issue in result["drift"])
+
+
+def test_a_503_after_acceptance_is_reconciled_never_reposted(tmp_path):
+    """The control plane holds the Pod but answers the POST with a 503: the
+    executor reconciles by name + tag and ADOPTS it — one create, no second."""
+    plane = FakePlane(
+        _created(),
+        create_error=replacement.ReplacementRefused("control-plane-http-503:/pods:busy"),
+    )
+    funded, _owner = _funded(tmp_path, plane)
+    code, result = replacement.run(
+        plane,
+        "original-pod",
+        "source-volume",
+        tmp_path,
+        execute=True,
+        watchdog_hours=0,
+        verify_image=lambda image: None,
+        funded=funded,
+    )
+    assert (code, result["outcome"]) == (0, "created")
+    assert len(plane.created_payloads) == 1, "a 503 create must never be re-sent"
+    attempt = result["operation"]["attempts"][0]
+    assert attempt["outcome"] == "ambiguous" and attempt["resolution"] == "found"
 
 
 def test_records_inside_repository_are_refused():

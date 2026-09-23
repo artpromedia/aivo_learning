@@ -297,6 +297,96 @@ def test_a_crash_after_provision_before_commit_is_adopted_by_readback(tmp_path):
     assert effect["attempts"] == 2
 
 
+@pytest.mark.parametrize("crashed_in", ["created-unverified", "quarantined", "shutdown-pending"])
+def test_a_crash_resume_never_adopts_a_pod_its_funded_operation_has_not_verified(
+    tmp_path, monkeypatch, crashed_in
+):
+    """P09: the pending-provision readback used to adopt ANY same-named,
+    non-terminated Pod — including one placed in the wrong data center whose
+    operation was quarantined / still being stopped — commit it as the
+    training Pod and train on it. Only a RUNNING (positively verified,
+    supervised) operation's Pod is adopted; anything else re-enters the
+    funded executor, which resumes the durable operation and holds."""
+    from aivo_runpod.client import FakeRunPodClient, RunPodProviderError
+
+    wf = _prepared(tmp_path)
+    state = wf.open_state()
+    ctx = wf.context(state)
+    provider = st.open_provider(ctx)
+    cfg = provider.load_config(ctx.plan.template_path)
+    provider.start_lease(cfg.name)
+    # the Pod lands in the WRONG data center and every stop/delete fails
+    provider.client.post_create_overrides = {"dataCenterId": "EU-RO-1"}
+
+    def refuse(self, pod_id):
+        self.calls.append(("refused-write", pod_id))
+        raise RunPodProviderError("simulated control-plane outage", status=503)
+
+    monkeypatch.setattr(FakeRunPodClient, "stop_pod", refuse)
+    monkeypatch.setattr(FakeRunPodClient, "delete_pod", refuse)
+    created = provider.lifecycle.create(cfg)
+    provider.persist()
+    assert created.outcome == "hold", created.detail
+    op = provider.operations.open_for_key(cfg.idempotency_key)
+    assert op is not None and op["state"] == "shutdown-pending"
+    if crashed_in != "shutdown-pending":
+        # the durable record exactly as a crash at that point leaves it
+
+        def rewind(record):
+            record["state"] = crashed_in
+            record["shutdown"] = None
+            if crashed_in == "created-unverified":
+                record["verification"] = None
+                record.pop("quarantine", None)
+
+        provider.operations.mutate(op["operationId"], rewind, by="test-crash")
+    key = f"provision:{cfg.idempotency_key}"
+    wf.store.begin_side_effect(
+        state,
+        key=key,
+        kind="provision",
+        step="train",
+        request={"idempotencyKey": cfg.idempotency_key, "template": str(ctx.plan.template_path)},
+    )
+    record = Workflow(
+        plan_path=EXAMPLE, state_dir=tmp_path / "state", lane="rehearsal", env={}
+    ).run("train")
+    assert record.outcome == "HOLD", (record.outcome, record.issues, record.detail)
+    assert record.issues == ["human-decision-required:funded-operation-unresolved"]
+    doc = json.loads((tmp_path / "state" / "workflow-state.json").read_text())
+    effect = doc["sideEffects"][key]
+    assert effect["status"] == "failed" and effect.get("detail") != "reconciled-by-readback"
+    assert not doc["ids"].get("trainingPodId"), "an unverified Pod became the training Pod"
+    assert not [k for k, v in doc["sideEffects"].items() if v["kind"] == "checkpoint"]
+    ops = provider.operations.all()
+    assert [o["state"] for o in ops] == ["shutdown-pending"]
+    plane = json.loads((tmp_path / "state" / st.REHEARSAL_PLANE_FILENAME).read_text())
+    assert len([p for p in plane["pods"].values() if p.get("name") == cfg.name]) == 1
+    ledger = json.loads(provider.ledger_path.read_text())
+    rows = [r for r in ledger["reservations"] if r.get("operationId") == ops[0]["operationId"]]
+    assert rows and rows[0]["status"] == "reserved" and rows[0]["holdReason"] == "shutdown-pending"
+
+
+def test_cleanup_never_passes_over_an_unreadable_funded_operation_record(tmp_path):
+    """P09: an operation record the store cannot parse may be a funded Pod
+    nobody enforces. ``cleanup`` counted only the records it could parse,
+    so it reported PASS over one; it now HOLDs and names it."""
+    wf = _prepared(tmp_path)
+    state = wf.open_state()
+    provider = st.open_provider(wf.context(state))
+    stray = provider.operations.ops_dir / "op-0123456789abcdef-g1.json"
+    stray.parent.mkdir(parents=True, exist_ok=True)
+    stray.write_text('{"kind": "runpod-funded-operation/1", "state": "runn')
+    record = wf.run("cleanup")
+    assert record.outcome == "HOLD", (record.outcome, record.issues)
+    assert any("record-unreadable" in issue for issue in record.issues), record.issues
+    evidence = json.loads(Path(record.evidence[0]["ref"]).read_text(encoding="utf-8"))
+    body = json.dumps(evidence)
+    assert "op-0123456789abcdef-g1" in body and "record-unreadable" in body
+    stray.unlink()
+    assert wf.run("cleanup").outcome == "PASS"
+
+
 def test_a_crash_between_checkpoints_resumes_from_the_last_verified_one(tmp_path):
     wf = _prepared(tmp_path)
     assert wf.run("train").outcome == "HOLD"

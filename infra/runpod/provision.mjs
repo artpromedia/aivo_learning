@@ -5,8 +5,11 @@
  *   node infra/runpod/provision.mjs gpus     list GPU types (read-only)
  *   node infra/runpod/provision.mjs plan     diff fleet.json against the account (read-only)
  *   node infra/runpod/provision.mjs status   ids, proxy hostnames, worker counts (read-only)
- *   node infra/runpod/provision.mjs apply    REFUSED unless AIVO_RUNPOD_LEGACY_PROVISION is set
- *                                            to the retirement acknowledgement (below)
+ *   node infra/runpod/provision.mjs apply    REFUSED — always (P09). It used to run when
+ *                                            AIVO_RUNPOD_LEGACY_PROVISION carried the retirement
+ *                                            acknowledgement; an environment marker can never
+ *                                            admit a paid create. Funded creation goes only
+ *                                            through the supervisor-acknowledged executor.
  *
  * Why it is retired: this lane reconciles by NAME (an existing pod/endpoint/
  * volume with a spec's name is "kept" whatever image, GPU, DC or volume it
@@ -24,8 +27,8 @@
  * listed by `plan` as skipped and are never created by `apply`.
  *
  * Posture that still holds for the read-only commands:
- *   • secrets ({"fromEnv": "NAME"}) resolve from the process environment at
- *     apply time and are never printed;
+ *   • no secret value is resolved or printed (the create path that resolved
+ *     {"fromEnv": "NAME"} entries was removed with `apply`, P09);
  *   • API errors are surfaced verbatim — the true server message is the fix.
  */
 import { readFileSync } from "node:fs";
@@ -58,15 +61,20 @@ if (!["gpus", "plan", "apply", "status"].includes(command ?? "")) {
 }
 
 // The retirement gate comes BEFORE the credential check: nothing about this
-// lane's write path should be reachable without the explicit acknowledgement.
-if (command === "apply" && process.env[LEGACY_ENV] !== LEGACY_ACK) {
+// lane's write path is reachable. P09 (release review 2026-09-23, F7): a paid
+// create needs a durable intent + budget reservation acknowledged by the
+// resident supervisor BEFORE the POST, and reconciliation of every ambiguous
+// outcome — none of which this name-reconciling REST v1 lane has. The former
+// acknowledgement variable is an environment marker; it no longer admits it.
+if (command === "apply") {
   console.error(
     [
       `error: \`provision.mjs apply\` is a ${LEGACY_BANNER} and is retired from production execution.`,
+      `P09: funded creation is admitted ONLY by the resident supervisor's acknowledgment of a durable`,
+      `intent (python3 infra/runpod/scripts/deploy.py supervisor run --state-dir <dir> --budget-ledger <ledger>);`,
+      `${LEGACY_ENV}=${LEGACY_ACK} is no longer accepted — an environment marker cannot admit a paid create.`,
       `The canonical replacement (complete-identity reconciliation, REST v2, typed templates):`,
       ...CANONICAL_COMMANDS.map((c) => `  ${c}`),
-      `To run this retired lane anyway (never for the ADR 0024 pools or the specialist/overflow endpoints), set`,
-      `  ${LEGACY_ENV}=${LEGACY_ACK}`,
     ].join("\n"),
   );
   process.exit(1);
@@ -122,23 +130,9 @@ function placeholders(node, path = "") {
   return [];
 }
 
-/** Resolve {"fromEnv": "NAME"} entries; returns plain {K: V} env. */
-function resolveEnv(env = {}) {
-  const resolved = {};
-  for (const [key, value] of Object.entries(env)) {
-    if (value && typeof value === "object" && value.fromEnv) {
-      const secret = process.env[value.fromEnv];
-      // optional: omit the env var entirely when unset (e.g. HF_TOKEN for a
-      // public model — an empty/dummy token would break anonymous pulls).
-      if (!secret && value.optional) continue;
-      if (!secret) die(`env ${key} needs $${value.fromEnv}, which is not set`);
-      resolved[key] = secret;
-    } else if (typeof value === "string") {
-      resolved[key] = value;
-    }
-  }
-  return resolved;
-}
+// P09: the retired lane's funded-creation code (`applyMissing`, its env
+// resolver) is REMOVED, not merely gated: `apply` exits above, and no
+// unreachable paid-create path is left behind to be re-enabled by a flag.
 
 async function listGpus() {
   const res = await fetch(GRAPHQL, {
@@ -214,86 +208,9 @@ function printPlan(state, missing, skipped) {
     (fleet.pods?.length ?? 0) + (fleet.serverless?.length ?? 0) + (fleet.networkVolumes?.length ?? 0);
   console.log(
     `\n${toCreate.length} to create, ${skipped.length} skipped (${RETIRED_LANE}), ${declared - toCreate.length - skipped.length} already present. ` +
-      "apply creates only; it never deletes or resizes.",
+      "apply is retired (P09): nothing here creates anything.",
   );
   return blanks.length === 0;
-}
-
-async function applyMissing(state, missing) {
-  const created = [];
-  // Private registry (e.g. GHCR): the credential is created once in the
-  // RunPod console (Settings → Container Registry Auth); only its id rides
-  // here. Optional — omit for public images.
-  const registryAuthId = process.env.RUNPOD_REGISTRY_AUTH_ID;
-
-  for (const spec of missing.volumes) {
-    const volume = await api("POST", "/networkvolumes", {
-      name: spec.name,
-      size: spec.sizeInGb,
-      dataCenterId: fleet.defaults.dataCenterIds?.[0],
-    });
-    state.volumes.set(spec.name, volume);
-    created.push(`volume ${spec.name} → ${volume.id}`);
-  }
-
-  for (const spec of missing.pods) {
-    if (isRetired(spec)) continue; // belt and braces: never create a retired entry
-    const volume = spec.networkVolume ? state.volumes.get(spec.networkVolume) : null;
-    if (spec.networkVolume && !volume) {
-      die(`pod ${spec.name} references network volume ${spec.networkVolume}, which does not exist`);
-    }
-    const pod = await api("POST", "/pods", {
-      name: spec.name,
-      cloudType: fleet.defaults.cloudType,
-      gpuTypeIds: [spec.gpuTypeId],
-      gpuCount: spec.gpuCount,
-      imageName: spec.imageName,
-      containerDiskInGb: spec.containerDiskInGb,
-      volumeMountPath: spec.volumeMountPath,
-      networkVolumeId: volume?.id,
-      ports: spec.ports,
-      env: resolveEnv(spec.env),
-      ...(registryAuthId ? { containerRegistryAuthId: registryAuthId } : {}),
-      ...(fleet.defaults.dataCenterIds?.length
-        ? { dataCenterIds: fleet.defaults.dataCenterIds }
-        : {}),
-    });
-    created.push(`pod ${spec.name} → ${pod.id} (proxy: ${pod.id}-8000.proxy.runpod.net)`);
-  }
-
-  for (const spec of missing.serverless) {
-    if (isRetired(spec)) continue;
-    const templateName = `${spec.name}-template`;
-    let template = state.templates.get(templateName);
-    if (!template) {
-      template = await api("POST", "/templates", {
-        name: templateName,
-        imageName: spec.template.imageName,
-        containerDiskInGb: spec.template.containerDiskInGb,
-        env: resolveEnv(spec.template.env),
-        isServerless: true,
-        ...(registryAuthId ? { containerRegistryAuthId: registryAuthId } : {}),
-      });
-      state.templates.set(templateName, template);
-      created.push(`template ${templateName} → ${template.id}`);
-    }
-    const endpoint = await api("POST", "/endpoints", {
-      name: spec.name,
-      templateId: template.id,
-      gpuTypeIds: spec.gpuTypeIds,
-      workersMin: spec.workersMin,
-      workersMax: spec.workersMax,
-      idleTimeout: spec.idleTimeoutSeconds,
-      scalerType: spec.scalerType,
-      scalerValue: spec.scalerValue,
-      ...(fleet.defaults.dataCenterIds?.length
-        ? { dataCenterIds: fleet.defaults.dataCenterIds }
-        : {}),
-    });
-    created.push(`endpoint ${spec.name} → ${endpoint.id}`);
-  }
-
-  return created;
 }
 
 if (command === "gpus") {
@@ -320,16 +237,8 @@ if (command === "gpus") {
     console.log(`volume    ${name}  id=${volume.id}  size=${volume.size ?? "?"}GB`);
   }
 } else {
+  // `plan` (read-only); `apply` exited at the retirement gate above
   const state = await currentState();
   const { missing, skipped } = diff(state);
-  const clean = printPlan(state, missing, skipped);
-  if (command === "apply") {
-    console.error(`warning: retired lane acknowledged via ${LEGACY_ENV}; retired entries stay skipped.`);
-    if (!clean) die("apply blocked: fill the placeholders listed above first");
-    const created = await applyMissing(state, missing);
-    console.log(created.length ? `\ncreated:\n  ${created.join("\n  ")}` : "\nnothing to create");
-    console.log(
-      "\nnext: verify /t/<token>/healthz on each pod, wire the gateway env, apply the NetworkPolicy amendment (infra/runpod/README.md).",
-    );
-  }
+  printPlan(state, missing, skipped);
 }

@@ -181,9 +181,11 @@ CONTRACT_DOC = "docs/aivo-model-program/OPERATOR_STATUS_CONTRACT.md"
 #: a secret value, never a machine-specific path).
 CMD_LAUNCH_TRACK_B = "python -m aivo_ml.campaign --once --corpus-root=/corpora --work-dir=/work"
 CMD_LAUNCH_TRAINING_POD = (
+    # P09: a resident `deploy.py supervisor run --state-dir "$STATE"` (separate
+    # host/process) must own the operation store; a watchdog lease never admits it
     "python3 infra/runpod/scripts/deploy.py create "
     "--config infra/runpod/deployments/aivo-ali-training-a100.json "
-    '--watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"'
+    '--state-dir "$STATE" --budget-ledger "$LEDGER"'
 )
 CMD_LAUNCH_QLORA = (
     "cd /workspace/repo/ml && python3 scripts/train_qlora.py --config <config.json> "
