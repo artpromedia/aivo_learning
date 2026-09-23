@@ -901,6 +901,27 @@ describe("the operator summary is rendered from the same certificate object", ()
   });
 });
 
+describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2026-09-23)", () => {
+  const cert = read("docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json");
+  const md = readFileSync(join(ROOT, "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.md"), "utf8");
+
+  test("is sealed and unaltered, and its summary is exactly the rendering of the object", () => {
+    const integrity = verifyCertificateIntegrity(cert);
+    assert.equal(integrity.ok, true, integrity.errors.join("; "));
+    assert.equal(md, renderCertificateMarkdown(cert, { integrity }));
+  });
+
+  test("records HOLD with real reasons for the P11 code head — never a GO", () => {
+    assert.equal(cert.outcome, OUTCOME.HOLD);
+    assert.match(cert.candidate.sha, /^[0-9a-f]{40}$/);
+    assert.ok(fullGoInvariantProblems(cert).length > 0);
+    assert.equal(cert.p01.postRollout.decision, null, "no deploy run has produced a production verdict for it");
+    assert.ok(cert.reasonCodes.includes("db.real-postgres-certification:evidence-sha-mismatch"), "the only P07 attestation is the parent's");
+    assert.ok(cert.reasonCodes.includes("coverage.launch-matrix:coverage-evaluation-failed"));
+    for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
+  });
+});
+
 // ── requirements validation ────────────────────────────────────────────────
 
 describe("the requirements document is validated (every reference resolves; no check can pass on supplementary evidence)", () => {
