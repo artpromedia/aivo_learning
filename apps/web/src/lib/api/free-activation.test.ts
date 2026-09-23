@@ -92,4 +92,23 @@ describe("signupPlan.activateFreePlan (web onboarding)", () => {
     expect(res.error?.code).toBe(SUBSCRIPTION_ACTIVE);
     expect(res.error?.details).toMatchObject({ plan: "premium", learnerId: LEARNER, source: "assignment" });
   });
+
+  it("the bare legacy 409 is SUBSCRIPTION_ACTIVE as a TENANT verdict — it names no learner", async () => {
+    fetchMock.mockResolvedValue(
+      respond(409, { error: "Tenant has an active subscription; cancel it to downgrade to Free", plan: "pro", status: "active" }),
+    );
+    const res = await signupActivateFreePlan("t-1", LEARNER);
+    expect(res.error?.code).toBe(SUBSCRIPTION_ACTIVE);
+    expect(subscriptionActiveVerdict(res.error)).toEqual({ plan: "pro", status: "active", source: null, learnerId: null });
+  });
+
+  it("an unrelated 409 is NOT relabelled 'already covered' (h4)", async () => {
+    // This client used to turn EVERY 409 into SUBSCRIPTION_ACTIVE — a claim
+    // of paid coverage the server never made.
+    fetchMock.mockResolvedValue(respond(409, { error: "state_changed" }));
+    const res = await signupActivateFreePlan("t-1", LEARNER);
+    expect(res.status).toBe("error");
+    expect(res.error?.code).not.toBe(SUBSCRIPTION_ACTIVE);
+    expect(subscriptionActiveVerdict(res.error)).toBeNull();
+  });
 });
