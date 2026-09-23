@@ -34,9 +34,16 @@ reconciled by name + tag over the provider's visibility window), the Pod must
 be POSITIVELY observed (identity, data center, volume, price), and a Pod's
 reservation stays held until its stop is verified, then is settled at the
 accounted spend. Deadlines, spend caps and operator shutdowns are enforced
-by the recorded Pod id even while the provider cannot be read, and
-`supervisor alerts` re-evaluates the durable state at read time (a dead
-owner or a stale alerts file is exit 3, never "ok"). The orchestration's
+by the recorded Pod id even while the provider cannot be read, and even
+while a dispatch executor still holds the operation (a live executor past a
+fixed limit, or stalled in a provider call, is fenced and the supervisor
+stops the Pod). An operation record the store cannot parse (or that has
+gone missing while its reservation is held) is never skipped: it is a
+critical alert, admission in that store is refused, and the supervisor
+rebuilds it from its budget reservation and stops / reconciles and settles
+it under that reservation. `supervisor alerts` re-evaluates the durable
+state at read time (a dead owner, a stale alerts file, an unreadable record
+or a held reservation without an open operation is exit 3, never "ok"). The orchestration's
 resume adopts only a Pod whose operation is `running`. A watchdog lease file
 never admits a create. Design,
 operator procedure and the capped real-provider drill package:

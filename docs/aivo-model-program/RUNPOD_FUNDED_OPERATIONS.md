@@ -40,6 +40,14 @@ covered by a test that fails on the earlier code:
 | Orchestration adopted by name | a resumed `provision` side effect committed ANY same-named, non-terminated Pod — including a quarantined wrong-DC Pod still being stopped — as the training Pod and trained on it | invariant 13 |
 | Untested absence guards | weakening `minEmptyReads` to one read, or carrying an earlier send's empty streak over, survived the suite | §6 |
 
+A third review round found two more, each reproduced by the reviewer's
+probe before the fix:
+
+| Finding | What happened | Fix |
+| --- | --- | --- |
+| A hung executor held its Pod forever | the keeper thread renews the executor's claim for as long as the PROCESS lives, and the owner returned `executor-owns` for every live executor — so an executor hung inside a post-create read kept a `created-unverified` Pod RUNNING 6 h past its fixed deadline; the gate raised `deadline-passed` / `spend-cap-reached` only for `running`, so `supervisor alerts` exited 0 | invariants 2 and 14 |
+| Unreadable records were skipped | `OperationStore.all()` silently dropped a record it could not parse; the tick, the orphan scan and the gate all used it, so a torn record's Pod ran 30 h against a 24 h deadline with `supervisor alerts` at 0 — and `durable_write_json` ignored the byte count `os.write` returned, so a short write could produce exactly such a record | invariant 15 |
+
 ## 2. Invariants the code now enforces
 
 1. **Intent before mutation.** Before any provider write, a durable operation
@@ -60,7 +68,8 @@ covered by a test that fails on the earlier code:
    never resolved is recorded `ambiguous` (`executor-lost-during-send`) at
    the END of its bounded call. A response that arrives after the owner
    moved the operation on is recorded (`lateResponse`,
-   `abandonedResolution`) and never rewinds its state.
+   `abandonedResolution`) and never rewinds its state. A live claim is not
+   unconditional ownership: see 14.
 3. **Supervisor acknowledgment before the POST.** A RESIDENT supervisor —
    separate process (the executor refuses an ack from its own host+pid on the
    real lane), never on a Pod — registers with a fencing `generation`,
@@ -132,8 +141,11 @@ covered by a test that fails on the earlier code:
     `create-outcome-unknown`, `create-call-overrun`, `quarantined`,
     `orphan(-running)`, `serving-budget-exhausted`, `deadline-passed`,
     `spend-cap-reached` (spend projected from the durable record, so it
-    shows with no owner running), `observation-failing`,
-    `operations-unsupervised` and `budget-over-cap`,
+    shows with no owner running; both in every state in which a Pod may
+    exist, see 14), `executor-stalled`, `observation-failing`,
+    `operation-record-unreadable`, `operation-record-recovered`,
+    `reservation-without-open-operation`, `budget-ledger-unreadable` (see
+    15), `operations-unsupervised` and `budget-over-cap`,
     each with bounded identifiers (operation id, `pod#<sha256[:12]>`,
     reservation id — never a raw Pod id) and the required action (≤ 400
     chars). `supervisor alerts` / `status` do NOT just print that file: they
@@ -165,6 +177,59 @@ covered by a test that fails on the earlier code:
     re-enters the funded executor, which resumes the durable operation
     (observe / quarantine / stop) and HOLDs; it is never committed as the
     training Pod.
+14. **Fixed limits and progress never depend on the dispatch job.** The
+    shutdown deadline and the spend cap bind in EVERY state in which a Pod
+    may exist and is not verifiably stopped (`create-in-flight` …
+    `shutdown-pending`), whoever owns the operation. The owner displaces a
+    LIVE executor (fences its claim: every later write of it is refused;
+    `cancelRequested` by `supervisor`) when its operation reaches a limit,
+    or when the executor is STALLED — it has left the operation in one
+    post-send state (`stateSince`, stamped with the controller's clock) for
+    longer than any step it legitimately takes there
+    (`executorStallSeconds` = max(inline reconcile budget 420 s,
+    observation window 180 s, create call 420 s) + the claim TTL 300 s =
+    720 s) while its keeper still beats. It then stops the Pod itself
+    (`executorFenced` records why). The one thing never displaced is a
+    create call that may still be in the transport's hands with no Pod
+    bound (`create-call-overrun`); past a limit its Pod is LOOKED for (a
+    read only — no `reconcile-pending`, never `absent-verified`), and a Pod
+    that lists is bound, the executor displaced and the Pod stopped at the
+    limit. The gate raises `deadline-passed` / `spend-cap-reached` in all
+    those states and `executor-stalled` for a stalled executor. A verified
+    absence re-arms a bounded re-attempt only by compare-and-set (never
+    from a state an owner moved on, never with a Pod bound or a cancel).
+15. **An operation record is never silently unreadable.** The store's
+    `scan()` returns every well-formed record AND a bounded row for every
+    `op-*.json` it cannot read or parse (or that is not an operation record
+    of its own id). Each is a critical `operation-record-unreadable` in the
+    gate (file name, problem, the matching reservation id and `pod#` refs —
+    never content); it counts as open work for `operations-unsupervised` /
+    `alerts-stale`; admission in that store is refused
+    (`operation-store-unreadable`); a new intent of the same key is refused
+    and can never reuse the damaged file's id (generations are counted from
+    the file names). The owner then REBUILDS the operation from its budget
+    reservation, the independent durable record of the same operation, and
+    keeps the damaged bytes under `operations/damaged/`: a reservation with
+    a Pod attached → `quarantined` (stopped by id and kept, verified,
+    SETTLED under that same reservation from the reservation's creation);
+    a held reservation without a Pod → `reconcile-pending` (a create may
+    have left: reconciled by name + the key's hash from the operation id,
+    with the window anchored at the end of a create call's bound from the
+    recovery); a released / settled reservation → that closed record.
+    Without a budget record of this store it guesses nothing: the alert and
+    the refusal stay until an operator has checked the console and moved
+    the file aside. The gate also cross-checks every held reservation of
+    this store (`assumptions.operationStore`; a ledger shared by several
+    stores never crosses them) against a READABLE OPEN operation —
+    `reservation-without-open-operation` otherwise; a missing record is
+    rebuilt like an unreadable one, and a close whose release was lost to a
+    crash is released on the next pass with the operation's own evidence.
+    A gate run without `--budget-ledger` uses the ledger the owner
+    registered; an unreadable ledger is a critical `budget-ledger-unreadable`
+    and an unparsable `alerts.json` reads as stale. `durable_write_json`
+    writes every byte (or fails and leaves the previous document and no
+    temp file) before the fsync + rename. The orchestration's `cleanup`
+    HOLDs on an unreadable record.
 
 ## 3. The operation state machine
 
@@ -181,8 +246,12 @@ running ─deadline│spend│idle│crash│exited│missing│price-drift│op
 Closed states: `settled`, `closed-not-attempted`, `closed-not-created`.
 Deadline, spend, operator shutdown and idleness move `running` →
 `shutdown-pending` from the durable record even while the Pod cannot be
-read. A create response that arrives after the owner moved the operation on
-never moves it back.
+read. The deadline and the spend cap (and a stalled executor) also move a
+`created-unverified` / `quarantined` operation that a live executor still
+holds to `shutdown-pending` under the supervisor. A create response that
+arrives after the owner moved the operation on never moves it back. A
+record rebuilt from the ledger enters as `quarantined`,
+`reconcile-pending` or its closed state.
 
 ## 4. Where it lives
 
@@ -249,6 +318,17 @@ the owner retry), then `supervisor tick` / wait one interval: the stop is read
 back, the reservation settled, the alert cleared. Never `budget release` a
 held reservation — the ledger refuses it by design.
 
+**Unreadable record runbook.** `operation-record-unreadable` names the file,
+the problem and — when the ledger has one — the reservation and `pod#`
+refs. With a reservation, one supervisor pass rebuilds the record from it
+(`operation-record-recovered` while open) and stops / reconciles and settles
+it; the damaged bytes stay under `$STATE/operations/damaged/` for review.
+With NO reservation (`reservationId: null`), check the RunPod console for
+Pods of that deployment, stop any you find, then move the file into
+`$STATE/operations/damaged/`; until then no funded create is admitted in
+that store. `executor-stalled` needs no action unless it persists past one
+supervisor interval (then the dispatch host itself is the problem).
+
 ## 6. What the synthetic suite proves — and what it does not
 
 `ml/tests/test_runpod_funded_operations.py` (runs in the
@@ -279,6 +359,27 @@ late; sparse-read absence proofs (one empty read after the window is not
 proof; a failed read restarts the streak; a new send starts a new streak;
 the owner alone after an executor died mid-call). A local mutation run
 reverting each new guard (21 of them) failed the suite every time.
+The third review round adds: an executor hung in the post-create read, the
+reconciling list or the compensating stop — kept within the stall bound,
+displaced past it, its Pod stopped and settled, its later writes refused,
+the gate naming it although the live owner's file says nothing; the stall
+bound measured from the state's entry, not the claim; a live executor
+displaced at the deadline or the spend cap in `created-unverified` (and the
+gate naming the limit there); a create call held in the transport never
+displaced, its Pod looked for by read only and stopped once it lists; the
+re-arm compare-and-set; a torn record alerted, refusing admission and a
+same-key intent, recovered from its reservation and the Pod stopped (kept)
+and settled under it, the damaged bytes kept and the next generation
+numbered past it; a torn record whose create outcome was unknown
+reconciled by the key hash (Pod found → stopped; absence proven only after
+a call bound + the window → released with evidence); a record with no
+budget record blocking until an operator moves it; a missing record
+rebuilt; a ledger shared by two stores never crossed; a lost release
+completed; an unparsable alerts file or ledger alerted; short writes; and
+the orchestration's `cleanup` holding on an unreadable record. Each of
+these 18 cases fails on the previous sources, and a local mutation run
+reverting each of this round's guards (37 of them) failed the suite every
+time.
 `ml/tests/test_orchestration_workflow.py` proves a crash-resume never adopts
 the Pod of a `created-unverified`, `quarantined` or `shutdown-pending`
 operation. `ml/tests/test_runpod_training_replacement.py` proves the
@@ -335,10 +436,25 @@ of which exist in CI or in this change's authoring environment.
   open, otherwise under its own over-cap record).
 * `createCallMaxSeconds` is an enforced bound only on the REST v2 transport
   (its lookup is budgeted). The replacement script's REST v1 plane client
-  relies on its own request timeouts plus the executor's keeper thread. A
-  keeper keeps a live-but-hung executor's claim alive indefinitely; the owner
-  then raises `create-call-overrun` (the budget stays reserved) and an
-  operator must look at the dispatch host.
+  relies on its own request timeouts plus the executor's keeper thread. An
+  executor hung INSIDE a create call with no Pod bound is never displaced
+  (the POST may still leave): the owner raises `create-call-overrun`, keeps
+  the budget reserved, and past the deadline / spend cap looks for the Pod
+  by read and stops it once it lists; an operator must look at the dispatch
+  host. Every other hung executor is displaced after the 720 s stall bound.
+* The stall bound can displace an executor that is merely very slow (a
+  provider whose every call runs to its full timeout and retries). That is
+  harmless by construction — displacement fences only post-send states,
+  the owner then runs the same convergent stop / reconcile, and it never
+  sends a create — but the dispatch then reports `hold`.
+* A record rebuilt from the ledger knows what the reservation knows (Pod
+  ids, deployment, rate, horizon, requested spend cap, creation time), not
+  the configuration or the key itself (only its hash): its Pod is stopped
+  rather than resumed, and its spend is accounted conservatively from the
+  reservation's creation, without the network-volume storage estimate.
+  A damaged record with NO budget record of its store (e.g. torn before
+  its reservation was written) is only alerted; an operator must check the
+  console and move it aside.
 * While `GET /pods/{id}` keeps failing, a crash, an exit or a price drift is
   unobserved (deadline, spend, operator shutdown and idleness are still
   enforced by id; `observation-failing` is raised); a stop sent blind is

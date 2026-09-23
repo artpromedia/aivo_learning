@@ -121,6 +121,8 @@
   "abortCriteria": [
     "any alert of kind unresolved-shutdown older than 10 minutes → stop + delete the drill Pods in the RunPod console by the ids in the PRIVATE operation records, then `supervisor tick` to verify and settle",
     "any alert of kind operations-unsupervised, alerts-stale, deadline-passed or observation-failing outside the S4 crash window → restart the supervisor; if the provider stays unreadable, stop the drill Pods in the console",
+    "any alert of kind operation-record-unreadable, reservation-without-open-operation or budget-ledger-unreadable → stop dispatching; let one supervisor pass rebuild the record from its reservation and stop the Pod, or (reservationId null) stop the drill Pods in the console and move the file to $STATE/operations/damaged/",
+    "an executor-stalled alert that persists past one supervisor interval → the dispatch host is hung: stop the drill",
     "ledger outstandingUsd > ledgerAggregateCapUsd or budget.overCap true",
     "more than maxConcurrentPods drill Pods listed at once"
   ],
