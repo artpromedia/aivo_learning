@@ -27,7 +27,7 @@ afterAll(() => {
 });
 
 function childEnv(overrides: Record<string, string>): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {};
+  const env: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(process.env)) {
     // Never hand the child this run's database or certification switch, and
     // drop the parent vitest's own worker markers.
@@ -35,7 +35,7 @@ function childEnv(overrides: Record<string, string>): NodeJS.ProcessEnv {
     if (k.startsWith("VITEST") || k === "TEST") continue;
     env[k] = v;
   }
-  return { ...env, ...overrides };
+  return { ...env, ...overrides } as NodeJS.ProcessEnv;
 }
 
 type Report = { numPassedTests: number; numFailedTests: number; numPendingTests: number; numTodoTests: number; success: boolean };
