@@ -144,21 +144,30 @@ rollback deployment.
 ## 6. Read-only deployed readiness audit
 
 Run **Model Production Readiness Audit** (`.github/workflows/model-production-readiness.yml`)
-with `environment=production` to inspect the deployed service using the existing protected
-GitHub Environment and its kubeconfig. The job retains the environment's approval rules. It
-reads deployment metadata and uses a loopback-only port-forward for GET requests to the model
-service's health, operator readiness, binding readiness, and dataset-release list endpoints.
-It does not deploy, start GPUs, change registry records, mint workload identities, or train.
+with `environment=production`, the release candidate's `candidate_sha`, an explicit
+`release_scope` (`approved-stock` | `aivo-derivative`) and its `required_pools` to inspect the
+deployed service using the existing protected GitHub Environment and its kubeconfig. The job
+retains the environment's approval rules. It reads deployment metadata and uses a loopback-only
+port-forward for GET requests to the model service's health, dependency readiness (`/readyz`),
+operator readiness, binding readiness, dataset-release list and serving-gate endpoints. It does
+not deploy, start GPUs, change registry records, mint workload identities, or train.
 
-The service reads are anonymous under the service's existing policy. A 401/403 is an
-`AUTH_REQUIRED` blocker, never a reason to relax authentication. A 404 is `ENDPOINT_MISSING`,
-which can identify an older deployed service. Reports contain allowlisted status fields and
-aggregate counts only: no tokens, dataset contents, learner identifiers, or raw error bodies.
-The sanitized JSON and summary are retained for seven days, including failed audits.
+P03: the reads are AUTHENTICATED with the job's short-lived GitHub OIDC assertion for audience
+`model-serving:read` (screened before use; never logged). An unconfigured, failed, unsafe or
+workflow-unbound identity is an explicit blocker and is never downgraded to anonymous reads. A
+401/403 is a named blocker carrying the gateway's closed auth reason, never a reason to relax
+authentication. A 404 is `ENDPOINT_MISSING`, which can identify an older deployed service.
+Reports contain allowlisted status fields and aggregate counts only: no tokens, dataset contents,
+learner identifiers, or raw error bodies. The sanitized JSON and summary are retained for seven
+days, including failed audits. The kubeconfig lives at one private `RUNNER_TEMP` path and is
+removed exactly there on success, failure and cancellation.
 
-Exit 0 requires all four endpoints to be readable and all four canonical readiness results to
-be PASS. A healthy process, an existing dataset, or a successful artifact upload is not release
-authority. In particular, dataset counts do not establish consent or permission to train on
+Exit 0 requires every predicate in `docs/ops/model-readiness-audit.md` §4: the canonical
+Deployment fully rolled out on the candidate's exact digest-pinned image (mapped from its release
+manifest), dependency-ready, every endpoint observed, the registry and cross-replica state usable,
+every required pool servable with an accepted runtime identity, and the governance results the
+release scope requires PASS without contradiction or stale evidence. A healthy process, an
+existing dataset, or a successful artifact upload is not release authority. In particular, dataset counts do not establish consent or permission to train on
 learner data; that still requires the dataset-release and human-approval paths above.
 
 An unreadable registry answers a typed, bounded result instead of a 500: a 503 whose

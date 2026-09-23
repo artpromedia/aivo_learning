@@ -233,7 +233,9 @@ Nothing below was executed. Each step names its workflow, inputs and the evidenc
    and compare with the same fingerprint of the GitHub `staging` environment `DATABASE_URL` used
    by `reusable-db-migrate.yml` (computed inside a reviewed workflow step, never echoed). Equal ⇒
    migrations reached the gateway's database.
-4. **Staging audit** — dispatch `Model Production Readiness Audit` with `environment=staging`.
+4. **Staging audit** — dispatch `Model Production Readiness Audit` with `environment=staging`
+   (P03 adds the required `candidate_sha`, `release_scope` and `required_pools` inputs and the
+   authenticated read identity: `docs/ops/model-readiness-audit.md` §5–6).
    Expected: `inventory.canonicalInstall = installed`, a `clusterFingerprint`, the new image
    digest; `health.registryStoreStatus = ok`; operator readiness 200 with
    `registry = model-serving-svc.model_deployment_bindings` (or `unavailable` + `registryError`);
