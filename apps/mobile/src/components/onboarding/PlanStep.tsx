@@ -3,9 +3,11 @@ import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform, Linking
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations, useLocale } from "@mobile/i18n";
-import { useErrorText } from "@mobile/lib/useErrorText";
+import { useErrorText, useSupportRefText } from "@mobile/lib/useErrorText";
 import { api } from "@mobile/shared";
 import type { BillingPlan, LearnerPlanInfo } from "@mobile/shared";
+import { isLivePaidCoverage } from "@aivo/billing-entitlements";
+import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
 import { useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -85,12 +87,22 @@ export function PlanStep({
   // envelope — a StoreKit receipt alone never flips this.
   const [verifiedPlan, setVerifiedPlan] = React.useState<"pro" | "premium" | null>(null);
   const [awaitingPayment, setAwaitingPayment] = React.useState(false);
-  // The tenant already holds a live paid subscription (billing-svc 409 on
-  // Free activation) — the plan id the server named. This learner is covered
-  // by the family's existing plan; the station renders the plan-active
-  // done-state instead of a dead-end conflict banner.
+  // billing-svc answered Free activation with SUBSCRIPTION_ACTIVE decided for
+  // THIS learner — the plan id the server named. The learner is already
+  // covered by a live paid/sponsored plan, so the station renders the
+  // plan-active done-state instead of a dead-end conflict banner. Only a
+  // verdict naming this learner sets it: a tenant-level verdict says nothing
+  // about this child (subscriptions are per learner).
   const [coveredByPlan, setCoveredByPlan] = React.useState<string | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
+  // The explicit Free choice failed: offer a server re-read of THIS learner's
+  // plan next to the still-available "Continue with Free" retry.
+  const [freeRecovery, setFreeRecovery] = React.useState(false);
+  // Sanitized support reference of a failed Free choice (outside production
+  // builds) — the transport status, so a CI hierarchy dump names the failure
+  // (nightly 35815707186 showed only the generic copy).
+  const [freeErrorRef, setFreeErrorRef] = React.useState<string | null>(null);
+  const supportRefText = useSupportRefText();
   const [iapBusy, setIapBusy] = React.useState(false);
   const [restoring, setRestoring] = React.useState(false);
   const [iapProducts, setIapProducts] = React.useState<IapProduct[]>([]);
@@ -104,8 +116,11 @@ export function PlanStep({
 
   const lp = learnerPlanR.status === "success" ? learnerPlanR.data : undefined;
   // Server-confirmed paid plan (webhook-landed checkout, verified StoreKit
-  // purchase, or a plan that already existed when the flow resumed).
-  const serverPaidActive = !!lp && lp.planId !== "free";
+  // purchase, or a plan that already existed when the flow resumed). LIVE
+  // coverage only — the same predicate billing-svc and the entitlement
+  // resolver use: a lapsed Pro/Premium plan is served as Free, so it must not
+  // render "your plan is active" (and Free activation accepts it).
+  const serverPaidActive = !!lp && isLivePaidCoverage(lp.planId, lp.status);
 
   const isIos = Platform.OS === "ios";
   const iapOk = isIos && iapSupported();
@@ -179,6 +194,8 @@ export function PlanStep({
     setSelected(id);
     setConsented(false);
     setActionError(null);
+    setFreeRecovery(false);
+    setFreeErrorRef(null);
   };
 
   // ---- Free: explicit, server-confirmed activation ----
@@ -186,29 +203,40 @@ export function PlanStep({
     if (busy) return;
     setBusy(true);
     setActionError(null);
-    const res = await api.activateFreePlan(tid);
+    setFreeRecovery(false);
+    setFreeErrorRef(null);
+    // Name the learner: billing-svc decides "already covered?" from THIS
+    // child's plan, so a family whose other child is on a paid plan can
+    // still start this one on Free ($0, no card). Scheduled run 35815707186
+    // (job 107041748555) dead-ended both school onboarding flows here: the
+    // tenant-level answer was a bare 409 rendered as "Something changed
+    // while you were working".
+    const res = await api.activateFreePlan(tid, learnerId);
     setBusy(false);
     if (res.status === "success") {
       setSelected("free");
       setFreeDone(true);
-    } else if (res.error?.code === "SUBSCRIPTION_ACTIVE") {
-      // The family already carries a live paid subscription, so tenant-level
-      // Free activation is the wrong action — not a failure of THIS
-      // learner's onboarding (billing-svc: "cancel it to downgrade to
-      // Free"). Render the same plan-active done-state a resumed wizard
-      // shows and let the parent continue; nightly 525 dead-ended here on
-      // a conflict banner with no way forward.
-      const planId = typeof res.error.details?.plan === "string" ? res.error.details.plan : null;
-      if (planId) {
-        setCoveredByPlan(planId);
-      } else {
-        // A 409 without the plan name is not the shape billing-svc sends —
-        // degrade to the honest error rather than claiming a plan we can't name.
-        setActionError(errorText(res.error, tp("freeErr")));
-      }
-    } else {
-      setActionError(errorText(res.error, tp("freeErr")));
+      return;
     }
+    const verdict = subscriptionActiveVerdict(res.error);
+    if (verdict && verdict.learnerId === learnerId && verdict.plan) {
+      // Server-confirmed for THIS learner: a live paid/sponsored plan already
+      // covers them. Free is not applied (nothing is downgraded); render the
+      // same plan-active done-state a resumed wizard shows and continue.
+      setCoveredByPlan(verdict.plan);
+      learnerPlanR.reload();
+      return;
+    }
+    if (verdict) {
+      // A tenant-level verdict (a billing-svc that predates per-learner
+      // coverage) says nothing about this child. Re-read THIS learner's plan
+      // — live paid coverage completes the step through serverPaidActive —
+      // and otherwise say honestly that Free was not saved.
+      learnerPlanR.reload();
+    }
+    setActionError(errorText(res.error, tp("freeErr")));
+    setFreeRecovery(true);
+    setFreeErrorRef(process.env.EXPO_PUBLIC_ENV !== "production" ? supportRefText(res.error) : null);
   };
 
   // ---- Paid, non-iOS: real Stripe Checkout in the device browser ----
@@ -378,13 +406,13 @@ export function PlanStep({
 
   // ---------------------------------------------------------------- render
 
-  // Server shows a real (non-free) plan, StoreKit verify confirmed one, or
-  // Free activation answered "the tenant already holds a live subscription":
-  // the paid path is complete for this family — say so and continue.
+  // Server shows a live paid plan for this learner, StoreKit verify confirmed
+  // one, or Free activation answered "this learner is already covered": the
+  // plan step is complete for this child — say so and continue.
   if (serverPaidActive || verifiedPlan || coveredByPlan) {
     const activeName =
-      (lp && lp.planId !== "free" ? lp.displayName : null) ??
-      selectable.find((p) => p.id === (verifiedPlan ?? coveredByPlan))?.name ??
+      (serverPaidActive && lp ? lp.displayName : null) ??
+      plans.find((p) => p.id === (verifiedPlan ?? coveredByPlan))?.name ??
       verifiedPlan ??
       coveredByPlan ??
       "";
@@ -644,13 +672,37 @@ export function PlanStep({
             ) : null}
 
             {actionError ? (
-              <View style={s.errBox} accessibilityLiveRegion="polite">
+              <View style={s.errBox} accessibilityLiveRegion="polite" testID="onboarding-plan-error">
                 <Text style={s.errText}>{actionError}</Text>
+                {freeRecovery && freeErrorRef ? (
+                  <Text style={s.errRef} testID="onboarding-plan-error-ref">
+                    {freeErrorRef}
+                  </Text>
+                ) : null}
                 {/* Checkout trouble is never a dead end: Free stays one tap away
                     (explicit choice — activation is still server-confirmed). */}
                 {isPaid ? (
                   <Pressable onPress={busy ? undefined : continueFree} accessibilityRole="button" style={s.freeInstead}>
                     <Text style={s.freeInsteadText}>{tp("continueFreeInstead")}</Text>
+                  </Pressable>
+                ) : null}
+                {/* Nor is a failed Free choice: the $0 choice stays selected
+                    with its CTA above for a retry, and this re-reads THIS
+                    learner's plan from the server — live coverage completes
+                    the step, anything else leaves Free one tap away. */}
+                {freeRecovery ? (
+                  <Pressable
+                    onPress={() => {
+                      setActionError(null);
+                      setFreeRecovery(false);
+                      setFreeErrorRef(null);
+                      learnerPlanR.reload();
+                    }}
+                    accessibilityRole="button"
+                    style={s.freeInstead}
+                    testID="onboarding-plan-recheck"
+                  >
+                    <Text style={s.freeInsteadText}>{tb("checkAgain")}</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -696,6 +748,7 @@ const s = StyleSheet.create({
   waitBody: { fontSize: 13, color: C.warnInk, fontWeight: "600", lineHeight: 18 },
   errBox: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, padding: 13, marginTop: 14 },
   errText: { color: C.dangerInk, fontWeight: "700", fontSize: 13, lineHeight: 18 },
+  errRef: { color: C.dangerInk, fontWeight: "600", fontSize: 12, lineHeight: 16, marginTop: 4, fontFamily: FONT.adultRegular },
   freeInstead: { marginTop: 10, minHeight: 40, justifyContent: "center" },
   freeInsteadText: { fontWeight: "800", fontSize: 13, color: C.primary },
   doneBadge: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, alignItems: "center", justifyContent: "center", marginBottom: 12 },
