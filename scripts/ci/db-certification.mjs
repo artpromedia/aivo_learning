@@ -92,16 +92,38 @@ function failure(code, message, extra = {}) {
   return { code, message, ...extra };
 }
 
+/** Words that are public in any Postgres diagnostic: the engine, its default role/database/schema. */
+const PUBLIC_WORDS = new Set(["postgres", "postgresql", "public"]);
+
+/**
+ * How to mask one password. A real secret is masked wherever it appears. A
+ * password that is ALSO a public identifier — CI's service containers run
+ * with POSTGRES_PASSWORD=postgres, i.e. the user name — cannot be hidden by
+ * masking the word: that only turned every role, database and engine name in
+ * a failure into `***` ("runtime connection is ***, not the production-
+ * equivalent app_runtime role"), hiding exactly what a reviewer needs. Such a
+ * value is masked only where it stands as a credential: URL userinfo,
+ * `user:<it>@host`, `password=<it>`, `PASSWORD '<it>'`.
+ */
+export function secretFor(password, publicNames = []) {
+  if (typeof password !== "string" || password === "") return null;
+  const pub = new Set([...PUBLIC_WORDS, ...publicNames.filter(Boolean).map((n) => String(n).toLowerCase())]);
+  return pub.has(password.toLowerCase()) ? { value: password, contextual: true } : password;
+}
+
 /**
  * Reduce free text to one sanitized line: known secrets, credentialed URLs,
- * any postgres URL, bearer/JWT tokens, password assignments and e-mail
- * addresses are redacted; the result is capped.
+ * any postgres URL, bearer/JWT tokens, password assignments (`k=v`, `k: v`
+ * and SQL `PASSWORD '…'`) and e-mail addresses are redacted; the result is
+ * capped. `secrets` holds strings (masked everywhere) and secretFor()
+ * objects (masked in credential contexts only).
  */
 export function sanitize(text, secrets = []) {
   if (text === undefined || text === null) return undefined;
   let s = String(text).split("\n", 1)[0];
   for (const secret of secrets) {
     if (typeof secret === "string" && secret.length >= 4) s = s.split(secret).join("***");
+    else if (secret?.contextual && typeof secret.value === "string" && secret.value) s = s.split(`:${secret.value}@`).join(":***@");
   }
   s = s
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s/?#@]*@[^\s]*/gi, "<redacted-url>")
@@ -109,6 +131,7 @@ export function sanitize(text, secrets = []) {
     .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g, "<redacted-token>")
     .replace(/\bBearer\s+[^\s"',]+/gi, "Bearer <redacted-token>")
     .replace(/\b(password|passwd|pwd|secret|token)(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;]+)/gi, "$1$2<redacted>")
+    .replace(/\b(password)(\s+)('(?:[^']|'')*'|"[^"]*")/gi, "$1$2<redacted>")
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<redacted-email>");
   return s.length > 300 ? `${s.slice(0, 300)}…` : s;
 }
@@ -301,9 +324,10 @@ function pgEnv(url) {
  * Errors are sanitized against the connection's own password.
  */
 export function psql(url, sqlText) {
-  let secret = "";
+  let secret = null;
   try {
-    secret = pgTarget(url).password;
+    const t = pgTarget(url);
+    secret = secretFor(t.password, [t.user, t.database]);
   } catch {
     /* reported below */
   }
@@ -367,7 +391,8 @@ export function collectPrerequisites(svc, deps) {
   } else {
     try {
       owner = pgTarget(ownerUrl);
-      if (owner.password) result.secrets.push(owner.password);
+      const s = secretFor(owner.password, [owner.user, owner.database, svc.runtimeRole?.role]);
+      if (s) result.secrets.push(s);
     } catch (err) {
       failures.push(failure("prereq.database-url-invalid", `${svc.id}: ${svc.databaseEnv} is not a usable postgres URL (${err.message})`));
     }
@@ -381,7 +406,8 @@ export function collectPrerequisites(svc, deps) {
     } else {
       try {
         rt = pgTarget(rtUrl);
-        if (rt.password) result.secrets.push(rt.password);
+        const s = secretFor(rt.password, [rt.user, rt.database, svc.runtimeRole.role]);
+        if (s) result.secrets.push(s);
       } catch (err) {
         failures.push(failure("prereq.runtime-url-invalid", `${svc.id}: ${svc.runtimeRole.env} is not a usable postgres URL (${err.message})`));
       }
@@ -1014,7 +1040,8 @@ export function provisionRuntimeRole(svc, { env, q, validForMinutes, disposableC
     // Register the mask before the value can appear anywhere else.
     process.stdout.write(`::add-mask::${password}\n`);
   }
-  const secrets = [password, pgTarget(ownerUrl).password].filter(Boolean);
+  const owner = pgTarget(ownerUrl);
+  const secrets = [password, secretFor(owner.password, [owner.user, owner.database, role])].filter(Boolean);
   const exists = q(ownerUrl, `select count(*)::int from pg_roles where rolname = '${role}';`)[0][0];
   if (Number(exists) !== 1) throw new Error(`role ${role} does not exist — apply the complete migration journal first (it creates ${role})`);
   const until = Number.isInteger(validForMinutes) && validForMinutes > 0 ? new Date(Date.now() + validForMinutes * 60_000).toISOString() : null;

@@ -714,6 +714,40 @@ describe("reporter, sanitizer, provisioning helpers", () => {
     assert.equal(s, "failed for <redacted-url> token=<redacted> Bearer <redacted-token> <redacted-email> ***");
   });
 
+  test("a password that is also a public name (CI: postgres/postgres) is masked as a credential, not as a word", () => {
+    const weak = cert.secretFor("postgres", ["postgres", "aivo_cert"]);
+    assert.deepEqual(weak, { value: "postgres", contextual: true });
+    // The diagnostic a reviewer needs survives…
+    assert.equal(
+      cert.sanitize("runtime connection is postgres, not the production-equivalent app_runtime role", [weak]),
+      "runtime connection is postgres, not the production-equivalent app_runtime role",
+    );
+    // …while every credential context is still redacted.
+    const s = cert.sanitize(
+      "connect postgres:postgres@127.0.0.1:5432 failed; dsn password=postgres; ALTER ROLE app_runtime PASSWORD 'postgres'; url postgres://postgres:postgres@127.0.0.1:5432/aivo_cert",
+      [weak],
+    );
+    assert.equal(s, "connect postgres:***@127.0.0.1:5432 failed; dsn password=<redacted>; ALTER ROLE app_runtime PASSWORD <redacted>; url <redacted-url>");
+    // A real secret is still masked wherever it appears, credential context or not.
+    assert.equal(cert.secretFor("Zq8vN3kL-owner", ["postgres"]), "Zq8vN3kL-owner");
+    assert.equal(cert.sanitize("echoed Zq8vN3kL-owner in a stack frame", [cert.secretFor("Zq8vN3kL-owner", ["postgres"])]), "echoed *** in a stack frame");
+    assert.equal(cert.secretFor("", ["postgres"]), null);
+  });
+
+  test("the real adverse run — CI's owner URL (postgres/postgres) handed over as the runtime role — names the owner in the attestation", () => {
+    const ciOwner = "postgres://postgres:postgres@127.0.0.1:5432/aivo_cert";
+    const r = certify("fam", {
+      envExtra: { DATABASE_URL: ciOwner, AIVO_RLS_RUNTIME_DATABASE_URL: ciOwner },
+      db: fakeDb({ runtimeUser: "postgres", rolsuper: true, rolbypassrls: true }),
+    });
+    const messages = r.att.failures.map((f) => f.message);
+    assert.ok(messages.includes("fam: runtime connection is postgres, not the production-equivalent app_runtime role"), JSON.stringify(messages));
+    assert.ok(messages.includes("fam: runtime role postgres is a superuser — RLS would not be enforced"), JSON.stringify(messages));
+    assert.ok(messages.includes("fam: runtime role postgres owns learners — RLS without FORCE does not bind the owner"), JSON.stringify(messages));
+    const blob = JSON.stringify(r.att);
+    for (const leak of ["postgres:postgres", "postgres://", "***"]) assert.ok(!blob.includes(leak), `attestation carries ${leak}`);
+  });
+
   test("the SCRAM verifier has the server's stored-verifier shape (plaintext never sent)", () => {
     const v = cert.scramVerifier("app_runtime_local", Buffer.alloc(16, 1));
     assert.match(v, /^SCRAM-SHA-256\$4096:[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]{44}:[A-Za-z0-9+/=]{44}$/);
