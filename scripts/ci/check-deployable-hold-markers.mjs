@@ -80,7 +80,9 @@ export const MARKERS = Object.freeze({
   todo: /\bTODO\b|\bFIXME\b/g,
 });
 
-/** The deployable model-program paths this gate scans (repository-relative). */
+/** The deployable MODEL-PROGRAM paths this gate scans (repository-relative
+ * files or directories). Other services' manifests, values and Dockerfiles
+ * are deliberately out of scope: this register owns the model plane only. */
 export const SCAN_ROOTS = Object.freeze([
   "infra/k8s/model-serving",
   "infra/k8s/overlays/model-serving",
@@ -90,8 +92,11 @@ export const SCAN_ROOTS = Object.freeze([
   "infra/runpod/balancer",
   "infra/runpod/serving",
   "infra/runpod/release-targets",
-  "infra/helm/aivo-service",
-  "docker",
+  "infra/helm/aivo-service/values-staging-model-serving-svc.yaml",
+  "infra/helm/aivo-service/values-production-model-serving-svc.yaml",
+  "docker/Dockerfile.ali-inference",
+  "docker/Dockerfile.ali-training",
+  "docker/Dockerfile.runtime-proxy",
   "ml/configs",
   "ml/approvals",
 ]);
