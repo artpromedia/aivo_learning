@@ -17,7 +17,12 @@ import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
-import { queueExplainerEvent, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
+import {
+  lessonShellCompletionOpId,
+  queueExplainerEvent,
+  queueLessonShellCompletion,
+} from "@/lib/offline/offlineOutbox";
+import { completionDiagnosticToken } from "@/lib/lesson-shell/completionSync";
 import { lessonShellPresentation, type LearnerPresentationMode } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
@@ -113,7 +118,7 @@ function newClientEventId(): string {
  *    completion write; a failed save shows an honest retry state;
  *  - the session chip renders only while a session is real (in step, saving,
  *    complete), offline comes from the app's real signals (the hook's online
- *    mirror + durable outbox depth), and "resumed" only after a REAL resume;
+ *    mirror + network-failed outbox writes), and "resumed" only after a REAL resume;
  *  - system states surface their real gate reason with a real way forward.
  */
 export function TutorStage({ tablet }: { tablet?: boolean }) {
@@ -154,10 +159,30 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   // step is active.
   const resolution = useLearnerPresentationResolution(learnerId, learner);
 
-  // The durable outbox depth (mirrored below): queued writes mean our API is
-  // unreachable, the native equivalent of "offline", and the only
-  // connectivity signal this app has (no NetInfo dependency).
+  // Writes whose delivery died on the NETWORK (mirrored below): they mean our
+  // API is unreachable — the native equivalent of "offline", and the only
+  // connectivity signal this app has (no NetInfo dependency). P04: a queued
+  // op nobody has tried yet (the completion's write-ahead intent) or one the
+  // server ANSWERED (a 5xx) is not connectivity, so it never raises the
+  // "No internet" banner.
   const [queuedWrites, setQueuedWrites] = React.useState(0);
+  // P04: the completion's write-ahead intent lives in the durable outbox —
+  // written and READ BACK before the completion request leaves, replayed by
+  // the foreground / app-start flush after a kill, dropped once the server
+  // confirmed. Only this read-back lets the card say "saved on this device".
+  const completionIntentStore = React.useMemo(
+    () => ({
+      record: async (sessionId: string): Promise<boolean> => {
+        await queueLessonShellCompletion(outbox, sessionId);
+        const id = lessonShellCompletionOpId(sessionId);
+        return (await outbox.list()).some((op) => op.id === id);
+      },
+      clear: async (sessionId: string): Promise<void> => {
+        await outbox.remove(lessonShellCompletionOpId(sessionId));
+      },
+    }),
+    [],
+  );
   const session = useLessonSession({
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
@@ -180,6 +205,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // (no localStorage on native): the SecureStore-backed record, so the
     // resubmission of the same work is still attempt #1 on the server.
     pendingAttemptStore,
+    // P04: the finished lesson's completion intent, durable across a kill.
+    completionIntentStore,
   });
 
   // W2 presentation from the D0 resolution. While a step is ACTIVE the mode
@@ -212,16 +239,16 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     Boolean(session.renderProfile?.switchScan) || session.responseMethod === "switch",
   );
 
-  // Offline durability: arm the foreground auto-flush once, keep a durable
-  // local copy of each prepared lesson, and queue a failed completion write so
-  // it retries in the background (and across app restarts), the copy on the
-  // completeError card promises exactly this, no more.
+  // Offline durability: arm the foreground auto-flush once and keep a durable
+  // local copy of each prepared lesson. The completion itself is carried by
+  // the hook's write-ahead intent (completionIntentStore above); the
+  // completeError card claims a device save only from its read-back.
   React.useEffect(() => { startOutboxAutoFlush(); }, []);
 
   // Offline signal (design §3: offline is NOT a gate; W2 §8 chip). Two honest
-  // sources: the hook's `online` (on native the injected outbox-depth signal
-  // above; navigator.onLine on web builds) and the durable outbox depth,
-  // queued writes mean our API is unreachable, the native equivalent of
+  // sources: the hook's `online` (on native the injected signal above;
+  // navigator.onLine on web builds) and the queued writes whose delivery died
+  // on the NETWORK, meaning our API is unreachable, the native equivalent of
   // "offline". While anything is queued this screen also keeps draining the
   // outbox, so the banner's promise ("saves when we're back") is actively
   // true here.
@@ -229,11 +256,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     let alive = true;
     const tick = () => {
       void outbox
-        .size()
-        .then((n) => {
+        .list()
+        .then((ops) => {
           if (!alive) return;
-          setQueuedWrites(n);
-          if (n > 0) void flushOutbox();
+          setQueuedWrites(ops.filter((op) => op.lastFailure === "network").length);
+          if (ops.length > 0) void flushOutbox();
         })
         .catch(() => {});
     };
@@ -258,11 +285,6 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         .catch(() => {});
     }
   }, [session.status, session.sessionId, session.lesson, learnerId]);
-  React.useEffect(() => {
-    if (session.status === "completeError" && session.sessionId) {
-      void queueLessonShellCompletion(outbox, session.sessionId).then(() => flushOutbox()).catch(() => {});
-    }
-  }, [session.status, session.sessionId]);
 
   // W2 §8 "resumed": ONLY after a real keep-going on the resume offer, shown
   // until the learner advances past the resumed step (web-shell parity).
@@ -558,22 +580,53 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       </View>
     );
   } else if (session.status === "completeError") {
-    // The lesson is done but the durable completion write failed, an honest
-    // error with retry; never a celebration until the server confirms.
+    // The lesson is done but the server has NOT confirmed it: an honest,
+    // phase-specific state (P04), never a celebration. What each phase may
+    // claim is exactly what is true (useLessonSession / completionSync):
+    //  retrying — every answer already has its server receipt; the lesson
+    //             claim is still pending and the machine keeps retrying;
+    //  queued   — offline, and the completion intent was READ BACK from the
+    //             durable outbox: it is saved on this device and syncs later;
+    //  refused  — the server answered definitively; retrying cannot help.
+    // The code / correlation id are stamped as invisible ids so device
+    // evidence names the FIRST actual failure (nightly 35815707186 carried
+    // no code at all).
+    const sync = session.completionSync;
+    const phase = sync?.phase ?? "retrying";
+    const code = completionDiagnosticToken(sync?.code);
+    const ref = completionDiagnosticToken(sync?.correlationId);
     body = (
-      <View style={s.gate}>
+      <View style={s.gate} testID="lesson-complete-error" collapsable={false}>
         <Text style={s.gateTitle}>{t("completeErrorTitle")}</Text>
-        <Text style={s.gateBody}>{t("completeErrorBody")}</Text>
-        <ScanTarget onActivate={session.retryCompletion} label={t("tryAgain")} radius={RADIUS.md}>
-          <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn}>
-            <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
-          </Pressable>
-        </ScanTarget>
-        {/* True by construction: the effect above queued this completion in the
-            durable outbox and armed the foreground auto-flush. */}
-        <Text style={[s.gateBody, { marginTop: 10, fontSize: 12.5 }]}>
-          {t("states.offlineSub")}
-        </Text>
+        <View testID={`lesson-complete-sync-${phase}`} collapsable={false}>
+          <Text style={s.gateBody} accessibilityLiveRegion="polite">
+            {phase === "queued"
+              ? t("completeQueuedBody")
+              : phase === "refused"
+                ? t("completeRefusedBody")
+                : t("completeRetryingBody")}
+          </Text>
+        </View>
+        {code ? <View testID={`lesson-complete-error-code-${code}`} /> : null}
+        {ref ? <View testID={`lesson-complete-error-ref-${ref}`} /> : null}
+        {phase === "refused" ? (
+          <ScanTarget onActivate={() => setScreen("home")} label={t("completeBack")} radius={RADIUS.md}>
+            <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={s.gateBtn} testID="lesson-complete-refused-home">
+              <Text style={s.gateBtnText}>{t("completeBack")}</Text>
+            </Pressable>
+          </ScanTarget>
+        ) : (
+          <ScanTarget onActivate={session.retryCompletion} label={t("tryAgain")} radius={RADIUS.md}>
+            <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn} testID="lesson-complete-retry">
+              <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
+            </Pressable>
+          </ScanTarget>
+        )}
+        {sync?.inFlight ? (
+          <View style={{ marginTop: 10 }} testID="lesson-complete-retry-inflight">
+            <ActivityIndicator color={C.primary} />
+          </View>
+        ) : null}
       </View>
     );
   } else if (session.status === "complete" && session.summary) {
@@ -719,6 +772,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
               <PrimaryCtaLabel label={t("next")} />
             </Pressable>
           </ScanTarget>
+        ) : null}
+        {/* P04: an invisible, answer-free marker that THIS Next finishes the
+            lesson (the server's verdict said completed), so the device lanes
+            can cut connectivity exactly before the completion request. */}
+        {session.awaitingNext && session.finishArmed ? (
+          <View testID="lesson-finish-armed" collapsable={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         ) : null}
       </>
     );

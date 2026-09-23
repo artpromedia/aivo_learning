@@ -85,6 +85,11 @@ import {
   isAttemptKeyRefusal,
   type AttemptSyncState,
 } from "@/lib/lesson-shell/attemptSync";
+import {
+  completionRetryDelayMs,
+  completionSyncFromFailure,
+  type CompletionSyncState,
+} from "@/lib/lesson-shell/completionSync";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
 export type LessonShellStatus =
@@ -227,6 +232,19 @@ export interface LessonSessionView {
    * the runtime returned no receipt (then nothing is claimed).
    */
   attemptSync: AttemptSyncState | null;
+  /**
+   * P04: the lesson COMPLETION's sync state while it is not yet server-
+   * confirmed (saving / retrying / queued / refused — see ./completionSync),
+   * or null. The machine retries a retryable completion by itself; the
+   * celebration renders only from the summary the server returned.
+   */
+  completionSync: CompletionSyncState | null;
+  /**
+   * True while the armed Next FINISHES the lesson (the server's last verdict
+   * said `completed`). Derived from that verdict alone — never from the
+   * lesson length or any answer key.
+   */
+  finishArmed: boolean;
   /** The durable event outbox depth behind `syncState` (operator diagnostics). */
   pendingSyncCount: number;
   /**
@@ -1028,6 +1046,20 @@ export function useLessonSession(options: {
    * the same seam). Absent → the web `online`/`offline` window events.
    */
   connectivity?: { online: boolean };
+  /**
+   * P04: a DURABLE store for the completion intent (write-ahead). `record`
+   * persists "this finished lesson still has to be claimed" BEFORE the
+   * completion request leaves and resolves true only when it read the
+   * intent back; `clear` drops it once the server confirmed. The native
+   * stage wires its offline outbox here, whose foreground / app-start flush
+   * replays the intent after a kill — the only basis on which the surface
+   * may say the lesson is saved on the device. Absent (web): nothing is
+   * claimed about the device.
+   */
+  completionIntentStore?: {
+    record: (sessionId: string) => Promise<boolean>;
+    clear: (sessionId: string) => Promise<void>;
+  };
 }): LessonSessionView & LessonSessionActions {
   const {
     learnerId,
@@ -1041,6 +1073,7 @@ export function useLessonSession(options: {
     holidayPlanItemId,
     pendingAttemptStore,
     connectivity,
+    completionIntentStore,
   } = options;
   const injectedOnline = connectivity ? connectivity.online : undefined;
 
@@ -1078,6 +1111,16 @@ export function useLessonSession(options: {
   // Durable-outbox size mirror for the honest sync chip. 0 until the outbox
   // effect reads the real queue (matching the server-rendered markup).
   const [pendingSyncCount, setPendingSyncCount] = React.useState(0);
+  /** P04: the completion's sync state while it is not server-confirmed. */
+  const [completionSync, setCompletionSync] = React.useState<CompletionSyncState | null>(null);
+  /** P04: the armed Next finishes the lesson (the last verdict said completed). */
+  const [finishArmed, setFinishArmed] = React.useState(false);
+  /** P04: ONE completion request in flight at a time (double tap, retry timer, reconnect). */
+  const completionInFlightRef = React.useRef<Promise<void> | null>(null);
+  /** P04: per-session completion bookkeeping (attempts sent, durable intent read back). */
+  const completionTrackRef = React.useRef<{ sessionId: string; attempts: number; savedOnDevice: boolean } | null>(null);
+  const completionIntentStoreRef = React.useRef(completionIntentStore);
+  completionIntentStoreRef.current = completionIntentStore;
   /** D01 §1: the current attempt's sync state, keyed by its attempt key. */
   const [attemptSync, setAttemptSync] = React.useState<AttemptSyncState | null>(null);
   const attemptSyncRef = React.useRef<AttemptSyncState | null>(null);
@@ -1491,6 +1534,10 @@ export function useLessonSession(options: {
     setEncouragement(null);
     setShowMeText(null);
     setAwaitingNext(false);
+    setFinishArmed(false);
+    // P04: a re-prepare starts with no completion in play.
+    setCompletionSync(null);
+    completionTrackRef.current = null;
     // D01 §1: a re-prepare starts with no attempt in play.
     setAttemptSync(null);
     setLastAnswer(null);
@@ -1698,35 +1745,93 @@ export function useLessonSession(options: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step?.id, step?.presentation?.autoReadAloud, status]);
 
-  const finishLesson = React.useCallback(async (sid: string) => {
-    // Phase 9: the lesson complete path closes the agent session too
-    // (best-effort + idempotent, so a completeError retry cannot double-close).
-    closeAgentIfOpen("player_done");
-    setStatus("saving");
-    const done = await completeLessonShellSession(sid);
-    if (done.status === "success" && done.data) {
-      setSummary(done.data.summary);
-      setStatus("complete");
-    } else {
+  /**
+   * P04: claim the finished lesson on the server. ONE request at a time — a
+   * double tap, the retry timer, a reconnect and "Try again" all join the
+   * attempt already on the wire instead of racing it (the server claims the
+   * session once anyway; this keeps a flaky network from multiplying
+   * requests). `background` retries keep the honest error card on screen
+   * instead of flashing the saving state.
+   */
+  const finishLesson = React.useCallback((sid: string, opts?: { background?: boolean }): Promise<void> => {
+    if (!opts?.background) setStatus("saving");
+    if (completionInFlightRef.current) return completionInFlightRef.current;
+    const run = (async () => {
+      // Phase 9: the lesson complete path closes the agent session too
+      // (best-effort + idempotent, so a completeError retry cannot double-close).
+      closeAgentIfOpen("player_done");
+      let track = completionTrackRef.current;
+      if (!track || track.sessionId !== sid) {
+        track = { sessionId: sid, attempts: 0, savedOnDevice: false };
+        completionTrackRef.current = track;
+        // Write-ahead: the durable intent is recorded BEFORE the request
+        // leaves, so an app kill inside the lost-response window still
+        // replays the completion on relaunch. "Saved on this device" is
+        // claimed only when the store read the intent back.
+        const store = completionIntentStoreRef.current;
+        if (store) track.savedOnDevice = await store.record(sid).catch(() => false);
+      }
+      track.attempts += 1;
+      if (opts?.background) setCompletionSync((prev) => (prev && prev.sessionId === sid ? { ...prev, inFlight: true } : prev));
+      else setCompletionSync(null);
+      const done = await completeLessonShellSession(sid).catch(() => null);
+      if (done && done.status === "success" && done.data) {
+        // The server's summary IS the confirmation: only now the celebration.
+        setSummary(done.data.summary);
+        setCompletionSync(null);
+        setErrorCode((code) => (code === "save" ? null : code));
+        setStatus("complete");
+        completionTrackRef.current = null;
+        void completionIntentStoreRef.current?.clear(sid).catch(() => {});
+        return;
+      }
+      const error = done && done.status === "error" ? done.error : { code: "NETWORK", message: "Network error" };
+      setCompletionSync(
+        completionSyncFromFailure(error, {
+          sessionId: sid,
+          attempts: track.attempts,
+          savedOnDevice: track.savedOnDevice,
+          online: onlineRef.current,
+        }),
+      );
       setStatus("completeError");
       setErrorCode("save");
-    }
+    })().finally(() => {
+      completionInFlightRef.current = null;
+    });
+    completionInFlightRef.current = run;
+    return run;
   }, [closeAgentIfOpen]);
 
+  // P04: reconcile a retryable completion by itself — bounded back-off while
+  // online (2 s, 5 s, 15 s, 30 s, then every 60 s), at once when the
+  // connectivity signal flips back online, never while offline (the durable
+  // outbox, where wired, carries it across that gap and an app restart). A
+  // refused completion is never auto-resent: the card's recovery decides.
+  const completionOnlineRef = React.useRef(true);
+  React.useEffect(() => {
+    const cameBackOnline = online && !completionOnlineRef.current;
+    completionOnlineRef.current = online;
+    if (status !== "completeError" || !sessionId || !completionSync) return;
+    if (!completionSync.retryable || completionSync.inFlight || completionSync.sessionId !== sessionId) return;
+    if (!online) return;
+    const delay = cameBackOnline ? 0 : completionRetryDelayMs(completionSync.attempts);
+    const timer = setTimeout(() => {
+      void finishLesson(sessionId, { background: true });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [completionSync, finishLesson, online, sessionId, status]);
+
   // ---- Offline continuity (design §3: offline is NOT a gate) --------------
-  // Mirror navigator.onLine for the banner, flush the durable event outbox on
-  // reconnect and on a slow interval (leftovers from earlier visits included),
-  // and re-run a completion that failed offline the moment we're back, the
-  // honest completeError screen stays up until the server truly confirms.
-  const statusRef = React.useRef(status);
-  statusRef.current = status;
-  const sessionIdRef = React.useRef(sessionId);
-  sessionIdRef.current = sessionId;
+  // Mirror navigator.onLine for the banner and flush the durable event outbox
+  // on reconnect and on a slow interval (leftovers from earlier visits
+  // included). A completion that failed offline is re-run by the completion
+  // reconcile effect above the moment `online` flips back; the honest
+  // completeError screen stays up until the server truly confirms.
   // D01 §1: an injected connectivity signal (native) is the `online` source;
   // the reconnect flushes the deferred agent observations exactly as the
   // window `online` event does below (the awaiting attempt's resend rides
-  // the `online` state itself, further down). Completion recovery is not
-  // re-run from here: the native screen owns it through its durable outbox.
+  // the `online` state itself, further down).
   const hasInjectedConnectivity = injectedOnline !== undefined;
   React.useEffect(() => {
     if (injectedOnline === undefined) return;
@@ -1749,9 +1854,9 @@ export function useLessonSession(options: {
       flushTick();
       // C04: deferred agent observations ride the same reconnect.
       void flushDeferredObservations().catch(() => {});
-      if (statusRef.current === "completeError" && sessionIdRef.current) {
-        void finishLesson(sessionIdRef.current);
-      }
+      // P04: a completion waiting on the network is resent by the
+      // completion reconcile effect when `online` flips (web and native
+      // alike) — one path, so a reconnect can never fire two completions.
     };
     const handleOffline = () => setOnline(false);
     window.addEventListener("online", handleOnline);
@@ -1763,7 +1868,7 @@ export function useLessonSession(options: {
       window.removeEventListener("offline", handleOffline);
       window.clearInterval(interval);
     };
-  }, [finishLesson, flushDeferredObservations, hasInjectedConnectivity]);
+  }, [flushDeferredObservations, hasInjectedConnectivity]);
 
   // ---- Honest sync chip source (RT D1 S2/S3) -------------------------------
   // Mirror the durable outbox size: every enqueue, flush and drop notifies
@@ -1806,6 +1911,7 @@ export function useLessonSession(options: {
     setEncouragement(null);
     setShowMeText(null);
     setAwaitingNext(false);
+    setFinishArmed(false);
     // Phase 9: per-step agent bookkeeping resets with the step. The verdict
     // guard clears too, a late agent decision must never act on the step
     // the learner just left. Pending agent offers clear for the same reason
@@ -2064,6 +2170,9 @@ export function useLessonSession(options: {
         setPhase(verdict.result === "correct" ? "right" : verdict.result === "support" ? "support" : "accepted");
         pendingAdvanceRef.current = { nextIndex: verdict.nextStepIndex, completed: verdict.completed };
         setAwaitingNext(true);
+        // P04: the SERVER said this verdict completes the lesson — the armed
+        // Next finishes it (surfaces mark that; no answer key involved).
+        setFinishArmed(Boolean(verdict.completed));
         // The server's verdict, handed back so a scene renderer can render
         // correctness / credited success / solve-together from it (C03).
         return verdict;
@@ -2465,6 +2574,8 @@ export function useLessonSession(options: {
     online,
     syncState,
     attemptSync,
+    completionSync,
+    finishArmed,
     pendingSyncCount,
     lastAnswer,
     agentProfileState,

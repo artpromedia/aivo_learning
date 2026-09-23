@@ -7,6 +7,7 @@ import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLo
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 import { noteScreenContext } from "@mobile/crashReport";
+import { flushOutbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import {
   activeDestination,
   canGoBack as canGoBackOf,
@@ -628,6 +629,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
     return () => sub.remove();
   }, [interceptNav]);
+
+  // P04: replay the durable outbox — a finished lesson's write-ahead
+  // completion intent included — as soon as a signed-in session exists, not
+  // only when a lesson screen mounts: a completion queued before an app kill
+  // must reach the server on relaunch wherever the app lands. Armed after
+  // sign-in / cold restore so the first replay carries a bearer token; the
+  // foreground listener it arms keeps replaying on every return to 'active'.
+  React.useEffect(() => {
+    if (!currentUser?.userId) return;
+    startOutboxAutoFlush();
+    void flushOutbox();
+  }, [currentUser?.userId]);
 
   const signIn = React.useCallback(async (email: string, password: string) => {
     const res = await authSignIn(email, password);

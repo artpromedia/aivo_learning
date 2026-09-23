@@ -452,9 +452,20 @@ test("offline outbox + lesson cache are wired into the lesson stage", () => {
   assert.match(offline, /new LessonCache\(secureKeyValueStore\)/);
   assert.match(offline, /AppState\.addEventListener\("change"/);
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
-  assert.match(stage, /queueLessonShellCompletion\(outbox, session\.sessionId\)/);
+  // P04: the completion is queued WRITE-AHEAD — by the shared hook, through
+  // the stage's durable intent store, before the request leaves — read back
+  // before any device claim, and dropped once the server confirmed.
+  assert.match(stage, /queueLessonShellCompletion\(outbox, sessionId\)/);
+  assert.match(stage, /\(await outbox\.list\(\)\)\.some\(\(op\) => op\.id === id\)/);
+  assert.match(stage, /outbox\.remove\(lessonShellCompletionOpId\(sessionId\)\)/);
+  assert.match(stage, /completionIntentStore,/);
   assert.match(stage, /lessonCache\s*[\r\n]*\s*\.put\(/);
   assert.match(stage, /startOutboxAutoFlush\(\)/);
+  // …and the replay does not wait for a lesson screen: a signed-in session
+  // arms it, so a completion queued before an app kill syncs on relaunch.
+  assert.match(read("apps/mobile/src/AppContext.tsx"), /startOutboxAutoFlush\(\);\s*void flushOutbox\(\);/);
+  const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
+  assert.match(hook, /store\.record\(sid\)/);
   const builders = read("apps/web/src/lib/offline/offlineOutbox.ts");
   assert.match(builders, /lessonshell-complete:/);
   // The drifted legacy builder (payload no longer matching any live endpoint)

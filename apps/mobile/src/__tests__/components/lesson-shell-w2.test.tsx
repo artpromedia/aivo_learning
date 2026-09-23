@@ -70,9 +70,16 @@ jest.mock("@mobile/components/FocusSessionChrome", () => ({
 jest.mock("@mobile/components/WhyLessonChip", () => ({ WhyLessonChip: () => null }));
 
 // Durable offline plumbing: quiet fakes (their behavior is covered by the
-// outbox suites); size 0 keeps the honest offline signal at "online".
+// outbox suites); an empty queue keeps the honest offline signal at
+// "online". `mockQueuedOps` lets a test seed what the outbox holds.
+let mockQueuedOps: Array<{ id: string; lastFailure?: "network" | "server" | "client" }> = [];
 jest.mock("@mobile/lib/offline", () => ({
-  outbox: { size: jest.fn(async () => 0) },
+  outbox: {
+    size: jest.fn(async () => mockQueuedOps.length),
+    list: jest.fn(async () => mockQueuedOps),
+    remove: jest.fn(async () => true),
+    networkFailureCount: jest.fn(async () => mockQueuedOps.filter((o) => o.lastFailure === "network").length),
+  },
   flushOutbox: jest.fn(async () => {}),
   lessonCache: { put: jest.fn(async () => {}) },
   startOutboxAutoFlush: jest.fn(),
@@ -80,6 +87,7 @@ jest.mock("@mobile/lib/offline", () => ({
 jest.mock("@/lib/offline/offlineOutbox", () => ({
   queueExplainerEvent: jest.fn(async () => {}),
   queueLessonShellCompletion: jest.fn(async () => {}),
+  lessonShellCompletionOpId: (sessionId: string) => `lessonshell-complete:${sessionId}`,
 }));
 
 let mockLearner: Record<string, unknown> = {};
@@ -176,6 +184,8 @@ function viewAt(overrides: Record<string, unknown> = {}) {
     onBreak: false,
     chatOpen: false,
     awaitingNext: false,
+    finishArmed: false,
+    completionSync: null,
     usage: null,
     resume: null,
     summary: null,
@@ -227,6 +237,7 @@ function viewAt(overrides: Record<string, unknown> = {}) {
 beforeEach(() => {
   mockSetScreen.mockClear();
   (sendLessonShellEventDurable as jest.Mock).mockClear();
+  mockQueuedOps = [];
   mockLearner = learnerAt(1);
   mockView = viewAt();
   // The D0 resolution keeps a module-level per-learner envelope memory so a
@@ -701,4 +712,112 @@ test("A06 scene fallback (choice): the highlighted option comes from the reveal,
   expect(screen.getByTestId("lesson-scene-choice-1", Q)).toHaveStyle(GREEN);
   expect(screen.getByTestId("lesson-scene-choice-0", Q)).toHaveStyle(DIM);
   expect(screen.getByTestId("lesson-scene-choice-0", Q)).not.toHaveStyle(GREEN);
+});
+
+/**
+ * P04 — the completion card claims exactly what is true. Nightly
+ * 35815707186 left learner-lesson-complete on lesson-root-error-recoverable
+ * under copy that promised a device save nobody had made (the queueing
+ * effect's SecureStore write threw), with no failure code in the tree.
+ */
+const COMPLETION_SYNC = {
+  sessionId: "sess-1",
+  code: "SVC_500",
+  reason: "completion_not_saved",
+  correlationId: "3f1c9a52-7d7e",
+  sqlstate: "23514",
+  retryable: true,
+  attempts: 1,
+  savedOnDevice: false,
+  inFlight: false,
+};
+
+test("P04 completion retrying: honest copy, NO device claim, diagnostics stamped, retry wired", async () => {
+  const view = viewAt({ status: "completeError", errorCode: "save", completionSync: { ...COMPLETION_SYNC, phase: "retrying" } });
+  mockView = view;
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-retrying", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-root-error-recoverable", Q)).toBeTruthy();
+  expect(screen.getByText(msg("learner.lesson.completeRetryingBody"), Q)).toBeTruthy();
+  // Nothing on the device was read back: no "saved on this device" anywhere.
+  expect(screen.queryByText(msg("learner.lesson.completeQueuedBody"), Q)).toBeNull();
+  expect(screen.queryByText(msg("learner.lesson.states.offlineSub"), Q)).toBeNull();
+  // The first actual failure is named in the tree — code + correlation id only.
+  expect(screen.getByTestId("lesson-complete-error-code-SVC_500", Q)).toBeTruthy();
+  expect(screen.getByTestId("lesson-complete-error-ref-3f1c9a52-7d7e", Q)).toBeTruthy();
+  // Never a celebration before the server's summary.
+  expect(screen.queryByTestId("lesson-complete-done", Q)).toBeNull();
+  fireEvent.press(screen.getByTestId("lesson-complete-retry", Q));
+  expect(view.retryCompletion).toHaveBeenCalledTimes(1);
+});
+
+test("P04 completion retrying: the machine's own resend shows as in flight", async () => {
+  mockView = viewAt({
+    status: "completeError",
+    errorCode: "save",
+    completionSync: { ...COMPLETION_SYNC, phase: "retrying", attempts: 2, inFlight: true },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-complete-retry-inflight", Q)).toBeTruthy(), WAIT);
+});
+
+test("P04 completion queued: the device claim appears ONLY from the read-back intent", async () => {
+  mockView = viewAt({
+    status: "completeError",
+    errorCode: "save",
+    completionSync: {
+      ...COMPLETION_SYNC,
+      phase: "queued",
+      code: "NETWORK",
+      reason: null,
+      correlationId: null,
+      sqlstate: null,
+      savedOnDevice: true,
+    },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-queued", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByText(msg("learner.lesson.completeQueuedBody"), Q)).toBeTruthy();
+  expect(screen.getByTestId("lesson-complete-error-code-NETWORK", Q)).toBeTruthy();
+  expect(screen.queryByTestId(/^lesson-complete-error-ref-/, Q)).toBeNull();
+  expect(screen.getByTestId("lesson-complete-retry", Q)).toBeTruthy();
+});
+
+test("P04 completion refused: no retry loop, one honest way back home", async () => {
+  mockView = viewAt({
+    status: "completeError",
+    errorCode: "save",
+    completionSync: { ...COMPLETION_SYNC, phase: "refused", code: "SVC_404", reason: null, sqlstate: null, retryable: false },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-refused", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByText(msg("learner.lesson.completeRefusedBody"), Q)).toBeTruthy();
+  expect(screen.queryByTestId("lesson-complete-retry", Q)).toBeNull();
+  fireEvent.press(screen.getByTestId("lesson-complete-refused-home", Q));
+  expect(mockSetScreen).toHaveBeenCalledWith("home");
+});
+
+test("P04 finish-armed marker: present only while the server-armed Next finishes the lesson", async () => {
+  mockView = viewAt({ phase: "right", feedback: "You compared how much is filled.", awaitingNext: true, finishArmed: true });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-next", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-finish-armed", Q)).toBeTruthy();
+  screen.unmount();
+  mockView = viewAt({ phase: "right", feedback: "You compared how much is filled.", awaitingNext: true, finishArmed: false });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-next", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-finish-armed", Q)).toBeNull();
+});
+
+test("P04 offline signal: an untried write-ahead intent or a server-answered failure is NOT 'No internet'", async () => {
+  mockQueuedOps = [{ id: "lessonshell-complete:sess-1" }, { id: "mastery:o1", lastFailure: "server" }];
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByText("✓ Saved", Q)).toBeTruthy(), WAIT);
+  await act(async () => {});
+  expect(screen.queryByText("📴 Offline", Q)).toBeNull();
+  screen.unmount();
+  // A delivery that died on the network IS the native offline signal.
+  mockQueuedOps = [{ id: "lessonshell-complete:sess-1", lastFailure: "network" }];
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByText("📴 Offline", Q)).toBeTruthy(), WAIT);
 });
