@@ -74,6 +74,10 @@ kubectl -n aivo-model-serving get configmap -l aivo.dev/pool | grep release-targ
 node infra/runpod/provision.mjs plan && node infra/runpod/provision.mjs apply
 python3 infra/runpod/scripts/verify_bridge.py --url https://<tutor-a>-9090.proxy.runpod.net \
   --expected-artifact-digest sha256:… --expected-model-id aivo-tutor --token-env AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR_A
+# pre-apply gate FIRST (must exit 0; today it refuses — no signed balancer image, the
+# manifests pin a non-pullable HOLD marker, and the expected identity is <set-me:…>:
+# deployable-hold-register.json HM-11 / HM-16 / SH-02)
+node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer
 kubectl apply -f infra/runpod/balancer/k8s-dual-model.yaml
 
 # gateway: ONE balancer URL per pool on 9090 (values-<env>-model-serving-svc.yaml

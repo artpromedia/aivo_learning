@@ -27,6 +27,11 @@ on:
       - "load-tests/model-serving/**"
       - "docker/Dockerfile.ali-inference"
       - "docker/Dockerfile.ali-training"
+      - "ops/vault/**"
+      # P10 run package inputs outside the paths above
+      - "docs/aivo-model-program/deployable-hold-register.json"
+      - "infra/helm/aivo-service/values-*-model-serving-svc.yaml"
+      - "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
       - ".github/workflows/model-runtime-qualification.yml"
   pull_request:
     paths:
@@ -37,6 +42,11 @@ on:
       - "load-tests/model-serving/**"
       - "docker/Dockerfile.ali-inference"
       - "docker/Dockerfile.ali-training"
+      - "ops/vault/**"
+      # P10 run package inputs outside the paths above
+      - "docs/aivo-model-program/deployable-hold-register.json"
+      - "infra/helm/aivo-service/values-*-model-serving-svc.yaml"
+      - "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
       - ".github/workflows/model-runtime-qualification.yml"
   workflow_dispatch:
 
@@ -101,6 +111,34 @@ jobs:
           node --test scripts/ci/__tests__/check-runpod-release-target.test.mjs
           node scripts/ci/check-image-evidence-policy.mjs --self-test
           node scripts/ci/check-image-evidence-policy.mjs
+      # P10: the names-only qualification run package for the exact build
+      # (derivative training on 0.2.2, stock serving re-measure, operational
+      # drills). On a runner holding no credentials it MUST report
+      # BLOCKED_REAL_ENV (exit 2): exit 1 means a committed record contradicts
+      # itself (release lineage / held-out separation, pinned thresholds and
+      # scope, eval pin, image pins), and a preflight can never exit 0 (PASS).
+      - name: Qualification run package (names only; must be BLOCKED_REAL_ENV, never PASS)
+        run: |
+          set +e
+          python ml/scripts/qualification_run_package.py \
+            --out "$RUNNER_TEMP/qualification-run-package.json" \
+            --markdown "$RUNNER_TEMP/qualification-run-package.md"
+          rc=$?
+          set -e
+          if [ -f "$RUNNER_TEMP/qualification-run-package.md" ]; then
+            cat "$RUNNER_TEMP/qualification-run-package.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          test "$rc" -eq 2 || { echo "expected BLOCKED_REAL_ENV (exit 2) on a credential-free runner, got $rc"; exit 1; }
+          ( cd ml && python -m pytest -q tests/test_qualification_run_package.py tests/test_adapter_run_eval_pins.py )
+      # P10: key custody follows the versioned signing policy. The Vault
+      # helper never mints a retired / verify-only training-receipt version
+      # (it used to mint V1 into an empty KV path), mints a policy version
+      # only where the policy records Vault as its origin (training-receipt
+      # V4 and evaluation-suite V1 are imported, never re-minted), rotates
+      # only after a reviewed policy bump and keeps values out of argv and
+      # output — proven against a fake vault.
+      - name: Signing-policy key custody (Vault helper against a fake vault)
+        run: node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs
       # C12: the resumable operator workflow in its REHEARSAL lane — the
       # in-memory control plane, gateway and trainer, interrupted at step 3
       # and resumed from the recorded remote checkpoint. Every artifact it

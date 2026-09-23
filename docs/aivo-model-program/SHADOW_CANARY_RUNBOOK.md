@@ -397,7 +397,9 @@ closed trigger vocabulary is `rollout.CANARY_HALT_TRIGGERS`.
 #    binding candidate + rollback + the sha256 of the sorted cohort.
 # 2. Start the controller with the approval + shadow evidence; it refuses
 #    unless EVERY prerequisite in §10.1 holds.
-# 3. Render the allowlist ConfigMap from the controller state and apply:
+# 3. Render the allowlist ConfigMap from the controller state and apply
+#    (the model-serving deployable gate first; it must exit 0):
+#    node scripts/ci/check-model-serving-manifests.mjs --deployable
 #    kubectl -n aivo-model-serving apply -f infra/k8s/model-serving/canary-allowlist.yaml
 #    (cohort/candidate/rollback/approval fields rewritten by the deploy
 #     pipeline from the verified controller state — never hand-edited)
