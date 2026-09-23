@@ -26,6 +26,7 @@ from model_serving_svc.routes import (
     model_registry,
     operator_status,
     readiness,
+    serving_gate,
     shadow_evaluation,
     source_cards,
 )
@@ -75,6 +76,9 @@ app.include_router(model_registry.router, prefix="/api/model-serving", tags=["mo
 # base models / deployments (with rollback target) / four-result readiness.
 # Read scope only; documents built by operator_status.py over registry rows.
 app.include_router(operator_status.router, prefix="/api/model-serving", tags=["operator-status"])
+# P03: the post-rollout serving gate's read half — required pools, ceilings,
+# kill switch and ACCEPTED runtime identities (read scope; no inference).
+app.include_router(serving_gate.router, prefix="/api/model-serving", tags=["readiness"])
 
 #: Registry failures that mean "the dependency cannot answer right now" (as
 #: opposed to a data/integrity error a write path must surface as itself).
@@ -187,7 +191,7 @@ def livez() -> dict:
 # Unauthenticated and non-sensitive (kubelet probes carry no credential);
 # it never depends on a model being qualified, so a management plane with
 # nothing servable stays reachable for remediation (serving is the SEPARATE
-# gate).
+# gate: GET /api/model-serving/serving-gate + serving_gate.py).
 def _readiness_response() -> JSONResponse:
     from model_serving_svc import dependency_readiness
 
