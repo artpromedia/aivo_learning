@@ -118,7 +118,12 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { people } from "../../db/schema";
 import { appendAudit } from "../../core/audit";
-import { resolveSafetyAuthority, type SafetyAuthority, type SafetyAuthorityReason } from "./authority";
+import {
+  resolveSafetyAuthority,
+  type RosterReadGate,
+  type SafetyAuthority,
+  type SafetyAuthorityReason,
+} from "./authority";
 import { enqueueSafetyIntents } from "./notify";
 import { ACKNOWLEDGEABLE_STATUSES } from "./status";
 
@@ -1111,6 +1116,13 @@ export interface AcknowledgeSafetyNoticeResult {
    * false together with a non-empty `rows`.
    */
   unavailable: boolean;
+  /**
+   * True (with `unavailable`) when the roster read was declined by the
+   * caller's budget (`opts.rosterGate`, h4): load shedding, not a decision —
+   * nothing changed, and no denial is audited. A route answers it like its
+   * own over-budget answer (retryable 429).
+   */
+  throttled?: boolean;
 }
 
 /**
@@ -1119,21 +1131,33 @@ export interface AcknowledgeSafetyNoticeResult {
  * caller is an authorized recipient whose rows are not acknowledgeable
  * (never sent to them) — nothing changed, nothing to confirm; `unavailable`
  * means the authority decision could not be made now (fail closed).
+ *
+ * `opts.rosterGate` (h4) is the caller's budget for the canonical roster
+ * read — asked only when the guardian question needs family-svc, never for a
+ * counselor — the same seam the notice page spends its budget through
+ * (services/safety/notice-budget.ts), so a limiter outage need not refuse a
+ * decidable acknowledge.
  */
 export async function acknowledgeSafetyNoticeForRecipient(
   db: Db,
   input: { tenantId: string; reviewId: string; recipientId: string },
+  opts: { rosterGate?: RosterReadGate } = {},
 ): Promise<AcknowledgeSafetyNoticeResult> {
   const own = and(eq(T.tenantId, input.tenantId), eq(T.reviewId, input.reviewId), eq(T.recipientId, input.recipientId));
   const mine = await db.select({ learnerId: T.learnerId, recipientRole: T.recipientRole }).from(T).where(own).limit(1);
   if (mine.length === 0) return { rows: [], changed: 0, acknowledgedAt: null, unavailable: false };
 
-  const authority = await resolveSafetyAuthority(db, {
-    tenantId: input.tenantId,
-    learnerId: mine[0].learnerId,
-    personId: input.recipientId,
-    expectedRole: mine[0].recipientRole,
-  });
+  const authority = await resolveSafetyAuthority(
+    db,
+    {
+      tenantId: input.tenantId,
+      learnerId: mine[0].learnerId,
+      personId: input.recipientId,
+      expectedRole: mine[0].recipientRole,
+    },
+    { rosterGate: opts.rosterGate },
+  );
+  if (authority.throttled) return { rows: [], changed: 0, acknowledgedAt: null, unavailable: true, throttled: true };
   if (!authority.authorized) {
     await appendAudit(db, {
       tenantId: input.tenantId,

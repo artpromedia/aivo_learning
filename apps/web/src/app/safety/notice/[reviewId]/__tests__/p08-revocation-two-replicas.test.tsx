@@ -534,6 +534,28 @@ describe("P08 — the notice page's own budget", () => {
     expectNotice(await as(cookies.guardian, () => C.render(reviewId)));
     expect(await as(cookies.guardian, () => C.render(reviewId))).toContain('data-testid="safety-notice-unavailable"');
   });
+
+  it("the acknowledge service takes the same gate: a counselor never asks it; a declined guardian read changes and audits nothing (h4)", async () => {
+    const { acknowledgeSafetyNoticeForRecipient } = await import("@/server/services/safety/delivery");
+    const decline = vi.fn(async () => false);
+    const before = await rowsOf(GUARDIAN);
+    const reads = family.rosterReads().length;
+    const declined = await acknowledgeSafetyNoticeForRecipient(db(), { tenantId: TENANT, reviewId, recipientId: GUARDIAN }, { rosterGate: { admit: decline } });
+    expect(declined).toMatchObject({ unavailable: true, throttled: true, changed: 0, acknowledgedAt: null });
+    expect(decline).toHaveBeenCalledTimes(1);
+    expect(family.rosterReads().length).toBe(reads);
+    expect(await rowsOf(GUARDIAN)).toEqual(before);
+    expect((await denials()).filter((d) => d.actorId === GUARDIAN)).toHaveLength(0);
+
+    const counselorGate = vi.fn(async () => false);
+    const counselor = await acknowledgeSafetyNoticeForRecipient(db(), { tenantId: TENANT, reviewId, recipientId: COUNSELOR }, { rosterGate: { admit: counselorGate } });
+    expect(counselorGate).not.toHaveBeenCalled();
+    expect(counselor.acknowledgedAt).not.toBeNull();
+
+    const admitted = await acknowledgeSafetyNoticeForRecipient(db(), { tenantId: TENANT, reviewId, recipientId: GUARDIAN }, { rosterGate: { admit: async () => true } });
+    expect(admitted.acknowledgedAt).not.toBeNull();
+    expect(family.rosterReads().length).toBe(reads + 1);
+  });
 });
 
 /*
