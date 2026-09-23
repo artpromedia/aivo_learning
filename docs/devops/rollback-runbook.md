@@ -7,6 +7,28 @@
 > requested target fails to roll back or verify, the whole job fails — it never
 > warns-and-finishes-green (no partial green).**
 
+## Emergency rollback path vs. forward promotion (P01)
+
+`rollback.yml` is the **documented emergency rollback path**. It is deliberately
+**not** behind the forward-promotion candidate-evidence verdict
+(`verify-candidate-evidence` / `verify-post-rollout-evidence` in
+`deploy-production.yml`): recovering from a bad release must stay possible while
+evidence is red. Its barriers are different and are graph-tested
+(`scripts/ci/__tests__/production-mutation-graph.test.mjs`,
+`scripts/ci/production-mutation-inventory.json`): `workflow_dispatch` only, the
+target GitHub Environment (production reviewer approval), the shared
+`deploy-<environment>` concurrency lock, and it only rolls back to the previous
+ReplicaSet/revision or re-pins a release manifest produced by a
+**Build & Publish Artifacts** run. It never promotes a new candidate and never
+enables model traffic. A rollback is **not** a release: it records no
+FULL_PRODUCTION_GO / PARTIAL_SCOPED_GO.
+
+Mechanism B below re-runs `deploy-production.yml` and therefore passes the full
+candidate-evidence verdict for `<good-sha>` — its CI/Security/E2E/staging
+evidence must still be fresh (policy maximum 168 h). For an older build whose
+evidence has aged out, use `rollback.yml -f to_commit=<good-sha>` (emergency
+path) and then run a fresh certified promotion.
+
 ## When to use which
 
 | Situation | Mechanism |
