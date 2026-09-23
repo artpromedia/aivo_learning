@@ -11,7 +11,8 @@
 // and cancellation (scripts/ci/remove-kubeconfig.sh, `if: always()`).
 //
 // These tests extract the run: scripts of the real workflow steps and execute
-// them the way the runner does (bash -eo pipefail, GITHUB_ENV propagation),
+// them the way the runner does (`bash -e {0}`, its default when a step names no
+// shell — as the audit job logs show — and GITHUB_ENV propagation),
 // with a harmless SYNTHETIC kubeconfig carrying a canary token and a fake
 // kubectl that records which kubeconfig it was handed and then fails like an
 // unreachable cluster — a failed observation. They assert the credential lived
@@ -131,7 +132,7 @@ exit 1
 
 /** Run one step's script as the runner does, then fold GITHUB_ENV into the env. */
 function runStep(ctx, definition, extraEnv = {}) {
-  const result = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", definition.run], {
+  const result = spawnSync("bash", ["-e", "-c", definition.run], {
     cwd: ROOT, env: { ...ctx.env, ...extraEnv }, encoding: "utf8", timeout: 60000,
   });
   for (const line of readFileSync(ctx.githubEnv, "utf8").split("\n")) {

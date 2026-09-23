@@ -20,7 +20,7 @@ run package that must be executed in the real environment.
 | Model Production Readiness Audit **35845416553** (staging, job 107130278107) | 2/2 replicas Ready, health 200, operator readiness 500, binding readiness 500, dataset read status-less | The readinessProbe was the shallow health route, so a replica that could not read its registry stayed in the Service |
 | Model Production Readiness Audit **35845313162** (production, job 107129939427) | `cluster-read-not-found:deployment` | Correctly not GO; the report could not say why (P02 added the inventory) |
 | Constructed probe (review §5) | `auditExitCode` returned 0 with zero ready replicas, `registryConfigured=false` and both pools unservable | The GO predicate was "four endpoints observed + four summary PASS values" |
-| Audit workflow (review F3) | Reads were anonymous; the always() cleanup removed `$KUBECONFIG` while the helper wrote `$HOME/.kube/config` | No authenticated observation; the credential was never removed |
+| Audit workflow (review F3; job 107130278107 log) | `kubeconfig written to /home/runner/.kube/config`; the cleanup ran `rm` only `if [[ -n "${KUBECONFIG:-}" … ]]` with `KUBECONFIG` unset; the report carried `"access": "…anonymous-service-reads…"` and `"blockers": []` beside two HTTP 500s | No authenticated observation; the credential was never removed; a 500 left no blocker |
 
 ## 2. Three signals, three questions
 
