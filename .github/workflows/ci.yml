@@ -268,17 +268,22 @@ jobs:
 
       # P01: the canonical candidate-evidence verifier must be able to fail
       # (every acceptance case HOLDs for its own reason), every production
-      # mutation must sit behind promotion-ready + the pre-mutation verdict,
-      # release-metadata behind the post-rollout verdict, every production-
-      # reaching workflow must be classified, and the release-DAG seams hold.
-      # Pure Node + python3/PyYAML; no network, no credentials.
+      # mutation must sit behind promotion-ready + the pre-mutation verdict
+      # with success() semantics on every barrier edge, release-metadata
+      # behind the post-rollout verdict, production migrations / OTA /
+      # rollback re-pins behind their own exact-SHA verdicts, every
+      # production-reaching workflow (incl. off-cluster store/OTA channels)
+      # must be classified, the rollback.yml -> rollback-from-manifest.sh
+      # seam must accept the workflow's exact call, and the release-DAG seams
+      # hold. Pure Node + python3/PyYAML; no network, no credentials.
       - name: Candidate-evidence verifier + production mutation graph (P01)
         run: |
           node --test \
             scripts/ci/__tests__/verify-candidate-evidence.test.mjs \
             scripts/ci/__tests__/production-mutation-graph.test.mjs \
             scripts/ci/__tests__/release-dag-seams.test.mjs \
-            scripts/deploy/__tests__/deploy-from-manifest.test.mjs
+            scripts/deploy/__tests__/deploy-from-manifest.test.mjs \
+            scripts/rollback/__tests__/rollback-from-manifest.test.mjs
 
       # CC-06: model-serving-svc is the single governed self-hosted inference
       # boundary. No hosted-provider SDK import or runtime inference URL may

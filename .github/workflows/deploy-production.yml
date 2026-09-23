@@ -36,8 +36,11 @@ name: Deploy — Production
 #   6. verify-post-rollout-evidence (P01, POST-ROLLOUT): after the controlled
 #      installation + smoke + served-identity check, re-evaluates everything,
 #      requires THIS run's sealed pre-mutation verdict, the deploy report (no
-#      unjustified HELD component) and — for model scope — a production model
-#      readiness audit observed after this rollout. Only it can emit
+#      unjustified HELD component), a rollout at most 72h old with no other
+#      production mutation (promotion, production rollback or migration)
+#      since it (quiescence) and — for model scope — a production model
+#      readiness audit observed after this rollout that serves the manifest's
+#      model-serving digest with every replica Ready. Only it can emit
 #      FULL_PRODUCTION_GO (full scope) or PARTIAL_SCOPED_GO (any justified
 #      not-applicable component or waiver); release-metadata, which records
 #      the deployment as successful, needs it. Operator flow + verification
@@ -1172,12 +1175,16 @@ jobs:
   # during a rollout), requires THIS run's sealed pre-mutation verdict (same
   # SHA, manifest, scope, policy; HMAC-verified when the key is configured),
   # this run's rollout jobs + deploy report (a HELD component was not
-  # installed: only a justified not-applicable scope accepts it) and, for
-  # model scope, a production model-readiness audit dispatched AFTER this
-  # rollout. It never enables model traffic. HOLD fails this job, so
+  # installed: only a justified not-applicable scope accepts it), no other
+  # production mutation since this rollout (another promotion, a production
+  # rollback or migration — the verdict must describe what production runs)
+  # and, for model scope, a production model-readiness audit dispatched AFTER
+  # this rollout that observed the manifest's model-serving digest with every
+  # replica Ready. It never enables model traffic. HOLD fails this job, so
   # release-metadata never records the deployment as a success; once the
   # missing evidence exists (e.g. the Model Production Readiness Audit was
-  # dispatched and passed) re-run this job — docs/devops/candidate-evidence-verdict.md.
+  # dispatched and passed) re-run this job within 72h of the rollout —
+  # docs/devops/candidate-evidence-verdict.md.
   # ---------------------------------------------------------------------------
   verify-post-rollout-evidence:
     needs:

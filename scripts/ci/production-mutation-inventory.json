@@ -1,6 +1,6 @@
 {
   "schema": "aivo.production-mutation-inventory/v1",
-  "description": "Every workflow that can reach production (production credentials, the production/mobile-production GitHub Environment, or the aivo-prod namespace) with the barrier that governs it. scripts/ci/__tests__/production-mutation-graph.test.mjs discovers such workflows from source and FAILS on any workflow missing here, and graph-checks each class rule. Adding a production path means classifying it here in a reviewed change.",
+  "description": "Every workflow that can reach production (production credentials, the production/mobile-production GitHub Environment, the aivo-prod namespace, or an off-cluster production channel: EAS OTA to the production branch, store submission, store APIs) with the barrier that governs it. scripts/ci/__tests__/production-mutation-graph.test.mjs discovers such workflows from source and FAILS on any workflow missing here, and graph-checks each class rule. Adding a production path means classifying it here in a reviewed change.",
   "workflows": {
     ".github/workflows/deploy-production.yml": {
       "class": "promotion",
@@ -8,11 +8,15 @@
     },
     ".github/workflows/rollback.yml": {
       "class": "emergency-rollback",
-      "barrier": "EMERGENCY ROLLBACK PATH (documented, deliberately NOT behind the forward-promotion evidence verdict — rollback must stay available when evidence is red). workflow_dispatch only; binds the target GitHub Environment (production reviewer approval); shares the deploy-production concurrency lock (deploy-${environment}); only rolls back to the previous ReplicaSet or re-pins a release manifest produced by a Build & Publish Artifacts run. It never promotes a new candidate and never enables model traffic. Runbook: docs/devops/rollback-runbook.md."
+      "barrier": "EMERGENCY ROLLBACK PATH (documented, deliberately NOT behind the forward-promotion evidence verdict — rollback must stay available when evidence is red). workflow_dispatch only; binds the target GitHub Environment (production reviewer approval); shares the deploy-production concurrency lock (deploy-${environment}). Two modes: (1) kubectl rollout undo to the PREVIOUS ReplicaSet (a state production already ran); (2) re-pin, where resolve-target accepts only a successful Build & Publish Artifacts run on main (workflow path + numeric id, manifest commit/runId bound) and, for production, verify-rollback-target requires the rollback-target candidate-evidence verdict: the target commit's newest deploy-production installation ended in a GO post-rollout verdict for byte-identical manifest bytes; the rollback job re-verifies that verdict (same run, --expect-manifest) before re-pinning. It cannot re-pin a build production never released with a GO, and never enables model traffic. Runbook: docs/devops/rollback-runbook.md."
     },
     ".github/workflows/migrations.yml": {
-      "class": "operator-maintenance",
-      "barrier": "migrate-production runs only on workflow_dispatch with environment=production and binds the production Environment through reusable-db-migrate.yml; the scheduled/called migration-cycle never touches production."
+      "class": "gated-migration",
+      "barrier": "Production schema changes are a production mutation. Dispatch-only. Changing actions (migrate, backfill-journal, backfill-journal-heal) run migrate-production only after verify-migration-evidence passed the production-migration candidate-evidence verdict for the EXACT commit being applied (github.sha: its CI incl. the migration cycle and P07 DB certification, Security, supply chain, build, staging), then bind the production Environment through reusable-db-migrate.yml. Read-only actions (status, validate, dry-run) run inspect-production, whose action expression can only yield a read-only action. The scheduled/called migration-cycle never touches production."
+    },
+    ".github/workflows/mobile.yml": {
+      "class": "gated-ota",
+      "barrier": "The production OTA (eas update --branch production, served by the store binaries' production channel) is a production mutation. It is NEVER triggered by a push: publish-update runs only on an operator workflow_dispatch (publish_ota=true, ota_sha=<commit>), needs verify-ota-evidence (mobile-ota candidate-evidence verdict for that exact commit: GO production release + CI incl. P07 + Security + supply chain + real device certification), checks out exactly ota_sha and binds the mobile-production Environment (required reviewer). validate/build never publish."
     },
     ".github/workflows/infra-deploy.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; the apply job binds the selected GitHub Environment." },
     ".github/workflows/secrets-infra.yml": { "class": "operator-maintenance", "barrier": "workflow_dispatch only; binds the selected GitHub Environment." },
