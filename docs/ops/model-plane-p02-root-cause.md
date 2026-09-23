@@ -65,6 +65,25 @@ in-cluster service names already committed in the Helm values only.
 | Registry relations locked by a migration | reads **hang indefinitely** → 503 `registry-query-timeout` within the lock/statement bound | | | |
 | Committed **production** env, production mode (operator inputs synthetic) | lifespan `assert_production_safe`: **6 × `HOSTED-ENDPOINT` → boot refused** → 0 violations, boots | | | |
 
+Review of the first fix found three more gaps, fixed in this change (the "before" column here is
+the first fix, not the deployed image):
+
+| Registry posture | Operator readiness | Binding readiness | Dataset releases | Health |
+| --- | --- | --- | --- | --- |
+| Partial migration: every relation except `training_campaigns` | **200 "registry ok", `campaigns {0, 0, 0}`, no log line** → 200 BLOCKED_REAL_ENV `registry-schema-missing` + id, null counts | 200 | 200 | 200 |
+| Role missing SELECT on `training_campaigns` only | **200 "registry ok", zero campaigns** → BLOCKED `registry-permission-denied` + id | 200 | 200 | 200 |
+| Role missing SELECT on `model_scorecards` only | 200 `ledgerState: scorecard-ledger-unavailable` (no code, no id) → BLOCKED `registry-permission-denied` | 200 ledger-unavailable → **503 `registry-permission-denied`** + id | 200 | 200 |
+| Role without CONNECT on the database (`REVOKE CONNECT … FROM PUBLIC`) | typed but **mislabelled `registry-database-unreachable`** → `registry-permission-denied` (log `failureClass: connect-privilege-denied`) | same | same | 200 |
+| `DATABASE_URL` without a password | mislabelled `-unreachable` → `registry-database-auth-failed` (`password-missing`) | same | same | 200 |
+| Warm pool, then the registry path goes **silent** (a relay stops forwarding but keeps both sockets open) | **every read blocked > 30 s, status-less** (libpq has no read timeout) → 200 BLOCKED `registry-database-unreachable` (`client-deadline-*`) | → 503 typed | → 503 typed | → 200, store `unavailable` |
+
+The last row was also measured end to end: the real collector against the image-shaped gateway
+(image path depth, staging env shape) whose `DATABASE_URL` pointed through a local relay frozen
+after one warm audit. Health 200 (store `unavailable`), operator readiness 200 BLOCKED, binding
+and dataset reads 503 `registry-database-unreachable`; each correlation id matched exactly one
+sanitized log line (`failureClass: client-deadline-connect`, no traceback, no SQL); 15.3 s for
+the whole audit, every read inside the collector's 10 s per-request deadline.
+
 After each unhandled 500 the server closed the client connection (observed: the next request
 arrived on a new connection); after a typed 503 the connection is reused.
 
@@ -95,7 +114,11 @@ arrived on a new connection); after a typed 503 the connection is reused.
    status inside the observed window; the previous collector also discarded a status that had
    arrived whenever the body read failed. The observed order (two unhandled 500s, each followed by
    a server-side connection close, then a status-less read through `kubectl port-forward`) is
-   consistent with the tunnel being lost; it cannot be verified without the cluster.
+   consistent with the tunnel being lost; it cannot be verified without the cluster. A second
+   mechanism that yields status-less reads exists — a registry path that goes silent under an
+   established pooled connection blocks the read with no deadline (reproduced locally, §2) — but
+   staging's whole observation took 4.6 s, well under the collector's 10 s timeout, so it is not
+   what staging hit; it is closed anyway.
 5. **Production NotFound — proven.** Not a naming or namespace error: `ci/components.json` names
    Deployment `model-serving-svc` in `aivo-prod`, and the audit read exactly that. The canonical
    installer (`deploy-production.yml` → `reusable-helm-deploy.yml` → `deploy-from-manifest.sh`,
@@ -125,7 +148,20 @@ arrived on a new connection); after a typed 503 the connection is reused.
   `EVIDENCE_FILES` entry is not copied or is excluded from the build context.
 - Registry access is **bounded**: libpq `connect_timeout` 3 s, `statement_timeout` 8 s,
   `lock_timeout` 5 s (session `SET`, never a startup option a pooler could refuse), pool checkout
-  5 s — all overridable by `MODEL_SERVING_DB_*` env with clamping.
+  5 s — and, because libpq has no read timeout, a **client-side deadline on every wait on a
+  registry socket** (psycopg2 wait callback, registry connections only): connect and pool
+  pre-ping waits 3 s, statement waits the I/O bound `MODEL_SERVING_DB_IO_TIMEOUT_SECONDS`
+  (default 9 s, never below `statement_timeout` + 1 s, so a slow statement still gets the
+  server's typed cancel first). A read on a path that went silent answers within pre-ping +
+  replacement connection = 6 s, or 9 s if the path froze mid-statement. TCP keepalives,
+  `tcp_user_timeout` (= the I/O bound) and a 1800 s pool recycle
+  (`MODEL_SERVING_DB_POOL_RECYCLE_SECONDS`) back this up at the socket layer; an explicit value
+  in `DATABASE_URL` wins. All overridable by `MODEL_SERVING_DB_*` env with clamping.
+- Schema tolerance is **by SQLSTATE only**: operator status retries the pre-C07 campaign columns
+  only on `undefined_column` (42703), and both readiness reads treat the scorecard ledger as
+  `scorecard-ledger-unavailable` only when the schema lacks it (42P01/42703). A missing grant,
+  a missing `training_campaigns`, a timeout or a lost connection is never absorbed into an
+  empty-but-healthy answer.
 - Registry failures are **typed**: a closed vocabulary (`registry-database-unconfigured`,
   `-unreachable`, `-auth-failed`, `-database-missing`, `registry-schema-missing`,
   `registry-permission-denied`, `registry-query-timeout`, `registry-pool-exhausted`,
@@ -134,7 +170,8 @@ arrived on a new connection); after a typed 503 the connection is reused.
   answers its truthful document with the registry-derived results BLOCKED_REAL_ENV under the code
   (as it already did for an unconfigured registry), `registry: "unavailable"`, `registryError`,
   and null — never zero — campaign counts. One server log line per failure carries the same id
-  with exception class, driver class and SQLSTATE only. An app-level handler gives every other
+  with exception class, driver class, SQLSTATE and a closed `failureClass` only (which remedy
+  applies when libpq gave no SQLSTATE — see §5). An app-level handler gives every other
   route the same typed 503 for availability failures and leaves integrity/data errors as errors.
 - Pools outside any certified learner-traffic scope are explicit: binding-readiness rows for
   `aivo-tutor` (`internal_eval`) and `aivo-reasoner` (`adaptation_only`) carry the signed
@@ -168,15 +205,19 @@ arrived on a new connection); after a typed 503 the connection is reused.
 
 Find the one log line for an audit's `correlationId`:
 `kubectl -n <ns> logs deploy/model-serving-svc --since=2h | grep <correlationId>` (the line holds
-exception class and SQLSTATE only).
+exception class, SQLSTATE and `failureClass` only).
 
-| Code | Operator action (read-only first) |
+| Code (`failureClass`) | Operator action (read-only first) |
 | --- | --- |
 | `registry-schema-missing` | The gateway's database lacks registry relations: compare the DB fingerprint (§6 step 3) with the migration gate's database; if they differ, fix the ESO-sourced `DATABASE_URL`; if equal, run the canonical migration job. |
-| `registry-permission-denied` | The pod's role lacks grants (the Terraform-provisioned role owns the schema; a different role needs `app_runtime`-style grants via a reviewed migration). |
-| `registry-database-auth-failed` / `-database-missing` / `-unreachable` | Rotate/repair the `aivo-common-env` secret via Vault + ESO; check the NetworkPolicy egress peer (`cnpg.io/cluster=<env>-pg`). |
+| `registry-permission-denied` (SQLSTATE 42501) | The pod's role lacks a grant on a registry relation (the Terraform-provisioned role owns the schema; a different role needs `app_runtime`-style grants via a reviewed migration). |
+| `registry-permission-denied` (`connect-privilege-denied`) | The role authenticates but has no CONNECT on the database: a reviewed `GRANT CONNECT`, not a secret or network change. |
+| `registry-database-auth-failed` (`password-missing` / `password-rejected` / `hba-rejected` / `role-missing` / `role-login-disabled`) | Repair the `aivo-common-env` secret via Vault + ESO (`password-missing`: the URL carries no password); `hba-rejected`: the server's access rules, not the secret. |
+| `registry-database-missing` | `DATABASE_URL` names a database that does not exist on that server: fix the secret. |
+| `registry-database-unreachable` (`connection-refused` / `host-unresolvable` / `connect-timeout` / `tls-failure` / `connection-limit` / `connection-lost`) | Network or server side: NetworkPolicy egress peer (`cnpg.io/cluster=<env>-pg`), DNS, TLS settings, the server's connection limit, a failover. |
+| `registry-database-unreachable` (`client-deadline-connect` / `-ping` / `-io`) | The path accepted the connection but went silent (proxy, partition, lost node): check the database pods, the pooler and the NetworkPolicy; never raise the bounds to hide it. |
 | `registry-query-timeout` | A lock holder (migration, long transaction); inspect `pg_stat_activity`, never raise the bounds to hide it. |
-| `registry-pool-exhausted` | Connection leak or saturation; inspect replica count and pool use. |
+| `registry-pool-exhausted` (`pool-checkout-timeout`) | Connection leak or saturation; inspect replica count and pool use. |
 
 ## 6. Run package — `BLOCKED_REAL_ENV`
 

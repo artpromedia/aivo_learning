@@ -165,7 +165,10 @@ An unreadable registry answers a typed, bounded result instead of a 500: a 503 w
 `unavailable.reasonCodes` names the class (`registry-schema-missing`,
 `registry-permission-denied`, `registry-database-unreachable`, …) with a `correlationId`, or —
 for operator readiness — BLOCKED_REAL_ENV under the same code. The id matches exactly one
-sanitized gateway log line (exception class and SQLSTATE only). The report's `inventory` names
+sanitized gateway log line (exception class, SQLSTATE and a closed `failureClass` that separates,
+say, a missing CONNECT grant from a refused host or a silent path). A relation the role cannot
+read is never reported as zero rows, and a path that goes silent under an open connection is
+answered within the client-side deadlines, not left status-less. The report's `inventory` names
 the canonical target from `ci/components.json`, a fingerprint of the selected cluster, and
 whether the Deployment is installed or HELD on a missing operator prerequisite. Root cause,
 remediation by code and the rollout/re-audit run package:
