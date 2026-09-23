@@ -16,7 +16,8 @@
 //   changes, RLS probe leaks — and the fan-in / release-binding checks.
 //
 // It also pins the REAL wiring: the committed manifest equals source
-// discovery and the P07 acceptance groups exist.
+// discovery, the P07 acceptance groups exist, and ci.yml runs both legs
+// against postgres:16 and makes `verify` depend on them.
 //
 // Run: node --test scripts/ci/__tests__/db-certification.test.mjs
 // =============================================================================
@@ -701,5 +702,39 @@ describe("the committed certification (real repository)", () => {
     const bad = spawnSync(process.execPath, [CLI, "combine", "--expect-sha", SHA, "--out", out], { encoding: "utf8" });
     assert.equal(bad.status, 1);
     assert.equal(JSON.parse(fs.readFileSync(out, "utf8")).verdict, "FAIL");
+  });
+
+  test("ci.yml: both legs run on postgres:16 with provisioning, and `verify` cannot pass without them", () => {
+    const py = spawnSync(
+      "python3",
+      ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding='utf-8'))))", path.join(REPO_ROOT, ".github", "workflows", "ci.yml")],
+      { encoding: "utf8" },
+    );
+    assert.equal(py.status, 0, py.stderr);
+    const jobs = JSON.parse(py.stdout).jobs;
+    const legs = { "db-certification-family": "family-svc", "db-certification-iep": "iep-svc" };
+    for (const [job, service] of Object.entries(legs)) {
+      const j = jobs[job];
+      assert.ok(j, `ci.yml job ${job} missing`);
+      assert.match(j.services.postgres.image, /^postgres:16(\b|-)/);
+      assert.equal(j["continue-on-error"], undefined);
+      const runs = j.steps.map((s) => s.run ?? "").join("\n");
+      assert.match(runs, /pnpm --filter @aivo\/db run db:migrate/);
+      assert.match(runs, new RegExp(`db-certification\\.mjs provision-runtime-role --service ${service} --github-env`));
+      assert.match(runs, new RegExp(`db-certification\\.mjs run --service ${service}`));
+      assert.ok(j.steps.every((s) => s["continue-on-error"] === undefined), `${job}: no tolerated step failure`);
+      const upload = j.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
+      assert.equal(upload?.if, "always()");
+      assert.equal(upload.with.name, `db-certification-${service}`);
+    }
+    const fan = jobs["db-certification"];
+    assert.deepEqual([...fan.needs].sort(), Object.keys(legs).sort());
+    assert.match(String(fan.if), /always\(\)/);
+    const fanRuns = fan.steps.map((s) => s.run ?? "").join("\n");
+    assert.match(fanRuns, /node --test scripts\/ci\/__tests__\/db-certification\.test\.mjs/);
+    assert.match(fanRuns, /db-certification\.mjs combine --expect-sha/);
+    assert.equal(fan.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"))?.with?.name, "db-certification-attestation");
+    for (const need of ["db-certification", ...Object.keys(legs)]) assert.ok(jobs.verify.needs.includes(need), `verify must need ${need}`);
+    assert.match(String(jobs.verify.if), /always\(\)/);
   });
 });

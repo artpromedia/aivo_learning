@@ -422,12 +422,239 @@ jobs:
       - name: OpenAPI coverage gate (family-svc)
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
 
+  # ---------------------------------------------------------------------------
+  # P07 — real-Postgres family + IEP certification, no required skips.
+  # verify-test runs the DB-gated family-svc / iep-svc suites WITHOUT a
+  # database, where they skip: green run 35805408452 (job 107004991344)
+  # skipped 375 family and 159 IEP cases — the app_runtime RLS read matrix,
+  # all 18 observations-atomic cases, the C06 replay/repair and C07
+  # consent-binding/race probes. These legs run exactly the suites the
+  # committed manifest (scripts/ci/db-certification-manifest.json) lists —
+  # which must equal source discovery — against a fresh postgres:16 carrying
+  # the COMPLETE migration journal, with each service's own DB env contract,
+  # a per-run disposable app_runtime login (random, masked, only a SCRAM
+  # verifier reaches the server) and AIVO_REQUIRE_DB_CERTIFICATION=1. A
+  # skipped/todo/failed case, a missing suite, zero executed cases, an
+  # incomplete schema or an over-privileged runtime role fails the leg. The
+  # fan-in re-verifies both attestations and is a `verify` dependency, so
+  # main/PR cannot be green without it. No continue-on-error anywhere.
+  # ---------------------------------------------------------------------------
+  db-certification-family:
+    runs-on: ubuntu-latest
+    # ~6 min of suites at concurrency 2 measured locally; install + OCR tools
+    # + migrate add ~5 min cold. The runner kills the suites at 30 min.
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_family_cert
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_family_cert"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # family-svc's own contract: the owner connection is DATABASE_URL.
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_family_cert
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Required-suite manifest equals source discovery (no DB needed)
+        run: node scripts/ci/db-certification.mjs check-manifest
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      # teacher-syllabus.test.ts OCRs image / scanned-PDF uploads through the
+      # tesseract + pdftoppm CLIs and skips without them; the manifest declares
+      # both tools, so a missing binary fails the leg instead of skipping.
+      - name: Install the OCR tools a required suite declares
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr poppler-utils
+          tesseract --version | head -n 1
+          command -v pdftoppm
+
+      - name: Build @aivo/db (the suites import its dist)
+        run: pnpm --filter @aivo/db run build:if-stale
+
+      - name: Migrate the certification DB (complete journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Provision a disposable app_runtime login (per-run random, masked)
+        run: node scripts/ci/db-certification.mjs provision-runtime-role --service family-svc --github-env --valid-for-minutes 90
+
+      - name: Certify family-svc real-Postgres suites (zero skips)
+        env:
+          AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/db-certification.mjs run --service family-svc --out db-certification
+
+      - name: Upload the sanitized family attestation (always, incl. failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-certification-family-svc
+          path: db-certification/
+          retention-days: 90
+          if-no-files-found: error
+
+  db-certification-iep:
+    runs-on: ubuntu-latest
+    # ~2.5 min of suites (files serialized: the C07 probes hold table locks)
+    # measured locally, plus install + migrate. The runner kills at 25 min.
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_iep_cert
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_iep_cert"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # iep-svc's own contract: its suites read AIVO_TEST_DATABASE_URL.
+      AIVO_TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_iep_cert
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Required-suite manifest equals source discovery (no DB needed)
+        run: node scripts/ci/db-certification.mjs check-manifest
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build @aivo/db (the suites import its dist)
+        run: pnpm --filter @aivo/db run build:if-stale
+
+      - name: Migrate the certification DB (complete journal)
+        env:
+          DATABASE_URL: ${{ env.AIVO_TEST_DATABASE_URL }}
+        run: pnpm --filter @aivo/db run db:migrate
+
+      # iep-svc runs on the owner role today (0222 is a backstop ahead of its
+      # app_runtime adoption), so its suites do not use this login; the leg
+      # still proves the sped_* RLS backstop on the certified schema with a
+      # post-run probe (zero rows without a tenant, exact tenant-scoped reads).
+      - name: Provision a disposable app_runtime login (per-run random, masked)
+        run: node scripts/ci/db-certification.mjs provision-runtime-role --service iep-svc --github-env --valid-for-minutes 90
+
+      - name: Certify iep-svc real-Postgres suites (zero skips)
+        env:
+          AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/db-certification.mjs run --service iep-svc --out db-certification
+
+      - name: Upload the sanitized IEP attestation (always, incl. failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-certification-iep-svc
+          path: db-certification/
+          retention-days: 90
+          if-no-files-found: error
+
+  # Fan-in: proves the harness can fail, then re-verifies BOTH attestations
+  # (not just job colours) — PASS, zero skips, this exact SHA, one schema
+  # revision, the committed manifest — and publishes the combined record under
+  # the stable artifact name `db-certification-attestation` for the release
+  # verifier to bind to. always(): a skipped or cancelled leg is a FAIL here,
+  # never a silently passing required check.
+  db-certification:
+    needs: [db-certification-family, db-certification-iep]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Certification harness self-test (proves every refusal fires; no DB)
+        run: node --test scripts/ci/__tests__/db-certification.test.mjs
+
+      - name: Download the leg attestations
+        uses: actions/download-artifact@v4
+        with:
+          pattern: db-certification-*-svc
+          path: legs
+          merge-multiple: true
+
+      - name: Combine and verify (both legs PASS for this exact SHA and schema)
+        if: always()
+        env:
+          RESULTS: ${{ toJson(needs) }}
+          EXPECT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          echo "Leg results: ${RESULTS}"
+          files=()
+          for f in legs/family-svc.attestation.json legs/iep-svc.attestation.json; do
+            if [ -f "${f}" ]; then files+=("${f}"); fi
+          done
+          status=0
+          node scripts/ci/db-certification.mjs combine --expect-sha "${EXPECT_SHA}" \
+            --out db-certification-attestation/db-certification-attestation.json "${files[@]}" || status=1
+          while IFS=$'\t' read -r job result; do
+            if [ "${result}" != "success" ]; then
+              echo "::error title=db-certification leg::${job} => ${result}"
+              status=1
+            fi
+          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          exit "${status}"
+
+      - name: Upload the combined attestation (stable name for the release verifier)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-certification-attestation
+          path: db-certification-attestation/
+          retention-days: 90
+          if-no-files-found: error
+
   # Fail-closed fan-in. `verify` is the required status-check context on main
   # (scripts/ci/check-branch-protection.mjs) and the dependency of
   # cross-platform-status, so the name is load-bearing; it must run even when
   # a leg fails (always()) — a skipped required check counts as passing.
+  # The P07 real-Postgres certification legs are verify legs too: main/PR is
+  # not green unless the family + IEP suites executed with zero skips.
   verify:
-    needs: [verify-static, verify-test, verify-build]
+    needs: [verify-static, verify-test, verify-build, db-certification-family, db-certification-iep, db-certification]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -447,7 +674,7 @@ jobs:
             fail=1
           done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
           [ "${fail}" -eq 0 ] || exit 1
-          echo "verify-static, verify-test and verify-build all passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "verify-static, verify-test, verify-build and the real-Postgres family + IEP certification (db-certification-family, db-certification-iep, db-certification) all passed." >> "$GITHUB_STEP_SUMMARY"
 
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
