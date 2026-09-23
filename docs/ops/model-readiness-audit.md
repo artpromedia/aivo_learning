@@ -93,10 +93,12 @@ explanation. Families:
 | Blocker | Meaning | Typical remedy |
 | --- | --- | --- |
 | `cluster-*`, `deploy-held:*` | Deployment/Service unreadable, absent, or HELD on a prerequisite | P02 run package |
-| `replicas-absent`, `replicas-not-ready:<ready>/<desired>`, `replicas-unavailable`, `rollout-incomplete`, `rollout-generation-stale/unknown` | Not every desired replica is ready/available/updated, or the controller has not observed the current generation | finish or fix the rollout |
+| `replicas-absent`, `replicas-not-ready:<ready>/<desired>`, `replicas-unavailable`, `rollout-incomplete`, `rollout-generation-stale/unknown` | Not every desired replica is ready/available/updated, the controller counts unavailable replicas, or it has not observed the current generation | finish or fix the rollout |
+| `rollout-old-replicas-pending:<n>`, `rollout-updated-unavailable`, `rollout-replica-surplus:<total>/<desired>`, `rollout-progress-deadline-exceeded`, `rollout-replica-failure`, `rollout-status-inconsistent`, `rollout-replicas-unknown`, `rollout-conditions-unknown` | Not a finished rollout in `kubectl rollout status` terms: pods of an older ReplicaSet still exist (with the chart's maxUnavailable 0 / maxSurge 25% they still serve), an updated pod is not available, the Deployment is still scaling, the progress deadline passed, pods cannot be created, or the status is contradictory or incomplete | wait for or fix the rollout (`kubectl rollout status deploy/model-serving-svc`), then re-run |
 | `expected-image-digest-missing*`, `source-mapping-*`, `expected-identity-invalid:*` | No verified candidate SHA → release-manifest → digest mapping | dispatch with the candidate SHA of a successful Build & Publish run |
 | `image-unexpected`, `image-not-digest-pinned`, `image-unrecognized` | The gateway container is not the candidate's digest-pinned image | canonical deploy of the candidate |
 | `release-scope-undefined`, `release-scope-invalid:required-pools` | No explicit scope | set `release_scope` and `required_pools` |
+| `release-scope-contradiction:<pool>:<kind>`, `release-scope-contradiction:aivo-derivative:no-derivative-pool`, `release-scope-unverified:<pool>` | The declared scope does not match the identity kind the serving gate reports for a required pool's traffic binding, or that kind is unknown (no binding, gate not observed) | dispatch with the scope the served bindings actually have; never relabel a binding to fit a scope |
 | `audit-identity-*` | Read identity unconfigured, acquisition failed, unsafe (audience, lifetime, issuer, expiry), expired mid-run, or not bound to this workflow/environment | §5 |
 | `gateway-auth-mode:*` | The gateway does not run `dual` or `identity` | fix the gateway env |
 | `endpoint-auth-refused:<route>:<status>:<reason>`, `endpoint-auth-unavailable:<route>:<reason>` | The gateway refused the read; `<reason>` is its closed `workload_identity` code (`static-token-sunset`, `scope-not-granted`, `subject-not-granted`, …) | fix the grant / identity |
@@ -113,6 +115,22 @@ Release scope: `approved-stock` requires `sourceComplete`, `servingQualified` an
 receipt, and demanding one would be demanding a fabrication; its qualification is the signed stock
 record the scorecard authority checks. `aivo-derivative` requires all four. `realTrainingProven` is
 observed and reported in both.
+
+The declared scope is a claim, and the audit checks it against what the gateway serves. The serving
+gate reports each required pool's traffic-binding `identityKind` (`aivo_derivative` or
+`approved_stock`; the gateway treats a binding without one as `aivo_derivative`).
+- `approved-stock` holds only when every required pool is served as `approved_stock`. A derivative
+  pool is `release-scope-contradiction:<pool>:aivo_derivative`.
+- `aivo-derivative` needs at least one required pool served as `aivo_derivative`. Otherwise it is
+  `release-scope-contradiction:aivo-derivative:no-derivative-pool`. A mixed derivative and stock
+  release is consistent.
+- An unknown kind (no binding, gate not observed, value outside the vocabulary) is
+  `release-scope-unverified:<pool>`.
+
+The results that must PASS are the declared scope's plus every served kind's. Unless every required
+pool's kind was observed, all four are required. So a stock claim never waives the training receipt
+of a derivative or of an unobserved pool. `report.verdict.requiredDimensions` and `summary.md` name
+the results that were actually required.
 
 The report never carries the token, raw server or kubectl output, dataset content or the
 kubeconfig; it carries allowlisted projections, the identity's issuer/subject/lifetime, the
@@ -192,11 +210,15 @@ written in. Each step names the exact action and the evidence to record.
 - `scripts/ci/__tests__/model-production-readiness.test.mjs` — the ten original contracts (success
   fixtures updated to the stronger predicates), P02's projections, and P03's adverse cases:
   the constructed probe, zero/absent/unavailable replicas, stale/incomplete rollout,
+  a rollout that is unfinished in `kubectl rollout status` terms (old-ReplicaSet pods pending,
+  unavailable or surplus pods, progress deadline exceeded, replica failure, inconsistent status),
   malformed/contradictory PASS, missing/unservable pools, unavailable registry and bare 500s,
   auth 401/403 and post-sunset dual mode, failed identity acquisition, expired/elevated/foreign
   assertions and mid-run expiry, workflow-unbound subjects, unexpected image / broken source
-  mapping, stale evidence, explicit release scope, vocabulary parity with the gateway, and a
-  complete GO end to end. Each P03 guard was reverted one at a time: 18/18 mutants killed.
+  mapping, stale evidence, explicit release scope checked against each pool's served identity kind,
+  vocabulary parity with the gateway, and a complete GO end to end. Each P03 guard was reverted
+  one at a time: 18/18 mutants killed. The same was done for the 18 guards added after review
+  (rollout completeness, scope against served kind): 18/18 killed.
 - `scripts/ci/__tests__/model-readiness-kubeconfig.test.mjs` — the workflow's own steps executed
   with a synthetic canary kubeconfig and a failing fake kubectl (cleanup after a failed, cancelled
   and rejected run; no credential in any report); the pre-P03 shape leaves the credential behind.

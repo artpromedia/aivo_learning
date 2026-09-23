@@ -29,7 +29,7 @@ on:
         type: string
         required: true
       release_scope:
-        description: "What the release claims. approved-stock does not require a derivative-training receipt."
+        description: "What the release claims, checked against each required pool's served identity kind. approved-stock waives the derivative-training receipt only if every required pool is served as approved_stock."
         type: choice
         options: [unspecified, approved-stock, aivo-derivative]
         default: unspecified
