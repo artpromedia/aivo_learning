@@ -220,7 +220,20 @@ tags:
             - runFlow:
                 when:
                   visible:
-                    id: "feedback-ok"
+                    id: "attempt-sync-(saved|verified)"
+                  notVisible:
+                    id: "(lesson-next|feedback-(ok|support|accepted|retry))"
+                commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "(lesson-next|feedback-(ok|support|accepted|retry))"
+                      direction: DOWN
+                      timeout: 10000
+                      centerElement: true
+            - runFlow:
+                when:
+                  visible:
+                    id: "feedback-(ok|accepted)"
                   notVisible:
                     id: "lesson-next"
                 commands:
@@ -290,6 +303,12 @@ tags:
                   notVisible:
                     id: "lesson-next"
                 commands:
+                  - scrollUntilVisible:
+                      element:
+                        id: "lesson-(choice-1|scene-attest)"
+                      direction: UP
+                      timeout: 10000
+                      centerElement: true
                   - tapOn:
                       id: "lesson-choice-1"
                       optional: true

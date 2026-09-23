@@ -205,6 +205,30 @@ test("Maestro lesson flows script the CANONICAL shell, not the retired beat runn
   assert.ok(stage.includes('testID="lesson-next"'), "TutorStage must expose the lesson-next testID");
 });
 
+test("Maestro lesson walks reveal the verdict below a saved or verified receipt and return to retry controls", () => {
+  for (const file of [
+    "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
+    "apps/mobile/.maestro/flows/learner-lesson-lock.yaml",
+  ]) {
+    const flow = read(file);
+    assert.match(
+      flow,
+      /visible:\s*\n\s*id: "attempt-sync-\(saved\|verified\)"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|feedback-\(ok\|support\|accepted\|retry\)\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|feedback-\(ok\|support\|accepted\|retry\)\)"\s*\n\s*direction: DOWN/,
+      `${file} must reveal the server verdict below a saved or verified receipt before choosing advance or retry`,
+    );
+    assert.match(
+      flow,
+      /visible:\s*\n\s*id: "feedback-\(ok\|accepted\)"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"/,
+      `${file} must reveal Next for accepted feedback as well as correct feedback`,
+    );
+    assert.match(
+      flow,
+      /visible:\s*\n\s*id: "feedback-retry"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "lesson-\(choice-1\|scene-attest\)"\s*\n\s*direction: UP/,
+      `${file} must reveal an answer control before retrying from a scrolled verdict`,
+    );
+  }
+});
+
 /**
  * A06 regression tripwire (the behavioural proof lives in the jest suite,
  * components/lesson-shell-w2.test.tsx): the lesson a learner client receives

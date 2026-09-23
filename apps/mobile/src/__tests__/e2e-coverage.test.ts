@@ -166,16 +166,42 @@ function appSource(): string {
   return out;
 }
 
+function expandIdSelector(selector: string): string[] {
+  const group = /\(([^()]*)\)/.exec(selector);
+  if (!group) {
+    assert.ok(!/[()]/.test(selector), `unbalanced selector group: ${selector}`);
+    return selector.split("|");
+  }
+  const prefix = selector.slice(0, group.index);
+  const suffix = selector.slice(group.index + group[0].length);
+  return [...new Set(group[1].split("|").flatMap((branch) => expandIdSelector(`${prefix}${branch}${suffix}`)))];
+}
+
+test("Maestro selector coverage expands every grouped alternative without discarding unknown IDs", () => {
+  assert.deepEqual(expandIdSelector("(lesson-next|feedback-(ok|support|accepted|retry))"), [
+    "lesson-next", "feedback-ok", "feedback-support", "feedback-accepted", "feedback-retry",
+  ]);
+  assert.deepEqual(expandIdSelector("attempt-sync-(saved|verified)"), ["attempt-sync-saved", "attempt-sync-verified"]);
+  assert.deepEqual(expandIdSelector("lesson-(choice-1|scene-attest)"), ["lesson-choice-1", "lesson-scene-attest"]);
+  assert.deepEqual(expandIdSelector("(lesson-next|missing-(control|action))"), [
+    "lesson-next", "missing-control", "missing-action",
+  ]);
+  assert.deepEqual(expandIdSelector("auth-pin-key-${PIN_D1}"), ["auth-pin-key-${PIN_D1}"]);
+  assert.throws(() => expandIdSelector("feedback-(ok|accepted"), /unbalanced selector group/);
+});
+
 function maestroIdSelectors(): Map<string, string[]> {
   const ids = new Map<string, string[]>();
   const dirs = [FLOWS, HELPERS];
   for (const dir of dirs) {
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
       const src = readFileSync(join(dir, file), "utf8");
-      for (const m of src.matchAll(/id:\s*"?([A-Za-z0-9_$-{}.]+)"?/g)) {
-        const id = m[1];
-        if (!ids.has(id)) ids.set(id, []);
-        ids.get(id)!.push(`${file}`);
+      for (const match of src.matchAll(/^\s*(?:-\s*)?id:\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s#]+))/gm)) {
+        const selector = match[1] ?? match[2] ?? match[3];
+        for (const id of expandIdSelector(selector)) {
+          if (!ids.has(id)) ids.set(id, []);
+          ids.get(id)!.push(`${file}`);
+        }
       }
     }
   }
