@@ -54,7 +54,7 @@ import { pathToFileURL } from "node:url";
  * Promote it into this list the day the lane holds a green streak.
  */
 export const REQUIRED_CHECKS = [
-  { context: "verify", workflow: ".github/workflows/ci.yml", why: "Main CI fan-in — typecheck/lint/gates (verify-static), vitest (verify-test), build (verify-build)" },
+  { context: "verify", workflow: ".github/workflows/ci.yml", why: "Main CI fan-in — typecheck/lint/gates (verify-static), vitest (verify-test), build (verify-build), real-Postgres model-plane suites (model-program-integration)" },
   { context: "release-gate", workflow: ".github/workflows/ci.yml", why: "zero-tolerance auditor release gate" },
   { context: "cross-platform-status", workflow: ".github/workflows/ci.yml", why: "CI gate job — asserts the Mobile workflow is green for the same SHA" },
   { context: "admin-svc-district-certification", workflow: ".github/workflows/ci.yml", why: "district release certification — admin-svc full suite against real Postgres (route registration, readiness floor, tenant/LKG isolation, metrics hygiene)" },

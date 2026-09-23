@@ -23,7 +23,7 @@ that `uses:` a reusable workflow reports each called job as
 
 | # | Context (exact string) | Workflow (`name:`) | What it proves |
 |---|---|---|---|
-| 1 | `verify` | `.github/workflows/ci.yml` (CI) | Typecheck, lint, unit/contract/route tests, boundary + design gates, build |
+| 1 | `verify` | `.github/workflows/ci.yml` (CI) | Typecheck, lint, unit/contract/route tests, boundary + design gates, build, and the real-Postgres model-plane suites (`model-program-integration`, incl. the audited-read regressions that may not skip) |
 | 2 | `release-gate` | `.github/workflows/ci.yml` (CI) | Zero-tolerance auditor sweep (meta-tests first, every auditor blocks on P0–P3) |
 | 3 | `cross-platform-status` | `.github/workflows/ci.yml` (CI) | CI's gate job — asserts the Mobile workflow concluded green for the same head SHA |
 | 3a | `admin-svc-district-certification` | `.github/workflows/ci.yml` (CI) | District release certification: the full admin-svc suite against a real Postgres 16 (route-registration honesty, readiness migration floor, tenant + LKG-snapshot isolation, metrics label hygiene) — added 2026-08-25 after the district dashboard outage |

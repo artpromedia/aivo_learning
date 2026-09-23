@@ -426,8 +426,11 @@ jobs:
   # (scripts/ci/check-branch-protection.mjs) and the dependency of
   # cross-platform-status, so the name is load-bearing; it must run even when
   # a leg fails (always()) — a skipped required check counts as passing.
+  # model-program-integration is a leg (P02): its real-Postgres model-plane
+  # suites — including the audited-read regressions that may not skip — are
+  # otherwise only a red job no required context depends on.
   verify:
-    needs: [verify-static, verify-test, verify-build]
+    needs: [verify-static, verify-test, verify-build, model-program-integration]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -447,7 +450,7 @@ jobs:
             fail=1
           done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
           [ "${fail}" -eq 0 ] || exit 1
-          echo "verify-static, verify-test and verify-build all passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "verify-static, verify-test, verify-build and model-program-integration all passed." >> "$GITHUB_STEP_SUMMARY"
 
   # Production-readiness release gate: the full suite of incomplete-implementation
   # auditors (no-coming-soon, prod-gaps, surface-contract, persistence-stubs,
@@ -652,6 +655,28 @@ jobs:
               tests/test_approved_stock.py \
               tests/test_dual_model_pool_bindings.py \
               tests/test_scorecard_authority.py )
+
+      # P02: the four reads the Model Production Readiness Audit makes
+      # (staging run 35845416553: operator + binding readiness HTTP 500,
+      # dataset read with no status), at the app boundary against THIS job's
+      # migrated Postgres — success, valid-but-empty registry, absent tables,
+      # refused connection, auth/grant/missing-database failures and held-lock
+      # timeouts must each answer a typed, bounded response, never a 500.
+      # AIVO_REQUIRE_REAL_DB=1 turns the suite's DATABASE_URL skip into a
+      # FAILURE here: this job is where it must run.
+      - name: Audited model-plane reads against real Postgres (P02, required — never skips)
+        env:
+          AIVO_REQUIRE_REAL_DB: "1"
+        run: |
+          ( cd services/model-serving-svc && python -m pytest -q -rs \
+              tests/test_registry_unavailable_realdb.py \
+              tests/test_registry_errors.py \
+              tests/test_container_layout.py \
+              tests/test_production_values_boot.py )
+          # The collector that reads those endpoints (its vocabulary is pinned
+          # to the gateway's db.py) and the canonical production install path.
+          node --test scripts/ci/__tests__/model-production-readiness.test.mjs \
+                      scripts/ci/__tests__/model-serving-production-install.test.mjs
 
       - name: Production config validator — fail-closed preflight (P0)
         run: |
