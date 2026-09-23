@@ -42,7 +42,7 @@ import {
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
 import { buildFixturesApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
-import { InMemoryLeaseStore } from "../ops/fixture-lease.mts";
+import { InMemoryLeaseStore, readerSlotResource } from "../ops/fixture-lease.mts";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -2514,6 +2514,52 @@ test("RESTORE ON RELEASE: the writer's cleanup returns the account canonical bef
   assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }]);
   assert.equal(pcOf(released, "parent.uiLocale.restored-on-release").status, "pass");
   assert.equal((await leaseStore.read(LOCALE)).record, null, "then released");
+});
+
+test("GATE-SHARD cleanup when the gate never ran releases the lane's READER slot too (no 120-minute leak)", async () => {
+  // The workflow's gate-shard cleanup names the segment domain in BOTH lists
+  // (EXCL = leaseResources + exclusiveResources; the main phase read it
+  // shared). The runner died before its gate (emulator/app install failure,
+  // cancellation): only the reader slot exists. Releasing just the exclusive
+  // record left that slot standing for the lease TTL, and every later writer
+  // of the domain — the other platform's gate shard, the next run — was
+  // refused with "readers" (P06 review, reproduced exactly).
+  const { api, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const pre = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"],
+      leaseResources: ["parent.billing"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.equal(pre.blockingFailures.length, 0);
+  assert.equal(pre.leases.find((l) => l.resource === LOCALE).mode, "shared");
+
+  const cleaned = await runController(
+    ...opts("cleanup", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"],
+      leaseResources: ["parent.billing", LOCALE], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.deepEqual(
+    cleaned.leases.map((l) => `${l.resource}|${l.mode}|${l.status}`).sort(),
+    ["parent.billing|exclusive|released", `${LOCALE}|exclusive|refused`, `${LOCALE}|shared|released`],
+    "the gate's exclusive record was never taken (nothing to release); the READER slot is given back",
+  );
+  assert.equal(pcOf(cleaned, "lease.released").status, "pass");
+  for (let i = 0; i < 12; i++) {
+    const slot = (await leaseStore.read(readerSlotResource(LOCALE, i))).record;
+    assert.equal(slot, null, `reader slot ${i} is empty after cleanup`);
+  }
+  // The other platform's gate shard can now take the domain at once.
+  const writer = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "ios-shard1", platform: "ios", only: ["parent.primary"],
+      leaseResources: [LOCALE], leaseWaitSeconds: 0,
+    }),
+  );
+  assert.equal(writer.blockingFailures.length, 0, "no leaked reader refuses the next writer");
+  assert.equal(writer.leases.find((l) => l.resource === LOCALE).status, "held");
 });
 
 test("a cleanup that does NOT hold the writer lease never touches the locale", async () => {

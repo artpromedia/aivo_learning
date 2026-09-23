@@ -1757,7 +1757,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             detail: describe(outcome),
           });
         }
-        for (const resource of sharedScope) {
+        // Reader slots: EVERY resource the lane named shared — including one
+        // it also names exclusively. On acquisition the stronger mode wins
+        // (sharedScope drops the overlap), but a release must give back
+        // whatever this lane may still hold in EITHER mode. The gate shard's
+        // cleanup names its segment domain in both lists (it read the domain
+        // in its main phase and may have taken it at the gate); when the
+        // runner died BEFORE the gate — emulator boot failure, install
+        // failure, cancellation — only the reader slot exists, and releasing
+        // just the exclusive record left that slot standing for the full
+        // lease TTL, refusing every writer of the domain ("readers") on the
+        // next gate shard and the next run (P06 review finding).
+        const sharedRelease = [...new Set([...sharedScope, ...sharedRequested])].sort();
+        for (const resource of sharedRelease) {
           const outcome = await leaseManager.releaseShared(resource);
           if (outcome.reason === "contended") contended++;
           leaseEntries.push({
@@ -1771,7 +1783,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           "lease.released",
           contended === 0,
           contended === 0
-            ? `release is idempotent; ${leaseScope.length + sharedScope.length} resource(s) reconciled`
+            ? `release is idempotent; ${leaseScope.length} exclusive + ${sharedRelease.length} shared resource(s) reconciled`
             : `${contended} lease(s) could not be released — they stand until they expire, and the next lane recovers them`,
         );
       } else {
