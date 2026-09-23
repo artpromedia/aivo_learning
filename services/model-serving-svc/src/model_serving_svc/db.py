@@ -345,23 +345,57 @@ def _bounded_wait(conn: Any) -> None:
         poller.poll(timeout_ms)
 
 
+#: A wait callback another library installed before the registry engine
+#: (e.g. a green-thread shim); it keeps serving every NON-registry connection.
+_foreign_wait: dict[str, Callable[[Any], None] | None] = {"callback": None}
+
+
+def _registry_first_wait(conn: Any) -> None:
+    """Installed when a foreign wait callback was already present: registry
+    connections keep their client-side deadlines, every other psycopg2
+    connection keeps waiting exactly as the foreign callback makes it wait.
+
+    Leaving the foreign callback alone is NOT an option (P02 review): under
+    ANY wait callback libpq connects asynchronously and no longer enforces
+    ``connect_timeout`` (it only bounds a blocking connect), so a registry
+    peer that accepts TCP but never answers would block the connect without
+    limit — not merely lose the I/O deadline. (Under a green-thread shim a
+    registry wait blocks the loop, but only for its bounded time.)"""
+    foreign = _foreign_wait["callback"]
+    if foreign is None or isinstance(conn, RegistryConnection):
+        _bounded_wait(conn)
+    else:
+        foreign(conn)
+
+
 def _install_wait_callback() -> None:
     current = pg_extensions.get_wait_callback()
-    if current is _bounded_wait:
+    if current is _bounded_wait or current is _registry_first_wait:
         return
     if current is not None:
-        # Someone else (e.g. a green-thread shim) owns psycopg2's waits: keep
-        # theirs; the socket-layer backstops and server bounds still apply.
+        _foreign_wait["callback"] = current
+        pg_extensions.set_wait_callback(_registry_first_wait)
         logger.warning(
-            json.dumps({"event": "registry_wait_callback_foreign", "clientDeadlines": False})
+            json.dumps(
+                {
+                    "event": "registry_wait_callback_wrapped",
+                    "clientDeadlines": True,
+                    "foreignCallbackServes": "non-registry-connections",
+                }
+            )
         )
         return
     pg_extensions.set_wait_callback(_bounded_wait)
 
 
 def _uninstall_wait_callback() -> None:
-    if pg_extensions.get_wait_callback() is _bounded_wait:
+    current = pg_extensions.get_wait_callback()
+    if current is _bounded_wait:
         pg_extensions.set_wait_callback(None)
+    elif current is _registry_first_wait:
+        # Hand psycopg2 back to the library that owned its waits before us.
+        pg_extensions.set_wait_callback(_foreign_wait["callback"])
+    _foreign_wait["callback"] = None
 
 
 def _bound_pre_ping(engine: Engine) -> None:

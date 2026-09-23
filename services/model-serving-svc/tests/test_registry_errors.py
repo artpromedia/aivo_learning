@@ -398,23 +398,80 @@ def test_explicit_url_socket_settings_win():
     db_module.reset_for_tests()
 
 
-def test_a_foreign_wait_callback_is_left_in_place(caplog):
+def test_a_foreign_wait_callback_never_unbounds_a_registry_connect(monkeypatch, caplog):
+    """P02 review round 2: when another library had installed a psycopg2
+    wait callback, the registry left it in place and claimed "the socket
+    backstops still apply". Under ANY wait callback libpq connects
+    asynchronously and does not enforce connect_timeout, so a registry peer
+    that accepts TCP but never answers blocked the connect without limit
+    (reproduced with psycopg2.extras.wait_select: still blocked after 8 s).
+    Now registry connections keep their client-side deadlines, every other
+    psycopg2 connection still waits through the foreign callback, and the
+    foreign callback is handed back on reset."""
+    import socket
+    import threading
+    import time
+
+    import psycopg2
     import psycopg2.extensions
+    import psycopg2.extras
 
-    def foreign(conn):  # pragma: no cover - never invoked (no connection made)
-        raise AssertionError
+    other_waits: list[str] = []
 
+    def foreign(conn):
+        if isinstance(conn, db_module.RegistryConnection):
+            # What a green-thread shim does: psycopg2's unbounded wait.
+            psycopg2.extras.wait_select(conn)
+            return
+        other_waits.append(type(conn).__name__)
+        raise psycopg2.OperationalError("foreign callback refused the wait")
+
+    # Accepts TCP (kernel backlog) and never answers the startup packet.
+    silent = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    silent.bind(("127.0.0.1", 0))
+    silent.listen(8)
+    port = silent.getsockname()[1]
     caplog.set_level(logging.WARNING, logger="model-serving-svc.registry")
+    monkeypatch.setenv(db_module.CONNECT_TIMEOUT_ENV, "2")
     db_module.reset_for_tests()
     psycopg2.extensions.set_wait_callback(foreign)
     try:
-        db_module._create_registry_engine("postgresql+psycopg2://u:p@127.0.0.1:1/db").dispose()
-        assert psycopg2.extensions.get_wait_callback() is foreign
-        db_module.reset_for_tests()  # removes only its own callback
+        engine = db_module._create_registry_engine(f"postgresql+psycopg2://u:p@127.0.0.1:{port}/db")
+        assert psycopg2.extensions.get_wait_callback() is db_module._registry_first_wait
+        outcome: dict[str, object] = {}
+
+        def connect() -> None:
+            started = time.monotonic()
+            try:
+                with engine.connect():
+                    pass
+            except Exception as exc:  # surfaced below, on the test's thread
+                outcome["error"] = exc
+            outcome["seconds"] = time.monotonic() - started
+
+        worker = threading.Thread(target=connect, daemon=True)
+        worker.start()
+        worker.join(15)
+        assert not worker.is_alive(), (
+            "a registry connect under a foreign wait callback was unbounded"
+        )
+        assert float(outcome["seconds"]) < 6.0, outcome
+        assert db_module.classify_registry_failure(outcome["error"]) == (  # type: ignore[arg-type]
+            "registry-database-unreachable",
+            "client-deadline-connect",
+        )
+        engine.dispose()
+        # Any other psycopg2 connection still waits through the foreign callback.
+        with pytest.raises(psycopg2.OperationalError):
+            psycopg2.connect(host="127.0.0.1", port=port, dbname="x", user="u", connect_timeout=2)
+        assert other_waits, "the foreign callback no longer serves non-registry connections"
+        db_module.reset_for_tests()
         assert psycopg2.extensions.get_wait_callback() is foreign
     finally:
         psycopg2.extensions.set_wait_callback(None)
-    assert any("registry_wait_callback_foreign" in r.getMessage() for r in caplog.records)
+        silent.close()
+        db_module.reset_for_tests()
+    assert any("registry_wait_callback_wrapped" in r.getMessage() for r in caplog.records)
 
 
 def test_the_app_handler_never_relabels_integrity_or_data_errors():
