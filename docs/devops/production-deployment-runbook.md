@@ -43,7 +43,9 @@
    gh workflow run deploy-production.yml -f git_sha=<sha>
    ```
    Jobs: `verify-promotion` → `verify-candidate-evidence` → `promotion-ready` →
-   `deploy` (Environment-gated) → `verify-post-rollout-evidence` → `release-metadata`.
+   `publish-scorecard-secret` (Environment-gated; re-checks the verdict after
+   approval) → `deploy` → `deploy-backend` → `verify-post-rollout-evidence` →
+   `release-metadata`.
    Read the `verify-candidate-evidence` summary (artifact
    `candidate-evidence-pre-mutation`) **before approving**: a HOLD names every
    missing/red/stale/mismatched piece of evidence and nothing has been mutated.
@@ -56,9 +58,19 @@
    ```
    Do not proceed if the backup is stale or restore-verify fails.
 
-4. **Approve the `production` Environment gate.** GitHub pauses the `deploy` job
-   for the required reviewer. Review the run Summary (commit, digests) and approve.
-   No cluster change happens before this approval.
+4. **Approve the `production` Environment gate.** GitHub pauses
+   `publish-scorecard-secret` — the first production mutation job — for the
+   required reviewer. Review the run Summary (commit, digests) and approve.
+   No cluster change happens before this approval. **After** the approval and
+   before any `kubectl`, that job re-checks this run's pre-mutation verdict
+   (same run, same SHA, `PHASE_PASS`, generated at most `maxVerdictAgeHours` —
+   4 h — earlier; policy `phases.pre-mutation`). If the approval came later than
+   that, nothing is mutated: use **Re-run all jobs** (a "re-run failed jobs"
+   keeps the old verdict and fails again) so the evidence is re-evaluated.
+   The frontend `deploy`, `deploy-backend` and `smoke-backend` then ask for
+   their own approvals in turn (`deploy` now waits for that re-check); approve
+   them promptly — their reusable workflows do not yet re-check the verdict
+   inside the job (follow-up).
 
 5. **Production migration readiness + run** (`migrations.yml`): advisory lock →
    `status` → `validate` → `dry-run` → backup-verify confirmed → forward-only
@@ -104,11 +116,15 @@
 9. **Release evidence.** `release-metadata` records a GitHub Deployment for
    environment `production` (payload: decision, scope, verdict sha256) and writes
    the release Summary (commit + per-image digests). Verify it independently
-   (key-less provenance — reads the verdict the run published, via the API):
+   (run-identity provenance — reads the verdict the run published, via the API):
    `GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify --run <prod-run-id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO`
    (or `--verdict post-rollout-verdict.json --require-signature` with
-   `CANDIDATE_EVIDENCE_HMAC_KEY`). A downloaded verdict without either is only
-   self-consistent, never proof — `verify` refuses it as a decision.
+   `CANDIDATE_EVIDENCE_HMAC_KEY` — which proves only that a holder of the key
+   sealed it, not which run produced it). A downloaded verdict without either is
+   only self-consistent, never proof — `verify` refuses it as a decision. It
+   also refuses a verdict evaluated under a policy other than the committed one
+   (after a policy change, pass the policy of the verdict's
+   `evaluator.workflowSha` with `--policy`).
 
 ## Verification
 
