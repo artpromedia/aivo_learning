@@ -3148,3 +3148,34 @@ def test_the_drill_package_injects_the_s2_loss_on_the_create_only():
     assert (REPO_ROOT / "infra" / "runpod" / "drills" / "p09_s2_lost_response.py").is_file()
     assert "exit 2" in s2["notExercised"] and "aborts the drill" in s2["notExercised"]
     assert any("S2 not exercised" in c for c in plan["abortCriteria"])
+
+
+# ── operator documentation never instructs a retired paid lane ────────
+
+
+def test_no_runbook_tells_an_operator_to_run_the_retired_provision_apply():
+    """``provision.mjs apply`` always refuses since P09 (its create code is
+    removed); DUAL_MODEL_ROUTING_RUNBOOK.md still told operators to run it.
+    Prose may name it as retired; no command line may invoke it."""
+    import re
+
+    docs = [
+        *sorted((REPO_ROOT / "docs" / "aivo-model-program").glob("*.md")),
+        INFRA / "README.md",
+    ]
+    offenders = []
+    for path in docs:
+        in_fence = False
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if re.search(r"provision\.mjs[\"']?\s+apply\b", line) and (
+                in_fence or re.search(r"^\s*(\$\s*)?node\s", line)
+            ):
+                offenders.append(f"{path.relative_to(REPO_ROOT)}:{number}: {line.strip()}")
+    assert offenders == []
+    runbook = (
+        REPO_ROOT / "docs" / "aivo-model-program" / "DUAL_MODEL_ROUTING_RUNBOOK.md"
+    ).read_text()
+    assert "deploy.py supervisor run" in runbook and "deploy.py create" in runbook
