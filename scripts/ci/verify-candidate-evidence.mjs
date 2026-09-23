@@ -30,10 +30,14 @@
 //                --waiver <gate>=<justification>                (repeatable)
 //                --db-cert-manifest <path> the CANDIDATE's committed
 //                                          db-certification-manifest.json
-//                --db-cert-floor <path>    the TRUSTED required-suite floor
-//                                          (default: this verifier's own
-//                                          committed manifest — the evaluator
-//                                          ref, never the candidate's tree)
+//                --db-cert-floor <path>    the evaluator-ref required-suite
+//                                          manifest floor (default: this
+//                                          verifier's own committed manifest;
+//                                          the SAME bytes as the candidate's
+//                                          when the candidate is main HEAD —
+//                                          the policy's pinned requiredSuites
+//                                          is the floor a candidate's tree
+//                                          cannot lower)
 //                --pre-mutation-verdict <path>   (post-rollout: this run's)
 //                --out <path>              verdict file (required)
 //                --snapshot-out <path>     also write the observed snapshot
@@ -108,7 +112,7 @@ import { collectSnapshot, createGitHubClient, fetchRunVerdict, sanitizeError } f
 const __filename = fileURLToPath(import.meta.url);
 export const REPO_ROOT = resolve(dirname(__filename), "..", "..");
 export const DEFAULT_POLICY = join(REPO_ROOT, "scripts", "ci", "candidate-evidence-policy.json");
-/** The P07 required-suite floor: THIS (trusted, evaluator-ref) tree's manifest. */
+/** The P07 manifest floor: THIS (evaluator-ref) tree's manifest — see also the policy's pinned requiredSuites. */
 export const DEFAULT_DB_CERT_FLOOR = join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
 const REPEATABLE = new Set(["image", "not-applicable", "waiver"]);
 const HMAC_ENV = "CANDIDATE_EVIDENCE_HMAC_KEY";

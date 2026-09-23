@@ -50,10 +50,16 @@
 //     "re-run failed jobs" attempt carries the untouched siblings over with
 //     their original completion time and must not make them look fresh.
 //   * the P07 DB attestation is verified against the candidate's own
-//     required-suite manifest AND a floor pinned by the TRUSTED (evaluator
-//     ref) manifest: every service and every acceptance-group suite the
-//     trusted manifest names must be certified, so a candidate cannot delete
-//     its own required suites.
+//     required-suite manifest, against the evaluator ref's manifest (every
+//     service it names and its acceptance-group suites — this catches an
+//     older/divergent candidate, but is the SAME bytes when the candidate is
+//     the evaluator ref, i.e. main HEAD) AND against the suite floor pinned
+//     in this policy (requiredSuites: every required family/IEP suite with a
+//     minimum of executed cases). A candidate that drops a required suite or
+//     lowers its case count from its own manifest therefore HOLDs unless the
+//     release policy itself is changed — an explicit, reviewed edit that
+//     changes policy.sha256. Nothing in-repo stops ONE unreviewed commit
+//     from editing both (that needs code-owner review of this policy).
 //
 // Tamper evidence: the verdict carries sha256 over its canonical JSON (sorted
 // keys, no whitespace) and — when a key is configured — HMAC-SHA256 over the
@@ -339,6 +345,7 @@ export function validatePolicy(policy) {
       if (!nonEmptyString(a?.name) || !nonEmptyString(a?.producerJob)) problems.push(`${where}: artifacts need name + producerJob`);
       if (a?.content !== undefined && (!CONTENT_KINDS.has(a.content) || !nonEmptyString(a.file))) problems.push(`${where}: artifact ${a?.name} content must be a known kind with a file`);
       if (a?.floor !== undefined && !(a.floor === "trusted-manifest" && a.content === "db-certification")) problems.push(`${where}: artifact ${a?.name} floor must be "trusted-manifest" on a db-certification artifact`);
+      if (a?.requiredSuites !== undefined) problems.push(...requiredSuitesProblems(a, where));
     }
     if (e.negativeEvidenceTitle !== undefined) {
       // Only for lanes that test a SHA other than their own head: the title
@@ -392,6 +399,29 @@ export function validatePolicy(policy) {
   if (rc !== undefined) {
     if (!Array.isArray(rc?.phases) || rc.phases.length === 0 || !rc.phases.every((p) => PHASES.includes(p))) problems.push("releaseCurrency.phases must name known phases");
     else problems.push(...mutatorWatchProblems("releaseCurrency", rc, rc.phases));
+  }
+  return problems;
+}
+
+/**
+ * The policy-pinned P07 suite floor (artifact requiredSuites): only on a
+ * db-certification artifact, {services: {<requiredService>: {<file>: minCases >= 1}}}.
+ */
+function requiredSuitesProblems(a, where) {
+  const label = `${where}: artifact ${a?.name} requiredSuites`;
+  const rs = a.requiredSuites;
+  if (a.content !== "db-certification") return [`${label} is only valid on a db-certification artifact`];
+  if (!isObject(rs) || !isObject(rs.services) || Object.keys(rs.services).length === 0) return [`${label} needs a non-empty services object`];
+  const problems = [];
+  for (const [svc, suites] of Object.entries(rs.services)) {
+    if (!(a.requiredServices ?? []).includes(svc)) problems.push(`${label}: ${svc} must also be a requiredServices entry`);
+    if (!isObject(suites) || Object.keys(suites).length === 0) {
+      problems.push(`${label}: ${svc} must pin at least one suite`);
+      continue;
+    }
+    for (const [file, min] of Object.entries(suites)) {
+      if (!nonEmptyString(file) || !(Number.isInteger(min) && min >= 1)) problems.push(`${label}: ${svc} ${file} needs an integer minimum of executed cases >= 1`);
+    }
   }
   return problems;
 }
@@ -606,6 +636,10 @@ const CONTENT_VALIDATORS = {
       }
     }
     if (floorOk && floor) problems.push(...dbCertificationFloorProblems(services, floor.manifest));
+    // The release policy's OWN pinned suite set + minimum executed cases: it
+    // does not move with the candidate's manifest (nor with the evaluator
+    // ref's, which IS the candidate in the usual promotion of main HEAD).
+    if (spec.requiredSuites) problems.push(...dbCertificationPinnedProblems(services, spec.requiredSuites));
     return {
       problems,
       facts: {
@@ -614,6 +648,7 @@ const CONTENT_VALIDATORS = {
         schemaRevision: doc?.schemaRevision?.latestMigration ?? null,
         requiredServices: required,
         floorManifestSha256: floorOk && floor ? floor.sha256 : null,
+        policyPinnedSuites: Object.values(spec.requiredSuites?.services ?? {}).reduce((n, s) => n + Object.keys(s).length, 0),
       },
     };
   },
@@ -714,12 +749,14 @@ const CONTENT_VALIDATORS = {
 };
 
 /**
- * The P07 floor: every acceptance-group suite of every service in the TRUSTED
- * manifest must be in the attestation, certified (suite verdict PASS) and
- * executed. The attestation is bound to the candidate's own manifest (and its
- * per-suite minCases); the floor pins the SUITE SET a candidate cannot shrink
- * — a candidate that deletes e.g. the IEP observation-atomicity suite from its
- * manifest produces a self-consistent attestation that still HOLDs here.
+ * The evaluator-ref manifest floor: every acceptance-group suite of every
+ * service in the evaluator workflow's OWN checkout of the manifest must be in
+ * the attestation, certified (suite verdict PASS) and executed. It catches an
+ * OLDER or divergent candidate whose manifest dropped such a suite, and makes
+ * a service added there (e.g. a third DB service) required. It gives nothing
+ * when the candidate IS the evaluator ref (the usual promotion of main HEAD):
+ * then both manifests are the same bytes. The policy-pinned floor
+ * (dbCertificationPinnedProblems) is what a candidate's own tree cannot lower.
  */
 export function dbCertificationFloorProblems(servicesById, floorManifest) {
   const problems = [];
@@ -732,6 +769,34 @@ export function dbCertificationFloorProblems(servicesById, floorManifest) {
         const s = suites.get(file);
         if (!s) problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc.id}: ${file} (acceptance group ${group} of the trusted manifest) is absent from the attestation — the candidate's manifest dropped a required suite`));
         else if (s.verdict !== "PASS" || !(s.counts?.executed >= 1)) problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc.id}: ${file} (acceptance group ${group}) is not certified (verdict ${s.verdict ?? "?"}, executed ${s.counts?.executed ?? "?"})`));
+      }
+    }
+  }
+  return problems;
+}
+
+/**
+ * The release policy's pinned P07 floor (db-certification artifact
+ * requiredSuites): every pinned suite must be in the attestation with suite
+ * verdict PASS, zero failed/skipped/todo cases and at least the pinned number
+ * of EXECUTED cases — whatever the candidate's manifest (and so its
+ * attestation's own minCases) says. Removing a suite or lowering a count is a
+ * reviewed change to the policy file (and its policy.sha256), not a silent
+ * side effect of editing the test manifest.
+ */
+export function dbCertificationPinnedProblems(servicesById, requiredSuites) {
+  const problems = [];
+  for (const [svc, pinned] of Object.entries(requiredSuites?.services ?? {})) {
+    const attested = servicesById.get(svc);
+    if (!attested) continue; // reported by the required-services check (a pinned service is a required service)
+    const suites = new Map((Array.isArray(attested.suites) ? attested.suites : []).map((x) => [x?.file, x]));
+    for (const [file, min] of Object.entries(pinned ?? {})) {
+      const s = suites.get(file);
+      const c = s?.counts ?? {};
+      if (!s) {
+        problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc}: ${file} (pinned by the release policy, >= ${min} executed) is absent from the attestation — dropping it needs a reviewed change to requiredSuites in candidate-evidence-policy.json`));
+      } else if (s.verdict !== "PASS" || !(c.executed >= min) || c.failed !== 0 || c.skipped !== 0 || c.todo !== 0) {
+        problems.push(contentProblem(REASON.DB_CERTIFICATION_BELOW_FLOOR, `${svc}: ${file} executed ${c.executed ?? "?"} case(s) (verdict ${s.verdict ?? "?"}, failed ${c.failed ?? "?"}, skipped ${c.skipped ?? "?"}, todo ${c.todo ?? "?"}) — the release policy pins >= ${min} executed, none failed/skipped/todo`));
       }
     }
   }

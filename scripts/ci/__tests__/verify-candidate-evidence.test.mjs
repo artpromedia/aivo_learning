@@ -1398,7 +1398,7 @@ describe("a verdict consumed after an approval wait is bounded in age (pre-mutat
   });
 });
 
-describe("P07 DB certification: the trusted manifest pins a floor the candidate cannot shrink", () => {
+describe("P07 DB certification: the release policy and the evaluator-ref manifest pin floors the candidate's own tree cannot shrink", () => {
   const clone = () => structuredClone(F.DB_CERT.manifest);
   const digest = (m) => sha256Hex(Buffer.from(JSON.stringify(m)));
   const snapshotFor = (candManifest, att = null) =>
@@ -1426,11 +1426,110 @@ describe("P07 DB certification: the trusted manifest pins a floor the candidate 
     assert.equal(v.decision, DECISION.HOLD);
     has(v, "db-certification:db-certification-below-floor");
     assert.ok(v.reasons.some((r) => r.code === REASON.DB_CERTIFICATION_BELOW_FLOOR && r.detail.includes(OBS) && r.detail.includes("observation-atomicity-and-replay")), JSON.stringify(v.reasons));
-    // Without the floor the same bytes verified: this is the gap it closes.
-    const p = F.policy();
-    delete p.evidence.find((e) => e.id === "db-certification").artifacts[0].floor;
-    const v0 = evaluateCandidate({ policy: p, policySha256: F.POLICY_SHA, phase: "pre-mutation", candidate: F.candidate(), scope: F.fullScope(), snapshot: snapshotFor(m), context: { dbCertification: { manifest: m, sha256: digest(m) } }, currentRun: F.CURRENT_RUN, evaluator: F.evaluatorFor("pre-mutation"), now: F.NOW });
+    // Each floor alone still HOLDs it; without both the same bytes verified: this is the gap they close.
+    const withPolicy = (edit, context) => {
+      const p = F.policy();
+      edit(p.evidence.find((e) => e.id === "db-certification").artifacts[0]);
+      return evaluateCandidate({ policy: p, policySha256: F.POLICY_SHA, phase: "pre-mutation", candidate: F.candidate(), scope: F.fullScope(), snapshot: snapshotFor(m), context, currentRun: F.CURRENT_RUN, evaluator: F.evaluatorFor("pre-mutation"), now: F.NOW });
+    };
+    const own = { dbCertification: { manifest: m, sha256: digest(m) } };
+    has(withPolicy((a) => delete a.floor, own), "db-certification:db-certification-below-floor");
+    has(withPolicy((a) => delete a.requiredSuites, { ...own, dbCertificationFloor: F.DB_CERT }), "db-certification:db-certification-below-floor");
+    const v0 = withPolicy((a) => {
+      delete a.floor;
+      delete a.requiredSuites;
+    }, own);
     assert.equal(v0.evidence.find((e) => e.id === "db-certification").status, "PASS", JSON.stringify(v0.reasons));
+  });
+
+  // Verifier r3 major (probe B): the evaluator ref IS the candidate in the
+  // usual promotion of main HEAD, the manifest floor pinned only acceptance
+  // groups, and minCases were not pinned. The policy's own requiredSuites is
+  // the floor a candidate's tree cannot lower.
+  test("the usual promotion — the candidate IS the evaluator ref — that deleted the observation-atomicity suite still HOLDs (probe B1)", () => {
+    const m = withoutSuite(OBS);
+    const same = { manifest: m, sha256: digest(m) };
+    const v = withDb(m, { floor: same });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "db-certification:db-certification-below-floor");
+    assert.ok(v.reasons.some((r) => r.detail.includes(`${OBS} (pinned by the release policy, >= 18 executed) is absent`)), JSON.stringify(v.reasons));
+  });
+
+  test("dropping a required NON-acceptance authorization/IDOR/scope suite HOLDs (probe B2)", () => {
+    const drop = (svcId, file) => {
+      const m = clone();
+      const svc = m.services.find((s) => s.id === svcId);
+      assert.ok(svc.suites.some((s) => s.file === file), `fixture: ${file} is a required ${svcId} suite`);
+      assert.ok(!Object.values(svc.acceptance).flat().includes(file), `fixture: ${file} is NOT in an acceptance group`);
+      svc.suites = svc.suites.filter((s) => s.file !== file);
+      return m;
+    };
+    for (const [svcId, file] of [
+      ["family-svc", "test/learner-read-authorization.test.ts"],
+      ["family-svc", "test/session-notes-authorization.test.ts"],
+      ["family-svc", "test/caregiver-invite-idor.test.ts"],
+      ["family-svc", "test/therapist-scope.test.ts"],
+      ["iep-svc", "src/routes/__tests__/team.test.ts"],
+    ]) {
+      // Both an older candidate (floor = full trusted manifest) and the evaluator ref itself.
+      for (const floorOf of [() => F.DB_CERT, (m) => ({ manifest: m, sha256: digest(m) })]) {
+        const m = drop(svcId, file);
+        const v = withDb(m, { floor: floorOf(m) });
+        assert.equal(v.decision, DECISION.HOLD, `${svcId} ${file}`);
+        assert.ok(v.reasons.some((r) => r.code === REASON.DB_CERTIFICATION_BELOW_FLOOR && r.detail.includes(file)), JSON.stringify(v.reasons));
+      }
+    }
+  });
+
+  test("lowering a pinned suite's case count HOLDs: observation atomicity 18 -> 1 (probe B3) or one case short", () => {
+    const lowered = (n) => {
+      const m = clone();
+      m.services.find((s) => s.id === "iep-svc").suites.find((s) => s.file === OBS).minCases = n;
+      return m;
+    };
+    for (const n of [1, 17]) {
+      const m = lowered(n); // the attestation executes exactly the candidate's own minCases
+      const v = withDb(m, { floor: { manifest: m, sha256: digest(m) } });
+      assert.equal(v.decision, DECISION.HOLD, `minCases ${n}`);
+      assert.ok(v.reasons.some((r) => r.code === REASON.DB_CERTIFICATION_BELOW_FLOOR && r.detail.includes(`${OBS} executed ${n} case(s)`) && r.detail.includes(">= 18")), JSON.stringify(v.reasons));
+    }
+    // A suite with a skipped case is below the floor even at full count.
+    const m = clone();
+    const att = F.dbAttestation({ manifest: m, manifestSha: digest(m) });
+    Object.assign(att.services.find((s) => s.service === "iep-svc").suites.find((s) => s.file === OBS).counts, { skipped: 1 });
+    has(withDb(m, { att }), "db-certification:db-certification-below-floor");
+  });
+
+  test("the policy pins every required family/IEP suite (P07-critical ones named) with at most the manifest's case count", () => {
+    const art = F.policy().evidence.find((e) => e.id === "db-certification").artifacts[0];
+    const pinned = art.requiredSuites.services;
+    assert.deepEqual(Object.keys(pinned).sort(), ["family-svc", "iep-svc"]);
+    for (const [svcId, suites] of Object.entries(pinned)) {
+      assert.ok(art.requiredServices.includes(svcId));
+      const svc = F.DB_CERT.manifest.services.find((s) => s.id === svcId);
+      const minCases = new Map(svc.suites.map((s) => [s.file, s.minCases]));
+      // Removing or weakening a DB suite in the manifest fails HERE until the policy is changed on purpose.
+      for (const [file, min] of Object.entries(suites)) {
+        assert.ok(minCases.has(file), `${svcId}: pinned ${file} is no longer in db-certification-manifest.json — removing a required DB suite is a reviewed change to requiredSuites in candidate-evidence-policy.json`);
+        assert.ok(min <= minCases.get(file), `${svcId}: ${file} pins ${min} cases, the manifest requires ${minCases.get(file)}`);
+      }
+    }
+    const must = {
+      "family-svc": ["test/learner-read-policy-routes.test.ts", "test/learner-read-policy-rls-role.test.ts", "test/revocation-tombstones.test.ts", "test/c01-verify5-probe-role-gates.test.ts", "test/learner-read-authorization.test.ts", "test/session-notes-authorization.test.ts", "test/caregiver-invite-idor.test.ts", "test/therapist-scope.test.ts", "test/teacher-syllabus.test.ts", "test/weekly-plans.test.ts"],
+      "iep-svc": [OBS, "src/routes/__tests__/consents-reference-binding.test.ts", "src/routes/__tests__/c07-probe-verify3-deadlock.test.ts", "src/routes/__tests__/signatures.test.ts", "src/routes/__tests__/c06-probe-replay-identity.test.ts", "src/routes/__tests__/team.test.ts"],
+    };
+    for (const [svcId, files] of Object.entries(must)) for (const f of files) assert.ok(pinned[svcId][f] >= 1, `${svcId} ${f} is pinned`);
+    assert.equal(pinned["iep-svc"][OBS], 18, "all 18 observation-atomicity cases");
+    // Malformed pins never validate.
+    const bad = (edit) => {
+      const p = F.policy();
+      edit(p.evidence.find((e) => e.id === "db-certification").artifacts[0], p);
+      return validatePolicy(p).join("\n");
+    };
+    assert.match(bad((a) => (a.requiredSuites.services["iep-svc"][OBS] = 0)), /needs an integer minimum of executed cases >= 1/);
+    assert.match(bad((a) => (a.requiredSuites.services.web = { "x.test.ts": 1 })), /web must also be a requiredServices entry/);
+    assert.match(bad((a) => (a.requiredSuites = { services: {} })), /needs a non-empty services object/);
+    assert.match(bad((a, p) => (p.evidence.find((e) => e.id === "ci").artifacts = [{ name: "x", producerJob: "verify", requiredSuites: { services: { a: { b: 1 } } } }])), /only valid on a db-certification artifact/);
   });
 
   test("the floor must be provided, and an attested floor suite must be certified and executed", () => {
