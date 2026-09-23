@@ -59,7 +59,9 @@ from tests.test_registry_unavailable_realdb import (
     _search_path,
     _sqlalchemy_url,
     empty_registry_schema,
+    lock_holder,
     role_without_grants,
+    runtime_role_member,
     scratch_database,
 )
 from tests.workload_identity_testkit import K8S_ISSUER, jwks, k8s_claims, mint, rsa_key
@@ -175,16 +177,44 @@ def test_absent_schema_is_not_ready(admin, base_url, monkeypatch):
     }
 
 
-def test_missing_shared_state_is_not_ready(admin, base_url, monkeypatch):
+@pytest.mark.parametrize(
+    "without",
+    [
+        ("model_serving_kill_switch", "model_serving_consumed_jti"),
+        # Each relation on its own (P03 review: dropping either probe alone
+        # survived every test, because both were only ever missing together).
+        ("model_serving_kill_switch",),
+        ("model_serving_consumed_jti",),
+    ],
+)
+def test_missing_shared_state_is_not_ready(admin, base_url, monkeypatch, without):
     """Migration 0258 not applied: single-use replay and the runtime kill
     switch would be refused or per-replica — the replica is not ready."""
-    without = ("model_serving_kill_switch", "model_serving_consumed_jti")
     with (
         empty_registry_schema(admin, without=without) as schema,
         gateway(monkeypatch, _search_path(base_url, schema)) as client,
     ):
         doc = assert_process_healthy_but_not_ready(client, "shared-state-unprovisioned")
     assert doc["checks"] == {"registry": "ok", "schema": "ok", "sharedState": "unprovisioned"}
+
+
+def test_missing_binding_management_columns_are_not_ready(admin, base_url, monkeypatch):
+    """The management and readiness routes read binding columns the invoke
+    join does not (gateway_route, rollback_deployment_id). A registry whose
+    bindings lack them cannot be managed: not ready (P03 review: dropping
+    the management-column probe survived every test)."""
+    with empty_registry_schema(admin) as schema:
+        with admin.connect() as conn:
+            conn.execute(
+                text(f'ALTER TABLE "{schema}".model_deployment_bindings DROP COLUMN gateway_route')
+            )
+        with gateway(monkeypatch, _search_path(base_url, schema)) as client:
+            doc = assert_process_healthy_but_not_ready(client, "registry-schema-missing")
+    assert doc["checks"] == {
+        "registry": "ok",
+        "schema": "registry-schema-missing",
+        "sharedState": "ok",
+    }
 
 
 def test_missing_scorecard_ledger_is_not_ready(admin, base_url, monkeypatch):
@@ -214,21 +244,62 @@ def test_role_without_grants_is_not_ready(admin, base_url, monkeypatch):
 def test_a_held_migration_lock_is_bounded_not_a_hang(admin, base_url, monkeypatch):
     with empty_registry_schema(admin) as schema:
         url = _search_path(base_url, schema)
-        holder = create_engine(_render(base_url))
-        try:
-            with holder.connect() as conn:
-                tx = conn.begin()
-                conn.execute(
-                    text(
-                        f'LOCK TABLE "{schema}".model_deployment_bindings IN ACCESS EXCLUSIVE MODE'
-                    )
-                )
-                with gateway(monkeypatch, url) as client:
-                    doc = assert_process_healthy_but_not_ready(client, "registry-query-timeout")
-                tx.rollback()
-        finally:
-            holder.dispose()
+        with (
+            lock_holder(
+                admin,
+                base_url,
+                f'LOCK TABLE "{schema}".model_deployment_bindings IN ACCESS EXCLUSIVE MODE',
+            ) as release,
+            gateway(monkeypatch, url) as client,
+        ):
+            # On a worker thread with a deadline: a regressed probe bound
+            # FAILS here instead of hanging the required CI leg.
+            doc = within(
+                30,
+                lambda: assert_process_healthy_but_not_ready(client, "registry-query-timeout"),
+                release=release,
+            )
     assert doc["checks"]["schema"] == "registry-query-timeout"
+
+
+def within(limit: float, fn: Any, *, release: Any) -> Any:
+    result: list[Any] = []
+    failure: list[BaseException] = []
+
+    def run() -> None:
+        try:
+            result.append(fn())
+        except BaseException as exc:  # surfaced below, on the test's thread
+            failure.append(exc)
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(limit)
+    if worker.is_alive():
+        release()
+        worker.join(15)
+        pytest.fail(f"/readyz was still blocked {limit:.0f} s behind a held lock: unbounded probe")
+    if failure:
+        raise failure[0]
+    return result[0]
+
+
+# ── The migration-granted runtime role ─────────────────────────────────────
+
+
+def test_the_runtime_role_is_ready_and_can_read_the_serving_gate(admin, base_url, monkeypatch):
+    """As a role holding ONLY the migrations' app_runtime grants, /readyz is
+    ready (every probed relation readable) and the gate's read half
+    answers — a future migration that forgets a grant fails here."""
+    with runtime_role_member(admin) as (role, password):
+        url = base_url.set(username=role, password=password)
+        with gateway(monkeypatch, url) as client:
+            ready = client.get("/readyz")
+            gate = client.get("/api/model-serving/serving-gate", params={"pools": "aivo-educore"})
+    assert ready.status_code == 200, ready.text
+    assert ready.json()["checks"] == {"registry": "ok", "schema": "ok", "sharedState": "ok"}
+    assert gate.status_code == 200, gate.text
+    assert gate.json()["ledgerState"] == "ok"
 
 
 # ── Service-ready, serving HOLD ─────────────────────────────────────────────

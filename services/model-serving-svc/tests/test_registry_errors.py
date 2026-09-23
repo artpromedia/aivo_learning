@@ -398,23 +398,206 @@ def test_explicit_url_socket_settings_win():
     db_module.reset_for_tests()
 
 
-def test_a_foreign_wait_callback_is_left_in_place(caplog):
+def test_a_foreign_wait_callback_never_unbounds_a_registry_connect(monkeypatch, caplog):
+    """P02 review round 2: when another library had installed a psycopg2
+    wait callback, the registry left it in place and claimed "the socket
+    backstops still apply". Under ANY wait callback libpq connects
+    asynchronously and does not enforce connect_timeout, so a registry peer
+    that accepts TCP but never answers blocked the connect without limit
+    (reproduced with psycopg2.extras.wait_select: still blocked after 8 s).
+    Now registry connections keep their client-side deadlines, every other
+    psycopg2 connection still waits through the foreign callback, and the
+    foreign callback is handed back on reset."""
+    import socket
+    import threading
+    import time
+
+    import psycopg2
     import psycopg2.extensions
+    import psycopg2.extras
 
-    def foreign(conn):  # pragma: no cover - never invoked (no connection made)
-        raise AssertionError
+    other_waits: list[str] = []
 
+    def foreign(conn):
+        if isinstance(conn, db_module.RegistryConnection):
+            # What a green-thread shim does: psycopg2's unbounded wait.
+            psycopg2.extras.wait_select(conn)
+            return
+        other_waits.append(type(conn).__name__)
+        raise psycopg2.OperationalError("foreign callback refused the wait")
+
+    # Accepts TCP (kernel backlog) and never answers the startup packet.
+    silent = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    silent.bind(("127.0.0.1", 0))
+    silent.listen(8)
+    port = silent.getsockname()[1]
     caplog.set_level(logging.WARNING, logger="model-serving-svc.registry")
+    monkeypatch.setenv(db_module.CONNECT_TIMEOUT_ENV, "2")
     db_module.reset_for_tests()
     psycopg2.extensions.set_wait_callback(foreign)
     try:
-        db_module._create_registry_engine("postgresql+psycopg2://u:p@127.0.0.1:1/db").dispose()
-        assert psycopg2.extensions.get_wait_callback() is foreign
-        db_module.reset_for_tests()  # removes only its own callback
+        engine = db_module._create_registry_engine(f"postgresql+psycopg2://u:p@127.0.0.1:{port}/db")
+        assert psycopg2.extensions.get_wait_callback() is db_module._registry_first_wait
+        outcome: dict[str, object] = {}
+
+        def connect() -> None:
+            started = time.monotonic()
+            try:
+                with engine.connect():
+                    pass
+            except Exception as exc:  # surfaced below, on the test's thread
+                outcome["error"] = exc
+            outcome["seconds"] = time.monotonic() - started
+
+        worker = threading.Thread(target=connect, daemon=True)
+        worker.start()
+        worker.join(15)
+        assert not worker.is_alive(), (
+            "a registry connect under a foreign wait callback was unbounded"
+        )
+        assert float(outcome["seconds"]) < 6.0, outcome
+        assert db_module.classify_registry_failure(outcome["error"]) == (  # type: ignore[arg-type]
+            "registry-database-unreachable",
+            "client-deadline-connect",
+        )
+        engine.dispose()
+        # Any other psycopg2 connection still waits through the foreign callback.
+        with pytest.raises(psycopg2.OperationalError):
+            psycopg2.connect(host="127.0.0.1", port=port, dbname="x", user="u", connect_timeout=2)
+        assert other_waits, "the foreign callback no longer serves non-registry connections"
+        db_module.reset_for_tests()
         assert psycopg2.extensions.get_wait_callback() is foreign
     finally:
         psycopg2.extensions.set_wait_callback(None)
-    assert any("registry_wait_callback_foreign" in r.getMessage() for r in caplog.records)
+        silent.close()
+        db_module.reset_for_tests()
+    assert any("registry_wait_callback_wrapped" in r.getMessage() for r in caplog.records)
+
+
+def test_a_request_budget_caps_every_registry_wait_of_the_request(monkeypatch):
+    """P02 review: the bounds were per wait/statement, so a read with several
+    statements against a slow-but-alive registry outlived the audit's 10 s
+    deadline. Inside ``request_budget`` a registry wait ends when the
+    REQUEST's budget does — typed registry-query-timeout /
+    client-deadline-request — even though its own (connect) bound is longer."""
+    import socket
+    import threading
+    import time
+
+    silent = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    silent.bind(("127.0.0.1", 0))
+    silent.listen(8)
+    monkeypatch.setenv(db_module.CONNECT_TIMEOUT_ENV, "5")
+    db_module.reset_for_tests()
+    engine = db_module._create_registry_engine(
+        f"postgresql+psycopg2://u:p@127.0.0.1:{silent.getsockname()[1]}/db"
+    )
+    outcome: dict[str, object] = {}
+
+    def connect() -> None:
+        started = time.monotonic()
+        try:
+            with db_module.request_budget(1.0), engine.connect():
+                pass
+        except Exception as exc:  # surfaced below, on the test's thread
+            outcome["error"] = exc
+        outcome["seconds"] = time.monotonic() - started
+
+    try:
+        worker = threading.Thread(target=connect, daemon=True)
+        worker.start()
+        worker.join(15)
+        assert not worker.is_alive()
+        assert 0.8 <= float(outcome["seconds"]) < 3.0, outcome  # the budget, not the 5 s bound
+        assert db_module.classify_registry_failure(outcome["error"]) == (  # type: ignore[arg-type]
+            "registry-query-timeout",
+            "client-deadline-request",
+        )
+        # Outside a budgeted request the wait's own bound applies again.
+        assert db_module._request_deadline.get() is None
+    finally:
+        engine.dispose()
+        silent.close()
+        db_module.reset_for_tests()
+    assert "client-deadline-request" in db_module.FAILURE_CLASSES
+
+
+def test_every_audited_read_runs_under_the_request_budget():
+    """The middleware's path set is the audit collector's own read set
+    (scripts/ci/model-production-readiness.mjs ENDPOINTS + the gate read)."""
+    import re
+    from pathlib import Path
+
+    from model_serving_svc.main import AUDITED_READ_PATHS
+
+    collector = (
+        Path(__file__).resolve().parents[3] / "scripts" / "ci" / "model-production-readiness.mjs"
+    ).read_text(encoding="utf-8")
+    block = re.search(r"export const ENDPOINTS = Object\.freeze\(\{(.*?)\}\);", collector, re.S)
+    gate = re.search(r'servingGate: "(/api/model-serving/[^"]+)"', collector)
+    assert block and gate
+    audited = set(re.findall(r'"(/api/model-serving/[^"]+)"', block.group(1))) | {gate.group(1)}
+    assert len(audited) == 5
+    assert audited <= AUDITED_READ_PATHS
+
+
+def test_an_untyped_failure_on_an_audited_read_is_a_sanitized_500_with_a_correlation_id(
+    monkeypatch, caplog
+):
+    """P02 review (rounds 1 and 2): only database-class failures were typed,
+    so the unknown staging binding-readiness 500 would stay unknown if it is
+    a data-shape / serialization / aivo_ml failure: a bare 500, a full
+    traceback in the log, no correlation id. An audited read now answers a
+    500 carrying a correlation id that names ONE sanitized log line
+    (exception class + this service's frames) — and still fails (500)."""
+    import re
+
+    from fastapi.testclient import TestClient
+
+    from model_serving_svc.main import app
+    from model_serving_svc.routes import (
+        deployments as deployments_route,
+        readiness as readiness_route,
+    )
+
+    def explode():
+        raise KeyError("hunter2-secret-row-value")
+
+    monkeypatch.setenv("MODEL_SERVING_AUTH_MODE", "dual")
+    monkeypatch.setenv("NODE_ENV", "staging")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(readiness_route, "get_session", explode)
+    monkeypatch.setattr(deployments_route, "get_session", explode)
+    caplog.set_level(logging.INFO)
+    db_module.reset_for_tests()
+    with TestClient(app) as client:  # raise_server_exceptions: an escape would raise here
+        response = client.get("/api/model-serving/readiness")
+        # Outside the audited reads nothing changes: the error still escapes.
+        with pytest.raises(KeyError):
+            client.get("/api/model-serving/deployments")
+    assert response.status_code == 500
+    assert response.headers["cache-control"] == "no-store"
+    detail = response.json()["detail"]
+    assert set(detail) == {"error", "correlationId"}
+    assert detail["error"] == "internal-error"
+    assert re.match(r"^msreg-[0-9a-f]{16}$", detail["correlationId"])
+    lines = [
+        json.loads(r.getMessage())
+        for r in caplog.records
+        if r.name == "model-serving-svc.audited-read"
+    ]
+    assert len(lines) == 1, lines
+    line = lines[0]
+    assert set(line) == {"event", "correlationId", "route", "exceptionClass", "frames"}
+    assert line["event"] == "audited_read_failed"
+    assert line["correlationId"] == detail["correlationId"]
+    assert line["route"] == "GET /api/model-serving/readiness"
+    assert line["exceptionClass"] == "builtins.KeyError"
+    assert any(f.startswith("model_serving_svc/routes/readiness.py:") for f in line["frames"])
+    assert all(f.split("/")[0] in ("model_serving_svc", "aivo_ml") for f in line["frames"])
+    for text in (response.text, caplog.text):
+        assert "hunter2" not in text
+        assert "Traceback" not in text
 
 
 def test_the_app_handler_never_relabels_integrity_or_data_errors():

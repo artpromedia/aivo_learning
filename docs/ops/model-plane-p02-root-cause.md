@@ -157,6 +157,20 @@ arrived on a new connection); after a typed 503 the connection is reused.
   `tcp_user_timeout` (= the I/O bound) and a 1800 s pool recycle
   (`MODEL_SERVING_DB_POOL_RECYCLE_SECONDS`) back this up at the socket layer; an explicit value
   in `DATABASE_URL` wins. All overridable by `MODEL_SERVING_DB_*` env with clamping.
+  **Per request (hardening h1):** those bounds are per wait and per statement, so a
+  slow-but-alive registry (each statement just under `statement_timeout`) still kept operator
+  readiness running 52 s. The five audited reads (health, operator readiness, binding readiness,
+  dataset releases, serving gate) now share ONE registry budget per request
+  (`MODEL_SERVING_DB_REQUEST_BUDGET_SECONDS`, default 8 s): every registry wait is capped by what
+  is left of it, and running out answers `registry-query-timeout` with `failureClass`
+  `client-deadline-request`.
+  **Scope of the session bounds:** `statement_timeout` / `lock_timeout` are set on EVERY pooled
+  registry connection (one shared engine), not only on the audited reads. Write paths that take
+  `FOR UPDATE` row locks (deployment registration/promotion/rollback, campaign and dataset-release
+  transitions, source cards) therefore give up after 5 s of lock contention and answer the typed
+  503 `registry-query-timeout` (app-level handler) where they previously waited without limit —
+  the intended fail-closed behaviour; a caller retries, and a lock held that long is itself the
+  incident to investigate. The per-request budget applies to the audited GETs only.
 - Schema tolerance is **by SQLSTATE only**: operator status retries the pre-C07 campaign columns
   only on `undefined_column` (42703), and both readiness reads treat the scorecard ledger as
   `scorecard-ledger-unavailable` only when the schema lacks it (42P01/42703). A missing grant,
@@ -173,6 +187,12 @@ arrived on a new connection); after a typed 503 the connection is reused.
   with exception class, driver class, SQLSTATE and a closed `failureClass` only (which remedy
   applies when libpq gave no SQLSTATE — see §5). An app-level handler gives every other
   route the same typed 503 for availability failures and leaves integrity/data errors as errors.
+  **Non-database failures (hardening h1):** the handlers above type database-class failures only.
+  Any other exception on an audited read (a data shape, serialization or `aivo_ml` failure) now
+  answers `500 {"detail":{"error":"internal-error","correlationId":"msreg-…"}}` — still a 500 and
+  an audit blocker — and logs ONE line `audited_read_failed` under that id with the exception
+  class and this service's own frames (`file:line:function`), never the message, locals or a
+  traceback. The collector keeps the id as `endpoints.<route>.internalError.correlationId`.
 - Pools outside any certified learner-traffic scope are explicit: binding-readiness rows for
   `aivo-tutor` (`internal_eval`) and `aivo-reasoner` (`adaptation_only`) carry the signed
   `ceiling` and `serving-ceiling-active`. Today **no pool is in a certified traffic scope**; a
@@ -183,7 +203,10 @@ arrived on a new connection); after a typed 503 the connection is reused.
   the operator registry state, each pool's ceiling, and names status-less failures (`timeout`,
   `transport`, `redirect-refused`, `body-unreadable`, keeping a status that did arrive). It
   derives namespace/Deployment/prerequisites from `ci/components.json` and adds a read-only
-  **inventory**: API-server fingerprint (`sha256` prefix, never the URL), presence of the
+  **inventory**: API-server fingerprint (an unsalted `sha256` prefix, never the URL — a
+  correlation aid, NOT a secret: the committed server inventory names the single k3s control
+  plane, so it is recomputable, and it is identical for staging and production when both use
+  that API server; the namespace is the environment discriminator), presence of the
   Deployment and each prerequisite (`-o name` only), and `canonicalInstall`
   (`installed` / `held-missing-prerequisite` / `not-installed` / `unknown`), plus a
   `deploy-held:<kind>/<name>` blocker mirroring `deploy-from-manifest.sh`.
@@ -203,9 +226,12 @@ arrived on a new connection); after a typed 503 the connection is reused.
 
 ## 5. Remediation by reason code (after the fixed image is deployed)
 
-Find the one log line for an audit's `correlationId`:
-`kubectl -n <ns> logs deploy/model-serving-svc --since=2h | grep <correlationId>` (the line holds
-exception class, SQLSTATE and `failureClass` only).
+Find the one log line for an audit's `correlationId` — it is written only by the replica that
+served the request, so read **every** replica (`kubectl logs deploy/…` reads ONE pod and misses
+the line about half the time with 2 replicas):
+`kubectl -n <ns> logs -l app.kubernetes.io/instance=model-serving-svc --prefix --since=2h --max-log-requests=10 | grep <correlationId>`
+(the chart's selector labels; the line holds exception class, SQLSTATE and `failureClass` only —
+or, for an `audited_read_failed` 500, exception class and frames only).
 
 | Code (`failureClass`) | Operator action (read-only first) |
 | --- | --- |
@@ -217,7 +243,9 @@ exception class, SQLSTATE and `failureClass` only).
 | `registry-database-unreachable` (`connection-refused` / `host-unresolvable` / `connect-timeout` / `tls-failure` / `connection-limit` / `connection-lost`) | Network or server side: NetworkPolicy egress peer (`cnpg.io/cluster=<env>-pg`), DNS, TLS settings, the server's connection limit, a failover. |
 | `registry-database-unreachable` (`client-deadline-connect` / `-ping` / `-io`) | The path accepted the connection but went silent (proxy, partition, lost node): check the database pods, the pooler and the NetworkPolicy; never raise the bounds to hide it. |
 | `registry-query-timeout` | A lock holder (migration, long transaction); inspect `pg_stat_activity`, never raise the bounds to hide it. |
+| `registry-query-timeout` (`client-deadline-request`) | The registry answers, but one audited read's round trips together exceeded its 8 s budget: a slow path (latency, a proxy) or a loaded database; check database load and the path, never raise the budget to hide it. |
 | `registry-pool-exhausted` (`pool-checkout-timeout`) | Connection leak or saturation; inspect replica count and pool use. |
+| HTTP 500 `internal-error` (log event `audited_read_failed`) | Not a database-class failure: the line names the exception class and the service frames. Fix the code path it names (data shape, serialization, packaged evidence); it is never a registry or grant change. |
 
 ## 6. Run package — `BLOCKED_REAL_ENV`
 
@@ -231,8 +259,11 @@ Nothing below was executed. Each step names its workflow, inputs and the evidenc
    host/port/database/user of the runtime `DATABASE_URL`:
    `kubectl -n aivo-staging exec deploy/model-serving-svc -- python -c "import os,hashlib;from sqlalchemy.engine import make_url as m;u=m(os.environ['DATABASE_URL']);print(hashlib.sha256(f'{u.host}:{u.port}/{u.database}/{u.username}'.encode()).hexdigest()[:16])"`
    and compare with the same fingerprint of the GitHub `staging` environment `DATABASE_URL` used
-   by `reusable-db-migrate.yml` (computed inside a reviewed workflow step, never echoed). Equal ⇒
-   migrations reached the gateway's database.
+   by `reusable-db-migrate.yml`. **That workflow step does not exist yet**: emitting the sanitized
+   fingerprint from `reusable-db-migrate.yml` (never echoing the URL) is an open follow-up owned by
+   the migration workflow, outside this change. Until it lands, an operator with access to the
+   environment secret computes it locally with the same one-liner and records only the 16 hex
+   digits. Equal ⇒ migrations reached the gateway's database.
 4. **Staging audit** — dispatch `Model Production Readiness Audit` with `environment=staging`
    (P03 adds the required `candidate_sha`, `release_scope` and `required_pools` inputs and the
    authenticated read identity: `docs/ops/model-readiness-audit.md` §5–6).
@@ -242,7 +273,12 @@ Nothing below was executed. Each step names its workflow, inputs and the evidenc
    binding readiness and dataset reads 200 (or a typed 503 with `unavailable.reasonCodes` +
    `correlationId`); no `httpStatus: null` without a `failure` class; pools
    `serving-ceiling-active`; exit code 2 (HOLD) — a green exit is not expected and is not the goal.
-   Any typed 503: remediate per §5 and re-run.
+   Any typed 503: remediate per §5 and re-run. An `endpoint-http-error:<route>:500` means the
+   failure was NOT a database-class one: take `endpoints.<route>.internalError.correlationId`
+   from the report and read the `audited_read_failed` line across all replicas (§5 command) for
+   the exception class and frames. If a 500 carries no `internalError` id, the gateway is not
+   running this change's image — confirm the digest first. The binding-readiness 500 observed in
+   staging is typed this way only if the fixed image is deployed; its class is still unknown.
 5. **Production prerequisites** (operator, `aivo-prod`):
    `docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md` §6.0–6.2 — migrations current
    (the production `verify-migrations-current` gate), `aivo-common-env` `DATABASE_URL` present,
@@ -260,8 +296,10 @@ Nothing below was executed. Each step names its workflow, inputs and the evidenc
    gateway boots with `AIVO_MODEL_KILL_SWITCH=aivo-educore,aivo-tutor,aivo-reasoner`: no learner
    traffic.
 7. **Production audit** — dispatch the audit with `environment=production`. Expected:
-   `inventory.canonicalInstall = installed`, a `clusterFingerprint` different from staging's (or,
-   if both namespaces share one cluster, the expected namespace `aivo-prod`), typed reads as in
+   `inventory.canonicalInstall = installed` and `inventory.namespace = aivo-prod` — the namespace is
+   the environment discriminator; the `clusterFingerprint` is only a correlation aid and is the
+   SAME as staging's whenever both kubeconfigs name the one k3s API server listed in
+   `docs/devops/server-inventory.md` — typed reads as in
    step 4, `productionAuthorized` HOLD, pools `serving-ceiling-active`, and `health.killSwitch`
    listing the three held models (read from the service directly; the collector does not project
    it yet).
@@ -280,15 +318,17 @@ helm -n aivo-prod history model-serving-svc --max 5 -o json | jq -r '.[] | "\(.r
 ```
 
 The first line prints the same 16 hex digits the audit reports as
-`inventory.clusterFingerprint` (after `sha256:`). Record the fingerprint, names and statuses
-only — never the server URL, object contents or kubeconfig.
+`inventory.clusterFingerprint` (after `sha256:`). It is not secret (an unsalted hash of a URL whose
+host is committed) and it does not tell staging from production on a shared API server — record
+it as a correlation aid next to the namespace. Record the fingerprint, names and statuses only —
+never the server URL, object contents or kubeconfig.
 
 ## 7. States
 
 | State | Value |
 | --- | --- |
-| code-complete | yes — this change, with the tests listed in §4 |
-| integrated | no — not merged; P03 builds on this branch |
+| code-complete | yes — this change, with the tests listed in §4, plus the hardening-h1 residuals (per-request registry budget, sanitized 500 for non-database failures on audited reads, registry deadlines kept under a foreign psycopg2 wait callback, runtime-role and slow-registry real-DB regressions) |
+| integrated | hardening integration branch only — not merged to `main` |
 | deployed | no — staging still runs `sha256:c9469b57…`; production has no gateway |
 | measured | no — no audit has observed the fixed image |
 | stage-authorized | no — no model stage, traffic or ceiling decision is made or implied |

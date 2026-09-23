@@ -95,6 +95,13 @@ export const SERVING_ENDPOINTS = Object.freeze({
 });
 /** Routes behind the gateway's ``read`` scope; the other two are probe/health routes. */
 const AUTHENTICATED = new Set(["readiness", "bindings", "datasets", "servingGate"]);
+/**
+ * The evidence document of the post-rollout serving gate CLI
+ * (model_serving_svc/serving_gate.py EVIDENCE_KIND) — the ONLY place a
+ * synthetic canary transaction is proven. This read-only audit never
+ * consumes one, so it never reports a canary as proven.
+ */
+export const SERVING_GATE_EVIDENCE_KIND = "aivo.model-serving.serving-gate-evidence/1";
 
 // ── Identity (P03 §4) ────────────────────────────────────────────────────────
 
@@ -150,6 +157,22 @@ const SCOPE_OF_KIND = Object.freeze(Object.fromEntries(
 const MAX_OBSERVATION_SKEW_MS = 5 * 60 * 1000;
 /** operator_status.DEFAULT_EVIDENCE_MAX_AGE_DAYS. */
 const MAX_EVIDENCE_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+/** At most this many evidence items are projected per result (the rest are counted). */
+const MAX_EVIDENCE_ITEMS = 64;
+/** operator_status `_evidence_item` names: `pod-qualification`, `serving-scorecard:<key>`, … */
+const EVIDENCE_NAME = /^[a-z][a-z0-9-]{0,63}(?::[A-Za-z0-9_.-]{1,64})?$/;
+/** Top-level directories a committed evidence ref may name (repo-relative, never absolute). */
+const EVIDENCE_PATH = /^(?:apps|docs|infra|ml|packages|scripts|services)(?:\/[A-Za-z0-9_.-]{1,128}){1,16}$/;
+/** A committed scorecard id (ml/evals/coverage/supported-matrix.json scorecardId). */
+const SCORECARD_ID = /^sc-[a-z0-9][a-z0-9.-]{0,95}$/;
+/**
+ * How the workflow's expected-image lookup ended (AUDIT_MANIFEST_LOOKUP):
+ * a missing manifest names WHY, so a GitHub API failure is never reported
+ * as "the candidate has no build".
+ */
+export const MANIFEST_LOOKUP_STATES = Object.freeze([
+  "found", "candidate-sha-invalid", "build-lookup-failed", "no-deployable-build", "manifest-download-failed",
+]);
 
 const member = (value, choices) => choices.includes(value) ? value : null;
 const count = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
@@ -157,6 +180,19 @@ const boolean = (value) => typeof value === "boolean" ? value : null;
 const instant = (value) => typeof value === "string" && ISO_INSTANT.test(value) && !Number.isNaN(Date.parse(value)) ? value : null;
 const safeToken = (value) => typeof value === "string" && SAFE_TOKEN.test(value) ? value : null;
 const digest = (value) => typeof value === "string" && DIGEST.test(value) ? value : null;
+
+/**
+ * The provenance of one evidence item, kept only when it is an identifier
+ * of a closed shape: a sha256 digest (a signed receipt), a repo-relative
+ * committed evidence path, or a committed scorecard id. Notes, URLs,
+ * absolute paths and anything else project to null.
+ */
+function evidenceRef(value) {
+  if (typeof value !== "string") return null;
+  if (DIGEST.test(value) || SCORECARD_ID.test(value)) return value;
+  if (EVIDENCE_PATH.test(value) && !value.split("/").some((segment) => segment === "." || segment === "..")) return value;
+  return null;
+}
 
 function reasonCode(value) {
   if (typeof value !== "string") return null;
@@ -202,7 +238,14 @@ export function summarizeResponse(name, httpStatus, body, options = {}) {
       return { ...base, observation: "AUTH_UNAVAILABLE", authReason: authReason(body) };
     }
     const unavailable = httpStatus === 503 ? unavailableEnvelope(body) : null;
-    return { ...base, observation: "UNAVAILABLE", ...(unavailable ? { unavailable } : {}) };
+    // An audited read's untyped failure (main.py AuditedReadGuard): still a
+    // 500 and a blocker, but its correlation id names ONE sanitized gateway
+    // log line (exception class + frames), so the failure class is findable.
+    const internalError = httpStatus === 500 && body?.detail?.error === "internal-error"
+      ? { correlationId: correlation(body.detail.correlationId) } : null;
+    return {
+      ...base, observation: "UNAVAILABLE", ...(unavailable ? { unavailable } : {}), ...(internalError ? { internalError } : {}),
+    };
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return base;
 
@@ -228,7 +271,8 @@ export function summarizeResponse(name, httpStatus, body, options = {}) {
       if (!result || !OUTCOMES.includes(result.status)) return base;
       const evidence = Object.fromEntries(EVIDENCE_STATES.map((state) => [state, 0]));
       let unknownEvidence = 0;
-      for (const item of Array.isArray(result.evidence) ? result.evidence : []) {
+      const items = Array.isArray(result.evidence) ? result.evidence : [];
+      for (const item of items) {
         if (EVIDENCE_STATES.includes(item?.state)) evidence[item.state] += 1;
         else unknownEvidence += 1;
       }
@@ -237,8 +281,19 @@ export function summarizeResponse(name, httpStatus, body, options = {}) {
         derivedStatus: member(result.derivedStatus, OUTCOMES),
         committedStatus: member(result.committedStatus, OUTCOMES),
         ...reasons(result.reasonCodes),
-        // Counts of the exact evidence items by state — never the refs/notes.
+        // Counts of the evidence items by state…
         evidence: { ...evidence, unknown: unknownEvidence },
+        // …and WHICH items (P03 §2: "exact authorization evidence"): each
+        // item's allowlisted name, state, closed-shape provenance ref
+        // (digest / committed path / scorecard id) and time — never its
+        // note, and nothing that does not match those shapes.
+        evidenceItems: items.slice(0, MAX_EVIDENCE_ITEMS).map((item) => ({
+          name: typeof item?.name === "string" && EVIDENCE_NAME.test(item.name) ? item.name : null,
+          state: EVIDENCE_STATES.includes(item?.state) ? item.state : "unknown",
+          provenance: evidenceRef(item?.provenance),
+          asOf: instant(item?.asOf),
+        })),
+        evidenceItemsOmitted: Math.max(0, items.length - MAX_EVIDENCE_ITEMS),
         evidenceAsOf: instant(result.evidenceAsOf),
       };
     }
@@ -320,17 +375,27 @@ function summarizeDependencies(base, body) {
   const check = (value) => typeof value === "string" && (value === "ok" || value === "not-checked"
     || ["unprovisioned", "unavailable", "process-local"].includes(value) || KNOWN_REASONS.has(value)) ? value : null;
   const projected = reasons(body.reasonCodes);
-  if (ready && (projected.reasonCodes.length > 0 || projected.otherReasonCount > 0)) return base;
+  const checks = {
+    registry: check(body.checks?.registry),
+    schema: check(body.checks?.schema),
+    sharedState: check(body.checks?.sharedState),
+  };
+  // A "ready" that its own document contradicts — failure reasons, or a
+  // check that is anything but "ok" (e.g. registry-database-unreachable,
+  // sharedState unprovisioned, not-checked) — is not an observation of
+  // readiness: nothing from it is trusted, and the audit names why.
+  if (ready && (projected.reasonCodes.length > 0 || projected.otherReasonCount > 0)) {
+    return { ...base, contradiction: "ready-with-reasons" };
+  }
+  if (ready && Object.values(checks).some((value) => value !== "ok")) {
+    return { ...base, contradiction: "ready-with-failing-checks" };
+  }
   return {
     ...base,
     observation: ready ? "OBSERVED" : "NOT_READY",
     ready,
     checkedAt: instant(body.checkedAt),
-    checks: {
-      registry: check(body.checks?.registry),
-      schema: check(body.checks?.schema),
-      sharedState: check(body.checks?.sharedState),
-    },
+    checks,
     ...projected,
     correlationId: correlation(body.correlationId),
   };
@@ -370,7 +435,15 @@ function summarizeServingGate(base, body, pools) {
     observedAt: instant(body.observedAt),
     decision: member(body.decision, ["PASS", "HOLD"]),
     pools: projected,
-    canaryTransaction: "proven-by-post-rollout-serving-gate",
+    // What was OBSERVED about the canary, never a claim of proof: the gate's
+    // read route makes no invoke (it reports `observedHere: false`), and this
+    // audit consumes no serving-gate evidence document. Proof of a synthetic
+    // canary transaction is the CLI's evidence document — a separate input.
+    canaryTransaction: {
+      observedByThisAudit: false,
+      gateReportedObservedHere: boolean(body.canaryTransaction?.observedHere),
+      requiredEvidence: SERVING_GATE_EVIDENCE_KIND,
+    },
   };
 }
 
@@ -385,17 +458,29 @@ function imageParts(image) {
 }
 
 /**
- * The Deployment's rollout conditions as two closed booleans (never the
+ * The Deployment's rollout conditions as two closed values (never the
  * condition messages). ProgressDeadlineExceeded is the reason
  * `kubectl rollout status` treats as a failed rollout; ReplicaFailure=True
  * means the controller cannot create pods (quota, admission).
+ *
+ * UNKNOWN is null, never false (P03 review): a reconciled Deployment always
+ * carries a Progressing condition, so a missing or malformed
+ * `status.conditions`, or no Progressing entry with a reason, means the
+ * observation does not say whether the rollout failed — `rollout-conditions-
+ * unknown`, not "did not fail". ReplicaFailure is added by the controller
+ * only while it fails, so its absence from a well-formed list is false.
  */
 function rolloutConditions(status) {
-  const conditions = Array.isArray(status?.conditions) ? status.conditions : [];
+  if (!Array.isArray(status?.conditions)) return { progressDeadlineExceeded: null, replicaFailure: null };
+  const conditions = status.conditions;
   const find = (type) => conditions.find((condition) => condition?.type === type);
+  const progressing = find("Progressing");
+  const failure = find("ReplicaFailure");
   return {
-    progressDeadlineExceeded: find("Progressing")?.reason === "ProgressDeadlineExceeded",
-    replicaFailure: find("ReplicaFailure")?.status === "True",
+    progressDeadlineExceeded: typeof progressing?.reason === "string" && progressing.reason.length > 0
+      ? progressing.reason === "ProgressDeadlineExceeded" : null,
+    replicaFailure: failure === undefined ? false
+      : ["True", "False"].includes(failure?.status) ? failure.status === "True" : null,
   };
 }
 
@@ -446,6 +531,10 @@ const EXPLANATIONS = [
   ["rollout-progress-deadline-exceeded", "The rollout exceeded its progress deadline (Progressing=ProgressDeadlineExceeded): a failed rollout."],
   ["rollout-replica-failure", "The controller cannot create the Deployment's pods (ReplicaFailure=True)."],
   ["rollout-conditions-unknown", "The observation does not say whether the rollout failed (progress deadline, replica failure)."],
+  ["expected-image-digest-missing:build-lookup-failed", "The GitHub API lookup of the candidate's Build & Publish runs failed "
+    + "(authentication, rate limit, outage), so the expected image is unknown — this does NOT mean the candidate has no build."],
+  ["expected-image-digest-missing:no-deployable-build", "No successful Build & Publish run for the candidate carries both "
+    + "release-manifest and agent-certification-scorecard (the run Deploy — Production would promote)."],
   ["expected-image-digest-missing", "The release candidate's expected image digest is unknown, so the running image cannot be matched."],
   ["source-mapping-", "The candidate SHA and its release manifest do not form a verified source → image mapping."],
   ["expected-identity-invalid", "The release manifest's model-serving entry is malformed."],
@@ -461,7 +550,8 @@ const EXPLANATIONS = [
   ["endpoint-missing:", "The audited route is not served by the running image."],
   ["endpoint-unavailable:", "The gateway answered its typed unavailable envelope (reason + correlation id in the report)."],
   ["endpoint-unreachable:", "No HTTP response arrived (timeout, refused redirect, lost tunnel)."],
-  ["endpoint-http-error:", "The gateway answered an untyped error status (e.g. 500)."],
+  ["endpoint-http-error:", "The gateway answered an untyped error status (e.g. 500). A 500 from an audited read of the "
+    + "fixed gateway carries internalError.correlationId: grep the pod logs of ALL replicas for it (exception class + frames)."],
   ["endpoint-schema-invalid:", "The response did not match the endpoint's schema; nothing from it is trusted."],
   ["endpoint-not-attempted:", "The read was not sent (no usable identity, or the assertion expired first)."],
   ["endpoint-unobserved:", "The endpoint was never observed in this report."],
@@ -474,7 +564,13 @@ const EXPLANATIONS = [
   ["registry-error:", "Operator readiness reported a typed registry failure."],
   ["summary-result-missing:", "A governance result is missing from the readiness document."],
   ["dimension-not-pass:", "A governance result the release scope requires is not PASS."],
+  ["summary-contradiction:dependencies:", "The dependency readiness document answers \"ready\" while its own reasons or "
+    + "checks report a failure (or a check that was not made); nothing from it is trusted."],
+  ["summary-contradiction:serving-gate:", "The serving gate reports a required pool PASS that its own row contradicts: "
+    + "reasons, not servable, kill switch not clear, no traffic binding (deployment id / digest / traffic stage), "
+    + "or an accepted runtime identity whose reported digest is not the binding's."],
   ["summary-contradiction:", "The readiness summary contradicts its own derivation or the observed serving state."],
+  ["evidence-future-dated:", "Evidence is dated after the observation (beyond clock skew): contradictory or tampered, never fresh."],
   ["evidence-", "Required evidence is stale, missing, synthetic or unknown, or an observation is out of date."],
   ["required-pool-", "A pool the release requires is missing, unservable, below a traffic stage or capped by its signed ceiling."],
   ["serving-gate-hold", "The serving gate's read half is HOLD for the required pools."],
@@ -511,6 +607,7 @@ function endpointBlockers(name, summary) {
       if (summary.failure) return [`endpoint-unreachable:${name}:${summary.failure}`];
       return [`endpoint-http-error:${name}:${summary.httpStatus ?? "none"}`];
     case "INVALID_RESPONSE":
+      if (summary.contradiction) return [`summary-contradiction:${name}:${summary.contradiction}`];
       return [`endpoint-schema-invalid:${name}:${summary.httpStatus ?? "none"}`];
     default:
       return [`endpoint-unobserved:${name}`];
@@ -674,6 +771,14 @@ export function evaluateAudit(report, { now = Date.now() } = {}) {
       if (evidence.unknown) push(`evidence-unknown:${key}`);
       const asOf = Date.parse(result.evidenceAsOf ?? "");
       if (Number.isNaN(asOf) || (!Number.isNaN(reference) && reference - asOf > MAX_EVIDENCE_AGE_MS)) push(`evidence-stale:${key}`);
+      // Freshness is two-sided (P03 review): evidence dated AFTER the
+      // observation is contradictory or tampered with — never "fresh", and
+      // it could otherwise never expire. The same bound applies to every
+      // item's own time.
+      const future = (value) => !Number.isNaN(reference) && Date.parse(value ?? "") > reference + MAX_OBSERVATION_SKEW_MS;
+      if (future(result.evidenceAsOf) || (result.evidenceItems ?? []).some((item) => future(item?.asOf))) {
+        push(`evidence-future-dated:${key}`);
+      }
     }
     if (readiness.results?.productionAuthorized?.status === "PASS"
       && !requiredPools.some((id) => bindingPool(id)?.servable === true)) {
@@ -707,20 +812,50 @@ export function evaluateAudit(report, { now = Date.now() } = {}) {
       }
       if (pool.decision !== "PASS") push(`serving-pool-hold:${id}:${pool.reasonCodes?.[0] ?? "unknown"}`);
       if (pool.runtimeIdentity !== "accepted") push(`runtime-identity-unaccepted:${id}:${pool.runtimeIdentity ?? "unknown"}`);
-      if (pool.decision === "PASS" && (pool.reasonCodes?.length || pool.otherReasonCount || pool.servable !== true
-        || pool.killSwitch !== "clear")) push(`summary-contradiction:serving-gate:${id}`);
+      if (pool.decision === "PASS") {
+        // A PASS row must carry the facts a PASS is made of (P03 review):
+        // no reasons, servable, lever clear, an actual TRAFFIC binding
+        // (deployment id + artifact digest + canary/production stage — the
+        // projection nulls anything else), and an accepted runtime identity
+        // that reported exactly the binding's digest.
+        const contradictions = [];
+        if (pool.reasonCodes?.length || pool.otherReasonCount) contradictions.push("reasons-on-pass");
+        if (pool.servable !== true) contradictions.push("not-servable");
+        if (pool.killSwitch !== "clear") contradictions.push("kill-switch");
+        if (!pool.deploymentId || !pool.artifactDigest) contradictions.push("no-binding");
+        if (!pool.stage) contradictions.push("no-traffic-stage");
+        if (pool.runtimeIdentity === "accepted" && (!pool.artifactDigest || pool.runtimeReportedDigest !== pool.artifactDigest)) {
+          contradictions.push("runtime-digest-differs");
+        }
+        for (const code of contradictions) push(`summary-contradiction:serving-gate:${id}:${code}`);
+      }
       if (pool.decision === "PASS" && bindingPool(id) && bindingPool(id).servable !== true) {
         push(`summary-contradiction:serving-gate-vs-bindings:${id}`);
       }
     }
+    // The gate's read route never runs an invoke; a document claiming it
+    // observed a canary contradicts its own contract.
+    if (gate.canaryTransaction?.gateReportedObservedHere === true) push("summary-contradiction:serving-gate:canary-claimed");
   }
   const unique = [...new Set(blockers)];
   const servingBlocker = /^(serving-|runtime-identity-|required-pool-|summary-contradiction:serving-gate|evidence-stale:serving-gate)/;
-  const serving = !gate ? "UNKNOWN"
+  // servingReadHalf: what the serving gate's READ route shows (pools,
+  // bindings, ceilings, kill switch, runtime identities). It is never canary
+  // proof: canaryTransaction is NOT_OBSERVED because this audit consumes no
+  // serving-gate evidence document (python -m model_serving_svc.serving_gate
+  // produces it; traffic activation requires it separately).
+  const servingReadHalf = !gate ? "UNKNOWN"
     : gate.decision === "PASS" && !unique.some((code) => servingBlocker.test(code)) ? "PASS" : "HOLD";
   // requiredDimensions: the governance results this verdict demanded PASS
   // (the verified scope's); all four are always reported in the endpoints.
-  return { decision: unique.length === 0 ? "GO" : "HOLD", serviceReady, serving, requiredDimensions, blockers: unique };
+  return {
+    decision: unique.length === 0 ? "GO" : "HOLD",
+    serviceReady,
+    servingReadHalf,
+    canaryTransaction: "NOT_OBSERVED",
+    requiredDimensions,
+    blockers: unique,
+  };
 }
 
 export function auditExitCode(report, options) {
@@ -729,7 +864,13 @@ export function auditExitCode(report, options) {
 
 // ── Scope, expected identity, identity acquisition ───────────────────────────
 
-/** The release scope from explicit inputs; a missing or invalid one is a blocker, never a default. */
+/**
+ * The release scope from explicit inputs; a missing or invalid one is a
+ * blocker, never a default. What the operator DECLARED is kept under
+ * `declared*` names: the declaration is a claim evaluateAudit checks
+ * against the served identity kinds, and it may refuse a declared waiver —
+ * {@link applyVerdictToScope} then records what was actually applied.
+ */
 export function resolveScope(env = process.env) {
   const releaseKind = Object.hasOwn(RELEASE_SCOPES, env.AUDIT_RELEASE_SCOPE ?? "") ? env.AUDIT_RELEASE_SCOPE : null;
   const raw = String(env.AUDIT_REQUIRED_POOLS ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
@@ -737,8 +878,8 @@ export function resolveScope(env = process.env) {
   const scope = {
     releaseKind,
     requiredPools: [...new Set(requiredPools)],
-    requiredDimensions: releaseKind ? [...RELEASE_SCOPES[releaseKind].requiredDimensions] : [...READINESS_KEYS],
-    notRequired: releaseKind ? { ...RELEASE_SCOPES[releaseKind].notRequired } : {},
+    declaredRequiredDimensions: releaseKind ? [...RELEASE_SCOPES[releaseKind].requiredDimensions] : [...READINESS_KEYS],
+    declaredNotRequired: releaseKind ? { ...RELEASE_SCOPES[releaseKind].notRequired } : {},
     unrecognizedPoolCount: raw.length - requiredPools.length,
   };
   const blockers = [];
@@ -750,18 +891,40 @@ export function resolveScope(env = process.env) {
 }
 
 /**
+ * After evaluation, the scope says what the verdict APPLIED (P03 review):
+ * `requiredDimensions` = the results the verdict demanded PASS; a declared
+ * waiver appears under `waiversApplied` only when the verdict honoured it,
+ * and under `waiversRefused` when the served identity kinds voided it — so
+ * the report never states a waiver the audit rejected.
+ */
+export function applyVerdictToScope(scope, verdict) {
+  const required = new Set(verdict?.requiredDimensions ?? READINESS_KEYS);
+  const declared = scope?.declaredNotRequired ?? {};
+  const pick = (keep) => Object.fromEntries(Object.entries(declared).filter(([key]) => keep(required.has(key))));
+  return {
+    ...scope,
+    requiredDimensions: READINESS_KEYS.filter((key) => required.has(key)),
+    waiversApplied: pick((isRequired) => !isRequired),
+    waiversRefused: pick((isRequired) => isRequired),
+  };
+}
+
+/**
  * The candidate's expected gateway image, from the release manifest the
  * canonical deploy consumes (build-release-manifest.mjs): commit = the
  * candidate SHA, images["model-serving-svc"] = {repository, tag sha-<commit>,
  * digest}. Only validated values are reported, plus the manifest's sha256.
  */
-export function expectedIdentity({ manifestText, candidateSha, components }) {
+export function expectedIdentity({ manifestText, candidateSha, components, lookup }) {
   const blockers = [];
   const result = { sourceSha: null, repository: null, imageDigest: null, manifestSha256: null, buildRunId: null, blockers };
   const sha = COMMIT.test(String(candidateSha ?? "")) ? candidateSha : null;
   if (!sha) blockers.push("source-mapping-missing:candidate-sha");
   if (typeof manifestText !== "string") {
-    blockers.push("expected-image-digest-missing:release-manifest");
+    // WHY the manifest is missing, when the workflow's lookup said so (a
+    // gh/API failure is not "the candidate has no build").
+    const reason = MANIFEST_LOOKUP_STATES.includes(lookup) && lookup !== "found" ? lookup : "release-manifest";
+    blockers.push(`expected-image-digest-missing:${reason}`);
     return result;
   }
   result.manifestSha256 = createHash("sha256").update(manifestText).digest("hex");
@@ -945,9 +1108,13 @@ async function kubectlPresence(namespace, kind, name) {
 }
 
 /**
- * A one-way fingerprint of the selected kubeconfig's API server, so operators
- * can tell WHICH cluster an audit observed (and that a production audit did
- * not silently read the staging cluster) without the URL entering the report.
+ * A short, unsalted sha256 prefix of the selected kubeconfig's API-server
+ * URL — a CORRELATION aid (two audits read the same API server), not a
+ * secret and not an identity check: the committed server inventory names the
+ * single k3s control plane, so the value is trivially recomputable, and when
+ * staging and production share one API server it is the SAME for both. The
+ * environment discriminator is the namespace (from ci/components.json) the
+ * Deployment was read in. The URL itself never enters the report.
  * Compare with: kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}' | sha256sum | cut -c1-16
  */
 async function kubectlClusterFingerprint() {
@@ -1070,7 +1237,7 @@ async function observe(request, url, name, headers, pools) {
   let text;
   try {
     // Every body is drained (keep-alive hygiene through the port-forward);
-    // only 200/401/403/503 are parsed, and only projected.
+    // only 200/401/403/500/503 are parsed, and only projected.
     text = await response.text();
   } catch (error) {
     return {
@@ -1079,7 +1246,7 @@ async function observe(request, url, name, headers, pools) {
     };
   }
   let body = null;
-  if ([200, 401, 403, 503].includes(response.status)) {
+  if ([200, 401, 403, 500, 503].includes(response.status)) {
     try {
       body = JSON.parse(text);
     } catch {
@@ -1116,7 +1283,9 @@ export async function collectAudit(environment, dependencies = {}) {
     }
   }
   const components = dependencies.components ?? loadComponents();
-  report.expected = expectedIdentity({ manifestText, candidateSha: env.AUDIT_CANDIDATE_SHA, components });
+  report.expected = expectedIdentity({
+    manifestText, candidateSha: env.AUDIT_CANDIDATE_SHA, components, lookup: env.AUDIT_MANIFEST_LOOKUP,
+  });
   report.blockers.push(...report.expected.blockers);
 
   // Read identity: acquired and screened BEFORE any cluster read.
@@ -1213,6 +1382,7 @@ export async function collectAudit(environment, dependencies = {}) {
     report.inventory = { source: "ci/components.json", namespace, clusterFingerprint: null, resources: {}, canonicalInstall: "unknown" };
   }
   report.verdict = evaluateAudit(report, { now: now() });
+  report.scope = applyVerdictToScope(report.scope, report.verdict);
   report.blockers = report.verdict.blockers;
   report.exitCode = report.verdict.decision === "GO" ? 0 : 2;
   return report;
@@ -1227,12 +1397,14 @@ export function renderSummary(report) {
     "",
     "Read-only observations, not a deployment or authorization. Dataset counts do not authorize learner data for training.",
     "",
-    `**Decision: ${verdict.decision}** — service-ready: ${verdict.serviceReady}; serving: ${verdict.serving}; `
+    `**Decision: ${verdict.decision}** — service-ready: ${verdict.serviceReady}; `
+      + `serving (read half): ${verdict.servingReadHalf}; canary transaction: ${verdict.canaryTransaction}; `
       + `access: ${report.access?.mode ?? "unknown"}; scope: ${scope.releaseKind ?? "undefined"} `
       + `[${(scope.requiredPools ?? []).join(", ")}]; required results: ${(verdict.requiredDimensions ?? []).join(", ")} `
       + "(the declared scope is checked against each required pool's served identity kind). "
-      + "The synthetic canary transaction is proven by the post-rollout "
-      + "serving gate (`python -m model_serving_svc.serving_gate`), not by this read-only audit.",
+      + "No synthetic canary transaction was observed by this read-only audit: only the post-rollout "
+      + `serving gate's evidence document (\`${SERVING_GATE_EVIDENCE_KIND}\`, from \`python -m model_serving_svc.serving_gate\`) `
+      + "proves one, and traffic activation requires it separately. GO here is a read-only readiness observation, not canary proof.",
     "",
     ...(rows.length ? ["| Blocker | Why it prevents GO |", "| --- | --- |", ...rows, ""] : ["No blockers observed.", ""]),
     "```json",

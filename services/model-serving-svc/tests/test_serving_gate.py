@@ -362,3 +362,72 @@ def test_expiry_is_judged_at_run_time():
     assert gate.assertion_issues(
         soon, "model-serving:read", now=time.time(), max_lifetime=3600
     ) == ["identity-expired"]
+
+
+# ── The gate ROUTE's per-pool verdict (routes/serving_gate.evaluate_pool) ──
+# P03 review: dropping the runtime-version-mismatch branch or the
+# kill-switch-state-unavailable reason survived every test.
+
+BINDING = {
+    "deployment_id": "dep_educore",
+    "model_version": "1.0.0",
+    "stage": "production",
+    "artifact_digest": DIGEST,
+    "identity_kind": "aivo_derivative",
+}
+
+
+def _evaluate(monkeypatch, *, reported: dict[str, Any] | None, lever: str | None = None):
+    import asyncio
+
+    from model_serving_svc.routes import serving_gate as route
+
+    async def probe(url: str, timeout_seconds: float | None = None):
+        return reported, None
+
+    monkeypatch.setattr(route, "runtime_url_for", lambda model_id: "http://runtime.invalid")
+    monkeypatch.setattr(route, "probe_runtime_identity", probe)
+    monkeypatch.setattr(route, "serve_posture", lambda binding: (True, []))
+    monkeypatch.setattr(route, "ceiling_posture", lambda model_id: (None, []))
+    return asyncio.run(route.evaluate_pool("aivo-educore", dict(BINDING), "ok", lever))
+
+
+def test_a_clear_pool_with_the_bound_runtime_identity_passes(monkeypatch):
+    pool = _evaluate(monkeypatch, reported={"artifactDigest": DIGEST, "modelVersion": "1.0.0"})
+    assert pool["decision"] == "PASS"
+    assert pool["runtimeIdentity"]["status"] == "accepted"
+    assert pool["killSwitch"] == "clear"
+    assert pool["reasonCodes"] == []
+
+
+def test_a_runtime_reporting_another_model_version_is_a_mismatch(monkeypatch):
+    """Same artifact digest, another model version: the runtime is not
+    serving the bound release — HOLD, never accepted."""
+    pool = _evaluate(monkeypatch, reported={"artifactDigest": DIGEST, "modelVersion": "9.9.9"})
+    assert pool["decision"] == "HOLD"
+    assert pool["runtimeIdentity"] == {
+        "status": "mismatch",
+        "reportedDigest": DIGEST,
+        "reportedVersion": "9.9.9",
+        "reason": "runtime-version-mismatch",
+    }
+    assert pool["reasonCodes"] == ["runtime-version-mismatch"]
+
+
+@pytest.mark.parametrize(
+    ("lever", "state", "reason"),
+    [
+        ("kill-switch", "engaged", "kill-switch-engaged"),
+        # The shared lever could not be read: fail closed, named.
+        ("kill-switch-state-unavailable", "state-unavailable", "kill-switch-state-unavailable"),
+    ],
+)
+def test_a_kill_switch_that_is_engaged_or_unreadable_holds_the_pool(
+    monkeypatch, lever, state, reason
+):
+    pool = _evaluate(
+        monkeypatch, reported={"artifactDigest": DIGEST, "modelVersion": "1.0.0"}, lever=lever
+    )
+    assert pool["decision"] == "HOLD"
+    assert pool["killSwitch"] == state
+    assert pool["reasonCodes"] == [reason]

@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  acquireReadAssertion, AUTH_REASONS, auditExitCode, BINDING_IDENTITY_KINDS, canonicalTarget, collectAudit, ENDPOINTS,
-  evaluateAudit, explainBlocker, expectedIdentity, GITHUB_OIDC_ISSUER, MODEL_FAMILY, REGISTRY_REASONS, RELEASE_SCOPES,
-  renderSummary, resolveScope, SERVING_ENDPOINTS, summarizeDeployment, summarizeResponse,
+  acquireReadAssertion, applyVerdictToScope, AUTH_REASONS, auditExitCode, BINDING_IDENTITY_KINDS, canonicalTarget,
+  collectAudit, ENDPOINTS, evaluateAudit, explainBlocker, expectedIdentity, GITHUB_OIDC_ISSUER, MANIFEST_LOOKUP_STATES,
+  MODEL_FAMILY, REGISTRY_REASONS, RELEASE_SCOPES, renderSummary, resolveScope, SERVING_ENDPOINTS,
+  SERVING_GATE_EVIDENCE_KIND, summarizeDeployment, summarizeResponse,
 } from "../model-production-readiness.mjs";
 
 const secret = "sensitive-value-must-never-appear";
@@ -48,13 +49,20 @@ const manifestText = (overrides = {}, image = {}) => JSON.stringify({
   ...overrides,
 });
 
+/** The conditions a finished rollout carries (the controller always sets Progressing). */
+const ROLLED_OUT = Object.freeze([
+  { type: "Available", status: "True", reason: "MinimumReplicasAvailable" },
+  { type: "Progressing", status: "True", reason: "NewReplicaSetAvailable", message: secret },
+]);
 const deploymentDoc = (overrides = {}) => ({
   metadata: { generation: 7, annotations: { secret } },
   spec: { replicas: 3, template: { spec: { containers: [
     { name: "model-serving-svc", image: `${REPOSITORY}@${IMAGE_DIGEST}`, env: [{ value: secret }] },
   ] } } },
   // status.replicas counts every pod of every ReplicaSet (old and new).
-  status: { replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 7 },
+  status: {
+    replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 7, conditions: ROLLED_OUT,
+  },
   ...overrides,
 });
 const healthDoc = (overrides = {}) => ({
@@ -549,16 +557,21 @@ test("zero, absent and unavailable replicas can never be GO", () => {
 test("a stale or incomplete rollout is not GO (observedGeneration, updatedReplicas)", () => {
   const stale = goReport();
   stale.deployment = summarizeDeployment(deploymentDoc({
-    status: { replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 6 },
+    status: { replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 6, conditions: ROLLED_OUT },
   }));
   assert.deepEqual(evaluateAudit(stale).blockers, ["rollout-generation-stale"]);
   const unknown = goReport();
-  unknown.deployment = summarizeDeployment(deploymentDoc({ status: { replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3 } }));
+  unknown.deployment = summarizeDeployment(deploymentDoc({
+    status: { replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, conditions: ROLLED_OUT },
+  }));
   assert.deepEqual(evaluateAudit(unknown).blockers, ["rollout-generation-unknown"]);
   // maxSurge 25%: three old pods plus one new pod that is not yet available.
   const midRollout = goReport();
   midRollout.deployment = summarizeDeployment(deploymentDoc({
-    status: { replicas: 4, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 1, unavailableReplicas: 1, observedGeneration: 7 },
+    status: {
+      replicas: 4, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 1, unavailableReplicas: 1, observedGeneration: 7,
+      conditions: [{ type: "Progressing", status: "True", reason: "ReplicaSetUpdated" }],
+    },
   }));
   assert.deepEqual(evaluateAudit(midRollout).blockers, ["replicas-unavailable", "rollout-incomplete", "rollout-old-replicas-pending:3"]);
 });
@@ -570,7 +583,8 @@ test("a rollout is finished only as `kubectl rollout status` defines it: no old-
   // Service and one pod is unavailable. The predicate "ready, available and
   // updated >= desired" returned GO for exactly that status.
   const status = (overrides) => ({
-    replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 7, ...overrides,
+    replicas: 3, readyReplicas: 3, availableReplicas: 3, updatedReplicas: 3, observedGeneration: 7, conditions: ROLLED_OUT,
+    ...overrides,
   });
   for (const [overrides, expected] of [
     [{ replicas: 4, unavailableReplicas: 1 }, ["replicas-unavailable", "rollout-old-replicas-pending:1"]],
@@ -582,10 +596,22 @@ test("a rollout is finished only as `kubectl rollout status` defines it: no old-
       { type: "Available", status: "True" },
       { type: "Progressing", status: "False", reason: "ProgressDeadlineExceeded", message: secret },
     ] }, ["rollout-progress-deadline-exceeded"]],
-    [{ conditions: [{ type: "ReplicaFailure", status: "True", reason: "FailedCreate", message: secret }] }, ["rollout-replica-failure"]],
+    [{ conditions: [...ROLLED_OUT, { type: "ReplicaFailure", status: "True", reason: "FailedCreate", message: secret }] },
+      ["rollout-replica-failure"]],
     [{ replicas: "3" }, ["rollout-replicas-unknown"]],
     // status.replicas is omitted only when NO pod exists — yet three are Ready.
     [{ replicas: undefined }, ["rollout-status-inconsistent"]],
+    // More Ready pods than pods at all (total >= readyReplicas is violated
+    // while total == updated): the counts contradict each other.
+    [{ readyReplicas: 4 }, ["rollout-status-inconsistent"]],
+    // Unknown is not "did not fail" (P03 review round 2): missing or
+    // malformed conditions, or no Progressing verdict, project to unknown.
+    [{ conditions: undefined }, ["rollout-conditions-unknown"]],
+    [{ conditions: "garbage" }, ["rollout-conditions-unknown"]],
+    [{ conditions: [] }, ["rollout-conditions-unknown"]],
+    [{ conditions: [{ type: "Available", status: "True", reason: "MinimumReplicasAvailable" }] }, ["rollout-conditions-unknown"]],
+    [{ conditions: [{ type: "Progressing", status: "True" }] }, ["rollout-conditions-unknown"]],
+    [{ conditions: [...ROLLED_OUT, { type: "ReplicaFailure", status: "Unknown" }] }, ["rollout-conditions-unknown"]],
   ]) {
     const report = goReport();
     report.deployment = summarizeDeployment(deploymentDoc({ status: status(overrides) }));
@@ -603,6 +629,10 @@ test("a rollout is finished only as `kubectl rollout status` defines it: no old-
     { type: "ReplicaFailure", status: "False" },
   ] }) }));
   assert.deepEqual(evaluateAudit(done).blockers, []);
+  assert.deepEqual([done.deployment.progressDeadlineExceeded, done.deployment.replicaFailure], [false, false]);
+  // …and an unobserved verdict projects to null, never to false.
+  const unobservedConditions = summarizeDeployment(deploymentDoc({ status: status({ conditions: "garbage" }) }));
+  assert.deepEqual([unobservedConditions.progressDeadlineExceeded, unobservedConditions.replicaFailure], [null, null]);
   // A hand-built projection that omits the rollout fields is not read as finished.
   const handBuilt = goReport();
   const { totalReplicas, unavailableReplicas, progressDeadlineExceeded, replicaFailure, ...partial } = handBuilt.deployment;
@@ -618,6 +648,15 @@ test("a rollout is finished only as `kubectl rollout status` defines it: no old-
   assert.equal(collected.exitCode, 2);
   assert.deepEqual(collected.blockers, ["replicas-unavailable", "rollout-old-replicas-pending:1"]);
   assert.equal(collected.deployment.totalReplicas, 4);
+  // …and the round-2 probe: a collected report whose Deployment carries no
+  // usable conditions is never GO (it read "did not fail" before).
+  for (const conditions of [undefined, "garbage"]) {
+    const noConditions = await collectAudit("production", {
+      ...cluster(deploymentDoc({ status: status({ conditions }) })), ...scoped(), request: gateway(),
+    });
+    assert.equal(noConditions.exitCode, 2, String(conditions));
+    assert.deepEqual(noConditions.blockers, ["rollout-conditions-unknown"]);
+  }
 });
 
 test("malformed and contradictory PASS values are never GO", () => {
@@ -673,21 +712,21 @@ test("missing or unservable required pools are never GO", () => {
   for (const [pool, expected] of [
     [gatePool("aivo-educore", { decision: "HOLD", servable: false, reasonCodes: ["kill-switch-engaged"] }), "serving-pool-hold:aivo-educore:kill-switch-engaged"],
     [gatePool("aivo-educore", { decision: "HOLD", runtimeIdentity: { status: "mismatch" }, reasonCodes: ["runtime-identity-mismatch"] }), "runtime-identity-unaccepted:aivo-educore:mismatch"],
-    [gatePool("aivo-educore", { decision: "PASS", killSwitch: "engaged" }), "summary-contradiction:serving-gate:aivo-educore"],
+    [gatePool("aivo-educore", { decision: "PASS", killSwitch: "engaged" }), "summary-contradiction:serving-gate:aivo-educore:kill-switch"],
   ]) {
     const report = goReport();
     report.endpoints.servingGate = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], {
       decision: pool.decision, pools: [pool],
     }), { pools: ["aivo-educore"] });
-    const { blockers, serving } = evaluateAudit(report);
+    const { blockers, servingReadHalf } = evaluateAudit(report);
     assert.ok(blockers.includes(expected), `${expected} not in ${blockers.join(", ")}`);
-    assert.equal(serving, "HOLD");
+    assert.equal(servingReadHalf, "HOLD");
   }
   // The gate's own document-level verdict is binding even when every pool row reads PASS.
   const heldDocument = goReport();
   heldDocument.endpoints.servingGate = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], { decision: "HOLD" }), { pools: ["aivo-educore"] });
   assert.deepEqual(evaluateAudit(heldDocument).blockers, ["serving-gate-hold"]);
-  assert.equal(evaluateAudit(heldDocument).serving, "HOLD");
+  assert.equal(evaluateAudit(heldDocument).servingReadHalf, "HOLD");
   // A gate answer for a different pool set is not trusted at all.
   assert.equal(summarizeResponse("servingGate", 200, gateDoc(["aivo-tutor"]), { pools: ["aivo-educore"] }).observation, "INVALID_RESPONSE");
 });
@@ -796,7 +835,12 @@ test("a complete, authenticated, exact-image observation is GO end to end — an
   const report = await collectAudit("production", { ...cluster(), ...scoped(), request: gateway(["aivo-educore"], {}, seen) });
   assert.deepEqual(report.blockers, []);
   assert.equal(report.exitCode, 0);
-  assert.deepEqual(report.verdict, { decision: "GO", serviceReady: "READY", serving: "PASS", requiredDimensions: keys, blockers: [] });
+  // The serving gate's READ half passes; the canary is NOT_OBSERVED — this
+  // read-only audit never consumes the serving gate's evidence document.
+  assert.deepEqual(report.verdict, {
+    decision: "GO", serviceReady: "READY", servingReadHalf: "PASS", canaryTransaction: "NOT_OBSERVED",
+    requiredDimensions: keys, blockers: [],
+  });
   assert.equal(report.access.mode, "workload-identity");
   assert.equal(report.access.issuer, GITHUB_OIDC_ISSUER);
   assert.equal(report.access.workflowBound, true);
@@ -1180,4 +1224,266 @@ test("every blocker the evaluation can emit has an explanation in the summary", 
   const summary = renderSummary({ ...report, environment: "production" });
   assert.match(summary, /\*\*Decision: HOLD\*\*/);
   for (const code of blockers) assert.ok(summary.includes(`\`${code}\``), code);
+});
+
+// ── Hardening h1: residual findings of the P03 reviews. Each test below
+// fails without its guard (mutation results: docs/ops/model-readiness-audit.md §8).
+
+test("a /readyz 200 'ready' whose own checks report failures is a contradiction, never GO", async () => {
+  // P03 review (rounds 1 and 2): summarizeDependencies rejected a "ready"
+  // only when it carried reason codes; these checks yielded GO.
+  for (const [checks, reasonCodes, expected] of [
+    [{ registry: "registry-database-unreachable", schema: "not-checked", sharedState: "unprovisioned" }, [], "ready-with-failing-checks"],
+    [{ registry: "ok", schema: "ok", sharedState: "unprovisioned" }, [], "ready-with-failing-checks"],
+    [{ registry: "ok", schema: "not-checked", sharedState: "ok" }, [], "ready-with-failing-checks"],
+    [{ registry: "ok", schema: "ok", sharedState: `ok ${secret}` }, [], "ready-with-failing-checks"],
+    [{ registry: "ok", schema: "ok" }, [], "ready-with-failing-checks"],
+    [{ registry: "ok", schema: "ok", sharedState: "ok" }, ["registry-schema-missing"], "ready-with-reasons"],
+  ]) {
+    const report = goReport();
+    report.endpoints.dependencies = summarizeResponse("dependencies", 200, readyDoc({ checks, reasonCodes }));
+    assert.equal(report.endpoints.dependencies.observation, "INVALID_RESPONSE");
+    const { decision, serviceReady, blockers } = evaluateAudit(report);
+    assert.equal(decision, "HOLD", JSON.stringify(checks));
+    assert.equal(serviceReady, "UNKNOWN");
+    assert.deepEqual(blockers, [`summary-contradiction:dependencies:${expected}`]);
+    assert.notEqual(explainBlocker(blockers[0]), "Unrecognized blocker — treated as HOLD.");
+    assert.ok(!JSON.stringify(report.endpoints.dependencies).includes(secret));
+  }
+  // The reviewer's probe end to end through the collector.
+  const collected = await collectAudit("production", {
+    ...cluster(), ...scoped(),
+    request: gateway(["aivo-educore"], { dependencies: readyDoc({
+      checks: { registry: "registry-database-unreachable", schema: "not-checked", sharedState: "unprovisioned" },
+    }) }),
+  });
+  assert.equal(collected.exitCode, 2);
+  assert.deepEqual(collected.blockers, ["summary-contradiction:dependencies:ready-with-failing-checks"]);
+});
+
+test("a serving-gate PASS row must carry a traffic binding and the runtime's matching digest", () => {
+  // P03 review: PASS with no binding, a non-traffic stage, or an accepted
+  // runtime whose reported digest differs from the binding all yielded GO.
+  const OTHER = `sha256:${"d".repeat(64)}`;
+  const base = gatePool("aivo-educore");
+  for (const [row, expected] of [
+    [{ binding: null }, ["no-binding", "no-traffic-stage"]],
+    [{ binding: { ...base.binding, stage: "shadow" } }, ["no-traffic-stage"]],
+    [{ binding: { ...base.binding, stage: "staging" } }, ["no-traffic-stage"]],
+    [{ binding: { ...base.binding, deploymentId: null } }, ["no-binding"]],
+    [{ binding: { ...base.binding, artifactDigest: "sha256:short" } }, ["no-binding", "runtime-digest-differs"]],
+    [{ runtimeIdentity: { ...base.runtimeIdentity, reportedDigest: OTHER } }, ["runtime-digest-differs"]],
+    [{ runtimeIdentity: { ...base.runtimeIdentity, reportedDigest: null } }, ["runtime-digest-differs"]],
+    [{ servable: false }, ["not-servable"]],
+    [{ reasonCodes: [secret] }, ["reasons-on-pass"]],
+  ]) {
+    const report = goReport();
+    report.endpoints.servingGate = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], {
+      pools: [gatePool("aivo-educore", row)],
+    }), { pools: ["aivo-educore"] });
+    const { decision, servingReadHalf, blockers } = evaluateAudit(report);
+    assert.equal(decision, "HOLD", JSON.stringify(row));
+    assert.equal(servingReadHalf, "HOLD");
+    for (const code of expected) {
+      assert.ok(blockers.includes(`summary-contradiction:serving-gate:aivo-educore:${code}`), `${code} not in ${blockers.join(", ")}`);
+    }
+    for (const code of blockers) assert.notEqual(explainBlocker(code), "Unrecognized blocker — treated as HOLD.", code);
+    assert.ok(!JSON.stringify(blockers).includes(secret));
+  }
+  // A gate document claiming its read route observed a canary contradicts its contract.
+  const claimed = goReport();
+  claimed.endpoints.servingGate = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], {
+    canaryTransaction: { observedHere: true, provenBy: "trust me" },
+  }), { pools: ["aivo-educore"] });
+  assert.deepEqual(evaluateAudit(claimed).blockers, ["summary-contradiction:serving-gate:canary-claimed"]);
+});
+
+test("evidence dated in the future is contradictory, never fresh", () => {
+  // P03 review: evidenceAsOf = now + 365 d gave GO (freshness bounded age only).
+  const report = goReport();
+  for (const key of keys) report.endpoints.readiness.results[key].evidenceAsOf = iso(365 * DAY);
+  const { decision, blockers } = evaluateAudit(report);
+  assert.equal(decision, "HOLD");
+  assert.deepEqual(blockers, keys.map((key) => `evidence-future-dated:${key}`));
+  for (const code of blockers) assert.notEqual(explainBlocker(code), "Unrecognized blocker — treated as HOLD.");
+  // One future-dated item is enough, even under a current result date.
+  const item = goReport();
+  item.endpoints.readiness.results.productionAuthorized.evidenceItems[0].asOf = iso(2 * DAY);
+  assert.deepEqual(evaluateAudit(item).blockers, ["evidence-future-dated:productionAuthorized"]);
+  // Within clock skew is not future-dated.
+  const skew = goReport();
+  skew.endpoints.readiness.results.sourceComplete.evidenceAsOf = iso(60 * 1000);
+  assert.deepEqual(evaluateAudit(skew).blockers, []);
+});
+
+test("the canary transaction is reported as observed — never as proven — and the verdict says NOT_OBSERVED", async () => {
+  // P03 review (rounds 1 and 2): the projection hard-coded
+  // "proven-by-post-rollout-serving-gate" although no canary was consumed.
+  const report = await collectAudit("production", { ...cluster(), ...scoped(), request: gateway() });
+  assert.equal(report.exitCode, 0);
+  assert.deepEqual(report.endpoints.servingGate.canaryTransaction, {
+    observedByThisAudit: false, gateReportedObservedHere: false, requiredEvidence: SERVING_GATE_EVIDENCE_KIND,
+  });
+  assert.equal(report.verdict.canaryTransaction, "NOT_OBSERVED");
+  assert.equal("serving" in report.verdict, false, "the read half is never labelled as serving proof");
+  const text = `${JSON.stringify(report)}\n${renderSummary(report)}`;
+  assert.doesNotMatch(text, /proven-by|is proven by the post-rollout/);
+  assert.match(renderSummary(report), /canary transaction: NOT_OBSERVED/);
+  // An absent or malformed gateway statement is unknown (null), not false.
+  const odd = summarizeResponse("servingGate", 200, gateDoc(["aivo-educore"], { canaryTransaction: "yes" }), { pools: ["aivo-educore"] });
+  assert.equal(odd.canaryTransaction.gateReportedObservedHere, null);
+  // The evidence kind named is the serving gate CLI's own.
+  const cli = readFileSync(new URL("../../../services/model-serving-svc/src/model_serving_svc/serving_gate.py", import.meta.url), "utf8");
+  assert.equal(/EVIDENCE_KIND = "([^"]+)"/.exec(cli)?.[1], SERVING_GATE_EVIDENCE_KIND);
+});
+
+test("exact authorization evidence is preserved: item names, states, closed-shape refs and times — never notes", () => {
+  // P03 review: only counts by state were kept, so a GO could not be traced
+  // to the committed authorization record behind productionAuthorized.
+  const RECEIPT = `sha256:${"e".repeat(64)}`;
+  const doc = passingReadiness();
+  doc.results.productionAuthorized.evidence = [
+    { name: "committed-record", state: "measured", provenance: "infra/k8s/model-serving/supply-chain-record.json", asOf: iso(-DAY), note: secret },
+    { name: "inference-image-security-review", state: "measured", provenance: "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json", asOf: iso(-DAY) },
+    { name: "signed-training-receipt", state: "measured", provenance: RECEIPT, asOf: iso(-DAY) },
+    { name: "serving-scorecard:aivo-tutor", state: "measured", provenance: "sc-aivo-tutor-edu-eval-serving-0001", asOf: iso(-DAY) },
+    { name: "committed-record", state: "measured", provenance: `/etc/${secret}`, asOf: iso(-DAY) },
+    { name: "committed-record", state: "measured", provenance: "docs/../../etc/passwd", asOf: iso(-DAY) },
+    { name: "committed-record", state: "measured", provenance: `https://x.invalid/${secret}`, asOf: "yesterday" },
+    { name: `Bad Name ${secret}`, state: "bogus", provenance: null, asOf: null },
+  ];
+  const projected = summarizeResponse("readiness", 200, doc).results.productionAuthorized;
+  assert.deepEqual(projected.evidenceItems, [
+    { name: "committed-record", state: "measured", provenance: "infra/k8s/model-serving/supply-chain-record.json", asOf: iso(-DAY) },
+    { name: "inference-image-security-review", state: "measured", provenance: "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json", asOf: iso(-DAY) },
+    { name: "signed-training-receipt", state: "measured", provenance: RECEIPT, asOf: iso(-DAY) },
+    { name: "serving-scorecard:aivo-tutor", state: "measured", provenance: "sc-aivo-tutor-edu-eval-serving-0001", asOf: iso(-DAY) },
+    { name: "committed-record", state: "measured", provenance: null, asOf: iso(-DAY) },
+    { name: "committed-record", state: "measured", provenance: null, asOf: iso(-DAY) },
+    { name: "committed-record", state: "measured", provenance: null, asOf: null },
+    { name: null, state: "unknown", provenance: null, asOf: null },
+  ]);
+  assert.deepEqual(projected.evidence, { measured: 7, synthetic: 0, missing: 0, stale: 0, unknown: 1 });
+  assert.equal(projected.evidenceItemsOmitted, 0);
+  assert.ok(!JSON.stringify(projected).includes(secret));
+  // Bounded: items beyond the cap are counted, not dropped silently.
+  const many = passingReadiness();
+  many.results.sourceComplete.evidence = Array.from({ length: 70 }, () => ({ name: "committed-record", state: "measured", provenance: "docs/x.md", asOf: iso(-DAY) }));
+  const bounded = summarizeResponse("readiness", 200, many).results.sourceComplete;
+  assert.equal(bounded.evidenceItems.length, 64);
+  assert.equal(bounded.evidenceItemsOmitted, 6);
+});
+
+test("an audited read's typed 500 keeps its correlation id and stays a named blocker", async () => {
+  // P02 review: a non-database failure was a bare 500 with no correlation
+  // id; the gateway now answers {detail: {error: "internal-error", correlationId}}.
+  const body = { detail: { error: "internal-error", correlationId, message: secret } };
+  const typed = summarizeResponse("bindings", 500, body);
+  assert.deepEqual(typed, { httpStatus: 500, observation: "UNAVAILABLE", internalError: { correlationId } });
+  assert.equal(summarizeResponse("bindings", 500, { detail: { error: "internal-error", correlationId: `msreg-${secret}` } })
+    .internalError.correlationId, null);
+  assert.equal(summarizeResponse("bindings", 500, { detail: secret }).internalError, undefined);
+  const collected = await collectAudit("production", {
+    ...cluster(), ...scoped(),
+    request: gateway(["aivo-educore"], { bindings: () => new Response(JSON.stringify(body), { status: 500 }) }),
+  });
+  assert.equal(collected.exitCode, 2);
+  assert.ok(collected.blockers.includes("endpoint-http-error:bindings:500"));
+  assert.deepEqual(collected.endpoints.bindings.internalError, { correlationId });
+  assert.ok(!JSON.stringify(collected).includes(secret));
+  assert.match(explainBlocker("endpoint-http-error:bindings:500"), /ALL replicas/);
+});
+
+test("an evidence item in an unknown state is never GO (mutation survivor: evidence-unknown)", () => {
+  const doc = passingReadiness();
+  doc.results.servingQualified.evidence.push({ name: "serving-scorecard", state: "unverified", provenance: "docs/x.md", asOf: iso(-DAY) });
+  const report = goReport();
+  report.endpoints.readiness = summarizeResponse("readiness", 200, doc);
+  assert.deepEqual(evaluateAudit(report).blockers, ["evidence-unknown:servingQualified"]);
+});
+
+test("the report's scope states the waivers the verdict APPLIED, never one it refused", async () => {
+  // P03 review round 2: report.scope still said "realTrainingProven is not
+  // required" after evaluateAudit had refused that waiver.
+  const noReceipt = passingReadiness();
+  noReceipt.results.realTrainingProven = {
+    ...noReceipt.results.realTrainingProven, status: "BLOCKED_REAL_ENV", derivedStatus: "BLOCKED_REAL_ENV",
+    committedStatus: "BLOCKED_REAL_ENV", reasonCodes: ["no-completed-campaign-with-signed-receipt"],
+  };
+  const collect = (identityKind) => collectAudit("production", {
+    ...cluster(), ...scoped({ scope: "approved-stock", pools: "aivo-tutor" }),
+    request: gateway(["aivo-tutor"], { readiness: noReceipt, servingGate: gateDoc(["aivo-tutor"], {}, identityKind) }),
+  });
+  const refused = await collect("aivo_derivative");
+  assert.equal(refused.exitCode, 2);
+  assert.deepEqual(refused.scope.requiredDimensions, keys);
+  assert.deepEqual(refused.scope.waiversApplied, {});
+  assert.deepEqual(Object.keys(refused.scope.waiversRefused), ["realTrainingProven"]);
+  assert.deepEqual(refused.scope.declaredRequiredDimensions, RELEASE_SCOPES["approved-stock"].requiredDimensions);
+  assert.equal("notRequired" in refused.scope, false, "no undifferentiated waiver field");
+  const applied = await collect("approved_stock");
+  assert.equal(applied.exitCode, 0);
+  assert.deepEqual(applied.scope.requiredDimensions, ["sourceComplete", "servingQualified", "productionAuthorized"]);
+  assert.deepEqual(Object.keys(applied.scope.waiversApplied), ["realTrainingProven"]);
+  assert.deepEqual(applied.scope.waiversRefused, {});
+  // Pure form: an unevaluated scope applies nothing beyond the strictest set.
+  assert.deepEqual(applyVerdictToScope({ declaredNotRequired: { realTrainingProven: "x" } }, null).waiversApplied, {});
+});
+
+test("a failed build lookup is named, never reported as 'the candidate has no build'", () => {
+  const components = JSON.parse(readFileSync(new URL("../../../ci/components.json", import.meta.url), "utf8"));
+  for (const lookup of MANIFEST_LOOKUP_STATES.filter((state) => state !== "found")) {
+    const result = expectedIdentity({ manifestText: undefined, candidateSha: CANDIDATE, components, lookup });
+    assert.deepEqual(result.blockers, [`expected-image-digest-missing:${lookup}`]);
+  }
+  for (const lookup of [undefined, "found", secret]) {
+    assert.deepEqual(expectedIdentity({ manifestText: undefined, candidateSha: CANDIDATE, components, lookup }).blockers,
+      ["expected-image-digest-missing:release-manifest"]);
+  }
+  assert.match(explainBlocker("expected-image-digest-missing:build-lookup-failed"), /does NOT mean the candidate has no build/);
+  assert.match(explainBlocker("expected-image-digest-missing:no-deployable-build"), /agent-certification-scorecard/);
+});
+
+test("mutation survivors of the P03 reviews are killed: image repository, sidecar image, manifest tag/repository, nbf, scope lookup", async () => {
+  // Same digest, another repository: not the candidate's image.
+  const otherRepo = await collectAudit("production", {
+    ...cluster(deploymentDoc({ spec: { replicas: 3, template: { spec: { containers: [
+      { name: "model-serving-svc", image: `ghcr.io/artpromedia/aivo-other-svc@${IMAGE_DIGEST}` },
+    ] } } } })), ...scoped(), request: gateway(),
+  });
+  assert.deepEqual(otherRepo.blockers, ["image-unexpected"]);
+  // A sidecar whose image is not allowlisted is counted and blocks, while the gateway container is exact.
+  const sidecar = await collectAudit("production", {
+    ...cluster(deploymentDoc({ spec: { replicas: 3, template: { spec: { containers: [
+      { name: "model-serving-svc", image: `${REPOSITORY}@${IMAGE_DIGEST}` },
+      { name: "proxy", image: `docker.io/evil/${secret}:latest` },
+    ] } } } })), ...scoped(), request: gateway(),
+  });
+  assert.deepEqual(sidecar.blockers, ["image-unrecognized"]);
+  assert.equal(sidecar.deployment.unrecognizedImageCount, 1);
+  assert.ok(!JSON.stringify(sidecar).includes(secret));
+  // The release manifest must name the canonical repository and the sha-<commit> tag.
+  for (const [image, expected] of [
+    [{ tag: "latest" }, "expected-identity-invalid:tag"],
+    [{ repository: "ghcr.io/artpromedia/aivo-other-svc" }, "expected-identity-invalid:repository"],
+  ]) {
+    const report = await collectAudit("production", { ...cluster(), ...scoped({ manifest: manifestText({}, image) }), request: gateway() });
+    assert.equal(report.exitCode, 2);
+    assert.deepEqual(report.blockers, [expected, "expected-image-digest-missing", "source-mapping-missing"]);
+  }
+  // An assertion that is not yet valid (nbf in the future) is never presented.
+  const seen = [];
+  const early = await collectAudit("production", {
+    ...cluster(), ...scoped({ token: oidcToken({ nbf: Math.floor(NOW_MS / 1000) + 3600 }) }), request: gateway(["aivo-educore"], {}, seen),
+  });
+  assert.equal(early.access.mode, "withheld");
+  assert.ok(early.blockers.includes("audit-identity-not-yet-valid"));
+  assert.ok(seen.every(({ options }) => options.headers === undefined));
+  // Inherited object keys are not release scopes (Object.hasOwn, not a plain lookup).
+  for (const kind of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+    assert.deepEqual(resolveScope({ AUDIT_RELEASE_SCOPE: kind, AUDIT_REQUIRED_POOLS: "aivo-educore" }).blockers, ["release-scope-undefined"], kind);
+    const report = goReport();
+    report.scope = { releaseKind: kind, requiredPools: ["aivo-educore"] };
+    assert.ok(evaluateAudit(report).blockers.includes("release-scope-undefined"), kind);
+  }
 });

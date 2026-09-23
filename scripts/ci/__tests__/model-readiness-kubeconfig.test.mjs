@@ -245,7 +245,7 @@ test("a cancelled audit (observation never ran) and a rejected secret still leav
   }
 });
 
-test("the candidate's release manifest is resolved read-only, and a lookup failure never skips the observation", () => {
+test("the candidate's release manifest is resolved read-only, by deploy-production's rule, and every lookup outcome is named", () => {
   const steps = workflowSteps();
   const resolveStep = step(steps, "Resolve the candidate's release manifest");
   const sha = "a".repeat(40);
@@ -253,34 +253,74 @@ test("the candidate's release manifest is resolved read-only, and a lookup failu
     writeFileSync(join(ctx.dirs.bin, "gh"), `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${join(ctx.root, "gh-calls")}"\n${body}\n`);
     chmodSync(join(ctx.dirs.bin, "gh"), 0o755);
   };
+  const DOWNLOAD = `if [ "$1 $2" = "run download" ]; then while [ $# -gt 0 ]; do [ "$1" = --dir ] && d="$2"; shift; done; echo '{}' > "$d/release-manifest.json"; exit 0; fi`;
+  const BOTH = "printf 'release-manifest\\nagent-certification-scorecard\\nsbom\\n'";
   const cases = [
-    // A build run with the manifest: its path is exported to the audit step.
+    // The newest run with both artifacts: its manifest is exported to the audit step.
     [sha, `if [ "$1 $2" = "run list" ]; then echo 4242; exit 0; fi
-if [ "$1 $2" = "run download" ]; then while [ $# -gt 0 ]; do [ "$1" = --dir ] && d="$2"; shift; done; echo '{}' > "$d/release-manifest.json"; exit 0; fi
-exit 1`, true],
-    [sha, "exit 1", false], // gh itself fails (auth, API): the audit still runs and says why
-    [sha, `if [ "$1 $2" = "run list" ]; then exit 0; fi; exit 1`, false], // no successful build
-    ["not-a-sha; rm -rf /", "exit 1", false], // never reaches gh
+if [ "$1" = api ]; then ${BOTH}; exit 0; fi
+${DOWNLOAD}
+exit 1`, "found", 4242],
+    // Review finding (P03): '.[0]' took the newest successful run even when
+    // it lacks the sealed certification — deploy-production would promote
+    // the older run that has both. The audit now compares against THAT one.
+    [sha, `if [ "$1 $2" = "run list" ]; then printf '5555\\n4242\\n'; exit 0; fi
+if [ "$1" = api ] && [[ "$*" == */runs/5555/* ]]; then printf 'release-manifest\\nsbom\\n'; exit 0; fi
+if [ "$1" = api ] && [[ "$*" == */runs/4242/* ]]; then ${BOTH}; exit 0; fi
+${DOWNLOAD}
+exit 1`, "found", 4242],
+    // gh itself fails (auth, API): a distinct outcome, never "no build".
+    [sha, "exit 1", "build-lookup-failed", null],
+    [sha, `if [ "$1 $2" = "run list" ]; then echo 4242; exit 0; fi; exit 1`, "build-lookup-failed", null],
+    // No successful run at all, or none carrying both artifacts.
+    [sha, `if [ "$1 $2" = "run list" ]; then exit 0; fi; exit 1`, "no-deployable-build", null],
+    [sha, `if [ "$1 $2" = "run list" ]; then echo 4242; exit 0; fi
+if [ "$1" = api ]; then echo release-manifest; exit 0; fi
+exit 1`, "no-deployable-build", null],
+    // The selected run's manifest cannot be downloaded.
+    [sha, `if [ "$1 $2" = "run list" ]; then echo 4242; exit 0; fi
+if [ "$1" = api ]; then ${BOTH}; exit 0; fi
+exit 1`, "manifest-download-failed", null],
+    ["not-a-sha; rm -rf /", "exit 1", "candidate-sha-invalid", null], // never reaches gh
   ];
-  for (const [candidate, body, found] of cases) {
+  for (const [candidate, body, outcome, runId] of cases) {
     const ctx = runner();
     try {
       fakeGh(ctx, body);
       const result = runStep(ctx, resolveStep, { CANDIDATE_SHA: candidate, GH_TOKEN: "synthetic" });
       assert.equal(result.status, 0, result.output);
-      if (found) {
+      assert.equal(ctx.env.AUDIT_MANIFEST_LOOKUP, outcome, `${outcome}: ${result.output}`);
+      if (outcome === "found") {
         assert.equal(ctx.env.AUDIT_RELEASE_MANIFEST, join(ctx.dirs.temp, "model-readiness-manifest", "release-manifest.json"));
         const calls = readFileSync(join(ctx.root, "gh-calls"), "utf8");
         assert.match(calls, /run list --repo artpromedia\/AIVO-LEARNING-ENTERPRISE-READY --workflow Build & Publish Artifacts --commit a{40} --status success/);
-        assert.match(calls, /run download 4242 --repo artpromedia\/AIVO-LEARNING-ENTERPRISE-READY --name release-manifest/);
+        assert.match(calls, new RegExp(`run download ${runId} --repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY --name release-manifest`));
+        assert.doesNotMatch(calls, /run download 5555/);
       } else {
         assert.equal(ctx.env.AUDIT_RELEASE_MANIFEST, undefined);
       }
+      if (outcome === "build-lookup-failed") assert.match(result.output, /Build lookup failed/);
       if (!/^[0-9a-f]{40}$/.test(candidate)) assert.equal(existsSync(join(ctx.root, "gh-calls")), false);
     } finally {
       rmSync(ctx.root, { recursive: true, force: true });
     }
   }
+  // The same selection rule as the canonical deploy (deploy-production.yml).
+  const deploy = readFileSync(join(ROOT, ".github", "workflows", "deploy-production.yml"), "utf8");
+  for (const needle of ["grep -Fxq 'release-manifest'", "grep -Fxq 'agent-certification-scorecard'", "select(.expired == false)"]) {
+    assert.ok(deploy.includes(needle), `deploy-production no longer uses ${needle}: re-align the audit's selection`);
+    assert.ok(resolveStep.run.includes(needle), `the audit's selection lacks ${needle}`);
+  }
+});
+
+test("every action in the audit job (which holds id-token: write) is pinned to a commit SHA", () => {
+  const steps = workflowSteps();
+  const actions = steps.filter((entry) => entry.uses);
+  const text = readFileSync(WORKFLOW, "utf8");
+  const uses = [...text.matchAll(/^\s+(?:- )?uses: (\S+)/gm)].map((match) => match[1]);
+  assert.ok(uses.length >= 3 && actions.length >= 2, "the parser stopped seeing the job's actions");
+  for (const ref of uses) assert.match(ref, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, `${ref} is not SHA-pinned`);
+  assert.match(text, /id-token: write/);
 });
 
 test("the workflow orders the credential lifecycle and keeps credentials out of the artifact", () => {

@@ -277,6 +277,8 @@ class FreezableRelay:
         self._upstream = (host, port)
         self._frozen = threading.Event()
         self._closed = threading.Event()
+        #: Seconds each server→client chunk is held back (a slow-but-ALIVE path).
+        self.downstream_delay = 0.0
         self._sockets: list[socket.socket] = []
         self._lock = threading.Lock()
         self._listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -303,10 +305,12 @@ class FreezableRelay:
                 client.close()
                 continue
             self._track(upstream)
-            for src, dst in ((client, upstream), (upstream, client)):
-                threading.Thread(target=self._pipe, args=(src, dst), daemon=True).start()
+            for src, dst, downstream in ((client, upstream, False), (upstream, client, True)):
+                threading.Thread(
+                    target=self._pipe, args=(src, dst, downstream), daemon=True
+                ).start()
 
-    def _pipe(self, src: socket.socket, dst: socket.socket) -> None:
+    def _pipe(self, src: socket.socket, dst: socket.socket, downstream: bool) -> None:
         try:
             while not self._closed.is_set():
                 while self._frozen.is_set() and not self._closed.is_set():
@@ -316,6 +320,8 @@ class FreezableRelay:
                     return
                 while self._frozen.is_set() and not self._closed.is_set():
                     time.sleep(0.02)
+                if downstream and self.downstream_delay:
+                    time.sleep(self.downstream_delay)
                 dst.sendall(data)
         except OSError:
             return
@@ -675,21 +681,18 @@ def test_held_locks_are_bounded_by_the_session_timeouts(
     caplog.set_level(logging.INFO)
     with empty_registry_schema(admin) as schema:
         url = _search_path(base_url, schema)
-        holder = create_engine(_render(base_url))
-        try:
-            with holder.connect() as conn:
-                tx = conn.begin()
-                conn.execute(
-                    text(
-                        f'LOCK TABLE "{schema}".model_deployment_bindings, '
-                        f'"{schema}".dataset_releases IN ACCESS EXCLUSIVE MODE'
-                    )
-                )
-                with gateway(monkeypatch, url, **env) as client:
-                    reads = audit_read(client)
-                tx.rollback()
-        finally:
-            holder.dispose()
+        with (
+            lock_holder(
+                admin,
+                base_url,
+                f'LOCK TABLE "{schema}".model_deployment_bindings, '
+                f'"{schema}".dataset_releases IN ACCESS EXCLUSIVE MODE',
+            ) as release,
+            gateway(monkeypatch, url, **env) as client,
+        ):
+            reads = audit_read_within(
+                client, 30, release=release, blocked_by="a migration took ACCESS EXCLUSIVE"
+            )
     assert_all_unavailable(reads, "registry-query-timeout", url, caplog, bound=5)
     logged = [
         json.loads(r.getMessage()) for r in caplog.records if r.name == "model-serving-svc.registry"
@@ -781,10 +784,15 @@ def test_one_missing_select_grant_is_typed_permission_denied(
     assert logged and {line["sqlstate"] for line in logged} == {"42501"}
 
 
-def _audit_read_within(client: TestClient, relay: FreezableRelay, limit: float) -> dict[str, Any]:
+def audit_read_within(
+    client: TestClient, limit: float, *, release: Any, blocked_by: str
+) -> dict[str, Any]:
     """The audit's reads on a worker thread. A read that is still blocked
-    after ``limit`` fails the test instead of hanging it (the relay is then
-    closed so the blocked socket read returns)."""
+    after ``limit`` FAILS the test instead of hanging it — ``release``
+    (closing a relay, terminating a lock holder) then unblocks the socket
+    read so the worker can end. Without this, a regressed bound left the
+    required CI leg stuck until its job timeout with no failing test name
+    (P02 review)."""
     result: dict[str, Any] = {}
     failure: list[BaseException] = []
 
@@ -798,15 +806,47 @@ def _audit_read_within(client: TestClient, relay: FreezableRelay, limit: float) 
     worker.start()
     worker.join(limit)
     if worker.is_alive():
-        relay.close()
+        release()
         worker.join(15)
         pytest.fail(
-            f"an audited read was still blocked {limit:.0f} s after the registry path went "
-            "silent: registry socket waits are not bounded client-side"
+            f"an audited read was still blocked {limit:.0f} s after {blocked_by}: "
+            "an unbounded registry read"
         )
     if failure:
         raise failure[0]
     return result
+
+
+def _audit_read_within(client: TestClient, relay: FreezableRelay, limit: float) -> dict[str, Any]:
+    return audit_read_within(
+        client, limit, release=relay.close, blocked_by="the registry path went silent"
+    )
+
+
+@contextlib.contextmanager
+def lock_holder(admin: Engine, base_url: Any, statement: str) -> Iterator[Any]:
+    """A migration-like session holding ``statement``'s lock in an open
+    transaction. It cannot outlive a failed test: the server ends it after
+    60 s idle in transaction, and the yielded ``release`` terminates it."""
+    holder = create_engine(
+        _render(base_url),
+        connect_args={"options": "-c idle_in_transaction_session_timeout=60000"},
+    )
+    try:
+        with holder.connect() as conn:
+            tx = conn.begin()
+            pid = conn.execute(text("SELECT pg_backend_pid()")).scalar()
+            conn.execute(text(statement))
+
+            def release() -> None:
+                with admin.connect() as control:
+                    control.execute(text("SELECT pg_terminate_backend(:pid)"), {"pid": pid})
+
+            yield release
+            with contextlib.suppress(SQLAlchemyError):
+                tx.rollback()
+    finally:
+        holder.dispose()
 
 
 def test_a_path_that_goes_silent_under_an_established_connection_is_bounded(
@@ -845,3 +885,102 @@ def test_a_path_that_goes_silent_under_an_established_connection_is_bounded(
         },
     )
     assert reads["health"].json()["sharedState"]["killSwitchStoreStatus"] == "unavailable"
+
+
+def test_a_slow_but_alive_registry_is_bounded_per_request(admin, base_url, monkeypatch, caplog):
+    """P02 review: the bounds were per statement and per wait, not per
+    request. Behind a path that delays every server→client chunk (each
+    statement well under statement_timeout), operator readiness answered
+    200 "registry ok" after 52 s — far past the audit's 10 s deadline, a
+    status-less audit read again. Every audited read now shares ONE registry
+    budget and answers its typed result when it runs out."""
+    caplog.set_level(logging.INFO)
+    budget = 3
+    relay = FreezableRelay(base_url.host or "localhost", int(base_url.port or 5432))
+    url = base_url.set(host="127.0.0.1", port=relay.port)
+    try:
+        with gateway(monkeypatch, url, **{db_module.REQUEST_BUDGET_ENV: str(budget)}) as client:
+            warm = audit_read(client)
+            for name in ENDPOINTS:
+                assert warm[name].status_code == 200, (name, warm[name].text)
+            relay.downstream_delay = 1.5
+            time.sleep(kill_switch.CACHE_TTL_SECONDS + 0.2)
+            reads = audit_read_within(
+                client, 60, release=relay.close, blocked_by="the registry path slowed down"
+            )
+    finally:
+        relay.close()
+    # Each read ends within its budget plus one delayed round trip of slack.
+    assert_all_unavailable(
+        reads,
+        "registry-query-timeout",
+        url,
+        caplog,
+        bound=budget + 2.5,
+        failure_classes={"client-deadline-request"},
+    )
+
+
+@contextlib.contextmanager
+def runtime_role_member(admin: Engine) -> Iterator[tuple[str, str]]:
+    """A fresh LOGIN role whose only privileges are MEMBERSHIP in
+    ``app_runtime`` — the non-bypassing runtime role migration 0106 creates
+    and grants (``ALTER DEFAULT PRIVILEGES … TO app_runtime`` covers every
+    later registry relation). Nothing is granted to it directly, so the
+    audited reads succeed only if the migrations' own grants suffice."""
+    with admin.connect() as conn:
+        runtime = conn.execute(
+            text("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = 'app_runtime'")
+        ).first()
+    assert runtime is not None, "the migrated database has no app_runtime role (migration 0106)"
+    assert not runtime.rolsuper and not runtime.rolbypassrls, "app_runtime must not bypass anything"
+    role = f"msreg_runtime_{uuid.uuid4().hex[:10]}"
+    password = secrets.token_hex(16)
+    with admin.connect() as conn:
+        conn.execute(
+            text(
+                f"CREATE ROLE \"{role}\" LOGIN PASSWORD '{password}' "
+                "NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE INHERIT IN ROLE app_runtime"
+            )
+        )
+    try:
+        yield role, password
+    finally:
+        db_module.reset_for_tests()
+        with admin.connect() as conn:
+            conn.execute(
+                text("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = :r"),
+                {"r": role},
+            )
+            conn.execute(text(f'DROP ROLE IF EXISTS "{role}"'))
+
+
+def test_the_audited_reads_succeed_as_the_migration_granted_runtime_role(
+    admin, base_url, monkeypatch, caplog
+):
+    """P02 review (rounds 1 and 2): the success path ran only as the CI
+    superuser, so a future migration that forgot a grant on a registry
+    relation would pass this suite. The four audited reads must succeed —
+    typed-unavailable is a FAILURE here — as a role holding nothing but the
+    migrations' app_runtime grants."""
+    caplog.set_level(logging.INFO)
+    with runtime_role_member(admin) as (role, password):
+        url = base_url.set(username=role, password=password)
+        with gateway(monkeypatch, url) as client:
+            reads = audit_read(client)
+    for name in ENDPOINTS:
+        assert reads[name].status_code == 200, (name, reads[name].text)
+    health = reads["health"].json()
+    assert health["registryConfigured"] is True
+    assert health["sharedState"]["killSwitchStoreStatus"] == "ok"
+    doc = reads["readiness"].json()
+    assert doc["registry"] == "model-serving-svc.model_deployment_bindings", doc["registryError"]
+    assert doc["registryError"] is None
+    assert doc["ledgerState"] == "ok"
+    assert all(isinstance(value, int) for value in doc["campaigns"].values()), doc["campaigns"]
+    assert isinstance(reads["datasets"].json()["releases"], list)
+    assert {row["modelId"] for row in reads["bindings"].json()["models"]} >= CEILING_HELD
+    unavailable = [
+        r.getMessage() for r in caplog.records if "registry_unavailable" in r.getMessage()
+    ]
+    assert unavailable == [], unavailable

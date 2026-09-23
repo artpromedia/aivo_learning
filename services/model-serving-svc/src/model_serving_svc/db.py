@@ -24,12 +24,21 @@ closed :data:`REGISTRY_REASON_CODES` vocabulary):
   the server's own typed cancel (57014) first. libpq TCP keepalives,
   ``tcp_user_timeout`` and a pool recycle age back this up at the socket
   layer;
-* pool checkout — ``pool_timeout``.
+* pool checkout — ``pool_timeout``;
+* per request — the bounds above are per wait and per statement, so a
+  slow-but-ALIVE registry (every statement just under ``statement_timeout``)
+  could still keep a read with several statements running far past the
+  audit's deadline. The audited reads therefore run under
+  :func:`request_budget` (main.py), which caps every registry wait of the
+  request by what is left of ONE total budget
+  (``MODEL_SERVING_DB_REQUEST_BUDGET_SECONDS``, default 8 s).
 
 With the defaults a request whose registry path freezes answers within
 connect (pre-ping) + connect (the replacement connection) = 6 s, or the 9 s
-I/O bound when the path froze mid-statement — inside the readiness audit's
-10 s per-request deadline. Callers answer a 503 unavailable envelope — or a
+I/O bound when the path froze mid-statement, and an audited read spends at
+most its 8 s budget waiting on the registry however many statements it
+makes — inside the readiness audit's 10 s per-request deadline. Callers
+answer a 503 unavailable envelope — or a
 truthful BLOCKED_REAL_ENV read model — carrying that code and a
 server-minted correlation id; the server log records the SAME id with the
 exception class, SQLSTATE and a closed ``failureClass`` only. Raw driver
@@ -39,6 +48,7 @@ response body or the log line.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import math
@@ -48,7 +58,8 @@ import secrets
 import select
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, ClassVar, TypeVar
 
@@ -76,6 +87,11 @@ LOCK_TIMEOUT_ENV = "MODEL_SERVING_DB_LOCK_TIMEOUT_MS"
 POOL_TIMEOUT_ENV = "MODEL_SERVING_DB_POOL_TIMEOUT_SECONDS"
 IO_TIMEOUT_ENV = "MODEL_SERVING_DB_IO_TIMEOUT_SECONDS"
 POOL_RECYCLE_ENV = "MODEL_SERVING_DB_POOL_RECYCLE_SECONDS"
+REQUEST_BUDGET_ENV = "MODEL_SERVING_DB_REQUEST_BUDGET_SECONDS"
+#: The registry time ONE audited read may spend in total (every connect,
+#: pre-ping and statement wait of the request together) — under the
+#: readiness audit's 10 s per-request deadline with room for the rest.
+DEFAULT_REQUEST_BUDGET_SECONDS = 8
 DEFAULT_CONNECT_TIMEOUT_SECONDS = 3
 DEFAULT_STATEMENT_TIMEOUT_MS = 8000
 DEFAULT_LOCK_TIMEOUT_MS = 5000
@@ -179,6 +195,7 @@ FAILURE_CLASSES: frozenset[str] = frozenset(
         "client-deadline-connect",
         "client-deadline-ping",
         "client-deadline-io",
+        "client-deadline-request",
         "pool-checkout-timeout",
         "unclassified",
     }
@@ -227,6 +244,34 @@ def pool_recycle_seconds() -> int:
     return _int_env(POOL_RECYCLE_ENV, DEFAULT_POOL_RECYCLE_SECONDS, 60, 86_400)
 
 
+def request_budget_seconds() -> int:
+    return _int_env(REQUEST_BUDGET_ENV, DEFAULT_REQUEST_BUDGET_SECONDS, 1, 60)
+
+
+#: The monotonic instant the CURRENT request's registry budget ends (None
+#: outside a budgeted request). A ContextVar, so it follows the request into
+#: the worker thread Starlette runs a sync route or run_in_threadpool on.
+_request_deadline: ContextVar[float | None] = ContextVar("registry_request_deadline", default=None)
+
+
+@contextlib.contextmanager
+def request_budget(seconds: float | None = None) -> Iterator[None]:
+    """Bound the TOTAL registry wait of one request (P02 review): the
+    per-statement and per-wait bounds alone let a slow-but-alive registry —
+    every statement just under ``statement_timeout`` — keep an audited read
+    running far past the audit's 10 s deadline (observed: 52 s for operator
+    readiness), a status-less audit read again. Inside this block every
+    registry socket wait is also capped by what is left of the budget; when
+    it runs out the wait fails as ``registry-query-timeout``
+    (``client-deadline-request``) and the route answers its typed response."""
+    budget = float(seconds if seconds is not None else request_budget_seconds())
+    token = _request_deadline.set(time.monotonic() + budget)
+    try:
+        yield
+    finally:
+        _request_deadline.reset(token)
+
+
 def _database_url() -> str | None:
     url = os.environ.get("DATABASE_URL")
     if not url:
@@ -248,8 +293,9 @@ class RegistryDeadlineExceeded(psycopg2.OperationalError):
     Raised from :func:`_bounded_wait`; psycopg2 then closes the connection
     (its green-mode panic path), so SQLAlchemy sees a disconnect and never
     hands that connection out again. ``phase`` (``connect`` | ``ping`` |
-    ``io``) becomes the log line's ``failureClass``; the message names no
-    host, role or statement."""
+    ``io`` | ``request`` — the request's total budget ran out first) becomes
+    the log line's ``failureClass``; the message names no host, role or
+    statement."""
 
     phase = "io"
 
@@ -317,6 +363,12 @@ def _bounded_wait(conn: Any) -> None:
             phase, limit = "ping", bounds.connect_seconds
         else:
             phase, limit = "io", bounds.io_seconds
+        # Inside a budgeted request no wait may outlive what is left of it.
+        request_deadline = _request_deadline.get()
+        if request_deadline is not None:
+            left = request_deadline - time.monotonic()
+            if left < limit:
+                phase, limit = "request", max(left, 0.0)
     else:
         phase, limit = "connect", _dsn_connect_timeout(conn) if connecting else None
     deadline = None if limit is None else time.monotonic() + limit
@@ -345,23 +397,57 @@ def _bounded_wait(conn: Any) -> None:
         poller.poll(timeout_ms)
 
 
+#: A wait callback another library installed before the registry engine
+#: (e.g. a green-thread shim); it keeps serving every NON-registry connection.
+_foreign_wait: dict[str, Callable[[Any], None] | None] = {"callback": None}
+
+
+def _registry_first_wait(conn: Any) -> None:
+    """Installed when a foreign wait callback was already present: registry
+    connections keep their client-side deadlines, every other psycopg2
+    connection keeps waiting exactly as the foreign callback makes it wait.
+
+    Leaving the foreign callback alone is NOT an option (P02 review): under
+    ANY wait callback libpq connects asynchronously and no longer enforces
+    ``connect_timeout`` (it only bounds a blocking connect), so a registry
+    peer that accepts TCP but never answers would block the connect without
+    limit — not merely lose the I/O deadline. (Under a green-thread shim a
+    registry wait blocks the loop, but only for its bounded time.)"""
+    foreign = _foreign_wait["callback"]
+    if foreign is None or isinstance(conn, RegistryConnection):
+        _bounded_wait(conn)
+    else:
+        foreign(conn)
+
+
 def _install_wait_callback() -> None:
     current = pg_extensions.get_wait_callback()
-    if current is _bounded_wait:
+    if current is _bounded_wait or current is _registry_first_wait:
         return
     if current is not None:
-        # Someone else (e.g. a green-thread shim) owns psycopg2's waits: keep
-        # theirs; the socket-layer backstops and server bounds still apply.
+        _foreign_wait["callback"] = current
+        pg_extensions.set_wait_callback(_registry_first_wait)
         logger.warning(
-            json.dumps({"event": "registry_wait_callback_foreign", "clientDeadlines": False})
+            json.dumps(
+                {
+                    "event": "registry_wait_callback_wrapped",
+                    "clientDeadlines": True,
+                    "foreignCallbackServes": "non-registry-connections",
+                }
+            )
         )
         return
     pg_extensions.set_wait_callback(_bounded_wait)
 
 
 def _uninstall_wait_callback() -> None:
-    if pg_extensions.get_wait_callback() is _bounded_wait:
+    current = pg_extensions.get_wait_callback()
+    if current is _bounded_wait:
         pg_extensions.set_wait_callback(None)
+    elif current is _registry_first_wait:
+        # Hand psycopg2 back to the library that owned its waits before us.
+        pg_extensions.set_wait_callback(_foreign_wait["callback"])
+    _foreign_wait["callback"] = None
 
 
 def _bound_pre_ping(engine: Engine) -> None:
@@ -520,6 +606,9 @@ def classify_registry_failure(exc: BaseException) -> tuple[str, str | None]:
     orig = getattr(exc, "orig", None)
     for candidate in (orig, exc):
         if isinstance(candidate, RegistryDeadlineExceeded):
+            if candidate.phase == "request":
+                # The registry answers, but not within the request's budget.
+                return "registry-query-timeout", "client-deadline-request"
             return "registry-database-unreachable", f"client-deadline-{candidate.phase}"
     code = sqlstate(exc)
     if code is not None:
