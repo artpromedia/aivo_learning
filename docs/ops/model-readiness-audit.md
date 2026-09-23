@@ -7,8 +7,8 @@ run package that must be executed in the real environment.
 
 | State | Value |
 | --- | --- |
-| code-complete | yes — branch `wf/p03` (tests listed in §7) |
-| integrated | no — not merged to `main` |
+| code-complete | yes — `wf/p03` plus the hardening-h1 review residuals (`wf/h1`; tests and mutation results in §7–§8) |
+| integrated | hardening integration branch only — not merged to `main` |
 | deployed | no — no image with these changes has been built or rolled out |
 | measured | no — no fresh audit, serving-gate or probe evidence from a cluster |
 | stage-authorized | no — nothing here authorizes a stage, traffic or training |
@@ -38,7 +38,13 @@ Reason codes: the registry vocabulary (`registry-database-unreachable`, `-auth-f
 sanitized gateway log line (`registry_unavailable`, route `GET /readyz`), logged once per change,
 not once per probe. Statements run under a 2 s bound
 (`MODEL_SERVING_READINESS_STATEMENT_TIMEOUT_MS`); results are cached 2 s and single-flight; a
-check running longer than 3 s answers not-ready.
+check running longer than 3 s answers not-ready. A caller that arrives while a check is running
+gets the cached document only while it is inside its 2 s TTL, or when it is not-ready; an
+EXPIRED "ready" is never replayed — it waits for the running check or its overdue answer.
+
+The audit trusts a `ready` document only when it is self-consistent: a 200 `ready` that lists
+reasons, or whose `checks` are not all `ok` (e.g. `registry: registry-database-unreachable`,
+`sharedState: unprovisioned`, `not-checked`), is `summary-contradiction:dependencies:*`.
 
 Serving readiness is deliberately **not** part of `/readyz`: a gateway with no qualified model is
 still a healthy management plane, and registration, rollback, the kill switch and the audit reads
@@ -81,6 +87,15 @@ It presents a `model-serving:read` assertion for step 2 and a **separate**
 lifetime ≤ 3600 s, not expiring). The evidence file records ids, digests, statuses and closed
 reason codes — never the model output or a token.
 
+**The audit is not the canary.** The audit reads only the gate's read half and consumes no
+serving-gate evidence document (`aivo.model-serving.serving-gate-evidence/1`). Its report says so
+literally: `endpoints.servingGate.canaryTransaction = {observedByThisAudit: false,
+gateReportedObservedHere: <the gateway's own boolean>, requiredEvidence:
+"aivo.model-serving.serving-gate-evidence/1"}`, `verdict.servingReadHalf` (not "serving") and
+`verdict.canaryTransaction = "NOT_OBSERVED"`. An audit GO is a read-only readiness observation;
+traffic activation additionally requires the full gate's evidence. (Until hardening h1 the report
+hard-coded `"proven-by-post-rollout-serving-gate"` although no canary had run.)
+
 ## 4. The audit (`.github/workflows/model-production-readiness.yml`)
 
 Inputs: `environment`, `candidate_sha` (40 hex), `release_scope`
@@ -94,20 +109,23 @@ explanation. Families:
 | --- | --- | --- |
 | `cluster-*`, `deploy-held:*` | Deployment/Service unreadable, absent, or HELD on a prerequisite | P02 run package |
 | `replicas-absent`, `replicas-not-ready:<ready>/<desired>`, `replicas-unavailable`, `rollout-incomplete`, `rollout-generation-stale/unknown` | Not every desired replica is ready/available/updated, the controller counts unavailable replicas, or it has not observed the current generation | finish or fix the rollout |
-| `rollout-old-replicas-pending:<n>`, `rollout-updated-unavailable`, `rollout-replica-surplus:<total>/<desired>`, `rollout-progress-deadline-exceeded`, `rollout-replica-failure`, `rollout-status-inconsistent`, `rollout-replicas-unknown`, `rollout-conditions-unknown` | Not a finished rollout in `kubectl rollout status` terms: pods of an older ReplicaSet still exist (with the chart's maxUnavailable 0 / maxSurge 25% they still serve), an updated pod is not available, the Deployment is still scaling, the progress deadline passed, pods cannot be created, or the status is contradictory or incomplete | wait for or fix the rollout (`kubectl rollout status deploy/model-serving-svc`), then re-run |
-| `expected-image-digest-missing*`, `source-mapping-*`, `expected-identity-invalid:*` | No verified candidate SHA → release-manifest → digest mapping | dispatch with the candidate SHA of a successful Build & Publish run |
+| `rollout-old-replicas-pending:<n>`, `rollout-updated-unavailable`, `rollout-replica-surplus:<total>/<desired>`, `rollout-progress-deadline-exceeded`, `rollout-replica-failure`, `rollout-status-inconsistent`, `rollout-replicas-unknown`, `rollout-conditions-unknown` | Not a finished rollout in `kubectl rollout status` terms: pods of an older ReplicaSet still exist (with the chart's maxUnavailable 0 / maxSurge 25% they still serve), an updated pod is not available, the Deployment is still scaling, the progress deadline passed, pods cannot be created, or the status is contradictory or incomplete. Missing or malformed `status.conditions`, or no Progressing condition with a reason, is `rollout-conditions-unknown` — unknown, never "did not fail" | wait for or fix the rollout (`kubectl rollout status deploy/model-serving-svc`), then re-run |
+| `expected-image-digest-missing*`, `source-mapping-*`, `expected-identity-invalid:*` | No verified candidate SHA → release-manifest → digest mapping. The manifest is taken from the build run `Deploy — Production` would promote (the newest successful Build & Publish run for the SHA whose unexpired artifacts include both `release-manifest` and `agent-certification-scorecard`); a missing one names why: `:build-lookup-failed` (the GitHub API failed — NOT "no build"), `:no-deployable-build`, `:manifest-download-failed`, `:candidate-sha-invalid` | dispatch with the candidate SHA of a certified Build & Publish run; for `build-lookup-failed` re-run |
 | `image-unexpected`, `image-not-digest-pinned`, `image-unrecognized` | The gateway container is not the candidate's digest-pinned image | canonical deploy of the candidate |
 | `release-scope-undefined`, `release-scope-invalid:required-pools` | No explicit scope | set `release_scope` and `required_pools` |
 | `release-scope-contradiction:<pool>:<kind>`, `release-scope-contradiction:aivo-derivative:no-derivative-pool`, `release-scope-unverified:<pool>` | The declared scope does not match the identity kind the serving gate reports for a required pool's traffic binding, or that kind is unknown (no binding, gate not observed) | dispatch with the scope the served bindings actually have; never relabel a binding to fit a scope |
 | `audit-identity-*` | Read identity unconfigured, acquisition failed, unsafe (audience, lifetime, issuer, expiry), expired mid-run, or not bound to this workflow/environment | §5 |
 | `gateway-auth-mode:*` | The gateway does not run `dual` or `identity` | fix the gateway env |
 | `endpoint-auth-refused:<route>:<status>:<reason>`, `endpoint-auth-unavailable:<route>:<reason>` | The gateway refused the read; `<reason>` is its closed `workload_identity` code (`static-token-sunset`, `scope-not-granted`, `subject-not-granted`, …) | fix the grant / identity |
-| `endpoint-unavailable:<route>:<code>`, `endpoint-unreachable:<route>:<class>`, `endpoint-http-error:<route>:<status>`, `endpoint-schema-invalid:<route>:<status>`, `endpoint-missing:<route>`, `endpoint-not-attempted:<route>:<why>` | A read failed — a bare 500 is always a named blocker | per code (P02 §5) |
+| `endpoint-unavailable:<route>:<code>`, `endpoint-unreachable:<route>:<class>`, `endpoint-http-error:<route>:<status>`, `endpoint-schema-invalid:<route>:<status>`, `endpoint-missing:<route>`, `endpoint-not-attempted:<route>:<why>` | A read failed — a bare 500 is always a named blocker; a 500 from the fixed gateway's audited reads carries `internalError.correlationId` naming one sanitized `audited_read_failed` log line | per code (P02 §5; read the logs of ALL replicas) |
 | `service-not-ready:<code>` | `/readyz` not ready | §2 codes |
 | `registry-unconfigured`, `registry-configuration-unknown`, `shared-state-replica-local/unknown`, `registry-store:<status>`, `registry-state:<state>`, `registry-error:<code>` | Registry or cross-replica state not usable | DATABASE_URL / migrations / grants |
 | `dimension-not-pass:<result>:<status>` | A governance result the scope requires is not PASS | the model program's own gates |
 | `summary-contradiction:*` | A PASS the gateway did not derive, the committed record does not carry, that lists reasons, has no registry behind it, authorizes production without a servable required pool, or a gate row contradicting the binding read | investigate; never "fix" by editing records |
+| `summary-contradiction:dependencies:ready-with-reasons` / `:ready-with-failing-checks` | `/readyz` said 200 `ready` while listing reasons or a check that is not `ok` | treat as not ready; investigate the gateway |
+| `summary-contradiction:serving-gate:<pool>:<why>` (`reasons-on-pass`, `not-servable`, `kill-switch`, `no-binding`, `no-traffic-stage`, `runtime-digest-differs`), `summary-contradiction:serving-gate:canary-claimed` | A required pool's gate row says PASS without the facts a PASS is made of (a traffic binding with deployment id, digest and canary/production stage; an accepted runtime identity that reported exactly the binding's digest), or the read route claims to have observed a canary | investigate the gate; never GO on it |
 | `evidence-stale/missing/synthetic/unknown:*` | Required evidence or an observation is stale (5 min skew; 30-day evidence) or not measured | re-measure |
+| `evidence-future-dated:<result>` | The result's `evidenceAsOf`, or one of its evidence items, is dated more than 5 min after the observation — contradictory or tampered with, never fresh (the gateway itself now marks such an item `stale`) | investigate the record; never re-date it |
 | `required-pool-*`, `serving-gate-hold`, `serving-pool-hold:<id>:<reason>`, `runtime-identity-unaccepted:<id>:<status>` | A required pool is missing, unservable, below a traffic stage, capped by its ceiling, held, or its runtime identity was not accepted | the serving gate's reasons |
 
 Release scope: `approved-stock` requires `sourceComplete`, `servingQualified` and
@@ -130,11 +148,25 @@ gate reports each required pool's traffic-binding `identityKind` (`aivo_derivati
 The results that must PASS are the declared scope's plus every served kind's. Unless every required
 pool's kind was observed, all four are required. So a stock claim never waives the training receipt
 of a derivative or of an unobserved pool. `report.verdict.requiredDimensions` and `summary.md` name
-the results that were actually required.
+the results that were actually required. `report.scope` keeps the operator's claim as
+`declaredRequiredDimensions` / `declaredNotRequired` and, after evaluation, what the verdict applied:
+`requiredDimensions`, `waiversApplied` (a declared waiver the served kinds honoured) and
+`waiversRefused` (one they voided) — the report never states a waiver the audit rejected.
+
+**Exact authorization evidence.** Each of the four results keeps its evidence counts by state AND
+its evidence items (at most 64, the rest counted in `evidenceItemsOmitted`): allowlisted `name`
+(`committed-record`, `pod-qualification`, `serving-scorecard:<key>`, …), `state`, `asOf`, and a
+`provenance` kept only in a closed shape — a `sha256:` digest (a signed receipt), a repo-relative
+committed evidence path (`docs/…`, `infra/…`, `ml/…`, …, no `..`) or a committed scorecard id
+(`sc-…`); anything else (notes, URLs, absolute paths) projects to null. A GO can therefore be traced
+to the exact committed record behind `productionAuthorized`.
 
 The report never carries the token, raw server or kubectl output, dataset content or the
 kubeconfig; it carries allowlisted projections, the identity's issuer/subject/lifetime, the
-expected image mapping (manifest sha256, build run id) and the cluster fingerprint.
+expected image mapping (manifest sha256, build run id) and the cluster fingerprint. The
+fingerprint is an unsalted hash prefix of the API-server URL — a correlation aid, not a secret,
+and identical for staging and production when both use the one k3s API server; the namespace is
+the environment discriminator.
 
 ## 5. Identity: operator prerequisites
 
@@ -156,7 +188,15 @@ changes.
    — so the example release-pipeline grant in PRODUCTION_AUTH_MIGRATION.md §3.4 must be re-bound to
    the release workflow's own `job_workflow_ref` subject before it is ever deployed. (The release
    pipeline still uses the static token inside the dual window, so no live consumer depends on the
-   bare form.) The gateway cannot enforce this for you: the trust document is operator-owned.
+   bare form.) **This is not enforced by the gateway yet.** Its trust-document validator already
+   fails closed at load and COULD refuse a `https://token.actions.githubusercontent.com` grant of
+   any scope beyond `read` to a subject without `:job_workflow_ref:`, but that rule is not
+   implemented: it must land together with re-binding the PRODUCTION_AUTH_MIGRATION.md §3.4 example
+   and the committed example ConfigMap (otherwise the documented configuration would be refused) —
+   an open follow-up owned by the workload-identity/auth documentation. Until then it is an
+   operator check: `--trust-check` must show no bare-subject GitHub grant with a mutation scope.
+   Every action in the audit job is pinned to a commit SHA, so no step resolves a mutable tag while
+   the job holds `id-token: write`.
 4. Verify on the first run that the live GitHub token lifetime (`access.lifetimeSeconds` in the
    report) is ≤ 900 s; a longer one is refused by both the audit and the gateway.
 
@@ -165,10 +205,19 @@ work with this identity; anonymous reads then answer `401 static-token-sunset`, 
 reports as `endpoint-auth-refused:<route>:401:static-token-sunset` plus
 `audit-identity-unconfigured`.
 
+What the collector SENDS per identity outcome (never GO without a usable, workflow-bound identity):
+**unconfigured** → `audit-identity-unconfigured` and the four authenticated reads are sent
+anonymously as diagnostics only; **acquisition failed / unsafe assertion** → `access.mode =
+withheld`, the authenticated reads are not sent (`endpoint-not-attempted:<route>:identity-unusable`),
+never downgraded to anonymous; **workflow-unbound / other environment** → the read-only assertion
+is presented and the `audit-identity-*` blocker keeps the audit from GO.
+
 Kubeconfig: one private path `$RUNNER_TEMP/model-readiness-kube/config` (0700 dir), exported as
 `KUBECONFIG` before any credential exists, written there by `write-kubeconfig.sh`, removed exactly
 there by `remove-kubeconfig.sh` under `if: always()` (success, failure, cancellation), never inside
-the uploaded observation directory.
+the uploaded observation directory. The cleanup decides containment on the REAL path (`realpath
+-m` of the path and of `RUNNER_TEMP`) and refuses `.`/`..` segments, symlinks and directories, so a
+mis-set `KUBECONFIG` such as `$RUNNER_TEMP/../x` can never make it delete something else.
 
 ## 6. Run package (BLOCKED_REAL_ENV here)
 
@@ -189,9 +238,11 @@ written in. Each step names the exact action and the evidence to record.
    `candidate_sha=<merge SHA>`, `release_scope=<the release's claim>`,
    `required_pools=<its pools>`. Expected: `access.mode = workload-identity`,
    `access.workflowBound = true`, `expected.imageDigest` = the step-1 digest, no `replicas-*`,
-   `rollout-*`, `image-*`, `audit-identity-*` or `endpoint-*` blockers; while traffic is held the
-   decision is HOLD with the serving/governance blockers named. Record: run id, artifact
-   `model-readiness-staging-<run id>`.
+   `rollout-*`, `image-*`, `audit-identity-*` or `endpoint-*` blockers,
+   `verdict.canaryTransaction = NOT_OBSERVED`, and `report.scope.waiversApplied` naming only
+   waivers the served kinds support; while traffic is held the decision is HOLD with the
+   serving/governance blockers named. Record: run id, artifact `model-readiness-staging-<run id>`,
+   and `productionAuthorized.evidenceItems` (the exact committed records behind the result).
 5. **Staging serving gate** — from an operator workstation with the staging kubeconfig
    (`umask 077`; `D=$(mktemp -d)`):
    `kubectl -n aivo-staging create token model-readiness-auditor --audience model-serving:read --duration 10m > "$D/read"`,
@@ -216,18 +267,46 @@ written in. Each step names the exact action and the evidence to record.
   auth 401/403 and post-sunset dual mode, failed identity acquisition, expired/elevated/foreign
   assertions and mid-run expiry, workflow-unbound subjects, unexpected image / broken source
   mapping, stale evidence, explicit release scope checked against each pool's served identity kind,
-  vocabulary parity with the gateway, and a complete GO end to end. Each P03 guard was reverted
-  one at a time: 18/18 mutants killed. The same was done for the 18 guards added after review
-  (rollout completeness, scope against served kind): 18/18 killed.
+  vocabulary parity with the gateway, and a complete GO end to end. The implementer's mutation
+  counts ("18/18", then "18/18" for the post-review guards) covered only the guards the
+  implementer chose; the reviewers then found six collector guards and five gateway guards that
+  no test killed (§8). Those counts are superseded by §8.
 - `scripts/ci/__tests__/model-readiness-kubeconfig.test.mjs` — the workflow's own steps executed
   with a synthetic canary kubeconfig and a failing fake kubectl (cleanup after a failed, cancelled
-  and rejected run; no credential in any report); the pre-P03 shape leaves the credential behind.
-- `scripts/ci/__tests__/write-kubeconfig.test.mjs` — `remove-kubeconfig.sh` removal and refusals.
+  and rejected run; no credential in any report); the pre-P03 shape leaves the credential behind;
+  the expected-image lookup by deploy-production's selection rule with every outcome named; every
+  action SHA-pinned.
+- `scripts/ci/__tests__/write-kubeconfig.test.mjs` — `remove-kubeconfig.sh` removal and refusals,
+  including real-path containment (`..` escape, symlinked directory, symlink to a neighbour).
 - `services/model-serving-svc/tests/test_dependency_readiness.py`,
   `test_dependency_readiness_realdb.py`, `test_serving_gate.py`, `test_probe_contract.py` — probes,
   bounded readiness on real migrated Postgres, the serving gate's GO/HOLD path, the Helm probe
-  contract.
+  contract, the single-flight waiter never replaying an expired "ready", and /readyz + gate read
+  as a role holding only the migrations' `app_runtime` grants.
 
 Residual, outside this change: the kill-switch store's first read on a cold replica is not safe to
 race (two concurrent first reads can answer `kill-switch-state-unavailable`, fail-closed and
 transient); the serving gate reads the levers sequentially for that reason.
+
+## 8. Hardening h1 — review residuals and mutation results (repository-local)
+
+Every guard below was removed one at a time (a scratch harness rewrote the source, ran the
+suites, restored it); every mutant was killed.
+
+- **Collector** (`model-production-readiness.test.mjs`, 28 mutants): the reviewers' survivors —
+  `evidence-unknown`, image repository at the same digest, unrecognized sidecar image, `nbf`
+  screen, `ready > total` half of `rollout-status-inconsistent`, `Object.hasOwn` scope lookup
+  (both in `resolveScope` and `evaluateAudit`), manifest tag and repository checks — and each new
+  guard: `/readyz` ready-with-reasons / ready-with-failing-checks, gate PASS without binding /
+  traffic stage / matching runtime digest, canary claimed, future-dated result and item, missing
+  and malformed conditions / Progressing / ReplicaFailure unknown, canary verdict and projection,
+  closed-shape provenance and its `..` check, applied-scope recording, manifest-lookup naming,
+  parsing and projecting a typed 500's correlation id.
+- **Workflow / cleanup**: `remove-kubeconfig.sh` lexical containment, any-path containment,
+  segment check, final symlink, directory, RUNNER_TEMP rmdir (6 mutants); the previous workflow
+  fails the lookup-rule and SHA-pin tests.
+- **Gateway**: `/readyz` probes of `model_serving_kill_switch`, `model_serving_consumed_jti` and
+  the bindings management columns, each alone; the gate route's `runtime-version-mismatch` and
+  `kill-switch-state-unavailable` branches; the single-flight waiter's TTL check; the request
+  budget (removed, or skipping any one audited path); a revoked `app_runtime` grant on
+  `training_campaigns` or `model_serving_kill_switch`.
