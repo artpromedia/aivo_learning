@@ -107,7 +107,13 @@ Two distinct leases:
 **The run lease** `{namespace, platform, lane, leaseOwner, createdAt,
 expiresAt}` is recorded in the manifest. `namespace` defaults to
 `<platform>-<GITHUB_RUN_ID>-<attempt>` (locally `<platform>-local-<user>`);
-TTLs come from `required-state.yaml` `leases.ttlMinutes`.
+TTLs come from `required-state.yaml` `leases.ttlMinutes`. `createdAt` is stamped
+when the verb starts, before any lease wait. In mobile-e2e the seed manifest
+must stay valid until the LAST job adopts it at entry: the device lanes, behind
+every shard lane. `apps/mobile/scripts/e2e-plan.mjs` (`manifestAdoptionChain`)
+derives that worst case from the job caps and refuses to plan a run the TTL
+cannot cover (P06 review: 403 min + 45 min queueing against a 300-minute
+lease).
 
 **Two lease disciplines.** `preflight` **holds** its lease across the device
 flow that follows — that is the exclusivity the flow depends on, and the lane's

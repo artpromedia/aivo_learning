@@ -222,6 +222,16 @@ from measured setup + bounded lease wait + budget + one admitted retry +
 measured teardown. A flow with no measurement, or a unit no shard can hold,
 fails planning; not-executed flows remain failures downstream.
 
+The derived caps also lengthen the path to the **run lease** (the seed
+manifest's `lease.expiresAt`). Every shard and device job adopts that manifest
+at entry and refuses an expired one. The device jobs wait for every shard lane,
+so they adopt at up to seed-preflight 35 + android-build 50 + longest Android
+shard + longest iOS shard minutes after the converge started (403 on the
+current nightly plan). `manifestAdoptionChain` computes this from the plan's
+own matrices. Planning fails when that time plus 45 minutes of runner queueing
+exceeds `leases.ttlMinutes` (480). Tests pin the caps to `mobile-e2e.yml` and
+the TTL to `required-state.yaml`.
+
 **What generation fencing means here:** the manifest's `generation` +
 `lease.leaseId` + `owner` uniquely identify the producing run; adoption
 refuses any other owner, and semantic health verifies the leased state (the

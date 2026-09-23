@@ -32,13 +32,23 @@ leases:
   # The run lease is the manifest's validity window (manifest.lease.expiresAt):
   # every consuming lane adopts the seed-preflight manifest fail-closed and
   # refuses an expired one. It must outlast the LONGEST adoption in the run,
-  # not one lane: mobile-e2e chains android-build (50) → android-e2e (75) →
-  # ios-e2e (80) → ios-device-e2e (50, adopts on entry) after the converge,
-  # and nightly 34434510318 minted at 04:34Z, expired at 06:33Z, and both iOS
-  # device lanes reached the manifest at 07:10Z — refused, zero flows run.
-  # 300 covers that 255-minute chain plus runner queueing; the exclusive
-  # mutable-identity leases below keep their own, shorter window.
-  ttlMinutes: 300
+  # not one lane: nightly 34434510318 minted at 04:34Z, expired at 06:33Z,
+  # and both iOS device lanes reached the manifest at 07:10Z — refused, zero
+  # flows run.
+  # The chain is DERIVED (apps/mobile/scripts/e2e-plan.mjs
+  # manifestAdoptionChain). The converge stamps createdAt when it starts, so
+  # the whole seed-preflight cap counts. Both device jobs now wait for every
+  # shard lane (P06), and the shard caps come from the measured plan:
+  #   seed-preflight 35 → android-build 50 → android-e2e 146 (longest
+  #   shard) → ios-e2e 172 (longest shard) → device lanes adopt on entry
+  #   = 403 min, + 45 min runner queueing = 448 min.
+  # 480 covers that. It leaves 32 min for the plan to grow before planning
+  # fails closed (the planner refuses a chain the TTL cannot cover). A unit
+  # test pins this value to e2e-plan.mjs RUN_LEASE_TTL_MINUTES. Adoption is
+  # also bound to this run's owner, so the longer window never lets another
+  # run or attempt adopt the manifest. The exclusive mutable-identity leases
+  # below keep their own, shorter window.
+  ttlMinutes: 480
   # Single-use tokens are leased per-suite with a short TTL — never stored as
   # long-lived repository secrets (run #110/#111's MAESTRO_INVITE_TOKEN rot).
   # 90m, not 30m: the device job mints BEFORE the APK build (~19m) and the

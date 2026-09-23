@@ -343,7 +343,11 @@ jobs:
       # Matrix + tag calculation live in apps/mobile/scripts/e2e-plan.mjs and
       # are UNIT-TESTED (src/__tests__/e2e-plan.test.ts). Planning FAILS on a
       # zero-flow selection instead of reporting a suite that ran nothing as
-      # green. See the tag-taxonomy comment on the android job.
+      # green, and when the run lease (required-state.yaml leases.ttlMinutes)
+      # would expire before the last lane adopts the seed manifest (P06
+      # review). pipefail: the default `bash -e` shell would report tee's
+      # status and hide the planner's exit code.
+      # See the tag-taxonomy comment on the android job.
       - name: Decide platform and suite for this event
         id: plan
         working-directory: apps/mobile
@@ -352,6 +356,7 @@ jobs:
           IN_SUITE: ${{ inputs.suite }}
           IN_PLATFORM: ${{ inputs.platform }}
         run: |
+          set -euo pipefail
           node scripts/e2e-plan.mjs --event "$EVENT" --suite "$IN_SUITE" --platform "$IN_PLATFORM" | tee -a "$GITHUB_OUTPUT"
           echo "Event $EVENT planned (see outputs; zero-flow selections fail the plan)" >> "$GITHUB_STEP_SUMMARY"
 

@@ -13,7 +13,8 @@ import {
   DEVICE_OWNER_EXCLUDED_TAGS, shardMatrix, MAX_SHARDS, TARGET_SHARD_BUDGET_SECONDS, DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
   PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, LEASE_TTL_SECONDS,
   MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD, deviceLanes, DEVICE_PLACEHOLDER_FIELDS, GATE_TRANSITION_SECONDS,
-  GATE_POLL_SECONDS,
+  GATE_POLL_SECONDS, RUN_LEASE_TTL_MINUTES, PRE_ADOPTION_JOB_MINUTES, RUN_LEASE_QUEUE_MARGIN_MINUTES,
+  manifestAdoptionChain, assertRunLeaseCoversAdoptions,
 } from "../../scripts/e2e-plan.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
@@ -22,6 +23,7 @@ import { loadBaseline, overheadFor, planSeconds } from "../../scripts/e2e-timing
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { buildUnits, writesOf, LOCALE_DOMAIN } from "../../scripts/e2e-journey-groups.mjs";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 
 /** Every first-release selection drops post-v1, flag-gated and device-owner
  *  flows on BOTH platforms — the shipping emulator/simulator lanes cannot run
@@ -572,4 +574,167 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
     }
     assert.doesNotMatch(t, /--budget-seconds (2100|2400)\b/, `${d}: a fixed budget would ignore the plan`);
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RUN-LEASE ADOPTION CHAIN (P06 review). The seed manifest's validity window
+// (required-state.yaml leases.ttlMinutes) must outlast the LAST job that
+// adopts it at entry. P06 made both device jobs wait for every shard lane and
+// derived the shard caps from measured timings, so the device lanes adopt at
+// up to seed-preflight 35 + android-build 50 + android shard 146 + iOS
+// shard 172 = 403 min. The 300-minute TTL expired first, and every device
+// lane would have refused the manifest and run zero flows (the nightly
+// 34434510318 failure class).
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SEED_MANIFEST_ADOPTERS = ["android-e2e", "ios-e2e", "android-device-e2e", "ios-device-e2e"];
+type Adoption = { job: string; atMinutes: number; path: string };
+const runLeaseTtlInYaml = (): number => {
+  const yaml = readFileSync(new URL("../../../../e2e/fixtures/required-state.yaml", import.meta.url), "utf8");
+  return Number(/^leases:[\s\S]*?^ {2}ttlMinutes: (\d+)/m.exec(yaml)?.[1]);
+};
+const jobTimeout = (jobs: Map<string, { text: string }>, job: string): number =>
+  Number(/^ {4}timeout-minutes: (\d+)\s*$/m.exec(jobs.get(job)?.text ?? "")?.[1]);
+const chainOf = (p: ReturnType<typeof plan>, event: string) => {
+  const d = deviceLanes(p, event);
+  return manifestAdoptionChain({
+    androidShards: p.runAndroid ? shardsOf(p, "android") : [],
+    iosShards: p.runIos ? shardsOf(p, "ios") : [],
+    androidDevices: d.android,
+    iosDevices: d.ios,
+  });
+};
+
+test("the run lease outlasts the latest seed-manifest adoption of the nightly (pinned to required-state.yaml and mobile-e2e.yml)", () => {
+  const ttl = runLeaseTtlInYaml();
+  assert.equal(RUN_LEASE_TTL_MINUTES, ttl, "e2e-plan.mjs RUN_LEASE_TTL_MINUTES must equal required-state.yaml leases.ttlMinutes");
+  const jobs = workflowJobs();
+  const seed = jobTimeout(jobs, "seed-preflight");
+  const androidBuild = jobTimeout(jobs, "android-build");
+  const iosBuild = jobTimeout(jobs, "ios-build");
+  assert.deepEqual(
+    { seedPreflight: seed, androidBuild, iosBuild },
+    { ...PRE_ADOPTION_JOB_MINUTES },
+    "PRE_ADOPTION_JOB_MINUTES must equal the workflow's job caps",
+  );
+  // Independent arithmetic over the scheduled plan (not the planner's own
+  // chain function): the device lanes adopt when the slowest iOS shard can
+  // have ended, which starts when the slowest Android shard (or ios-build)
+  // can have ended.
+  const maxCap = (shards: Shard[]) => Math.max(...shards.map((s) => s.timeoutMinutes));
+  const deviceAdoption =
+    seed + Math.max(androidBuild + maxCap(shardsOf(scheduled, "android")), iosBuild) + maxCap(shardsOf(scheduled, "ios"));
+  assert.ok(
+    deviceAdoption + RUN_LEASE_QUEUE_MARGIN_MINUTES <= ttl,
+    `device lanes adopt at up to ${deviceAdoption} min (+${RUN_LEASE_QUEUE_MARGIN_MINUTES} queueing) but the run lease is ${ttl} min`,
+  );
+  const chain = chainOf(scheduled, "schedule");
+  assert.equal(chain.latest.atMinutes, deviceAdoption, "the planner's chain must agree with the workflow arithmetic");
+  assert.deepEqual(chain.adoptions.map((a: Adoption) => a.job), SEED_MANIFEST_ADOPTERS);
+  assert.equal(chain.requiredMinutes, deviceAdoption + RUN_LEASE_QUEUE_MARGIN_MINUTES);
+});
+
+test("every planned event and platform fits the run lease; the pre-review 300-minute lease is refused", () => {
+  const cases: Array<[string, string, string]> = [
+    ["pull_request", "", ""],
+    ["workflow_run", "", ""],
+    ["push", "", ""],
+    ["schedule", "", ""],
+    ["workflow_dispatch", "full", "both"],
+    ["workflow_dispatch", "full", "ios"],
+    ["workflow_dispatch", "full", "android"],
+    ["workflow_dispatch", "post-deploy", "both"],
+    ["workflow_dispatch", "smoke", "both"],
+  ];
+  for (const [event, inputSuite, inputPlatform] of cases) {
+    const p = plan({ event, inputSuite, inputPlatform });
+    assert.doesNotThrow(() => assertRunLeaseCoversAdoptions(chainOf(p, event)), `${event}/${inputSuite}/${inputPlatform}`);
+  }
+  // The TTL this finding caught: the nightly chain no longer fits it, and the
+  // planner names the lane that would have been refused.
+  assert.throws(
+    () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
+    /run lease 300 min .*device-e2e adopts at up to 403 min .*= 448 min.*34434510318/,
+  );
+  // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
+  const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
+  assert.throws(() => assertRunLeaseCoversAdoptions(chainOf(iosOnly, "workflow_dispatch"), 300), /ios-device-e2e adopts/);
+});
+
+test("manifestAdoptionChain: each adopter's worst-case entry follows the needs graph", () => {
+  const shards = (...caps: number[]) => caps.map((timeoutMinutes) => ({ timeoutMinutes }));
+  const lane = [{ timeoutMinutes: 999 }]; // a device lane's own cap never delays its adoption
+  const both = manifestAdoptionChain({
+    androidShards: shards(100, 140),
+    iosShards: shards(120, 170),
+    androidDevices: lane,
+    iosDevices: lane,
+  });
+  assert.deepEqual(
+    both.adoptions.map((a: Adoption) => [a.job, a.atMinutes]),
+    [["android-e2e", 85], ["ios-e2e", 225], ["android-device-e2e", 395], ["ios-device-e2e", 395]],
+  );
+  assert.equal(both.latest.path, "seed-preflight 35 + android-build 50 + android-e2e 140 + ios-e2e 170");
+  // ios-build (60) dominates a short Android pipeline.
+  const buildBound = manifestAdoptionChain({ androidShards: shards(5), iosShards: shards(50), iosDevices: lane });
+  assert.equal(buildBound.adoptions.find((a: Adoption) => a.job === "ios-e2e").atMinutes, 95);
+  assert.deepEqual(buildBound.latest, { job: "ios-device-e2e", atMinutes: 145, path: "seed-preflight 35 + ios-build 60 + ios-e2e 50" });
+  // Android-only: the device lane adopts after the android shards.
+  const androidOnly = manifestAdoptionChain({ androidShards: shards(60), androidDevices: lane });
+  assert.deepEqual(androidOnly.latest, { job: "android-device-e2e", atMinutes: 145, path: "seed-preflight 35 + android-build 50 + android-e2e 60" });
+  assert.throws(
+    () => assertRunLeaseCoversAdoptions(androidOnly, 145 + RUN_LEASE_QUEUE_MARGIN_MINUTES - 1),
+    /android-device-e2e adopts at up to 145 min/,
+  );
+  assert.doesNotThrow(() => assertRunLeaseCoversAdoptions(androidOnly, 145 + RUN_LEASE_QUEUE_MARGIN_MINUTES));
+  // No adopter: nothing to cover.
+  const none = manifestAdoptionChain({});
+  assert.equal(none.latest, null);
+  assert.doesNotThrow(() => assertRunLeaseCoversAdoptions(none, RUN_LEASE_QUEUE_MARGIN_MINUTES));
+});
+
+test("the chain models the workflow: exactly these jobs adopt the seed manifest, behind exactly these jobs", () => {
+  const jobs = workflowJobs();
+  const adopters = [...jobs].filter(([, j]) => j.text.includes("scripts/e2e/adopt-fixture-manifest.mts")).map(([name]) => name);
+  assert.deepEqual(adopters.sort(), [...SEED_MANIFEST_ADOPTERS].sort(), "a new adopter must join manifestAdoptionChain");
+  assert.match(jobs.get("seed-preflight")!.text, /staging-fixture-controller\.mts converge[\s\S]*--manifest-out/, "seed-preflight mints the manifest");
+  // The edges the chain assumes…
+  const needs = (j: string) => jobs.get(j)!.needs;
+  for (const [job, before] of [
+    ["android-build", ["seed-preflight"]],
+    ["ios-build", ["seed-preflight"]],
+    ["android-e2e", ["seed-preflight", "android-build"]],
+    ["ios-e2e", ["ios-build", "android-e2e"]],
+    ["android-device-e2e", ["android-e2e", "ios-e2e"]],
+    ["ios-device-e2e", ["ios-e2e"]],
+  ] as const) {
+    for (const b of before) assert.ok(needs(job).includes(b), `${job} must need ${b}`);
+  }
+  // …and no job the chain does not count: an unmodeled predecessor (a cert
+  // job, a second build) would make the real chain longer than the plan's.
+  const modeled = new Set(["plan", "seed-preflight", "android-build", "ios-build", "android-e2e", "ios-e2e"]);
+  for (const a of SEED_MANIFEST_ADOPTERS) {
+    for (const anc of ancestorsOf(jobs, a)) assert.ok(modeled.has(anc), `${a} waits for ${anc}, which manifestAdoptionChain does not count`);
+  }
+  // The lane caps the chain sums are the plan's own.
+  for (const a of SEED_MANIFEST_ADOPTERS) {
+    const m = a.includes("device") ? "matrix.device.timeoutMinutes" : "matrix.shard.timeoutMinutes";
+    assert.ok(jobs.get(a)!.text.includes(`timeout-minutes: \${{ ${m} }}`), `${a}: its cap must be the plan's`);
+  }
+  // The planner's refusal must fail the plan step: under the default
+  // `bash -e` shell, `| tee` would report tee's status instead.
+  assert.match(jobs.get("plan")!.text, /set -euo pipefail\s*\n\s*node scripts\/e2e-plan\.mjs [^\n]*\| tee -a "\$GITHUB_OUTPUT"/);
+});
+
+test("the planner CLI reports the adoption chain on stderr and exits 0 for the nightly", () => {
+  const r = spawnSync(process.execPath, ["scripts/e2e-plan.mjs", "--event", "schedule", "--suite", "", "--platform", ""], {
+    cwd: new URL("../..", import.meta.url),
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(
+    r.stderr,
+    /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 403 min, ios-device-e2e ≤ 403 min; latest \+ 45 min queueing = 448 min ≤ run lease 480 min\./,
+  );
+  assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });

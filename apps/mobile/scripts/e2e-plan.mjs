@@ -644,6 +644,97 @@ export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
   };
 }
 
+/**
+ * RUN-LEASE ADOPTION CHAIN (P06 review).
+ *
+ * The run lease (e2e/fixtures/required-state.yaml leases.ttlMinutes) is the
+ * seed manifest's validity window. The seeding converge stamps
+ * lease.createdAt when it STARTS, before its own lease wait. Every consuming
+ * job adopts the manifest at ENTRY and refuses an expired one
+ * (scripts/e2e/adopt-fixture-manifest.mts). Nightly 34434510318 shows the
+ * result: both iOS device lanes were refused and ran zero flows.
+ *
+ * The latest adoption is bounded by the job caps in front of it
+ * (mobile-e2e.yml `needs:`):
+ *
+ *   seed-preflight ─┬─ android-build ── android-e2e (longest shard) ─┐
+ *                   └─ ios-build ─────────────────────────────────── ┴─ ios-e2e (longest shard)
+ *                                                    ── android-device-e2e / ios-device-e2e adopt
+ *
+ * Shard and device caps are DERIVED by this plan, so they grow with the
+ * measured baseline. The plan therefore FAILS CLOSED when the latest adoption
+ * plus the runner-queueing allowance no longer fits the TTL. The alternative
+ * is a run whose device lanes would refuse an expired manifest hours later.
+ * Unit tests pin PRE_ADOPTION_JOB_MINUTES to mobile-e2e.yml and
+ * RUN_LEASE_TTL_MINUTES to required-state.yaml.
+ */
+export const RUN_LEASE_TTL_MINUTES = 480;
+/**
+ * Caps of the fixed-size jobs in front of an adoption (mobile-e2e.yml
+ * timeout-minutes). seed-preflight counts WHOLE: the converge stamps
+ * createdAt before its lease wait (up to 1800 s) and before its own work.
+ */
+export const PRE_ADOPTION_JOB_MINUTES = Object.freeze({ seedPreflight: 35, androidBuild: 50, iosBuild: 60 });
+/** Runner queueing across the chain's job boundaries (macOS runners queue); the pre-P06 300-minute TTL kept 45 over its 255-minute chain. */
+export const RUN_LEASE_QUEUE_MARGIN_MINUTES = 45;
+
+/**
+ * Worst-case minutes after lease.createdAt at which each seed-manifest
+ * consumer adopts it, from the plan's own matrices (a job with no lanes
+ * adopts nothing). Returns { adoptions, latest, queueMarginMinutes,
+ * requiredMinutes }.
+ */
+export function manifestAdoptionChain({ androidShards = [], iosShards = [], androidDevices = [], iosDevices = [] } = {}) {
+  const J = PRE_ADOPTION_JOB_MINUTES;
+  const longest = (lanes) => Math.max(0, ...lanes.map((l) => Number(l.timeoutMinutes) || 0));
+  const adoptions = [];
+  // `end` = when the latest job so far can have ended; `path` = how.
+  let end = J.seedPreflight;
+  let path = `seed-preflight ${J.seedPreflight}`;
+  if (androidShards.length > 0) {
+    end += J.androidBuild;
+    path += ` + android-build ${J.androidBuild}`;
+    adoptions.push({ job: "android-e2e", atMinutes: end, path });
+    end += longest(androidShards);
+    path += ` + android-e2e ${longest(androidShards)}`;
+  }
+  if (iosShards.length > 0) {
+    // ios-e2e needs ios-build AND every android shard.
+    const viaBuild = J.seedPreflight + J.iosBuild;
+    if (viaBuild > end) {
+      end = viaBuild;
+      path = `seed-preflight ${J.seedPreflight} + ios-build ${J.iosBuild}`;
+    }
+    adoptions.push({ job: "ios-e2e", atMinutes: end, path });
+    end += longest(iosShards);
+    path += ` + ios-e2e ${longest(iosShards)}`;
+  }
+  // Both device jobs need every shard lane of the run (mobile-e2e.yml).
+  if (androidDevices.length > 0) adoptions.push({ job: "android-device-e2e", atMinutes: end, path });
+  if (iosDevices.length > 0) adoptions.push({ job: "ios-device-e2e", atMinutes: end, path });
+  const latest = adoptions.reduce((a, b) => (a === null || b.atMinutes > a.atMinutes ? b : a), null);
+  return {
+    adoptions,
+    latest,
+    queueMarginMinutes: RUN_LEASE_QUEUE_MARGIN_MINUTES,
+    requiredMinutes: (latest?.atMinutes ?? 0) + RUN_LEASE_QUEUE_MARGIN_MINUTES,
+  };
+}
+
+/** FAIL CLOSED: the run lease must outlast the latest adoption plus queueing. */
+export function assertRunLeaseCoversAdoptions(chain, ttlMinutes = RUN_LEASE_TTL_MINUTES) {
+  if (chain.requiredMinutes > ttlMinutes) {
+    const l = chain.latest;
+    throw new Error(
+      `run lease ${ttlMinutes} min (required-state.yaml leases.ttlMinutes) does not cover the latest manifest adoption: ` +
+        `${l.job} adopts at up to ${l.atMinutes} min (${l.path}) + ${chain.queueMarginMinutes} min runner queueing = ` +
+        `${chain.requiredMinutes} min. A lane handed an expired manifest runs zero flows (nightly 34434510318): ` +
+        "shorten the chain (more shards, per-run identities) or raise leases.ttlMinutes together with RUN_LEASE_TTL_MINUTES",
+    );
+  }
+  return chain;
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const arg = (name) => {
@@ -669,6 +760,20 @@ if (isMain) {
   const androidShards = p.runAndroid ? shardMatrix(p, "android") : [];
   const iosShards = p.runIos ? shardMatrix(p, "ios") : [];
   const devices = deviceLanes(p, arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "");
+  // The seed manifest must still be valid when the LAST lane adopts it.
+  const chain = manifestAdoptionChain({ androidShards, iosShards, androidDevices: devices.android, iosDevices: devices.ios });
+  try {
+    assertRunLeaseCoversAdoptions(chain);
+  } catch (err) {
+    console.error(`::error title=Run lease shorter than the adoption chain::${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
+  if (chain.latest) {
+    console.error(
+      `Run-lease adoption chain: ${chain.adoptions.map((a) => `${a.job} ≤ ${a.atMinutes} min`).join(", ")}; ` +
+        `latest + ${chain.queueMarginMinutes} min queueing = ${chain.requiredMinutes} min ≤ run lease ${RUN_LEASE_TTL_MINUTES} min.`,
+    );
+  }
   const out = [
     `suite=${p.suite}`,
     `android_tags=${p.androidTags}`,
