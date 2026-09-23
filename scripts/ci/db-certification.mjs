@@ -19,7 +19,10 @@
 //     the probed tables, RLS enabled;
 //   * EXECUTION through machine-readable reporters (node:test NDJSON via
 //     db-certification-node-reporter.mjs, vitest JSON) with
-//     AIVO_REQUIRE_DB_CERTIFICATION=1, parsed per case — never log text;
+//     AIVO_REQUIRE_DB_CERTIFICATION=1, parsed per case — never log text —
+//     as its own process group under db-certification-supervisor.mjs, so a
+//     timeout kills the WHOLE tree (tsx → node --test → per-file workers)
+//     and nothing from the run keeps writing while the post-run checks read;
 //   * an ATTESTATION bound to the tested SHA, the schema revision (latest
 //     applied migration + journal digest), the manifest digest, every test id
 //     and its outcome, and a post-run RLS probe proving deny-without-tenant and
@@ -29,7 +32,8 @@
 // over-privileged runtime role, an incomplete schema, a required suite with no
 // results (filtered out / failed to load), zero executed cases, ANY skipped or
 // todo case, any failed case, a suite below its case floor, a non-zero runner
-// exit, a SHA mismatch or tracked changes in the tested tree.
+// exit, a timeout, a suite process tree that survived its kill, a SHA
+// mismatch or tracked changes in the tested tree.
 //
 // Sanitization: attestations carry no connection strings, passwords, tokens,
 // e-mail addresses or test payloads; failure text is reduced to a sanitized
@@ -54,10 +58,13 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { groupAlive, signalGroup } from "./db-certification-supervisor.mjs";
+
 const __filename = fileURLToPath(import.meta.url);
 export const REPO_ROOT = path.resolve(path.dirname(__filename), "..", "..");
 export const DEFAULT_MANIFEST = path.join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
 export const NODE_REPORTER = path.join(REPO_ROOT, "scripts", "ci", "db-certification-node-reporter.mjs");
+export const SUPERVISOR = path.join(REPO_ROOT, "scripts", "ci", "db-certification-supervisor.mjs");
 export const MANIFEST_SCHEMA = "aivo.db-certification.manifest/v1";
 export const ATTESTATION_SCHEMA = "aivo.db-certification.attestation/v1";
 export const COMBINED_SCHEMA = "aivo.db-certification.combined/v1";
@@ -630,7 +637,10 @@ export function evaluateService(svc, { drift = [], prereqFailures = [], subjectF
   if (!run || !run.started) {
     failures.push(failure("run.not-started", `${svc.id}: suites were not executed (prerequisites failed)`));
   } else {
-    if (run.timedOut) failures.push(failure("run.timeout", `${svc.id}: the suite run exceeded ${svc.timeoutMinutes} minutes and was killed`));
+    if (run.timedOut) failures.push(failure("run.timeout", `${svc.id}: the suite run exceeded ${svc.timeoutMinutes} minutes and its whole process tree was killed`));
+    if (run.processTreeReaped === false) {
+      failures.push(failure("run.process-tree-survived", `${svc.id}: processes from the suite run were still alive after SIGTERM + SIGKILL of its process group — they could keep writing to the database the post-run checks read`));
+    }
     if (run.reportMissing) failures.push(failure("run.report-missing", `${svc.id}: the ${svc.runner} run produced no machine-readable report`));
     for (const e of parsed?.parseErrors ?? []) failures.push(failure("run.report-unparseable", `${svc.id}: ${e}`));
   }
@@ -786,24 +796,70 @@ export function describeCommand(svc, args) {
   return `${svc.runner === "node-test" ? "tsx" : "vitest"} ${flags.join(" ")} <${files.size} manifest suites>`;
 }
 
+/** Block the (synchronous) certifier for `ms` without spinning. */
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * Run `command args` as the leader of its own process group under the
+ * supervisor (db-certification-supervisor.mjs), which on timeout SIGTERMs
+ * and then SIGKILLs the WHOLE group — tsx, the `node --test` it spawns, every
+ * per-file worker and any tool they shelled out to — and reaps strays left
+ * behind by a run that exited on its own. spawnSync's own timeout reaches
+ * only its direct child, so it is kept purely as a backstop for a hung
+ * supervisor; the group id the supervisor records first is then killed here.
+ */
+export function runSupervised({ command, args, cwd, env, timeoutMs, graceMs = 10_000, statusFile, stdio = ["ignore", "inherit", "inherit"] }) {
+  fs.rmSync(statusFile, { force: true });
+  const res = spawnSync(
+    process.execPath,
+    [SUPERVISOR, "--timeout-ms", String(timeoutMs), "--grace-ms", String(graceMs), "--status", statusFile, "--", command, ...args],
+    { cwd, env, stdio, timeout: timeoutMs + 3 * graceMs + 60_000, killSignal: "SIGKILL" },
+  );
+  let status = null;
+  try {
+    status = JSON.parse(fs.readFileSync(statusFile, "utf8"));
+  } catch {
+    /* supervisor never started or died before writing: judged below */
+  }
+  const backstopFired = res.error?.code === "ETIMEDOUT";
+  let groupEmpty = status?.groupEmpty === true;
+  if ((backstopFired || status?.groupEmpty !== true) && Number.isInteger(status?.pgid)) {
+    signalGroup(status.pgid, "SIGKILL");
+    for (let i = 0; i < 80 && groupAlive(status.pgid); i++) sleepSync(25);
+    groupEmpty = !groupAlive(status.pgid);
+  }
+  return {
+    exitCode: status && !backstopFired ? status.exitCode : res.status,
+    signal: status?.signal ?? res.signal ?? null,
+    timedOut: status?.timedOut === true || backstopFired,
+    strayProcesses: status?.strayProcesses ?? null,
+    processTreeReaped: groupEmpty,
+  };
+}
+
 function executeSuites(svc, prereqs, rawDir, concurrency) {
   fs.mkdirSync(rawDir, { recursive: true });
   const reportPath = path.join(rawDir, `${svc.id}.${svc.runner === "node-test" ? "node-test.ndjson" : "vitest.json"}`);
   fs.rmSync(reportPath, { force: true });
   const args = buildRunnerArgs(svc, prereqs, reportPath, concurrency);
   const started = Date.now();
-  const res = spawnSync(process.execPath, args, {
+  const res = runSupervised({
+    command: process.execPath,
+    args,
     cwd: path.join(REPO_ROOT, svc.dir),
     env: childEnv(),
-    stdio: ["ignore", "inherit", "inherit"],
-    timeout: svc.timeoutMinutes * 60_000,
-    killSignal: "SIGKILL",
+    timeoutMs: svc.timeoutMinutes * 60_000,
+    statusFile: path.join(rawDir, `${svc.id}.supervisor.json`),
   });
   const run = {
     started: true,
-    exitCode: res.status,
-    signal: res.signal ?? null,
-    timedOut: res.error?.code === "ETIMEDOUT",
+    exitCode: res.exitCode,
+    signal: res.signal,
+    timedOut: res.timedOut,
+    strayProcesses: res.strayProcesses,
+    processTreeReaped: res.processTreeReaped,
     durationMs: Date.now() - started,
     reportMissing: !fs.existsSync(reportPath),
     command: describeCommand(svc, args),
@@ -845,6 +901,8 @@ export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluati
       command: run?.command ?? null,
       exitCode: run?.exitCode ?? null,
       timedOut: run?.timedOut ?? null,
+      strayProcesses: run?.strayProcesses ?? null,
+      processTreeReaped: run?.processTreeReaped ?? null,
       durationMs: run?.durationMs ?? null,
       tools: prereqs?.tools ?? {},
     },

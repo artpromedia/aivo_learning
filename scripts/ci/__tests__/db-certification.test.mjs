@@ -435,6 +435,113 @@ describe("execution — skipped, filtered, failed or empty runs never certify", 
 });
 
 // ---------------------------------------------------------------------------
+// the suite process tree (real processes, no DB)
+// ---------------------------------------------------------------------------
+
+/** A live, non-zombie process (an orphan reparented to a non-reaping PID 1 lingers as a zombie). */
+function isLive(pid) {
+  try {
+    const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
+    return !/^[ZX]$/.test(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[0]);
+  } catch {
+    try {
+      process.kill(pid, 0);
+      return !fs.existsSync("/proc/self/stat");
+    } catch {
+      return false;
+    }
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * A tsx-shaped launcher: it starts the real worker in a child process and
+ * relays only SIGINT/SIGTERM (a SIGKILL cannot be relayed). The worker keeps
+ * writing a heartbeat — the stand-in for a test still writing to the
+ * certification database — and, like a stuck test, ignores SIGTERM.
+ */
+function treeFixture({ launcherExits = false } = {}) {
+  const dir = fs.mkdtempSync(path.join(SCRATCH, "tree-"));
+  fs.writeFileSync(
+    path.join(dir, "worker.mjs"),
+    [
+      'import fs from "node:fs";',
+      'process.on("SIGTERM", () => {});',
+      'fs.writeFileSync("worker.pid", String(process.pid));',
+      'setInterval(() => fs.appendFileSync("heartbeat", "."), 20);',
+      "",
+    ].join("\n"),
+  );
+  fs.writeFileSync(
+    path.join(dir, "launcher.mjs"),
+    [
+      'import { spawn } from "node:child_process";',
+      'const child = spawn(process.execPath, ["worker.mjs"], { stdio: "ignore" });',
+      'for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => child.kill(s));',
+      launcherExits ? "setTimeout(() => process.exit(0), 300);" : 'child.on("exit", (c) => process.exit(c ?? 1));',
+      "",
+    ].join("\n"),
+  );
+  return { dir, pidOf: () => Number(fs.readFileSync(path.join(dir, "worker.pid"), "utf8")), beat: () => fs.statSync(path.join(dir, "heartbeat")).size };
+}
+
+describe("suite process tree — nothing from the run outlives it", () => {
+  test("a timed-out run is killed as a WHOLE tree: the launcher's child that ignores SIGTERM does not keep writing", async () => {
+    const fx = treeFixture();
+    const r = cert.runSupervised({
+      command: process.execPath,
+      args: ["launcher.mjs"],
+      cwd: fx.dir,
+      env: process.env,
+      timeoutMs: 700,
+      graceMs: 300,
+      statusFile: path.join(fx.dir, "status.json"),
+      stdio: "ignore",
+    });
+    assert.equal(r.timedOut, true);
+    assert.equal(r.processTreeReaped, true, JSON.stringify(r));
+    const pid = fx.pidOf();
+    assert.equal(isLive(pid), false, `worker ${pid} survived the timeout`);
+    const before = fx.beat();
+    await sleep(250);
+    assert.equal(fx.beat(), before, "the orphaned worker is still writing after the certifier moved on");
+  });
+
+  test("a run that exits on its own but leaves a descendant behind: the stray is terminated and counted", async () => {
+    const fx = treeFixture({ launcherExits: true });
+    const r = cert.runSupervised({
+      command: process.execPath,
+      args: ["launcher.mjs"],
+      cwd: fx.dir,
+      env: process.env,
+      timeoutMs: 30_000,
+      graceMs: 300,
+      statusFile: path.join(fx.dir, "status.json"),
+      stdio: "ignore",
+    });
+    assert.equal(r.timedOut, false);
+    assert.equal(r.exitCode, 0);
+    assert.equal(r.strayProcesses, 1);
+    assert.equal(r.processTreeReaped, true);
+    assert.equal(isLive(fx.pidOf()), false);
+    const before = fx.beat();
+    await sleep(250);
+    assert.equal(fx.beat(), before);
+  });
+
+  test("a process tree that could not be reaped fails the certification (the post-run checks would race it)", () => {
+    assertFails(certify("fam", { run: { processTreeReaped: false } }), "run.process-tree-survived");
+  });
+
+  test("the timeout verdict still holds, and the attestation records how the tree ended", () => {
+    const r = certify("fam", { run: { timedOut: true, exitCode: null, processTreeReaped: true, strayProcesses: 0 } });
+    assertFails(r, "run.timeout");
+    assert.equal(r.att.runner.processTreeReaped, true);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // RLS probe after the run
 // ---------------------------------------------------------------------------
 
