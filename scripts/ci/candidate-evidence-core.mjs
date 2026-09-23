@@ -29,10 +29,23 @@
 //     explicit justification for every not-applicable component (waivable
 //     components only) and can NEVER emit FULL_PRODUCTION_GO.
 //   * unknown is never a pass: an unobservable API read is a HOLD.
+//   * negative evidence is never discarded: a NEWER completed run of the
+//     trusted workflow for the exact SHA that FAILED holds the candidate even
+//     when its event is not one the policy accepts as positive evidence
+//     (e.g. the post-deploy workflow_run device lane after a green full lane).
+//   * freshness is measured from the OLDEST required job of the judged run: a
+//     "re-run failed jobs" attempt carries the untouched siblings over with
+//     their original completion time and must not make them look fresh.
 //
 // Tamper evidence: the verdict carries sha256 over its canonical JSON (sorted
 // keys, no whitespace) and — when a key is configured — HMAC-SHA256 over the
 // same bytes (the repo's receipt convention: verify-restore-receipt.mjs).
+// A sha256 alone only proves self-consistency, so a verdict is CONSUMED as a
+// decision (anything but HOLD) only with provenance: its evaluator must be the
+// phase's trusted workflow on a trusted ref, online (never an offline
+// reproduction), AND either its HMAC verifies with the configured key or the
+// verdict was read from that workflow run's own artifact through the API
+// (checkVerdictRunProvenance / `verify --run`).
 // =============================================================================
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -47,7 +60,7 @@ export const DEPLOY_REPORT_SCHEMA = "aivo.deploy-report/v1";
 export const MODEL_AUDIT_KIND = "aivo.production-model-audit/1";
 export const CANONICALIZATION = "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)";
 
-export const PHASES = Object.freeze(["staging-certification", "pre-mutation", "post-rollout"]);
+export const PHASES = Object.freeze(["staging-certification", "pre-mutation", "post-rollout", "production-migration", "mobile-ota", "rollback-target"]);
 export const DECISION = Object.freeze({
   PHASE_PASS: "PHASE_PASS",
   HOLD: "HOLD",
@@ -55,7 +68,14 @@ export const DECISION = Object.freeze({
   PARTIAL_SCOPED_GO: "PARTIAL_SCOPED_GO",
 });
 export const SCOPE_MODES = Object.freeze(["full", "emergency-partial"]);
-const SHA_BINDINGS = new Set(["head_sha", "head_sha_or_artifact", "none", "current-run"]);
+const SHA_BINDINGS = new Set(["head_sha", "head_sha_or_artifact", "artifact", "none", "current-run"]);
+const AGE_BASES = new Set(["oldest-job", "newest-job"]);
+/** Conclusions of a completed run that are NEGATIVE evidence about its code. */
+const NEGATIVE_CONCLUSIONS = new Set(["failure", "timed_out", "startup_failure"]);
+/** Events that test a synthetic merge commit, never the candidate itself. */
+const MERGE_COMMIT_EVENTS = new Set(["pull_request", "pull_request_target", "merge_group"]);
+/** Evaluator modes: only "online" (inside the trusted workflow run) is consumable. */
+export const EVALUATOR_MODES = Object.freeze({ ONLINE: "online", ONLINE_LOCAL: "online-local", OFFLINE: "offline-snapshot" });
 const CONTENT_KINDS = new Set([
   "release-manifest",
   "db-certification",
@@ -63,6 +83,7 @@ const CONTENT_KINDS = new Set([
   "mobile-release-evidence",
   "deploy-report",
   "model-readiness",
+  "production-release-verdict",
 ]);
 
 /** Stable reason codes. Reported as "<evidenceId>:<code>". */
@@ -108,6 +129,9 @@ export const REASON = Object.freeze({
   PRE_MUTATION_VERDICT_MISSING: "pre-mutation-verdict-missing",
   PRE_MUTATION_VERDICT_INVALID: "pre-mutation-verdict-invalid",
   PRE_MUTATION_VERDICT_MISMATCH: "pre-mutation-verdict-mismatch",
+  NEWER_RUN_FAILED: "newer-run-failed",
+  PRODUCTION_CHANGED_AFTER_ROLLOUT: "production-changed-after-rollout",
+  EVALUATOR_UNTRUSTED: "evaluator-untrusted",
 });
 
 const SHA40_RE = /^[0-9a-f]{40}$/;
@@ -176,7 +200,18 @@ export function validatePolicy(policy) {
   if (typeof policy.repository !== "string" || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(policy.repository)) problems.push("repository must be owner/name");
   if (!isObject(policy.phases)) problems.push("phases must be an object");
   for (const p of PHASES) {
-    if (!isObject(policy.phases?.[p]) || !nonEmptyString(policy.phases[p].environment)) problems.push(`phase ${p} needs an environment`);
+    const ph = policy.phases?.[p];
+    if (!isObject(ph) || !nonEmptyString(ph.environment)) {
+      problems.push(`phase ${p} needs an environment`);
+      continue;
+    }
+    if (typeof ph.requiresManifest !== "boolean") problems.push(`phase ${p}: requiresManifest must be boolean`);
+    const ew = ph.evaluatorWorkflow;
+    if (!isObject(ew) || !WORKFLOW_PATH_RE.test(String(ew.path)) || !(Number.isInteger(ew.id) && ew.id > 0) || !Array.isArray(ew.refs) || ew.refs.length === 0 || !ew.refs.every((r) => nonEmptyString(r) && r.startsWith("refs/"))) {
+      problems.push(`phase ${p}: evaluatorWorkflow needs {path, numeric id, refs[]} — the only workflow whose verdict for this phase is consumable`);
+    }
+    const va = ph.verdictArtifact;
+    if (!isObject(va) || !nonEmptyString(va.name) || !nonEmptyString(va.file) || !nonEmptyString(va.producerJob)) problems.push(`phase ${p}: verdictArtifact needs {name, file, producerJob}`);
   }
   for (const p of Object.keys(policy.phases ?? {})) if (!PHASES.includes(p)) problems.push(`unknown phase ${p}`);
   if (!isObject(policy.components) || Object.keys(policy.components).length === 0) problems.push("components must be a non-empty object");
@@ -200,9 +235,11 @@ export function validatePolicy(policy) {
     if (!Array.isArray(e.events) || e.events.length === 0) problems.push(`${where}: events must be non-empty`);
     if (!SHA_BINDINGS.has(e.shaBinding)) problems.push(`${where}: shaBinding must be one of ${[...SHA_BINDINGS].join(", ")}`);
     if ((e.source === "current-run") !== (e.shaBinding === "current-run")) problems.push(`${where}: source current-run and shaBinding current-run go together`);
-    if (e.shaBinding === "head_sha_or_artifact" && !(nonEmptyString(e.shaArtifact?.name) && nonEmptyString(e.shaArtifact?.field) && (e.artifacts ?? []).some((a) => a?.name === e.shaArtifact.name && a.content))) {
-      problems.push(`${where}: head_sha_or_artifact needs shaArtifact {name, field} naming a content-bound artifact`);
+    if ((e.shaBinding === "head_sha_or_artifact" || e.shaBinding === "artifact") && !(nonEmptyString(e.shaArtifact?.name) && nonEmptyString(e.shaArtifact?.field) && (e.artifacts ?? []).some((a) => a?.name === e.shaArtifact.name && a.content))) {
+      problems.push(`${where}: ${e.shaBinding} needs shaArtifact {name, field} naming a content-bound artifact`);
     }
+    if (e.ageBasis !== undefined && !AGE_BASES.has(e.ageBasis)) problems.push(`${where}: ageBasis must be one of ${[...AGE_BASES].join(", ")}`);
+    if (e.maxRuns !== undefined && !(Number.isInteger(e.maxRuns) && e.maxRuns > 0)) problems.push(`${where}: maxRuns must be a positive integer`);
     if (!Array.isArray(e.requiredJobs) || e.requiredJobs.length === 0 || !e.requiredJobs.every(nonEmptyString)) problems.push(`${where}: requiredJobs must list job names`);
     for (const jp of e.jobPatterns ?? []) {
       if (!nonEmptyString(jp?.pattern) || !(Number.isInteger(jp.min) && jp.min >= 1)) problems.push(`${where}: jobPatterns need pattern + min >= 1`);
@@ -221,7 +258,34 @@ export function validatePolicy(policy) {
   for (const [comp, target] of Object.entries(policy.heldComponentScopes ?? {})) {
     if (!policy.components?.[target]) problems.push(`heldComponentScopes.${comp} names unknown component ${target}`);
   }
+  const q = policy.postRolloutQuiescence;
+  if (q !== undefined) {
+    const ref = policy.evidence.find((x) => x?.id === q?.anchor?.evidence);
+    if (!ref || !nonEmptyString(q?.anchor?.job) || !ref.phases?.includes("post-rollout")) problems.push("postRolloutQuiescence.anchor must name a post-rollout evidence id + job");
+    if (!Array.isArray(q?.workflows) || q.workflows.length === 0) problems.push("postRolloutQuiescence.workflows must be non-empty");
+    for (const w of q?.workflows ?? []) {
+      if (!WORKFLOW_PATH_RE.test(String(w?.workflowPath)) || !(Number.isInteger(w?.workflowId) && w.workflowId > 0)) problems.push("postRolloutQuiescence.workflows[] need workflowPath + numeric workflowId");
+      if (!Array.isArray(w?.mutationJobs) || w.mutationJobs.length === 0 || !w.mutationJobs.every(nonEmptyString)) problems.push(`postRolloutQuiescence ${w?.workflowPath}: mutationJobs must list job names`);
+      if (w?.nonProductionTitle !== undefined) {
+        try {
+          new RegExp(w.nonProductionTitle);
+        } catch {
+          problems.push(`postRolloutQuiescence ${w?.workflowPath}: nonProductionTitle is not a valid regular expression`);
+        }
+      }
+    }
+  }
   return problems;
+}
+
+/** Dotted-path lookup ("candidate.sha") into a parsed artifact document. */
+export function getPath(doc, path) {
+  let cur = doc;
+  for (const key of String(path).split(".")) {
+    if (!isObject(cur)) return undefined;
+    cur = cur[key];
+  }
+  return cur;
 }
 
 /** Evidence definitions required for a phase, with phase overrides applied. */
@@ -320,9 +384,12 @@ function runIdentityProblems(run, def, { policy, candidateSha, currentRun }) {
   if (!def.events.includes(run.event)) problems.push({ code: REASON.IDENTITY_EVENT_MISMATCH, detail: `run ${run.id} event ${run.event}, allowed ${def.events.join("|")}` });
   if (!def.branches.some((b) => globMatch(b, String(run.headBranch ?? "")))) problems.push({ code: REASON.IDENTITY_BRANCH_MISMATCH, detail: `run ${run.id} branch ${run.headBranch}, allowed ${def.branches.join("|")}` });
   if (def.shaBinding === "head_sha" && run.headSha !== candidateSha) problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha}` });
-  if (def.shaBinding === "head_sha_or_artifact" && run.headSha !== candidateSha) {
+  // head_sha_or_artifact: a lane that deploys/tests a SHA other than its own
+  // head may bind through its artifact. artifact: ONLY the artifact binds
+  // (a deploy-production run's head is the workflow ref, never the candidate).
+  if ((def.shaBinding === "head_sha_or_artifact" && run.headSha !== candidateSha) || def.shaBinding === "artifact") {
     const bound = (run.artifacts ?? []).filter((a) => a.name === def.shaArtifact.name && a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha && !a.expired && isObject(a.content));
-    if (!bound.some((a) => String(a.content[def.shaArtifact.field] ?? "").toLowerCase() === candidateSha)) {
+    if (!bound.some((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase() === candidateSha)) {
       problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
     }
   }
@@ -433,15 +500,74 @@ const CONTENT_VALIDATORS = {
     }
     return { problems, facts: { deployed: doc.deployed ?? [], held: held.map((h) => (typeof h === "string" ? h : h?.name)), heldAcceptedAsNotApplicable: heldAccepted } };
   },
-  "model-readiness"(doc, { phaseEnvironment }) {
+  "model-readiness"(doc, { phaseEnvironment, candidate, spec }) {
     if (!isObject(doc) || doc.kind !== MODEL_AUDIT_KIND) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${MODEL_AUDIT_KIND} report`)] };
     const problems = [];
     if (doc.environment !== phaseEnvironment) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit environment ${doc.environment}`));
     if (doc.exitCode !== 0) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit exitCode ${doc.exitCode} (HOLD)`));
     if (!Array.isArray(doc.blockers) || doc.blockers.length > 0) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit blockers ${JSON.stringify(doc.blockers ?? null)}`));
-    return { problems, facts: { observedAt: doc.observedAt ?? null } };
+    // READINESS: every desired replica Ready (exit 0 with zero Ready replicas is
+    // the F3 contradictory shape — never a pass), and the rollout observed.
+    const dep = doc.deployment;
+    if (!isObject(dep)) {
+      problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, "audit observed no deployment"));
+    } else {
+      if (!(Number.isInteger(dep.desiredReplicas) && dep.desiredReplicas > 0 && dep.readyReplicas === dep.desiredReplicas)) {
+        problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit observed ${dep.readyReplicas ?? "?"}/${dep.desiredReplicas ?? "?"} Ready replicas — every desired replica (> 0) must be Ready`));
+      }
+      if (Number.isInteger(dep.generation) && !(Number.isInteger(dep.observedGeneration) && dep.observedGeneration >= dep.generation)) {
+        problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit observed generation ${dep.observedGeneration ?? "?"} < ${dep.generation}: the rollout was not observed`));
+      }
+    }
+    // IDENTITY: the audited deployment serves exactly the release manifest's
+    // digest for this component (the chart renders <repository>@<digest>).
+    let served = null;
+    if (spec.imageComponent) {
+      const img = candidate.manifest?.doc?.images?.[spec.imageComponent];
+      if (!img || !nonEmptyString(img.repository) || !DIGEST_RE.test(String(img.digest ?? ""))) {
+        problems.push(contentProblem(REASON.IMAGE_NOT_IN_MANIFEST, `${spec.imageComponent} is not digest-pinned in the promoted release manifest`));
+      } else {
+        const want = `${img.repository}@${img.digest}`;
+        const images = isObject(dep) && Array.isArray(dep.images) ? dep.images.filter((i) => typeof i === "string") : [];
+        const sameRepo = images.filter((ref) => imageRepository(ref) === img.repository);
+        served = sameRepo;
+        if (sameRepo.length === 0) problems.push(contentProblem(REASON.IMAGE_DIGEST_MISMATCH, `audit observed no ${img.repository} container (images: ${images.join(", ") || "none"}), expected ${want}`));
+        for (const ref of sameRepo) if (ref !== want) problems.push(contentProblem(REASON.IMAGE_DIGEST_MISMATCH, `audit observed ${ref}, the release manifest pins ${want}`));
+      }
+    }
+    return { problems, facts: { observedAt: doc.observedAt ?? null, readyReplicas: dep?.readyReplicas ?? null, desiredReplicas: dep?.desiredReplicas ?? null, servedImages: served } };
+  },
+  "production-release-verdict"(doc, { candidateSha, candidate, policy, run, context }) {
+    // The post-rollout verdict of an actual deploy-production run: sealed (and
+    // HMAC-verified when a key is configured), online, produced BY this run,
+    // a GO for this exact commit and — when a manifest is being re-pinned —
+    // for byte-identical manifest bytes.
+    if (!isObject(doc) || doc.schema !== VERDICT_SCHEMA) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${VERDICT_SCHEMA} document`)] };
+    const problems = [];
+    const hmacKey = context.hmacKey ?? null;
+    const integrity = verifyVerdictIntegrity(doc, { hmacKey, requireSignature: Boolean(hmacKey) });
+    for (const e of integrity.errors) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `release verdict integrity: ${e}`));
+    if (doc.phase !== "post-rollout") problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `release verdict phase ${doc.phase}`));
+    if (![DECISION.FULL_PRODUCTION_GO, DECISION.PARTIAL_SCOPED_GO].includes(doc.decision)) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `the production installation ended ${doc.decision} — never released`));
+    if (doc.candidate?.sha !== candidateSha) problems.push(contentProblem(REASON.IDENTITY_SHA_MISMATCH, `release verdict is for ${doc.candidate?.sha}`));
+    for (const p of evaluatorProvenanceProblems(doc, policy)) problems.push(contentProblem(REASON.EVALUATOR_UNTRUSTED, p));
+    if (String(doc.evaluator?.runId ?? "") !== String(run.id)) problems.push(contentProblem(REASON.IDENTITY_RUN_MISMATCH, `release verdict was evaluated by run ${doc.evaluator?.runId ?? "?"}, not ${run.id}`));
+    if (candidate.manifest && doc.candidate?.manifest?.sha256 !== candidate.manifest.sha256) {
+      problems.push(contentProblem(REASON.MANIFEST_DIGEST_MISMATCH, `released manifest sha256 ${doc.candidate?.manifest?.sha256 ?? "?"} != ${candidate.manifest.sha256}`));
+    }
+    return { problems, facts: { decision: doc.decision ?? null, scope: doc.scope?.mode ?? null, verdictSha256: doc.integrity?.sha256 ?? null, manifestSha256: doc.candidate?.manifest?.sha256 ?? null } };
   },
 };
+
+/** Repository part of an image reference (strip @digest, else :tag after the last "/"). */
+export function imageRepository(ref) {
+  const s = String(ref);
+  const at = s.indexOf("@");
+  if (at > 0) return s.slice(0, at);
+  const slash = s.lastIndexOf("/");
+  const colon = s.lastIndexOf(":");
+  return colon > slash ? s.slice(0, colon) : s;
+}
 
 // ---------------------------------------------------------------------------
 // evidence evaluation
@@ -513,6 +639,32 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   if (candidates.length > 1) entry.supersededRuns = candidates.slice(1).map((r) => ({ runId: r.id, runAttempt: r.runAttempt, conclusion: r.conclusion }));
   if (Array.isArray(run.previousAttempts) && run.previousAttempts.length) entry.previousAttempts = run.previousAttempts;
 
+  // --- negative evidence is never discarded --------------------------------
+  // A run of the SAME trusted workflow (repository, no fork, path + id,
+  // allowed branch) for the EXACT candidate SHA that completed as a failure
+  // AFTER the accepted run is negative evidence about this candidate even if
+  // its event is not one the policy accepts as positive evidence (e.g. the
+  // post-deploy workflow_run device lane failing after a green scheduled full
+  // lane). Merge-commit events (pull_request*) test other code and are
+  // excluded; a bound-by-artifact or current-run evidence has no such lanes.
+  if (def.shaBinding === "head_sha" || def.shaBinding === "head_sha_or_artifact") {
+    const newer = (r) => toMs(r.createdAt) > toMs(run.createdAt) || (toMs(r.createdAt) === toMs(run.createdAt) && r.id > run.id);
+    const negatives = runs.filter(
+      (r) =>
+        r.id !== run.id &&
+        r.headSha === candidateSha &&
+        r.status === "completed" &&
+        NEGATIVE_CONCLUSIONS.has(r.conclusion) &&
+        !MERGE_COMMIT_EVENTS.has(r.event) &&
+        newer(r) &&
+        runIdentityProblems(r, { ...def, events: [r.event] }, { policy, candidateSha, currentRun }).length === 0,
+    );
+    for (const r of negatives) {
+      hold(REASON.NEWER_RUN_FAILED, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this exact SHA concluded ${r.conclusion} after the accepted run ${run.id}`);
+    }
+    if (negatives.length) entry.newerFailedRuns = negatives.map((r) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, conclusion: r.conclusion, htmlUrl: r.htmlUrl ?? null }));
+  }
+
   const isCurrent = def.shaBinding === "current-run";
   // An unfinished run cannot be judged: jobs that have not been scheduled yet
   // are pending (not missing), artifacts are not produced yet and age is not
@@ -555,13 +707,24 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   }
 
   // --- freshness ----------------------------------------------------------
+  // Evidence is as old as its OLDEST required part: "re-run failed jobs"
+  // carries the untouched siblings over with their ORIGINAL completion time,
+  // so re-running one job must not make an expired scan look fresh. The
+  // current run's rollout (ageBasis newest-job) is judged by when it finished
+  // — a post-rollout verdict re-run days later describes an old rollout.
   const completions = evaluated.map((j) => toMs(j.completedAt)).filter(Number.isFinite);
-  const completedAtMs = completions.length ? Math.max(...completions) : toMs(run.updatedAt);
+  const basis = def.ageBasis ?? "oldest-job";
+  const completedAtMs = completions.length ? (basis === "newest-job" ? Math.max(...completions) : Math.min(...completions)) : toMs(run.updatedAt);
+  if (completions.length) {
+    entry.newestJobCompletedAt = new Date(Math.max(...completions)).toISOString();
+    entry.ageBasis = basis;
+  }
   if (Number.isFinite(completedAtMs)) {
     entry.completedAt = new Date(completedAtMs).toISOString();
     entry.ageHours = round2((now - completedAtMs) / HOUR_MS);
-    if (completedAtMs > now + FUTURE_TOLERANCE_MS) hold(REASON.EVIDENCE_TIMESTAMP_INVALID, `completedAt ${entry.completedAt} is in the future`);
-    else if (!isCurrent && entry.ageHours > def.maxAgeHours) hold(REASON.EVIDENCE_STALE, `evidence is ${entry.ageHours}h old (max ${def.maxAgeHours}h)`);
+    const future = completions.some((t) => t > now + FUTURE_TOLERANCE_MS) || completedAtMs > now + FUTURE_TOLERANCE_MS;
+    if (future) hold(REASON.EVIDENCE_TIMESTAMP_INVALID, `a completion time is in the future (newest ${entry.newestJobCompletedAt ?? entry.completedAt})`);
+    else if (entry.ageHours > def.maxAgeHours) hold(REASON.EVIDENCE_STALE, `evidence is ${entry.ageHours}h old (${basis === "newest-job" ? "since its last job completed" : "its oldest required job"}; max ${def.maxAgeHours}h)`);
   } else if (!entry.reasons.some((r) => r.code === REASON.EVIDENCE_PENDING)) {
     hold(REASON.EVIDENCE_TIMESTAMP_INVALID, "no completion time observable");
   }
@@ -609,10 +772,11 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   return entry;
 }
 
-function candidateChecks({ candidate, candidateSha, phase }) {
+function candidateChecks({ candidate, candidateSha, phase, policy }) {
   const reasons = [];
   if (!SHA40_RE.test(String(candidateSha))) reasons.push({ code: REASON.CANDIDATE_INVALID, detail: `candidate sha "${candidateSha}" is not a full 40-hex commit` });
-  const needsManifest = phase !== "staging-certification";
+  // Fail closed: a phase that does not explicitly waive the manifest needs it.
+  const needsManifest = policy?.phases?.[phase]?.requiresManifest !== false;
   const m = candidate.manifest;
   if (!m) {
     if (needsManifest) reasons.push({ code: REASON.MANIFEST_MISSING, detail: "the promoted release manifest was not provided" });
@@ -639,7 +803,150 @@ function candidateChecks({ candidate, candidateSha, phase }) {
   return reasons;
 }
 
-function preMutationChecks({ context, candidateSha, candidate, scope, policySha256, currentRun }) {
+/**
+ * Post-rollout quiescence: the verdict describes the state THIS run installed
+ * only if no other production mutation (promotion, rollback, production
+ * migration) ran — or is pending — after this run's backend rollout
+ * completed. A post-rollout job re-run days later after a rollback would
+ * otherwise mint a GO for a state production no longer runs.
+ */
+function evaluateQuiescence({ policy, snapshot, anchors, currentRun }) {
+  const q = policy.postRolloutQuiescence;
+  const entry = {
+    id: "production-quiescence",
+    component: "production-rollout",
+    workflowPath: q.workflows.map((w) => w.workflowPath).join(", "),
+    status: "HOLD",
+    reasons: [],
+  };
+  const hold = (code, detail) => entry.reasons.push({ code, detail });
+  const anchor = anchors.get(`${q.anchor.evidence}::${q.anchor.job}`);
+  if (!Number.isFinite(anchor)) {
+    hold(REASON.EVIDENCE_PREDATES_ROLLOUT, `no completed ${q.anchor.job} in ${q.anchor.evidence} to anchor the quiescence check`);
+    return entry;
+  }
+  entry.since = new Date(anchor).toISOString();
+  const obs = snapshot?.quiescence;
+  if (!isObject(obs)) {
+    hold(REASON.EVIDENCE_UNOBSERVABLE, "no observation of the production mutators was collected");
+    return entry;
+  }
+  for (const err of obs.errors ?? []) hold(REASON.EVIDENCE_UNOBSERVABLE, String(err));
+  const intervening = [];
+  let observed = 0;
+  for (const run of Array.isArray(obs.runs) ? obs.runs : []) {
+    const wf = q.workflows.find((w) => w.workflowPath === run.path && w.workflowId === run.workflowId);
+    if (!wf || run.repository !== policy.repository) continue;
+    observed++;
+    if (currentRun && run.id === currentRun.id) continue;
+    if (wf.nonProductionTitle && new RegExp(wf.nonProductionTitle).test(String(run.displayTitle ?? ""))) continue;
+    if (run.jobsComplete !== true) {
+      hold(REASON.EVIDENCE_UNOBSERVABLE, `job list of ${wf.workflowPath} run ${run.id} was not fully observed`);
+      continue;
+    }
+    const mjobs = (run.jobs ?? []).filter((j) => wf.mutationJobs.includes(j.name));
+    let why = null;
+    for (const j of mjobs) {
+      if (j.status !== "completed") {
+        why = `${j.name} is ${j.status}`;
+        break;
+      }
+      if (j.conclusion === "skipped") continue;
+      const t = toMs(j.completedAt);
+      if (!Number.isFinite(t) || t >= anchor) {
+        why = `${j.name} ${j.conclusion} at ${j.completedAt ?? "?"}`;
+        break;
+      }
+    }
+    if (!why && run.status !== "completed" && mjobs.length === 0) why = `run is ${run.status}; its mutation jobs are not scheduled yet`;
+    if (why) intervening.push({ runId: run.id, workflowPath: wf.workflowPath, displayTitle: run.displayTitle ?? null, why });
+  }
+  for (const i of intervening) {
+    hold(REASON.PRODUCTION_CHANGED_AFTER_ROLLOUT, `${i.workflowPath} run ${i.runId}${i.displayTitle ? ` (${i.displayTitle})` : ""}: ${i.why} — after this run's ${q.anchor.job} completed; the verdict would describe a state production no longer runs (promote again)`);
+  }
+  entry.observedRuns = observed;
+  if (intervening.length) entry.interveningRuns = intervening;
+  entry.status = entry.reasons.length ? "HOLD" : "PASS";
+  return entry;
+}
+
+/**
+ * Is `evaluator` the trusted, online evaluation of `phase`? (the phase's
+ * evaluatorWorkflow, by repository + workflow file path, on a trusted ref,
+ * with a run id). Environment-reported, so on its own it is only a claim:
+ * consumption additionally needs an HMAC or API run provenance.
+ */
+export function evaluatorTrustProblems(evaluator, policy, phase) {
+  const ew = policy?.phases?.[phase]?.evaluatorWorkflow;
+  if (!isObject(ew)) return [`phase ${phase} names no trusted evaluator workflow`];
+  const problems = [];
+  if (evaluator?.mode !== EVALUATOR_MODES.ONLINE) {
+    problems.push(`evaluator mode ${evaluator?.mode ?? "unknown"} — only an online evaluation inside the trusted workflow run is a decision (offline reproductions and local previews never are)`);
+  }
+  if (evaluator?.repository !== policy.repository) problems.push(`evaluator repository ${evaluator?.repository ?? "unknown"} is not ${policy.repository}`);
+  const ref = String(evaluator?.workflowRef ?? "");
+  const at = ref.lastIndexOf("@");
+  const wf = at > 0 ? ref.slice(0, at) : "";
+  const gitRef = at > 0 ? ref.slice(at + 1) : "";
+  if (wf !== `${policy.repository}/${ew.path}`) problems.push(`evaluator workflow ${wf || "unknown"} is not ${policy.repository}/${ew.path}`);
+  if (!ew.refs.some((r) => globMatch(r, gitRef))) problems.push(`evaluator ref ${gitRef || "unknown"} is not a trusted ref (${ew.refs.join(", ")})`);
+  if (!/^[1-9]\d*$/.test(String(evaluator?.runId ?? ""))) problems.push("evaluator run id is missing");
+  return problems;
+}
+
+/** Provenance fields of a sealed verdict (for consuming anything but HOLD). */
+export function evaluatorProvenanceProblems(verdict, policy) {
+  if (!isObject(policy)) return ["no policy is available to check the verdict's evaluator"];
+  const problems = evaluatorTrustProblems(verdict?.evaluator, policy, verdict?.phase);
+  if (verdict?.repository !== policy.repository) problems.push(`verdict repository ${verdict?.repository ?? "unknown"} is not ${policy.repository}`);
+  return problems;
+}
+
+/**
+ * Key-less provenance: the verdict as PUBLISHED by the phase's trusted
+ * workflow run — the run (repository, no fork, workflow path + id, trusted
+ * branch) and its artifact (name, produced by the phase's verdict job during
+ * the latest attempt, not expired) were read through the Actions API, the
+ * zip's bytes matched the API digest (fetch layer) and the verdict inside
+ * names that run as its evaluator. A local copy must equal it exactly.
+ * @param {object} p
+ * @param {object} p.run  normalized run with jobs/artifacts (+ artifact content)
+ */
+export function checkVerdictRunProvenance({ policy, phase, run, localVerdict = null }) {
+  const problems = [];
+  const ph = policy?.phases?.[phase];
+  if (!isObject(ph)) return { ok: false, problems: [`unknown phase ${phase}`], verdict: null };
+  const ew = ph.evaluatorWorkflow;
+  const va = ph.verdictArtifact;
+  if (!isObject(run)) return { ok: false, problems: ["the evaluating run was not observed"], verdict: null };
+  if (run.repository !== policy.repository) problems.push(`run ${run.id} repository ${run.repository}`);
+  if (run.headRepository && run.headRepository !== policy.repository) problems.push(`run ${run.id} head repository ${run.headRepository} (fork)`);
+  if (run.path !== ew.path || run.workflowId !== ew.id) problems.push(`run ${run.id} is ${run.path} (id ${run.workflowId}), not the ${phase} evaluator ${ew.path} (id ${ew.id})`);
+  if (!ew.refs.some((r) => globMatch(r, `refs/heads/${run.headBranch}`))) problems.push(`run ${run.id} ran on ${run.headBranch}, not a trusted ref (${ew.refs.join(", ")})`);
+  if (run.jobsComplete !== true) problems.push(`job list of run ${run.id} was not fully observed`);
+  const producers = jobsNamed(run, va.producerJob).filter((j) => j.status === "completed");
+  const { artifact, problem } = selectArtifact({ name: va.name, producerJob: va.producerJob }, run, producers, { skewMs: (policy.defaults?.artifactClockSkewSeconds ?? 120) * 1000 });
+  let verdict = null;
+  if (problem) problems.push(`${problem.code}: ${problem.detail}`);
+  else if (artifact.contentError || !isObject(artifact.content)) problems.push(`${va.name}: ${artifact.contentError ?? `${va.file} not readable`}`);
+  else {
+    verdict = artifact.content;
+    if (String(verdict.evaluator?.runId ?? "") !== String(run.id)) problems.push(`the published verdict names evaluator run ${verdict.evaluator?.runId ?? "?"}, not ${run.id}`);
+    if (verdict.phase !== phase) problems.push(`the published verdict is phase ${verdict.phase}, expected ${phase}`);
+    if (localVerdict !== null) {
+      let same = false;
+      try {
+        same = canonicalJson(localVerdict) === canonicalJson(verdict);
+      } catch {
+        same = false;
+      }
+      if (!same) problems.push(`the verdict file differs from the one run ${run.id} published (artifact ${artifact.id})`);
+    }
+  }
+  return { ok: problems.length === 0, problems, verdict, runId: run.id, artifactId: artifact?.id ?? null, artifactDigest: artifact?.digest ?? null };
+}
+
+function preMutationChecks({ context, candidateSha, candidate, scope, policy, policySha256, currentRun }) {
   const pm = context.preMutation;
   if (!pm || !pm.verdict) return [{ code: REASON.PRE_MUTATION_VERDICT_MISSING, detail: "post-rollout requires this run's pre-mutation verdict" }];
   const reasons = [];
@@ -653,6 +960,9 @@ function preMutationChecks({ context, candidateSha, candidate, scope, policySha2
   const scopeKey = (s) => canonicalJson({ mode: s?.mode ?? null, na: (s?.notApplicable ?? []).map((n) => n.component).sort(), waivers: (s?.waivers ?? []).map((w) => w.gate).sort() });
   if (scopeKey(v.scope) !== scopeKey(scope)) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_MISMATCH, detail: "pre-mutation verdict was evaluated under a different release scope" });
   if (!currentRun || String(v.evaluator?.runId ?? "") !== String(currentRun.id)) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_MISMATCH, detail: `pre-mutation verdict was produced by run ${v.evaluator?.runId ?? "?"}, not this deployment run` });
+  // Same-run provenance: the file came from THIS run's own artifact (only its
+  // jobs can upload there); its evaluator must be the trusted online job.
+  for (const p of evaluatorProvenanceProblems(v, policy)) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_INVALID, detail: `provenance: ${p}` });
   return reasons;
 }
 
@@ -678,16 +988,16 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
   const phaseOk = PHASES.includes(phase);
   if (!phaseOk) push("phase", { code: REASON.PHASE_INVALID, detail: `unknown phase ${phase}` });
   const candidateSha = String(candidate?.sha ?? "").toLowerCase();
-  for (const r of candidateChecks({ candidate: candidate ?? {}, candidateSha, phase })) push("candidate", r);
+  for (const r of candidateChecks({ candidate: candidate ?? {}, candidateSha, phase, policy })) push("candidate", r);
   for (const p of scope?.problems ?? []) push("scope", { code: REASON.SCOPE_INVALID, detail: p });
   if (snapshot && (snapshot.schema !== SNAPSHOT_SCHEMA || snapshot.candidateSha !== candidateSha || snapshot.repository !== policy.repository)) {
     push("snapshot", { code: REASON.EVIDENCE_UNOBSERVABLE, detail: "evidence snapshot does not describe this candidate/repository" });
   }
 
   const evidence = [];
+  const anchors = new Map();
   if (policyProblems.length === 0 && phaseOk) {
     const notApplicable = new Map((scope?.notApplicable ?? []).map((n) => [n.component, n]));
-    const anchors = new Map();
     // current-run evidence first: it anchors notBefore constraints.
     const defs = requiredEvidence(policy, phase).sort((a, b) => (a.shaBinding === "current-run" ? -1 : 0) - (b.shaBinding === "current-run" ? -1 : 0));
     for (const def of defs) {
@@ -701,7 +1011,19 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
       for (const r of e.reasons) push(def.id, r);
     }
     evidence.sort((a, b) => policy.evidence.findIndex((x) => x.id === a.id) - policy.evidence.findIndex((x) => x.id === b.id));
-    if (phase === "post-rollout") for (const r of preMutationChecks({ context, candidateSha, candidate: candidate ?? {}, scope: scope ?? {}, policySha256, currentRun })) push("pre-mutation-verdict", r);
+    if (phase === "post-rollout") {
+      for (const r of preMutationChecks({ context, candidateSha, candidate: candidate ?? {}, scope: scope ?? {}, policy, policySha256, currentRun })) push("pre-mutation-verdict", r);
+      if (policy.postRolloutQuiescence) {
+        const q = evaluateQuiescence({ policy, snapshot, anchors, currentRun });
+        evidence.push(q);
+        for (const r of q.reasons) push(q.id, r);
+      }
+    }
+  }
+  // An evaluation that runs inside Actions but NOT in this phase's trusted
+  // workflow on a trusted ref is not this gate — it can never pass.
+  if (evaluator?.mode === EVALUATOR_MODES.ONLINE && phaseOk && policyProblems.length === 0) {
+    for (const p of evaluatorTrustProblems(evaluator, policy, phase)) push("evaluator", { code: REASON.EVALUATOR_UNTRUSTED, detail: p });
   }
 
   let decision;
@@ -772,37 +1094,46 @@ export function sealVerdict(verdict, { hmacKey = null } = {}) {
 /**
  * Verify a sealed verdict. Mirrors verify-restore-receipt.mjs: with a key the
  * HMAC MUST exist and verify; requireSignature without a key refuses; an
- * HMAC without a key is hash-only (warning).
+ * HMAC without a key is hash-only (warning). `signature` reports whether the
+ * HMAC was actually verified ("verified") — sha256 alone ("absent" /
+ * "unverified") proves only self-consistency, never provenance.
  */
 export function verifyVerdictIntegrity(verdict, { hmacKey = null, requireSignature = false } = {}) {
   const errors = [];
   const warnings = [];
-  if (!isObject(verdict) || verdict.schema !== VERDICT_SCHEMA) return { ok: false, errors: [`not a ${VERDICT_SCHEMA} document`], warnings };
+  if (!isObject(verdict) || verdict.schema !== VERDICT_SCHEMA) return { ok: false, errors: [`not a ${VERDICT_SCHEMA} document`], warnings, signature: "absent" };
   const integrity = verdict.integrity;
-  if (!isObject(integrity) || !HEX64_RE.test(String(integrity.sha256 ?? ""))) return { ok: false, errors: ["verdict carries no integrity.sha256 — unsealed evidence never verifies"], warnings };
+  if (!isObject(integrity) || !HEX64_RE.test(String(integrity.sha256 ?? ""))) return { ok: false, errors: ["verdict carries no integrity.sha256 — unsealed evidence never verifies"], warnings, signature: "absent" };
   let body;
   try {
     body = canonicalJson(withoutIntegrity(verdict));
   } catch (e) {
-    return { ok: false, errors: [`verdict is not canonicalizable: ${e.message}`], warnings };
+    return { ok: false, errors: [`verdict is not canonicalizable: ${e.message}`], warnings, signature: "absent" };
   }
   if (!safeEqualHex(sha256Hex(body), integrity.sha256)) errors.push("integrity.sha256 does not match the verdict content — the verdict was altered after sealing");
   const sig = isObject(integrity.hmac) ? String(integrity.hmac.value ?? "").toLowerCase() : "";
+  let signature = sig ? "unverified" : "absent";
   if (hmacKey) {
     if (!HEX64_RE.test(sig)) errors.push("a verdict signing key is configured but the verdict carries no HMAC — produced without the key or the signature was stripped");
     else if (!safeEqualHex(createHmac("sha256", hmacKey).update(body).digest("hex"), sig)) errors.push("integrity.hmac does not verify with the configured key — altered or produced by another signer");
+    else if (errors.length === 0) signature = "verified";
   } else if (requireSignature) {
     errors.push("--require-signature: no verdict signing key available (CANDIDATE_EVIDENCE_HMAC_KEY) — a signature cannot be verified, refusing");
   } else if (sig) {
-    warnings.push("verdict is HMAC-signed but no key is configured — signature NOT verified (hash-only)");
+    warnings.push("verdict is HMAC-signed but no key is configured — signature NOT verified (hash-only: self-consistency, not provenance)");
   } else {
-    warnings.push("verdict is unsigned (hash-only); configure CANDIDATE_EVIDENCE_HMAC_KEY for a signed chain");
+    warnings.push("verdict is unsigned (hash-only: self-consistency, not provenance); configure CANDIDATE_EVIDENCE_HMAC_KEY for a signed chain or verify it from its run (--run)");
   }
-  return { ok: errors.length === 0, errors, warnings };
+  return { ok: errors.length === 0, errors, warnings, signature };
 }
 
-/** Consumer-side expectations: returns problems (empty = acceptable). */
-export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null } = {}) {
+/**
+ * Consumer-side expectations: returns problems (empty = acceptable). With a
+ * policy, a verdict that is anything but HOLD must also name the phase's
+ * trusted, online evaluator (evaluatorProvenanceProblems) — an offline
+ * reproduction or a local preview is never a decision.
+ */
+export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, policy = undefined } = {}) {
   const problems = [];
   if (expectSha && verdict?.candidate?.sha !== String(expectSha).toLowerCase()) problems.push(`verdict is for ${verdict?.candidate?.sha}, expected ${expectSha}`);
   if (expectPhase && verdict?.phase !== expectPhase) problems.push(`verdict phase ${verdict?.phase}, expected ${expectPhase} — a verdict passes its own phase only`);
@@ -811,8 +1142,14 @@ export function checkVerdictExpectations(verdict, { expectSha = null, expectPhas
   if (verdict?.decision === DECISION.FULL_PRODUCTION_GO && verdict?.scope?.mode !== "full") problems.push("FULL_PRODUCTION_GO on a non-full scope is invalid");
   if ([DECISION.FULL_PRODUCTION_GO, DECISION.PARTIAL_SCOPED_GO].includes(verdict?.decision) && verdict?.phase !== "post-rollout") problems.push(`${verdict.decision} is only valid for the post-rollout phase`);
   if (verdict?.decision !== DECISION.HOLD && (verdict?.reasons?.length ?? 0) > 0) problems.push("a non-HOLD verdict carries hold reasons");
+  if (policy !== undefined && verdict?.decision !== DECISION.HOLD) {
+    for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
+  }
   return problems;
 }
+
+export const PROVENANCE_HINT =
+  "provenance not established — a sha256 seal only proves self-consistency: configure CANDIDATE_EVIDENCE_HMAC_KEY (signed chain) or read the verdict from its workflow run (`verify --run <id>`; surfaces: CANDIDATE_EVIDENCE_RUN_ID=<id>)";
 
 // ---------------------------------------------------------------------------
 // operator surfaces
@@ -823,9 +1160,12 @@ export function checkVerdictExpectations(verdict, { expectSha = null, expectPhas
  * command) must consume a verdict: integrity + SHA binding are re-checked,
  * and anything invalid is displayed as HOLD — a surface never re-derives or
  * upgrades a decision. `expectSha` may be a full SHA or an unambiguous prefix
- * (>= 7 hex) when a surface only knows a short snapshot id.
+ * (>= 7 hex) when a surface only knows a short snapshot id. A decision other
+ * than HOLD is displayed only with PROVENANCE: the phase's trusted online
+ * evaluator AND (a verified HMAC, or `provenance` — the result of
+ * checkVerdictRunProvenance for the run the surface read it from).
  */
-export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null } = {}) {
+export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null, policy = null, provenance = null } = {}) {
   const integrity = verifyVerdictIntegrity(verdict, { hmacKey });
   const problems = [...integrity.errors];
   if (integrity.errors.length === 0) {
@@ -834,37 +1174,51 @@ export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = n
     if (want && !(/^[0-9a-f]{7,40}$/.test(want) && String(verdict.candidate?.sha ?? "").startsWith(want))) {
       problems.push(`verdict is for ${verdict.candidate?.sha}, not ${expectSha}`);
     }
+    if (verdict.decision !== DECISION.HOLD) {
+      for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
+      if (provenance && !provenance.ok) for (const p of provenance.problems ?? []) problems.push(`run provenance: ${p}`);
+      if (!(integrity.signature === "verified" || provenance?.ok === true)) problems.push(PROVENANCE_HINT);
+    }
   }
-  return { valid: problems.length === 0, problems, integrity, decision: problems.length === 0 ? verdict.decision : DECISION.HOLD };
+  const valid = problems.length === 0;
+  return {
+    valid,
+    problems,
+    integrity,
+    provenance: valid && verdict.decision !== DECISION.HOLD ? (integrity.signature === "verified" ? "hmac" : "run") : null,
+    decision: valid ? verdict.decision : DECISION.HOLD,
+  };
 }
 
 /**
  * The "production decision" section every operator surface renders. Inputs
- * are what the surface read from disk (nothing is fetched or recomputed):
+ * are what the surface read (a file, or the run artifact through the API —
+ * nothing is recomputed):
  *   - no source            => HOLD, not established
  *   - unreadable source    => HOLD
- *   - invalid/foreign/tampered verdict => HOLD (with the reasons)
- *   - valid verdict        => its own decision, verbatim
+ *   - invalid/foreign/tampered/unproven verdict => HOLD (with the reasons)
+ *   - valid verdict with provenance => its own decision, verbatim
  */
-export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
+export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, provenance = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
   const lines = [`## ${heading}`, ""];
   let decision = DECISION.HOLD;
   if (!source) {
     lines.push("**Production decision: HOLD — not established.** No candidate-evidence verdict was supplied for this SHA.");
-    lines.push("Supply the `post-rollout-verdict.json` (artifact `candidate-evidence-post-rollout`) — or, for a promotion in flight, the");
-    lines.push("`pre-mutation-verdict.json` — of the `deploy-production.yml` run (`CANDIDATE_EVIDENCE_VERDICT=<path>`).");
+    lines.push("Read the post-rollout verdict of the `deploy-production.yml` run from its artifact (`CANDIDATE_EVIDENCE_RUN_ID=<run id>` with a");
+    lines.push("GITHUB_TOKEN — API provenance), or supply the downloaded `post-rollout-verdict.json` (`CANDIDATE_EVIDENCE_VERDICT=<path>`, HMAC-verified");
+    lines.push("with `CANDIDATE_EVIDENCE_HMAC_KEY`).");
   } else if (readError || !verdict) {
     lines.push(`**Production decision: HOLD** — the verdict at \`${source}\` is unreadable (${readError ?? "empty"}).`);
   } else {
-    const a = assessVerdictForSurface(verdict, { expectSha, hmacKey });
+    const a = assessVerdictForSurface(verdict, { expectSha, hmacKey, policy, provenance });
     decision = a.decision;
-    lines.push(`**Production decision: ${a.decision}**${a.valid ? ` (${verdict.phase})` : " — verdict INVALID, treated as HOLD"} · source \`${source}\``);
+    lines.push(`**Production decision: ${a.decision}**${a.valid ? ` (${verdict.phase})` : " — verdict INVALID, treated as HOLD"} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? "HMAC verified" : `workflow run ${provenance?.runId} artifact (API)`}` : ""}`);
     for (const p of a.problems) lines.push(`- invalid: ${p}`);
     lines.push("");
     lines.push(renderVerdictMarkdown(verdict, { heading: "Candidate evidence verdict", integrity: a.integrity }));
   }
   lines.push("");
-  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --verdict <file> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO [--require-signature]`.");
+  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` (GITHUB_TOKEN; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY).");
   lines.push("");
   return { decision, markdown: lines.join("\n") };
 }
@@ -880,6 +1234,8 @@ export function renderVerdictMarkdown(verdict, { heading = "Candidate evidence v
   if (verdict.candidate?.manifest) lines.push(`- release manifest sha256: \`${verdict.candidate.manifest.sha256}\` (build run ${verdict.candidate.manifest.buildRunId ?? "?"})`);
   lines.push(`- scope: ${verdict.scope?.mode}${(verdict.scope?.notApplicable ?? []).length ? ` — not applicable: ${verdict.scope.notApplicable.map((n) => `${n.component} (${n.justification})`).join("; ")}` : ""}${(verdict.scope?.waivers ?? []).length ? ` — waivers: ${verdict.scope.waivers.map((w) => `${w.gate} (${w.justification})`).join("; ")}` : ""}`);
   lines.push(`- generated: ${verdict.generatedAt}; policy sha256 \`${verdict.policy?.sha256 ?? "?"}\``);
+  const ev = verdict.evaluator ?? {};
+  lines.push(`- evaluator: ${ev.mode ?? "unknown"}${ev.runId ? ` run ${ev.runId}${ev.runAttempt ? ` attempt ${ev.runAttempt}` : ""}` : ""}${ev.workflowRef ? ` (\`${ev.workflowRef}\`)` : ""}${ev.mode && ev.mode !== EVALUATOR_MODES.ONLINE ? " — NOT a decision (reproduction/preview only)" : ""}`);
   if (integrity) lines.push(`- integrity: ${integrity.ok ? "verified" : `INVALID (${integrity.errors.join("; ")})`}${integrity.warnings?.length ? ` — ${integrity.warnings.join("; ")}` : ""}`);
   else lines.push(`- integrity: sha256 \`${verdict.integrity?.sha256 ?? "unsealed"}\`${verdict.integrity?.hmac ? " + HMAC" : " (unsigned)"}`);
   lines.push("");

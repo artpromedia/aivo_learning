@@ -8,7 +8,8 @@
 // traffic or touches a cluster.
 //
 // Per required evidence it lists the trusted workflow's runs (by numeric
-// workflow id), then for each run: the LATEST execution of every job
+// workflow id) — for the exact head SHA, and for artifact-bound evidence the
+// recent runs of its events — then for each run: the LATEST execution of every job
 // (jobs?filter=latest — a re-run supersedes the older attempt) and the
 // artifact inventory. Artifacts whose CONTENT the policy binds are
 // downloaded (the API redirect's pre-signed blob URL is fetched WITHOUT the
@@ -215,6 +216,7 @@ export function normalizeRun(r) {
     workflowId: r.workflow_id,
     path: r.path,
     name: r.name ?? null,
+    displayTitle: r.display_title ?? null,
     repository: r.repository?.full_name ?? null,
     headRepository: r.head_repository?.full_name ?? null,
     event: r.event,
@@ -298,7 +300,8 @@ async function observeRun({ client, repository, raw, def, cache }) {
   return run;
 }
 
-async function listRuns({ client, repository, def, candidateSha, currentRun, maxRuns }) {
+async function listRuns({ client, repository, def, candidateSha, currentRun, maxRuns: defaultMaxRuns }) {
+  const maxRuns = def.maxRuns ?? defaultMaxRuns;
   const wf = `/repos/${repository}/actions/workflows/${def.workflowId}/runs`;
   const byId = new Map();
   const take = (items) => {
@@ -314,13 +317,78 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
     if (!complete) throw new Error(`${def.workflowPath}: run list for ${candidateSha} truncated`);
     take(items);
   }
-  const recentEvents = def.shaBinding === "head_sha_or_artifact" ? ["workflow_dispatch"] : def.shaBinding === "none" ? def.events : [];
+  const recentEvents = def.shaBinding === "head_sha_or_artifact" ? ["workflow_dispatch"] : def.shaBinding === "none" || def.shaBinding === "artifact" ? def.events : [];
   for (const event of recentEvents) {
     const { items } = await client.listAll(`${wf}?event=${encodeURIComponent(event)}&exclude_pull_requests=true`, "workflow_runs", { maxPages: 1 });
     const recent = items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, maxRuns);
     take(recent);
   }
   return [...byId.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id).slice(0, maxRuns * 2);
+}
+
+/**
+ * Post-rollout quiescence observation: every run of each production mutator
+ * workflow that was still active, or changed, after the evaluating run was
+ * created (only such runs can have mutated production after its rollout),
+ * with its latest-attempt jobs. The core decides against the rollout anchor.
+ */
+export async function collectQuiescence({ client, policy, currentRun, log = () => {} }) {
+  const q = policy.postRolloutQuiescence;
+  const obs = { runs: [], errors: [] };
+  try {
+    if (!currentRun?.id) throw new Error("post-rollout quiescence needs the evaluating run id (GITHUB_RUN_ID)");
+    const self = normalizeRun(await client.getJson(`/repos/${policy.repository}/actions/runs/${currentRun.id}`));
+    const since = Date.parse(self.createdAt);
+    if (!Number.isFinite(since)) throw new Error(`run ${currentRun.id} has no creation time`);
+    obs.since = self.createdAt;
+    const perPage = Math.min(100, q.maxRuns ?? 50);
+    for (const w of q.workflows) {
+      const data = await client.getJson(`/repos/${policy.repository}/actions/workflows/${w.workflowId}/runs?per_page=${perPage}&page=1&exclude_pull_requests=true`);
+      const items = Array.isArray(data?.workflow_runs) ? data.workflow_runs : [];
+      const relevant = items.filter((r) => r.status !== "completed" || Date.parse(r.updated_at) >= since);
+      // Newest-first listing: if even the oldest listed run is relevant and
+      // more exist, runs may be missing — unknown is never quiet.
+      if (items.length >= perPage && relevant.length === items.length && (data?.total_count ?? 0) > items.length) {
+        throw new Error(`${w.workflowPath}: more than ${perPage} runs since ${self.createdAt}; the mutator history is truncated`);
+      }
+      for (const raw of relevant) {
+        const run = normalizeRun(raw);
+        const jobs = await client.listAll(`/repos/${policy.repository}/actions/runs/${run.id}/jobs?filter=latest`, "jobs", { maxPages: 3 });
+        run.jobs = jobs.items.map(normalizeJob);
+        run.jobsComplete = jobs.complete;
+        obs.runs.push(run);
+      }
+      log(`[candidate-evidence] quiescence: ${relevant.length} ${w.workflowPath} run(s) active or updated since ${self.createdAt}`);
+    }
+  } catch (err) {
+    obs.errors.push(sanitizeError(err));
+    log(`[candidate-evidence] quiescence observation failed — ${sanitizeError(err)}`);
+  }
+  return obs;
+}
+
+/**
+ * Key-less provenance read (verify --run / surfaces): the evaluating run of
+ * `phase`, its latest-attempt jobs, and the phase's verdict artifact with the
+ * verdict file extracted (zip bytes checked against the API digest). The
+ * core (checkVerdictRunProvenance) judges it; nothing here is trusted.
+ */
+export async function fetchRunVerdict({ client, policy, runId, phase }) {
+  const va = policy.phases?.[phase]?.verdictArtifact;
+  if (!va) throw new Error(`phase ${phase} has no verdict artifact in the policy`);
+  if (!/^[1-9]\d*$/.test(String(runId))) throw new Error("--run must be a numeric workflow run id");
+  const run = normalizeRun(await client.getJson(`/repos/${policy.repository}/actions/runs/${runId}`));
+  const jobs = await client.listAll(`/repos/${policy.repository}/actions/runs/${run.id}/jobs?filter=latest`, "jobs", { maxPages: 5 });
+  run.jobs = jobs.items.map(normalizeJob);
+  run.jobsComplete = jobs.complete;
+  const artifacts = await client.listAll(`/repos/${policy.repository}/actions/runs/${run.id}/artifacts`, "artifacts", { maxPages: 3 });
+  run.artifacts = artifacts.items.map(normalizeArtifact);
+  run.artifactsComplete = artifacts.complete;
+  for (const a of run.artifacts) {
+    if (a.name !== va.name || a.expired || a.workflowRunId !== run.id) continue;
+    Object.assign(a, await observeArtifactContent({ client, repository: policy.repository, artifact: a, spec: { file: va.file }, cache: new Map() }));
+  }
+  return run;
 }
 
 /**
@@ -350,5 +418,6 @@ export async function collectSnapshot({ client, policy, phase, candidateSha, cur
       log(`[candidate-evidence] ${def.id}: observation failed — ${sanitizeError(err)}`);
     }
   }
+  if (phase === "post-rollout" && policy.postRolloutQuiescence) snapshot.quiescence = await collectQuiescence({ client, policy, currentRun, log });
   return snapshot;
 }

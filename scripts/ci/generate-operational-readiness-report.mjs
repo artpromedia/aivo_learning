@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { productionDecisionSection } from "./candidate-evidence-core.mjs";
+import { loadVerdictForSurface } from "./verify-candidate-evidence.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..");
@@ -93,18 +94,12 @@ if (mobileEvidencePath) {
 }
 
 // Canonical production decision (P01): the sealed candidate-evidence verdict
-// from deploy-production.yml, read only when CANDIDATE_EVIDENCE_VERDICT points
-// at it. Absent/unreadable/invalid => the report shows HOLD, never a GO.
-const candidateVerdictPath = process.env.CANDIDATE_EVIDENCE_VERDICT || null;
-const candidateVerdictSection = (() => {
-  const base = { source: candidateVerdictPath, expectSha: SHA, hmacKey: process.env.CANDIDATE_EVIDENCE_HMAC_KEY || null };
-  if (!candidateVerdictPath) return productionDecisionSection(base);
-  try {
-    return productionDecisionSection({ ...base, verdict: JSON.parse(readFileSync(resolve(candidateVerdictPath), "utf8")) });
-  } catch (err) {
-    return productionDecisionSection({ ...base, readError: String(err.message).split("\n")[0] });
-  }
-})();
+// of the deploy-production.yml run — read from that run's artifact through
+// the API (CANDIDATE_EVIDENCE_RUN_ID + GITHUB_TOKEN: provenance without a
+// key) or from a downloaded file (CANDIDATE_EVIDENCE_VERDICT: a decision then
+// needs CANDIDATE_EVIDENCE_HMAC_KEY). Absent/unreadable/invalid/unproven =>
+// the report shows HOLD, never a GO.
+const candidateVerdictSection = productionDecisionSection({ ...(await loadVerdictForSurface(process.env)), expectSha: SHA });
 
 // Store declarations checklist (docs/release/store-submission-checklist.md):
 // count the machine-readable statuses out of its markdown tables. A cell must

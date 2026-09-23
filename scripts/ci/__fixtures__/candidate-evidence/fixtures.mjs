@@ -9,11 +9,15 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMBINED_SCHEMA, loadManifest as loadDbManifest } from "../../db-certification.mjs";
 import {
+  DECISION,
   DEPLOY_REPORT_SCHEMA,
+  EVALUATOR_MODES,
   MODEL_AUDIT_KIND,
   SNAPSHOT_SCHEMA,
+  VERDICT_SCHEMA,
   requiredEvidence,
   resolveScope,
+  sealVerdict,
   sha256Hex,
 } from "../../candidate-evidence-core.mjs";
 
@@ -29,7 +33,13 @@ export const OTHER_SHA = "0bad0bad".repeat(5);
 export const NOW = Date.parse("2026-09-23T12:00:00Z");
 export const CURRENT_RUN = { id: 900000001, attempt: 1 };
 export const HMAC_KEY = "unit-test-signing-key-not-a-secret";
-const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+export const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+
+/** The trusted ONLINE evaluator of a phase (what GitHub Actions reports). */
+export function evaluatorFor(phase, runId = CURRENT_RUN.id, { mode = EVALUATOR_MODES.ONLINE, ref = "refs/heads/main" } = {}) {
+  const path = policy().phases[phase]?.evaluatorWorkflow?.path ?? ".github/workflows/unknown.yml";
+  return { mode, repository: REPO, workflowRef: `${REPO}/${path}@${ref}`, runId: String(runId), runAttempt: "1", job: policy().phases[phase]?.verdictArtifact?.producerJob ?? null };
+}
 
 export const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3_600_000).toISOString();
 const digest = (seed) => `sha256:${sha256Hex(seed)}`;
@@ -123,8 +133,42 @@ export function deployReport({ held = [], ok = true, manifestSha = candidate().m
   };
 }
 
-export function modelAudit({ exitCode = 0, blockers = [] } = {}) {
-  return { kind: MODEL_AUDIT_KIND, environment: "production", observedAt: iso(0.2), exitCode, blockers, endpoints: {} };
+export const MODEL_IMAGE = `ghcr.io/artpromedia/aivo-model-serving-svc@${digest("model")}`;
+
+/** A production model audit (model-production-readiness.mjs report shape). */
+export function modelAudit({ exitCode = 0, blockers = [], images = [MODEL_IMAGE], readyReplicas = 2, desiredReplicas = 2, generation = 3, observedGeneration = 3 } = {}) {
+  return {
+    kind: MODEL_AUDIT_KIND,
+    environment: "production",
+    observedAt: iso(0.2),
+    exitCode,
+    blockers,
+    deployment: { desiredReplicas, readyReplicas, availableReplicas: readyReplicas, generation, observedGeneration, images },
+    endpoints: {},
+  };
+}
+
+/** The sealed post-rollout GO verdict an actual deploy-production run published. */
+export function releaseVerdict({ runId, sha = SHA, decision = DECISION.FULL_PRODUCTION_GO, manifestSha = candidate().manifest.sha256, mode = "full", evaluator = null, hmacKey = null } = {}) {
+  return sealVerdict(
+    {
+      schema: VERDICT_SCHEMA,
+      generatedAt: iso(50),
+      repository: REPO,
+      environment: "production",
+      phase: "post-rollout",
+      decision,
+      candidate: { sha, manifest: { sha256: manifestSha, commit: sha, buildRunId: String(BUILD_RUN_ID), images: {}, opsImages: {} }, promotedImages: [] },
+      scope: { mode, notApplicable: [], waivers: [] },
+      policy: { schema: "aivo.candidate-evidence.policy/v1", sha256: POLICY_SHA },
+      evaluator: evaluator ?? evaluatorFor("post-rollout", runId),
+      evidence: [],
+      reasonCodes: decision === DECISION.HOLD ? ["ci:run-failed"] : [],
+      reasons: decision === DECISION.HOLD ? [{ evidenceId: "ci", code: "run-failed", detail: "fixture" }] : [],
+      summary: { required: 0, pass: 0, hold: 0, notApplicable: 0 },
+    },
+    { hmacKey },
+  );
 }
 
 let nextId = 1000;
@@ -182,10 +226,11 @@ const EVENT_FOR = {
   "model-runtime-qualification": "push",
   "production-rollout": "workflow_dispatch",
   "model-production-readiness": "workflow_dispatch",
+  "production-release": "workflow_dispatch",
 };
 
 /** Content for each content-bound artifact of an evidence definition. */
-function contentFor(def, spec, cand) {
+function contentFor(def, spec, cand, run) {
   switch (spec.content) {
     case "release-manifest":
       return { content: cand.manifest.doc, bytes: manifestBytes(cand.manifest.doc) };
@@ -199,6 +244,8 @@ function contentFor(def, spec, cand) {
       return { content: deployReport() };
     case "model-readiness":
       return { content: modelAudit() };
+    case "production-release-verdict":
+      return { content: releaseVerdict({ runId: run.id, manifestSha: cand.manifest?.sha256 ?? candidate().manifest.sha256 }) };
     default:
       return { content: null };
   }
@@ -209,6 +256,7 @@ export function goodRun(def, { cand = candidate(), createdHoursAgo = 4, override
   const isCurrent = def.shaBinding === "current-run";
   const run = {
     id: isCurrent ? CURRENT_RUN.id : def.id === "build" ? BUILD_RUN_ID : newId(),
+    displayTitle: def.id,
     workflowId: def.workflowId,
     path: def.workflowPath,
     name: def.id,
@@ -216,7 +264,7 @@ export function goodRun(def, { cand = candidate(), createdHoursAgo = 4, override
     headRepository: REPO,
     event: EVENT_FOR[def.id] ?? def.events[0],
     headBranch: "main",
-    headSha: isCurrent || def.shaBinding === "none" ? OTHER_SHA : SHA,
+    headSha: isCurrent || def.shaBinding === "none" || def.shaBinding === "artifact" ? OTHER_SHA : SHA,
     runAttempt: isCurrent ? CURRENT_RUN.attempt : 1,
     status: isCurrent ? "in_progress" : "completed",
     conclusion: isCurrent ? null : "success",
@@ -234,7 +282,7 @@ export function goodRun(def, { cand = candidate(), createdHoursAgo = 4, override
   const jobWindow = def.id === "model-production-readiness" ? { startedHoursAgo: 0.35, completedHoursAgo: 0.3 } : {};
   run.jobs = [...def.requiredJobs.map((n) => job(n, def.id === "production-rollout" && n === "deploy-backend / deploy" ? { startedHoursAgo: 1, completedHoursAgo: 0.5 } : jobWindow)), ...patternJobs(def)];
   run.artifacts = (def.artifacts ?? []).map((spec) => {
-    const { content, bytes } = spec.content ? contentFor(def, spec, cand) : { content: null };
+    const { content, bytes } = spec.content ? contentFor(def, spec, cand, run) : { content: null };
     const name = spec.name.replaceAll("{runId}", String(run.id));
     const producer = run.jobs.find((j) => j.name === spec.producerJob);
     const created = (Date.parse(producer.startedAt) + Date.parse(producer.completedAt)) / 2;
@@ -244,7 +292,7 @@ export function goodRun(def, { cand = candidate(), createdHoursAgo = 4, override
 }
 
 /** Complete snapshot for a phase; `mutate(def, runs)` may edit per evidence. */
-export function completeSnapshot(phase, { cand = candidate(), skip = [], mutate = null } = {}) {
+export function completeSnapshot(phase, { cand = candidate(), skip = [], mutate = null, quiescenceRuns = [] } = {}) {
   const p = policy();
   const evidence = {};
   for (const def of requiredEvidence(p, phase)) {
@@ -253,7 +301,32 @@ export function completeSnapshot(phase, { cand = candidate(), skip = [], mutate 
     if (mutate) runs = mutate(def, runs) ?? runs;
     evidence[def.id] = { runs, errors: [] };
   }
-  return { schema: SNAPSHOT_SCHEMA, repository: REPO, candidateSha: SHA, phase, collectedAt: new Date(NOW).toISOString(), evidence };
+  const snapshot = { schema: SNAPSHOT_SCHEMA, repository: REPO, candidateSha: SHA, phase, collectedAt: new Date(NOW).toISOString(), evidence };
+  if (phase === "post-rollout") snapshot.quiescence = { since: iso(1.5), runs: quiescenceRuns, errors: [] };
+  return snapshot;
+}
+
+/** A production-mutator run observed by the post-rollout quiescence check. */
+export function mutatorRun(workflowPath, { id = newId(), status = "completed", conclusion = "success", displayTitle = null, jobs = [] } = {}) {
+  const w = policy().postRolloutQuiescence.workflows.find((x) => x.workflowPath === workflowPath);
+  return {
+    id,
+    workflowId: w.workflowId,
+    path: w.workflowPath,
+    repository: REPO,
+    headRepository: REPO,
+    event: "workflow_dispatch",
+    headBranch: "main",
+    headSha: OTHER_SHA,
+    displayTitle,
+    runAttempt: 1,
+    status,
+    conclusion: status === "completed" ? conclusion : null,
+    createdAt: iso(1),
+    updatedAt: iso(0.1),
+    jobs,
+    jobsComplete: true,
+  };
 }
 
 export function fullScope(extra = {}) {

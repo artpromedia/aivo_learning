@@ -11,6 +11,15 @@
 //   workflow path; a complete exact candidate passes ITS phase only; an
 //   emergency partial never yields FULL_PRODUCTION_GO; a tampered verdict
 //   fails verification.
+// Review round 2 adds: a NEWER failed exact-SHA run of another event (the
+//   post-deploy workflow_run device lane) HOLDs; one re-run job never
+//   refreshes an expired run; the post-rollout model audit must serve the
+//   manifest digest with every replica Ready; a stale post-rollout re-run and
+//   any production mutation after the rollout HOLD; production migrations,
+//   mobile OTA and rollback re-pins have their own exact-SHA gates; and a
+//   verdict is consumed as a decision only with provenance (online trusted
+//   evaluator + verified HMAC or the run's own artifact via the API) — the
+//   offline-forgery probe is refused.
 //
 // Run: node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs
 // =============================================================================
@@ -40,17 +49,19 @@ import {
   verifyVerdictIntegrity,
 } from "../candidate-evidence-core.mjs";
 import {
+  collectQuiescence,
   collectSnapshot,
   createGitHubClient,
   normalizeRun,
   pickZipEntry,
   readZipEntries,
 } from "../candidate-evidence-github.mjs";
+import { loadVerdictForSurface, main } from "../verify-candidate-evidence.mjs";
 import * as F from "../__fixtures__/candidate-evidence/fixtures.mjs";
 
 const CLI = join(F.REPO_ROOT, "scripts", "ci", "verify-candidate-evidence.mjs");
 
-function evaluate({ phase = "pre-mutation", snapshot, cand = F.candidate(), scope = F.fullScope(), context = {}, now = F.NOW, currentRun = F.CURRENT_RUN, evaluatorRunId = F.CURRENT_RUN.id } = {}) {
+function evaluate({ phase = "pre-mutation", snapshot, cand = F.candidate(), scope = F.fullScope(), context = {}, now = F.NOW, currentRun = F.CURRENT_RUN, evaluatorRunId = F.CURRENT_RUN.id, evaluator = null } = {}) {
   return evaluateCandidate({
     policy: F.policy(),
     policySha256: F.POLICY_SHA,
@@ -60,7 +71,7 @@ function evaluate({ phase = "pre-mutation", snapshot, cand = F.candidate(), scop
     snapshot: snapshot ?? F.completeSnapshot(phase, { cand }),
     context: { dbCertification: F.DB_CERT, ...context },
     currentRun,
-    evaluator: { runId: String(evaluatorRunId) },
+    evaluator: evaluator ?? F.evaluatorFor(phase, evaluatorRunId),
     now,
   });
 }
@@ -131,6 +142,32 @@ describe("policy", () => {
     assert.ok(!ids("pre-mutation").includes("production-rollout"));
     assert.ok(ids("post-rollout").includes("model-production-readiness"));
     assert.ok(ids("post-rollout").includes("production-rollout"));
+    // Production schema changes: the migrated commit's own CI/P07/Security/build/staging.
+    assert.deepEqual(ids("production-migration"), ["build", "ci", "db-certification", "gitleaks", "sbom-sign", "security", "staging"]);
+    // Production OTA: a GO release of the exact commit + its device certification.
+    assert.deepEqual(ids("mobile-ota"), ["ci", "db-certification", "gitleaks", "mobile-device-certification", "production-release", "sbom-sign", "security"]);
+    // Emergency re-pin: only what production released with a GO (never current CI).
+    assert.deepEqual(ids("rollback-target"), ["production-release"]);
+  });
+
+  test("every phase names its ONE trusted evaluator workflow and verdict artifact; the manifest requirement is explicit", () => {
+    const p = F.policy();
+    for (const [phase, cfg] of Object.entries(p.phases)) {
+      assert.match(cfg.evaluatorWorkflow.path, /^\.github\/workflows\/[\w.-]+\.yml$/, phase);
+      assert.ok(Number.isInteger(cfg.evaluatorWorkflow.id), phase);
+      assert.equal(typeof cfg.requiresManifest, "boolean", phase);
+    }
+    const broken = F.policy();
+    delete broken.phases["pre-mutation"].evaluatorWorkflow;
+    broken.phases["post-rollout"].requiresManifest = "yes";
+    delete broken.phases["mobile-ota"].verdictArtifact;
+    const problems = validatePolicy(broken).join("\n");
+    assert.match(problems, /pre-mutation: evaluatorWorkflow needs/);
+    assert.match(problems, /post-rollout: requiresManifest must be boolean/);
+    assert.match(problems, /mobile-ota: verdictArtifact needs/);
+    const noAnchor = F.policy();
+    noAnchor.postRolloutQuiescence.anchor.evidence = "nope";
+    assert.match(validatePolicy(noAnchor).join("\n"), /postRolloutQuiescence\.anchor/);
   });
 
   test("glob matching for branches and job patterns", () => {
@@ -521,6 +558,252 @@ describe("acceptance: every gap HOLDs", () => {
 
 // ── scope ────────────────────────────────────────────────────────────────────
 
+// ── review round 2: negative evidence, freshness, identity, quiescence ──────
+
+describe("negative evidence and freshness cannot be laundered", () => {
+  const def = () => F.defOf("mobile-device-certification");
+  // The real post-deploy lane 35810184806: event workflow_run, exact SHA, failed.
+  const postDeployLane = (overrides = {}) => {
+    const r = F.goodRun(def(), { createdHoursAgo: 1 });
+    Object.assign(r, { id: 35810184806, event: "workflow_run", conclusion: "failure" }, overrides);
+    setJob(r, "mobile-e2e-verdict", { conclusion: "failure" });
+    setJob(r, "android-e2e-cert", { conclusion: "failure" });
+    return r;
+  };
+  const withLane = (lane) => F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", (runs) => [...runs, lane]) });
+
+  test("a NEWER failed exact-SHA run of the trusted workflow HOLDs even though its event is not positive evidence", () => {
+    const v = evaluate({ snapshot: withLane(postDeployLane()) });
+    has(v, "mobile-device-certification:newer-run-failed");
+    const e = v.evidence.find((x) => x.id === "mobile-device-certification");
+    assert.equal(e.runId !== 35810184806, true, "the accepted (positive) run is still the scheduled full lane");
+    assert.deepEqual(e.newerFailedRuns.map((r) => [r.runId, r.event]), [[35810184806, "workflow_run"]]);
+  });
+
+  test("...but only trusted, exact-SHA, completed failures newer than the accepted run count", () => {
+    const pass = (lane, why) => {
+      const v = evaluate({ snapshot: withLane(lane) });
+      assert.ok(!v.reasonCodes.includes("mobile-device-certification:newer-run-failed"), `${why}: ${JSON.stringify(v.reasonCodes)}`);
+    };
+    pass(postDeployLane({ createdAt: F.iso(10) }), "older than the accepted run");
+    pass(postDeployLane({ conclusion: "success" }), "a newer success");
+    pass(postDeployLane({ conclusion: "cancelled" }), "a cancelled lane is not a verdict about the code");
+    pass(postDeployLane({ status: "in_progress", conclusion: null }), "still running");
+    pass(postDeployLane({ headSha: F.OTHER_SHA }), "another commit");
+    pass(postDeployLane({ event: "pull_request" }), "a PR run tests a synthetic merge commit");
+    pass(postDeployLane({ headRepository: "someone/fork" }), "a fork run is not trusted either way");
+    pass(postDeployLane({ path: ".github/workflows/other.yml" }), "another workflow file");
+    pass(postDeployLane({ headBranch: "feature/x" }), "a non-release branch");
+    // The same rule applies to every head-SHA evidence (e.g. a newer failed
+    // workflow_dispatch Security run after the accepted push run).
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (runs, d) => {
+          const newer = F.goodRun(d, { createdHoursAgo: 1 });
+          Object.assign(newer, { event: "workflow_dispatch", conclusion: "timed_out" });
+          const accepted = runs[0];
+          accepted.event = "push";
+          return [accepted, newer];
+        }),
+      }),
+    });
+    // workflow_dispatch IS an accepted Security event: the newer run is simply the evidence.
+    has(v, "security:run-failed");
+  });
+
+  test("age is measured from the OLDEST required job: re-running one job never refreshes an expired run", () => {
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (runs) => {
+          const r = runs[0];
+          r.runAttempt = 2;
+          r.createdAt = F.iso(205);
+          for (const j of r.jobs) Object.assign(j, { startedAt: F.iso(201), completedAt: F.iso(200) });
+          setJob(r, "security-gate", { startedAt: F.iso(1.2), completedAt: F.iso(1), runAttempt: 2 });
+          return runs;
+        }),
+      }),
+    });
+    has(v, "security:evidence-stale");
+    const e = v.evidence.find((x) => x.id === "security");
+    assert.equal(e.completedAt, F.iso(200));
+    assert.equal(e.newestJobCompletedAt, F.iso(1));
+    assert.ok(e.ageHours > 168);
+  });
+
+  test("a post-rollout verdict re-run days after the rollout HOLDs (the rollout itself is stale)", () => {
+    const snapshot = F.completeSnapshot("post-rollout", {
+      mutate: (d, runs) => {
+        if (d.id === "production-rollout") {
+          for (const j of runs[0].jobs) Object.assign(j, { startedAt: F.iso(81), completedAt: F.iso(80) });
+          runs[0].artifacts[0].createdAt = F.iso(80.5);
+        }
+        if (d.id === "model-production-readiness") runs[0].createdAt = F.iso(0.4);
+        return runs;
+      },
+    });
+    const v = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot });
+    has(v, "production-rollout:evidence-stale");
+    assert.notEqual(v.decision, DECISION.FULL_PRODUCTION_GO);
+  });
+});
+
+describe("post-rollout model evidence binds readiness AND identity to the release manifest", () => {
+  const audit = (content) => F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { runs[0].artifacts[0].content = content; return runs; }) });
+  const post = (content, extra = {}) => evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: audit(content), ...extra });
+
+  test("a complete audit of the manifest's digest with every replica Ready passes", () => {
+    const v = post(F.modelAudit());
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.deepEqual(v.evidence.find((e) => e.id === "model-production-readiness").facts[`model-readiness-production-${v.evidence.find((e) => e.id === "model-production-readiness").runId}`].servedImages, [F.MODEL_IMAGE]);
+  });
+
+  test("an audit that observed a FOREIGN model-serving image HOLDs (image-digest-mismatch)", () => {
+    const foreign = `ghcr.io/artpromedia/aivo-model-serving-svc@sha256:${"e".repeat(64)}`;
+    has(post(F.modelAudit({ images: [foreign] })), "model-production-readiness:image-digest-mismatch");
+    has(post(F.modelAudit({ images: [F.MODEL_IMAGE, foreign] })), "model-production-readiness:image-digest-mismatch");
+    has(post(F.modelAudit({ images: ["ghcr.io/artpromedia/aivo-model-serving-svc:latest"] })), "model-production-readiness:image-digest-mismatch");
+    has(post(F.modelAudit({ images: [] })), "model-production-readiness:image-digest-mismatch");
+  });
+
+  test("exit 0 with zero Ready replicas (the F3 contradictory shape) HOLDs; so does an unobserved rollout", () => {
+    has(post(F.modelAudit({ readyReplicas: 0 })), "model-production-readiness:artifact-content-invalid");
+    has(post(F.modelAudit({ readyReplicas: 0, desiredReplicas: 0 })), "model-production-readiness:artifact-content-invalid");
+    has(post(F.modelAudit({ readyReplicas: 1 })), "model-production-readiness:artifact-content-invalid");
+    has(post(F.modelAudit({ observedGeneration: 2 })), "model-production-readiness:artifact-content-invalid");
+    const noDeployment = F.modelAudit();
+    delete noDeployment.deployment;
+    has(post(noDeployment), "model-production-readiness:artifact-content-invalid");
+  });
+
+  test("a release manifest without a digest-pinned model-serving-svc cannot prove model identity", () => {
+    const doc = F.releaseManifest();
+    delete doc.images["model-serving-svc"];
+    const cand = F.candidate({ doc });
+    const snapshot = F.completeSnapshot("post-rollout", { cand });
+    const pre = sealVerdict(evaluate({ phase: "pre-mutation", cand, snapshot: F.completeSnapshot("pre-mutation", { cand }) }), { hmacKey: F.HMAC_KEY });
+    const v = evaluate({ phase: "post-rollout", cand, snapshot, context: { preMutation: { verdict: pre, integrity: verifyVerdictIntegrity(pre, { hmacKey: F.HMAC_KEY, requireSignature: true }) } } });
+    has(v, "model-production-readiness:image-not-in-manifest");
+  });
+});
+
+describe("post-rollout quiescence: the verdict describes the state THIS run installed", () => {
+  const Q = () => F.policy().postRolloutQuiescence;
+  const post = (quiescenceRuns, extra = {}) => evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { quiescenceRuns }), ...extra });
+  const job = (name, over = {}) => F.job(name, { startedHoursAgo: 0.3, completedHoursAgo: 0.2, ...over });
+
+  test("no other production mutation since the rollout => the check passes", () => {
+    const v = post([
+      // Completed before this run's deploy-backend finished (0.5h ago).
+      F.mutatorRun(".github/workflows/rollback.yml", { displayTitle: "Rollback production — web none, backend all", jobs: [job("rollback", { completedHoursAgo: 3, startedHoursAgo: 3.1 })] }),
+      // A staging rollback is not a production mutation.
+      F.mutatorRun(".github/workflows/rollback.yml", { displayTitle: "Rollback staging — web both, backend all", jobs: [job("rollback")] }),
+      // A migrations run whose production job was skipped (staging dispatch).
+      F.mutatorRun(".github/workflows/migrations.yml", { jobs: [job("migrate-production / migrate", { conclusion: "skipped" })] }),
+      // This very run.
+      F.mutatorRun(".github/workflows/deploy-production.yml", { id: F.CURRENT_RUN.id, status: "in_progress", jobs: [job("deploy-backend / deploy")] }),
+    ]);
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.evidence.find((e) => e.id === "production-quiescence").status, "PASS");
+  });
+
+  test("a production rollback, another promotion or a production migration after the rollout HOLDs", () => {
+    for (const run of [
+      F.mutatorRun(".github/workflows/rollback.yml", { displayTitle: "Rollback production — web none, backend all", jobs: [job("rollback")] }),
+      F.mutatorRun(".github/workflows/rollback.yml", { displayTitle: "Rollback", jobs: [job("rollback", { conclusion: "failure" })] }), // legacy title: fail closed
+      F.mutatorRun(".github/workflows/rollback.yml", { displayTitle: "Rollback production — web none, backend all", status: "queued", jobs: [] }),
+      F.mutatorRun(".github/workflows/deploy-production.yml", { jobs: [job("deploy-backend / deploy")] }),
+      F.mutatorRun(".github/workflows/deploy-production.yml", { status: "waiting", jobs: [job("publish-scorecard-secret", { status: "waiting", conclusion: null, completedHoursAgo: 0 })] }),
+      F.mutatorRun(".github/workflows/migrations.yml", { jobs: [job("migrate-production / migrate")] }),
+    ]) {
+      const v = post([run]);
+      has(v, "production-quiescence:production-changed-after-rollout");
+      assert.equal(v.decision, DECISION.HOLD);
+    }
+  });
+
+  test("an unobservable mutator history never passes", () => {
+    const snap = F.completeSnapshot("post-rollout");
+    snap.quiescence = { runs: [], errors: ["GitHub API 503 for /repos/x/actions/workflows/302713691/runs"] };
+    has(evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: snap }), "production-quiescence:evidence-unobservable");
+    delete snap.quiescence;
+    has(evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: snap }), "production-quiescence:evidence-unobservable");
+    const partial = F.mutatorRun(".github/workflows/deploy-production.yml", { jobs: [] });
+    partial.jobsComplete = false;
+    has(post([partial]), "production-quiescence:evidence-unobservable");
+  });
+
+  test("the policy watches every production mutator named for quiescence", () => {
+    assert.deepEqual(Q().workflows.map((w) => w.workflowPath).sort(), [".github/workflows/deploy-production.yml", ".github/workflows/migrations.yml", ".github/workflows/rollback.yml"]);
+  });
+});
+
+describe("gates beyond promotion: production migration, mobile OTA, rollback target", () => {
+  test("production-migration: the migrated commit's CI + P07 + Security + staging must be green; no manifest needed", () => {
+    const cand = { sha: F.SHA, images: [] };
+    let v = evaluate({ phase: "production-migration", cand, snapshot: F.completeSnapshot("production-migration", { cand: F.candidate() }) });
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    v = evaluate({ phase: "production-migration", cand, snapshot: F.completeSnapshot("production-migration", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; setJob(runs[0], "migration-cycle / migration-cycle", { conclusion: "failure" }); return runs; }) }) });
+    has(v, "ci:run-failed");
+    v = evaluate({ phase: "production-migration", cand, snapshot: F.completeSnapshot("production-migration", { mutate: mutateEvidence("db-certification", () => []) }) });
+    has(v, "db-certification:evidence-missing");
+    v = evaluate({ phase: "production-migration", cand, snapshot: F.completeSnapshot("production-migration", { mutate: mutateEvidence("staging", () => []) }) });
+    has(v, "staging:evidence-missing");
+  });
+
+  test("mobile-ota: needs a GO production release of the exact commit AND its device certification", () => {
+    const cand = { sha: F.SHA, images: [] };
+    let v = evaluate({ phase: "mobile-ota", cand });
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.environment, "mobile-production");
+    v = evaluate({ phase: "mobile-ota", cand, snapshot: F.completeSnapshot("mobile-ota", { mutate: mutateEvidence("mobile-device-certification", (runs) => { runs[0].conclusion = "failure"; setJob(runs[0], "mobile-e2e-verdict", { conclusion: "failure" }); return runs; }) }) });
+    has(v, "mobile-device-certification:run-failed");
+    v = evaluate({ phase: "mobile-ota", cand, snapshot: F.completeSnapshot("mobile-ota", { mutate: mutateEvidence("production-release", () => []) }) });
+    has(v, "production-release:evidence-missing");
+    v = evaluate({ phase: "mobile-ota", cand, snapshot: F.completeSnapshot("mobile-ota", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; return runs; }) }) });
+    has(v, "ci:run-failed");
+  });
+
+  const rollback = (mutate, { cand = F.candidate(), context = {} } = {}) =>
+    evaluate({ phase: "rollback-target", cand, context, snapshot: F.completeSnapshot("rollback-target", { cand, mutate: mutate ? mutateEvidence("production-release", mutate) : null }) });
+
+  test("rollback-target: a manifest production released with a GO (byte-identical) may be re-pinned", () => {
+    const v = rollback();
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+    assert.deepEqual(requiredEvidence(F.policy(), "rollback-target").map((e) => e.id), ["production-release"], "rollback never re-checks current CI (it must work while evidence is red)");
+  });
+
+  test("rollback-target: an unreleased build, a HOLD installation, another manifest, a foreign or forged verdict all HOLD", () => {
+    // Never installed by deploy-production (no post-rollout verdict names it).
+    has(rollback(() => []), "production-release:evidence-missing");
+    // The run's verdict names another commit => identity mismatch => missing.
+    has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, sha: F.OTHER_SHA }); return runs; }), "production-release:identity-sha-mismatch");
+    // The newest installation of this commit ended HOLD.
+    has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, decision: DECISION.HOLD }); return runs; }), "production-release:artifact-content-invalid");
+    // The re-pinned manifest is not the one production released.
+    has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, manifestSha: "f".repeat(64) }); return runs; }), "production-release:manifest-digest-mismatch");
+    // A verdict that names another evaluating run (copied into this run's artifact).
+    has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: 12345 }); return runs; }), "production-release:identity-run-mismatch");
+    // An offline reproduction is never a release record.
+    has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, evaluator: { ...F.evaluatorFor("post-rollout", runs[0].id), mode: "offline-snapshot" } }); return runs; }), "production-release:evaluator-untrusted");
+    // Edited after sealing.
+    has(rollback((runs) => { runs[0].artifacts[0].content = { ...F.releaseVerdict({ runId: runs[0].id }), decision: DECISION.FULL_PRODUCTION_GO, scope: { mode: "emergency-partial", notApplicable: [], waivers: [] } }; return runs; }), "production-release:artifact-content-invalid");
+    // With the signing key configured, an unsigned release verdict is refused.
+    has(rollback(null, { context: { hmacKey: F.HMAC_KEY } }), "production-release:artifact-content-invalid");
+    // The deploy-production run itself failed (release-metadata never recorded it).
+    has(rollback((runs) => { runs[0].conclusion = "failure"; setJob(runs[0], "release-metadata", { conclusion: "failure" }); return runs; }), "production-release:run-failed");
+    // Older than the 90-day artifact retention window.
+    has(evaluate({ phase: "rollback-target", now: F.NOW + 2200 * 3_600_000, snapshot: F.completeSnapshot("rollback-target") }), "production-release:evidence-stale");
+    // No manifest to compare: refused.
+    has(evaluate({ phase: "rollback-target", cand: { sha: F.SHA, images: [] }, snapshot: F.completeSnapshot("rollback-target") }), "candidate:manifest-missing");
+  });
+
+  test("rollback-target: signed release verdicts verify when the key is configured", () => {
+    const v = rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, hmacKey: F.HMAC_KEY }); return runs; }, { context: { hmacKey: F.HMAC_KEY } });
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
+  });
+});
+
 describe("scope: explicit, justified, never a full GO when partial", () => {
   const mobileNA = () => F.fullScope({ notApplicable: [{ component: "mobile", justification: "web/backend-only emergency: no store release in this promotion", source: "dispatch" }] });
 
@@ -615,6 +898,10 @@ describe("post-rollout: controlled installation before any GO", () => {
     has(post(preMutationContext({ mutate: (v) => { v.decision = DECISION.PHASE_PASS; v.candidate.sha = F.OTHER_SHA; return v; } })), "pre-mutation-verdict:pre-mutation-verdict-invalid");
     has(post(preMutationContext({ mutate: (v) => sealVerdict({ ...v, decision: DECISION.HOLD }, { hmacKey: F.HMAC_KEY }) })), "pre-mutation-verdict:pre-mutation-verdict-invalid");
     has(post(preMutationContext({ mutate: (v) => sealVerdict({ ...v, policy: { ...v.policy, sha256: "0".repeat(64) } }, { hmacKey: F.HMAC_KEY }) })), "pre-mutation-verdict:pre-mutation-verdict-mismatch");
+    // Same run id, but an offline reproduction / another workflow as evaluator.
+    for (const evaluator of [{ ...F.evaluatorFor("pre-mutation"), mode: "offline-snapshot" }, { ...F.evaluatorFor("pre-mutation"), workflowRef: `${F.REPO}/.github/workflows/ci.yml@refs/heads/main` }]) {
+      has(post(preMutationContext({ mutate: (v) => sealVerdict({ ...v, evaluator }, { hmacKey: F.HMAC_KEY }) })), "pre-mutation-verdict:pre-mutation-verdict-invalid");
+    }
   });
 });
 
@@ -659,23 +946,60 @@ describe("tamper evidence", () => {
 describe("operator surfaces consume the canonical verdict (never re-derive)", () => {
   const fullGo = () => sealVerdict(evaluate({ phase: "post-rollout", context: preMutationContext() }), { hmacKey: F.HMAC_KEY });
 
-  test("the production decision section: absent/unreadable/tampered/foreign => HOLD; valid => verbatim", () => {
+  test("the production decision section: absent/unreadable/tampered/foreign/unproven => HOLD; valid with provenance => verbatim", () => {
+    const P = F.policy();
     assert.equal(productionDecisionSection({}).decision, DECISION.HOLD);
     assert.match(productionDecisionSection({}).markdown, /HOLD — not established/);
     assert.equal(productionDecisionSection({ source: "x.json", readError: "ENOENT" }).decision, DECISION.HOLD);
     const good = fullGo();
-    const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY });
+    const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P });
     assert.equal(ok.decision, DECISION.FULL_PRODUCTION_GO);
     assert.match(ok.markdown, /Production decision: FULL_PRODUCTION_GO\*\* \(post-rollout\)/);
-    assert.match(ok.markdown, /verify-candidate-evidence\.mjs verify --verdict/);
-    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY });
+    assert.match(ok.markdown, /provenance: HMAC verified/);
+    assert.match(ok.markdown, /verify-candidate-evidence\.mjs verify --run/);
+    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY, policy: P });
     assert.equal(tampered.decision, DECISION.HOLD);
     assert.match(tampered.markdown, /INVALID/);
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA }).decision, DECISION.HOLD);
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12) }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA, hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD);
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12), hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
     // A HOLD verdict stays HOLD on every surface.
     const hold = sealVerdict(evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; return runs; }) }) }));
-    assert.equal(assessVerdictForSurface(hold).decision, DECISION.HOLD);
+    assert.equal(assessVerdictForSurface(hold, { policy: P }).decision, DECISION.HOLD);
+  });
+
+  test("a sha256 seal alone never shows a GO: provenance needs a verified HMAC or the run's own artifact (API)", () => {
+    const P = F.policy();
+    const good = fullGo();
+    // Genuine verdict, no key, no run provenance => HOLD (self-consistency only).
+    const noKey = assessVerdictForSurface(good, { expectSha: F.SHA, policy: P });
+    assert.equal(noKey.decision, DECISION.HOLD);
+    assert.match(noKey.problems.join("\n"), /provenance not established/);
+    // The same bytes read from the trusted run's artifact through the API.
+    const viaRun = productionDecisionSection({ source: "workflow run 900000001", verdict: good, expectSha: F.SHA, policy: P, provenance: { ok: true, problems: [], runId: F.CURRENT_RUN.id } });
+    assert.equal(viaRun.decision, DECISION.FULL_PRODUCTION_GO);
+    assert.match(viaRun.markdown, /workflow run 900000001 artifact \(API\)/);
+    // A failed run-provenance check is never overruled by the verdict itself.
+    const badRun = assessVerdictForSurface(good, { policy: P, provenance: { ok: false, problems: ["run 1 is .github/workflows/ci.yml"] } });
+    assert.equal(badRun.decision, DECISION.HOLD);
+    // The offline forgery: a hand-written snapshot evaluated offline yields a
+    // verdict whose evaluator says so — refused everywhere, even if someone
+    // re-seals it with the key.
+    const offline = sealVerdict({ ...structuredClone(good), evaluator: { mode: "offline-snapshot", repository: null, workflowRef: null, runId: null } }, { hmacKey: F.HMAC_KEY });
+    const a = assessVerdictForSurface(offline, { hmacKey: F.HMAC_KEY, policy: P });
+    assert.equal(a.decision, DECISION.HOLD);
+    assert.match(a.problems.join("\n"), /offline-snapshot/);
+    // An online evaluation from a non-trusted ref / workflow / repository.
+    for (const evaluator of [
+      F.evaluatorFor("post-rollout", F.CURRENT_RUN.id, { ref: "refs/heads/feature/x" }),
+      { ...F.evaluatorFor("post-rollout"), workflowRef: `${F.REPO}/.github/workflows/ci.yml@refs/heads/main` },
+      { ...F.evaluatorFor("post-rollout"), repository: "someone/fork" },
+      F.evaluatorFor("post-rollout", F.CURRENT_RUN.id, { mode: "online-local" }),
+    ]) {
+      const v = sealVerdict({ ...structuredClone(good), evaluator }, { hmacKey: F.HMAC_KEY });
+      assert.equal(assessVerdictForSurface(v, { hmacKey: F.HMAC_KEY, policy: P }).decision, DECISION.HOLD, JSON.stringify(evaluator));
+    }
+    // Without a policy there is nothing to check the evaluator against.
+    assert.equal(assessVerdictForSurface(good, { hmacKey: F.HMAC_KEY }).decision, DECISION.HOLD);
   });
 
   test("generate-operational-readiness-report renders the verdict's decision (and HOLD when tampered)", () => {
@@ -698,6 +1022,14 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
       r = gen({});
       md = readFileSync(join(dir, "report.md"), "utf8");
       assert.match(md, /Production decision: HOLD — not established/);
+      // A genuine verdict file WITHOUT the signing key: sha256 proves only
+      // self-consistency — the surface refuses to show the GO.
+      writeFileSync(verdictFile, JSON.stringify(good, null, 2));
+      r = gen({ CANDIDATE_EVIDENCE_VERDICT: verdictFile });
+      assert.equal(r.status, 0, r.stderr);
+      md = readFileSync(join(dir, "report.md"), "utf8");
+      assert.match(md, /Production decision: HOLD\*\* — verdict INVALID/);
+      assert.match(md, /provenance not established/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -802,7 +1134,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
   });
 
   test("collects evidence with GETs only, never forwards the token to the artifact blob, and checks the zip digest", async () => {
-    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "db-certification") };
+    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "db-certification"), postRolloutQuiescence: undefined };
     const att = F.dbAttestation();
     const zip = makeZip({ "db-certification-attestation.json": JSON.stringify(att) });
     const good = `sha256:${sha256Hex(zip)}`;
@@ -841,13 +1173,51 @@ describe("fetch layer (Actions REST API, GET only)", () => {
   });
 
   test("API failures become evidence-unobservable (never a pass)", async () => {
-    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "security") };
+    const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined };
     const { impl } = fakeFetch({ "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/302784719/runs": { status: 503, body: { message: "unavailable" } } });
     const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
     assert.match(snapshot.evidence.security.errors[0], /503/);
     const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
     assert.equal(v.decision, DECISION.HOLD);
     assert.ok(v.reasonCodes.includes("security:evidence-unobservable"));
+  });
+
+  test("post-rollout collection observes every production mutator active or changed since this run began (GET only)", async () => {
+    const policy = F.policy();
+    const R = `/repos/${REPO}`;
+    const since = F.iso(2);
+    const wfRun = (id, w, over = {}) => ({ id, workflow_id: w.workflowId, path: w.workflowPath, display_title: "t", repository: { full_name: REPO }, head_repository: { full_name: REPO }, event: "workflow_dispatch", head_branch: "main", head_sha: F.OTHER_SHA, run_attempt: 1, status: "completed", conclusion: "success", created_at: F.iso(1), updated_at: F.iso(0.5), ...over });
+    const [dp, rb, mg] = policy.postRolloutQuiescence.workflows;
+    const routes = {
+      [`${R}/actions/runs/${F.CURRENT_RUN.id}`]: { body: wfRun(F.CURRENT_RUN.id, dp, { created_at: since, status: "in_progress", conclusion: null }) },
+      [`${R}/actions/workflows/${dp.workflowId}/runs`]: { body: { total_count: 2, workflow_runs: [wfRun(F.CURRENT_RUN.id, dp, { created_at: since, status: "in_progress" }), wfRun(11, dp, { created_at: F.iso(90), updated_at: F.iso(80) })] } },
+      [`${R}/actions/workflows/${rb.workflowId}/runs`]: { body: { total_count: 1, workflow_runs: [wfRun(21, rb, { display_title: "Rollback production — web none, backend all" })] } },
+      [`${R}/actions/workflows/${mg.workflowId}/runs`]: { body: { total_count: 0, workflow_runs: [] } },
+      [`${R}/actions/runs/${F.CURRENT_RUN.id}/jobs`]: { body: { total_count: 0, jobs: [] } },
+      [`${R}/actions/runs/21/jobs`]: { body: { total_count: 1, jobs: [{ id: 5, name: "rollback", status: "completed", conclusion: "success", started_at: F.iso(0.2), completed_at: F.iso(0.1), run_attempt: 1 }] } },
+    };
+    const { impl, calls } = fakeFetch(routes);
+    const obs = await collectQuiescence({ client: createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} }), policy, currentRun: F.CURRENT_RUN });
+    assert.deepEqual(obs.errors, []);
+    assert.ok(calls.every((c) => c.method === "GET"));
+    assert.deepEqual(obs.runs.map((r) => r.id).sort((a, b) => a - b), [21, F.CURRENT_RUN.id], "runs finished before this run began are not fetched");
+    assert.equal(obs.runs.find((r) => r.id === 21).displayTitle, "Rollback production — web none, backend all");
+    // End to end through the core: that rollback ran after the rollout => HOLD.
+    const snap = F.completeSnapshot("post-rollout");
+    snap.quiescence = obs;
+    has(evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: snap }), "production-quiescence:production-changed-after-rollout");
+    // collectSnapshot gathers it for the post-rollout phase (and only there).
+    const rolloutOnly = { ...policy, evidence: policy.evidence.filter((e) => e.id === "production-rollout") };
+    routes[`${R}/actions/runs/${F.CURRENT_RUN.id}/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    const client = createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} });
+    const post = await collectSnapshot({ client, policy: rolloutOnly, phase: "post-rollout", candidateSha: F.SHA, currentRun: F.CURRENT_RUN, now: F.NOW });
+    assert.deepEqual(post.quiescence.runs.map((r) => r.id).sort((a, b) => a - b), [21, F.CURRENT_RUN.id]);
+    const pre = await collectSnapshot({ client, policy: rolloutOnly, phase: "pre-mutation", candidateSha: F.SHA, currentRun: F.CURRENT_RUN, now: F.NOW });
+    assert.equal(pre.quiescence, undefined);
+    // An unreadable mutator listing is an observation error, never "quiet".
+    delete routes[`${R}/actions/workflows/${mg.workflowId}/runs`];
+    const broken = await collectQuiescence({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, currentRun: F.CURRENT_RUN });
+    assert.match(broken.errors[0], /404/);
   });
 
   test("a client cannot be created without a token", () => {
@@ -868,27 +1238,60 @@ describe("CLI", () => {
     writeFileSync(snapshot, JSON.stringify(F.completeSnapshot("pre-mutation")));
     return { manifest, snapshot };
   };
-  const base = (f, out) => ["evaluate", "--phase", "pre-mutation", "--sha", F.SHA, "--manifest", f.manifest, "--snapshot", f.snapshot, "--now", new Date(F.NOW).toISOString(), "--db-cert-manifest", join(F.REPO_ROOT, "scripts", "ci", "db-certification-manifest.json"), "--scope-file", join(F.REPO_ROOT, "scripts", "ci", "production-release-scope.json"), "--out", out, ...Object.values(F.IMAGES).flatMap((i) => ["--image", i])];
+  const DB_MANIFEST = join(F.REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
+  const base = (f, out, phase = "pre-mutation") => ["evaluate", "--phase", phase, "--sha", F.SHA, "--manifest", f.manifest, "--snapshot", f.snapshot, "--now", new Date(F.NOW).toISOString(), "--db-cert-manifest", DB_MANIFEST, "--scope-file", join(F.REPO_ROOT, "scripts", "ci", "production-release-scope.json"), "--out", out, ...Object.values(F.IMAGES).flatMap((i) => ["--image", i])];
+  const ACTIONS_ENV = (workflow, runId = "900000001") => ({ GITHUB_ACTIONS: "true", GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: F.REPO, GITHUB_WORKFLOW_REF: `${F.REPO}/.github/workflows/${workflow}@refs/heads/main` });
 
-  test("evaluate writes a sealed PHASE_PASS verdict (exit 0) and verify accepts it for its phase only", () => {
+  test("an offline reproduction (--snapshot) is never HMAC-signed and never verifies as a decision", () => {
     const f = files();
-    const out = join(scratch, "pass.json");
-    const outputs = join(scratch, "gh-output");
-    writeFileSync(outputs, "");
-    const r = run(base(f, out), { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY, GITHUB_OUTPUT: outputs });
+    const out = join(scratch, "offline.json");
+    // Even with the key and Actions-looking variables in the environment.
+    const r = run(base(f, out), { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY, ...ACTIONS_ENV("deploy-production.yml") });
     assert.equal(r.status, 0, r.stderr + r.stdout);
     const v = JSON.parse(readFileSync(out, "utf8"));
-    assert.equal(v.decision, DECISION.PHASE_PASS);
-    assert.match(readFileSync(outputs, "utf8"), /^decision=PHASE_PASS$/m);
-    const ok = run(["verify", "--verdict", out, "--expect-sha", F.SHA, "--expect-phase", "pre-mutation", "--expect-decision", "PHASE_PASS", "--require-signature"], { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY });
-    assert.equal(ok.status, 0, ok.stderr);
-    const wrongPhase = run(["verify", "--verdict", out, "--expect-phase", "post-rollout"], { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY });
-    assert.equal(wrongPhase.status, 1);
-    // Tamper with the file: verification fails.
+    assert.equal(v.decision, DECISION.PHASE_PASS, "the reproduction computes the same decision ...");
+    assert.equal(v.evaluator.mode, "offline-snapshot");
+    assert.equal(v.evaluator.workflowRef, null);
+    assert.equal(v.integrity.hmac, null, "... but it is never signed");
+    assert.match(r.stderr, /never HMAC-signed/);
+    for (const env of [{ CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY }, {}]) {
+      const bad = run(["verify", "--verdict", out, "--expect-sha", F.SHA, "--expect-phase", "pre-mutation", "--expect-decision", "PHASE_PASS"], env);
+      assert.equal(bad.status, 1, bad.stdout);
+    }
+    // Tampering is still detected.
     writeFileSync(out, JSON.stringify({ ...v, decision: DECISION.FULL_PRODUCTION_GO }));
-    const bad = run(["verify", "--verdict", out], { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY });
+    const bad = run(["verify", "--verdict", out]);
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /altered after sealing/);
+  });
+
+  test("the offline forgery (hand-written snapshot => FULL_PRODUCTION_GO) is refused by verify, with or without a re-hash", () => {
+    const f = files();
+    writeFileSync(f.snapshot, JSON.stringify(F.completeSnapshot("post-rollout")));
+    const pm = join(scratch, "pm.json");
+    writeFileSync(pm, JSON.stringify(preMutationContext().preMutation.verdict));
+    const post = join(scratch, "forged-post.json");
+    const r = run([...base(f, post, "post-rollout"), "--pre-mutation-verdict", pm], { GITHUB_RUN_ID: String(F.CURRENT_RUN.id) });
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    const forged = JSON.parse(readFileSync(post, "utf8"));
+    assert.equal(forged.decision, DECISION.FULL_PRODUCTION_GO);
+    const verifyArgs = (file) => ["verify", "--verdict", file, "--expect-sha", F.SHA, "--expect-phase", "post-rollout", "--expect-decision", "FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO"];
+    let v = run(verifyArgs(post));
+    assert.equal(v.status, 1, v.stdout);
+    assert.match(v.stderr, /offline-snapshot/);
+    // The forger rewrites the evaluator to look online and re-hashes (no key).
+    const rehashed = join(scratch, "forged-rehashed.json");
+    writeFileSync(rehashed, JSON.stringify(sealVerdict({ ...forged, evaluator: F.evaluatorFor("post-rollout") })));
+    v = run(verifyArgs(rehashed));
+    assert.equal(v.status, 1, v.stdout);
+    assert.match(v.stderr, /provenance not established/);
+    v = run(verifyArgs(rehashed), { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /no HMAC/);
+    // A HOLD verdict can never authorize anything: integrity suffices.
+    const hold = join(scratch, "hold-only.json");
+    writeFileSync(hold, JSON.stringify(sealVerdict(evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; return runs; }) }) }))));
+    assert.equal(run(["verify", "--verdict", hold, "--expect-decision", "HOLD"]).status, 0);
   });
 
   test("evaluate exits 1 on HOLD with one annotation per reason", () => {
@@ -898,7 +1301,7 @@ describe("CLI", () => {
     const r = run(base(f, out));
     assert.equal(r.status, 1, r.stderr);
     assert.match(r.stderr, /Candidate evidence HOLD \(ci:run-failed\)/);
-    assert.match(r.stderr, /unsigned/);
+    assert.match(r.stderr, /never HMAC-signed/);
     assert.equal(JSON.parse(readFileSync(out, "utf8")).decision, DECISION.HOLD);
   });
 
@@ -910,6 +1313,8 @@ describe("CLI", () => {
     assert.equal(run(["evaluate", "--phase", "yolo", "--sha", F.SHA, "--out", out]).status, 2);
     assert.equal(run(["evaluate", "--phase", "pre-mutation", "--sha", F.SHA, "--out", out, "--manifest", f.manifest]).status, 2);
     assert.equal(run(["evaluate", "--phase", "pre-mutation", "--sha", "abc", "--out", out]).status, 2);
+    assert.equal(run(["verify"]).status, 2);
+    assert.equal(run(["verify", "--run", "123"]).status, 2, "--run needs a phase");
   });
 
   test("--not-applicable and --waiver drive the scope (partial, recorded)", () => {
@@ -922,6 +1327,113 @@ describe("CLI", () => {
     assert.equal(v.scope.mode, "emergency-partial");
     assert.deepEqual(v.scope.notApplicable.map((n) => n.component), ["mobile"]);
     assert.deepEqual(v.scope.waivers.map((w) => w.gate), ["restore-drill"]);
+  });
+
+  // ── online (inside Actions) against a faked Actions API ──────────────────
+  describe("online evaluation, signing and run provenance (faked Actions API)", () => {
+    const R = `/repos/${F.REPO}`;
+    const nowIso = (hoursAgo) => new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
+    const apiJob = (name, id, { started = 2.5, completed = 1.5 } = {}) => ({ id, name, status: "completed", conclusion: "success", started_at: nowIso(started), completed_at: nowIso(completed), run_attempt: 1 });
+    const STAGING_RUN = 5555;
+    const out = join(scratch, "online-verdict.json");
+    const routes = {};
+    const withFakeApi = async (fn) => {
+      const saved = globalThis.fetch;
+      globalThis.fetch = fakeFetch(routes).impl;
+      const log = console.log;
+      const err = console.error;
+      const lines = [];
+      console.log = (...a) => lines.push(a.join(" "));
+      console.error = (...a) => lines.push(a.join(" "));
+      try {
+        return { code: await fn(), output: lines.join("\n") };
+      } finally {
+        globalThis.fetch = saved;
+        console.log = log;
+        console.error = err;
+      }
+    };
+    // CI run for the candidate: every CI + P07 DB-certification job, attestation artifact.
+    const ciDef = F.defOf("ci", "staging-certification");
+    const dbDef = F.defOf("db-certification", "staging-certification");
+    const names = [...ciDef.requiredJobs, ...ciDef.jobPatterns.map((p) => p.pattern.replace("*", "fixture")), ...dbDef.requiredJobs];
+    const attZip = makeZip({ "db-certification-attestation.json": JSON.stringify(F.dbAttestation()) });
+    Object.assign(routes, {
+      [`${R}/actions/workflows/${ciDef.workflowId}/runs`]: { body: { total_count: 1, workflow_runs: [{ id: 4242, workflow_id: ciDef.workflowId, path: ciDef.workflowPath, repository: { full_name: F.REPO }, head_repository: { full_name: F.REPO }, event: "push", head_branch: "main", head_sha: F.SHA, run_attempt: 1, status: "completed", conclusion: "success", created_at: nowIso(3), updated_at: nowIso(1) }] } },
+      [`${R}/actions/runs/4242/jobs`]: { body: { total_count: names.length, jobs: names.map((n, i) => apiJob(n, 100 + i)) } },
+      [`${R}/actions/runs/4242/artifacts`]: { body: { total_count: 1, artifacts: [{ id: 77, name: "db-certification-attestation", digest: `sha256:${sha256Hex(attZip)}`, expired: false, created_at: nowIso(2), workflow_run: { id: 4242, head_sha: F.SHA } }] } },
+      [`${R}/actions/artifacts/77/zip`]: { buffer: attZip },
+    });
+    const evalArgs = ["evaluate", "--phase", "staging-certification", "--sha", F.SHA, "--db-cert-manifest", DB_MANIFEST, "--out", out];
+    const tokenEnv = { GITHUB_TOKEN: "t0ken-value" };
+
+    test("inside the trusted workflow the verdict is online and HMAC-signed; an untrusted workflow ref HOLDs", async () => {
+      let r = await withFakeApi(() => main(evalArgs, { ...tokenEnv, ...ACTIONS_ENV("deploy-staging.yml", String(STAGING_RUN)), CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY }, () => {}));
+      assert.equal(r.code, 0, r.output);
+      const v = JSON.parse(readFileSync(out, "utf8"));
+      assert.equal(v.decision, DECISION.PHASE_PASS);
+      assert.equal(v.evaluator.mode, "online");
+      assert.equal(v.evaluator.runId, String(STAGING_RUN));
+      assert.match(v.integrity.hmac.value, /^[0-9a-f]{64}$/);
+      // Same evidence, evaluated by another workflow (not this phase's gate).
+      const elsewhere = join(scratch, "elsewhere.json");
+      r = await withFakeApi(() => main([...evalArgs.slice(0, -1), elsewhere], { ...tokenEnv, ...ACTIONS_ENV("ci.yml", "777") }, () => {}));
+      assert.equal(r.code, 1, r.output);
+      assert.ok(JSON.parse(readFileSync(elsewhere, "utf8")).reasonCodes.includes("evaluator:evaluator-untrusted"));
+      // Outside Actions it is a local preview: computed, unsigned, not a decision.
+      const preview = join(scratch, "preview.json");
+      r = await withFakeApi(() => main([...evalArgs.slice(0, -1), preview], { ...tokenEnv, CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY }, () => {}));
+      assert.equal(r.code, 0, r.output);
+      const p = JSON.parse(readFileSync(preview, "utf8"));
+      assert.equal(p.evaluator.mode, "online-local");
+      assert.equal(p.integrity.hmac, null);
+    });
+
+    test("verify: HMAC with the key; without it only the run's own artifact (--run) or --same-run establishes provenance", async () => {
+      const verdictBytes = readFileSync(out);
+      const verdictZip = makeZip({ "staging-certification-verdict.json": verdictBytes.toString("utf8") });
+      const stagingRun = { id: STAGING_RUN, workflow_id: 302713687, path: ".github/workflows/deploy-staging.yml", repository: { full_name: F.REPO }, head_repository: { full_name: F.REPO }, event: "workflow_run", head_branch: "main", head_sha: F.OTHER_SHA, run_attempt: 1, status: "completed", conclusion: "success", created_at: nowIso(1), updated_at: nowIso(0) };
+      Object.assign(routes, {
+        [`${R}/actions/runs/${STAGING_RUN}`]: { body: stagingRun },
+        [`${R}/actions/runs/${STAGING_RUN}/jobs`]: { body: { total_count: 1, jobs: [apiJob("verify-candidate-ci", 900, { started: 0.5, completed: -0.1 })] } },
+        [`${R}/actions/runs/${STAGING_RUN}/artifacts`]: { body: { total_count: 1, artifacts: [{ id: 88, name: "candidate-evidence-staging-certification", digest: `sha256:${sha256Hex(verdictZip)}`, expired: false, created_at: nowIso(0.1), workflow_run: { id: STAGING_RUN, head_sha: F.OTHER_SHA } }] } },
+        [`${R}/actions/artifacts/88/zip`]: { buffer: verdictZip },
+      });
+      const expect = ["--expect-sha", F.SHA, "--expect-phase", "staging-certification", "--expect-decision", "PHASE_PASS"];
+      let r = await withFakeApi(() => main(["verify", "--verdict", out, ...expect, "--require-signature"], { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY }));
+      assert.equal(r.code, 0, r.output);
+      r = await withFakeApi(() => main(["verify", "--verdict", out, ...expect], {}));
+      assert.equal(r.code, 1, r.output);
+      assert.match(r.output, /provenance not established/);
+      // Key-less provenance: read what the trusted run published.
+      r = await withFakeApi(() => main(["verify", "--run", String(STAGING_RUN), ...expect], tokenEnv));
+      assert.equal(r.code, 0, r.output);
+      assert.match(r.output, /provenance: published by run 5555 \(artifact 88, API\)/);
+      r = await withFakeApi(() => main(["verify", "--run", String(STAGING_RUN), "--verdict", out, ...expect], tokenEnv));
+      assert.equal(r.code, 0, r.output);
+      // A local copy that differs from the published one (re-sealed edit).
+      const edited = join(scratch, "edited.json");
+      writeFileSync(edited, JSON.stringify(sealVerdict({ ...JSON.parse(verdictBytes), generatedAt: new Date().toISOString() })));
+      r = await withFakeApi(() => main(["verify", "--run", String(STAGING_RUN), "--verdict", edited, ...expect], tokenEnv));
+      assert.equal(r.code, 1, r.output);
+      assert.match(r.output, /differs from the one run 5555 published/);
+      // --same-run: only inside the run that produced it.
+      r = await withFakeApi(() => main(["verify", "--verdict", out, ...expect, "--same-run"], { GITHUB_ACTIONS: "true", GITHUB_RUN_ID: String(STAGING_RUN) }));
+      assert.equal(r.code, 0, r.output);
+      r = await withFakeApi(() => main(["verify", "--verdict", out, ...expect, "--same-run"], { GITHUB_ACTIONS: "true", GITHUB_RUN_ID: "1" }));
+      assert.equal(r.code, 1, r.output);
+      // The "run" is some other workflow (e.g. a CI run uploading a look-alike artifact).
+      routes[`${R}/actions/runs/${STAGING_RUN}`] = { body: { ...stagingRun, path: ".github/workflows/ci.yml", workflow_id: 299163572 } };
+      r = await withFakeApi(() => main(["verify", "--run", String(STAGING_RUN), ...expect], tokenEnv));
+      assert.equal(r.code, 1, r.output);
+      assert.match(r.output, /not the staging-certification evaluator/);
+      routes[`${R}/actions/runs/${STAGING_RUN}`] = { body: stagingRun };
+      // Operator surfaces read the same verdict through the API (no key).
+      const loaded = await withFakeApi(() => loadVerdictForSurface({ CANDIDATE_EVIDENCE_RUN_ID: String(STAGING_RUN), CANDIDATE_EVIDENCE_PHASE: "staging-certification", ...tokenEnv }));
+      const section = productionDecisionSection({ ...loaded.code, expectSha: F.SHA });
+      assert.equal(section.decision, DECISION.PHASE_PASS, section.markdown);
+      assert.match(section.markdown, /workflow run 5555 artifact \(API\)/);
+    });
   });
 
   test("cleanup", () => rmSync(scratch, { recursive: true, force: true }));

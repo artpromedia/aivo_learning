@@ -37,6 +37,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { productionDecisionSection } from "./candidate-evidence-core.mjs";
+import { loadVerdictForSurface } from "./verify-candidate-evidence.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = path.join(ROOT, "docs", "production-readiness", "enterprise-release-evidence.md");
@@ -180,16 +181,10 @@ const exceptions = readJson(
 );
 
 // ── production decision (canonical verdict, P01) ───────────────────────────
-const verdictPath = process.env.CANDIDATE_EVIDENCE_VERDICT || null;
-const productionVerdict = (() => {
-  const base = { source: verdictPath, expectSha: sha, hmacKey: process.env.CANDIDATE_EVIDENCE_HMAC_KEY || null };
-  if (!verdictPath) return productionDecisionSection(base);
-  try {
-    return productionDecisionSection({ ...base, verdict: JSON.parse(fs.readFileSync(path.resolve(verdictPath), "utf8")) });
-  } catch (e) {
-    return productionDecisionSection({ ...base, readError: String(e.message).split("\n")[0] });
-  }
-})();
+// Read from the deploy-production run's artifact (CANDIDATE_EVIDENCE_RUN_ID,
+// API provenance) or a downloaded file (CANDIDATE_EVIDENCE_VERDICT, decision
+// needs CANDIDATE_EVIDENCE_HMAC_KEY); absent/invalid/unproven => HOLD.
+const productionVerdict = productionDecisionSection({ ...(await loadVerdictForSurface(process.env)), expectSha: sha });
 
 // ── decision ───────────────────────────────────────────────────────────────
 const decision = problems.length === 0 ? "GO" : "NO-GO";
