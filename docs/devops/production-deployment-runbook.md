@@ -3,14 +3,25 @@
 > Operator procedure for promoting a **staging-certified** commit to
 > **`aivo-prod`**. Production runs the **identical digests** staging certified —
 > there is **no rebuild**. Workflows: `deploy-production.yml` → `verify-promotion`
+> → **`verify-candidate-evidence` (P01 pre-mutation verdict)** → `promotion-ready`
 > → `production` Environment approval → backup/migration readiness → `migrations.yml`
 > (target) → `deploy` (`reusable-deploy.yml` + helm) → production smoke + host-routing
-> → `release-metadata`. Namespace `aivo-prod`; registry `ghcr.io/artpromedia`.
+> → **`verify-post-rollout-evidence` (P01 post-rollout verdict)** → `release-metadata`.
+> Namespace `aivo-prod`; registry `ghcr.io/artpromedia`. The verdicts, their reason
+> codes, scope rules and the exact verification commands are in
+> [`candidate-evidence-verdict.md`](./candidate-evidence-verdict.md).
 
 ## Preconditions
 
 - The staging runbook completed for `<sha>`: `staging-certified-<sha>` markers
   exist and resolve to the same digests as `sha-<sha>` for every built image.
+  (The marker now also requires green CI — incl. the P07 real-Postgres
+  family/IEP certification — for `<sha>`: Deploy — Staging `verify-candidate-ci`.)
+- Every run the candidate-evidence policy requires is **completed and green for
+  `<sha>`** and at most 168 h old: CI, Security, gitleaks, sbom-sign, API/UI E2E,
+  real-infra E2E, Build & Publish, Deploy — Staging; for full scope also the full
+  Mobile E2E lane, Mobile Release (production track) and model-runtime-qualification.
+  Branch protection is policy, not this commit's result — check the runs.
 - Production Environment configured: required reviewer(s), deployment branch rule
   `main`. Environment secrets present: `PRODUCTION_KUBE_CONFIG`,
   `PRODUCTION_DATABASE_URL`, production `ANTHROPIC_API_KEY` (see secret matrix).
@@ -31,7 +42,11 @@
    ```bash
    gh workflow run deploy-production.yml -f git_sha=<sha>
    ```
-   Jobs: `verify-promotion` → `deploy` (Environment-gated) → `release-metadata`.
+   Jobs: `verify-promotion` → `verify-candidate-evidence` → `promotion-ready` →
+   `deploy` (Environment-gated) → `verify-post-rollout-evidence` → `release-metadata`.
+   Read the `verify-candidate-evidence` summary (artifact
+   `candidate-evidence-pre-mutation`) **before approving**: a HOLD names every
+   missing/red/stale/mismatched piece of evidence and nothing has been mutated.
 
 3. **Backup verification (before any migration or deploy).**
    ```bash
@@ -72,9 +87,16 @@
    - Identity read path (e.g. token introspection / public JWKS) returns 200.
    - No POST/PUT/DELETE against real data in smoke.
 
-8. **Release evidence.** `release-metadata` records a GitHub Deployment for
-   environment `production` and writes the release Summary (commit + per-image
-   digests).
+8. **Post-rollout verdict.** `verify-post-rollout-evidence` re-checks all
+   evidence, this run's rollout/smoke/identity jobs, the deploy report (a HELD
+   component is not installed) and — model scope — a production model-readiness
+   audit dispatched after the rollout. Only `FULL_PRODUCTION_GO` (full scope) or
+   `PARTIAL_SCOPED_GO` (justified emergency-partial) lets the run continue.
+
+9. **Release evidence.** `release-metadata` records a GitHub Deployment for
+   environment `production` (payload: decision, scope, verdict sha256) and writes
+   the release Summary (commit + per-image digests). Verify it independently:
+   `node scripts/ci/verify-candidate-evidence.mjs verify --verdict post-rollout-verdict.json --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO`.
 
 ## Verification
 
@@ -90,6 +112,11 @@ gh api repos/:owner/:repo/deployments --jq '.[0] | {sha,environment,created_at}'
 ## Abort criteria
 
 - `verify-promotion` fails (missing marker / digest mismatch) — STOP, fix staging.
+- `verify-candidate-evidence` HOLDs — STOP; the reason codes name the evidence to
+  produce (never re-dispatch hoping for a different answer on unchanged evidence).
+- `verify-post-rollout-evidence` HOLDs — the installation happened but the release
+  is NOT a GO and is not recorded; produce the missing evidence and re-run the job,
+  or roll back (`rollback-runbook.md`).
 - Backup verify fails or backup is stale — STOP.
 - Migration `validate`/`dry-run` fails or drift detected — STOP, do not deploy.
 - Any `rollout status` times out or `helm --atomic` fails (the affected service
@@ -99,6 +126,8 @@ gh api repos/:owner/:repo/deployments --jq '.[0] | {sha,environment,created_at}'
 ## Evidence capture
 
 - `verify-promotion` digests; approval reviewer + timestamp.
+- `candidate-evidence-pre-mutation` and `candidate-evidence-post-rollout` artifacts
+  (sealed verdicts + observed snapshots).
 - Migration audit log; backup-restore-verify result.
 - `gh run view <prod-run-id> --log`; the GitHub Deployment record.
 - Deployed digests per component (release Summary).
