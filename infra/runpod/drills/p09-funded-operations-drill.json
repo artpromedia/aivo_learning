@@ -73,13 +73,16 @@
     {
       "id": "S2-lost-response",
       "commands": [
-        "DRILL_TEMPLATE=\"$T_S2\" python3 -c 'import os,sys; sys.path.insert(0,\"infra/runpod\"); from pathlib import Path; from aivo_runpod.budget import BudgetLedger; from aivo_runpod.lifecycle import DeploymentLifecycle; from aivo_runpod.operations import OperationPolicy, OperationStore; from aivo_runpod.restv2 import RunPodRestV2Client; from aivo_runpod.sync import load_config_file; lc = DeploymentLifecycle(RunPodRestV2Client(timeout=0.5), Path(os.environ[\"AIVO_PRIVATE_EVIDENCE_DIR\"]) / \"runpod-receipts\", budget_ledger=BudgetLedger(os.environ[\"LEDGER\"]), operations=OperationStore(os.environ[\"STATE\"]), operation_policy=OperationPolicy.from_contract()); print(lc.create(load_config_file(os.environ[\"DRILL_TEMPLATE\"])).to_dict()[\"outcome\"])'"
+        "python3 infra/runpod/drills/p09_s2_lost_response.py --config \"$T_S2\" --state-dir \"$STATE\" --budget-ledger \"$LEDGER\" --budget-authority \"<budgetAuthority.reference>\"; echo \"exit=$?\"",
+        "python3 infra/runpod/scripts/deploy.py supervisor status --state-dir \"$STATE\" --budget-ledger \"$LEDGER\""
       ],
       "expect": [
-        "the 0.5 s client timeout loses the create RESPONSE after the request was sent: attempts[0].outcome ambiguous (RunPodResponseLost)",
+        "exit 0 with posted true and lostResponseInjected true; firstAttempt.outcome ambiguous with cause RunPodResponseLost",
         "outcome ok/adopted (reconciled by name + tag) OR hold then the supervisor adopts and stops it — both acceptable",
         "FAIL if the provider ever lists two Pods carrying the S2 tag, or if the reservation is released while one exists"
-      ]
+      ],
+      "faultInjection": "ONLY the answer to a createPod POST the provider received is dropped (ResponseDroppingClient in p09_s2_lost_response.py); every price, storage, lookup and reconciliation call keeps the contract's own timeouts. A client-wide short timeout is never used: it would also cut those reads and could end blocked_real_env or mark a never-sent POST ambiguous",
+      "notExercised": "exit 2 (posted false: blocked before the POST, refused, or a live Pod already carried the S2 tag) is NOT an S2 result: confirm with `supervisor status` that the operation closed never-attempted / not-sent with its reservation released, then retry ONCE with a fresh idempotency key; a second exit 2 aborts the drill"
     },
     {
       "id": "S3-dispatch-cancellation",
@@ -124,7 +127,8 @@
     "any alert of kind operation-record-unreadable, reservation-without-open-operation or budget-ledger-unreadable → stop dispatching; let one supervisor pass rebuild the record from its reservation and stop the Pod, or (reservationId null) stop the drill Pods in the console and move the file to $STATE/operations/damaged/",
     "an executor-stalled alert that persists past one supervisor interval → the dispatch host is hung: stop the drill",
     "ledger outstandingUsd > ledgerAggregateCapUsd or budget.overCap true",
-    "more than maxConcurrentPods drill Pods listed at once"
+    "more than maxConcurrentPods drill Pods listed at once",
+    "S2 not exercised twice (p09_s2_lost_response.py exit 2: no create POST left) → stop: the provider or the drill template blocks the create before the POST"
   ],
   "evidence": [
     "$STATE/operations/op-*.json (private; the podRef hashes, attempts, reconcile reads, verification, shutdown attempts, settlement)",

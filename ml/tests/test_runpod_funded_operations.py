@@ -3019,3 +3019,132 @@ def test_a_cancellation_report_is_read_back_from_the_durable_store(tmp_path):
     doc = deploy._cancelled("create", lifecycle, c04._training())
     assert "could NOT be recorded" in doc["detail"]
     assert doc["fundedOperation"]["state"] == "running"
+
+
+# ── drill S2 loses exactly one create RESPONSE, nothing else ──────────
+
+
+def _drill_s2():
+    import importlib.util
+
+    path = INFRA / "drills" / "p09_s2_lost_response.py"
+    spec = importlib.util.spec_from_file_location("p09_s2_lost_response", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _drill_args(tmp_path, **overrides):
+    import argparse
+
+    values = {
+        "config": "unused.json",
+        "state_dir": str(tmp_path / "ops"),
+        "budget_ledger": str(tmp_path / "ledger.json"),
+        "receipts_dir": str(tmp_path / "receipts"),
+        "budget_authority": "budget-authority/p09-drill-2026-09 (synthetic test)",
+    }
+    values.update(overrides)
+    return argparse.Namespace(**values)
+
+
+def test_drill_s2_drops_only_the_answered_create_response(tmp_path, monkeypatch):
+    """The drill used ``RunPodRestV2Client(timeout=0.5)``: that client-wide
+    timeout also cut the price / storage / lookup / reconcile reads. The S2
+    client loses exactly one thing — the ANSWER to a POST the provider
+    received — and the executor reconciles the one Pod by name + tag."""
+    drill = _drill_s2()
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    provider = StatefulV2()
+    server, base = _stateful_server(provider)
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        clock = FakeClock(datetime.now(UTC).replace(microsecond=0))
+        owner_client = RunPodRestV2Client(base, sleep=lambda _s: None)
+        from runpod_funded_testkit import Owner
+
+        owner = Owner(tmp_path, owner_client, clock=clock)
+        owner.ledger.ensure()
+        monkeypatch.setattr(drill, "load_config_file", lambda _p: c04._training())
+        code, doc = drill.run(
+            _drill_args(tmp_path),
+            client=client,
+            lifecycle_kwargs={
+                "operation_policy": owner.policy,
+                "clock": clock,
+                "sleep": owner.sleep,
+                "on_wait": owner.on_wait,
+                "executor_identity": DISPATCH_IDENTITY,
+            },
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert code == 0, doc
+    assert doc["exercised"] is True and doc["posted"] is True
+    assert doc["lostResponseInjected"] is True
+    assert doc["firstAttempt"]["outcome"] == "ambiguous"
+    assert doc["firstAttempt"]["cause"] == "RunPodResponseLost"
+    assert doc["firstAttempt"]["resolution"] == "found"
+    assert doc["outcome"] == "ok" and doc["detail"] == "adopted"
+    assert len(provider.posts) == 1 and len(provider.pods) == 1, "the create was re-sent"
+
+
+def test_drill_s2_is_refused_without_budget_authority_and_reports_not_exercised(
+    tmp_path, monkeypatch
+):
+    drill = _drill_s2()
+    code, doc = drill.run(_drill_args(tmp_path, budget_authority=""))
+    assert code == 1 and "budget-authority-required" in doc["detail"]
+    code, doc = drill.run(
+        _drill_args(tmp_path, state_dir=str(REPO_ROOT / "infra" / "runpod" / "state"))
+    )
+    assert code == 1 and "state-dir-inside-repository" in doc["detail"]
+    # a live Pod already carrying the S2 tag: the lookup serves it, no POST
+    # leaves, nothing is lost — S2 was NOT exercised (exit 2), never "passed"
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", v2kit.TEST_KEY)
+    provider = StatefulV2()
+    server, base = _stateful_server(provider)
+    try:
+        client = drill.ResponseDroppingClient(base, sleep=lambda _s: None)
+        existing = RunPodRestV2Client(base, sleep=lambda _s: None)
+        existing.create_pod(
+            {"name": "aivo-ali-training-a100", "imageName": "img", "gpuTypeId": c04.GPU_A100},
+            "train-k-1",
+        )
+        clock = FakeClock(datetime.now(UTC).replace(microsecond=0))
+        from runpod_funded_testkit import Owner
+
+        owner = Owner(tmp_path, RunPodRestV2Client(base, sleep=lambda _s: None), clock=clock)
+        owner.ledger.ensure()
+        monkeypatch.setattr(drill, "load_config_file", lambda _p: c04._training())
+        code, doc = drill.run(
+            _drill_args(tmp_path),
+            client=client,
+            lifecycle_kwargs={
+                "operation_policy": owner.policy,
+                "clock": clock,
+                "sleep": owner.sleep,
+                "on_wait": owner.on_wait,
+                "executor_identity": DISPATCH_IDENTITY,
+            },
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert code == 2 and doc["exercised"] is False and doc["posted"] is False
+    assert doc["lostResponseInjected"] is False and "NOT-EXERCISED" in doc["verdict"]
+    assert len(provider.posts) == 1, "only the pre-existing Pod's POST"
+
+
+def test_the_drill_package_injects_the_s2_loss_on_the_create_only():
+    plan = json.loads((INFRA / "drills" / "p09-funded-operations-drill.json").read_text())
+    s2 = next(s for s in plan["scenarios"] if s["id"] == "S2-lost-response")
+    text = json.dumps(s2)
+    assert "timeout=0.5" not in text and "RunPodRestV2Client(timeout" not in text
+    assert "infra/runpod/drills/p09_s2_lost_response.py" in s2["commands"][0]
+    assert "--budget-authority" in s2["commands"][0]
+    assert (REPO_ROOT / "infra" / "runpod" / "drills" / "p09_s2_lost_response.py").is_file()
+    assert "exit 2" in s2["notExercised"] and "aborts the drill" in s2["notExercised"]
+    assert any("S2 not exercised" in c for c in plan["abortCriteria"])
