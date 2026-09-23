@@ -2293,6 +2293,10 @@
       "completeSyncOffline": "Resultados guardados en este dispositivo. Se sincronizarán cuando vuelvas a estar en línea. No se pierde nada.",
       "completeErrorTitle": "No pudimos guardar tu lección",
       "completeErrorBody": "Tus respuestas están a salvo en esta pantalla. Intenta guardar de nuevo en un momento.",
+      "completeRetryingBody": "Tus respuestas nos llegaron. Todavía estamos terminando tu lección y seguiremos intentándolo.",
+      "completeQueuedBody": "Estás sin conexión. Tu lección terminada está guardada en este dispositivo y se sincronizará cuando vuelvas a estar en línea.",
+      "completeRefusedBody": "No pudimos terminar esta lección. Vuelve a tu mundo y empieza una nueva.",
+      "completeDeferredBody": "Tus respuestas nos llegaron. Aún no pudimos terminar de guardar esta lección, así que la terminaremos por ti. Puedes seguir aprendiendo.",
       "offlineBanner": "📡 Sin internet — tu lección guardada sigue funcionando. Tu progreso se sincroniza cuando vuelvas a conectarte.",
       "completeConfidence": "Cómo te sentiste: {start} → {end}",
       "hearItFirst": "Escúchalo primero",
@@ -20309,7 +20313,7 @@
         "checking": "Verificando…",
         "queuedTitle": "Guardado en este dispositivo",
         "queuedBadge": "Esperando conexión",
-        "queuedBody": "Está sin conexión. Su envío para {name} está guardado en este dispositivo y se enviará automáticamente cuando vuelva a estar en línea. No cuenta hasta que se confirme.",
+        "queuedBody": "Está sin conexión. Su envío para {name} está guardado en este dispositivo y se enviará automáticamente cuando vuelva a estar en línea con su sesión iniciada. No cuenta hasta que se confirme.",
         "sendNow": "Intentar enviar ahora"
       },
       "errorBoundary": {

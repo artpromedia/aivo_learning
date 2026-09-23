@@ -2293,6 +2293,10 @@
       "completeSyncOffline": "Ergebnisse auf diesem Gerät gespeichert. Sie werden synchronisiert, sobald du wieder online bist. Nichts geht verloren.",
       "completeErrorTitle": "Wir konnten deine Lektion nicht speichern",
       "completeErrorBody": "Deine Antworten sind auf diesem Bildschirm sicher. Versuch das Speichern gleich noch mal.",
+      "completeRetryingBody": "Deine Antworten sind bei uns angekommen. Wir schließen deine Lektion noch ab und versuchen es weiter.",
+      "completeQueuedBody": "Du bist offline. Deine fertige Lektion ist auf diesem Gerät gespeichert und wird synchronisiert, sobald du wieder online bist.",
+      "completeRefusedBody": "Wir konnten diese Lektion nicht abschließen. Geh zurück in deine Welt und starte eine neue.",
+      "completeDeferredBody": "Deine Antworten sind bei uns angekommen. Wir konnten diese Lektion noch nicht fertig speichern, also erledigen wir das für dich. Du kannst weiterlernen.",
       "offlineBanner": "📡 Kein Internet — deine gespeicherte Lektion geht trotzdem. Dein Fortschritt wird synchronisiert, sobald du wieder online bist.",
       "completeConfidence": "Wie es sich angefühlt hat: {start} → {end}",
       "hearItFirst": "Erst anhören",
@@ -20309,7 +20313,7 @@
         "checking": "Wird geprüft…",
         "queuedTitle": "Auf diesem Gerät gespeichert",
         "queuedBadge": "Wartet auf eine Verbindung",
-        "queuedBody": "Sie sind offline. Ihre Übermittlung für {name} ist auf diesem Gerät gespeichert und wird automatisch gesendet, sobald Sie wieder online sind. Sie zählt erst nach der Bestätigung.",
+        "queuedBody": "Sie sind offline. Ihre Übermittlung für {name} ist auf diesem Gerät gespeichert und wird automatisch gesendet, sobald Sie wieder online und angemeldet sind. Sie zählt erst nach der Bestätigung.",
         "sendNow": "Jetzt senden"
       },
       "errorBoundary": {

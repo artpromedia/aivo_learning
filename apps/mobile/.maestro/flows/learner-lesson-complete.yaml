@@ -236,6 +236,18 @@ tags:
 # whenever the control already shows, and scrolls only when it does not.
 # (PhoneLessonFrame separately keeps the column's end clear of the Support
 # FAB and scrolls it into view when Next arms — the visual overlap fix.)
+#
+# STOP AT THE FIRST ERROR (P04, nightly 35815707186): the shell reached
+# lesson-root-error-recoverable at the final Next and this loop kept tapping
+# optional no-ops for its remaining iterations, then the completion wait
+# burned 60 s more — the failing state was minutes old before the flow
+# failed, and nothing in the evidence named it. Every iteration now starts by
+# requiring that the shell is NOT in its recoverable-error root, so the flow
+# fails on the first error with that screen — and its
+# lesson-complete-sync-<phase> / lesson-complete-error-code-<code> /
+# lesson-complete-error-ref-<correlation id> markers — in the hierarchy.
+# (The adversarial counterpart, where the error IS the scenario, is
+# learner-lesson-complete-recovery.yaml.)
 - repeat:
     times: 40
     commands:
@@ -243,6 +255,10 @@ tags:
           when:
             notVisible: "You did it!.*"
           commands:
+            - extendedWaitUntil:
+                notVisible:
+                  id: "lesson-root-error-recoverable"
+                timeout: 1000
             - runFlow:
                 when:
                   visible:
@@ -342,6 +358,17 @@ tags:
                       retryTapIfNoChange: false
 # The SHELL — not the client — declares completion after the server accepted
 # the completion write (status "complete" carries the durable summary).
+# First the TERMINAL root (completed, or the recoverable error the final
+# Next can land on), then fail at once if it is the error: a completion
+# the server has not confirmed is never waited out (P04).
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-(completed|error-recoverable)"
+    timeout: 60000
+- extendedWaitUntil:
+    notVisible:
+      id: "lesson-root-error-recoverable"
+    timeout: 1000
 - extendedWaitUntil:
     visible: "You did it!.*"
     timeout: 60000

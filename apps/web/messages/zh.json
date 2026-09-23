@@ -2293,6 +2293,10 @@
       "completeSyncOffline": "结果已保存在这台设备上。等你重新联网就会同步。什么都不会丢。",
       "completeErrorTitle": "我们没能保存你的课程",
       "completeErrorBody": "你的答案安全地留在这个页面上。过一会儿再试着保存吧。",
+      "completeRetryingBody": "我们已经收到你的答案。我们还在完成你的课程，会继续尝试。",
+      "completeQueuedBody": "你现在离线了。你完成的课程已保存在这台设备上，恢复联网后会自动同步。",
+      "completeRefusedBody": "我们没能完成这节课。回到你的世界，开始一节新课吧。",
+      "completeDeferredBody": "我们已经收到你的答案。这节课暂时还没能保存完成，我们会替你完成。你可以继续学习。",
       "offlineBanner": "📡 没有网络 — 你保存好的课程照样能上。等你重新联网，进度就会同步。",
       "completeConfidence": "感觉的变化：{start} → {end}",
       "hearItFirst": "先听一听",
@@ -20309,7 +20313,7 @@
         "checking": "查看中…",
         "queuedTitle": "已保存在此设备上",
         "queuedBadge": "等待网络连接",
-        "queuedBody": "您目前处于离线状态。您为 {name} 提交的内容已保存在此设备上，恢复联网后将自动发送。在确认之前暂不计入。",
+        "queuedBody": "您目前处于离线状态。您为 {name} 提交的内容已保存在此设备上，在您恢复联网并已登录时将自动发送。在确认之前暂不计入。",
         "sendNow": "尝试立即发送"
       },
       "errorBoundary": {

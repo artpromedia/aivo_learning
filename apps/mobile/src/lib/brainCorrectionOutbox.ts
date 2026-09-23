@@ -23,6 +23,19 @@
  *                   for the next flush; permanent 4xx responses dead-letter
  *                   after maxAttempts so one poison entry can't wedge the
  *                   queue.
+ *  - Owner-scoped — P04: with an `accountScope`, every entry records the
+ *                   account that queued it; pending reads and flushes see ONLY
+ *                   the current account's entries (nothing while signed out),
+ *                   so a correction one account queued is never shown to, or
+ *                   replayed under the bearer token of, another account on the
+ *                   same device (the iOS Keychain outlives sign-out, reinstall
+ *                   and Maestro clearState).
+ *  - Kept across sign-out — "will sync" is a promise: sign-out
+ *                   (purgeForSignOut) keeps an account's UNDELIVERED entries
+ *                   (encrypted at rest in SecureStore, owner-scoped) and they
+ *                   are sent when that account signs in again; only entries no
+ *                   account owns and the account's dead letters (permanently
+ *                   refused, never re-sent) are dropped.
  *
  * Pure + storage-injected: no React, no native imports, no path aliases — the
  * KeyValueStore interface is structurally identical to the shared one in
@@ -53,6 +66,8 @@ async function writeJson<T>(store: KeyValueStore, key: string, value: T): Promis
 export interface QueuedBrainCorrection {
   /** The learner whose profile the correction addresses. */
   learnerId: string;
+  /** P04: the signed-in account that queued it (device-local; never sent). */
+  accountId?: string;
   /** Dotted correctable field path (closed list — see brainProfileControl). */
   fieldPath: string;
   correctedValue: string;
@@ -77,6 +92,17 @@ export interface BrainCorrectionFlushDeps {
   now?: () => number;
   /** Attempts before a permanent 4xx entry is dead-lettered. Default 5. */
   maxAttempts?: number;
+  /**
+   * P04: the account whose credential `authHeader` is. When given (or when
+   * the outbox has an `accountScope`), ONLY that account's entries are sent;
+   * every other entry is kept untouched. null (signed out) sends nothing.
+   */
+  accountId?: string | null;
+}
+
+export interface BrainCorrectionOutboxOptions {
+  /** P04: the signed-in account (see "Owner-scoped" above). */
+  accountScope?: () => string | null;
 }
 
 export interface BrainCorrectionFlushResult {
@@ -100,11 +126,29 @@ export class BrainCorrectionOutbox {
   private readonly store: KeyValueStore;
   private readonly queueKey: string;
   private readonly dlqKey: string;
+  private readonly accountScope: (() => string | null) | undefined;
 
-  constructor(store: KeyValueStore, queueKey: string = DEFAULT_QUEUE_KEY, dlqKey: string = DEFAULT_DLQ_KEY) {
+  constructor(
+    store: KeyValueStore,
+    queueKey: string = DEFAULT_QUEUE_KEY,
+    dlqKey: string = DEFAULT_DLQ_KEY,
+    options: BrainCorrectionOutboxOptions = {},
+  ) {
     this.store = store;
     this.queueKey = queueKey;
     this.dlqKey = dlqKey;
+    this.accountScope = options.accountScope;
+  }
+
+  /** The current owner under scoping (null = signed out); undefined when unscoped. */
+  private owner(): string | null | undefined {
+    return this.accountScope ? (this.accountScope() ?? null) : undefined;
+  }
+
+  /** Does `entry` belong to `owner`? Unscoped (undefined) sees everything. */
+  private static ownedBy(entry: { accountId?: string }, owner: string | null | undefined): boolean {
+    if (owner === undefined) return true;
+    return owner !== null && entry.accountId === owner;
   }
 
   /**
@@ -120,8 +164,12 @@ export class BrainCorrectionOutbox {
     note?: string;
   }): Promise<QueuedBrainCorrection> {
     const queue = await this.list();
+    const owner = this.owner();
     const existing = queue.find(
-      (q) => q.learnerId === input.learnerId && q.fieldPath === input.fieldPath,
+      (q) =>
+        q.learnerId === input.learnerId &&
+        q.fieldPath === input.fieldPath &&
+        (owner === undefined || (q.accountId ?? null) === owner),
     );
     if (existing) {
       existing.correctedValue = input.correctedValue;
@@ -132,6 +180,7 @@ export class BrainCorrectionOutbox {
     }
     const entry: QueuedBrainCorrection = {
       learnerId: input.learnerId,
+      ...(owner ? { accountId: owner } : {}),
       fieldPath: input.fieldPath,
       correctedValue: input.correctedValue,
       ...(input.originalValue ? { originalValue: input.originalValue } : {}),
@@ -149,9 +198,11 @@ export class BrainCorrectionOutbox {
     return readJson<QueuedBrainCorrection[]>(this.store, this.queueKey, []);
   }
 
-  /** The pending queued corrections for one learner, FIFO. */
+  /** The CURRENT account's pending queued corrections for one learner, FIFO
+   *  (never another account's — see "Owner-scoped"). */
   async pendingForLearner(learnerId: string): Promise<QueuedBrainCorrection[]> {
-    return (await this.list()).filter((q) => q.learnerId === learnerId);
+    const owner = this.owner();
+    return (await this.list()).filter((q) => q.learnerId === learnerId && BrainCorrectionOutbox.ownedBy(q, owner));
   }
 
   /** Dead-lettered corrections (permanent failures needing user attention). */
@@ -159,19 +210,44 @@ export class BrainCorrectionOutbox {
     return readJson<BrainCorrectionDeadLetter[]>(this.store, this.dlqKey, []);
   }
 
-  /** Remove one queued correction (true if it was present). */
+  /** Remove one of the current account's queued corrections (true if it was present). */
   async remove(learnerId: string, fieldPath: string): Promise<boolean> {
     const queue = await this.list();
-    const next = queue.filter((q) => !(q.learnerId === learnerId && q.fieldPath === fieldPath));
+    const owner = this.owner();
+    const next = queue.filter(
+      (q) => !(q.learnerId === learnerId && q.fieldPath === fieldPath && BrainCorrectionOutbox.ownedBy(q, owner)),
+    );
     if (next.length === queue.length) return false;
     await writeJson(this.store, this.queueKey, next);
     return true;
   }
 
-  /** Drop everything (tests / sign-out hygiene). */
+  /** Drop everything (tests only — sign-out uses purgeForSignOut). */
   async clear(): Promise<void> {
     await this.store.removeItem(this.queueKey);
     await this.store.removeItem(this.dlqKey);
+  }
+
+  /**
+   * P04: sign-out hygiene that never drops work the UI promised to sync.
+   * KEEPS every owned, undelivered entry (the signing-out account's too:
+   * owner-scoped, it is neither shown to nor replayed under anyone else, and
+   * it is sent when its account signs in again); DROPS entries no account
+   * owns (they can never be replayed) and the signing-out account's dead
+   * letters (already permanently refused, never re-sent). Returns how many
+   * undelivered corrections the signing-out account still has on the device.
+   */
+  async purgeForSignOut(accountId: string | null): Promise<number> {
+    const queue = await this.list();
+    const kept = queue.filter((q) => !!q.accountId);
+    if (kept.length !== queue.length) await writeJson(this.store, this.queueKey, kept);
+    const dlq = await this.deadLetters();
+    const dlqKept = dlq.filter((d) => !!d.accountId && d.accountId !== accountId);
+    if (dlqKept.length !== dlq.length) {
+      if (dlqKept.length > 0) await writeJson(this.store, this.dlqKey, dlqKept);
+      else await this.store.removeItem(this.dlqKey);
+    }
+    return accountId ? kept.filter((q) => q.accountId === accountId).length : 0;
   }
 
   /**
@@ -185,6 +261,9 @@ export class BrainCorrectionOutbox {
   async flush(deps: BrainCorrectionFlushDeps): Promise<BrainCorrectionFlushResult> {
     const now = deps.now ?? Date.now;
     const maxAttempts = deps.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+    // P04: whose credential this flush carries. Scoped: only that account's
+    // entries are sent (none while signed out); the rest stay untouched.
+    const owner = deps.accountId !== undefined ? deps.accountId : this.owner();
     const queue = await this.list();
     if (queue.length === 0) return { sent: 0, kept: 0, deadLettered: 0 };
 
@@ -194,7 +273,7 @@ export class BrainCorrectionOutbox {
     let stopped = false;
 
     for (const entry of queue) {
-      if (stopped) {
+      if (stopped || !BrainCorrectionOutbox.ownedBy(entry, owner)) {
         remaining.push(entry);
         continue;
       }

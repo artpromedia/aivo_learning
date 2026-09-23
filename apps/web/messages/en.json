@@ -5438,6 +5438,10 @@
       "completeSyncOffline": "Results saved on this device. They'll sync when you're back online. Nothing is lost.",
       "completeErrorTitle": "We couldn't save your lesson",
       "completeErrorBody": "Your answers are safe on this screen. Try saving again in a moment.",
+      "completeRetryingBody": "Your answers reached us. We're still finishing your lesson and will keep trying.",
+      "completeQueuedBody": "You're offline. Your finished lesson is saved on this device and will sync when you're back online.",
+      "completeRefusedBody": "We couldn't finish this lesson. Head back to your world and start a new one.",
+      "completeDeferredBody": "Your answers reached us. We couldn't finish saving this lesson yet, so we'll finish it for you. You can keep learning.",
       "offlineBanner": "📡 No internet, your saved lesson still works. Progress syncs when you're back online.",
       "completeConfidence": "How it felt: {start} → {end}",
       "hearItFirst": "Hear it first",
@@ -21183,7 +21187,7 @@
         "checking": "Checking…",
         "queuedTitle": "Saved on this device",
         "queuedBadge": "Waiting for a connection",
-        "queuedBody": "You’re offline. Your submission for {name} is saved on this device and will be sent automatically when you’re back online. It doesn’t count until it’s confirmed.",
+        "queuedBody": "You’re offline. Your submission for {name} is saved on this device and will be sent automatically when you’re back online and signed in. It doesn’t count until it’s confirmed.",
         "sendNow": "Try sending now"
       },
       "errorBoundary": {

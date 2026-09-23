@@ -16,6 +16,10 @@ import {
   completionBacklog,
   reconcileCompletedSessionsOnce,
 } from "./services/completion-reconciler.js";
+import {
+  claimUnclaimedFinishedSessionsOnce,
+  unclaimedSweepOutcome,
+} from "./services/unclaimed-completion-sweeper.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
@@ -172,6 +176,25 @@ export async function buildApp() {
     });
     app.addHook("onClose", async () => reconcileHandle.stop());
     app.get("/internal/completion-backlog", async () => completionBacklog(db, { windowHours: 48 }));
+
+    // P04: claim FINISHED-BUT-UNCLAIMED lessons on the server (the final
+    // verdict landed, the completion claim never committed — device killed
+    // or signed out with it queued, the learner left the "still saving"
+    // card, or the claim aborted). Same route, same atomic claim, same keys
+    // as the client's completion; fleet-safe via the advisory-lock cron.
+    const unclaimedHandle = startSafeCron({
+      jobName: "lesson-unclaimed-completion-sweep",
+      periodMs: 5 * 60 * 1000,
+      tickIntervalMs: 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      // A refused sweeper identity (401/403) reports the pass FAILED, a
+      // typed completion failure PARTIAL — never "ok" while nothing can land.
+      run: async () =>
+        unclaimedSweepOutcome(await claimUnclaimedFinishedSessionsOnce(app, db, app.log, { graceMinutes: 15 })),
+    });
+    app.addHook("onClose", async () => unclaimedHandle.stop());
   }
 
   // Consumer side of the care-team revocation fan-out: drop a revoked member's

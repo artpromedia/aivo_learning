@@ -7,6 +7,7 @@ import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLo
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 import { noteScreenContext } from "@mobile/crashReport";
+import { beginSignOutTeardown, flushAccountDurableQueues, setDurableAccount, startOutboxAutoFlush } from "@mobile/lib/offline";
 import {
   activeDestination,
   canGoBack as canGoBackOf,
@@ -44,6 +45,9 @@ import { normalizeLaunchState, launchDecisionEvent, type LaunchInput } from "@ai
 import type { FocusNavAttempt } from "@mobile/focus/focusGuard";
 
 export type { FocusNavAttempt } from "@mobile/focus/focusGuard";
+
+/** P04: how often a signed-in app replays its durable outbox while it stays in the foreground. */
+const OUTBOX_REPLAY_INTERVAL_MS = 20_000;
 
 /**
  * A deep link that arrived before it could be routed (signed out, or awaiting
@@ -629,6 +633,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, [interceptNav]);
 
+  // P04: replay the durable outbox — a finished lesson's write-ahead
+  // completion intent included — as soon as a signed-in session exists, not
+  // only when a lesson screen mounts: a completion queued before an app kill
+  // must reach the server on relaunch wherever the app lands. Armed after
+  // sign-in / cold restore so the first replay carries a bearer token; the
+  // foreground listener it arms replays on every return to 'active', and a
+  // slow interval covers connectivity that returns while the app stays in
+  // the foreground (no NetInfo dependency). An empty queue is one local read.
+  //
+  // P04 (review round): the queue is OWNER-SCOPED. Every op records the
+  // account that queued it and a replay sends only the signed-in account's
+  // ops — a queue left behind by one account (a killed app; the iOS
+  // Keychain survives reinstall and Maestro's clearState) is never replayed
+  // under another account's bearer token. Signed out: nothing replays.
+  // The same holds for the offline assessment-submit and profile-correction
+  // queues, which a sign-out KEEPS for their account (the UI promised to
+  // send them): they replay here as soon as that account is back.
+  React.useEffect(() => {
+    setDurableAccount(currentUser?.userId ?? null);
+    if (!currentUser?.userId) return;
+    startOutboxAutoFlush();
+    void flushAccountDurableQueues();
+    const replay = setInterval(() => void flushAccountDurableQueues(), OUTBOX_REPLAY_INTERVAL_MS);
+    return () => clearInterval(replay);
+  }, [currentUser?.userId]);
+
   const signIn = React.useCallback(async (email: string, password: string) => {
     const res = await authSignIn(email, password);
     if (res.ok) {
@@ -715,6 +745,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // race it; local state clears REGARDLESS of any server-side outcome —
     // a user is never trapped signed-in.
     setSigningOut(true);
+    // P04: learner caches never outlive a sign-out on a shared device. The
+    // teardown captures the signing-out credential FIRST (one bounded replay
+    // of that account's queues), then purges the learner-scoped durable
+    // stores — except an undelivered offline assessment submit / profile
+    // correction, which the UI promised to send: it stays owner-scoped on the
+    // device and is sent when this account signs in again. It never delays
+    // the token deletion below.
+    void beginSignOutTeardown();
+    setDurableAccount(null);
     void authSignOut().finally(() => setSigningOut(false));
     resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
     // A held link must never apply to the next user (handoff §01.1): drop the

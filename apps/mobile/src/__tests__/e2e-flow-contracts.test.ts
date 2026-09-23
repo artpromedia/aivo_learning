@@ -228,6 +228,11 @@ const END_OF_CONTENT: Array<{ id: string; why: string; source: [string, RegExp] 
     source: ["src/screens/TutorStage.tsx", /<FeedbackBanner[\s\S]*?testID="lesson-next"/],
   },
   {
+    id: "lesson-finish-armed",
+    why: "the armed-finish marker (P04) wraps that same end-of-column lesson-next with the button's own bounds",
+    source: ["src/screens/TutorStage.tsx", /<FeedbackBanner[\s\S]*?testID=\{session\.finishArmed \? "lesson-finish-armed" : undefined\}[\s\S]{0,200}testID="lesson-next"/],
+  },
+  {
     id: "lesson-complete-done",
     why: "the completion card's bottom-most control",
     source: ["src/components/lessonShell.tsx", /testID="lesson-complete-done"[\s\S]{0,200}<\/ScanTarget>\s*<\/View>/],
@@ -264,6 +269,7 @@ test("a reveal of a control that ENDS its scroll content never asks Maestro to c
   // The detector must see the reveals this rule exists for.
   assert.ok((seen["lesson-next"] ?? 0) >= 3, `lesson-next reveals seen: ${seen["lesson-next"] ?? 0}`);
   assert.ok((seen["lesson-complete-done"] ?? 0) >= 1, "the completion Done reveal must be seen");
+  assert.ok((seen["lesson-finish-armed"] ?? 0) >= 1, "the recovery walk's armed-finish reveal must be seen");
   assert.ok((seen["language-option-ar"] ?? 0) >= 2, `language-option-ar reveals seen: ${seen["language-option-ar"] ?? 0}`);
   assert.deepEqual(problems, []);
 });

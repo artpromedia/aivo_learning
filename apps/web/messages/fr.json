@@ -2293,6 +2293,10 @@
       "completeSyncOffline": "Résultats enregistrés sur cet appareil. Ils se synchroniseront quand tu seras de nouveau en ligne. Rien n'est perdu.",
       "completeErrorTitle": "Nous n’avons pas pu enregistrer ta leçon",
       "completeErrorBody": "Tes réponses sont en sécurité sur cet écran. Réessaie d’enregistrer dans un instant.",
+      "completeRetryingBody": "Tes réponses nous sont parvenues. Nous terminons encore ta leçon et nous continuons d’essayer.",
+      "completeQueuedBody": "Tu es hors ligne. Ta leçon terminée est enregistrée sur cet appareil et sera synchronisée dès que tu seras de nouveau en ligne.",
+      "completeRefusedBody": "Nous n’avons pas pu terminer cette leçon. Retourne dans ton monde et commences-en une nouvelle.",
+      "completeDeferredBody": "Tes réponses nous sont parvenues. Nous n’avons pas encore pu terminer d’enregistrer cette leçon, alors nous la terminerons pour toi. Tu peux continuer à apprendre.",
       "offlineBanner": "📡 Pas d’internet — ta leçon enregistrée fonctionne quand même. Tes progrès se synchronisent dès ton retour en ligne.",
       "completeConfidence": "Comment c’était : {start} → {end}",
       "hearItFirst": "Écoute-le d’abord",
@@ -20309,7 +20313,7 @@
         "checking": "Vérification…",
         "queuedTitle": "Enregistrée sur cet appareil",
         "queuedBadge": "En attente de connexion",
-        "queuedBody": "Vous êtes hors ligne. Votre envoi pour {name} est enregistré sur cet appareil et partira automatiquement dès que vous serez de nouveau en ligne. Il ne compte pas tant qu'il n'est pas confirmé.",
+        "queuedBody": "Vous êtes hors ligne. Votre envoi pour {name} est enregistré sur cet appareil et partira automatiquement dès que vous serez de nouveau en ligne et que votre session sera ouverte. Il ne compte pas tant qu'il n'est pas confirmé.",
         "sendNow": "Essayer d'envoyer maintenant"
       },
       "errorBoundary": {

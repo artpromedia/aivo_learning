@@ -129,7 +129,10 @@ export const MANDATORY_JOURNEYS = {
       "push-deeplink-open.yaml",
     ],
   },
-  "24-offline-server-error-recovery": { flows: ["offline-resume.yaml"] },
+  // P04: learner-lesson-complete-recovery — a lesson's completion claim lost
+  // to an airplane-mode drop, retried offline, carried across a kill and
+  // relaunch, and reconciled with the server on reconnect.
+  "24-offline-server-error-recovery": { flows: ["offline-resume.yaml", "learner-lesson-complete-recovery.yaml"] },
   "25-account-deletion-request-and-cancel": {
     exception: {
       reason:

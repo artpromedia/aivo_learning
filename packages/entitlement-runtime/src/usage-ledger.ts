@@ -328,11 +328,19 @@ export async function completeUsage(
   args: CompleteArgs,
 ): Promise<{ ok: boolean; activeSeconds?: number }> {
   const run = async (tx: any) => {
+    // FOR UPDATE: completion is retried by design (a double tap, a durable
+    // client outbox flush racing the live request, a lost response). Without
+    // the row lock every concurrent run read the session as still `active`
+    // and committed the SAME tail — N deliveries charged the Free weekly pool
+    // N times (P04, lesson-shell-p04-durable-completion / usage-ledger tests).
+    // Locked, the later runs wait, re-read the committed `completed` row and
+    // return without charging or releasing anything a second time.
     const [s] = await tx
       .select()
       .from(learningUsageSessions)
       .where(eq(learningUsageSessions.id, args.sessionId))
-      .limit(1);
+      .limit(1)
+      .for("update");
     if (!s) return { ok: false };
     if (args.expectedLearnerId && s.learnerId !== args.expectedLearnerId) return { ok: false };
     if (s.status !== "active") return { ok: true, activeSeconds: s.activeSeconds ?? 0 };

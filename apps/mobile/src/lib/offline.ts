@@ -35,21 +35,50 @@ import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
 import { IepCanonicalCache } from "./iepCanonicalCache";
 import { boundFetch } from "./boundFetch";
 
-export const outbox = new OfflineOutbox(secureKeyValueStore);
+/**
+ * P04: the signed-in account the durable learner stores belong to. The
+ * stores persist for real (SecureStore keys fixed) — on iOS in the Keychain,
+ * which survives an app reinstall / Maestro `clearState` — so a queue left
+ * behind by one account must never replay under (or be shown to) another
+ * account, and learner caches must not outlive a sign-out. AppContext sets
+ * this from the current user; the outbox, the assessment-submit queue and
+ * the profile-correction queue stamp it on every entry, and their flushes
+ * send only that account's entries (none while signed out).
+ */
+let durableAccount: string | null = null;
+
+export function setDurableAccount(accountId: string | null): void {
+  durableAccount = accountId;
+}
+
+export function currentDurableAccount(): string | null {
+  return durableAccount;
+}
+
+export const outbox = new OfflineOutbox(secureKeyValueStore, undefined, undefined, {
+  accountScope: () => durableAccount,
+});
 export const lessonCache = new LessonCache(secureKeyValueStore);
 // Mobile-local queue for offline assessment submissions. Its OutboxKind-shaped
 // sibling above has a closed union owned by the web workspace, so assessment
-// submits get their own durable queue over the same secure store.
-export const assessmentSubmitOutbox = new AssessmentSubmitOutbox(secureKeyValueStore);
+// submits get their own durable queue over the same secure store. P04:
+// owner-scoped exactly like the outbox — an entry is shown to, and replayed
+// under the credential of, ONLY the account that queued it.
+export const assessmentSubmitOutbox = new AssessmentSubmitOutbox(secureKeyValueStore, undefined, undefined, {
+  accountScope: () => durableAccount,
+});
 // Mobile-local queue for brain-profile corrections submitted offline (same
 // closed-OutboxKind reasoning as the assessment queue above; replay uses the
-// SAME BFF review-request wire as the online submit).
-export const brainCorrectionOutbox = new BrainCorrectionOutbox(secureKeyValueStore);
+// SAME BFF review-request wire as the online submit). Owner-scoped (P04).
+export const brainCorrectionOutbox = new BrainCorrectionOutbox(secureKeyValueStore, undefined, undefined, {
+  accountScope: () => durableAccount,
+});
 // Last-known-good canonical IEP read models (learner + family overview), for
 // the honest read-only offline state (see lib/iepCanonicalCache.ts).
 export const iepCanonicalCache = new IepCanonicalCache(secureKeyValueStore);
 
-/** Replay queued assessment submits with the CURRENT session's bearer token.
+/** Replay queued assessment submits with the CURRENT session's bearer token —
+ *  ONLY the ones the current account queued (P04; nothing while signed out).
  *  Safe to call any time; transient failures keep entries queued. */
 export async function flushAssessmentSubmits(): Promise<void> {
   try {
@@ -58,6 +87,7 @@ export async function flushAssessmentSubmits(): Promise<void> {
       fetchFn: boundFetch,
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
+      accountId: durableAccount,
     });
   } catch {
     /* flush must never throw into UI code — entries stay queued */
@@ -65,7 +95,8 @@ export async function flushAssessmentSubmits(): Promise<void> {
 }
 
 /** Replay queued brain-profile corrections with the CURRENT session's bearer
- *  token. Safe to call any time; transient failures keep entries queued. */
+ *  token — ONLY the current account's (P04; nothing while signed out). Safe
+ *  to call any time; transient failures keep entries queued. */
 export async function flushBrainCorrections(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
@@ -73,14 +104,16 @@ export async function flushBrainCorrections(): Promise<void> {
       fetchFn: boundFetch,
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
+      accountId: durableAccount,
     });
   } catch {
     /* flush must never throw into UI code — entries stay queued */
   }
 }
 
-/** Replay queued writes with the CURRENT session's bearer token. Safe to call
- *  any time; transient failures keep ops queued for the next flush. */
+/** Replay queued writes with the CURRENT session's bearer token — ONLY the
+ *  ops the current account queued (P04; nothing while signed out). Safe to
+ *  call any time; transient failures keep ops queued for the next flush. */
 export async function flushOutbox(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
@@ -89,10 +122,74 @@ export async function flushOutbox(): Promise<void> {
       // apiUrl("") yields the configured API origin (EXPO_PUBLIC_API_URL).
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
+      accountId: durableAccount,
     });
   } catch {
     /* flush must never throw into UI code — ops stay queued */
   }
+}
+
+/**
+ * P04: drop the LEARNER-scoped durable data of the account that is signing
+ * out — its queued lesson writes (and their dead letters; ops another
+ * account queued meanwhile are kept), the prepared-lesson cache and the IEP
+ * read-model cache. Device-scoped enforcement state (Focus / lesson-lock
+ * policy) is NOT learner data and is left alone. Never throws.
+ *
+ * An offline assessment SUBMIT or brain-profile CORRECTION is different: the
+ * UI promised it will be sent ("Saved on this device … sent automatically" /
+ * "will sync") and nothing on the server can finish it — so its UNDELIVERED
+ * entries are KEPT (owner-scoped: never shown to or replayed under another
+ * account; sent when their account signs in again). Only entries no account
+ * owns and the account's dead letters go (purgeForSignOut).
+ */
+export async function purgeLearnerDurableStores(accountId: string | null): Promise<void> {
+  await Promise.all(
+    [
+      outbox.purgeAccount(accountId),
+      lessonCache.clear(),
+      iepCanonicalCache.clear(),
+      assessmentSubmitOutbox.purgeForSignOut(accountId),
+      brainCorrectionOutbox.purgeForSignOut(accountId),
+    ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
+  );
+}
+
+/**
+ * P04: sign-out teardown of learner data, started BEFORE the tokens are
+ * dropped (it captures the credential synchronously) and never delaying
+ * them: one bounded, best-effort replay of the signing-out account's queues
+ * with the credential it still holds, then the purge. A finished lesson's
+ * completion that still could not land is not lost: its final verdict is
+ * already on the server, whose unclaimed-completion sweeper finishes the
+ * claim. An assessment submit / profile correction that could not land is
+ * kept for its account (see purgeLearnerDurableStores).
+ */
+export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
+  const accountId = durableAccount;
+  const authHeader = (authHeaders() as Record<string, string>).Authorization;
+  return (async () => {
+    if (accountId && authHeader) {
+      const deps = { fetchFn: boundFetch, apiBase: apiUrl(""), authHeader, accountId };
+      const replay = Promise.all([
+        outbox.flush(deps).catch(() => undefined),
+        assessmentSubmitOutbox.flush(deps).catch(() => undefined),
+        brainCorrectionOutbox.flush(deps).catch(() => undefined),
+      ]);
+      await Promise.race([replay, new Promise((r) => setTimeout(r, timeoutMs))]);
+    }
+    await purgeLearnerDurableStores(accountId);
+  })();
+}
+
+/**
+ * Replay every durable queue of the signed-in account (lesson outbox,
+ * assessment submits, profile corrections). AppContext runs it on sign-in /
+ * cold restore and on its slow interval, so a submit kept across a sign-out
+ * is sent as soon as its account is back — not only when its screen mounts.
+ */
+export async function flushAccountDurableQueues(): Promise<void> {
+  await Promise.all([flushOutbox(), flushAssessmentSubmits(), flushBrainCorrections()]);
 }
 
 let autoFlushArmed = false;
