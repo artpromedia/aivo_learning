@@ -32,6 +32,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -316,4 +317,56 @@ test("contract seam: model-serving-svc declares its trust ConfigMap with a runbo
   // Schema knows the field.
   const schema = JSON.parse(readFileSync(join(ROOT, "ci", "components.schema.json"), "utf8"));
   assert.ok(schema.$defs.component.properties.deployPrerequisites, "schema documents deployPrerequisites");
+});
+
+// ── P01: machine-readable deploy report ─────────────────────────────────────
+// The production post-rollout verdict (scripts/ci/verify-candidate-evidence.mjs)
+// reads DEPLOY_REPORT: a HELD component was not installed and must never be
+// counted as released; failures and the manifest binding are recorded too.
+test("DEPLOY_REPORT records deployed / HELD / failures bound to the manifest bytes and commit", () => {
+  const dir = setup();
+  try {
+    const report = join(dir, "out", "deploy-report.json");
+    let r = run(dir, [], { DEPLOY_REPORT: report });
+    assert.equal(r.status, 0, r.out);
+    let doc = JSON.parse(readFileSync(report, "utf8"));
+    const manifestSha = createHash("sha256").update(readFileSync(join(dir, "manifest.json"))).digest("hex");
+    assert.equal(doc.schema, "aivo.deploy-report/v1");
+    assert.equal(doc.environment, "staging");
+    assert.equal(doc.namespace, "ns-staging");
+    assert.equal(doc.commit, MANIFEST.commit);
+    assert.equal(doc.manifestSha256, manifestSha);
+    assert.equal(doc.ok, true);
+    assert.equal(doc.dryRun, false);
+    assert.deepEqual(doc.deployed, ["plain-svc"]);
+    assert.deepEqual(doc.held, [{ name: "held-svc", missing: "configmap/held-svc-trust" }]);
+    assert.deepEqual(doc.failures, []);
+
+    // Prerequisite present: nothing held.
+    r = run(dir, [], { DEPLOY_REPORT: report, SHIM_CONFIGMAPS: "held-svc-trust" });
+    assert.equal(r.status, 0, r.out);
+    doc = JSON.parse(readFileSync(report, "utf8"));
+    assert.deepEqual(doc.held, []);
+    assert.deepEqual([...doc.deployed].sort(), ["held-svc", "plain-svc"]);
+
+    // A failed rollout is written too (ok=false) and the script still fails.
+    r = run(dir, [], { DEPLOY_REPORT: report, SHIM_CONFIGMAPS: "held-svc-trust", SHIM_HELM_FAIL: "plain-svc" });
+    assert.equal(r.status, 1, r.out);
+    doc = JSON.parse(readFileSync(report, "utf8"));
+    assert.equal(doc.ok, false);
+    assert.ok(doc.failures.some((f) => /plain-svc: helm upgrade failed/.test(f)), JSON.stringify(doc.failures));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("no DEPLOY_REPORT env => no report written (local runs unaffected)", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, []);
+    assert.equal(r.status, 0, r.out);
+    assert.doesNotMatch(r.out, /deploy report:/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
