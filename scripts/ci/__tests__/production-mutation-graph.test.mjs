@@ -352,6 +352,57 @@ export function decisionConsumerProblems(phase, jobs) {
   return problems;
 }
 
+/**
+ * Post-approval re-check (verdict TOCTOU): a verdict is evaluated BEFORE the
+ * Environment approval wait, which can take days while evidence goes stale or
+ * red. The consuming mutation job binds `environment` (its steps run only
+ * after approval) and, unconditionally and BEFORE any mutating step, verifies
+ * THIS run's `phase` verdict artifact with the workflow ref's verifier (a
+ * checkout without `ref`): same run, the expected SHA, PHASE_PASS and the
+ * policy's maxVerdictAgeHours.
+ */
+export const POST_APPROVAL_RECHECKS = [
+  { file: ".github/workflows/deploy-production.yml", job: "publish-scorecard-secret", phase: "pre-mutation", environment: "production", shaEnv: "SHA", shaFrom: "${{ needs.verify-promotion.outputs.sha }}" },
+  { file: ".github/workflows/mobile.yml", job: "publish-update", phase: "mobile-ota", environment: "mobile-production", shaEnv: "OTA_SHA", shaFrom: "${{ inputs.ota_sha }}" },
+];
+
+export function postApprovalRecheckProblems(jobs, { job: jobId, phase, environment, shaEnv, shaFrom }) {
+  const job = jobs[jobId];
+  if (!job) return [`${jobId} missing`];
+  const problems = [];
+  const va = POLICY.phases[phase].verdictArtifact;
+  if (job.environment !== environment) problems.push(`${jobId} must bind the ${environment} Environment so the re-check runs AFTER approval`);
+  if (!(Number(POLICY.phases[phase].maxVerdictAgeHours) > 0)) problems.push(`policy phase ${phase} sets no maxVerdictAgeHours`);
+  const steps = job.steps ?? [];
+  const m = (s) => /node ([\w./-]*?)scripts\/ci\/verify-candidate-evidence\.mjs verify\b/.exec(String(s.run ?? ""));
+  const i = steps.findIndex((s) => m(s) && String(s.run).includes(`--expect-phase ${phase}`));
+  if (i < 0) return [...problems, `${jobId}: no step re-checks the ${phase} verdict`];
+  const step = steps[i];
+  const run = String(step.run);
+  // Whole arguments only ("--expect-decision PHASE_PASS,HOLD" is not PHASE_PASS).
+  const hasArg = (flag) => new RegExp(`(^|\\s)${flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`).test(run);
+  for (const flag of ["--expect-decision PHASE_PASS", "--same-run", "--enforce-max-age", `--expect-sha "\${${shaEnv}}"`]) if (!hasArg(flag)) problems.push(`${jobId}: the re-check lacks ${flag}`);
+  if (step.env?.[shaEnv] !== shaFrom) problems.push(`${jobId}: ${shaEnv} must be ${shaFrom}`);
+  if (step.if !== undefined) problems.push(`${jobId}: the re-check is conditional`);
+  if (step["continue-on-error"] !== undefined || job["continue-on-error"] !== undefined) problems.push(`${jobId}: the re-check tolerates failure`);
+  const before = steps.slice(0, i);
+  for (const s of before) {
+    const text = String(s.run ?? "");
+    if (s.if !== undefined) problems.push(`${jobId}: step "${s.name ?? s.uses}" before the re-check is conditional`);
+    if (MUTATING_SHELL.some((re) => re.test(text)) || OFF_CLUSTER_RE.test(text) || /\b(bash|sh)\s+scripts\//.test(text)) problems.push(`${jobId}: step "${s.name ?? s.uses}" runs before the re-check`);
+  }
+  // This run's own verdict artifact...
+  const dl = before.find((s) => String(s.uses ?? "").startsWith("actions/download-artifact") && s.with?.name === va.name);
+  if (!dl) problems.push(`${jobId}: the re-check does not read this run's ${va.name} artifact`);
+  else if (!run.includes(`--verdict ${dl.with.path}/${va.file}`)) problems.push(`${jobId}: the re-check does not verify ${dl.with.path}/${va.file}`);
+  // ...judged by the workflow ref's verifier (never the candidate's tree).
+  const prefix = m(step)[1].replace(/\/$/, "");
+  const co = before.find((s) => String(s.uses ?? "").startsWith("actions/checkout") && (s.with?.path ?? "") === prefix);
+  if (!co) problems.push(`${jobId}: the verifier at "${prefix || "."}" is not a checkout made before the re-check`);
+  else if (co.with?.ref !== undefined) problems.push(`${jobId}: the verifier checkout pins ref ${co.with.ref} — it must be the workflow's own ref`);
+  return problems;
+}
+
 // ── deploy-production.yml ────────────────────────────────────────────────────
 
 describe("deploy-production.yml: every mutation sits behind promotion-ready + the pre-mutation verdict", () => {
@@ -642,9 +693,15 @@ describe("every production-reaching workflow is classified and behind its barrie
       "${{ github.event_name == 'workflow_dispatch' && inputs.publish_ota && needs.verify-ota-evidence.outputs.decision == 'PHASE_PASS' }}",
       "publish-update runs only on an explicit OTA dispatch whose verdict decision is PHASE_PASS",
     );
-    // The published commit IS the verified commit.
-    const checkout = pub.steps.find((s) => String(s.uses ?? "").startsWith("actions/checkout"));
+    // The published commit IS the verified commit: the workspace checkout (no
+    // `path`; the p01-trusted verifier checkout before it is replaced by it).
+    const checkout = pub.steps.find((s) => String(s.uses ?? "").startsWith("actions/checkout") && s.with?.path === undefined);
     assert.equal(checkout.with.ref, "${{ inputs.ota_sha }}");
+    const eas = pub.steps.findIndex((s) => OFF_CLUSTER_RE.test(String(s.run ?? "")));
+    assert.ok(pub.steps.indexOf(checkout) < eas, "the OTA commit is checked out before the publish");
+    for (const s of pub.steps.slice(pub.steps.indexOf(checkout) + 1)) {
+      assert.ok(!(String(s.uses ?? "").startsWith("actions/checkout")), "nothing replaces the OTA checkout before the publish");
+    }
     assert.ok(pub.steps.some((s) => /git rev-parse HEAD/.test(String(s.run ?? "")) && s.env?.OTA_SHA === "${{ inputs.ota_sha }}"), "the checkout is bound to the verified commit");
     const verify = jobs["verify-ota-evidence"];
     assert.deepEqual(verify.permissions, { actions: "read", contents: "read" });
@@ -718,6 +775,29 @@ describe("every production-reaching workflow is classified and behind its barrie
     assert.match(rb, /^run-name: "Rollback \$\{\{ inputs\.environment \}\}/m);
     assert.ok(new RegExp(q.workflows.find((w) => w.workflowPath.endsWith("rollback.yml")).nonProductionTitle).test("Rollback staging — web both, backend all"));
     assert.ok(!new RegExp(q.workflows.find((w) => w.workflowPath.endsWith("rollback.yml")).nonProductionTitle).test("Rollback production — web both, backend all"));
+    // migrations.yml's run title names its target (a staging dispatch or the
+    // nightly migration cycle cannot run migrate-production — dispatch-only,
+    // environment == 'production'); untitled/legacy runs stay watched.
+    const mg = readFileSync(join(REPO_ROOT, ".github", "workflows", "migrations.yml"), "utf8");
+    assert.match(mg, /^run-name: "Database Migrations \$\{\{ github\.event_name == 'workflow_dispatch' && format\('\{0\} — \{1\}', inputs\.environment, inputs\.action\) \|\| format\('\{0\} — migration cycle', github\.event_name\) \}\}"$/m);
+    const migTitle = new RegExp(q.workflows.find((w) => w.workflowPath.endsWith("migrations.yml")).nonProductionTitle);
+    for (const t of ["Database Migrations staging — migrate", "Database Migrations staging — status", "Database Migrations schedule — migration cycle"]) assert.ok(migTitle.test(t), t);
+    for (const t of ["Database Migrations production — migrate", "Database Migrations production — status", "Database Migrations", "Database Migrations workflow_dispatch — migration cycle"]) assert.ok(!migTitle.test(t), t);
+    const migJobs = loadWorkflow(".github/workflows/migrations.yml").jobs;
+    assert.match(String(migJobs["migrate-production"].if), /github\.event_name == 'workflow_dispatch' && inputs\.environment == 'production'/, "only a production dispatch can run migrate-production — what the title exclusion relies on");
+  });
+
+  test("mobile-ota release currency watches every promotion and production-rollback mutation (names exist)", () => {
+    const rc = POLICY.releaseCurrency;
+    assert.deepEqual(rc.phases, ["mobile-ota"]);
+    assert.equal(rc.anchor.evidence, "production-release");
+    assert.ok(requiredEvidence(POLICY, "mobile-ota").find((e) => e.id === "production-release").requiredJobs.includes(rc.anchor.job));
+    const q = POLICY.postRolloutQuiescence;
+    for (const path of [".github/workflows/deploy-production.yml", ".github/workflows/rollback.yml"]) {
+      const w = rc.workflows.find((x) => x.workflowPath === path);
+      assert.ok(w, `release currency watches ${path}`);
+      assert.deepEqual(w, q.workflows.find((x) => x.workflowPath === path), `${path}: the same mutation jobs as post-rollout quiescence`);
+    }
   });
 });
 
@@ -881,6 +961,49 @@ describe("every gated production barrier fails closed: no continue-on-error, ver
     const ok = exec("PHASE_PASS");
     assert.equal(ok.status, 0, ok.stderr);
     rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+// ── verdict TOCTOU: re-check after the Environment approval ─────────────────
+
+describe("a verdict evaluated before an approval wait is re-checked after it, before any mutation", () => {
+  test("each consuming mutation job re-checks its verdict (age + decision + SHA + same run) after approval", () => {
+    for (const r of POST_APPROVAL_RECHECKS) assert.deepEqual(postApprovalRecheckProblems(loadWorkflow(r.file).jobs, r), [], `${r.file}:${r.job}`);
+  });
+
+  test("every other production mutation of deploy-production waits for that re-check", () => {
+    const jobs = loadWorkflow(DEPLOY_PRODUCTION).jobs;
+    const recheck = POST_APPROVAL_RECHECKS.find((r) => r.file === DEPLOY_PRODUCTION).job;
+    for (const id of Object.keys(jobs).filter((x) => x !== recheck && mutationReasons(jobs[x]).length > 0)) {
+      assert.ok(ancestors(jobs, id).has(recheck), `${id} (${mutationReasons(jobs[id]).join("; ")}) can mutate production before the post-approval re-check in ${recheck}`);
+    }
+  });
+
+  test("self-test: dropping, weakening or reordering the re-check is caught (it can fail)", () => {
+    const prodRecheck = POST_APPROVAL_RECHECKS.find((r) => r.file === DEPLOY_PRODUCTION);
+    const mobileRecheck = POST_APPROVAL_RECHECKS.find((r) => r.file === ".github/workflows/mobile.yml");
+    const stepIdx = (job) => job.steps.findIndex((s) => /verify-candidate-evidence\.mjs verify/.test(String(s.run ?? "")));
+    const mutants = [
+      [prodRecheck, "no Environment (runs before approval)", (j) => delete j[prodRecheck.job].environment],
+      [prodRecheck, "no age bound", (j) => (j[prodRecheck.job].steps[stepIdx(j[prodRecheck.job])].run = String(j[prodRecheck.job].steps[stepIdx(j[prodRecheck.job])].run).replace("--enforce-max-age", ""))],
+      [prodRecheck, "any decision", (j) => (j[prodRecheck.job].steps[stepIdx(j[prodRecheck.job])].run = String(j[prodRecheck.job].steps[stepIdx(j[prodRecheck.job])].run).replace("--expect-decision PHASE_PASS", "--expect-decision PHASE_PASS,HOLD"))],
+      [prodRecheck, "conditional", (j) => (j[prodRecheck.job].steps[stepIdx(j[prodRecheck.job])].if = "${{ inputs.require_mobile }}")],
+      [prodRecheck, "tolerated", (j) => (j[prodRecheck.job].steps[stepIdx(j[prodRecheck.job])]["continue-on-error"] = true)],
+      [prodRecheck, "after the kubectl apply", (j) => { const s = j[prodRecheck.job].steps; const [r] = s.splice(stepIdx(j[prodRecheck.job]), 1); s.push(r); }],
+      [prodRecheck, "removed", (j) => j[prodRecheck.job].steps.splice(stepIdx(j[prodRecheck.job]), 1)],
+      [prodRecheck, "another SHA", (j) => (j[prodRecheck.job].steps[stepIdx(j[prodRecheck.job])].env.SHA = "${{ inputs.git_sha }}")],
+      [mobileRecheck, "verifier from the OTA commit's tree", (j) => (j[mobileRecheck.job].steps.find((s) => s.with?.path === "p01-trusted").with.ref = "${{ inputs.ota_sha }}")],
+      [mobileRecheck, "after the publish", (j) => { const s = j[mobileRecheck.job].steps; const [r] = s.splice(stepIdx(j[mobileRecheck.job]), 1); s.push(r); }],
+    ];
+    for (const [r, name, mutate] of mutants) {
+      const jobs = structuredClone(loadWorkflow(r.file).jobs);
+      mutate(jobs);
+      assert.ok(postApprovalRecheckProblems(jobs, r).length > 0, `mutant "${name}" on ${r.file}:${r.job} must be caught`);
+    }
+    // A frontend rollout that no longer waits for the re-check is caught.
+    const jobs = structuredClone(loadWorkflow(DEPLOY_PRODUCTION).jobs);
+    jobs.deploy.needs = needsOf(jobs.deploy).filter((n) => n !== prodRecheck.job);
+    assert.ok(!ancestors(jobs, "deploy").has(prodRecheck.job), "self-test: deploy without the re-check is detectable");
   });
 });
 
