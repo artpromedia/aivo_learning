@@ -46,6 +46,7 @@ from aivo_runpod.watchdog import (  # noqa: E402
     renew_lease,
     start_lease,
 )
+from runpod_funded_testkit import funded  # noqa: E402
 
 DIGEST_A = "sha256:" + "a" * 64
 DIGEST_B = "sha256:" + "b" * 64
@@ -127,15 +128,23 @@ def _ledger(tmp_path, cap: float = 500.0) -> BudgetLedger:
     return BudgetLedger(tmp_path / "ledger.json", aggregate_cap_usd=cap)
 
 
-def _lifecycle(tmp_path, client, ledger=None, lease=True) -> DeploymentLifecycle:
+def _lifecycle(
+    tmp_path, client, ledger=None, lease=True, clock=None, supervisor=True
+) -> DeploymentLifecycle:
+    """P09: a funded create is admitted by a LIVE resident supervisor's ack
+    of the exact operation (runpod_funded_testkit); the watchdog lease is
+    kept and recorded, but it is no longer admission."""
     if lease:
         start_lease(tmp_path / "wd", "aivo-ali-training-a100", ttl_seconds=600)
-    return DeploymentLifecycle(
+    lifecycle, _supervisor = funded(
+        tmp_path,
         client,
-        tmp_path / "receipts",
+        ledger=ledger if ledger is not None else _ledger(tmp_path),
+        clock=clock,
+        register=supervisor,
         watchdog_lease=tmp_path / "wd" / "lease.json" if lease else None,
-        budget_ledger=ledger if ledger is not None else _ledger(tmp_path),
     )
+    return lifecycle
 
 
 # ── price / capacity validation ───────────────────────────────────────
@@ -338,9 +347,16 @@ def test_post_create_price_over_the_ceiling_is_shut_down_and_refused(tmp_path):
     assert client.pods[pod_id]["desiredStatus"] == "TERMINATED", "compensating shutdown"
     assert ("stop_pod", pod_id) in client.calls and ("delete_pod", pod_id) in client.calls
     assert result.receipt["compensation"]["stopped"] and result.receipt["compensation"]["deleted"]
+    assert result.receipt["compensation"]["verified"] is True
     assert result.receipt["compensation"]["volumesPreserved"] is True
     assert client.volumes["vol-ks2-train"], "volumes are never deleted"
-    assert lifecycle.budget_ledger.status()["outstandingUsd"] == 0
+    # P09: the Pod RAN, so its reservation is SETTLED at the accounted spend
+    # after the verified stop — never released as if nothing happened
+    status = lifecycle.budget_ledger.status()
+    reservation = status["reservations"][0]
+    assert reservation["status"] == "settled" and reservation["holdReason"] is None
+    assert reservation["settlement"]["verified"] is True
+    assert status["outstandingUsd"] == pytest.approx(reservation["settledUsd"])
 
 
 def test_post_create_volume_mismatch_is_shut_down_too(tmp_path):
@@ -375,19 +391,31 @@ def test_create_receipt_distinguishes_requested_estimated_and_measured_spend(tmp
     assert status["reservations"][0]["status"] == "reserved"
 
 
-def test_execute_admission_needs_an_active_lease_for_this_replica_set(tmp_path):
+def test_a_watchdog_lease_alone_never_admits_a_funded_create(tmp_path):
+    """P09: `watchdog start` writes a lease and exits — that proves no owner.
+    An ACTIVE lease with no resident supervisor is refused before any POST
+    (the intent is closed never-attempted and its reservation released);
+    lease_status stays an honest, informational liveness read."""
     client = _client()
-    expired = _lifecycle(tmp_path, client, lease=False)
-    expired.watchdog_lease = tmp_path / "wd" / "lease.json"
+    lease_only = _lifecycle(tmp_path, client, lease=True, supervisor=False)
+    assert lease_status(tmp_path / "wd" / "lease.json", "aivo-ali-training-a100")["active"]
+    result = lease_only.create(_training())
+    assert result.outcome == "refused"
+    assert "supervisor-ack-required:no-supervisor" in result.detail
+    assert client.pods == {} and not any(op == "create_pod" for op, _ in client.calls)
+    assert result.receipt["watchdogLease"]["active"] is True
+    assert result.receipt["fundedOperation"]["closure"]["verdict"] == "never-attempted"
+    status = lease_only.budget_ledger.status()
+    assert status["outstandingUsd"] == 0
+    assert status["reservations"][0]["releaseEvidence"]["verdict"] == "never-attempted"
+    # an expired lease is equally irrelevant to admission — and still reported
     start_lease(
         tmp_path / "wd", "aivo-ali-training-a100", ttl_seconds=1, now=T0 - timedelta(days=1)
     )
-    result = expired.create(_training())
-    assert result.outcome == "refused" and "watchdog-lease-required:lease-expired" in result.detail
+    assert lease_status(tmp_path / "wd" / "lease.json")["reason"] == "lease-expired"
     start_lease(tmp_path / "wd", "aivo-ali-inference-a", ttl_seconds=600)
-    result = expired.create(_training())
-    assert "lease-deployment-mismatch" in result.detail
-    assert client.pods == {}
+    mismatch = lease_status(tmp_path / "wd" / "lease.json", "aivo-ali-training-a100")
+    assert "lease-deployment-mismatch" in mismatch["reason"]
     status = lease_status(tmp_path / "wd" / "lease.json", "aivo-ali-inference-b")
     assert status["active"] is True, "one lease covers the replica set"
     assert lease_status(None)["reason"] == "lease-not-given"
@@ -449,7 +477,7 @@ class _Clock:
 
 
 def _watched(tmp_path, client, clock, **kwargs) -> tuple[WatchdogController, str]:
-    lifecycle = _lifecycle(tmp_path, client)
+    lifecycle = _lifecycle(tmp_path, client, clock=clock)
     created = lifecycle.create(_training())
     assert created.outcome == "ok", created.detail
     start_lease(tmp_path / "wd", "aivo-ali-training-a100", ttl_seconds=900, now=clock.now)
@@ -751,7 +779,7 @@ def test_deploy_cli_watchdog_and_budget_subcommands(tmp_path, capsys, monkeypatc
     assert "ghost" not in json.dumps(ticked["state"])
 
 
-def test_deploy_cli_create_refuses_without_lease_ledger_or_verified_storage(
+def test_deploy_cli_create_refuses_without_operation_store_ledger_or_verified_storage(
     tmp_path, capsys, monkeypatch
 ):
     monkeypatch.setenv("AIVO_PRIVATE_EVIDENCE_DIR", str(tmp_path / "private"))
@@ -759,16 +787,18 @@ def test_deploy_cli_create_refuses_without_lease_ledger_or_verified_storage(
     assert deploy.main(["create", "--config", str(template), "--fake"]) == 1
     printed = json.loads(capsys.readouterr().out)
     assert (
-        "watchdog-lease-required" in printed["detail"]
+        "operation-store-required" in printed["detail"]
         and "budget-ledger-required" in printed["detail"]
     )
     state = tmp_path / "state"
-    assert (
-        deploy.main(["watchdog", "start", "--config", str(template), "--state-dir", str(state)])
-        == 0
+    started = deploy.main(
+        ["watchdog", "start", "--config", str(template), "--state-dir", str(state)]
     )
-    capsys.readouterr()
+    assert started == 0
+    assert json.loads(capsys.readouterr().out)["admitsFundedCreate"] is False
     ledger = tmp_path / "ledger.json"
+    # P09: a lease + a ledger WITHOUT the supervisor-owned operation store
+    # is refused before anything is sent
     rc = deploy.main(
         [
             "create",
@@ -784,11 +814,32 @@ def test_deploy_cli_create_refuses_without_lease_ledger_or_verified_storage(
         ]
     )
     printed = json.loads(capsys.readouterr().out)
+    assert rc == 1 and "operation-store-required" in printed["detail"]
+    rc = deploy.main(
+        [
+            "create",
+            "--config",
+            str(template),
+            "--fake",
+            "--state-dir",
+            str(tmp_path / "ops"),
+            "--watchdog-lease",
+            str(state / "lease.json"),
+            "--budget-ledger",
+            str(ledger),
+            "--aggregate-cap-usd",
+            "500",
+        ]
+    )
+    printed = json.loads(capsys.readouterr().out)
     # --fake: the in-memory plane owns the declared volume and quotes at the
-    # ceiling, so the whole path runs; the output carries no Pod id
+    # ceiling and an INLINE rehearsal supervisor acknowledges, so the whole
+    # path runs; the output carries no Pod id
     assert rc == 0, printed
     assert printed["outcome"] == "ok" and "id" not in printed["pod"]
     assert printed["receipt"]["priceCheck"]["quotes"][0]["source"].startswith("fake:")
+    assert printed["receipt"]["fundedOperation"]["lane"] == "rehearsal"
+    assert printed["receipt"]["fundedOperation"]["supervisorAcknowledged"] is True
     # the committed (unpinned) template can never execute, fake or not
     rc = deploy.main(
         [
@@ -796,6 +847,8 @@ def test_deploy_cli_create_refuses_without_lease_ledger_or_verified_storage(
             "--config",
             str(_template(tmp_path, pinned=False)),
             "--fake",
+            "--state-dir",
+            str(tmp_path / "ops"),
             "--watchdog-lease",
             str(state / "lease.json"),
             "--budget-ledger",

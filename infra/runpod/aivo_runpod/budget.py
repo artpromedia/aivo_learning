@@ -23,10 +23,23 @@ declaration and every price/time/idle/spend field was dropped. Now:
     consulted by idempotency key BEFORE any retry: one request can never
     produce two paid Pods.
 
+P09 (F7 probe (b): a failed stop AND delete still released the budget):
+a reservation now carries its funded ``operationId``, an ``accruedUsd``
+that only ever grows, and a ``holdReason`` (``reconcile-pending`` /
+``quarantined`` / ``shutdown-pending``). While a Pod might exist it counts
+``max(estimate, accrued)`` against the cap and :meth:`BudgetLedger.release`
+REFUSES it: a reservation with an attached Pod, a hold, or an operation id
+is freed only with evidence that nothing was ever created
+(``never-attempted`` / ``not-sent`` / ``absent-verified``); a Pod that did
+run is :meth:`BudgetLedger.settle`-d with evidence that it is verifiably
+stopped/deleted, and keeps counting its accounted spend (``settledUsd``,
+later replaceable by ``measuredSpendUsd``) — never zero.
+
 Spend vocabulary in every receipt: ``requestedSpendUsd`` (what the
 template asks for), ``estimatedSpendUsd`` (the conservative reservation),
-``measuredSpendUsd`` (provider billing; null until measured). Nothing here
-calls a quote a "hard cap". Stdlib-only.
+``accruedUsd`` (conservative spend so far), ``settledUsd`` (final accounted
+spend of a verifiably stopped Pod), ``measuredSpendUsd`` (provider billing;
+null until measured). Nothing here calls a quote a "hard cap". Stdlib-only.
 """
 
 from __future__ import annotations
@@ -58,7 +71,11 @@ HOURS_PER_MONTH = 730.0
 #: RunPod on-demand Pods: the quote is a price, not a guaranteed ceiling.
 PROVIDER_CAP_GUARANTEED = False
 
-RESERVATION_STATUSES: tuple[str, ...] = ("reserved", "measured", "released")
+RESERVATION_STATUSES: tuple[str, ...] = ("reserved", "measured", "settled", "released")
+#: Why a reservation is held while a Pod might exist (P09).
+HOLD_REASONS: tuple[str, ...] = ("reconcile-pending", "quarantined", "shutdown-pending")
+#: Evidence verdicts that prove NO Pod was ever created from a reservation.
+RELEASABLE_VERDICTS: tuple[str, ...] = ("never-attempted", "not-sent", "absent-verified")
 
 
 class BudgetRefused(ValueError):
@@ -67,6 +84,27 @@ class BudgetRefused(ValueError):
 
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def durable_write_json(path: Path, doc: dict[str, Any]) -> None:
+    """tmp → fsync → rename → fsync(dir): a crash leaves the old or the new
+    document, never a torn one, and a returned write survives power loss."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    data = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, path)
+    with contextlib.suppress(OSError):
+        dir_fd = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
 
 
 def _parse_utc(value: Any) -> datetime | None:
@@ -102,14 +140,27 @@ class Reservation:
     updated_at: str = field(default_factory=_now)
     provider_cap_guaranteed: bool = PROVIDER_CAP_GUARANTEED
     assumptions: dict[str, Any] = field(default_factory=dict)
+    # ── P09 ──────────────────────────────────────────────────────────
+    operation_id: str | None = None
+    accrued_usd: float = 0.0
+    settled_usd: float | None = None
+    hold_reason: str | None = None
+    settlement: dict[str, Any] | None = None
+    release_evidence: dict[str, Any] | None = None
+    over_cap: bool = False
+    extra_pod_ids: list[str] = field(default_factory=list)
 
     def counted_usd(self) -> float:
-        """What this reservation holds against the aggregate cap."""
+        """What this reservation holds against the aggregate cap. While a
+        Pod might exist that is never less than the estimate; after a
+        verified stop it is the accounted (settled / measured) spend."""
         if self.status == "released":
             return 0.0
         if self.measured_usd is not None:
             return max(float(self.measured_usd), 0.0)
-        return float(self.estimated_usd)
+        if self.status == "settled":
+            return max(float(self.settled_usd or 0.0), 0.0)
+        return max(float(self.estimated_usd), float(self.accrued_usd or 0.0))
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -128,6 +179,15 @@ class Reservation:
             "updatedAt": self.updated_at,
             "providerCapGuaranteed": self.provider_cap_guaranteed,
             "assumptions": dict(self.assumptions),
+            "operationId": self.operation_id,
+            "accruedUsd": self.accrued_usd,
+            "settledUsd": self.settled_usd,
+            "holdReason": self.hold_reason,
+            "settlement": dict(self.settlement) if self.settlement else None,
+            "releaseEvidence": dict(self.release_evidence) if self.release_evidence else None,
+            "overCap": self.over_cap,
+            "extraPodIds": list(self.extra_pod_ids),
+            "countedUsd": round(self.counted_usd(), 6),
         }
 
     @classmethod
@@ -148,7 +208,19 @@ class Reservation:
             updated_at=str(raw.get("updatedAt") or _now()),
             provider_cap_guaranteed=bool(raw.get("providerCapGuaranteed", False)),
             assumptions=dict(raw.get("assumptions") or {}),
+            operation_id=raw.get("operationId"),
+            accrued_usd=float(raw.get("accruedUsd") or 0.0),
+            settled_usd=raw.get("settledUsd"),
+            hold_reason=raw.get("holdReason"),
+            settlement=dict(raw["settlement"]) if raw.get("settlement") else None,
+            release_evidence=dict(raw["releaseEvidence"]) if raw.get("releaseEvidence") else None,
+            over_cap=bool(raw.get("overCap", False)),
+            extra_pod_ids=[str(p) for p in raw.get("extraPodIds") or []],
         )
+
+    @property
+    def closed(self) -> bool:
+        return self.status in ("released", "settled")
 
 
 class BudgetLedger:
@@ -203,9 +275,7 @@ class BudgetLedger:
 
     def _write(self, doc: dict[str, Any]) -> None:
         doc["updatedAt"] = _now()
-        tmp = self.path.with_name(self.path.name + ".tmp")
-        tmp.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(tmp, self.path)
+        durable_write_json(self.path, doc)
 
     @staticmethod
     def _reservations(doc: dict[str, Any]) -> list[Reservation]:
@@ -227,7 +297,15 @@ class BudgetLedger:
         requested_usd: float | None = None,
         deployment: str = "",
         assumptions: dict[str, Any] | None = None,
+        operation_id: str | None = None,
+        force_over_cap: bool = False,
     ) -> Reservation:
+        """Reserve under the aggregate cap (idempotent per campaign id).
+
+        ``force_over_cap`` exists for ONE caller: the supervisor accounting
+        a Pod that ALREADY exists (an orphan). Spend that is happening is
+        recorded even past the cap (``overCap: true``, surfaced to the
+        operator) — refusing to record it would hide real spend."""
         if not campaign_id.strip():
             raise BudgetRefused("campaign-id-required")
         if estimated_usd <= 0:
@@ -236,11 +314,12 @@ class BudgetLedger:
             doc = self._read()
             reservations = self._reservations(doc)
             for existing in reservations:
-                if existing.campaign_id == campaign_id and existing.status != "released":
+                if existing.campaign_id == campaign_id and not existing.closed:
                     return existing  # idempotent: one campaign, one reservation
             cap = float(doc["aggregateCapUsd"])
             outstanding = self._outstanding(reservations)
-            if outstanding + estimated_usd > cap + 1e-9:
+            over_cap = outstanding + estimated_usd > cap + 1e-9
+            if over_cap and not force_over_cap:
                 raise BudgetRefused(
                     f"budget-aggregate-cap-exceeded:{round(outstanding + estimated_usd, 6)}>{cap}: "
                     f"outstanding {outstanding} + requested {estimated_usd}"
@@ -255,10 +334,29 @@ class BudgetLedger:
                 max_hours=float(max_hours),
                 storage_usd=float(storage_usd),
                 assumptions=dict(assumptions or {}),
+                operation_id=operation_id,
+                over_cap=over_cap,
             )
             doc["reservations"] = [*(r.to_dict() for r in reservations), reservation.to_dict()]
             self._write(doc)
             return reservation
+
+    def get(self, reservation_id: str) -> Reservation | None:
+        with self.lock():
+            doc = self._read()
+            for reservation in self._reservations(doc):
+                if reservation.reservation_id == reservation_id:
+                    return reservation
+        return None
+
+    def find_by_campaign(self, campaign_id: str) -> Reservation | None:
+        """The OPEN reservation of a campaign (operation), if any."""
+        with self.lock():
+            doc = self._read()
+            for reservation in self._reservations(doc):
+                if reservation.campaign_id == campaign_id and not reservation.closed:
+                    return reservation
+        return None
 
     def _update(self, predicate: Any, mutate: Any, missing: str) -> Reservation:
         with self.lock():
@@ -273,9 +371,44 @@ class BudgetLedger:
             self._write(doc)
             return target
 
-    def release(self, reservation_id: str) -> Reservation:
+    def release(self, reservation_id: str, evidence: dict[str, Any] | None = None) -> Reservation:
+        """Free a reservation — ONLY when no Pod can exist behind it.
+
+        Refused (``reservation-held:…``) while a Pod is attached, while a
+        hold is set (reconcile / quarantine / shutdown pending), after a
+        settlement, and — for a funded operation's reservation — unless
+        ``evidence["verdict"]`` proves nothing was created
+        (:data:`RELEASABLE_VERDICTS`). An attempted shutdown, a refused
+        create result or an expired lease is never such evidence."""
+
         def mutate(r: Reservation) -> None:
+            if r.status == "released":
+                return
+            if r.status in ("settled", "measured"):
+                raise BudgetRefused(
+                    f"reservation-held:{r.status}: accounted spend is never released"
+                )
+            if r.pod_id or r.extra_pod_ids:
+                raise BudgetRefused(
+                    "reservation-held:pod-attached: settle it with a verified stop instead"
+                )
+            verdict = (evidence or {}).get("verdict")
+            if r.hold_reason and not (
+                r.hold_reason == "reconcile-pending" and verdict in ("absent-verified", "not-sent")
+            ):
+                # only PROVEN absence clears a reconcile hold; a quarantine or
+                # a pending shutdown means a Pod exists and is never released
+                raise BudgetRefused(
+                    f"reservation-held:{r.hold_reason}: the outcome is not yet verified"
+                )
+            if r.operation_id and verdict not in RELEASABLE_VERDICTS:
+                raise BudgetRefused(
+                    f"reservation-held:operation-{r.operation_id}: release needs evidence that "
+                    f"nothing was created ({'/'.join(RELEASABLE_VERDICTS)}), got {verdict!r}"
+                )
             r.status = "released"
+            r.hold_reason = None
+            r.release_evidence = dict(evidence) if evidence else {"verdict": "manual-unbound"}
 
         return self._update(
             lambda r: r.reservation_id == reservation_id,
@@ -284,8 +417,125 @@ class BudgetLedger:
         )
 
     def attach_pod(self, reservation_id: str, pod_id: str) -> Reservation:
+        """Bind a Pod to the reservation. A second, different Pod (an
+        orphan of the same intent) is recorded beside it, never replacing
+        it: every Pod behind a reservation stays accounted."""
+
         def mutate(r: Reservation) -> None:
-            r.pod_id = pod_id
+            if not r.pod_id:
+                r.pod_id = pod_id
+            elif r.pod_id != pod_id and pod_id not in r.extra_pod_ids:
+                r.extra_pod_ids.append(pod_id)
+
+        return self._update(
+            lambda r: r.reservation_id == reservation_id,
+            mutate,
+            f"reservation-unknown:{reservation_id}",
+        )
+
+    def hold(self, reservation_id: str, reason: str) -> Reservation:
+        if reason not in HOLD_REASONS:
+            raise BudgetRefused(f"unknown-hold-reason:{reason}")
+
+        def mutate(r: Reservation) -> None:
+            if r.closed:
+                raise BudgetRefused(f"reservation-closed:{r.status}")
+            r.hold_reason = reason
+
+        return self._update(
+            lambda r: r.reservation_id == reservation_id,
+            mutate,
+            f"reservation-unknown:{reservation_id}",
+        )
+
+    def clear_hold(self, reservation_id: str, reason: str) -> Reservation:
+        """Drop a ``reconcile-pending`` hold once the Pod is bound and
+        verified. The reservation stays reserved (a Pod is attached, so it
+        still cannot be released — only settled)."""
+
+        def mutate(r: Reservation) -> None:
+            if r.hold_reason == reason:
+                r.hold_reason = None
+
+        return self._update(
+            lambda r: r.reservation_id == reservation_id,
+            mutate,
+            f"reservation-unknown:{reservation_id}",
+        )
+
+    def accrue(self, reservation_id: str, accrued_usd: float) -> Reservation:
+        """Record conservative spend so far. Monotonic: a smaller figure
+        (a restarted controller, a recreated lease) never lowers it."""
+        if accrued_usd < 0:
+            raise BudgetRefused(f"accrued-spend-negative:{accrued_usd}")
+
+        def mutate(r: Reservation) -> None:
+            r.accrued_usd = round(max(float(r.accrued_usd or 0.0), float(accrued_usd)), 6)
+
+        return self._update(
+            lambda r: r.reservation_id == reservation_id,
+            mutate,
+            f"reservation-unknown:{reservation_id}",
+        )
+
+    def extend(
+        self, reservation_id: str, add_usd: float, add_hours: float, reason: str
+    ) -> Reservation:
+        """Reserve MORE for a running serving Pod (no maxRunHours) under the
+        aggregate cap — the only way its shutdown deadline moves. Refused
+        past the cap: the deadline then stands and the Pod is stopped."""
+        if add_usd <= 0 or add_hours <= 0:
+            raise BudgetRefused(f"extension-not-positive:{add_usd}/{add_hours}h")
+        with self.lock():
+            doc = self._read()
+            reservations = self._reservations(doc)
+            target = next((r for r in reservations if r.reservation_id == reservation_id), None)
+            if target is None:
+                raise BudgetRefused(f"reservation-unknown:{reservation_id}")
+            if target.closed:
+                raise BudgetRefused(f"reservation-closed:{target.status}")
+            cap = float(doc["aggregateCapUsd"])
+            outstanding = self._outstanding(reservations)
+            if outstanding + add_usd > cap + 1e-9:
+                raise BudgetRefused(
+                    f"budget-aggregate-cap-exceeded:{round(outstanding + add_usd, 6)}>{cap}: "
+                    f"a serving extension of {add_usd} does not fit"
+                )
+            target.estimated_usd = round(float(target.estimated_usd) + float(add_usd), 6)
+            target.max_hours = round(float(target.max_hours) + float(add_hours), 6)
+            extensions = list(target.assumptions.get("extensions") or [])
+            extensions.append(
+                {"at": _now(), "addUsd": add_usd, "addHours": add_hours, "reason": reason}
+            )
+            target.assumptions = {**target.assumptions, "extensions": extensions[-50:]}
+            target.updated_at = _now()
+            doc["reservations"] = [r.to_dict() for r in reservations]
+            self._write(doc)
+            return target
+
+    def settle(
+        self, reservation_id: str, final_usd: float, basis: str, evidence: dict[str, Any]
+    ) -> Reservation:
+        """Close the reservation of a Pod that is VERIFIABLY stopped/deleted
+        (``evidence["verified"] is True``) at its final accounted spend —
+        never below what already accrued, never zero for a Pod that ran."""
+        if final_usd < 0:
+            raise BudgetRefused(f"settled-spend-negative:{final_usd}")
+        if evidence.get("verified") is not True:
+            raise BudgetRefused(
+                "settlement-unverified: only a verified stop/delete settles a reservation"
+            )
+
+        def mutate(r: Reservation) -> None:
+            if r.status == "released":
+                raise BudgetRefused("reservation-closed:released")
+            if r.status == "settled":
+                return
+            r.settled_usd = round(max(float(final_usd), float(r.accrued_usd or 0.0)), 6)
+            r.accrued_usd = max(float(r.accrued_usd or 0.0), float(r.settled_usd))
+            r.settlement = {"basis": basis, **evidence}
+            r.hold_reason = None
+            r.status = "settled"
 
         return self._update(
             lambda r: r.reservation_id == reservation_id,
@@ -321,12 +571,16 @@ class BudgetLedger:
         reservations = self._reservations(doc)
         outstanding = self._outstanding(reservations)
         cap = float(doc["aggregateCapUsd"])
+        held = [r for r in reservations if r.hold_reason and not r.closed]
         return {
             "kind": "runpod-budget-status",
             "ledger": str(self.path),
             "aggregateCapUsd": cap,
             "outstandingUsd": outstanding,
             "headroomUsd": round(cap - outstanding, 6),
+            "heldUsd": round(sum(r.counted_usd() for r in held), 6),
+            "heldReservations": len(held),
+            "overCap": outstanding > cap + 1e-9,
             "providerCapGuaranteed": PROVIDER_CAP_GUARANTEED,
             "reservations": [scrub(r.to_dict()) for r in reservations],
             "at": _now(),
