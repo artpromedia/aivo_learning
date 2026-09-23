@@ -2,9 +2,11 @@
  * C09 fix round 1 — the two remaining truthfulness gaps and the env parsing.
  *
  *  - A `suppressed` row was never sent to that adult: an acknowledgement
- *    (route-level helper and system-side by id) may not flip it to
- *    `acknowledged`, even once the adult has regained authority. A replay
- *    (notify.ts) revives it as `queued` first; only then can it be acked.
+ *    may not flip it to `acknowledged`, even once the adult has regained
+ *    authority. A replay (notify.ts) revives it as `queued` first; only then
+ *    can it be acked. (The system-side ack by row id this file also covered
+ *    was removed in P08 — it wrote an acknowledgement with no authority
+ *    check at all; p08-ack-disclosure-inventory.test.ts keeps it gone.)
  *  - Malformed SAFETY_DELIVERY_* / IEP_WORKER_INTERVAL_MS values fall back to
  *    their defaults instead of becoming NaN (a NaN lease threw on every
  *    claim; a NaN interval ticks every ~1ms).
@@ -19,7 +21,6 @@ import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { notifyCrisis } from "../notify";
 import {
   DEFAULT_REQUEST_TIMEOUT_MS,
-  acknowledgeSafetyNotification,
   acknowledgeSafetyNotificationsForRecipient,
   claimDueSafetyNotification,
   deliverDueSafetyNotifications,
@@ -69,12 +70,6 @@ describe("a suppressed (never sent) row cannot be acknowledged", () => {
     expect(after).toHaveLength(1);
     expect(after[0]).toMatchObject({ id: row.id, status: "suppressed", acknowledgedAt: null, suppressedReason: "guardian_removed" });
     expect(await audits("safety_notification_acknowledged")).toHaveLength(0);
-  });
-
-  it("the system-side ack by id is a no-op on a suppressed row", async () => {
-    const row = await suppressedRow();
-    await acknowledgeSafetyNotification(db, T, row.id);
-    expect((await rowsFor("rev-sup"))[0]).toMatchObject({ status: "suppressed", acknowledgedAt: null });
   });
 
   it("a replay revives the row as queued (new logical send); after a real send it can be acknowledged", async () => {

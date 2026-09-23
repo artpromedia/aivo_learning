@@ -26,6 +26,10 @@
  * roster fetched EARLIER may replace it in the cache — the page after the
  * suppression is neutral for the removed guardian, and the denial is
  * audited. FAILS on the current source.
+ *
+ * P08: the roster cache is gone (authority.ts, NO PROCESS CACHE) — every
+ * notice load and acknowledge decides on a roster requested for it — so the
+ * invariant now holds by construction. The probe stays as the regression.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -33,7 +37,6 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { notifyCrisis } from "../notify";
-import { resetCanonicalRosterCache } from "../authority";
 import { acknowledgeSafetyNoticeForRecipient, deliverDueSafetyNotifications } from "../delivery";
 import { loadSafetyNotice } from "../../../../app/safety/notice/[reviewId]/load";
 
@@ -61,14 +64,12 @@ beforeEach(async () => {
   ]);
   await db.insert(s.guardrailReviews).values({ id: "rev-stale", tenantId: T, learnerId: LEARNER, kind: "crisis", status: "open", note: SECRET_REASON });
   fetches = 0;
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-  resetCanonicalRosterCache();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -79,7 +80,6 @@ describe("roster cache ordering — an older roster must not overwrite a newer o
     // Enqueued while the old roster stood.
     vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN] })));
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-stale", eventKey: "e" });
-    resetCanonicalRosterCache();
     fetches = 0;
 
     // The FIRST roster fetch (the notice page's, non-fresh) is slow: family-svc
@@ -116,9 +116,9 @@ describe("roster cache ordering — an older roster must not overwrite a newer o
     // That load itself answered from a roster fetched before the change — in-window, disclosed.
     await pageLoadStartedBeforeTheChange;
 
-    // The next loads must see the roster the send gate fetched (newer): the
-    // removed guardian is neutral, the denial audited by reason. No fetch is
-    // needed — the fresh answer is (must still be) the cached one.
+    // The next loads must see the current roster (the one the send gate
+    // fetched): the removed guardian is neutral, the denial audited by
+    // reason. Since P08 each load asks family-svc for itself.
     const after = await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN, reviewId: "rev-stale" });
     expect(after, "a roster fetched BEFORE the drainer's fresh one must not replace it in the cache").toBeNull();
     const denied = await audits("safety_notice_denied");
@@ -126,7 +126,7 @@ describe("roster cache ordering — an older roster must not overwrite a newer o
     // And the acknowledge for the removed guardian is refused, not answered as "nothing to acknowledge".
     const ack = await acknowledgeSafetyNoticeForRecipient(db, { tenantId: T, reviewId: "rev-stale", recipientId: GUARDIAN });
     expect(ack.rows).toEqual([]);
-    // The replacement guardian, by contrast, is served from that same cache.
+    // The replacement guardian, by contrast, is served on the same current roster.
     expect((await loadSafetyNotice(db, { tenantId: T, recipientId: GUARDIAN_NEW, reviewId: "rev-stale" }))?.learnerName).toBe("Liam Hill");
   });
 });

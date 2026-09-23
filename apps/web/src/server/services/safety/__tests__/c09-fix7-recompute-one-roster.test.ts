@@ -29,7 +29,7 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { enqueueSafetyIntents, notifyCrisis } from "../notify";
-import { listCurrentResponsibleAdults, resetCanonicalRosterCache, resolveSafetyAuthority } from "../authority";
+import { listCurrentResponsibleAdults, resolveSafetyAuthority } from "../authority";
 import { deliverDueSafetyNotifications, type SafetyChannelAdapter } from "../delivery";
 import { loadSafetyNotice } from "../../../../app/safety/notice/[reviewId]/load";
 
@@ -75,14 +75,12 @@ beforeEach(async () => {
   await db.insert(s.iepServices).values({ tenantId: T, profileId: liveProfileId, name: "Counseling", providerId: COUNSELOR, providerName: "Casey Counselor" });
   await db.insert(s.guardrailReviews).values({ id: "rev-7", tenantId: T, learnerId: LEARNER, kind: "crisis", status: "open", note: SECRET_REASON });
   fetches = 0;
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-  resetCanonicalRosterCache();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -93,7 +91,6 @@ async function enqueueBeforeTheChange(): Promise<void> {
   vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN] })));
   await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-7", eventKey: "e" });
   expect((await rowsFor("rev-7")).map((r) => r.recipientId).sort()).toEqual([COUNSELOR, GUARDIAN]);
-  resetCanonicalRosterCache();
   fetches = 0;
 }
 
@@ -290,12 +287,12 @@ describe("a definitive denial reached while the roster is unreadable is deferred
 describe("unit contract", () => {
   it("resolveSafetyAuthority returns the roster it decided on; an authorized counselor (decided web-locally) carries none", async () => {
     vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN_NEW] })));
-    const removed = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian", fresh: true });
+    const removed = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN, expectedRole: "guardian" });
     expect(removed).toEqual({ authorized: false, role: null, reason: "guardian_removed", roster: { source: "canonical", guardianIds: [GUARDIAN_NEW] } });
-    const current = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN_NEW, expectedRole: "guardian", fresh: true });
+    const current = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: GUARDIAN_NEW, expectedRole: "guardian" });
     expect(current).toEqual({ authorized: true, role: "guardian", reason: "guardian_current", roster: { source: "canonical", guardianIds: [GUARDIAN_NEW] } });
     expect(fetches).toBe(2);
-    const counselor = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: COUNSELOR, expectedRole: "counselor", fresh: true });
+    const counselor = await resolveSafetyAuthority(db, { tenantId: T, learnerId: LEARNER, personId: COUNSELOR, expectedRole: "counselor" });
     expect(counselor).toEqual({ authorized: true, role: "counselor", reason: "counselor_active_service" });
     expect(fetches).toBe(2); // no roster read for a counselor decided web-locally
   });

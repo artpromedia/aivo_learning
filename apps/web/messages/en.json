@@ -26283,7 +26283,11 @@
       "ackNothing": "There is nothing to record for your account on this notice.",
       "ackSignedOut": "Your session ended before we could record that. Sign in again to record your check-in.",
       "ackSignIn": "Sign in again",
-      "stateUnsent": "Nothing had been sent to you by {channel} when you confirmed — this page is your notification."
+      "stateUnsent": "Nothing had been sent to you by {channel} when you confirmed — this page is your notification.",
+      "unavailableTitle": "This notice can't be opened right now",
+      "unavailable": "We couldn't confirm your access to this notice just now, so nothing from it is shown. This is usually brief — please try again in a moment.",
+      "unavailableRetry": "Try again",
+      "unavailableEmergency": "If a child is in immediate danger, call your local emergency number now."
     }
   }
 }

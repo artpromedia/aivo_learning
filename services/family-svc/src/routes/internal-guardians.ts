@@ -138,13 +138,17 @@ export async function registerInternalGuardianRoutes(app: any) {
       // caller IP is a web pod shared by EVERY guardian safety decision that
       // pod makes (each drain pass up to 100 rows, every notice-page load,
       // every acknowledge), and the web side reads any non-200 — a 429
-      // included — as `canonical_unavailable` (send deferred, notice neutral,
-      // ack refused, for every guardian on that pod). A per-IP cap here was
-      // therefore exhaustible by one signed-in adult reloading their notice
-      // page (C09 verify-3 F-3), and a large incident could hit it
-      // organically. A leaked key already grants enumeration at any cap, so
-      // the cap added no security. The web side bounds its own call rate
-      // (a short per-learner roster cache, apps/web .../safety/authority.ts).
+      // included — as `canonical_unavailable` (send deferred, notice
+      // "temporarily unavailable", ack refused, for every guardian on that
+      // pod). A per-IP cap here was therefore exhaustible by one signed-in
+      // adult reloading their notice page (C09 verify-3 F-3), and a large
+      // incident could hit it organically. A leaked key already grants
+      // enumeration at any cap, so the cap added no security. The web side
+      // asks this route afresh for EVERY guardian decision — it keeps no
+      // roster cache (P08: a cached positive answer outlived revocations) —
+      // and bounds its own call rate with per-user and per-tenant limits on
+      // the notice page and the acknowledge route (apps/web .../safety/
+      // authority.ts, NO PROCESS CACHE).
       config: { rateLimit: false },
     },
     async (req: any, reply: any) => {

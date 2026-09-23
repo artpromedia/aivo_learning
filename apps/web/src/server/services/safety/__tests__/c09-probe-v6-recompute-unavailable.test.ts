@@ -35,7 +35,6 @@ import { createTestDb, type Db } from "../../../db/client";
 import * as s from "../../../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../../../core/rbac";
 import { notifyCrisis } from "../notify";
-import { resetCanonicalRosterCache } from "../authority";
 import { deliverDueSafetyNotifications, type SafetyChannelAdapter } from "../delivery";
 
 const LEARNER = "liam";
@@ -63,14 +62,12 @@ beforeEach(async () => {
   ]);
   await db.insert(s.guardrailReviews).values({ id: "rev-v6", tenantId: T, learnerId: LEARNER, kind: "crisis", status: "open", note: SECRET_REASON });
   fetches = 0;
-  resetCanonicalRosterCache();
   vi.stubEnv("FAMILY_SVC_URL", "https://family.internal.test");
   vi.stubEnv("INTERNAL_SERVICE_KEY", "test-internal-key");
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
-  resetCanonicalRosterCache();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -81,7 +78,6 @@ describe("the recompute's own roster fetch fails right after the send gate's suc
     vi.stubGlobal("fetch", async () => (fetches += 1, json({ guardianIds: [GUARDIAN] })));
     await notifyCrisis(db, { tenantId: T, learnerId: LEARNER, reason: SECRET_REASON, reviewId: "rev-v6", eventKey: "e" });
     expect((await rowsFor("rev-v6")).map((r) => r.recipientId)).toEqual([GUARDIAN]);
-    resetCanonicalRosterCache();
     fetches = 0;
 
     // fetch #1: the send gate — family-svc answers: guardian-1 out, guardian-2 in.
@@ -128,7 +124,6 @@ describe("the recompute's own roster fetch fails right after the send gate's suc
       .update(s.safetyNotifications)
       .set({ status: "claimed", leaseOwner: "w-dead", leaseExpiresAt: new Date(Date.now() - 60_000), providerIdempotencyKey: key })
       .where(eq(s.safetyNotifications.id, row.id));
-    resetCanonicalRosterCache();
     fetches = 0;
 
     // fetch #1: the takeover's authority re-check — 503 (transient).
