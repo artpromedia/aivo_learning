@@ -1,0 +1,116 @@
+/**
+ * h4 (P05 verifier finding): a stored TENANT subscription row means the same
+ * thing to Free activation ("already covered?") and to billing-svc's access
+ * path, including once its `current_period_end` has passed. Real Postgres;
+ * skipped when DATABASE_URL is unset.
+ *
+ * tests/paid-coverage-agrees-with-access.test.ts cross-checks raw statuses
+ * on a hand-built effective plan with no period end, so it never runs the
+ * loader's read-time expiry. This file seeds the rows and goes through
+ * `loadLearnerEffectivePlan`. It also pins that billing-svc reads the row
+ * with the SHARED rule (`tenantSubscriptionStatusAt` in
+ * @aivo/billing-entitlements), the one the entitlement runtime that gates
+ * lessons and tutor sessions has to adopt (h4 followup). Until it does, the
+ * runtime keeps serving paid access on these ended rows.
+ *
+ * Expected outcomes are written out by hand from the billing rules.
+ */
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+
+const SKIP = !process.env.DATABASE_URL;
+const DAY = 86_400_000;
+
+let db: any;
+
+before(async () => {
+  if (SKIP) return;
+  const { createDb } = await import("@aivo/db");
+  db = createDb(process.env.DATABASE_URL!);
+});
+
+after(async () => {
+  if (SKIP || !db) return;
+  const { closeDb } = await import("@aivo/db");
+  await closeDb(db);
+});
+
+async function oneLearnerTenant(plan: string, stripeStatus: string, periodEnd: Date | null) {
+  const { tenants, users, learners, subscriptions } = await import("@aivo/db");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [t] = await db.insert(tenants).values({ name: `tenant-row-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Row Parent", role: "PARENT", email: `row-p-${stamp}@tenant-row.test.local`, emailVerified: true } as any)
+    .returning();
+  const [child] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Row Learner", role: "LEARNER", email: `row-k-${stamp}@tenant-row.test.local` } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Row Learner" } as any)
+    .returning();
+  await db.insert(subscriptions).values({
+    tenantId: t.id,
+    userId: parent.id,
+    plan,
+    stripeStatus,
+    stripeSubscriptionId: `sub_tenant_row_${stamp}`,
+    currentPeriodEnd: periodEnd,
+  } as any);
+  return { tenantId: t.id as string, learnerId: learner.id as string };
+}
+
+const ROWS: ReadonlyArray<{
+  plan: string;
+  stripeStatus: string;
+  periodEnd: number | null;
+  served: "pro" | "premium" | "enterprise" | "free" | "denied";
+  covered: boolean;
+}> = [
+  { plan: "pro", stripeStatus: "active", periodEnd: -2 * DAY, served: "free", covered: false },
+  { plan: "premium", stripeStatus: "trialing", periodEnd: -2 * DAY, served: "free", covered: false },
+  { plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, served: "denied", covered: false },
+  { plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, served: "denied", covered: false },
+  { plan: "pro", stripeStatus: " active", periodEnd: 20 * DAY, served: "pro", covered: true },
+  { plan: "pro", stripeStatus: "active", periodEnd: null, served: "pro", covered: true },
+  { plan: "enterprise", stripeStatus: "active", periodEnd: 20 * DAY, served: "enterprise", covered: true },
+];
+
+for (const row of ROWS) {
+  const label = `${row.plan}/${JSON.stringify(row.stripeStatus)}/${row.periodEnd === null ? "no end" : `${Math.round(row.periodEnd / 60_000)}min`}`;
+
+  test(`tenant row ${label}: Free activation says covered=${row.covered} and access serves ${row.served}`, { skip: SKIP }, async () => {
+    const { tenantSubscriptionStatusAt } = await import("@aivo/billing-entitlements");
+    const { loadLearnerEffectivePlan } = await import("../src/lib/learner-assignments.js");
+    const { resolveAccess, resolveLearnerEntitlementSnapshot } = await import("../src/lib/learner-access.js");
+    const { paidCoverage } = await import("../src/lib/free-activation.js");
+
+    const periodEnd = row.periodEnd === null ? null : new Date(Date.now() + row.periodEnd);
+    const f = await oneLearnerTenant(row.plan, row.stripeStatus, periodEnd);
+
+    const effective = await loadLearnerEffectivePlan(db, f.learnerId, f.tenantId);
+    assert.equal(effective.source, "tenant");
+    // billing-svc reads the row through the shared rule, nothing of its own.
+    assert.equal(
+      effective.status,
+      tenantSubscriptionStatusAt({ stripeStatus: row.stripeStatus, currentPeriodEnd: periodEnd }),
+    );
+    assert.equal(paidCoverage(effective) !== null, row.covered, `Free activation coverage (status ${JSON.stringify(effective.status)})`);
+
+    const requestedAt = new Date();
+    const { access } = await resolveAccess(db, {
+      learnerId: f.learnerId,
+      tenantId: f.tenantId,
+      tutorKey: "nova",
+      subjectId: "math",
+      requestedAt,
+    });
+    assert.equal(access.allowed ? access.planId : "denied", row.served, `access (${access.entitlementSource}, ${access.denialReason})`);
+
+    const snapshot = await resolveLearnerEntitlementSnapshot(db, f.learnerId, f.tenantId, requestedAt);
+    const math = snapshot.subjects.find((s) => s.subjectId === "math")!;
+    assert.equal(math.access.allowed ? math.access.planId : "denied", row.served, "the entitlement snapshot agrees");
+  });
+}
