@@ -91,8 +91,9 @@ documents, the CC-02 summary and the 0.2.2 approvals.
 the deployable model-program paths (14 groups, 91 markers) and the two holds only a parser
 sees; `scripts/ci/check-deployable-hold-markers.mjs` reconciles register and tree in both
 directions in CI, accepts only enforcers from a closed table whose refusal code must still
-exist, and refuses each deploy set at apply time (`--deployable model-serving-base |
-netpol-conformance | training-campaign-job | runtime-balancer`).
+exist (for the apply lanes: the apply instruction of each deploy set must name its gate), and
+refuses each deploy set at apply time (`--deployable model-serving-base | netpol-conformance |
+training-campaign-job | runtime-balancer`).
 `check-model-serving-manifests.mjs --deployable` now also refuses markers inside embedded
 release-target documents, `snapshotPath` markers, env-value markers and non-hex image
 digests, and its default lane refuses any record-governed image pinned to a digest the
@@ -196,15 +197,22 @@ edit those modules; the run package names P09 as a HOLD prerequisite.
   `--deployable` — refuses the committed deploy set (as it must); 5 new self-test cases fail
   against the previous detector.
 - `node scripts/ci/check-deployable-hold-markers.mjs --self-test`, the register lane (PASS) and
-  `node --test scripts/ci/__tests__/check-deployable-hold-markers.test.mjs` — 10 passed.
+  `node --test scripts/ci/__tests__/check-deployable-hold-markers.test.mjs` — 11 passed
+  (including tree mutations: an unowned marker, a plausible-id "resolution", an unrecorded
+  digest, a lost refusal, an apply path that stops naming its gate).
 - `node scripts/ci/check-model-program-truth.mjs --self-test` and the gate — PASS; the flipped
   truth file yields 8 findings (0 with the previous gate).
 - `node scripts/ci/check-operator-status-drift.mjs`, `check-runpod-release-target.mjs`,
   `check-image-evidence-policy.mjs` — PASS (HOLD findings reported, failing only with
   `--release`).
 - `cd ml && pytest tests/test_qualification_run_package.py tests/test_adapter_run_eval_pins.py`
-  and the adapter-training suites — green (an optimistic PASS-returning variant fails 2 cases;
-  the previous eval pins fail 5).
+  — 29 passed (an optimistic PASS-returning variant fails 2 cases; the previous eval pins
+  fail 5). The suites that read the adapter-run configs (adapter training CLI/loop/preflight,
+  eval-suite serving, train_qlora admission, training-campaign request; CPU torch) — 128
+  passed; signing policy, receipts and parity scorecard — 79 passed. `ruff check`,
+  `ruff format --check` and `mypy` clean on the new module and CLI. The whole `ml/tests`
+  suite was not completed here: the shared container ran out of disk at 38% (the first 1174
+  of 3019 tests passed); it is left to CI.
 - `cd services/model-serving-svc && DATABASE_URL=<local PG16> pytest` — 1208 passed, 2 skipped.
 - `actionlint` on the touched workflows; `shellcheck` on the Vault helper.
 - No workflow was dispatched, no RunPod API called, no GPU used, no credential value read, no
