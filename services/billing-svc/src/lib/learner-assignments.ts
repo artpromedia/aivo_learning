@@ -352,40 +352,8 @@ export async function loadLearnerEffectivePlan(
     const fallbackAllowed =
       tenantLearners.length === 0 ||
       (tenantLearners.length === 1 && tenantLearners[0].id === learnerId);
-    const [sub] = fallbackAllowed
-      ? await db
-          .select()
-          .from(subscriptions)
-          .where(eq(subscriptions.tenantId, tenantId))
-          .orderBy(desc(subscriptions.updatedAt))
-          .limit(1)
-      : [undefined];
-    if (sub) {
-      const norm = normalizeStoredPlan(sub.plan);
-      // A subscription past its period end no longer grants access, even if
-      // its stored status is still ACTIVE — pilot/coupon grants have no
-      // renewal webhook to flip them, so expiry is enforced here at read
-      // time (a Stripe renewal keeps current_period_end in the future).
-      const periodEnded =
-        sub.currentPeriodEnd != null && new Date(sub.currentPeriodEnd).getTime() < Date.now();
-      return {
-        source: "tenant",
-        learnerId,
-        tenantId,
-        planId: norm.planId,
-        planVersion: PLAN_CATALOG[norm.planId].version,
-        status: periodEnded
-          ? "expired"
-          : (sub.stripeStatus ?? sub.status ?? "inactive").toString().toLowerCase(),
-        sponsorshipType: norm.sponsorshipType,
-        storedPlan: sub.plan ?? null,
-        currentPeriodEnd: sub.currentPeriodEnd ?? null,
-        cancelAtPeriodEnd: Boolean(sub.cancelAtPeriodEnd),
-        enterpriseContractId: null,
-        selectedSubjects: selections,
-        accountOwnerId: sub.userId ?? null,
-      };
-    }
+    const plan = fallbackAllowed ? await loadTenantSubscriptionPlan(db, tenantId) : null;
+    if (plan) return { ...plan, learnerId, selectedSubjects: selections };
   }
 
   // No subscription anywhere → Free.
@@ -403,6 +371,47 @@ export async function loadLearnerEffectivePlan(
     enterpriseContractId: null,
     selectedSubjects: selections,
     accountOwnerId: null,
+  };
+}
+
+/**
+ * The tenant's newest subscription row resolved as a plan — what the
+ * grandfathered fallback above grants when it applies — or null when the
+ * tenant has no row. Callers decide WHETHER the fallback applies (see
+ * `loadLearnerEffectivePlan`); this only reads and maps the row.
+ */
+export async function loadTenantSubscriptionPlan(
+  db: any,
+  tenantId: string,
+): Promise<Omit<EffectivePlan, "learnerId" | "selectedSubjects"> | null> {
+  const [sub] = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.tenantId, tenantId))
+    .orderBy(desc(subscriptions.updatedAt))
+    .limit(1);
+  if (!sub) return null;
+  const norm = normalizeStoredPlan(sub.plan);
+  // A subscription past its period end no longer grants access, even if
+  // its stored status is still ACTIVE — pilot/coupon grants have no
+  // renewal webhook to flip them, so expiry is enforced here at read
+  // time (a Stripe renewal keeps current_period_end in the future).
+  const periodEnded =
+    sub.currentPeriodEnd != null && new Date(sub.currentPeriodEnd).getTime() < Date.now();
+  return {
+    source: "tenant",
+    tenantId,
+    planId: norm.planId,
+    planVersion: PLAN_CATALOG[norm.planId].version,
+    status: periodEnded
+      ? "expired"
+      : (sub.stripeStatus ?? sub.status ?? "inactive").toString().toLowerCase(),
+    sponsorshipType: norm.sponsorshipType,
+    storedPlan: sub.plan ?? null,
+    currentPeriodEnd: sub.currentPeriodEnd ?? null,
+    cancelAtPeriodEnd: Boolean(sub.cancelAtPeriodEnd),
+    enterpriseContractId: null,
+    accountOwnerId: sub.userId ?? null,
   };
 }
 

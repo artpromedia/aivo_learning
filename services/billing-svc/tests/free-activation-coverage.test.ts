@@ -24,7 +24,12 @@
  *   5. authority: another tenant's learner is 404, a same-tenant non-parent
  *      is 403, a malformed id is 400;
  *   6. the legacy tenant-level call keeps its guard but types it, and a
- *      stored Free row is not a conflict.
+ *      stored Free row is not a conflict;
+ *   7. (h4) the learner-less call takes the SAME per-learner rule: a tenant
+ *      row that covers nobody never blocks Free, the only learner's own plan
+ *      decides, a family whose learners resolve differently gets a typed 422
+ *      LEARNER_REQUIRED (never "activated", never "already covered"), and an
+ *      ended tenant row is not coverage.
  *
  * Skipped when DATABASE_URL is unset.
  */
@@ -304,4 +309,80 @@ test("legacy tenant-level call: live paid row is a TYPED 409; a stored Free row 
   const ok = await activate(freeRow, {});
   assert.equal(ok.statusCode, 200, `already on Free is a continuation, not a conflict: ${ok.body}`);
   assert.equal(ok.json().plan, "free");
+});
+
+/*
+ * h4 (P05 review) — the learner-less call takes the SAME per-learner rule.
+ * Builds that predate P05 never send learnerId; the legacy branch used to
+ * answer 409 whenever the tenant's newest row was live and paid, although
+ * with 2+ learners that row covers nobody — so a field build adding a child
+ * kept dead-ending at the plan station after billing-svc shipped.
+ */
+async function freeEmails(f: Family) {
+  return (await outboxFor(f)).filter((r: any) => r.eventType === "parent.free_activated");
+}
+
+test("legacy call, 2+ learners, live tenant row that covers nobody: Free activates — no false 'already covered'", { skip: SKIP }, async () => {
+  const f = await family(2);
+  const sub = await tenantSubscription(f, "pro", "active");
+  for (const id of f.learnerIds) assert.equal((await learnerPlan(f, id)).planId, "free", "precondition: every child resolves to Free");
+  const res = await activate(f, {});
+  assert.equal(res.statusCode, 200, `the tenant row covers no child, so Free is not a downgrade: ${res.body}`);
+  assert.equal(res.json().plan, "free");
+  assert.equal(res.json().amountCents, 0);
+  const subs = await subscriptionsFor(f);
+  assert.equal(subs.length, 1);
+  assert.equal(subs[0].id, sub.id);
+  assert.equal(subs[0].stripeStatus, "active", "nothing paid is touched");
+});
+
+test("legacy call, 2+ learners, one child covered: AMBIGUOUS — a typed 422 asking for the learner, nothing written", { skip: SKIP }, async () => {
+  // The nightly family, from a build that does not send learnerId: the
+  // server cannot know whether Free is being chosen for the Pro child or the
+  // new one, so it neither activates nor claims coverage.
+  const f = await family(2);
+  const [sibling] = f.learnerIds;
+  await tenantSubscription(f, "pro", "active");
+  const siblingPlan = await assignment(f, sibling, "pro", "active");
+  const res = await activate(f, {});
+  assert.equal(res.statusCode, 422, res.body);
+  assert.equal(res.json().code, "LEARNER_REQUIRED");
+  assert.notEqual(res.json().code, "SUBSCRIPTION_ACTIVE", "an ambiguous answer is never 'your plan is active'");
+  assert.equal((await freeEmails(f)).length, 0, "nothing recorded");
+  const { learnerPlanAssignments } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [after] = await db.select().from(learnerPlanAssignments).where(eq(learnerPlanAssignments.id, siblingPlan.id));
+  assert.equal(after.planId, "pro");
+  assert.equal(after.status, "active");
+
+  // Naming the learner resolves it: the new child activates Free.
+  const named = await activate(f, { learnerId: f.learnerIds[1] });
+  assert.equal(named.statusCode, 200, named.body);
+});
+
+test("legacy call, the ONLY learner is covered by a per-learner plan: typed 409 naming it (not 'activated')", { skip: SKIP }, async () => {
+  const f = await family(1);
+  await assignment(f, f.learnerIds[0], "premium", "active");
+  const res = await activate(f, {});
+  assert.equal(res.statusCode, 409, `the request can only mean this child, who is covered: ${res.body}`);
+  assert.equal(res.json().code, "SUBSCRIPTION_ACTIVE");
+  assert.equal(res.json().plan, "premium");
+  assert.equal(res.json().source, "assignment");
+  assert.equal((await freeEmails(f)).length, 0);
+});
+
+test("legacy call, no learners yet: a tenant row PAST its period end is not coverage (same read-time expiry as the resolver)", { skip: SKIP }, async () => {
+  const f = await family(0);
+  const { subscriptions } = await import("@aivo/db");
+  await db.insert(subscriptions).values({
+    tenantId: f.tenantId,
+    userId: f.parentId,
+    plan: "pro",
+    stripeStatus: "active",
+    stripeSubscriptionId: `sub_free_act_${Math.random().toString(16).slice(2, 10)}`,
+    currentPeriodEnd: new Date(Date.now() - 2 * 86_400_000),
+  } as any);
+  const res = await activate(f, {});
+  assert.equal(res.statusCode, 200, `an ended pilot/coupon row covers nobody: ${res.body}`);
+  assert.equal(res.json().plan, "free");
 });

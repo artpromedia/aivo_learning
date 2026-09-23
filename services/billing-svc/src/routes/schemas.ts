@@ -260,6 +260,18 @@ export const activateFreeSchema = {
         learnerId: { type: "string" },
       },
     },
+    // A learner-less request for a tenant whose learners do not all resolve
+    // the same way: the client must name the learner. Never a 409, so it can
+    // never be read as "already covered".
+    422: {
+      type: "object",
+      required: ["error", "code"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        code: { type: "string", enum: ["LEARNER_REQUIRED"] },
+      },
+    },
   },
 } as const;
 
