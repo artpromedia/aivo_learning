@@ -2435,6 +2435,213 @@ def test_a_short_write_is_completed_or_refused_never_renamed_into_place(tmp_path
 # a guard that already existed, kills the reviewer's surviving mutant).
 
 
+def _running(tmp_path, client=None, **kwargs):
+    """A verified, supervised, RUNNING training operation."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, client or _client(), **kwargs)
+    created = lifecycle.create(c04._training())
+    assert created.outcome == "ok", created.detail
+    pod_id = created.pod["id"]
+    client.mark_running(pod_id)
+    return client, clock, lifecycle, supervisor, pod_id
+
+
+# ── the watch pass's provider-observed breaches, each killed ──────────
+
+
+def test_a_drifted_price_is_stopped_deleted_and_settled(tmp_path):
+    """Reviewer mutant ``no-price-drift-breach`` survived: a Pod whose
+    observed price rose above the ceiling kept running under supervision."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    clock.advance(hours=1)
+    client.pods[pod_id]["costPerHr"] = 9.99  # the ceiling is 2.50
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "price-drift" in {b["kind"] for b in op["breaches"]}
+    assert _writes(client, pod_id) == ["stop_pod", "delete_pod"], "drift is stopped AND deleted"
+    assert op["state"] == "settled"
+    reservation = _reservation(lifecycle)
+    # accounted at the observed (drifted) price, never the ceiling alone
+    assert reservation["status"] == "settled" and reservation["settledUsd"] >= 9.99 * 1 * 0.99
+    _volumes_intact(client)
+
+
+def test_a_worker_that_exited_is_settled_and_its_pod_kept(tmp_path):
+    """Reviewer mutant ``no-worker-exited-breach`` survived: a Pod the
+    provider reports EXITED stayed ``running`` with its budget held."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    clock.advance(hours=3)
+    client.pods[pod_id]["desiredStatus"] = "EXITED"  # the worker finished / died
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "worker-exited" in {b["kind"] for b in op["breaches"]}
+    assert op["state"] == "settled"
+    assert _writes(client, pod_id) == [], "an exited Pod needs no stop and is never deleted"
+    assert _reservation(lifecycle)["settledUsd"] == pytest.approx(2.5 * 3, rel=0.05)
+
+
+def test_a_missing_pod_is_verified_only_after_consecutive_404s(tmp_path):
+    """Two surviving mutants: ``no-missing-breach`` (a Pod the provider no
+    longer returns stayed ``running``) and ``single-404-is-verified`` (ONE
+    404 after a failed delete settled the budget). A 404 without our own
+    acknowledged delete is proof only after minEmptyReads passes."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    clock.advance(hours=1)
+    vanished = client.pods.pop(pod_id)  # GET /pods/{id} → 404; nothing of ours deleted it
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "missing" in {b["kind"] for b in op["breaches"]}
+    streak = op["shutdown"]["absentReads"][pod_id]
+    assert op["state"] == "shutdown-pending", "one 404 settled a Pod nobody deleted"
+    assert streak < OperationPolicy().min_empty_reads
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "reserved" and reservation["holdReason"] == "shutdown-pending"
+    ticks = 1
+    while _op(lifecycle)["state"] != "settled" and ticks < 5:
+        clock.advance(minutes=1)
+        supervisor.tick()
+        ticks += 1
+    op = _op(lifecycle)
+    assert op["state"] == "settled"
+    rows = [row for attempt in op["shutdown"]["attempts"] for row in attempt["pods"]]
+    assert [r["observed"] for r in rows].count("absent") >= OperationPolicy().min_empty_reads
+    assert all(r.get("delete") != "ok" for r in rows)
+    assert vanished["desiredStatus"] == "RUNNING"  # nothing was ever written to it
+
+
+def test_an_idle_pod_is_stopped_kept_and_settled(tmp_path):
+    """Reviewer mutant ``no-idle-breach`` survived in the unit suites."""
+    client, clock, lifecycle, supervisor, pod_id = _running(tmp_path)
+    activity = tmp_path / "activity"
+    activity.mkdir()
+    supervisor.activity_dir = activity
+    beat = activity / "aivo-ali-training-a100.json"
+    beat.write_text(json.dumps({"at": clock.now.strftime("%Y-%m-%dT%H:%M:%SZ")}))
+    clock.advance(minutes=20)  # idleShutdownMinutes is 30
+    assert supervisor.tick()["operations"][0]["outcome"] == "watching"
+    clock.advance(minutes=15)  # 35 min since the last heartbeat
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert "idle" in {b["kind"] for b in op["breaches"]}
+    assert op["state"] == "settled"
+    assert _writes(client, pod_id) == ["stop_pod"], "an idle stop keeps the Pod"
+
+
+def test_a_failed_orphan_stop_is_retried_until_verified(tmp_path):
+    """Two surviving mutants: ``no-orphan-stop-retry-in-watch`` (a duplicate
+    whose first stop/delete failed ran on forever) and an orphan marked
+    stopped although its delete failed."""
+    client, _clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    client.create_script = ["accept-then-503", "ok"]
+    client.visibility_delay_reads = 10_000
+    result = lifecycle.create(c04._training())
+    assert result.outcome == "ok"
+    primary = result.pod["id"]
+    duplicate = next(p for p in client.pods if p != primary)
+    client._hidden.clear()
+    client.fail_next["stop_pod"] = 1
+    client.fail_next["delete_pod"] = 1
+    supervisor.tick()  # detected; its first stop AND delete fail
+    orphan = _op(lifecycle)["orphans"][0]
+    assert orphan["id"] == duplicate and orphan["state"] != "stopped-verified"
+    assert client.pods[duplicate]["desiredStatus"] == "RUNNING"
+    assert "orphan-running" in _alert_kinds(tmp_path)
+    supervisor.tick()  # the watch pass retries it
+    orphan = _op(lifecycle)["orphans"][0]
+    assert orphan["state"] == "stopped-verified"
+    assert client.pods[duplicate]["desiredStatus"] == "TERMINATED"
+    assert "orphan-running" not in _alert_kinds(tmp_path)
+    assert client.pods[primary]["desiredStatus"] == "RUNNING"
+    assert _writes(client, duplicate).count("stop_pod") == 2
+
+
+def test_an_acknowledged_intent_without_a_live_owner_is_alerted(tmp_path):
+    """Reviewer mutant ``alerts-ignore-acknowledged-owned`` survived: an
+    acknowledged intent (its create may be sent the moment a dispatcher
+    resumes) whose owner stopped raised no operations-unsupervised alert."""
+    from aivo_runpod.operations import record_intent
+    from aivo_runpod.supervisor import operator_alerts
+
+    _c, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    op, created = record_intent(
+        lifecycle.operations,
+        lifecycle.budget_ledger,
+        c04._training(),
+        {"name": "aivo-ali-training-a100"},
+        policy=OperationPolicy(),
+        lane="real",
+        now=clock.now,
+    )
+    assert created
+    supervisor.tick()
+    assert _op(lifecycle)["state"] == "acknowledged"
+    supervisor.stop("maintenance")
+    alerts = operator_alerts(lifecycle.operations, clock.now, ledger=lifecycle.budget_ledger)
+    unsupervised = [a for a in alerts["alerts"] if a["kind"] == "operations-unsupervised"]
+    assert unsupervised and unsupervised[0]["operationIds"] == [op["operationId"]]
+    assert unsupervised[0]["reason"] == "supervisor-stopped"
+
+
+def test_a_vanished_evidence_volume_is_recorded_never_reported_preserved(tmp_path):
+    """Reviewer mutant ``shutdown-skip-volume-check`` (volumesPreserved
+    always true) survived: the re-read of every bound network volume is
+    what the settlement's evidence says."""
+    client, clock, lifecycle, supervisor, _pod_id = _running(tmp_path)
+    clock.advance(hours=1)
+    client.volumes.pop("vol-ks2-train")  # gone — by someone else's hand
+    supervisor.operator_shutdown(_op(lifecycle)["operationId"])
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert op["state"] == "settled"
+    assert op["shutdown"]["volumesPreserved"] is False
+    rows = op["shutdown"]["attempts"][-1]["volumes"]["volumes"]
+    assert rows == [{"purpose": "checkpoint-staging", "present": False}]
+    settlement = _reservation(lifecycle)["settlement"]
+    assert settlement["volumesPreserved"] is False
+    # an unreadable volume is UNKNOWN, never preserved
+    client2, _clock2, lifecycle2, supervisor2, _pod2 = _running(tmp_path / "second")
+    client2.fail_next["get_network_volume"] = 10**6
+    supervisor2.operator_shutdown(_op(lifecycle2)["operationId"])
+    supervisor2.tick()
+    assert _op(lifecycle2)["shutdown"]["volumesPreserved"] is None
+
+
+def test_a_late_response_carrying_an_unknown_pod_is_accounted_as_an_orphan(tmp_path):
+    """Reviewer mutant ``late-accept-drops-unknown-pod`` survived: once the
+    owner has moved the operation on (it reconciled Pod A and is stopping
+    it), a late create response naming ANOTHER Pod B must be recorded as an
+    orphan under the same reservation — not dropped, not bound."""
+    policy = OperationPolicy(executor_heartbeat_seconds=0)
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client(), policy=policy)
+    client.fail_next["stop_pod"] = 10**6
+    client.fail_next["delete_pod"] = 10**6
+    original = client.create_pod
+    late: dict = {}
+
+    def two_pods_then_late_answer(spec, key):
+        first = original(spec, key)  # Pod A: listed, reconciled by the owner
+        for _ in range(8):  # the response stalls past the 420 s bound
+            clock.advance(seconds=60)
+            supervisor.tick()
+        # the provider's late answer names a SECOND allocation (Pod B)
+        second = dict(original(spec, key + "-dup"))
+        second["idempotencyKey"] = key
+        client.pods[second["id"]]["idempotencyKey"] = key
+        late.update(first=first["id"], second=second["id"])
+        return second
+
+    client.create_pod = two_pods_then_late_answer
+    result = lifecycle.create(c04._training())
+    assert result.outcome == "hold"
+    op = _op(lifecycle)
+    assert op["state"] == "shutdown-pending"
+    assert op["pod"]["id"] == late["first"] and op["pod"]["boundBy"] == "reconciliation"
+    assert [o["id"] for o in op["orphans"]] == [late["second"]], "the late Pod was dropped"
+    assert op["attempts"][0]["lateResponse"]["stateWas"] == "shutdown-pending"
+    reservation = _reservation(lifecycle)
+    assert reservation["extraPodIds"] == [late["second"]]
+    assert reservation["status"] == "reserved"
+
+
 # ── record_intent: a crash between the reserve and recording it ───────
 
 

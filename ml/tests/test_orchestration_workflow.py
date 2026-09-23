@@ -367,6 +367,54 @@ def test_a_crash_resume_never_adopts_a_pod_its_funded_operation_has_not_verified
     assert rows and rows[0]["status"] == "reserved" and rows[0]["holdReason"] == "shutdown-pending"
 
 
+def test_a_crash_resume_never_adopts_a_running_pod_of_another_configuration(tmp_path):
+    """Reviewer mutant ``adopt-ignores-config-digest`` survived: the resume
+    readback adopts only the RUNNING operation of this key UNDER THIS
+    CONFIGURATION. A running Pod whose operation was acknowledged for a
+    different configuration (same idempotency key) is never committed as
+    this plan's training Pod."""
+    import dataclasses
+
+    wf = _prepared(tmp_path)
+    state = wf.open_state()
+    ctx = wf.context(state)
+    provider = st.open_provider(ctx)
+    cfg = provider.load_config(ctx.plan.template_path)
+    provider.start_lease(cfg.name)
+    created = provider.lifecycle.create(cfg)
+    provider.persist()
+    assert created.outcome == "ok"
+    running_pod = str(created.pod["id"])
+    assert provider.adoptable_pod_id_for(cfg) == running_pod
+    other = dataclasses.replace(cfg, cost_ceiling_usd_per_hour=cfg.cost_ceiling_usd_per_hour + 1)
+    assert other.idempotency_key == cfg.idempotency_key and other.digest() != cfg.digest()
+    assert provider.adoptable_pod_id_for(other) is None
+    # end to end: the running operation belongs to another configuration
+    op = provider.operations.open_for_key(cfg.idempotency_key)
+
+    def reconfigure(record):
+        record["configDigest"] = other.digest()
+
+    provider.operations.mutate(op["operationId"], reconfigure, by="test-other-config")
+    key = f"provision:{cfg.idempotency_key}"
+    wf.store.begin_side_effect(
+        state,
+        key=key,
+        kind="provision",
+        step="train",
+        request={"idempotencyKey": cfg.idempotency_key, "template": str(ctx.plan.template_path)},
+    )
+    record = Workflow(
+        plan_path=EXAMPLE, state_dir=tmp_path / "state", lane="rehearsal", env={}
+    ).run("train")
+    assert record.outcome != "PASS", (record.outcome, record.issues)
+    doc = json.loads((tmp_path / "state" / "workflow-state.json").read_text())
+    effect = doc["sideEffects"][key]
+    assert effect["status"] != "committed" and effect.get("detail") != "reconciled-by-readback"
+    assert not doc["ids"].get("trainingPodId"), "another configuration's Pod was adopted"
+    assert not [k for k, v in doc["sideEffects"].items() if v["kind"] == "checkpoint"]
+
+
 def test_cleanup_never_passes_over_an_unreadable_funded_operation_record(tmp_path):
     """P09: an operation record the store cannot parse may be a funded Pod
     nobody enforces. ``cleanup`` counted only the records it could parse,
