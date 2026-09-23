@@ -19,6 +19,8 @@
  *                    care-team seat policy: parents/caregivers/therapists/teachers)
  *   - household-discount.ts — versioned graduated multi-learner discount policy
  *                    (price only; entitlements must never read it)
+ *   - stored-plan.ts — how a stored plan row reaches the resolver (tenant-row
+ *                    period-end expiry, status + enterprise-contract reading)
  *   - legacy.ts    — backwards-compatible SKU-level helpers
  */
 
@@ -31,6 +33,7 @@ export * from "./usage.js";
 export * from "./selection.js";
 export * from "./recommend.js";
 export * from "./access.js";
+export * from "./stored-plan.js";
 export * from "./collaboration.js";
 export * from "./household-discount.js";
 export * from "./legacy.js";
