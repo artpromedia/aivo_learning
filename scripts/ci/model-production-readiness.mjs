@@ -132,9 +132,19 @@ export function auditExitCode(report) {
 }
 
 async function kubectlJson(namespace, kind) {
-  const { stdout } = await execute("kubectl", ["--request-timeout=20s", "-n", namespace, "get", kind, SERVICE, "-o", "json"], {
-    timeout: 25000, maxBuffer: 2 * 1024 * 1024,
-  });
+  let stdout;
+  try {
+    ({ stdout } = await execute("kubectl", ["--request-timeout=20s", "-n", namespace, "get", kind, SERVICE, "-o", "json"], {
+      timeout: 25000, maxBuffer: 2 * 1024 * 1024,
+    }));
+  } catch (error) {
+    // Classify into an allowlisted taxonomy; raw kubectl output (which can
+    // carry server URLs and identity hints) never reaches the report.
+    const stderr = String(error?.stderr ?? "");
+    if (/\bNotFound\b|not found/i.test(stderr)) throw new Error(`cluster-read-not-found:${kind}`);
+    if (/\bForbidden\b|Unauthorized/i.test(stderr)) throw new Error(`cluster-read-forbidden:${kind}`);
+    throw new Error(`cluster-unreachable:${kind}`);
+  }
   return JSON.parse(stdout);
 }
 
@@ -191,8 +201,15 @@ export async function collectAudit(environment, dependencies = {}) {
         report.endpoints[name] = { observation: "UNAVAILABLE", httpStatus: null };
       }
     }
-  } catch {
-    report.blockers.push("cluster-resource-or-tunnel-unavailable");
+  } catch (error) {
+    // Only failure classes minted above (or the generic fallback) are
+    // reportable — anything else stays behind the opaque blocker.
+    const detail = String(error?.message ?? "");
+    report.blockers.push(
+      /^(cluster-read-not-found|cluster-read-forbidden|cluster-unreachable|service-port-unavailable|tunnel-unavailable)\b/.test(detail)
+        ? detail
+        : "cluster-resource-or-tunnel-unavailable",
+    );
   } finally {
     connection?.close();
   }

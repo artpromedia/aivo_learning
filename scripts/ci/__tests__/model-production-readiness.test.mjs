@@ -108,6 +108,25 @@ test("cluster failures do not leak raw errors or pass the audit", async () => {
   await assert.rejects(collectAudit("production; other-command"), /invalid-environment/);
 });
 
+test("cluster read failures surface only their allowlisted class (audit run 35843923885 was opaque)", async () => {
+  // The first production run reported only cluster-resource-or-tunnel-
+  // unavailable — indistinguishable between "never installed", "kubeconfig
+  // refused", and "endpoint unreachable". These classes ARE the diagnosis
+  // and carry no server URLs, identities, or raw kubectl output.
+  for (const [thrown, expected] of [
+    ["cluster-read-not-found:deployment", "cluster-read-not-found:deployment"],
+    ["cluster-read-forbidden:deployment", "cluster-read-forbidden:deployment"],
+    ["cluster-unreachable:deployment", "cluster-unreachable:deployment"],
+    ["tunnel-unavailable", "tunnel-unavailable"],
+    [`kubectl blew up: ${secret}`, "cluster-resource-or-tunnel-unavailable"],
+  ]) {
+    const report = await collectAudit("production", { readResource: async () => { throw new Error(thrown); } });
+    assert.equal(report.exitCode, 2, `${expected} can never pass the audit`);
+    assert.deepEqual(report.blockers, [expected]);
+    assert.ok(!JSON.stringify(report).includes(secret));
+  }
+});
+
 test("every readiness result and endpoint must be available before an audit can pass", () => {
   const report = { endpoints: Object.fromEntries(Object.keys(ENDPOINTS).map((name) => [name, { observation: "OBSERVED" }])) };
   report.endpoints.readiness = summarizeResponse("readiness", 200, readiness("PASS"));
