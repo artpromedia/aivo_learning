@@ -77,6 +77,22 @@ COPY packages/skill-graphs/data/catalogue.generated.json ./packages/skill-graphs
 # python-service image so the generic Dockerfile stays service-agnostic.
 COPY ml/evals/coverage/supported-matrix.json ./ml/evals/coverage/supported-matrix.json
 
+# C13 operator readiness: the committed model-program evidence the gateway's
+# GET /model-program/status/readiness reads (operator_status.EVIDENCE_FILES),
+# at the same repo-relative paths under /app — the nearest ancestor of
+# /app/src/model_serving_svc/ that holds the truth record is the evidence root.
+# Without these the deployed read model can only answer truth-record-unavailable
+# for all four results. Data only (~110 KB), bound to this image's source
+# commit; committed prose can never produce a PASS there (build_readiness).
+# tests/test_container_layout.py fails if an EVIDENCE_FILES entry is not copied
+# here or is excluded by .dockerignore.
+COPY docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json ./docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json
+COPY docs/aivo-model-program/evidence/cc-02/qualification-summary.json ./docs/aivo-model-program/evidence/cc-02/qualification-summary.json
+COPY infra/k8s/model-serving/supply-chain-record.json ./infra/k8s/model-serving/supply-chain-record.json
+COPY ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json ./ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-manifest.json
+COPY ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json ./ml/distill/releases/aivo-educore-sft-distill-0.2.2/release-receipt.json
+COPY ml/approvals/signing-policy.json ./ml/approvals/signing-policy.json
+
 # Generate startup script (convert brain-svc -> brain_svc for Python module)
 # Honors $PORT env (defaults to 3000) so deployments can override the listen port.
 RUN MODULE_NAME=$(echo "${SERVICE_NAME}" | sed 's/-/_/g') && \

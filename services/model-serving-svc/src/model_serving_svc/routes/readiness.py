@@ -37,12 +37,19 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import text
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.exc import ProgrammingError, SQLAlchemyError
 
+from model_serving_svc import serving_ceiling
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES, TRAFFIC_STAGES
-from model_serving_svc.db import get_session
+from model_serving_svc.db import (
+    REGISTRY_UNCONFIGURED,
+    get_session,
+    report_registry_failure,
+    schema_absent,
+    unavailable_envelope,
+)
 from model_serving_svc.runtime_identity import (
     digest_matches,
     probe_runtime_identity,
@@ -68,6 +75,27 @@ ACTIVE_TRAFFIC_SQL = (
 )
 LEDGER_UNAVAILABLE = "scorecard-ledger-unavailable"
 NO_ACTIVE_TRAFFIC = "no-active-traffic-deployment"
+#: A signed serving ceiling caps this model BELOW every traffic stage: it is
+#: outside any learner-traffic release scope, whatever its bindings say.
+CEILING_HOLD = "serving-ceiling-active"
+
+
+def ceiling_posture(model_id: str) -> tuple[dict[str, str] | None, list[str]]:
+    """``(ceiling, holdReasonCodes)`` for the readiness row: the signed
+    ceiling in force (serving_ceiling.py — the gateway's own enforcement,
+    not a flag) and ``serving-ceiling-active`` when it keeps the model below
+    canary. Makes the HOLD explicit on the row instead of leaving a capped
+    pool indistinguishable from one merely not yet deployed."""
+    ceiling = serving_ceiling.ceiling_for(model_id)
+    if ceiling is None:
+        return None, []
+    below_traffic = DEPLOYMENT_STAGES.index(ceiling.max_stage) < DEPLOYMENT_STAGES.index(
+        TRAFFIC_STAGES[0]
+    )
+    return (
+        {"name": ceiling.name, "maxStage": ceiling.max_stage},
+        [CEILING_HOLD] if below_traffic else [],
+    )
 
 
 def serve_posture(serving: Mapping[str, Any] | None) -> tuple[bool, list[str]]:
@@ -83,29 +111,39 @@ def serve_posture(serving: Mapping[str, Any] | None) -> tuple[bool, list[str]]:
     return True, []
 
 
+CAPABILITY_ID = "model-serving.readiness"
+
+
 def _registry_unavailable() -> HTTPException:
     return HTTPException(
-        status_code=503,
-        detail={
-            "unavailable": {
-                "state": "unavailable",
-                "capabilityId": "model-serving.readiness",
-                "reasonCodes": ["registry-database-unconfigured"],
-                "fallback": "none",
-            }
-        },
+        status_code=503, detail=unavailable_envelope(CAPABILITY_ID, REGISTRY_UNCONFIGURED)
+    )
+
+
+def _registry_failed(request: Request, exc: SQLAlchemyError) -> HTTPException:
+    """A CONFIGURED registry that could not be read: the typed, bounded 503
+    (db.classify_registry_error code + correlation id), never a 500."""
+    reason, correlation_id = report_registry_failure(
+        exc, route=f"{request.method} {request.url.path}"
+    )
+    return HTTPException(
+        status_code=503, detail=unavailable_envelope(CAPABILITY_ID, reason, correlation_id)
     )
 
 
 @router.get("/readiness")
 def readiness_matrix(
+    request: Request,
     principal: WorkloadPrincipal = Depends(require_read),
 ) -> dict[str, Any]:
     """One row per AIVO model family member, composed from real bindings.
 
     Read access (CC-05): open in `static`/`dual` mode as before; in
     `identity` mode the console proxy must present a `model-serving:read`
-    workload assertion."""
+    workload assertion. A registry that is configured but unreadable answers
+    the typed 503 envelope (`registry-schema-missing`,
+    `registry-permission-denied`, `registry-database-unreachable`, ...) with a
+    correlation id — the same envelope an unconfigured registry answers."""
     session = get_session()
     if session is None:
         raise _registry_unavailable()
@@ -125,12 +163,19 @@ def readiness_matrix(
         )
         try:
             traffic_rows = session.execute(text(ACTIVE_TRAFFIC_SQL)).mappings().all()
-        except ProgrammingError:
-            # 0176/0249 not provisioned: the authority cannot answer, so
-            # nothing is servable — the invoke route fails closed the same way.
+        except ProgrammingError as exc:
+            # 0176/0249 not provisioned (the ledger relation/columns are not
+            # in the schema): the authority cannot answer, so nothing is
+            # servable — the invoke route fails closed the same way. A role
+            # without SELECT on the ledger (42501) is NOT that state: it is a
+            # grant fault and answers the typed 503 below.
+            if not schema_absent(exc):
+                raise
             session.rollback()
             traffic_rows = []
             ledger_state = LEDGER_UNAVAILABLE
+    except SQLAlchemyError as exc:
+        raise _registry_failed(request, exc) from None
     finally:
         session.close()
 
@@ -149,6 +194,7 @@ def readiness_matrix(
     models: list[dict[str, Any]] = []
     for model_id in AIVO_MODEL_FAMILY:
         bindings = by_model.get(model_id, [])
+        ceiling, ceiling_hold = ceiling_posture(model_id)
         if not bindings:
             # Unknown is not zero: this family member has NEVER been
             # deployed, and the row says exactly that.
@@ -157,8 +203,9 @@ def readiness_matrix(
                     "modelId": model_id,
                     "observed": None,
                     "observedAt": observed_at,
-                    "reasonCodes": ["never-deployed"],
+                    "reasonCodes": ["never-deployed", *ceiling_hold],
                     "servable": False,
+                    "ceiling": ceiling,
                 }
             )
             continue
@@ -222,10 +269,11 @@ def readiness_matrix(
                     else None,
                 },
                 "observedAt": observed_at,
-                "reasonCodes": reason_codes,
+                "reasonCodes": [*reason_codes, *ceiling_hold],
                 # The exact condition the invoke route enforces — derived
                 # from the binding AND the authority's ledger, never asserted.
                 "servable": servable,
+                "ceiling": ceiling,
             }
         )
 
@@ -450,7 +498,7 @@ def _capability_row(
 
 
 @router.get("/capability-registry")
-async def capability_registry() -> dict[str, Any]:
+async def capability_registry(request: Request) -> dict[str, Any]:
     """One row per AIVO model family member plus the four Workstream 12B
     semantic aliases. See the module-level docstring above this section
     for the full honesty contract."""
@@ -459,6 +507,8 @@ async def capability_registry() -> dict[str, Any]:
         raise _registry_unavailable()
     try:
         active_by_model = _fetch_active_traffic_bindings(session)
+    except SQLAlchemyError as exc:
+        raise _registry_failed(request, exc) from None
     finally:
         session.close()
 

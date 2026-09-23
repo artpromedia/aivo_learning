@@ -24,13 +24,13 @@ import os
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import bindparam, text
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.exc import ProgrammingError, SQLAlchemyError
 
 from model_serving_svc import operator_status as dto
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES
-from model_serving_svc.db import get_session
+from model_serving_svc.db import get_session, report_registry_failure, schema_absent
 from model_serving_svc.model_program import TRAINING_CAMPAIGN_STATES
 from model_serving_svc.scorecard_authority import (
     TRAFFIC_BINDING_ORDER_SQL,
@@ -127,19 +127,24 @@ def _reject(issues: list[str]) -> HTTPException:
 def _fetch_campaigns(
     session: Any, where: str, params: dict[str, Any], *, order: str
 ) -> tuple[list[dict[str, Any]], str]:
-    """``(rows, schema)`` — the C07 columns first, the base columns when the
-    registry predates them (ProgrammingError → rollback → retry)."""
-    for columns, schema in (
-        (CAMPAIGN_BASE_COLUMNS + CAMPAIGN_PROGRESS_COLUMNS, "progress-columns"),
-        (CAMPAIGN_BASE_COLUMNS, "pre-progress-columns"),
-    ):
-        sql = f"SELECT {columns} FROM training_campaigns {where} {order}"  # noqa: S608 — clauses are literals; values bound
-        try:
-            return _rows(session.execute(text(sql), params)), schema
-        except ProgrammingError:
-            session.rollback()
-            continue
-    return [], "pre-progress-columns"
+    """``(rows, schema)`` — the C07 columns first; the base columns ONLY when
+    the registry predates them (undefined_column 42703 → rollback → retry).
+
+    Everything else propagates to the caller's typed handling:
+    ``training_campaigns`` absent (42P01), a role without SELECT on it
+    (42501), a timeout, a lost connection — and a failure of the base
+    columns themselves. None of those is "zero campaigns": answering an
+    empty list here made operator readiness report a healthy registry with
+    invented zero counts and no correlation id."""
+    progress_sql = f"SELECT {CAMPAIGN_BASE_COLUMNS}{CAMPAIGN_PROGRESS_COLUMNS} FROM training_campaigns {where} {order}"  # noqa: S608 — clauses are literals; values bound
+    try:
+        return _rows(session.execute(text(progress_sql), params)), "progress-columns"
+    except ProgrammingError as exc:
+        if not schema_absent(exc, columns_only=True):
+            raise
+        session.rollback()
+    base_sql = f"SELECT {CAMPAIGN_BASE_COLUMNS} FROM training_campaigns {where} {order}"  # noqa: S608 — clauses are literals; values bound
+    return _rows(session.execute(text(base_sql), params)), "pre-progress-columns"
 
 
 def _fetch_manifests(session: Any, campaign_ids: list[str]) -> dict[str, list[dict[str, Any]]]:
@@ -193,7 +198,10 @@ def _fetch_bindings_by_id(session: Any, deployment_ids: list[str]) -> dict[str, 
 def _fetch_ledger_rows(
     session: Any, deployment_ids: list[str]
 ) -> tuple[dict[str, dict[str, Any]], str]:
-    """TRAFFIC_BINDING_SQL rows for the page's bindings; ``(rows, ledgerState)``."""
+    """TRAFFIC_BINDING_SQL rows for the page's bindings; ``(rows, ledgerState)``.
+    Only a ledger the schema does not have yet (42P01/42703) is the
+    ``scorecard-ledger-unavailable`` state; a missing grant or any other
+    failure propagates to the typed handling."""
     if not deployment_ids:
         return {}, "ok"
     stmt = text(TRAFFIC_BINDING_SQL + " WHERE b.deployment_id IN :ids").bindparams(
@@ -201,7 +209,9 @@ def _fetch_ledger_rows(
     )
     try:
         rows = _rows(session.execute(stmt, {"ids": deployment_ids}))
-    except ProgrammingError:
+    except ProgrammingError as exc:
+        if not schema_absent(exc):
+            raise
         session.rollback()
         return {}, LEDGER_UNAVAILABLE
     return {str(r.get("deployment_id")): r for r in rows}, "ok"
@@ -548,12 +558,19 @@ def list_deployment_status(
 
 @router.get("/readiness")
 def readiness_status(
+    request: Request,
     principal: WorkloadPrincipal = Depends(require_read),
 ) -> dict[str, Any]:
     """Source-complete / real-training-proven / serving-qualified /
     production-authorized as FOUR results with their own evidence refs. The
     registry is read when configured (the invoke route's own verdict), the
-    committed evidence otherwise; they are never merged into one badge."""
+    committed evidence otherwise; they are never merged into one badge.
+
+    A configured registry that cannot be read (unreachable, schema missing,
+    permission denied, timed out) answers the same truthful document with the
+    registry-derived parts BLOCKED_REAL_ENV under the typed reason code and a
+    correlation id (db.report_registry_failure) — never a 500, never an
+    empty-but-healthy registry."""
     now = _now()
     evidence = dto.load_committed_evidence(dto.evidence_root())
     session = get_session()
@@ -580,11 +597,27 @@ def readiness_status(
         )
         try:
             traffic_rows = _rows(session.execute(text(ACTIVE_TRAFFIC_SQL)))
-        except ProgrammingError:
+        except ProgrammingError as exc:
+            if not schema_absent(exc):
+                raise
             session.rollback()
             traffic_rows = []
             ledger_state = LEDGER_UNAVAILABLE
         campaigns, schema = _fetch_campaigns(session, "", {}, order="ORDER BY created_at DESC")
+    except SQLAlchemyError as exc:
+        return dto.build_readiness(
+            now=now,
+            registry_configured=True,
+            bindings=None,
+            traffic_rows=None,
+            ledger_state="unavailable",
+            campaigns=None,
+            evidence=evidence,
+            schema="unknown",
+            registry_error=report_registry_failure(
+                exc, route=f"{request.method} {request.url.path}"
+            ),
+        )
     finally:
         session.close()
     return dto.build_readiness(

@@ -14,8 +14,9 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from fastapi.responses import PlainTextResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, PlainTextResponse
+from sqlalchemy.exc import SQLAlchemyError
 
 from model_serving_svc.routes import (
     dataset_releases,
@@ -74,6 +75,47 @@ app.include_router(model_registry.router, prefix="/api/model-serving", tags=["mo
 # base models / deployments (with rollback target) / four-result readiness.
 # Read scope only; documents built by operator_status.py over registry rows.
 app.include_router(operator_status.router, prefix="/api/model-serving", tags=["operator-status"])
+
+#: Registry failures that mean "the dependency cannot answer right now" (as
+#: opposed to a data/integrity error a write path must surface as itself).
+_REGISTRY_AVAILABILITY_REASONS = frozenset(
+    {
+        "registry-database-unreachable",
+        "registry-database-auth-failed",
+        "registry-database-missing",
+        "registry-schema-missing",
+        "registry-permission-denied",
+        "registry-query-timeout",
+        "registry-pool-exhausted",
+    }
+)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def registry_unavailable_handler(request: Request, exc: SQLAlchemyError) -> JSONResponse:
+    """Safety net for every route that does not type its own registry
+    failures: an unavailable registry answers the typed 503 envelope with a
+    correlation id (db.report_registry_failure logs class + SQLSTATE only),
+    never an unhandled 500 — whose traceback would carry SQL text and bound
+    values into the log, and after which uvicorn drops the connection. The
+    audited reads (readiness, operator readiness, dataset releases) type
+    their failures in-route; anything that is not an availability failure
+    (integrity/data errors, SQL defects) stays an error."""
+    from model_serving_svc.db import (
+        classify_registry_error,
+        report_registry_failure,
+        unavailable_envelope,
+    )
+
+    if classify_registry_error(exc) not in _REGISTRY_AVAILABILITY_REASONS:
+        raise exc
+    reason, correlation_id = report_registry_failure(
+        exc, route=f"{request.method} {request.url.path}"
+    )
+    return JSONResponse(
+        status_code=503,
+        content={"detail": unavailable_envelope("model-serving.registry", reason, correlation_id)},
+    )
 
 
 def _health_payload() -> dict:

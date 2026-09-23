@@ -530,6 +530,23 @@ def scenario_blocked_real_env() -> dict[str, Any]:
     )
 
 
+def scenario_registry_unavailable() -> dict[str, Any]:
+    """P02: a CONFIGURED registry that could not be read (here: schema
+    missing) — the same truthful document as an unconfigured one, under the
+    typed reason code with its correlation id, never a 500."""
+    return dto.build_readiness(
+        now=NOW,
+        registry_configured=True,
+        bindings=None,
+        traffic_rows=None,
+        ledger_state="unavailable",
+        campaigns=None,
+        evidence=SYNTHETIC_EVIDENCE,
+        schema="unknown",
+        registry_error=("registry-schema-missing", "msreg-00000000000000a1"),
+    )
+
+
 SCENARIOS: dict[str, Any] = {
     "running": scenario_running,
     "interrupted": scenario_interrupted,
@@ -542,6 +559,7 @@ SCENARIOS: dict[str, Any] = {
     "campaign-detail": scenario_campaign_detail,
     "deployment-with-rollback": scenario_deployment_with_rollback,
     "blocked-real-env": scenario_blocked_real_env,
+    "registry-unavailable": scenario_registry_unavailable,
 }
 
 
@@ -921,6 +939,40 @@ def test_readiness_has_four_separate_results_blocked_without_a_registry():
     assert package["state"] == "measured" and "90 train / 5 validation" in package["note"]
     assert all(m["servable"] is None for m in doc["models"])
     assert {e["state"] for r in results.values() for e in r["evidence"]} <= set(dto.EVIDENCE_STATES)
+
+
+def test_readiness_with_an_unreadable_registry_is_blocked_under_the_typed_code():
+    """P02: rows passed alongside a registry error are IGNORED — an
+    unreadable registry is never read as an empty (or partial) one."""
+    doc = dto.build_readiness(
+        now=NOW,
+        registry_configured=True,
+        bindings=[{"deployment_id": "d1", "model_id": "aivo-embed", "stage": "production"}],
+        traffic_rows=[{"deployment_id": "d1", "model_id": "aivo-embed", "stage": "production"}],
+        ledger_state="ok",
+        campaigns=[{"status": "completed", "receipt_digest": "sha256:" + "d" * 64}],
+        evidence=SYNTHETIC_EVIDENCE,
+        schema="unknown",
+        registry_error=("registry-permission-denied", "msreg-00000000000000a2"),
+        issues_fn=lambda row: [],
+    )
+    assert doc["registry"] == "unavailable" and doc["ledgerState"] == "unavailable"
+    assert doc["registryError"] == {
+        "reasonCode": "registry-permission-denied",
+        "correlationId": "msreg-00000000000000a2",
+    }
+    for name in ("realTrainingProven", "servingQualified", "productionAuthorized"):
+        assert doc["results"][name]["status"] == "BLOCKED_REAL_ENV", name
+        assert "registry-permission-denied" in doc["results"][name]["reasonCodes"]
+    assert all(r["status"] != "PASS" for r in doc["results"].values())
+    assert all(
+        m["servable"] is None and m["reasonCodes"] == ["registry-permission-denied"]
+        for m in doc["models"]
+    )
+    assert doc["campaigns"] == {"total": None, "completedWithReceipt": None, "eligibleCandidates": None}
+    assert scenario_registry_unavailable()["registryError"]["reasonCode"] == (
+        "registry-schema-missing"
+    )
 
 
 def test_readiness_cannot_pass_from_committed_prose_alone():
