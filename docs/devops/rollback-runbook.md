@@ -13,28 +13,63 @@
 **not** behind the forward-promotion candidate-evidence verdict
 (`verify-candidate-evidence` / `verify-post-rollout-evidence` in
 `deploy-production.yml`): recovering from a bad release must stay possible while
-evidence is red. Its barriers are different and are graph-tested
+evidence is red. It can, however, **never promote a build production has not
+released** — that is enforced, not just stated, and graph-tested
 (`scripts/ci/__tests__/production-mutation-graph.test.mjs`,
-`scripts/ci/production-mutation-inventory.json`): `workflow_dispatch` only, the
-target GitHub Environment (production reviewer approval), the shared
-`deploy-<environment>` concurrency lock, and it only rolls back to the previous
-ReplicaSet/revision or re-pins a release manifest produced by a
-**Build & Publish Artifacts** run. It never promotes a new candidate and never
-enables model traffic. A rollback is **not** a release: it records no
-FULL_PRODUCTION_GO / PARTIAL_SCOPED_GO.
+`scripts/rollback/__tests__/rollback-from-manifest.test.mjs`,
+`scripts/ci/production-mutation-inventory.json`):
+
+- `workflow_dispatch` only; the rollback job binds the target GitHub Environment
+  (production reviewer approval) and shares the `deploy-<environment>`
+  concurrency lock.
+- **Previous-ReplicaSet revert** (no `to_run_id`/`to_commit`): `kubectl rollout
+  undo` — a state production already ran.
+- **Re-pin** (`to_run_id` or `to_commit`):
+  1. `resolve-target` (read-only) accepts only a **successful Build & Publish
+     Artifacts run on `main`** of this repository, pinned by workflow path
+     `.github/workflows/build-artifacts.yml` **and** numeric id `302784704` —
+     never a `deploy-staging` / `deploy-production` run that also carries a
+     `release-manifest` artifact. The manifest's `commit` and `runId` must bind
+     to that run (and to `to_commit` when given).
+  2. In **production**, `verify-rollback-target` runs the canonical verifier in
+     phase **`rollback-target`**: the target commit's newest `deploy-production`
+     installation must have ended in a **GO post-rollout verdict**
+     (`FULL_PRODUCTION_GO` / `PARTIAL_SCOPED_GO`, online evaluator, produced by
+     that run, HMAC-verified when the key is configured) for **byte-identical
+     manifest bytes**. A newer, never-released, CI-red or staging-only build is
+     refused (`production-release:evidence-missing`,
+     `…:manifest-digest-mismatch`, …). It does **not** re-check current CI — a
+     rollback must work while evidence is red. If `to_commit` resolves to a
+     newer Build & Publish run of the same commit than the one production
+     released, the bytes differ and it HOLDs: pass `to_run_id=<buildRunId>`
+     from the release verdict (`candidate.manifest.buildRunId` of the
+     `candidate-evidence-post-rollout` artifact) instead.
+  3. The rollback job re-verifies that same-run verdict (`verify --same-run
+     --expect-manifest …`) before `rollback-from-manifest.sh --env <env> --only
+     node-service,python-service --to-manifest target/release-manifest.json`
+     re-pins the backend and smokes exactly the re-pinned components.
+- It never enables model traffic. A rollback is **not** a release: it records no
+  FULL_PRODUCTION_GO / PARTIAL_SCOPED_GO. Its run title (`Rollback <environment>
+  — …`) lets the post-rollout quiescence check of any in-flight promotion see
+  that production changed (that promotion then HOLDs and must be re-run).
+
+Limits (honest): a production re-pin needs a release that went through the P01
+post-rollout verdict (artifact retention 90 days; the 30 newest
+`deploy-production` dispatches are searched). Releases older than that, or made
+before P01, can only be reached by the previous-ReplicaSet revert, or by a fresh
+certified promotion (mechanism B).
 
 Mechanism B below re-runs `deploy-production.yml` and therefore passes the full
 candidate-evidence verdict for `<good-sha>` — its CI/Security/E2E/staging
-evidence must still be fresh (policy maximum 168 h). For an older build whose
-evidence has aged out, use `rollback.yml -f to_commit=<good-sha>` (emergency
-path) and then run a fresh certified promotion.
+evidence must still be fresh (policy maximum 168 h; re-run the lanes for
+`<good-sha>` if it aged out).
 
 ## When to use which
 
 | Situation | Mechanism |
 |---|---|
 | Just deployed, previous ReplicaSet still healthy | A — revision rollback (fastest) |
-| Need a specific known-good build, or several releases back | B — digest re-pin to a prior `staging-certified-<sha>` |
+| Need a specific known-good build, or several releases back | B — certified re-promotion of `<good-sha>`, or (emergency) `rollback.yml -f to_commit=<good-sha>` re-pin of a release production installed with a GO verdict (`rollback-target`) |
 | A service deployed by helm | A — `helm rollback`, or B via helm with prior digest |
 | Web app deployed by kustomize | A — `kubectl rollout undo`, or B re-pin prior digest |
 
@@ -45,7 +80,11 @@ path) and then run a fresh certified promotion.
   binds to the Environment). The job shares the `deploy-<environment>` concurrency
   lock, so a rollback can never race an in-flight deploy.
 - For digest re-pin: know the last-good `<good-sha>` whose `staging-certified-<good-sha>`
-  markers still exist.
+  markers still exist (mechanism B), or — emergency `rollback.yml` re-pin in
+  production — a `<good-sha>` production released with a GO post-rollout verdict.
+  Preview the gate read-only: `GITHUB_TOKEN=… node scripts/ci/verify-candidate-evidence.mjs
+  evaluate --phase rollback-target --sha <good-sha> --manifest release-manifest.json --out /tmp/rt.json`
+  (a local preview is never a decision; the workflow evaluates it again).
 
 ## A. K8s revision rollback (`rollback.yml`)
 

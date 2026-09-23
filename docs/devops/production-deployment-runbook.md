@@ -66,6 +66,14 @@
    expand-and-contract for breaking changes so the currently-running pods stay
    compatible. **Order:** `identity-svc` first, then services that depend on it,
    then web. Migrations complete (or are confirmed no-op) before pods roll.
+   **P01 gate:** `migrate` (and `backfill-journal*`) in production runs only
+   after `verify-migration-evidence` passed the `production-migration` verdict
+   for the EXACT commit being applied (the dispatched ref's `github.sha`: its
+   CI incl. migration cycle + P07 DB certification, Security, supply chain,
+   build and staging deployment). Read-only `status`/`validate`/`dry-run` run
+   ungated (`inspect-production`). Keep artifact
+   `candidate-evidence-production-migration` — it records which commit's
+   migrations production received.
 
 6. **Deploy the SAME digests.**
    - Web apps: `reusable-deploy.yml` pins the certified digests into
@@ -95,8 +103,12 @@
 
 9. **Release evidence.** `release-metadata` records a GitHub Deployment for
    environment `production` (payload: decision, scope, verdict sha256) and writes
-   the release Summary (commit + per-image digests). Verify it independently:
-   `node scripts/ci/verify-candidate-evidence.mjs verify --verdict post-rollout-verdict.json --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO`.
+   the release Summary (commit + per-image digests). Verify it independently
+   (key-less provenance — reads the verdict the run published, via the API):
+   `GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify --run <prod-run-id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO`
+   (or `--verdict post-rollout-verdict.json --require-signature` with
+   `CANDIDATE_EVIDENCE_HMAC_KEY`). A downloaded verdict without either is only
+   self-consistent, never proof — `verify` refuses it as a decision.
 
 ## Verification
 
@@ -115,8 +127,10 @@ gh api repos/:owner/:repo/deployments --jq '.[0] | {sha,environment,created_at}'
 - `verify-candidate-evidence` HOLDs — STOP; the reason codes name the evidence to
   produce (never re-dispatch hoping for a different answer on unchanged evidence).
 - `verify-post-rollout-evidence` HOLDs — the installation happened but the release
-  is NOT a GO and is not recorded; produce the missing evidence and re-run the job,
-  or roll back (`rollback-runbook.md`).
+  is NOT a GO and is not recorded; produce the missing evidence and re-run the job
+  **within 72 h of the rollout and before any other production mutation**
+  (promotion, production rollback or migration — `production-quiescence`), or
+  roll back (`rollback-runbook.md`) / promote again.
 - Backup verify fails or backup is stale — STOP.
 - Migration `validate`/`dry-run` fails or drift detected — STOP, do not deploy.
 - Any `rollout status` times out or `helm --atomic` fails (the affected service
