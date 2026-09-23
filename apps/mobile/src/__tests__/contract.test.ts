@@ -448,9 +448,15 @@ test("caregiver home uses the access-grant model, not the parent roster", () => 
  */
 test("offline outbox + lesson cache are wired into the lesson stage", () => {
   const offline = read("apps/mobile/src/lib/offline.ts");
-  assert.match(offline, /new OfflineOutbox\(secureKeyValueStore\)/);
+  // P04 review round: the app's outbox is OWNER-SCOPED — every op records
+  // the account that queued it and a replay sends only that account's ops.
+  assert.match(offline, /new OfflineOutbox\(secureKeyValueStore, undefined, undefined, \{\s*accountScope: \(\) => durableAccount,\s*\}\)/);
+  assert.match(offline, /accountId: durableAccount,/);
   assert.match(offline, /new LessonCache\(secureKeyValueStore\)/);
   assert.match(offline, /AppState\.addEventListener\("change"/);
+  // …and learner data does not outlive a sign-out.
+  assert.match(offline, /outbox\.purgeAccount\(accountId\)/);
+  assert.match(read("apps/mobile/src/AppContext.tsx"), /void beginSignOutTeardown\(\);\s*setDurableAccount\(null\);\s*void authSignOut\(\)/);
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
   // P04: the completion is queued WRITE-AHEAD — by the shared hook, through
   // the stage's durable intent store, before the request leaves — read back
@@ -459,6 +465,8 @@ test("offline outbox + lesson cache are wired into the lesson stage", () => {
   assert.match(stage, /\(await outbox\.list\(\)\)\.some\(\(op\) => op\.id === id\)/);
   assert.match(stage, /outbox\.remove\(lessonShellCompletionOpId\(sessionId\)\)/);
   assert.match(stage, /pendingLessonShellCompletion\(outbox, owner\)/);
+  // The learner's way out sets the intent ASIDE (it keeps replaying).
+  assert.match(stage, /setAsideLessonShellCompletion\(outbox, sessionId\)/);
   assert.match(stage, /completionIntentStore,/);
   assert.match(stage, /lessonCache\s*[\r\n]*\s*\.put\(/);
   assert.match(stage, /startOutboxAutoFlush\(\)/);
@@ -466,7 +474,7 @@ test("offline outbox + lesson cache are wired into the lesson stage", () => {
   // arms it, so a completion queued before an app kill syncs on relaunch.
   assert.match(
     read("apps/mobile/src/AppContext.tsx"),
-    /startOutboxAutoFlush\(\);\s*void flushOutbox\(\);\s*const replay = setInterval\(\(\) => void flushOutbox\(\), OUTBOX_REPLAY_INTERVAL_MS\);/,
+    /setDurableAccount\(currentUser\?\.userId \?\? null\);\s*if \(!currentUser\?\.userId\) return;\s*startOutboxAutoFlush\(\);\s*void flushOutbox\(\);\s*const replay = setInterval\(\(\) => void flushOutbox\(\), OUTBOX_REPLAY_INTERVAL_MS\);/,
   );
   const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
   assert.match(hook, /store\.record\(sid\)/);

@@ -10,8 +10,17 @@
 # keyed to that role's real home screen.
 appId: com.aivo.mobile
 ---
+# P04: clearKeychain too. The durable learner stores (outbox with queued
+# lesson completions, lesson / IEP caches) live in expo-secure-store — on
+# iOS the Keychain, which clearState does NOT touch — so without it a
+# completion an earlier flow's learner queued (or a cache it left) would
+# survive into this flow's session. Android's clearState already wipes
+# secure storage (clearKeychain is a no-op there): this is platform parity.
+# The app itself also scopes replay to the queuing account and purges on
+# sign-out; this keeps flows isolated even when an earlier one died signed in.
 - launchApp:
     clearState: true
+    clearKeychain: true
 # iOS only: a custom-scheme openLink in an EARLIER flow leaves SpringBoard's
 # `Open in "AIVO Learning"?` confirmation on screen — it outlives launchApp
 # and occludes every assertion until dismissed (nightly 2026-08-07: one

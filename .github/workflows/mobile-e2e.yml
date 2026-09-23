@@ -332,6 +332,7 @@ jobs:
             scripts/ci/__tests__/check-pin-exposure.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
+            scripts/e2e/__tests__/verify-lesson-completion-ledger.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
             scripts/__tests__/fixture-lease.test.mjs
           # PIN-exposure regression gate (security response P0 #4): the
@@ -1576,6 +1577,27 @@ jobs:
             # each script line runs in its own /usr/bin/sh (see NOTE above).
             MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --flow-timeout "$SHARD_FLOW_TIMEOUTS" --budget-seconds "$SHARD_BUDGET_SECONDS" --main-budget-seconds "$SHARD_MAIN_BUDGET_SECONDS" --exclusive-flows "$SHARD_EXCLUSIVE_FLOWS" --gate-cmd "node apps/mobile/scripts/e2e-exclusive-gate.mjs" --gate-wait-seconds "$SHARD_GATE_WAIT_SECONDS" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
+      # P04: a lesson-completion flow that passed on the device certifies only
+      # when the SERVER agrees — the fixture parent sees the lesson (summaries
+      # read) and its completion receipt says every effect landed exactly
+      # once. Appends one `ledger-check` record per flow to this shard's
+      # journal (ids + counts only); generate-e2e-certification.mjs refuses a
+      # passed flow without a passed check. Runs before the lease release so
+      # the fixture state it reads is still this lane's.
+      - name: Verify the lesson completion ledger (parent-visible, exactly once)
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          LEDGER_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+        run: |
+          [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || exit 0
+          node scripts/e2e/verify-lesson-completion-ledger.mjs \
+            --base "$LEDGER_BASE" \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --learner-id "${MAESTRO_LEARNER_ID:-}"
+
       # Machine-readable results on EVERY run, pass or fail (directive Phase
       # 6.2) — a green run with no evidence is not evidence. The journal +
       # per-flow JUnit/logs feed the certification manifest (WS6).
@@ -2150,6 +2172,23 @@ jobs:
             # the gate took their domains exclusively, and are recorded
             # NOT-EXECUTED — a FAIL — when it cannot within the plan's wait.
             MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$DEVICE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --flow-timeout "$DEVICE_FLOW_TIMEOUTS" --budget-seconds "$DEVICE_BUDGET_SECONDS" --main-budget-seconds "$DEVICE_MAIN_BUDGET_SECONDS" --exclusive-flows "$DEVICE_EXCLUSIVE_FLOWS" --gate-cmd "node apps/mobile/scripts/e2e-exclusive-gate.mjs" --gate-wait-seconds "$DEVICE_GATE_WAIT_SECONDS" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+
+      # P04: the server ledger check for this lane's passed lesson-completion
+      # flows (see the android-e2e job) — before the certification reads the
+      # journal and before the reader leases are released.
+      - name: Verify the lesson completion ledger (parent-visible, exactly once)
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          LEDGER_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+        run: |
+          [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || exit 0
+          node scripts/e2e/verify-lesson-completion-ledger.mjs \
+            --base "$LEDGER_BASE" \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --learner-id "${MAESTRO_LEARNER_ID:-}"
 
       - name: Release this device lane's reader leases
         if: always()
@@ -2914,6 +2953,22 @@ jobs:
             || MRC=$?
           exit $MRC
 
+      # P04: the server ledger check for this shard's passed lesson-completion
+      # flows (see the android-e2e job) — before the lease release.
+      - name: Verify the lesson completion ledger (parent-visible, exactly once)
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          LEDGER_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+        run: |
+          [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || exit 0
+          node scripts/e2e/verify-lesson-completion-ledger.mjs \
+            --base "$LEDGER_BASE" \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --learner-id "${MAESTRO_LEARNER_ID:-}"
+
       # Diagnostics on SUCCESS and failure (incident 2026-08-28): simulator
       # log window + the machine-readable lane result (infra_failure /
       # product_test_failure / test_plan_failure).
@@ -3586,6 +3641,23 @@ jobs:
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC
+
+      # P04: the server ledger check for this lane's passed lesson-completion
+      # flows (see the android-e2e job) — before the certification reads the
+      # journal and before the reader leases are released.
+      - name: Verify the lesson completion ledger (parent-visible, exactly once)
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          LEDGER_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+        run: |
+          [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || exit 0
+          node scripts/e2e/verify-lesson-completion-ledger.mjs \
+            --base "$LEDGER_BASE" \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --learner-id "${MAESTRO_LEARNER_ID:-}"
 
       - name: Release this device lane's reader leases
         if: always()

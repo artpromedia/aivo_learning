@@ -35,6 +35,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LEDGER_CHECK_FLOWS } from "../e2e/verify-lesson-completion-ledger.mjs";
 
 export const E2E_CERTIFICATION_VERSION = 1;
 
@@ -92,6 +93,22 @@ export function buildCertification({ journalEntries, plannedFlows, meta }) {
   });
   for (const [flow] of byFlow) {
     if (!plannedFlows.includes(flow)) problems.push(`executed flow was not in the plan: ${flow}`);
+  }
+
+  // P04: a lesson-completion flow that PASSED on the device certifies only
+  // with a passed SERVER ledger check (scripts/e2e/verify-lesson-completion-
+  // ledger.mjs): the parent sees the lesson and every completion effect
+  // landed exactly once. A missing or failed check is a named problem.
+  const ledgerChecks = journalEntries.filter((e) => e.kind === "ledger-check");
+  for (const f of flows) {
+    if (f.status !== "passed" || !LEDGER_CHECK_FLOWS.includes(f.flow)) continue;
+    const checks = ledgerChecks.filter((c) => c.flow === f.flow);
+    const ok = checks.some((c) => c.status === "passed") && !checks.some((c) => c.status === "failed");
+    f.ledgerCheck = checks.length === 0 ? "missing" : ok ? "passed" : "failed";
+    if (!ok) {
+      const why = checks.flatMap((c) => c.problems ?? []).join(", ") || "no ledger-check record";
+      problems.push(`${f.flow}: passed on the device but its server ledger check did not pass (${why})`);
+    }
   }
 
   const started = flows.map((f) => f.startedAt).filter(Boolean).sort()[0] ?? null;

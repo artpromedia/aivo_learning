@@ -44,7 +44,9 @@ manifestVersion: 1
 # r2026-09-23.1: learner-lesson-durable-completion added (P04): a finished
 # lesson's completion claim survives a connectivity loss, an offline retry
 # and an app kill, and the server confirms it exactly once. Same fixture
-# aliases as the lesson walk, so fixtureRevision is untouched.
+# aliases as the lesson walk, so fixtureRevision is untouched. A DEVICE
+# durability journey: android + ios only (no web spec exercises these
+# states; see the journey's own note — nothing is claimed for web).
 revision: r2026-09-23.1
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
@@ -779,6 +781,18 @@ journeys:
       androidMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
       iosMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
 
+  # DEVICE durability journey: its states (a durable device-held completion
+  # intent, airplane mode, app kill + relaunch) exist only on the native app.
+  # Web is deliberately NOT a required platform here: the web shell holds no
+  # durable store and makes no device claim, and no web spec exercises
+  # loss / retry / refusal / reconciliation — the previous revision pointed
+  # web at learner-math-tutor.e2e.spec.ts, whose single happy-path POST to
+  # the in-process mirror covers none of the states below (P04 review).
+  # Web's completion stays covered where it is real: the happy claim by the
+  # web lesson journey's spec, the shared recovery machine by vitest
+  # (apps/web/src/lib/lesson-shell/__tests__/p04-completionRecovery.test.tsx);
+  # a web Playwright spec for retry / exactly-once through the BFF (and the
+  # web phase card) is recorded follow-up work, not claimed coverage.
   - id: learner-lesson-durable-completion
     role: learner
     feature: lesson
@@ -787,7 +801,7 @@ journeys:
     webRoute: /learner/stage/[tutorId]
     mobileScreen: TutorStage
     entrySource: tab-navigation
-    requiredPlatforms: [web, android, ios]
+    requiredPlatforms: [android, ios]
     fixtureAliases: [parent.primary, learner.alpha, learner.pin]
     backendReads:
       - /api/lesson-shell/prepare
@@ -800,17 +814,17 @@ journeys:
       wrongRole: a parent session never reaches the learner stage or its completion claim
       forbidden: another learner's session id is refused (404/403) as a definitive completion refusal with a way home, never retried
       notFound: a completion for a session the server does not know is refused and its device intent dropped, never a phantom success
-      offlineOrServerError: a lost claim is retrying, or queued only when the device read back its durable intent; it survives a kill and relaunch and the server confirms it exactly once on reconnect
-    backCancelBehavior: leaving the unconfirmed completion keeps its durable intent; returning to the tutor brings the finished lesson back instead of preparing a new one
+      offlineOrServerError: a lost claim is retrying (an unavailable server is never called offline), or queued only when the device is offline and read back its durable intent; it survives a kill and relaunch and the server confirms it exactly once on reconnect; a server failure typed non-retryable is deferred (never hammered) and the server's sweeper finishes the claim
+    backCancelBehavior: a kill inside the unconfirmed completion brings the finished lesson back on return; the learner can leave the card at any time (lesson-complete-leave), which sets the durable intent aside (it keeps replaying) so a return prepares a new lesson — a completion that cannot land never locks the learner out
     requiredAuditEvent: null
     requiredTestIds:
       - lesson-finish-armed
       - lesson-complete-error
       - lesson-complete-retry
+      - lesson-complete-leave
       - lesson-complete-refused-home
       - lesson-complete-done
     evidence:
-      webPlaywrightSpec: e2e/tests/learner-math-tutor.e2e.spec.ts
       androidMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml
       iosMaestroFlow:
         debt: "device-lab: the adversarial flow needs setAirplaneMode, which Maestro cannot drive on the iOS simulator; iOS runs the happy claim (learner-lesson-complete.yaml, stop-at-first-error) and the shared recovery machine is unit-tested (p04-completionRecovery.test.tsx)"
