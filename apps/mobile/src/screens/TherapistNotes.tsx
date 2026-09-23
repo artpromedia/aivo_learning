@@ -60,9 +60,18 @@ export function TherapistNotes() {
     setBanner(null);
   }, [learnerId, learnerSessions]);
 
+  // The history is the SELECTED context's: this session's notes, or — when
+  // the selected learner has no session — that learner's notes. An
+  // unfiltered read is the whole caseload, which rendered another child's
+  // clinical notes under this learner's composer (h4, P05 unresolved).
   const notes = useData<SessionNote[]>(
-    () => api.listSessionNotes({ sessionId: sessionId ?? undefined }),
-    [sessionId],
+    () =>
+      sessionId
+        ? api.listSessionNotes({ sessionId })
+        : learnerId
+          ? api.listSessionNotes({ learnerId })
+          : Promise.resolve({ status: "success" as const, data: [] as SessionNote[] }),
+    [sessionId, learnerId],
     [],
   );
 
@@ -157,9 +166,14 @@ export function TherapistNotes() {
           : (errorText(r.error, t("saveFailed"))),
     );
     if (r.error && process.env.EXPO_PUBLIC_ENV !== "production") {
-      const requestRef = typeof r.error.details?.ref === "string" ? r.error.details.ref : null;
+      // The SERVICE's request id (family-svc log correlation) — named apart
+      // from `requestRef`, the idempotency slot above, so an edit here can
+      // never clear or send the wrong one.
+      const serviceRequestId = typeof r.error.details?.ref === "string" ? r.error.details.ref : null;
       setBannerRef(
-        supportRefText(requestRef && r.error.ref ? { ...r.error, ref: `${r.error.ref} · ${requestRef}` } : r.error),
+        supportRefText(
+          serviceRequestId && r.error.ref ? { ...r.error, ref: `${r.error.ref} · ${serviceRequestId}` } : r.error,
+        ),
       );
     }
   };
