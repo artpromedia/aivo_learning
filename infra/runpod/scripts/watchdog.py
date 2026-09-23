@@ -21,8 +21,11 @@ directory, acknowledges each durable intent (exact operation, budget and
 shutdown deadline) BEFORE the executor may POST, and then owns
 reconciliation, verification, deadlines, spend accrual, compensating
 shutdown, settlement and the orphan scan; unresolved items land in
-``<state-dir>/alerts.json`` (``supervisor alerts`` exits 3 while any
-exist). ``watchdog start`` only writes a per-Pod liveness LEASE and exits —
+``<state-dir>/alerts.json``. ``supervisor alerts`` / ``status`` re-evaluate
+the durable operation records at READ time (never just that file): no live
+owner while a funded operation is open, or a missing / stale alerts file, is
+itself a critical alert; ``alerts`` exits 3 while any exist.
+``watchdog start`` only writes a per-Pod liveness LEASE and exits —
 that proves no controller is running, so it never admits a create.
 ``watchdog tick`` renews it, derives spend (provider-side, conservative
 interim, storage; anchored on the provider's createdAt so a recreated lease
@@ -43,6 +46,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from aivo_runpod import operations as operations_module
 from aivo_runpod.budget import (
     BudgetLedger,
     BudgetRefused,
@@ -65,7 +69,7 @@ from aivo_runpod.operations import (
     summarize,
     supervisor_live,
 )
-from aivo_runpod.supervisor import Supervisor, SupervisorConflict
+from aivo_runpod.supervisor import Supervisor, SupervisorConflict, operator_alerts
 from aivo_runpod.sync import ConfigLoadError, load_config_file
 from aivo_runpod.watchdog import (
     WatchdogController,
@@ -278,9 +282,7 @@ def run_budget_command(action: str | None, args: argparse.Namespace) -> tuple[in
 
 
 def _supervisor_status(store: OperationStore, ledger: BudgetLedger | None) -> dict[str, Any]:
-    from datetime import UTC, datetime
-
-    now = datetime.now(UTC)
+    now = operations_module._utcnow()
     sup = store.supervisor()
     doc: dict[str, Any] = {
         "supervisor": None
@@ -294,7 +296,8 @@ def _supervisor_status(store: OperationStore, ledger: BudgetLedger | None) -> di
             "live": supervisor_live(sup, now),
         },
         "openOperations": [summarize(op) for op in store.open_operations()],
-        "alerts": store.alerts(),
+        # re-evaluated NOW, never the last file a (possibly dead) owner wrote
+        "alerts": operator_alerts(store, now, ledger=ledger),
         "at": fmt(now),
     }
     if ledger is not None:
@@ -339,7 +342,9 @@ def run_supervisor_command(
     if action == "status":
         return 0, {"operation": operation, "outcome": "ok", **_supervisor_status(store, ledger)}
     if action == "alerts":
-        alerts = store.alerts()
+        # the operator gate: the durable state re-evaluated now — a crashed
+        # owner, a missing or stale alerts file is unresolved, never "ok"
+        alerts = operator_alerts(store, ledger=ledger)
         return (3 if alerts.get("unresolved") else 0), {
             "operation": operation,
             "outcome": "unresolved" if alerts.get("unresolved") else "ok",
@@ -399,7 +404,7 @@ def run_supervisor_command(
             )
     except SupervisorFenced as exc:
         return 3, {"operation": operation, "outcome": "fenced", "detail": str(exc)}
-    alerts = store.alerts()
+    alerts = operator_alerts(store, ledger=ledger)
     return (3 if alerts.get("unresolved") else 0), {
         "operation": operation,
         "outcome": "unresolved" if alerts.get("unresolved") else "ok",

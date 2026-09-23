@@ -123,6 +123,11 @@ def load_contract(path: Path | str = CONTRACT_PATH) -> dict[str, Any]:
 #   * ``RunPodNotSent``       — provably never sent (no key / refused / DNS).
 
 
+class _LookupBudgetExceeded(RunPodNotSent):
+    """The bounded read before a create ran out of time; the create's POST
+    was never sent (so the create call stays inside createCallMaxSeconds)."""
+
+
 def _lost(operation: str, method: str, path: str, cause: str) -> RunPodResponseLost:
     return RunPodResponseLost(
         f"{operation}: {method} {path}: response lost ({cause}); the request body may have "
@@ -414,6 +419,7 @@ class RunPodRestV2Client:
         timeout: float | None = None,
         sleep: Any = time.sleep,
         environ: dict[str, str] | None = None,
+        monotonic: Any = time.monotonic,
     ) -> None:
         self.contract = contract or load_contract()
         self._environ = environ
@@ -422,6 +428,7 @@ class RunPodRestV2Client:
         self.base_url = self._validate_base(chosen or self.contract["baseUrl"])
         self._timeout = timeout
         self._sleep = sleep
+        self._monotonic = monotonic
 
     # ── configuration ────────────────────────────────────────────────
 
@@ -483,6 +490,7 @@ class RunPodRestV2Client:
         path_params: dict[str, str] | None = None,
         query: dict[str, Any] | None = None,
         body: dict[str, Any] | None = None,
+        deadline: float | None = None,
     ) -> tuple[int, dict[str, str], Any]:
         """One operation with bounded retries. Returns (status, headers, json)
         for a success or a not-found status; raises typed errors otherwise.
@@ -490,7 +498,10 @@ class RunPodRestV2Client:
         A retryable STATUS is retried only for a safe method or a
         ``writeSafety: convergent`` write; a ``not-idempotent`` write (the
         create) is sent exactly once and any answer that does not prove
-        non-application is :class:`RunPodCreateAmbiguous`."""
+        non-application is :class:`RunPodCreateAmbiguous`. A ``deadline``
+        (monotonic seconds; safe reads only) is checked before EVERY
+        attempt: past it, :class:`_LookupBudgetExceeded` — nothing more is
+        sent."""
         op = self.contract["operations"][op_name]
         method = op["method"]
         url = self._url(op["path"], path_params, query)
@@ -501,7 +512,13 @@ class RunPodRestV2Client:
         write_safety = str(op.get("writeSafety") or ("safe" if safe else "not-idempotent"))
         retry_on_status = safe or write_safety == "convergent"
         timeout = self._timeout_for(op)
+        if deadline is not None and not safe:
+            raise ValueError(f"{op_name}: a lookup deadline applies to safe reads only")
         for attempt in range(attempts):
+            if deadline is not None and self._monotonic() >= deadline:
+                raise _LookupBudgetExceeded(
+                    f"{op_name}: the pre-create lookup budget is spent; nothing was POSTed"
+                )
             headers = {
                 "Accept": "application/json, application/problem+json",
                 "User-Agent": self.contract.get("userAgent", "aivo-runpod-restv2/1"),
@@ -632,7 +649,9 @@ class RunPodRestV2Client:
             request_id=request_id,
         )
 
-    def _list(self, op_name: str, query: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    def _list(
+        self, op_name: str, query: dict[str, Any] | None = None, *, deadline: float | None = None
+    ) -> list[dict[str, Any]]:
         op = self.contract["operations"][op_name]
         paging = self.contract["pagination"]
         items: list[dict[str, Any]] = []
@@ -646,7 +665,7 @@ class RunPodRestV2Client:
                 q[paging["limitParam"]] = int(paging.get("limit", 100))
                 if cursor:
                     q[paging["cursorParam"]] = cursor
-            status, _headers, doc = self._request(op_name, query=q)
+            status, _headers, doc = self._request(op_name, query=q, deadline=deadline)
             if not isinstance(doc, dict) or not isinstance(doc.get(op["listKey"]), list):
                 raise RunPodProviderError(
                     f"{op_name}: unexpected list envelope; expected {{{op['listKey']}: [...]}}",
@@ -692,16 +711,35 @@ class RunPodRestV2Client:
         is not provider idempotency — a Pod accepted moments ago may not be
         listed yet — so every ambiguous outcome is raised typed
         (:class:`RunPodCreateAmbiguous` / :class:`RunPodResponseLost`) for
-        the caller's durable reconciliation (:mod:`aivo_runpod.operations`)."""
+        the caller's durable reconciliation (:mod:`aivo_runpod.operations`).
+
+        The lookup is BOUNDED (``createReconciliation.lookupBudgetSeconds``,
+        checked before every page and every retry, and once more right
+        before the POST): past it the call raises :class:`RunPodNotSent` —
+        no POST left — so the whole call stays inside
+        ``createCallMaxSeconds``, the bound the executor's durable record
+        and the supervisor rely on (a POST is never sent later than that)."""
         if not str(idempotency_key or "").strip():
             raise ValueError("missing:idempotencyKey")
         self._api_key()  # fail closed before any lookup
-        for pod in self.list_pods(str(spec.get("name") or "")):
+        block = self.contract.get("createReconciliation") or {}
+        deadline = self._monotonic() + float(block.get("lookupBudgetSeconds", 180))
+        name = str(spec.get("name") or "")
+        records = [
+            normalize_pod(r, self.contract) for r in self._list("listPods", deadline=deadline)
+        ]
+        for pod in records:
             if (
-                pod.get("idempotencyKey") == idempotency_key
+                str(pod.get("name") or "").startswith(name)
+                and pod.get("idempotencyKey") == idempotency_key
                 and pod.get("desiredStatus") != "TERMINATED"
             ):
                 return pod
+        if self._monotonic() >= deadline:
+            raise _LookupBudgetExceeded(
+                "createPod: the pre-create lookup finished past its budget; the POST was NOT "
+                "sent (it could no longer complete inside createCallMaxSeconds)"
+            )
         # Storage identity is DECLARED (spec.networkVolumeId from the template's
         # storage bindings) — never an ambient RUNPOD_NETWORK_VOLUME_ID, never a
         # bucket, never volumeInGb (the C03 finding). The registry credential is

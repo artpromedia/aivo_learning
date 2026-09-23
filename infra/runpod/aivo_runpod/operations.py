@@ -16,10 +16,14 @@ create path with a durable operation record and one accountable owner:
     deadline. One open operation per idempotency key: a concurrent caller
     or a restarted process finds and resumes it — it never opens a second.
   * **One executor at a time.** The executor claims the operation
-    (compare-and-set under the lock, heartbeated, TTL-bounded). A second
-    caller whose claim fails gets ``operation-in-progress`` and sends
-    nothing; a dead executor's claim goes stale and the supervisor owns
-    the reconciliation.
+    (compare-and-set under the lock, TTL-bounded) and a keeper thread
+    renews the claim while the process lives — also while a provider call
+    blocks; an attempt still inside its bounded create call
+    (``createCallMaxSeconds``) counts as live too. A second caller whose
+    claim fails gets ``operation-in-progress`` and sends nothing; a dead
+    executor's claim goes stale and the supervisor owns the
+    reconciliation. A late create response is recorded and never rewinds
+    the state an owner moved the operation to.
   * **Supervisor acknowledgment before the POST.** A resident supervisor
     (:mod:`aivo_runpod.supervisor`), running outside the GPU worker and
     outside the dispatch job, must have acknowledged the EXACT operation
@@ -31,9 +35,12 @@ create path with a durable operation record and one accountable owner:
     outcome except :class:`RunPodNotSent` is POTENTIALLY APPLIED and is
     reconciled by reading the Pod list for the intent's name + tag: found
     → adopted; ``absent-verified`` only after ``minEmptyReads`` consecutive
-    successful empty reads spanning the visibility window from the send
-    time (a single empty read proves nothing). Only then may a bounded
-    re-attempt happen, or the reservation be released.
+    successful empty reads reaching the end of the visibility window from
+    the send's RESOLUTION (when the call returned; for an executor that
+    vanished mid-call, the end of its bounded call — never the pre-lookup
+    mark). A single empty read proves nothing; an unresolved send is never
+    proven absent. Only then may a bounded re-attempt happen, or the
+    reservation be released.
   * **Positive post-create observations.** Identity (name, tag, image,
     GPU, count, Secure Cloud), data-center + network-volume binding and a
     price at or under the ceiling must each be OBSERVED. A mismatch
@@ -45,7 +52,9 @@ create path with a durable operation record and one accountable owner:
     Pod is verifiably stopped or gone; the reservation is then SETTLED at
     the accounted spend (earliest of send time / provider ``createdAt`` to
     the verified stop, at max(observed price, ceiling)). A failed stop
-    and a failed delete leave it held and raise an operator alert.
+    and a failed delete leave it held and raise an operator alert. The
+    convergent stop/delete are sent by the recorded id even when the Pod
+    cannot be read first; only a later read verifies them.
     Network volumes are never touched; their presence is re-verified.
 
 Everything is stdlib and runs against any :class:`RunPodClient`.
@@ -208,6 +217,12 @@ class OperationPolicy:
     min_empty_reads: int = 3
     read_interval_seconds: float = 20.0
     max_create_attempts: int = 2
+    #: The longest ONE ``create_pod`` call can take on the pinned transport
+    #: (bounded pre-POST lookup + the single POST's timeout + margin). While
+    #: an attempt is still ``sending`` and younger than this, its executor
+    #: may be inside the call: nobody else reconciles it, and a send nobody
+    #: resolved is anchored at the END of this bound, never at its start.
+    create_call_max_seconds: float = 420.0
     inline_reconcile_budget_seconds: float = 420.0
     observation_window_seconds: float = 180.0
     observation_interval_seconds: float = 15.0
@@ -215,6 +230,10 @@ class OperationPolicy:
     ack_poll_seconds: float = 5.0
     admission_window_seconds: float = 900.0
     executor_ttl_seconds: float = 300.0
+    #: REAL seconds between the executor's background claim heartbeats: the
+    #: claim stays live for as long as the executor PROCESS is, including
+    #: while a provider call blocks (``0`` disables the keeper — tests only).
+    executor_heartbeat_seconds: float = 30.0
     supervisor_ttl_seconds: float = 120.0
 
     @classmethod
@@ -229,6 +248,7 @@ class OperationPolicy:
             min_empty_reads=int(block.get("minEmptyReads", 3)),
             read_interval_seconds=float(block.get("readIntervalSeconds", 20)),
             max_create_attempts=int(block.get("maxCreateAttempts", 2)),
+            create_call_max_seconds=float(block.get("createCallMaxSeconds", 420)),
         )
 
     @classmethod
@@ -240,6 +260,7 @@ class OperationPolicy:
             visibility_window_seconds=0.0,
             min_empty_reads=1,
             read_interval_seconds=0.0,
+            create_call_max_seconds=0.0,
             inline_reconcile_budget_seconds=0.0,
             observation_window_seconds=0.0,
             observation_interval_seconds=0.0,
@@ -253,9 +274,11 @@ class OperationPolicy:
             "minEmptyReads": self.min_empty_reads,
             "readIntervalSeconds": self.read_interval_seconds,
             "maxCreateAttempts": self.max_create_attempts,
+            "createCallMaxSeconds": self.create_call_max_seconds,
             "observationWindowSeconds": self.observation_window_seconds,
             "admissionWindowSeconds": self.admission_window_seconds,
             "executorTtlSeconds": self.executor_ttl_seconds,
+            "executorHeartbeatSeconds": self.executor_heartbeat_seconds,
             "supervisorTtlSeconds": self.supervisor_ttl_seconds,
         }
 
@@ -425,13 +448,72 @@ def supervisor_live(sup: dict[str, Any] | None, now: datetime) -> bool:
     return beat is not None and ttl > 0 and beat + timedelta(seconds=ttl) > now
 
 
+def _call_max_seconds(op: dict[str, Any]) -> float:
+    return float((op.get("policy") or {}).get("createCallMaxSeconds") or 0.0)
+
+
+def _sending(op: dict[str, Any]) -> list[dict[str, Any]]:
+    """Attempts whose ``create_pod`` call nobody has resolved yet."""
+    return [a for a in op.get("attempts") or [] if a.get("outcome") == "sending"]
+
+
 def executor_live(op: dict[str, Any], now: datetime) -> bool:
+    """The executor may still be acting on this operation: its claim is
+    heartbeating (the executor's keeper thread beats while a provider call
+    blocks), OR one of its create calls is still inside the transport's
+    bounded call duration (``createCallMaxSeconds`` from ``sentAt``) — a
+    silent claim alone never hands a possibly in-flight POST to anyone."""
     claim = op.get("executor") or {}
     if not claim or claim.get("releasedAt"):
         return False
     beat = parse_ts(claim.get("heartbeatAt"))
     ttl = float(claim.get("ttlSeconds") or 0)
-    return beat is not None and beat + timedelta(seconds=ttl) > now
+    if beat is not None and beat + timedelta(seconds=ttl) > now:
+        return True
+    bound = _call_max_seconds(op)
+    for attempt in _sending(op):
+        sent = parse_ts(attempt.get("sentAt"))
+        if sent is not None and sent + timedelta(seconds=bound) > now:
+            return True
+    return False
+
+
+def abandoned_send_resolution(op: dict[str, Any]) -> datetime | None:
+    """The instant after which an executor that is no longer live cannot
+    have sent its unresolved create: the later of the call bound
+    (``sentAt + createCallMaxSeconds``) and its claim's expiry (last
+    heartbeat + TTL — the keeper beats until the process dies). That, not
+    the pre-lookup ``sentAt``, anchors the visibility window."""
+    claim = op.get("executor") or {}
+    beat = parse_ts(claim.get("heartbeatAt"))
+    ttl = float(claim.get("ttlSeconds") or 0)
+    candidates: list[datetime] = []
+    if beat is not None:
+        candidates.append(beat + timedelta(seconds=ttl))
+    for attempt in _sending(op):
+        sent = parse_ts(attempt.get("sentAt"))
+        if sent is not None:
+            candidates.append(sent + timedelta(seconds=_call_max_seconds(op)))
+    return max(candidates) if candidates else None
+
+
+def resolve_abandoned_sends(op: dict[str, Any], now: datetime, cause: str) -> bool:
+    """Mark every unresolved send of an executor that is gone as
+    ``ambiguous`` (potentially applied), resolved at the conservative
+    instant of :func:`abandoned_send_resolution`. Mutates ``op``; True when
+    something changed. Callers hold the store lock and have established
+    that the executor is not live."""
+    pending = _sending(op)
+    if not pending:
+        return False
+    resolved = abandoned_send_resolution(op) or now
+    for attempt in pending:
+        attempt["outcome"] = "ambiguous"
+        attempt["cause"] = cause
+        attempt["resolvedAt"] = fmt(max(resolved, parse_ts(attempt.get("sentAt")) or resolved))
+    if op.get("state") == "create-in-flight":
+        op["state"] = "reconcile-pending"
+    return True
 
 
 # ── intent and acknowledgment ─────────────────────────────────────────
@@ -798,6 +880,67 @@ def _tag(pod: dict[str, Any]) -> Any:
     return pod.get("idempotencyKey") or (pod.get("env") or {}).get("AIVO_IDEMPOTENCY_KEY")
 
 
+def earliest_billing_start(op: dict[str, Any]) -> datetime | None:
+    """The EARLIEST instant this operation could have started billing:
+    the first send time, the provider's createdAt/startedAt. Persisted
+    once and only ever moved earlier."""
+    candidates: list[datetime] = []
+    stored = parse_ts((op.get("spend") or {}).get("since"))
+    if stored is not None:
+        candidates.append(stored)
+    for attempt in op.get("attempts") or []:
+        sent = parse_ts(attempt.get("sentAt"))
+        if sent is not None and attempt.get("outcome") != "not-sent":
+            candidates.append(sent)
+    for pod in [op.get("pod") or {}, *(op.get("orphans") or [])]:
+        for key in ("createdAt", "startedAt"):
+            stamp = parse_ts(pod.get(key))
+            if stamp is not None:
+                candidates.append(stamp)
+    return min(candidates) if candidates else None
+
+
+def conservative_spend(op: dict[str, Any], until: datetime) -> tuple[float, dict[str, Any]]:
+    """Conservative spend: every Pod behind the operation, from the
+    earliest possible start to ``until``, at max(observed price,
+    ceiling), plus the bound network-volume storage estimate. A pure
+    function of the durable record, so a read-only operator gate can
+    project it with no owner running."""
+    since = earliest_billing_start(op)
+    intent = op.get("intent") or {}
+    ceiling = float(intent.get("costCeilingUsdPerHour") or 0.0)
+    pods = [p for p in [op.get("pod"), *(op.get("orphans") or [])] if p]
+    observed = [float(p["costPerHr"]) for p in pods if _is_price(p.get("costPerHr"))]
+    rate = max([ceiling, *observed])
+    if since is None:
+        return 0.0, {"since": None, "hours": 0.0, "rate": rate, "pods": len(pods)}
+    hours = max((until - since).total_seconds(), 0.0) / 3600.0
+    compute = rate * hours * max(len(pods), 1)
+    storage_gb = float(intent.get("storageGb") or 0.0)
+    storage = storage_gb * NETWORK_VOLUME_USD_PER_GB_MONTH * (hours / HOURS_PER_MONTH)
+    return round(compute + storage, 6), {
+        "since": fmt(since),
+        "hours": round(hours, 6),
+        "rate": rate,
+        "pods": max(len(pods), 1),
+        "basis": "conservative: max(observed costPerHr, ceiling) x elapsed since the earliest "
+        "send/createdAt, + network-volume storage estimate (no provider billing measurement)",
+    }
+
+
+def _resolution_anchor(op: dict[str, Any], attempt: dict[str, Any]) -> datetime | None:
+    """Where the visibility window of ``attempt`` starts: its recorded
+    resolution; for a resolved record that predates ``resolvedAt``, the
+    end of its bounded call. ``None`` while the send is unresolved."""
+    if not attempt or attempt.get("outcome") in (None, "sending"):
+        return None
+    resolved = parse_ts(attempt.get("resolvedAt"))
+    if resolved is not None:
+        return resolved
+    sent = parse_ts(attempt.get("sentAt"))
+    return sent + timedelta(seconds=_call_max_seconds(op)) if sent is not None else None
+
+
 # ── the shared controller steps ───────────────────────────────────────
 
 
@@ -850,49 +993,8 @@ class OperationController:
 
     # ── spend ────────────────────────────────────────────────────────
 
-    def _since(self, op: dict[str, Any]) -> datetime | None:
-        """The EARLIEST instant this operation could have started billing:
-        the first send time, the provider's createdAt/startedAt. Persisted
-        once and only ever moved earlier."""
-        candidates: list[datetime] = []
-        stored = parse_ts((op.get("spend") or {}).get("since"))
-        if stored is not None:
-            candidates.append(stored)
-        for attempt in op.get("attempts") or []:
-            sent = parse_ts(attempt.get("sentAt"))
-            if sent is not None and attempt.get("outcome") != "not-sent":
-                candidates.append(sent)
-        for pod in [op.get("pod") or {}, *(op.get("orphans") or [])]:
-            for key in ("createdAt", "startedAt"):
-                stamp = parse_ts(pod.get(key))
-                if stamp is not None:
-                    candidates.append(stamp)
-        return min(candidates) if candidates else None
-
     def accrued_usd(self, op: dict[str, Any], until: datetime) -> tuple[float, dict[str, Any]]:
-        """Conservative spend: every Pod behind the operation, from the
-        earliest possible start to ``until``, at max(observed price,
-        ceiling), plus the bound network-volume storage estimate."""
-        since = self._since(op)
-        intent = op.get("intent") or {}
-        ceiling = float(intent.get("costCeilingUsdPerHour") or 0.0)
-        pods = [p for p in [op.get("pod"), *(op.get("orphans") or [])] if p]
-        observed = [float(p["costPerHr"]) for p in pods if _is_price(p.get("costPerHr"))]
-        rate = max([ceiling, *observed])
-        if since is None:
-            return 0.0, {"since": None, "hours": 0.0, "rate": rate, "pods": len(pods)}
-        hours = max((until - since).total_seconds(), 0.0) / 3600.0
-        compute = rate * hours * max(len(pods), 1)
-        storage_gb = float(intent.get("storageGb") or 0.0)
-        storage = storage_gb * NETWORK_VOLUME_USD_PER_GB_MONTH * (hours / HOURS_PER_MONTH)
-        return round(compute + storage, 6), {
-            "since": fmt(since),
-            "hours": round(hours, 6),
-            "rate": rate,
-            "pods": max(len(pods), 1),
-            "basis": "conservative: max(observed costPerHr, ceiling) x elapsed since the earliest "
-            "send/createdAt, + network-volume storage estimate (no provider billing measurement)",
-        }
+        return conservative_spend(op, until)
 
     def accrue(self, op_id: str) -> dict[str, Any]:
         now = self.clock()
@@ -919,8 +1021,12 @@ class OperationController:
     def reconcile_step(self, op_id: str) -> StepResult:
         """ONE list read for the intent's name, matched on its tag.
         ``created-unverified`` when found; ``absent-verified`` only when
-        enough CONSECUTIVE successful empty reads span the visibility
-        window from the last send; otherwise still ``reconcile-pending``."""
+        ``minEmptyReads`` CONSECUTIVE successful empty reads, every one
+        taken at or after the last send's RESOLUTION (the instant its call
+        returned, or — for a send whose executor vanished — the end of its
+        bounded call), reach the end of the visibility window from that
+        resolution; otherwise still ``reconcile-pending``. A send nobody has
+        resolved yet can be FOUND but never proven absent."""
         now = self.clock()
         op = self.store.read(op_id)
         if op is None:
@@ -954,13 +1060,24 @@ class OperationController:
             reads = [*list(rec.get("reads") or []), read]
             rec["reads"] = reads[-READS_CAP:]
             rec["readCount"] = int(rec.get("readCount") or 0) + 1
-            streak = int(rec.get("emptyStreak") or 0)
-            streak = streak + 1 if read["result"] == "empty" else 0
-            rec["emptyStreak"] = streak
             last = (current.get("attempts") or [{}])[-1]
-            sent = parse_ts(last.get("sentAt")) or now
-            window_end = sent + timedelta(seconds=self.policy.visibility_window_seconds)
-            rec["windowEndsAt"] = fmt(window_end)
+            # the anchor is when the send was RESOLVED, never the pre-lookup
+            # mark: the transport's list-before-POST can hold the POST back
+            anchor = _resolution_anchor(current, last)
+            streak = int(rec.get("emptyStreak") or 0)
+            if read["result"] != "empty":
+                streak = 0
+            elif anchor is not None and now >= anchor:
+                streak += 1
+            else:
+                read["counted"] = False  # before the anchor: proves nothing
+            rec["emptyStreak"] = streak
+            window_end = (
+                anchor + timedelta(seconds=self.policy.visibility_window_seconds)
+                if anchor is not None
+                else None
+            )
+            rec["windowEndsAt"] = fmt(window_end) if window_end is not None else None
             if found:
                 ordered = sorted(found, key=lambda p: str(p.get("createdAt") or ""))
                 primary = ordered[0]
@@ -989,7 +1106,11 @@ class OperationController:
                         "resolution"
                     ):
                         attempt["resolution"] = "found"
-            elif streak >= self.policy.min_empty_reads and now >= window_end:
+            elif (
+                window_end is not None
+                and streak >= self.policy.min_empty_reads
+                and now >= window_end
+            ):
                 rec["verdict"] = "absent-verified"
                 for attempt in current.get("attempts") or []:
                     if attempt.get("outcome") not in ("not-sent", "accepted") and not attempt.get(
@@ -1143,8 +1264,11 @@ class OperationController:
     def shutdown_step(self, op_id: str, *, delete: bool) -> StepResult:
         """Stop (and optionally delete) EVERY Pod behind the operation by
         id, then VERIFY by reading each back. Only a verified stop moves on
-        to settlement; any failure keeps the reservation held. Network
-        volumes are never mutated; their presence is re-read."""
+        to settlement; any failure keeps the reservation held. The writes
+        are convergent and keyed by the RECORDED id, so an unreadable
+        provider never withholds them: a failed pre-read still sends the
+        stop (and the delete); only a later successful read verifies.
+        Network volumes are never mutated; their presence is re-read."""
         now = self.clock()
         op = self.store.read(op_id)
         if op is None:
@@ -1155,18 +1279,23 @@ class OperationController:
         for pod in pods:
             pod_id = str(pod["id"])
             row: dict[str, Any] = {"ref": pod_ref(pod_id)}
+            read_ok = True
             try:
                 current = self.client.get_pod(pod_id)
                 pre = str((current or {}).get("desiredStatus") or "")
             except RunPodUnavailable as exc:
-                current, pre = None, f"read-failed:{type(exc).__name__}"
-            if current is not None and pre not in STOPPED_STATUSES:
+                current, pre, read_ok = None, "", False
+                row["preRead"] = f"failed:{type(exc).__name__}"
+            # a Pod that reads absent (404) is not written to; an UNREADABLE
+            # one is — "could not look" is never "nothing to stop"
+            present = current is not None or not read_ok
+            if present and pre not in STOPPED_STATUSES:
                 try:
                     self.client.stop_pod(pod_id)
                     row["stop"] = "ok"
                 except RunPodUnavailable as exc:
                     row["stop"] = f"failed:{type(exc).__name__}"
-            if delete and (current is not None and pre != "TERMINATED"):
+            if delete and present and pre != "TERMINATED":
                 try:
                     self.client.delete_pod(pod_id)
                     row["delete"] = "ok"
@@ -1313,6 +1442,46 @@ class ExecutionResult:
         return str(pod.get("id")) if pod.get("id") else None
 
 
+class _ClaimKeeper:
+    """A daemon thread that renews one executor claim every ``interval``
+    real seconds until stopped, or until the claim is lost (fenced by a
+    newer executor or closed by the supervisor). A transient store error is
+    retried on the next beat; the claim's TTL absorbs a few misses."""
+
+    def __init__(self, executor: FundedCreateExecutor, op_id: str, interval: float) -> None:
+        self.executor = executor
+        self.op_id = op_id
+        self.interval = float(interval)
+        self.beats = 0
+        self.lost: str | None = None
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if self.interval <= 0:
+            return
+        self._thread = threading.Thread(
+            target=self._loop, name=f"claim-keeper:{self.op_id}", daemon=True
+        )
+        self._thread.start()
+
+    def _loop(self) -> None:
+        while not self._stop.wait(self.interval):
+            try:
+                self.executor._heartbeat(self.op_id)
+                self.beats += 1
+            except OperationConflict as exc:
+                self.lost = str(exc)
+                return
+            except (OSError, ValueError):
+                continue
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None and self._thread is not threading.current_thread():
+            self._thread.join(timeout=max(self.interval, 1.0) + 5.0)
+
+
 class FundedCreateExecutor(OperationController):
     """The ONE accountable executor of a funded create. See the module
     docstring for the protocol; :meth:`run` is resumable at every state."""
@@ -1358,6 +1527,10 @@ class FundedCreateExecutor(OperationController):
             if claim and claim.get("executorId") != self.executor_id and executor_live(op, now):
                 raise OperationConflict("operation-in-progress")
             previous = claim.get("executorId") if claim else None
+            if previous and previous != self.executor_id:
+                # the previous executor is gone: a send it never resolved is
+                # potentially applied, resolved at the end of its bounded call
+                resolve_abandoned_sends(op, now, "executor-lost-during-send")
             op["executor"] = {
                 "executorId": self.executor_id,
                 "host": self.identity.get("host"),
@@ -1382,6 +1555,20 @@ class FundedCreateExecutor(OperationController):
             op["executor"]["heartbeatAt"] = fmt(now)
 
         self._mutate(op_id, fn)
+
+    @contextlib.contextmanager
+    def _keeper(self, op_id: str) -> Iterator[_ClaimKeeper]:
+        """Heartbeat the claim from a daemon thread for as long as this
+        executor drives the operation — above all while a provider call
+        blocks (a paged list-before-POST lookup plus the POST can outlast the
+        claim TTL). The thread dies with the process, so a dead executor's
+        claim still goes stale; a lost claim stops the keeper at once."""
+        keeper = _ClaimKeeper(self, op_id, self.policy.executor_heartbeat_seconds)
+        keeper.start()
+        try:
+            yield keeper
+        finally:
+            keeper.stop()
 
     def _release_claim(self, op_id: str) -> None:
         def fn(op: dict[str, Any]) -> None:
@@ -1412,8 +1599,11 @@ class FundedCreateExecutor(OperationController):
             op["cancelRequested"] = {"at": fmt(now), "by": "dispatch", "reason": reason}
             for attempt in op.get("attempts") or []:
                 if attempt.get("outcome") == "sending":
+                    # interrupted INSIDE the call: the POST may have left up
+                    # to this instant, so the window starts here
                     attempt["outcome"] = "ambiguous"
                     attempt["cause"] = "dispatch-cancelled-during-send"
+                    attempt["resolvedAt"] = fmt(now)
                     op["state"] = "reconcile-pending"
 
         def release(op: dict[str, Any]) -> None:
@@ -1459,7 +1649,8 @@ class FundedCreateExecutor(OperationController):
                 self.store.read(op_id),
             )
         try:
-            return self._drive(op_id, spec)
+            with self._keeper(op_id):
+                return self._drive(op_id, spec)
         except KeyboardInterrupt:
             self._record_cancel(op_id, "KeyboardInterrupt/SIGTERM")
             raise
@@ -1636,7 +1827,12 @@ class FundedCreateExecutor(OperationController):
             op.setdefault("attempts", []).append(
                 {
                     "attempt": len(op.get("attempts") or []) + 1,
+                    # the call STARTS here (the transport may look up first);
+                    # it cannot outlast callBoundAt on the pinned transport
                     "sentAt": fmt(now),
+                    "callBoundAt": fmt(
+                        now + timedelta(seconds=self.policy.create_call_max_seconds)
+                    ),
                     "outcome": "sending",
                 }
             )
@@ -1703,11 +1899,35 @@ class FundedCreateExecutor(OperationController):
             )
 
         def accept(op: dict[str, Any]) -> None:
+            state = str(op.get("state"))
             last = op["attempts"][-1]
+            if last.get("outcome") != "sending" and last.get("resolvedAt"):
+                # an owner resolved this send as abandoned while it ran
+                last["abandonedResolution"] = {
+                    "cause": last.get("cause"),
+                    "at": last.get("resolvedAt"),
+                }
             last["outcome"] = "accepted"
             last["resolvedAt"] = fmt(self.clock())
-            op["pod"] = {**_pod_facts(pod), "boundBy": "create-response"}
-            op["state"] = "created-unverified"
+            bound = (op.get("pod") or {}).get("id")
+            if state in ("create-in-flight", "reconcile-pending"):
+                if not bound:
+                    op["pod"] = {**_pod_facts(pod), "boundBy": "create-response"}
+                elif str(bound) != pod_id:
+                    op.setdefault("orphans", []).append(
+                        {**_pod_facts(pod), "detectedAt": fmt(self.clock()), "state": "detected"}
+                    )
+                op["state"] = "created-unverified"
+                return
+            # the owner moved this operation on while the call was in flight
+            # (reconciled it, quarantined it, is stopping it): the late
+            # response is RECORDED, never allowed to rewind the state
+            known = {str(bound)} | {str(o.get("id")) for o in op.get("orphans") or []}
+            if pod_id not in known:
+                op.setdefault("orphans", []).append(
+                    {**_pod_facts(pod), "detectedAt": fmt(self.clock()), "state": "detected"}
+                )
+            last["lateResponse"] = {"at": fmt(self.clock()), "stateWas": state}
 
         op = self._mutate(op_id, accept)
         reservation_id = (op.get("budget") or {}).get("reservationId")
@@ -1717,12 +1937,23 @@ class FundedCreateExecutor(OperationController):
         return None
 
     def _resolve_attempt(self, op_id: str, outcome: str, cause: str) -> None:
+        now = self.clock()
+
         def fn(op: dict[str, Any]) -> None:
             last = op["attempts"][-1]
+            earlier = parse_ts(last.get("resolvedAt"))
+            if earlier is not None:
+                # resolved as ABANDONED by an owner while this call was still
+                # running: keep the later instant, and the reads taken before
+                # this call returned prove nothing about it
+                last["abandonedResolution"] = {"cause": last.get("cause"), "at": fmt(earlier)}
+                rec = dict(op.get("reconcile") or {})
+                rec["emptyStreak"] = 0
+                op["reconcile"] = rec
             last["outcome"] = outcome
             last["cause"] = cause
-            last["resolvedAt"] = fmt(self.clock())
-            if outcome != "not-sent":
+            last["resolvedAt"] = fmt(max(now, earlier) if earlier is not None else now)
+            if outcome != "not-sent" and op.get("state") == "create-in-flight":
                 op["state"] = "reconcile-pending"
 
         self._mutate(op_id, fn)
