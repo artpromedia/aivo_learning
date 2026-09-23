@@ -1374,6 +1374,26 @@ test("exact authorization evidence is preserved: item names, states, closed-shap
   assert.equal(bounded.evidenceItemsOmitted, 6);
 });
 
+test("an audited read's typed 500 keeps its correlation id and stays a named blocker", async () => {
+  // P02 review: a non-database failure was a bare 500 with no correlation
+  // id; the gateway now answers {detail: {error: "internal-error", correlationId}}.
+  const body = { detail: { error: "internal-error", correlationId, message: secret } };
+  const typed = summarizeResponse("bindings", 500, body);
+  assert.deepEqual(typed, { httpStatus: 500, observation: "UNAVAILABLE", internalError: { correlationId } });
+  assert.equal(summarizeResponse("bindings", 500, { detail: { error: "internal-error", correlationId: `msreg-${secret}` } })
+    .internalError.correlationId, null);
+  assert.equal(summarizeResponse("bindings", 500, { detail: secret }).internalError, undefined);
+  const collected = await collectAudit("production", {
+    ...cluster(), ...scoped(),
+    request: gateway(["aivo-educore"], { bindings: () => new Response(JSON.stringify(body), { status: 500 }) }),
+  });
+  assert.equal(collected.exitCode, 2);
+  assert.ok(collected.blockers.includes("endpoint-http-error:bindings:500"));
+  assert.deepEqual(collected.endpoints.bindings.internalError, { correlationId });
+  assert.ok(!JSON.stringify(collected).includes(secret));
+  assert.match(explainBlocker("endpoint-http-error:bindings:500"), /ALL replicas/);
+});
+
 test("an evidence item in an unknown state is never GO (mutation survivor: evidence-unknown)", () => {
   const doc = passingReadiness();
   doc.results.servingQualified.evidence.push({ name: "serving-scorecard", state: "unverified", provenance: "docs/x.md", asOf: iso(-DAY) });

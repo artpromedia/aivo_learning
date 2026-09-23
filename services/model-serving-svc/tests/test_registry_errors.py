@@ -541,6 +541,65 @@ def test_every_audited_read_runs_under_the_request_budget():
     assert audited <= AUDITED_READ_PATHS
 
 
+def test_an_untyped_failure_on_an_audited_read_is_a_sanitized_500_with_a_correlation_id(
+    monkeypatch, caplog
+):
+    """P02 review (rounds 1 and 2): only database-class failures were typed,
+    so the unknown staging binding-readiness 500 would stay unknown if it is
+    a data-shape / serialization / aivo_ml failure: a bare 500, a full
+    traceback in the log, no correlation id. An audited read now answers a
+    500 carrying a correlation id that names ONE sanitized log line
+    (exception class + this service's frames) — and still fails (500)."""
+    import re
+
+    from fastapi.testclient import TestClient
+
+    from model_serving_svc.main import app
+    from model_serving_svc.routes import (
+        deployments as deployments_route,
+        readiness as readiness_route,
+    )
+
+    def explode():
+        raise KeyError("hunter2-secret-row-value")
+
+    monkeypatch.setenv("MODEL_SERVING_AUTH_MODE", "dual")
+    monkeypatch.setenv("NODE_ENV", "staging")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(readiness_route, "get_session", explode)
+    monkeypatch.setattr(deployments_route, "get_session", explode)
+    caplog.set_level(logging.INFO)
+    db_module.reset_for_tests()
+    with TestClient(app) as client:  # raise_server_exceptions: an escape would raise here
+        response = client.get("/api/model-serving/readiness")
+        # Outside the audited reads nothing changes: the error still escapes.
+        with pytest.raises(KeyError):
+            client.get("/api/model-serving/deployments")
+    assert response.status_code == 500
+    assert response.headers["cache-control"] == "no-store"
+    detail = response.json()["detail"]
+    assert set(detail) == {"error", "correlationId"}
+    assert detail["error"] == "internal-error"
+    assert re.match(r"^msreg-[0-9a-f]{16}$", detail["correlationId"])
+    lines = [
+        json.loads(r.getMessage())
+        for r in caplog.records
+        if r.name == "model-serving-svc.audited-read"
+    ]
+    assert len(lines) == 1, lines
+    line = lines[0]
+    assert set(line) == {"event", "correlationId", "route", "exceptionClass", "frames"}
+    assert line["event"] == "audited_read_failed"
+    assert line["correlationId"] == detail["correlationId"]
+    assert line["route"] == "GET /api/model-serving/readiness"
+    assert line["exceptionClass"] == "builtins.KeyError"
+    assert any(f.startswith("model_serving_svc/routes/readiness.py:") for f in line["frames"])
+    assert all(f.split("/")[0] in ("model_serving_svc", "aivo_ml") for f in line["frames"])
+    for text in (response.text, caplog.text):
+        assert "hunter2" not in text
+        assert "Traceback" not in text
+
+
 def test_the_app_handler_never_relabels_integrity_or_data_errors():
     """An integrity/data error on a write path is not "the registry is
     unavailable": the app-level handler re-raises it (a real error), and only

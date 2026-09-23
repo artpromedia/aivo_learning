@@ -238,7 +238,14 @@ export function summarizeResponse(name, httpStatus, body, options = {}) {
       return { ...base, observation: "AUTH_UNAVAILABLE", authReason: authReason(body) };
     }
     const unavailable = httpStatus === 503 ? unavailableEnvelope(body) : null;
-    return { ...base, observation: "UNAVAILABLE", ...(unavailable ? { unavailable } : {}) };
+    // An audited read's untyped failure (main.py AuditedReadGuard): still a
+    // 500 and a blocker, but its correlation id names ONE sanitized gateway
+    // log line (exception class + frames), so the failure class is findable.
+    const internalError = httpStatus === 500 && body?.detail?.error === "internal-error"
+      ? { correlationId: correlation(body.detail.correlationId) } : null;
+    return {
+      ...base, observation: "UNAVAILABLE", ...(unavailable ? { unavailable } : {}), ...(internalError ? { internalError } : {}),
+    };
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return base;
 
@@ -543,7 +550,8 @@ const EXPLANATIONS = [
   ["endpoint-missing:", "The audited route is not served by the running image."],
   ["endpoint-unavailable:", "The gateway answered its typed unavailable envelope (reason + correlation id in the report)."],
   ["endpoint-unreachable:", "No HTTP response arrived (timeout, refused redirect, lost tunnel)."],
-  ["endpoint-http-error:", "The gateway answered an untyped error status (e.g. 500)."],
+  ["endpoint-http-error:", "The gateway answered an untyped error status (e.g. 500). A 500 from an audited read of the "
+    + "fixed gateway carries internalError.correlationId: grep the pod logs of ALL replicas for it (exception class + frames)."],
   ["endpoint-schema-invalid:", "The response did not match the endpoint's schema; nothing from it is trusted."],
   ["endpoint-not-attempted:", "The read was not sent (no usable identity, or the assertion expired first)."],
   ["endpoint-unobserved:", "The endpoint was never observed in this report."],
@@ -1229,7 +1237,7 @@ async function observe(request, url, name, headers, pools) {
   let text;
   try {
     // Every body is drained (keep-alive hygiene through the port-forward);
-    // only 200/401/403/503 are parsed, and only projected.
+    // only 200/401/403/500/503 are parsed, and only projected.
     text = await response.text();
   } catch (error) {
     return {
@@ -1238,7 +1246,7 @@ async function observe(request, url, name, headers, pools) {
     };
   }
   let body = null;
-  if ([200, 401, 403, 503].includes(response.status)) {
+  if ([200, 401, 403, 500, 503].includes(response.status)) {
     try {
       body = JSON.parse(text);
     } catch {
