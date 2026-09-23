@@ -79,7 +79,7 @@
       "what": "aivo-ali-release-target-{tutor,reasoner}-{a,b}: tokenizerDigest (flat key + embedded digests.tokenizer). Image, weights and manifest digests of the four pool bindings ARE resolved from the signed records (inference sha256:d524b5ed…, runtime proxy sha256:36bd2076…, the snapshot ladders).",
       "blocks": ["servingQualified", "productionAuthorized"],
       "owner": "ml-platform-engineer (release-target compiler operator)",
-      "resolution": "The compiler renders the whole release-target ConfigMap from the approved snapshot document and a registry readback; hand-filling one digest into a compiler-owned stub is refused by policy (infra/runpod/release-targets/README.md).",
+      "resolution": "The tokenizer digest IS recorded in each signed snapshot document (ml/approvals/<snapshot>/00-snapshot.json tokenizerDigest), but these stubs are compiler-owned: release_target.py renders the whole ConfigMap from that document plus a registry readback (deploymentId, stage) and GPU/DC observations. Hand-filling one digest into the stub would leave HM-07/HM-08 in place and is refused by policy (infra/runpod/release-targets/README.md).",
       "gates": ["G11"],
       "enforcedBy": ["model-serving-manifests-deployable", "hold-register-deployable"]
     },
