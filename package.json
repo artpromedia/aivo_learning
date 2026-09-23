@@ -127,6 +127,7 @@
     "audit:operator-status-drift": "node scripts/ci/check-operator-status-drift.mjs",
     "audit:operator-status-drift:selftest": "node scripts/ci/check-operator-status-drift.mjs --self-test",
     "audit:operator-status-drift:test": "node --test scripts/ci/__tests__/check-operator-status-drift.test.mjs",
+    "audit:vault-keys:test": "node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs",
     "agent:eval:guard": "node scripts/agent-eval.mjs --guard-only",
     "agent:eval": "node scripts/agent-eval.mjs",
     "reports:production-source-wiring": "node scripts/check-reports-source-wiring.mjs",

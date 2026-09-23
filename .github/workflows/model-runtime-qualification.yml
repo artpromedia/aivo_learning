@@ -27,6 +27,7 @@ on:
       - "load-tests/model-serving/**"
       - "docker/Dockerfile.ali-inference"
       - "docker/Dockerfile.ali-training"
+      - "ops/vault/**"
       - ".github/workflows/model-runtime-qualification.yml"
   pull_request:
     paths:
@@ -37,6 +38,7 @@ on:
       - "load-tests/model-serving/**"
       - "docker/Dockerfile.ali-inference"
       - "docker/Dockerfile.ali-training"
+      - "ops/vault/**"
       - ".github/workflows/model-runtime-qualification.yml"
   workflow_dispatch:
 
@@ -86,6 +88,13 @@ jobs:
           node scripts/ci/check-runpod-release-target.mjs
           node scripts/ci/check-image-evidence-policy.mjs --self-test
           node scripts/ci/check-image-evidence-policy.mjs
+      # P10: key custody follows the versioned signing policy. The Vault
+      # helper never mints a retired / verify-only training-receipt version
+      # (it used to mint V1 into an empty KV path), never re-mints the
+      # policy-active version, rotates only after a reviewed policy bump and
+      # keeps values out of argv and output — proven against a fake vault.
+      - name: Signing-policy key custody (Vault helper against a fake vault)
+        run: node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs
       # C12: the resumable operator workflow in its REHEARSAL lane — the
       # in-memory control plane, gateway and trainer, interrupted at step 3
       # and resumed from the recorded remote checkpoint. Every artifact it

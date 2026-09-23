@@ -117,6 +117,14 @@ The diagnostics report (`aivo.signing-identity-report/1`) per keyring: `activeVe
    N into `verifyOnlyVersions` with a `history` entry carrying `verifyOnlySince` (the rotation
    instant), record `rotatedAt`. Retire versions past the retention window into `retiredVersions`.
    Commit the policy — it holds no material.
+   - Vault copy (`ops/vault/vault-model-plane-keys.sh`, P10 2026-09-23): the helper reads THIS
+     policy and is policy-first. After the bump, either `import-receipt` stores the value minted in
+     step 1 (hidden prompt; refuses short/test-pattern values and an existing field) or, when Vault
+     is the origin, `rotate-receipt` mints exactly the new active version and `get` distributes it.
+     It never mints a verify-only or retired version (the pre-P10 `ensure` minted `…_V1` into an
+     empty KV path) and never re-mints an already-active version (a second value under one version
+     forks its signatures); values travel on stdin, never in argv. Proven by
+     `node --test scripts/ci/__tests__/vault-model-plane-keys.test.mjs`.
 3. Run the preflight in every projected environment (`--context real` on the operator host and the
    Pod, `--context ci` in the workflow). `BLOCKED_REAL_ENV` names the missing secret; `FAIL` names a
    prohibited one.
