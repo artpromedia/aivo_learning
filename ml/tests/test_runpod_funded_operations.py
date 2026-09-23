@@ -1414,10 +1414,12 @@ def test_supervisor_alerts_never_report_ok_after_the_owner_is_killed(tmp_path, c
     kinds = {a["kind"]: a for a in doc["alerts"]}
     assert rc == 3 and {"deadline-passed", "spend-cap-reached"} <= set(kinds)
     assert kinds["deadline-passed"]["severity"] == "critical"
-    # `status` carries the same re-evaluation
+    # `status` carries the same re-evaluation — and the same verdict: a
+    # status embedding unresolved alerts is never "ok" / exit 0
     rc = deploy.main(["supervisor", "status", "--state-dir", state, "--budget-ledger", ledger])
     status = json.loads(capsys.readouterr().out)
-    assert rc == 0 and status["supervisor"]["live"] is False
+    assert rc == 3 and status["outcome"] == "unresolved"
+    assert status["supervisor"]["live"] is False
     assert status["alerts"]["unresolved"] >= 2
     # a MISSING alerts file is never "no alerts", even beside a live owner
     (tmp_path / "ops" / "alerts.json").unlink()
@@ -1801,9 +1803,10 @@ def test_supervisor_cli_status_alerts_and_refusals(tmp_path, capsys, monkeypatch
     assert next(iter(client.pods)) not in json.dumps(printed)
     ledger = str(tmp_path / "ledger.json")
     assert (
-        deploy.main(["supervisor", "status", "--state-dir", state, "--budget-ledger", ledger]) == 0
+        deploy.main(["supervisor", "status", "--state-dir", state, "--budget-ledger", ledger]) == 3
     )
     status = json.loads(capsys.readouterr().out)
+    assert status["outcome"] == "unresolved"
     assert status["openOperations"][0]["state"] == "shutdown-pending"
     assert status["budget"]["heldReservations"] == 1
     # a one-shot tick while the resident owner is live is refused
