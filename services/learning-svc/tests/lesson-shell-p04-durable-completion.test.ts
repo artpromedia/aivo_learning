@@ -2,28 +2,34 @@
  * P04 — durable learner completion, proven at the mounted route against a
  * REAL migrated Postgres (no fake db, no mocked transaction semantics).
  *
- * Evidence this answers: nightly 35815707186 — android shard 1
- * (job 107041748628, learner-lesson-complete, commands 248→250) and the
- * tablet lane (job 107051867848) both tapped Next on the final, server-
- * verified exit-ticket step and landed on lesson-root-error-recoverable
- * ("We couldn't save your lesson") within 2.5 s; the same terminal state
- * appears in nightlies 35558795932 (Sept 21) and 35684413862 (Sept 22) and
- * NOT in 35304423184 (Sept 18, flow passed). The completion path change in
- * that window is the atomic claim (F05, b085d1ab): every effect now shares
- * one transaction, so any effect failure aborts the claim. What these tests
+ * Evidence this answers — and what it does NOT establish: nightly
+ * 35815707186 android shard 1 (job 107041748628, hierarchy step 250) and the
+ * tablet lane (job 107051867848 — its job log only shows the failed
+ * assertion; its debug artifact 10733934885 has the same state at hierarchy
+ * step 251), and the post-deploy run 35853001348 on 125545ab (android shard
+ * 1, job 107163001756) tapped Next on the final, server-verified exit-ticket
+ * step and landed on lesson-root-error-recoverable ("We couldn't save your
+ * lesson") within one Maestro lookup (≤ ~10 s). The same walk PASSED on
+ * android shard 1 of 35304423184 (Sept 18), before the atomic claim (F05,
+ * b085d1ab) was deployed. WHICH effect fails in staging is NOT identified
+ * (no HTTP status in any log, the pre-P04 client dropped the server's
+ * answer); the "staging-shaped" test below replays the mobile sequence over
+ * fixture-shaped state and completes — a negative reproduction, kept as
+ * regression coverage. The shell-event savepoint tests (1, 2) pin a LATENT
+ * hazard that is hardened here, not the verified cause. What these tests
  * pin:
  *
  *   1. A failing BEST-EFFORT shell event inside the claim (scaffold_adjusted,
- *      lesson_completed) no longer poisons the transaction: before the fix
- *      the swallowed error left PostgreSQL's transaction aborted, the next
- *      statement failed (25P02) or COMMIT rethrew, the route 500'd and the
- *      finished lesson was stranded IN_PROGRESS forever (never resumable —
- *      its shell state is already completed). Now the claim commits with
- *      every durable effect; only the observability row is missing.
- *   2. A FATAL effect failure answers a typed, retryable body carrying the
- *      SQLSTATE and a correlation id — never the raw driver message (which
- *      embeds SQL and parameter values) — commits NOTHING, and the client's
- *      retry lands every effect exactly once.
+ *      lesson_completed) cannot poison the transaction (latent hazard: no
+ *      real constraint on lesson_shell_events can fail these inserts today;
+ *      the failure is injected).
+ *   2. A DETERMINISTIC effect failure (integrity SQLSTATE) answers a typed,
+ *      NON-retryable body naming the failing stage, commits NOTHING, and a
+ *      resend after the fault is gone lands every effect exactly once; a
+ *      TRANSIENT failure (40001) is typed retryable; a non-database
+ *      exception anywhere in the handler answers the same leak-free typed
+ *      body (internal, non-retryable, with its stage) — never Fastify's
+ *      default body with the raw message.
  *   3. Double submit / network-retry storm: concurrent and repeated
  *      completes return the same summary and write every effect (summary,
  *      policy outcome, engagement milestone, lesson_completed event,
@@ -33,11 +39,18 @@
  *      exactly-once here is exactly-once downstream.
  *   4. The exact mobile request sequence (learner bearer, x-aivo-surface:
  *      mobile, resume offer → start fresh, wrong-then-right answers, speak
- *      attestation) completes durably and the parent sees the lesson.
+ *      attestation) completes durably, the parent sees the lesson, and the
+ *      completion receipt reports it exactly once (another tenant is
+ *      refused the receipt).
+ *   5. A finished-but-unclaimed lesson (the device never confirmed the
+ *      claim) is claimed by the SERVER's sweeper through the same route —
+ *      once, even racing a late device completion — while unfinished or
+ *      still-in-grace sessions are left alone.
  *
  * Fault injection is a REAL database failure: a NOT VALID check constraint
- * scoped to the test's own session id (a statement PostgreSQL rejects), added
- * and dropped around the one request — never a production code seam.
+ * or a trigger scoped to the test's own session id (a statement PostgreSQL
+ * rejects), added and dropped around the one request — never a production
+ * code seam.
  *
  * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
  */
@@ -279,7 +292,7 @@ for (const eventType of ["scaffold_adjusted", "lesson_completed"] as const) {
   });
 }
 
-test("an aborted claim answers a typed retryable failure, commits nothing, and the retry lands every effect once", { skip: SKIP }, async () => {
+test("a deterministic claim failure answers a typed NON-retryable body naming its stage, commits nothing, and a resend after the fix lands every effect once", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const sessionId = await prepareFresh(fam);
   await walkToFinalVerdict(fam, sessionId);
@@ -295,8 +308,18 @@ test("an aborted claim answers a typed retryable failure, commits nothing, and t
   );
   assert.equal(failed.status, 500);
   assert.deepEqual(
-    { error: failed.body.error, retryable: failed.body.retryable, sessionId: failed.body.sessionId, sqlstate: failed.body.sqlstate },
-    { error: "completion_not_saved", retryable: true, sessionId, sqlstate: "23514" },
+    {
+      error: failed.body.error,
+      retryable: failed.body.retryable,
+      failureClass: failed.body.failureClass,
+      stage: failed.body.stage,
+      sessionId: failed.body.sessionId,
+      sqlstate: failed.body.sqlstate,
+    },
+    // An integrity refusal fails the same way on every resend until the
+    // server changes: NOT retryable (the client stops hammering it), and the
+    // failing effect is named.
+    { error: "completion_not_saved", retryable: false, failureClass: "integrity", stage: "session_summary", sessionId, sqlstate: "23514" },
   );
   assert.match(String(failed.body.correlationId), /\S{8,}/, "a correlation id the operator can find in the service log");
   // No driver message, no SQL, no schema, no parameter values on the wire.
@@ -394,4 +417,245 @@ test("the mobile request sequence (resume offer → start fresh → wrong-then-r
   assert.ok(mine, `the parent sees the completed lesson (got ${JSON.stringify(parentView.body).slice(0, 200)})`);
   assert.equal(mine!.summary.completed, true);
   assert.ok(!rows.some((r) => r.sessionId === first.body.sessionId), "the abandoned lesson is not reported as progress");
+
+  // The completion receipt the device lanes read (parent credential):
+  // exactly once, complete, counts only.
+  const receipt = await call(fam.parentToken, "GET", `/api/learning/lesson-shell/${sessionId}/completion-receipt`);
+  assert.equal(receipt.status, 200, receipt.raw.slice(0, 200));
+  assert.equal(receipt.body.status, "COMPLETED");
+  assert.equal(receipt.body.exactlyOnce, true, JSON.stringify(receipt.body));
+  assert.equal(receipt.body.complete, true, JSON.stringify(receipt.body));
+  assert.deepEqual(
+    [receipt.body.counts.summaries, receipt.body.counts.policyOutcomes, receipt.body.counts.milestones],
+    [1, 1, 1],
+  );
+  assert.equal(receipt.body.outbox.missing.length, 0);
+  for (const leak of [mine!.summary && JSON.stringify(mine!.summary).slice(0, 40)]) {
+    assert.ok(!receipt.raw.includes(String(leak)), "the receipt carries counts, never the summary content");
+  }
+  // Another family is refused (tenant boundary), never shown the counts.
+  const stranger = await seedFamily();
+  const foreign = await call(stranger.parentToken, "GET", `/api/learning/lesson-shell/${sessionId}/completion-receipt`);
+  assert.equal(foreign.status, 403);
+  // An unclaimed lesson is honestly "not claimed", never complete.
+  const unclaimedId = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, unclaimedId);
+  const pending = await call(fam.parentToken, "GET", `/api/learning/lesson-shell/${unclaimedId}/completion-receipt`);
+  assert.equal(pending.status, 200);
+  assert.equal(pending.body.complete, false);
+  assert.deepEqual(pending.body.problems, ["not_claimed"]);
+  assert.equal(pending.body.finishedAllSteps, true);
+  await complete(fam, unclaimedId);
+});
+
+/** A trigger that makes PostgreSQL raise `sqlstate` for ONE session's row in `table`. */
+async function withRaisingTrigger<T>(table: string, sessionId: string, sqlstate: string, fn: () => Promise<T>): Promise<T> {
+  const name = `p04_raise_${Math.random().toString(16).slice(2, 10)}`;
+  await db.execute(orm.sql.raw(`
+    create function ${name}() returns trigger language plpgsql as $$
+    begin
+      if new.lesson_session_id = '${sessionId}'::uuid then
+        raise exception 'p04 injected' using errcode = '${sqlstate}';
+      end if;
+      return new;
+    end $$`));
+  await db.execute(orm.sql.raw(`create trigger ${name} before insert on ${table} for each row execute function ${name}()`));
+  try {
+    return await fn();
+  } finally {
+    await db.execute(orm.sql.raw(`drop trigger if exists ${name} on ${table}`));
+    await db.execute(orm.sql.raw(`drop function if exists ${name}()`));
+  }
+}
+
+test("a TRANSIENT claim failure (serialization 40001) is typed retryable with its stage, and the resend lands once", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const sessionId = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, sessionId);
+  const failed = await withRaisingTrigger("adaptive_policy_outcomes", sessionId, "40001", () => complete(fam, sessionId));
+  assert.equal(failed.status, 500);
+  assert.equal(failed.body.error, "completion_not_saved");
+  assert.equal(failed.body.retryable, true, "a serialization failure can succeed on resend");
+  assert.equal(failed.body.failureClass, "transient");
+  assert.equal(failed.body.stage, "policy_outcome");
+  assert.equal(failed.body.sqlstate, "40001");
+  assert.ok(!failed.raw.includes("p04 injected"), "the driver message never leaves");
+  const retried = await complete(fam, sessionId);
+  assert.equal(retried.status, 200);
+  const c = await effectCounts(fam, sessionId);
+  assert.deepEqual([c.status, c.summaries, c.policyOutcomes, c.milestones], ["COMPLETED", 1, 1, 1]);
+});
+
+test("a non-database exception anywhere in the handler answers the typed leak-free body (internal, non-retryable, with stage)", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const sessionId = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, sessionId);
+  const [before] = await db.select().from(dbm.lessonSessions).where(orm.eq(dbm.lessonSessions.id, sessionId));
+
+  // (A) OUTSIDE the claim: stored outcomes no longer an array → the summary
+  // build throws before any transaction. The route-level error handler must
+  // answer the typed body, not Fastify's default body with the raw message.
+  await db.execute(orm.sql.raw(
+    `update lesson_sessions set session_data = jsonb_set(session_data, '{lessonShell,state,outcomes}', '"corrupt"') where id = '${sessionId}'`,
+  ));
+  const outside = await complete(fam, sessionId);
+  assert.equal(outside.status, 500);
+  assert.deepEqual(
+    { error: outside.body.error, retryable: outside.body.retryable, failureClass: outside.body.failureClass, sqlstate: outside.body.sqlstate },
+    { error: "completion_not_saved", retryable: false, failureClass: "internal", sqlstate: null },
+  );
+  assert.ok(["build_summary", "read_context"].includes(outside.body.stage), `a pre-claim stage (${outside.body.stage})`);
+  for (const leak of ["TypeError", "is not", "corrupt", "outcomes", "statusCode"]) {
+    assert.ok(!outside.raw.includes(leak), `the failure body must not carry "${leak}" (${outside.raw.slice(0, 200)})`);
+  }
+  await db.update(dbm.lessonSessions).set({ sessionData: before.sessionData }).where(orm.eq(dbm.lessonSessions.id, sessionId));
+
+  // (B) INSIDE the claim: steps no longer an array (a bad deploy's data):
+  // the claim throws a TypeError, not a database error.
+  await db.execute(orm.sql.raw(
+    `update lesson_sessions set session_data = jsonb_set(session_data, '{lessonShell,lesson,steps}', '"corrupt"') where id = '${sessionId}'`,
+  ));
+  const failed = await complete(fam, sessionId);
+  assert.equal(failed.status, 500);
+  assert.equal(failed.body.error, "completion_not_saved");
+  assert.equal(failed.body.retryable, false, "a code/data bug fails the same way on every resend");
+  assert.equal(failed.body.failureClass, "internal");
+  assert.equal(failed.body.sqlstate, null);
+  assert.ok(typeof failed.body.stage === "string" && failed.body.stage.length > 0, `stage named (${failed.body.stage})`);
+  assert.match(String(failed.body.correlationId), /\S{8,}/);
+  for (const leak of ["TypeError", "Cannot read", "is not", "corrupt", "steps", fam.learnerId]) {
+    assert.ok(!failed.raw.includes(leak), `the failure body must not carry "${leak}" (${failed.raw.slice(0, 200)})`);
+  }
+  // The fix lands (data restored): the resend claims it exactly once.
+  await db.update(dbm.lessonSessions).set({ sessionData: before.sessionData }).where(orm.eq(dbm.lessonSessions.id, sessionId));
+  const retried = await complete(fam, sessionId);
+  assert.equal(retried.status, 200);
+  const c = await effectCounts(fam, sessionId);
+  assert.deepEqual([c.status, c.summaries, c.milestones], ["COMPLETED", 1, 1]);
+});
+
+/** Move a finished session's final-verdict stamp into the past (the sweeper's grace window). */
+async function ageFinishedStamp(sessionId: string, minutesAgo: number) {
+  const iso = new Date(Date.now() - minutesAgo * 60_000).toISOString();
+  await db.execute(orm.sql.raw(
+    `update lesson_sessions set session_data = jsonb_set(session_data, '{lessonShell,state,completedAt}', '"${iso}"') where id = '${sessionId}'`,
+  ));
+}
+
+test("the server sweeper claims a finished-but-unclaimed lesson once (racing a late device completion); unfinished / in-grace ones are left alone", { skip: SKIP }, async () => {
+  const { claimUnclaimedFinishedSessionsOnce, findUnclaimedFinishedSessions } = await import("../src/services/unclaimed-completion-sweeper.js");
+  const quietLog = { info: () => {}, warn: () => {} };
+  const fam = await seedFamily("free");
+
+  // (a) finished, never claimed, older than the grace period.
+  const stranded = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, stranded);
+  await ageFinishedStamp(stranded, 60);
+  // (b) finished moments ago — the device's own completion still owns it.
+  const fresh = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, fresh);
+  // (c) not finished at all — a resumable lesson, never claimed by anyone.
+  const unfinished = await call(fam.learnerToken, "POST", "/api/learning/lesson-shell/prepare", { learnerId: fam.learnerId, tutorSlug: "nova", startFresh: true }, true);
+  const unfinishedId = unfinished.body.sessionId as string;
+  const steps = (await serverLesson(unfinishedId)).steps;
+  await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${unfinishedId}/answer`, {
+    stepId: steps[0]!.id, response: correctAnswerFor(steps[0]!), hintsUsed: 0, inputMode: "tap", clientEventId: `p04-u-${unfinishedId}`,
+  }, true);
+
+  const candidates = await findUnclaimedFinishedSessions(db, { tenantId: fam.tenantId });
+  assert.deepEqual(candidates, [stranded], "only the finished, out-of-grace, unclaimed lesson is a candidate");
+
+  // The sweeper and a late device completion race: ONE claim.
+  const [stats, late] = await Promise.all([
+    claimUnclaimedFinishedSessionsOnce(app, db, quietLog, { tenantId: fam.tenantId }),
+    complete(fam, stranded),
+  ]);
+  assert.equal(late.status, 200);
+  assert.equal(stats.scanned, 1);
+  assert.equal(stats.failed, 0);
+  const c = await effectCounts(fam, stranded);
+  assert.deepEqual(
+    [c.status, c.summaries, c.policyOutcomes, c.milestones, c.completedEvents, c.outboxRows === c.outboxKeys],
+    ["COMPLETED", 1, 1, 1, 1, true],
+  );
+  assert.ok(c.usageCommits <= 1);
+  const parentView = await call(fam.parentToken, "GET", `/api/learning/lesson-shell/summaries/${fam.learnerId}`);
+  assert.ok((parentView.body as Array<{ sessionId: string }>).some((r) => r.sessionId === stranded), "the parent now sees the swept lesson");
+
+  // Nothing else was touched.
+  const [freshRow] = await db.select().from(dbm.lessonSessions).where(orm.eq(dbm.lessonSessions.id, fresh));
+  const [unfinishedRow] = await db.select().from(dbm.lessonSessions).where(orm.eq(dbm.lessonSessions.id, unfinishedId));
+  assert.equal(freshRow.status, "IN_PROGRESS", "a lesson inside the grace period is the device's to claim");
+  assert.equal(unfinishedRow.status, "IN_PROGRESS", "an unfinished lesson is never claimed");
+  const again = await claimUnclaimedFinishedSessionsOnce(app, db, quietLog, { tenantId: fam.tenantId });
+  assert.equal(again.scanned, 0, "a claimed lesson is never swept again");
+  await complete(fam, fresh);
+});
+
+/**
+ * A learner shaped like the staging fixture learner.alpha: brain / profile
+ * rows EXACTLY as the fixture routes write them (POST /api/__test__/
+ * brain-state, /baseline-profile — minimal rows, column defaults), prior
+ * completed lessons, a streak and earned badges, a tutor-agent session with
+ * decision traces naming the lesson run, and a holiday reference on the
+ * session — with AIVO_MASTERY_MODEL_ENABLED=true as values-staging.yaml sets
+ * it. A NEGATIVE reproduction of nightly 35815707186 (it completes), kept as
+ * regression coverage of every branch staging exercises.
+ */
+test("staging-shaped learner (fixture rows, history, agent traces, mastery model on): several same-day lanes complete durably", { skip: SKIP }, async () => {
+  const prevFlag = process.env.AIVO_MASTERY_MODEL_ENABLED;
+  process.env.AIVO_MASTERY_MODEL_ENABLED = "true";
+  try {
+    const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = dbm;
+    const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+    const [t] = await db.insert(tenants).values({ name: `p04-stg-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+    const [parent] = await db.insert(users).values({ tenantId: t.id, name: "Stg Parent", email: `p04-sp-${stamp}@test.local`, role: "PARENT" } as any).returning();
+    const [child] = await db.insert(users).values({ tenantId: t.id, name: "Alpha", email: `p04-sl-${stamp}@test.local`, role: "LEARNER" } as any).returning();
+    const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Alpha", gradeLevel: "3" } as any).returning();
+    await db.insert(brainStates).values({ tenantId: t.id, learnerId: learner.id, approvalStatus: "approved", version: 1, parentNotes: "E2E fixture" } as any);
+    await db.insert(learnerProfiles).values({ tenantId: t.id, learnerId: learner.id } as any);
+    await db.insert(subscriptions).values({ tenantId: t.id, userId: parent.id, plan: "premium", stripeStatus: "active", currentPeriodEnd: new Date(Date.now() + 30 * 864e5) } as any);
+    await db.execute(orm.sql.raw(
+      `insert into learner_streaks (learner_id, current_streak, longest_streak, last_active_date) values ('${learner.id}', 6, 9, (now() - interval '1 day')::date)`,
+    ));
+    for (const key of ["first_lesson", "lessons_10", "streak_3"]) {
+      await db.execute(orm.sql.raw(`insert into learner_badges (learner_id, badge_key) values ('${learner.id}', '${key}')`));
+    }
+    const fam: Family = {
+      tenantId: t.id,
+      learnerId: learner.id,
+      parentToken: await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" }),
+      learnerToken: await signJWT({ sub: child.id, tenantId: t.id, role: "LEARNER" }),
+    };
+
+    for (let lane = 0; lane < 3; lane++) {
+      const sessionId = await prepareFresh(fam);
+      // The tutor agent served this lesson run (tutor-svc writes these rows
+      // to the shared database in this topology).
+      const [agent] = (await db.execute(orm.sql.raw(
+        `insert into tutor_sessions (tenant_id, learner_id, tutor_sku, tutor_name, session_type, agent_state)
+         values ('${t.id}', '${learner.id}', 'nova', 'Nova', 'agent_lesson', '{"lessonRunId":"${sessionId}"}'::jsonb) returning id`,
+      )) as any).rows ?? [];
+      const agentId = agent?.id ?? ((await db.execute(orm.sql.raw(`select id from tutor_sessions where agent_state->>'lessonRunId' = '${sessionId}'`))) as any)[0]?.id;
+      await db.execute(orm.sql.raw(
+        `insert into tutor_decision_traces (tenant_id, session_id, learner_id, tutor_key, seq, observation_digest, decision, rung, serving_mode, profile_version)
+         values ('${t.id}', '${agentId}', '${learner.id}', 'nova', 1, 'p04digest', 'continue', 'full', 'hosted', 'v1')`,
+      ));
+      // A holiday reference whose item does not exist: the post-claim item
+      // write must fail softly (committed:false), never the completion.
+      await db.execute(orm.sql.raw(
+        `update lesson_sessions set curriculum_provenance = coalesce(curriculum_provenance, '{}'::jsonb) || '{"holiday":{"planId":"00000000-0000-4000-8000-000000000001","itemId":"00000000-0000-4000-8000-000000000002"}}'::jsonb where id = '${sessionId}'`,
+      ));
+      await walkToFinalVerdict(fam, sessionId);
+      const done = await complete(fam, sessionId);
+      assert.equal(done.status, 200, `lane ${lane}: ${done.raw.slice(0, 300)}`);
+      assert.equal(done.body.summary.agentActionCount, 1, "the agent provenance fold ran");
+      const receipt = await call(fam.parentToken, "GET", `/api/learning/lesson-shell/${sessionId}/completion-receipt`);
+      assert.equal(receipt.body.complete, true, `lane ${lane}: ${JSON.stringify(receipt.body)}`);
+      assert.ok(receipt.body.outbox.expected >= 3, "mastery-observation rows are expected with the model flag on");
+    }
+  } finally {
+    if (prevFlag === undefined) delete process.env.AIVO_MASTERY_MODEL_ENABLED;
+    else process.env.AIVO_MASTERY_MODEL_ENABLED = prevFlag;
+  }
 });

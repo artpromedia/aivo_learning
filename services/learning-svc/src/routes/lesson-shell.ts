@@ -129,10 +129,13 @@ import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } fro
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
 import {
   completionNotSavedBody,
+  completionStage,
   logShellEventInTransaction,
   recordCompletionFailure,
   sanitizeDbFailure,
+  type CompletionStage,
 } from "../lib/lesson-shell-completion.js";
+import { completionReceipt } from "../services/completion-receipt.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import {
@@ -2285,8 +2288,35 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       body: LOOSE,
       response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
     },
+    // P04: ANY exception the handler throws outside the claim's own catch
+    // (a read, the summary build, a post-claim step) answers the same typed,
+    // leak-free body as an aborted claim — with the stage it happened in —
+    // instead of Fastify's default body carrying the raw error message.
+    errorHandler: (error, request, reply) => {
+      const status = (error as { statusCode?: number }).statusCode;
+      if (typeof status === "number" && status >= 400 && status < 500) {
+        // A malformed request (body parse / validation) stays a 400-class
+        // refusal, never a "completion not saved".
+        return reply.code(400).send({ error: (error as { code?: string }).code ?? "bad_request" });
+      }
+      const { sessionId } = (request.params ?? {}) as { sessionId?: string };
+      const correlationId = String((request as { requestId?: string }).requestId ?? request.id);
+      const diagnostic = sanitizeDbFailure(error);
+      const stage = completionStage((request as { p04CompletionStage?: unknown }).p04CompletionStage);
+      recordCompletionFailure({ sessionId: String(sessionId ?? ""), correlationId, diagnostic, stage });
+      return reply
+        .code(500)
+        .send(completionNotSavedBody({ sessionId: String(sessionId ?? ""), correlationId, diagnostic, stage }));
+    },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
+    // P04: which effect is running — reported by any failure (closed
+    // vocabulary of operation names, never values).
+    const stageHolder = request as unknown as { p04CompletionStage?: CompletionStage };
+    const at = (stage: CompletionStage) => {
+      stageHolder.p04CompletionStage = stage;
+    };
+    at("load_session");
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
@@ -2294,6 +2324,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
+    at("build_summary");
     const alreadyCompleted = row.status === "COMPLETED";
     let holidayCompletion: { itemId: string; itemStatus: string | null; committed: boolean } | null = null;
     const now = new Date();
@@ -2386,6 +2417,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // 1. usage ledger reconcile (Free weekly pool). Stays OUTSIDE the
       // completion transaction: it has its own sweeper (sweepExpiredUsage)
       // and its own locking, so best-effort here is safe.
+      at("usage_reconcile");
       try {
         await completeUsageForLessonSession(db, {
           lessonSessionId: sessionId,
@@ -2398,6 +2430,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
       // ---- Pure derivations + read-only queries, kept OUTSIDE the
       // transaction so the claim's row lock never spans them (F05).
+      at("read_context");
       // C03 (A06 slice 2): progress evidence is INDEPENDENT evidence. A guided
       // pass — the item whose key the served explainer narrated — is excluded
       // from the fold on both sides, exactly as the web-local runtime does
@@ -2598,6 +2631,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // best-effort shell events below run in savepoints so a failing
       // observability row can never poison the claim (lib/lesson-shell-completion.ts).
       const txOut = await db.transaction(async (tx: any) => {
+        at("claim");
         // C04: the claim writes the shell RE-READ UNDER THE LOCK (stamped
         // completed), never the copy read unlocked at the top of the route,
         // so a support event that committed meanwhile survives. An answer
@@ -2643,6 +2677,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // Independent evidence only: a session whose graded work was all
         // guided practice makes no mastery claim (no fold proposed).
         if (independent.length > 0) {
+          at("brain_fold");
           const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
@@ -2665,6 +2700,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // contracts package makes banned proxies unrepresentable.
         const before = state.masteryStart / 100;
         const after = masteryUpdates[familyKey] ?? before;
+        at("policy_outcome");
         await tx.insert(adaptivePolicyOutcomes).values({
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -2691,6 +2727,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           before: state.masteryStart / 100,
           after: skillAfter as number,
         }));
+        at("web_mastery");
         await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
         request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates) }, "mastery/progress persisted from lesson session");
 
@@ -2699,6 +2736,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // with service auth + response inspection + bounded retry. An
         // enqueue failure aborts the claim, so a retry re-runs everything
         // instead of silently losing the signals.
+        at("mastery_signals");
         await emitMasterySignals({
           db: tx,
           tenantId: row.tenantId,
@@ -2723,6 +2761,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             ...(baselineCompletedAt ? { baselineCompletedAt } : {}),
           },
         });
+        at("mastery_observations");
         await emitMasteryObservations({
           db: tx,
           tenantId: row.tenantId,
@@ -2745,6 +2784,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
         // Scaffold evidence to the ladder's owner (same tx).
         if (brainNow) {
+          at("scaffold_command");
           const scaffoldCommand = await enqueueScaffoldEvidenceCommand(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
@@ -2765,6 +2805,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             });
             // Support fading is one of the most parent-relevant adaptations
             // — every rung change is an explainability event (spec §17).
+            at("scaffold_explainability");
             await tx.insert(adaptiveExplainabilityEvents).values(
               scaffoldChanges.map((c) => ({
                   tenantId: row.tenantId,
@@ -2820,6 +2861,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               },
             ]),
           );
+          at("mastery_evidence");
           await persistMasteryEvidence(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
@@ -2856,17 +2898,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             (brainNow?.scaffoldLevels ?? {})) as ScaffoldLevels;
           const endRung =
             scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
+          at("plan_closure");
           await completeAdaptiveLessonPlan(tx, { lessonSessionId: sessionId, scaffoldEnd: endRung });
         }
 
         // Engagement (streaks, milestones, badges) — committed with the
         // claim, so a retry after an abort lands them exactly once instead
         // of never.
+        at("engagement");
         await recordLessonEngagement(tx, request.log, { learnerId: row.learnerId, subject: row.subject, sessionId });
 
         // One-payload session summary for every adult dashboard. Carries the
         // serve provenance (ADR 0014) so adult "Why this lesson?" surfaces
         // render the truthful source label without a second query.
+        at("session_summary");
         await tx
           .insert(lessonSessionSummaries)
           .values({
@@ -2887,26 +2932,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .onConflictDoNothing();
         request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
 
+        at("completed_event");
         await logShellEventInTransaction(tx, {
           sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
           eventType: "lesson_completed",
           payload: { stars: state.stars, hintsUsed: state.hintsUsed, breaks: state.breaks, masteryFrom: summary.masteryFrom, masteryTo: summary.masteryTo },
         });
+        at("commit");
         return { claimed: true as const };
       }).catch((err: unknown) => ({ claimed: false as const, aborted: sanitizeDbFailure(err) }));
 
       if (!txOut.claimed && "aborted" in txOut) {
         // Nothing committed: the session stays IN_PROGRESS and every effect
-        // is keyed deterministically, so the client's retry replays the whole
-        // completion exactly once. Schema identity + correlation id only —
-        // the driver message carries SQL parameter values and never leaves.
+        // is keyed deterministically, so a resend replays the whole
+        // completion exactly once. Operation name + schema identity +
+        // correlation id only — the driver message carries SQL parameter
+        // values and never leaves. `retryable` comes from the failure's
+        // class (transient vs integrity / internal), never a constant.
         // The observability plugin's request id: the same value the access
         // log (`http_request.request_id`) and the x-request-id header carry.
         const correlationId = String((request as { requestId?: string }).requestId ?? request.id);
-        recordCompletionFailure({ sessionId, correlationId, diagnostic: txOut.aborted });
+        const stage = stageHolder.p04CompletionStage ?? null;
+        recordCompletionFailure({ sessionId, correlationId, diagnostic: txOut.aborted, stage });
         return reply
           .code(500)
-          .send(completionNotSavedBody({ sessionId, correlationId, sqlstate: txOut.aborted.sqlstate }));
+          .send(completionNotSavedBody({ sessionId, correlationId, diagnostic: txOut.aborted, stage }));
       }
 
       if (!txOut.claimed && "stale" in txOut && txOut.stale) {
@@ -2915,6 +2965,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
 
       if (txOut.claimed) {
+        at("post_claim");
         // Holiday-plan item completion (WS3 rule F): AFTER the committed
         // claim, never on an aborted one. Idempotent per (item, session); a
         // failure is surfaced in the response as committed:false so the
@@ -3061,6 +3112,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // single-summary read — one shared pure projection, both routes.
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
     return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: projectSummaryForAudience(r.summary, audience), createdAt: r.createdAt }));
+  });
+
+  // P04: the completion RECEIPT — a content-free, exactly-once projection of
+  // what one completion left behind (counts + deterministic key presence),
+  // readable by the same callers as the learner's summaries. Device
+  // certification reads it (scripts/e2e/verify-lesson-completion-ledger.mjs)
+  // so "durable completion → parent-visible progress, exactly once" is
+  // checked against the server, not a screen.
+  app.get("/api/learning/lesson-shell/:sessionId/completion-receipt", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "getLessonShellCompletionReceipt",
+      summary: "Exactly-once completion receipt for a lesson-shell session (counts only)",
+      response: { 200: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db
+      .select({ learnerId: lessonSessions.learnerId })
+      .from(lessonSessions)
+      .where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    const receipt = await completionReceipt(db, sessionId);
+    if (!receipt) return reply.code(404).send({ error: "not_a_lesson_shell_session" });
+    return receipt;
   });
 }
 
