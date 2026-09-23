@@ -1032,6 +1032,35 @@ def test_readiness_marks_old_evidence_stale_instead_of_measured():
     assert pod["state"] == "stale"
 
 
+def test_readiness_marks_future_dated_evidence_stale_never_measured():
+    """P03 review round 2: ``_evidence_state`` bounded only the age, so a
+    record dated in the future read "measured" and could never expire —
+    neither here nor in the audit that consumes these states."""
+    earlier = NOW - timedelta(days=90)
+    doc = dto.build_readiness(
+        now=earlier,
+        registry_configured=False,
+        bindings=None,
+        traffic_rows=None,
+        ledger_state="unconfigured",
+        campaigns=None,
+        evidence=SYNTHETIC_EVIDENCE,
+        schema="unknown",
+    )
+    pod = next(
+        e
+        for e in doc["results"]["realTrainingProven"]["evidence"]
+        if e["name"] == "pod-qualification"
+    )
+    assert dto.parse_instant(pod["asOf"]) > earlier
+    assert pod["state"] == "stale"
+    # Within clock skew it is still current evidence.
+    as_of = dto.parse_instant(pod["asOf"])
+    assert as_of is not None
+    assert dto._evidence_state(pod["asOf"], as_of - timedelta(minutes=1), 30, True) == "measured"
+    assert dto._evidence_state(pod["asOf"], as_of - timedelta(minutes=10), 30, True) == "stale"
+
+
 def test_readiness_over_the_committed_repository_evidence_is_never_pass():
     root = dto.evidence_root()
     assert root is not None, "the checkout carries the committed evidence"

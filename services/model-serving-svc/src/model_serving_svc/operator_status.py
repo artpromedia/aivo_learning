@@ -1864,11 +1864,21 @@ def _committed_result(truth: Mapping[str, Any] | None, name: str) -> dict[str, A
     return block
 
 
+#: Evidence dated further than this AFTER the observation is not current
+#: evidence (clock skew aside): it is contradictory or tampered with.
+EVIDENCE_FUTURE_SKEW = timedelta(minutes=5)
+
+
 def _evidence_state(as_of: Any, now: datetime, max_age_days: int, present: bool) -> str:
+    """Freshness is two-sided (P03 review): an item older than the maximum
+    age is stale, and so is one dated in the future — otherwise a
+    future-dated record would read "measured" and could never expire."""
     if not present:
         return "missing"
     parsed = parse_instant(as_of)
-    if parsed is not None and now - parsed > timedelta(days=max_age_days):
+    if parsed is not None and (
+        now - parsed > timedelta(days=max_age_days) or parsed - now > EVIDENCE_FUTURE_SKEW
+    ):
         return "stale"
     return "measured"
 
