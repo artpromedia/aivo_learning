@@ -7,9 +7,11 @@
  * are only the same where a service builds them through the shared readings
  * below. `@aivo/entitlement-runtime` (which gates lessons and tutor sessions)
  * does not yet: it skips the tenant-row period-end expiry and hard-codes the
- * enterprise contract to active (h4 followup). Until it adopts
- * `tenantSubscriptionStatusAt` + `accessInputsForPlan`, do not assume this
- * module and the runtime agree about a tenant row past its period end.
+ * enterprise contract to active (h4 followup, P1). Until it adopts
+ * `tenantRowGrant` + `accessInputsForPlan`, do not assume this module and the
+ * runtime agree about a tenant row past its period end, or about an ended
+ * sponsorship (a family's grants nothing here, so the child is on Free; the
+ * runtime still serves it as a live contract).
  */
 
 import { and, eq } from "drizzle-orm";
@@ -38,7 +40,9 @@ import { loadLearnerEffectivePlan, type EffectivePlan } from "./learner-assignme
  * access, and "EXPIRED" ended a sponsorship for one and not the other (h4,
  * P05 review). The cross-check in tests/paid-coverage-agrees-with-access.test.ts
  * runs both on raw statuses. An expired pilot/coupon grant (see
- * `tenantSubscriptionStatusAt`) therefore expires the contract too.
+ * `tenantSubscriptionStatusAt`) therefore expires the contract too, on a
+ * school, district or sponsor-org tenant. On a family tenant the ended grant
+ * applies to no one (`tenantRowGrant`), so the child resolves to Free.
  */
 
 export async function loadWeeklyUsage(
