@@ -25,6 +25,7 @@ import {
   learnerSubjectSelections,
   subscriptions,
   learners,
+  tenants,
 } from "@aivo/db";
 import {
   normalizeStoredPlan,
@@ -32,7 +33,7 @@ import {
   isSubjectId,
   isProSelectableSubject,
   PLAN_CATALOG,
-  tenantSubscriptionStatusAt,
+  tenantRowGrant,
   type PlanId,
   type SubjectId,
 } from "@aivo/billing-entitlements";
@@ -378,8 +379,10 @@ export async function loadLearnerEffectivePlan(
 /**
  * The tenant's newest subscription row resolved as a plan — what the
  * grandfathered fallback above grants when it applies — or null when the
- * tenant has no row. Callers decide WHETHER the fallback applies (see
- * `loadLearnerEffectivePlan`); this only reads and maps the row.
+ * tenant has no row, or its row grants nothing (a family's ended
+ * sponsorship: the learner then resolves to Free). Callers decide WHETHER
+ * the fallback applies (see `loadLearnerEffectivePlan`); this only reads and
+ * maps the row.
  */
 export async function loadTenantSubscriptionPlan(
   db: any,
@@ -392,20 +395,30 @@ export async function loadTenantSubscriptionPlan(
     .orderBy(desc(subscriptions.updatedAt))
     .limit(1);
   if (!sub) return null;
-  const norm = normalizeStoredPlan(sub.plan);
+  const [tenant] = await db
+    .select({ type: tenants.type })
+    .from(tenants)
+    .where(eq(tenants.id, tenantId))
+    .limit(1);
+  // The SHARED reading (@aivo/billing-entitlements `tenantRowGrant`), so
+  // the entitlement runtime reads a tenant row exactly this way:
+  //   - a row past its period end no longer grants access, even if its
+  //     stored status is still ACTIVE. Pilot/coupon grants have no renewal
+  //     webhook to flip them, so expiry is enforced at read time
+  //     (`tenantSubscriptionStatusAt`);
+  //   - an ENDED sponsorship on a FAMILY tenant grants nothing, so the child
+  //     resolves as having no billing record (Free). On a school, district
+  //     or sponsor-org tenant the ended contract keeps governing (denied).
+  const grant = tenantRowGrant(sub, tenant?.type ?? null);
+  if (!grant) return null;
   return {
     source: "tenant",
     tenantId,
-    planId: norm.planId,
-    planVersion: PLAN_CATALOG[norm.planId].version,
-    // A subscription past its period end no longer grants access, even if
-    // its stored status is still ACTIVE: pilot/coupon grants have no renewal
-    // webhook to flip them, so expiry is enforced at read time. The rule is
-    // the SHARED one (@aivo/billing-entitlements `tenantSubscriptionStatusAt`)
-    // so the entitlement runtime can read a tenant row exactly this way.
-    status: tenantSubscriptionStatusAt(sub),
-    sponsorshipType: norm.sponsorshipType,
-    storedPlan: sub.plan ?? null,
+    planId: grant.planId,
+    planVersion: PLAN_CATALOG[grant.planId].version,
+    status: grant.status,
+    sponsorshipType: grant.sponsorshipType,
+    storedPlan: grant.storedPlan,
     currentPeriodEnd: sub.currentPeriodEnd ?? null,
     cancelAtPeriodEnd: Boolean(sub.cancelAtPeriodEnd),
     enterpriseContractId: null,

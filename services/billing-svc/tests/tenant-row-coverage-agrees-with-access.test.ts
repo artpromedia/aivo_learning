@@ -13,6 +13,11 @@
  * lessons and tutor sessions has to adopt (h4 followup). Until it does, the
  * runtime keeps serving paid access on these ended rows.
  *
+ * An ENDED sponsorship depends on whose tenant it is (`tenantRowGrant`): on a
+ * FAMILY tenant it grants nothing and the child resolves to Free (source
+ * `none`), so a family on an ended pilot is never locked out of learning; on
+ * a school or district tenant the ended contract keeps governing (denied).
+ *
  * Expected outcomes are written out by hand from the billing rules.
  */
 import { test, before, after } from "node:test";
@@ -35,10 +40,12 @@ after(async () => {
   await closeDb(db);
 });
 
-async function oneLearnerTenant(plan: string, stripeStatus: string, periodEnd: Date | null) {
+type TenantType = "B2C_FAMILY" | "B2B_SCHOOL" | "B2B_DISTRICT";
+
+async function oneLearnerTenant(type: TenantType, plan: string, stripeStatus: string, periodEnd: Date | null) {
   const { tenants, users, learners, subscriptions } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
-  const [t] = await db.insert(tenants).values({ name: `tenant-row-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  const [t] = await db.insert(tenants).values({ name: `tenant-row-${stamp}`, type } as any).returning();
   const [parent] = await db
     .insert(users)
     .values({ tenantId: t.id, name: "Row Parent", role: "PARENT", email: `row-p-${stamp}@tenant-row.test.local`, emailVerified: true } as any)
@@ -63,23 +70,31 @@ async function oneLearnerTenant(plan: string, stripeStatus: string, periodEnd: D
 }
 
 const ROWS: ReadonlyArray<{
+  type: TenantType;
   plan: string;
   stripeStatus: string;
   periodEnd: number | null;
+  /** `tenant` when the row applies; `none` when it grants nothing (the child is on Free). */
+  source: "tenant" | "none";
   served: "pro" | "premium" | "enterprise" | "free" | "denied";
   covered: boolean;
 }> = [
-  { plan: "pro", stripeStatus: "active", periodEnd: -2 * DAY, served: "free", covered: false },
-  { plan: "premium", stripeStatus: "trialing", periodEnd: -2 * DAY, served: "free", covered: false },
-  { plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, served: "denied", covered: false },
-  { plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, served: "denied", covered: false },
-  { plan: "pro", stripeStatus: " active", periodEnd: 20 * DAY, served: "pro", covered: true },
-  { plan: "pro", stripeStatus: "active", periodEnd: null, served: "pro", covered: true },
-  { plan: "enterprise", stripeStatus: "active", periodEnd: 20 * DAY, served: "enterprise", covered: true },
+  { type: "B2C_FAMILY", plan: "pro", stripeStatus: "active", periodEnd: -2 * DAY, source: "tenant", served: "free", covered: false },
+  { type: "B2C_FAMILY", plan: "premium", stripeStatus: "trialing", periodEnd: -2 * DAY, source: "tenant", served: "free", covered: false },
+  // A family's ended sponsorship grants nothing: the child is on Free, never locked out.
+  { type: "B2C_FAMILY", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, source: "none", served: "free", covered: false },
+  { type: "B2C_FAMILY", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, source: "none", served: "free", covered: false },
+  // An organization's ended sponsorship keeps governing: denied.
+  { type: "B2B_SCHOOL", plan: "enterprise", stripeStatus: "active", periodEnd: -2 * DAY, source: "tenant", served: "denied", covered: false },
+  { type: "B2B_DISTRICT", plan: "district", stripeStatus: "ACTIVE", periodEnd: -60_000, source: "tenant", served: "denied", covered: false },
+  { type: "B2C_FAMILY", plan: "pro", stripeStatus: " active", periodEnd: 20 * DAY, source: "tenant", served: "pro", covered: true },
+  { type: "B2C_FAMILY", plan: "pro", stripeStatus: "active", periodEnd: null, source: "tenant", served: "pro", covered: true },
+  { type: "B2C_FAMILY", plan: "enterprise", stripeStatus: "active", periodEnd: 20 * DAY, source: "tenant", served: "enterprise", covered: true },
+  { type: "B2B_DISTRICT", plan: "district", stripeStatus: "active", periodEnd: 20 * DAY, source: "tenant", served: "enterprise", covered: true },
 ];
 
 for (const row of ROWS) {
-  const label = `${row.plan}/${JSON.stringify(row.stripeStatus)}/${row.periodEnd === null ? "no end" : `${Math.round(row.periodEnd / 60_000)}min`}`;
+  const label = `${row.type} ${row.plan}/${JSON.stringify(row.stripeStatus)}/${row.periodEnd === null ? "no end" : `${Math.round(row.periodEnd / 60_000)}min`}`;
 
   test(`tenant row ${label}: Free activation says covered=${row.covered} and access serves ${row.served}`, { skip: SKIP }, async () => {
     const { tenantSubscriptionStatusAt } = await import("@aivo/billing-entitlements");
@@ -88,15 +103,19 @@ for (const row of ROWS) {
     const { paidCoverage } = await import("../src/lib/free-activation.js");
 
     const periodEnd = row.periodEnd === null ? null : new Date(Date.now() + row.periodEnd);
-    const f = await oneLearnerTenant(row.plan, row.stripeStatus, periodEnd);
+    const f = await oneLearnerTenant(row.type, row.plan, row.stripeStatus, periodEnd);
 
     const effective = await loadLearnerEffectivePlan(db, f.learnerId, f.tenantId);
-    assert.equal(effective.source, "tenant");
-    // billing-svc reads the row through the shared rule, nothing of its own.
-    assert.equal(
-      effective.status,
-      tenantSubscriptionStatusAt({ stripeStatus: row.stripeStatus, currentPeriodEnd: periodEnd }),
-    );
+    assert.equal(effective.source, row.source);
+    if (row.source === "tenant") {
+      // billing-svc reads the row through the shared rule, nothing of its own.
+      assert.equal(
+        effective.status,
+        tenantSubscriptionStatusAt({ stripeStatus: row.stripeStatus, currentPeriodEnd: periodEnd }),
+      );
+    } else {
+      assert.equal(effective.planId, "free", "a row that grants nothing leaves the child on Free");
+    }
     assert.equal(paidCoverage(effective) !== null, row.covered, `Free activation coverage (status ${JSON.stringify(effective.status)})`);
 
     const requestedAt = new Date();

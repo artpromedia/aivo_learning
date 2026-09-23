@@ -56,9 +56,10 @@ import {
 import { enqueueFreeActivated } from "../lib/subscription-emails.js";
 import {
   decideLegacyFreeActivation,
+  freeChoice,
   isUuid,
   LEARNER_REQUIRED_CODE,
-  paidCoverage,
+  SPONSORSHIP_ENDED_CODE,
   SUBSCRIPTION_ACTIVE_CODE,
 } from "../lib/free-activation.js";
 import { loadLearnerEffectivePlan, loadLearnerRow } from "../lib/learner-assignments.js";
@@ -864,8 +865,9 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         }
         learnerId = learner.id;
 
-        const coverage = paidCoverage(await loadLearnerEffectivePlan(db, learner.id, tenantId));
-        if (coverage) {
+        const choice = freeChoice(await loadLearnerEffectivePlan(db, learner.id, tenantId));
+        if (choice.kind === "covered") {
+          const { coverage } = choice;
           // Already covered by a live paid/sponsored plan: a STATE answer, not
           // a failure. Nothing is written — a paid plan is never silently
           // downgraded by a Free click — and the typed body names the plan so
@@ -880,15 +882,31 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             learnerId,
           });
         }
+        if (choice.kind === "sponsorship_ended") {
+          // An organization's ended sponsorship still governs this learner and
+          // the resolver denies every lesson, Free included: "Free activated"
+          // would be false (h4). Nothing is written and no email is sent.
+          const { ended } = choice;
+          return reply.code(409).send({
+            error: "This learner's sponsored access has ended; the sponsoring organization manages their plan",
+            code: SPONSORSHIP_ENDED_CODE,
+            plan: ended.plan,
+            status: ended.status,
+            source: ended.source,
+            sponsorshipType: ended.sponsorshipType,
+            learnerId,
+          });
+        }
       } else {
         // No learner named (builds that predate P05; the web plan step
         // reached without a learner). Decided with the SAME per-learner rule,
         // never from the tenant row alone — see decideLegacyFreeActivation
         // (h4): a tenant row covers nobody once the tenant has 2+ learners.
         // A covered answer is a typed 409 naming the plan (a live paid plan
-        // is cancelled, not "downgraded" by a Free click); an ambiguous
+        // is cancelled, not "downgraded" by a Free click); an organization's
+        // ended sponsorship is a typed 409 SPONSORSHIP_ENDED; an ambiguous
         // tenant is a typed 422 asking for the learner; nothing is written
-        // on either.
+        // on any of them.
         const decision = await decideLegacyFreeActivation(db, tenantId);
         if (decision.kind === "covered") {
           const { coverage } = decision;
@@ -902,6 +920,20 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             status: coverage.status,
             source: coverage.source,
             sponsorshipType: coverage.sponsorshipType,
+          });
+        }
+        if (decision.kind === "sponsorship_ended") {
+          const { ended } = decision;
+          return reply.code(409).send({
+            error:
+              decision.basis === "tenant_row"
+                ? "The tenant's sponsored access has ended; the sponsoring organization manages its plan"
+                : "The tenant's only learner's sponsored access has ended; the sponsoring organization manages their plan",
+            code: SPONSORSHIP_ENDED_CODE,
+            plan: ended.plan,
+            status: ended.status,
+            source: ended.source,
+            sponsorshipType: ended.sponsorshipType,
           });
         }
         if (decision.kind === "ambiguous") {
