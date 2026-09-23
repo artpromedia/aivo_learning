@@ -203,6 +203,19 @@ def test_connect_time_failures_name_the_remedy(message, reason, failure_class):
     assert failure_class in db_module.FAILURE_CLASSES
 
 
+@pytest.mark.parametrize("phase", ["connect", "ping", "io"])
+def test_a_client_deadline_is_unreachable_with_its_phase(phase):
+    deadline = db_module._deadline_exceeded(phase, 3.0)
+    assert isinstance(deadline, db_module.RegistryDeadlineExceeded)
+    assert "3 s" in str(deadline) and "SELECT" not in str(deadline)
+    wrapped = sa_exc.OperationalError("SELECT 1", {}, deadline)
+    assert db_module.classify_registry_failure(wrapped) == (
+        "registry-database-unreachable",
+        f"client-deadline-{phase}",
+    )
+    assert f"client-deadline-{phase}" in db_module.FAILURE_CLASSES
+
+
 @pytest.mark.parametrize(
     ("pgcode", "columns_only", "absent"),
     [
@@ -241,6 +254,33 @@ def test_unavailable_envelope_keeps_the_existing_shape():
         "c", "registry-schema-missing", "msreg-0123456789abcdef"
     )
     assert envelope["unavailable"]["correlationId"] == "msreg-0123456789abcdef"
+
+
+@pytest.mark.parametrize(
+    ("env", "io"),
+    [
+        ({}, 9),
+        ({"MODEL_SERVING_DB_IO_TIMEOUT_SECONDS": "30"}, 30),
+        ({"MODEL_SERVING_DB_IO_TIMEOUT_SECONDS": "0"}, 9),  # never "wait forever"
+        # Always above statement_timeout: the server's typed cancel wins.
+        ({"MODEL_SERVING_DB_IO_TIMEOUT_SECONDS": "4"}, 9),
+        ({"MODEL_SERVING_DB_STATEMENT_TIMEOUT_MS": "20000"}, 21),
+        (
+            {
+                "MODEL_SERVING_DB_STATEMENT_TIMEOUT_MS": "0",
+                "MODEL_SERVING_DB_IO_TIMEOUT_SECONDS": "2",
+            },
+            2,
+        ),
+        ({"MODEL_SERVING_DB_IO_TIMEOUT_SECONDS": "not-a-number"}, 9),
+    ],
+)
+def test_the_client_io_bound_never_undercuts_the_statement_bound(monkeypatch, env, io):
+    for key in (db_module.IO_TIMEOUT_ENV, db_module.STATEMENT_TIMEOUT_ENV):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    assert db_module.io_timeout_seconds() == io
 
 
 @pytest.mark.parametrize(
@@ -306,6 +346,75 @@ def test_engine_bounds_connect_and_pool_but_keeps_an_explicit_url_timeout(monkey
     assert _connect_params("postgresql+psycopg2://u:p@127.0.0.1:1/db")["connect_timeout"] == 3
     explicit = _connect_params("postgresql+psycopg2://u:p@127.0.0.1:1/db?connect_timeout=9")
     assert explicit["connect_timeout"] == "9"
+    # The explicit value also bounds the client-side connect/pre-ping waits.
+    assert explicit["connection_factory"].wait_bounds.connect_seconds == 9.0
+
+
+def test_engine_bounds_an_established_connection_client_side(monkeypatch):
+    """libpq has no read timeout: without these a pooled connection whose
+    path goes silent blocks every read (health included) indefinitely."""
+    import psycopg2.extensions
+
+    for key in (
+        db_module.CONNECT_TIMEOUT_ENV,
+        db_module.STATEMENT_TIMEOUT_ENV,
+        db_module.IO_TIMEOUT_ENV,
+        db_module.POOL_RECYCLE_ENV,
+    ):
+        monkeypatch.delenv(key, raising=False)
+    db_module.reset_for_tests()
+    params = _connect_params("postgresql+psycopg2://u:p@127.0.0.1:1/db")
+    factory = params["connection_factory"]
+    assert issubclass(factory, db_module.RegistryConnection)
+    assert factory.wait_bounds == db_module.WaitBounds(connect_seconds=3.0, io_seconds=9.0)
+    assert params["keepalives"] == 1
+    assert params["keepalives_idle"] == 15
+    assert params["keepalives_interval"] == 5
+    assert params["keepalives_count"] == 3
+    assert params["tcp_user_timeout"] == 9000
+    # Worst case for one audited read on a frozen path: pre-ping + one
+    # replacement connection (both connect-bounded), or one I/O wait —
+    # inside the readiness audit's 10 s per-request deadline.
+    bounds = factory.wait_bounds
+    assert max(2 * bounds.connect_seconds, bounds.io_seconds) < 10
+    # psycopg2's waits go through the bounded callback from engine creation.
+    assert psycopg2.extensions.get_wait_callback() is db_module._bounded_wait
+    engine = db_module._create_registry_engine("postgresql+psycopg2://u:p@127.0.0.1:1/db")
+    try:
+        assert engine.pool._recycle == 1800
+    finally:
+        engine.dispose()
+    db_module.reset_for_tests()
+    assert psycopg2.extensions.get_wait_callback() is None
+
+
+def test_explicit_url_socket_settings_win():
+    params = _connect_params(
+        "postgresql+psycopg2://u:p@127.0.0.1:1/db?keepalives_idle=60&tcp_user_timeout=2000"
+    )
+    assert params["keepalives_idle"] == "60"
+    assert params["tcp_user_timeout"] == "2000"
+    assert params["keepalives"] == 1
+    db_module.reset_for_tests()
+
+
+def test_a_foreign_wait_callback_is_left_in_place(caplog):
+    import psycopg2.extensions
+
+    def foreign(conn):  # pragma: no cover - never invoked (no connection made)
+        raise AssertionError
+
+    caplog.set_level(logging.WARNING, logger="model-serving-svc.registry")
+    db_module.reset_for_tests()
+    psycopg2.extensions.set_wait_callback(foreign)
+    try:
+        db_module._create_registry_engine("postgresql+psycopg2://u:p@127.0.0.1:1/db").dispose()
+        assert psycopg2.extensions.get_wait_callback() is foreign
+        db_module.reset_for_tests()  # removes only its own callback
+        assert psycopg2.extensions.get_wait_callback() is foreign
+    finally:
+        psycopg2.extensions.set_wait_callback(None)
+    assert any("registry_wait_callback_foreign" in r.getMessage() for r in caplog.records)
 
 
 def test_the_app_handler_never_relabels_integrity_or_data_errors():

@@ -24,7 +24,9 @@ anonymous, MODEL_SERVING_AUTH_MODE=dual outside production — over:
   missing database, a role without CONNECT on the database;
 * a role WITHOUT grants on the registry relations — and one missing SELECT
   on a single relation (``training_campaigns`` / ``model_scorecards``);
-* lock / statement TIMEOUTS (a held ACCESS EXCLUSIVE lock).
+* lock / statement TIMEOUTS (a held ACCESS EXCLUSIVE lock);
+* a path that goes SILENT under an established pooled connection (a relay
+  that stops forwarding but keeps both sockets open).
 
 Every unavailable answer must be the typed, bounded envelope with a closed
 reason code and a server-minted correlation id; the server log carries the
@@ -49,6 +51,7 @@ import os
 import re
 import secrets
 import socket
+import threading
 import time
 import uuid
 from collections.abc import Iterator
@@ -90,6 +93,8 @@ REGISTRY_TABLES = (
     "model_serving_consumed_jti",
 )
 CEILING_HELD = {"aivo-tutor", "aivo-reasoner"}
+#: The audit collector's per-request deadline (AbortSignal.timeout(10000)).
+AUDIT_REQUEST_DEADLINE_SECONDS = 10.0
 
 
 def _audited_endpoints() -> dict[str, str]:
@@ -258,6 +263,75 @@ def connect_revoked_database(admin: Engine, base_url: Any) -> Iterator[Any]:
         with admin.connect() as conn:
             conn.execute(text(f'REVOKE CONNECT ON DATABASE "{url.database}" FROM PUBLIC'))
         yield url
+
+
+class FreezableRelay:
+    """A TCP relay in front of the real registry that can go SILENT without
+    closing anything: after :meth:`freeze`, bytes are still accepted (the
+    kernel acknowledges them) but nothing is forwarded either way — what a
+    stalled proxy, a half-dead path or a middlebox looks like to an
+    ESTABLISHED pooled connection. TCP keepalives / tcp_user_timeout cannot
+    see this; only a client-side wait deadline can."""
+
+    def __init__(self, host: str, port: int) -> None:
+        self._upstream = (host, port)
+        self._frozen = threading.Event()
+        self._closed = threading.Event()
+        self._sockets: list[socket.socket] = []
+        self._lock = threading.Lock()
+        self._listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._listener.bind(("127.0.0.1", 0))
+        self._listener.listen(32)
+        self.port = int(self._listener.getsockname()[1])
+        threading.Thread(target=self._serve, daemon=True).start()
+
+    def _track(self, sock: socket.socket) -> None:
+        with self._lock:
+            self._sockets.append(sock)
+
+    def _serve(self) -> None:
+        while not self._closed.is_set():
+            try:
+                client, _ = self._listener.accept()
+            except OSError:
+                return
+            self._track(client)
+            try:
+                upstream = socket.create_connection(self._upstream, timeout=5)
+                upstream.settimeout(None)
+            except OSError:
+                client.close()
+                continue
+            self._track(upstream)
+            for src, dst in ((client, upstream), (upstream, client)):
+                threading.Thread(target=self._pipe, args=(src, dst), daemon=True).start()
+
+    def _pipe(self, src: socket.socket, dst: socket.socket) -> None:
+        try:
+            while not self._closed.is_set():
+                while self._frozen.is_set() and not self._closed.is_set():
+                    time.sleep(0.02)
+                data = src.recv(65536)
+                if not data:
+                    return
+                while self._frozen.is_set() and not self._closed.is_set():
+                    time.sleep(0.02)
+                dst.sendall(data)
+        except OSError:
+            return
+
+    def freeze(self) -> None:
+        self._frozen.set()
+
+    def close(self) -> None:
+        self._closed.set()
+        self._frozen.clear()
+        with self._lock:
+            sockets, self._sockets = self._sockets, []
+        for sock in (self._listener, *sockets):
+            with contextlib.suppress(OSError):
+                sock.shutdown(socket.SHUT_RDWR)
+            sock.close()
 
 
 def _closed_port() -> int:
@@ -705,3 +779,69 @@ def test_one_missing_select_grant_is_typed_permission_denied(
         json.loads(r.getMessage()) for r in caplog.records if r.name == "model-serving-svc.registry"
     ]
     assert logged and {line["sqlstate"] for line in logged} == {"42501"}
+
+
+def _audit_read_within(client: TestClient, relay: FreezableRelay, limit: float) -> dict[str, Any]:
+    """The audit's reads on a worker thread. A read that is still blocked
+    after ``limit`` fails the test instead of hanging it (the relay is then
+    closed so the blocked socket read returns)."""
+    result: dict[str, Any] = {}
+    failure: list[BaseException] = []
+
+    def run() -> None:
+        try:
+            result.update(audit_read(client))
+        except BaseException as exc:  # surfaced below, on the test's thread
+            failure.append(exc)
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(limit)
+    if worker.is_alive():
+        relay.close()
+        worker.join(15)
+        pytest.fail(
+            f"an audited read was still blocked {limit:.0f} s after the registry path went "
+            "silent: registry socket waits are not bounded client-side"
+        )
+    if failure:
+        raise failure[0]
+    return result
+
+
+def test_a_path_that_goes_silent_under_an_established_connection_is_bounded(
+    admin, base_url, monkeypatch, caplog
+):
+    """The gateway has a warm pool; then the path to the registry goes
+    silent (nothing forwarded, nothing closed). libpq has no read timeout,
+    so before the client-side wait deadlines every audited read — health's
+    kill-switch refresh included — blocked indefinitely: the status-less
+    audit read P02 exists to remove. Now each read answers the typed
+    registry-database-unreachable result inside the audit's 10 s deadline."""
+    caplog.set_level(logging.INFO)
+    relay = FreezableRelay(base_url.host or "localhost", int(base_url.port or 5432))
+    url = base_url.set(host="127.0.0.1", port=relay.port)
+    try:
+        with gateway(monkeypatch, url) as client:
+            warm = audit_read(client)
+            for name in ENDPOINTS:
+                assert warm[name].status_code == 200, (name, warm[name].text)
+            relay.freeze()
+            # Let the kill-switch cache lapse so health goes to the registry too.
+            time.sleep(kill_switch.CACHE_TTL_SECONDS + 0.2)
+            reads = _audit_read_within(client, relay, limit=60)
+    finally:
+        relay.close()
+    assert_all_unavailable(
+        reads,
+        "registry-database-unreachable",
+        url,
+        caplog,
+        bound=AUDIT_REQUEST_DEADLINE_SECONDS,
+        failure_classes={
+            "client-deadline-connect",
+            "client-deadline-ping",
+            "client-deadline-io",
+        },
+    )
+    assert reads["health"].json()["sharedState"]["killSwitchStoreStatus"] == "unavailable"

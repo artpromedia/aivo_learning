@@ -7,13 +7,31 @@ than serving from memory.
 
 A CONFIGURED registry can still be unusable — refused/unresolvable host,
 failed authentication, a role without CONNECT or table grants, a database
-the migrations never reached, a lock held by a migration. Every such failure is BOUNDED
-(connect / statement / lock / pool-checkout timeouts below, so a request can
-never hang past a probe or the readiness audit's own deadline) and TYPED
-(:func:`classify_registry_error` maps it onto the closed
-:data:`REGISTRY_REASON_CODES` vocabulary). Callers answer a 503 unavailable
-envelope — or a truthful BLOCKED_REAL_ENV read model — carrying that code and
-a server-minted correlation id; the server log records the SAME id with the
+the migrations never reached, a lock held by a migration, a network path
+that goes silent under an ESTABLISHED pooled connection. Every such failure
+is BOUNDED and TYPED (:func:`classify_registry_error` maps it onto the
+closed :data:`REGISTRY_REASON_CODES` vocabulary):
+
+* server side — ``statement_timeout`` / ``lock_timeout`` on every session;
+* client side — every wait on a registry socket (connect, the pool's
+  pre-ping, each statement, commit/rollback) runs under a deadline enforced
+  by :func:`_bounded_wait` (psycopg2's wait callback), because libpq has no
+  read timeout of its own: a silent path keeps a blocked read alive for the
+  kernel's retransmission timeout (~15 min), or forever behind a middlebox
+  that keeps the socket open and acknowledges nothing upstream. Connect and
+  pre-ping waits use the connect bound; statement waits the I/O bound, which
+  always exceeds ``statement_timeout`` so a merely slow statement still gets
+  the server's own typed cancel (57014) first. libpq TCP keepalives,
+  ``tcp_user_timeout`` and a pool recycle age back this up at the socket
+  layer;
+* pool checkout — ``pool_timeout``.
+
+With the defaults a request whose registry path freezes answers within
+connect (pre-ping) + connect (the replacement connection) = 6 s, or the 9 s
+I/O bound when the path froze mid-statement — inside the readiness audit's
+10 s per-request deadline. Callers answer a 503 unavailable envelope — or a
+truthful BLOCKED_REAL_ENV read model — carrying that code and a
+server-minted correlation id; the server log records the SAME id with the
 exception class, SQLSTATE and a closed ``failureClass`` only. Raw driver
 messages (hosts, roles, SQL text, bound parameter values) never reach a
 response body or the log line.
@@ -23,12 +41,19 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 import secrets
+import select
+import threading
+import time
 from collections.abc import Callable
-from typing import Any, TypeVar
+from dataclasses import dataclass
+from typing import Any, ClassVar, TypeVar
 
+import psycopg2
+from psycopg2 import extensions as pg_extensions
 from sqlalchemy import create_engine, event, exc as sa_exc
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session, sessionmaker
@@ -44,22 +69,38 @@ _state: dict[str, Engine | sessionmaker[Session] | None] = {
 
 #: Registry-access bounds (env overrides; ``0`` disables a server-side bound).
 #: Defaults keep every audited GET well inside the readiness audit's 10 s
-#: per-request deadline and the probes' timeouts.
+#: per-request deadline.
 CONNECT_TIMEOUT_ENV = "MODEL_SERVING_DB_CONNECT_TIMEOUT_SECONDS"
 STATEMENT_TIMEOUT_ENV = "MODEL_SERVING_DB_STATEMENT_TIMEOUT_MS"
 LOCK_TIMEOUT_ENV = "MODEL_SERVING_DB_LOCK_TIMEOUT_MS"
 POOL_TIMEOUT_ENV = "MODEL_SERVING_DB_POOL_TIMEOUT_SECONDS"
+IO_TIMEOUT_ENV = "MODEL_SERVING_DB_IO_TIMEOUT_SECONDS"
+POOL_RECYCLE_ENV = "MODEL_SERVING_DB_POOL_RECYCLE_SECONDS"
 DEFAULT_CONNECT_TIMEOUT_SECONDS = 3
 DEFAULT_STATEMENT_TIMEOUT_MS = 8000
 DEFAULT_LOCK_TIMEOUT_MS = 5000
 DEFAULT_POOL_TIMEOUT_SECONDS = 5
+#: Client-side deadline for one wait on an established registry socket —
+#: never below statement_timeout + 1 s (:func:`io_timeout_seconds`).
+DEFAULT_IO_TIMEOUT_SECONDS = 9
+DEFAULT_POOL_RECYCLE_SECONDS = 1800
+#: libpq socket-layer backstops (a DATABASE_URL query value for the same key
+#: wins). Keepalives notice a dead peer under an IDLE pooled connection;
+#: ``tcp_user_timeout`` (set to the I/O bound) drops a connection whose sent
+#: data stays unacknowledged — a partition, a lost database node.
+KEEPALIVE_SETTINGS: tuple[tuple[str, int], ...] = (
+    ("keepalives", 1),
+    ("keepalives_idle", 15),
+    ("keepalives_interval", 5),
+    ("keepalives_count", 3),
+)
 
 #: The closed vocabulary a registry failure is reported under. Stable wire
 #: values — scripts/ci/model-production-readiness.mjs allowlists them.
 REGISTRY_UNCONFIGURED = "registry-database-unconfigured"
 REGISTRY_REASON_CODES: tuple[str, ...] = (
     REGISTRY_UNCONFIGURED,  # no DATABASE_URL
-    "registry-database-unreachable",  # refused / unresolvable / connect timeout / TLS / disconnect
+    "registry-database-unreachable",  # refused / unresolvable / connect or I/O deadline / TLS / disconnect
     "registry-database-auth-failed",  # the configured role cannot authenticate (or has no password)
     "registry-database-missing",  # DATABASE_URL names a database that does not exist
     "registry-schema-missing",  # relation/column/schema absent: migrations not applied HERE
@@ -135,6 +176,9 @@ _CONNECT_MESSAGE_REASONS: tuple[tuple[tuple[str, ...], str, str], ...] = (
 FAILURE_CLASSES: frozenset[str] = frozenset(
     {row[2] for row in _CONNECT_MESSAGE_REASONS}
     | {
+        "client-deadline-connect",
+        "client-deadline-ping",
+        "client-deadline-io",
         "pool-checkout-timeout",
         "unclassified",
     }
@@ -169,6 +213,20 @@ def pool_timeout_seconds() -> int:
     return _int_env(POOL_TIMEOUT_ENV, DEFAULT_POOL_TIMEOUT_SECONDS, 1, 60)
 
 
+def io_timeout_seconds() -> int:
+    """The client-side deadline for one wait on an established registry
+    socket. Never "wait forever", and never below statement_timeout + 1 s:
+    a slow statement must be cancelled by the SERVER (typed 57014) before
+    the client gives up on the path as unreachable."""
+    configured = _int_env(IO_TIMEOUT_ENV, DEFAULT_IO_TIMEOUT_SECONDS, 2, 600)
+    statement = statement_timeout_ms()
+    return max(configured, math.ceil(statement / 1000) + 1 if statement > 0 else 2)
+
+
+def pool_recycle_seconds() -> int:
+    return _int_env(POOL_RECYCLE_ENV, DEFAULT_POOL_RECYCLE_SECONDS, 60, 86_400)
+
+
 def _database_url() -> str | None:
     url = os.environ.get("DATABASE_URL")
     if not url:
@@ -181,21 +239,183 @@ def _database_url() -> str | None:
     return url
 
 
+# ── Client-side deadlines (psycopg2 wait callback) ─────────────────────────
+
+
+class RegistryDeadlineExceeded(psycopg2.OperationalError):
+    """A registry socket wait outlived its client-side deadline.
+
+    Raised from :func:`_bounded_wait`; psycopg2 then closes the connection
+    (its green-mode panic path), so SQLAlchemy sees a disconnect and never
+    hands that connection out again. ``phase`` (``connect`` | ``ping`` |
+    ``io``) becomes the log line's ``failureClass``; the message names no
+    host, role or statement."""
+
+    phase = "io"
+
+
+@dataclass(frozen=True)
+class WaitBounds:
+    connect_seconds: float
+    io_seconds: float
+
+
+class RegistryConnection(pg_extensions.connection):
+    """The psycopg2 connection class of REGISTRY connections — the only ones
+    :func:`_bounded_wait` holds to client-side deadlines. Any other psycopg2
+    connection in the process waits exactly as psycopg2's own ``wait_select``
+    would (honoring its DSN's ``connect_timeout``)."""
+
+    wait_bounds: ClassVar[WaitBounds] = WaitBounds(
+        float(DEFAULT_CONNECT_TIMEOUT_SECONDS), float(DEFAULT_IO_TIMEOUT_SECONDS)
+    )
+
+
+def _registry_connection_class(bounds: WaitBounds) -> type[RegistryConnection]:
+    class BoundedRegistryConnection(RegistryConnection):
+        wait_bounds = bounds
+
+    return BoundedRegistryConnection
+
+
+#: Set (per thread) while the pool pre-pings a registry connection: that
+#: round-trip is held to the connect bound, not the statement I/O bound.
+_wait_phase = threading.local()
+
+
+def _deadline_exceeded(phase: str, seconds: float) -> RegistryDeadlineExceeded:
+    error = RegistryDeadlineExceeded(
+        f"registry {phase} wait exceeded its {seconds:g} s client-side deadline"
+    )
+    error.phase = phase
+    return error
+
+
+def _dsn_connect_timeout(conn: Any) -> float | None:
+    try:
+        raw = pg_extensions.parse_dsn(conn.dsn).get("connect_timeout")
+        value = int(raw) if raw else 0
+    except (psycopg2.Error, TypeError, ValueError):
+        return None
+    return float(max(value, 2)) if value > 0 else None
+
+
+def _bounded_wait(conn: Any) -> None:
+    """psycopg2 wait callback: psycopg2's ``wait_select`` loop with a
+    deadline. A registry connection waits at most its connect bound while
+    connecting or pre-pinging and its I/O bound for anything else, then
+    raises :class:`RegistryDeadlineExceeded`; other connections wait as
+    psycopg2 itself would (unbounded after connect). ``select.poll`` rather
+    than ``select.select``: no FD_SETSIZE ceiling."""
+    connecting = conn.status == pg_extensions.STATUS_SETUP
+    limit: float | None
+    if isinstance(conn, RegistryConnection):
+        bounds = conn.wait_bounds
+        if connecting:
+            phase, limit = "connect", bounds.connect_seconds
+        elif getattr(_wait_phase, "ping", False):
+            phase, limit = "ping", bounds.connect_seconds
+        else:
+            phase, limit = "io", bounds.io_seconds
+    else:
+        phase, limit = "connect", _dsn_connect_timeout(conn) if connecting else None
+    deadline = None if limit is None else time.monotonic() + limit
+    while True:
+        state = conn.poll()
+        if state == pg_extensions.POLL_OK:
+            return
+        if state == pg_extensions.POLL_READ:
+            events = select.POLLIN
+        elif state == pg_extensions.POLL_WRITE:
+            events = select.POLLOUT
+        else:
+            raise conn.OperationalError(f"bad state from poll: {state}")
+        timeout_ms: int | None = None
+        if deadline is not None and limit is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                if isinstance(conn, RegistryConnection):
+                    raise _deadline_exceeded(phase, limit)
+                raise psycopg2.OperationalError("timeout expired")
+            timeout_ms = max(1, math.ceil(remaining * 1000))
+        poller = select.poll()
+        # Re-read the descriptor each round: libpq may move to the next
+        # address (a new socket) while connecting.
+        poller.register(conn.fileno(), events)
+        poller.poll(timeout_ms)
+
+
+def _install_wait_callback() -> None:
+    current = pg_extensions.get_wait_callback()
+    if current is _bounded_wait:
+        return
+    if current is not None:
+        # Someone else (e.g. a green-thread shim) owns psycopg2's waits: keep
+        # theirs; the socket-layer backstops and server bounds still apply.
+        logger.warning(
+            json.dumps({"event": "registry_wait_callback_foreign", "clientDeadlines": False})
+        )
+        return
+    pg_extensions.set_wait_callback(_bounded_wait)
+
+
+def _uninstall_wait_callback() -> None:
+    if pg_extensions.get_wait_callback() is _bounded_wait:
+        pg_extensions.set_wait_callback(None)
+
+
+def _bound_pre_ping(engine: Engine) -> None:
+    """Hold the pool's pre-ping (``SELECT 1`` on checkout) to the connect
+    bound: a ping that does not answer that fast means the path is gone, and
+    the pool's one replacement connection is itself connect-bounded."""
+    dialect = engine.dialect
+    unbounded_ping = dialect.do_ping
+
+    def do_ping(dbapi_connection: Any) -> bool:
+        _wait_phase.ping = True
+        try:
+            return unbounded_ping(dbapi_connection)
+        finally:
+            _wait_phase.ping = False
+
+    dialect.do_ping = do_ping  # type: ignore[method-assign]
+
+
 def _create_registry_engine(url: str) -> Engine:
-    """The bounded registry engine. ``connect_timeout`` is a libpq client
-    setting (an explicit value in DATABASE_URL wins); statement/lock timeouts
-    are session settings applied by a plain ``SET`` on every new connection —
-    never a startup ``options`` parameter, which a connection pooler may
-    refuse."""
+    """The bounded registry engine. ``connect_timeout`` and the socket-layer
+    backstops are libpq client settings (an explicit value in DATABASE_URL
+    wins); statement/lock timeouts are session settings applied by a plain
+    ``SET`` on every new connection — never a startup ``options`` parameter,
+    which a connection pooler may refuse; the client-side deadlines ride on
+    the connection class (:class:`RegistryConnection`)."""
+    query = make_url(url).query
     connect_args: dict[str, Any] = {}
-    if "connect_timeout" not in make_url(url).query:
+    connect_bound = float(connect_timeout_seconds())
+    explicit_connect = query.get("connect_timeout")
+    if explicit_connect is None:
         connect_args["connect_timeout"] = connect_timeout_seconds()
+    elif (
+        isinstance(explicit_connect, str)
+        and explicit_connect.strip().isdigit()
+        and int(explicit_connect) > 0
+    ):
+        connect_bound = float(max(2, int(explicit_connect)))
+    io_seconds = io_timeout_seconds()
+    for key, value in (*KEEPALIVE_SETTINGS, ("tcp_user_timeout", io_seconds * 1000)):
+        if key not in query:
+            connect_args[key] = value
+    connect_args["connection_factory"] = _registry_connection_class(
+        WaitBounds(connect_seconds=connect_bound, io_seconds=float(io_seconds))
+    )
+    _install_wait_callback()
     engine = create_engine(
         url,
         pool_pre_ping=True,
         pool_timeout=pool_timeout_seconds(),
+        pool_recycle=pool_recycle_seconds(),
         connect_args=connect_args,
     )
+    _bound_pre_ping(engine)
     settings = [
         ("statement_timeout", statement_timeout_ms()),
         ("lock_timeout", lock_timeout_ms()),
@@ -243,12 +463,14 @@ def get_session() -> Session | None:
 
 def reset_for_tests() -> None:
     """Drop the cached engine (disposing its pool) so the next access
-    re-reads DATABASE_URL and the bound settings."""
+    re-reads DATABASE_URL and the bound settings; the wait callback is
+    removed with it (the next registry engine installs it again)."""
     engine = _state["engine"]
     if isinstance(engine, Engine):
         engine.dispose()
     _state["engine"] = None
     _state["sessions"] = None
+    _uninstall_wait_callback()
 
 
 def registry_query(fn: Callable[[Session], T]) -> T | None:
@@ -295,6 +517,10 @@ def classify_registry_failure(exc: BaseException) -> tuple[str, str | None]:
     SQLSTATE already says it)."""
     if isinstance(exc, sa_exc.TimeoutError):  # QueuePool checkout bound
         return "registry-pool-exhausted", "pool-checkout-timeout"
+    orig = getattr(exc, "orig", None)
+    for candidate in (orig, exc):
+        if isinstance(candidate, RegistryDeadlineExceeded):
+            return "registry-database-unreachable", f"client-deadline-{candidate.phase}"
     code = sqlstate(exc)
     if code is not None:
         if code in _SQLSTATE_REASONS:
@@ -302,8 +528,15 @@ def classify_registry_failure(exc: BaseException) -> tuple[str, str | None]:
         if code.startswith("08"):  # connection_exception class
             return "registry-database-unreachable", None
         return "registry-query-failed", None
-    if isinstance(exc, sa_exc.OperationalError | sa_exc.InterfaceError | sa_exc.DisconnectionError):
-        text = str(getattr(exc, "orig", None) or exc).lower()
+    if isinstance(
+        exc,
+        sa_exc.OperationalError
+        | sa_exc.InterfaceError
+        | sa_exc.DisconnectionError
+        | psycopg2.OperationalError
+        | psycopg2.InterfaceError,
+    ):
+        text = str(orig or exc).lower()
         for fragments, reason, failure_class in _CONNECT_MESSAGE_REASONS:
             if all(fragment in text for fragment in fragments):
                 return reason, failure_class
