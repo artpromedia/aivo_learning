@@ -86,12 +86,43 @@ with the downloaded zip matching the API digest.
   or its policy-pinned run title (`negativeEvidenceTitle`: the
   operator-dispatched `Mobile E2E — exact-release lane: <sha>` runs at main
   HEAD and, failing at seed-preflight, uploads no artifact). Pull-request runs
-  (a synthetic merge commit), forks, other branches, cancellations and runs
-  executed before the accepted evidence began do not count. The fetch layer
-  keeps failed or unfinished runs for the candidate even beyond the
-  per-evidence run cap (too many => `evidence-unobservable`, never a silent
-  cut). The model audit's "after this rollout" bound is judged the same way
-  (evidence start, not attempt start).
+  (a synthetic merge commit), forks, other branches and runs executed before
+  the accepted evidence began do not count.
+* **A cancelled run is judged, not dropped.** A run for the candidate that
+  concluded `cancelled` (or `neutral`, `stale`, `action_required`, unknown)
+  after the accepted evidence began HOLDs as `newer-run-failed` when a job
+  **failed before the cancellation** (a failed job that completed no later
+  than the first cancelled job — the scan that failed before
+  cancel-in-progress stopped the run), and as `newer-run-inconclusive` /
+  `newer-run-failed` when it is a **re-run** whose earlier attempt was not
+  observed / failed: GitHub reports only the latest attempt, so the fetch
+  layer reads each earlier attempt (`/attempts/{n}` and `jobs?filter=all`) and
+  a read failure is never "fine". A job that fails only **after** the
+  cancellation is the cancellation's consequence (the `always()` gate judging
+  cancelled inputs: real Security run 35843762180 — scans cancelled, then
+  `security-gate` "failure"; exact-release lane 34181232340 — every leg
+  cancelled, then `mobile-e2e-verdict` "failure"), so a post-deploy lane that
+  is merely superseded mid-suite (the designed `cancel-in-progress` of the
+  shared `staging-fixtures-mutation` group) is not a verdict about the code.
+* **A partial re-run never yields a better verdict.** The newest
+  identity-matching run executed since the accepted evidence began is the run
+  that would be THE evidence without that partial re-run; it is judged in full
+  (recursively, for every binding — head SHA, artifact-bound, the model
+  audit) and each reason it would HOLD for holds the candidate:
+  `newer-run-failed` (it failed), `newer-run-inconclusive` (cancelled, a
+  skipped required job, an artifact problem, ...), `evidence-pending` /
+  `evidence-unobservable` passed through. Its age is not re-judged (the
+  accepted run's is). One click can no longer launder: "Re-run this job" on an
+  old run's gate joins the same `cancel-in-progress` group
+  (`security.yml`, `ci.yml`, `e2e-realinfra.yml`, `mobile-e2e.yml`) and
+  cancels the newer in-progress run — that cancelled run now HOLDs. The
+  remedy is evidence that began after it: "Re-run all jobs" of the accepted
+  run, or re-running the cancelled run.
+* The fetch layer keeps failed, cancelled or unfinished runs for the
+  candidate even beyond the per-evidence run cap (too many =>
+  `evidence-unobservable`, never a silent cut). The model audit's "after this
+  rollout" bound is judged the same way as negative evidence (evidence start,
+  not attempt start).
 * **Freshness is measured from the OLDEST required job** of the judged run.
   "Re-run failed jobs" carries the untouched siblings over with their
   original completion times, so re-running one job never refreshes an expired
@@ -104,7 +135,7 @@ with the downloaded zip matching the API digest.
 `evidence-missing`, `evidence-pending`, `evidence-stale`,
 `evidence-unobservable` (API failure — unknown is never a pass),
 `evidence-timestamp-invalid`, `evidence-predates-rollout`, `run-failed`,
-`run-cancelled`, `run-skipped`, `newer-run-failed`, `job-missing`,
+`run-cancelled`, `run-skipped`, `newer-run-failed`, `newer-run-inconclusive`, `job-missing`,
 `job-failed`, `job-cancelled`, `job-skipped` (a skipped required job HOLDs
 although GitHub calls the run "success"), `identity-repository-mismatch`,
 `identity-workflow-mismatch`, `identity-event-mismatch`,
