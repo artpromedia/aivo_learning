@@ -664,7 +664,13 @@ jobs:
       # timeouts must each answer a typed, bounded response, never a 500.
       # AIVO_REQUIRE_REAL_DB=1 turns the suite's DATABASE_URL skip into a
       # FAILURE here: this job is where it must run.
-      - name: Audited model-plane reads against real Postgres (P02, required — never skips)
+      # P03: the same migrated Postgres proves dependency readiness (/readyz is
+      # 503 for an absent schema, missing shared state or ledger, a role
+      # without grants and a held lock, while the process stays live; an
+      # empty registry is service-ready with management reachable) and the
+      # post-rollout serving gate (HOLD per required pool; GO end to end with a
+      # matching runtime identity and a bound synthetic canary).
+      - name: Audited model-plane reads against real Postgres (P02/P03, required — never skips)
         env:
           AIVO_REQUIRE_REAL_DB: "1"
         run: |
@@ -672,10 +678,17 @@ jobs:
               tests/test_registry_unavailable_realdb.py \
               tests/test_registry_errors.py \
               tests/test_container_layout.py \
-              tests/test_production_values_boot.py )
-          # The collector that reads those endpoints (its vocabulary is pinned
-          # to the gateway's db.py) and the canonical production install path.
+              tests/test_production_values_boot.py \
+              tests/test_dependency_readiness_realdb.py \
+              tests/test_dependency_readiness.py \
+              tests/test_serving_gate.py \
+              tests/test_probe_contract.py )
+          # The collector that reads those endpoints (its vocabularies are
+          # pinned to the gateway's db.py, workload_identity.py, contracts.py
+          # and dependency_readiness.py), its credential lifecycle (executed
+          # from the workflow's own steps) and the canonical install path.
           node --test scripts/ci/__tests__/model-production-readiness.test.mjs \
+                      scripts/ci/__tests__/model-readiness-kubeconfig.test.mjs \
                       scripts/ci/__tests__/model-serving-production-install.test.mjs
 
       - name: Production config validator — fail-closed preflight (P0)
