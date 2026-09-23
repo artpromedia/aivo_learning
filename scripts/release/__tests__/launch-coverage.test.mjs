@@ -7,14 +7,16 @@
 // combinations + a SATISFIED journey for the candidate that executed on the
 // slice's device class; that one narrow evaluation or rights record can never
 // qualify a wider slice (the P11 review's probe: a 9-12 all-subjects slice
-// linked to the math K-2 cell); that nothing in the committed matrix is
+// linked to the math K-2 cell) — along the learning-profile and connectivity
+// dimensions too (the P11 recheck's probe: an autism / ADHD / non-verbal /
+// pre-symbolic / switch-access OFFLINE slice riding on the standard, online
+// math K-2 cell and a web journey); that nothing in the committed matrix is
 // qualified today (the measured math/en/US-CCSS/3-5 slice is evaluated-limited
 // with two failed categories; the 95-record synthetic training release
-// derives nothing); that the matrix can never declare a qualification; that
-// advertised claims name their dimensions and surfaces (a store-listing claim
-// asserts mobile slices) and carry a bounded owner exception while unqualified;
-// and that its dimensions track the product's own subject and locale
-// registries.
+// derives nothing); that the matrix can never declare a qualification nor
+// waive one (no exception / waiver field); that advertised claims name their
+// dimensions and surfaces (a store-listing claim asserts mobile slices); and
+// that its dimensions track the product's own subject and locale registries.
 //
 // Run: node --test scripts/release/__tests__/launch-coverage.test.mjs
 // =============================================================================
@@ -24,7 +26,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { COVERAGE_REASON, SLICE_STATUS, checkClaimException, qualifySlice, resolveEvaluation, sliceCombinations, validateLaunchMatrix } from "../launch-coverage-core.mjs";
+import { BASELINE_LEARNING_PROFILE, COVERAGE_REASON, SLICE_STATUS, WAIVER_FIELDS, devicePlatform, qualifySlice, resolveEvaluation, sliceCombinations, validateLaunchMatrix } from "../launch-coverage-core.mjs";
 import { SURFACES } from "../public-scope-claims.mjs";
 import { CLAIM_SURFACES } from "../launch-coverage-core.mjs";
 
@@ -36,7 +38,6 @@ const REQ = read("docs/release/production-certificate-requirements.json");
 const JOURNEYS = new Set(REQ.journeys.map((j) => j.id));
 const exists = (rel) => existsSync(join(ROOT, rel));
 const clone = (x) => structuredClone(x);
-const NOW = Date.parse("2026-09-23T12:00:00Z");
 const codes = (q) => q.reasons.map((r) => r.code);
 
 /** A serving matrix where the math K-2 US-CCSS cell is fully supported (the only way an evaluation link can hold). */
@@ -57,7 +58,7 @@ const WEB = () => new Set(["web"]);
 const ok = { servingMatrix: supportedServing(), journeyStatus: () => "SATISFIED", journeyDevices: WEB };
 
 describe("the committed launch coverage matrix", () => {
-  const v = validateLaunchMatrix(MATRIX, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS, now: NOW });
+  const v = validateLaunchMatrix(MATRIX, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS });
 
   test("validates against the committed serving matrix, its evidence paths and the P11 journey requirements", () => {
     assert.deepEqual(v.problems, []);
@@ -75,15 +76,11 @@ describe("the committed launch coverage matrix", () => {
     }
   });
 
-  test("every advertised claim carries a complete owner exception of at most 31 days that expires 2026-10-23 — named, never an approval", () => {
-    for (const c of MATRIX.advertisedClaims.filter((x) => x.state === "advertised")) {
-      const e = checkClaimException(c.exception, { now: NOW, fileExists: exists });
-      assert.equal(e.valid, true, `${c.id}: ${e.problems.join("; ")}`);
-      assert.equal(e.expired, false, c.id);
-      assert.equal(c.exception.expires, "2026-10-23", c.id);
-      assert.match(c.exception.justification, /not approved by the owner/, c.id);
-      assert.equal(checkClaimException(c.exception, { now: Date.parse("2026-10-24T00:00:00Z"), fileExists: exists }).expired, true, c.id);
+  test("no advertised claim carries an exception or waiver: the engineer-recorded owner exceptions are gone (P11 recheck)", () => {
+    for (const c of MATRIX.advertisedClaims) {
+      for (const k of WAIVER_FIELDS) assert.equal(Object.hasOwn(c, k), false, `${c.id}.${k}`);
     }
+    assert.doesNotMatch(JSON.stringify(MATRIX), /not approved by the owner|"expires"/);
   });
 
   test("the one measured slice (math/en/US-CCSS/3-5) is unqualified: its evaluation FAILED, not merely missing", () => {
@@ -116,6 +113,15 @@ describe("the committed launch coverage matrix", () => {
     assert.deepEqual(c.slices, ["neurodivergent-profiles-web"]);
     const s = v.slices.find((x) => x.id === "neurodivergent-profiles-web");
     assert.ok(s.reasons.some((r) => r.code === COVERAGE_REASON.EVALUATION_MISSING), "no evaluation measures any neurodivergent profile");
+    for (const p of ["neurodivergent:autism", "neurodivergent:adhd", "neurodivergent:dyslexia", "neurodivergent:general"]) {
+      assert.ok(s.reasons.some((r) => r.code === COVERAGE_REASON.PROFILE_NOT_EVALUATED && r.detail.startsWith(`${p}:`)), `${p}: ${JSON.stringify(s.reasons.map((r) => r.code))}`);
+    }
+    // The functioning-level and assistive-technology slices name their unevaluated profiles too.
+    for (const id of ["functioning-levels-math-k-2-en-web", "assistive-technology-web-mobile"]) {
+      assert.ok(v.slices.find((x) => x.id === id).reasons.some((r) => r.code === COVERAGE_REASON.PROFILE_NOT_EVALUATED), id);
+    }
+    // The baseline profile is never reported as unevaluated for its own sake.
+    assert.ok(!v.slices.flatMap((x) => x.reasons).some((r) => r.code === COVERAGE_REASON.PROFILE_NOT_EVALUATED && r.detail.startsWith(`${BASELINE_LEARNING_PROFILE}:`)));
   });
 
   test("the store listing is no longer recorded against web-only slices: no claim is published on the mobile store, and the K-12 claim is web-only", () => {
@@ -194,13 +200,107 @@ describe("qualification needs ALL three links (rights + supported evaluation + e
   });
 });
 
+describe("the learning-profile and connectivity dimensions qualify per value (P11 recheck probe)", () => {
+  // The recheck's probe: every link that qualifies the standard / online control, on a slice that
+  // advertises neurodivergent, non-verbal, pre-symbolic and switch-access learners using it OFFLINE.
+  const PROFILES = ["neurodivergent:autism", "neurodivergent:adhd", "functioning:non-verbal", "functioning:pre-symbolic", "at:switch-os"];
+  const probe = () => {
+    const s = K2();
+    s.id = "probe-neurodivergent-nonverbal-offline";
+    s.dimensions.learningProfile = [...PROFILES];
+    s.dimensions.connectivity = ["offline"];
+    return s;
+  };
+
+  test("the standard / online control qualifies; the probe riding on the same cell, journey and web evidence does NOT", () => {
+    assert.equal(qualifySlice(K2(), MATRIX, ok).status, SLICE_STATUS.QUALIFIED);
+    const q = qualifySlice(probe(), MATRIX, ok);
+    assert.equal(q.status, SLICE_STATUS.UNQUALIFIED, JSON.stringify(q.reasons));
+    assert.equal(q.staticallyQualifiable, false, "the evaluation half is already unqualifiable: no supported cell declares these profiles");
+    for (const p of PROFILES) assert.ok(q.reasons.some((r) => r.code === COVERAGE_REASON.PROFILE_NOT_EVALUATED && r.detail.startsWith(`${p}:`)), p);
+    assert.ok(q.reasons.some((r) => r.code === COVERAGE_REASON.PROFILE_NOT_EXECUTED), "no executed journey exercised these profiles");
+    assert.ok(q.reasons.some((r) => r.code === COVERAGE_REASON.CONNECTIVITY_NOT_EXECUTED && /offline on web/.test(r.detail)), JSON.stringify(q.reasons));
+  });
+
+  test("the same probe through validateLaunchMatrix (the recheck's exact route) is unqualified with problems []", () => {
+    const m = clone(MATRIX);
+    m.slices.push(probe());
+    const v = validateLaunchMatrix(m, { servingMatrix: supportedServing(), fileExists: exists, journeyIds: JOURNEYS, journeyStatus: () => "SATISFIED", journeyDevices: WEB });
+    assert.deepEqual(v.problems, []);
+    const q = v.slices.find((x) => x.id === "probe-neurodivergent-nonverbal-offline");
+    assert.equal(q.status, SLICE_STATUS.UNQUALIFIED);
+    assert.deepEqual([...new Set(codes(q))].sort(), [COVERAGE_REASON.CONNECTIVITY_NOT_EXECUTED, COVERAGE_REASON.PROFILE_NOT_EVALUATED, COVERAGE_REASON.PROFILE_NOT_EXECUTED].sort());
+  });
+
+  test("a non-baseline profile needs BOTH a supported cell that declares it AND an executed journey that exercised it", () => {
+    const s = K2();
+    s.dimensions.learningProfile = ["functioning:standard", "neurodivergent:autism"];
+    const serving = supportedServing();
+    const cell = serving.pools["aivo-tutor"].cells.find((c) => c.subject === "math" && c.gradeBand === "K-2");
+    // Evaluation only: the executed journey never seeded an autistic learner.
+    cell.learningProfiles = ["functioning:standard", "neurodivergent:autism"];
+    const evalOnly = qualifySlice(s, MATRIX, { ...ok, servingMatrix: serving });
+    assert.deepEqual(codes(evalOnly), [COVERAGE_REASON.PROFILE_NOT_EXECUTED]);
+    // Journey only: the cell measures the baseline profile.
+    const journeyOnly = qualifySlice(s, MATRIX, { ...ok, journeyProfiles: () => new Set([BASELINE_LEARNING_PROFILE, "neurodivergent:autism"]) });
+    assert.deepEqual(codes(journeyOnly), [COVERAGE_REASON.PROFILE_NOT_EVALUATED]);
+    // Both: qualified.
+    assert.equal(qualifySlice(s, MATRIX, { ...ok, servingMatrix: serving, journeyProfiles: () => new Set([BASELINE_LEARNING_PROFILE, "neurodivergent:autism"]) }).status, SLICE_STATUS.QUALIFIED);
+    // A cell that declares ANOTHER profile covers nothing here.
+    cell.learningProfiles = ["neurodivergent:adhd"];
+    assert.ok(codes(qualifySlice(s, MATRIX, { ...ok, servingMatrix: serving, journeyProfiles: () => new Set(["neurodivergent:autism"]) })).includes(COVERAGE_REASON.PROFILE_NOT_EVALUATED));
+    // A supported cell that declares the profile is still no evidence when it is not supported.
+    cell.learningProfiles = ["neurodivergent:autism"];
+    cell.state = "evaluated-limited";
+    assert.ok(codes(qualifySlice(s, MATRIX, { ...ok, servingMatrix: serving, journeyProfiles: () => new Set(["neurodivergent:autism"]) })).includes(COVERAGE_REASON.PROFILE_NOT_EVALUATED));
+  });
+
+  test("the launch matrix cannot declare an evaluation's profiles — only the serving matrix cell can", () => {
+    const m = clone(MATRIX);
+    m.evaluations["eval:serving/aivo-tutor/math/k-2/en/us/us-ccss"].learningProfiles = ["neurodivergent:autism"];
+    const p = validateLaunchMatrix(m, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS }).problems;
+    assert.ok(p.some((x) => /eval:serving\/aivo-tutor\/math\/k-2\/en\/us\/us-ccss: "learningProfiles" may not be declared here/.test(x)), JSON.stringify(p));
+    const n = clone(MATRIX);
+    n.dimensions.learningProfile = n.dimensions.learningProfile.filter((x) => x !== BASELINE_LEARNING_PROFILE);
+    n.dimensions.connectivity = ["offline"];
+    const q = validateLaunchMatrix(n, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS }).problems;
+    assert.ok(q.some((x) => /must declare the baseline profile functioning:standard/.test(x)));
+    assert.ok(q.some((x) => /dimension connectivity must declare online/.test(x)));
+  });
+
+  test("an offline slice needs an executed offline flow on EVERY platform it names (android-only offline evidence never qualifies iOS)", () => {
+    const s = K2();
+    s.dimensions.device = ["ios-phone", "android-phone"];
+    s.dimensions.connectivity = ["online", "offline"];
+    const mobile = { ...ok, journeyDevices: () => new Set(["mobile"]) };
+    const none = qualifySlice(s, MATRIX, mobile);
+    assert.ok(none.reasons.some((r) => r.code === COVERAGE_REASON.CONNECTIVITY_NOT_EXECUTED && /offline on ios, android/.test(r.detail)), JSON.stringify(none.reasons));
+    const androidOnly = qualifySlice(s, MATRIX, { ...mobile, journeyConnectivity: () => new Set(["online:android", "online:ios", "offline:android"]) });
+    assert.equal(androidOnly.status, SLICE_STATUS.UNQUALIFIED);
+    assert.ok(androidOnly.reasons.some((r) => r.code === COVERAGE_REASON.CONNECTIVITY_NOT_EXECUTED && /offline on ios\b/.test(r.detail) && !/android/.test(r.detail.split("(")[0])), JSON.stringify(androidOnly.reasons));
+    assert.equal(qualifySlice(s, MATRIX, { ...mobile, journeyConnectivity: () => new Set(["offline:android", "offline:ios"]) }).status, SLICE_STATUS.QUALIFIED);
+    // An online-only slice needs no offline evidence.
+    const online = K2();
+    online.dimensions.device = ["android-phone"];
+    assert.equal(qualifySlice(online, MATRIX, mobile).status, SLICE_STATUS.QUALIFIED);
+    assert.deepEqual(["web", "ios-tablet", "android-phone"].map(devicePlatform), ["web", "ios", "android"]);
+  });
+
+  test("the committed offline slice names both phone platforms, so the Android-only airplane-mode flows can never qualify it alone", () => {
+    const s = MATRIX.slices.find((x) => x.id === "offline-mobile");
+    assert.deepEqual(s.dimensions.connectivity, ["offline"]);
+    const q = qualifySlice(s, MATRIX, { servingMatrix: supportedServing(), journeyStatus: () => "SATISFIED", journeyDevices: () => new Set(["mobile"]), journeyConnectivity: () => new Set(["offline:android"]) });
+    assert.ok(q.reasons.some((r) => r.code === COVERAGE_REASON.CONNECTIVITY_NOT_EXECUTED && /offline on ios/.test(r.detail)), JSON.stringify(q.reasons));
+  });
+});
+
 describe("one narrow evaluation or rights record never qualifies a wider slice (P11 review probe)", () => {
   test("the review's probe: a 16-subject grade 9-12 slice linked to the supported math K-2 cell and the US-CCSS K-8 rights is unqualified — and the decorative rights link is refused", () => {
     const m = clone(MATRIX);
     const s = m.slices.find((x) => x.id === "all-subjects-9-12-en-web");
     s.links.evaluation = "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss";
     s.links.rights = "rights:us-ccss-k8-standards";
-    const v = validateLaunchMatrix(m, { servingMatrix: supportedServing(), fileExists: exists, journeyIds: JOURNEYS, journeyStatus: () => "SATISFIED", journeyDevices: WEB, now: NOW });
+    const v = validateLaunchMatrix(m, { servingMatrix: supportedServing(), fileExists: exists, journeyIds: JOURNEYS, journeyStatus: () => "SATISFIED", journeyDevices: WEB });
     const q = v.slices.find((x) => x.id === "all-subjects-9-12-en-web");
     assert.equal(q.status, SLICE_STATUS.UNQUALIFIED);
     assert.notEqual(q.evaluationState, "supported");
@@ -251,7 +351,7 @@ describe("one narrow evaluation or rights record never qualifies a wider slice (
 });
 
 describe("the matrix can never claim more than the evidence", () => {
-  const probs = (m, extra = {}) => validateLaunchMatrix(m, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS, now: NOW, ...extra }).problems;
+  const probs = (m, extra = {}) => validateLaunchMatrix(m, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS, ...extra }).problems;
 
   test("a declared status/qualified/supported field on a slice is refused", () => {
     for (const k of ["status", "qualified", "supported", "state"]) {
@@ -296,7 +396,7 @@ describe("the matrix can never claim more than the evidence", () => {
     const m = clone(MATRIX);
     m.slices.push(K2());
     m.advertisedClaims = [{ id: "k2-only", state: "advertised", dimensions: ["gradeBand"], surfaces: ["web"], patterns: ["K-2"], slices: ["fixture-math-k-2-us-ccss-web"] }];
-    const opts = { servingMatrix: supportedServing(), fileExists: exists, journeyIds: JOURNEYS, journeyStatus: () => "SATISFIED", journeyDevices: WEB, now: NOW };
+    const opts = { servingMatrix: supportedServing(), fileExists: exists, journeyIds: JOURNEYS, journeyStatus: () => "SATISFIED", journeyDevices: WEB };
     const good = validateLaunchMatrix(m, opts);
     assert.deepEqual(good.problems, []);
     assert.equal(good.claims[0].qualified, true);
@@ -326,26 +426,16 @@ describe("the matrix can never claim more than the evidence", () => {
     assert.ok(probs(web).some((x) => /mobile-only is published on the web but asserts no web slice/.test(x)));
   });
 
-  test("an owner exception must be complete, reasoned, recorded and at most 31 days; an expired one is reported as expired", () => {
-    const base = MATRIX.advertisedClaims[0].exception;
-    const bad = [
-      [{ ...base, owner: "" }, /owner is required/],
-      [{ ...base, justification: "ok" }, /justification must be explicit/],
-      [{ ...base, decisionRecord: "docs/release/nope.md" }, /decisionRecord docs\/release\/nope\.md does not exist/],
-      [{ ...base, expires: "2026-12-31" }, /at most 31 days/],
-      [{ ...base, expires: "2026-09-01" }, /expires precedes recordedAt/],
-      [{ ...base, recordedAt: "yesterday" }, /recordedAt must be a UTC date/],
-      [{ ...base, publicCopyPlan: "" }, /publicCopyPlan is required/],
-    ];
-    for (const [ex, re] of bad) {
-      const r = checkClaimException(ex, { now: NOW, fileExists: exists });
-      assert.equal(r.valid, false);
-      assert.ok(r.problems.some((x) => re.test(x)), `${re} in ${JSON.stringify(r.problems)}`);
+  test("no claim can be waived: an exception / waiver / approval / override field is refused, however complete (P11 recheck)", () => {
+    // The exact shape the previous round recorded — owner, decision record, justification, 31 days — is refused too.
+    const recorded = { owner: "product-marketing", decisionRecord: "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md", justification: "An owner exception recorded by engineering for a live claim.", recordedAt: "2026-09-23", expires: "2026-10-23", publicCopyPlan: "Narrow the copy." };
+    for (const k of WAIVER_FIELDS) {
+      const m = clone(MATRIX);
+      m.advertisedClaims[0][k] = k === "approval" ? { approvedBy: "someone-else", approvedAt: "2026-09-23", reference: "TICKET-1" } : recorded;
+      const v = validateLaunchMatrix(m, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS });
+      assert.ok(v.problems.some((x) => x.includes(`advertised claim audience-k12: "${k}" is not accepted`)), `${k}: ${JSON.stringify(v.problems)}`);
+      // …and it changes nothing about the claim's qualification.
+      assert.equal(v.claims.find((c) => c.id === "audience-k12").qualified, false);
     }
-    const m = clone(MATRIX);
-    m.advertisedClaims[0].exception = { ...base, recordedAt: "2020-01-01", expires: "2020-01-31" };
-    const v = validateLaunchMatrix(m, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS, now: NOW });
-    assert.deepEqual(v.problems, []);
-    assert.equal(v.claims[0].exception.expired, true);
   });
 });

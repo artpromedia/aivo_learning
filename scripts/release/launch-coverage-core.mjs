@@ -8,21 +8,33 @@
 // learning-profile needs, device and online/offline capability.
 //
 // A slice is QUALIFIED only when ALL THREE of its links hold FOR EVERY
-// (curriculum, subject, grade band, language) combination the slice spans:
+// combination of the seven dimensions it spans:
 //   * rights      — every linked content rights/provenance record is
 //                   "cleared" (recorded license + provenance), and the union of
-//                   their declared scopes covers the combination;
+//                   their declared scopes covers each (curriculum, subject,
+//                   grade band, language) combination;
 //   * evaluation  — a linked serving-path evaluation whose cell in the
 //                   committed supported matrix (ml/evals/coverage/
 //                   supported-matrix.json) IS that combination (same subject,
 //                   grade band, language and curriculum) and is "supported"
 //                   (all required categories passed AND a signed stage
 //                   decision names the cell). One narrow cell never qualifies
-//                   a wider slice: math K-2 says nothing about grades 9-12;
+//                   a wider slice: math K-2 says nothing about grades 9-12.
+//                   The same holds for the LEARNING PROFILE: a cell measures
+//                   the baseline profile (functioning:standard) unless the
+//                   serving matrix cell itself declares `learningProfiles`, so
+//                   a slice for autism / ADHD / non-verbal / switch-access
+//                   learners needs a supported cell that declares each of
+//                   those profiles — the standard cell never stands in;
 //   * journey     — a P11 journey requirement that is SATISFIED for the exact
-//                   candidate, with executed evidence on the slice's device
-//                   class (web and/or mobile) — known only inside a
-//                   certificate evaluation; statically never satisfied.
+//                   candidate, whose satisfied real evidence executed on the
+//                   slice's device class (web and/or mobile), exercised a
+//                   learner of every non-baseline profile the slice spans
+//                   (declared per evidence item and checked against the flow /
+//                   spec text), and — for an OFFLINE slice — executed a flow
+//                   that takes the device offline (airplane mode) on every
+//                   platform the slice names. Known only inside a certificate
+//                   evaluation; statically never satisfied.
 // Anything else is UNQUALIFIED — never "supported" by default. The matrix
 // cannot declare a slice qualified: status is always COMPUTED here, and a
 // committed field that claims more than the computation is a validation
@@ -33,12 +45,14 @@
 // dimensions it speaks for and the surfaces (web / mobile store listing) it is
 // published on. The public-claims audit (scripts/check-public-claims.mjs)
 // refuses copy that carries a coverage phrase no registered claim explains,
-// AND refuses an advertised claim that asserts a statically unqualifiable
-// slice (rights not cleared/in scope, or no supported evaluation) unless the
-// claim carries a complete, unexpired owner exception (at most 31 days) —
-// which the audit still reports and the production certificate still HOLDs
-// on. The certificate refuses FULL_GO while any advertised claim rests on an
-// unqualified slice.
+// and copy that still carries a WITHDRAWN claim. An advertised claim that
+// rests on unqualified slices is never waived: there is no exception or
+// waiver field (an engineer-recorded waiver would only turn "unqualified" into
+// a pass). The per-change audit lists it; the release-mode audit
+// (check-public-claims.mjs --release, run by the production certificate)
+// fails on it; the certificate refuses FULL_GO while any advertised claim
+// rests on an unqualified slice. The claim clears only when its slices
+// qualify, or when the copy is narrowed and the claim withdrawn.
 // =============================================================================
 
 export const MATRIX_SCHEMA = "aivo.launch-coverage-matrix/v1";
@@ -51,12 +65,14 @@ export const EVALUATION_KINDS = Object.freeze(["serving-matrix-cell", "serving-m
 export const CLAIM_STATES = Object.freeze(["advertised", "withdrawn"]);
 /** Where public copy is published (scripts/release/public-scope-claims.mjs surfaceOf). */
 export const CLAIM_SURFACES = Object.freeze(["web", "mobile-store"]);
+/** The learning profile a serving cell measures unless it declares `learningProfiles`. */
+export const BASELINE_LEARNING_PROFILE = "functioning:standard";
+/** The connectivity every executed journey exercises; anything else (offline) needs its own executed flow. */
+export const BASELINE_CONNECTIVITY = "online";
 /** Serving-matrix states (ml/evals/coverage/supported-matrix.json `states`). */
 export const SERVING_STATES = Object.freeze(["supported", "evaluated-limited", "unsupported"]);
 /** Device values that are a mobile device (vs the web). */
 export const MOBILE_DEVICE_RE = /^(ios|android)-/;
-/** The longest an owner exception for an unqualified advertised claim may run. */
-export const MAX_EXCEPTION_DAYS = 31;
 
 /** Stable reason codes for an unqualified slice. */
 export const COVERAGE_REASON = Object.freeze({
@@ -69,11 +85,15 @@ export const COVERAGE_REASON = Object.freeze({
   EVALUATION_OUT_OF_SCOPE: "coverage-evaluation-out-of-scope",
   JOURNEY_MISSING: "coverage-journey-missing",
   JOURNEY_NOT_EXECUTED: "coverage-journey-not-executed",
+  /** A non-baseline learning profile no supported evaluation cell declares. */
+  PROFILE_NOT_EVALUATED: "coverage-profile-not-evaluated",
+  /** A non-baseline learning profile the satisfied journey never exercised. */
+  PROFILE_NOT_EXECUTED: "coverage-profile-journey-not-executed",
+  /** A connectivity mode (offline) the satisfied journey never exercised on the slice's platform. */
+  CONNECTIVITY_NOT_EXECUTED: "coverage-connectivity-not-executed",
 });
 
 const ID_RE = /^[a-z0-9][a-z0-9:._/-]{1,95}$/;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const DAY_MS = 86_400_000;
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === "string" && v.trim().length > 0;
 const asList = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
@@ -100,23 +120,31 @@ export function sliceCombinations(slice) {
 
 const listCombos = (combos, max = 6) => `${combos.slice(0, max).map(comboKey).join(", ")}${combos.length > max ? ` (+${combos.length - max} more)` : ""}`;
 
+/** The device platform a slice device value runs on ("web", "ios", "android"). */
+export function devicePlatform(device) {
+  const m = /^(ios|android)-/.exec(String(device ?? ""));
+  return m ? m[1] : "web";
+}
+
 /**
  * Resolve an evaluation reference against the committed serving matrix.
- * Returns {state, failedCategories, evidence, detail, covers(combo)} — state
- * "unknown" when the reference cannot be resolved (never a pass). A cell
- * covers exactly its own subject/grade band/language/curriculum; a pool
- * default covers anything, at the default state (unsupported).
+ * Returns {state, failedCategories, evidence, detail, covers(combo), profiles}
+ * — state "unknown" when the reference cannot be resolved (never a pass). A
+ * cell covers exactly its own subject/grade band/language/curriculum, and
+ * measures the learning profiles it declares (`learningProfiles`), else the
+ * baseline profile only; a pool default covers anything, at the default state
+ * (unsupported).
  */
 export function resolveEvaluation(evaluation, servingMatrix) {
   // Unresolvable: it still covers what it DECLARES (so the slice reads
   // "evaluation missing", not "out of scope"), at state unknown — never a pass.
   const declared = (c) => evaluation?.kind === "serving-matrix-default" || CONTENT_DIMENSIONS.every((d) => c?.[d] === evaluation?.[d]);
-  const none = (detail) => ({ state: "unknown", failedCategories: [], evidence: [], detail, covers: declared });
+  const none = (detail) => ({ state: "unknown", failedCategories: [], evidence: [], detail, covers: declared, profiles: [BASELINE_LEARNING_PROFILE] });
   if (!isObject(evaluation)) return none("evaluation record missing");
   const pool = servingMatrix?.pools?.[evaluation.pool];
   if (!isObject(pool)) return none(`serving matrix has no pool ${evaluation.pool}`);
   if (evaluation.kind === "serving-matrix-default") {
-    return { state: pool.defaultState ?? "unknown", failedCategories: [], evidence: [], detail: pool.defaultReason ?? "pool default", covers: () => true };
+    return { state: pool.defaultState ?? "unknown", failedCategories: [], evidence: [], detail: pool.defaultReason ?? "pool default", covers: () => true, profiles: [BASELINE_LEARNING_PROFILE] };
   }
   if (evaluation.kind !== "serving-matrix-cell") return none(`unknown evaluation kind ${evaluation.kind}`);
   const covers = (c) => CONTENT_DIMENSIONS.every((d) => c?.[d] === evaluation[d]);
@@ -125,7 +153,7 @@ export function resolveEvaluation(evaluation, servingMatrix) {
   if (!cell) {
     // No explicit cell: the pool default applies (the gateway answers
     // `unsupported` for any scope it has no evidence for).
-    return { state: pool.defaultState ?? "unknown", failedCategories: [], evidence: [], detail: `no cell for ${keys.map((k) => evaluation[k]).join("/")}: ${pool.defaultReason ?? "pool default"}`, covers };
+    return { state: pool.defaultState ?? "unknown", failedCategories: [], evidence: [], detail: `no cell for ${keys.map((k) => evaluation[k]).join("/")}: ${pool.defaultReason ?? "pool default"}`, covers, profiles: [BASELINE_LEARNING_PROFILE] };
   }
   const evidence = asList(cell.evidence);
   const failedCategories = [];
@@ -133,7 +161,9 @@ export function resolveEvaluation(evaluation, servingMatrix) {
     const e = (servingMatrix.evidence ?? []).find((x) => x?.path === ref);
     for (const f of asList(e?.failedCategories)) if (!failedCategories.includes(f)) failedCategories.push(f);
   }
-  return { state: cell.state ?? "unknown", failedCategories, evidence, detail: cell.reason ?? "", covers };
+  // The profiles the cell's probe set measured — declared by the serving matrix itself, never by the launch matrix.
+  const declaredProfiles = asList(cell.learningProfiles).filter((x) => typeof x === "string" && x.length > 0);
+  return { state: cell.state ?? "unknown", failedCategories, evidence, detail: cell.reason ?? "", covers, profiles: declaredProfiles.length ? declaredProfiles : [BASELINE_LEARNING_PROFILE] };
 }
 
 /** Does a rights record's declared scope cover one combination? */
@@ -164,9 +194,9 @@ function staticLinkReasons(slice, matrix, servingMatrix) {
   // evaluation: every combination covered by a SUPPORTED cell of exactly that combination
   const evalRefs = asList(slice?.links?.evaluation);
   let evaluationState = "unknown";
+  const resolved = [];
   if (evalRefs.length === 0) push(COVERAGE_REASON.EVALUATION_MISSING, "no evaluation result is linked");
   else {
-    const resolved = [];
     for (const ref of evalRefs) {
       const evaluation = matrix?.evaluations?.[ref];
       if (!isObject(evaluation)) push(COVERAGE_REASON.EVALUATION_MISSING, `evaluation record ${ref} does not exist`);
@@ -206,6 +236,15 @@ function staticLinkReasons(slice, matrix, servingMatrix) {
             ? "unsupported"
             : "unknown";
   }
+  // learning profiles: a non-baseline profile needs, for every content combination, a SUPPORTED
+  // cell that declares that profile — the baseline cell never measures an autism, ADHD,
+  // non-verbal or switch-access learner.
+  for (const profile of asList(slice?.dimensions?.learningProfile).filter((x) => x !== BASELINE_LEARNING_PROFILE)) {
+    const uncovered = combos.filter((c) => !resolved.some((r) => r.state === "supported" && r.covers(c) && asList(r.profiles).includes(profile)));
+    if (uncovered.length) {
+      push(COVERAGE_REASON.PROFILE_NOT_EVALUATED, `${profile}: no supported serving evaluation declares this learning profile for ${uncovered.length}/${combos.length} combinations (a cell measures ${BASELINE_LEARNING_PROFILE} only unless the serving matrix cell declares learningProfiles): ${listCombos(uncovered, 3)}`);
+    }
+  }
   return { reasons, evaluationState };
 }
 
@@ -213,10 +252,13 @@ function staticLinkReasons(slice, matrix, servingMatrix) {
  * Qualification of ONE slice. `journeyStatus(id)` returns the status of a P11
  * journey requirement for the candidate ("SATISFIED" or anything else);
  * `journeyDevices(id)` the device classes ("web", "mobile") its satisfied
- * real evidence executed on. The static default is "not evaluated" — a
- * journey is never satisfied without a certificate evaluation.
+ * real evidence executed on; `journeyProfiles(id)` the learning profiles that
+ * evidence exercised; `journeyConnectivity(id)` the "<mode>:<platform>" pairs
+ * it exercised ("offline:android"). The static default is "not evaluated" —
+ * a journey is never satisfied without a certificate evaluation, and a
+ * callback that is not given proves nothing.
  */
-export function qualifySlice(slice, matrix, { servingMatrix, journeyStatus = () => "NOT_EVALUATED", journeyDevices = null } = {}) {
+export function qualifySlice(slice, matrix, { servingMatrix, journeyStatus = () => "NOT_EVALUATED", journeyDevices = null, journeyProfiles = null, journeyConnectivity = null } = {}) {
   const { reasons, evaluationState } = staticLinkReasons(slice, matrix, servingMatrix);
   const push = (code, detail) => reasons.push({ code, detail });
   // executed journey, on the slice's device class
@@ -231,6 +273,17 @@ export function qualifySlice(slice, matrix, { servingMatrix, journeyStatus = () 
       const needs = [...new Set(devices.map((d) => (MOBILE_DEVICE_RE.test(d) ? "mobile" : "web")))];
       const missing = needs.filter((n) => !proven.has(n));
       if (missing.length) push(COVERAGE_REASON.JOURNEY_NOT_EXECUTED, `${journeyRef} is satisfied, but none of its executed real evidence ran on ${missing.join(" or ")} (the slice's device${devices.length === 1 ? "" : "s"} ${devices.join(", ")})`);
+      // Every non-baseline learning profile must have been exercised by the executed journey.
+      const profiles = journeyProfiles ? journeyProfiles(journeyRef) : new Set();
+      const unexercised = asList(slice?.dimensions?.learningProfile).filter((x) => x !== BASELINE_LEARNING_PROFILE && !profiles.has(x));
+      if (unexercised.length) push(COVERAGE_REASON.PROFILE_NOT_EXECUTED, `${journeyRef} is satisfied, but none of its executed real evidence exercised a learner with ${unexercised.join(", ")}`);
+      // Offline (any non-baseline connectivity) needs an executed flow that took the device offline, per platform.
+      const exercised = journeyConnectivity ? journeyConnectivity(journeyRef) : new Set();
+      const platforms = [...new Set(devices.map(devicePlatform))];
+      for (const mode of asList(slice?.dimensions?.connectivity).filter((x) => x !== BASELINE_CONNECTIVITY)) {
+        const notRun = platforms.filter((pf) => !exercised.has(`${mode}:${pf}`));
+        if (notRun.length) push(COVERAGE_REASON.CONNECTIVITY_NOT_EXECUTED, `${journeyRef} is satisfied, but none of its executed real evidence ran ${mode} on ${notRun.join(", ")} (an ${mode} slice needs an executed flow that takes the device ${mode} on every platform it names)`);
+      }
     }
   }
   return {
@@ -249,38 +302,17 @@ export function compileClaimPattern(source) {
   return new RegExp(source, "iu");
 }
 
-/**
- * An owner exception lets an advertised claim stay in public copy while a
- * slice it asserts is statically unqualified — for at most MAX_EXCEPTION_DAYS,
- * named, reasoned and with a plan to narrow or qualify. It never qualifies
- * anything: the audit still reports it and the certificate still HOLDs.
- */
-export function checkClaimException(ex, { now = Date.now(), fileExists = () => true } = {}) {
-  const problems = [];
-  if (!isObject(ex)) return { valid: false, expired: false, problems: ["the exception is not an object"] };
-  for (const k of ["owner", "decisionRecord", "justification", "publicCopyPlan"]) if (!nonEmpty(ex[k])) problems.push(`${k} is required`);
-  if (nonEmpty(ex.justification) && ex.justification.replace(/\s+/g, "").length < 20) problems.push("justification must be explicit (>= 20 non-space characters)");
-  if (nonEmpty(ex.decisionRecord) && !fileExists(String(ex.decisionRecord).replace(/#.*$/, ""))) problems.push(`decisionRecord ${ex.decisionRecord} does not exist`);
-  const rec = DATE_RE.test(String(ex.recordedAt ?? "")) ? Date.parse(`${ex.recordedAt}T00:00:00Z`) : NaN;
-  const exp = DATE_RE.test(String(ex.expires ?? "")) ? Date.parse(`${ex.expires}T23:59:59Z`) : NaN;
-  if (!Number.isFinite(rec)) problems.push("recordedAt must be a UTC date (YYYY-MM-DD)");
-  if (!Number.isFinite(exp)) problems.push("expires must be a UTC date (YYYY-MM-DD)");
-  if (Number.isFinite(rec) && Number.isFinite(exp)) {
-    if (exp < rec) problems.push("expires precedes recordedAt");
-    else if (exp - rec > (MAX_EXCEPTION_DAYS + 1) * DAY_MS) problems.push(`an exception runs at most ${MAX_EXCEPTION_DAYS} days (recorded ${ex.recordedAt}, expires ${ex.expires})`);
-  }
-  const expired = Number.isFinite(exp) && exp < now;
-  return { valid: problems.length === 0, expired, problems, owner: ex.owner ?? null, decisionRecord: ex.decisionRecord ?? null, expires: ex.expires ?? null };
-}
+/** Fields that would turn "unqualified" into a pass without evidence: never accepted on a claim. */
+export const WAIVER_FIELDS = Object.freeze(["exception", "exceptions", "waiver", "waivers", "ownerException", "approval", "override"]);
 
 /**
  * Structural validation + computed qualification. Returns
- *   { problems: string[], slices: qualifySlice[], claims: [{id, state, dimensions, surfaces, qualified,
- *     unqualifiedSlices, staticallyUnqualifiedSlices, exception}] }
+ *   { problems: string[], slices: qualifySlice[], claims: [{id, state, dimensions, surfaces, patterns, qualified,
+ *     unqualifiedSlices, staticallyUnqualifiedSlices}] }
  * `fileExists(relPath)` checks evidence paths; `journeyIds` is the set of P11
  * journey requirement ids the certificate requirements define.
  */
-export function validateLaunchMatrix(matrix, { servingMatrix = null, fileExists = () => true, journeyIds = null, journeyStatus, journeyDevices = null, now = Date.now() } = {}) {
+export function validateLaunchMatrix(matrix, { servingMatrix = null, fileExists = () => true, journeyIds = null, journeyStatus, journeyDevices = null, journeyProfiles = null, journeyConnectivity = null } = {}) {
   const problems = [];
   const p = (m) => problems.push(m);
   if (!isObject(matrix) || matrix.schema !== MATRIX_SCHEMA) return { problems: [`not a ${MATRIX_SCHEMA} document`], slices: [], claims: [] };
@@ -292,6 +324,8 @@ export function validateLaunchMatrix(matrix, { servingMatrix = null, fileExists 
     if (values.length === 0) p(`dimension ${d} declares no values`);
     if (new Set(values).size !== values.length) p(`dimension ${d} declares a value twice`);
   }
+  if (!dimensionValues(matrix, "learningProfile").includes(BASELINE_LEARNING_PROFILE)) p(`dimension learningProfile must declare the baseline profile ${BASELINE_LEARNING_PROFILE}`);
+  if (!dimensionValues(matrix, "connectivity").includes(BASELINE_CONNECTIVITY)) p(`dimension connectivity must declare ${BASELINE_CONNECTIVITY}`);
   for (const c of asList(matrix.dimensions?.curriculum)) {
     if (!isObject(c) || !nonEmpty(c.id) || !nonEmpty(c.version)) p(`curriculum ${JSON.stringify(c)} needs an id and a version`);
     else if (nonEmpty(c.catalogue) && !fileExists(c.catalogue)) p(`curriculum ${c.id}: catalogue ${c.catalogue} does not exist`);
@@ -327,6 +361,8 @@ export function validateLaunchMatrix(matrix, { servingMatrix = null, fileExists 
       continue;
     }
     if (isObject(servingMatrix) && !isObject(servingMatrix.pools?.[e.pool])) p(`evaluation ${id}: the serving matrix has no pool ${e.pool}`);
+    // The profiles an evaluation measured are the serving matrix cell's to declare, never the launch matrix's.
+    for (const k of ["learningProfile", "learningProfiles", "profiles"]) if (Object.hasOwn(e, k)) p(`evaluation ${id}: "${k}" may not be declared here — the serving matrix cell it resolves to declares the learning profiles its probe set measured`);
   }
   // slices
   const sliceIds = new Set();
@@ -360,7 +396,7 @@ export function validateLaunchMatrix(matrix, { servingMatrix = null, fileExists 
     for (const k of ["status", "qualified", "supported", "state"]) {
       if (Object.hasOwn(s, k)) p(`slice ${s.id}: "${k}" may not be declared — a slice's qualification is computed from its rights, evaluation and executed-journey links`);
     }
-    slices.push(qualifySlice(s, matrix, { servingMatrix, journeyStatus, journeyDevices }));
+    slices.push(qualifySlice(s, matrix, { servingMatrix, journeyStatus, journeyDevices, journeyProfiles, journeyConnectivity }));
   }
   if (slices.length === 0) p("the matrix declares no slices");
   // advertised claims
@@ -402,20 +438,20 @@ export function validateLaunchMatrix(matrix, { servingMatrix = null, fileExists 
     if (surfaces.includes("web") && refs.length && !refs.some((id) => devicesOf(id).includes("web"))) p(`advertised claim ${c.id} is published on the web but asserts no web slice`);
     const unqualified = assertedSlices.filter((s) => s.status !== SLICE_STATUS.QUALIFIED).map((s) => s.id);
     const staticallyUnqualified = assertedSlices.filter((s) => !s.staticallyQualifiable).map((s) => s.id);
-    let exception = null;
-    if (c.exception !== undefined) {
-      exception = checkClaimException(c.exception, { now, fileExists });
-      for (const e of exception.problems) p(`advertised claim ${c.id}: exception: ${e}`);
+    // No waiver: an unqualified advertised claim clears only by qualifying its
+    // slices, or by narrowing the copy and withdrawing the claim.
+    for (const k of WAIVER_FIELDS) {
+      if (Object.hasOwn(c, k)) p(`advertised claim ${c.id}: "${k}" is not accepted — an unqualified advertised claim is never waived; qualify its slices, or narrow the copy and withdraw the claim`);
     }
     claims.push({
       id: c.id,
       state: c.state,
       dimensions: dims,
       surfaces,
+      patterns: patterns.filter((x) => typeof x === "string"),
       qualified: c.state === "advertised" && refs.length > 0 && unqualified.length === 0,
       unqualifiedSlices: unqualified,
       staticallyUnqualifiedSlices: staticallyUnqualified,
-      exception,
     });
   }
   return { problems, slices, claims };

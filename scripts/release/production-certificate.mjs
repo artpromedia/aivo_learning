@@ -256,17 +256,24 @@ export function loadCandidateTree(root, { requirements }) {
   return out;
 }
 
-/** The EVALUATOR's public-claims gate run against the candidate's copy. */
+/**
+ * The EVALUATOR's public-claims gate run against the candidate's copy, in
+ * RELEASE mode: an advertised claim resting on unqualified slices is a P1
+ * finding there (the per-change gate only lists it), so a release's copy is
+ * judged against what the launch coverage matrix actually qualifies.
+ */
 export function runPublicClaimsAudit(candidateRoot, { sha, now = null }) {
   const clock = Number.isFinite(now) ? ["--now", new Date(now).toISOString()] : [];
-  const r = spawnSync(process.execPath, [join(REPO_ROOT, "scripts", "check-public-claims.mjs"), "--root", candidateRoot, "--json", ...clock], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, [join(REPO_ROOT, "scripts", "check-public-claims.mjs"), "--root", candidateRoot, "--json", "--release", ...clock], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   let findings = null;
   try {
     findings = JSON.parse(r.stdout);
   } catch {
     findings = null;
   }
-  return { findings, sha, observedAt: new Date().toISOString(), source: `scripts/check-public-claims.mjs --root ${candidateRoot}` };
+  // A report that did not run in release mode never counts as the release's audit.
+  if (findings && findings.mode !== "release") findings = null;
+  return { findings, sha, observedAt: new Date().toISOString(), source: `scripts/check-public-claims.mjs --root ${candidateRoot} --release` };
 }
 
 function loadRestoreDir(dir, env) {

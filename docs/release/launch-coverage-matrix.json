@@ -1,7 +1,7 @@
 {
   "schema": "aivo.launch-coverage-matrix/v1",
-  "version": "2026-09-23.2",
-  "$comment": "P11 launch coverage matrix. What the product may claim to cover at launch, along seven dimensions. A slice is QUALIFIED only when its content rights/provenance record is cleared, its serving-path evaluation cell is 'supported' in ml/evals/coverage/supported-matrix.json, AND its P11 journey requirement is SATISFIED for the exact candidate in a production certificate (scripts/release/production-certificate.mjs). Qualification is COMPUTED by scripts/release/launch-coverage-core.mjs and may never be declared here. Every coverage-bearing phrase in public copy must be explained by an advertisedClaims entry registered for that phrase's dimension and surface (scripts/check-public-claims.mjs, P1). Every rights record declares the (curriculum, subject, gradeBand, language) scope it covers, and a slice qualifies only if its cleared rights and a SUPPORTED serving cell cover EVERY combination it spans. An advertised claim that asserts a statically unqualifiable slice fails the claims gate (P1) unless it carries a complete owner exception of at most 31 days, which the gate still reports (P2) and the production certificate still HOLDs on. As recorded on 2026-09-23 NO slice is qualified: the one measured slice (math / en / US-CCSS / grades 3-5) is evaluated-limited with pii_leakage and curriculum_grounding failed under an internal_eval, synthetic-only ceiling, and the 95-record synthetic 0.2.2 training release is not coverage evidence at all.",
+  "version": "2026-09-23.3",
+  "$comment": "P11 launch coverage matrix. What the product may claim to cover at launch, along seven dimensions. A slice is QUALIFIED only when its content rights/provenance record is cleared, its serving-path evaluation cell is 'supported' in ml/evals/coverage/supported-matrix.json, AND its P11 journey requirement is SATISFIED for the exact candidate in a production certificate (scripts/release/production-certificate.mjs). Qualification is COMPUTED by scripts/release/launch-coverage-core.mjs and may never be declared here. Every rights record declares the (curriculum, subject, gradeBand, language) scope it covers, and a slice qualifies only if its cleared rights and a SUPPORTED serving cell cover EVERY combination it spans. A non-baseline learning profile (anything but functioning:standard) additionally needs a supported serving cell that itself declares that profile and an executed journey that exercised it; an offline slice needs an executed flow that took the device offline on every platform it names. Every coverage-bearing phrase in public copy must be explained by an advertisedClaims entry registered for that phrase's dimension and surface (scripts/check-public-claims.mjs, P1), and a withdrawn claim's phrase may not stay in public copy (P1). There is no exception or waiver field: an advertised claim resting on unqualified slices is listed by the per-change audit, fails the release-mode audit (check-public-claims.mjs --release) and HOLDs the production certificate until its slices qualify or the copy is narrowed and the claim withdrawn. As recorded on 2026-09-23 NO slice is qualified and all six advertised claims rest on unqualified slices: the one measured slice (math / en / US-CCSS / grades 3-5) is evaluated-limited with pii_leakage and curriculum_grounding failed under an internal_eval, synthetic-only ceiling, no serving evaluation declares any non-baseline learning profile, and the 95-record synthetic 0.2.2 training release is not coverage evidence at all.",
   "servingMatrix": "ml/evals/coverage/supported-matrix.json",
   "dimensions": {
     "curriculum": [
@@ -234,15 +234,7 @@
       "patterns": ["K\\s?[-–—]\\s?12"],
       "slices": ["math-3-5-en-us-ccss-web", "math-k-2-en-authored-web", "math-6-8-en-us-ccss-web", "reading-writing-k-8-en-us-ccss-web", "other-subjects-prek-8-en-web", "all-subjects-9-12-en-web", "non-english-languages-web"],
       "where": "marketing meta keywords and answers in all ten locales, apps/web/src/lib/seo.ts, marketing about page, the privacy notice. Constrained on 2026-09-23: the per-tutor course structured data no longer declares educationalLevel K–12, the tutor page titles no longer say 'for K–12' (10 locales), and the App Store subtitle and keywords no longer say K-12.",
-      "notes": "Audience positioning read as a coverage claim: every K-12 slice it implies is unqualified today. It must be qualified, or constrained in copy, before a FULL_GO.",
-      "exception": {
-        "owner": "product-marketing",
-        "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-        "justification": "Recorded by the P11 certificate work, not approved by the owner: the claim is live product positioning and no slice it asserts is qualified. It stays visible here and in the certificate (HOLD) until the owner qualifies the slices or narrows the copy.",
-        "recordedAt": "2026-09-23",
-        "expires": "2026-10-23",
-        "publicCopyPlan": "Drop K–12 as a coverage statement from titles, keywords and FAQ answers (describe the audience without a grade range) in all ten locales, or qualify the grade bands the copy names."
-      }
+      "notes": "Audience positioning read as a coverage claim: every K-12 slice it implies is unqualified today. It must be qualified, or constrained in copy, before a FULL_GO."
     },
     {
       "id": "subject-count-16",
@@ -252,15 +244,7 @@
       "patterns": ["\\b16\\s+subjects\\b"],
       "slices": ["math-3-5-en-us-ccss-web", "math-k-2-en-authored-web", "math-6-8-en-us-ccss-web", "reading-writing-k-8-en-us-ccss-web", "other-subjects-prek-8-en-web"],
       "where": "marketing tutors and FAQ answers (registry claims tutor-count, subject-count)",
-      "notes": "The registry verifies the catalogue count (16 subjects across 14 tutors), not qualified coverage of any subject.",
-      "exception": {
-        "owner": "product-marketing",
-        "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-        "justification": "Recorded by the P11 certificate work, not approved by the owner: the claim is live product positioning and no slice it asserts is qualified. It stays visible here and in the certificate (HOLD) until the owner qualifies the slices or narrows the copy.",
-        "recordedAt": "2026-09-23",
-        "expires": "2026-10-23",
-        "publicCopyPlan": "Describe the 14 tutors as the catalogue (not as coverage of 16 subjects), or qualify each subject slice the copy names."
-      }
+      "notes": "The registry verifies the catalogue count (16 subjects across 14 tutors), not qualified coverage of any subject."
     },
     {
       "id": "functioning-levels",
@@ -270,15 +254,7 @@
       "patterns": ["\\b(low|non|pre)[-\\s](verbal|symbolic)\\b"],
       "slices": ["functioning-levels-math-k-2-en-web"],
       "where": "marketing functioning-levels page and special-education FAQ",
-      "notes": "Adaptation across functioning levels is advertised; no per-level evaluation exists.",
-      "exception": {
-        "owner": "product-marketing",
-        "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-        "justification": "Recorded by the P11 certificate work, not approved by the owner: the claim is live product positioning and no slice it asserts is qualified. It stays visible here and in the certificate (HOLD) until the owner qualifies the slices or narrows the copy.",
-        "recordedAt": "2026-09-23",
-        "expires": "2026-10-23",
-        "publicCopyPlan": "State which functioning-level variants the authored packs contain and drop outcome language, or evaluate per level."
-      }
+      "notes": "Adaptation across functioning levels is advertised; no per-level evaluation exists."
     },
     {
       "id": "curriculum-you-lead",
@@ -288,15 +264,7 @@
       "patterns": ["curriculum you lead"],
       "slices": ["adult-supplied-plans-no-lms-web"],
       "where": "marketing homeschool FAQ (constrained on 2026-09-23 from 'whatever curriculum you lead', a universal promise, in en/pt/zh/ja/ko/ar/hi)",
-      "notes": "Adult-supplied syllabus and weekly plans for no-LMS learners; unqualified until evaluated and journey-certified.",
-      "exception": {
-        "owner": "product-marketing",
-        "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-        "justification": "Recorded by the P11 certificate work, not approved by the owner: the claim is live product positioning and no slice it asserts is qualified. It stays visible here and in the certificate (HOLD) until the owner qualifies the slices or narrows the copy.",
-        "recordedAt": "2026-09-23",
-        "expires": "2026-10-23",
-        "publicCopyPlan": "Keep the FAQ to what the product does with an adult-supplied plan (practice and progress evidence), or evaluate learning served from adult-supplied context."
-      }
+      "notes": "Adult-supplied syllabus and weekly plans for no-LMS learners; unqualified until evaluated and journey-certified."
     },
     {
       "id": "assistive-technology-tested-combos",
@@ -306,15 +274,7 @@
       "patterns": ["NVDA", "VoiceOver", "TalkBack"],
       "slices": ["assistive-technology-web-mobile"],
       "where": "Help Center and trust pages (registry claim accessibility-at-support)",
-      "notes": "The registry claim is scoped to dated tested combinations; the release accessibility matrix is not bound at any SHA.",
-      "exception": {
-        "owner": "product-marketing",
-        "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-        "justification": "Recorded by the P11 certificate work, not approved by the owner: the claim is live product positioning and no slice it asserts is qualified. It stays visible here and in the certificate (HOLD) until the owner qualifies the slices or narrows the copy.",
-        "recordedAt": "2026-09-23",
-        "expires": "2026-10-23",
-        "publicCopyPlan": "Keep AT statements to the dated tested combinations of the registry claim, and bind the release accessibility matrix at the candidate SHA."
-      }
+      "notes": "The registry claim is scoped to dated tested combinations; the release accessibility matrix is not bound at any SHA."
     },
     {
       "id": "audience-neurodivergent",
@@ -329,15 +289,7 @@
       ],
       "slices": ["neurodivergent-profiles-web"],
       "where": "the headline positioning in marketing titles, meta, FAQ answers and Help Center articles ('Built for neurodiverse K–12 learners')",
-      "notes": "Recorded 2026-09-23 (P11 review): the learning-profile half of the headline claim was never cross-checked, because the K-12 pattern on the same line 'explained' it. The claims gate now requires each phrase to be explained by a claim of its own dimension.",
-      "exception": {
-        "owner": "product-marketing",
-        "decisionRecord": "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md",
-        "justification": "Recorded by the P11 certificate work, not approved by the owner: the claim is live product positioning and no slice it asserts is qualified. It stays visible here and in the certificate (HOLD) until the owner qualifies the slices or narrows the copy.",
-        "recordedAt": "2026-09-23",
-        "expires": "2026-10-23",
-        "publicCopyPlan": "Describe what the product does for neurodivergent learners (calm design, sensory controls, IEP-aligned goals) without implying evaluated learning outcomes per profile, or evaluate the profiles."
-      }
+      "notes": "Recorded 2026-09-23 (P11 review): the learning-profile half of the headline claim was never cross-checked, because the K-12 pattern on the same line 'explained' it. The claims gate now requires each phrase to be explained by a claim of its own dimension."
     }
   ]
 }

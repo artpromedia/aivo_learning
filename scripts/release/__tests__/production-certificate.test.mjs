@@ -63,7 +63,7 @@ import {
   validateRequirements,
   verifyCertificateIntegrity,
 } from "../production-certificate-core.mjs";
-import { fetchAcceptedEvidence, loadEvidenceDir, loadOperatorRecord, readRunFacts, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
+import { fetchAcceptedEvidence, loadEvidenceDir, loadOperatorRecord, readRunFacts, runPublicClaimsAudit, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
 import { goModelAudit } from "./go-model-audit.fixture.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -358,11 +358,11 @@ function ledger(over = {}) {
     ...over,
   };
 }
-const claims = ({ p0 = 0, p1 = 0, sha = F.SHA } = {}) => ({
-  findings: { summary: { total: p0 + p1, p0, p1, p2: 0, p3: 0 }, findings: [...Array(p0)].map(() => ({ severity: "P0", file: "apps/web/src/components/marketing/Probe.tsx", line: 1, message: "universal coverage claim" })) },
+const claims = ({ p0 = 0, p1 = 0, sha = F.SHA, mode = "release" } = {}) => ({
+  findings: { mode, summary: { total: p0 + p1, p0, p1, p2: 0, p3: 0 }, findings: [...Array(p0)].map(() => ({ severity: "P0", file: "apps/web/src/components/marketing/Probe.tsx", line: 1, message: "universal coverage claim" })) },
   sha,
   observedAt: F.iso(0),
-  source: "scripts/check-public-claims.mjs --root <candidate>",
+  source: "scripts/check-public-claims.mjs --root <candidate> --release",
 });
 function supportedServing() {
   const s = clone(SERVING);
@@ -640,6 +640,7 @@ describe("unknown evidence is never a pass", () => {
     ["a restore receipt nobody verified (no key, no gate job)", (i) => (i.evidence.restore = restore({ withKey: false })), { path: "ops.restore-pitr", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["an ops drill whose workflow run was not verified", (i) => (i.evidence.opsDrills[0] = drill("deployment-rollback", {}, { provenance: { verified: false, detail: "operator-supplied file" } })), { path: "ops.deployment-rollback", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["the audited public copy's commit is unknown (a dirty checkout)", (i) => (i.evidence.publicClaims = claims({ sha: null })), { path: "claims.public-audit", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
+    ["the public-claims audit ran per-change, not in release mode (advertised claims on unqualified slices were not judged)", (i) => (i.evidence.publicClaims = claims({ mode: "change" })), { path: "claims.public-audit", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["the candidate's migration journals are unavailable", (i) => (i.candidate.schemaJournals = null), { path: "db.real-postgres-certification", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["no release manifest binds the image digests", (i) => (i.candidate.manifest = null), { path: "release.identity", status: STATUS.MISSING, code: REASON.MANIFEST_MISSING }],
     ["no P07 attestation was supplied", (i) => (i.evidence.dbAttestation = null), { path: "db.real-postgres-certification", status: STATUS.MISSING, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_MISSING }],
@@ -1135,7 +1136,7 @@ describe("a P01 job conclusion is never a real-service execution; two tenants me
   });
 });
 
-describe("coverage in the certificate: device class and owner exceptions (P11 review)", () => {
+describe("coverage in the certificate: device class, learning profile, connectivity and no waivers (P11 review + recheck)", () => {
   test("a mobile slice is not qualified by a journey that executed only on the web", () => {
     const req = clone(SYN_REQ);
     const fam = req.journeys.find((j) => j.id === "journey.family-learning");
@@ -1155,14 +1156,67 @@ describe("coverage in the certificate: device class and owner exceptions (P11 re
     assert.notEqual(cert.outcome, OUTCOME.FULL_GO);
   });
 
-  test("an advertised claim kept under an owner exception is reported, and never qualified", () => {
+  test("every advertised claim of the committed matrix is named as unqualified — nothing waives it — and none is qualified", () => {
     const i = input();
     i.evidence.coverage = { ...i.evidence.coverage, matrix: clone(MATRIX), servingMatrix: clone(SERVING) };
     const cert = evaluateCertificate(i);
     const c = statusAt(cert, "coverage.launch-matrix");
     assert.notEqual(c.status, STATUS.SATISFIED);
-    assert.ok(c.reasons.some((r) => r.code === REASON.CLAIM_UNDER_EXCEPTION && /audience-neurodivergent/.test(r.detail)), JSON.stringify(c.reasons.map((r) => r.code)));
+    const named = c.reasons.filter((r) => r.code === REASON.CLAIM_UNQUALIFIED).map((r) => /^advertised claim (\S+)/.exec(r.detail)[1]).sort();
+    assert.deepEqual(named, MATRIX.advertisedClaims.filter((x) => x.state === "advertised").map((x) => x.id).sort());
     assert.ok(c.claims.every((x) => x.qualified === false));
+    assert.notEqual(cert.outcome, OUTCOME.FULL_GO);
+  });
+
+  test("a matrix that tries to waive a claim is invalid (RED), never a pass", () => {
+    const i = input();
+    const m = synMatrix();
+    m.advertisedClaims[0].exception = { owner: "product-marketing", decisionRecord: "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md", justification: "recorded by engineering", recordedAt: "2026-09-23", expires: "2026-10-23", publicCopyPlan: "narrow" };
+    i.evidence.coverage = { ...i.evidence.coverage, matrix: m };
+    const cert = evaluateCertificate(i);
+    const c = statusAt(cert, "coverage.launch-matrix");
+    assert.equal(c.status, STATUS.RED);
+    assert.ok(c.reasons.some((r) => r.code === REASON.COVERAGE_MATRIX_INVALID && /"exception" is not accepted/.test(r.detail)), JSON.stringify(c.reasons));
+    assert.equal(cert.outcome, OUTCOME.HOLD);
+  });
+
+  test("a neurodivergent / non-verbal / switch-access OFFLINE slice riding on the complete world's standard cell and journeys is unqualified: FULL_GO impossible", () => {
+    const i = input();
+    const m = synMatrix();
+    const probe = { ...clone(m.slices[0]), id: "probe-profiles-offline" };
+    probe.dimensions = { ...probe.dimensions, learningProfile: ["neurodivergent:autism", "neurodivergent:adhd", "functioning:non-verbal", "at:switch-os"], device: ["web", "android-phone"], connectivity: ["offline"] };
+    m.slices.push(probe);
+    m.advertisedClaims.push({ id: "probe-claim", state: "advertised", dimensions: ["learningProfile", "connectivity"], surfaces: ["web"], patterns: ["\\bprobe\\b"], slices: ["probe-profiles-offline"] });
+    i.evidence.coverage = { ...i.evidence.coverage, matrix: m };
+    const cert = evaluateCertificate(i);
+    const fam = statusAt(cert, "journey.family-learning");
+    assert.equal(fam.status, STATUS.SATISFIED, dump(cert));
+    assert.deepEqual(fam.profilesProven, ["functioning:standard"]);
+    assert.ok(fam.connectivityProven.includes("online:web") && !fam.connectivityProven.some((x) => x.startsWith("offline:")), JSON.stringify(fam.connectivityProven));
+    const cov = statusAt(cert, "coverage.launch-matrix");
+    assert.equal(cov.slices.find((x) => x.id === SYN_SLICE).status, "qualified", "the standard / online control still qualifies");
+    const probeSlice = cov.slices.find((x) => x.id === "probe-profiles-offline");
+    assert.equal(probeSlice.status, "unqualified");
+    for (const code of ["coverage-profile-not-evaluated", "coverage-profile-journey-not-executed", "coverage-connectivity-not-executed"]) assert.ok(probeSlice.reasons.includes(code), `${code}: ${JSON.stringify(probeSlice.reasons)}`);
+    assert.ok(cov.reasons.some((r) => r.code === REASON.CLAIM_UNQUALIFIED && /probe-claim/.test(r.detail)));
+    assert.notEqual(cert.outcome, OUTCOME.FULL_GO);
+    assert.ok(!cov.supportedScope.includes("probe-profiles-offline"));
+  });
+
+  test("offline is proven only by a satisfied device item that declares an offline flow, per platform", () => {
+    const req = clone(SYN_REQ);
+    const fam = req.journeys.find((j) => j.id === "journey.family-learning");
+    const item = fam.checks.find((c) => c.id === "parent-visible-progress").evidence.find((e) => e.kind === "device-flows");
+    item.offlineFlows = ["learner-lesson-complete.yaml"];
+    const cert = evaluateCertificate(input({ requirements: req }));
+    const j = statusAt(cert, "journey.family-learning");
+    assert.equal(j.status, STATUS.SATISFIED, dump(cert));
+    assert.deepEqual(j.connectivityProven.filter((x) => x.startsWith("offline:")), ["offline:android", "offline:ios"]);
+    // Removing the iOS certification leaves the item unsatisfied: nothing offline is proven at all.
+    const i = input({ requirements: req });
+    i.evidence.deviceCertifications = i.evidence.deviceCertifications.filter((c) => c.doc.platform !== "ios");
+    const k = statusAt(evaluateCertificate(i), "journey.family-learning");
+    assert.ok(!(k.connectivityProven ?? []).some((x) => x.startsWith("offline:")), JSON.stringify(k.connectivityProven));
   });
 });
 
@@ -1295,7 +1349,8 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "journey.family-learning", "journey.public-enquiry-claims"]) {
       assert.ok(cert.reasonCodes.includes(`${id}:${REASON.PRODUCER_MISSING}`), id);
     }
-    assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNDER_EXCEPTION}`));
+    assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNQUALIFIED}`));
+    assert.ok(!JSON.stringify(cert).includes("owner exception"), "no claim rests on a waiver");
     assert.equal(cert.requirements.sha256, sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json"))), "evaluated under the committed requirements");
     for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
   });
@@ -1335,7 +1390,29 @@ describe("the requirements document is validated (every reference resolves; no c
     ["rehearsal counted as a real-service class", (r) => r.realServiceClasses.push("rehearsal"), /may not include rehearsal/],
     ["a runbook path that does not exist", (r) => r.conditions.find((c) => c.id === "ops.incident-runbooks").runbooks.push("docs/runbooks/invented.md"), /runbook docs\/runbooks\/invented\.md does not exist/],
     ["a condition-ref to a condition that does not exist", (r) => (r.journeys[1].checks[1].evidence[0].condition = "claims.invented"), /condition claims\.invented does not exist/],
+    // Launch coverage (P11 recheck): what an item may prove about offline use and learning profiles.
+    ["an offline flow that is not one of the item's flows", (r) => (r.journeys[0].checks[0].evidence[1].offlineFlows = ["offline-resume.yaml"]), /offline flow offline-resume\.yaml is not one of the item's flows/],
+    ["an 'offline' flow that never takes the device offline", (r) => (r.journeys[0].checks[0].evidence[1].offlineFlows = ["activation-plan-free-one-tap.yaml"]), /never takes the device offline \(no "setAirplaneMode: enabled" step\)/],
+    ["offline use claimed by a deployed web spec", (r) => (r.journeys[0].checks[1].evidence[1].offlineFlows = ["offline-resume.yaml"]), /only device flows can prove offline use/],
+    ["the baseline profile declared as a proven profile", (r) => (r.journeys[0].checks[0].evidence[1].learningProfiles = ["functioning:standard"]), /is the baseline profile every executed journey proves/],
+    ["a learning profile the flows never seed", (r) => (r.journeys[0].checks[0].evidence[1].learningProfiles = ["neurodivergent:autism"]), /learning profile neurodivergent:autism is named in none of the item's flows\/specs/],
+    ["a learning profile claimed by a P01 job conclusion", (r) => (r.journeys[0].checks[0].evidence[0].learningProfiles = ["neurodivergent:autism"]), /only device flows or deployed specs can prove a learning profile/],
   ];
+
+  test("the evaluator audits the candidate's public copy in RELEASE mode: every advertised claim resting on unqualified slices is a P1 there", () => {
+    const audit = runPublicClaimsAudit(ROOT, { sha: F.SHA });
+    assert.equal(audit.findings?.mode, "release", "a per-change report would never count");
+    assert.match(audit.source, /--release$/);
+    const named = audit.findings.findings.filter((f) => f.severity === "P1" && /^advertised claim \S+ rests on slices that are not qualified/.test(f.message)).map((f) => /^advertised claim (\S+)/.exec(f.message)[1]).sort();
+    assert.deepEqual(named, MATRIX.advertisedClaims.filter((c) => c.state === "advertised").map((c) => c.id).sort());
+  });
+
+  test("accepted: the committed durable-completion item's offline flows really take the device offline", () => {
+    const r = clone(REQ);
+    const item = r.journeys.find((j) => j.id === "journey.family-learning").checks.find((c) => c.id === "durable-completion-recovery").evidence.find((e) => e.kind === "device-flows");
+    assert.deepEqual(item.offlineFlows, ["learner-lesson-complete-recovery.yaml", "offline-resume.yaml"]);
+    assert.deepEqual(validateRequirements(r, deps), []);
+  });
   for (const [name, edit, re] of adverse) {
     test(`refused: ${name}`, () => {
       const r = clone(SYN_REQ);

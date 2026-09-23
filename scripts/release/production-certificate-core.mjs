@@ -80,7 +80,7 @@ import { verifyOne as verifyE2eCertification } from "../ci/verify-e2e-certificat
 import { AUDIT_REPORT_KIND, SERVING_GATE_EVIDENCE_KIND, evaluateAudit } from "../ci/model-production-readiness.mjs";
 import { verifyRestoreReceipt } from "../ci/verify-restore-receipt.mjs";
 import { evaluateLaunch } from "../ci/check-evidence-launch.mjs";
-import { COVERAGE_REASON, SLICE_STATUS, validateLaunchMatrix } from "./launch-coverage-core.mjs";
+import { BASELINE_LEARNING_PROFILE, COVERAGE_REASON, SLICE_STATUS, validateLaunchMatrix } from "./launch-coverage-core.mjs";
 
 export const CERTIFICATE_SCHEMA = "aivo.production-certificate/v1";
 export const REQUIREMENTS_SCHEMA = "aivo.production-certificate.requirements/v1";
@@ -152,7 +152,7 @@ export const REASON = Object.freeze({
   SCOPE_P01_MISMATCH: "scope-p01-mismatch",
   NOT_APPLICABLE_UNJUSTIFIED: "not-applicable-without-scope-constraint",
   COVERAGE_MATRIX_INVALID: "coverage-matrix-invalid",
-  CLAIM_UNDER_EXCEPTION: "coverage-claim-under-owner-exception",
+  CLAIM_UNQUALIFIED: "coverage-advertised-claim-unqualified",
   FULL_GO_INVARIANT: "full-go-invariant",
 });
 
@@ -173,6 +173,10 @@ const DATED_KINDS = new Set(["release-identity", "p01-verdict", "db-certificatio
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === "string" && v.trim().length > 0;
 const asList = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
+/** A Maestro step that takes the device offline. */
+const OFFLINE_STEP_RE = /^\s*-?\s*setAirplaneMode:\s*enabled\b/m;
+/** A learning profile id of the launch coverage matrix ("neurodivergent:autism"). */
+const PROFILE_ID_RE = /^[a-z][a-z-]*:[a-z][a-z0-9-]*$/;
 const toMs = (iso) => (typeof iso === "string" ? Date.parse(iso) : NaN);
 const round2 = (n) => Math.round(n * 100) / 100;
 const stem = (flow) => String(flow ?? "").replace(/^.*\//, "").replace(/\.ya?ml$/, "");
@@ -384,6 +388,24 @@ export function validateRequirements(req, deps = {}) {
           if (it.component !== "mobile") p(`${w}: device evidence belongs to the mobile component`);
           for (const pf of asList(it.platforms)) if (!["android", "ios"].includes(pf)) p(`${w}: unknown platform ${pf}`);
           for (const f of asList(it.flows)) if (deps.maestroFlows && !deps.maestroFlows.has(`${stem(f)}.yaml`)) p(`${w}: Maestro flow ${f} does not exist`);
+          // An offline flow proves the OFFLINE connectivity of a launch slice: it must be one of the
+          // item's flows and actually take the device offline (Maestro setAirplaneMode: enabled).
+          for (const f of asList(it.offlineFlows)) {
+            if (!asList(it.flows).some((x) => stem(x) === stem(f))) p(`${w}: offline flow ${f} is not one of the item's flows`);
+            const text = deps.readFile ? deps.readFile(`apps/mobile/.maestro/flows/${stem(f)}.yaml`) : undefined;
+            if (deps.readFile && (text === null || text === undefined)) p(`${w}: offline flow ${f} does not exist`);
+            else if (deps.readFile && !OFFLINE_STEP_RE.test(text)) p(`${w}: offline flow ${f} never takes the device offline (no "setAirplaneMode: enabled" step) — it cannot prove offline use`);
+          }
+        } else if (it.offlineFlows !== undefined) p(`${w}: only device flows can prove offline use (offlineFlows)`);
+        // A non-baseline learning profile an item's executed flows/specs exercise: named, and present in their text.
+        if (it.learningProfiles !== undefined) {
+          if (it.kind !== "device-flows" && it.kind !== "playwright-specs") p(`${w}: only device flows or deployed specs can prove a learning profile (learningProfiles)`);
+          const sources = it.kind === "device-flows" ? asList(it.flows).map((f) => `apps/mobile/.maestro/flows/${stem(f)}.yaml`) : asList(it.specs).map((x) => `e2e/${x}`);
+          for (const lp of asList(it.learningProfiles)) {
+            if (!PROFILE_ID_RE.test(String(lp ?? ""))) p(`${w}: learning profile ${JSON.stringify(lp)} is not a <kind>:<value> id`);
+            else if (lp === BASELINE_LEARNING_PROFILE) p(`${w}: ${lp} is the baseline profile every executed journey proves — declare only the non-baseline profiles the flows/specs seed`);
+            else if (deps.readFile && !sources.some((src) => (deps.readFile(src) ?? "").includes(lp))) p(`${w}: learning profile ${lp} is named in none of the item's flows/specs — a profile is proven only by evidence that seeds a learner with it`);
+          }
         }
         if (it.kind === "db-suites") {
           const svc = deps.dbManifest?.services?.find((s) => s.id === it.service);
@@ -866,6 +888,8 @@ function evalPublicClaims(ctx) {
   const base = { sources: [c.source], evidenceClass: "static-audit", observedAt: c.observedAt ?? null };
   if (c.sha && c.sha !== ctx.sha) return result(STATUS.MISMATCH, { ...base, reasons: [reason(REASON.SHA_MISMATCH, `the audit scanned ${c.sha}, not the candidate`)] });
   if (!c.sha) return result(STATUS.UNVERIFIABLE, { ...base, reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, "the audited tree's commit is unknown")] });
+  // Only a release-mode run judges advertised claims against qualification; a per-change run lists them.
+  if (c.findings.mode !== "release") return result(STATUS.UNVERIFIABLE, { ...base, reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `the audit ran in ${c.findings.mode ?? "an unknown"} mode, not release mode (check-public-claims.mjs --release): advertised claims resting on unqualified slices were not judged`)] });
   const s = c.findings.summary ?? {};
   const blocking = (s.p0 ?? 0) + (s.p1 ?? 0);
   if (!Number.isInteger(s.p0) || !Number.isInteger(s.p1)) return result(STATUS.UNVERIFIABLE, { ...base, reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, "the audit report carries no P0/P1 summary")] });
@@ -1198,7 +1222,7 @@ function evalJourney(ctx, j) {
       checks.push({ id: c.id, what: c.what, ...result(STATUS.NOT_APPLICABLE, { reasons: [reason("scoped-out", `${checkId} is out of this certificate's scope`)] }), items: [] });
       continue;
     }
-    const items = asList(c.evidence).map((it) => ({ kind: it.kind, ref: it.evidenceId ?? it.service ?? it.source ?? it.condition ?? null, ...evalItem(ctx, it) }));
+    const items = asList(c.evidence).map((it) => ({ kind: it.kind, ref: it.evidenceId ?? it.service ?? it.source ?? it.condition ?? null, declared: { platforms: asList(it.platforms), offlineFlows: asList(it.offlineFlows), learningProfiles: asList(it.learningProfiles) }, ...evalItem(ctx, it) }));
     // NOT_APPLICABLE items must be justified by THIS certificate's scope.
     for (const i of items) {
       if (i.status === STATUS.NOT_APPLICABLE && !(i.component && scopedComponent(ctx, i.component))) {
@@ -1224,13 +1248,27 @@ function evalJourney(ctx, j) {
     checks.push({ id: c.id, what: c.what, status: agg.status, outcomeClass: agg.outcomeClass, reasons: [...agg.reasons, ...items.filter((i) => i !== agg).flatMap((i) => (i.status === STATUS.SATISFIED ? [] : i.reasons))].filter((r, idx, all) => all.findIndex((x) => x.code === r.code && x.detail === r.detail) === idx), items });
   }
   const w = worst(checks.map((c) => ({ ...c })));
-  // The device classes this journey's satisfied real evidence ran on (launch coverage: a slice's device must be exercised).
+  // What this journey's satisfied real evidence exercised, for launch coverage: the device classes
+  // it ran on, the learning profiles of the learners it seeded (the baseline, plus any non-baseline
+  // profile an item declares and names in its flows/specs), and the connectivity per platform
+  // ("online:<platform>", and "offline:<platform>" only from a flow that took the device offline).
   const devicesProven = new Set();
+  const profilesProven = new Set();
+  const connectivityProven = new Set();
   for (const c of checks) {
     for (const i of c.items) {
       if (i.status !== STATUS.SATISFIED) continue;
-      if (i.kind === "device-flows") devicesProven.add("mobile");
-      if (i.kind === "playwright-specs" && i.evidenceClass === "deployed") devicesProven.add("web");
+      const device = i.kind === "device-flows";
+      const web = i.kind === "playwright-specs" && i.evidenceClass === "deployed";
+      if (!device && !web) continue;
+      devicesProven.add(device ? "mobile" : "web");
+      profilesProven.add(BASELINE_LEARNING_PROFILE);
+      for (const lp of asList(i.declared?.learningProfiles)) profilesProven.add(lp);
+      const platforms = device ? asList(i.declared?.platforms) : ["web"];
+      for (const pf of platforms) {
+        connectivityProven.add(`online:${pf}`);
+        if (device && asList(i.declared?.offlineFlows).length) connectivityProven.add(`offline:${pf}`);
+      }
     }
   }
   return {
@@ -1240,6 +1278,8 @@ function evalJourney(ctx, j) {
     observedAt: null,
     sources: [],
     devicesProven: [...devicesProven].sort(),
+    profilesProven: [...profilesProven].sort(),
+    connectivityProven: [...connectivityProven].sort(),
     reasons: checks.filter((c) => c.status !== STATUS.SATISFIED).flatMap((c) => c.reasons.map((r) => ({ code: r.code, detail: `${c.id}: ${r.detail}` }))),
     checks: checks.map((c) => ({ id: c.id, what: c.what, status: c.status, outcomeClass: c.outcomeClass, reasons: c.reasons, evidence: c.items.map((i) => ({ kind: i.kind, ref: i.ref, status: i.status, evidenceClass: i.evidenceClass, observedAt: i.observedAt ?? null, sources: i.sources ?? [] })) })),
   };
@@ -1250,7 +1290,9 @@ function evalCoverage(ctx) {
   if (!cov || !isObject(cov.matrix)) return result(STATUS.MISSING, { reasons: [reason(REASON.EVIDENCE_MISSING, "docs/release/launch-coverage-matrix.json is unavailable at the candidate")] });
   const journeyStatus = (id) => ctx.results.get(id)?.status ?? "NOT_EVALUATED";
   const journeyDevices = (id) => new Set(asList(ctx.results.get(id)?.devicesProven));
-  const v = validateLaunchMatrix(cov.matrix, { servingMatrix: cov.servingMatrix ?? null, fileExists: cov.fileExists ?? (() => true), journeyIds: new Set(asList(ctx.req.journeys).map((j) => j.id)), journeyStatus, journeyDevices, now: ctx.now });
+  const journeyProfiles = (id) => new Set(asList(ctx.results.get(id)?.profilesProven));
+  const journeyConnectivity = (id) => new Set(asList(ctx.results.get(id)?.connectivityProven));
+  const v = validateLaunchMatrix(cov.matrix, { servingMatrix: cov.servingMatrix ?? null, fileExists: cov.fileExists ?? (() => true), journeyIds: new Set(asList(ctx.req.journeys).map((j) => j.id)), journeyStatus, journeyDevices, journeyProfiles, journeyConnectivity });
   const base = { sources: [cov.source], evidenceClass: "record", matrix: { version: cov.matrix.version ?? null, sha256: cov.sha256 ?? null } };
   if (v.problems.length) return result(STATUS.RED, { ...base, reasons: v.problems.map((p) => reason(REASON.COVERAGE_MATRIX_INVALID, p)) });
   const advertised = v.slices.filter((s) => s.advertised);
@@ -1259,17 +1301,24 @@ function evalCoverage(ctx) {
   base.slices = v.slices.map((s) => ({ id: s.id, advertised: s.advertised, status: s.status, evaluationState: s.evaluationState, reasons: s.reasons.map((r) => r.code) }));
   base.claims = v.claims;
   const parts = [];
+  const sliceParts = new Map();
   for (const s of advertised.filter((x) => x.status !== SLICE_STATUS.QUALIFIED)) {
     const codes = new Set(s.reasons.map((r) => r.code));
     const detail = `advertised slice ${s.id} is unqualified: ${s.reasons.map((r) => `${r.code} (${r.detail})`).join("; ")}`;
-    if (codes.has(COVERAGE_REASON.EVALUATION_FAILED)) parts.push(result(STATUS.RED, { reasons: [reason(COVERAGE_REASON.EVALUATION_FAILED, detail)] }));
-    else if (codes.has(COVERAGE_REASON.RIGHTS_MISSING) || codes.has(COVERAGE_REASON.RIGHTS_NOT_CLEARED) || codes.has(COVERAGE_REASON.JOURNEY_MISSING)) parts.push(result(STATUS.MISSING, { reasons: [reason([...codes].find((c) => c.startsWith("coverage-rights") || c === COVERAGE_REASON.JOURNEY_MISSING), detail)] }));
-    else parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason([...codes][0], detail)] }));
+    let part;
+    if (codes.has(COVERAGE_REASON.EVALUATION_FAILED)) part = result(STATUS.RED, { reasons: [reason(COVERAGE_REASON.EVALUATION_FAILED, detail)] });
+    else if (codes.has(COVERAGE_REASON.RIGHTS_MISSING) || codes.has(COVERAGE_REASON.RIGHTS_NOT_CLEARED) || codes.has(COVERAGE_REASON.JOURNEY_MISSING)) part = result(STATUS.MISSING, { reasons: [reason([...codes].find((c) => c.startsWith("coverage-rights") || c === COVERAGE_REASON.JOURNEY_MISSING), detail)] });
+    else part = result(STATUS.MISSING, { realEnv: true, reasons: [reason([...codes][0], detail)] });
+    parts.push(part);
+    sliceParts.set(s.id, part);
   }
   if (advertised.length === 0) parts.push(result(STATUS.RED, { reasons: [reason(REASON.COVERAGE_MATRIX_INVALID, "the matrix advertises nothing — a launch with no advertised scope is not a scope")] }));
-  // A claim kept in public copy under an owner exception is still an unqualified claim.
-  for (const c of v.claims.filter((x) => x.state === "advertised" && x.exception && x.unqualifiedSlices.length)) {
-    parts.push(result(STATUS.MISSING, { reasons: [reason(REASON.CLAIM_UNDER_EXCEPTION, `advertised claim ${c.id} stays in public copy under an owner exception (${c.exception.owner}, expires ${c.exception.expires}${c.exception.expired ? " — EXPIRED" : ""}) while ${c.unqualifiedSlices.length} slice(s) it asserts are unqualified`)] }));
+  // Every advertised claim public copy makes is named when any slice it asserts is unqualified: nothing
+  // waives it. It weighs what its slices weigh (a claim over real-environment-blocked slices is blocked
+  // on the real environment; over a failed evaluation, red).
+  for (const c of v.claims.filter((x) => x.state === "advertised" && x.unqualifiedSlices.length)) {
+    const w = worst(c.unqualifiedSlices.map((id) => sliceParts.get(id)));
+    parts.push({ ...w, reasons: [reason(REASON.CLAIM_UNQUALIFIED, `advertised claim ${c.id} (public copy: ${c.patterns.map((x) => `/${x}/`).join(", ")}) rests on ${c.unqualifiedSlices.length} unqualified slice(s): ${c.unqualifiedSlices.join(", ")} — qualify them, or narrow the copy and withdraw the claim`)] });
   }
   if (parts.length === 0) return result(STATUS.SATISFIED, base);
   const w = worst(parts);
@@ -1345,7 +1394,7 @@ export function evaluateCertificate(input) {
       runPackage: r.status === STATUS.SATISFIED ? null : cond.runPackage ?? null,
       ...extra,
     };
-    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven"]) {
+    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven", "profilesProven", "connectivityProven"]) {
       if (r[k] !== undefined) entry[k] = r[k];
     }
     conditions.push(entry);

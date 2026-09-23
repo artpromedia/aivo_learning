@@ -300,8 +300,9 @@ jobs:
             scripts/rollback/__tests__/rollback-from-manifest.test.mjs
       # P11: the production certificate can never be FULL_GO on unknown, red,
       # skipped, waived, stale, rehearsal or mismatched evidence; the launch
-      # coverage matrix is unqualified by default; planted public overclaims
-      # fail the real claims gate. Then the committed requirements, matrix
+      # coverage matrix is unqualified by default (per profile and offline
+      # too); planted public overclaims fail the real claims gate, also
+      # around strings, regexes and JSX comments. Then the committed requirements, matrix
       # and scope must validate (every path / P01 evidence id / P07 suite /
       # journey id / Maestro flow resolves). Evidence only — gates nothing
       # else; the P01 verdict remains the production gate.
@@ -310,7 +311,8 @@ jobs:
           node --test \
             scripts/release/__tests__/production-certificate.test.mjs \
             scripts/release/__tests__/launch-coverage.test.mjs \
-            scripts/release/__tests__/public-scope-claims.test.mjs
+            scripts/release/__tests__/public-scope-claims.test.mjs \
+            scripts/release/__tests__/source-comments.test.mjs
           node scripts/release/production-certificate.mjs validate
 
       # A reusable workflow's job may never request more GITHUB_TOKEN scope

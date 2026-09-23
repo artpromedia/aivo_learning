@@ -44,8 +44,8 @@ certificate's provenance is its workflow-run artifact, read back through the Act
 | `model.production-readiness-audit` | the P01 verdict's `model-production-readiness` entry AND the report it judged (the same bytes) through `evaluateAudit` (image = manifest digest, environment production); 24 h freshness on both. A verdict entry whose report was not read is `UNVERIFIABLE` |
 | `model.serving-gate` | `aivo.model-serving.serving-gate-evidence/1` from its producing workflow run's artifact: GO; every required pool (`requiredPools`) gated PASS with runtime identity accepted and sent a canary whose receipt pins the gated digest; that digest equals the one the production audit observed; observed after the rollout, inside the run. **No producer exists** (declared `producerGap`), so it is `UNVERIFIABLE` today |
 | `model.program-truth` | `MODEL_PROGRAM_TRUTH.json` `runpodExecutionPathStatus` at the candidate, consumed as recorded |
-| `coverage.launch-matrix` | `launch-coverage-core.mjs` `validateLaunchMatrix` (rights + serving evaluation + executed journey) |
-| `claims.public-audit` | `scripts/check-public-claims.mjs --root <candidate>` (the evaluator's gate over the candidate's copy) |
+| `coverage.launch-matrix` | `launch-coverage-core.mjs` `validateLaunchMatrix` (rights + serving evaluation + executed journey, per curriculum / subject / grade band / language combination, per learning profile and per connectivity mode) |
+| `claims.public-audit` | `scripts/check-public-claims.mjs --root <candidate> --release` (the evaluator's gate over the candidate's copy, in release mode) |
 | `ops.restore-pitr` | C08 `verifyRestoreReceipt` (stanza/db/tables/age/RPO/image) — signed with the key, or vouched for by the certified run's `verify-restore-drill` job; `pgbackrest` only (a basebackup-archive restore is a rehearsal) |
 | `ops.*` drills | the run of the drill's declared **producer** workflow (below); only `ops.deployment-rollback` has one (`rollback.yml`). The others declare a `producerGap` and HOLD whatever a record says |
 | `journey.*` | P07 suite results, the staging journey report of the run P01 accepted, device certifications (`verifyOne`, the bytes P01 judged, ledger checks), execution reports read from their producer run's artifact; P01 job conclusions only as supplementary context |
@@ -186,7 +186,7 @@ weaker job-level record.
 | `model.serving-gate` | serving-gate | yes | `python -m model_serving_svc.serving_gate` evidence from its producer run's artifact (**producer gap**) | Add a workflow (e.g. a job of model-production-readiness.yml) that runs the gate against the production gateway and uploads its JSON; declare it as the producer; run it for the candidate after the rollout |
 | `model.program-truth` | model-truth | yes | MODEL_PROGRAM_TRUTH.json at the candidate | docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.md |
 | `coverage.launch-matrix` | coverage-matrix | yes | docs/release/launch-coverage-matrix.json at the candidate | Qualify each advertised slice (EVALUATION_RUNBOOK.md section 10 + signed verdict set) or constrain the public claim and withdraw it in the matrix |
-| `claims.public-audit` | public-claims | no | scripts/check-public-claims.mjs --root <candidate> | `node scripts/check-public-claims.mjs --root <candidate checkout> --json` |
+| `claims.public-audit` | public-claims | no | scripts/check-public-claims.mjs --root <candidate> --release | `node scripts/check-public-claims.mjs --root <candidate checkout> --json --release` |
 | `ops.restore-pitr` | restore-receipt | yes | backup-restore-verify CronJob receipt, verified by deploy-production verify-restore-drill | `bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill` (production kubeconfig) |
 | `ops.deployment-rollback` | ops-drill | yes | a `rollback.yml` run on the candidate commit with a real target, its `rollback` job green (record = pointer) | `gh workflow run rollback.yml --ref <candidate ref> -f environment=staging -f target=both -f components=all [-f to_run_id=<previous build run>]`; roll forward; commit the pointer record |
 | `ops.model-rollback` | ops-drill | yes | **producer gap** | Add a workflow that executes ROLLBACK_RUNBOOK.md through the deployed route and publishes the post-rollback serving gate; declare it; run it |
@@ -213,9 +213,29 @@ Declared producer gaps in the journeys (HOLD until a producer exists):
   deployed enquiry route to the canonical platform-admin lead.
 
 Launch coverage: every advertised claim of `docs/release/launch-coverage-matrix.json` rests on
-unqualified slices and stays in public copy only under an owner exception that expires 2026-10-23
-(`docs/release/PRODUCTION_GO_STATUS_2026-09-23.md`, "Advertised coverage under owner exception"); the
-public-claims gate fails once it expires, and the certificate HOLDs on it either way.
+unqualified slices (`docs/release/PRODUCTION_GO_STATUS_2026-09-23.md` section 3a). Nothing waives a
+claim — the matrix accepts no `exception` / `waiver` / `approval` field (a matrix carrying one is
+invalid). The claims gate has two modes:
+
+- per change (`pnpm release:gate`, `ci.yml` verify-static): copy must match the matrix — a
+  coverage phrase no advertised claim explains is P1, a withdrawn claim still in the copy is P1 —
+  and every advertised claim resting on unqualified slices is **listed** (`launchScopeUnqualified`,
+  `[unqualified]` lines), not failed. Qualification needs serving evaluations, signed stage
+  decisions and executed journeys that no code change can produce; failing every change on it
+  would deadlock the repository, and a waiver recorded by engineering would be a fake decision.
+- release (`--release`, run by the certificate): each such claim is a P1 finding, so
+  `claims.public-audit` is red, and `coverage.launch-matrix` names each one
+  (`coverage-advertised-claim-unqualified`). FULL_GO is impossible until the slices qualify, or the
+  copy is narrowed and the claim withdrawn — a product-marketing decision recorded in the matrix
+  (`state: "withdrawn"`) together with the copy change.
+
+A slice qualifies per value of every dimension: a learning profile other than
+`functioning:standard` needs a supported serving cell that itself declares that profile
+(`learningProfiles` in `ml/evals/coverage/supported-matrix.json`) and a satisfied journey item that
+declares and seeds it (`learningProfiles`, checked against the flow/spec text); an `offline` slice
+needs a satisfied device item whose `offlineFlows` take the device offline (`setAirplaneMode:
+enabled`) on every platform the slice names. Today the only offline flows are Android-only, so no
+iOS offline slice can qualify.
 
 ## 7. Scope constraints
 
