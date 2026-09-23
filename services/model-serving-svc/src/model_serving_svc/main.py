@@ -162,6 +162,53 @@ def root_healthz() -> dict:
     return _health_payload()
 
 
+# P03 — probes split by what they prove (staging audit 35845416553 saw 2/2
+# Ready on the shallow health route while the registry reads answered 500).
+#
+# LIVENESS / STARTUP: the process answers. No registry, no JWKS, no runtime —
+# a dependency outage must never restart healthy pods (the kill-switch
+# refresh inside /health IS a registry read, so /health is not shallow).
+_LIVENESS = {"status": "alive", "service": "model-serving-svc"}
+
+
+@app.get("/livez", include_in_schema=False)
+def root_livez() -> dict:
+    return dict(_LIVENESS)
+
+
+@app.get("/api/model-serving/livez", include_in_schema=False)
+def livez() -> dict:
+    return dict(_LIVENESS)
+
+
+# READINESS: the bounded dependency check (dependency_readiness.py) —
+# registry connectivity, the invoke path's relations/columns and the
+# cross-replica shared state. 503 takes the replica out of the Service.
+# Unauthenticated and non-sensitive (kubelet probes carry no credential);
+# it never depends on a model being qualified, so a management plane with
+# nothing servable stays reachable for remediation (serving is the SEPARATE
+# gate).
+def _readiness_response() -> JSONResponse:
+    from model_serving_svc import dependency_readiness
+
+    document = dependency_readiness.evaluate()
+    return JSONResponse(
+        status_code=200 if document["status"] == "ready" else 503,
+        content=document,
+        headers={"cache-control": "no-store"},
+    )
+
+
+@app.get("/readyz", include_in_schema=False)
+def root_readyz() -> JSONResponse:
+    return _readiness_response()
+
+
+@app.get("/api/model-serving/readyz", include_in_schema=False)
+def readyz() -> JSONResponse:
+    return _readiness_response()
+
+
 # ADR 0024 / CC-10 HOLD closed: the Prometheus text exposition of the
 # gateway's own counters and gauges (metrics.py). Every label set is checked
 # against the closed vocabulary at render time; no identifier, no content.

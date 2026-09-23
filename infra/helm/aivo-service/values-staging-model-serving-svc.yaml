@@ -159,10 +159,29 @@ volumes:
     configMap:
       name: model-serving-workload-trust   # operator-generated; contents never in Git
 
-# The gateway's health route is namespaced (main.py: /api/model-serving/health).
+# P03 — probes split by what they prove (main.py, dependency_readiness.py).
+# Staging audit 35845416553 saw 2/2 Ready on the old shallow health route while
+# operator and binding readiness answered 500 — a replica that cannot read its
+# registry stayed in the Service. (/api/model-serving/health is still served
+# for smoke checks and diagnostics; it is not a probe: its kill-switch refresh
+# is a registry read.)
+#   liveness + startup  /livez  — the process answers. No I/O at all, so a
+#                                 registry outage never restarts healthy pods.
+#   readiness           /readyz — bounded dependency check: the registry
+#                                 answers, the invoke path's relations/columns
+#                                 (bindings ⋈ scorecard ledger) are readable by
+#                                 this role, and the cross-replica shared state
+#                                 (migration 0258) is provisioned. 503 = out of
+#                                 the Service. Statements run under a 2 s bound;
+#                                 timeoutSeconds leaves room for the typed answer.
+# SERVING readiness is deliberately NOT here: required pools, accepted runtime
+# identities and a synthetic canary are the post-rollout serving gate
+# (GET /api/model-serving/serving-gate + python -m model_serving_svc.serving_gate),
+# so a management plane with no qualified model stays Ready and reachable for
+# remediation. Pinned by services/model-serving-svc/tests/test_probe_contract.py.
 livenessProbe:
   httpGet:
-    path: /api/model-serving/health
+    path: /livez
     port: http
   initialDelaySeconds: 30
   periodSeconds: 10
@@ -171,16 +190,16 @@ livenessProbe:
   successThreshold: 1
 readinessProbe:
   httpGet:
-    path: /api/model-serving/health
+    path: /readyz
     port: http
   initialDelaySeconds: 10
   periodSeconds: 5
-  timeoutSeconds: 3
+  timeoutSeconds: 4
   failureThreshold: 3
   successThreshold: 1
 startupProbe:
   httpGet:
-    path: /api/model-serving/health
+    path: /livez
     port: http
   initialDelaySeconds: 10
   periodSeconds: 5
