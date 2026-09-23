@@ -255,11 +255,26 @@ export async function saveSessionNote(
         .limit(1);
       if (existing) {
         // A retry is the SAME write. A key reused for a different write (a
-        // draft key re-sent as a final, or a final key re-sent with other
-        // text) must not be answered "saved" with a note that does not hold
-        // what the author submitted — that would silently drop their text.
+        // draft key re-sent as a final, or any key re-sent with other text)
+        // must not be answered "saved" with a note that does not hold what
+        // the author submitted — that would silently drop their text.
+        //
+        // Drafts included (h4, P05 review): this used to count every draft
+        // as "the same body", so a draft re-sent under its key with EDITED
+        // text was answered 200 deduped with the OLD text and the edit was
+        // dropped — what a composer that keeps one key across edits (the web
+        // Sessions page did, for prep notes on upcoming sessions) produced.
+        // The body is compared with what the keyed row holds NOW. A draft is
+        // updated in place, so a mismatch cannot tell "this key was reused
+        // for new text" from "a stale replay of an older submit arrived after
+        // a newer one" — it is REFUSED either way rather than applied:
+        // refusing drops nothing (the author still has the text and the
+        // client re-sends it under a fresh key), applying a stale replay
+        // would overwrite the newer working copy. (A key that only ever
+        // UPDATED an open draft is not stored on the row, so its reuse is an
+        // ordinary draft update — the text is saved, never dropped.)
         const sameKind = (existing.state === "draft") === (input.state === "draft");
-        const sameBody = existing.state === "draft" || existing.body === body;
+        const sameBody = existing.body === body;
         if (!sameKind || !sameBody) {
           return { ok: false as const, code: "idempotency_key_conflict" as const };
         }
