@@ -217,6 +217,8 @@ tags:
           when:
             notVisible: "You did it!.*"
           commands:
+            # No centerElement on these reveals: Next is the column's last element
+            # and can never be centered; iOS ran out the timeout (35853001348).
             - runFlow:
                 when:
                   visible:
@@ -229,7 +231,6 @@ tags:
                         id: "(lesson-next|feedback-(ok|support|accepted|retry))"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - runFlow:
                 when:
                   visible:
@@ -242,7 +243,6 @@ tags:
                         id: "lesson-next"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - runFlow:
                 when:
                   visible:
@@ -255,7 +255,6 @@ tags:
                         id: "lesson-next"
                       direction: DOWN
                       timeout: 10000
-                      centerElement: true
             - tapOn:
                 id: "lesson-next"
                 optional: true
@@ -325,7 +324,7 @@ tags:
 # Same offscreen class, one screen later: the completion card's Done control
 # is its bottom-most element and can sit past the fold when the card is tall
 # (or the column is still scrolled from the walk). Reveal it by contract id
-# first — centering it keeps the mastery line directly above it on screen.
+# first, uncentered: as the last element it cannot be centered (iOS timeout).
 # No optional: if Done cannot be revealed, the tap below fails anyway; fail
 # at the honest step.
 - scrollUntilVisible:
@@ -333,7 +332,6 @@ tags:
       id: "lesson-complete-done"
     direction: DOWN
     timeout: 10000
-    centerElement: true
 # The summary is the durable one: mastery movement is rendered on the card.
 - assertVisible: "Skill mastery.*"
 - tapOn:

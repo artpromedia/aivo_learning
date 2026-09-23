@@ -66,6 +66,14 @@ tags:
     visible:
       id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
     timeout: 30000
+# The switch re-keys the home and resets it to the top, so a far-down chip
+# leaves the a11y tree (post-deploy 35853001348 shard2); reveal it again.
+- scrollUntilVisible:
+    element:
+      id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - assertVisible:
     id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
     selected: true
@@ -90,12 +98,19 @@ tags:
     timeout: 30000
 - assertNotVisible:
     id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
+- scrollUntilVisible:
+    element:
+      id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - assertVisible:
     id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
     selected: true
-- assertVisible:
+# A may sit above or below B in roster order; no selected A chip may remain.
+- assertNotVisible:
     id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
-    selected: false
+    selected: true
 
 # ── The selection follows the parent across surfaces ─────────────────────────
 - tapOn: "Progress"

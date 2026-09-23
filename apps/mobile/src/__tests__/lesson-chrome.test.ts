@@ -226,6 +226,12 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
       /visible:\s*\n\s*id: "feedback-retry"\s*\n\s*notVisible:\s*\n\s*id: "lesson-next"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "lesson-\(choice-1\|scene-attest\)"\s*\n\s*direction: UP/,
       `${file} must reveal an answer control before retrying from a scrolled verdict`,
     );
+    // Next and Done are the column's last elements; centering them exhausts the iOS timeout.
+    assert.doesNotMatch(
+      flow,
+      /- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "(\(lesson-next[^"]*|lesson-next|lesson-complete-done)"(?:\s*\n\s*(?:direction|timeout): [^\n]*)*\s*\n\s*centerElement: true/,
+      `${file} must not center the bottom-anchored lesson-next / lesson-complete-done reveals`,
+    );
   }
 });
 
