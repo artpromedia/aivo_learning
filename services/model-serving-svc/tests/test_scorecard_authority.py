@@ -566,8 +566,13 @@ class _LedgerlessSession:
     def execute(self, statement):
         from sqlalchemy.exc import ProgrammingError
 
+        class _UndefinedTable(Exception):
+            pgcode = "42P01"  # what the server sends for an absent relation
+
         if "model_scorecards" in str(statement):
-            raise ProgrammingError("SELECT ...", {}, Exception("relation does not exist"))
+            raise ProgrammingError(
+                "SELECT ...", {}, _UndefinedTable('relation "model_scorecards" does not exist')
+            )
         return _FakeResult(self._bindings)
 
     def rollback(self):

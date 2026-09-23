@@ -18,15 +18,18 @@ anonymous, MODEL_SERVING_AUTH_MODE=dual outside production — over:
   through the real route, real dataset-release relations);
 * a valid-but-EMPTY registry (the migrated relations, zero rows) — empty is
   answered as never-deployed / HOLD, never as healthy or PASS;
-* ABSENT tables (a database the migrations never reached);
+* ABSENT tables (a database the migrations never reached) — and a PARTIAL
+  schema that lacks only ``training_campaigns``;
 * connection REFUSED, authentication failure, a missing database;
-* a role WITHOUT grants on the registry relations;
+* a role WITHOUT grants on the registry relations — and one missing SELECT
+  on a single relation (``training_campaigns`` / ``model_scorecards``);
 * lock / statement TIMEOUTS (a held ACCESS EXCLUSIVE lock).
 
 Every unavailable answer must be the typed, bounded envelope with a closed
 reason code and a server-minted correlation id; the server log carries the
 same id with the exception class and SQLSTATE only; no SQL text, DSN, host,
-role or password reaches a body or the log line. ``TestClient`` re-raises
+role or password reaches a body or the log line. An unreadable relation is
+never reported as an empty-but-healthy registry. ``TestClient`` re-raises
 server exceptions, so an unhandled error fails the test outright.
 
 DATABASE_URL must name a MIGRATED database (``pnpm --filter @aivo/db run
@@ -203,14 +206,17 @@ def scratch_database(admin: Engine, base_url: Any) -> Iterator[Any]:
 
 
 @contextlib.contextmanager
-def empty_registry_schema(admin: Engine) -> Iterator[str]:
+def empty_registry_schema(admin: Engine, *, without: tuple[str, ...] = ()) -> Iterator[str]:
     """The migrated registry relations, structure only (``LIKE … INCLUDING
     ALL``), in a private schema: a valid registry holding zero rows,
-    independent of whatever other suites wrote to ``public``."""
+    independent of whatever other suites wrote to ``public``. ``without``
+    leaves relations out — a PARTIAL migration."""
     schema = f"msreg_empty_{uuid.uuid4().hex[:10]}"
     with admin.connect() as conn:
         conn.execute(text(f'CREATE SCHEMA "{schema}"'))
         for table in REGISTRY_TABLES:
+            if table in without:
+                continue
             conn.execute(
                 text(f'CREATE TABLE "{schema}"."{table}" (LIKE public."{table}" INCLUDING ALL)')
             )
@@ -330,7 +336,7 @@ def assert_logged(caplog: Any, correlation_id: str, reason: str, url: Any) -> No
         assert fragment not in lines[0], f"log line leaks {fragment!r}"
 
 
-def assert_blocked_readiness(response: Any, reason: str) -> None:
+def assert_blocked_readiness(response: Any, reason: str, caplog: Any = None) -> None:
     """Operator readiness degrades to the truthful committed-evidence
     document: registry-derived results BLOCKED_REAL_ENV under the typed code
     (exactly as an unconfigured registry does), never PASS, never 500."""
@@ -353,6 +359,15 @@ def assert_blocked_readiness(response: Any, reason: str) -> None:
         "completedWithReceipt": None,
         "eligibleCandidates": None,
     }
+    if caplog is not None:
+        correlation_id = body["registryError"]["correlationId"]
+        lines = [
+            r.getMessage()
+            for r in caplog.records
+            if r.name == "model-serving-svc.registry" and correlation_id in r.getMessage()
+        ]
+        assert len(lines) == 1, lines
+        assert json.loads(lines[0])["reasonCode"] == reason
 
 
 def assert_all_unavailable(
@@ -365,7 +380,7 @@ def assert_all_unavailable(
             reads["datasets"], reason, "model-serving.model-program", url, caplog
         ),
     }
-    assert_blocked_readiness(reads["readiness"], reason)
+    assert_blocked_readiness(reads["readiness"], reason, caplog)
     ids.add(reads["readiness"].json()["registryError"]["correlationId"])
     assert len(ids) == 3, "every failed read mints its own correlation id"
     for name in ENDPOINTS:
@@ -542,3 +557,87 @@ def test_held_locks_are_bounded_by_the_session_timeouts(
         json.loads(r.getMessage()) for r in caplog.records if r.name == "model-serving-svc.registry"
     ]
     assert {line["sqlstate"] for line in logged} == {sqlstate}
+
+
+def test_partial_schema_without_training_campaigns_is_typed_never_zero(
+    admin, base_url, monkeypatch, caplog
+):
+    """Every relation the binding and dataset reads need is migrated, but
+    ``training_campaigns`` is not (a partial migration). Operator readiness
+    must answer the typed BLOCKED_REAL_ENV document — never "registry ok,
+    0 campaigns" — while the reads that CAN answer still do."""
+    caplog.set_level(logging.INFO)
+    with (
+        empty_registry_schema(admin, without=("training_campaigns",)) as schema,
+        gateway(monkeypatch, _search_path(base_url, schema)) as client,
+    ):
+        reads = audit_read(client)
+        campaigns = client.get("/api/model-serving/model-program/status/campaigns")
+    url = _search_path(base_url, schema)
+    assert reads["health"].status_code == 200
+    assert reads["bindings"].status_code == 200, reads["bindings"].text
+    assert reads["datasets"].status_code == 200, reads["datasets"].text
+    assert reads["datasets"].json()["releases"] == []
+    assert_blocked_readiness(reads["readiness"], "registry-schema-missing", caplog)
+    assert_typed_unavailable(
+        campaigns, "registry-schema-missing", "model-serving.registry", url, caplog
+    )
+    for name in ENDPOINTS:
+        assert reads[f"{name}:seconds"] < 5, name
+
+
+@contextlib.contextmanager
+def role_granted_on(admin: Engine, schema: str, *, except_table: str) -> Iterator[Any]:
+    """A LOGIN role with USAGE on ``schema`` and SELECT on every registry
+    relation in it EXCEPT ``except_table`` — one missing grant."""
+    with role_without_grants(admin) as (role, password):
+        with admin.connect() as conn:
+            conn.execute(text(f'GRANT USAGE ON SCHEMA "{schema}" TO "{role}"'))
+            conn.execute(text(f'GRANT SELECT ON ALL TABLES IN SCHEMA "{schema}" TO "{role}"'))
+            conn.execute(text(f'REVOKE SELECT ON "{schema}"."{except_table}" FROM "{role}"'))
+        try:
+            yield role, password
+        finally:
+            with admin.connect() as conn:
+                conn.execute(text(f'REVOKE ALL ON ALL TABLES IN SCHEMA "{schema}" FROM "{role}"'))
+                conn.execute(text(f'REVOKE ALL ON SCHEMA "{schema}" FROM "{role}"'))
+
+
+@pytest.mark.parametrize(
+    ("missing_grant", "bindings_status"),
+    [
+        # Operator readiness reads training_campaigns; binding readiness does not.
+        ("training_campaigns", 200),
+        # Both readiness reads join the scorecard ledger: a missing grant there
+        # is a typed 503, not the "ledger not provisioned" HOLD.
+        ("model_scorecards", 503),
+    ],
+)
+def test_one_missing_select_grant_is_typed_permission_denied(
+    admin, base_url, monkeypatch, caplog, missing_grant, bindings_status
+):
+    caplog.set_level(logging.INFO)
+    with (
+        empty_registry_schema(admin) as schema,
+        role_granted_on(admin, schema, except_table=missing_grant) as (role, password),
+    ):
+        url = _search_path(base_url.set(username=role, password=password), schema)
+        with gateway(monkeypatch, url) as client:
+            reads = audit_read(client)
+    assert reads["health"].json()["sharedState"]["killSwitchStoreStatus"] == "ok"
+    assert reads["datasets"].status_code == 200, reads["datasets"].text
+    assert_blocked_readiness(reads["readiness"], "registry-permission-denied", caplog)
+    if bindings_status == 200:
+        assert reads["bindings"].status_code == 200, reads["bindings"].text
+    else:
+        assert_typed_unavailable(
+            reads["bindings"],
+            "registry-permission-denied",
+            "model-serving.readiness",
+            url,
+            caplog,
+        )
+    logged = [
+        json.loads(r.getMessage()) for r in caplog.records if r.name == "model-serving-svc.registry"
+    ]
+    assert logged and {line["sqlstate"] for line in logged} == {"42501"}

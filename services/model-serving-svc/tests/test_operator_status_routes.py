@@ -12,6 +12,7 @@ that every status route is guarded by ``require_read``.
 from __future__ import annotations
 
 import inspect
+import json
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -20,6 +21,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import ProgrammingError
 
 from model_serving_svc import operator_status as dto
+from model_serving_svc.db import CORRELATION_ID_RE
 from model_serving_svc.routes import deployments as deployments_routes, operator_status as routes
 from tests.test_operator_status_dtos import (
     BASE_ROW,
@@ -52,6 +54,20 @@ class FakeResult:
         return self._rows[0] if self._rows else None
 
 
+class _PgError(Exception):
+    """A driver error carrying the SQLSTATE the server sends (psycopg2 sets
+    ``pgcode`` on every server-reported error): the routes tolerate a schema
+    gap by its code, never by message text."""
+
+    def __init__(self, message: str, pgcode: str) -> None:
+        super().__init__(message)
+        self.pgcode = pgcode
+
+
+def _pg_error(message: str, pgcode: str) -> ProgrammingError:
+    return ProgrammingError("SELECT ...", {}, _PgError(message, pgcode))
+
+
 class FakeSession:
     """Answers the statements the status routes issue, by SQL shape."""
 
@@ -66,6 +82,8 @@ class FakeSession:
         events: list[dict[str, Any]] | None = None,
         pre_migration: bool = False,
         ledgerless: bool = False,
+        campaigns_sqlstate: str | None = None,
+        ledger_sqlstate: str | None = None,
     ):
         self.campaigns = campaigns or []
         self.bindings = bindings or []
@@ -75,6 +93,9 @@ class FakeSession:
         self.events = events or []
         self.pre_migration = pre_migration
         self.ledgerless = ledgerless
+        # Every training_campaigns / ledger statement fails with this SQLSTATE.
+        self.campaigns_sqlstate = campaigns_sqlstate
+        self.ledger_sqlstate = ledger_sqlstate
         self.statements: list[tuple[str, dict[str, Any]]] = []
         self.rolled_back = 0
         self.closed = False
@@ -85,15 +106,17 @@ class FakeSession:
         self.statements.append((sql, params))
         if "model_scorecards" in sql:
             if self.ledgerless:
-                raise ProgrammingError("SELECT ...", {}, Exception("relation does not exist"))
+                raise _pg_error('relation "model_scorecards" does not exist', "42P01")
+            if self.ledger_sqlstate:
+                raise _pg_error("ledger statement failed", self.ledger_sqlstate)
             ids = params.get("ids")
             rows = [r for k, r in self.ledger.items() if ids is None or k in ids]
             return FakeResult(rows)
         if "FROM training_campaigns" in sql:
+            if self.campaigns_sqlstate:
+                raise _pg_error("training_campaigns statement failed", self.campaigns_sqlstate)
             if self.pre_migration and "job_kind" in sql:
-                raise ProgrammingError(
-                    "SELECT ...", {}, Exception("column job_kind does not exist")
-                )
+                raise _pg_error('column "job_kind" does not exist', "42703")
             rows = list(self.campaigns)
             if self.pre_migration:
                 rows = [
@@ -512,6 +535,99 @@ def test_readiness_reads_the_registry_when_configured(client, monkeypatch):
     assert body["campaigns"] == {"total": 3, "completedWithReceipt": 1, "eligibleCandidates": 1}
     # Four results, never one badge.
     assert {r["status"] for r in results.values()} <= {"HOLD", "BLOCKED_REAL_ENV"}
+
+
+# ── Unreadable registry relations are typed, never zero (P02) ─────────────
+
+
+def _registry_log(caplog) -> list[dict[str, Any]]:
+    return [
+        json.loads(r.getMessage()) for r in caplog.records if r.name == "model-serving-svc.registry"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("sqlstate", "reason", "campaign_statements", "rollbacks"),
+    [
+        # training_campaigns absent (a partial migration): no base-column retry.
+        ("42P01", "registry-schema-missing", 1, 0),
+        # The role lacks SELECT on training_campaigns only: no retry either.
+        ("42501", "registry-permission-denied", 1, 0),
+        # The pre-C07 retry is for undefined_column only — and when the BASE
+        # columns are missing too, that failure is reported, not swallowed.
+        ("42703", "registry-schema-missing", 2, 1),
+    ],
+)
+def test_readiness_never_reports_an_unreadable_campaign_table_as_zero_campaigns(
+    client, monkeypatch, caplog, sqlstate, reason, campaign_statements, rollbacks
+):
+    caplog.set_level("INFO", logger="model-serving-svc.registry")
+    session = FakeSession(
+        campaigns=_campaigns(),
+        bindings=[DEP_PROD, DEP_PREV],
+        ledger={DEP_PROD["deployment_id"]: LEDGER_PROD},
+        campaigns_sqlstate=sqlstate,
+    )
+    use(monkeypatch, session)
+    res = client.get("/api/model-serving/model-program/status/readiness", headers=TOKEN)
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["registry"] == "unavailable"
+    assert body["registryError"]["reasonCode"] == reason
+    assert body["ledgerState"] == "unavailable"
+    # Nothing was observed, so nothing is counted — never {0, 0, 0}.
+    assert body["campaigns"] == {
+        "total": None,
+        "completedWithReceipt": None,
+        "eligibleCandidates": None,
+    }
+    for key in ("realTrainingProven", "servingQualified", "productionAuthorized"):
+        assert body["results"][key]["status"] == "BLOCKED_REAL_ENV", key
+        assert reason in body["results"][key]["reasonCodes"], key
+    tried = [sql for sql, _ in session.statements if "FROM training_campaigns" in sql]
+    assert len(tried) == campaign_statements
+    assert session.rolled_back == rollbacks and session.closed
+    [line] = _registry_log(caplog)
+    assert line["correlationId"] == body["registryError"]["correlationId"]
+    assert line["sqlstate"] == sqlstate and line["reasonCode"] == reason
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["campaigns", "campaigns/00000001-0000-4000-8000-000000000000", "candidates"],
+)
+@pytest.mark.parametrize(
+    ("sqlstate", "reason"),
+    [("42P01", "registry-schema-missing"), ("42501", "registry-permission-denied")],
+)
+def test_campaign_pages_answer_the_typed_503_not_an_empty_page(
+    client, monkeypatch, path, sqlstate, reason
+):
+    use(monkeypatch, FakeSession(campaigns=_campaigns(), campaigns_sqlstate=sqlstate))
+    res = client.get(f"/api/model-serving/model-program/status/{path}", headers=TOKEN)
+    assert res.status_code == 503, res.text
+    envelope = res.json()["detail"]["unavailable"]
+    assert envelope["reasonCodes"] == [reason]
+    assert envelope["capabilityId"] == "model-serving.registry"
+    assert CORRELATION_ID_RE.match(envelope["correlationId"])
+
+
+def test_a_ledger_the_role_cannot_read_is_typed_not_ledger_unavailable(client, monkeypatch):
+    """Only a ledger the SCHEMA lacks (42P01/42703) is the documented
+    ``scorecard-ledger-unavailable`` state; a missing grant is a grant fault."""
+    session = FakeSession(
+        campaigns=_campaigns(), bindings=[DEP_PROD, DEP_PREV], ledger_sqlstate="42501"
+    )
+    use(monkeypatch, session)
+    readiness = client.get("/api/model-serving/model-program/status/readiness", headers=TOKEN)
+    assert readiness.status_code == 200, readiness.text
+    assert readiness.json()["registryError"]["reasonCode"] == "registry-permission-denied"
+    assert readiness.json()["ledgerState"] == "unavailable"
+    deployments = client.get("/api/model-serving/model-program/status/deployments", headers=TOKEN)
+    assert deployments.status_code == 503, deployments.text
+    assert deployments.json()["detail"]["unavailable"]["reasonCodes"] == [
+        "registry-permission-denied"
+    ]
 
 
 def test_route_helpers_are_pure_and_documented():

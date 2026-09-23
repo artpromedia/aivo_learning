@@ -132,6 +132,23 @@ def test_the_log_line_carries_class_sqlstate_and_id_but_no_driver_text(caplog):
         assert leak not in line
 
 
+@pytest.mark.parametrize(
+    ("pgcode", "columns_only", "absent"),
+    [
+        ("42703", True, True),
+        ("42703", False, True),
+        ("42P01", False, True),
+        ("42P01", True, False),  # a missing TABLE is not a missing column
+        ("42501", False, False),  # a missing grant is never "schema absent"
+        ("57014", False, False),
+        (None, False, False),  # no SQLSTATE: never assumed to be a schema gap
+    ],
+)
+def test_schema_absent_is_decided_by_sqlstate_only(pgcode, columns_only, absent):
+    error = _wrap(sa_exc.ProgrammingError, 'relation "x" does not exist', pgcode)
+    assert db_module.schema_absent(error, columns_only=columns_only) is absent
+
+
 def test_correlation_ids_are_fresh_per_failure():
     ids = {db_module.new_correlation_id() for _ in range(64)}
     assert len(ids) == 64

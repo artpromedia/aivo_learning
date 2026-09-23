@@ -47,6 +47,7 @@ from model_serving_svc.db import (
     REGISTRY_UNCONFIGURED,
     get_session,
     report_registry_failure,
+    schema_absent,
     unavailable_envelope,
 )
 from model_serving_svc.runtime_identity import (
@@ -162,9 +163,14 @@ def readiness_matrix(
         )
         try:
             traffic_rows = session.execute(text(ACTIVE_TRAFFIC_SQL)).mappings().all()
-        except ProgrammingError:
-            # 0176/0249 not provisioned: the authority cannot answer, so
-            # nothing is servable — the invoke route fails closed the same way.
+        except ProgrammingError as exc:
+            # 0176/0249 not provisioned (the ledger relation/columns are not
+            # in the schema): the authority cannot answer, so nothing is
+            # servable — the invoke route fails closed the same way. A role
+            # without SELECT on the ledger (42501) is NOT that state: it is a
+            # grant fault and answers the typed 503 below.
+            if not schema_absent(exc):
+                raise
             session.rollback()
             traffic_rows = []
             ledger_state = LEDGER_UNAVAILABLE

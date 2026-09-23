@@ -71,9 +71,16 @@ REGISTRY_REASON_CODES: tuple[str, ...] = (
 #: The server-minted correlation id shape (the audit collector allowlists it).
 CORRELATION_ID_RE = re.compile(r"^msreg-[0-9a-f]{16}$")
 
+#: SQLSTATEs that mean "this relation / column is not in the schema". A
+#: schema-TOLERANT read (a pre-C07 campaign table, a pre-ledger registry) may
+#: absorb exactly the code it tolerates; a privilege, timeout or connection
+#: failure is never absorbed into an empty-but-healthy answer.
+UNDEFINED_TABLE = "42P01"
+UNDEFINED_COLUMN = "42703"
+
 _SQLSTATE_REASONS: dict[str, str] = {
-    "42P01": "registry-schema-missing",  # undefined_table
-    "42703": "registry-schema-missing",  # undefined_column
+    UNDEFINED_TABLE: "registry-schema-missing",
+    UNDEFINED_COLUMN: "registry-schema-missing",
     "3F000": "registry-schema-missing",  # invalid_schema_name
     "42883": "registry-schema-missing",  # undefined_function
     "42704": "registry-schema-missing",  # undefined_object (type, ...)
@@ -230,17 +237,27 @@ def registry_query(fn: Callable[[Session], T]) -> T | None:
 # ── Typed, sanitized failure reporting ─────────────────────────────────────
 
 
-def _sqlstate(exc: BaseException) -> str | None:
+def sqlstate(exc: BaseException) -> str | None:
+    """The 5-character SQLSTATE a server error carried, else None."""
     orig = getattr(exc, "orig", None)
     code = getattr(orig, "pgcode", None) or getattr(exc, "pgcode", None)
     return code if isinstance(code, str) and len(code) == 5 else None
+
+
+def schema_absent(exc: BaseException, *, columns_only: bool = False) -> bool:
+    """True only when the SERVER said a column (42703) — or, unless
+    ``columns_only``, a relation (42P01) — is not in the schema: the one
+    failure a schema-tolerant read may absorb. A missing grant (42501), a
+    timeout or a connection failure is never absorbed."""
+    code = sqlstate(exc)
+    return code == UNDEFINED_COLUMN or (not columns_only and code == UNDEFINED_TABLE)
 
 
 def classify_registry_error(exc: BaseException) -> str:
     """The :data:`REGISTRY_REASON_CODES` member for a registry failure."""
     if isinstance(exc, sa_exc.TimeoutError):  # QueuePool checkout bound
         return "registry-pool-exhausted"
-    code = _sqlstate(exc)
+    code = sqlstate(exc)
     if code is not None:
         if code in _SQLSTATE_REASONS:
             return _SQLSTATE_REASONS[code]
@@ -276,7 +293,7 @@ def report_registry_failure(exc: BaseException, *, route: str) -> tuple[str, str
                 "route": route,
                 "exceptionClass": type(exc).__name__,
                 "driverClass": type(orig).__name__ if orig is not None else None,
-                "sqlstate": _sqlstate(exc),
+                "sqlstate": sqlstate(exc),
             },
             sort_keys=True,
         )
