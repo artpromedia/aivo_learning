@@ -384,32 +384,47 @@ in-flight work is polled from `/healthz` until 0 or `--max-inflight-wait-seconds
 and optionally `--delete-after-stop` for that id only. `update` always refuses
 (`unsupported-update`): no in-place mutation is supported.
 
-`create` / `sync --execute` require `--watchdog-lease <state-dir>/lease.json`
-(active, same replica set) and `--budget-ledger <ledger.json>`: current price
-at or under `costCeilingUsdPerHour` and fresh (`price-exceeds-ceiling`,
-`price-quote-stale`, `capacity-unavailable`), a reservation of ceiling ×
-`maxRunHours` (+ storage estimate) under the ledger's `aggregateCapUsd` (fcntl
-lock; concurrent reservations cannot overshoot), storage verification, the POST
-(a lost response is reconciled by idempotency key before any retry), then the
-created Pod's `costPerHr` and volume are re-read — over the ceiling or on the
-wrong volume → compensating stop + delete, `refused:post-create-price-exceeded`.
-Receipts carry `requestedSpendUsd` / `estimatedSpendUsd` / `measuredSpendUsd`
-and `providerCapGuaranteed: false` — RunPod guarantees no cap; the watchdog is
-the control.
+`create` / `sync --execute` require `--budget-ledger <ledger.json>` and — since
+P09 — `--state-dir <state-dir>`, the durable funded-operation store that a
+RESIDENT supervisor owns (full design: `RUNPOD_FUNDED_OPERATIONS.md`). The
+order is: current price at or under `costCeilingUsdPerHour` and fresh
+(`price-exceeds-ceiling`, `price-quote-stale`, `capacity-unavailable`) →
+storage verification → a durable intent (name + `AIVO_IDEMPOTENCY_KEY` tag,
+digests, limits, a FIXED shutdown deadline) and a reservation of ceiling ×
+`maxRunHours` (+ storage estimate) under the ledger's `aggregateCapUsd` →
+the supervisor's acknowledgment of that exact operation → ONE POST (a 5xx or
+lost response is POTENTIALLY APPLIED and is reconciled by name + tag over the
+provider's visibility window; a single empty read proves nothing) → every
+identity, data-center, volume and price property POSITIVELY observed (an
+unknown quarantines like a mismatch) → a quarantined Pod is stopped + deleted
+and its reservation stays HELD until the stop is verified, then SETTLED at the
+accounted spend — never released. A watchdog lease is recorded in the receipt
+but never admits a create (`supervisor-ack-required`). Receipts carry
+`requestedSpendUsd` / `estimatedSpendUsd` / `accruedUsd` / `settledUsd` /
+`measuredSpendUsd` and `providerCapGuaranteed: false` — RunPod guarantees no
+cap; the supervisor is the control.
 
-The watchdog runs on the operator host / CI job, never on the Pod (refuses when
-`RUNPOD_POD_ID` is set); state lives under `--state-dir` and survives the
-controller's death (`resume`).
+The supervisor and the per-Pod watchdog run on the operator host, never on the
+Pod (both refuse when `RUNPOD_POD_ID` is set) and never inside the job that
+dispatches the create; their state survives their own death (supervisor
+takeover with a fencing generation; watchdog `resume`). Runtime and spend are
+anchored on the provider's `createdAt`, so a lost state file or a recreated
+lease never resets a Pod's maximum runtime or accumulated spend.
 
 ```bash
 export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo> AIVO_RUNPOD_API_KEY=…
-STATE="$AIVO_PRIVATE_EVIDENCE_DIR/runpod-state/aivo-ali-training-a100"; LEDGER="$AIVO_PRIVATE_EVIDENCE_DIR/budget-ledger.json"
-python3 infra/runpod/scripts/deploy.py watchdog start --config <template> --state-dir "$STATE" --ttl-seconds 900
-python3 infra/runpod/scripts/deploy.py budget reserve --config <template> --budget-ledger "$LEDGER" --aggregate-cap-usd <approved cap>
-python3 infra/runpod/scripts/deploy.py create --config <template> --watchdog-lease "$STATE/lease.json" --budget-ledger "$LEDGER"
-python3 infra/runpod/scripts/deploy.py watchdog run --config <template> --state-dir "$STATE" --pod-id "$AIVO_POD_ID" \
+STATE="$AIVO_PRIVATE_EVIDENCE_DIR/runpod-state/funded"; LEDGER="$AIVO_PRIVATE_EVIDENCE_DIR/budget-ledger.json"
+# once, on the operator host (a service with restart-on-failure; see RUNPOD_FUNDED_OPERATIONS.md):
+python3 infra/runpod/scripts/deploy.py supervisor run --state-dir "$STATE" --budget-ledger "$LEDGER" --interval-seconds 30
+# from the dispatching shell/job (a DIFFERENT process):
+python3 infra/runpod/scripts/deploy.py create --config <template> --state-dir "$STATE" --budget-ledger "$LEDGER" --aggregate-cap-usd <approved cap>
+python3 infra/runpod/scripts/deploy.py supervisor status --state-dir "$STATE" --budget-ledger "$LEDGER"
+python3 infra/runpod/scripts/deploy.py supervisor alerts --state-dir "$STATE"            # exit 3 while anything is unresolved
+python3 infra/runpod/scripts/deploy.py supervisor shutdown --state-dir "$STATE" --operation-id <op-…>
+# the per-Pod watchdog (idle detection from a heartbeat file) still runs alongside:
+python3 infra/runpod/scripts/deploy.py watchdog run --config <template> --state-dir "$STATE/wd" --pod-id "$AIVO_POD_ID" \
   --activity-file <heartbeat.json> --budget-ledger "$LEDGER" --interval-seconds 60        # deadline / idle / spend / crash → drain → verified cleanup → signed receipt
-python3 infra/runpod/scripts/deploy.py watchdog resume --config <template> --state-dir "$STATE" --pod-id "$AIVO_POD_ID"   # after a controller restart
+python3 infra/runpod/scripts/deploy.py watchdog resume --config <template> --state-dir "$STATE/wd" --pod-id "$AIVO_POD_ID"   # after a watchdog restart (runtime stays anchored on the provider clock)
 python3 infra/runpod/scripts/deploy.py budget status --budget-ledger "$LEDGER"
 ```
 
