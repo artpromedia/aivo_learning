@@ -80,6 +80,16 @@ export const SKIP_MECHANISM_RE = /\{\s*skip\s*:|\.skip\s*\(|\.skipIf\s*\(|\.runI
 const IDENT_RE = /^[a-z_][a-z0-9_]*$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PASSWORD_RE = /^[A-Za-z0-9_-]{16,128}$/;
+/**
+ * The only variables a manifest may add to the suite environment: thread
+ * limits for CPU-bound tools the suites shell out to. OMP_THREAD_LIMIT=1
+ * stops tesseract's OpenMP pool from spin-waiting against the other
+ * concurrent suites (measured on a contended 4-CPU host: 40-71 s per OCR at
+ * the default, ~0.3 s at 1), which is what pushed an OCR case past the
+ * service's 20 s tool timeout. Nothing that selects a database, a role or
+ * the strict mode can be set here.
+ */
+const RUNNER_ENV_ALLOWED = new Set(["OMP_THREAD_LIMIT"]);
 
 // ---------------------------------------------------------------------------
 // small utilities
@@ -188,6 +198,15 @@ export function validateManifest(m) {
       files.add(suite.file);
       if (!Number.isInteger(suite.minCases) || suite.minCases < 1) problems.push(`${where}: ${suite.file} minCases must be an integer >= 1`);
       if (suite.tools !== undefined && (!Array.isArray(suite.tools) || !suite.tools.every((t) => /^[a-z0-9][a-z0-9._-]*$/i.test(t)))) problems.push(`${where}: ${suite.file} tools must be binary names`);
+    }
+    if (s.runnerEnv !== undefined) {
+      if (!s.runnerEnv || typeof s.runnerEnv !== "object" || Array.isArray(s.runnerEnv)) problems.push(`${where}: runnerEnv must be an object`);
+      else {
+        for (const [k, v] of Object.entries(s.runnerEnv)) {
+          if (!RUNNER_ENV_ALLOWED.has(k)) problems.push(`${where}: runnerEnv may only tune ${[...RUNNER_ENV_ALLOWED].join(", ")} — ${k} is not allowed`);
+          else if (typeof v !== "string" || !/^[0-9]{1,4}$/.test(v)) problems.push(`${where}: runnerEnv ${k} must be a small integer string`);
+        }
+      }
     }
     for (const g of s.nonDbSkipGates ?? []) {
       if (!g || typeof g.file !== "string" || typeof g.gate !== "string" || typeof g.reason !== "string") problems.push(`${where}: nonDbSkipGates entries need file, gate, reason`);
@@ -783,8 +802,14 @@ export function runRlsProbe(svc, ownerUrl, runtimeUrl, q, secrets = []) {
 // execution
 // ---------------------------------------------------------------------------
 
-function childEnv() {
-  const env = { ...process.env, [STRICT_ENV]: "1" };
+/**
+ * The suite process environment: the job's, plus the strict certification
+ * switch, plus the service's declared runnerEnv (performance tuning only —
+ * validateManifest admits nothing else, so a manifest cannot point the
+ * suites at another database or switch strict mode off).
+ */
+export function suiteEnv(svc, base = process.env) {
+  const env = { ...base, ...(svc.runnerEnv ?? {}), [STRICT_ENV]: "1" };
   delete env.NODE_TEST_CONTEXT;
   return env;
 }
@@ -878,7 +903,7 @@ function executeSuites(svc, prereqs, rawDir, concurrency) {
     command: process.execPath,
     args,
     cwd: path.join(REPO_ROOT, svc.dir),
-    env: childEnv(),
+    env: suiteEnv(svc),
     timeoutMs: svc.timeoutMinutes * 60_000,
     statusFile: path.join(rawDir, `${svc.id}.supervisor.json`),
   });
@@ -927,6 +952,7 @@ export function buildAttestation({ svc, manifestInfo, subject, prereqs, evaluati
     runner: {
       kind: svc.runner,
       strictEnv: `${STRICT_ENV}=1`,
+      env: svc.runnerEnv ?? {},
       command: run?.command ?? null,
       exitCode: run?.exitCode ?? null,
       timedOut: run?.timedOut ?? null,

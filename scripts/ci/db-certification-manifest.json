@@ -28,6 +28,9 @@
         ]
       },
       "concurrency": 3,
+      "runnerEnv": {
+        "OMP_THREAD_LIMIT": "1"
+      },
       "timeoutMinutes": 30,
       "acceptance": {
         "runtime-role-read-matrix": [

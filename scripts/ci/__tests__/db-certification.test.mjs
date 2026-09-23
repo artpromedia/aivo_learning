@@ -614,6 +614,23 @@ describe("subject + manifest drift", () => {
     assert.deepEqual(codes, ["manifest.stale-skip-gate"]);
   });
 
+  test("runnerEnv tunes tool threads only — it cannot redirect the database, the role or the strict mode", () => {
+    for (const key of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "AIVO_REQUIRE_DB_CERTIFICATION", "PGHOST", "NODE_OPTIONS"]) {
+      const m = manifest();
+      svcOf(m, "fam").runnerEnv = { [key]: "1" };
+      assert.match(cert.validateManifest(m).join("\n"), new RegExp(`runnerEnv may only tune OMP_THREAD_LIMIT — ${key} is not allowed`));
+    }
+    const m = manifest();
+    svcOf(m, "fam").runnerEnv = { OMP_THREAD_LIMIT: "all" };
+    assert.match(cert.validateManifest(m).join("\n"), /runnerEnv OMP_THREAD_LIMIT must be a small integer string/);
+    svcOf(m, "fam").runnerEnv = { OMP_THREAD_LIMIT: "1" };
+    assert.deepEqual(cert.validateManifest(m), []);
+    // …and the suites really get it, with strict mode on regardless of the job env.
+    const env = cert.suiteEnv(svcOf(m, "fam"), { PATH: "/bin", AIVO_REQUIRE_DB_CERTIFICATION: "0", NODE_TEST_CONTEXT: "child" });
+    assert.deepEqual(env, { PATH: "/bin", OMP_THREAD_LIMIT: "1", AIVO_REQUIRE_DB_CERTIFICATION: "1" });
+    assert.deepEqual(certify("fam", { m }).att.runner.env, { OMP_THREAD_LIMIT: "1" });
+  });
+
   test("manifest validation rejects acceptance groups naming non-required suites and floors below 1", () => {
     const m = manifest();
     svcOf(m, "fam").acceptance["runtime-role-read-matrix"] = ["test/not-listed.test.mjs"];
@@ -855,6 +872,12 @@ describe("the committed certification (real repository)", () => {
     assert.equal(iep.databaseEnv, "AIVO_TEST_DATABASE_URL");
     assert.equal(fam.runtimeRole.env, "AIVO_RLS_RUNTIME_DATABASE_URL");
     assert.equal(fam.runtimeRole.usedBySuites, true);
+  });
+
+  test("a service whose suites shell out to tesseract runs them with one OpenMP thread (no spin-wait timeouts under contention)", () => {
+    const ocr = real.manifest.services.filter((s) => s.suites.some((x) => (x.tools ?? []).includes("tesseract")));
+    assert.ok(ocr.length > 0, "the family leg's teacher-syllabus suite declares tesseract");
+    for (const svc of ocr) assert.equal(svc.runnerEnv?.OMP_THREAD_LIMIT, "1", `${svc.id}: OMP_THREAD_LIMIT=1`);
   });
 
   test("CLI: removing the database and runtime credential makes a real leg FAIL without running anything", () => {

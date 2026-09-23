@@ -501,8 +501,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # teacher-syllabus.test.ts OCRs image / scanned-PDF uploads through the
-      # tesseract + pdftoppm CLIs and skips without them; the manifest declares
-      # both tools, so a missing binary fails the leg instead of skipping.
+      # tesseract + pdftoppm CLIs; the manifest declares both tools, so a
+      # missing binary fails the leg before anything runs, and in-suite the
+      # strict env turns the OCR prerequisite into a failure, never a skip.
+      # The manifest's runnerEnv runs the suites with OMP_THREAD_LIMIT=1:
+      # tesseract's default OpenMP pool spin-waits against the concurrent
+      # suites (measured 40-71 s per OCR on a contended 4-CPU host vs ~0.3 s
+      # single-threaded) — past the service's 20 s tool timeout.
       - name: Install the OCR tools a required suite declares
         run: |
           sudo apt-get update -qq
