@@ -38,14 +38,28 @@
 //   * negative evidence is never discarded: a completed run of the trusted
 //     workflow for the exact candidate that FAILED and executed after the
 //     accepted run's EVIDENCE began (its oldest required job — a partial
-//     re-run of an older run carries its old evidence over, so re-running one
-//     cheap job never launders a newer failure) holds the candidate even when
-//     its event is not one the policy accepts as positive evidence (e.g. the
-//     post-deploy workflow_run device lane after a green full lane); an
-//     identity-matching run still in progress since then is pending. "For the
-//     candidate" is its head SHA or — for lanes that test a SHA other than
-//     their own head — its bound artifact or its policy-pinned run title (the
-//     exact-release device lane that failed before producing any artifact).
+//     re-run of an older run carries its old evidence over) holds the
+//     candidate even when its event is not one the policy accepts as positive
+//     evidence (e.g. the post-deploy workflow_run device lane after a green
+//     full lane). So does such a run that concluded CANCELLED (or neutral/
+//     stale/...) when a job failed BEFORE the cancellation, or when it is a
+//     re-run whose earlier attempt failed or was not observed (cancelling a
+//     re-run hides the failed attempt); a job failing only AFTER the
+//     cancellation — an always() gate judging cancelled inputs — is not a
+//     verdict about the code, and a plain superseded (cancel-in-progress) lane
+//     of a non-positive event is not evidence. An identity-matching run still
+//     in progress since then is pending. "For the candidate" is its head SHA
+//     or — for lanes that test a SHA other than their own head — its bound
+//     artifact or its policy-pinned run title (the exact-release device lane
+//     that failed before producing any artifact).
+//   * a partial re-run never yields a better verdict: the NEWEST
+//     identity-matching run executed since the accepted evidence began (the
+//     run that would be THE evidence without that partial re-run) is judged
+//     in full, recursively, and each reason it would HOLD for (cancelled,
+//     failed, skipped required job, unbound artifact, ...) holds the candidate
+//     as newer-run-failed / newer-run-inconclusive (its age aside). Only
+//     evidence that began after it ("Re-run all jobs", or a newer complete
+//     run) supersedes it — for every binding, not only head-SHA lanes.
 //   * freshness is measured from the OLDEST required job of the judged run: a
 //     "re-run failed jobs" attempt carries the untouched siblings over with
 //     their original completion time and must not make them look fresh.
@@ -160,6 +174,7 @@ export const REASON = Object.freeze({
   PRE_MUTATION_VERDICT_INVALID: "pre-mutation-verdict-invalid",
   PRE_MUTATION_VERDICT_MISMATCH: "pre-mutation-verdict-mismatch",
   NEWER_RUN_FAILED: "newer-run-failed",
+  NEWER_RUN_INCONCLUSIVE: "newer-run-inconclusive",
   PRODUCTION_CHANGED_AFTER_ROLLOUT: "production-changed-after-rollout",
   EVALUATOR_UNTRUSTED: "evaluator-untrusted",
 });
@@ -216,6 +231,73 @@ function byExecutionDesc(a, b) {
 
 /** A completed run conclusion that is NEGATIVE evidence about its code. */
 export const isNegativeConclusion = (conclusion) => NEGATIVE_CONCLUSIONS.has(conclusion);
+
+/**
+ * A completed run conclusion that is neither a pass nor, by itself, negative
+ * evidence: cancelled (e.g. superseded by cancel-in-progress), neutral,
+ * stale, action_required or unknown. A whole-run "skipped" is not evidence
+ * at all and is excluded.
+ */
+export const isInconclusiveConclusion = (conclusion) => conclusion !== "success" && conclusion !== "skipped" && !NEGATIVE_CONCLUSIONS.has(conclusion);
+
+/**
+ * The jobs of an INCONCLUSIVE (e.g. cancelled) attempt that FAILED before it
+ * was cancelled: a negative job conclusion completed no later than the
+ * earliest cancelled job. A job that fails AFTER the cancellation is its
+ * consequence, not a verdict about the code — the `always()` aggregate gate
+ * judging cancelled inputs (real Security run 35843762180: scans cancelled
+ * 09:36:03-09:36:17, security-gate "failure" 09:36:23; exact-release lane
+ * 34181232340: every leg cancelled by 02:47:03, mobile-e2e-verdict "failure"
+ * 02:47:17). An unreadable time fails closed (the failure counts); with no
+ * cancelled job at all, every failed job counts.
+ */
+export function failedBeforeCancellation(jobs) {
+  const list = Array.isArray(jobs) ? jobs.filter(isObject) : [];
+  const cancelTimes = list.filter((j) => j.conclusion === "cancelled").map((j) => toMs(j.completedAt)).filter(Number.isFinite);
+  const cancelledAt = cancelTimes.length ? Math.min(...cancelTimes) : Infinity;
+  return list.filter((j) => NEGATIVE_CONCLUSIONS.has(j.conclusion) && !(toMs(j.completedAt) > cancelledAt));
+}
+
+/**
+ * What a completed INCONCLUSIVE (e.g. cancelled) run for the candidate says
+ * about it since `sinceMs` — {failed: [detail], inconclusive: [detail]}:
+ *   * its latest attempt executed after `sinceMs` and a job failed before
+ *     the cancellation => failed;
+ *   * it is a RE-RUN: GitHub reports only the latest attempt, and cancelling
+ *     a re-run hides a failed earlier attempt. Each earlier attempt that
+ *     started after `sinceMs` is judged from `previousAttempts` (the fetch
+ *     layer reads /attempts/{n} and that attempt's jobs): negative, or a job
+ *     failed before its cancellation => failed; an attempt that was not
+ *     observed (or whose jobs were not, when it was itself inconclusive) =>
+ *     inconclusive — unknown is never a pass.
+ */
+export function inconclusiveRunFindings(r, sinceMs, accepted) {
+  const out = { failed: [], inconclusive: [] };
+  if (r?.status !== "completed" || !isInconclusiveConclusion(r.conclusion) || !executedAfterSince(r, sinceMs, accepted)) return out;
+  const early = failedBeforeCancellation(r.jobs);
+  if (early.length) out.failed.push(`concluded ${r.conclusion}, but ${early.map((j) => `"${j.name}" (${j.conclusion})`).join(", ")} failed before it was cancelled`);
+  const attempts = Number.isInteger(r.runAttempt) && r.runAttempt > 1 ? r.runAttempt : 1;
+  if (attempts === 1) return out;
+  const prev = new Map((Array.isArray(r.previousAttempts) ? r.previousAttempts : []).filter(isObject).map((a) => [a.attempt, a]));
+  for (let k = 1; k < attempts; k++) {
+    const a = prev.get(k);
+    if (r.previousAttemptsError || !a) {
+      out.inconclusive.push(`attempt ${attempts} concluded ${r.conclusion} and earlier attempt ${k} was not observed${r.previousAttemptsError ? ` (${r.previousAttemptsError})` : ""} — a cancelled re-run can hide a failed attempt`);
+      continue;
+    }
+    const started = toMs(a.runStartedAt);
+    if (Number.isFinite(started) && !(started > sinceMs)) continue; // it ran before the accepted evidence began
+    if (NEGATIVE_CONCLUSIONS.has(a.conclusion)) out.failed.push(`earlier attempt ${k} concluded ${a.conclusion} (latest attempt ${attempts}: ${r.conclusion})`);
+    else if (isInconclusiveConclusion(a.conclusion)) {
+      if (!Array.isArray(a.jobs)) out.inconclusive.push(`earlier attempt ${k} concluded ${a.conclusion ?? "?"} and its jobs were not observed`);
+      else {
+        const f = failedBeforeCancellation(a.jobs);
+        if (f.length) out.failed.push(`earlier attempt ${k} concluded ${a.conclusion}, but ${f.map((j) => `"${j.name}" (${j.conclusion})`).join(", ")} failed before it was cancelled`);
+      }
+    }
+  }
+  return out;
+}
 
 /** The jobs a run presents as `def`'s evidence: its required jobs + job-pattern matches. */
 function evidenceJobs(run, def) {
@@ -890,7 +972,10 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
     htmlUrl: run.htmlUrl ?? null,
   });
   if (candidates.length > 1) entry.supersededRuns = candidates.slice(1).map((r) => ({ runId: r.id, runAttempt: r.runAttempt, conclusion: r.conclusion }));
-  if (Array.isArray(run.previousAttempts) && run.previousAttempts.length) entry.previousAttempts = run.previousAttempts;
+  if (Array.isArray(run.previousAttempts) && run.previousAttempts.length) {
+    // Recorded compactly (attempt, conclusion, start) — never the job lists.
+    entry.previousAttempts = run.previousAttempts.filter(isObject).map((a) => ({ attempt: a.attempt, conclusion: a.conclusion ?? null, ...(a.runStartedAt ? { runStartedAt: a.runStartedAt } : {}) }));
+  }
   // "Newer than the accepted run" is measured against when its EVIDENCE
   // began, not when its latest attempt started: a partial re-run of an older
   // run (e.g. "Re-run this job" on its cheap gate job) wins selection above
@@ -923,19 +1008,33 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
       return null;
     };
     const negatives = [];
+    const inconclusive = [];
     for (const r of runs) {
-      if (r.id === run.id || r.status !== "completed" || !NEGATIVE_CONCLUSIONS.has(r.conclusion) || MERGE_COMMIT_EVENTS.has(r.event) || !executedAfterSince(r, acceptedSince, run)) continue;
+      if (r.id === run.id || r.status !== "completed" || MERGE_COMMIT_EVENTS.has(r.event)) continue;
+      const negative = NEGATIVE_CONCLUSIONS.has(r.conclusion) && executedAfterSince(r, acceptedSince, run);
+      // A cancelled (or otherwise inconclusive) run is not a verdict by
+      // itself — post-deploy device lanes are superseded by cancel-in-progress
+      // as a matter of course — but a job that failed BEFORE the cancellation
+      // is, and so is a failed earlier attempt a cancelled re-run hides.
+      const findings = negative ? null : inconclusiveRunFindings(r, acceptedSince, run);
+      if (!negative && findings.failed.length === 0 && findings.inconclusive.length === 0) continue;
       const via = forCandidate(r);
       if (!via) continue;
       // Trusted-workflow identity (event and SHA binding aside — the binding is `via`).
       if (runIdentityProblems(r, { ...def, events: [r.event], shaBinding: "none" }, { policy, candidateSha, currentRun }).length) continue;
-      negatives.push({ r, via });
+      if (negative) negatives.push({ r, via, detail: `concluded ${r.conclusion}` });
+      else if (findings.failed.length) negatives.push({ r, via, detail: findings.failed.join("; ") });
+      else inconclusive.push({ r, via, detail: findings.inconclusive.join("; ") });
     }
     const since = entry.evidenceSince ?? "an unknown time";
-    for (const { r, via } of negatives) {
-      hold(REASON.NEWER_RUN_FAILED, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this candidate (bound by ${via}) concluded ${r.conclusion} after the accepted run ${run.id}'s evidence began (${since})`);
+    for (const { r, via, detail } of negatives) {
+      hold(REASON.NEWER_RUN_FAILED, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this candidate (bound by ${via}) ${detail} after the accepted run ${run.id}'s evidence began (${since})`);
+    }
+    for (const { r, via, detail } of inconclusive) {
+      hold(REASON.NEWER_RUN_INCONCLUSIVE, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this candidate (bound by ${via}): ${detail} — after the accepted run ${run.id}'s evidence began (${since})`);
     }
     if (negatives.length) entry.newerFailedRuns = negatives.map(({ r, via }) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, conclusion: r.conclusion, boundBy: via, htmlUrl: r.htmlUrl ?? null }));
+    if (inconclusive.length) entry.newerInconclusiveRuns = inconclusive.map(({ r, via }) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, conclusion: r.conclusion, boundBy: via, htmlUrl: r.htmlUrl ?? null }));
   }
   // An identity-matching run for the candidate that is still running and
   // started after the accepted evidence began has an outcome nobody knows
@@ -948,6 +1047,47 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   if (pending.length) entry.newerPendingRuns = pending.map((r) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, status: r.status, htmlUrl: r.htmlUrl ?? null }));
 
   const isCurrent = def.shaBinding === "current-run";
+  // --- a partial re-run never yields a better verdict ----------------------
+  // The accepted run wins selection by its latest attempt, but its evidence
+  // began earlier. Without that partial re-run the NEWEST identity-matching
+  // run executed since would be THE evidence and judged in full — a
+  // cancelled run, a skipped required job, an unbound artifact (the base
+  // judged the newest run and HOLDs on all of these). So that run is judged
+  // here exactly as if it had been selected (recursively: its own newer runs
+  // count against it) and every reason it would HOLD for holds the
+  // candidate. Its age is not re-judged (the accepted run's is). Only a
+  // "Re-run all jobs" — evidence that began after it — supersedes it.
+  const newest = isCurrent ? null : candidates.find((r) => r !== run && executedAfterSince(r, acceptedSince, run));
+  if (newest && newest.status === "completed" && !(entry.newerFailedRuns ?? []).some((n) => n.runId === newest.id)) {
+    const sub = evaluateEvidence(def, {
+      snapshot: { ...snapshot, evidence: { ...snapshot.evidence, [def.id]: { ...observed, runs: runs.filter((r) => r !== run) } } },
+      policy,
+      phase,
+      candidate,
+      candidateSha,
+      scope,
+      context,
+      now,
+      currentRun,
+      anchors: new Map(anchors),
+    });
+    const carried = sub.reasons.filter((r) => r.code !== REASON.EVIDENCE_STALE);
+    // A failed job is a failure about the code unless the run was cancelled
+    // and it failed only afterwards (an always() gate judging cancelled inputs).
+    const jobFailureIsVerdict = !isInconclusiveConclusion(newest.conclusion) || failedBeforeCancellation(newest.jobs).length > 0;
+    const codeFor = (c) => {
+      if (c === REASON.RUN_FAILED || c === REASON.NEWER_RUN_FAILED || (c === REASON.JOB_FAILED && jobFailureIsVerdict)) return REASON.NEWER_RUN_FAILED;
+      if (c === REASON.EVIDENCE_PENDING || c === REASON.EVIDENCE_UNOBSERVABLE) return c; // unknown stays unknown
+      return REASON.NEWER_RUN_INCONCLUSIVE;
+    };
+    for (const r of carried) {
+      const code = codeFor(r.code);
+      hold(code, `run ${newest.id} (${newest.event}, attempt ${newest.runAttempt}) executed after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"}) and, judged as the evidence, HOLDs: ${r.code} — ${r.detail}`);
+    }
+    if (carried.length) {
+      entry.newerRuns = [{ runId: newest.id, event: newest.event, runAttempt: newest.runAttempt, conclusion: newest.conclusion, reasonCodes: [...new Set(carried.map((r) => r.code))].sort(), htmlUrl: newest.htmlUrl ?? null }];
+    }
+  }
   // An unfinished run cannot be judged: jobs that have not been scheduled yet
   // are pending (not missing), artifacts are not produced yet and age is not
   // final. Only already-final job failures are reported alongside "pending".

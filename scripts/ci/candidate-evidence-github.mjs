@@ -11,7 +11,10 @@
 // workflow id) — for the exact head SHA, and for artifact-bound evidence the
 // recent runs of its events — then for each run: the LATEST execution of every job
 // (jobs?filter=latest — a re-run supersedes the older attempt) and the
-// artifact inventory. Artifacts whose CONTENT the policy binds are
+// artifact inventory. A completed run whose latest attempt is a cancelled
+// (inconclusive) RE-RUN also gets its earlier attempts read (/attempts/{n}
+// and jobs?filter=all): cancelling a re-run must not hide a failed attempt.
+// Artifacts whose CONTENT the policy binds are
 // downloaded (the API redirect's pre-signed blob URL is fetched WITHOUT the
 // token), checked against the API-reported sha256 digest of the zip, and the
 // named JSON file is extracted with a small, strict zip reader (stored and
@@ -24,7 +27,7 @@
 
 import { createHash } from "node:crypto";
 import zlib from "node:zlib";
-import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isNegativeConclusion, requiredEvidence } from "./candidate-evidence-core.mjs";
+import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isInconclusiveConclusion, isNegativeConclusion, requiredEvidence } from "./candidate-evidence-core.mjs";
 
 export const MAX_ARTIFACT_BYTES = 25 * 1024 * 1024;
 const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
@@ -290,6 +293,9 @@ async function observeRun({ client, repository, raw, def, cache }) {
   const artifacts = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/artifacts`, "artifacts", { maxPages: 3 });
   run.artifacts = artifacts.items.map(normalizeArtifact);
   run.artifactsComplete = artifacts.complete;
+  if (run.status === "completed" && isInconclusiveConclusion(run.conclusion) && Number.isInteger(run.runAttempt) && run.runAttempt > 1) {
+    await observeEarlierAttempts({ client, repository, run });
+  }
   for (const spec of contentSpecs(def)) {
     const name = spec.name.replaceAll("{runId}", String(run.id));
     for (const a of run.artifacts) {
@@ -298,6 +304,37 @@ async function observeRun({ client, repository, raw, def, cache }) {
     }
   }
   return run;
+}
+
+/**
+ * The earlier attempts of a run whose latest attempt is an inconclusive
+ * (e.g. cancelled) re-run: each attempt's run object (/attempts/{n}: its
+ * conclusion and start) and the jobs that executed IN it (jobs?filter=all,
+ * grouped by run_attempt). A read failure is recorded — the core then treats
+ * the earlier attempts as unobserved (newer-run-inconclusive), never as fine.
+ */
+async function observeEarlierAttempts({ client, repository, run }) {
+  try {
+    const all = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/jobs?filter=all`, "jobs", { maxPages: 5 });
+    if (!all.complete) throw new Error(`run ${run.id}: the all-attempts job list is truncated`);
+    const jobs = all.items.map(normalizeJob);
+    const previous = [];
+    for (let n = 1; n < run.runAttempt; n++) {
+      const a = await client.getJson(`/repos/${repository}/actions/runs/${run.id}/attempts/${n}`);
+      if (a?.id !== run.id || (a.run_attempt ?? n) !== n) throw new Error(`run ${run.id}: /attempts/${n} returned another run or attempt`);
+      previous.push({
+        attempt: n,
+        status: a.status ?? null,
+        conclusion: a.conclusion ?? null,
+        createdAt: a.created_at ?? null,
+        runStartedAt: a.run_started_at ?? null,
+        jobs: jobs.filter((j) => (j.runAttempt ?? 1) === n),
+      });
+    }
+    run.previousAttempts = previous;
+  } catch (err) {
+    run.previousAttemptsError = sanitizeError(err);
+  }
 }
 
 async function listRuns({ client, repository, def, candidateSha, currentRun, maxRuns: defaultMaxRuns }) {
@@ -318,7 +355,7 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
     take(items);
   }
   const recentEvents = def.shaBinding === "head_sha_or_artifact" ? ["workflow_dispatch"] : def.shaBinding === "none" || def.shaBinding === "artifact" ? def.events : [];
-  // Runs cut off below can still be NEGATIVE or PENDING evidence about the
+  // Runs cut off below can still be NEGATIVE, INCONCLUSIVE or PENDING evidence about the
   // candidate: the core measures "newer" against when the accepted run's
   // EVIDENCE began, which a partial re-run can leave far behind its latest
   // attempt. Such runs (for the candidate by head SHA or by the policy's
@@ -328,7 +365,10 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
   const mayContradict = (r) =>
     forCandidate(r) &&
     !["pull_request", "pull_request_target", "merge_group"].includes(r.event) &&
-    ((r.status === "completed" && isNegativeConclusion(r.conclusion)) || (r.status !== "completed" && def.events.includes(r.event)));
+    // failed, or inconclusive (cancelled: a job may have failed before the
+    // cancellation, or a cancelled re-run may hide a failed attempt), or
+    // still running.
+    ((r.status === "completed" && (isNegativeConclusion(r.conclusion) || isInconclusiveConclusion(r.conclusion))) || (r.status !== "completed" && def.events.includes(r.event)));
   const tail = new Map();
   for (const event of recentEvents) {
     const { items } = await client.listAll(`${wf}?event=${encodeURIComponent(event)}&exclude_pull_requests=true`, "workflow_runs", { maxPages: 1 });
@@ -343,7 +383,7 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
   for (const r of ordered.slice(maxRuns * 2)) if (mayContradict(r)) tail.set(r.id, r);
   for (const r of kept) tail.delete(r.id);
   if (tail.size > maxRuns * 2) {
-    throw new Error(`${def.workflowPath}: ${tail.size} failed or unfinished runs for ${candidateSha} beyond the newest ${maxRuns * 2} — negative evidence would be truncated`);
+    throw new Error(`${def.workflowPath}: ${tail.size} failed, cancelled or unfinished runs for ${candidateSha} beyond the newest ${maxRuns * 2} — negative evidence would be truncated`);
   }
   return [...kept, ...[...tail.values()].sort(byExecutionDescRaw)];
 }

@@ -20,6 +20,11 @@
 //   verdict is consumed as a decision only with provenance (online trusted
 //   evaluator + verified HMAC or the run's own artifact via the API) — the
 //   offline-forgery probe is refused.
+// Verifier r4 adds: a partial re-run of an older green run never launders a
+//   newer run that concluded CANCELLED (the one-click cancel-in-progress
+//   shape of real run 35843762180), a job that failed before a cancellation,
+//   or a failed attempt hidden by a cancelled re-run — while a lane merely
+//   superseded mid-suite (real 34181232340) stays no verdict.
 //
 // Run: node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs
 // =============================================================================
@@ -39,7 +44,9 @@ import {
   checkVerdictExpectations,
   evaluateCandidate,
   evidenceSinceMs,
+  failedBeforeCancellation,
   globMatch,
+  inconclusiveRunFindings,
   productionDecisionSection,
   renderVerdictMarkdown,
   requiredEvidence,
@@ -575,6 +582,18 @@ describe("negative evidence and freshness cannot be laundered", () => {
     return r;
   };
   const withLane = (lane) => F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", (runs) => [...runs, lane]) });
+  // A post-deploy lane SUPERSEDED mid-suite (cancel-in-progress in the shared
+  // "staging-fixtures-mutation" group): the running legs are cancelled and
+  // the always() verdict job then fails on its cancelled inputs — the shape
+  // of the real cancelled lane 34181232340 (every leg cancelled by 02:47:03,
+  // mobile-e2e-verdict "failure" at 02:47:17).
+  const supersededLane = (overrides = {}) => {
+    const r = postDeployLane({ conclusion: "cancelled" });
+    for (const j of r.jobs) if (j.name !== "plan") Object.assign(j, { conclusion: "cancelled", startedAt: F.iso(0.9), completedAt: F.iso(0.6) });
+    setJob(r, "mobile-e2e-verdict", { conclusion: "failure", startedAt: F.iso(0.59), completedAt: F.iso(0.55) });
+    r.artifacts = [];
+    return Object.assign(r, overrides);
+  };
 
   test("a NEWER failed exact-SHA run of the trusted workflow HOLDs even though its event is not positive evidence", () => {
     const v = evaluate({ snapshot: withLane(postDeployLane()) });
@@ -591,7 +610,7 @@ describe("negative evidence and freshness cannot be laundered", () => {
     };
     pass(postDeployLane({ createdAt: F.iso(10) }), "older than the accepted run");
     pass(postDeployLane({ conclusion: "success" }), "a newer success");
-    pass(postDeployLane({ conclusion: "cancelled" }), "a cancelled lane is not a verdict about the code");
+    pass(supersededLane(), "a lane cancelled mid-suite (its aggregate job failing only AFTER the cancellation) is not a verdict about the code");
     pass(postDeployLane({ status: "in_progress", conclusion: null }), "still running");
     pass(postDeployLane({ headSha: F.OTHER_SHA }), "another commit");
     pass(postDeployLane({ event: "pull_request" }), "a PR run tests a synthetic merge commit");
@@ -759,6 +778,17 @@ describe("negative evidence and freshness cannot be laundered", () => {
     return Object.assign(r, overrides);
   };
 
+  // The real 34181232340 (conclusion cancelled): plan's checkout cancelled at
+  // 02:47:02, every other leg cancelled at 02:47:03, then the always()
+  // verdict job failed at 02:47:17 on its cancelled inputs.
+  const realCancelledExactReleaseLane = () => {
+    const r = exactReleaseLane({ conclusion: "cancelled" });
+    for (const j of r.jobs) Object.assign(j, { conclusion: "cancelled", startedAt: F.iso(0.95), completedAt: F.iso(0.9) });
+    setJob(r, "plan", { completedAt: F.iso(0.91) });
+    setJob(r, "mobile-e2e-verdict", { conclusion: "failure", startedAt: F.iso(0.89), completedAt: F.iso(0.88) });
+    return r;
+  };
+
   test("an exact-release lane at main HEAD that failed before producing any artifact is negative evidence (bound by its title)", () => {
     const v = evaluate({ snapshot: withLane(exactReleaseLane()) });
     assert.equal(v.decision, DECISION.HOLD);
@@ -771,7 +801,7 @@ describe("negative evidence and freshness cannot be laundered", () => {
       [exactReleaseLane({ displayTitle: `Mobile E2E — exact-release lane: ${F.SHA}0` }), "not exactly the candidate"],
       [exactReleaseLane({ displayTitle: "Mobile E2E — workflow_dispatch" }), "no release named"],
       [exactReleaseLane({ createdAt: F.iso(10) }), "older than the accepted run"],
-      [exactReleaseLane({ conclusion: "cancelled" }), "cancelled (the real run's conclusion)"],
+      [realCancelledExactReleaseLane(), "cancelled before any leg ran (the real run 34181232340's job shape)"],
       [exactReleaseLane({ path: ".github/workflows/other.yml" }), "another workflow"],
       [exactReleaseLane({ headRepository: "someone/fork" }), "a fork"],
       [exactReleaseLane({ headBranch: "feature/x" }), "a non-release branch"],
@@ -834,6 +864,278 @@ describe("negative evidence and freshness cannot be laundered", () => {
     const v = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot });
     has(v, "production-rollout:evidence-stale");
     assert.notEqual(v.decision, DECISION.FULL_PRODUCTION_GO);
+  });
+});
+
+// Verifier r4 blocker: a partial re-run of an older green run won selection
+// (latest execution) and silently dropped a NEWER run for the candidate that
+// completed CANCELLED — neither negative (not failure/timed_out) nor pending
+// (completed). The base judged the newest run and HOLDs. Realistic in one
+// click: security.yml / ci.yml / e2e-realinfra.yml / mobile-e2e.yml use
+// cancel-in-progress, so "Re-run this job" on the old run's cheap gate joins
+// the same group and CANCELS the newer in-progress run.
+describe("a cancelled newer run is never laundered by a partial re-run (verifier r4)", () => {
+  const sec = () => F.defOf("security");
+  /** Older green Security run A (scans 29.5h -> 29h ago), "Re-run this job" on security-gate `rerunHoursAgo`. */
+  const olderGreen = ({ rerunHoursAgo = 1, rerunAll = false } = {}) => {
+    const a = F.goodRun(sec(), { createdHoursAgo: 30 });
+    Object.assign(a, { event: "schedule", updatedAt: F.iso(rerunHoursAgo - 0.1) });
+    for (const j of a.jobs) Object.assign(j, { startedAt: F.iso(29.5), completedAt: F.iso(29) });
+    if (rerunHoursAgo !== null) {
+      Object.assign(a, { runAttempt: 2, runStartedAt: F.iso(rerunHoursAgo) });
+      for (const j of rerunAll ? a.jobs : a.jobs.filter((x) => x.name === "security-gate")) Object.assign(j, { startedAt: F.iso(rerunHoursAgo - 0.02), completedAt: F.iso(rerunHoursAgo - 0.05), runAttempt: 2 });
+    }
+    return a;
+  };
+  /**
+   * The real cancelled push run 35843762180 (c71e74e4): actions-security,
+   * kube-policy, sbom-validate success; gitleaks, trivy-fs, trivy-config
+   * cancelled (09:36:03-09:36:17); security-gate "failure" at 09:36:23 —
+   * AFTER the cancellation, judging its cancelled inputs. Scaled to start
+   * `hoursAgo` (the real run took ~100 s: cancelled at +0.02h, gate +0.03h).
+   */
+  const realCancelled = (hoursAgo) => {
+    const b = F.goodRun(sec(), { createdHoursAgo: hoursAgo });
+    Object.assign(b, { event: "push", runStartedAt: F.iso(hoursAgo), conclusion: "cancelled", updatedAt: F.iso(hoursAgo - 0.03) });
+    for (const j of b.jobs) Object.assign(j, { startedAt: F.iso(hoursAgo - 0.002), completedAt: F.iso(hoursAgo - 0.008) });
+    for (const n of ["gitleaks", "trivy-fs", "trivy-config"]) setJob(b, n, { conclusion: "cancelled", completedAt: F.iso(hoursAgo - 0.02) });
+    setJob(b, "security-gate", { conclusion: "failure", startedAt: F.iso(hoursAgo - 0.025), completedAt: F.iso(hoursAgo - 0.03) });
+    return b;
+  };
+  const secVerdict = (runsFn) => evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("security", (_runs, d) => runsFn(d)) }) });
+  const secEntry = (v) => v.evidence.find((x) => x.id === "security");
+
+  test("one click — 'Re-run this job' on the old run's gate cancels the newer in-progress run (real 35843762180 shape): HOLD, never PHASE_PASS", () => {
+    let bId;
+    const v = secVerdict(() => {
+      const b = realCancelled(0.5);
+      bId = b.id;
+      return [olderGreen({ rerunHoursAgo: 0.3 }), b];
+    });
+    assert.equal(v.decision, DECISION.HOLD, "was PHASE_PASS at 7af970b6");
+    has(v, "security:newer-run-inconclusive");
+    const e = secEntry(v);
+    assert.equal(e.runAttempt, 2, "the partially re-run attempt still wins selection (latest execution)");
+    assert.equal(e.evidenceSince, F.iso(29.5));
+    assert.deepEqual(e.newerRuns.map((r) => r.runId), [bId]);
+    assert.deepEqual(e.newerRuns[0].reasonCodes, ["job-cancelled", "job-failed", "run-cancelled"], "judged exactly as if it were the evidence");
+    // Accurate wording: the gate failed only AFTER its inputs were cancelled — inconclusive, not a failure verdict.
+    assert.ok(!v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+    // Without the partial re-run the cancelled run IS the evidence (the base's HOLD).
+    const w = secVerdict(() => [olderGreen({ rerunHoursAgo: null }), realCancelled(0.5)]);
+    has(w, "security:run-cancelled");
+  });
+
+  test("a job that failed BEFORE the newer run was cancelled is negative evidence (probe midrun: trivy-fs failed, then cancelled)", () => {
+    let bId;
+    const v = secVerdict(() => {
+      const b = realCancelled(10);
+      setJob(b, "trivy-fs", { conclusion: "failure", completedAt: F.iso(9.99) }); // failed 36 s before the cancellation
+      bId = b.id;
+      return [olderGreen({ rerunHoursAgo: 1 }), b];
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-failed");
+    const e = secEntry(v);
+    assert.deepEqual(e.newerFailedRuns.map((r) => [r.runId, r.conclusion, r.boundBy]), [[bId, "cancelled", "head"]]);
+    assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /"trivy-fs" \(failure\) failed before it was cancelled/);
+  });
+
+  test("a cancelled RE-RUN never hides a failed earlier attempt (probe rerun): unobserved => inconclusive, observed failure => failed", () => {
+    const failedThenCancelledRerun = (previousAttempts) => {
+      const b = realCancelled(10);
+      setJob(b, "trivy-fs", { conclusion: "failure", completedAt: F.iso(9.99) });
+      // attempt 2 ("Re-run failed jobs") 3h ago re-ran trivy-fs + the gate and was cancelled.
+      Object.assign(b, { runAttempt: 2, runStartedAt: F.iso(3), updatedAt: F.iso(2.9) });
+      setJob(b, "trivy-fs", { conclusion: "cancelled", startedAt: F.iso(3), completedAt: F.iso(2.95), runAttempt: 2 });
+      setJob(b, "security-gate", { conclusion: "failure", startedAt: F.iso(2.94), completedAt: F.iso(2.93), runAttempt: 2 });
+      if (previousAttempts !== undefined) b.previousAttempts = previousAttempts;
+      return b;
+    };
+    // The online collector's shape before r4: earlier attempts never read.
+    let v = secVerdict(() => [olderGreen(), failedThenCancelledRerun(undefined)]);
+    assert.equal(v.decision, DECISION.HOLD, "was PHASE_PASS at 7af970b6");
+    has(v, "security:newer-run-inconclusive");
+    assert.match(v.reasons.find((r) => r.code === "newer-run-inconclusive").detail, /earlier attempt 1 was not observed/);
+    // Observed: attempt 1 (started 10h ago, after A's evidence began 29.5h ago) failed.
+    const attempt1 = { attempt: 1, status: "completed", conclusion: "failure", runStartedAt: F.iso(10), jobs: [{ name: "trivy-fs", status: "completed", conclusion: "failure", completedAt: F.iso(9.99) }] };
+    v = secVerdict(() => [olderGreen(), failedThenCancelledRerun([attempt1])]);
+    has(v, "security:newer-run-failed");
+    assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /earlier attempt 1 concluded failure/);
+    // A read failure of the earlier attempts is never "fine".
+    v = secVerdict(() => {
+      const b = failedThenCancelledRerun(undefined);
+      b.previousAttemptsError = "GitHub API 502";
+      return [olderGreen(), b];
+    });
+    has(v, "security:newer-run-inconclusive");
+  });
+
+  test("no false HOLD: a newer COMPLETE green observation supersedes a cancelled run; so does 'Re-run all jobs'; a stale older re-run is not re-aged", () => {
+    // A partial (evidence 29.5h), B cancelled 10h (nothing failed before the cancel), C green 5h.
+    let v = secVerdict((d) => [olderGreen(), realCancelled(10), F.goodRun(d, { createdHoursAgo: 5 })]);
+    assert.equal(secEntry(v).status, "PASS", JSON.stringify(v.reasons, null, 2));
+    // "Re-run all jobs" of A after the cancelled run: its evidence began after it.
+    v = secVerdict(() => [olderGreen({ rerunAll: true }), realCancelled(10)]);
+    assert.equal(secEntry(v).status, "PASS", JSON.stringify(v.reasons, null, 2));
+    // A (evidence 99h, 98h old: fresh) partially re-run 1h ago; N green but its own
+    // evidence began 199h ago (partially re-run 50h ago). N's age is N's business:
+    // both are green and A is fresh — the only HOLD would be an artifact of selection.
+    v = secVerdict((d) => {
+      const a = olderGreen();
+      a.createdAt = F.iso(100);
+      for (const j of a.jobs) if (j.runAttempt !== 2) Object.assign(j, { startedAt: F.iso(99), completedAt: F.iso(98) });
+      const n = F.goodRun(d, { createdHoursAgo: 200 });
+      Object.assign(n, { runAttempt: 2, runStartedAt: F.iso(50), updatedAt: F.iso(49) });
+      for (const j of n.jobs) Object.assign(j, { startedAt: F.iso(199), completedAt: F.iso(198) });
+      setJob(n, "security-gate", { startedAt: F.iso(50), completedAt: F.iso(49.9), runAttempt: 2 });
+      return [a, n];
+    });
+    assert.equal(secEntry(v).status, "PASS", JSON.stringify(v.reasons, null, 2));
+  });
+
+  test("chained partial re-runs are judged recursively: the cancelled run behind a second partially re-run run still HOLDs", () => {
+    const v = secVerdict((d) => {
+      const c = F.goodRun(d, { createdHoursAgo: 20 });
+      Object.assign(c, { runAttempt: 2, runStartedAt: F.iso(5), updatedAt: F.iso(4.9) });
+      for (const j of c.jobs) Object.assign(j, { startedAt: F.iso(19.5), completedAt: F.iso(19) });
+      setJob(c, "security-gate", { startedAt: F.iso(5), completedAt: F.iso(4.95), runAttempt: 2 });
+      return [olderGreen(), c, realCancelled(10)];
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-inconclusive");
+  });
+
+  test("a newer identity-matching run that would HOLD for a skipped required job is not hidden either", () => {
+    const v = secVerdict((d) => {
+      const b = F.goodRun(d, { createdHoursAgo: 10 });
+      for (const j of b.jobs) Object.assign(j, { startedAt: F.iso(9.8), completedAt: F.iso(9.5) });
+      setJob(b, "trivy-fs", { conclusion: "skipped" }); // GitHub still calls the run "success"
+      return [olderGreen(), b];
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-inconclusive");
+    assert.deepEqual(secEntry(v).newerRuns[0].reasonCodes, ["job-skipped"]);
+  });
+
+  test("non-head bindings too: a partial re-run of an older production model audit never hides a newer failed or cancelled audit", () => {
+    const def = () => F.defOf("model-production-readiness", "post-rollout");
+    const olderAudit = () => {
+      const a = F.goodRun(def());
+      // Audited 0.47h -> 0.46h ago (after this rollout completed 0.5h ago), then a
+      // non-required job re-run 0.1h ago resets run_started_at only.
+      Object.assign(a, { createdAt: F.iso(0.48), runAttempt: 2, runStartedAt: F.iso(0.1), updatedAt: F.iso(0.05) });
+      setJob(a, "audit", { startedAt: F.iso(0.47), completedAt: F.iso(0.46) });
+      a.artifacts[0].createdAt = F.iso(0.465);
+      a.jobs.push(F.job("summary", { startedHoursAgo: 0.1, completedHoursAgo: 0.08, attempt: 2 }));
+      return a;
+    };
+    const newerAudit = (conclusion) => {
+      const b = F.goodRun(def());
+      Object.assign(b, { createdAt: F.iso(0.3), runStartedAt: F.iso(0.3), updatedAt: F.iso(0.25), conclusion });
+      setJob(b, "audit", { startedAt: F.iso(0.29), completedAt: F.iso(0.26), conclusion });
+      b.artifacts = [];
+      return b;
+    };
+    const post = (runs) => evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", () => runs) }) });
+    let v = post([olderAudit(), newerAudit("failure")]);
+    assert.equal(v.decision, DECISION.HOLD, "was FULL_PRODUCTION_GO at 7af970b6");
+    has(v, "model-production-readiness:newer-run-failed");
+    v = post([olderAudit(), newerAudit("cancelled")]);
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "model-production-readiness:newer-run-inconclusive");
+    // The older audit alone is a complete production observation after the rollout.
+    v = post([olderAudit()]);
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+  });
+
+  describe("lanes that are not positive evidence (post-deploy workflow_run device lane)", () => {
+    const dev = () => F.defOf("mobile-device-certification");
+    const lane = ({ createdHoursAgo = 1, runAttempt = 1, runStartedAt = null } = {}) => {
+      const r = F.goodRun(dev(), { createdHoursAgo });
+      Object.assign(r, { event: "workflow_run", conclusion: "cancelled", runAttempt, runStartedAt: runStartedAt ?? F.iso(createdHoursAgo), artifacts: [] });
+      for (const j of r.jobs) Object.assign(j, { conclusion: "cancelled", startedAt: F.iso(0.9), completedAt: F.iso(0.6), runAttempt });
+      setJob(r, "plan", { conclusion: "success" });
+      setJob(r, "mobile-e2e-verdict", { conclusion: "failure", startedAt: F.iso(0.59), completedAt: F.iso(0.55) });
+      return r;
+    };
+    const withLane = (l) => evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", (runs) => [...runs, l]) }) });
+    const devCodes = (v) => v.reasonCodes.filter((c) => c.startsWith("mobile-device-certification:"));
+
+    test("superseded mid-suite (verdict fails only after the cancel) is no verdict; a shard that FAILED before the cancel is", () => {
+      assert.deepEqual(devCodes(withLane(lane())), []);
+      const l = lane();
+      setJob(l, "android-e2e (shard fixture-0)", { conclusion: "failure", completedAt: F.iso(0.7) });
+      const v = withLane(l);
+      has(v, "mobile-device-certification:newer-run-failed");
+      assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /"android-e2e \(shard fixture-0\)" \(failure\) failed before it was cancelled/);
+      // A lane with failed jobs and NO cancelled job (concluded "cancelled" anyway): every failure counts.
+      const old = lane();
+      for (const j of old.jobs) Object.assign(j, { conclusion: "success" });
+      setJob(old, "android-e2e-cert", { conclusion: "failure" });
+      has(withLane(old), "mobile-device-certification:newer-run-failed");
+    });
+
+    test("a cancelled RE-RUN of a failed lane: earlier attempts unobserved => inconclusive; judged when observed", () => {
+      // Created 3.5h ago (after the accepted full lane's evidence began 4h ago), re-run 1h ago, cancelled.
+      const rerun = (prev, createdHoursAgo = 3.5) => {
+        const l = lane({ createdHoursAgo, runAttempt: 2, runStartedAt: F.iso(1) });
+        if (prev !== undefined) l.previousAttempts = prev;
+        return l;
+      };
+      let v = withLane(rerun(undefined));
+      has(v, "mobile-device-certification:newer-run-inconclusive");
+      assert.deepEqual(v.evidence.find((e) => e.id === "mobile-device-certification").newerInconclusiveRuns.map((r) => r.event), ["workflow_run"]);
+      v = withLane(rerun([{ attempt: 1, status: "completed", conclusion: "failure", runStartedAt: F.iso(3.5), jobs: [] }]));
+      has(v, "mobile-device-certification:newer-run-failed");
+      // Attempt 1 cancelled with a shard that failed first: failed.
+      v = withLane(rerun([{ attempt: 1, status: "completed", conclusion: "cancelled", runStartedAt: F.iso(3.5), jobs: [{ name: "android-e2e (shard 1)", conclusion: "failure", completedAt: F.iso(3.2) }, { name: "ios-e2e (shard 1)", conclusion: "cancelled", completedAt: F.iso(3.1) }] }]));
+      has(v, "mobile-device-certification:newer-run-failed");
+      // ...but a cancelled earlier attempt whose jobs were not observed is unknown.
+      v = withLane(rerun([{ attempt: 1, status: "completed", conclusion: "cancelled", runStartedAt: F.iso(3.5) }]));
+      has(v, "mobile-device-certification:newer-run-inconclusive");
+      // Observed and clean — attempt 1 succeeded, or failed BEFORE the accepted evidence began: nothing to hold.
+      for (const [prev, created] of [
+        [[{ attempt: 1, status: "completed", conclusion: "success", runStartedAt: F.iso(3.5) }], 3.5],
+        [[{ attempt: 1, status: "completed", conclusion: "failure", runStartedAt: F.iso(4.5) }], 4.5],
+      ]) {
+        assert.deepEqual(devCodes(withLane(rerun(prev, created))), [], JSON.stringify(prev));
+      }
+    });
+  });
+
+  test("failedBeforeCancellation / inconclusiveRunFindings: the real job timings decide; unknown fails closed", () => {
+    // Real 35843762180 latest-attempt jobs (completed_at): the gate failed after every cancelled scan.
+    const real = [
+      { name: "actions-security", conclusion: "success", completedAt: "2026-09-23T09:35:28Z" },
+      { name: "kube-policy", conclusion: "success", completedAt: "2026-09-23T09:35:09Z" },
+      { name: "gitleaks", conclusion: "cancelled", completedAt: "2026-09-23T09:36:17Z" },
+      { name: "trivy-fs", conclusion: "cancelled", completedAt: "2026-09-23T09:36:06Z" },
+      { name: "trivy-config", conclusion: "cancelled", completedAt: "2026-09-23T09:36:05Z" },
+      { name: "sbom-validate", conclusion: "success", completedAt: "2026-09-23T09:35:04Z" },
+      { name: "dependency-review", conclusion: "skipped", completedAt: "2026-09-23T09:34:44Z" },
+      { name: "security-gate", conclusion: "failure", completedAt: "2026-09-23T09:36:23Z" },
+    ];
+    assert.deepEqual(failedBeforeCancellation(real), []);
+    const early = real.map((j) => (j.name === "trivy-fs" ? { ...j, conclusion: "failure", completedAt: "2026-09-23T09:35:51Z" } : j));
+    assert.deepEqual(failedBeforeCancellation(early).map((j) => j.name), ["trivy-fs"]);
+    // Same second as the first cancellation: counted (fail closed); unreadable time: counted.
+    assert.deepEqual(failedBeforeCancellation(real.map((j) => (j.name === "security-gate" ? { ...j, completedAt: "2026-09-23T09:36:05Z" } : j))).map((j) => j.name), ["security-gate"]);
+    assert.deepEqual(failedBeforeCancellation(real.map((j) => (j.name === "security-gate" ? { ...j, completedAt: null } : j))).map((j) => j.name), ["security-gate"]);
+    // No cancelled job at all: every failure is final.
+    assert.deepEqual(failedBeforeCancellation([{ name: "x", conclusion: "timed_out", completedAt: "2026-09-23T09:36:05Z" }]).map((j) => j.name), ["x"]);
+    // A cancelled run that executed BEFORE the accepted evidence began says nothing new.
+    const run = { id: 5, status: "completed", conclusion: "cancelled", createdAt: "2026-09-23T09:34:43Z", runStartedAt: "2026-09-23T09:34:43Z", runAttempt: 1, jobs: early };
+    assert.equal(inconclusiveRunFindings(run, Date.parse("2026-09-23T09:00:00Z"), { id: 1 }).failed.length, 1);
+    assert.deepEqual(inconclusiveRunFindings(run, Date.parse("2026-09-23T10:00:00Z"), { id: 1 }), { failed: [], inconclusive: [] });
+    // Success, skipped and plain negative conclusions are not "inconclusive".
+    for (const conclusion of ["success", "skipped", "failure", "timed_out", "startup_failure"]) {
+      assert.deepEqual(inconclusiveRunFindings({ ...run, conclusion }, -Infinity, { id: 1 }), { failed: [], inconclusive: [] }, conclusion);
+    }
+    // neutral / stale / action_required / unknown are inconclusive like cancelled.
+    for (const conclusion of ["neutral", "stale", "action_required", null]) {
+      assert.equal(inconclusiveRunFindings({ ...run, conclusion, runAttempt: 2 }, -Infinity, { id: 1 }).inconclusive.length, 1, String(conclusion));
+    }
   });
 });
 
@@ -1787,6 +2089,95 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     };
     const truncated = await collectSnapshot({ client: client(), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
     assert.match(truncated.evidence.security.errors[0], /negative evidence would be truncated/);
+  });
+
+  // Verifier r4: a cancelled run for the candidate is evidence too (a job that
+  // failed before the cancellation, or a failed attempt a cancelled re-run
+  // hides) — the cap must not cut it, and a cancelled re-run's earlier
+  // attempts are read.
+  const securityOnly = (maxRunsPerEvidence = 10) => {
+    const base = F.policy();
+    return { ...base, defaults: { ...base.defaults, maxRunsPerEvidence }, evidence: base.evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
+  };
+  const secJobs = (d, startedHoursAgo, attempt = 1) => d.requiredJobs.map((name, i) => ({ id: attempt * 100 + i + 1, name, status: "completed", conclusion: "success", started_at: F.iso(startedHoursAgo), completed_at: F.iso(startedHoursAgo - 0.2), run_attempt: attempt }));
+  const partiallyRerun601 = (routes, d) => {
+    const jobs = secJobs(d, 29.5);
+    Object.assign(jobs.find((j) => j.name === "security-gate"), { started_at: F.iso(0.9), completed_at: F.iso(0.8), run_attempt: 2 });
+    routes[`/repos/${REPO}/actions/runs/601/jobs`] = { body: { total_count: jobs.length, jobs } };
+    routes[`/repos/${REPO}/actions/runs/601/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    return apiRun({ id: 601, event: "schedule", created_at: F.iso(30), run_started_at: F.iso(1), run_attempt: 2 });
+  };
+
+  test("a CANCELLED run for the candidate beyond the per-evidence cap is still kept (a job failed before the cancel)", async () => {
+    const policy = securityOnly(1);
+    const d = policy.evidence[0];
+    const R = `/repos/${REPO}`;
+    const routes = {};
+    const runs = [
+      partiallyRerun601(routes, d),
+      apiRun({ id: 603, created_at: F.iso(5), run_started_at: F.iso(5) }),
+      // 602: cancelled 9.5h ago after trivy-fs FAILED at 9.6h — third by execution (beyond the cap of 2).
+      apiRun({ id: 602, created_at: F.iso(10), run_started_at: F.iso(10), conclusion: "cancelled" }),
+    ];
+    routes[`${R}/actions/workflows/${d.workflowId}/runs`] = { body: { total_count: runs.length, workflow_runs: runs } };
+    const j603 = secJobs(d, 4.8);
+    const j602 = secJobs(d, 9.8).map((j) => ({ ...j, conclusion: "cancelled", completed_at: F.iso(9.5) }));
+    Object.assign(j602.find((j) => j.name === "trivy-fs"), { conclusion: "failure", completed_at: F.iso(9.6) });
+    for (const [id, jobs] of [[603, j603], [602, j602]]) {
+      routes[`${R}/actions/runs/${id}/jobs`] = { body: { total_count: jobs.length, jobs } };
+      routes[`${R}/actions/runs/${id}/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    }
+    const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.deepEqual(snapshot.evidence.security.errors, []);
+    assert.deepEqual(snapshot.evidence.security.runs.map((r) => r.id), [601, 603, 602], "the cancelled run beyond the cap is kept");
+    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.ok(v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+  });
+
+  test("a cancelled RE-RUN's earlier attempts are read (GET /attempts/{n} + jobs?filter=all); a read failure is recorded, never 'fine'", async () => {
+    const policy = securityOnly();
+    const d = policy.evidence[0];
+    const R = `/repos/${REPO}`;
+    const build = ({ attemptsRoute = true } = {}) => {
+      const routes = {};
+      const runs = [
+        partiallyRerun601(routes, d),
+        // 602: attempt 1 (10h ago) FAILED at trivy-fs; attempt 2 ("Re-run failed jobs", 3h ago) was cancelled.
+        apiRun({ id: 602, created_at: F.iso(10), run_started_at: F.iso(3), run_attempt: 2, conclusion: "cancelled" }),
+      ];
+      routes[`${R}/actions/workflows/${d.workflowId}/runs`] = { body: { total_count: runs.length, workflow_runs: runs } };
+      const attempt1 = secJobs(d, 9.8, 1);
+      Object.assign(attempt1.find((j) => j.name === "trivy-fs"), { conclusion: "failure" });
+      Object.assign(attempt1.find((j) => j.name === "security-gate"), { conclusion: "failure" });
+      const reran = new Set(["trivy-fs", "security-gate"]);
+      const attempt2 = secJobs(d, 3, 2).filter((j) => reran.has(j.name)).map((j) => ({ ...j, conclusion: "cancelled", completed_at: F.iso(2.9) }));
+      const latest = [...attempt1.filter((j) => !reran.has(j.name)), ...attempt2];
+      routes[`${R}/actions/runs/602/jobs`] = (u) => {
+        const jobs = u.searchParams.get("filter") === "all" ? [...attempt1, ...attempt2] : latest;
+        return { body: { total_count: jobs.length, jobs } };
+      };
+      routes[`${R}/actions/runs/602/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+      if (attemptsRoute) routes[`${R}/actions/runs/602/attempts/1`] = { body: { id: 602, run_attempt: 1, status: "completed", conclusion: "failure", created_at: F.iso(10), run_started_at: F.iso(10) } };
+      return routes;
+    };
+    let fake = fakeFetch(build());
+    let snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fake.impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.ok(fake.calls.every((c) => c.method === "GET"), "the verifier must only read");
+    assert.ok(fake.calls.some((c) => c.url.includes("/actions/runs/602/jobs") && c.url.includes("filter=all")));
+    const r602 = snapshot.evidence.security.runs.find((r) => r.id === 602);
+    assert.deepEqual(r602.previousAttempts.map((a) => [a.attempt, a.conclusion, a.runStartedAt]), [[1, "failure", F.iso(10)]]);
+    assert.deepEqual(r602.previousAttempts[0].jobs.filter((j) => j.conclusion === "failure").map((j) => j.name).sort(), ["security-gate", "trivy-fs"]);
+    assert.equal(snapshot.evidence.security.runs.find((r) => r.id === 601).previousAttempts, undefined, "a successful re-run needs no earlier attempts");
+    let v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.ok(v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+    assert.match(v.reasons.find((r) => r.code === "newer-run-failed").detail, /earlier attempt 1 concluded failure/);
+    // The attempts read fails (404): recorded, and the core HOLDs it as inconclusive.
+    fake = fakeFetch(build({ attemptsRoute: false }));
+    snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fake.impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.match(String(snapshot.evidence.security.runs.find((r) => r.id === 602).previousAttemptsError), /404/);
+    v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.equal(v.decision, DECISION.HOLD);
+    assert.ok(v.reasonCodes.includes("security:newer-run-inconclusive"), JSON.stringify(v.reasonCodes));
   });
 
   test("API failures become evidence-unobservable (never a pass)", async () => {
