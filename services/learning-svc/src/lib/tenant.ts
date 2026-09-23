@@ -24,6 +24,18 @@ declare module "fastify" {
 }
 
 /**
+ * The x-service-token value the global auth hook accepts. ONE resolution,
+ * shared by the hook and by in-process internal callers that go through it
+ * (the unclaimed-completion sweeper's `app.inject`), so such a caller can
+ * never present a token the hook does not expect: INTERNAL_SERVICE_TOKEN
+ * when set, otherwise the dev fallback outside production ("" in
+ * production, where module load already refuses a missing token).
+ */
+export function expectedInternalServiceToken(): string {
+  return INTERNAL_SERVICE_TOKEN || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+}
+
+/**
  * Global authentication: every request must carry either a valid JWT
  * (Bearer header / access_token cookie) or a matching x-service-token
  * header for trusted internal callers (brain-svc, tutor-svc, etc).
@@ -33,9 +45,7 @@ declare module "fastify" {
  * keeps local hacking unblocked.
  */
 export function registerAuthHook(app: FastifyInstance): void {
-  const expectedServiceToken =
-    INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  const expectedServiceToken = expectedInternalServiceToken();
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";

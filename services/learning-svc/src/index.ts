@@ -16,7 +16,10 @@ import {
   completionBacklog,
   reconcileCompletedSessionsOnce,
 } from "./services/completion-reconciler.js";
-import { claimUnclaimedFinishedSessionsOnce } from "./services/unclaimed-completion-sweeper.js";
+import {
+  claimUnclaimedFinishedSessionsOnce,
+  unclaimedSweepOutcome,
+} from "./services/unclaimed-completion-sweeper.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
@@ -186,14 +189,10 @@ export async function buildApp() {
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
       log: app.log as never,
-      run: async () => {
-        const stats = await claimUnclaimedFinishedSessionsOnce(app, db, app.log, { graceMinutes: 15 });
-        return {
-          status: stats.failed > 0 ? ("partial" as const) : ("ok" as const),
-          sent: stats.claimed,
-          failed: stats.failed,
-        };
-      },
+      // A refused sweeper identity (401/403) reports the pass FAILED, a
+      // typed completion failure PARTIAL — never "ok" while nothing can land.
+      run: async () =>
+        unclaimedSweepOutcome(await claimUnclaimedFinishedSessionsOnce(app, db, app.log, { graceMinutes: 15 })),
     });
     app.addHook("onClose", async () => unclaimedHandle.stop());
   }

@@ -44,8 +44,11 @@
  *      refused the receipt).
  *   5. A finished-but-unclaimed lesson (the device never confirmed the
  *      claim) is claimed by the SERVER's sweeper through the same route —
- *      once, even racing a late device completion — while unfinished or
- *      still-in-grace sessions are left alone.
+ *      by the sweeper's OWN request (asserted alone, not only in a race it
+ *      could lose to a device call), once, even racing a late device
+ *      completion — while unfinished or still-in-grace sessions are left
+ *      alone. A refused sweeper identity (401/403) is a FAILED pass, never
+ *      an "ok" pass that silently claims nothing.
  *
  * Fault injection is a REAL database failure: a NOT VALID check constraint
  * or a trigger scoped to the test's own session id (a statement PostgreSQL
@@ -542,9 +545,74 @@ async function ageFinishedStamp(sessionId: string, minutesAgo: number) {
   ));
 }
 
+const quietLog = { info: () => {}, warn: () => {}, error: () => {} };
+
+/**
+ * The sweeper ALONE (no racing device call) must claim the lesson — the
+ * previous suite only raced it against a device completion, so a sweeper
+ * whose every inject was refused 401 (it sent no service token wherever the
+ * auth hook ran on its dev fallback) still passed.
+ */
+test("the server sweeper ALONE claims a finished-but-unclaimed lesson: the parent sees it, every effect lands once, the pass reports ok", { skip: SKIP }, async () => {
+  const { claimUnclaimedFinishedSessionsOnce, unclaimedSweepOutcome } = await import("../src/services/unclaimed-completion-sweeper.js");
+  const fam = await seedFamily("free");
+  const stranded = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, stranded);
+  await ageFinishedStamp(stranded, 60);
+
+  const stats = await claimUnclaimedFinishedSessionsOnce(app, db, quietLog, { tenantId: fam.tenantId });
+  assert.deepEqual(stats, { scanned: 1, claimed: 1, failed: 0, refused: 0, unauthorized: 0 }, "the sweeper's own request claimed the lesson");
+  assert.deepEqual(unclaimedSweepOutcome(stats), { status: "ok", sent: 1, failed: 0 });
+  const c = await effectCounts(fam, stranded);
+  assert.deepEqual(
+    [c.status, c.summaries, c.policyOutcomes, c.milestones, c.completedEvents, c.outboxRows === c.outboxKeys],
+    ["COMPLETED", 1, 1, 1, 1, true],
+  );
+  assert.equal(c.usageCommits, 1, "the Free usage session is committed once by the server-side claim");
+  const parentView = await call(fam.parentToken, "GET", `/api/learning/lesson-shell/summaries/${fam.learnerId}`);
+  assert.ok((parentView.body as Array<{ sessionId: string }>).some((r) => r.sessionId === stranded), "the parent sees the swept lesson");
+  const receipt = await call(fam.parentToken, "GET", `/api/learning/lesson-shell/${stranded}/completion-receipt`);
+  assert.equal(receipt.status, 200);
+  assert.equal(receipt.body.complete, true, JSON.stringify(receipt.body));
+  assert.equal(receipt.body.exactlyOnce, true, JSON.stringify(receipt.body));
+  // The device's own late resend is the same completion, not a second one.
+  const late = await complete(fam, stranded);
+  assert.equal(late.status, 200);
+  const after = await effectCounts(fam, stranded);
+  assert.deepEqual(after, c, "a late device completion after the sweep changes nothing");
+});
+
+test("a refused sweeper identity is reported as a FAILED pass (never an ok pass that claims nothing) and leaves the lesson for the next pass", { skip: SKIP }, async () => {
+  const { claimUnclaimedFinishedSessionsOnce, unclaimedSweepOutcome } = await import("../src/services/unclaimed-completion-sweeper.js");
+  const fam = await seedFamily("free");
+  const a = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, a);
+  await ageFinishedStamp(a, 60);
+  const b = await prepareFresh(fam);
+  await walkToFinalVerdict(fam, b);
+  await ageFinishedStamp(b, 60);
+
+  const errors: Array<Record<string, unknown>> = [];
+  const log = { info: () => {}, warn: () => {}, error: (o: object) => errors.push(o as Record<string, unknown>) };
+  const refused = await claimUnclaimedFinishedSessionsOnce(app, db, log, { tenantId: fam.tenantId, serviceToken: "not-the-service-token" });
+  assert.equal(refused.scanned, 2);
+  assert.equal(refused.claimed, 0);
+  assert.equal(refused.unauthorized, 1, "the pass stops at the first identity refusal");
+  assert.deepEqual(unclaimedSweepOutcome(refused), { status: "failed", sent: 0, failed: 1 });
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0]!.event, "lesson_shell.unclaimed_completion_sweep_unauthorized");
+  assert.equal(errors[0]!.statusCode, 401);
+  for (const id of [a, b]) {
+    assert.equal((await effectCounts(fam, id)).status, "IN_PROGRESS", "nothing was claimed under a refused identity");
+  }
+
+  // The correctly wired identity (the default) claims both on the next pass.
+  const fixed = await claimUnclaimedFinishedSessionsOnce(app, db, quietLog, { tenantId: fam.tenantId });
+  assert.deepEqual(fixed, { scanned: 2, claimed: 2, failed: 0, refused: 0, unauthorized: 0 });
+});
+
 test("the server sweeper claims a finished-but-unclaimed lesson once (racing a late device completion); unfinished / in-grace ones are left alone", { skip: SKIP }, async () => {
   const { claimUnclaimedFinishedSessionsOnce, findUnclaimedFinishedSessions } = await import("../src/services/unclaimed-completion-sweeper.js");
-  const quietLog = { info: () => {}, warn: () => {} };
   const fam = await seedFamily("free");
 
   // (a) finished, never claimed, older than the grace period.
@@ -571,14 +639,16 @@ test("the server sweeper claims a finished-but-unclaimed lesson once (racing a l
     complete(fam, stranded),
   ]);
   assert.equal(late.status, 200);
-  assert.equal(stats.scanned, 1);
-  assert.equal(stats.failed, 0);
+  // Both requests are the SAME completion: whichever claims first, the
+  // other answers the committed summary — the sweeper's own request must be
+  // one of the two 200s, never a refusal (a 401 here once hid a dead sweeper).
+  assert.deepEqual(stats, { scanned: 1, claimed: 1, failed: 0, refused: 0, unauthorized: 0 });
   const c = await effectCounts(fam, stranded);
   assert.deepEqual(
     [c.status, c.summaries, c.policyOutcomes, c.milestones, c.completedEvents, c.outboxRows === c.outboxKeys],
     ["COMPLETED", 1, 1, 1, 1, true],
   );
-  assert.ok(c.usageCommits <= 1);
+  assert.equal(c.usageCommits, 1, "the Free usage session is committed exactly once by the two racing claims");
   const parentView = await call(fam.parentToken, "GET", `/api/learning/lesson-shell/summaries/${fam.learnerId}`);
   assert.ok((parentView.body as Array<{ sessionId: string }>).some((r) => r.sessionId === stranded), "the parent now sees the swept lesson");
 

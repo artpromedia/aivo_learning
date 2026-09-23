@@ -25,6 +25,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
+import { expectedInternalServiceToken } from "../lib/tenant.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
@@ -32,6 +33,7 @@ type DbLike = any;
 interface LogLike {
   info: (obj: object, msg?: string) => void;
   warn: (obj: object, msg?: string) => void;
+  error?: (obj: object, msg?: string) => void;
 }
 
 export interface UnclaimedSweepOptions {
@@ -43,6 +45,14 @@ export interface UnclaimedSweepOptions {
   limit?: number;
   /** Restrict the pass to one tenant (operator re-drive / tests). */
   tenantId?: string;
+  /**
+   * The x-service-token presented. Default: EXACTLY the token the global
+   * auth hook expects (`expectedInternalServiceToken`), so a deployment
+   * without INTERNAL_SERVICE_TOKEN (dev fallback) and one with it both
+   * authenticate. Overridden only by an operator re-drive or a test that
+   * proves a mis-wired identity is reported, never swallowed.
+   */
+  serviceToken?: string;
   now?: Date;
 }
 
@@ -51,8 +61,31 @@ export interface UnclaimedSweepStats {
   claimed: number;
   /** The route answered a typed failure (reported with its stage by the route itself). */
   failed: number;
-  /** The route refused the session (404/409/403) — not a completion candidate. */
+  /** The route declined the session as a non-candidate (404 gone, 409 not a shell session / changed meanwhile). */
   refused: number;
+  /**
+   * The route refused the SWEEPER'S IDENTITY (401/403): the backstop is
+   * mis-wired and claims nothing. The pass stops at the first one (every
+   * other candidate would be refused the same way) and the cron reports
+   * the pass as FAILED — a dead backstop is never an "ok" pass.
+   */
+  unauthorized: number;
+}
+
+/**
+ * The scheduler outcome of one pass. An identity refusal is `failed` (the
+ * backstop claims nothing until it is fixed); a typed completion failure is
+ * `partial` (the route already reported its stage); refusals of
+ * non-candidates are routine.
+ */
+export function unclaimedSweepOutcome(stats: UnclaimedSweepStats): {
+  status: "ok" | "partial" | "failed";
+  sent: number;
+  failed: number;
+} {
+  const failed = stats.failed + stats.unauthorized;
+  const status = stats.unauthorized > 0 ? "failed" : stats.failed > 0 ? "partial" : "ok";
+  return { status, sent: stats.claimed, failed };
 }
 
 /** The internal identity the sweeper presents (requireLearnerAccess's internal path). */
@@ -92,8 +125,12 @@ export async function claimUnclaimedFinishedSessionsOnce(
   opts: UnclaimedSweepOptions = {},
 ): Promise<UnclaimedSweepStats> {
   const ids = await findUnclaimedFinishedSessions(db, opts);
-  const stats: UnclaimedSweepStats = { scanned: ids.length, claimed: 0, failed: 0, refused: 0 };
-  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  const stats: UnclaimedSweepStats = { scanned: ids.length, claimed: 0, failed: 0, refused: 0, unauthorized: 0 };
+  // The SAME token resolution as the global auth hook (lib/tenant.ts): the
+  // sweeper previously sent a token only when INTERNAL_SERVICE_TOKEN was
+  // set, so wherever the hook ran on its dev fallback every sweep was a 401
+  // — counted as a routine "refused" and reported as an ok pass.
+  const token = opts.serviceToken ?? expectedInternalServiceToken();
   for (const sessionId of ids) {
     const res = await app.inject({
       method: "POST",
@@ -105,6 +142,14 @@ export async function claimUnclaimedFinishedSessionsOnce(
       },
       payload: {},
     });
+    if (res.statusCode === 401 || res.statusCode === 403) {
+      stats.unauthorized += 1;
+      (log.error ?? log.warn)(
+        { event: "lesson_shell.unclaimed_completion_sweep_unauthorized", sessionId, statusCode: res.statusCode },
+        "the completion sweeper's service identity was refused; no finished lesson can be claimed until it is fixed",
+      );
+      break;
+    }
     if (res.statusCode === 200) stats.claimed += 1;
     else if (res.statusCode >= 500) stats.failed += 1;
     else stats.refused += 1;
