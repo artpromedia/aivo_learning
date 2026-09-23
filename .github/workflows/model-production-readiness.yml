@@ -97,35 +97,69 @@ jobs:
           chmod 700 "$RUNNER_TEMP/kubectl"
           printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
-      # Expected identity: the release manifest of the successful Build &
-      # Publish run for the candidate (the same artifact the canonical deploy
-      # consumes). Not found → the audit reports expected-image-digest-missing.
+      # Expected identity: the release manifest of the build run the
+      # canonical deploy would promote — deploy-production.yml's own rule:
+      # the NEWEST successful Build & Publish run for the candidate whose
+      # unexpired artifacts include BOTH release-manifest and
+      # agent-certification-scorecard. Every outcome is recorded in
+      # AUDIT_MANIFEST_LOOKUP (closed vocabulary), so the audit names WHY a
+      # manifest is missing; a gh/API failure is never reported as "no build".
+      # A lookup failure never skips the observation.
       - name: Resolve the candidate's release manifest
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_SHA: ${{ inputs.candidate_sha }}
         run: |
           set -euo pipefail
+          lookup() { printf 'AUDIT_MANIFEST_LOOKUP=%s\n' "$1" >> "$GITHUB_ENV"; }
           if [[ ! "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::warning title=Candidate SHA invalid::expected a 40-hex commit; the audit will report source-mapping-missing."
+            lookup candidate-sha-invalid
             exit 0
           fi
           dir="$RUNNER_TEMP/model-readiness-manifest"
           mkdir -p "$dir"
-          # A lookup failure must not skip the observation: the audit then
-          # reports expected-image-digest-missing instead of never running.
-          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build & Publish Artifacts" \
+          artifact_names_for() {
+            gh api --paginate \
+              "repos/${GITHUB_REPOSITORY}/actions/runs/$1/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.expired == false) | .name'
+          }
+          is_deployable_run() {
+            printf '%s\n' "$1" | grep -Fxq 'release-manifest' &&
+              printf '%s\n' "$1" | grep -Fxq 'agent-certification-scorecard'
+          }
+          if ! candidates="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build & Publish Artifacts" \
             --commit "$CANDIDATE_SHA" --status success --limit 20 \
-            --json databaseId --jq '.[0].databaseId // empty' || true)"
+            --json databaseId --jq '.[].databaseId')"; then
+            echo "::warning title=Build lookup failed::the GitHub API could not list the candidate's Build & Publish runs; the audit will report expected-image-digest-missing:build-lookup-failed (not: no build)."
+            lookup build-lookup-failed
+            exit 0
+          fi
+          run_id=""
+          while IFS= read -r candidate; do
+            [[ "$candidate" =~ ^[0-9]{1,20}$ ]] || continue
+            if ! names="$(artifact_names_for "$candidate")"; then
+              echo "::warning title=Build lookup failed::the GitHub API could not list a candidate build run's artifacts; the audit will report expected-image-digest-missing:build-lookup-failed."
+              lookup build-lookup-failed
+              exit 0
+            fi
+            if is_deployable_run "$names"; then
+              run_id="$candidate"
+              break
+            fi
+          done <<< "$candidates"
           if [[ -z "$run_id" ]]; then
-            echo "::warning title=No build for candidate::no successful Build & Publish Artifacts run for the candidate."
+            echo "::warning title=No deployable build for candidate::no successful Build & Publish Artifacts run for the candidate carries both release-manifest and agent-certification-scorecard (the run Deploy — Production would promote)."
+            lookup no-deployable-build
             exit 0
           fi
           if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name release-manifest --dir "$dir" \
             && [[ -f "$dir/release-manifest.json" ]]; then
             printf 'AUDIT_RELEASE_MANIFEST=%s\n' "$dir/release-manifest.json" >> "$GITHUB_ENV"
+            lookup found
           else
-            echo "::warning title=No release manifest::the candidate's build run has no release-manifest artifact."
+            echo "::warning title=Release manifest download failed::the selected build run's release-manifest artifact could not be downloaded."
+            lookup manifest-download-failed
           fi
 
       - name: Configure selected cluster
@@ -165,9 +199,11 @@ jobs:
             cat "$AUDIT_OUTPUT_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # Pinned to a commit SHA like every other action in this job: the job
+      # holds id-token: write, so no step may resolve a mutable tag.
       - name: Retain sanitized observations
         if: ${{ always() && steps.audit.outcome != 'skipped' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: model-readiness-${{ inputs.environment }}-${{ github.run_id }}
           path: ${{ env.AUDIT_OUTPUT_DIR }}
