@@ -17,7 +17,7 @@
  *                    key, so a redelivered op is harmless.
  *   • Ordered      — flush replays in FIFO order; a transient failure stops the
  *                    drain so later ops can't overtake an earlier one.
- *   • Self-healing — transient failures (offline, 5xx, 408/429) are retried on
+ *   • Self-healing — transient failures (offline, 5xx, 401/408/429) are retried on
  *                    the next flush; a permanent client error (4xx) is moved to
  *                    a dead-letter list after maxAttempts so one poison op can
  *                    never wedge the queue.
@@ -61,6 +61,14 @@ export interface OutboxOperation {
   body: unknown;
   queuedAt: number;
   attempts: number;
+  /**
+   * How the LAST delivery attempt failed (absent until one did): "network"
+   * — the request never got an answer (offline / unreachable); "server" —
+   * the API answered 5xx / 401 / 408 / 429; "client" — a 4xx the op keeps
+   * retrying until it dead-letters. Only "network" means the device is
+   * cut off: a server refusal must never be presented as "no internet".
+   */
+  lastFailure?: "network" | "server" | "client";
 }
 
 export interface DeadLetter extends OutboxOperation {
@@ -91,33 +99,58 @@ const DEFAULT_OUTBOX_KEY = "@aivo/outbox";
 const DEFAULT_DLQ_KEY = "@aivo/outbox_dlq";
 const DEFAULT_MAX_ATTEMPTS = 5;
 
-/** A 4xx other than 408 (timeout) / 429 (rate-limited) is a permanent client error. */
+/**
+ * A 4xx other than 408 (timeout) / 429 (rate-limited) / 401 is a permanent
+ * client error. P04: a 401 judges the CREDENTIAL the flush carried, not the
+ * op — a replay at app start or on foreground can race the token refresh —
+ * so it never counts an op toward the dead-letter list: dead-lettering a
+ * finished lesson's completion because a token was stale would lose it.
+ */
 function isPermanentClientError(status: number): boolean {
-  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+  return status >= 400 && status < 500 && status !== 401 && status !== 408 && status !== 429;
 }
 
 export class OfflineOutbox {
+  /**
+   * P04: every read-modify-write of the queue runs through ONE chain. The
+   * store is async (SecureStore on device), so an enqueue and a flush that
+   * interleave across awaits used to overwrite each other: the flush wrote
+   * back its pre-network snapshot and silently DROPPED an op enqueued while
+   * it was on the network — e.g. a lesson's write-ahead completion intent.
+   */
+  private mutations: Promise<unknown> = Promise.resolve();
+  /** One delivery pass at a time: a second caller joins it (no double send). */
+  private flushing: Promise<FlushResult> | null = null;
+
   constructor(
     private readonly store: KeyValueStore,
     private readonly outboxKey: string = DEFAULT_OUTBOX_KEY,
     private readonly dlqKey: string = DEFAULT_DLQ_KEY,
   ) {}
 
+  private serialized<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.mutations.then(fn, fn);
+    this.mutations = run.catch(() => undefined);
+    return run;
+  }
+
   /** Append an operation, de-duplicating by id (idempotent enqueue). Returns the queued op. */
   async enqueue(
     op: Omit<OutboxOperation, "queuedAt" | "attempts"> & { queuedAt?: number },
   ): Promise<OutboxOperation> {
-    const queue = await this.list();
-    const existing = queue.find((o) => o.id === op.id);
-    if (existing) return existing;
-    const full: OutboxOperation = {
-      ...op,
-      queuedAt: op.queuedAt ?? Date.now(),
-      attempts: 0,
-    };
-    queue.push(full);
-    await writeJson(this.store, this.outboxKey, queue);
-    return full;
+    return this.serialized(async () => {
+      const queue = await this.list();
+      const existing = queue.find((o) => o.id === op.id);
+      if (existing) return existing;
+      const full: OutboxOperation = {
+        ...op,
+        queuedAt: op.queuedAt ?? Date.now(),
+        attempts: 0,
+      };
+      queue.push(full);
+      await writeJson(this.store, this.outboxKey, queue);
+      return full;
+    });
   }
 
   /** All pending operations, in FIFO order. */
@@ -130,6 +163,15 @@ export class OfflineOutbox {
     return (await this.list()).length;
   }
 
+  /**
+   * Pending operations whose last delivery died on the NETWORK — the honest
+   * "our API is unreachable" signal. A queued op that has not been tried yet
+   * (a write-ahead intent) or one the server answered is not connectivity.
+   */
+  async networkFailureCount(): Promise<number> {
+    return (await this.list()).filter((o) => o.lastFailure === "network").length;
+  }
+
   /** Dead-lettered operations (permanent failures). */
   async deadLetters(): Promise<DeadLetter[]> {
     return readJson<DeadLetter[]>(this.store, this.dlqKey, []);
@@ -137,8 +179,10 @@ export class OfflineOutbox {
 
   /** Drop everything (test/util). */
   async clear(): Promise<void> {
-    await this.store.removeItem(this.outboxKey);
-    await this.store.removeItem(this.dlqKey);
+    await this.serialized(async () => {
+      await this.store.removeItem(this.outboxKey);
+      await this.store.removeItem(this.dlqKey);
+    });
   }
 
   /**
@@ -148,11 +192,13 @@ export class OfflineOutbox {
    * would re-lock a session nobody is in.
    */
   async remove(id: string): Promise<boolean> {
-    const queue = await this.list();
-    const next = queue.filter((o) => o.id !== id);
-    if (next.length === queue.length) return false;
-    await writeJson(this.store, this.outboxKey, next);
-    return true;
+    return this.serialized(async () => {
+      const queue = await this.list();
+      const next = queue.filter((o) => o.id !== id);
+      if (next.length === queue.length) return false;
+      await writeJson(this.store, this.outboxKey, next);
+      return true;
+    });
   }
 
   /**
@@ -160,8 +206,22 @@ export class OfflineOutbox {
    * the first transient failure so ordering is preserved and the failed op is
    * retried (with later ops) on the next flush. Permanent 4xx ops are moved to
    * the dead-letter list once they exceed maxAttempts.
+   *
+   * Concurrent callers (the foreground hook, a screen's tick, a manual retry)
+   * share ONE pass. The result is merged into the queue as it is NOW: an op
+   * enqueued while the pass was on the network is kept, and an op removed
+   * meanwhile (its effect confirmed elsewhere) stays removed.
    */
-  async flush(deps: FlushDeps): Promise<FlushResult> {
+  flush(deps: FlushDeps): Promise<FlushResult> {
+    if (this.flushing) return this.flushing;
+    const pass = this.flushOnce(deps).finally(() => {
+      this.flushing = null;
+    });
+    this.flushing = pass;
+    return pass;
+  }
+
+  private async flushOnce(deps: FlushDeps): Promise<FlushResult> {
     const now = deps.now ?? Date.now;
     const maxAttempts = deps.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
     const queue = await this.list();
@@ -210,26 +270,41 @@ export class OfflineOutbox {
           continue; // removed from the live queue
         }
         // Keep retrying a 4xx until maxAttempts, but DON'T block later ops on it.
-        remaining.push(attempted);
+        remaining.push({ ...attempted, lastFailure: "client" });
         continue;
       }
 
-      // Transient failure (offline / 5xx / 408 / 429): keep + stop draining to
+      // Transient failure (offline / 5xx / 401 / 408 / 429): keep + stop draining to
       // preserve order. Everything after this op is retried next flush.
-      remaining.push(attempted);
+      remaining.push({ ...attempted, lastFailure: networkError ? "network" : "server" });
       stopped = true;
     }
 
-    await writeJson(this.store, this.outboxKey, remaining);
-    if (newDeadLetters.length > 0) {
-      const dlq = await this.deadLetters();
-      await writeJson(this.store, this.dlqKey, [...dlq, ...newDeadLetters]);
-    }
-    return { sent, kept: remaining.length, deadLettered: newDeadLetters.length };
+    const kept = await this.serialized(async () => {
+      const current = await this.list();
+      const currentIds = new Set(current.map((o) => o.id));
+      const passIds = new Set(queue.map((o) => o.id));
+      const merged = [
+        ...remaining.filter((o) => currentIds.has(o.id)),
+        ...current.filter((o) => !passIds.has(o.id)),
+      ];
+      await writeJson(this.store, this.outboxKey, merged);
+      if (newDeadLetters.length > 0) {
+        const dlq = await this.deadLetters();
+        await writeJson(this.store, this.dlqKey, [...dlq, ...newDeadLetters]);
+      }
+      return merged.length;
+    });
+    return { sent, kept, deadLettered: newDeadLetters.length };
   }
 }
 
 // ── Convenience builders for the learner write chains ────────────────────────
+
+/** The outbox id (and Idempotency-Key) of a session's queued completion. */
+export function lessonShellCompletionOpId(sessionId: string): string {
+  return `lessonshell-complete:${sessionId}`;
+}
 
 /**
  * Queue a lesson-shell completion for later sync.
@@ -246,7 +321,7 @@ export function queueLessonShellCompletion(
   sessionId: string,
 ): Promise<OutboxOperation> {
   return outbox.enqueue({
-    id: `lessonshell-complete:${sessionId}`,
+    id: lessonShellCompletionOpId(sessionId),
     kind: "lessonshell.complete",
     endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`,
     method: "POST",

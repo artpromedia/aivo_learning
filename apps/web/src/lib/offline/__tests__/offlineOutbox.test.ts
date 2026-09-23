@@ -135,3 +135,107 @@ describe("OfflineOutbox", () => {
     expect(await outbox.list()).toEqual([]);
   });
 });
+
+/**
+ * P04 — the queue is the device-side durability of a finished lesson (the
+ * write-ahead completion intent), so its concurrency must be as honest as
+ * the server's: nightly 35815707186 showed a completion "saved on this
+ * device" that was never stored.
+ */
+describe("OfflineOutbox — concurrency and honest failure kinds (P04)", () => {
+  let store: KeyValueStore;
+  let outbox: OfflineOutbox;
+
+  beforeEach(() => {
+    store = createMemoryStore();
+    outbox = new OfflineOutbox(store);
+  });
+
+  /** A fetch whose responses the test releases one by one. */
+  function gatedFetch() {
+    const pending: Array<(status: number | "network-error") => void> = [];
+    const calls: string[] = [];
+    const fn = vi.fn(
+      (url: string) =>
+        new Promise<Response>((resolve, reject) => {
+          calls.push(url);
+          pending.push((outcome) =>
+            outcome === "network-error"
+              ? reject(new Error("offline"))
+              : resolve({ status: outcome, ok: outcome >= 200 && outcome < 300 } as Response),
+          );
+        }),
+    );
+    return { fn: fn as unknown as typeof fetch, calls, release: (o: number | "network-error") => pending.shift()?.(o) };
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  it("an op enqueued while a flush is on the network is NOT lost (the old flush overwrote it)", async () => {
+    await queueLessonShellCompletion(outbox, "earlier");
+    const net = gatedFetch();
+    const pass = outbox.flush({ fetchFn: net.fn, apiBase: API });
+    await tick();
+    await queueLessonShellCompletion(outbox, "finished-while-flushing");
+    net.release(200);
+    await pass;
+    expect((await outbox.list()).map((o) => o.id)).toEqual(["lessonshell-complete:finished-while-flushing"]);
+  });
+
+  it("an op removed while a flush is on the network stays removed (confirmed elsewhere)", async () => {
+    await queueLessonShellCompletion(outbox, "s1");
+    const net = gatedFetch();
+    const pass = outbox.flush({ fetchFn: net.fn, apiBase: API });
+    await tick();
+    // The live completion request confirmed first; the screen drops the intent.
+    expect(await outbox.remove("lessonshell-complete:s1")).toBe(true);
+    net.release("network-error");
+    await pass;
+    expect(await outbox.size()).toBe(0);
+  });
+
+  it("concurrent flushes share ONE delivery pass (no double send of a completion)", async () => {
+    await queueLessonShellCompletion(outbox, "s1");
+    const net = gatedFetch();
+    const a = outbox.flush({ fetchFn: net.fn, apiBase: API });
+    const b = outbox.flush({ fetchFn: net.fn, apiBase: API });
+    await tick();
+    net.release(200);
+    expect(await a).toEqual(await b);
+    expect(net.calls).toHaveLength(1);
+  });
+
+  it("records HOW delivery failed; only a network failure counts as unreachable", async () => {
+    await queueLessonShellCompletion(outbox, "net");
+    expect(await outbox.networkFailureCount()).toBe(0); // an untried write-ahead intent is not "offline"
+    await outbox.flush({ fetchFn: fakeFetch(["network-error"]).fn, apiBase: API });
+    expect((await outbox.list())[0]?.lastFailure).toBe("network");
+    expect(await outbox.networkFailureCount()).toBe(1);
+
+    await outbox.flush({ fetchFn: fakeFetch([500]).fn, apiBase: API });
+    expect((await outbox.list())[0]?.lastFailure).toBe("server");
+    expect(await outbox.networkFailureCount()).toBe(0); // the server answered: reachable
+
+    await outbox.flush({ fetchFn: fakeFetch([404]).fn, apiBase: API });
+    expect((await outbox.list())[0]?.lastFailure).toBe("client");
+    expect(await outbox.networkFailureCount()).toBe(0);
+  });
+
+  it("a 401 (stale token at app start) never dead-letters a finished lesson's completion", async () => {
+    await queueLessonShellCompletion(outbox, "s1");
+    // Far past maxAttempts of 401s: the replay raced the token refresh.
+    for (let i = 0; i < 4; i += 1) {
+      const res = await outbox.flush({ fetchFn: fakeFetch([401]).fn, apiBase: API, maxAttempts: 2 });
+      expect(res.deadLettered).toBe(0);
+    }
+    expect(await outbox.deadLetters()).toEqual([]);
+    expect((await outbox.list())[0]?.lastFailure).toBe("server");
+    // The refreshed token lands it — exactly once.
+    const net = fakeFetch([200]);
+    expect(await outbox.flush({ fetchFn: net.fn, apiBase: API, authHeader: "Bearer fresh" })).toEqual({
+      sent: 1,
+      kept: 0,
+      deadLettered: 0,
+    });
+    expect(net.calls).toHaveLength(1);
+  });
+});
