@@ -484,8 +484,29 @@ class ProviderPlane:
         self.lifecycle.watchdog_lease = self.lease_path
         return lease.to_dict()
 
+    def adoptable_pod_id_for(self, config: Any) -> str | None:
+        """The Pod a RESUMED provision may adopt (P09): only the Pod of THIS
+        idempotency key's funded operation, under THIS configuration, in
+        state ``running`` — bound, positively observed (identity, storage /
+        data center, price) and owned by the supervisor. A same-named Pod on
+        the provider is never adopted by name alone: one whose operation is
+        still unverified, quarantined or shutting down, or that no operation
+        accounts for, returns ``None`` so the provision re-enters the funded
+        executor, which RESUMES the open operation (reconcile / observe /
+        stop) and never reports it as a usable training Pod."""
+        op = self.operations.open_for_key(str(config.idempotency_key))
+        if op is None or op.get("state") != "running":
+            return None
+        if op.get("configDigest") != config.digest():
+            return None
+        pod_id = str((op.get("pod") or {}).get("id") or "")
+        return pod_id or None
+
     def pod_id_for(self, config: Any) -> str | None:
-        """The Pod the plane holds for this config's idempotency key (readback)."""
+        """A live same-named Pod on the plane, by name — a READ for the drain
+        step only (draining a replica through admission spends nothing and
+        commits nothing). Never used to adopt a provisioned Pod: see
+        :meth:`adoptable_pod_id_for`."""
         try:
             pods = self.client.list_pods(config.name)
         except Exception:
@@ -1267,9 +1288,19 @@ def _provision(ctx: StepContext, step: str) -> tuple[dict[str, Any], str, Any]:
         }
 
     def reconcile() -> dict[str, Any] | None:
-        pod_id = provider.pod_id_for(config)
+        # P09: adopt ONLY the verified, supervised Pod of this key's running
+        # funded operation; anything else (unverified, quarantined, shutting
+        # down, untracked) goes back through the executor, which resumes the
+        # durable operation instead of committing a Pod it has not verified
+        pod_id = provider.adoptable_pod_id_for(config)
         return (
-            {"podId": pod_id, "outcome": "ok", "detail": "adopted by readback"} if pod_id else None
+            {
+                "podId": pod_id,
+                "outcome": "ok",
+                "detail": "adopted by readback of the running funded operation",
+            }
+            if pod_id
+            else None
         )
 
     result, disposition = side_effect(
