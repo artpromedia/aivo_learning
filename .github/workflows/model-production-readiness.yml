@@ -112,9 +112,11 @@ jobs:
           fi
           dir="$RUNNER_TEMP/model-readiness-manifest"
           mkdir -p "$dir"
+          # A lookup failure must not skip the observation: the audit then
+          # reports expected-image-digest-missing instead of never running.
           run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build & Publish Artifacts" \
             --commit "$CANDIDATE_SHA" --status success --limit 20 \
-            --json databaseId --jq '.[0].databaseId // empty')"
+            --json databaseId --jq '.[0].databaseId // empty' || true)"
           if [[ -z "$run_id" ]]; then
             echo "::warning title=No build for candidate::no successful Build & Publish Artifacts run for the candidate."
             exit 0

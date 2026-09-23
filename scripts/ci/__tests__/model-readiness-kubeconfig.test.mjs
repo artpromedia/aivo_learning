@@ -245,6 +245,44 @@ test("a cancelled audit (observation never ran) and a rejected secret still leav
   }
 });
 
+test("the candidate's release manifest is resolved read-only, and a lookup failure never skips the observation", () => {
+  const steps = workflowSteps();
+  const resolveStep = step(steps, "Resolve the candidate's release manifest");
+  const sha = "a".repeat(40);
+  const fakeGh = (ctx, body) => {
+    writeFileSync(join(ctx.dirs.bin, "gh"), `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${join(ctx.root, "gh-calls")}"\n${body}\n`);
+    chmodSync(join(ctx.dirs.bin, "gh"), 0o755);
+  };
+  const cases = [
+    // A build run with the manifest: its path is exported to the audit step.
+    [sha, `if [ "$1 $2" = "run list" ]; then echo 4242; exit 0; fi
+if [ "$1 $2" = "run download" ]; then while [ $# -gt 0 ]; do [ "$1" = --dir ] && d="$2"; shift; done; echo '{}' > "$d/release-manifest.json"; exit 0; fi
+exit 1`, true],
+    [sha, "exit 1", false], // gh itself fails (auth, API): the audit still runs and says why
+    [sha, `if [ "$1 $2" = "run list" ]; then exit 0; fi; exit 1`, false], // no successful build
+    ["not-a-sha; rm -rf /", "exit 1", false], // never reaches gh
+  ];
+  for (const [candidate, body, found] of cases) {
+    const ctx = runner();
+    try {
+      fakeGh(ctx, body);
+      const result = runStep(ctx, resolveStep, { CANDIDATE_SHA: candidate, GH_TOKEN: "synthetic" });
+      assert.equal(result.status, 0, result.output);
+      if (found) {
+        assert.equal(ctx.env.AUDIT_RELEASE_MANIFEST, join(ctx.dirs.temp, "model-readiness-manifest", "release-manifest.json"));
+        const calls = readFileSync(join(ctx.root, "gh-calls"), "utf8");
+        assert.match(calls, /run list --repo artpromedia\/AIVO-LEARNING-ENTERPRISE-READY --workflow Build & Publish Artifacts --commit a{40} --status success/);
+        assert.match(calls, /run download 4242 --repo artpromedia\/AIVO-LEARNING-ENTERPRISE-READY --name release-manifest/);
+      } else {
+        assert.equal(ctx.env.AUDIT_RELEASE_MANIFEST, undefined);
+      }
+      if (!/^[0-9a-f]{40}$/.test(candidate)) assert.equal(existsSync(join(ctx.root, "gh-calls")), false);
+    } finally {
+      rmSync(ctx.root, { recursive: true, force: true });
+    }
+  }
+});
+
 test("the workflow orders the credential lifecycle and keeps credentials out of the artifact", () => {
   const steps = workflowSteps();
   const index = (name) => steps.findIndex((entry) => entry.name === name);

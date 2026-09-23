@@ -48,6 +48,15 @@ traffic is held.
 `/api/model-serving/health` is still served (smoke checks, `ci/components.json`), but it is no
 longer a probe: its kill-switch refresh is a registry read.
 
+**Rollout consequence.** `deploy-from-manifest.sh` runs `helm upgrade --wait`, which now waits
+for dependency readiness. A release whose registry, grants, ledger or shared-state tables
+(migration 0258) are not usable in the target namespace no longer "succeeds" with replicas that
+answer 500: the model-serving component fails its rollout and is rolled back, and the deploy run
+names it. Remediate by reason code (P02 §5) before rolling this image — P02's typed reads on the
+currently deployed image already name the class — and treat a red model-serving rollout as the
+readiness signal working, never as a reason to point the probe back at `/health`. Startup uses
+`/livez`, so a slow registry never kills a booting pod.
+
 ## 3. The serving gate
 
 **Read half** — `GET /api/model-serving/serving-gate?pools=<ids>` (`read` scope, no inference, no
