@@ -7,7 +7,13 @@
 // coverage phrase — must each FAIL the gate; the same tree without the probe
 // passes; the real repository passes; the homeschool FAQ wording this change
 // constrained ("alongside WHATEVER curriculum you lead") is pinned as a
-// universal claim.
+// universal claim. The P11 review's missed overclaims (a savings figure with
+// words between, a Free CTA that needs a card, "alternative to" / "tells you
+// whether" diagnostic equivalence, every-subject and 12th-grade coverage, a
+// Free contradiction beside an unrelated denial, a neurodivergent phrase
+// "explained" by a K-12 pattern on the same line, a store-listing phrase
+// explained by a web-only claim) and an advertised claim resting on
+// unqualified slices without an owner exception each FAIL too.
 //
 // Run: node --test scripts/release/__tests__/public-scope-claims.test.mjs
 // =============================================================================
@@ -44,6 +50,7 @@ function fixtureRoot({ plant = {}, matrix = null, plans = null } = {}) {
     "packages/billing-entitlements/src/plans.ts",
     ...Object.values(m.rights).flatMap((r) => r.evidence ?? []),
     ...m.dimensions.curriculum.map((c) => c.catalogue).filter(Boolean),
+    ...new Set(m.advertisedClaims.map((c) => c.exception?.decisionRecord).filter(Boolean)),
   ]) copy(rel);
   mkdirSync(join(dir, "docs/release"), { recursive: true });
   writeFileSync(join(dir, "docs/release/launch-coverage-matrix.json"), JSON.stringify(matrix ?? m, null, 2));
@@ -66,6 +73,7 @@ function runGate(root) {
   return { code: r.status, report, stderr: r.stderr };
 }
 
+const MATRIX_CLAIMS_ADVERTISED = () => JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8")).advertisedClaims.filter((c) => c.state === "advertised").map((c) => c.id).sort();
 const messages = (marketing) => `${JSON.stringify({ marketing }, null, 2)}\n`;
 const has = (report, re) => report.findings.some((f) => re.test(f.message));
 
@@ -93,7 +101,10 @@ describe("the real public-claims gate refuses planted overclaims", () => {
   test("baseline: the fixture tree with no probe passes", () => {
     const { code, report } = runGate(fixtureRoot());
     assert.equal(code, 0, JSON.stringify(report?.findings?.slice(0, 5)));
-    assert.equal(report.summary.total, 0);
+    assert.equal(report.summary.total, 0, JSON.stringify(report.findings));
+    // The recorded owner exceptions are listed — each a claim resting on unqualified slices.
+    assert.ok(report.launchScopeExceptions.length >= 6);
+    for (const e of report.launchScopeExceptions) assert.ok(e.unqualifiedSlices.length > 0 && e.expires === "2026-10-23", JSON.stringify(e));
   });
 
   const probes = [
@@ -104,6 +115,17 @@ describe("the real public-claims gate refuses planted overclaims", () => {
     ["provider internals", "Lessons are powered by Claude and a LoRA fine-tuned on Qwen.", /provider\/model internals/],
     ["Free price drift", "AIVO Free is $4.99 per month.", /Free claim does not match the product/],
     ["Free card drift", "AIVO Free requires a credit card.", /Free claim contradicts the product's card requirement/],
+    // Missed by the first rule set (P11 review):
+    ["a savings figure with words in between", "Families save an average of $1,200 a year.", /unsupported savings claim/],
+    ["a savings amount after other words", "Parents save more than $3,000 on tutoring every year.", /unsupported savings claim \(quantified savings claim \(amount\)\)/],
+    ["a Free call to action that needs a card", "Get started free — credit card required", /Free claim contradicts the product's card requirement/],
+    ["'alternative to' diagnostic equivalence", "Aivo is a proven alternative to an autism evaluation.", /diagnostic\/autism-test equivalence/],
+    ["'tells you whether' diagnostic equivalence", "Aivo can tell you whether your child is autistic.", /diagnostic\/autism-test equivalence/],
+    ["universal subject coverage", "Aivo covers every subject from pre-K to 12th grade.", /universal subject coverage/],
+    ["whatever-their-needs coverage", "Supports all learners, whatever their needs.", /whatever their needs/],
+    ["a Free card requirement beside an unrelated denial", "AIVO Free requires a credit card, and it is not a trial.", /card requirement/],
+    ["a Free price beside 'never expires'", "The Free plan is $9.99 per month and never expires.", /Free claim does not match the product/],
+    ["a time-limited Free beside a later \"don't\"", "Aivo Free for 30 days — don't miss it.", /time-limited/],
   ];
   for (const [name, text, re] of probes) {
     test(`${name} in a marketing component FAILS the gate`, () => {
@@ -136,7 +158,7 @@ describe("the real public-claims gate refuses planted overclaims", () => {
   test("advertised coverage must match the matrix: a K-12 phrase with no registered claim is P1", () => {
     const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
     const plant = { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Adaptive tutoring for K-12.</p>;\n" };
-    assert.equal(runGate(fixtureRoot({ plant })).code, 0, "registered in the committed matrix");
+    assert.equal(runGate(fixtureRoot({ plant })).code, 0, "registered in the committed matrix (under its owner exception)");
     m.advertisedClaims = m.advertisedClaims.filter((c) => c.id !== "audience-k12");
     const { code, report } = runGate(fixtureRoot({ plant, matrix: m }));
     assert.equal(code, 1);
@@ -144,6 +166,62 @@ describe("the real public-claims gate refuses planted overclaims", () => {
     const withdrawn = structuredClone(JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8")));
     withdrawn.advertisedClaims.find((c) => c.id === "audience-k12").state = "withdrawn";
     assert.equal(runGate(fixtureRoot({ plant, matrix: withdrawn })).code, 1, "a withdrawn claim no longer explains the phrase");
+    // A 12th-grade phrase is a grade claim too.
+    const grade = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Built for learners through 12th grade.</p>;\n" } }));
+    assert.equal(grade.code, 1);
+    assert.ok(grade.report.findings.some((f) => f.severity === "P1" && /"12th grade"/.test(f.message)));
+  });
+
+  test("a coverage phrase is explained only by a claim of ITS dimension matching THAT phrase (neurodiverse beside a registered K-12)", () => {
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const plant = { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Built for neurodiverse K-12 learners.</p>;\n" };
+    assert.equal(runGate(fixtureRoot({ plant })).code, 0, "both phrases are registered in the committed matrix");
+    m.advertisedClaims = m.advertisedClaims.filter((c) => c.id !== "audience-neurodivergent");
+    const { code, report } = runGate(fixtureRoot({ plant, matrix: m }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => f.severity === "P1" && /coverage claim "neurodiverse".*learningProfile dimension/.test(f.message)), JSON.stringify(report.findings));
+    // A claim registered for another dimension explains nothing either.
+    const wrongDim = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    wrongDim.advertisedClaims.find((c) => c.id === "audience-neurodivergent").dimensions = ["subject"];
+    assert.equal(runGate(fixtureRoot({ plant, matrix: wrongDim })).code, 1);
+  });
+
+  test("the mobile store listing is its own surface: a web-only claim does not explain a store-listing phrase", () => {
+    const listing = "## App Information\n\n**Subtitle (30 max):** Adaptive tutoring for K-12\n";
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/mobile/store/appstore/LISTING.md": listing } }));
+    assert.equal(code, 1, "audience-k12 is registered for the web only");
+    assert.ok(report.findings.some((f) => f.file === "apps/mobile/store/appstore/LISTING.md" && /mobile-store surface/.test(f.message)), JSON.stringify(report.findings));
+    // The committed store listing no longer carries it.
+    assert.doesNotMatch(readFileSync(join(ROOT, "apps/mobile/store/appstore/LISTING.md"), "utf8"), /K\s?[-–—]\s?12/i);
+  });
+
+  test("an advertised claim resting on unqualified slices FAILS without an owner exception, and FAILS again once the exception expires", () => {
+    const base = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const noException = structuredClone(base);
+    delete noException.advertisedClaims.find((c) => c.id === "subject-count-16").exception;
+    let r = runGate(fixtureRoot({ matrix: noException }));
+    assert.equal(r.code, 1);
+    assert.ok(r.report.findings.some((f) => f.severity === "P1" && /advertised claim subject-count-16 asserts slices that are not qualified .* carries no owner exception/.test(f.message)), JSON.stringify(r.report.findings));
+    const expired = structuredClone(base);
+    Object.assign(expired.advertisedClaims.find((c) => c.id === "subject-count-16").exception, { recordedAt: "2020-01-01", expires: "2020-01-31" });
+    r = runGate(fixtureRoot({ matrix: expired }));
+    assert.equal(r.code, 1);
+    assert.ok(r.report.findings.some((f) => f.severity === "P1" && /subject-count-16 .* owner exception expired 2020-01-31/.test(f.message)), JSON.stringify(r.report.findings));
+    const tooLong = structuredClone(base);
+    Object.assign(tooLong.advertisedClaims.find((c) => c.id === "subject-count-16").exception, { recordedAt: "2026-09-23", expires: "2027-09-23" });
+    r = runGate(fixtureRoot({ matrix: tooLong }));
+    assert.equal(r.code, 1);
+    assert.ok(r.report.findings.some((f) => /exception: an exception runs at most 31 days/.test(f.message)));
+    // The committed exceptions are listed while they run, never silently passed; the gate's own clock decides expiry.
+    const root = fixtureRoot();
+    const at = (now, json = true) => spawnSync(process.execPath, [GATE, "--root", root, ...(json ? ["--json"] : []), "--now", now], { encoding: "utf8" });
+    const during = at("2026-10-01T00:00:00Z");
+    assert.equal(during.status, 0, during.stdout.slice(0, 2000));
+    assert.deepEqual(JSON.parse(during.stdout).launchScopeExceptions.map((e) => e.claim).sort(), MATRIX_CLAIMS_ADVERTISED());
+    assert.match(at("2026-10-01T00:00:00Z", false).stdout, /\[exception\] advertised claim audience-k12 rests on unqualified slices .* EXPIRES 2026-10-23/);
+    const after = at("2026-10-24T00:00:00Z");
+    assert.equal(after.status, 1, "after 2026-10-23 the committed exceptions no longer hold");
+    assert.ok(JSON.parse(after.stdout).findings.some((f) => f.severity === "P1" && /owner exception expired 2026-10-23/.test(f.message)));
   });
 
   test("an invalid matrix (a slice declaring itself qualified) FAILS the gate", () => {

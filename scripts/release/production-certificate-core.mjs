@@ -22,6 +22,22 @@
 //     evaluateLaunch;
 //   * launch coverage through launch-coverage-core.mjs.
 //
+// Evidence no canonical verifier judged — an ops drill, the serving-gate
+// document, a journey execution report — counts ONLY as the output of the
+// producer workflow the requirements declare for it (runBindingParts): the
+// run the record names, read through the Actions API, must be that workflow
+// in this repository, completed with success, on the CANDIDATE commit
+// (head_sha), dispatched with the drill's inputs (its title), with the jobs
+// that do the work, and with the record's observation inside the run's own
+// window; where the producer publishes an artifact, the record's bytes must
+// be that artifact's. Measurements come from the run's jobs, never from the
+// record. Where no producer exists the requirements declare the gap and the
+// condition HOLDs whatever an operator file says. Reports of a P01 lane
+// (staging) count only as read from the run the accepted verdict names. A
+// P01 job conclusion never proves which suites executed, so it is never a
+// real-service execution; a two-tenant check needs a NAMED executed case per
+// direction (an actor of each tenant refused the other's data).
+//
 // Outcome is exactly one of FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV:
 //   HOLD              any condition is red, identity-mismatched, stale,
 //                     skipped, waived, unverifiable, or missing evidence that
@@ -111,6 +127,9 @@ export const REASON = Object.freeze({
   MANIFEST_MISMATCH: "evidence-manifest-mismatch",
   POLICY_MISMATCH: "evidence-policy-mismatch",
   RUN_MISMATCH: "evidence-run-mismatch",
+  RUN_NOT_PRODUCER: "evidence-run-not-its-producer",
+  RUN_WINDOW: "evidence-outside-run-window",
+  RUN_INPUTS: "evidence-run-inputs-not-the-drill",
   IMAGE_MISMATCH: "evidence-image-mismatch",
   SCHEMA_MISMATCH: "evidence-schema-mismatch",
   MODEL_MISMATCH: "evidence-model-mismatch",
@@ -133,6 +152,7 @@ export const REASON = Object.freeze({
   SCOPE_P01_MISMATCH: "scope-p01-mismatch",
   NOT_APPLICABLE_UNJUSTIFIED: "not-applicable-without-scope-constraint",
   COVERAGE_MATRIX_INVALID: "coverage-matrix-invalid",
+  CLAIM_UNDER_EXCEPTION: "coverage-claim-under-owner-exception",
   FULL_GO_INVARIANT: "full-go-invariant",
 });
 
@@ -247,7 +267,39 @@ export const EXECUTION_SOURCES = Object.freeze({
   "api-e2e": { p01EvidenceId: "e2e-api-ui", realEnv: false },
 });
 const PATH_TOKEN_RE = /^((?:e2e|services|apps|packages|scripts|docs|infra|ml)\/[^\s()]+?\.(?:ts|tsx|mjs|yaml|json|md))\b/;
-const TWO_TENANT_MARKER_RE = /tenant-b|tenantB|TENANT_B|FOREIGN_LEARNER|foreign[- ]tenant|second[- ]tenant|otherTenant/;
+/** The two directions a two-tenant denial check must prove (an actor of each tenant refused the other's data). */
+export const TWO_TENANT_DIRECTIONS = Object.freeze(["a-denied-b", "b-denied-a"]);
+/** Evidence item kinds whose producer must be a verified workflow run (or a declared producer gap). */
+const PRODUCER_FORMATS = new Set(["vitest", "playwright", "json"]);
+/** How a derived drill measurement is read from the producing run. */
+const MEASURE_RE = /^(job:[^:]+:(seconds|conclusion)|run:seconds)$/;
+const RUN_TIME_TOLERANCE_MS = 5 * 60_000;
+
+/** Structural problems of a producer declaration ({workflowPath, artifact?, displayTitle?, requiredJobs?, measure?}). */
+function producerProblems(where, owner, { fileExists, needArtifact = false, needFormat = false, requiredMeasurements = [] }) {
+  const out = [];
+  const prod = owner?.producer;
+  if (prod === undefined || prod === null) {
+    if (!nonEmpty(owner?.producerGap)) out.push(`${where}: name the workflow that produces this evidence (producer.workflowPath) or declare the gap (producerGap) — an operator file without a producing run is never evidence`);
+    return out;
+  }
+  if (nonEmpty(owner?.producerGap)) out.push(`${where}: declares both a producer and a producer gap`);
+  if (!isObject(prod) || !/^\.github\/workflows\/[\w.-]+\.ya?ml$/.test(String(prod.workflowPath ?? ""))) return [...out, `${where}: producer.workflowPath must be a .github/workflows/<file>.yml path`];
+  if (!fileExists(prod.workflowPath)) out.push(`${where}: producer workflow ${prod.workflowPath} does not exist`);
+  if (needArtifact && !(isObject(prod.artifact) && nonEmpty(prod.artifact.name) && nonEmpty(prod.artifact.file))) out.push(`${where}: producer.artifact {name, file} is required — the evidence is read from the run's own artifact`);
+  if (needFormat && !PRODUCER_FORMATS.has(prod.format)) out.push(`${where}: producer.format must be one of ${[...PRODUCER_FORMATS].join(", ")}`);
+  if (prod.displayTitle !== undefined) {
+    try {
+      new RegExp(prod.displayTitle);
+    } catch {
+      out.push(`${where}: producer.displayTitle is not a valid pattern`);
+    }
+  }
+  for (const j of asList(prod.requiredJobs)) if (!nonEmpty(j)) out.push(`${where}: producer.requiredJobs entries must be job names`);
+  for (const [k, v] of Object.entries(prod.measure ?? {})) if (!MEASURE_RE.test(String(v))) out.push(`${where}: producer.measure.${k} must be job:<name>:seconds|conclusion or run:seconds`);
+  for (const m of requiredMeasurements) if (!Object.hasOwn(prod.measure ?? {}, m)) out.push(`${where}: required measurement ${m} is not derived from the producing run (producer.measure) — a self-declared measurement is never evidence`);
+  return out;
+}
 
 /**
  * Structural + referential validation of the requirements document.
@@ -283,7 +335,18 @@ export function validateRequirements(req, deps = {}) {
     for (const rb of asList(c.runbooks)) if (!fileExists(rb)) p(`${c.id}: runbook ${rb} does not exist`);
     for (const pk of asList(c.preparedPackages)) if (!fileExists(pk)) p(`${c.id}: prepared package ${pk} does not exist`);
     if (c.kind === "p01-verdict" && !["pre-mutation", "post-rollout"].includes(c.phase)) p(`${c.id}: phase must be pre-mutation or post-rollout`);
-    if (c.kind === "ops-drill" && !nonEmpty(c.drillKind)) p(`${c.id}: drillKind is required`);
+    if (c.kind === "ops-drill") {
+      if (!nonEmpty(c.drillKind)) p(`${c.id}: drillKind is required`);
+      // A drill counts only from the workflow run that performed it: its
+      // inputs, jobs and timing are read from the run, never from a record.
+      for (const m of producerProblems(c.id, c, { fileExists, requiredMeasurements: asList(c.requiredMeasurements) })) p(m);
+      if (isObject(c.producer) && asList(c.producer.requiredJobs).length === 0) p(`${c.id}: producer.requiredJobs must name the job(s) that perform the drill`);
+      if (isObject(c.producer) && !nonEmpty(c.producer.displayTitle)) p(`${c.id}: producer.displayTitle must pin the run's inputs (a no-op run is not a drill)`);
+    }
+    if (c.kind === "serving-gate") {
+      for (const m of producerProblems(c.id, c, { fileExists, needArtifact: true })) p(m);
+      if (asList(c.requiredPools).length === 0) p(`${c.id}: requiredPools must name the pools the canary must cover`);
+    }
   }
   for (const k of ["p01-verdict:post-rollout", "p01-verdict:pre-mutation", "db-certification", "coverage-matrix", "public-claims", "restore-receipt", "release-identity"]) {
     const [kind, phase] = k.split(":");
@@ -299,15 +362,23 @@ export function validateRequirements(req, deps = {}) {
       checkIds.add(c.id);
       const items = asList(c.evidence);
       if (items.length === 0) p(`${j.id}/${c.id}: no evidence is named`);
-      const canBeReal = items.some((it) => ["db-suites", "device-flows", "execution-record", "producer-gap", "condition-ref"].includes(it.kind) || (["p01-evidence", "playwright-specs"].includes(it.kind) && realClasses.has(it.class)));
+      // A P01 job conclusion never counts: it does not show which suites ran
+      // or whether a case skipped (DATABASE_URL-gated suites self-skip).
+      const canBeReal = items.some((it) => ["db-suites", "device-flows", "execution-record", "producer-gap", "condition-ref"].includes(it.kind) || (it.kind === "playwright-specs" && realClasses.has(it.class)));
       if (!canBeReal) p(`${j.id}/${c.id}: no evidence item can be a real-service execution — supplementary evidence alone never satisfies a journey check`);
-      if (c.tenants === 2 && !items.some((it) => asList(it.twoTenantSpecs).length > 0)) p(`${j.id}/${c.id}: requires two independent tenants but no evidence names a two-tenant spec`);
+      if (c.tenants === 2) {
+        const declared = new Set(items.flatMap((it) => asList(it.twoTenantCases).map((tc) => tc?.direction)));
+        const missing = TWO_TENANT_DIRECTIONS.filter((d) => !declared.has(d));
+        if (missing.length) p(`${j.id}/${c.id}: requires two independent tenants but no evidence (or declared gap) covers ${missing.join(" and ")} — an actor of EACH tenant must be refused the other's data`);
+      }
       if (c.realServiceRequired === false && !items.every((it) => it.kind === "condition-ref")) p(`${j.id}/${c.id}: only a check made of condition references may waive the real-service execution rule`);
       for (const it of items) {
         const w = `${j.id}/${c.id}/${it.kind}`;
         if (!ITEM_KINDS.has(it.kind)) p(`${w}: unknown evidence kind`);
         if ((it.kind === "p01-evidence" || it.kind === "playwright-specs" || it.kind === "execution-record") && !classes.has(it.class)) p(`${w}: class ${it.class} is not declared in evidenceClasses`);
         if (it.kind === "p01-evidence" && deps.p01EvidenceIds && !deps.p01EvidenceIds.has(it.evidenceId)) p(`${w}: ${it.evidenceId} is not a P01 policy evidence id`);
+        if (it.kind === "p01-evidence" && realClasses.has(it.class)) p(`${w}: class ${it.class} is a real-service class, but a P01 job conclusion is not a per-suite execution record (the suites it names may have skipped) — use ci-job-conclusion and name per-suite evidence (db-suites / execution-record) or a producer gap`);
+        if (it.kind === "execution-record") for (const m of producerProblems(w, it, { fileExists, needArtifact: true, needFormat: true })) p(m);
         if (it.kind === "playwright-specs" && !EXECUTION_SOURCES[it.source]) p(`${w}: unknown execution source ${it.source}`);
         if (it.kind === "device-flows") {
           if (it.component !== "mobile") p(`${w}: device evidence belongs to the mobile component`);
@@ -328,10 +399,24 @@ export function validateRequirements(req, deps = {}) {
         for (const s of [...asList(it.suites).filter(() => it.kind === "execution-record"), ...asList(it.specs).map((x) => `e2e/${x}`).filter(() => it.kind === "playwright-specs")]) {
           if (!fileExists(s)) p(`${w}: ${s} does not exist`);
         }
-        for (const s of asList(it.twoTenantSpecs)) {
-          const text = deps.readFile ? deps.readFile(s) : "";
-          if (text === null || text === undefined) p(`${w}: two-tenant spec ${s} does not exist`);
-          else if (deps.readFile && !TWO_TENANT_MARKER_RE.test(text)) p(`${w}: ${s} shows no second-tenant fixture — it cannot prove two independent tenants`);
+        if (it.twoTenantSpecs !== undefined) p(`${w}: twoTenantSpecs is retired — name the executed cases per direction (twoTenantCases)`);
+        for (const tc of asList(it.twoTenantCases)) {
+          if (!TWO_TENANT_DIRECTIONS.includes(tc?.direction)) p(`${w}: two-tenant case direction must be one of ${TWO_TENANT_DIRECTIONS.join(", ")}`);
+          if (it.kind === "producer-gap") continue;
+          if (it.kind === "device-flows") {
+            if (!asList(it.flows).some((f) => stem(f) === stem(tc?.flow))) p(`${w}: two-tenant flow ${tc?.flow} is not one of the item's flows`);
+            continue;
+          }
+          // A spec case names the executed test by its exact title, which must exist in the spec.
+          if (!nonEmpty(tc?.spec) || !nonEmpty(tc?.title)) {
+            p(`${w}: a two-tenant case names its spec and test title`);
+            continue;
+          }
+          if (it.kind === "playwright-specs" && !asList(it.specs).includes(tc.spec)) p(`${w}: two-tenant case spec ${tc.spec} is not one of the item's specs`);
+          const rel = tc.spec.startsWith("e2e/") ? tc.spec : `e2e/${tc.spec}`;
+          const text = deps.readFile ? deps.readFile(rel) : "";
+          if (text === null || text === undefined) p(`${w}: two-tenant spec ${rel} does not exist`);
+          else if (deps.readFile && !text.includes(tc.title)) p(`${w}: ${rel} has no test titled "${tc.title}"`);
         }
       }
     }
@@ -477,6 +562,76 @@ function p01ContentBinding(ctx, evidenceId, artifactName, sha256) {
 }
 
 // ---------------------------------------------------------------------------
+// producing-run binding (operator-named records)
+// ---------------------------------------------------------------------------
+
+/**
+ * A record an operator names (an ops drill, a serving-gate document, a
+ * journey execution report) is evidence ONLY through the workflow run that
+ * produced it, read back through the Actions API by the CLI
+ * (provenance.run) — and, when the producer publishes an artifact, only as
+ * the exact bytes of that artifact (provenance.content). This binds the
+ * record to its run: the declared producer workflow, this repository, a
+ * completed success, the CANDIDATE commit (run.head_sha), the run's own time
+ * window around the record's observation, the run's inputs (its title) and
+ * the jobs that performed the work. Returns the failing parts (empty = bound).
+ */
+export function runBindingParts(ctx, rec, producer, { observedAt = null, label = "record" } = {}) {
+  const parts = [];
+  const pv = rec?.provenance;
+  const run = pv?.run;
+  const fail = (status, code, detail) => parts.push(result(status, { reasons: [reason(code, `${label}: ${detail}`)] }));
+  if (pv?.verified !== true || !isObject(run)) {
+    fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, `the workflow run that produced it was not read through the Actions API (${pv?.detail ?? "no provenance"}) — a file on an operator's disk is not evidence`);
+    return parts;
+  }
+  const repo = ctx.p01?.policy?.repository ?? null;
+  if (repo && (run.repository !== repo || (run.headRepository && run.headRepository !== repo))) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, `run ${run.id} is a ${run.headRepository ?? run.repository ?? "?"} run, not ${repo}`);
+  if (run.path !== producer.workflowPath) fail(STATUS.MISMATCH, REASON.RUN_NOT_PRODUCER, `run ${run.id} is ${run.path ?? "?"}, but this evidence is produced by ${producer.workflowPath}`);
+  if (run.status !== "completed" || run.conclusion !== "success") fail(STATUS.RED, REASON.EVIDENCE_RED, `run ${run.id} is ${run.status ?? "?"}/${run.conclusion ?? "?"}`);
+  if (run.headSha !== ctx.sha) fail(STATUS.MISMATCH, REASON.SHA_MISMATCH, `run ${run.id} ran ${run.headSha ?? "an unknown commit"}, not the candidate`);
+  const start = toMs(run.startedAt ?? run.createdAt);
+  const end = toMs(run.completedAt);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, `run ${run.id} has no start/completion time`);
+  else {
+    const t = toMs(observedAt);
+    if (!Number.isFinite(t)) fail(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, "carries no observation time to bind to its run");
+    else if (t < start - RUN_TIME_TOLERANCE_MS || t > end + RUN_TIME_TOLERANCE_MS) fail(STATUS.MISMATCH, REASON.RUN_WINDOW, `observed ${observedAt}, outside run ${run.id} (${run.startedAt ?? run.createdAt} … ${run.completedAt})`);
+  }
+  if (nonEmpty(producer.displayTitle) && !new RegExp(producer.displayTitle).test(String(run.displayTitle ?? ""))) {
+    fail(STATUS.RED, REASON.RUN_INPUTS, `run ${run.id} ("${String(run.displayTitle ?? "").slice(0, 120)}") was not dispatched as the drill (${producer.displayTitle})`);
+  }
+  for (const name of asList(producer.requiredJobs)) {
+    const j = asList(run.jobs).find((x) => x?.name === name);
+    if (!j) fail(STATUS.RED, REASON.RUN_INPUTS, `run ${run.id} has no ${name} job — the drill did not run`);
+    else if (j.conclusion !== "success") fail(STATUS.RED, REASON.EVIDENCE_RED, `run ${run.id} job ${name} is ${j.conclusion ?? "?"}`);
+  }
+  if (isObject(producer.artifact)) {
+    const c = pv.content;
+    if (!(isObject(c) && c.fromArtifact === true && c.artifact === producer.artifact.name && c.file === producer.artifact.file && HEX64_RE.test(String(c.sha256 ?? "")) && c.sha256 === rec.sha256)) {
+      fail(STATUS.UNVERIFIABLE, REASON.CONTENT_MISMATCH, `its bytes were not read from run ${run.id}'s ${producer.artifact.name} artifact (${producer.artifact.file}) — operator-supplied content is not the run's output`);
+    }
+  }
+  return parts;
+}
+
+/** A measurement derived from the producing run (never from the record). */
+function deriveMeasurement(run, spec) {
+  const [kind, name, what] = String(spec).split(":");
+  if (kind === "run") {
+    const a = toMs(run?.startedAt ?? run?.createdAt);
+    const b = toMs(run?.completedAt);
+    return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 1000) : null;
+  }
+  const j = asList(run?.jobs).find((x) => x?.name === name);
+  if (!j) return null;
+  if (what === "conclusion") return j.conclusion === "success" ? "passed" : j.conclusion ?? null;
+  const a = toMs(j.startedAt);
+  const b = toMs(j.completedAt);
+  return Number.isFinite(a) && Number.isFinite(b) ? Math.round((b - a) / 1000) : null;
+}
+
+// ---------------------------------------------------------------------------
 // conditions
 // ---------------------------------------------------------------------------
 
@@ -495,6 +650,8 @@ function evalReleaseIdentity(ctx) {
 
 function evalDbCertification(ctx) {
   const att = ctx.evidence.dbAttestation;
+  // An artifact the accepted verdict judged but that could not be read is unverifiable, never merely missing.
+  if (att?.fetchError) return result(STATUS.UNVERIFIABLE, { sources: [att.source ?? "db-certification-attestation"], reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `the P07 attestation the accepted verdict judged could not be read: ${att.fetchError}`)] });
   if (!att || !isObject(att.doc)) return result(STATUS.MISSING, { reasons: [reason(REASON.EVIDENCE_MISSING, "no P07 db-certification-attestation for the candidate (ci.yml db-certification job artifact)")] });
   const dbm = ctx.candidate.dbManifest;
   const base = { sources: [att.source], observedAt: att.doc.generatedAt ?? null, evidenceClass: "ci-real-db" };
@@ -577,6 +734,10 @@ function evalModelAudit(ctx, cond) {
   const entry = verdictEvidence(ctx, "model-production-readiness");
   const base = { evidenceClass: "deployed", sources: [] };
   const own = [];
+  if (report?.fetchError) {
+    base.sources.push(report.source ?? "model-readiness");
+    own.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `the audit report the accepted verdict judged could not be read: ${report.fetchError}`)] }));
+  }
   if (report && isObject(report.doc)) {
     base.sources.push(report.source);
     const d = report.doc;
@@ -607,9 +768,18 @@ function evalModelAudit(ctx, cond) {
     else if (entry.status === "PASS") {
       base.observedAt = base.observedAt ?? entry.completedAt ?? null;
       base.sources.push(`P01 post-rollout verdict evidence model-production-readiness (run ${entry.runId})`);
-      own.push(result(STATUS.SATISFIED, {}));
+      // The freshness bound holds on every path — the verdict's own record of
+      // the audit run is as old as that run.
+      const stale = freshness(entry.completedAt, ctx.req.freshness.modelAuditMaxAgeHours, ctx.now, "model readiness audit (P01 evidence)");
+      if (stale) own.push(stale);
+      // The accepted report itself must be read: its observations (served
+      // digest, pools) bind the model identity the serving gate is checked
+      // against. A fetch that failed is never replaced by the weaker record.
+      if (!report || !isObject(report.doc)) {
+        if (!report?.fetchError) own.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `the audit report the accepted verdict judged (run ${entry.runId}) was not read — its observations cannot be bound to the candidate`)] }));
+      } else own.push(result(STATUS.SATISFIED, {}));
     } else own.push(result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `P01 model-production-readiness is ${entry.status}`)] }));
-  } else if (!report) return { ...verdictUnavailable(ctx, "production model readiness audit"), ...base };
+  } else if (!report || report.fetchError || own.length === 0) return { ...verdictUnavailable(ctx, "production model readiness audit"), ...base };
   const w = worst(own);
   return { ...w, ...base, reasons: own.flatMap((r) => r.reasons) };
 }
@@ -623,17 +793,41 @@ function evalServingGate(ctx, cond) {
   const base = { sources: [g.source], observedAt: d.observedAt ?? null, evidenceClass: "deployed" };
   if (d.kind !== SERVING_GATE_EVIDENCE_KIND) return result(STATUS.RED, { ...base, reasons: [reason(REASON.EVIDENCE_RED, `not a ${SERVING_GATE_EVIDENCE_KIND} document`)] });
   const parts = [];
-  if (d.decision === "BLOCKED_REAL_ENV") parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `serving gate BLOCKED_REAL_ENV: ${asList(d.reasonCodes).slice(0, 8).join(", ")}`)] }));
-  else if (d.decision !== "GO") parts.push(result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `serving gate ${d.decision}: ${asList(d.reasonCodes).slice(0, 8).join(", ")}`)] }));
+  const push = (status, code, detail, opts = {}) => parts.push(result(status, { ...opts, reasons: [reason(code, detail)] }));
+  if (d.decision === "BLOCKED_REAL_ENV") push(STATUS.MISSING, REASON.EVIDENCE_MISSING, `serving gate BLOCKED_REAL_ENV: ${asList(d.reasonCodes).slice(0, 8).join(", ")}`, { realEnv: true });
+  else if (d.decision !== "GO") push(STATUS.RED, REASON.EVIDENCE_RED, `serving gate ${d.decision}: ${asList(d.reasonCodes).slice(0, 8).join(", ")}`);
+  // Coverage: every pool the release requires was gated AND sent a canary
+  // transaction whose receipt pins the gated artifact. A GO over no pools, or
+  // over other pools, proves nothing about this release.
+  const required = asList(cond.requiredPools);
+  if (asList(d.pools).length === 0) push(STATUS.RED, REASON.EVIDENCE_RED, "the serving gate evidence covers no pools");
   // Model identity: the canary's pools must be the ones the audit saw served.
   const auditPools = ctx.results.get("model.production-readiness-audit")?.modelIdentity?.pools ?? [];
-  for (const pl of asList(d.pools)) {
-    const seen = auditPools.find((x) => x.modelId === pl?.modelId);
-    if (seen?.artifactDigest && pl?.artifactDigest && seen.artifactDigest !== pl.artifactDigest) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.MODEL_MISMATCH, `${pl.modelId}: the canary ran ${pl.artifactDigest}, the audit observed ${seen.artifactDigest}`)] }));
+  for (const id of required) {
+    const pl = asList(d.pools).find((x) => x?.modelId === id);
+    const tx = asList(d.transactions).find((x) => x?.modelId === id);
+    if (!asList(d.requiredPools).includes(id)) push(STATUS.RED, REASON.EVIDENCE_RED, `the gate was not run for required pool ${id} (requiredPools ${JSON.stringify(asList(d.requiredPools))})`);
+    if (!pl) {
+      push(STATUS.RED, REASON.EVIDENCE_RED, `required pool ${id} is not in the gate's pools`);
+      continue;
+    }
+    if (!DIGEST_RE.test(String(pl.artifactDigest ?? ""))) push(STATUS.RED, REASON.EVIDENCE_RED, `${id}: the gate pinned no artifact digest`);
+    if (pl.decision !== "PASS" || pl.runtimeIdentity !== "accepted") push(STATUS.RED, REASON.EVIDENCE_RED, `${id}: pool ${pl.decision ?? "?"}, runtime identity ${pl.runtimeIdentity ?? "?"}`);
+    if (!tx) push(STATUS.RED, REASON.EVIDENCE_RED, `${id}: no canary transaction was sent`);
+    else if (tx.httpStatus !== 200 || tx.artifactDigest !== pl.artifactDigest || tx.runtimeArtifactDigest !== pl.artifactDigest) push(STATUS.MISMATCH, REASON.MODEL_MISMATCH, `${id}: the canary receipt (HTTP ${tx.httpStatus ?? "?"}, ${tx.artifactDigest ?? "?"} / runtime ${tx.runtimeArtifactDigest ?? "?"}) does not pin the gated artifact ${pl.artifactDigest ?? "?"}`);
+    const seen = auditPools.find((x) => x.modelId === id);
+    if (!seen?.artifactDigest) push(STATUS.UNVERIFIABLE, REASON.EVIDENCE_UNVERIFIABLE, `${id}: the production audit's observed artifact for this pool is unknown (no audit report was read, or it names none) — the canary cannot be bound to the audited model`);
+    else if (DIGEST_RE.test(String(pl.artifactDigest ?? "")) && seen.artifactDigest !== pl.artifactDigest) push(STATUS.MISMATCH, REASON.MODEL_MISMATCH, `${id}: the canary ran ${pl.artifactDigest}, the audit observed ${seen.artifactDigest}`);
   }
+  // Provenance: the gate document counts only as the output of its producing
+  // workflow run (the candidate's commit, this repository, the run's own
+  // artifact). No workflow produces it today, so an operator-committed file
+  // is never more than unverifiable.
+  if (!isObject(cond.producer)) push(STATUS.UNVERIFIABLE, REASON.PRODUCER_MISSING, `no workflow produces the serving-gate evidence (${cond.producerGap ?? "no producer declared"}) — an operator-supplied document cannot be bound to production, the candidate or a run`);
+  else parts.push(...runBindingParts(ctx, g, cond.producer, { observedAt: d.observedAt, label: g.source ?? "serving-gate evidence" }));
   const rollout = verdictEvidence(ctx, "production-rollout");
   const rolledOut = toMs(rollout?.completedAt);
-  if (Number.isFinite(rolledOut) && toMs(d.observedAt) < rolledOut) parts.push(result(STATUS.STALE, { reasons: [reason(REASON.EVIDENCE_STALE, `the serving gate observed ${d.observedAt}, before this rollout finished (${rollout.completedAt})`)] }));
+  if (Number.isFinite(rolledOut) && toMs(d.observedAt) < rolledOut) push(STATUS.STALE, REASON.EVIDENCE_STALE, `the serving gate observed ${d.observedAt}, before this rollout finished (${rollout.completedAt})`);
   const stale = freshness(d.observedAt, ctx.req.freshness.servingGateMaxAgeHours, ctx.now, "serving gate");
   if (stale) parts.push(stale);
   if (parts.length === 0) return result(STATUS.SATISFIED, { ...base, pools: asList(d.pools).map((pl) => ({ modelId: pl?.modelId ?? null, artifactDigest: pl?.artifactDigest ?? null, stage: pl?.stage ?? null })) });
@@ -754,25 +948,47 @@ function evalOpsDrill(ctx, cond) {
     else if (doc.executed !== true) parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.PREPARED_NOT_EXECUTED, `${pk}: ${doc.status ?? "not executed"} — a prepared drill is not a drill`)] }));
   }
   const records = asList(ctx.evidence.opsDrills).filter((d) => d?.doc?.drillKind === cond.drillKind);
-  if (records.length === 0) {
-    parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `no ${cond.drillKind} drill record (${OPS_DRILL_SCHEMA}) for the candidate`)] }));
+  const producer = isObject(cond.producer) ? cond.producer : null;
+  if (!producer) {
+    // No workflow performs this drill: no record can be bound to a run that
+    // did it, so none is evidence — however it is filled in.
+    for (const rec of records) base.sources.push(rec.source);
+    parts.push(result(STATUS.MISSING, { reasons: [reason(REASON.PRODUCER_MISSING, `no workflow performs the ${cond.drillKind} drill (${cond.producerGap ?? "no producer declared"})${records.length ? `; ${records.length} operator record(s) ignored — a record without its producing run is not evidence` : ""}`)] }));
+  } else if (records.length === 0) {
+    parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `no ${cond.drillKind} drill record (${OPS_DRILL_SCHEMA}) naming a ${producer.workflowPath} run for the candidate`)] }));
   } else {
     const judged = records.map((rec) => {
       const d = rec.doc;
       base.sources.push(rec.source);
+      const own = [];
+      const bad = (status, code, detail) => own.push(result(status, { reasons: [reason(code, `${rec.source}: ${detail}`)] }));
       if (d.schema !== OPS_DRILL_SCHEMA) return result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `${rec.source}: not a ${OPS_DRILL_SCHEMA} record`)] });
       if (d.evidenceClass !== "real") return result(STATUS.REHEARSAL, { reasons: [reason(REASON.EVIDENCE_REHEARSAL, `${rec.source}: evidenceClass ${d.evidenceClass} — a rehearsal is not a real controlled drill`)] });
-      if (d.candidateSha !== ctx.sha) return result(STATUS.MISMATCH, { reasons: [reason(REASON.SHA_MISMATCH, `${rec.source}: drill ran for ${d.candidateSha}`)] });
-      if (ctx.manifestSha256 && d.manifestSha256 && d.manifestSha256 !== ctx.manifestSha256) return result(STATUS.MISMATCH, { reasons: [reason(REASON.MANIFEST_MISMATCH, `${rec.source}: drill ran manifest ${d.manifestSha256}`)] });
-      if (!["staging", "production"].includes(d.environment)) return result(STATUS.REHEARSAL, { reasons: [reason(REASON.EVIDENCE_REHEARSAL, `${rec.source}: environment ${d.environment} is not a real environment`)] });
-      if (cond.workflowPath && d.workflowRun?.path !== cond.workflowPath) return result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `${rec.source}: the drill must name its ${cond.workflowPath} run`)] });
-      if (rec.provenance?.verified !== true) return result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${rec.source}: the drill's workflow run / owner record was not verified (${rec.provenance?.detail ?? "operator-supplied file"})`)] });
-      if (d.outcome !== "passed") return result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `${rec.source}: outcome ${d.outcome}`)] });
-      const missing = asList(cond.requiredMeasurements).filter((m) => d.measurements?.[m] === undefined || d.measurements?.[m] === null);
-      if (missing.length) return result(STATUS.RED, { reasons: [reason(REASON.EVIDENCE_RED, `${rec.source}: measurements missing: ${missing.join(", ")}`)] });
-      const stale = freshness(d.executedAt, ctx.req.freshness.opsDrillMaxAgeHours, ctx.now, rec.source);
-      if (stale) return stale;
-      return result(STATUS.SATISFIED, { observedAt: d.executedAt, measurements: d.measurements });
+      if (d.candidateSha !== ctx.sha) bad(STATUS.MISMATCH, REASON.SHA_MISMATCH, `drill ran for ${d.candidateSha}`);
+      if (!HEX64_RE.test(String(d.manifestSha256 ?? ""))) bad(STATUS.RED, REASON.MANIFEST_INVALID, "manifestSha256 is required — the drill names the release manifest it ran");
+      else if (ctx.manifestSha256 && d.manifestSha256 !== ctx.manifestSha256) bad(STATUS.MISMATCH, REASON.MANIFEST_MISMATCH, `drill ran manifest ${d.manifestSha256}`);
+      if (d.workflowRun?.path !== undefined && d.workflowRun.path !== producer.workflowPath) bad(STATUS.RED, REASON.RUN_NOT_PRODUCER, `the drill must name its ${producer.workflowPath} run (names ${d.workflowRun.path})`);
+      const run = rec.provenance?.run ?? null;
+      // Environment from the run's own inputs (its title), never from the record alone.
+      const envFromRun = nonEmpty(producer.environmentFrom) && run ? new RegExp(producer.environmentFrom).exec(String(run.displayTitle ?? ""))?.[1] ?? null : null;
+      const environment = envFromRun ?? d.environment;
+      if (!["staging", "production"].includes(environment)) return result(STATUS.REHEARSAL, { reasons: [reason(REASON.EVIDENCE_REHEARSAL, `${rec.source}: environment ${environment} is not a real environment`)] });
+      if (envFromRun && d.environment !== envFromRun) bad(STATUS.MISMATCH, REASON.ENVIRONMENT_MISMATCH, `the record says ${d.environment}, run ${run.id} ran ${envFromRun}`);
+      const executedAt = d.executedAt ?? null;
+      own.push(...runBindingParts(ctx, rec, producer, { observedAt: executedAt, label: rec.source }));
+      if (d.outcome !== "passed") bad(STATUS.RED, REASON.EVIDENCE_RED, `outcome ${d.outcome}`);
+      // Measurements come from the run (job timings / conclusions), never from the record.
+      const measurements = {};
+      for (const [k, spec] of Object.entries(producer.measure ?? {})) measurements[k] = run ? deriveMeasurement(run, spec) : null;
+      const missing = asList(cond.requiredMeasurements).filter((m) => measurements[m] === undefined || measurements[m] === null);
+      if (missing.length && run) bad(STATUS.RED, REASON.EVIDENCE_RED, `measurements not derivable from run ${run.id}: ${missing.join(", ")}`);
+      const stale = freshness(executedAt, ctx.req.freshness.opsDrillMaxAgeHours, ctx.now, rec.source);
+      if (stale) own.push(stale);
+      if (own.length) {
+        const w = worst(own);
+        return { ...w, reasons: own.flatMap((x) => x.reasons) };
+      }
+      return result(STATUS.SATISFIED, { observedAt: executedAt, measurements: { ...measurements, environment, run: `${run.path} run ${run.id}` } });
     });
     // Any satisfied, verified real drill counts; a bad record never hides behind a good one.
     const bad = judged.filter((j) => j.outcomeClass === OUTCOME_CLASS.HOLD);
@@ -824,23 +1040,42 @@ function itemDbSuites(ctx, it) {
 }
 
 function executionRecords(ctx, source) {
-  return asList(ctx.evidence.journeyExecutions).filter((r) => r?.doc?.schema === EXECUTION_SCHEMA && r.doc.source === source);
+  return asList(ctx.evidence.journeyExecutions).filter((r) => (r?.fetchError && r.fetchSource === source) || (r?.doc?.schema === EXECUTION_SCHEMA && r.doc.source === source));
 }
 
-function judgeExecution(ctx, it, source, files, { realEnv, cls, p01EvidenceId }) {
+/**
+ * Judge the execution reports of one source for a check's files. Reports of a
+ * P01 lane (staging, API/UI E2E) count only as read from the run the accepted
+ * verdict names; every other source only as the artifact of its declared
+ * producer run, bound to the candidate (runBindingParts). Returns the result
+ * plus the two-tenant directions whose named test cases executed and passed.
+ */
+function judgeExecution(ctx, it, source, files, { realEnv, cls, p01EvidenceId, producer = null, producerGap = null }) {
   const recs = executionRecords(ctx, source);
-  const base = { evidenceClass: cls, sources: recs.map((r) => r.source) };
-  if (recs.length === 0) return result(STATUS.MISSING, { ...base, realEnv, reasons: [reason(REASON.EVIDENCE_MISSING, `no ${source} execution report for the candidate`)] });
+  const base = { evidenceClass: cls, sources: recs.map((r) => r.source ?? source) };
   const parts = [];
-  const forCandidate = recs.filter((r) => r.doc.sha === ctx.sha);
-  for (const r of recs.filter((x) => x.doc.sha !== ctx.sha)) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.SHA_MISMATCH, `${r.source} executed ${r.doc.sha ?? "an unknown commit"}, not the candidate`)] }));
-  // A report is evidence only when the run that produced it was verified
-  // (fetched from the run P01 accepted, or its named workflow run read back
-  // through the Actions API) — a file on an operator's disk is not.
-  for (const r of forCandidate) if (r.provenance?.verified !== true) parts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${r.source}: the run that produced this report was not verified (${r.provenance?.detail ?? "no provenance"})`)] }));
-  if (p01EvidenceId && acceptedVerdict(ctx)) {
-    const e = verdictEvidence(ctx, p01EvidenceId);
-    for (const r of forCandidate) if (e?.runId && String(r.doc.runId ?? "") !== String(e.runId)) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.RUN_MISMATCH, `${r.source} comes from run ${r.doc.runId ?? "?"}, the P01 verdict accepted ${p01EvidenceId} run ${e.runId}`)] }));
+  if (!p01EvidenceId && !producer) {
+    return result(STATUS.MISSING, { ...base, reasons: [reason(REASON.PRODUCER_MISSING, `no workflow produces the ${source} execution report (${producerGap ?? "no producer declared"})${recs.length ? `; ${recs.length} operator report(s) ignored — a report without its producing run is not evidence` : ""}`)] });
+  }
+  for (const r of recs.filter((x) => x.fetchError)) parts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `the ${source} report of the run the accepted verdict judged could not be read: ${r.fetchError}`)] }));
+  const docs = recs.filter((x) => !x.fetchError);
+  if (docs.length === 0 && parts.length === 0) return result(STATUS.MISSING, { ...base, realEnv, reasons: [reason(REASON.EVIDENCE_MISSING, `no ${source} execution report for the candidate`)] });
+  const forCandidate = docs.filter((r) => r.doc.sha === ctx.sha);
+  for (const r of docs.filter((x) => x.doc.sha !== ctx.sha)) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.SHA_MISMATCH, `${r.source} executed ${r.doc.sha ?? "an unknown commit"}, not the candidate`)] }));
+  if (p01EvidenceId) {
+    // A P01 lane's report counts only as read from the run the accepted verdict names.
+    for (const r of forCandidate) {
+      if (r.provenance?.verified !== true || r.provenance?.via !== "p01-accepted-run") parts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${r.source}: not read from the ${p01EvidenceId} run the P01 verdict accepted (${r.provenance?.detail ?? "no provenance"})`)] }));
+    }
+    if (acceptedVerdict(ctx)) {
+      const e = verdictEvidence(ctx, p01EvidenceId);
+      for (const r of forCandidate) {
+        const runId = String(r.provenance?.runId ?? r.doc.runId ?? "");
+        if (e?.runId && (runId !== String(e.runId) || String(r.doc.runId ?? "") !== String(e.runId))) parts.push(result(STATUS.MISMATCH, { reasons: [reason(REASON.RUN_MISMATCH, `${r.source} comes from run ${r.doc.runId ?? "?"}, the P01 verdict accepted ${p01EvidenceId} run ${e.runId}`)] }));
+      }
+    }
+  } else {
+    for (const r of forCandidate) parts.push(...runBindingParts(ctx, r, producer, { observedAt: r.doc.observedAt, label: r.source }));
   }
   let newest = null;
   for (const f of files) {
@@ -861,9 +1096,17 @@ function judgeExecution(ctx, it, source, files, { realEnv, cls, p01EvidenceId })
     const stale = freshness(newest, ctx.req.freshness.journeyEvidenceMaxAgeHours, ctx.now, source);
     if (stale) parts.push(stale);
   }
-  if (parts.length === 0) return result(STATUS.SATISFIED, { ...base, observedAt: newest });
+  // Two-tenant cases: a direction is proven only by its named test having
+  // executed and passed in every report of the candidate that ran it.
+  const provenDirections = [];
+  for (const tc of asList(it.twoTenantCases)) {
+    if (!nonEmpty(tc?.spec) || !nonEmpty(tc?.title)) continue;
+    const statuses = forCandidate.map((r) => r.doc.cases?.[tc.spec]?.[tc.title]).filter((x) => x !== undefined);
+    if (statuses.length && statuses.every((x) => x === "passed")) provenDirections.push(tc.direction);
+  }
+  if (parts.length === 0) return result(STATUS.SATISFIED, { ...base, observedAt: newest, provenDirections });
   const w = worst(parts);
-  return { ...w, ...base, observedAt: newest, reasons: parts.flatMap((p) => p.reasons) };
+  return { ...w, ...base, observedAt: newest, reasons: parts.flatMap((p) => p.reasons), provenDirections: [] };
 }
 
 function itemPlaywright(ctx, it) {
@@ -872,7 +1115,7 @@ function itemPlaywright(ctx, it) {
 }
 
 function itemExecutionRecord(ctx, it) {
-  return judgeExecution(ctx, it, it.source, asList(it.suites), { realEnv: it.requiresRealEnvironment !== false, cls: it.class, p01EvidenceId: null });
+  return judgeExecution(ctx, it, it.source, asList(it.suites), { realEnv: it.requiresRealEnvironment !== false, cls: it.class, p01EvidenceId: null, producer: isObject(it.producer) ? it.producer : null, producerGap: it.producerGap ?? null });
 }
 
 function itemDeviceFlows(ctx, it) {
@@ -881,7 +1124,10 @@ function itemDeviceFlows(ctx, it) {
   const base = { evidenceClass: "deployed-device", sources: [] };
   let newest = null;
   for (const platform of asList(it.platforms)) {
+    const failed = asList(ctx.evidence.deviceCertifications).filter((c) => c?.fetchError && c.platform === platform);
+    for (const c of failed) parts.push(result(STATUS.UNVERIFIABLE, { reasons: [reason(REASON.EVIDENCE_UNVERIFIABLE, `${platform}: the device certification the accepted verdict judged could not be read: ${c.fetchError}`)] }));
     const certs = asList(ctx.evidence.deviceCertifications).filter((c) => c?.doc?.platform === platform);
+    if (certs.length === 0 && failed.length) continue;
     if (certs.length === 0) {
       parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.EVIDENCE_MISSING, `no ${platform} device certification (e2e-certification-${platform}) for the candidate`)] }));
       continue;
@@ -913,7 +1159,8 @@ function itemDeviceFlows(ctx, it) {
     const stale = freshness(newest, ctx.req.freshness.journeyEvidenceMaxAgeHours, ctx.now, "device certification");
     if (stale) parts.push(stale);
   }
-  if (parts.length === 0) return result(STATUS.SATISFIED, { ...base, observedAt: newest });
+  // Every flow passed on every platform: each two-tenant flow case is proven.
+  if (parts.length === 0) return result(STATUS.SATISFIED, { ...base, observedAt: newest, provenDirections: asList(it.twoTenantCases).filter((tc) => nonEmpty(tc?.flow)).map((tc) => tc.direction) });
   const w = worst(parts);
   return { ...w, ...base, observedAt: newest, reasons: parts.flatMap((p) => p.reasons) };
 }
@@ -951,7 +1198,7 @@ function evalJourney(ctx, j) {
       checks.push({ id: c.id, what: c.what, ...result(STATUS.NOT_APPLICABLE, { reasons: [reason("scoped-out", `${checkId} is out of this certificate's scope`)] }), items: [] });
       continue;
     }
-    const items = asList(c.evidence).map((it) => ({ kind: it.kind, ref: it.evidenceId ?? it.service ?? it.source ?? it.condition ?? null, ...evalItem(ctx, it), twoTenant: asList(it.twoTenantSpecs).length > 0 }));
+    const items = asList(c.evidence).map((it) => ({ kind: it.kind, ref: it.evidenceId ?? it.service ?? it.source ?? it.condition ?? null, ...evalItem(ctx, it) }));
     // NOT_APPLICABLE items must be justified by THIS certificate's scope.
     for (const i of items) {
       if (i.status === STATUS.NOT_APPLICABLE && !(i.component && scopedComponent(ctx, i.component))) {
@@ -960,22 +1207,39 @@ function evalJourney(ctx, j) {
     }
     let agg = worst(items);
     const satisfied = items.filter((i) => i.status === STATUS.SATISFIED);
+    // A P01 job conclusion is never a real-service execution, whatever class
+    // a requirement gives it: it does not show which suites ran or skipped.
+    const real = satisfied.filter((i) => i.kind !== "p01-evidence" && realClasses.has(i.evidenceClass));
     const extra = [];
     const allScopedOut = items.every((i) => i.status === STATUS.NOT_APPLICABLE);
     if (!allScopedOut && (agg.outcomeClass === OUTCOME_CLASS.OK || agg.outcomeClass === OUTCOME_CLASS.SCOPED)) {
-      if (c.realServiceRequired !== false && !satisfied.some((i) => realClasses.has(i.evidenceClass))) extra.push(reason(REASON.NO_REAL_SERVICE, "no real-service execution satisfies this check (in-process, static or scoped-out evidence only)"));
-      if (c.tenants === 2 && !satisfied.some((i) => i.twoTenant)) extra.push(reason(REASON.TWO_TENANT, "no satisfied evidence exercises two independent synthetic tenants"));
+      if (c.realServiceRequired !== false && real.length === 0) extra.push(reason(REASON.NO_REAL_SERVICE, "no real-service execution satisfies this check (job conclusions, in-process, static or scoped-out evidence only)"));
+      if (c.tenants === 2) {
+        const proven = new Set(real.flatMap((i) => asList(i.provenDirections)));
+        const missing = TWO_TENANT_DIRECTIONS.filter((d) => !proven.has(d));
+        if (missing.length) extra.push(reason(REASON.TWO_TENANT, `no satisfied real-service case proves ${missing.join(" and ")} — an actor of each of two independent synthetic tenants must be refused the other's data`));
+      }
     }
     if (extra.length) agg = result(STATUS.MISSING, { reasons: extra });
     checks.push({ id: c.id, what: c.what, status: agg.status, outcomeClass: agg.outcomeClass, reasons: [...agg.reasons, ...items.filter((i) => i !== agg).flatMap((i) => (i.status === STATUS.SATISFIED ? [] : i.reasons))].filter((r, idx, all) => all.findIndex((x) => x.code === r.code && x.detail === r.detail) === idx), items });
   }
   const w = worst(checks.map((c) => ({ ...c })));
+  // The device classes this journey's satisfied real evidence ran on (launch coverage: a slice's device must be exercised).
+  const devicesProven = new Set();
+  for (const c of checks) {
+    for (const i of c.items) {
+      if (i.status !== STATUS.SATISFIED) continue;
+      if (i.kind === "device-flows") devicesProven.add("mobile");
+      if (i.kind === "playwright-specs" && i.evidenceClass === "deployed") devicesProven.add("web");
+    }
+  }
   return {
     status: w.status,
     outcomeClass: w.outcomeClass,
     evidenceClass: null,
     observedAt: null,
     sources: [],
+    devicesProven: [...devicesProven].sort(),
     reasons: checks.filter((c) => c.status !== STATUS.SATISFIED).flatMap((c) => c.reasons.map((r) => ({ code: r.code, detail: `${c.id}: ${r.detail}` }))),
     checks: checks.map((c) => ({ id: c.id, what: c.what, status: c.status, outcomeClass: c.outcomeClass, reasons: c.reasons, evidence: c.items.map((i) => ({ kind: i.kind, ref: i.ref, status: i.status, evidenceClass: i.evidenceClass, observedAt: i.observedAt ?? null, sources: i.sources ?? [] })) })),
   };
@@ -985,7 +1249,8 @@ function evalCoverage(ctx) {
   const cov = ctx.evidence.coverage;
   if (!cov || !isObject(cov.matrix)) return result(STATUS.MISSING, { reasons: [reason(REASON.EVIDENCE_MISSING, "docs/release/launch-coverage-matrix.json is unavailable at the candidate")] });
   const journeyStatus = (id) => ctx.results.get(id)?.status ?? "NOT_EVALUATED";
-  const v = validateLaunchMatrix(cov.matrix, { servingMatrix: cov.servingMatrix ?? null, fileExists: cov.fileExists ?? (() => true), journeyIds: new Set(asList(ctx.req.journeys).map((j) => j.id)), journeyStatus });
+  const journeyDevices = (id) => new Set(asList(ctx.results.get(id)?.devicesProven));
+  const v = validateLaunchMatrix(cov.matrix, { servingMatrix: cov.servingMatrix ?? null, fileExists: cov.fileExists ?? (() => true), journeyIds: new Set(asList(ctx.req.journeys).map((j) => j.id)), journeyStatus, journeyDevices, now: ctx.now });
   const base = { sources: [cov.source], evidenceClass: "record", matrix: { version: cov.matrix.version ?? null, sha256: cov.sha256 ?? null } };
   if (v.problems.length) return result(STATUS.RED, { ...base, reasons: v.problems.map((p) => reason(REASON.COVERAGE_MATRIX_INVALID, p)) });
   const advertised = v.slices.filter((s) => s.advertised);
@@ -1002,6 +1267,10 @@ function evalCoverage(ctx) {
     else parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason([...codes][0], detail)] }));
   }
   if (advertised.length === 0) parts.push(result(STATUS.RED, { reasons: [reason(REASON.COVERAGE_MATRIX_INVALID, "the matrix advertises nothing — a launch with no advertised scope is not a scope")] }));
+  // A claim kept in public copy under an owner exception is still an unqualified claim.
+  for (const c of v.claims.filter((x) => x.state === "advertised" && x.exception && x.unqualifiedSlices.length)) {
+    parts.push(result(STATUS.MISSING, { reasons: [reason(REASON.CLAIM_UNDER_EXCEPTION, `advertised claim ${c.id} stays in public copy under an owner exception (${c.exception.owner}, expires ${c.exception.expires}${c.exception.expired ? " — EXPIRED" : ""}) while ${c.unqualifiedSlices.length} slice(s) it asserts are unqualified`)] }));
+  }
   if (parts.length === 0) return result(STATUS.SATISFIED, base);
   const w = worst(parts);
   return { ...w, ...base, reasons: parts.flatMap((p) => p.reasons) };
@@ -1076,7 +1345,7 @@ export function evaluateCertificate(input) {
       runPackage: r.status === STATUS.SATISFIED ? null : cond.runPackage ?? null,
       ...extra,
     };
-    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks"]) {
+    for (const k of ["measurements", "signature", "schemaRevisions", "fourResults", "modelIdentity", "pools", "criteria", "supportedScope", "slices", "claims", "matrix", "decision", "provenance", "bound", "runbooks", "checks", "devicesProven"]) {
       if (r[k] !== undefined) entry[k] = r[k];
     }
     conditions.push(entry);
@@ -1288,6 +1557,10 @@ export function checkCertificateExpectations(cert, { expectSha = null, expectOut
 /** Playwright JSON reporter output -> per-spec counts. */
 export function normalizePlaywrightReport(report, { source, sha, runId = null, observedAt = null, workflowRun = null } = {}) {
   const specs = {};
+  // Per test title: "passed" only if every project's run of it passed,
+  // "failed" if any failed, "skipped" otherwise (named two-tenant cases).
+  const cases = {};
+  const RANK = { passed: 0, skipped: 1, failed: 2 };
   const walk = (suite) => {
     for (const s of asList(suite?.suites)) walk(s);
     for (const spec of asList(suite?.specs)) {
@@ -1296,17 +1569,29 @@ export function normalizePlaywrightReport(report, { source, sha, runId = null, o
       const agg = (specs[key] ??= { passed: 0, failed: 0, skipped: 0, flaky: 0 });
       for (const t of asList(spec.tests)) {
         const st = t.status ?? (asList(t.results).at(-1)?.status === "skipped" ? "skipped" : null);
-        if (st === "skipped") agg.skipped += 1;
-        else if (st === "expected") agg.passed += 1;
-        else if (st === "flaky") {
+        let outcome;
+        if (st === "skipped") {
+          agg.skipped += 1;
+          outcome = "skipped";
+        } else if (st === "expected") {
+          agg.passed += 1;
+          outcome = "passed";
+        } else if (st === "flaky") {
           agg.passed += 1;
           agg.flaky += 1;
-        } else agg.failed += 1;
+          outcome = "passed";
+        } else {
+          agg.failed += 1;
+          outcome = "failed";
+        }
+        const title = String(spec.title ?? "");
+        const byTitle = (cases[key] ??= {});
+        if (title && (byTitle[title] === undefined || RANK[outcome] > RANK[byTitle[title]])) byTitle[title] = outcome;
       }
     }
   };
   for (const s of asList(report?.suites)) walk(s);
-  return { schema: EXECUTION_SCHEMA, source, sha: sha ? String(sha).toLowerCase() : null, runId: runId != null ? String(runId) : null, workflowRun: workflowRunOf(workflowRun), observedAt: observedAt ?? report?.stats?.startTime ?? null, specs };
+  return { schema: EXECUTION_SCHEMA, source, sha: sha ? String(sha).toLowerCase() : null, runId: runId != null ? String(runId) : null, workflowRun: workflowRunOf(workflowRun), observedAt: observedAt ?? report?.stats?.startTime ?? null, specs, cases };
 }
 
 /** The workflow run that produced a report ({id, path}) — what the CLI verifies through the API. */

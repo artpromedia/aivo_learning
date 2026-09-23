@@ -22,8 +22,11 @@ name: Production Certificate (P11)
 #                  artifacts of the runs its post-rollout verdict accepted
 #                  and the operator evidence committed on this branch under
 #                  docs/release/certificate-evidence/<sha>/ (serving-gate
-#                  evidence, ops-drill and journey-execution records; the
-#                  records count only once their workflow run is verified).
+#                  evidence, ops-drill and journey-execution records — each
+#                  a pointer that counts only as the output of the producer
+#                  workflow the requirements declare for it: that run, on
+#                  the candidate commit, inside its window, with its inputs,
+#                  jobs and artifact bytes; a declared producer gap HOLDs).
 #                  Exit 1 on HOLD / BLOCKED_REAL_ENV: a red run here says
 #                  "not certified", it blocks nothing;
 #   4. upload    — certificate.json + certificate.md (rendered from it).

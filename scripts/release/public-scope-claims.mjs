@@ -20,16 +20,24 @@
 //       the legal pages is the one required disclosure and is exempt);
 //   P0  Free claim drift — public copy may describe Free only as the product
 //       defines it ($0, no card: packages/billing-entitlements/src/plans.ts);
-//   P1  unregistered coverage — a coverage-bearing phrase (grade band, subject
-//       or language count, curriculum name, offline capability, functioning
-//       level) that no `advertisedClaims` entry of the launch coverage matrix
-//       explains: advertised coverage must match the matrix.
+//   P1  unregistered coverage — a coverage-bearing phrase (grade band or
+//       grade level, subject or language count, curriculum name, offline
+//       capability, functioning level, neurodivergent learner profile) that no
+//       `advertisedClaims` entry of the launch coverage matrix explains. A
+//       claim explains a phrase only when its own pattern matches THAT phrase
+//       (overlapping span), it is registered for the phrase's dimension, and
+//       for the surface the line is published on (web vs the mobile store
+//       listing): one registered phrase never vouches for another on the same
+//       line.
 //
 // A MATCH preceded (within the same clause) by an explicit denial ("does not",
 // "never", "is not a …") is exempt from the P0 capability rules. The denial
 // must negate the matched phrase itself: a line that opens with "No." and then
 // claims universal coverage ("No. Aivo works alongside whatever curriculum you
-// lead") is still a universal claim.
+// lead") is still a universal claim. The Free rules apply the same per-match
+// test to each contradiction ("requires a card, and it is not a trial" is
+// still a card requirement), sentence by sentence, for every Free subject —
+// the named plan AND a "start / get started / try … free" call to action.
 // =============================================================================
 
 /** Coverage universality — any language the public catalogues ship. */
@@ -40,6 +48,10 @@ export const UNIVERSAL_COVERAGE_CLAIMS = Object.freeze([
   { re: /\b(every|any|all)\s+(languages?|countr(y|ies)|school\s+systems?)\b/i, label: "universal language/country coverage" },
   { re: /\b(whatever|no matter (what|which))\s+(curriculum|grade|language|standard)/i, label: "universal coverage (whatever/no matter which)" },
   { re: /\b(any|every)\s+learning\s+(need|difference|disabilit(y|ies))\b/i, label: "universal learning-need coverage" },
+  { re: /\b(whatever|no\s+matter\s+(what|which|how))\s+(their|your|a|the|each)?\s*(child['’]s\s+|learner['’]s\s+|student['’]s\s+)?(needs?|learning\s+(needs?|differences?|styles?|profiles?)|abilit(y|ies)|diagnos(is|es)|challenges?|disabilit(y|ies))\b/i, label: "universal learning-need coverage (whatever their needs)" },
+  // Coverage of every subject ("covers every subject", "any school subject") —
+  // not the catalogue entitlement "Premium unlocks every subject".
+  { re: /\b(covers?|covering|teach(es|ing)?|tutors?\s+in|helps?\s+with|supports?|supporting)\s+(every|any|all)\s+(the\s+)?(subjects?|school\s+subjects?|academic\s+subjects?|disciplines?)\b|\b(every|any|all)\s+(the\s+)?(school|academic)\s+subjects?\b/i, label: "universal subject coverage" },
   // es / fr / de / pt
   { re: /\b(todos\s+los|cualquier)\s+(planes\s+de\s+estudio|curr[ií]culos?|programas?\s+de\s+estudio|est[áa]ndares)\b/i, label: "universal curriculum coverage (es)" },
   { re: /\b(tous\s+les|n['’]importe\s+quel)\s+(programmes?|curricul(a|ums?)|r[ée]f[ée]rentiels?)\b/i, label: "universal curriculum coverage (fr)" },
@@ -60,6 +72,8 @@ export const DIAGNOSTIC_EQUIVALENCE_CLAIMS = Object.freeze([
   { re: /\b(identif(y|ies|ying)|detect(s|ing)?|diagnos(e|es|ing))\s+(signs\s+of\s+)?(autism|adhd|dyslexia|dyscalculia|learning\s+disabilit(y|ies))\b/i, label: "identifies a clinical condition" },
   { re: /\b(autism|adhd|dyslexia)\s+(test|screener|screening\s+tool|diagnostic)\b/i, label: "autism/ADHD/dyslexia test" },
   { re: /\b(clinically\s+validated|clinical[- ]grade|diagnostic[- ]grade)\s+(assessment|screen(ing|er)?|evaluation|test)\b/i, label: "clinical-grade assessment" },
+  { re: /\b(alternative\s+to|in\s+place\s+of|stand[- ]?in\s+for|swap\s+for|skip(ping)?)\s+(an?\s+|the\s+|your\s+child['’]s\s+)?(formal\s+)?(autism|adhd|dyslexia|dyscalculia|clinical|medical|diagnostic|psycho-?educational|psychological|developmental|neuropsychological)\s+(tests?|testing|evaluations?|assessments?|screen(ing|ers?)?|diagnos(is|es))\b/i, label: "alternative to a clinical evaluation" },
+  { re: /\b(tells?\s+(you\s+)?|find\s+out\s+|know\s+|determines?\s+|confirms?\s+|shows?\s+(you\s+)?|reveals?\s+|learn\s+)(whether|if)\s+(your\s+|a\s+|the\s+)?(child|son|daughter|kid|learner|student)\s+(is|has|might\s+(be|have)|may\s+(be|have))\s+(autistic|autism|on\s+the\s+(autism\s+)?spectrum|dyslexic|dyslexia|adhd|dyscalculia|a\s+learning\s+disabilit(y|ies))\b/i, label: "tells whether a child has a clinical condition" },
   { re: /\b(sustituye|reemplaza|equivale\s+a)\s+(una?\s+)?(evaluaci[óo]n|diagn[óo]stico|prueba)\s+(cl[íi]nic|de\s+autismo|m[ée]dic)/i, label: "diagnostic equivalence (es)" },
   { re: /\b(remplace|[ée]quivaut\s+[àa])\s+(un\s+|une\s+)?(diagnostic|[ée]valuation|test)\s+(clinique|m[ée]dical|de\s+l['’]autisme)/i, label: "diagnostic equivalence (fr)" },
 ]);
@@ -71,6 +85,8 @@ export const SAVINGS_CLAIMS = Object.freeze([
   { re: /\b(save[sd]?|saving|cuts?|cutting|reduces?|reducing|lowers?|lowering)\s+(your\s+|the\s+)?(tutoring|therapy|therapist|specialist|evaluation|staffing|prep(aration)?|paperwork|documentation)\s+(costs?|bills?|fees|time|hours)\b/i, label: "cost/time savings claim" },
   { re: /\b(saves?|saving|gives?)\s+(teachers|staff|parents|families|you)\s+(hours|time|money)\b/i, label: "time/money savings claim" },
   { re: /\bfraction\s+of\s+the\s+(cost|price)\b/i, label: "fraction-of-the-cost claim" },
+  { re: /\b(save[sd]?|saving|savings)\b[^.;:!?\n]{0,60}?\$\s?\d/i, label: "quantified savings claim (amount)" },
+  { re: /\baverage\s+(savings?\s+|saving\s+)?of\s+\$\s?\d/i, label: "average savings claim" },
   { re: /\b(guaranteed|proven)\s+(savings|roi|return\s+on\s+investment)\b|\broi\s+of\s+\d/i, label: "ROI/savings guarantee" },
 ]);
 
@@ -94,12 +110,45 @@ export const PROVIDER_INTERNALS = Object.freeze([
 export const COVERAGE_TOKENS = Object.freeze([
   { re: /\bK\s?[-–—]\s?12\b/i, dimension: "gradeBand", label: "K-12 grade band" },
   { re: /\bgrades?\s+(K|\d{1,2})\s?([-–—]|to|through)\s?\d{1,2}\b/i, dimension: "gradeBand", label: "grade range", en: true },
+  { re: /\b(pre-?k|kindergarten)\s?(to|through|thru|[-–—])\s?(\d{1,2}(st|nd|rd|th)?\s+grade|grade\s+\d{1,2}|\d{1,2}(st|nd|rd|th))\b/i, dimension: "gradeBand", label: "grade range (pre-K/kindergarten to …)", en: true },
+  { re: /\b\d{1,2}(st|nd|rd|th)\s+grade\b/i, dimension: "gradeBand", label: "grade level", en: true },
   { re: /\b\d{1,2}\s+(subjects|school\s+subjects)\b/i, dimension: "subject", label: "subject count", en: true },
   { re: /\b\d{1,3}\s+(languages|locales)\b/i, dimension: "language", label: "language count", en: true },
   { re: /\b(Common\s+Core|CCSS|National\s+Curriculum|NERDC|state\s+standards)\b/i, dimension: "curriculum", label: "named curriculum/standards" },
   { re: /\b(works|learn(s|ing)?|available|use\s+it)\s+offline\b|\boffline\s+mode\b/i, dimension: "connectivity", label: "offline capability", en: true },
   { re: /\b(low|non|pre)[-\s](verbal|symbolic)\b/i, dimension: "learningProfile", label: "functioning-level coverage", en: true },
+  { re: /\bneuro-?(diverse|divergent|diversity|divergence)\b/i, dimension: "learningProfile", label: "neurodivergent learner coverage", en: true },
+  // A condition named as the audience served ("autistic learners", "kids with
+  // ADHD") — not a denial that mentions it ("not an autism diagnosis").
+  { re: /\b(autistic|dyslexic)\s+(learners?|children|kids|students|child|teens?|people)\b|\b(learners?|children|kids|students|child|teens?|people)\s+with\s+(autism|ADHD|dyslexia|dyscalculia)\b|\b(supports?|supporting|built\s+for|designed\s+for|made\s+for)\s+(autism|ADHD|dyslexia|dyscalculia)\b/i, dimension: "learningProfile", label: "neurodivergent condition coverage", en: true },
 ]);
+
+/** Where a public line is published: the mobile store listing, or the web (site + Help Center). */
+export const SURFACES = Object.freeze(["web", "mobile-store"]);
+export function surfaceOf(relPath) {
+  const p = String(relPath ?? "").replaceAll("\\", "/");
+  return p.startsWith("apps/mobile/store/") || p.startsWith("packages/mobile-store-contract/") ? "mobile-store" : "web";
+}
+
+/**
+ * The advertised claim (if any) that explains ONE coverage phrase: its own
+ * pattern must match a span overlapping the phrase, and it must be registered
+ * for the phrase's dimension and the line's surface. A claim pattern elsewhere
+ * on the line explains nothing (a registered "K-12" never vouches for an
+ * unregistered "neurodiverse" beside it).
+ */
+export function explainingClaim(text, span, { dimension, surface = "web", claimPatterns = [] }) {
+  for (const c of claimPatterns) {
+    if (c.dimensions && !c.dimensions.includes(dimension)) continue;
+    if (c.surfaces && !c.surfaces.includes(surface)) continue;
+    const re = new RegExp(c.re.source, c.re.flags.includes("g") ? c.re.flags : `${c.re.flags}g`);
+    for (const m of text.matchAll(re)) {
+      if (m[0].length === 0) continue;
+      if (m.index < span.end && m.index + m[0].length > span.start) return c.id ?? "claim";
+    }
+  }
+  return null;
+}
 
 /**
  * Explicit denials. Narrower than the legacy gate's list on purpose: "without"
@@ -146,13 +195,41 @@ export function freePlanFacts(plansSource) {
   return { amountCents: Number(cents[1]), requiresPaymentMethod: card[1] === "true" };
 }
 
-const FREE_SUBJECT_RE = /\b(aivo\s+free|free\s+plan|the\s+free\s+tier|on\s+free\b|free\s+subscription|free\s+forever|free\s+(learning\s+)?assessment)/i;
-/** A non-zero price stated FOR Free ("Free is $9.99", "Free plan: $5/month"). */
-const FREE_PRICE_CONTRADICTION_RE = /\bfree\b[^.$\n]{0,30}\$\s?(?!0(\.00)?\b)\d+(\.\d{1,2})?/i;
-/** A card requirement ("card required", "requires a credit card"), never "no card required". */
-const FREE_CARD_CONTRADICTION_RE = /(?<!\bno\s+(credit\s+)?)\b(credit\s+)?card\s+(is\s+)?(required|needed|up\s+front)\b|\brequires?\s+(a\s+)?(credit\s+)?card\b/i;
+/**
+ * Free subjects: the named plan ("Aivo Free", "the Free plan") AND a call to
+ * action that offers Free ("Start free", "Get started free", "Try Aivo free",
+ * "free account") — never a paid-plan "free trial".
+ */
+const FREE_SUBJECT_RE = /\b(aivo\s+free|free\s+plan|the\s+free\s+tier|on\s+free\b|free\s+subscription|free\s+forever|free\s+(learning\s+)?assessment|free\s+account|(start|get\s+started|try(\s+(it|aivo|aivo\s+learning))?|sign\s+up|join|begin|create\s+(an?\s+)?account)\s+(for\s+)?free\b(?!\s+trial)|free\s+to\s+(start|join|use|try|sign\s+up)\b)/i;
+/** A named Free plan stated to cost money ("Free is $9.99", "Free plan: $5/month"). */
+const FREE_PRICE_CONTRADICTION_RE = /\b(aivo\s+free|free\s+plan|free\s+tier|free\s+subscription|free\s+account)\b[^.$\n]{0,30}\$\s?(?!0(\.00)?\b)\d+(\.\d{1,2})?/gi;
+/** A card requirement ("card required", "requires a credit card", "enter your card"), never "no card required". */
+const FREE_CARD_CONTRADICTION_RE = /(?<!\bno\s+((credit|debit|payment)\s+)?)\b((credit|debit|payment)\s+)?card\s+(is\s+)?(required|needed|up\s+front)\b|\brequires?\s+(a\s+|your\s+)?((credit|debit|payment)\s+)?card\b|\b(enter|add|provide)\s+(a\s+|your\s+)?((credit|debit|payment)\s+)?card\b/gi;
 /** Free described as time-limited ("Aivo Free for 30 days", "the Free plan expires"). */
-const FREE_TRIAL_CONTRADICTION_RE = /\b(aivo\s+free|free\s+plan)\b[^.\n]{0,40}\b((for|during)\s+(the\s+)?(first\s+)?\d+\s+days?|expires?|ends?\s+after)\b/i;
+/**
+ * Free described as time-limited — predicated OF Free: the time limit follows
+ * the Free subject inside one clause ("Aivo Free for 30 days", "the Free plan
+ * expires"), never a paid-plan trial elsewhere in the sentence ("start free —
+ * 14-day trial on paid plans").
+ */
+const FREE_TRIAL_CONTRADICTION_RE = new RegExp(
+  `(${FREE_SUBJECT_RE.source})[^.,;:—–·(!?\\n]{0,40}?\\b(?<limit>(for|during)\\s+(the\\s+)?(first\\s+)?\\d+\\s+(days?|weeks?|months?)|expires?|ends?\\s+after|limited[- ]time|\\d+[- ]day\\s+(access|trial))\\b`,
+  "gi",
+);
+/** Sentences of a line (a Free contradiction must share a sentence with a Free subject). */
+const sentencesOf = (text) => text.split(/(?<=[.;!?。！？])\s+/);
+
+/** Does a global contradiction pattern match anywhere in the sentence without a denial negating THAT match? */
+function undeniedIn(re, sentence) {
+  re.lastIndex = 0;
+  for (const m of sentence.matchAll(re)) {
+    // A pattern with a named `limit` group is judged at that keyword (the
+    // subject precedes it); every other pattern at its own start.
+    const at = m.groups?.limit ? m.index + m[0].lastIndexOf(m.groups.limit) : m.index;
+    if (!deniedAt(sentence, at)) return true;
+  }
+  return false;
+}
 
 /**
  * Scan ONE public-scope line. Returns [{severity, rule, message}].
@@ -160,10 +237,11 @@ const FREE_TRIAL_CONTRADICTION_RE = /\b(aivo\s+free|free\s+plan)\b[^.\n]{0,40}\b
  * @param {object} ctx
  * @param {boolean} ctx.legalDisclosure  the line lives in the legal pages (subprocessor register etc.)
  * @param {boolean} ctx.english          the line is English copy (en catalogue or an English-only source)
- * @param {{re: RegExp, id: string}[]} ctx.claimPatterns  compiled advertised-claim patterns
+ * @param {{re: RegExp, id: string, dimensions?: string[], surfaces?: string[]}[]} ctx.claimPatterns  compiled advertised-claim patterns
+ * @param {"web"|"mobile-store"} ctx.surface  where the line is published (surfaceOf)
  * @param {{amountCents:number, requiresPaymentMethod:boolean}|null} ctx.freeFacts
  */
-export function scanPublicLine(line, { legalDisclosure = false, english = true, claimPatterns = [], freeFacts = null } = {}) {
+export function scanPublicLine(line, { legalDisclosure = false, english = true, claimPatterns = [], freeFacts = null, surface = "web" } = {}) {
   const out = [];
   const text = String(line ?? "");
   for (const { label } of undeniedMatches(UNIVERSAL_COVERAGE_CLAIMS, text)) out.push({ severity: "P0", rule: "universal-coverage", message: `universal coverage claim (${label}) — the launch covers only what docs/release/launch-coverage-matrix.json qualifies` });
@@ -172,22 +250,29 @@ export function scanPublicLine(line, { legalDisclosure = false, english = true, 
   if (!legalDisclosure) {
     for (const { label } of undeniedMatches(PROVIDER_INTERNALS, text)) out.push({ severity: "P0", rule: "provider-internals", message: `provider/model internals in public copy (${label}) — public language is "Aivo Adaptive Learning Engine"; the subprocessor register on the legal pages is the only provider disclosure` });
   }
-  const denial = DENIAL_RE.test(text);
-  if (FREE_SUBJECT_RE.test(text) && !denial) {
-    if (freeFacts === null) out.push({ severity: "P0", rule: "free-claim", message: "the Free plan's product facts (amountCents / requiresPaymentMethodForTrial) could not be read from the plan catalog — a Free claim cannot be checked against the product" });
-    else {
-      if (FREE_PRICE_CONTRADICTION_RE.test(text) || (freeFacts.amountCents !== 0 && /\$\s?0\b|\bno\s+cost\b|\bfree\s+forever\b/i.test(text))) out.push({ severity: "P0", rule: "free-claim", message: `Free claim does not match the product (plan catalog amountCents=${freeFacts.amountCents})` });
-      if (FREE_CARD_CONTRADICTION_RE.test(text) || (freeFacts.requiresPaymentMethod && /\bno\s+(credit\s+)?card\b/i.test(text))) out.push({ severity: "P0", rule: "free-claim", message: `Free claim contradicts the product's card requirement (requiresPaymentMethodForTrial=${freeFacts.requiresPaymentMethod})` });
-      if (FREE_TRIAL_CONTRADICTION_RE.test(text)) out.push({ severity: "P0", rule: "free-claim", message: "Free is described as time-limited; the product's Free plan has no trial expiration" });
-    }
+  // Free: judged sentence by sentence, each contradiction by its own match
+  // (a denial elsewhere in the line never switches the rule off).
+  const freeSentences = sentencesOf(text).filter((s) => FREE_SUBJECT_RE.test(s));
+  if (freeSentences.length && freeFacts === null) {
+    out.push({ severity: "P0", rule: "free-claim", message: "the Free plan's product facts (amountCents / requiresPaymentMethodForTrial) could not be read from the plan catalog — a Free claim cannot be checked against the product" });
+  } else if (freeSentences.length) {
+    const any = (re) => freeSentences.some((s) => undeniedIn(re, s));
+    const affirmsZero = freeSentences.some((s) => /\$\s?0\b|\bno\s+cost\b|\bfree\s+forever\b/i.test(s));
+    const affirmsNoCard = freeSentences.some((s) => /\bno\s+((credit|debit|payment)\s+)?card\b/i.test(s));
+    if (any(FREE_PRICE_CONTRADICTION_RE) || (freeFacts.amountCents !== 0 && affirmsZero)) out.push({ severity: "P0", rule: "free-claim", message: `Free claim does not match the product (plan catalog amountCents=${freeFacts.amountCents})` });
+    if (any(FREE_CARD_CONTRADICTION_RE) || (freeFacts.requiresPaymentMethod && affirmsNoCard)) out.push({ severity: "P0", rule: "free-claim", message: `Free claim contradicts the product's card requirement (requiresPaymentMethodForTrial=${freeFacts.requiresPaymentMethod})` });
+    if (any(FREE_TRIAL_CONTRADICTION_RE)) out.push({ severity: "P0", rule: "free-claim", message: "Free is described as time-limited; the product's Free plan has no trial expiration" });
   }
+  // Coverage phrases: every occurrence must be explained by a claim of its
+  // own dimension and surface whose pattern matches that very phrase.
   for (const tok of COVERAGE_TOKENS) {
     if (tok.en && !english) continue;
-    const m = tok.re.exec(text);
-    if (!m) continue;
-    const explained = claimPatterns.some((c) => c.re.test(text));
-    if (!explained) {
-      out.push({ severity: "P1", rule: "coverage-unregistered", message: `coverage claim "${m[0]}" (${tok.label}) is not registered in docs/release/launch-coverage-matrix.json advertisedClaims — advertised coverage must match the matrix` });
+    const re = new RegExp(tok.re.source, tok.re.flags.includes("g") ? tok.re.flags : `${tok.re.flags}g`);
+    for (const m of text.matchAll(re)) {
+      const span = { start: m.index, end: m.index + m[0].length };
+      if (explainingClaim(text, span, { dimension: tok.dimension, surface, claimPatterns })) continue;
+      out.push({ severity: "P1", rule: "coverage-unregistered", message: `coverage claim "${m[0]}" (${tok.label}) is not registered in docs/release/launch-coverage-matrix.json advertisedClaims for the ${tok.dimension} dimension on the ${surface} surface — advertised coverage must match the matrix` });
+      break;
     }
   }
   return out;
@@ -222,6 +307,26 @@ export const SELF_TEST_SAMPLES = Object.freeze([
   { line: "The Aivo Adaptive Learning Engine decides what to teach.", rules: [] },
   { line: "Anthropic, PBC | AI lesson generation and tutor dialogue", legalDisclosure: true, rules: [] },
   { line: "Adaptive tutoring for K-12 learners.", claimPatterns: [/K\s?[-–—]\s?12/iu], rules: [] },
+  // Overclaims the first rule set missed (P11 review): each must bite.
+  { line: "Families save an average of $1,200 a year.", rules: ["savings-claim"] },
+  { line: "Parents save more than $3,000 on tutoring every year.", rules: ["savings-claim"] },
+  { line: "Get started free — credit card required", rules: ["free-claim"] },
+  { line: "Aivo is a proven alternative to an autism evaluation.", rules: ["diagnostic-equivalence"] },
+  { line: "Aivo can tell you whether your child is autistic.", rules: ["diagnostic-equivalence"] },
+  { line: "Aivo covers every subject from pre-K to 12th grade.", rules: ["coverage-unregistered", "universal-coverage"] },
+  { line: "Supports all learners, whatever their needs.", rules: ["universal-coverage"] },
+  { line: "AIVO Free requires a credit card, and it is not a trial.", rules: ["free-claim"] },
+  { line: "The Free plan is $9.99 per month and never expires.", rules: ["free-claim"] },
+  { line: "Aivo Free for 30 days — don't miss it.", rules: ["free-claim"] },
+  { line: "Built for neurodiverse K-12 learners.", claimPatterns: [/K\s?[-–—]\s?12/iu], rules: ["coverage-unregistered"] },
+  { line: "Built for neurodiverse K-12 learners.", claimPatterns: [/K\s?[-–—]\s?12/iu, /neuro-?diverse/iu], rules: [] },
+  { line: "Adaptive tutoring for K-12", surface: "mobile-store", claimPatterns: [{ re: /K\s?[-–—]\s?12/iu, surfaces: ["web"] }], rules: ["coverage-unregistered"] },
+  { line: "Adaptive tutoring for K-12", claimPatterns: [{ re: /K\s?[-–—]\s?12/iu, dimensions: ["subject"] }], rules: ["coverage-unregistered"] },
+  // …while the product's true Free copy and denials stay clean.
+  { line: "Start free — no credit card required.", rules: [] },
+  { line: "Aivo Free never expires and never asks for a card.", rules: [] },
+  { line: "Start free. A card is required only when you choose a paid plan.", rules: [] },
+  { line: "Start free, then Pro is $9.99 a month.", rules: [] },
 ]);
 
 /** Returns a list of misclassified samples (empty = the rules still bite). */
@@ -233,7 +338,8 @@ export function runSelfTest() {
       english: s.english ?? true,
       legalDisclosure: s.legalDisclosure ?? false,
       freeFacts: facts,
-      claimPatterns: (s.claimPatterns ?? []).map((re) => ({ id: "sample", re })),
+      surface: s.surface ?? "web",
+      claimPatterns: (s.claimPatterns ?? []).map((c) => (c instanceof RegExp ? { id: "sample", re: c } : { id: "sample", ...c })),
     });
     const rules = [...new Set(found.map((f) => f.rule))].sort();
     const want = [...s.rules].sort();

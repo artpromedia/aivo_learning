@@ -19,7 +19,13 @@
 // the FULL_GO invariant re-proven from the certificate alone; tamper evidence
 // (the P01 convention); the operator summary rendered from the same object;
 // requirements validation; report normalization; the Actions fetch layer;
-// and the CLI.
+// and the CLI. The P11 review's findings each have their own adverse cases:
+// operator records bound to their PRODUCING run (head SHA, run window, run
+// inputs, jobs, artifact bytes — a record naming an unrelated green run, a
+// no-op rollback or a hand-written report is never evidence), drills and the
+// serving gate without a producer, a P01 job conclusion as the only "real"
+// evidence, one-direction two-tenant evidence, a stale audit on the P01-only
+// path, an empty or unbound serving gate, and failed artifact fetches.
 //
 // Run: node --test scripts/release/__tests__/production-certificate.test.mjs
 // =============================================================================
@@ -52,11 +58,13 @@ import {
   normalizeVitestReport,
   renderCertificateMarkdown,
   resolveCertificateScope,
+  runBindingParts,
   sealCertificate,
   validateRequirements,
   verifyCertificateIntegrity,
 } from "../production-certificate-core.mjs";
-import { fetchAcceptedEvidence, loadEvidenceDir, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
+import { fetchAcceptedEvidence, loadEvidenceDir, loadOperatorRecord, readRunFacts, validateCommitted, verifyOpsDrillRun } from "../production-certificate.mjs";
+import { goModelAudit } from "./go-model-audit.fixture.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const CLI = join(ROOT, "scripts", "release", "production-certificate.mjs");
@@ -113,6 +121,17 @@ function deviceCert(platform, { sha = F.SHA, patch = null, finishedAt = F.iso(10
 }
 const CERTS = { android: deviceCert("android"), ios: deviceCert("ios") };
 
+// ── the production model audit: a complete GO observation of the manifest's model-serving digest ──
+const REPO = F.policy().repository;
+const MODEL_IMG = (() => {
+  const i = CAND.manifest.doc.images["model-serving-svc"];
+  return `${i.repository}@${i.digest}`;
+})();
+/** The artifact digest the gateway serves for the required pool (the audit observes it; the canary must run it). */
+const SERVED = `sha256:${"a".repeat(64)}`;
+const GO_AUDIT = goModelAudit({ now: F.NOW, image: MODEL_IMG, candidateSha: F.SHA, servedDigest: SERVED });
+const auditRecord = (doc = GO_AUDIT) => ({ doc: clone(doc), sha256: sha256Hex(bytesOf(doc)), source: "model-readiness.json" });
+
 // ── the P01 verdicts (the REAL evaluator over the P01 fixtures) ─────────────
 
 function setContent(run, name, content) {
@@ -127,10 +146,11 @@ const scopeSkips = (scope) => {
 };
 
 /** A deploy-production run's pre-mutation + post-rollout verdicts, sealed with the P01 key. */
-function p01Pair({ scope = F.fullScope(), att = DB_ATT, certs = CERTS, preRunId = F.CURRENT_RUN.id } = {}) {
+function p01Pair({ scope = F.fullScope(), att = DB_ATT, certs = CERTS, audit = GO_AUDIT, preRunId = F.CURRENT_RUN.id } = {}) {
   const mutate = (def, runs) => {
     if (def.id === "db-certification") setContent(runs[0], "db-certification-attestation", att);
     if (def.id === "mobile-device-certification") for (const p of ["android", "ios"]) setContent(runs[0], `e2e-certification-${p}`, certs[p]);
+    if (def.id === "model-production-readiness") setContent(runs[0], runs[0].artifacts[0].name, audit);
     return runs;
   };
   const run = (phase, context, runId) =>
@@ -158,28 +178,103 @@ const BASE_MODEL_NA = p01Pair({ scope: MODEL_NA });
 // ── the rest of the evidence ───────────────────────────────────────────────
 
 const STAGING_SPEC = "tests/staging/parent-write-journeys.spec.ts";
+/** The fixture staging lane also runs the in-repo two-tenant spec, so BOTH directions have a real (deployed) case. */
+const TENANT_B_SPEC = "tests/cross-tenant.spec.ts";
+const A_DENIED_B = "cross-tenant learner access fails closed for an authenticated parent";
+const B_DENIED_A = "tenant-b actors cannot read the demo tenant's learner (vice versa)";
+const CASE_TITLES = { [STAGING_SPEC]: A_DENIED_B, [TENANT_B_SPEC]: B_DENIED_A };
 const LIVE_SUITE = "services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts";
 const P09 = "infra/runpod/drills/p09-funded-operations-drill.json";
-const DRILLS = {
-  "deployment-rollback": { workflowRun: { id: 81000001, path: ".github/workflows/rollback.yml" }, measurements: { rollbackSeconds: 212, smokeAfterRollback: "passed" } },
-  "model-rollback": { workflowRun: { id: 81000002, path: ".github/workflows/model-rollback.yml" }, measurements: { rollbackSeconds: 95, servingGateAfterRollback: "GO" } },
-  "alert-routing": { workflowRun: { id: 81000003, path: ".github/workflows/ops-alert-drill.yml" }, measurements: { alertToPageSeconds: 41, acknowledgedBy: "sre-oncall-primary" } },
-  "capacity-cost": { workflowRun: { id: 81000004, path: ".github/workflows/capacity-drill.yml" }, measurements: { peakLoad: "600 rps / p95 410ms", costCeilingRespected: true } },
-  "incident-exercise": { workflowRun: { id: 81000005, path: ".github/workflows/game-day.yml" }, measurements: { runbooksExercised: 6, timeToMitigateSeconds: 1260 } },
-};
 
-function staging(post, { specs = { [STAGING_SPEC]: ["expected", "expected", "expected"] }, sha = F.SHA, runId = null, startTime = F.iso(20) } = {}) {
+/**
+ * Fixture producer workflows (test-only paths) for the evidence the committed
+ * requirements declare a producer GAP for: with them the synthetic world can
+ * reach FULL_GO; the committed requirements never can.
+ */
+const FIXTURE_WORKFLOWS = new Set([".github/workflows/fixture-model-rollback.yml", ".github/workflows/fixture-alert-drill.yml", ".github/workflows/fixture-capacity-drill.yml", ".github/workflows/fixture-game-day.yml", ".github/workflows/fixture-serving-gate.yml", ".github/workflows/fixture-lms-live.yml"]);
+const fixtureProducer = (path, title, jobs, measure) => ({ workflowPath: path, displayTitle: `^${title} ([a-z-]+)$`, environmentFrom: `^${title} ([a-z-]+)$`, requiredJobs: jobs, measure });
+const DRILL_PRODUCERS = {
+  "model-rollback": fixtureProducer(".github/workflows/fixture-model-rollback.yml", "Model rollback", ["rollback", "serving-gate"], { rollbackSeconds: "job:rollback:seconds", servingGateAfterRollback: "job:serving-gate:conclusion" }),
+  "alert-routing": fixtureProducer(".github/workflows/fixture-alert-drill.yml", "Alert drill", ["fire-alert", "await-ack"], { alertToPageSeconds: "job:fire-alert:seconds", acknowledgedBy: "job:await-ack:conclusion" }),
+  "capacity-cost": fixtureProducer(".github/workflows/fixture-capacity-drill.yml", "Capacity drill", ["load", "cost-ceiling"], { peakLoad: "job:load:seconds", costCeilingRespected: "job:cost-ceiling:conclusion" }),
+  "incident-exercise": fixtureProducer(".github/workflows/fixture-game-day.yml", "Game day", ["exercise"], { runbooksExercised: "job:exercise:conclusion", timeToMitigateSeconds: "job:exercise:seconds" }),
+};
+const SERVING_GATE_PRODUCER = { workflowPath: ".github/workflows/fixture-serving-gate.yml", artifact: { name: "serving-gate-evidence", file: "serving-gate.json" }, requiredJobs: ["gate"] };
+const LIVE_PRODUCER = { workflowPath: ".github/workflows/fixture-lms-live.yml", artifact: { name: "gc-live-report", file: "vitest.json" }, format: "vitest", requiredJobs: ["live"] };
+
+/**
+ * What the CLI reads for a run through the Actions API (readRunFacts): the
+ * candidate's commit, this repository, a completed success, its title (the
+ * dispatch inputs), its window and its jobs.
+ */
+function runFacts({ id, path, title, jobs, headSha = F.SHA, startedH, completedH, conclusion = "success", repository = REPO, jobConclusion = {} }) {
+  return {
+    id: String(id),
+    path,
+    repository,
+    headRepository: repository,
+    headSha,
+    event: "workflow_dispatch",
+    displayTitle: title,
+    status: "completed",
+    conclusion,
+    createdAt: F.iso(startedH),
+    startedAt: F.iso(startedH),
+    completedAt: F.iso(completedH),
+    jobs: jobs.map((name) => ({ name, conclusion: jobConclusion[name] ?? "success", startedAt: F.iso(startedH - 0.2), completedAt: F.iso(completedH + 0.2) })),
+  };
+}
+
+const DRILLS = {
+  "deployment-rollback": { runId: 81000001, path: ".github/workflows/rollback.yml", title: "Rollback staging — web both, backend all", jobs: ["resolve-target", "verify-rollback-target", "rollback"] },
+  "model-rollback": { runId: 81000002, path: DRILL_PRODUCERS["model-rollback"].workflowPath, title: "Model rollback staging", jobs: ["rollback", "serving-gate"] },
+  "alert-routing": { runId: 81000003, path: DRILL_PRODUCERS["alert-routing"].workflowPath, title: "Alert drill production", jobs: ["fire-alert", "await-ack"] },
+  "capacity-cost": { runId: 81000004, path: DRILL_PRODUCERS["capacity-cost"].workflowPath, title: "Capacity drill staging", jobs: ["load", "cost-ceiling"] },
+  "incident-exercise": { runId: 81000005, path: DRILL_PRODUCERS["incident-exercise"].workflowPath, title: "Game day staging", jobs: ["exercise"] },
+};
+const envOfTitle = (t) => /\b(staging|production)\b/.exec(t)?.[1] ?? /([a-z-]+)$/.exec(t)[1];
+
+/**
+ * An executed drill: the operator record (a pointer + owner) and the facts of
+ * the run that performed it, read through the API. `at` is the record's
+ * executedAt in hours ago; the run spans at+2h .. at-2h.
+ */
+function drill(kind, over = {}, { at = 200, provenance = null, run = {} } = {}) {
+  const d = DRILLS[kind];
+  const facts = runFacts({ id: d.runId, path: d.path, title: d.title, jobs: d.jobs, startedH: at + 2, completedH: at - 2, ...run });
+  return {
+    doc: { schema: OPS_DRILL_SCHEMA, drillKind: kind, evidenceClass: "real", candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, environment: envOfTitle(d.title), workflowRun: { id: d.runId, path: d.path }, owner: "platform-sre", outcome: "passed", executedAt: F.iso(at), ...over },
+    source: `ops-drill-${kind}.json`,
+    provenance: provenance ?? { verified: true, detail: "fixture: run read through the Actions API", run: facts },
+  };
+}
+
+/** The staging journey report the P01-accepted staging run published, read from that run. */
+function staging(post, { specs = { [STAGING_SPEC]: ["expected", "expected", "expected"], [TENANT_B_SPEC]: ["expected"] }, titles = CASE_TITLES, sha = F.SHA, runId = null, startTime = F.iso(20), provenance = null } = {}) {
   const suites = Object.entries(specs).map(([file, statuses]) => {
     const rel = file.replace(/^tests\//, "");
-    return { title: rel, file: rel, specs: [{ title: "journey", file: rel, tests: statuses.map((status) => ({ status })) }] };
+    return { title: rel, file: rel, specs: [{ title: titles[file] ?? "journey", file: rel, tests: statuses.map((status) => ({ status })) }] };
   });
   const stagingRun = runId ?? post?.evidence?.find((e) => e.id === "staging")?.runId ?? null;
-  return { doc: normalizePlaywrightReport({ stats: { startTime }, suites }, { source: "staging-journeys", sha, runId: stagingRun }), source: "staging-journey-report", provenance: { verified: true, detail: "fixture: producing run verified through the Actions API" } };
+  return {
+    doc: normalizePlaywrightReport({ stats: { startTime }, suites }, { source: "staging-journeys", sha, runId: stagingRun }),
+    source: "staging-journey-report",
+    provenance: provenance ?? { verified: true, via: "p01-accepted-run", runId: String(stagingRun), detail: "fixture: read from the staging run the P01 verdict accepted" },
+  };
 }
-function liveRecord({ statuses = ["passed", "passed"], sha = F.SHA, startTime = F.NOW - 20 * H, provenance = { verified: true, detail: "fixture: producing run verified through the Actions API" } } = {}) {
+
+/** The live-provider vitest report, re-normalized from its producing run's artifact (the CLI's loadOperatorRecord). */
+function liveRecord({ statuses = ["passed", "passed"], sha = F.SHA, startTime = F.NOW - 20 * H, provenance = null, run = {} } = {}) {
   const report = { startTime, testResults: [{ name: `/work/${LIVE_SUITE}`, assertionResults: statuses.map((status) => ({ status })) }] };
-  const workflowRun = { id: 82000001, path: ".github/workflows/lms-live-sandbox.yml" };
-  return { doc: normalizeVitestReport(report, { source: "live-provider:google-classroom", sha, repoRoot: "/work", runId: workflowRun.id, workflowRun }), source: "gc-live.json", provenance };
+  const bytes = bytesOf(report);
+  const workflowRun = { id: 82000001, path: LIVE_PRODUCER.workflowPath };
+  const facts = runFacts({ id: workflowRun.id, path: workflowRun.path, title: "LMS live sandbox staging", jobs: ["live"], headSha: sha, startedH: 20.5, completedH: 19.5, ...run });
+  return {
+    doc: normalizeVitestReport(report, { source: "live-provider:google-classroom", sha, repoRoot: "/work", runId: workflowRun.id, workflowRun }),
+    sha256: sha256Hex(bytes),
+    source: "gc-live.json",
+    provenance: provenance ?? { verified: true, detail: "fixture: producing run read through the Actions API", run: facts, content: { artifact: LIVE_PRODUCER.artifact.name, file: LIVE_PRODUCER.artifact.file, sha256: sha256Hex(bytes), fromArtifact: true } },
+  };
 }
 
 /** The C08 reference receipt (restore-drill-gate.test.mjs), dated relative to the fixture clock. */
@@ -228,23 +323,28 @@ function restore({ patch = null, withKey = true, gateJob = null } = {}) {
   return { receiptBytes: b, sha256Sidecar: `${sha256Hex(b)}\n`, hmacSidecar: `${createHmac("sha256", RESTORE_KEY).update(b).digest("hex")}\n`, hmacKey: withKey ? RESTORE_KEY : null, liveImageDigest: null, gateJob, source: "restore-drill/receipt.json" };
 }
 
-function drill(kind, over = {}, provenance = { verified: true, detail: "fixture: run verified through the Actions API" }) {
-  const d = DRILLS[kind];
-  return {
-    doc: { schema: OPS_DRILL_SCHEMA, drillKind: kind, evidenceClass: "real", candidateSha: F.SHA, manifestSha256: MANIFEST_SHA, environment: "staging", workflowRun: d.workflowRun, owner: "platform-sre", outcome: "passed", executedAt: F.iso(200), measurements: d.measurements, ...over },
-    source: `ops-drill-${kind}.json`,
-    provenance,
-  };
-}
 function truth(statuses = {}) {
   const block = {};
   for (const k of ["sourceComplete", "realTrainingProven", "servingQualified", "productionAuthorized"]) block[k] = { status: statuses[k] ?? "PASS", evidenceAsOf: "2026-09-22", gates: statuses[k] && statuses[k] !== "PASS" ? [{ gate: `${k} fixture gate`, status: statuses[k] }] : [] };
   const doc = { runpodExecutionPathStatus: block };
   return { doc, sha256: sha256Hex(bytesOf(doc)), source: "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json" };
 }
-function servingGate(over = {}) {
-  const doc = { kind: SERVING_GATE_EVIDENCE_KIND, decision: "GO", observedAt: F.iso(0.1), reasonCodes: [], pools: [{ modelId: "aivo-tutor", artifactDigest: `sha256:${"a".repeat(64)}`, stage: "production" }], ...over };
-  return { doc, sha256: sha256Hex(bytesOf(doc)), source: "serving-gate.json" };
+/** The serving gate's evidence document, read from its producing run's artifact (bytes bound). */
+function servingGate(over = {}, { provenance = null, run = {} } = {}) {
+  const doc = {
+    kind: SERVING_GATE_EVIDENCE_KIND,
+    decision: "GO",
+    observedAt: F.iso(0.1),
+    requiredPools: ["aivo-tutor"],
+    reasonCodes: [],
+    pools: [{ modelId: "aivo-tutor", decision: "PASS", runtimeIdentity: "accepted", deploymentId: "dep_aivo-tutor", artifactDigest: SERVED, stage: "production" }],
+    transactions: [{ modelId: "aivo-tutor", httpStatus: 200, deploymentId: "dep_aivo-tutor", artifactDigest: SERVED, runtimeArtifactDigest: SERVED, stage: "production", lane: "traffic" }],
+    ...over,
+  };
+  if (doc.observedAt === undefined) delete doc.observedAt;
+  const sha256 = sha256Hex(bytesOf(doc));
+  const facts = runFacts({ id: 83000001, path: SERVING_GATE_PRODUCER.workflowPath, title: "Serving gate production", jobs: ["gate"], startedH: 0.15, completedH: 0.05, ...run });
+  return { doc, sha256, source: "serving-gate.json", provenance: provenance ?? { verified: true, detail: "fixture: producing run read through the Actions API", run: facts, content: { artifact: SERVING_GATE_PRODUCER.artifact.name, file: SERVING_GATE_PRODUCER.artifact.file, sha256, fromArtifact: true } } };
 }
 function ledger(over = {}) {
   return {
@@ -270,17 +370,29 @@ function supportedServing() {
   Object.assign(cell, { state: "supported", reason: "fixture: every required category passed + a signed stage decision", evidence: ["fixture"] });
   return s;
 }
-/** One advertised slice (math K-2), qualified by cleared rights + a supported cell + the executed family journey. */
+/** One advertised slice (math / K-2 / en / US-CCSS, web), qualified by in-scope cleared rights + the supported cell of exactly that scope + the family journey executed on the web. */
+const SYN_SLICE = "math-k-2-en-us-ccss-web";
 function synMatrix() {
   const m = clone(MATRIX);
-  m.slices = m.slices.filter((s) => s.id === "math-k-2-en-authored-web");
-  m.advertisedClaims = [{ id: "math-k2", state: "advertised", patterns: ["\\bK-2 math\\b"], slices: ["math-k-2-en-authored-web"] }];
+  m.slices = [{ id: SYN_SLICE, dimensions: { curriculum: ["us-ccss"], subject: ["math"], gradeBand: ["K-2"], language: ["en"], learningProfile: ["functioning:standard"], device: ["web"], connectivity: ["online"] }, advertised: true, links: { rights: "rights:us-ccss-k8-standards", evaluation: "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss", journey: "journey.family-learning" } }];
+  m.advertisedClaims = [{ id: "math-k2", state: "advertised", dimensions: ["gradeBand", "subject"], surfaces: ["web"], patterns: ["\\bK-2 math\\b"], slices: [SYN_SLICE] }];
   return m;
 }
 
 /** Requirements whose journeys exercise every evidence kind (the committed conditions, unchanged). */
 function synReq() {
   const r = clone(REQ);
+  // Fixture producers where the committed requirements declare a gap.
+  for (const c of r.conditions) {
+    if (c.kind === "ops-drill" && DRILL_PRODUCERS[c.drillKind]) {
+      delete c.producerGap;
+      c.producer = clone(DRILL_PRODUCERS[c.drillKind]);
+    }
+    if (c.kind === "serving-gate") {
+      delete c.producerGap;
+      c.producer = clone(SERVING_GATE_PRODUCER);
+    }
+  }
   r.journeys = [
     {
       id: "journey.family-learning",
@@ -288,16 +400,25 @@ function synReq() {
       p11: "Account -> child -> Free/paid -> assessment -> lesson -> completion -> progress (fixture)",
       journeyManifestIds: ["learner-lesson-durable-completion"],
       checks: [
-        { id: "free-choice", what: "Free choice", evidence: [{ kind: "p01-evidence", evidenceId: "ci", class: "ci-real-db" }, { kind: "device-flows", platforms: ["android", "ios"], flows: ["activation-plan-free-one-tap.yaml"], component: "mobile" }] },
-        { id: "lesson-staging", what: "Lesson on the deployed candidate", evidence: [{ kind: "p01-evidence", evidenceId: "e2e-api-ui", class: "ci-real-service" }, { kind: "playwright-specs", source: "staging-journeys", class: "deployed", specs: [STAGING_SPEC] }] },
+        { id: "free-choice", what: "Free choice", evidence: [{ kind: "p01-evidence", evidenceId: "ci", class: "ci-job-conclusion" }, { kind: "device-flows", platforms: ["android", "ios"], flows: ["activation-plan-free-one-tap.yaml"], component: "mobile" }] },
+        { id: "lesson-staging", what: "Lesson on the deployed candidate", evidence: [{ kind: "p01-evidence", evidenceId: "e2e-api-ui", class: "ci-job-conclusion" }, { kind: "playwright-specs", source: "staging-journeys", class: "deployed", specs: [STAGING_SPEC] }] },
         { id: "parent-visible-progress", what: "Progress visible to the parent", evidence: [{ kind: "device-flows", platforms: ["android", "ios"], flows: ["learner-lesson-complete.yaml"], requireLedgerCheck: true, component: "mobile" }, { kind: "p01-evidence", evidenceId: "e2e-api-ui", class: "ci-in-process" }] },
         {
           id: "two-tenant-denial",
-          what: "Two tenants",
+          what: "Two tenants, both directions",
           tenants: 2,
           evidence: [
-            { kind: "playwright-specs", source: "staging-journeys", class: "deployed", specs: [STAGING_SPEC], twoTenantSpecs: [`e2e/${STAGING_SPEC}`] },
-            { kind: "p01-evidence", evidenceId: "e2e-api-ui", class: "ci-in-process", twoTenantSpecs: ["e2e/tests/cross-tenant.spec.ts"] },
+            {
+              kind: "playwright-specs",
+              source: "staging-journeys",
+              class: "deployed",
+              specs: [STAGING_SPEC, TENANT_B_SPEC],
+              twoTenantCases: [
+                { spec: STAGING_SPEC, title: A_DENIED_B, direction: "a-denied-b" },
+                { spec: TENANT_B_SPEC, title: B_DENIED_A, direction: "b-denied-a" },
+              ],
+            },
+            { kind: "p01-evidence", evidenceId: "e2e-api-ui", class: "ci-in-process", twoTenantCases: [{ spec: TENANT_B_SPEC, title: B_DENIED_A, direction: "b-denied-a" }] },
           ],
         },
         { id: "adult-plans", what: "Weekly plans", evidence: [{ kind: "db-suites", service: "family-svc", suites: ["test/weekly-plans.test.ts"] }] },
@@ -309,7 +430,7 @@ function synReq() {
       p11: "LMS connector and adult-supplied plans (fixture)",
       journeyManifestIds: ["classroom-sync"],
       checks: [
-        { id: "lms-connector-live", what: "Live connector", scopeable: true, evidence: [{ kind: "execution-record", source: "live-provider:google-classroom", class: "deployed", suites: [LIVE_SUITE], requiresRealEnvironment: true }] },
+        { id: "lms-connector-live", what: "Live connector", scopeable: true, evidence: [{ kind: "execution-record", source: "live-provider:google-classroom", class: "deployed", suites: [LIVE_SUITE], requiresRealEnvironment: true, producer: clone(LIVE_PRODUCER) }] },
         { id: "public-claims-honest", what: "Honest copy", realServiceRequired: false, evidence: [{ kind: "condition-ref", condition: "claims.public-audit" }] },
       ],
     },
@@ -335,7 +456,7 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
     evidence: {
       dbAttestation: { doc: clone(DB_ATT), sha256: sha256Hex(bytesOf(DB_ATT)), source: "db-certification-attestation.json" },
       launchLedger: { doc: ledger(), focusRequirements: null, source: "docs/release/launch-evidence.json" },
-      modelAudit: null,
+      modelAudit: auditRecord(),
       servingGate: servingGate(),
       restore: restore(),
       journeyExecutions: [staging(post), liveRecord()],
@@ -404,7 +525,7 @@ function depsFor(root) {
   const policy = JSON.parse(readFileSync(join(root, "scripts/ci/candidate-evidence-policy.json"), "utf8"));
   const jm = parseYamlLite(readFileSync(join(root, "e2e/journeys/journey-manifest.yaml"), "utf8"));
   return {
-    fileExists: (p) => existsSync(join(root, p)),
+    fileExists: (p) => existsSync(join(root, p)) || FIXTURE_WORKFLOWS.has(p),
     readFile: (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : null),
     p01EvidenceIds: new Set(policy.evidence.map((e) => e.id)),
     dbManifest: F.DB_CERT.manifest,
@@ -432,7 +553,7 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.deepEqual(cert.candidate.schema.map((s) => s.journal).sort(), Object.keys(JOURNALS).sort());
     assert.equal(cert.p01.postRollout.decision, DECISION.FULL_PRODUCTION_GO);
     assert.equal(cert.p01.postRollout.verdictSha256, BASE.post.integrity.sha256);
-    assert.deepEqual(cert.scope.supportedScope, ["math-k-2-en-authored-web"]);
+    assert.deepEqual(cert.scope.supportedScope, [SYN_SLICE]);
     assert.ok(cert.evidenceAge.oldestAgeHours > 0);
     assert.equal(statusAt(cert, "db.real-postgres-certification").bound, true, "the attestation is the bytes P01 judged");
   });
@@ -452,21 +573,58 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     }
   });
 
-  test("the committed requirements can never be FULL_GO today: the declared producer gaps HOLD even with everything else complete", () => {
+  test("the committed requirements can never be FULL_GO today: every declared producer gap HOLDs even with everything else complete", () => {
     const cert = evaluateCertificate(input({ requirements: REQ }));
     assert.equal(cert.outcome, OUTCOME.HOLD);
     const notSatisfied = cert.conditions.filter((c) => c.status !== STATUS.SATISFIED).map((c) => c.id).sort();
-    assert.deepEqual(notSatisfied, ["journey.access-safety-events", "journey.public-enquiry-claims"], dump(cert));
-    for (const path of ["journey.access-safety-events/messaging-sse-cutoff", "journey.public-enquiry-claims/enquiry-to-platform-admin-lead"]) {
+    assert.deepEqual(
+      notSatisfied,
+      [
+        "coverage.launch-matrix",
+        "journey.access-safety-events",
+        "journey.curriculum-context",
+        "journey.family-learning",
+        "journey.public-enquiry-claims",
+        "model.serving-gate",
+        "ops.alert-routing",
+        "ops.capacity-cost-limits",
+        "ops.incident-runbooks",
+        "ops.model-rollback",
+      ],
+      dump(cert),
+    );
+    // Drills no workflow performs: the (fixture) operator records are ignored, never evidence — HOLD, not blocked.
+    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks"]) {
+      const c = statusAt(cert, id);
+      assert.equal(c.outcomeClass, OUTCOME_CLASS.HOLD, id);
+      assert.ok(c.reasons.some((r) => r.code === REASON.PRODUCER_MISSING && /record\(s\) ignored/.test(r.detail)), `${id}: ${JSON.stringify(c.reasons)}`);
+    }
+    // An operator-committed serving gate is never more than unverifiable.
+    assert.equal(statusAt(cert, "model.serving-gate").status, STATUS.UNVERIFIABLE);
+    assert.ok(statusAt(cert, "model.serving-gate").reasons.some((r) => r.code === REASON.PRODUCER_MISSING));
+    // The one drill with a producer (rollback.yml) is satisfied by its bound run.
+    assert.equal(statusAt(cert, "ops.deployment-rollback").status, STATUS.SATISFIED);
+    // The journey checks each HOLD on a declared producer gap (no per-suite / real-service run exists).
+    const gaps = [
+      "journey.family-learning/simultaneous-submissions",
+      "journey.curriculum-context/lms-connector-contract",
+      "journey.curriculum-context/lms-connector-live",
+      "journey.access-safety-events/messaging-sse-cutoff",
+      "journey.access-safety-events/two-tenant-denial",
+      "journey.public-enquiry-claims/enquiry-to-platform-admin-lead",
+    ];
+    for (const path of gaps) {
       const ch = statusAt(cert, path);
-      assert.equal(ch.status, STATUS.MISSING);
-      assert.equal(ch.outcomeClass, OUTCOME_CLASS.HOLD, "a missing evidence PRODUCER needs no real environment — it is HOLD, not blocked");
-      assert.ok(ch.reasons.some((r) => r.code === REASON.PRODUCER_MISSING));
+      assert.equal(ch.status, STATUS.MISSING, path);
+      assert.equal(ch.outcomeClass, OUTCOME_CLASS.HOLD, `${path}: a missing evidence PRODUCER needs no real environment — it is HOLD, not blocked`);
+      assert.ok(ch.reasons.some((r) => r.code === REASON.PRODUCER_MISSING), path);
     }
     // Every other committed check was satisfied by the fixture's evidence kinds.
     for (const j of cert.conditions.filter((c) => c.kind === "journey")) {
-      for (const ch of j.checks) if (!["messaging-sse-cutoff", "enquiry-to-platform-admin-lead"].includes(ch.id)) assert.equal(ch.status, STATUS.SATISFIED, `${j.id}/${ch.id}`);
+      for (const ch of j.checks) if (!gaps.includes(`${j.id}/${ch.id}`)) assert.equal(ch.status, STATUS.SATISFIED, `${j.id}/${ch.id}: ${JSON.stringify(ch.reasons)}`);
     }
+    // …so the coverage slice's journey is not executed either.
+    assert.ok(statusAt(cert, "coverage.launch-matrix").reasons.some((r) => r.code === "coverage-journey-not-executed"));
   });
 });
 
@@ -480,7 +638,7 @@ describe("unknown evidence is never a pass", () => {
     ["a model-program result is UNKNOWN", (i) => (i.candidate.modelTruth = truth({ servingQualified: "UNKNOWN" })), { path: "model.program-truth", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["the serving gate carries no observation time", (i) => (i.evidence.servingGate = servingGate({ observedAt: undefined })), { path: "model.serving-gate", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["a restore receipt nobody verified (no key, no gate job)", (i) => (i.evidence.restore = restore({ withKey: false })), { path: "ops.restore-pitr", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
-    ["an ops drill whose workflow run was not verified", (i) => (i.evidence.opsDrills[0] = drill("deployment-rollback", {}, { verified: false, detail: "operator-supplied file" })), { path: "ops.deployment-rollback", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
+    ["an ops drill whose workflow run was not verified", (i) => (i.evidence.opsDrills[0] = drill("deployment-rollback", {}, { provenance: { verified: false, detail: "operator-supplied file" } })), { path: "ops.deployment-rollback", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["the audited public copy's commit is unknown (a dirty checkout)", (i) => (i.evidence.publicClaims = claims({ sha: null })), { path: "claims.public-audit", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["the candidate's migration journals are unavailable", (i) => (i.candidate.schemaJournals = null), { path: "db.real-postgres-certification", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE }],
     ["no release manifest binds the image digests", (i) => (i.candidate.manifest = null), { path: "release.identity", status: STATUS.MISSING, code: REASON.MANIFEST_MISSING }],
@@ -520,7 +678,7 @@ describe("red evidence HOLDs", () => {
     ["the committed launch matrix: advertised slices whose evaluation FAILED", (i) => (i.evidence.coverage = { ...i.evidence.coverage, matrix: clone(MATRIX), servingMatrix: clone(SERVING) }), { path: "coverage.launch-matrix", status: STATUS.RED, outcome: OUTCOME.HOLD, code: "coverage-evaluation-failed" }],
     ["an open learner P0 defect in the launch ledger", (i) => (i.evidence.launchLedger.doc = ledger({ learnerDefects: { gitSha: F.SHA, openP0: 1 } })), { path: "release.launch-evidence-ledger", status: STATUS.RED, outcome: OUTCOME.HOLD }],
     ["an ops drill that failed", (i) => (i.evidence.opsDrills[2] = drill("alert-routing", { outcome: "failed" })), { path: "ops.alert-routing", status: STATUS.RED, outcome: OUTCOME.HOLD }],
-    ["an ops drill without its required measurements", (i) => (i.evidence.opsDrills[4] = drill("incident-exercise", { measurements: { runbooksExercised: 6 } })), { path: "ops.incident-runbooks", status: STATUS.RED, outcome: OUTCOME.HOLD }],
+    ["an ops drill whose producing run never ran the measured job (measurements come from the run, never the record)", (i) => (i.evidence.opsDrills[4] = drill("incident-exercise", { measurements: { runbooksExercised: 6, timeToMitigateSeconds: 60 } }, { run: { jobs: [] } })), { path: "ops.incident-runbooks", status: STATUS.RED, outcome: OUTCOME.HOLD, code: REASON.RUN_INPUTS }],
     ["a supplied model audit that its own evaluator HOLDs", (i) => (i.evidence.modelAudit = (() => { const doc = { ...F.modelAudit(), kind: "aivo.production-model-audit/2" }; return { doc, sha256: sha256Hex(bytesOf(doc)), source: "model-readiness.json" }; })()), { path: "model.production-readiness-audit", status: STATUS.RED, outcome: OUTCOME.HOLD }],
     ["a model audit of the wrong kind", (i) => (i.evidence.modelAudit = { doc: { ...F.modelAudit(), kind: "aivo.production-model-audit/1" }, sha256: "0".repeat(64), source: "x" }), { path: "model.production-readiness-audit", status: STATUS.RED, outcome: OUTCOME.HOLD }],
   ];
@@ -595,11 +753,11 @@ describe("waived evidence is never a pass", () => {
 describe("stale evidence HOLDs", () => {
   const cases = [
     ["a post-rollout verdict older than 72h", (i) => (i.now = F.NOW + 73 * H), { path: "release.post-rollout-verdict", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
-    ["a serving gate observed 25h ago", (i) => (i.evidence.servingGate = servingGate({ observedAt: F.iso(25) })), { path: "model.serving-gate", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
-    ["a serving gate observed before this rollout finished", (i) => (i.evidence.servingGate = servingGate({ observedAt: F.iso(1) })), { path: "model.serving-gate", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
-    ["a serving gate dated in the future", (i) => (i.evidence.servingGate = servingGate({ observedAt: F.iso(-2) })), { path: "model.serving-gate", status: STATUS.STALE, outcome: OUTCOME.HOLD }],
+    ["a serving gate observed 25h ago", (i) => (i.evidence.servingGate = servingGate({ observedAt: F.iso(25) }, { run: { startedH: 25.1, completedH: 24.9 } })), { path: "model.serving-gate", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
+    ["a serving gate observed before this rollout finished", (i) => (i.evidence.servingGate = servingGate({ observedAt: F.iso(1) }, { run: { startedH: 1.1, completedH: 0.9 } })), { path: "model.serving-gate", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
+    ["a serving gate dated in the future", (i) => (i.evidence.servingGate = servingGate({ observedAt: F.iso(-2) }, { run: { startedH: -1.9, completedH: -2.1 } })), { path: "model.serving-gate", status: STATUS.STALE, outcome: OUTCOME.HOLD }],
     ["a restore receipt older than 48h", (i) => (i.evidence.restore = restore({ patch: (r) => (r.generatedAt = F.iso(49)) })), { path: "ops.restore-pitr", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
-    ["an ops drill executed 91 days ago", (i) => (i.evidence.opsDrills[1] = drill("model-rollback", { executedAt: F.iso(91 * 24) })), { path: "ops.model-rollback", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
+    ["an ops drill executed 91 days ago", (i) => (i.evidence.opsDrills[1] = drill("model-rollback", {}, { at: 91 * 24 })), { path: "ops.model-rollback", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
     ["a staging journey report 8 days old", (i) => (i.evidence.journeyExecutions[0] = staging(i.p01.postRollout.verdict, { startTime: F.iso(8 * 24) })), { path: "journey.family-learning/lesson-staging", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE }],
     ["a P07 attestation older than 168h", (i) => (i.now = F.NOW + 150 * H), { path: "db.real-postgres-certification", status: STATUS.STALE, outcome: OUTCOME.HOLD }],
   ];
@@ -612,7 +770,7 @@ describe("rehearsal-only evidence is BLOCKED_REAL_ENV, never satisfied", () => {
   const cases = [
     ["a restore from the basebackup-archive rehearsal source", (i) => (i.evidence.restore = restore({ patch: (r) => (r.restoreSource = "basebackup-archive") })), { path: "ops.restore-pitr", status: STATUS.REHEARSAL, outcome: OUTCOME.BLOCKED_REAL_ENV, code: REASON.EVIDENCE_REHEARSAL }],
     ["a rollback drill recorded as a rehearsal", (i) => (i.evidence.opsDrills[0] = drill("deployment-rollback", { evidenceClass: "rehearsal" })), { path: "ops.deployment-rollback", status: STATUS.REHEARSAL, outcome: OUTCOME.BLOCKED_REAL_ENV, code: REASON.EVIDENCE_REHEARSAL }],
-    ["an alert drill run on a local kind cluster", (i) => (i.evidence.opsDrills[2] = drill("alert-routing", { environment: "local-kind" })), { path: "ops.alert-routing", status: STATUS.REHEARSAL, outcome: OUTCOME.BLOCKED_REAL_ENV }],
+    ["an alert drill run on a local kind cluster (the run's own inputs say so)", (i) => (i.evidence.opsDrills[2] = drill("alert-routing", { environment: "local-kind" }, { run: { title: "Alert drill local-kind" } })), { path: "ops.alert-routing", status: STATUS.REHEARSAL, outcome: OUTCOME.BLOCKED_REAL_ENV }],
     ["the P09 funded drill prepared but not executed", (i) => (i.evidence.preparedPackages[P09] = { executed: false, status: "BLOCKED_REAL_ENV: prepared, not executed" }), { path: "ops.capacity-cost-limits", status: STATUS.MISSING, outcome: OUTCOME.BLOCKED_REAL_ENV, code: REASON.PREPARED_NOT_EXECUTED }],
     ["no drill record at all", (i) => (i.evidence.opsDrills = i.evidence.opsDrills.filter((d) => d.doc.drillKind !== "incident-exercise")), { path: "ops.incident-runbooks", status: STATUS.MISSING, outcome: OUTCOME.BLOCKED_REAL_ENV }],
   ];
@@ -762,7 +920,7 @@ describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict 
 
   test("a two-tenant check is not satisfied by evidence that exercises one tenant (the evaluator does not trust the validator)", () => {
     const req = clone(SYN_REQ);
-    for (const e of req.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence) delete e.twoTenantSpecs;
+    for (const e of req.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence) delete e.twoTenantCases;
     const cert = evaluateCertificate(input({ requirements: req }));
     const ch = statusAt(cert, "journey.family-learning/two-tenant-denial");
     assert.equal(ch.status, STATUS.MISSING);
@@ -779,8 +937,11 @@ describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict 
     const ch = statusAt(cert, "journey.family-learning/parent-visible-progress");
     assert.equal(ch.status, STATUS.MISSING);
     assert.ok(ch.reasons.some((r) => r.code === REASON.NO_REAL_SERVICE));
-    // The check with real CI evidence alongside the device lane is only scoped, not held.
-    assert.equal(statusAt(cert, "journey.family-learning/free-choice").status, STATUS.NOT_APPLICABLE);
+    // A check left with only a P01 job conclusion once mobile is scoped out is
+    // not satisfied: a job conclusion never shows which suites ran (P11 review).
+    const free = statusAt(cert, "journey.family-learning/free-choice");
+    assert.equal(free.status, STATUS.MISSING);
+    assert.ok(free.reasons.some((r) => r.code === REASON.NO_REAL_SERVICE));
     const signed = statusAt(cert, "release.launch-evidence-ledger");
     assert.equal(signed.status, STATUS.SATISFIED);
   });
@@ -790,6 +951,218 @@ describe("PARTIAL_SCOPED only under a justified constraint that the P01 verdict 
     assert.equal(s.mode, "full");
     assert.deepEqual(s.problems, []);
     assert.deepEqual(s.constraints, []);
+  });
+});
+
+// ── P11 review: operator records are bound to their producing run ──────────
+
+describe("an operator record counts only as the output of its producing run (P11 review)", () => {
+  const rollback = (over = {}, opts = {}) => (i) => (i.evidence.opsDrills[0] = drill("deployment-rollback", over, opts));
+  const cases = [
+    ["a rollback run of another commit (head_sha is not the candidate)", rollback({}, { run: { headSha: F.OTHER_SHA } }), { status: STATUS.MISMATCH, code: REASON.SHA_MISMATCH }],
+    ["a record dated outside its run's window", rollback({ executedAt: F.iso(150) }), { status: STATUS.MISMATCH, code: REASON.RUN_WINDOW }],
+    ["a no-op rollback (target none, components none)", rollback({}, { run: { title: "Rollback staging — web none, backend none" } }), { status: STATUS.RED, code: REASON.RUN_INPUTS }],
+    ["a rollback run whose rollback job failed", rollback({}, { run: { jobConclusion: { rollback: "failure" } } }), { status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["a rollback run that never ran the rollback job", rollback({}, { run: { jobs: ["resolve-target"] } }), { status: STATUS.RED, code: REASON.RUN_INPUTS }],
+    ["a run of another workflow", rollback({}, { run: { path: ".github/workflows/ci.yml" } }), { status: STATUS.MISMATCH, code: REASON.RUN_NOT_PRODUCER }],
+    ["a run of a fork", rollback({}, { run: { repository: "someone/fork" } }), { status: STATUS.MISMATCH, code: REASON.RUN_NOT_PRODUCER }],
+    ["a failed run", rollback({}, { run: { conclusion: "failure" } }), { status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["a record without its manifest binding", rollback({ manifestSha256: undefined }), { status: STATUS.RED, code: REASON.MANIFEST_INVALID }],
+    ["a record claiming production for a staging run", rollback({ environment: "production" }), { status: STATUS.MISMATCH, code: REASON.ENVIRONMENT_MISMATCH }],
+  ];
+  for (const [name, mutate, want] of cases) test(name, () => assertNotGo(mutate, { path: "ops.deployment-rollback", outcome: OUTCOME.HOLD, ...want }));
+
+  test("measurements are derived from the producing run's jobs; the record's own numbers are ignored", () => {
+    const i = input();
+    i.evidence.opsDrills[0] = drill("deployment-rollback", { measurements: { rollbackSeconds: 1, smokeAfterRollback: "passed" } });
+    const cert = evaluateCertificate(i);
+    assert.equal(cert.outcome, OUTCOME.FULL_GO, dump(cert));
+    const m = statusAt(cert, "ops.deployment-rollback").measurements;
+    assert.equal(m.rollbackSeconds, Math.round(3.6 * 3600), "the rollback job's duration, not the claimed 1s");
+    assert.equal(m.smokeAfterRollback, "passed", "the fail-closed health verification job's conclusion");
+    assert.equal(m.environment, "staging");
+    assert.match(m.run, /rollback\.yml run 81000001/);
+  });
+
+  test("a drill no workflow performs is never satisfied, however complete the record (a declared producer gap HOLDs)", () => {
+    const req = clone(SYN_REQ);
+    const c = req.conditions.find((x) => x.id === "ops.alert-routing");
+    delete c.producer;
+    c.producerGap = "fixture: no workflow fires the alert";
+    const cert = evaluateCertificate(input({ requirements: req }));
+    const at = statusAt(cert, "ops.alert-routing");
+    assert.equal(at.status, STATUS.MISSING);
+    assert.equal(at.outcomeClass, OUTCOME_CLASS.HOLD);
+    assert.ok(at.reasons.some((r) => r.code === REASON.PRODUCER_MISSING && /1 operator record\(s\) ignored/.test(r.detail)));
+    assert.equal(cert.outcome, OUTCOME.HOLD);
+  });
+
+  const live = (opts) => (i) => (i.evidence.journeyExecutions[1] = liveRecord(opts));
+  const liveCases = [
+    ["a live report whose producing run built another commit", live({ run: { headSha: F.OTHER_SHA } }), { status: STATUS.MISMATCH, code: REASON.SHA_MISMATCH }],
+    ["a live report observed outside its run", live({ startTime: F.NOW - 40 * H }), { status: STATUS.MISMATCH, code: REASON.RUN_WINDOW }],
+    ["a live report whose run's artifact was never read (the operator's JSON)", (i) => {
+      const r = liveRecord();
+      r.provenance.content = null;
+      i.evidence.journeyExecutions[1] = r;
+    }, { status: STATUS.UNVERIFIABLE, code: REASON.CONTENT_MISMATCH }],
+    ["a live report edited after it was read from the artifact", (i) => {
+      const r = liveRecord();
+      r.sha256 = sha256Hex("edited");
+      i.evidence.journeyExecutions[1] = r;
+    }, { status: STATUS.UNVERIFIABLE, code: REASON.CONTENT_MISMATCH }],
+  ];
+  for (const [name, mutate, want] of liveCases) test(name, () => assertNotGo(mutate, { path: "journey.curriculum-context/lms-connector-live", outcome: OUTCOME.HOLD, ...want }));
+
+  test("a staging report not read from the run the P01 verdict accepted is unverifiable, even when 'verified'", () => {
+    assertNotGo((i) => (i.evidence.journeyExecutions[0] = staging(i.p01.postRollout.verdict, { provenance: { verified: true, detail: "an operator file that says it was verified" } })), { path: "journey.family-learning/lesson-staging", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE });
+  });
+
+  test("the pure binding: a bound record has no parts; each contradiction is its own part", () => {
+    const ctx = { sha: F.SHA, p01: { policy: F.policy() } };
+    const producer = REQ.conditions.find((c) => c.id === "ops.deployment-rollback").producer;
+    const rec = drill("deployment-rollback");
+    assert.deepEqual(runBindingParts(ctx, rec, producer, { observedAt: rec.doc.executedAt }), []);
+    const forged = drill("deployment-rollback", {}, { run: { headSha: F.OTHER_SHA, title: "Rollback staging — web none, backend none", path: ".github/workflows/ci.yml" } });
+    const codes = runBindingParts(ctx, forged, producer, { observedAt: F.iso(20) }).flatMap((p) => p.reasons.map((r) => r.code)).sort();
+    assert.deepEqual(codes, [REASON.SHA_MISMATCH, REASON.RUN_WINDOW, REASON.RUN_INPUTS, REASON.RUN_NOT_PRODUCER].sort());
+    assert.equal(runBindingParts(ctx, { provenance: { verified: false, detail: "x" } }, producer)[0].status, STATUS.UNVERIFIABLE);
+    // Run facts the loader could not vouch for are never binding.
+    assert.equal(runBindingParts(ctx, { ...rec, provenance: { ...rec.provenance, verified: false } }, producer, { observedAt: rec.doc.executedAt })[0].status, STATUS.UNVERIFIABLE);
+  });
+});
+
+describe("the production model audit is fresh and read on every path (P11 review)", () => {
+  test("the P01-only path: a verdict entry without the report it judged is unverifiable, and its age is still bounded", () => {
+    const i = input();
+    i.evidence.modelAudit = null;
+    i.now = F.NOW + 30 * H;
+    i.evidence.servingGate = servingGate({ observedAt: F.iso(-29.9) }, { run: { startedH: -29.8, completedH: -30 } });
+    const cert = evaluateCertificate(i);
+    const at = statusAt(cert, "model.production-readiness-audit");
+    assert.notEqual(at.status, STATUS.SATISFIED);
+    assert.ok(at.reasons.some((r) => r.code === REASON.EVIDENCE_UNVERIFIABLE && /was not read/.test(r.detail)), JSON.stringify(at.reasons));
+    assert.ok(at.reasons.some((r) => r.code === REASON.EVIDENCE_STALE && /P01 evidence/.test(r.detail)), JSON.stringify(at.reasons));
+    assert.equal(cert.outcome, OUTCOME.HOLD);
+  });
+
+  test("a stale audit report HOLDs (observed 30h ago, at most 24h)", () => {
+    assertNotGo((i) => {
+      i.now = F.NOW + 30 * H;
+      i.evidence.servingGate = servingGate({ observedAt: F.iso(-29.9) }, { run: { startedH: -29.8, completedH: -30 } });
+    }, { path: "model.production-readiness-audit", status: STATUS.STALE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_STALE });
+  });
+
+  test("with the report read and fresh, the audit is satisfied (the positive control)", () => {
+    assert.equal(statusAt(evaluateCertificate(input()), "model.production-readiness-audit").status, STATUS.SATISFIED);
+  });
+});
+
+describe("the serving gate binds to the release's pools, the audited model and its producing run (P11 review)", () => {
+  const gate = (over, opts) => (i) => (i.evidence.servingGate = servingGate(over, opts));
+  const cases = [
+    ["the review's probe: a GO over no pools, no required pools and no transactions", gate({ pools: [], requiredPools: [], transactions: [] }), { status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["a GO over another pool than the release requires", gate({ pools: [{ modelId: "aivo-reasoner", decision: "PASS", runtimeIdentity: "accepted", artifactDigest: SERVED }], requiredPools: ["aivo-reasoner"], transactions: [{ modelId: "aivo-reasoner", httpStatus: 200, artifactDigest: SERVED, runtimeArtifactDigest: SERVED }] }), { status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["no canary transaction for the required pool", gate({ transactions: [] }), { status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["a canary receipt that does not pin the gated artifact", gate({ transactions: [{ modelId: "aivo-tutor", httpStatus: 200, artifactDigest: SERVED, runtimeArtifactDigest: `sha256:${"9".repeat(64)}` }] }), { status: STATUS.MISMATCH, code: REASON.MODEL_MISMATCH }],
+    ["a pool whose runtime identity was not accepted", gate({ pools: [{ modelId: "aivo-tutor", decision: "PASS", runtimeIdentity: "unverified", artifactDigest: SERVED }] }), { status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["a gate document with no producing run (an operator file)", gate({}, { provenance: { verified: false, detail: "operator-supplied file" } }), { status: STATUS.UNVERIFIABLE, code: REASON.EVIDENCE_UNVERIFIABLE }],
+    ["a gate run of another commit", gate({}, { run: { headSha: F.OTHER_SHA } }), { status: STATUS.MISMATCH, code: REASON.SHA_MISMATCH }],
+    ["gate bytes that are not the run's artifact", (i) => {
+      const g = servingGate();
+      g.sha256 = sha256Hex("an operator copy");
+      i.evidence.servingGate = g;
+    }, { status: STATUS.UNVERIFIABLE, code: REASON.CONTENT_MISMATCH }],
+  ];
+  for (const [name, mutate, want] of cases) test(name, () => assertNotGo(mutate, { path: "model.serving-gate", outcome: OUTCOME.HOLD, ...want }));
+
+  test("without the audit's observed identity for the pool the canary cannot be bound (unverifiable, never assumed)", () => {
+    const doc = clone(GO_AUDIT);
+    doc.endpoints.servingGate.pools = [];
+    assertNotGo((i) => (i.evidence.modelAudit = auditRecord(doc)), { path: "model.serving-gate", status: STATUS.UNVERIFIABLE, outcome: OUTCOME.HOLD, code: REASON.EVIDENCE_UNVERIFIABLE });
+  });
+
+  test("the evaluator does not trust the validator: with no required pools declared, a gate over no pools is still refused", () => {
+    const req = clone(SYN_REQ);
+    delete req.conditions.find((c) => c.id === "model.serving-gate").requiredPools;
+    const i = input({ requirements: req });
+    i.evidence.servingGate = servingGate({ pools: [], requiredPools: [], transactions: [] });
+    const cert = evaluateCertificate(i);
+    assert.equal(statusAt(cert, "model.serving-gate").status, STATUS.RED);
+    assert.ok(statusAt(cert, "model.serving-gate").reasons.some((r) => /covers no pools/.test(r.detail)));
+  });
+
+  test("the committed requirements declare no serving-gate producer: even a perfect document is unverifiable", () => {
+    const cert = evaluateCertificate(input({ requirements: REQ }));
+    assert.equal(statusAt(cert, "model.serving-gate").status, STATUS.UNVERIFIABLE);
+  });
+});
+
+describe("a P01 job conclusion is never a real-service execution; two tenants means both directions (P11 review)", () => {
+  test("the evaluator does not trust the validator: a job conclusion labelled ci-real-db still satisfies nothing", () => {
+    const req = clone(SYN_REQ);
+    req.journeys[0].checks.push({ id: "simultaneous", what: "concurrent submissions", evidence: [{ kind: "p01-evidence", evidenceId: "ci", class: "ci-real-db" }] });
+    const cert = evaluateCertificate(input({ requirements: req }));
+    const ch = statusAt(cert, "journey.family-learning/simultaneous");
+    assert.equal(ch.status, STATUS.MISSING);
+    assert.ok(ch.reasons.some((r) => r.code === REASON.NO_REAL_SERVICE));
+    assert.equal(cert.outcome, OUTCOME.HOLD);
+  });
+
+  test("the committed requirements give no P01 job conclusion a real-service class", () => {
+    const real = new Set(REQ.realServiceClasses);
+    for (const j of REQ.journeys) for (const c of j.checks) for (const it of c.evidence) if (it.kind === "p01-evidence") assert.ok(!real.has(it.class), `${j.id}/${c.id}: ${it.evidenceId} ${it.class}`);
+  });
+
+  test("a direction is proven only by its NAMED test executing and passing: a green spec without it proves nothing", () => {
+    assertNotGo((i) => (i.evidence.journeyExecutions[0] = staging(i.p01.postRollout.verdict, { titles: { [STAGING_SPEC]: A_DENIED_B, [TENANT_B_SPEC]: "the living IEP never crosses the tenant boundary (null for tenant-b, real for its own tenant)" } })), { path: "journey.family-learning/two-tenant-denial", status: STATUS.MISSING, outcome: OUTCOME.HOLD, code: REASON.TWO_TENANT });
+  });
+
+  test("one direction only (the staging and device lanes today) HOLDs; supplementary in-process evidence of the other direction does not count", () => {
+    const req = clone(SYN_REQ);
+    const item = req.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence[0];
+    item.specs = [STAGING_SPEC];
+    item.twoTenantCases = item.twoTenantCases.filter((tc) => tc.direction === "a-denied-b");
+    const cert = evaluateCertificate(input({ requirements: req }));
+    const ch = statusAt(cert, "journey.family-learning/two-tenant-denial");
+    assert.equal(ch.status, STATUS.MISSING);
+    assert.ok(ch.reasons.some((r) => r.code === REASON.TWO_TENANT && /b-denied-a/.test(r.detail)), JSON.stringify(ch.reasons));
+  });
+
+  test("Playwright normalization records each test title's outcome (a skipped or failed run of a title is never 'passed')", () => {
+    const doc = normalizePlaywrightReport({ suites: [{ file: "x.spec.ts", specs: [{ title: "t1", file: "x.spec.ts", tests: [{ status: "expected" }, { status: "skipped" }] }, { title: "t2", file: "x.spec.ts", tests: [{ status: "expected" }, { status: "unexpected" }] }, { title: "t3", file: "x.spec.ts", tests: [{ status: "flaky" }] }] }] }, { source: "staging-journeys", sha: F.SHA });
+    assert.deepEqual(doc.cases["tests/x.spec.ts"], { t1: "skipped", t2: "failed", t3: "passed" });
+  });
+});
+
+describe("coverage in the certificate: device class and owner exceptions (P11 review)", () => {
+  test("a mobile slice is not qualified by a journey that executed only on the web", () => {
+    const req = clone(SYN_REQ);
+    const fam = req.journeys.find((j) => j.id === "journey.family-learning");
+    fam.checks = fam.checks.filter((c) => !c.evidence.some((e) => e.kind === "device-flows"));
+    const i = input({ requirements: req });
+    const m = synMatrix();
+    m.slices.push({ ...clone(m.slices[0]), id: "math-k-2-en-us-ccss-mobile", dimensions: { ...m.slices[0].dimensions, device: ["ios-phone"] } });
+    m.advertisedClaims[0].slices.push("math-k-2-en-us-ccss-mobile");
+    i.evidence.coverage = { ...i.evidence.coverage, matrix: m };
+    const cert = evaluateCertificate(i);
+    assert.equal(statusAt(cert, "journey.family-learning").status, STATUS.SATISFIED, dump(cert));
+    assert.deepEqual(statusAt(cert, "journey.family-learning").devicesProven, ["web"]);
+    const cov = statusAt(cert, "coverage.launch-matrix");
+    assert.equal(cov.slices.find((x) => x.id === SYN_SLICE).status, "qualified");
+    assert.equal(cov.slices.find((x) => x.id === "math-k-2-en-us-ccss-mobile").status, "unqualified");
+    assert.ok(cov.reasons.some((r) => r.code === "coverage-journey-not-executed" && /ran on mobile/.test(r.detail)), JSON.stringify(cov.reasons));
+    assert.notEqual(cert.outcome, OUTCOME.FULL_GO);
+  });
+
+  test("an advertised claim kept under an owner exception is reported, and never qualified", () => {
+    const i = input();
+    i.evidence.coverage = { ...i.evidence.coverage, matrix: clone(MATRIX), servingMatrix: clone(SERVING) };
+    const cert = evaluateCertificate(i);
+    const c = statusAt(cert, "coverage.launch-matrix");
+    assert.notEqual(c.status, STATUS.SATISFIED);
+    assert.ok(c.reasons.some((r) => r.code === REASON.CLAIM_UNDER_EXCEPTION && /audience-neurodivergent/.test(r.detail)), JSON.stringify(c.reasons.map((r) => r.code)));
+    assert.ok(c.claims.every((x) => x.qualified === false));
   });
 });
 
@@ -933,8 +1306,19 @@ describe("the requirements document is validated (every reference resolves; no c
   const adverse = [
     ["a check whose only evidence is supplementary (in-process)", (r) => (r.journeys[0].checks[0].evidence = [{ kind: "p01-evidence", evidenceId: "e2e-api-ui", class: "ci-in-process" }]), /no evidence item can be a real-service execution/],
     ["realServiceRequired:false on a check with executions", (r) => (r.journeys[0].checks[1].realServiceRequired = false), /only a check made of condition references may waive/],
-    ["a two-tenant check without a two-tenant spec", (r) => (r.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence.forEach((e) => delete e.twoTenantSpecs)), /requires two independent tenants/],
-    ["a two-tenant spec that has no second tenant", (r) => (r.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence[0].twoTenantSpecs = ["e2e/tests/billing-trial-free-plan.spec.ts"]), /shows no second-tenant fixture/],
+    ["a two-tenant check without two-tenant cases", (r) => r.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence.forEach((e) => delete e.twoTenantCases), /requires two independent tenants but no evidence \(or declared gap\) covers a-denied-b and b-denied-a/],
+    ["a two-tenant check covering one direction only", (r) => r.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence.forEach((e) => (e.twoTenantCases = (e.twoTenantCases ?? []).filter((tc) => tc.direction === "a-denied-b"))), /covers b-denied-a/],
+    ["a two-tenant case naming a test the spec does not have", (r) => (r.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence[0].twoTenantCases[1].title = "tenant-b cannot see anything (invented)"), /has no test titled "tenant-b cannot see anything \(invented\)"/],
+    ["the retired regex marker (twoTenantSpecs)", (r) => (r.journeys[0].checks.find((c) => c.id === "two-tenant-denial").evidence[0].twoTenantSpecs = ["e2e/tests/cross-tenant.spec.ts"]), /twoTenantSpecs is retired/],
+    ["a P01 job conclusion given a real-service class", (r) => (r.journeys[0].checks[0].evidence[0].class = "ci-real-db"), /a P01 job conclusion is not a per-suite execution record/],
+    ["a check whose only 'real' evidence is a P01 job conclusion", (r) => (r.journeys[0].checks[1].evidence = [{ kind: "p01-evidence", evidenceId: "e2e-api-ui", class: "ci-job-conclusion" }]), /no evidence item can be a real-service execution/],
+    ["an execution record without a producer or a declared gap", (r) => delete r.journeys[1].checks[0].evidence[0].producer, /name the workflow that produces this evidence/],
+    ["an execution record whose producer publishes no artifact", (r) => delete r.journeys[1].checks[0].evidence[0].producer.artifact, /producer\.artifact \{name, file\} is required/],
+    ["an ops drill without a producer or a declared gap", (r) => delete r.conditions.find((c) => c.id === "ops.alert-routing").producer, /ops\.alert-routing: name the workflow that produces this evidence/],
+    ["an ops drill whose producer does not pin its inputs", (r) => delete r.conditions.find((c) => c.id === "ops.deployment-rollback").producer.displayTitle, /producer\.displayTitle must pin the run's inputs/],
+    ["an ops drill measurement the producing run cannot provide", (r) => delete r.conditions.find((c) => c.id === "ops.deployment-rollback").producer.measure.smokeAfterRollback, /required measurement smokeAfterRollback is not derived from the producing run/],
+    ["a producer workflow that does not exist", (r) => (r.conditions.find((c) => c.id === "ops.deployment-rollback").producer.workflowPath = ".github/workflows/invented.yml"), /producer workflow \.github\/workflows\/invented\.yml does not exist/],
+    ["a serving gate without required pools", (r) => delete r.conditions.find((c) => c.id === "model.serving-gate").requiredPools, /requiredPools must name the pools/],
     ["an unknown P01 evidence id", (r) => (r.journeys[0].checks[0].evidence[0].evidenceId = "vibes"), /not a P01 policy evidence id/],
     ["a db suite P07 does not attest", (r) => (r.journeys[0].checks.find((c) => c.id === "adult-plans").evidence[0].suites = ["test/not-attested.test.ts"]), /not a P07 required suite/],
     ["a Maestro flow that does not exist", (r) => (r.journeys[0].checks[0].evidence[1].flows = ["no-such-flow.yaml"]), /Maestro flow no-such-flow\.yaml does not exist/],
@@ -1027,10 +1411,13 @@ function fakeClient({ artifacts = {}, zips = {}, jobs = {}, runs = {} } = {}) {
   };
 }
 
+/** The Actions API shape of a run (GET /actions/runs/{id}) for fixture run facts. */
+const apiRun = (f) => ({ id: Number(f.id), path: f.path, repository: { full_name: f.repository }, head_repository: { full_name: f.headRepository }, head_sha: f.headSha, event: f.event, display_title: f.displayTitle, status: f.status, conclusion: f.conclusion, created_at: f.createdAt, run_started_at: f.startedAt, updated_at: f.completedAt });
+const apiJobs = (f) => f.jobs.map((j, n) => ({ id: n + 1, name: j.name, status: "completed", conclusion: j.conclusion, started_at: j.startedAt, completed_at: j.completedAt, run_attempt: 1 }));
+
 describe("fetch layer: only the artifacts of the runs the post-rollout verdict accepted", () => {
   const post = BASE.post;
   const ev = (id) => post.evidence.find((e) => e.id === id);
-  const REPO = F.policy().repository;
   function world() {
     const artifacts = {};
     const zips = {};
@@ -1043,10 +1430,11 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
       return id;
     };
     add(ev("db-certification").runId, "db-certification-attestation", { "db-certification-attestation.json": bytesOf(DB_ATT) });
-    const report = { stats: { startTime: F.iso(20) }, suites: [{ file: "staging/parent-write-journeys.spec.ts", specs: [{ file: "staging/parent-write-journeys.spec.ts", tests: [{ status: "expected" }] }] }] };
+    const spec = (file, title) => ({ file, specs: [{ title, file, tests: [{ status: "expected" }] }] });
+    const report = { stats: { startTime: F.iso(20) }, suites: [spec("staging/parent-write-journeys.spec.ts", A_DENIED_B), spec("cross-tenant.spec.ts", B_DENIED_A)] };
     add(ev("staging").runId, "staging-journey-report", { "journey-results.json": JSON.stringify(report) });
     for (const p of ["android", "ios"]) add(ev("mobile-device-certification").runId, `e2e-certification-${p}`, { [`e2e-certification-${p}.json`]: bytesOf(CERTS[p]) });
-    add(ev("model-production-readiness").runId, ev("model-production-readiness").artifacts[0].name, { "model-readiness.json": bytesOf(F.modelAudit()) });
+    add(ev("model-production-readiness").runId, ev("model-production-readiness").artifacts[0].name, { "model-readiness.json": bytesOf(GO_AUDIT) });
     const receipt = restore();
     add(F.CURRENT_RUN.id, "restore-drill-receipt", { "receipt.json": receipt.receiptBytes, "receipt.sha256": receipt.sha256Sidecar, "receipt.hmac": receipt.hmacSidecar });
     const jobs = { [F.CURRENT_RUN.id]: [{ id: 1, name: "verify-restore-drill", status: "completed", conclusion: "success", started_at: F.iso(3), completed_at: F.iso(2.9), run_attempt: 1 }] };
@@ -1062,7 +1450,7 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     assert.equal(out.journeyExecutions.length, 1);
     assert.equal(out.journeyExecutions[0].doc.sha, post.candidate.sha);
     assert.equal(out.journeyExecutions[0].doc.runId, String(ev("staging").runId));
-    assert.equal(out.journeyExecutions[0].provenance.verified, true, "read from the run P01 accepted");
+    assert.deepEqual(out.journeyExecutions[0].provenance, { verified: true, via: "p01-accepted-run", runId: String(ev("staging").runId), detail: out.journeyExecutions[0].provenance.detail }, "read from the run P01 accepted");
     assert.equal(out.deviceCertifications.length, 2);
     // The model audit read is exactly the bytes P01 judged for this run.
     assert.equal(out.modelAudit.sha256, ev("model-production-readiness").artifacts[0].contentSha256);
@@ -1071,15 +1459,14 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     // Only artifacts of the accepted runs and this deploy run were listed.
     const listed = client.calls.filter((c) => c.includes("/artifacts")).map((c) => /runs\/(\d+)/.exec(c)[1]);
     for (const r of listed) assert.ok([ev("db-certification").runId, ev("staging").runId, ev("mobile-device-certification").runId, ev("model-production-readiness").runId, F.CURRENT_RUN.id].map(String).includes(r), r);
-    // End to end: the fetched evidence satisfies the conditions it feeds (the
-    // P01 fixture audit is not a complete GO observation, so it is not fed).
+    // End to end: the fetched evidence satisfies the conditions it feeds.
     const i = input();
-    Object.assign(i.evidence, { dbAttestation: out.dbAttestation, deviceCertifications: out.deviceCertifications, restore: out.restore, journeyExecutions: [...out.journeyExecutions, liveRecord()] });
+    Object.assign(i.evidence, { dbAttestation: out.dbAttestation, deviceCertifications: out.deviceCertifications, restore: out.restore, modelAudit: out.modelAudit, journeyExecutions: [...out.journeyExecutions, liveRecord()] });
     const cert = evaluateCertificate(i);
     assert.equal(cert.outcome, OUTCOME.FULL_GO, dump(cert));
   });
 
-  test("an artifact of another run, an expired one, an ambiguous name or a digest mismatch is refused", async () => {
+  test("an artifact of another run, an expired one, an ambiguous name or a digest mismatch is refused — and recorded as a failed read", async () => {
     const cases = [
       ["another run", (a) => (a.workflow_run.id = 1), /is not in run/],
       ["expired", (a) => (a.expired = true), /is not in run .* \(or expired\)/],
@@ -1089,13 +1476,32 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
       const w = world();
       edit(w.artifacts[ev("db-certification").runId][0]);
       const out = await fetchAcceptedEvidence({ client: fakeClient(w), policy: F.policy(), deployRunId: String(F.CURRENT_RUN.id), postVerdict: post });
-      assert.equal(out.dbAttestation, undefined, name);
+      assert.equal(out.dbAttestation.doc, undefined, name);
+      assert.match(out.dbAttestation.fetchError, re, name);
       assert.ok(out.errors.some((e) => /db-certification-attestation/.test(e) && re.test(e)), `${name}: ${out.errors}`);
     }
     const w = world();
     w.add(ev("db-certification").runId, "db-certification-attestation", { "db-certification-attestation.json": "{}" });
     const out = await fetchAcceptedEvidence({ client: fakeClient(w), policy: F.policy(), deployRunId: String(F.CURRENT_RUN.id), postVerdict: post });
     assert.ok(out.errors.some((e) => /ambiguous/.test(e)));
+  });
+
+  test("a failed read of an artifact the accepted verdict judged is UNVERIFIABLE in the certificate — never a fallback to weaker evidence (P11 review)", async () => {
+    const w = world();
+    // Nothing of the accepted runs can be read (e.g. 7-day retention passed).
+    for (const runId of [ev("db-certification").runId, ev("staging").runId, ev("mobile-device-certification").runId, ev("model-production-readiness").runId]) delete w.artifacts[runId];
+    const out = await fetchAcceptedEvidence({ client: fakeClient(w), policy: F.policy(), deployRunId: String(F.CURRENT_RUN.id), postVerdict: post });
+    assert.ok(out.dbAttestation.fetchError && out.modelAudit.fetchError);
+    assert.equal(out.deviceCertifications.filter((c) => c.fetchError).length, 2);
+    assert.ok(out.journeyExecutions.some((r) => r.fetchError && r.fetchSource === "staging-journeys"));
+    const i = input();
+    Object.assign(i.evidence, { dbAttestation: out.dbAttestation, modelAudit: out.modelAudit, deviceCertifications: out.deviceCertifications, journeyExecutions: [...out.journeyExecutions, liveRecord()] });
+    const cert = evaluateCertificate(i);
+    assert.equal(cert.outcome, OUTCOME.HOLD);
+    assert.equal(statusAt(cert, "db.real-postgres-certification").status, STATUS.UNVERIFIABLE);
+    assert.equal(statusAt(cert, "model.production-readiness-audit").status, STATUS.UNVERIFIABLE, "the verdict's PASS entry is not a substitute for the report it judged");
+    assert.equal(statusAt(cert, "journey.family-learning/lesson-staging").status, STATUS.UNVERIFIABLE);
+    assert.equal(statusAt(cert, "journey.family-learning/free-choice").status, STATUS.UNVERIFIABLE);
   });
 
   test("without a post-rollout verdict nothing but this run's receipt is read", async () => {
@@ -1107,44 +1513,97 @@ describe("fetch layer: only the artifacts of the runs the post-rollout verdict a
     assert.ok(client.calls.every((c) => !c.includes("/artifacts") || c.includes(`/runs/${F.CURRENT_RUN.id}/`)));
   });
 
-  test("an ops drill run is verified through the API: repository, path and success", async () => {
-    const run = (over) => ({ repository: { full_name: REPO }, head_repository: { full_name: REPO }, path: ".github/workflows/rollback.yml", status: "completed", conclusion: "success", ...over });
-    const record = { workflowRun: { id: 81000001, path: ".github/workflows/rollback.yml" } };
-    const verify = (r) => verifyOpsDrillRun({ client: fakeClient({ runs: r ? { 81000001: r } : {} }), repository: REPO, record });
-    assert.equal((await verify(run())).verified, true);
-    assert.match((await verify(run({ path: ".github/workflows/deploy-staging.yml" }))).detail, /not \.github\/workflows\/rollback\.yml/);
-    assert.match((await verify(run({ conclusion: "failure" }))).detail, /completed\/failure/);
-    assert.match((await verify(run({ repository: { full_name: "someone/fork" } }))).detail, /is not a/);
-    assert.equal((await verify(null)).verified, false);
-    assert.equal((await verifyOpsDrillRun({ client: fakeClient(), repository: REPO, record: {} })).verified, false);
+  test("a record's producing run is read through the API (head SHA, title, window, jobs) — the core binds it, the loader accepts nothing", async () => {
+    const facts = drill("deployment-rollback").provenance.run;
+    const client = fakeClient({ runs: { 81000001: apiRun(facts) }, jobs: { 81000001: apiJobs(facts) } });
+    const read = await readRunFacts({ client, repository: REPO, runId: "81000001" });
+    assert.deepEqual(read, facts);
+    const pv = await verifyOpsDrillRun({ client, repository: REPO, record: drill("deployment-rollback").doc, requirements: REQ });
+    assert.equal(pv.verified, true);
+    assert.deepEqual(pv.run, facts);
+    // A drill kind no workflow performs is never looked up at all.
+    const none = await verifyOpsDrillRun({ client, repository: REPO, record: drill("alert-routing").doc, requirements: REQ });
+    assert.equal(none.verified, false);
+    assert.match(none.detail, /declared producer gap/);
+    assert.equal((await verifyOpsDrillRun({ client: fakeClient(), repository: REPO, record: drill("deployment-rollback").doc, requirements: REQ })).verified, false, "an unreadable run");
+    assert.equal((await verifyOpsDrillRun({ client, repository: REPO, record: { drillKind: "deployment-rollback" }, requirements: REQ })).verified, false, "no run named");
   });
 
-  test("the operator evidence directory: serving gate, drill and execution records; records count only with a verified run", async () => {
+  test("the operator evidence directory: each record is bound to its producing run; artifact producers REPLACE the operator's JSON with the run's own bytes", async () => {
     const d = tmp();
-    writeFileSync(join(d, "serving-gate.json"), bytesOf(servingGate().doc));
+    const gate = servingGate();
+    const live = liveRecord();
+    const rawReport = { startTime: F.NOW - 20 * H, testResults: [{ name: join(ROOT, LIVE_SUITE), assertionResults: [{ status: "passed" }, { status: "passed" }] }] };
+    // The operator files: a pointer that CLAIMS more than the run published.
+    writeFileSync(join(d, "serving-gate.json"), bytesOf({ ...gate.doc, decision: "GO", workflowRun: { id: 83000001 }, note: "operator copy" }));
     writeFileSync(join(d, "ops-drill-rollback.json"), bytesOf(drill("deployment-rollback").doc));
-    writeFileSync(join(d, "journey-execution-gc-live.json"), bytesOf(liveRecord().doc));
+    writeFileSync(join(d, "journey-execution-gc-live.json"), bytesOf({ ...live.doc, specs: { [LIVE_SUITE]: { passed: 99, failed: 0, skipped: 0 } } }));
     writeFileSync(join(d, "notes.json"), "{}\n");
-    const okRun = { repository: { full_name: REPO }, head_repository: { full_name: REPO }, status: "completed", conclusion: "success" };
-    const client = fakeClient({ runs: { 81000001: { ...okRun, path: ".github/workflows/rollback.yml" }, 82000001: { ...okRun, path: ".github/workflows/lms-live-sandbox.yml" } } });
+    const w = { artifacts: {}, zips: {}, runs: {}, jobs: {} };
+    let nextId = 7000;
+    const publish = (runId, name, files) => {
+      const zip = makeZip(files);
+      const id = ++nextId;
+      w.zips[id] = zip;
+      (w.artifacts[runId] ??= []).push({ id, name, digest: `sha256:${sha256Hex(zip)}`, expired: false, workflow_run: { id: Number(runId) } });
+    };
+    for (const f of [gate.provenance.run, drill("deployment-rollback").provenance.run, live.provenance.run]) {
+      w.runs[f.id] = apiRun(f);
+      w.jobs[f.id] = apiJobs(f);
+    }
+    publish(83000001, "serving-gate-evidence", { "serving-gate.json": bytesOf(gate.doc) });
+    publish(82000001, "gc-live-report", { "vitest.json": bytesOf(rawReport) });
+    const client = fakeClient(w);
     const logs = [];
-    const out = await loadEvidenceDir(d, { client, repository: REPO, log: (m) => logs.push(m) });
-    assert.equal(out.servingGate.doc.kind, SERVING_GATE_EVIDENCE_KIND);
-    assert.equal(out.opsDrills[0].provenance.verified, true);
-    assert.equal(out.journeyExecutions[0].provenance.verified, true);
+    const out = await loadEvidenceDir(d, { client, repository: REPO, requirements: SYN_REQ, log: (m) => logs.push(m) });
     assert.ok(logs.some((l) => /notes\.json: not a recognized evidence file/.test(l)));
-    // The loaded records feed the certificate exactly like the fixtures.
+    // The serving gate IS the run's artifact (the operator's extra field is gone).
+    assert.deepEqual(out.servingGate.doc, gate.doc);
+    assert.equal(out.servingGate.sha256, gate.sha256);
+    assert.equal(out.servingGate.provenance.content.fromArtifact, true);
+    // The execution report is re-normalized from the raw artifact for the run's head SHA: 2 passes, not the claimed 99.
+    assert.deepEqual(out.journeyExecutions[0].doc.specs[LIVE_SUITE], { passed: 2, failed: 0, skipped: 0 });
+    assert.equal(out.journeyExecutions[0].doc.sha, F.SHA);
+    // The drill (no artifact producer) keeps the pointer, with its run's facts.
+    assert.equal(out.opsDrills[0].provenance.run.displayTitle, "Rollback staging — web both, backend all");
+    // They feed the certificate exactly like the fixtures.
     const i = input();
     i.evidence.servingGate = out.servingGate;
     i.evidence.opsDrills = [...i.evidence.opsDrills.filter((x) => x.doc.drillKind !== "deployment-rollback"), ...out.opsDrills];
     i.evidence.journeyExecutions = [i.evidence.journeyExecutions[0], ...out.journeyExecutions];
-    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO);
+    assert.equal(evaluateCertificate(i).outcome, OUTCOME.FULL_GO, dump(evaluateCertificate(i)));
     // Without API access nothing is verified; a missing directory is simply empty.
-    const offline = await loadEvidenceDir(d, { client: null, repository: REPO });
+    const offline = await loadEvidenceDir(d, { client: null, repository: REPO, requirements: SYN_REQ });
     assert.equal(offline.opsDrills[0].provenance.verified, false);
     assert.equal(offline.journeyExecutions[0].provenance.verified, false);
-    const none = await loadEvidenceDir(join(d, "absent"), { client, repository: REPO });
+    const none = await loadEvidenceDir(join(d, "absent"), { client, repository: REPO, requirements: SYN_REQ });
     assert.deepEqual(none, { servingGate: null, opsDrills: [], journeyExecutions: [] });
+  });
+
+  test("the review's forgery: hand-written drill and execution records naming the REAL green CI run are never evidence", async () => {
+    // CI #2796 as the API returns it: ci.yml, success, head_sha = the parent commit, created long before.
+    const ci = runFacts({ id: 35904497320, path: ".github/workflows/ci.yml", title: "CI", jobs: ["verify", "release-gate"], headSha: "f2d19447818b1110d823f927a889fdc3cb8ca65a", startedH: 30, completedH: 29 });
+    const client = fakeClient({ runs: { [ci.id]: apiRun(ci) }, jobs: { [ci.id]: apiJobs(ci) } });
+    const d = tmp();
+    const forged = (kind) => ({ ...drill(kind).doc, workflowRun: { id: Number(ci.id), path: ".github/workflows/ci.yml" }, measurements: { alertToPageSeconds: 1, acknowledgedBy: "nobody" } });
+    for (const kind of Object.keys(DRILLS)) writeFileSync(join(d, `ops-drill-${kind}.json`), bytesOf(forged(kind)));
+    writeFileSync(join(d, "journey-execution-gc-live.json"), bytesOf({ ...liveRecord().doc, workflowRun: { id: ci.id, path: ".github/workflows/ci.yml" } }));
+    // Against the committed requirements (only rollback.yml produces a drill) and the fixture producers alike.
+    for (const requirements of [REQ, SYN_REQ]) {
+      const out = await loadEvidenceDir(d, { client, repository: REPO, requirements });
+      const i = input({ requirements });
+      i.evidence.opsDrills = out.opsDrills;
+      i.evidence.journeyExecutions = [i.evidence.journeyExecutions[0], ...out.journeyExecutions];
+      const cert = evaluateCertificate(i);
+      assert.equal(cert.outcome, OUTCOME.HOLD);
+      for (const id of ["ops.deployment-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "ops.model-rollback"]) assert.notEqual(statusAt(cert, id).status, STATUS.SATISFIED, `${id}: ${JSON.stringify(statusAt(cert, id).reasons)}`);
+      assert.notEqual(statusAt(cert, "journey.curriculum-context/lms-connector-live").status, STATUS.SATISFIED);
+      if (requirements === SYN_REQ) {
+        const rb = statusAt(cert, "ops.deployment-rollback");
+        for (const code of [REASON.RUN_NOT_PRODUCER, REASON.SHA_MISMATCH, REASON.RUN_WINDOW]) assert.ok(rb.reasons.some((r) => r.code === code), `${code} in ${JSON.stringify(rb.reasons)}`);
+        assert.ok(statusAt(cert, "journey.curriculum-context/lms-connector-live").reasons.some((r) => r.code === REASON.CONTENT_MISMATCH), "a report not read from the producer's artifact");
+      }
+    }
   });
 });
 

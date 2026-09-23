@@ -42,9 +42,16 @@
 //                --ops-drill <f>                (repeatable) aivo.ops-drill-record/v1
 //                --evidence-dir <dir>           operator evidence for the candidate:
 //                                               serving-gate.json, ops-drill-*.json,
-//                                               journey-execution-*.json (records
-//                                               count only once the workflow run
-//                                               they name is verified via the API)
+//                                               journey-execution-*.json. A record
+//                                               counts only as the output of the
+//                                               producer workflow the requirements
+//                                               declare for it: the run it names is
+//                                               read through the API (head SHA,
+//                                               title/inputs, jobs, times) and,
+//                                               where the producer publishes an
+//                                               artifact, the record IS that
+//                                               artifact's bytes (a report is
+//                                               re-normalized from it)
 //                --scope-file <f>               (default docs/release/production-certificate-scope.json)
 //                --requirements <f>             (default: the committed requirements)
 //                --now <iso>                    offline reproduction clock (never signed)
@@ -250,8 +257,9 @@ export function loadCandidateTree(root, { requirements }) {
 }
 
 /** The EVALUATOR's public-claims gate run against the candidate's copy. */
-export function runPublicClaimsAudit(candidateRoot, { sha }) {
-  const r = spawnSync(process.execPath, [join(REPO_ROOT, "scripts", "check-public-claims.mjs"), "--root", candidateRoot, "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+export function runPublicClaimsAudit(candidateRoot, { sha, now = null }) {
+  const clock = Number.isFinite(now) ? ["--now", new Date(now).toISOString()] : [];
+  const r = spawnSync(process.execPath, [join(REPO_ROOT, "scripts", "check-public-claims.mjs"), "--root", candidateRoot, "--json", ...clock], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   let findings = null;
   try {
     findings = JSON.parse(r.stdout);
@@ -327,54 +335,79 @@ export async function fetchAcceptedEvidence({ client, policy, deployRunId, postV
   const repo = policy.repository;
   const out = { journeyExecutions: [], deviceCertifications: [], errors: [] };
   const ev = (id) => (postVerdict?.evidence ?? []).find((e) => e?.id === id && e?.runId);
-  const attempt = async (label, fn) => {
+  // A failed read of an artifact the accepted verdict judged is recorded as
+  // such (the core treats it as UNVERIFIABLE) — never silently dropped, so
+  // the certificate cannot fall back to weaker evidence.
+  const attempt = async (label, fn, onError = () => {}) => {
     try {
       await fn();
     } catch (err) {
       out.errors.push(`${label}: ${sanitizeError(err)}`);
       log(`[certificate] ${label}: ${sanitizeError(err)}`);
+      onError(sanitizeError(err));
     }
+  };
+  const need = (bytes, what) => {
+    if (!bytes) throw new Error(`${what} is not in the artifact`);
+    return bytes;
   };
   const db = ev("db-certification");
   if (db) {
-    await attempt("db-certification-attestation", async () => {
-      const r = await fetchRunArtifactFiles({ client, repository: repo, runId: db.runId, artifactName: "db-certification-attestation", files: ["db-certification-attestation.json"] });
-      const bytes = r.files["db-certification-attestation.json"];
-      if (bytes) out.dbAttestation = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source };
-    });
+    await attempt(
+      "db-certification-attestation",
+      async () => {
+        const r = await fetchRunArtifactFiles({ client, repository: repo, runId: db.runId, artifactName: "db-certification-attestation", files: ["db-certification-attestation.json"] });
+        const bytes = need(r.files["db-certification-attestation.json"], "db-certification-attestation.json");
+        out.dbAttestation = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source };
+      },
+      (e) => (out.dbAttestation = { fetchError: e, source: `run ${db.runId} artifact db-certification-attestation` }),
+    );
   }
   const staging = ev(EXECUTION_SOURCES["staging-journeys"].p01EvidenceId);
   if (staging) {
-    await attempt("staging-journey-report", async () => {
-      const r = await fetchRunArtifactFiles({ client, repository: repo, runId: staging.runId, artifactName: "staging-journey-report", files: ["journey-results.core.json", "journey-results.json"] });
-      for (const [f, bytes] of Object.entries(r.files)) {
-        if (!bytes) continue;
-        // The candidate this staging run deployed is what P01 bound it to (the
-        // run's release-manifest bytes == the promoted manifest); its own head
-        // SHA may be the build that triggered it.
-        const doc = normalizePlaywrightReport(JSON.parse(bytes.toString("utf8")), { source: "staging-journeys", sha: postVerdict?.candidate?.sha ?? null, runId: staging.runId });
-        out.journeyExecutions.push({ doc, source: `${r.source} ${f}`, provenance: { verified: true, detail: `read from run ${staging.runId}, the staging run the P01 verdict accepted (API)` } });
-      }
-    });
+    await attempt(
+      "staging-journey-report",
+      async () => {
+        const r = await fetchRunArtifactFiles({ client, repository: repo, runId: staging.runId, artifactName: "staging-journey-report", files: ["journey-results.core.json", "journey-results.json"] });
+        if (!Object.values(r.files).some(Boolean)) throw new Error("the staging-journey-report artifact carries no journey-results JSON");
+        for (const [f, bytes] of Object.entries(r.files)) {
+          if (!bytes) continue;
+          // The candidate this staging run deployed is what P01 bound it to (the
+          // run's release-manifest bytes == the promoted manifest); its own head
+          // SHA may be the build that triggered it.
+          const doc = normalizePlaywrightReport(JSON.parse(bytes.toString("utf8")), { source: "staging-journeys", sha: postVerdict?.candidate?.sha ?? null, runId: staging.runId });
+          out.journeyExecutions.push({ doc, sha256: sha256Hex(bytes), source: `${r.source} ${f}`, provenance: { verified: true, via: "p01-accepted-run", runId: String(staging.runId), detail: `read from run ${staging.runId}, the staging run the P01 verdict accepted (API)` } });
+        }
+      },
+      (e) => out.journeyExecutions.push({ fetchError: e, fetchSource: "staging-journeys", source: `run ${staging.runId} artifact staging-journey-report` }),
+    );
   }
   const mobile = ev("mobile-device-certification");
   if (mobile) {
     for (const platform of ["android", "ios"]) {
-      await attempt(`e2e-certification-${platform}`, async () => {
-        const r = await fetchRunArtifactFiles({ client, repository: repo, runId: mobile.runId, artifactName: `e2e-certification-${platform}`, files: [`e2e-certification-${platform}.json`] });
-        const bytes = r.files[`e2e-certification-${platform}.json`];
-        if (bytes) out.deviceCertifications.push({ doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source });
-      });
+      await attempt(
+        `e2e-certification-${platform}`,
+        async () => {
+          const r = await fetchRunArtifactFiles({ client, repository: repo, runId: mobile.runId, artifactName: `e2e-certification-${platform}`, files: [`e2e-certification-${platform}.json`] });
+          const bytes = need(r.files[`e2e-certification-${platform}.json`], `e2e-certification-${platform}.json`);
+          out.deviceCertifications.push({ doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source });
+        },
+        (e) => out.deviceCertifications.push({ fetchError: e, platform, source: `run ${mobile.runId} artifact e2e-certification-${platform}` }),
+      );
     }
   }
   const audit = ev("model-production-readiness");
   if (audit) {
-    await attempt("model-readiness", async () => {
-      const name = (audit.artifacts ?? [])[0]?.name ?? `model-readiness-production-${audit.runId}`;
-      const r = await fetchRunArtifactFiles({ client, repository: repo, runId: audit.runId, artifactName: name, files: ["model-readiness.json"] });
-      const bytes = r.files["model-readiness.json"];
-      if (bytes) out.modelAudit = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source };
-    });
+    const name = (audit.artifacts ?? [])[0]?.name ?? `model-readiness-production-${audit.runId}`;
+    await attempt(
+      "model-readiness",
+      async () => {
+        const r = await fetchRunArtifactFiles({ client, repository: repo, runId: audit.runId, artifactName: name, files: ["model-readiness.json"] });
+        const bytes = need(r.files["model-readiness.json"], "model-readiness.json");
+        out.modelAudit = { doc: JSON.parse(bytes.toString("utf8")), sha256: sha256Hex(bytes), source: r.source };
+      },
+      (e) => (out.modelAudit = { fetchError: e, source: `run ${audit.runId} artifact ${name}` }),
+    );
   }
   // This deploy run's restore-drill receipt (verified there by the C08 gate with the production key).
   await attempt("restore-drill-receipt", async () => {
@@ -395,38 +428,115 @@ export async function fetchAcceptedEvidence({ client, policy, deployRunId, postV
   return out;
 }
 
-/** Verify the workflow run a record names ({id, path}) through the API: this repository, that workflow, success. */
-export async function verifyWorkflowRun({ client, repository, run }) {
-  if (!run?.id || !run?.path) return { verified: false, detail: "the record names no workflow run" };
+/**
+ * Read the facts of one workflow run through the Actions API (GET only): its
+ * workflow path, repository, head SHA, title (a dispatch's inputs — e.g.
+ * rollback.yml's run-name), status, conclusion, times and latest jobs. The
+ * core decides whether they bind a record (runBindingParts); nothing here
+ * accepts anything.
+ */
+export async function readRunFacts({ client, repository, runId }) {
+  const r = await client.getJson(`/repos/${repository}/actions/runs/${runId}`);
+  const jobs = await jobsOf(client, repository, runId);
+  return {
+    id: String(r?.id ?? runId),
+    path: r?.path ?? null,
+    repository: r?.repository?.full_name ?? null,
+    headRepository: r?.head_repository?.full_name ?? null,
+    headSha: typeof r?.head_sha === "string" ? r.head_sha.toLowerCase() : null,
+    event: r?.event ?? null,
+    displayTitle: r?.display_title ?? null,
+    status: r?.status ?? null,
+    conclusion: r?.conclusion ?? null,
+    createdAt: r?.created_at ?? null,
+    startedAt: r?.run_started_at ?? r?.created_at ?? null,
+    completedAt: r?.status === "completed" ? r?.updated_at ?? null : null,
+    jobs: jobs.map((j) => ({ name: j.name, conclusion: j.conclusion ?? null, startedAt: j.startedAt ?? j.started_at ?? null, completedAt: j.completedAt ?? j.completed_at ?? null })),
+  };
+}
+
+/**
+ * Provenance of an operator-named record: the facts of the run it names and,
+ * when its producer publishes an artifact, that artifact's bytes. Without
+ * API access, or without a declared producer, nothing is verified.
+ */
+export async function recordProvenance({ client, repository, doc, producer }) {
+  if (!producer) return { verified: false, detail: "no workflow produces this evidence (a declared producer gap)" };
+  if (!client) return { verified: false, detail: "operator-supplied file; no --run/GITHUB_TOKEN to read its producing run" };
+  const runId = doc?.workflowRun?.id;
+  if (!/^[1-9]\d*$/.test(String(runId ?? ""))) return { verified: false, detail: "the record names no workflow run id" };
+  let run;
   try {
-    const r = await client.getJson(`/repos/${repository}/actions/runs/${run.id}`);
-    if (r?.repository?.full_name !== repository || (r?.head_repository?.full_name && r.head_repository.full_name !== repository)) return { verified: false, detail: `run ${run.id} is not a ${repository} run` };
-    if (r.path !== run.path) return { verified: false, detail: `run ${run.id} is ${r.path}, not ${run.path}` };
-    if (r.status !== "completed" || r.conclusion !== "success") return { verified: false, detail: `run ${run.id} is ${r.status}/${r.conclusion}` };
-    return { verified: true, detail: `run ${run.id} ${r.path} succeeded (API)` };
+    run = await readRunFacts({ client, repository, runId: String(runId) });
   } catch (err) {
-    return { verified: false, detail: `run ${run.id} could not be read: ${sanitizeError(err)}` };
+    return { verified: false, detail: `run ${runId} could not be read: ${sanitizeError(err)}` };
   }
+  const out = { verified: true, detail: `run ${run.id} ${run.path ?? "?"} read through the Actions API`, run, content: null };
+  if (producer.artifact) {
+    // The run was read; its artifact may not be (another workflow, expired,
+    // never published). The core then refuses the record's bytes as not the
+    // run's output — alongside whatever the run facts themselves contradict.
+    try {
+      const r = await fetchRunArtifactFiles({ client, repository, runId: String(runId), artifactName: producer.artifact.name, files: [producer.artifact.file] });
+      const bytes = r.files[producer.artifact.file];
+      if (!bytes) return { ...out, detail: `${out.detail}; ${producer.artifact.file} is not in its ${producer.artifact.name} artifact` };
+      out.content = { artifact: producer.artifact.name, file: producer.artifact.file, sha256: sha256Hex(bytes), fromArtifact: true, source: r.source };
+      out.bytes = bytes;
+    } catch (err) {
+      return { ...out, detail: `${out.detail}; its ${producer.artifact.name} artifact could not be read: ${sanitizeError(err)}` };
+    }
+  }
+  return out;
 }
 
-/** Verify an ops drill record's workflow run through the API (repository, path, success). */
-export function verifyOpsDrillRun({ client, repository, record }) {
-  return verifyWorkflowRun({ client, repository, run: record?.workflowRun });
+/** Where each operator record kind finds its producer in the requirements. */
+export function producerFor(requirements, kind, doc) {
+  if (kind === "ops-drill") return (requirements?.conditions ?? []).find((c) => c.kind === "ops-drill" && c.drillKind === doc?.drillKind)?.producer ?? null;
+  if (kind === "serving-gate") return (requirements?.conditions ?? []).find((c) => c.kind === "serving-gate")?.producer ?? null;
+  if (kind === "journey-execution") {
+    for (const j of requirements?.journeys ?? []) for (const c of j.checks ?? []) for (const it of c.evidence ?? []) if (it.kind === "execution-record" && it.source === doc?.source && it.producer) return { ...it.producer, source: it.source };
+  }
+  return null;
 }
 
-/** Provenance of an operator-supplied record: its named workflow run, verified when the API is available. */
-async function recordProvenance(client, repository, doc) {
-  if (!client) return { verified: false, detail: "operator-supplied file; no --run/GITHUB_TOKEN to verify its workflow run" };
-  return verifyWorkflowRun({ client, repository, run: doc?.workflowRun });
+/**
+ * An operator-named record, bound to its producing run. When the producer
+ * publishes an artifact, the evidence IS the artifact: a drill record or a
+ * serving-gate document is replaced by the artifact's bytes, and an
+ * execution report is re-normalized from the artifact's raw report for the
+ * run's own head SHA — the operator's JSON is only a pointer.
+ */
+export async function loadOperatorRecord(path, kind, { client, repository, requirements }) {
+  const rec = evidenceFile(path, `${kind} record`);
+  const producer = producerFor(requirements, kind, rec.doc);
+  const pv = await recordProvenance({ client, repository, doc: rec.doc, producer });
+  const { bytes, ...provenance } = pv;
+  rec.provenance = provenance;
+  if (bytes) {
+    rec.sha256 = sha256Hex(bytes);
+    rec.source = `${pv.content.source} ${pv.content.file} (named by ${path})`;
+    const parsed = JSON.parse(bytes.toString("utf8"));
+    if (kind === "journey-execution") {
+      const meta = { source: producer.source, sha: pv.run.headSha, runId: pv.run.id, workflowRun: { id: pv.run.id, path: pv.run.path }, repoRoot: REPO_ROOT };
+      rec.doc = producer.format === "playwright" ? normalizePlaywrightReport(parsed, meta) : producer.format === "vitest" ? normalizeVitestReport(parsed, meta) : parsed;
+    } else rec.doc = parsed;
+  }
+  return rec;
+}
+
+/** Verify an ops drill record's producing run through the API (see loadOperatorRecord). */
+export async function verifyOpsDrillRun({ client, repository, record, requirements }) {
+  const pv = await recordProvenance({ client, repository, doc: record, producer: producerFor(requirements, "ops-drill", record) });
+  const { bytes, ...provenance } = pv;
+  return provenance;
 }
 
 /**
  * Operator evidence directory (e.g. docs/release/certificate-evidence/<sha>/
  * on the evaluator's branch): serving-gate.json, ops-drill-*.json and
- * journey-execution-*.json. Drill and execution records count only once the
- * workflow run they name is verified through the API.
+ * journey-execution-*.json. Each is bound to its producer run (above).
  */
-export async function loadEvidenceDir(dir, { client, repository, log = () => {} }) {
+export async function loadEvidenceDir(dir, { client, repository, requirements, log = () => {} }) {
   const out = { servingGate: null, opsDrills: [], journeyExecutions: [] };
   if (!existsSync(dir)) {
     log(`[certificate] no operator evidence directory ${dir}`);
@@ -435,16 +545,10 @@ export async function loadEvidenceDir(dir, { client, repository, log = () => {} 
   const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
   for (const f of files) {
     const path = join(dir, f);
-    if (f === "serving-gate.json") out.servingGate = evidenceFile(path, "serving gate evidence");
-    else if (/^ops-drill-.+\.json$/.test(f)) {
-      const rec = evidenceFile(path, "ops drill record");
-      rec.provenance = await recordProvenance(client, repository, rec.doc);
-      out.opsDrills.push(rec);
-    } else if (/^journey-execution-.+\.json$/.test(f)) {
-      const rec = evidenceFile(path, "journey execution record");
-      rec.provenance = await recordProvenance(client, repository, rec.doc);
-      out.journeyExecutions.push(rec);
-    } else log(`[certificate] ${path}: not a recognized evidence file (serving-gate.json, ops-drill-*.json, journey-execution-*.json) — ignored`);
+    if (f === "serving-gate.json") out.servingGate = await loadOperatorRecord(path, "serving-gate", { client, repository, requirements });
+    else if (/^ops-drill-.+\.json$/.test(f)) out.opsDrills.push(await loadOperatorRecord(path, "ops-drill", { client, repository, requirements }));
+    else if (/^journey-execution-.+\.json$/.test(f)) out.journeyExecutions.push(await loadOperatorRecord(path, "journey-execution", { client, repository, requirements }));
+    else log(`[certificate] ${path}: not a recognized evidence file (serving-gate.json, ops-drill-*.json, journey-execution-*.json) — ignored`);
   }
   return out;
 }
@@ -526,21 +630,14 @@ async function cmdEvaluate(args, env, log) {
   }
   if (typeof args["db-attestation"] === "string") evidence.dbAttestation = evidenceFile(args["db-attestation"], "db attestation");
   if (typeof args["model-audit"] === "string") evidence.modelAudit = evidenceFile(args["model-audit"], "model audit");
-  if (typeof args["serving-gate"] === "string") evidence.servingGate = evidenceFile(args["serving-gate"], "serving gate evidence");
+  const ctxLoad = { client, repository: policy.repository, requirements };
+  if (typeof args["serving-gate"] === "string") evidence.servingGate = await loadOperatorRecord(args["serving-gate"], "serving-gate", ctxLoad);
   if (typeof args["restore-receipt-dir"] === "string") evidence.restore = loadRestoreDir(args["restore-receipt-dir"], env);
-  for (const f of args["journey-execution"]) {
-    const rec = evidenceFile(f, "journey execution record");
-    rec.provenance = await recordProvenance(client, policy.repository, rec.doc);
-    evidence.journeyExecutions.push(rec);
-  }
+  for (const f of args["journey-execution"]) evidence.journeyExecutions.push(await loadOperatorRecord(f, "journey-execution", ctxLoad));
   for (const f of args["device-certification"]) evidence.deviceCertifications.push(evidenceFile(f, "device certification"));
-  for (const f of args["ops-drill"]) {
-    const rec = evidenceFile(f, "ops drill record");
-    rec.provenance = await recordProvenance(client, policy.repository, rec.doc);
-    evidence.opsDrills.push(rec);
-  }
+  for (const f of args["ops-drill"]) evidence.opsDrills.push(await loadOperatorRecord(f, "ops-drill", ctxLoad));
   if (typeof args["evidence-dir"] === "string") {
-    const dir = await loadEvidenceDir(args["evidence-dir"], { client, repository: policy.repository, log });
+    const dir = await loadEvidenceDir(args["evidence-dir"], { ...ctxLoad, log });
     if (dir.servingGate && !evidence.servingGate) evidence.servingGate = dir.servingGate;
     evidence.opsDrills.push(...dir.opsDrills);
     evidence.journeyExecutions.push(...dir.journeyExecutions);
@@ -551,7 +648,7 @@ async function cmdEvaluate(args, env, log) {
   if (evidence.restore?.receiptBytes) digests.restoreReceipt = sha256Hex(evidence.restore.receiptBytes);
   evidence.launchLedger = tree.launchLedger ?? null;
   evidence.coverage = tree.coverage ?? null;
-  const claims = runPublicClaimsAudit(candidateRoot, { sha: tree.sha });
+  const claims = runPublicClaimsAudit(candidateRoot, { sha: tree.sha, now: offline ? now : null });
   evidence.publicClaims = claims.findings ? { findings: claims.findings, sha: tree.sha, observedAt: new Date(now).toISOString(), source: claims.source } : null;
 
   const cert = evaluateCertificate({

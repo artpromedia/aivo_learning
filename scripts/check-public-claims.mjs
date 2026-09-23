@@ -33,9 +33,15 @@
  *        equivalence, savings claims, provider/model internals outside the
  *        legal subprocessor register, and a Free claim that contradicts the
  *        plan catalog ($0, no card)
- *   P1 — a coverage-bearing phrase (grade band, subject/language count,
- *        curriculum name, offline, functioning level) that no advertised claim
- *        of docs/release/launch-coverage-matrix.json explains
+ *   P1 — a coverage-bearing phrase (grade band/level, subject/language count,
+ *        curriculum name, offline, functioning level, neurodivergent profile)
+ *        that no advertised claim of docs/release/launch-coverage-matrix.json
+ *        registered for that dimension and surface explains
+ *   P1 — an advertised claim of the matrix that asserts statically
+ *        unqualified slices without a complete, unexpired owner exception
+ *        (while such an exception runs it is listed in the report's
+ *        launchScopeExceptions and printed; it is never a pass in the
+ *        production certificate, and the gate fails once it expires)
  *   P0 — the launch coverage matrix itself is invalid, or a launch-scope rule
  *        no longer detects its own inline samples
  *
@@ -51,7 +57,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-coverage-core.mjs";
-import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine } from "./release/public-scope-claims.mjs";
+import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine, surfaceOf } from "./release/public-scope-claims.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -59,6 +65,10 @@ const argv = process.argv.slice(2);
 // real gate against a disposable copy; production runs never pass it).
 const rootIdx = argv.indexOf("--root");
 const ROOT = rootIdx >= 0 && argv[rootIdx + 1] ? path.resolve(argv[rootIdx + 1]) : path.resolve(__dirname, "..");
+// --now <iso>: the clock owner exceptions of the launch coverage matrix expire
+// against (an offline certificate reproduction passes its own clock).
+const nowIdx = argv.indexOf("--now");
+const NOW = nowIdx >= 0 && Number.isFinite(Date.parse(argv[nowIdx + 1] ?? "")) ? Date.parse(argv[nowIdx + 1]) : Date.now();
 
 const args = new Set(argv);
 const JSON_OUT = args.has("--json");
@@ -119,7 +129,7 @@ function listFiles(entry) {
 
 const registry = JSON.parse(fs.readFileSync(REGISTRY_FILE, "utf8"));
 const records = registry.records;
-const NOW = Date.now();
+// NOW (above): one clock for registry-record and owner-exception expiry.
 
 const findings = [];
 const rel = (p) => path.relative(ROOT, p);
@@ -164,6 +174,10 @@ const readJsonOrNull = (file) => {
   }
 };
 const CLAIM_PATTERNS = [];
+// Advertised claims kept in public copy under a recorded owner exception
+// (reported in the JSON report and the text output; never a finding while
+// the exception is complete and unexpired, P1 once it is not).
+const LAUNCH_SCOPE_EXCEPTIONS = [];
 let FREE_FACTS = null;
 {
   const matrixRel = rel(MATRIX_FILE);
@@ -173,20 +187,38 @@ let FREE_FACTS = null;
     add(matrixRel, 1, "P0", "launch coverage matrix is missing or unreadable — advertised coverage cannot be checked", "");
   } else {
     const journeyIds = requirements ? new Set((requirements.journeys ?? []).map((j) => j.id)) : null;
-    const { problems } = validateLaunchMatrix(matrix, {
+    const { problems, claims } = validateLaunchMatrix(matrix, {
       servingMatrix: readJsonOrNull(SERVING_MATRIX_FILE),
       fileExists: (p) => fs.existsSync(path.join(ROOT, p)),
       journeyIds,
+      now: NOW,
     });
     for (const problem of problems) add(matrixRel, 1, "P0", `launch coverage matrix: ${problem}`, "");
     for (const c of matrix.advertisedClaims ?? []) {
       if (c?.state !== "advertised") continue;
       for (const src of c.patterns ?? []) {
         try {
-          CLAIM_PATTERNS.push({ id: c.id, re: compileClaimPattern(src) });
+          CLAIM_PATTERNS.push({ id: c.id, re: compileClaimPattern(src), dimensions: Array.isArray(c.dimensions) ? c.dimensions : [], surfaces: Array.isArray(c.surfaces) ? c.surfaces : [] });
         } catch {
           /* reported by validateLaunchMatrix */
         }
+      }
+    }
+    // Registering a phrase is not qualifying it: an advertised claim that
+    // asserts a slice whose rights or evaluation cannot qualify it fails the
+    // gate (P1), unless the claim carries a complete, unexpired owner
+    // exception (<= 31 days) — the same expiring-record model as the claims
+    // registry's expiresAt. A running exception is listed in the report
+    // (launchScopeExceptions), and the production certificate still HOLDs on
+    // it; once it expires the gate fails again.
+    for (const c of claims) {
+      if (c.state !== "advertised" || c.staticallyUnqualifiedSlices.length === 0) continue;
+      const slices = c.staticallyUnqualifiedSlices.join(", ");
+      if (c.exception?.valid && !c.exception.expired) {
+        LAUNCH_SCOPE_EXCEPTIONS.push({ claim: c.id, unqualifiedSlices: c.staticallyUnqualifiedSlices, owner: c.exception.owner, decisionRecord: c.exception.decisionRecord, expires: c.exception.expires });
+      } else {
+        const why = c.exception ? (c.exception.expired ? `its owner exception expired ${c.exception.expires}` : "its owner exception is incomplete") : "it carries no owner exception";
+        add(matrixRel, 1, "P1", `advertised claim ${c.id} asserts slices that are not qualified (${slices}) and ${why} — qualify the slices, narrow the copy and withdraw the claim, or record an owner exception (at most 31 days)`, "");
       }
     }
   }
@@ -460,7 +492,7 @@ for (const file of files) {
     if (inPublicScope && !lineIsComment) {
       const english = !isMessages || path.basename(file) === "en.json";
       const legalDisclosure = fileRel.startsWith("apps/web/src/content/legal/");
-      for (const f of scanPublicLine(norm, { english, legalDisclosure, claimPatterns: CLAIM_PATTERNS, freeFacts: FREE_FACTS })) {
+      for (const f of scanPublicLine(norm, { english, legalDisclosure, claimPatterns: CLAIM_PATTERNS, freeFacts: FREE_FACTS, surface: surfaceOf(fileRel) })) {
         add(fileRel, lineNo, f.severity, f.message, line.trim());
       }
     }
@@ -547,6 +579,7 @@ const report = {
     return a.line - b.line;
   }),
   summary,
+  launchScopeExceptions: LAUNCH_SCOPE_EXCEPTIONS,
 };
 
 fs.mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true });
@@ -556,6 +589,9 @@ if (JSON_OUT) {
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 } else {
   if (!QUIET) console.log(`check-public-claims — ${files.length} public files, ${records.length} registry records`);
+  for (const e of LAUNCH_SCOPE_EXCEPTIONS) {
+    console.log(`[exception] advertised claim ${e.claim} rests on unqualified slices (${e.unqualifiedSlices.join(", ")}) under an owner exception (${e.owner}, ${e.decisionRecord}) that EXPIRES ${e.expires} — the production certificate HOLDs on it`);
+  }
   for (const f of report.findings) {
     console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);
     if (f.evidence) console.log(`    > ${f.evidence}`);
