@@ -27,10 +27,11 @@ import { randomUUID } from "node:crypto";
 import * as jose from "jose";
 import { and, eq } from "drizzle-orm";
 import * as schema from "../../../db/schema";
+import { pgSuiteDatabaseUrl } from "@/test/pg-gate";
 import type { Db } from "../../../db/client";
 import { FakeFamilySvc } from "./helpers/fake-family-svc";
 
-const URL_ = process.env.DATABASE_URL;
+const URL_ = pgSuiteDatabaseUrl(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 /** Shared by every C09/P08 real-Postgres safety suite: a drainer claims ANY due row, so the suites serialize. */
 const C09_PG_SUITE_LOCK = 7_090_901;
 const T = randomUUID();

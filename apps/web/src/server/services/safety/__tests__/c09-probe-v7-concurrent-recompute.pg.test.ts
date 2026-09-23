@@ -16,11 +16,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import * as schema from "../../../db/schema";
+import { pgSuiteDatabaseUrl } from "@/test/pg-gate";
 import type { Db } from "../../../db/client";
 import { notifyCrisis } from "../notify";
 import { deliverDueSafetyNotifications, type SafetyChannelMessage } from "../delivery";
 
-const URL_ = process.env.DATABASE_URL;
+const URL_ = pgSuiteDatabaseUrl(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 /** Shared by every C09 real-Postgres safety suite (see delivery-concurrency.pg.test.ts). */
 const C09_PG_SUITE_LOCK = 7_090_901;
 const STAMP = Date.now();
