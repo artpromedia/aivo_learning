@@ -846,10 +846,12 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         if (!learner || learner.tenantId !== tenantId) {
           return reply.code(404).send({ error: "learner_not_found" });
         }
-        // The explicit plan choice belongs to the learner's account-owner
-        // parent (same authority as GET /learners/:id/plan); a privileged
-        // operator acting within their tenant access may record it too.
-        if (!PRIVILEGED_ROLES.has(user.role) && learner.parentId !== user.sub) {
+        // The explicit plan choice for a child belongs to that child's
+        // account-owner parent (the management authority of the per-learner
+        // billing routes); platform support is the only global exception. A
+        // same-tenant adult or a district/school admin does not choose a
+        // family's plan — this new learner path grants no one more than that.
+        if (user.role !== "PLATFORM_ADMIN" && learner.parentId !== user.sub) {
           return reply.code(403).send({ error: "Access denied" });
         }
         learnerId = learner.id;

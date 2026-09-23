@@ -277,6 +277,13 @@ test("authority: other tenant's learner 404, same-tenant non-parent 403, malform
   const notTheirs = await activate(f, { learnerId: f.learnerIds[0] }, { sub: coParent.id, role: "PARENT" });
   assert.equal(notTheirs.statusCode, 403);
 
+  // A district/school admin in the family's tenant does not choose the
+  // family's plan either (no authority widened by the learner path).
+  for (const role of ["DISTRICT_ADMIN", "SCHOOL_ADMIN"]) {
+    const admin = await activate(f, { learnerId: f.learnerIds[0] }, { sub: coParent.id, role });
+    assert.equal(admin.statusCode, 403, `${role} must not record a family's plan choice`);
+  }
+
   const malformed = await activate(f, { learnerId: "not-a-uuid" });
   assert.equal(malformed.statusCode, 400);
 
