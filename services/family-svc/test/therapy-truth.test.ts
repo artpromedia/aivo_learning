@@ -35,8 +35,9 @@ import {
   startOfDayInZone,
   withinRange,
 } from "../src/lib/therapy.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 const DAY = 86_400_000;
 
 // ─────────────────────────────────────────────────────────────────────────────

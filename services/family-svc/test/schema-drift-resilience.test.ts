@@ -23,8 +23,9 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 // The learner columns added by drizzle/0180_curriculum_alignment_domain.sql.
 const MIGRATION_0180_LEARNER_COLUMNS = [

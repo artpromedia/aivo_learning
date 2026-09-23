@@ -9,8 +9,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 const LEARNER_ROW_ID = "44444444-4444-4444-8444-444444444444";
 const OTHER_LEARNER_ID = "55555555-5555-4555-8555-555555555555";

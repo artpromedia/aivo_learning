@@ -12,8 +12,9 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 const FIXTURE_TOKEN = "quiz-fixture-e2e-test-token";
 

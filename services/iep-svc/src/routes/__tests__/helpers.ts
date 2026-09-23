@@ -47,10 +47,18 @@ export interface TestStack {
  * `ctx.skip(...)`. Does NOT migrate — `vitest.config.ts`'s `globalSetup`
  * (`global-setup.ts`) already did that exactly once, before any test file's
  * `beforeAll` (this one included) started running.
+ *
+ * Under AIVO_REQUIRE_DB_CERTIFICATION=1 (the CI DB-certification job) a
+ * missing URL THROWS instead, so the suite fails rather than skips.
  */
 export async function setupTestStack(): Promise<TestStack | null> {
   const url = process.env.AIVO_TEST_DATABASE_URL;
-  if (!url) return null;
+  if (!url) {
+    if (process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1") {
+      throw new Error("AIVO_REQUIRE_DB_CERTIFICATION=1 but AIVO_TEST_DATABASE_URL is not set — this real-Postgres suite must run, not skip");
+    }
+    return null;
+  }
   const db = createDb(url);
   const app = await buildApp(db);
   await app.ready();

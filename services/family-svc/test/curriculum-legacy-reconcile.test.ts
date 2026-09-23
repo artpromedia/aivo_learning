@@ -18,8 +18,9 @@ import {
   buildReconcileReport,
   migrateLegacyCurriculumUploads,
 } from "../../../packages/db/scripts/curriculum-legacy-reconcile.mjs";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 let _shared: { db: any; teardown: () => Promise<void> } | null = null;
 

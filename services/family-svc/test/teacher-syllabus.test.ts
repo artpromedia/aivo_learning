@@ -15,12 +15,13 @@ import { execFile } from "node:child_process";
 import { deflateRawSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 // syllabus-storage.ts resolves its local dir at import time — point it at a temp dir
 // BEFORE any dynamic import so test uploads never land in the repo tree.
 process.env.SYLLABUS_STORAGE_DIR ??= mkdtempSync(path.join(tmpdir(), "aivo-syllabus-test-"));
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 async function bootstrap() {
   const Fastify = (await import("fastify")).default;

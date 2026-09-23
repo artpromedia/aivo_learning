@@ -17,7 +17,19 @@ import { execFileSync } from "node:child_process";
 
 export default async function globalSetup(): Promise<void> {
   const url = process.env.AIVO_TEST_DATABASE_URL;
-  if (!url) return;
+  if (!url) {
+    // Ordinary development runs skip the real-Postgres suites (each file's
+    // own `ctx.skip`). The CI DB-certification job sets
+    // AIVO_REQUIRE_DB_CERTIFICATION=1: there a missing database is a
+    // FAILURE of the whole run — never 159 quietly skipped cases (green CI
+    // run 35805408452 / job 107004991344 skipped every one of them).
+    if (process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1") {
+      throw new Error(
+        "AIVO_REQUIRE_DB_CERTIFICATION=1 but AIVO_TEST_DATABASE_URL is not set — the real-Postgres IEP suites must execute in this run, not skip",
+      );
+    }
+    return;
+  }
   const here = path.dirname(fileURLToPath(import.meta.url));
   const dbPackageDir = path.resolve(here, "..", "..", "..", "..", "..", "packages", "db");
   execFileSync("pnpm", ["run", "db:migrate"], {

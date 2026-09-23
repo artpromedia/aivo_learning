@@ -13,11 +13,12 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 // The routes are flag-gated (holidayPlans, default off) — turn on for tests.
 process.env.AIVO_FEATURE_HOLIDAY_PLANS ??= "true";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip();
 
 let _shared: { app: any; db: any } | null = null;
 let _teardown: (() => Promise<void>) | null = null;
