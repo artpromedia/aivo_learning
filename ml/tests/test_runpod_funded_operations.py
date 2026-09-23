@@ -2702,3 +2702,110 @@ def test_an_unreadable_unmanaged_record_is_alerted(tmp_path, capsys, monkeypatch
     kinds = {a["kind"] for a in doc["alerts"]}
     # the file is unreadable AND its open reservation is still cross-checked
     assert rc == 3 and {"unmanaged-record-unreadable", "unmanaged-pod"} <= kinds
+
+
+# ── dispatch cancellation through the REAL CLI process ────────────────
+
+_HANGING_DISPATCH = """
+import os, sys, time
+from pathlib import Path
+
+tests = Path(os.environ["H5_TESTS"])
+sys.path.insert(0, str(tests))
+sys.path.insert(0, str(tests.parents[1] / "infra" / "runpod" / "scripts"))
+import runpod_funded_testkit  # noqa: F401  (infra/runpod on sys.path)
+import deploy
+import test_runpod_budget_watchdog as c04
+from aivo_runpod.client import FakeRunPodClient
+
+config = c04._training()
+deploy.load_config = lambda _path: config
+marker = Path(os.environ["H5_MARKER"])
+
+
+class HangingPost(FakeRunPodClient):
+    def create_pod(self, spec, key):
+        self.calls.append(("create_pod", key))
+        marker.write_text("inside the create POST")
+        time.sleep(120)  # the POST is in flight when the job is cancelled
+        raise AssertionError("the cancellation signal never arrived")
+
+
+deploy.FakeRunPodClient = HangingPost
+sys.exit(deploy.main(sys.argv[1:]))
+"""
+
+
+@pytest.mark.parametrize(
+    ("operation", "signame"),
+    [("create", "SIGTERM"), ("sync", "SIGTERM"), ("sync", "SIGINT")],
+)
+def test_a_cancelled_cli_dispatch_records_the_cancellation_and_exits_130(
+    tmp_path, operation, signame
+):
+    """Rounds 1 and 2 (unfixed): only ``deploy.py create`` turned a CI
+    cancel into a recorded cancellation. ``sync --execute`` reaches the same
+    funded executor but died on SIGTERM with nothing recorded (the owner
+    waited out the executor TTL) and turned Ctrl-C into a traceback. The
+    old test only called the handler object; this one signals a real CLI
+    process while its create POST is in flight."""
+    import signal
+
+    script = tmp_path / "dispatch.py"
+    script.write_text(_HANGING_DISPATCH)
+    marker = tmp_path / "in-create"
+    state, ledger = tmp_path / "state", tmp_path / "ledger.json"
+    argv = [operation, "--config", "unused.json", "--fake", "--state-dir", str(state),
+            "--budget-ledger", str(ledger), "--aggregate-cap-usd", "500",
+            "--receipts-dir", str(tmp_path / "receipts")]  # fmt: skip
+    if operation == "sync":
+        argv.append("--execute")
+    env = {**os.environ, "H5_TESTS": str(TESTS), "H5_MARKER": str(marker)}
+    proc = subprocess.Popen(
+        [sys.executable, str(script), *argv],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+    )
+    try:
+        deadline = time.monotonic() + 60
+        while not marker.exists() and time.monotonic() < deadline and proc.poll() is None:
+            time.sleep(0.05)
+        assert marker.exists(), proc.communicate(timeout=10)
+        proc.send_signal(getattr(signal, signame))
+        out, err = proc.communicate(timeout=60)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.communicate()
+    assert proc.returncode == 130, (proc.returncode, out[-800:], err[-1500:])
+    printed = json.loads(out)
+    assert printed["operation"] == operation and printed["outcome"] == "hold"
+    assert printed["fundedOperation"]["cancelRequested"] is True
+    [op] = OperationStore(state).all()
+    assert op["state"] == "reconcile-pending"
+    assert op["cancelRequested"]["by"] == "dispatch"
+    assert op["attempts"][0]["outcome"] == "ambiguous"
+    assert op["attempts"][0]["cause"] == "dispatch-cancelled-during-send"
+    assert op["executor"]["releasedAt"], "the cancelled executor hands the operation over"
+    [row] = BudgetLedger(ledger).status()["reservations"]
+    assert row["status"] == "reserved" and row["holdReason"] == "reconcile-pending"
+    # the inline rehearsal owner left the directory on the way out
+    assert OperationStore(state).supervisor()["stoppedAt"]
+
+
+def test_a_cancellation_report_is_read_back_from_the_durable_store(tmp_path):
+    """The exit-130 text claimed "the cancellation is recorded in the
+    durable operation" even when the signal landed before any operation
+    existed (a price read) — it reads the store back now."""
+    _c, _clock, lifecycle, _supervisor = _setup(tmp_path, _client())
+    doc = deploy._cancelled("create", lifecycle, c04._training())
+    assert doc["outcome"] == "hold" and "fundedOperation" not in doc
+    assert "before a funded operation was recorded" in doc["detail"]
+    assert "recorded in the durable operation" not in doc["detail"]
+    created = lifecycle.create(c04._training())
+    assert created.outcome == "ok"
+    doc = deploy._cancelled("create", lifecycle, c04._training())
+    assert "could NOT be recorded" in doc["detail"]
+    assert doc["fundedOperation"]["state"] == "running"
