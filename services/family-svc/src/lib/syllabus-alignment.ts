@@ -281,9 +281,21 @@ const OCR_MAX_CHARS = 200_000;
 /** Only the first pages of a scanned PDF are rasterised/OCR'd. */
 const OCR_MAX_PDF_PAGES = 3;
 
+/**
+ * Environment for the OCR child processes. tesseract parallelises with
+ * OpenMP, whose idle threads spin-wait: under concurrent uploads (or a busy
+ * CI runner) the spinning threads starve each other until the 20 s timeout
+ * fires and the upload silently degrades to the "no text" fallback. One
+ * thread per invocation keeps each OCR bounded; an operator-set
+ * OMP_THREAD_LIMIT still wins.
+ */
+export function ocrChildEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return { ...env, OMP_THREAD_LIMIT: env.OMP_THREAD_LIMIT || "1" };
+}
+
 function runCli(cmd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(cmd, args, { timeout: OCR_TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 }, (err, stdout) => {
+    execFile(cmd, args, { timeout: OCR_TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024, env: ocrChildEnv() }, (err, stdout) => {
       if (err) reject(err);
       else resolve(stdout);
     });
