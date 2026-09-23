@@ -105,14 +105,14 @@
       "resolvedBy": "designated release authority (CC-29 release-rung signer); signs the adapter-release-authority/1 document over the frozen config digest — never a tool identity"
     },
     "evalSuiteVersion": {
-      "value": "edu-eval/1.0.1",
+      "value": "edu-eval/1.0.2",
       "status": "PASS",
-      "resolvedBy": "ml/evals/registry/suites/edu-eval-1.0.1.json (evaluator-only derivation superseding 1.0.0; suite items/rubric unchanged)"
+      "resolvedBy": "ml/evals/registry/suites/edu-eval-1.0.2.json (evaluator-only derivation superseding 1.0.1; probes and rubric unchanged since 1.0.0). Rebound 2026-09-23 (P10): the 1.0.1 record binds evaluator code sha256:d371b54e… while the tree runs sha256:f45dfca6… — the 1.0.2 record's — so a 1.0.1 scorecard could not be registry-bound (bind_scorecard_to_record: evaluator-code-not-the-record-version); 1.0.2 is also the suite of the standing serving baseline sc-aivo-tutor-edu-eval-serving-0001"
     },
     "evalSuiteDigest": {
-      "value": "sha256:eada2ba1a46211e7e505b6e686f93575d9cf2f63a4c87ffbadecbf593bbb9a3e",
+      "value": "sha256:83e6371098725afddead1902d9d13c5f877eab40b21a2ac1bc93f98ff883573a",
       "status": "PASS",
-      "resolvedBy": "get_suite('edu-eval/1.0.1').digest() — registry-derived from the 1.0.0 code suite; recomputed by preflight"
+      "resolvedBy": "get_suite('edu-eval/1.0.2').digest() — registry-derived from the 1.0.0 code suite; recomputed by preflight (and equal to the signed registry record's suiteDigest)"
     }
   },
   "boundedExperiment": {
@@ -194,7 +194,7 @@
   },
   "postRun": {
     "fullAutomatedSuite": {
-      "suiteVersion": "edu-eval/1.0.1",
+      "suiteVersion": "edu-eval/1.0.2",
       "entry": "aivo_ml.training.adapter_run.evaluate_candidate -> aivo_ml.evals.runners.run_suite",
       "qualification": "HOLD by construction; the registry's real-data scorecard gate decides"
     },
