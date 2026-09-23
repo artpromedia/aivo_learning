@@ -127,6 +127,12 @@ import {
 import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitter.js";
 import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
+import {
+  completionNotSavedBody,
+  logShellEventInTransaction,
+  recordCompletionFailure,
+  sanitizeDbFailure,
+} from "../lib/lesson-shell-completion.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import {
@@ -2277,7 +2283,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "completeLessonShellSession",
       summary: "Close the lesson: reconcile usage, roll mastery into brain/gradebook/BKT, persist the session summary",
       body: LOOSE,
-      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -2587,6 +2593,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // the route 500s, and the client retry redoes everything under the
       // same deterministic idempotency keys. Losing the claim race means a
       // concurrent complete already committed the effects exactly once.
+      // P04: an aborted claim answers a TYPED retryable body (never the raw
+      // driver message, which embeds SQL + parameter values), and the two
+      // best-effort shell events below run in savepoints so a failing
+      // observability row can never poison the claim (lib/lesson-shell-completion.ts).
       const txOut = await db.transaction(async (tx: any) => {
         // C04: the claim writes the shell RE-READ UNDER THE LOCK (stamped
         // completed), never the copy read unlocked at the top of the route,
@@ -2749,7 +2759,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "scaffold evidence proposed to brain-svc",
           );
           if (scaffoldChanges.length > 0) {
-            await logShellEvent(tx, {
+            await logShellEventInTransaction(tx, {
               sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
               eventType: "scaffold_adjusted", payload: { changes: scaffoldChanges, proposed: true, commandKey: scaffoldCommand.idempotencyKey },
             });
@@ -2877,13 +2887,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .onConflictDoNothing();
         request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
 
-        await logShellEvent(tx, {
+        await logShellEventInTransaction(tx, {
           sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
           eventType: "lesson_completed",
           payload: { stars: state.stars, hintsUsed: state.hintsUsed, breaks: state.breaks, masteryFrom: summary.masteryFrom, masteryTo: summary.masteryTo },
         });
         return { claimed: true as const };
-      });
+      }).catch((err: unknown) => ({ claimed: false as const, aborted: sanitizeDbFailure(err) }));
+
+      if (!txOut.claimed && "aborted" in txOut) {
+        // Nothing committed: the session stays IN_PROGRESS and every effect
+        // is keyed deterministically, so the client's retry replays the whole
+        // completion exactly once. Schema identity + correlation id only —
+        // the driver message carries SQL parameter values and never leaves.
+        // The observability plugin's request id: the same value the access
+        // log (`http_request.request_id`) and the x-request-id header carry.
+        const correlationId = String((request as { requestId?: string }).requestId ?? request.id);
+        recordCompletionFailure({ sessionId, correlationId, diagnostic: txOut.aborted });
+        return reply
+          .code(500)
+          .send(completionNotSavedBody({ sessionId, correlationId, sqlstate: txOut.aborted.sqlstate }));
+      }
 
       if (!txOut.claimed && "stale" in txOut && txOut.stale) {
         request.log.warn({ event: "lesson_shell.complete_stale", sessionId }, "an answer committed while the completion was being built; client retries");
