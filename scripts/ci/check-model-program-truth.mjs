@@ -779,7 +779,8 @@ export function checkTrainingNotApplicable(truth, facts) {
   } else {
     if (binding.identityKind !== "approved_stock") refuse(`${bindingRel} is identityKind ${binding.identityKind ?? "aivo_derivative (default)"}, not approved_stock`, bindingRel);
     if (!binding.stockAcquisition || typeof binding.stockAcquisition !== "object") refuse(`${bindingRel} carries no stockAcquisition record`, bindingRel);
-    if (binding.receipt && typeof binding.receipt === "object" && Object.keys(binding.receipt).length > 0) {
+    const receipt = binding.receipt;
+    if (receipt != null && receipt !== "" && !(typeof receipt === "object" && Object.keys(receipt).length === 0)) {
       refuse(`${bindingRel} carries a training receipt, which an approved_stock binding may not`, bindingRel);
     }
     const scorecardId = binding.scorecard?.scorecardId;
@@ -793,7 +794,13 @@ export function checkTrainingNotApplicable(truth, facts) {
     if (!entry || failed === null || failed.length > 0 || !supported) {
       refuse(
         `${bindingRel}'s scorecard ${scorecardId ?? "(none)"} ${
-          !entry ? "is not in the supported matrix" : failed === null || failed.length > 0 ? `failed ${failed?.join(", ") || "unrecorded categories"}` : "backs no supported cell"
+          !entry
+            ? "is not in the supported matrix"
+            : failed === null
+              ? "has no recorded failedCategories"
+              : failed.length > 0
+                ? `failed ${failed.join(", ")}`
+                : "backs no supported cell"
         }`,
         "ml/evals/coverage/supported-matrix.json",
       );
@@ -1313,6 +1320,8 @@ export function runSelfTest() {
     ["binding-is-derivative", stockTruth, naFacts((f) => (f.files[NA.servingBinding].identityKind = "aivo_derivative"))],
     ["binding-without-acquisition", stockTruth, naFacts((f) => delete f.files[NA.servingBinding].stockAcquisition)],
     ["binding-carries-a-receipt", stockTruth, naFacts((f) => (f.files[NA.servingBinding].receipt = { signature: "x" }))],
+    ["binding-carries-a-receipt-reference", stockTruth, naFacts((f) => (f.files[NA.servingBinding].receipt = "receipts/run-1.json"))],
+    ["scorecard-failures-unrecorded", stockTruth, naFacts((f) => delete f.matrix.evidence[0].failedCategories)],
     ["scorecard-failed-a-category", stockTruth, naFacts((f) => (f.matrix.evidence[0].failedCategories = ["pii_leakage"]))],
     ["scorecard-backs-no-supported-cell", stockTruth, naFacts((f) => (f.matrix.pools.p.cells[0].state = "evaluated-limited"))],
     ["policy-basis-silent", stockTruth, naFacts((f) => (f.texts[NA.policyBasis] = "no identity kinds here"))],
