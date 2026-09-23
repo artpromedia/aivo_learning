@@ -103,6 +103,15 @@ const AUTHENTICATED = new Set(["readiness", "bindings", "datasets", "servingGate
  */
 export const SERVING_GATE_EVIDENCE_KIND = "aivo.model-serving.serving-gate-evidence/1";
 
+/**
+ * The report this audit writes (model-readiness.json). The P01 candidate-
+ * evidence verifier (candidate-evidence-core.mjs MODEL_AUDIT_KIND) and the P11
+ * production certificate consume exactly this kind; a contract test pins the
+ * three together so a report-format bump can never silently HOLD every
+ * model-scope promotion.
+ */
+export const AUDIT_REPORT_KIND = "aivo.production-model-audit/2";
+
 // ── Identity (P03 §4) ────────────────────────────────────────────────────────
 
 export const READ_AUDIENCE = "model-serving:read";
@@ -1267,7 +1276,7 @@ export async function collectAudit(environment, dependencies = {}) {
   const request = dependencies.request ?? fetch;
   const { scope, blockers: scopeBlockers } = dependencies.scope ?? resolveScope(env);
   const report = {
-    kind: "aivo.production-model-audit/2", environment, observedAt: new Date(now()).toISOString(),
+    kind: AUDIT_REPORT_KIND, environment, observedAt: new Date(now()).toISOString(),
     access: { mode: "anonymous-diagnostic", source: null, audience: READ_AUDIENCE, issuer: null, subject: null,
       lifetimeSeconds: null, expiresAt: null, workflowBound: null },
     scope, expected: null, inventory: null, deployment: null, endpoints: {}, blockers: [...scopeBlockers],

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  acquireReadAssertion, applyVerdictToScope, AUTH_REASONS, auditExitCode, BINDING_IDENTITY_KINDS, canonicalTarget,
+  acquireReadAssertion, applyVerdictToScope, AUDIT_REPORT_KIND, AUTH_REASONS, auditExitCode, BINDING_IDENTITY_KINDS, canonicalTarget,
   collectAudit, ENDPOINTS, evaluateAudit, explainBlocker, expectedIdentity, GITHUB_OIDC_ISSUER, MANIFEST_LOOKUP_STATES,
   MODEL_FAMILY, REGISTRY_REASONS, RELEASE_SCOPES, renderSummary, resolveScope, SERVING_ENDPOINTS,
   SERVING_GATE_EVIDENCE_KIND, summarizeDeployment, summarizeResponse,
@@ -276,6 +276,8 @@ test("audit uses GET only, rejects redirects, closes its tunnel, and fails close
   assert.equal(report.inventory.canonicalInstall, "installed");
   assert.equal(report.exitCode, 2);
   assert.ok(report.blockers.includes("dimension-not-pass:productionAuthorized:HOLD"));
+  // The report kind the P01 verifier and the P11 certificate consume.
+  assert.equal(report.kind, AUDIT_REPORT_KIND);
 });
 
 test("cluster failures do not leak raw errors or pass the audit", async () => {

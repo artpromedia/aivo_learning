@@ -98,7 +98,13 @@ export const SNAPSHOT_SCHEMA = "aivo.candidate-evidence.snapshot/v1";
 export const VERDICT_SCHEMA = "aivo.candidate-evidence.verdict/v1";
 export const SCOPE_SCHEMA = "aivo.production-release-scope/v1";
 export const DEPLOY_REPORT_SCHEMA = "aivo.deploy-report/v1";
-export const MODEL_AUDIT_KIND = "aivo.production-model-audit/1";
+// The kind scripts/ci/model-production-readiness.mjs writes (AUDIT_REPORT_KIND).
+// P03 (30cc837e) moved the audit to /2 — an authenticated, complete
+// observation — while this verifier still demanded /1, so every real
+// production audit artifact was refused as artifact-content-invalid and no
+// model-scope post-rollout verdict could ever pass. Pinned by a contract test
+// (verify-candidate-evidence.test.mjs) against the audit's own constant.
+export const MODEL_AUDIT_KIND = "aivo.production-model-audit/2";
 export const CANONICALIZATION = "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)";
 
 export const PHASES = Object.freeze(["staging-certification", "pre-mutation", "post-rollout", "production-migration", "mobile-ota", "rollback-target"]);
