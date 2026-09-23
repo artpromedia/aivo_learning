@@ -46,6 +46,9 @@ import type { FocusNavAttempt } from "@mobile/focus/focusGuard";
 
 export type { FocusNavAttempt } from "@mobile/focus/focusGuard";
 
+/** P04: how often a signed-in app replays its durable outbox while it stays in the foreground. */
+const OUTBOX_REPLAY_INTERVAL_MS = 20_000;
+
 /**
  * A deep link that arrived before it could be routed (signed out, or awaiting
  * a role switch). The ENTIRE link context is held — segments, query, fragment,
@@ -635,11 +638,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // only when a lesson screen mounts: a completion queued before an app kill
   // must reach the server on relaunch wherever the app lands. Armed after
   // sign-in / cold restore so the first replay carries a bearer token; the
-  // foreground listener it arms keeps replaying on every return to 'active'.
+  // foreground listener it arms replays on every return to 'active', and a
+  // slow interval covers connectivity that returns while the app stays in
+  // the foreground (no NetInfo dependency). An empty queue is one local read.
   React.useEffect(() => {
     if (!currentUser?.userId) return;
     startOutboxAutoFlush();
     void flushOutbox();
+    const replay = setInterval(() => void flushOutbox(), OUTBOX_REPLAY_INTERVAL_MS);
+    return () => clearInterval(replay);
   }, [currentUser?.userId]);
 
   const signIn = React.useCallback(async (email: string, password: string) => {

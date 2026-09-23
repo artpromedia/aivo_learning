@@ -69,6 +69,12 @@ export interface OutboxOperation {
    * cut off: a server refusal must never be presented as "no internet".
    */
   lastFailure?: "network" | "server" | "client";
+  /**
+   * Device-local facts about the op, NEVER sent (flush sends only `body`):
+   * e.g. whose lesson a queued completion is, so the lesson screen can bring
+   * it back after an app kill. Identifiers only — no learner content.
+   */
+  context?: Record<string, string>;
 }
 
 export interface DeadLetter extends OutboxOperation {
@@ -315,10 +321,16 @@ export function lessonShellCompletionOpId(sessionId: string): string {
  * summary entirely from the DURABLE session state, takes an empty body, and is
  * idempotent: completing an already-completed session replays its summary, so
  * a background retry racing a foreground "Try again" tap is harmless.
+ *
+ * P04: `owner` records, on the device only, whose lesson this is (learner,
+ * tutor, mode) so the lesson screen can bring a finished-but-unconfirmed
+ * lesson back after an app kill (pendingLessonShellCompletion). It is never
+ * sent: the wire body stays empty.
  */
 export function queueLessonShellCompletion(
   outbox: OfflineOutbox,
   sessionId: string,
+  owner?: LessonShellCompletionOwner,
 ): Promise<OutboxOperation> {
   return outbox.enqueue({
     id: lessonShellCompletionOpId(sessionId),
@@ -326,7 +338,37 @@ export function queueLessonShellCompletion(
     endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`,
     method: "POST",
     body: {},
+    ...(owner ? { context: { sessionId, learnerId: owner.learnerId, tutorSlug: owner.tutorSlug, mode: owner.mode } } : {}),
   });
+}
+
+/** Whose finished lesson a queued completion is (device-local, never sent). */
+export interface LessonShellCompletionOwner {
+  learnerId: string;
+  tutorSlug: string;
+  mode: string;
+}
+
+/**
+ * P04: the most recent queued completion of THIS learner's lesson with THIS
+ * tutor in THIS mode — a lesson the device finished whose claim the server
+ * has not confirmed (the queue drops the op on the server's 2xx) — or null.
+ * Ops queued without an owner (older builds) are never guessed at.
+ */
+export async function pendingLessonShellCompletion(
+  outbox: OfflineOutbox,
+  owner: LessonShellCompletionOwner,
+): Promise<string | null> {
+  const mine = (await outbox.list()).filter(
+    (op) =>
+      op.kind === "lessonshell.complete" &&
+      op.context?.learnerId === owner.learnerId &&
+      op.context?.tutorSlug === owner.tutorSlug &&
+      op.context?.mode === owner.mode &&
+      typeof op.context?.sessionId === "string" &&
+      op.id === lessonShellCompletionOpId(op.context.sessionId),
+  );
+  return mine.length > 0 ? mine[mine.length - 1].context!.sessionId : null;
 }
 
 /**

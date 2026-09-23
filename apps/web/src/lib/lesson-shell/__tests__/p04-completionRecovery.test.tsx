@@ -23,7 +23,10 @@
  *  5. a retryable 409 session_changed is resent; a definitive 404 is
  *     `refused` and never auto-resent;
  *  6. the typed server failure's correlation id + SQLSTATE reach the view;
- *  7. `finishArmed` only from the server's completing verdict.
+ *  7. `finishArmed` only from the server's completing verdict;
+ *  8. after an app kill, the durable store's pending intent brings the
+ *     finished lesson back — claimed again, never re-prepared over — and a
+ *     definitive refusal drops the intent.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -127,7 +130,7 @@ const finalVerdict = async (_sessionId: string, input: { clientEventId: string }
 
 type View = ReturnType<typeof useLessonSession>;
 let view: View;
-type IntentStore = { record: ReturnType<typeof vi.fn>; clear: ReturnType<typeof vi.fn> };
+type IntentStore = { record: ReturnType<typeof vi.fn>; clear: ReturnType<typeof vi.fn>; pending?: ReturnType<typeof vi.fn> };
 let intentStore: IntentStore | undefined;
 
 function Harness({ online }: { online: boolean }) {
@@ -339,5 +342,46 @@ describe("useLessonSession — durable completion recovery (P04)", () => {
       correlationId: "3f1c9a52-7d7e-4c1b-9d1e-2b8f0a6c5e11",
       sqlstate: "23514",
     });
+  });
+
+  it("after an app kill, a lesson finished but never confirmed comes back — claimed again, never re-prepared, celebrated only from the server", async () => {
+    // A fresh hook instance (the relaunched app) whose durable store still
+    // holds the finished lesson's intent from before the kill.
+    intentStore = {
+      record: vi.fn(async () => true),
+      clear: vi.fn(async () => {}),
+      pending: vi.fn(async () => "sess-before-kill"),
+    } as IntentStore;
+    api.completeLessonShellSession.mockResolvedValueOnce(networkError).mockResolvedValue(
+      ok({ sessionId: "sess-before-kill", status: "COMPLETED", summary: { lesson: lesson.title, completed: true } as never }),
+    );
+    await render(false); // relaunched while still offline
+
+    expect(api.prepareLessonShell, "a finished lesson is never re-prepared over").not.toHaveBeenCalled();
+    expect(api.completeLessonShellSession).toHaveBeenCalledWith("sess-before-kill");
+    expect(view.sessionId).toBe("sess-before-kill");
+    expect(view.status).toBe("completeError");
+    expect(view.summary).toBeNull();
+    expect(view.completionSync).toMatchObject({ phase: "queued", savedOnDevice: true, sessionId: "sess-before-kill" });
+
+    await render(true); // connectivity returns
+    await advance(1);
+    expect(view.status).toBe("complete");
+    expect(view.summary).toMatchObject({ completed: true });
+    expect(intentStore.clear).toHaveBeenCalledWith("sess-before-kill");
+    expect(completeCalls()).toBe(2);
+  });
+
+  it("no pending lesson → prepares as always; a refused completion drops its durable intent (it can never succeed)", async () => {
+    intentStore = {
+      record: vi.fn(async () => true),
+      clear: vi.fn(async () => {}),
+      pending: vi.fn(async () => null),
+    } as IntentStore;
+    api.completeLessonShellSession.mockResolvedValue(gone);
+    await finishOnLastStep(true);
+    expect(api.prepareLessonShell).toHaveBeenCalledTimes(1);
+    expect(view.completionSync).toMatchObject({ phase: "refused", code: "SVC_404" });
+    expect(intentStore.clear).toHaveBeenCalledWith("sess-1");
   });
 });

@@ -88,6 +88,7 @@ jest.mock("@/lib/offline/offlineOutbox", () => ({
   queueExplainerEvent: jest.fn(async () => {}),
   queueLessonShellCompletion: jest.fn(async () => {}),
   lessonShellCompletionOpId: (sessionId: string) => `lessonshell-complete:${sessionId}`,
+  pendingLessonShellCompletion: jest.fn(async () => "sess-before-kill"),
 }));
 
 let mockLearner: Record<string, unknown> = {};
@@ -103,8 +104,14 @@ jest.mock("@/lib/api", () => {
 // shape; every assertion below is about how the shell RENDERS real machine
 // state, so the fixtures name that state explicitly.
 let mockView: Record<string, unknown> = {};
+// The options the stage hands the machine (P04: its durable completion
+// intent store), captured so the wiring can be asserted.
+let mockSessionOptions: Record<string, any> = {};
 jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
-  useLessonSession: () => mockView,
+  useLessonSession: (options: Record<string, any>) => {
+    mockSessionOptions = options;
+    return mockView;
+  },
 }));
 
 import en from "@messages/en.json";
@@ -112,6 +119,8 @@ import { C, GRADIENT_CTA } from "@mobile/theme";
 import { TutorStage } from "@mobile/screens/TutorStage";
 import { _resetPresentationResolutionState } from "@mobile/presentationResolution";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
+import { pendingLessonShellCompletion, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
+import { outbox } from "@mobile/lib/offline";
 
 /**
  * The exact string the mobile i18n shim renders for a key: the EN catalog
@@ -820,4 +829,23 @@ test("P04 offline signal: an untried write-ahead intent or a server-answered fai
   mockQueuedOps = [{ id: "lessonshell-complete:sess-1", lastFailure: "network" }];
   render(<TutorStage />);
   await waitFor(() => expect(screen.getByText("📴 Offline", Q)).toBeTruthy(), WAIT);
+});
+
+test("P04 durable intent wiring: owned by this learner + tutor + mode, read back before any device claim, found again after a kill", async () => {
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-session-chip", Q)).toBeTruthy(), WAIT);
+  const store = mockSessionOptions.completionIntentStore;
+  const owner = { learnerId: "l-1", tutorSlug: "nova", mode: "lesson" };
+
+  // Nothing read back → no device claim, whatever the enqueue said.
+  expect(await store.record("sess-9")).toBe(false);
+  expect(queueLessonShellCompletion).toHaveBeenLastCalledWith(outbox, "sess-9", owner);
+  mockQueuedOps = [{ id: "lessonshell-complete:sess-9" }];
+  expect(await store.record("sess-9")).toBe(true);
+
+  await store.clear("sess-9");
+  expect(outbox.remove).toHaveBeenCalledWith("lessonshell-complete:sess-9");
+
+  expect(await store.pending()).toBe("sess-before-kill");
+  expect(pendingLessonShellCompletion).toHaveBeenCalledWith(outbox, owner);
 });

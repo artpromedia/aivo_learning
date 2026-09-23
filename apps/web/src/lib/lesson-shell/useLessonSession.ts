@@ -1054,11 +1054,15 @@ export function useLessonSession(options: {
    * stage wires its offline outbox here, whose foreground / app-start flush
    * replays the intent after a kill — the only basis on which the surface
    * may say the lesson is saved on the device. Absent (web): nothing is
-   * claimed about the device.
+   * claimed about the device. `pending` names a lesson of THIS learner /
+   * tutor / mode the device finished whose claim the server never confirmed
+   * (the app was killed or offline inside it): the machine brings it back
+   * and claims it before preparing anything new.
    */
   completionIntentStore?: {
     record: (sessionId: string) => Promise<boolean>;
     clear: (sessionId: string) => Promise<void>;
+    pending?: () => Promise<string | null>;
   };
 }): LessonSessionView & LessonSessionActions {
   const {
@@ -1562,7 +1566,7 @@ export function useLessonSession(options: {
     setCurriculumContext(null);
     declinedBreakStepRef.current = null;
 
-    void prepareLessonShell({
+    const prepareFresh = () => prepareLessonShell({
       learnerId,
       tutorSlug,
       mode,
@@ -1725,6 +1729,31 @@ export function useLessonSession(options: {
           .catch(() => {});
       }
     });
+
+    // P04: a lesson this device FINISHED whose claim the server never
+    // confirmed (the app was killed, or offline, inside the completion)
+    // comes back before anything new is prepared: the durable intent names
+    // the session and the machine claims it again. The celebration still
+    // renders only from the server's summary; offline it is honestly
+    // "queued". A store that cannot answer (web) prepares exactly as before.
+    const pendingLookup = completionIntentStoreRef.current?.pending;
+    if (!pendingLookup) {
+      void prepareFresh();
+    } else {
+      void pendingLookup()
+        .catch(() => null)
+        .then((pendingSessionId) => {
+          if (cancelled) return;
+          if (!pendingSessionId) {
+            void prepareFresh();
+            return;
+          }
+          startOptsRef.current = {};
+          setSystemState(null);
+          setSessionId(pendingSessionId);
+          void finishLessonRef.current?.(pendingSessionId);
+        });
+    }
     return () => {
       cancelled = true;
     };
@@ -1786,22 +1815,26 @@ export function useLessonSession(options: {
         return;
       }
       const error = done && done.status === "error" ? done.error : { code: "NETWORK", message: "Network error" };
-      setCompletionSync(
-        completionSyncFromFailure(error, {
-          sessionId: sid,
-          attempts: track.attempts,
-          savedOnDevice: track.savedOnDevice,
-          online: onlineRef.current,
-        }),
-      );
+      const failure = completionSyncFromFailure(error, {
+        sessionId: sid,
+        attempts: track.attempts,
+        savedOnDevice: track.savedOnDevice,
+        online: onlineRef.current,
+      });
+      setCompletionSync(failure);
       setStatus("completeError");
       setErrorCode("save");
+      // A definitive refusal can never succeed: drop the durable intent so
+      // neither the replay nor a return to this tutor keeps re-sending it.
+      if (failure.phase === "refused") void completionIntentStoreRef.current?.clear(sid).catch(() => {});
     })().finally(() => {
       completionInFlightRef.current = null;
     });
     completionInFlightRef.current = run;
     return run;
   }, [closeAgentIfOpen]);
+  const finishLessonRef = React.useRef(finishLesson);
+  finishLessonRef.current = finishLesson;
 
   // P04: reconcile a retryable completion by itself — bounded back-off while
   // online (2 s, 5 s, 15 s, 30 s, then every 60 s), at once when the

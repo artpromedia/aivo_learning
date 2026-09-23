@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryStore, type KeyValueStore } from "../storage";
 import {
   OfflineOutbox,
+  pendingLessonShellCompletion,
   queueMasteryUpdate,
   queueLessonShellCompletion,
 } from "../offlineOutbox";
@@ -237,5 +238,24 @@ describe("OfflineOutbox — concurrency and honest failure kinds (P04)", () => {
       deadLettered: 0,
     });
     expect(net.calls).toHaveLength(1);
+  });
+
+  it("a finished lesson's queued completion is found again by its owner — and its owner facts never go on the wire", async () => {
+    const owner = { learnerId: "L1", tutorSlug: "nova", mode: "lesson" };
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBeNull();
+    await queueLessonShellCompletion(outbox, "legacy"); // queued by an older build: no owner, never guessed at
+    await queueLessonShellCompletion(outbox, "other-tutor", { ...owner, tutorSlug: "sage" });
+    await queueLessonShellCompletion(outbox, "other-learner", { ...owner, learnerId: "L2" });
+    await queueLessonShellCompletion(outbox, "homework", { ...owner, mode: "homework" });
+    await queueLessonShellCompletion(outbox, "s-older", owner);
+    await queueLessonShellCompletion(outbox, "s-newest", owner);
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBe("s-newest");
+
+    const net = fakeFetch([]);
+    await outbox.flush({ fetchFn: net.fn, apiBase: API });
+    // Delivered (2xx) → dropped → nothing left to bring back.
+    expect(await pendingLessonShellCompletion(outbox, owner)).toBeNull();
+    const sent = net.calls.find((c) => c.url.includes("/s-newest/complete"));
+    expect(sent?.init.body).toBe("{}");
   });
 });

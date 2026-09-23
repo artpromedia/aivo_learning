@@ -19,6 +19,7 @@ import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
   lessonShellCompletionOpId,
+  pendingLessonShellCompletion,
   queueExplainerEvent,
   queueLessonShellCompletion,
 } from "@/lib/offline/offlineOutbox";
@@ -170,19 +171,22 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   // written and READ BACK before the completion request leaves, replayed by
   // the foreground / app-start flush after a kill, dropped once the server
   // confirmed. Only this read-back lets the card say "saved on this device".
-  const completionIntentStore = React.useMemo(
-    () => ({
+  // Its owner (learner / tutor / mode, device-local) lets a return to this
+  // tutor bring back a lesson finished before a kill (`pending`).
+  const completionIntentStore = React.useMemo(() => {
+    const owner = learnerId ? { learnerId, tutorSlug: stageTutor, mode: sessionMode } : null;
+    return {
       record: async (sessionId: string): Promise<boolean> => {
-        await queueLessonShellCompletion(outbox, sessionId);
+        await queueLessonShellCompletion(outbox, sessionId, owner ?? undefined);
         const id = lessonShellCompletionOpId(sessionId);
         return (await outbox.list()).some((op) => op.id === id);
       },
       clear: async (sessionId: string): Promise<void> => {
         await outbox.remove(lessonShellCompletionOpId(sessionId));
       },
-    }),
-    [],
-  );
+      pending: async (): Promise<string | null> => (owner ? pendingLessonShellCompletion(outbox, owner) : null),
+    };
+  }, [learnerId, stageTutor, sessionMode]);
   const session = useLessonSession({
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
@@ -588,9 +592,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     //  queued   — offline, and the completion intent was READ BACK from the
     //             durable outbox: it is saved on this device and syncs later;
     //  refused  — the server answered definitively; retrying cannot help.
-    // The code / correlation id are stamped as invisible ids so device
+    // The phase, the failure code and the correlation id are stamped as ids
+    // on layout-neutral wrappers of the body copy (same bounds, so they are
+    // in every view-hierarchy dump — a zero-size marker is not), so device
     // evidence names the FIRST actual failure (nightly 35815707186 carried
-    // no code at all).
+    // no code at all). Codes and correlation ids only — never free text.
     const sync = session.completionSync;
     const phase = sync?.phase ?? "retrying";
     const code = completionDiagnosticToken(sync?.code);
@@ -599,16 +605,18 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       <View style={s.gate} testID="lesson-complete-error" collapsable={false}>
         <Text style={s.gateTitle}>{t("completeErrorTitle")}</Text>
         <View testID={`lesson-complete-sync-${phase}`} collapsable={false}>
-          <Text style={s.gateBody} accessibilityLiveRegion="polite">
-            {phase === "queued"
-              ? t("completeQueuedBody")
-              : phase === "refused"
-                ? t("completeRefusedBody")
-                : t("completeRetryingBody")}
-          </Text>
+          <View testID={code ? `lesson-complete-error-code-${code}` : undefined} collapsable={false}>
+            <View testID={ref ? `lesson-complete-error-ref-${ref}` : undefined} collapsable={false}>
+              <Text style={s.gateBody} accessibilityLiveRegion="polite">
+                {phase === "queued"
+                  ? t("completeQueuedBody")
+                  : phase === "refused"
+                    ? t("completeRefusedBody")
+                    : t("completeRetryingBody")}
+              </Text>
+            </View>
+          </View>
         </View>
-        {code ? <View testID={`lesson-complete-error-code-${code}`} /> : null}
-        {ref ? <View testID={`lesson-complete-error-ref-${ref}`} /> : null}
         {phase === "refused" ? (
           <ScanTarget onActivate={() => setScreen("home")} label={t("completeBack")} radius={RADIUS.md}>
             <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={s.gateBtn} testID="lesson-complete-refused-home">
@@ -767,17 +775,17 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           onTryHint={() => void session.stuck()}
         />
         {session.awaitingNext ? (
-          <ScanTarget onActivate={session.next} label={t("next")}>
-            <Pressable onPress={session.next} accessibilityRole="button" testID="lesson-next" style={s.nextBtn}>
-              <PrimaryCtaLabel label={t("next")} />
-            </Pressable>
-          </ScanTarget>
-        ) : null}
-        {/* P04: an invisible, answer-free marker that THIS Next finishes the
-            lesson (the server's verdict said completed), so the device lanes
-            can cut connectivity exactly before the completion request. */}
-        {session.awaitingNext && session.finishArmed ? (
-          <View testID="lesson-finish-armed" collapsable={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          // P04: the layout-neutral wrapper carries an answer-free marker
+          // that THIS Next finishes the lesson (the server's verdict said
+          // completed) — same bounds as the button, so the device lanes can
+          // cut connectivity exactly before the completion request.
+          <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}>
+            <ScanTarget onActivate={session.next} label={t("next")}>
+              <Pressable onPress={session.next} accessibilityRole="button" testID="lesson-next" style={s.nextBtn}>
+                <PrimaryCtaLabel label={t("next")} />
+              </Pressable>
+            </ScanTarget>
+          </View>
         ) : null}
       </>
     );
