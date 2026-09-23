@@ -96,6 +96,7 @@ from aivo_runpod.operations import (
     ledger_identity,
     limit_breaches,
     local_identity,
+    operation_reservation,
     parse_operation_id,
     parse_ts,
     pod_ref,
@@ -453,8 +454,15 @@ class Supervisor(OperationController):
         if budget.get("ledger") != ledger_identity(self.ledger):
             problems.append("ledger-mismatch: this supervisor does not own that budget")
         reservation = None
+        recovered: str | None = None
         if budget.get("reservationId"):
             reservation = self.ledger.get(str(budget["reservationId"]))
+        elif op.get("state") == "intent-recorded" and not problems:
+            # the intent's writer died between the reserve and recording it:
+            # THAT reservation (keyed by the operation id) is bound, never a
+            # second one reserved and never the first one left held
+            reservation = operation_reservation(self.ledger, self.store, op)
+            recovered = reservation.reservation_id if reservation is not None else None
         if reservation is None:
             problems.append("reservation-missing")
         elif (
@@ -473,6 +481,9 @@ class Supervisor(OperationController):
             problems.append(f"provider-unobservable:{type(exc).__name__}")
 
         def fn(current: dict[str, Any]) -> None:
+            if recovered and not (current.get("budget") or {}).get("reservationId"):
+                current.setdefault("budget", {})["reservationId"] = recovered
+                current["budgetRecovered"] = {"reservationId": recovered, "at": fmt(now)}
             if problems:
                 current["ackBlocked"] = {"at": fmt(now), "problems": problems}
                 return

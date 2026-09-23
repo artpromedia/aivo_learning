@@ -93,6 +93,7 @@ from aivo_runpod.budget import (
     PROVIDER_CAP_GUARANTEED,
     BudgetLedger,
     BudgetRefused,
+    Reservation,
     conservative_reservation,
     durable_write_json,
 )
@@ -829,9 +830,14 @@ def record_intent(
     """``(operation, created)``: the open operation for this idempotency
     key (resumed, never duplicated) or a NEW durable intent with its budget
     reservation. The record is written BEFORE the reservation and both
-    before any provider mutation, so a crash at any point leaves either
-    nothing, an unreserved intent, or a reserved intent — each of which the
-    supervisor closes as ``never-attempted``."""
+    before any provider mutation. The reservation is keyed by the
+    operation id (``campaign_id``, idempotent in the ledger), so a crash at
+    any point leaves nothing, an unreserved intent, or a reserved intent
+    whose record may not name its reservation yet: a resumed intent
+    re-binds that SAME reservation (reserving it if the crash came first)
+    and the supervisor's ack / close recover it by the operation id too
+    (:func:`operation_reservation`); a crash never leaks a held
+    reservation."""
     key = config.idempotency_key
     with store.lock():
         existing = store.open_for_key(key)
@@ -849,6 +855,14 @@ def record_intent(
                     "this idempotency key is still open under a different configuration; settle "
                     "or close it first (identity is never changed in place)"
                 )
+            if (
+                not (existing.get("budget") or {}).get("reservationId")
+                and existing.get("state") == "intent-recorded"
+            ):
+                # the previous caller died between writing the intent and
+                # recording its reservation: bind (or take) THE reservation
+                # of this operation id, never a second one
+                existing = _reserve_intent(store, ledger, config, existing, now)
             return existing, False
         records, unreadable = store.scan()
         digest = key_hash(key)
@@ -945,35 +959,77 @@ def record_intent(
             "history": [],
         }
         store.write(op)
-        try:
-            reservation = ledger.reserve(
-                campaign_id=op_id,
-                estimated_usd=float(estimate["estimatedSpendUsd"]),
-                hourly_rate=float(estimate["hourlyRateUsd"]),
-                max_hours=hours,
-                storage_usd=float(estimate["storageUsd"]),
-                requested_usd=estimate["requestedSpendUsd"],
-                deployment=config.name,
-                # which store holds the operation: the owner and the operator
-                # gate cross-check every open reservation against it
-                assumptions={
-                    **dict(estimate["assumptions"]),
-                    "operationStore": store_identity(store),
-                },
-                operation_id=op_id,
-            )
-        except BudgetRefused as exc:
-            op["state"] = "closed-not-attempted"
-            op["closure"] = {"verdict": "never-attempted", "reason": f"budget-refused:{exc}"}
-            op["stateSince"] = fmt(now)
-            _history(
-                op, "intent-recorded", "closed-not-attempted", "executor", str(exc)[:200], at=now
-            )
-            store.write(op)
-            raise
-        op["budget"]["reservationId"] = reservation.reservation_id
+        return _reserve_intent(store, ledger, config, op, now), True
+
+
+def _reserve_intent(
+    store: OperationStore,
+    ledger: BudgetLedger,
+    config: DeploymentConfig,
+    op: dict[str, Any],
+    now: datetime,
+) -> dict[str, Any]:
+    """Reserve the intent's budget under its operation id and record the
+    reservation id. ``BudgetLedger.reserve`` is idempotent per campaign id,
+    so a caller resuming an intent whose writer died after the reserve gets
+    THAT reservation back — never a second one. A refusal closes the intent
+    ``never-attempted`` and re-raises. Callers hold the store lock."""
+    op_id = str(op["operationId"])
+    estimate = conservative_reservation(config)
+    budget = op.get("budget") or {}
+    try:
+        reservation = ledger.reserve(
+            campaign_id=op_id,
+            estimated_usd=float(budget.get("estimatedUsd") or estimate["estimatedSpendUsd"]),
+            hourly_rate=float(budget.get("hourlyRateUsd") or estimate["hourlyRateUsd"]),
+            max_hours=float(budget.get("hours") or estimate["hours"]),
+            storage_usd=float(budget.get("storageUsd") or estimate["storageUsd"]),
+            requested_usd=budget.get("requestedUsd", estimate["requestedSpendUsd"]),
+            deployment=config.name,
+            # which store holds the operation: the owner and the operator
+            # gate cross-check every open reservation against it
+            assumptions={
+                **dict(estimate["assumptions"]),
+                "operationStore": store_identity(store),
+            },
+            operation_id=op_id,
+        )
+    except BudgetRefused as exc:
+        op["state"] = "closed-not-attempted"
+        op["closure"] = {"verdict": "never-attempted", "reason": f"budget-refused:{exc}"}
+        op["stateSince"] = fmt(now)
+        _history(op, "intent-recorded", "closed-not-attempted", "executor", str(exc)[:200], at=now)
         store.write(op)
-        return op, True
+        raise
+    if reservation.operation_id != op_id or reservation.closed:
+        # a campaign id is an operation id: anything else is not this intent's
+        raise OperationConflict(f"reservation-not-this-intent:{reservation.reservation_id}")
+    op.setdefault("budget", {})["reservationId"] = reservation.reservation_id
+    store.write(op)
+    return op
+
+
+def operation_reservation(
+    ledger: BudgetLedger, store: OperationStore, op: dict[str, Any]
+) -> Reservation | None:
+    """The ledger's OPEN reservation of this operation, found by its
+    operation id when the record does not name one (a writer that died
+    between the reserve and recording it): bound to this operation and
+    recorded for this store, else ``None``."""
+    op_id = str(op.get("operationId") or "")
+    if not op_id:
+        return None
+    try:
+        reservation = ledger.find_by_campaign(op_id)
+    except (BudgetRefused, OSError, ValueError):
+        return None
+    if (
+        reservation is None
+        or reservation.operation_id != op_id
+        or reservation.assumptions.get("operationStore") not in (None, store_identity(store))
+    ):
+        return None
+    return reservation
 
 
 def admission_issues(
@@ -1277,6 +1333,31 @@ class OperationController:
 
         return self.store.mutate(op_id, guarded, by=self.actor, at=self.clock())
 
+    def reservation_disposition(self, op: dict[str, Any] | None) -> str:
+        """The operation's reservation as the LEDGER holds it, read back —
+        a result never claims a release that did not happen."""
+        reservation_id = ((op or {}).get("budget") or {}).get("reservationId")
+        if not reservation_id:
+            return "none-recorded"
+        try:
+            reservation = self.ledger.get(str(reservation_id))
+        except (BudgetRefused, OSError, ValueError) as exc:
+            return f"unreadable:{type(exc).__name__}"
+        if reservation is None:
+            return "missing"
+        if reservation.status == "reserved":
+            return f"held:{reservation.hold_reason or 'reserved'}"
+        return str(reservation.status)
+
+    def _release_note(self, op: dict[str, Any] | None) -> str:
+        disposition = self.reservation_disposition(op)
+        if disposition == "released":
+            return "its reservation is released"
+        return (
+            f"its reservation is NOT released ({disposition}): the resident supervisor completes "
+            "the release once the ledger allows it"
+        )
+
     def _ledger_hold(self, op: dict[str, Any], reason: str) -> None:
         reservation_id = (op.get("budget") or {}).get("reservationId")
         if reservation_id:
@@ -1431,9 +1512,20 @@ class OperationController:
     def close_not_created(self, op_id: str, verdict: str, reason: str) -> dict[str, Any]:
         """Terminal for an operation that PROVABLY created nothing
         (``never-attempted`` / ``not-sent`` / ``absent-verified``): the only
-        path by which a funded reservation is released."""
+        path by which a funded reservation is released. A record that does
+        not name its reservation (its writer died between the reserve and
+        recording it) gets it back by the operation id first — the release
+        never silently skips a held reservation."""
+        current = self.store.read(op_id) or {}
+        recovered: str | None = None
+        if not (current.get("budget") or {}).get("reservationId"):
+            found = operation_reservation(self.ledger, self.store, current)
+            recovered = found.reservation_id if found is not None else None
 
         def fn(op: dict[str, Any]) -> None:
+            if recovered and not (op.get("budget") or {}).get("reservationId"):
+                op.setdefault("budget", {})["reservationId"] = recovered
+                op["budgetRecovered"] = {"reservationId": recovered, "at": fmt(self.clock())}
             if op.get("pod") and (op["pod"] or {}).get("id"):
                 raise OperationConflict("close-refused:a-pod-is-bound")
             if op.get("orphans"):
@@ -1993,7 +2085,7 @@ class FundedCreateExecutor(OperationController):
                     return ExecutionResult(
                         "failed",
                         "create-not-applied: absence verified over the visibility window after "
-                        f"{len(sent)} attempt(s); the reservation is released",
+                        f"{len(sent)} attempt(s); {self._release_note(closed)}",
                         closed,
                     )
                 if (self.clock() - inline_started).total_seconds() >= (
@@ -2085,7 +2177,8 @@ class FundedCreateExecutor(OperationController):
         return ExecutionResult(
             "refused",
             "; ".join(issues)
-            + " — nothing (further) was sent; the intent is closed and its reservation released",
+            + " — nothing (further) was sent; the intent is closed and "
+            + self._release_note(closed),
             closed,
             issues=issues,
         )

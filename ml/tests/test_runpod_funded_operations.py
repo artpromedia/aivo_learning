@@ -2432,6 +2432,104 @@ def test_a_short_write_is_completed_or_refused_never_renamed_into_place(tmp_path
 # a guard that already existed, kills the reviewer's surviving mutant).
 
 
+# ── record_intent: a crash between the reserve and recording it ───────
+
+
+def _crash_between_reserve_and_record(lifecycle, monkeypatch) -> None:
+    store = lifecycle.operations
+    real_write = store.write
+
+    def write(op):
+        if op.get("state") == "intent-recorded" and (op.get("budget") or {}).get("reservationId"):
+            raise _ProcessDeath  # the reserve happened; its id is never recorded
+        return real_write(op)
+
+    monkeypatch.setattr(store, "write", write)
+    with pytest.raises(_ProcessDeath):
+        lifecycle.create(c04._training())
+    monkeypatch.setattr(store, "write", real_write)
+
+
+@pytest.mark.parametrize("crash", ["after-the-reserve", "before-the-reserve"])
+def test_a_crash_inside_record_intent_resumes_the_same_intent_and_reservation(
+    tmp_path, monkeypatch, crash
+):
+    """The intent is written, then reserved, then its reservation id is
+    recorded. A crash between the reserve and the second write left an
+    operation-bound reservation the record did not name: the restarted
+    dispatch was refused (``budget-reservation-missing``) and told its
+    reservation was released while it was still held."""
+    client, _clock, lifecycle, _supervisor = _setup(tmp_path, _client())
+    if crash == "after-the-reserve":
+        _crash_between_reserve_and_record(lifecycle, monkeypatch)
+    else:
+        real_reserve = lifecycle.budget_ledger.reserve
+
+        def die(*_a, **_k):
+            raise _ProcessDeath
+
+        monkeypatch.setattr(lifecycle.budget_ledger, "reserve", die)
+        with pytest.raises(_ProcessDeath):
+            lifecycle.create(c04._training())
+        monkeypatch.setattr(lifecycle.budget_ledger, "reserve", real_reserve)
+    orphaned = _op(lifecycle)
+    assert orphaned["state"] == "intent-recorded" and not orphaned["budget"]["reservationId"]
+    held = [
+        r for r in lifecycle.budget_ledger.status()["reservations"] if r["status"] == "reserved"
+    ]
+    assert len(held) == (1 if crash == "after-the-reserve" else 0)
+    resumed = lifecycle.create(c04._training())
+    assert resumed.outcome == "ok", resumed.detail
+    op = _op(lifecycle)
+    assert op["operationId"] == orphaned["operationId"], "a second intent was opened"
+    rows = lifecycle.budget_ledger.status()["reservations"]
+    assert len(rows) == 1, "a second reservation was taken"
+    assert op["budget"]["reservationId"] == rows[0]["reservationId"]
+    assert rows[0]["operationId"] == op["operationId"] and rows[0]["podId"] == resumed.pod["id"]
+    assert _creates(client) == 1
+
+
+def test_a_crashed_intent_nobody_resumes_is_acknowledged_then_released_in_one_pass(
+    tmp_path, monkeypatch
+):
+    """With no dispatcher coming back, the owner binds the SAME reservation
+    at acknowledgment and releases it in the very pass that closes the
+    expired intent — the reservation never stays held behind a closed
+    operation until some later repair."""
+    client, clock, lifecycle, supervisor = _setup(tmp_path, _client())
+    _crash_between_reserve_and_record(lifecycle, monkeypatch)
+    rid = lifecycle.budget_ledger.status()["reservations"][0]["reservationId"]
+    supervisor.tick()
+    op = _op(lifecycle)
+    assert op["state"] == "acknowledged" and op["budget"]["reservationId"] == rid
+    assert op["budgetRecovered"]["reservationId"] == rid
+    assert op["supervisorAck"]["reservationId"] == rid
+    clock.advance(seconds=OperationPolicy().admission_window_seconds + 1)
+    report = supervisor.tick()
+    assert report["operations"][0]["outcome"] == "closed-not-attempted"
+    reservation = _reservation(lifecycle)
+    assert reservation["status"] == "released"
+    assert reservation["releaseEvidence"]["verdict"] == "never-attempted"
+    assert _creates(client) == 0
+
+
+def test_a_refused_intent_never_claims_a_release_the_ledger_refused(tmp_path, monkeypatch):
+    """The refusal text said "its reservation released" whether or not the
+    ledger released it; it is read back now."""
+    _c, _clock, lifecycle, _supervisor = _setup(tmp_path, _client(), register=False)
+
+    def refuse(*_a, **_k):
+        raise BudgetRefused("simulated: the ledger refuses the release")
+
+    monkeypatch.setattr(lifecycle.budget_ledger, "release", refuse)
+    result = lifecycle.create(c04._training())
+    assert result.outcome == "refused" and "supervisor-ack-required" in result.detail
+    assert "reservation released" not in result.detail
+    assert "reservation is released" not in result.detail
+    assert "its reservation is NOT released (held:reserved)" in result.detail
+    assert _reservation(lifecycle)["status"] == "reserved"
+
+
 # ── unmanaged Pods: alerted and accounted, never silently escaping ────
 
 
