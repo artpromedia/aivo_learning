@@ -144,6 +144,37 @@ The store is the shared authority every runner reaches:
 a real, `O_EXCL`-atomic store on a shared directory with no staging dependency.
 A lane whose lease is **refused writes nothing** and fails before Maestro.
 
+**Readers participate too (mobile E2E P06).** Exclusive leases alone only
+serialized writers: nightly 35815707186's android shard 3 asserted English on
+the canonical parent (deeplink-parent-curriculum-tab, 04:34:41–04:36:41) while
+shard 2's `language-settings-restart-later` had saved Arabic to the same
+account (04:34:23–04:37:06) — the reader leased nothing. A lane now holds
+`--lease-shared-resources` for what its flows CONSUME (the journey groups'
+`reads`):
+
+- a writer (`--lease-resources`) of another lane records its exclusive
+  intent first — no new reader is admitted — and waits (`reason: readers`)
+  until every other lane's reader slot drains or expires;
+- a reader is refused while another lane holds or awaits the exclusive record;
+- a lane's own reader slot never blocks its own writer (read, then upgrade);
+- all acquisitions run in ONE sorted order across both modes (no inversion
+  deadlocks), and slots carry the same TTL / stale takeover / tenant rules.
+
+**Mutation needs the lease.** A preflight writes only what it holds
+exclusively: the locale (`parent.language-preferences`, or shared — a reader
+may heal a dead writer's residue, since no writer can be active), the roster
+(`parent.roster`: namespace repair and transient reaping), the subject
+selection (`subjects:learner.alpha`) and the plan (`tenant.entitlements`).
+`cleanup` of a lane that still holds the exclusive locale lease returns the
+account canonical **before** releasing it (restore on release).
+
+**Transient learners.** `canonical.namespace.transientLearners` names the
+per-run learners the onboarding journeys add (`Ext<run>s<shard> E2E`): inside
+the namespace, never counted against the exact roster, reaped by the
+`parent.roster` holder, and bounded (`maxResident`) for every other lane
+(`roster.transient-bounded`). Pre-namespace leftovers (no marker) are reported,
+never touched.
+
 ## Manifest evidence
 
 Beyond the per-alias entries, every manifest now carries:

@@ -121,6 +121,8 @@ interface CliArgs {
   releaseSha: string | null;
   /** Lease only this subset of mutableLeases.resources (lane preflights). */
   leaseResources: string[] | null;
+  /** Hold these SHARED (reader leases — consumed, never mutated, by this lane). */
+  leaseSharedResources: string[] | null;
   /** Bounded wait for a held lease before failing (seconds). */
   leaseWaitSeconds: number | null;
 }
@@ -163,6 +165,9 @@ function usage(): never {
       "                          consumers refuse a manifest for any other release (absent = all-zeros, never adoptable)",
       "  --lease-resources <a,b> lease only this subset of required-state.yaml mutableLeases.resources (lane preflights",
       "                          hold exactly what their shard's flows touch; unknown names fail before any API call)",
+      "  --lease-shared-resources <a,b> hold these SHARED: the lane consumes them without mutating (journey-group",
+      "                          `reads`); another lane's writer waits for every reader, and a reader never runs",
+      "                          alongside another lane's writer. With only shared resources, nothing is held exclusively.",
       "  --lease-wait-seconds <n> bounded wait for a HELD lease before failing (concurrent runs serialize here)",
       "",
       "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN (4 digits;",
@@ -215,6 +220,13 @@ function parseArgs(argv: string[]): CliArgs {
     releaseSha: get("--release-sha"),
     leaseResources: (() => {
       const raw = get("--lease-resources");
+      if (raw === null) return null;
+      const names = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+      if (names.length === 0) usage();
+      return names;
+    })(),
+    leaseSharedResources: (() => {
+      const raw = get("--lease-shared-resources");
       if (raw === null) return null;
       const names = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
       if (names.length === 0) usage();
@@ -848,6 +860,7 @@ async function main(): Promise<void> {
       lane: args.lane ?? undefined,
       releaseSha: args.releaseSha ?? process.env.RELEASE_SHA ?? undefined,
       leaseResources: args.leaseResources ?? undefined,
+      leaseSharedResources: args.leaseSharedResources ?? undefined,
       leaseWaitSeconds: args.leaseWaitSeconds ?? undefined,
     },
     { api, log, ...(leaseStore ? { leaseStore } : {}) },

@@ -557,11 +557,13 @@ function opts(
     leaseStore = undefined,
     releaseSha = undefined,
     leaseResources = undefined,
+    leaseSharedResources = undefined,
     leaseWaitSeconds = undefined,
+    requiredStateText = REQUIRED_STATE,
   } = {},
 ) {
   return [
-    { verb, base, namespace, platform, requiredStateText: REQUIRED_STATE, env, only, lane, now, releaseSha, leaseResources, leaseWaitSeconds },
+    { verb, base, namespace, platform, requiredStateText, env, only, lane, now, releaseSha, leaseResources, leaseSharedResources, leaseWaitSeconds },
     { api, ...(leaseStore ? { leaseStore } : {}) },
   ];
 }
@@ -1914,15 +1916,18 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
   assert.equal(converge.leases[0].status, "released", "it held the lease across its writes, then gave it back");
   assert.match(converge.leases[0].detail, /then released for the lanes that follow/);
   assert.deepEqual(converge.audit.leasesHeld, [], "nothing is still held when converge returns");
+  // Every contract resource, acquired (and so reported) in the ONE global
+  // order every lane uses — sorted by name, across exclusive and shared
+  // modes — so two lanes can never deadlock on an ordering inversion.
   assert.deepEqual(converge.audit.leasesReleased, [
-    "subjects:learner.alpha",
-    "parent.billing",
-    "tenant.entitlements",
     "learner.alpha.progress",
     "lesson_run.beta",
-    "parent.school-affiliation",
-    "parent.roster",
+    "parent.billing",
     "parent.language-preferences",
+    "parent.roster",
+    "parent.school-affiliation",
+    "subjects:learner.alpha",
+    "tenant.entitlements",
   ]);
   assert.equal(
     (await leaseStore.read("subjects:learner.alpha")).record,
@@ -2384,4 +2389,240 @@ test("two concurrent runs cannot both hold a scoped resource; the loser is told 
   assert.equal(losers.length, 1);
   assert.match(losers[0].leases.find((l) => l.status === "refused").detail, /held by .*#android-shard3/);
   assert.ok(losers[0].blockingFailures.length > 0, "the loser fails before Maestro instead of consuming the winner's state");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// READERS participate in the lock; the locale is restored on release; the
+// roster stays bounded (mobile E2E P06 · nightly 35815707186)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const LOCALE = "parent.language-preferences";
+
+test("a READER lane holds the locale SHARED; another lane's writer is refused until the reader releases", async () => {
+  // deeplink-parent-curriculum-tab (shard 3) asserted English while shard 2's
+  // language flows had saved Arabic: the reader leased nothing. It now holds
+  // the locale shared, so the writer cannot start under it.
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const reader = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.equal(reader.blockingFailures.length, 0);
+  const shared = reader.leases.find((l) => l.resource === LOCALE);
+  assert.equal(shared.mode, "shared");
+  assert.equal(shared.status, "held");
+  assert.deepEqual(
+    reader.leases.filter((l) => l.mode === "exclusive").map((l) => l.resource),
+    ["lesson_run.beta"],
+    "a reader of the locale holds only its own mutation domain exclusively",
+  );
+  assert.doesNotThrow(() => assertValidManifest(reader.manifest), "the shared-mode lease entry is a valid manifest");
+  assert.throws(
+    () => assertValidManifest({ ...reader.manifest, lease: { ...reader.manifest.lease, mutable: [{ ...shared, mode: "upgradable" }] } }),
+    /mode must be exclusive\|shared/,
+    "an unknown lease mode is refused",
+  );
+
+  calls.languageSet.length = 0;
+  const writer = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"],
+      leaseResources: [LOCALE], leaseWaitSeconds: 0,
+    }),
+  );
+  assert.ok(writer.blockingFailures.length > 0, "the writer lane stops before Maestro instead of flipping the reader's locale");
+  const refused = writer.leases.find((l) => l.resource === LOCALE);
+  assert.equal(refused.status, "refused");
+  assert.match(refused.detail, /live reader\(s\) of another lane still consume it .*android-shard3/);
+  assert.deepEqual(calls.languageSet, [], "a refused writer writes nothing");
+  assert.equal((await leaseStore.read(LOCALE)).record, null, "and a refused writer leaves no intent behind");
+
+  // The reader's lane ends; its cleanup releases the shared lease; the writer now proceeds.
+  const cleaned = await runController(
+    ...opts("cleanup", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: ["parent.primary"],
+      leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.deepEqual(
+    cleaned.leases.map((l) => `${l.resource}|${l.mode}|${l.status}`).sort(),
+    ["lesson_run.beta|exclusive|released", `${LOCALE}|shared|released`],
+  );
+  const writer2 = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"],
+      leaseResources: [LOCALE], leaseWaitSeconds: 0,
+    }),
+  );
+  assert.equal(writer2.blockingFailures.length, 0);
+  assert.equal(writer2.leases.find((l) => l.resource === LOCALE).status, "held");
+  assert.equal(state.uiLocaleNative ?? "en", "en");
+});
+
+test("a lane holding NO lease on the locale never writes it — a writer may own it right now", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  state.uiLocaleNative = "ar"; // a legitimate writer's mid-flow value, as far as this lane can know
+  calls.languageSet.length = 0;
+  const billing = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.billing"],
+    }),
+  );
+  assert.deepEqual(calls.languageSet, [], "no write without the lease");
+  assert.equal(state.uiLocaleNative, "ar");
+  const pc = pcOf(billing, "parent.uiLocale");
+  assert.equal(pc.status, "pass", "a lane that does not consume the locale is not failed by it");
+  assert.match(pc.detail, /holds no lease on parent\.language-preferences/);
+});
+
+test("a READER heals locale RESIDUE (no writer can be active while it holds the shared lease)", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  state.uiLocaleNative = "ar"; // a dead writer's leftover
+  calls.languageSet.length = 0;
+  const reader = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "ios-shard2", platform: "ios", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"], leaseSharedResources: [LOCALE],
+    }),
+  );
+  assert.equal(reader.blockingFailures.length, 0);
+  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }]);
+  assert.equal(state.uiLocaleNative, "en");
+});
+
+test("RESTORE ON RELEASE: the writer's cleanup returns the account canonical before it lets readers in", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const gate = await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  assert.equal(gate.blockingFailures.length, 0);
+  // The writer flow died after saving Arabic (a timeout kill skips onFlowComplete).
+  state.uiLocaleNative = "ar";
+  calls.languageSet.length = 0;
+  const released = await runController(
+    ...opts("cleanup", api, { env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  assert.equal(state.uiLocaleNative, "en", "restored before release");
+  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }]);
+  assert.equal(pcOf(released, "parent.uiLocale.restored-on-release").status, "pass");
+  assert.equal((await leaseStore.read(LOCALE)).record, null, "then released");
+});
+
+test("a cleanup that does NOT hold the writer lease never touches the locale", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "android-shard2", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  state.uiLocaleNative = "ar"; // the holder's flow is mid-switch
+  calls.languageSet.length = 0;
+  const other = await runController(
+    ...opts("cleanup", api, { env, leaseStore, lane: "android-shard9", platform: "android", only: ["parent.primary"], leaseResources: [LOCALE] }),
+  );
+  assert.deepEqual(calls.languageSet, [], "another lane's in-flight language is left alone");
+  assert.equal(pcOf(other, "parent.uiLocale.restored-on-release"), undefined);
+  assert.match((await leaseStore.read(LOCALE)).record.owner, /#android-shard2$/, "and so is its lease");
+});
+
+test("TRANSIENT onboarding learners never block another lane, and only the parent.roster holder reaps them", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  // Mid-run: the onboarding shard's flows just added their per-run learners.
+  await api.family.createLearner(session, { firstName: "Ext582s1 E2E", gradeBand: "g35" });
+  await api.family.createLearner(session, { firstName: "Ctl582s1 E2E", gradeBand: "g35" });
+  const leaseStore = new InMemoryLeaseStore();
+  calls.removeLearner.length = 0;
+
+  const other = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.equal(other.blockingFailures.length, 0, "another lane is never blocked by in-flight transients");
+  assert.deepEqual(calls.removeLearner, [], "and never deletes the onboarding lane's learner mid-flow");
+  assert.equal(other.manifest.roster.exact, true, "transients are not counted against the exact roster");
+  assert.match(pcOf(other, "roster.transient-bounded").detail, /2 transient learner\(s\) resident \(bound 6/);
+
+  const holder = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.roster", "tenant.entitlements"],
+    }),
+  );
+  assert.equal(holder.blockingFailures.length, 0);
+  assert.deepEqual(calls.removeLearner.map((c) => c.expectedName).sort(), ["Ctl582s1 E2E", "Ext582s1 E2E"]);
+  assert.equal(parentLearners(state).length, 3, "the roster is back to the canonical three");
+  assert.match(pcOf(holder, "roster.transient-bounded").detail, /reaped 2 transient learner\(s\); none remain/);
+});
+
+test("transients above the contract bound FAIL a non-holder loudly (a reaper that stopped working)", async () => {
+  const { api, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  for (let run = 580; run < 587; run++) {
+    await api.family.createLearner(session, { firstName: `Ext${run}s1 E2E`, gradeBand: "g35" });
+  }
+  const leaseStore = new InMemoryLeaseStore();
+  const other = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  const pc = pcOf(other, "roster.transient-bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /7 transient learner\(s\) resident, above the contract bound 6/);
+  assert.ok(other.blockingFailures.length > 0, "unbounded growth stops the lane instead of accreting chips");
+});
+
+test("a pre-namespace per-run learner (no marker) is NEVER touched — only reported as debt", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  await api.family.createLearner(session, { firstName: "Ext451s1", gradeBand: "g35" });
+  calls.removeLearner.length = 0;
+  const leaseStore = new InMemoryLeaseStore();
+  const holder = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["parent.roster"],
+    }),
+  );
+  assert.deepEqual(calls.removeLearner, [], "outside the namespace nothing is ever offered to the removal route");
+  assert.ok(parentLearners(state).some((l) => l.firstName === "Ext451s1"));
+  assert.match(pcOf(holder, "roster.transient-bounded").detail, /1 pre-namespace per-run learner\(s\) remain OUTSIDE the namespace/);
+});
+
+test("a preflight that does NOT hold subjects:learner.alpha never re-arms the selection another shard is toggling", async () => {
+  // parent-pro-subject-selection (billing shard) toggles Science on, saves,
+  // then reverts. Before P06 EVERY shard's preflight reset the selection, so
+  // a late-starting parent-navigation shard could undo the billing flow's
+  // save between its write and its server-confirmed assertion.
+  const { api, calls, state, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, ["science"]); // the billing flow, mid-toggle
+  calls.putSubjects.length = 0;
+  const other = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["lesson_run.beta"],
+    }),
+  );
+  assert.deepEqual(calls.putSubjects, [], "no subjects write without the subject lease");
+  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected.map((o) => o.name), ["Science"]);
+  assert.match(pcOf(other, "subject-selection.exact").detail, /does not hold the subject lease/);
+});
+
+test("the contract refuses a transient pattern that could match a name OUTSIDE the namespace", () => {
+  const unanchored = REQUIRED_STATE.replace('pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+ E2E$"', 'pattern: "^(Ext|Ctl)[0-9]+.*$"');
+  assert.notEqual(unanchored, REQUIRED_STATE, "the fixture edit applied");
+  assert.throws(() => parseRequiredState(unanchored), /must be anchored .* and end with " E2E\$"/);
 });

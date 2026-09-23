@@ -196,6 +196,14 @@ export interface FixtureMutableLease {
    * `refused`  — another live lane owns it, so this run mutated nothing.
    */
   status: "held" | "released" | "refused";
+  /**
+   * `exclusive` — this lane mutates the resource (journey-group `mutates`);
+   * `shared`    — this lane only CONSUMES it (journey-group `reads`): many
+   *               readers may hold it at once, never alongside a writer of
+   *               another lane (mobile E2E P06, nightly 35815707186).
+   * Absent on manifests written before shared leases existed = exclusive.
+   */
+  mode?: "exclusive" | "shared";
   /** How it was obtained: a free slot, our own lease again, or a dead lane's expired one. */
   acquisition?: "fresh" | "reentrant" | "stale-takeover";
   leaseId?: string;
@@ -484,6 +492,9 @@ export function assertValidManifest(m: JourneyFixtureManifest): void {
     }
     if (!["held", "released", "refused"].includes(l.status)) {
       errors.push(`lease.mutable.${l.resource}.status must be held|released|refused`);
+    }
+    if (l.mode !== undefined && !["exclusive", "shared"].includes(l.mode)) {
+      errors.push(`lease.mutable.${l.resource}.mode must be exclusive|shared`);
     }
   }
   const h = m.stateHashes;
