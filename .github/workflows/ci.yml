@@ -77,6 +77,15 @@ jobs:
         github.event_name == 'push' ||
         needs.migration-changes.outputs.migrations == 'true'
       ) }}
+    # A called workflow's jobs may never request more than the caller grants,
+    # and GitHub checks this statically for EVERY job in migrations.yml — even
+    # verify-migration-evidence (P01), whose `if` never matches under
+    # workflow_call. Without actions:read here the whole CI workflow file is
+    # rejected as invalid and no job runs. Read-only; pinned by
+    # scripts/ci/__tests__/reusable-workflow-permissions.test.mjs.
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/migrations.yml
 
   # The green gate is three parallel jobs (static / test / build) fanned into
@@ -284,6 +293,15 @@ jobs:
             scripts/ci/__tests__/release-dag-seams.test.mjs \
             scripts/deploy/__tests__/deploy-from-manifest.test.mjs \
             scripts/rollback/__tests__/rollback-from-manifest.test.mjs
+      # A reusable workflow's job may never request more GITHUB_TOKEN scope
+      # than its caller grants — GitHub rejects the WHOLE caller file
+      # otherwise (CI run #2789 never started: migrations.yml's P01 job asked
+      # for actions:read under ci.yml's contents:read). actionlint does not
+      # model this; the checker walks every (nested) reusable-workflow edge.
+      - name: Reusable-workflow permission containment
+        run: |
+          node --test scripts/ci/__tests__/reusable-workflow-permissions.test.mjs
+          node scripts/ci/check-reusable-workflow-permissions.mjs
 
       # CC-06: model-serving-svc is the single governed self-hosted inference
       # boundary. No hosted-provider SDK import or runtime inference URL may

@@ -45,6 +45,20 @@ else
   note_skip "actionlint"
 fi
 
+# --- reusable-workflow permission containment ----------------------------------
+# GitHub rejects a caller workflow outright when a called reusable workflow's
+# job requests more token scope than the caller grants; actionlint does not
+# model it. Needs node + python3 (PyYAML), like the workflow graph tests.
+if have node && have python3; then
+  if node scripts/ci/check-reusable-workflow-permissions.mjs; then
+    note_pass "reusable-workflow-permissions"
+  else
+    note_fail "reusable-workflow-permissions"
+  fi
+else
+  note_skip "reusable-workflow-permissions (node/python3)"
+fi
+
 # --- shellcheck --------------------------------------------------------------
 if have shellcheck; then
   # Lint the CI/CD script surface authored here (NUL-safe). Legacy top-level
