@@ -24,7 +24,7 @@
 
 import { createHash } from "node:crypto";
 import zlib from "node:zlib";
-import { SNAPSHOT_SCHEMA, executedAtMs, getPath, requiredEvidence } from "./candidate-evidence-core.mjs";
+import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isNegativeConclusion, requiredEvidence } from "./candidate-evidence-core.mjs";
 
 export const MAX_ARTIFACT_BYTES = 25 * 1024 * 1024;
 const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
@@ -318,14 +318,34 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
     take(items);
   }
   const recentEvents = def.shaBinding === "head_sha_or_artifact" ? ["workflow_dispatch"] : def.shaBinding === "none" || def.shaBinding === "artifact" ? def.events : [];
+  // Runs cut off below can still be NEGATIVE or PENDING evidence about the
+  // candidate: the core measures "newer" against when the accepted run's
+  // EVIDENCE began, which a partial re-run can leave far behind its latest
+  // attempt. Such runs (for the candidate by head SHA or by the policy's
+  // negative-evidence title) are kept — never silently truncated.
+  const titleRe = def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", candidateSha.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))) : null;
+  const forCandidate = (r) => r.head_sha === candidateSha || (titleRe !== null && titleRe.test(String(r.display_title ?? "")));
+  const mayContradict = (r) =>
+    forCandidate(r) &&
+    !["pull_request", "pull_request_target", "merge_group"].includes(r.event) &&
+    ((r.status === "completed" && isNegativeConclusion(r.conclusion)) || (r.status !== "completed" && def.events.includes(r.event)));
+  const tail = new Map();
   for (const event of recentEvents) {
     const { items } = await client.listAll(`${wf}?event=${encodeURIComponent(event)}&exclude_pull_requests=true`, "workflow_runs", { maxPages: 1 });
-    const recent = items.sort(byExecutionDescRaw).slice(0, maxRuns);
-    take(recent);
+    const sorted = items.sort(byExecutionDescRaw);
+    take(sorted.slice(0, maxRuns));
+    for (const r of sorted.slice(maxRuns)) if (mayContradict(r)) tail.set(r.id, r);
   }
   // Newest EXECUTION first (run_started_at resets on a re-run): a recently
   // re-run older run is never cut off behind runs created after it.
-  return [...byId.values()].sort(byExecutionDescRaw).slice(0, maxRuns * 2);
+  const ordered = [...byId.values()].sort(byExecutionDescRaw);
+  const kept = ordered.slice(0, maxRuns * 2);
+  for (const r of ordered.slice(maxRuns * 2)) if (mayContradict(r)) tail.set(r.id, r);
+  for (const r of kept) tail.delete(r.id);
+  if (tail.size > maxRuns * 2) {
+    throw new Error(`${def.workflowPath}: ${tail.size} failed or unfinished runs for ${candidateSha} beyond the newest ${maxRuns * 2} — negative evidence would be truncated`);
+  }
+  return [...kept, ...[...tail.values()].sort(byExecutionDescRaw)];
 }
 
 /** Raw API runs, newest latest-attempt start first (the core's ordering). */

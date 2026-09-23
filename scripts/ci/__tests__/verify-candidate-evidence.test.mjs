@@ -38,6 +38,7 @@ import {
   canonicalJson,
   checkVerdictExpectations,
   evaluateCandidate,
+  evidenceSinceMs,
   globMatch,
   productionDecisionSection,
   renderVerdictMarkdown,
@@ -639,6 +640,103 @@ describe("negative evidence and freshness cannot be laundered", () => {
     assert.deepEqual(e.supersededRuns.map((r) => r.runAttempt), [1]);
   });
 
+  // Verifier r3 blocker (probes A/A2): "latest execution" alone let a PARTIAL
+  // re-run launder a newer failure — re-running ONE cheap job of an older green
+  // run resets its run_started_at while the other required jobs are carried
+  // over with their ORIGINAL times, so the newer failed run looked "older"
+  // than the accepted one and was dropped. "Newer" is measured against when
+  // the accepted run's EVIDENCE began.
+  const olderGreenSecurity = (d, { rerunAll = false } = {}) => {
+    const a = F.goodRun(d, { createdHoursAgo: 30 });
+    Object.assign(a, { event: "schedule", updatedAt: F.iso(0.4) });
+    for (const j of a.jobs) Object.assign(j, { startedAt: F.iso(29.5), completedAt: F.iso(29) });
+    // Operator "Re-run this job" on security-gate (or "Re-run all jobs") 1h ago.
+    Object.assign(a, { runAttempt: 2, runStartedAt: F.iso(1) });
+    for (const j of rerunAll ? a.jobs : a.jobs.filter((x) => x.name === "security-gate")) Object.assign(j, { startedAt: F.iso(0.9), completedAt: F.iso(0.8), runAttempt: 2 });
+    return a;
+  };
+  const newerSecurity = (d, patch = {}) => {
+    const b = F.goodRun(d, { createdHoursAgo: 10 });
+    Object.assign(b, { event: "push", runStartedAt: F.iso(10), updatedAt: F.iso(9) });
+    for (const j of b.jobs) Object.assign(j, { startedAt: F.iso(9.8), completedAt: F.iso(9.5) });
+    return Object.assign(b, patch);
+  };
+
+  test("a PARTIAL re-run of an older green run never launders a newer failure (probe A: Security)", () => {
+    const failedB = (d) => {
+      const b = newerSecurity(d, { conclusion: "failure" });
+      setJob(b, "trivy-fs", { conclusion: "failure" });
+      setJob(b, "security-gate", { conclusion: "failure" });
+      return b;
+    };
+    let failedId;
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (_runs, d) => {
+          const b = failedB(d);
+          failedId = b.id;
+          return [olderGreenSecurity(d), b];
+        }),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:newer-run-failed");
+    const e = v.evidence.find((x) => x.id === "security");
+    assert.equal(e.runAttempt, 2, "the partially re-run attempt still wins selection (latest execution)...");
+    assert.equal(e.evidenceSince, F.iso(29.5), "...but its evidence began when the carried-over scans ran");
+    assert.deepEqual(e.newerFailedRuns.map((r) => [r.runId, r.boundBy]), [[failedId, "head"]]);
+    // "Re-run all jobs" re-executes every required job after the failure: that legitimately supersedes it.
+    const w = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("security", (_runs, d) => [olderGreenSecurity(d, { rerunAll: true }), failedB(d)]) }) });
+    assert.equal(w.evidence.find((x) => x.id === "security").status, "PASS", JSON.stringify(w.reasons));
+    assert.equal(w.evidence.find((x) => x.id === "security").evidenceSince, F.iso(1));
+  });
+
+  test("a PARTIAL re-run of an older green run never hides a newer run that is still in progress", () => {
+    const v = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (_runs, d) => [olderGreenSecurity(d), newerSecurity(d, { status: "in_progress", conclusion: null })]),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "security:evidence-pending");
+    assert.equal(v.evidence.find((x) => x.id === "security").newerPendingRuns.length, 1);
+    // A run still in progress that started BEFORE the accepted evidence began is older evidence, not pending news.
+    const w = evaluate({
+      snapshot: F.completeSnapshot("pre-mutation", {
+        mutate: mutateEvidence("security", (_runs, d) => [olderGreenSecurity(d, { rerunAll: true }), newerSecurity(d, { status: "in_progress", conclusion: null })]),
+      }),
+    });
+    assert.equal(w.evidence.find((x) => x.id === "security").status, "PASS", JSON.stringify(w.reasons));
+  });
+
+  test("a PARTIAL re-run of the older green device lane never launders the newer failed post-deploy lane (probe A2: 35810184806)", () => {
+    const lane = () => postDeployLane({ createdAt: F.iso(1.5), runStartedAt: F.iso(1.5) });
+    const partial = (runs) => {
+      const a = runs[0]; // green scheduled full lane, jobs 3h -> 2h ago
+      Object.assign(a, { runAttempt: 2, runStartedAt: F.iso(0.5), updatedAt: F.iso(0.4) });
+      setJob(a, "mobile-e2e-verdict", { startedAt: F.iso(0.5), completedAt: F.iso(0.45), runAttempt: 2 });
+      return a;
+    };
+    const v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", (runs) => [partial(runs), lane()]) }) });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "mobile-device-certification:newer-run-failed");
+    assert.deepEqual(v.evidence.find((x) => x.id === "mobile-device-certification").newerFailedRuns.map((r) => r.runId), [35810184806]);
+  });
+
+  test("evidenceSinceMs: the oldest required job start, never after the latest attempt; unknown is the oldest possible", () => {
+    const d = F.defOf("security");
+    const r = olderGreenSecurity(d);
+    assert.equal(evidenceSinceMs(r, d), Date.parse(F.iso(29.5)));
+    // A job start that cannot be read counts as the run's creation (lower bound of any job start).
+    setJob(r, "trivy-fs", { startedAt: null });
+    assert.equal(evidenceSinceMs(r, d), Date.parse(F.iso(30)));
+    // Nothing readable at all: -Infinity, so every later failure still counts.
+    assert.equal(evidenceSinceMs({ jobs: [] }, d), -Infinity);
+    // A first attempt: its creation (jobs start after it).
+    const first = F.goodRun(d, { createdHoursAgo: 4 });
+    assert.equal(evidenceSinceMs(first, d), Date.parse(F.iso(4)));
+  });
+
   test("a failed RE-RUN of an older-created lane that executed after the accepted run is negative evidence", () => {
     let v = evaluate({ snapshot: withLane(postDeployLane({ createdAt: F.iso(10), runStartedAt: F.iso(1), runAttempt: 2 })) });
     has(v, "mobile-device-certification:newer-run-failed");
@@ -1203,6 +1301,27 @@ describe("model-production-readiness: only an audit of the PRODUCTION environmen
     const w = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.6) }); return runs; }) }) });
     has(w, "model-production-readiness:evidence-predates-rollout");
   });
+
+  test("re-running some OTHER job of a pre-rollout audit never makes its old observation post-rollout (evidence start, not attempt start)", () => {
+    const v = evaluate({
+      phase: "post-rollout",
+      context: preMutationContext(),
+      snapshot: F.completeSnapshot("post-rollout", {
+        mutate: mutateEvidence("model-production-readiness", (runs) => {
+          const r = runs[0];
+          // Audited 0.68h -> 0.6h ago: BEFORE this rollout completed (0.5h ago).
+          Object.assign(r, { createdAt: F.iso(0.7), runStartedAt: F.iso(0.3), runAttempt: 2 });
+          setJob(r, "audit", { startedAt: F.iso(0.68), completedAt: F.iso(0.6) });
+          r.artifacts[0].createdAt = F.iso(0.64);
+          // A non-required job re-run after the rollout resets run_started_at only.
+          r.jobs.push(F.job("summary", { startedHoursAgo: 0.3, completedHoursAgo: 0.25, attempt: 2 }));
+          return runs;
+        }),
+      }),
+    });
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "model-production-readiness:evidence-predates-rollout");
+  });
 });
 
 describe("operator surfaces show a decision only for the PRODUCTION post-rollout verdict of a named SHA under the committed policy", () => {
@@ -1532,6 +1651,43 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     const again = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
     assert.match(again.evidence["db-certification"].runs[0].artifacts[0].contentError, /digest/);
     assert.doesNotMatch(JSON.stringify(again), /secret-signature/, "pre-signed URLs never enter the snapshot");
+  });
+
+  test("runs cut off by the per-evidence cap are still kept when they can contradict (failed or unfinished, for the candidate)", async () => {
+    const base = F.policy();
+    const policy = { ...base, defaults: { ...base.defaults, maxRunsPerEvidence: 1 }, evidence: base.evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
+    const R = `/repos/${REPO}`;
+    const d = policy.evidence[0];
+    const jobsOf = (startedHoursAgo) => d.requiredJobs.map((name, i) => ({ id: i + 1, name, status: "completed", conclusion: "success", started_at: F.iso(startedHoursAgo), completed_at: F.iso(startedHoursAgo - 0.2), run_attempt: 1 }));
+    const runs = [
+      // 601: older green run, ONE job re-run 1h ago => newest execution; its scans are 29.5h old.
+      apiRun({ id: 601, event: "schedule", created_at: F.iso(30), run_started_at: F.iso(1), run_attempt: 2 }),
+      apiRun({ id: 603, created_at: F.iso(5), run_started_at: F.iso(5) }),
+      // 602: a NEWER failure than 601's evidence, but third by execution (beyond the cap of 2).
+      apiRun({ id: 602, created_at: F.iso(10), run_started_at: F.iso(10), conclusion: "failure" }),
+      // 604: an old green run beyond the cap: dropped as before.
+      apiRun({ id: 604, created_at: F.iso(40), run_started_at: F.iso(40) }),
+    ];
+    const routes = { [`${R}/actions/workflows/${d.workflowId}/runs`]: { body: { total_count: runs.length, workflow_runs: runs } } };
+    for (const [id, started] of [[601, 29.5], [602, 9.8], [603, 4.8], [604, 39.8]]) {
+      const jobs = jobsOf(started);
+      if (id === 601) Object.assign(jobs.find((j) => j.name === "security-gate"), { started_at: F.iso(0.9), completed_at: F.iso(0.8), run_attempt: 2 });
+      if (id === 602) Object.assign(jobs.find((j) => j.name === "trivy-fs"), { conclusion: "failure" });
+      routes[`${R}/actions/runs/${id}/jobs`] = { body: { total_count: jobs.length, jobs } };
+      routes[`${R}/actions/runs/${id}/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    }
+    const client = () => createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} });
+    const snapshot = await collectSnapshot({ client: client(), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.deepEqual(snapshot.evidence.security.errors, []);
+    assert.deepEqual(snapshot.evidence.security.runs.map((r) => r.id), [601, 603, 602], "the failed run beyond the cap is kept; the old green one is not");
+    const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });
+    assert.ok(v.reasonCodes.includes("security:newer-run-failed"), JSON.stringify(v.reasonCodes));
+    // More contradicting runs than can be observed: unknown, never truncated silently.
+    routes[`${R}/actions/workflows/${d.workflowId}/runs`] = {
+      body: { total_count: 7, workflow_runs: [...runs, ...[605, 606, 607].map((id) => apiRun({ id, created_at: F.iso(50), run_started_at: F.iso(50), conclusion: "failure" }))] },
+    };
+    const truncated = await collectSnapshot({ client: client(), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.match(truncated.evidence.security.errors[0], /negative evidence would be truncated/);
   });
 
   test("API failures become evidence-unobservable (never a pass)", async () => {

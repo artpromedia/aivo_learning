@@ -18,7 +18,9 @@
 //     latest attempt's start — a re-run of an older run is newer than a run
 //     created after it) is THE evidence; its LATEST attempt is judged. An
 //     older successful run or attempt does not count. Pending/queued/
-//     in-progress => HOLD (never "probably fine"). A run that positively
+//     in-progress => HOLD (never "probably fine"). A notBefore bound (e.g.
+//     "audited after this rollout") is judged by when the run's evidence
+//     began, not its latest attempt's start. A run that positively
 //     identifies ANOTHER environment (e.g. a staging model audit) is not
 //     evidence for this one; a run of unknown environment is kept.
 //   * every required job must have EXECUTED and succeeded — a skipped
@@ -33,14 +35,17 @@
 //     explicit justification for every not-applicable component (waivable
 //     components only) and can NEVER emit FULL_PRODUCTION_GO.
 //   * unknown is never a pass: an unobservable API read is a HOLD.
-//   * negative evidence is never discarded: a NEWER-executed completed run of
-//     the trusted workflow for the exact candidate that FAILED holds the
-//     candidate even when its event is not one the policy accepts as positive
-//     evidence (e.g. the post-deploy workflow_run device lane after a green
-//     full lane). "For the candidate" is its head SHA or — for lanes that
-//     test a SHA other than their own head — its bound artifact or its
-//     policy-pinned run title (the exact-release device lane that failed
-//     before producing any artifact).
+//   * negative evidence is never discarded: a completed run of the trusted
+//     workflow for the exact candidate that FAILED and executed after the
+//     accepted run's EVIDENCE began (its oldest required job — a partial
+//     re-run of an older run carries its old evidence over, so re-running one
+//     cheap job never launders a newer failure) holds the candidate even when
+//     its event is not one the policy accepts as positive evidence (e.g. the
+//     post-deploy workflow_run device lane after a green full lane); an
+//     identity-matching run still in progress since then is pending. "For the
+//     candidate" is its head SHA or — for lanes that test a SHA other than
+//     their own head — its bound artifact or its policy-pinned run title (the
+//     exact-release device lane that failed before producing any artifact).
 //   * freshness is measured from the OLDEST required job of the judged run: a
 //     "re-run failed jobs" attempt carries the untouched siblings over with
 //     their original completion time and must not make them look fresh.
@@ -203,11 +208,43 @@ function byExecutionDesc(a, b) {
   return (b.id ?? 0) - (a.id ?? 0);
 }
 
-/** Did run `r` execute after run `accepted` (latest attempts; ties by id)? */
-function executedAfter(r, accepted) {
+/** A completed run conclusion that is NEGATIVE evidence about its code. */
+export const isNegativeConclusion = (conclusion) => NEGATIVE_CONCLUSIONS.has(conclusion);
+
+/** The jobs a run presents as `def`'s evidence: its required jobs + job-pattern matches. */
+function evidenceJobs(run, def) {
+  const out = new Set();
+  for (const name of def.requiredJobs ?? []) for (const j of jobsNamed(run, name)) out.add(j);
+  for (const jp of def.jobPatterns ?? []) for (const j of run.jobs ?? []) if (globMatch(jp.pattern, j.name)) out.add(j);
+  return [...out];
+}
+
+/**
+ * When the EVIDENCE a run presents began: the earliest start of its required
+ * jobs in the latest-attempt job list, and never later than its latest
+ * attempt's start. A PARTIAL re-run ("Re-run this job", "Re-run failed
+ * jobs") resets run_started_at, but the jobs it did not re-run are carried
+ * over with their ORIGINAL times — re-running one cheap job of an old green
+ * run must not make its old evidence "newer" than a failure observed since.
+ * A "Re-run all jobs" re-executes everything, so its evidence begins with
+ * that attempt. An unreadable job start counts as the run's creation (the
+ * lower bound of any job start); nothing readable => -Infinity (unknown is
+ * never "newer" than a failure).
+ */
+export function evidenceSinceMs(run, def) {
+  let since = executedAtMs(run);
+  const created = toMs(run?.createdAt);
+  for (const j of evidenceJobs(run, def)) {
+    const t = toMs(j.startedAt);
+    since = Math.min(since, Number.isFinite(t) ? t : Number.isFinite(created) ? created : -Infinity);
+  }
+  return Number.isFinite(since) ? since : -Infinity;
+}
+
+/** Did run `r`'s latest attempt start after `sinceMs` (ties: a higher id than the accepted run)? */
+function executedAfterSince(r, sinceMs, accepted) {
   const er = executedAtMs(r);
-  const ea = executedAtMs(accepted);
-  return er > ea || (er === ea && (r.id ?? 0) > (accepted.id ?? 0));
+  return er > sinceMs || (er === sinceMs && (r.id ?? 0) > (accepted.id ?? 0));
 }
 
 /** Glob with `*` (any run of characters, including "/") — branch and job-name patterns. */
@@ -754,11 +791,14 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
       entry.ignoredRuns = ignored;
       return entry;
     }
-    // Judged by the LATEST attempt's start: a re-run after the rollout is an
-    // observation after the rollout (its artifact is bound to that attempt).
-    const before = candidates.filter((r) => !(executedAtMs(r) >= anchor));
-    candidates = candidates.filter((r) => executedAtMs(r) >= anchor);
-    for (const r of before) ignored.push({ runId: r.id, reasons: [{ code: REASON.EVIDENCE_PREDATES_ROLLOUT, detail: `run ${r.id} (latest attempt) started before ${def.notBefore.job} completed` }] });
+    // Judged by when the run's EVIDENCE began (its oldest required job, never
+    // later than its latest attempt's start): a re-run of the audit after the
+    // rollout is an observation after the rollout, but re-running some OTHER
+    // job of a pre-rollout audit carries the old observation over unchanged.
+    const since = new Map(candidates.map((r) => [r, evidenceSinceMs(r, def)]));
+    const before = candidates.filter((r) => !(since.get(r) >= anchor));
+    candidates = candidates.filter((r) => since.get(r) >= anchor);
+    for (const r of before) ignored.push({ runId: r.id, reasons: [{ code: REASON.EVIDENCE_PREDATES_ROLLOUT, detail: `run ${r.id}: its evidence began before ${def.notBefore.job} completed` }] });
   }
   if (ignored.length) entry.ignoredRuns = ignored;
   if (candidates.length === 0) {
@@ -786,20 +826,28 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   });
   if (candidates.length > 1) entry.supersededRuns = candidates.slice(1).map((r) => ({ runId: r.id, runAttempt: r.runAttempt, conclusion: r.conclusion }));
   if (Array.isArray(run.previousAttempts) && run.previousAttempts.length) entry.previousAttempts = run.previousAttempts;
+  // "Newer than the accepted run" is measured against when its EVIDENCE
+  // began, not when its latest attempt started: a partial re-run of an older
+  // run (e.g. "Re-run this job" on its cheap gate job) wins selection above
+  // but carries its old evidence over — every failure (or still-running run)
+  // for the candidate observed since that evidence began still counts.
+  const acceptedSince = evidenceSinceMs(run, def);
+  entry.evidenceSince = Number.isFinite(acceptedSince) ? new Date(acceptedSince).toISOString() : null;
 
   // --- negative evidence is never discarded --------------------------------
   // A run of the SAME trusted workflow (repository, no fork, path + id,
   // allowed branch) FOR THE EXACT CANDIDATE whose latest attempt executed
-  // AFTER the accepted run's and completed as a failure is negative evidence
-  // about this candidate even if its event is not one the policy accepts as
-  // positive evidence (e.g. the post-deploy workflow_run device lane failing
-  // after a green scheduled full lane). "For the candidate": its head SHA;
-  // for a lane that tests a SHA other than its own head (head_sha_or_artifact)
-  // also its bound artifact, or its policy-pinned run title — the operator-
-  // dispatched exact-release device lane runs at main HEAD and, when it fails
-  // before producing any artifact (e.g. at seed-preflight), only its title
-  // names the candidate. Merge-commit events (pull_request*) test other code
-  // and are excluded; artifact-only / current-run evidence has no such lanes.
+  // AFTER the accepted run's evidence began and completed as a failure is
+  // negative evidence about this candidate even if its event is not one the
+  // policy accepts as positive evidence (e.g. the post-deploy workflow_run
+  // device lane failing after a green scheduled full lane). "For the
+  // candidate": its head SHA; for a lane that tests a SHA other than its own
+  // head (head_sha_or_artifact) also its bound artifact, or its policy-pinned
+  // run title — the operator-dispatched exact-release device lane runs at
+  // main HEAD and, when it fails before producing any artifact (e.g. at
+  // seed-preflight), only its title names the candidate. Merge-commit events
+  // (pull_request*) test other code and are excluded; artifact-only /
+  // current-run evidence has no such lanes.
   if (def.shaBinding === "head_sha" || def.shaBinding === "head_sha_or_artifact") {
     const titleRe = def.shaBinding === "head_sha_or_artifact" && def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", escapeRegExp(candidateSha))) : null;
     const forCandidate = (r) => {
@@ -811,18 +859,28 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
     };
     const negatives = [];
     for (const r of runs) {
-      if (r.id === run.id || r.status !== "completed" || !NEGATIVE_CONCLUSIONS.has(r.conclusion) || MERGE_COMMIT_EVENTS.has(r.event) || !executedAfter(r, run)) continue;
+      if (r.id === run.id || r.status !== "completed" || !NEGATIVE_CONCLUSIONS.has(r.conclusion) || MERGE_COMMIT_EVENTS.has(r.event) || !executedAfterSince(r, acceptedSince, run)) continue;
       const via = forCandidate(r);
       if (!via) continue;
       // Trusted-workflow identity (event and SHA binding aside — the binding is `via`).
       if (runIdentityProblems(r, { ...def, events: [r.event], shaBinding: "none" }, { policy, candidateSha, currentRun }).length) continue;
       negatives.push({ r, via });
     }
+    const since = entry.evidenceSince ?? "an unknown time";
     for (const { r, via } of negatives) {
-      hold(REASON.NEWER_RUN_FAILED, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this candidate (bound by ${via}) concluded ${r.conclusion} after the accepted run ${run.id} executed`);
+      hold(REASON.NEWER_RUN_FAILED, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) of ${def.workflowPath} for this candidate (bound by ${via}) concluded ${r.conclusion} after the accepted run ${run.id}'s evidence began (${since})`);
     }
     if (negatives.length) entry.newerFailedRuns = negatives.map(({ r, via }) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, conclusion: r.conclusion, boundBy: via, htmlUrl: r.htmlUrl ?? null }));
   }
+  // An identity-matching run for the candidate that is still running and
+  // started after the accepted evidence began has an outcome nobody knows
+  // yet: pending, never "probably fine" (only reachable when the accepted
+  // run was re-run in part — otherwise the newer run would BE the evidence).
+  const pending = candidates.filter((r) => r !== run && r.status !== "completed" && executedAfterSince(r, acceptedSince, run));
+  for (const r of pending) {
+    hold(REASON.EVIDENCE_PENDING, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) for this candidate is ${r.status} and started after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"})`);
+  }
+  if (pending.length) entry.newerPendingRuns = pending.map((r) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, status: r.status, htmlUrl: r.htmlUrl ?? null }));
 
   const isCurrent = def.shaBinding === "current-run";
   // An unfinished run cannot be judged: jobs that have not been scheduled yet
