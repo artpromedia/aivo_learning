@@ -63,6 +63,7 @@ reviewer's surviving mutant):
 | `supervisor status` said "ok" over unresolved alerts | it embedded the re-evaluated alerts but always exited 0 with outcome `ok` | invariant 11 |
 | Untested guards | the price-drift, worker-exited, missing, idle and orphan-stop-retry breaches, the single-404 rule, the evidence-volume re-read, the late-response orphan, the acknowledged-intent unsupervised alert, the orphan stop verification and the resume's configuration check could each be removed with the suites green | §6 |
 | Stale operator text | `DUAL_MODEL_ROUTING_RUNBOOK.md` still told operators to run `provision.mjs apply` (retired, always refuses); `restv2.py` claimed a timed-out convergent write is retried inside the call (it is not; the owner re-sends it next pass) | runbook, `restv2.py` docstring |
+| The S2 injector called a POST that left "no POST" | it set `posted` only when the create POST was answered with success: a POST the provider received and answered 503 / 4xx, or whose answer timed out naturally, was reported "NOT-EXERCISED: no create POST left … retry with a fresh idempotency key" while a paid Pod existed; a 2xx without a Pod record was reported EXERCISED (exit 0) though nothing was injected; a second run adopting the still-running operation also said "retry" | §7 |
 
 ## 2. Invariants the code now enforces
 
@@ -463,8 +464,14 @@ active reconciliation, and an unparsable `unmanaged.json` alerted; real CLI
 processes (`create`, `sync --execute`) signalled with SIGTERM / SIGINT while
 their POST is in flight — recorded, exit 130; the cancellation text read
 back from the store; the S2 injector losing only an answered create
-response (one POST, adopted by reconciliation) and reporting a run in which
-no POST left as NOT exercised; and no runbook invoking `provision.mjs
+response (one POST, adopted by reconciliation); the S2 injector classifying
+every create POST from the transport's typed outcome — a POST answered 503 /
+400 / 2xx-without-a-Pod or timed out on a real socket is "a create POST
+LEFT", exit 3, never a fresh-key retry; a retry (exit 2) only after a
+provable not-sent with the operation closed and its reservation read back
+released, failing closed on a held reservation, an open or unreadable
+record or an unreadable ledger; an injected loss passing only as one
+reconciled ambiguous POST; and no runbook invoking `provision.mjs
 apply`. Each new test fails on the merged sources, and a mutation run of
 the reviewer's surviving guard mutants is killed by it.
 `ml/tests/test_orchestration_workflow.py` proves a crash-resume never adopts
@@ -487,9 +494,19 @@ created 0 / deleted 0. Scenarios: S1 happy path, S2 lost response
 (`infra/runpod/drills/p09_s2_lost_response.py`: the pinned transport
 unchanged except that the ANSWER to a create POST the provider received is
 dropped — every price, storage, lookup and reconcile read keeps the
-contract's own timeouts; a run in which no POST left exits 2 as NOT
-exercised, is retried once with a fresh key and aborts the drill the second
-time; the script refuses without `--budget-authority`), S3 dispatch
+contract's own timeouts; what happened to the POST is classified from the
+transport's typed outcome (`createPost`). Exit 2 — NOT exercised, retry once
+with a fresh key, abort the second time — only when no POST left
+(`not-attempted` / `not-sent`) AND the script read back that no operation of
+the deployment is open, this run's operation closed as nothing-created and
+its reservation is released (`retryPermitted: true`). Exit 3 — NOT
+exercised, NEVER a fresh-key retry — when a POST left but was answered with
+an error / refusal / no Pod record or lost naturally, when the lookup served
+a live Pod carrying the tag, or when an operation is still open
+(`retryBlockers`); the supervisor settles it and a rerun is a new budget
+decision. An injected loss is exit 0 only when recorded as one ambiguous
+`RunPodResponseLost` POST that the executor reconciled; the script refuses
+without `--budget-authority`), S3 dispatch
 cancellation (SIGTERM mid-create), S4 supervisor `kill -9` (the alerts gate
 must exit 3 with `operations-unsupervised` while no owner runs) + takeover
 with the original deadline enforced; then cleanup verification (no open
