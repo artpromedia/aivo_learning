@@ -908,7 +908,8 @@
       "title": "Public enquiry -> canonical platform-admin lead; honest public claims",
       "p11": "Public enquiry -> canonical platform-admin lead receipt; Free marketing claim matches the product; no unsupported diagnostic/autism-test equivalence, savings claim or 'all curricula' promise. Keep provider/model internals out of public copy. Do not change the subscription structure.",
       "journeyManifestIds": [
-        "platform-admin-plane"
+        "platform-admin-plane",
+        "public-enquiry-platform-lead"
       ],
       "checks": [
         {
