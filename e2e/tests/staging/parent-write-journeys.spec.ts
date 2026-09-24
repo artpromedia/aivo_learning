@@ -16,14 +16,27 @@ import { test, expect, type APIResponse } from "@playwright/test";
  *      answer count intact (the reload-and-reassert proof the old matrix
  *      lacked). The run is deliberately NOT finalized, so the staging fixture
  *      learner stays reusable run over run;
- *   4. NEGATIVE cross-tenant — the same authenticated parent is refused on a
- *      learner outside their family (fail closed, no data in the error).
+ *   4. NEGATIVE cross-tenant (a-denied-b) — the same authenticated parent is
+ *      refused on a learner outside their family (fail closed, no data in the
+ *      error);
+ *   5. NEGATIVE cross-tenant, the other direction (b-denied-a) — an actor of
+ *      the SECOND tenant (the parent of the foreign family that owns
+ *      E2E_STAGING_FOREIGN_LEARNER_ID) signs in through the same production
+ *      login and is refused the FIRST tenant's learner on a read and on a
+ *      write, while the same read of their own learner succeeds (the positive
+ *      control that makes the denial an authorization decision, not a broken
+ *      route or a signed-out session).
  *
  * Required staging provisioning (cert mode fails CLOSED without them —
  * an unprovisioned prerequisite is a red gate, not a skip):
  *   E2E_STAGING_PARENT_EMAIL / _PASSWORD — the fixture parent;
  *   E2E_STAGING_LEARNER_ID             — a learner of that parent;
  *   E2E_STAGING_FOREIGN_LEARNER_ID     — a learner of a DIFFERENT tenant.
+ * The second tenant's parent signs in with E2E_STAGING_FOREIGN_EMAIL /
+ * _PASSWORD when set, otherwise with the credentials the staging fixture
+ * controller and provision-staging-e2e-fixtures.yml derive from the fixture
+ * parent's when they create that family (<local>+e2e-foreign@<domain>,
+ * <parent password>Fx9!) — never printed.
  */
 
 const BASE = process.env.E2E_BASE_URL;
@@ -32,6 +45,15 @@ const PARENT_PASSWORD = process.env.E2E_STAGING_PARENT_PASSWORD;
 const LEARNER_ID = process.env.E2E_STAGING_LEARNER_ID;
 const FOREIGN_LEARNER_ID = process.env.E2E_STAGING_FOREIGN_LEARNER_ID;
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
+
+/** `<local>+<tag>@<domain>` — the staging fixture controller's derivation (scripts/ops/staging-fixture-controller-core.mts). */
+function deriveTaggedEmail(email: string, tag: string): string {
+  const at = email.indexOf("@");
+  return at < 0 ? `${email}+${tag}` : `${email.slice(0, at)}+${tag}@${email.slice(at + 1)}`;
+}
+/** The second tenant's actor: the parent of the foreign family (see the header). */
+const FOREIGN_EMAIL = process.env.E2E_STAGING_FOREIGN_EMAIL || (PARENT_EMAIL ? deriveTaggedEmail(PARENT_EMAIL, "e2e-foreign") : undefined);
+const FOREIGN_PASSWORD = process.env.E2E_STAGING_FOREIGN_PASSWORD || (PARENT_PASSWORD ? `${PARENT_PASSWORD}Fx9!` : undefined);
 
 function requireOrSkip(missing: boolean, what: string, how: string) {
   if (missing && REQUIRE_FULL_MATRIX) {
@@ -45,6 +67,18 @@ function requireOrSkip(missing: boolean, what: string, how: string) {
 
 const BFF = (learnerId: string, leaf: string) =>
   `/api/bff/assessment/api/baseline/${encodeURIComponent(learnerId)}/${leaf}`;
+/** The learner's baseline readiness — a READ of learner data through the same BFF and assessment-svc authorization. */
+const READINESS = (learnerId: string) =>
+  `/api/bff/assessment/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness`;
+
+/** Sign in through the production legacy form (mode-safe: see the parent beforeEach below). */
+async function signInLegacy(page: import("@playwright/test").Page, email: string, password: string) {
+  await page.goto("/signin/legacy");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.getByRole("button", { name: /sign in/i }).first().click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/signin"), { timeout: 30_000 });
+}
 
 /**
  * Baseline-readiness v2 (ADR 0014, `baseline-readiness-2.0`) gates NEW runs on
@@ -133,11 +167,7 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     // identity-svc credentials drive the LEGACY form; /signin/legacy is
     // mode-safe (serves the form under dual/clerk, redirects to /signin —
     // which serves it — under legacy). See ADR 0022 dual rule.
-    await page.goto("/signin/legacy");
-    await page.locator('input[name="email"]').fill(PARENT_EMAIL!);
-    await page.locator('input[name="password"]').fill(PARENT_PASSWORD!);
-    await page.getByRole("button", { name: /sign in/i }).first().click();
-    await page.waitForURL((url) => !url.pathname.startsWith("/signin"), { timeout: 30_000 });
+    await signInLegacy(page, PARENT_EMAIL!, PARENT_PASSWORD!);
   });
 
   test("adaptive baseline start persists a session and serves a render-safe item", async ({ page }) => {
@@ -242,5 +272,44 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     const text = await res.text();
     expect(text).not.toContain("sessionId");
     assertNoLeakage(text, "cross-tenant error body");
+  });
+});
+
+test.describe("second-tenant actor against the first tenant's learner (b-denied-a)", () => {
+  requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
+
+  test.beforeEach(async ({ page }) => {
+    requireOrSkip(
+      !FOREIGN_EMAIL || !FOREIGN_PASSWORD,
+      "second-tenant (foreign family) parent credentials",
+      "E2E_STAGING_FOREIGN_EMAIL/_PASSWORD, or E2E_STAGING_PARENT_EMAIL/_PASSWORD to derive them",
+    );
+    requireOrSkip(!LEARNER_ID, "the first tenant's fixture learner", "E2E_STAGING_LEARNER_ID");
+    requireOrSkip(!FOREIGN_LEARNER_ID, "the second tenant's fixture learner", "E2E_STAGING_FOREIGN_LEARNER_ID");
+    await signInLegacy(page, FOREIGN_EMAIL!, FOREIGN_PASSWORD!);
+  });
+
+  test("a second-tenant parent is refused the first tenant's learner (read and write)", async ({ page }) => {
+    // Positive control: this is a signed-in parent of the SECOND tenant, and
+    // the same read of their OWN learner resolves through the same BFF and
+    // assessment-svc authorization.
+    const own = await page.request.get(READINESS(FOREIGN_LEARNER_ID!));
+    expect(own.status(), `the second-tenant parent must read their own learner: ${await own.text()}`).toBe(200);
+    expect(((await own.json()) as { learnerId?: string }).learnerId).toBe(FOREIGN_LEARNER_ID);
+
+    // READ of the first tenant's learner: refused, and the refusal carries none of its data.
+    const read = await page.request.get(READINESS(LEARNER_ID!));
+    expect([403, 404]).toContain(read.status());
+    const readText = await read.text();
+    for (const field of ['"requirementSetId"', '"blockers"', '"policyHash"', '"canStart"']) {
+      expect(readText, `the b-denied-a read refusal must not carry ${field}`).not.toContain(field);
+    }
+
+    // WRITE on the first tenant's learner: refused before any session opens.
+    const write = await page.request.post(BFF(LEARNER_ID!, "start"), { data: {} });
+    expect([403, 404]).toContain(write.status());
+    const writeText = await write.text();
+    expect(writeText).not.toContain("sessionId");
+    assertNoLeakage(writeText, "b-denied-a write refusal body");
   });
 });
