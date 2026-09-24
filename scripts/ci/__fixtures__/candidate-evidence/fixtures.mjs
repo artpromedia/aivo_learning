@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMBINED_SCHEMA, loadManifest as loadDbManifest } from "../../db-certification.mjs";
+import { TEST_PLAN_SCHEMA, testPlanDigest } from "../../../../apps/mobile/scripts/e2e-test-plan.mjs";
 import {
   DECISION,
   DEPLOY_REPORT_SCHEMA,
@@ -112,8 +113,15 @@ export function dbAttestation({ sha = SHA, skipped = 0, verdict = "PASS", drop =
   };
 }
 
-export function e2eCert(platform, { sha = SHA, suite = "full", complete = true } = {}) {
-  return {
+/**
+ * A device certification manifest as scripts/ci/generate-e2e-certification.mjs
+ * writes it, including the release binding the P01 validator requires: the
+ * executed test plan (record + recomputable digest, its lane listing exactly
+ * the certified flows) and seed-preflight's served-service SHAs.
+ * `planSha` / `servedSha` / `binding: false` build the adverse variants.
+ */
+export function e2eCert(platform, { sha = SHA, suite = "full", complete = true, binding = true, planSha = sha, servedSha = sha } = {}) {
+  const doc = {
     e2eCertificationVersion: 1,
     platform,
     suite,
@@ -122,8 +130,42 @@ export function e2eCert(platform, { sha = SHA, suite = "full", complete = true }
     runId: "fixture",
     artifact: { sha256: sha256Hex(`${platform}-binary`) },
     journeyCoverage: { "learner-lesson-complete": "passed" },
-    flows: [{ flow: "learner-lesson-complete", status: complete ? "passed" : "failed" }],
+    flows: [{ flow: "learner-lesson-complete.yaml", status: complete ? "passed" : "failed" }],
     counts: { planned: 1, passed: complete ? 1 : 0, failed: complete ? 0 : 1, notExecuted: 0, missing: 0 },
+    testPlan: null,
+    servedRelease: null,
+  };
+  return binding ? Object.assign(doc, releaseBinding(doc, { planSha, servedSha })) : doc;
+}
+
+/**
+ * The release binding generate-e2e-certification.mjs records for `doc`
+ * (a certification manifest): a test-plan record whose sharded lane lists
+ * exactly the manifest's flows, made for `planSha`, with its digest; and a
+ * served-release record in which every fixture surface served `servedSha`.
+ */
+export function releaseBinding(doc, { planSha = doc.sha, servedSha = doc.sha } = {}) {
+  const record = {
+    schema: TEST_PLAN_SCHEMA,
+    releaseSha: planSha,
+    event: "schedule",
+    suite: doc.suite,
+    platform: "both",
+    shards: { [doc.platform]: [{ id: 1, flows: doc.flows.map((f) => f.flow).join(" ") }] },
+    deviceMatrix: { enabled: false, android: [], ios: [] },
+    timingBaselineSha256: sha256Hex("fixture timing baseline"),
+    journeyGroupsSha256: sha256Hex("fixture journey groups"),
+  };
+  return {
+    testPlan: { schema: TEST_PLAN_SCHEMA, digest: testPlanDigest(record), lane: doc.platform, record },
+    servedRelease: {
+      schema: "aivo.staging-release-verify/v1",
+      mode: "strict",
+      expectedSha: doc.sha,
+      verified: servedSha === doc.sha,
+      observedAt: new Date(NOW - 3_600_000).toISOString(),
+      surfaces: ["web", "identity-svc", "family-svc", "tutor-svc", "learning-svc"].map((name) => ({ name, status: 200, sha: servedSha })),
+    },
   };
 }
 
