@@ -23,7 +23,14 @@ which suites executed, so no P11 journey check could rest on them (the
 certificate declared producer gaps for the learning-svc concurrency /
 completion suites and the integration-svc connector suites). They now have
 legs of their own with per-suite attestations; billing-integration keeps
-running them as before.
+running them as before. Connector disconnect / imported-data delete and the
+credential-refresh bounded retry used to run only in integration-svc suites
+without a database (fakes and route mocks). They now have real-Postgres suites
+too: `src/__tests__/connection-disconnect-data-delete.test.ts` (the real routes)
+and `src/__tests__/connection-credential-refresh-retry.test.ts` (the production
+queue handler on persisted connection state). The second found two defects,
+fixed with it: advisory locks stranded on pooled connections, and sync logs
+left `running` after a retry or dead-letter.
 
 ## Pieces
 
@@ -170,7 +177,7 @@ DATABASE_URL=… node scripts/ci/db-certification.mjs run --service web --out /t
 ```
 
 The learning-svc and integration-svc legs are the family one without a
-runtime role (measured locally: 304 s and 25 s of suites; see the ci.yml
+runtime role (measured locally: 304 s and 30 s of suites; see the ci.yml
 leg comments for the hosted-runner sizing):
 
 ```bash

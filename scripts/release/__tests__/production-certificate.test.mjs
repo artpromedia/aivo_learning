@@ -604,7 +604,6 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.equal(statusAt(cert, "ops.deployment-rollback").status, STATUS.SATISFIED);
     // The journey checks each HOLD on a declared producer gap (no per-suite / real-service run exists).
     const gaps = [
-      "journey.curriculum-context/lms-connector-contract",
       "journey.curriculum-context/lms-connector-live",
       "journey.access-safety-events/messaging-sse-cutoff",
       "journey.access-safety-events/two-tenant-denial",
@@ -623,18 +622,51 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     // The P07 learning-svc and integration-svc legs are producers now: their
     // per-suite attestations (ci-real-db) satisfy the learning checks, so the
     // family-learning journey — and the coverage slice resting on it — can be
-    // satisfied by real evidence. The LMS connector contract still HOLDs, on
-    // its narrower declared gap (disconnect / credential refresh run without
-    // a database), while its integration-svc DB suites are satisfied.
+    // satisfied by real evidence. The LMS connector contract, disconnect /
+    // data delete and the credential-refresh bounded retry included, rests on
+    // the integration-svc attestation with no declared gap left; the
+    // curriculum-context journey still HOLDs on the live-provider gap alone.
     const attested = (path, service) => statusAt(cert, path).evidence.find((e) => e.kind === "db-suites" && e.ref === service);
     for (const path of ["journey.family-learning/simultaneous-submissions", "journey.family-learning/durable-completion-recovery"]) {
       assert.equal(statusAt(cert, path).status, STATUS.SATISFIED, path);
       assert.equal(attested(path, "learning-svc")?.status, STATUS.SATISFIED, `${path}: the learning-svc P07 attestation`);
       assert.equal(attested(path, "learning-svc")?.evidenceClass, "ci-real-db");
     }
-    assert.equal(attested("journey.curriculum-context/lms-connector-contract", "integration-svc")?.status, STATUS.SATISFIED);
+    const connector = "journey.curriculum-context/lms-connector-contract";
+    assert.equal(statusAt(cert, connector).status, STATUS.SATISFIED, connector);
+    assert.equal(attested(connector, "integration-svc")?.status, STATUS.SATISFIED);
+    assert.equal(attested(connector, "integration-svc")?.evidenceClass, "ci-real-db");
+    const connectorItems = REQ.journeys.find((j) => j.id === "journey.curriculum-context").checks.find((c) => c.id === "lms-connector-contract").evidence;
+    assert.ok(!connectorItems.some((e) => e.kind === "producer-gap"), "the connector contract declares no producer gap");
+    const connectorSuites = connectorItems.find((e) => e.kind === "db-suites" && e.service === "integration-svc").suites;
+    for (const suite of ["src/__tests__/connection-disconnect-data-delete.test.ts", "src/__tests__/connection-credential-refresh-retry.test.ts"]) {
+      assert.ok(connectorSuites.includes(suite), `the connector contract rests on ${suite}`);
+    }
     assert.equal(statusAt(cert, "journey.family-learning").status, STATUS.SATISFIED);
     assert.equal(statusAt(cert, "coverage.launch-matrix").status, STATUS.SATISFIED);
+  });
+
+  test("the LMS connector contract rests on the integration-svc P07 leg: without it, or without its disconnect / credential-retry suites, it is not satisfied", () => {
+    const connector = "journey.curriculum-context/lms-connector-contract";
+    const withoutLeg = input({ requirements: REQ });
+    withoutLeg.evidence.dbAttestation.doc.services = withoutLeg.evidence.dbAttestation.doc.services.filter((s) => s.service !== "integration-svc");
+    assert.notEqual(statusAt(evaluateCertificate(withoutLeg), connector).status, STATUS.SATISFIED);
+    for (const suite of ["src/__tests__/connection-disconnect-data-delete.test.ts", "src/__tests__/connection-credential-refresh-retry.test.ts"]) {
+      const i = input({ requirements: REQ });
+      const leg = i.evidence.dbAttestation.doc.services.find((s) => s.service === "integration-svc");
+      leg.suites = leg.suites.filter((x) => x.file !== suite);
+      const cert = evaluateCertificate(i);
+      assert.notEqual(statusAt(cert, connector).status, STATUS.SATISFIED, suite);
+      // The P07 condition itself refuses an attestation missing a required suite.
+      const p07 = statusAt(cert, "db.real-postgres-certification");
+      assert.notEqual(p07.status, STATUS.SATISFIED, suite);
+      assert.ok(JSON.stringify(p07.reasons).includes(suite), `${suite}: ${JSON.stringify(p07.reasons)}`);
+      // A skipped case is never a pass either.
+      const j = input({ requirements: REQ });
+      const skipped = j.evidence.dbAttestation.doc.services.find((s) => s.service === "integration-svc").suites.find((x) => x.file === suite);
+      skipped.counts = { ...skipped.counts, skipped: 1 };
+      assert.notEqual(statusAt(evaluateCertificate(j), connector).status, STATUS.SATISFIED, `${suite} with a skipped case`);
+    }
   });
 
   test("the learning checks rest on the learning-svc P07 leg: without it in the attestation they are not satisfied", () => {
