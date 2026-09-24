@@ -446,7 +446,11 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
     // ── wrong target 2: after the end of the archived WAL ──────────────────
     r = lab.drill({ RECOVERY_TARGET_TIME: lab.tafter, RESTORE_SENTINEL: `tenants:id:${a}` });
     assert.equal(r.status, 1, `unreachable target must fail:\n${r.stderr}`);
-    assert.match(r.stderr, /recovery instance failed to start.*recovery ended before configured recovery target was reached|recovery instance failed to start/);
+    // Postgres ends recovery with a FATAL. Depending on timing that happens
+    // before pg_ctl -w sees the instance ready (failed to start) or after the
+    // hot standby accepted connections (exited before recovery completed); the
+    // drill's FAIL line names the FATAL reason either way.
+    assert.match(r.stderr, /FAIL: recovery instance (?:failed to start|exited before recovery completed): FATAL: {2}recovery ended before configured recovery target was reached/);
     assert.equal(r.receipt.outcome, "failed");
     lab.assertClean("wrong-target-late");
 

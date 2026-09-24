@@ -1001,6 +1001,15 @@ restore_backup() {
   log "restore populated PGDATA in $(( (RESTORE_DONE_EPOCH - DRILL_START_MS) / 1000 ))s (backup_label: ${BL_LABEL:-n/a}, start WAL ${BL_START_WAL:-n/a})"
 }
 
+# Why the recovery instance stopped: the last FATAL/PANIC it logged, skipping
+# the connection refusals that pg_ctl's and this drill's own probes cause while
+# it starts or shuts down.
+recovery_fatal_reason() {
+  grep -E 'FATAL|PANIC' -- "$RECOVERY_LOG" 2>/dev/null \
+    | grep -vE 'the database system is (starting up|shutting down|not yet accepting connections|in recovery mode)' \
+    | tail -n1 | grep -oE '(FATAL|PANIC):.*' || true
+}
+
 start_and_wait_recovery() {
   log "Booting recovery instance on port $RECOVERY_PORT …"
   rm -f -- "$RECOVERY_PGDATA/postmaster.pid"
@@ -1012,7 +1021,7 @@ start_and_wait_recovery() {
   if [ "$rc" -ne 0 ]; then
     log "pg_ctl start failed (rc=$rc); log tail:"; tail -n 30 -- "$RECOVERY_LOG" >&2 2>/dev/null || true
     local reason
-    reason="$(grep -E 'FATAL|PANIC' -- "$RECOVERY_LOG" 2>/dev/null | tail -n1 | sed 's/^[^A-Z]*//' || true)"
+    reason="$(recovery_fatal_reason)"
     fail "recovery instance failed to start${reason:+: $reason}"
   fi
   # Wait until recovery is COMPLETE (promoted): pg_is_in_recovery() → false.
@@ -1022,8 +1031,13 @@ start_and_wait_recovery() {
       [ "$in_rec" = "f" ] && break
     fi
     if [ -z "$STARTED_PID" ] || ! kill -0 "$STARTED_PID" 2>/dev/null; then
+      # With hot standby, pg_ctl -w returns once the instance is consistent and
+      # accepts read-only connections; recovery can still end in a FATAL after
+      # that (e.g. an unreachable PITR target). Name that reason here too.
       tail -n 30 -- "$RECOVERY_LOG" >&2 2>/dev/null || true
-      fail "recovery instance exited before recovery completed"
+      local exit_reason
+      exit_reason="$(recovery_fatal_reason)"
+      fail "recovery instance exited before recovery completed${exit_reason:+: $exit_reason}"
     fi
     waited=$((waited + 2)); sleep 2
     if [ "$waited" -ge "$RECOVERY_REPLAY_TIMEOUT" ]; then

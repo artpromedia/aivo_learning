@@ -242,7 +242,10 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: ./.github/workflows/reusable-model-serving-gate.yml
+    # `./`, as elsewhere in the repo: actionlint (blocking in CI and
+    # security.yml) does not accept GitHub's `$/` form yet. Migrate with the
+    # grandfathered sites in zizmor.yml (self-repository).
+    uses: ./.github/workflows/reusable-model-serving-gate.yml # zizmor: ignore[self-repository]
     with:
       environment: ${{ inputs.environment }}
       candidate_sha: ${{ inputs.candidate_sha }}

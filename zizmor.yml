@@ -37,6 +37,10 @@ rules:
   # `./...` for same-repo reusable-workflow/action refs. 32 sites across the
   # 14 files below; migrating is mechanical but needs its own reviewed change
   # (actionlint + Renovate compatibility, and every deploy path touches it).
+  # Two later calls of reusable-model-serving-gate.yml carry a line-level
+  # `# zizmor: ignore[self-repository]` instead (model-production-readiness.yml
+  # serving-gate, ops-drill-model-rollback.yml serving-gate-after-rollback), so
+  # the rest of those files stays audited. Migrate them with these.
   self-repository:
     ignore:
       - agent-certification.yml
