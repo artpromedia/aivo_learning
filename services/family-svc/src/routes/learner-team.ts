@@ -533,6 +533,22 @@ const errorResponse = {
   additionalProperties: true,
   properties: { error: { type: "string" } },
 } as const;
+/**
+ * 429 ONLY. @fastify/rate-limit's pre-handler refusal is
+ * {statusCode, error, message}; Fastify serializes it through the route's 429
+ * schema, and one naming only `error` reduced it to {"error":"Too Many
+ * Requests"}, which the staging fixture controller cannot tell from a
+ * handler's own 429 (so it never replayed a genuine pre-handler refusal).
+ * Deliberately NOT errorResponse: that one also covers 5xx, where the
+ * serializer must keep stripping internal error messages.
+ */
+const rateLimitedResponse = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: { error: { type: "string" }, message: { type: "string" }, statusCode: { type: "integer" } },
+} as const;
+
 const passthroughObject = { type: "object", additionalProperties: true } as const;
 const learnerParams = {
   type: "object",
@@ -561,7 +577,7 @@ const mutationResponses = {
   404: errorResponse,
   409: errorResponse,
   422: errorResponse,
-  429: errorResponse,
+  429: rateLimitedResponse,
 } as const;
 function schema(summary: string, params: unknown, withBody: boolean) {
   return {

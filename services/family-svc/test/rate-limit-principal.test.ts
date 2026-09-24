@@ -143,3 +143,62 @@ test("the 429 keeps the pre-handler limiter contract the fixture controller repl
     await app.close();
   }
 });
+
+test("a route with a declared 429 response schema still answers the limiter's full body — the signature the fixture controller replays on", async () => {
+  // Fastify serializes the limiter's error through the route's 429 schema. A
+  // schema naming only `error` reduced the body to {"error":"Too Many
+  // Requests"}, so the controller's pre-handler check could never match on
+  // routes like DELETE /api/learners/:id/team/members/:memberId.
+  const { rateLimitedResponse } = await import("../src/routes/schemas.js");
+  const { isPreHandlerLimiterRejection } = await import("../../../scripts/ops/http-retry-policy.mts");
+  const app = Fastify({ logger: false });
+  await app.register(rateLimit, familyRateLimitOptions());
+  app.delete(
+    "/api/learners/:learnerId/team/members/:memberId",
+    { schema: { response: { 200: { type: "object", additionalProperties: true }, 429: rateLimitedResponse } } },
+    async () => ({ status: "removed" }),
+  );
+  await app.ready();
+  try {
+    let res;
+    for (let i = 0; i <= RATE_LIMIT_MAX; i++) {
+      res = await app.inject({ method: "DELETE", url: `/api/learners/${randomUUID()}/team/members/${randomUUID()}`, headers: bearer(tokenA) });
+    }
+    assert.equal(res!.statusCode, 429);
+    const body = res!.json();
+    assert.equal(body.statusCode, 429);
+    assert.match(body.message, /^Rate limit exceeded, retry in /);
+    const asFetch = new Response(res!.body, { status: 429, headers: res!.headers as Record<string, string> });
+    assert.equal(await isPreHandlerLimiterRejection(asFetch), true, "the controller recognises a real pre-handler 429 on a schema'd route");
+  } finally {
+    await app.close();
+  }
+});
+
+test("every family route's 429 uses the 429-only schema; errorResponse (which also covers 5xx) still names only `error`", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { fileURLToPath } = await import("node:url");
+  for (const rel of ["../src/routes/schemas.ts", "../src/routes/learner-team.ts", "../src/routes/holiday-plans.ts"]) {
+    const src = readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+    assert.doesNotMatch(src, /429:\s*errorResponse/, `${rel}: a 429 must not be serialized through errorResponse`);
+    const at = src.indexOf("const errorResponse = {");
+    const block = src.slice(at, src.indexOf("} as const;", at));
+    assert.doesNotMatch(block, /message:/, `${rel}: errorResponse must keep stripping error messages (it covers 5xx too)`);
+  }
+});
+
+test("a 500 on a route whose schema maps 500 to errorResponse still leaks no internal error message", async () => {
+  const { errorResponse } = await import("../src/routes/schemas.js");
+  const app = Fastify({ logger: false });
+  app.get("/boom", { schema: { response: { 200: { type: "object" }, 500: errorResponse } } }, async () => {
+    throw new Error("relation \"secret_internal_table\" does not exist");
+  });
+  await app.ready();
+  try {
+    const res = await app.inject({ method: "GET", url: "/boom" });
+    assert.equal(res.statusCode, 500);
+    assert.ok(!res.body.includes("secret_internal_table"), res.body);
+  } finally {
+    await app.close();
+  }
+});

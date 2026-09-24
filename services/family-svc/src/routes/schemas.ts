@@ -15,6 +15,22 @@ export const errorResponse = {
   additionalProperties: true,
   properties: { error: { type: "string" } },
 } as const;
+/**
+ * 429 ONLY. @fastify/rate-limit's pre-handler refusal is
+ * {statusCode, error, message}; Fastify serializes it through the route's 429
+ * schema, and one naming only `error` reduced it to {"error":"Too Many
+ * Requests"}, which the staging fixture controller cannot tell from a
+ * handler's own 429 (so it never replayed a genuine pre-handler refusal).
+ * Deliberately NOT errorResponse: that one also covers 5xx, where the
+ * serializer must keep stripping internal error messages.
+ */
+export const rateLimitedResponse = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: { error: { type: "string" }, message: { type: "string" }, statusCode: { type: "integer" } },
+} as const;
+
 
 export const passthroughObject = {
   type: "object",
@@ -102,7 +118,7 @@ export const collaborationByLearnerIdInviteTeacherSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -125,7 +141,7 @@ export const collaborationByLearnerIdInviteCaregiverSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -148,7 +164,7 @@ export const collaborationByLearnerIdInviteTherapistSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -271,7 +287,7 @@ export const collaborationInviteParentSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -326,7 +342,7 @@ export const collaborationInviteResendSchema = {
     400: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -361,7 +377,7 @@ export const enrollLearnerSchema = {
     400: errorResponse,
     403: errorResponse,
     409: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -622,7 +638,7 @@ export const interestsByLearnerIdSchema = {
     201: passthroughObject,
     400: errorResponse,
     403: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -636,7 +652,7 @@ export const deleteInterestsByLearnerIdBySignalIdSchema = {
     additionalProperties: true,
     properties: { learnerId: { type: "string" }, signalId: { type: "string" } },
   },
-  response: { 200: passthroughObject, 204: errorResponse, 403: errorResponse, 429: errorResponse },
+  response: { 200: passthroughObject, 204: errorResponse, 403: errorResponse, 429: rateLimitedResponse },
 } as const;
 
 export const languageProfileByLearnerIdSchema = {
@@ -1000,7 +1016,7 @@ export const getWhatsWorkingByLearnerIdSchema = {
     properties: { learnerId: { type: "string" } },
   },
   querystring: { type: "object", additionalProperties: true, properties: {} },
-  response: { 200: passthroughObject, 403: errorResponse, 429: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 429: rateLimitedResponse },
 } as const;
 
 export const getTeacherWhatsWorkingByLearnerIdSchema = {
@@ -1014,7 +1030,7 @@ export const getTeacherWhatsWorkingByLearnerIdSchema = {
     properties: { learnerId: { type: "string" } },
   },
   querystring: { type: "object", additionalProperties: true, properties: {} },
-  response: { 200: passthroughObject, 403: errorResponse, 429: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 429: rateLimitedResponse },
 } as const;
 
 export const whatsWorkingByLearnerIdSchema = {
@@ -1028,7 +1044,7 @@ export const whatsWorkingByLearnerIdSchema = {
     properties: { learnerId: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 403: errorResponse, 413: errorResponse, 429: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 413: errorResponse, 429: rateLimitedResponse },
 } as const;
 
 // ---------- parent-flow learner reads (engagement.ts + reports-recs.ts) ----------
@@ -1500,7 +1516,7 @@ export const createCurriculumRequestSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -1552,7 +1568,7 @@ export const resendCurriculumRequestSchema = {
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
@@ -2112,7 +2128,7 @@ export const learnerInterestActionBySlugSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    429: errorResponse,
+    429: rateLimitedResponse,
   },
 } as const;
 
