@@ -23,7 +23,8 @@
   },
   "dependencies": {
     "@aivo/db": "workspace:*",
-    "drizzle-orm": "^0.45.2"
+    "drizzle-orm": "^0.45.2",
+    "postgres": "^3.4.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

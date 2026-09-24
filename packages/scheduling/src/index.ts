@@ -17,10 +17,16 @@
  * because `last_run_at` was stamped at the start; that is acceptable for
  * reminder workloads where re-running mid-day is worse than skipping.
  */
+import { AdvisoryLockLostError } from "./leader-lock.js";
+
 export type LeaderLock = {
   /**
    * Try to acquire the advisory lock for `jobName`. Returns a release function
-   * if acquired, or `null` if another replica already holds it.
+   * if acquired, or `null` if another holder — another replica, or another
+   * tick of the same job in this process — already holds it. The release
+   * throws `AdvisoryLockLostError` when the lock was already gone (its
+   * session ended mid-tick), so a run without exclusive ownership is never
+   * reported as a clean one.
    */
   tryAcquire(jobName: string): Promise<(() => Promise<void>) | null>;
 };
@@ -155,7 +161,12 @@ export interface JobOutcome {
 export interface SafeCronHandle {
   /** Stop the underlying interval. */
   stop(): void;
-  /** Run a single tick out-of-band (e.g. admin "Run now"). */
+  /**
+   * Run a single tick out-of-band (e.g. admin "Run now"). `ran: false` comes
+   * with the reason it did not run (`not-leader`, `not-due`, `stopped`);
+   * `ran: true, reason: "lock-lost"` means the job ran but its lock session
+   * ended before the release, so exclusivity was not guaranteed throughout.
+   */
   triggerOnce(): Promise<{ ran: boolean; outcome?: JobOutcome; reason?: string }>;
 }
 
@@ -191,68 +202,77 @@ export function startSafeCron(opts: SafeCronOptions): SafeCronHandle {
   let timer: ReturnType<typeof setTimeout> | null = null;
   let inFlight: Promise<unknown> | null = null;
 
-  async function singleTick(force = false): Promise<{
-    ran: boolean;
-    outcome?: JobOutcome;
-    reason?: string;
-  }> {
+  type TickResult = { ran: boolean; outcome?: JobOutcome; reason?: string };
+
+  async function singleTick(force = false): Promise<TickResult> {
     if (stopped) return { ran: false, reason: "stopped" };
     const release = await opts.lock.tryAcquire(opts.jobName);
     if (!release) return { ran: false, reason: "not-leader" };
+    let lockLost = false;
+    let result: TickResult;
     try {
-      const lastRunAt = await opts.ledger.getLastRunAt(opts.jobName);
-      const now = new Date();
-      const due = opts.schedule
-        ? isDueWeekly({ lastRunAt, now, schedule: opts.schedule })
-        : isDue({ lastRunAt, now, periodMs, jitterMs: tickIntervalMs / 2 });
-      if (!force && !due) {
-        return { ran: false, reason: "not-due" };
-      }
-      await opts.ledger.markStarted({ jobName: opts.jobName, runAt: now, replicaId });
-      const start = now.getTime();
-      let outcome: JobOutcome = { status: "failed" };
-      let error: string | undefined;
-      try {
-        outcome = await opts.run();
-      } catch (e) {
-        error = e instanceof Error ? e.message : String(e);
-        outcome = { status: "failed" };
-        log?.error("scheduled job threw", { err: error, jobName: opts.jobName });
-      }
-      const finishedAt = new Date();
-      await opts.ledger.markFinished({
-        jobName: opts.jobName,
-        finishedAt,
-        status: outcome.status,
-        sent: outcome.sent,
-        failed: outcome.failed,
-        error,
-      });
-      await opts.ledger.appendHistory({
-        jobName: opts.jobName,
-        runAt: now,
-        finishedAt,
-        replicaId,
-        status: outcome.status,
-        durationMs: finishedAt.getTime() - start,
-        error,
-      });
-      log?.info("scheduled job finished", {
-        jobName: opts.jobName,
-        status: outcome.status,
-        replicaId,
-      });
-      return { ran: true, outcome };
+      result = await runAsLeader(force);
     } finally {
       try {
         await release();
       } catch (e) {
-        log?.error("failed to release advisory lock", {
-          err: e instanceof Error ? e.message : String(e),
-          jobName: opts.jobName,
-        });
+        const err = e instanceof Error ? e.message : String(e);
+        if (e instanceof AdvisoryLockLostError || (e as { name?: unknown })?.name === "AdvisoryLockLostError") {
+          lockLost = true;
+          log?.error("advisory lock lost before release", { err, jobName: opts.jobName, replicaId });
+        } else {
+          log?.error("failed to release advisory lock", { err, jobName: opts.jobName });
+        }
       }
     }
+    // The job ran, but another replica may have led for part of it: say so.
+    return lockLost && result.ran ? { ...result, reason: "lock-lost" } : result;
+  }
+
+  async function runAsLeader(force: boolean): Promise<TickResult> {
+    const lastRunAt = await opts.ledger.getLastRunAt(opts.jobName);
+    const now = new Date();
+    const due = opts.schedule
+      ? isDueWeekly({ lastRunAt, now, schedule: opts.schedule })
+      : isDue({ lastRunAt, now, periodMs, jitterMs: tickIntervalMs / 2 });
+    if (!force && !due) {
+      return { ran: false, reason: "not-due" };
+    }
+    await opts.ledger.markStarted({ jobName: opts.jobName, runAt: now, replicaId });
+    const start = now.getTime();
+    let outcome: JobOutcome = { status: "failed" };
+    let error: string | undefined;
+    try {
+      outcome = await opts.run();
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+      outcome = { status: "failed" };
+      log?.error("scheduled job threw", { err: error, jobName: opts.jobName });
+    }
+    const finishedAt = new Date();
+    await opts.ledger.markFinished({
+      jobName: opts.jobName,
+      finishedAt,
+      status: outcome.status,
+      sent: outcome.sent,
+      failed: outcome.failed,
+      error,
+    });
+    await opts.ledger.appendHistory({
+      jobName: opts.jobName,
+      runAt: now,
+      finishedAt,
+      replicaId,
+      status: outcome.status,
+      durationMs: finishedAt.getTime() - start,
+      error,
+    });
+    log?.info("scheduled job finished", {
+      jobName: opts.jobName,
+      status: outcome.status,
+      replicaId,
+    });
+    return { ran: true, outcome };
   }
 
   function scheduleNext() {
@@ -307,8 +327,15 @@ export function startSafeCron(opts: SafeCronOptions): SafeCronHandle {
 export {
   createDrizzleLedger,
   createDrizzleAdvisoryLock,
+  hashJobNameToLockKey,
   type DrizzleLikeDb,
 } from "./drizzle-impl.js";
+
+export {
+  AdvisoryLockLostError,
+  createSessionLeaderLock,
+  type AdvisoryLockSession,
+} from "./leader-lock.js";
 
 export { computeFreshness, type FreshnessRecord, type FreshnessStatus } from "./freshness.js";
 

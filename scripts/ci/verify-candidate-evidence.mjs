@@ -47,7 +47,9 @@
 //                                          reasons are pending work (bounded)
 //                --poll-seconds <n>        (default 90)
 //                --policy <path>           (default: the committed policy)
-//              exit 0 = PHASE_PASS / FULL_PRODUCTION_GO / PARTIAL_SCOPED_GO,
+//              exit 0 = PHASE_PASS / ROLLOUT_VERIFIED / ROLLOUT_VERIFIED_PARTIAL
+//              (no P01 decision is a production GO — the P11 certificate
+//              is the single GO authority),
 //              exit 1 = HOLD, exit 2 = usage/configuration error.
 //   verify     check a sealed verdict (tamper evidence + expectations +
 //              PROVENANCE):
@@ -60,6 +62,10 @@
 //                [--expect-sha <sha>] [--expect-phase <p>]
 //                [--expect-decision A,B] [--expect-environment <env>]
 //                [--expect-manifest <release-manifest.json>]
+//                [--expect-image <repo@sha256:..>]  (repeatable) every image
+//                                          a consuming deploy is about to roll
+//                                          out must be one the verdict
+//                                          evaluated (candidate.promotedImages)
 //                [--require-signature]     HMAC required (CANDIDATE_EVIDENCE_HMAC_KEY)
 //                [--same-run]              inside the producing workflow run only:
 //                                          the verdict came from THIS run's own
@@ -114,13 +120,13 @@ export const REPO_ROOT = resolve(dirname(__filename), "..", "..");
 export const DEFAULT_POLICY = join(REPO_ROOT, "scripts", "ci", "candidate-evidence-policy.json");
 /** The P07 manifest floor: THIS (evaluator-ref) tree's manifest — see also the policy's pinned requiredSuites. */
 export const DEFAULT_DB_CERT_FLOOR = join(REPO_ROOT, "scripts", "ci", "db-certification-manifest.json");
-const REPEATABLE = new Set(["image", "not-applicable", "waiver"]);
+const REPEATABLE = new Set(["image", "not-applicable", "waiver", "expect-image"]);
 const HMAC_ENV = "CANDIDATE_EVIDENCE_HMAC_KEY";
 
 class UsageError extends Error {}
 
 export function parseArgs(argv) {
-  const out = { _: [], image: [], "not-applicable": [], waiver: [] };
+  const out = { _: [], image: [], "not-applicable": [], waiver: [], "expect-image": [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith("--")) {
@@ -388,6 +394,7 @@ async function cmdVerify(args, env) {
       expectPhase: typeof args["expect-phase"] === "string" ? args["expect-phase"] : null,
       expectEnvironment: typeof args["expect-environment"] === "string" ? args["expect-environment"] : null,
       expectDecisions: typeof args["expect-decision"] === "string" ? args["expect-decision"].split(",").map((s) => s.trim()).filter(Boolean) : null,
+      expectImages: args["expect-image"].length ? args["expect-image"].map((s) => String(s).trim()).filter(Boolean) : null,
       policy,
       // A decision is only this policy's decision when it was evaluated
       // under exactly this (committed, or explicitly --policy) policy.
@@ -443,7 +450,8 @@ export async function loadVerdictForSurface(env = process.env) {
     policy = null;
   }
   // Reading another phase's artifact is allowed (it is rendered), but only
-  // the post-rollout production verdict is ever shown as the decision.
+  // the post-rollout production verdict is ever shown as the rollout
+  // verification (never as a production GO).
   const phase = env.CANDIDATE_EVIDENCE_PHASE || "post-rollout";
   const base = { policy, policySha256, hmacKey: hmacKeyFromEnv(env) };
   const path = env.CANDIDATE_EVIDENCE_VERDICT || null;

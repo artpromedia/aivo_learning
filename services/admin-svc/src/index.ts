@@ -8,10 +8,12 @@ import { createDb, drainAdaptiveOutboxOnce, reconcileLeadHandoffMirrors, requeue
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
+  assertBootEnv,
   logAdminEnterpriseFlags,
   registerAdminIpAllowlist,
   registerActiveRoleHook,
 } from "@aivo/security";
+import { bootEnvContract } from "./boot-env.js";
 import {
   startSafeCron,
   createDrizzleAdvisoryLock,
@@ -257,6 +259,9 @@ export async function buildApp(
 }
 
 async function start() {
+  // Before anything binds or connects: production/staging refuse to boot
+  // without a real AIVO_INTERNAL_SECRET (and DATABASE_URL) — src/boot-env.ts.
+  assertBootEnv(bootEnvContract);
   const db = createDb(process.env.DATABASE_URL ?? "");
   const handles: CronHandles = {};
   const app = await buildApp(handles, db);

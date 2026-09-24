@@ -144,6 +144,20 @@ Workers: `admin.outbox-drain` (admin-svc) and `identity.outbox-drain`
 scheduling, stale-lease requeue before each batch, per-service delivery
 handlers that dead-letter unknown event types immediately.
 
+**Leader lock (g5)**: the advisory lock is a *session* lock, so
+`@aivo/scheduling` takes and releases it on one dedicated single-connection
+session, never through the pool. Before this fix a pooled unlock usually ran
+on another backend, the lock stayed held, and every later tick of the job on
+every replica answered `not-leader` and skipped silently. That was how new
+leads stopped reaching the CRM handoff. A tick now reports what happened:
+`ran`, `not-leader` (another replica or tick holds the job), `not-due`, or
+`ran` with `lock-lost` (the lock session died mid-run, so the job was not
+exclusive throughout; an error is logged). The lock session closes whenever
+the process holds no lock, so a crashed pod cannot strand one. Proof against
+real Postgres: `services/admin-svc/tests/scheduler-leader-lock.test.ts`
+(pg_locks, racing replicas, terminated backend, two-pod
+`admin.outbox-drain` lead handoff).
+
 ## Test map
 
 | Claim | Proof |

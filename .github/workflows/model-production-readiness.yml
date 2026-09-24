@@ -1,4 +1,5 @@
 name: Model Production Readiness Audit
+run-name: "Model readiness ${{ inputs.environment }} — ${{ inputs.candidate_sha }}${{ inputs.run_serving_gate && ' + serving gate' || '' }}"
 
 # A read-only, AUTHENTICATED observation of the model plane (P03). Exit 0 only
 # when scripts/ci/model-production-readiness.mjs evaluateAudit() finds no
@@ -7,6 +8,19 @@ name: Model Production Readiness Audit
 # runtime identities (serving gate read), the four governance results as the
 # release scope requires them — all read with a short-lived model-serving:read
 # workload assertion. Nothing is mutated; no traffic, training or stage moves.
+#
+# Release scope (g2): the defaults are `committed` — the reviewed
+# scripts/ci/production-release-scope.json model block. A typed scope that is
+# not the committed one is reported (release-scope-not-committed:*) and never
+# GOes; the P01 post-rollout verdict refuses it too (model-scope-mismatch).
+#
+# Serving gate (g2): with run_serving_gate, the `serving-gate` job runs the
+# post-rollout serving gate (reusable-model-serving-gate.yml: python -m
+# model_serving_svc.serving_gate — required pools, accepted runtime
+# identities, one synthetic canary per committed pool) ONLY after this run's
+# audit concluded GO, and uploads `serving-gate-<environment>`. The P01
+# post-rollout verdict needs BOTH jobs of ONE run for model scope. The gate
+# never opens traffic (read + invoke identities only; see that file).
 #
 # Operator prerequisites (docs/ops/model-readiness-audit.md):
 #   - the repository's OIDC subject claim includes job_workflow_ref, and the
@@ -29,15 +43,21 @@ on:
         type: string
         required: true
       release_scope:
-        description: "What the release claims, checked against each required pool's served identity kind. approved-stock waives the derivative-training receipt only if every required pool is served as approved_stock."
+        description: "What the release claims, checked against each required pool's served identity kind. committed = the reviewed production-release-scope.json model.releaseKind (any other value is a diagnostic, never release evidence). approved-stock waives the derivative-training receipt only if every required pool is served as approved_stock."
         type: choice
-        options: [unspecified, approved-stock, aivo-derivative]
-        default: unspecified
+        options: [committed, approved-stock, aivo-derivative, unspecified]
+        default: committed
         required: true
       required_pools:
-        description: "Comma-separated model ids the release requires to be servable (e.g. aivo-educore)."
+        description: "committed = the reviewed production-release-scope.json model.requiredPools; otherwise comma-separated model ids (a diagnostic, never release evidence)."
         type: string
+        default: committed
         required: true
+      run_serving_gate:
+        description: "After a GO audit, run the post-rollout serving gate (one synthetic canary per committed pool); required for the P01 post-rollout verdict's model scope."
+        type: boolean
+        default: false
+        required: false
 
 permissions:
   contents: read
@@ -209,3 +229,23 @@ jobs:
           path: ${{ env.AUDIT_OUTPUT_DIR }}
           retention-days: 7
           if-no-files-found: error
+
+  # The post-rollout serving gate: only after THIS run's audit concluded GO
+  # (implicit success() on `needs`), only when requested, for the committed
+  # pools. The callee binds the same Environment and requests its own
+  # read + invoke identities; nothing here can open traffic. Only the two
+  # kubeconfig secrets are passed (an Environment secret of the same name
+  # takes precedence inside the callee's Environment-bound job).
+  serving-gate:
+    needs: audit
+    if: ${{ inputs.run_serving_gate }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/reusable-model-serving-gate.yml
+    with:
+      environment: ${{ inputs.environment }}
+      candidate_sha: ${{ inputs.candidate_sha }}
+    secrets:
+      PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}

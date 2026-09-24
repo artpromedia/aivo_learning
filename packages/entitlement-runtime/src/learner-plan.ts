@@ -12,6 +12,24 @@
  * subscription row is on the Free plan (Sage + Nova, 60 pooled
  * minutes/week) — absence of billing records is the Free tier, never
  * "no access".
+ *
+ * A TENANT row is read through the SHARED reader in @aivo/billing-entitlements
+ * (`tenantRowGrant`, which applies `tenantSubscriptionStatusAt`), exactly as
+ * billing-svc's `loadTenantSubscriptionPlan` reads it. The lesson and
+ * tutor-session gates therefore agree with billing-svc's "is this child
+ * covered?" (and with the Free-choice UI built on it) for every stored row
+ * (h4 followup, P1):
+ *   - a row past its `current_period_end` grants nothing paid at the time of
+ *     the request, even while its stored status still says ACTIVE (pilot and
+ *     coupon grants have no renewal webhook to flip them);
+ *   - an ENDED sponsorship on a FAMILY tenant grants nothing, so the child is
+ *     on Free ($0, no card) and keeps learning; on a school, district or
+ *     sponsor-org tenant the ended contract keeps governing and access stays
+ *     denied — it is never served as a live contract.
+ * Before this, the runtime took the row's stored status as-is (no period-end
+ * expiry, no trim) and the session gate hard-coded every sponsorship to an
+ * ACTIVE contract, so an ended district pilot kept serving enterprise tutor
+ * access that billing-svc reported as ended.
  */
 
 import { and, desc, eq } from "drizzle-orm";
@@ -20,10 +38,12 @@ import {
   learnerSubjectSelections,
   learners,
   subscriptions,
+  tenants,
 } from "@aivo/db";
 import {
-  normalizeStoredPlan,
   isSubjectId,
+  normalizeSubscriptionStatus,
+  tenantRowGrant,
   PLAN_CATALOG,
   type PlanId,
   type SubjectId,
@@ -36,31 +56,28 @@ export interface EffectivePlan {
   planId: PlanId;
   planVersion: string;
   storedPlan: string | null;
+  /**
+   * The resolved status: the assignment's own status, or — for a tenant row —
+   * `tenantSubscriptionStatusAt` at the request time (`expired` once the
+   * row's period has ended).
+   */
   status: string;
   sponsorshipType: "free" | "consumer" | "enterprise";
   selectedSubjects: SubjectId[];
   source: "assignment" | "tenant" | "none";
+  /** The seat assignment's contract id, when there is one (billing-svc carries the same). */
+  enterpriseContractId: string | null;
 }
 
-const VALID_STATUSES = new Set([
-  "trialing",
-  "active",
-  "past_due",
-  "unpaid",
-  "canceled",
-  "incomplete",
-  "incomplete_expired",
-  "paused",
-  "inactive",
-]);
-
-export function toSubscriptionStatus(raw: string): SubscriptionStatus | "missing" {
-  const s = (raw ?? "").toLowerCase();
-  if (s === "cancelled") return "canceled";
-  // Stripe's paused state (trial ended without a card) is not an active
-  // subscription — the resolver treats it as inactive → Free floor.
-  if (s === "paused") return "inactive";
-  return (VALID_STATUSES.has(s) ? s : "inactive") as SubscriptionStatus;
+/**
+ * A stored status in the resolver's vocabulary — the SHARED reading
+ * (`normalizeSubscriptionStatus`: trimmed, case-folded; anything outside the
+ * vocabulary — Stripe's `paused` included — is `inactive`, never live). Kept
+ * as an export for existing callers; it no longer carries its own copy of the
+ * vocabulary.
+ */
+export function toSubscriptionStatus(raw: string | null | undefined): SubscriptionStatus | "missing" {
+  return normalizeSubscriptionStatus(raw);
 }
 
 async function loadActiveSelections(db: any, learnerId: string): Promise<SubjectId[]> {
@@ -81,11 +98,15 @@ async function loadActiveSelections(db: any, learnerId: string): Promise<Subject
 /**
  * The learner's effective plan: per-learner assignment, else the tenant
  * subscription (grandfathered all-access), else Free.
+ *
+ * `now` is the instant access is decided for (the session's `requestedAt`):
+ * a tenant row whose period ended before it grants nothing paid.
  */
 export async function loadLearnerPlan(
   db: any,
   learnerId: string,
   tenantId: string | null,
+  now: Date = new Date(),
 ): Promise<EffectivePlan> {
   const selectedSubjects = await loadActiveSelections(db, learnerId);
 
@@ -104,6 +125,7 @@ export async function loadLearnerPlan(
       sponsorshipType: (assignment.sponsorshipType ?? "consumer") as EffectivePlan["sponsorshipType"],
       selectedSubjects,
       source: "assignment",
+      enterpriseContractId: assignment.enterpriseContractId ?? null,
     };
   }
 
@@ -132,16 +154,27 @@ export async function loadLearnerPlan(
           .limit(1)
       : [undefined];
     if (sub) {
-      const norm = normalizeStoredPlan(sub.plan);
-      return {
-        planId: norm.planId,
-        planVersion: PLAN_CATALOG[norm.planId].version,
-        storedPlan: sub.plan ?? null,
-        status: (sub.stripeStatus ?? sub.status ?? "inactive").toString().toLowerCase(),
-        sponsorshipType: norm.sponsorshipType,
-        selectedSubjects,
-        source: "tenant",
-      };
+      const [tenant] = await db
+        .select({ type: tenants.type })
+        .from(tenants)
+        .where(eq(tenants.id, tenantId))
+        .limit(1);
+      // The SHARED reading of a tenant row: read-time period-end expiry, and
+      // an ended sponsorship on a FAMILY tenant grants nothing (the child
+      // falls through to Free below).
+      const grant = tenantRowGrant(sub, tenant?.type ?? null, now);
+      if (grant) {
+        return {
+          planId: grant.planId,
+          planVersion: PLAN_CATALOG[grant.planId].version,
+          storedPlan: grant.storedPlan,
+          status: grant.status,
+          sponsorshipType: grant.sponsorshipType,
+          selectedSubjects,
+          source: "tenant",
+          enterpriseContractId: null,
+        };
+      }
     }
   }
 
@@ -153,5 +186,6 @@ export async function loadLearnerPlan(
     sponsorshipType: "free",
     selectedSubjects,
     source: "none",
+    enterpriseContractId: null,
   };
 }

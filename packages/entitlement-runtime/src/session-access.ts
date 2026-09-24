@@ -8,19 +8,29 @@
  * tutor-svc (chat, agent, homework): a tutor may back more than one
  * subject (Sage: reading + writing), so the decision allows the session
  * when ANY backed subject is allowed for this learner.
+ *
+ * The stored plan reaches the resolver through the SHARED
+ * `accessInputsForPlan` (@aivo/billing-entitlements) — the same reading
+ * billing-svc's learner-access and Free activation (`isLivePaidCoverage`) use:
+ * the status vocabulary is trimmed and case-folded, and a sponsorship's
+ * contract is `expired` exactly when its resolved status says so (a tenant
+ * row past its period end, or a stored `expired`). The contract is never
+ * simply assumed to be active (h4 followup, P1).
  */
 
 import {
   resolveLearnerTutorAccess,
+  accessInputsForPlan,
   usageWeekKey,
   normalizeTimeZone,
   getSubjectsForTutor,
   type LearnerTutorAccess,
   type PlanId,
+  type StoredPlanAccessInputs,
   type SubjectId,
   type TutorKey,
 } from "@aivo/billing-entitlements";
-import { loadLearnerPlan, toSubscriptionStatus, type EffectivePlan } from "./learner-plan.js";
+import { loadLearnerPlan, type EffectivePlan } from "./learner-plan.js";
 import {
   DEFAULT_RESERVE_SECONDS,
   readWeeklyUsage,
@@ -52,15 +62,13 @@ export interface AuthorizeResult {
   reservation: { sessionId: string; reservedSeconds: number } | null;
 }
 
-function enterpriseContractFor(plan: EffectivePlan) {
-  return plan.sponsorshipType === "enterprise"
-    ? {
-        contractId: "tenant",
-        status: "active" as const,
-        allowedSubjects: null,
-        allowedTutors: null,
-      }
-    : null;
+/**
+ * The resolver inputs (`storedPlan`, `subscriptionStatus`,
+ * `enterpriseContract`) a loaded plan stands for — the shared reading, never
+ * a runtime-local copy of it.
+ */
+export function planAccessInputs(plan: EffectivePlan): StoredPlanAccessInputs {
+  return accessInputsForPlan(plan);
 }
 
 /**
@@ -71,7 +79,7 @@ export async function resolveSessionAccess(
   db: any,
   args: SessionAccessArgs,
 ): Promise<{ access: LearnerTutorAccess; usageWeek: string; planId: PlanId }> {
-  const plan = await loadLearnerPlan(db, args.learnerId, args.tenantId);
+  const plan = await loadLearnerPlan(db, args.learnerId, args.tenantId, args.requestedAt);
   const timeZone = normalizeTimeZone(args.timeZone);
   const week = usageWeekKey(args.requestedAt, timeZone);
   const snapshot = await readWeeklyUsage(db, args.learnerId, week);
@@ -80,12 +88,10 @@ export async function resolveSessionAccess(
     tutorKey: args.tutorKey,
     subjectId: args.subjectId,
     requestedAt: args.requestedAt,
-    storedPlan: plan.source === "none" ? null : plan.storedPlan,
-    subscriptionStatus: toSubscriptionStatus(plan.status),
+    ...planAccessInputs(plan),
     selectedSubjects: plan.selectedSubjects,
     usage: snapshot,
     timeZone,
-    enterpriseContract: enterpriseContractFor(plan),
   });
   return { access, usageWeek: week, planId: access.planId };
 }
@@ -95,7 +101,7 @@ export async function resolveSessionAccess(
  * learners) atomically reserve time.
  */
 export async function authorizeSession(db: any, args: AuthorizeArgs): Promise<AuthorizeResult> {
-  const plan = await loadLearnerPlan(db, args.learnerId, args.tenantId);
+  const plan = await loadLearnerPlan(db, args.learnerId, args.tenantId, args.requestedAt);
   const timeZone = normalizeTimeZone(args.timeZone);
   const week = usageWeekKey(args.requestedAt, timeZone);
   const snapshot = await readWeeklyUsage(db, args.learnerId, week);
@@ -105,12 +111,10 @@ export async function authorizeSession(db: any, args: AuthorizeArgs): Promise<Au
     tutorKey: args.tutorKey,
     subjectId: args.subjectId,
     requestedAt: args.requestedAt,
-    storedPlan: plan.source === "none" ? null : plan.storedPlan,
-    subscriptionStatus: toSubscriptionStatus(plan.status),
+    ...planAccessInputs(plan),
     selectedSubjects: plan.selectedSubjects,
     usage: snapshot,
     timeZone,
-    enterpriseContract: enterpriseContractFor(plan),
   });
 
   if (!access.allowed || !access.usageLimited) {
@@ -160,10 +164,11 @@ export async function resolveTutorSessionAccess(
   db: any,
   args: TutorSessionAccessArgs,
 ): Promise<TutorSessionAccessResult> {
-  const plan = await loadLearnerPlan(db, args.learnerId, args.tenantId);
+  const plan = await loadLearnerPlan(db, args.learnerId, args.tenantId, args.requestedAt);
   const timeZone = normalizeTimeZone(args.timeZone);
   const week = usageWeekKey(args.requestedAt, timeZone);
   const snapshot = await readWeeklyUsage(db, args.learnerId, week);
+  const planInputs = planAccessInputs(plan);
 
   const subjects: SubjectId[] = args.subjectId
     ? [args.subjectId]
@@ -176,12 +181,10 @@ export async function resolveTutorSessionAccess(
       tutorKey: args.tutorKey,
       subjectId,
       requestedAt: args.requestedAt,
-      storedPlan: plan.source === "none" ? null : plan.storedPlan,
-      subscriptionStatus: toSubscriptionStatus(plan.status),
+      ...planInputs,
       selectedSubjects: plan.selectedSubjects,
       usage: snapshot,
       timeZone,
-      enterpriseContract: enterpriseContractFor(plan),
     });
     if (access.allowed) return { access, subjectId, usageWeek: week };
     if (!firstDenial) firstDenial = { access, subjectId, usageWeek: week };

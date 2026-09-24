@@ -184,7 +184,8 @@ export const internalJobsByJobNameRunNowSchema = {
     additionalProperties: true,
     properties: { jobName: { type: "string" } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 404: errorResponse },
+  // 503: AIVO_INTERNAL_SECRET is not configured — the route fails closed.
+  response: { 200: passthroughObject, 401: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const getAdminSvcJobsSchema = {

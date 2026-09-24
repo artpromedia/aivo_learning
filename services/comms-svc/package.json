@@ -7,7 +7,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && node --test --import tsx tests/*.test.ts"
+    "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && node --test --import tsx tests/*.test.ts",
+    "test:replicas": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && node --test --import tsx --test-concurrency=1 tests/replicas/*.test.ts"
   },
   "dependencies": {
     "@aivo/db": "workspace:*",

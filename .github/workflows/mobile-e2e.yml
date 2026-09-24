@@ -251,6 +251,12 @@ jobs:
       ios_devices: ${{ steps.plan.outputs.ios_devices }}
       android_smoke_flows: ${{ steps.plan.outputs.android_smoke_flows }}
       ios_smoke_flows: ${{ steps.plan.outputs.ios_smoke_flows }}
+      # sha256 of the EXECUTED TEST PLAN record (P06; scripts/e2e-test-plan.mjs):
+      # shard/lease matrices, device lanes, tags, smoke selections and the
+      # timing-baseline + journey-group digests, for release_sha. The record
+      # itself is this job's e2e-test-plan-<run>-<attempt> artifact; every
+      # certification manifest embeds it and must match this digest.
+      plan_digest: ${{ steps.plan.outputs.plan_digest }}
       # The release under test (final delta gap D): the EXACT SHA the deploy
       # resolved and verified — from the deploy run's release-manifest
       # artifact on the workflow_run lane, from the release_sha dispatch
@@ -356,10 +362,22 @@ jobs:
           EVENT: ${{ github.event_name }}
           IN_SUITE: ${{ inputs.suite }}
           IN_PLATFORM: ${{ inputs.platform }}
+          RELEASE_SHA: ${{ steps.release.outputs.sha }}
         run: |
           set -euo pipefail
-          node scripts/e2e-plan.mjs --event "$EVENT" --suite "$IN_SUITE" --platform "$IN_PLATFORM" | tee -a "$GITHUB_OUTPUT"
+          node scripts/e2e-plan.mjs --event "$EVENT" --suite "$IN_SUITE" --platform "$IN_PLATFORM" --release-sha "$RELEASE_SHA" --record-out "$RUNNER_TEMP/e2e-test-plan.json" | tee -a "$GITHUB_OUTPUT"
           echo "Event $EVENT planned (see outputs; zero-flow selections fail the plan)" >> "$GITHUB_STEP_SUMMARY"
+
+      # The executed test plan travels with the run (P06 "test-plan digest"):
+      # the cert jobs embed it in each certification manifest and refuse one
+      # whose digest is not this job's plan_digest output.
+      - name: Upload the executed test plan (digest-bound)
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/e2e-test-plan.json
+          retention-days: 90
+          if-no-files-found: error
 
   # Are the STAGING seed identities provisioned for this run at all — and is
   # staging actually serving the intended release with a converged fixture
@@ -652,7 +670,22 @@ jobs:
           BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           EXPECTED_SHA: ${{ needs.plan.outputs.release_sha }}
           MODE: ${{ (github.event_name == 'workflow_run' || inputs.release_sha != '') && 'strict' || 'consistent' }}
+          # The observation as a record (served sha per surface, verified or
+          # not) — the certification manifests embed it as their served-
+          # service SHAs (P06); it is never re-fetched later.
+          RELEASE_VERIFY_OUT: ${{ runner.temp }}/served-release.json
         run: node scripts/e2e/staging-release-verify.mjs
+
+      - name: Upload the served-release record (verified service SHAs)
+        if: >-
+          always() && (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/upload-artifact@v4
+        with:
+          name: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/served-release.json
+          retention-days: 90
+          if-no-files-found: warn
 
       # ── Fixture-route diagnostics BEFORE convergence (delta gap G) ────────
       # Differentiates, per service: expected release not deployed /
@@ -1878,11 +1911,28 @@ jobs:
           name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
 
+      # Release binding (P06): the plan job's executed test plan and
+      # seed-preflight's served-release record. `pattern` (not `name`): an
+      # absent record downloads nothing, the manifest records it as unbound
+      # (never guessed) and is still written — the P01 validator refuses it.
+      - name: Download the executed test plan (digest-bound)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-plan
+
+      - name: Download the served-release record (verified service SHAs)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/served-release
+
       - name: Generate + validate the certification manifest
         env:
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SUITE: ${{ needs.plan.outputs.suite }}
           SHARDS_JSON: ${{ needs.plan.outputs.android_shards }}
+          PLAN_DIGEST: ${{ needs.plan.outputs.plan_digest }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
@@ -1903,6 +1953,8 @@ jobs:
           BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-android.json' | head -1)
           APK=$(find "$RUNNER_TEMP/app" -name 'app-release.apk' | head -1)
           TOOLCHAIN=$(find "$RUNNER_TEMP/app" -name 'toolchain-android.txt' | head -1)
+          PLAN_RECORD=$(find "$RUNNER_TEMP/test-plan" -name 'e2e-test-plan.json' 2>/dev/null | head -1 || true)
+          SERVED=$(find "$RUNNER_TEMP/served-release" -name 'served-release.json' 2>/dev/null | head -1 || true)
           APP_VERSION=$(node -p "require('$BUILD_INFO').appVersion")
           BUILD_NUMBER=$(node -p "require('$BUILD_INFO').buildNumber")
           node scripts/ci/generate-e2e-certification.mjs \
@@ -1915,6 +1967,8 @@ jobs:
             --device-json '{"profile":"pixel_7","apiLevel":36,"arch":"x86_64","target":"google_apis","label":"primary"}' \
             ${FIX:+--fixture-manifest "$FIX"} \
             ${TOOLCHAIN:+--toolchain "$TOOLCHAIN"} \
+            ${PLAN_RECORD:+--test-plan "$PLAN_RECORD"} --plan-digest "$PLAN_DIGEST" --plan-lane android \
+            ${SERVED:+--served-release "$SERVED"} \
             --out "$RUNNER_TEMP/e2e-certification-android.json"
 
       - name: Upload certification manifest
@@ -2239,12 +2293,28 @@ jobs:
             --device-info "$RUNNER_TEMP/device-info.json" \
             --out "$RUNNER_TEMP/lane-result.json"
 
+      # Release binding (P06) — see android-e2e-cert.
+      - name: Download the executed test plan (digest-bound)
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-plan
+
+      - name: Download the served-release record (verified service SHAs)
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/served-release
+
       - name: Generate + validate the device certification manifest
         if: always()
         working-directory: ${{ github.workspace }}
         env:
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          PLAN_DIGEST: ${{ needs.plan.outputs.plan_digest }}
           DEVICE_JSON: ${{ toJSON(matrix.device) }}
           DEVICE_LABEL: ${{ matrix.device.label }}
           RUN_ID: ${{ github.run_id }}
@@ -2254,6 +2324,8 @@ jobs:
           [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || { echo "::error::no journal — the emulator step never ran the runner"; exit 1; }
           BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-android.json' | head -1)
           APK=$(find "$RUNNER_TEMP/app" -name 'app-release.apk' | head -1)
+          PLAN_RECORD=$(find "$RUNNER_TEMP/test-plan" -name 'e2e-test-plan.json' 2>/dev/null | head -1 || true)
+          SERVED=$(find "$RUNNER_TEMP/served-release" -name 'served-release.json' 2>/dev/null | head -1 || true)
           node scripts/ci/generate-e2e-certification.mjs \
             --journals "$RUNNER_TEMP/maestro-report" \
             --planned-flows "$SMOKE_FLOWS" \
@@ -2264,6 +2336,8 @@ jobs:
             --artifact "$APK" \
             --device-json "$DEVICE_JSON" \
             --fixture-manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
+            ${PLAN_RECORD:+--test-plan "$PLAN_RECORD"} --plan-digest "$PLAN_DIGEST" --plan-lane "android-device:$DEVICE_LABEL" \
+            ${SERVED:+--served-release "$SERVED"} \
             --out "$RUNNER_TEMP/e2e-certification-android-device-$DEVICE_LABEL.json"
 
       - name: Upload device certification + evidence
@@ -3267,11 +3341,25 @@ jobs:
           name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
 
+      # Release binding (P06) — see android-e2e-cert.
+      - name: Download the executed test plan (digest-bound)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-plan
+
+      - name: Download the served-release record (verified service SHAs)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/served-release
+
       - name: Generate + validate the certification manifest
         env:
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SUITE: ${{ needs.plan.outputs.suite }}
           SHARDS_JSON: ${{ needs.plan.outputs.ios_shards }}
+          PLAN_DIGEST: ${{ needs.plan.outputs.plan_digest }}
           RUN_ID: ${{ github.run_id }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
@@ -3291,6 +3379,8 @@ jobs:
           BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-ios.json' | head -1)
           APPZIP=$(find "$RUNNER_TEMP/app" -name 'ios-simulator-app.zip' | head -1)
           TOOLCHAIN=$(find "$RUNNER_TEMP/app" -name 'toolchain-ios.txt' | head -1)
+          PLAN_RECORD=$(find "$RUNNER_TEMP/test-plan" -name 'e2e-test-plan.json' 2>/dev/null | head -1 || true)
+          SERVED=$(find "$RUNNER_TEMP/served-release" -name 'served-release.json' 2>/dev/null | head -1 || true)
           node scripts/ci/generate-e2e-certification.mjs \
             --journals "$RUNNER_TEMP/journals" \
             --planned-flows "$PLANNED" \
@@ -3302,6 +3392,8 @@ jobs:
             --device-json '{"device":"sdk-matched newest iPhone (deterministic pick — see the shard logs)","label":"primary"}' \
             ${FIX:+--fixture-manifest "$FIX"} \
             ${TOOLCHAIN:+--toolchain "$TOOLCHAIN"} \
+            ${PLAN_RECORD:+--test-plan "$PLAN_RECORD"} --plan-digest "$PLAN_DIGEST" --plan-lane ios \
+            ${SERVED:+--served-release "$SERVED"} \
             --out "$RUNNER_TEMP/e2e-certification-ios.json"
 
       - name: Upload certification manifest
@@ -3722,12 +3814,28 @@ jobs:
             --device-info "$RUNNER_TEMP/device-info.json" \
             --out "$RUNNER_TEMP/lane-result.json"
 
+      # Release binding (P06) — see android-e2e-cert.
+      - name: Download the executed test plan (digest-bound)
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-test-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test-plan
+
+      - name: Download the served-release record (verified service SHAs)
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          pattern: served-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/served-release
+
       - name: Generate + validate the device certification manifest
         if: always()
         working-directory: ${{ github.workspace }}
         env:
           RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          PLAN_DIGEST: ${{ needs.plan.outputs.plan_digest }}
           DEVICE_JSON: ${{ toJSON(matrix.device) }}
           DEVICE_LABEL: ${{ matrix.device.label }}
           RUN_ID: ${{ github.run_id }}
@@ -3737,6 +3845,8 @@ jobs:
           [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || { echo "::error::no journal — the runner never executed"; exit 1; }
           BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-ios.json' | head -1)
           APPZIP=$(find "$RUNNER_TEMP/app" -name 'ios-simulator-app.zip' | head -1)
+          PLAN_RECORD=$(find "$RUNNER_TEMP/test-plan" -name 'e2e-test-plan.json' 2>/dev/null | head -1 || true)
+          SERVED=$(find "$RUNNER_TEMP/served-release" -name 'served-release.json' 2>/dev/null | head -1 || true)
           node scripts/ci/generate-e2e-certification.mjs \
             --journals "$RUNNER_TEMP/maestro-report" \
             --planned-flows "$SMOKE_FLOWS" \
@@ -3747,6 +3857,8 @@ jobs:
             --artifact "$APPZIP" \
             --device-json "$DEVICE_JSON" \
             --fixture-manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
+            ${PLAN_RECORD:+--test-plan "$PLAN_RECORD"} --plan-digest "$PLAN_DIGEST" --plan-lane "ios-device:$DEVICE_LABEL" \
+            ${SERVED:+--served-release "$SERVED"} \
             --out "$RUNNER_TEMP/e2e-certification-ios-device-$DEVICE_LABEL.json"
 
       - name: Upload device certification + evidence

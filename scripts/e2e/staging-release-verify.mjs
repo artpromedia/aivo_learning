@@ -21,11 +21,20 @@
  *
  * Env: BASE (staging base URL), EXPECTED_SHA, MODE=strict|consistent,
  *      RETRIES (default 5), RETRY_DELAY_S (default 15 — CDN caches and
- *      rollout stragglers get a bounded window, never an unbounded wait).
+ *      rollout stragglers get a bounded window, never an unbounded wait),
+ *      RELEASE_VERIFY_OUT (optional path): the observation as a
+ *      machine-readable record (schema aivo.staging-release-verify/v1 —
+ *      mode, expected sha, verified, and each surface's HTTP status + served
+ *      sha), written on success AND failure. The device certification
+ *      manifests embed it as their served-service SHAs (P06; g4:
+ *      scripts/ci/generate-e2e-certification.mjs --served-release).
+ *      Health endpoints are public; the record carries no credential.
  *
  * Exit 0 = verified. Exit 1 = at least one surface failed — the job output
  * names each surface's deployed sha and the diagnosis.
  */
+import { writeFileSync } from "node:fs";
+
 const BASE = (process.env.BASE || "https://staging.aivolearning.com").replace(/\/$/, "");
 const EXPECTED = (process.env.EXPECTED_SHA || "").trim();
 const MODE = process.env.MODE === "consistent" ? "consistent" : "strict";
@@ -99,6 +108,27 @@ for (const r of results) {
 }
 if (MODE === "consistent" && EXPECTED && reference && reference.toLowerCase() !== EXPECTED.toLowerCase()) {
   console.log(`::warning title=Staging differs from this checkout::staging serves ${reference.slice(0, 12)} while this run checked out ${EXPECTED.slice(0, 12)} — the binary tests CURRENT staging (consistent mode), not this exact commit.`);
+}
+if (process.env.RELEASE_VERIFY_OUT) {
+  // The observation as recorded — never re-fetched later: the served SHAs a
+  // certification manifest carries are the ones verified HERE, before any
+  // fixture convergence.
+  writeFileSync(
+    process.env.RELEASE_VERIFY_OUT,
+    `${JSON.stringify(
+      {
+        schema: "aivo.staging-release-verify/v1",
+        mode: MODE,
+        expectedSha: EXPECTED ? EXPECTED.toLowerCase() : null,
+        reference: reference ? reference.toLowerCase() : null,
+        verified: failed === 0,
+        observedAt: new Date().toISOString(),
+        surfaces: results.map((r) => ({ name: r.name, status: r.status, sha: r.sha ? r.sha.toLowerCase() : null })),
+      },
+      null,
+      2,
+    )}\n`,
+  );
 }
 if (failed > 0) {
   console.error(`\n✗ ${failed} surface(s) failed release verification — fixture convergence would converge the WRONG release, so this run stops before touching staging state.`);

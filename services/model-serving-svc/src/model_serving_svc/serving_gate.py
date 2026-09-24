@@ -38,21 +38,45 @@ model's OUTPUT is never recorded (only whether one came back), and no token
 or header value is ever printed. Exit 0 = ``GO``; 2 = ``HOLD``;
 3 = ``BLOCKED_REAL_ENV``.
 
-    python -m model_serving_svc.serving_gate \\
+``--environment`` and ``--candidate-sha`` (the post-rollout producer job in
+model-production-readiness.yml passes both) are recorded as the document's
+``subject`` — what the caller says it gated. They are the binding the P01
+post-rollout verdict checks (this candidate, this environment); a value
+outside its closed shape is refused before anything is sent.
+
+STANDARD LIBRARY ONLY. The producer job
+(.github/workflows/reusable-model-serving-gate.yml) holds the cluster
+kubeconfig, both workload assertions and ``id-token: write``. So it installs
+no package, and it runs this module as ``python -S -P -m …`` with only
+``services/model-serving-svc/src`` on the path. The module imports nothing
+but the standard library and ``model_serving_svc`` modules that do the same
+(contracts, jws_verify, reason_codes). It reaches the gateway through
+:class:`GatewayClient` (urllib), not httpx. That client sends an assertion
+only to the named ``http(s)`` gateway, ignores environment proxies and never
+follows a redirect. tests/test_serving_gate.py runs the whole CLI this way
+against a real local HTTP server.
+
+    PYTHONPATH=services/model-serving-svc/src python -S -P -m model_serving_svc.serving_gate \\
         --gateway-url http://model-serving-svc.aivo-prod.svc.cluster.local:3000 \\
         --pools aivo-educore \\
         --read-token-file /var/run/secrets/aivo/model-serving-read/token \\
         --canary-token-file /var/run/secrets/aivo/model-serving-invoke/token \\
+        --environment production --candidate-sha <40-hex> \\
         --out serving-gate-evidence.json
 """
 
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import re
+import ssl
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 from collections.abc import Mapping
 from datetime import UTC, datetime
@@ -61,7 +85,7 @@ from typing import Any
 
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, TRAFFIC_STAGES
 from model_serving_svc.jws_verify import b64url_decode
-from model_serving_svc.routes.serving_gate import closed_reason
+from model_serving_svc.reason_codes import closed_reason
 
 EVIDENCE_KIND = "aivo.model-serving.serving-gate-evidence/1"
 GATE_KIND = "aivo.model-serving.serving-gate/1"
@@ -83,11 +107,150 @@ INVOKE_PATH = "/api/model-serving/v1/{model_id}/invoke"
 
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 _TOKEN_SAFE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+#: The environments a subject may name (the deploy registry's, ci/components.json).
+SUBJECT_ENVIRONMENTS = ("staging", "production")
 
 
-#: An httpx.Client (or starlette TestClient) with ``base_url`` set: the gate
-#: only calls ``get(path, params=, headers=)`` and ``post(path, json=, headers=)``.
+#: Anything with ``get(path, params=, headers=)`` and ``post(path, json=,
+#: headers=)`` that returns an object with ``status_code`` and ``json()``: the
+#: CLI's :class:`GatewayClient`, or a starlette TestClient in the real-route
+#: tests.
 HttpClient = Any
+
+#: The most of one gateway answer the gate reads (its documents are a few KiB).
+MAX_RESPONSE_BYTES = 1 << 20
+GATEWAY_TIMEOUT_SECONDS = 30.0
+
+
+# ── The gateway client (standard library only) ────────────────────────────
+
+
+class GatewayUnreachableError(Exception):
+    """The gateway gave no HTTP answer. Only ``reason`` (an exception class
+    name) is ever recorded."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+class GatewayResponse:
+    """One gateway answer: its status and at most MAX_RESPONSE_BYTES of body."""
+
+    def __init__(self, status_code: int, body: bytes | None) -> None:
+        self.status_code = status_code
+        self._body = body
+
+    def json(self) -> Any:
+        if self._body is None:
+            raise ValueError("response-too-large")
+        return json.loads(self._body)
+
+
+def gateway_base_url(raw: str) -> str:
+    """The gateway's base URL, or ``ValueError``. It must be http(s) with a
+    host, and carry no credentials, query or fragment: an assertion is only
+    ever sent to it."""
+    if not raw or any(ch.isspace() or ord(ch) < 0x20 for ch in raw):
+        raise ValueError("gateway-url-invalid")
+    parts = urllib.parse.urlsplit(raw)
+    try:
+        port_ok = parts.port is None or parts.port > 0
+    except ValueError:
+        port_ok = False
+    if (
+        parts.scheme not in ("http", "https")
+        or not parts.hostname
+        or "@" in parts.netloc
+        or parts.query
+        or parts.fragment
+        or not port_ok
+    ):
+        raise ValueError("gateway-url-invalid")
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path.rstrip("/"), "", ""))
+
+
+def _read_bounded(response: Any) -> bytes | None:
+    data = response.read(MAX_RESPONSE_BYTES + 1)
+    return None if len(data) > MAX_RESPONSE_BYTES else data
+
+
+def _encode(document: Any) -> bytes:
+    return json.dumps(document).encode("utf-8")
+
+
+class GatewayClient:
+    """The CLI's HTTP client: urllib with only what the gate needs.
+
+    * ``http(s)`` only. No file, ftp or data handler is installed.
+    * No proxy handler. ``HTTP(S)_PROXY`` in the environment is ignored, so an
+      assertion goes only to the gateway named here.
+    * No redirect handler. A 3xx is recorded as the answer and never followed,
+      so an assertion is never re-sent anywhere else.
+    * TLS is verified with the default context, and every read is bounded.
+    """
+
+    def __init__(self, base_url: str, *, timeout: float = GATEWAY_TIMEOUT_SECONDS) -> None:
+        self.base_url = gateway_base_url(base_url)
+        self.timeout = timeout
+        opener = urllib.request.OpenerDirector()
+        for handler in (
+            urllib.request.UnknownHandler(),
+            urllib.request.HTTPHandler(),
+            urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+            urllib.request.HTTPDefaultErrorHandler(),
+            urllib.request.HTTPErrorProcessor(),
+        ):
+            opener.add_handler(handler)
+        self._opener = opener
+
+    def get(
+        self,
+        path: str,
+        *,
+        params: Mapping[str, str] | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> GatewayResponse:
+        query = f"?{urllib.parse.urlencode(dict(params))}" if params else ""
+        return self._send("GET", path + query, None, headers)
+
+    def post(
+        self,
+        path: str,
+        *,
+        json: Any = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> GatewayResponse:
+        return self._send("POST", path, None if json is None else _encode(json), headers)
+
+    def _send(
+        self, method: str, target: str, data: bytes | None, headers: Mapping[str, str] | None
+    ) -> GatewayResponse:
+        if not target.startswith("/api/model-serving/"):
+            raise ValueError("gateway-path-invalid")
+        # http(s) only: gateway_base_url checked the scheme.
+        request = urllib.request.Request(  # noqa: S310
+            self.base_url + target, data=data, method=method
+        )
+        request.add_header("Accept", "application/json")
+        if data is not None:
+            request.add_header("Content-Type", "application/json")
+        for name, value in (headers or {}).items():
+            request.add_header(name, value)
+        try:
+            try:
+                response: Any = self._opener.open(request, timeout=self.timeout)
+            except urllib.error.HTTPError as answer:
+                response = answer  # a non-2xx answer, a redirect included (never followed)
+            with response:
+                return GatewayResponse(int(response.status), _read_bounded(response))
+        except urllib.error.URLError as error:
+            cause = error.reason
+            name = type(cause).__name__ if isinstance(cause, BaseException) else "URLError"
+            raise GatewayUnreachableError(name) from None
+        except (http.client.HTTPException, OSError) as error:
+            raise GatewayUnreachableError(type(error).__name__) from None
 
 
 # ── Identities ────────────────────────────────────────────────────────────
@@ -411,6 +574,23 @@ def _gate_steps(
 EXIT_CODES = {"GO": 0, "HOLD": 2, "BLOCKED_REAL_ENV": 3}
 
 
+def subject_of(environment: str | None, candidate_sha: str | None) -> dict[str, Any] | None:
+    """The gated subject as the caller declared it, or None when a given
+    value is outside its closed shape (then nothing is sent)."""
+    if environment is not None and environment not in SUBJECT_ENVIRONMENTS:
+        return None
+    if candidate_sha is not None and not _COMMIT.match(candidate_sha):
+        return None
+    return {"environment": environment, "candidateSha": candidate_sha}
+
+
+def _emit(document: dict[str, Any], out: str | None) -> None:
+    text = json.dumps(document, indent=2, sort_keys=True)
+    if out:
+        Path(out).write_text(text + "\n", encoding="utf-8")
+    print(text)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m model_serving_svc.serving_gate")
     parser.add_argument("--gateway-url", required=True)
@@ -418,49 +598,75 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--read-token-file", default=None)
     parser.add_argument("--canary-token-file", default=None)
     parser.add_argument("--canary-inputs", default=None)
+    parser.add_argument("--environment", default=None)
+    parser.add_argument("--candidate-sha", default=None)
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
-    import httpx
 
     pools = [p.strip() for p in args.pools.split(",") if p.strip()]
+    subject = subject_of(args.environment, args.candidate_sha)
+    if subject is None:
+        _emit(
+            {
+                "kind": EVIDENCE_KIND,
+                "observedAt": _now_iso(),
+                "requiredPools": pools,
+                "decision": "HOLD",
+                "reasonCodes": ["serving-gate-subject-invalid"],
+            },
+            args.out,
+        )
+        return EXIT_CODES["HOLD"]
     try:
         body = canary_body(
             Path(args.canary_inputs) if args.canary_inputs else default_canary_inputs()
         )
     except (OSError, ValueError):
-        print(
-            json.dumps(
-                {
-                    "kind": EVIDENCE_KIND,
-                    "decision": "BLOCKED_REAL_ENV",
-                    "reasonCodes": ["canary-inputs-unavailable"],
-                }
-            )
-        )
-        return EXIT_CODES["BLOCKED_REAL_ENV"]
-    with httpx.Client(
-        base_url=args.gateway_url.rstrip("/"), timeout=30.0, follow_redirects=False
-    ) as client:
-        try:
-            evidence = run_gate(
-                client,
-                pools=pools,
-                read_token=read_token_file(args.read_token_file),
-                invoke_token=read_token_file(args.canary_token_file),
-                body=body,
-            )
-        except httpx.HTTPError as exc:
-            evidence = {
+        _emit(
+            {
                 "kind": EVIDENCE_KIND,
                 "observedAt": _now_iso(),
+                "subject": subject,
+                "requiredPools": pools,
+                "decision": "BLOCKED_REAL_ENV",
+                "reasonCodes": ["canary-inputs-unavailable"],
+            },
+            args.out,
+        )
+        return EXIT_CODES["BLOCKED_REAL_ENV"]
+    try:
+        client = GatewayClient(args.gateway_url)
+    except ValueError:
+        _emit(
+            {
+                "kind": EVIDENCE_KIND,
+                "observedAt": _now_iso(),
+                "subject": subject,
                 "requiredPools": pools,
                 "decision": "HOLD",
-                "reasonCodes": [f"gateway-unreachable:{type(exc).__name__}"],
-            }
-    document = json.dumps(evidence, indent=2, sort_keys=True)
-    if args.out:
-        Path(args.out).write_text(document + "\n", encoding="utf-8")
-    print(document)
+                "reasonCodes": ["gateway-url-invalid"],
+            },
+            args.out,
+        )
+        return EXIT_CODES["HOLD"]
+    try:
+        evidence = run_gate(
+            client,
+            pools=pools,
+            read_token=read_token_file(args.read_token_file),
+            invoke_token=read_token_file(args.canary_token_file),
+            body=body,
+        )
+    except GatewayUnreachableError as exc:
+        evidence = {
+            "kind": EVIDENCE_KIND,
+            "observedAt": _now_iso(),
+            "requiredPools": pools,
+            "decision": "HOLD",
+            "reasonCodes": [closed_reason(f"gateway-unreachable:{exc.reason}")],
+        }
+    evidence["subject"] = subject
+    _emit(evidence, args.out)
     return EXIT_CODES.get(str(evidence.get("decision")), 2)
 
 

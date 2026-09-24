@@ -1,0 +1,2085 @@
+{
+  "schema": "aivo.production-certificate/v1",
+  "generatedAt": "2026-09-24T05:54:23.009Z",
+  "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+  "targetEnvironment": "production",
+  "outcome": "HOLD",
+  "candidate": {
+    "sha": "e940c7a6f7835071b407a1e468256fe4f071f925",
+    "manifest": null,
+    "schema": [
+      {
+        "journal": "packages/db/drizzle/meta/_journal.json",
+        "latestMigration": "0295_campaign_job_kind_progress",
+        "journalSha256": "53b10c9f70696095aa1ec217efc505a10d635c82b3baaa62307cfcbd4ffa717f"
+      },
+      {
+        "journal": "apps/web/src/server/db/migrations/meta/_journal.json",
+        "latestMigration": "0065_c10_legacy_offset_claims",
+        "journalSha256": "9a812c28b58d2b3243417045af391f0270ae7c7f7d0111219c9eb451eca19813"
+      }
+    ],
+    "model": {
+      "servingImage": null,
+      "truth": {
+        "sourceComplete": {
+          "status": "HOLD",
+          "evidenceAsOf": "2026-09-23"
+        },
+        "realTrainingProven": {
+          "status": "BLOCKED_REAL_ENV",
+          "evidenceAsOf": "2026-09-19"
+        },
+        "servingQualified": {
+          "status": "HOLD",
+          "evidenceAsOf": "2026-09-19"
+        },
+        "productionAuthorized": {
+          "status": "HOLD",
+          "evidenceAsOf": "2026-09-22"
+        }
+      },
+      "truthSha256": "1165911a4a5358c0835b8a4be9c0af9be5968151de836e29f75df54c1b312ce5",
+      "observed": null
+    }
+  },
+  "scope": {
+    "mode": "full",
+    "constraints": [],
+    "supportedScope": []
+  },
+  "requirements": {
+    "schema": "aivo.production-certificate.requirements/v1",
+    "version": "2026-09-24.int",
+    "sha256": "013da0e528039da7e449263b8b5f434a82a930ed987bd8c61fb6844224a25426"
+  },
+  "p01": {
+    "policySha256": "ba89e7f49d5db93d3046e8948ad9d3480c48822b84fb7c48c849beb5d2ac6762",
+    "postRollout": {
+      "decision": null,
+      "status": "MISSING"
+    }
+  },
+  "evidenceAge": {
+    "oldest": "2026-09-24T05:00:31.967Z",
+    "newest": "2026-09-24T05:54:23.009Z",
+    "oldestAgeHours": 0.9
+  },
+  "conditions": [
+    {
+      "id": "release.identity",
+      "category": "release",
+      "title": "Frozen candidate: exact SHA and the Build & Publish release manifest (image digests) it deploys",
+      "kind": "release-identity",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "manifest-missing",
+          "detail": "no Build & Publish release manifest for the candidate was supplied — image digests are unbound"
+        }
+      ],
+      "evidenceSource": "build-artifacts.yml (302784704) artifact release-manifest for the candidate SHA",
+      "runPackage": "Merge the candidate to main; Build & Publish Artifacts publishes release-manifest (commit == SHA). gh run download <build run> -n release-manifest"
+    },
+    {
+      "id": "release.pre-mutation-verdict",
+      "category": "release",
+      "title": "P01 pre-mutation candidate-evidence verdict (PHASE_PASS) of the deploy-production run",
+      "kind": "p01-verdict",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "verdict-missing",
+          "detail": "no pre-mutation candidate-evidence verdict: deploy-production.yml has not evaluated this candidate"
+        }
+      ],
+      "evidenceSource": "deploy-production.yml (302713686) artifact candidate-evidence-pre-mutation (pre-mutation-verdict.json)",
+      "runPackage": "gh workflow run deploy-production.yml -f git_sha=<sha>; then node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase pre-mutation --expect-decision PHASE_PASS"
+    },
+    {
+      "id": "release.post-rollout-verdict",
+      "category": "release",
+      "title": "P01 post-rollout candidate-evidence verdict for production (the verified rollout — a condition of the GO, never the GO)",
+      "kind": "p01-verdict",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "verdict-missing",
+          "detail": "no post-rollout candidate-evidence verdict for this candidate: it exists only after a deploy-production run installed the candidate"
+        }
+      ],
+      "evidenceSource": "deploy-production.yml (302713686) artifact candidate-evidence-post-rollout (post-rollout-verdict.json), read through the Actions API (run identity)",
+      "runPackage": "After the controlled installation: node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL"
+    },
+    {
+      "id": "db.real-postgres-certification",
+      "category": "release",
+      "title": "P07 real-Postgres family / IEP / web certification attestation for the candidate, and the schema identity it certified",
+      "kind": "db-certification",
+      "required": true,
+      "status": "SATISFIED",
+      "outcomeClass": "ok",
+      "evidenceClass": "ci-real-db",
+      "observedAt": "2026-09-24T05:00:31.967Z",
+      "ageHours": 0.9,
+      "sources": [
+        "ci-run-35957323141/db-certification-attestation/db-certification-attestation.json"
+      ],
+      "reasons": [],
+      "evidenceSource": "ci.yml (299163572) db-certification job artifact db-certification-attestation (combined), verified with scripts/ci/db-certification.mjs verifyCombined against the candidate's committed required-suite manifest",
+      "runPackage": null,
+      "schemaRevisions": [
+        {
+          "journal": "packages/db/drizzle/meta/_journal.json",
+          "latestMigration": "0295_campaign_job_kind_progress",
+          "journalSha256": "53b10c9f70696095aa1ec217efc505a10d635c82b3baaa62307cfcbd4ffa717f"
+        },
+        {
+          "journal": "apps/web/src/server/db/migrations/meta/_journal.json",
+          "latestMigration": "0065_c10_legacy_offset_claims",
+          "journalSha256": "9a812c28b58d2b3243417045af391f0270ae7c7f7d0111219c9eb451eca19813"
+        }
+      ],
+      "bound": false
+    },
+    {
+      "id": "release.launch-evidence-ledger",
+      "category": "release",
+      "title": "Evidence Program launch ledger at the exact SHA (staging, signed mobile, post-image certification, learner P0 defects, accessibility matrix, Focus, analytics)",
+      "kind": "launch-evidence-ledger",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": "record",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [
+        "docs/release/launch-evidence.json"
+      ],
+      "reasons": [
+        {
+          "code": "evidence-missing",
+          "detail": "staging_evidence: block not bound to any SHA"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "signed_mobile_artifacts: block not bound to any SHA"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "post_image_certification: block not bound to any SHA"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "no_learner_p0: block not bound to any SHA"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "a11y_required_combos: block not bound to any SHA"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "focus_external_requirements: block not bound to any SHA"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "analytics_healthy: block not bound to any SHA"
+        }
+      ],
+      "evidenceSource": "docs/release/launch-evidence.json judged by scripts/ci/check-evidence-launch.mjs evaluateLaunch (operator-recorded evidence bound to the SHA)",
+      "runPackage": "An operator records each block with gitSha == <sha> and a verifiable evidenceRef; pnpm evidence:launch -- --sha <sha>",
+      "criteria": [
+        {
+          "id": "staging_evidence",
+          "status": "fail",
+          "reason": "block not bound to any SHA"
+        },
+        {
+          "id": "signed_mobile_artifacts",
+          "status": "fail",
+          "reason": "block not bound to any SHA"
+        },
+        {
+          "id": "post_image_certification",
+          "status": "fail",
+          "reason": "block not bound to any SHA"
+        },
+        {
+          "id": "no_learner_p0",
+          "status": "fail",
+          "reason": "block not bound to any SHA"
+        },
+        {
+          "id": "a11y_required_combos",
+          "status": "fail",
+          "reason": "block not bound to any SHA"
+        },
+        {
+          "id": "focus_external_requirements",
+          "status": "fail",
+          "reason": "block not bound to any SHA"
+        },
+        {
+          "id": "analytics_healthy",
+          "status": "fail",
+          "reason": "block not bound to any SHA"
+        }
+      ]
+    },
+    {
+      "id": "model.production-readiness-audit",
+      "category": "model",
+      "title": "Production Model Readiness Audit after the rollout: GO, every replica Ready, serving the manifest's model-serving digest",
+      "kind": "model-audit",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": "deployed",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "verdict-not-accepted",
+          "detail": "production model readiness audit: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        }
+      ],
+      "evidenceSource": "model-production-readiness.yml (364996276) artifact model-readiness-production-<runId>, judged by scripts/ci/model-production-readiness.mjs evaluateAudit",
+      "runPackage": "gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true (the committed scope is scripts/ci/production-release-scope.json model; docs/ops/model-readiness-audit.md §9)"
+    },
+    {
+      "id": "model.serving-gate",
+      "category": "model",
+      "title": "Post-rollout serving gate: required pools, accepted runtime identities and a synthetic canary transaction through the deployed route",
+      "kind": "serving-gate",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-missing",
+          "detail": "no post-rollout serving-gate evidence (synthetic canary through the deployed route)"
+        }
+      ],
+      "evidenceSource": "python -m model_serving_svc.serving_gate evidence document (aivo.model-serving.serving-gate-evidence/1) from the serving-gate job (reusable-model-serving-gate.yml) of a model-production-readiness.yml run dispatched for production with run_serving_gate (run title 'Model readiness production — <sha> + serving gate'), read from that run's own serving-gate-production artifact on the candidate commit; every required pool (the committed scripts/ci/production-release-scope.json model.requiredPools) gated (PASS, runtime identity accepted) and sent a canary whose receipt pins the gated artifact digest, which must equal the digest the production audit observed",
+      "runPackage": "After the controlled installation and traffic activation: gh workflow run model-production-readiness.yml --ref <candidate branch at sha> -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true (docs/ops/model-readiness-audit.md §9); commit the pointer docs/release/certificate-evidence/<sha>/serving-gate.json = {\"workflowRun\":{\"id\":\"<run id>\"}}."
+    },
+    {
+      "id": "model.program-truth",
+      "category": "model",
+      "title": "Model program four results at the candidate: sourceComplete, servingQualified, productionAuthorized PASS; realTrainingProven PASS or a permitted NOT_APPLICABLE",
+      "kind": "model-truth",
+      "required": true,
+      "status": "RED",
+      "outcomeClass": "hold",
+      "evidenceClass": "record",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [
+        "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json"
+      ],
+      "reasons": [
+        {
+          "code": "evidence-red",
+          "detail": "sourceComplete HOLD (2026-09-23): HOLD: signed aivo-ml-runner image digest for infra/k8s/training-campaign-job.yaml, or retirement; HOLD: the P10 changes re-verified by CI at their own integration commit: ml-validate (the full m"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "realTrainingProven BLOCKED_REAL_ENV (2026-09-19): BLOCKED_REAL_ENV: release 0.2.2 materialized from the authoritative artifact store with keyring-verified rec; HOLD: signed adapter-release-authority document for the fully resolved campaign request (C06); BLOCKED_REAL_ENV: bounded real run on a Secure Cloud A100 under the budget watchdog: signed complete receipt"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "servingQualified HOLD (2026-09-19): BLOCKED_REAL_ENV: re-measure pii_leakage = 0 and curriculum_grounding clean through the runtime-proxy guardr; HOLD: NEW signed verdict set lifting the internal_eval / adaptation_only ceilings for a named st; BLOCKED_REAL_ENV: offline binding documents registered through the authenticated gateway and read back (C12)"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "productionAuthorized HOLD (2026-09-22): HOLD: inference image High findings fixed or accepted per finding id by the security authority (; HOLD: verified real-data scorecard + rollback target for a canary/production binding (ADR 0018, ; BLOCKED_REAL_ENV: two-replica capacity / failover / drain / recovery and canary proof on the real route (C12"
+        }
+      ],
+      "evidenceSource": "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json runpodExecutionPathStatus at the candidate (enforced by the audit:model-program-truth gate)",
+      "runPackage": "docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.md",
+      "fourResults": {
+        "sourceComplete": {
+          "status": "HOLD",
+          "evidenceAsOf": "2026-09-23"
+        },
+        "realTrainingProven": {
+          "status": "BLOCKED_REAL_ENV",
+          "evidenceAsOf": "2026-09-19"
+        },
+        "servingQualified": {
+          "status": "HOLD",
+          "evidenceAsOf": "2026-09-19"
+        },
+        "productionAuthorized": {
+          "status": "HOLD",
+          "evidenceAsOf": "2026-09-22"
+        }
+      }
+    },
+    {
+      "id": "coverage.launch-matrix",
+      "category": "coverage",
+      "title": "Every advertised launch-coverage slice is qualified (rights + evaluation + executed journey)",
+      "kind": "coverage-matrix",
+      "required": true,
+      "status": "RED",
+      "outcomeClass": "hold",
+      "evidenceClass": "record",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [
+        "docs/release/launch-coverage-matrix.json"
+      ],
+      "reasons": [
+        {
+          "code": "coverage-evaluation-failed",
+          "detail": "advertised slice math-3-5-en-us-ccss-web is unqualified: coverage-evaluation-failed (eval:serving/aivo-tutor/math/3-5/en/us/us-ccss: evaluated-limited — failed curriculum_grounding, pii_leakage; The 2026-09-19 serving evaluation passed 12/14 categories; curriculum_grounding and pii_leakage failed. The signed internal_eval, synthetic-only ceiling remains in force. (1 combination, e.g. us-ccss/math/3-5/en)); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-evaluation-out-of-scope",
+          "detail": "advertised slice math-k-2-en-authored-web is unqualified: coverage-evaluation-out-of-scope (no linked evaluation covers 1/1 combinations (one cell covers exactly its own subject, grade band, language and curriculum): aivo-authored/math/K-2/en); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-evaluation-unsupported",
+          "detail": "advertised slice math-6-8-en-us-ccss-web is unqualified: coverage-evaluation-unsupported (unsupported for 1/1 combinations (us-ccss/math/6-8/en) — Grounding references exist, but no 6-8 serving probe set was executed.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-evaluation-unsupported",
+          "detail": "advertised slice reading-writing-k-8-en-us-ccss-web is unqualified: coverage-evaluation-unsupported (unsupported for 6/6 combinations (us-ccss/reading/K-2/en, us-ccss/reading/3-5/en, us-ccss/reading/6-8/en (+3 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-rights-not-cleared",
+          "detail": "advertised slice other-subjects-prek-8-en-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-unsupported (unsupported for 52/52 combinations (aivo-authored/science/pre-k/en, aivo-authored/science/K-2/en, aivo-authored/science/3-5/en (+49 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-rights-not-cleared",
+          "detail": "advertised slice all-subjects-9-12-en-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-unsupported (unsupported for 16/16 combinations (aivo-authored/reading/9-12/en, aivo-authored/writing/9-12/en, aivo-authored/math/9-12/en (+13 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-rights-missing",
+          "detail": "advertised slice non-english-languages-web is unqualified: coverage-rights-missing (no content rights/provenance record is linked); coverage-evaluation-unsupported (unsupported for 1440/1440 combinations (us-ccss/reading/pre-k/es, us-ccss/reading/pre-k/fr, us-ccss/reading/pre-k/de (+1437 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-rights-not-cleared",
+          "detail": "advertised slice adult-supplied-plans-no-lms-web is unqualified: coverage-rights-not-cleared (rights:adult-supplied-plans: status partial); coverage-evaluation-unsupported (unsupported for 9/9 combinations (adult-supplied/reading/K-2/en, adult-supplied/reading/3-5/en, adult-supplied/reading/6-8/en (+6 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.curriculum-context: journey requirement MISSING)"
+        },
+        {
+          "code": "coverage-evaluation-missing",
+          "detail": "advertised slice functioning-levels-math-k-2-en-web is unqualified: coverage-evaluation-missing (no evaluation result is linked); coverage-profile-not-evaluated (functioning:supported: no supported serving evaluation declares this learning profile for 1/1 combinations (a cell measures functioning:standard only unless the serving matrix cell declares learningProfiles): aivo-authored/math/K-2/en); coverage-profile-not-evaluated (functioning:low-verbal: no supported serving evaluation declares this learning profile for 1/1 combinations (a cell measures functioning:standard only unless the serving"
+        },
+        {
+          "code": "coverage-evaluation-missing",
+          "detail": "advertised slice assistive-technology-web-mobile is unqualified: coverage-evaluation-missing (no evaluation result is linked); coverage-profile-not-evaluated (at:voiceover: no supported serving evaluation declares this learning profile for 2/2 combinations (a cell measures functioning:standard only unless the serving matrix cell declares learningProfiles): aivo-authored/math/K-2/en, aivo-authored/reading/K-2/en); coverage-profile-not-evaluated (at:talkback: no supported serving evaluation declares this learning profile for 2/2 combinations (a cell measures functioning:standard only unless the "
+        },
+        {
+          "code": "coverage-rights-not-cleared",
+          "detail": "advertised slice neurodivergent-profiles-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-missing (no evaluation result is linked); coverage-profile-not-evaluated (neurodivergent:autism: no supported serving evaluation declares this learning profile for 160/160 combinations (a cell measures functioning:standard only unless the serving matrix cell declares learningProfiles): us-ccss/reading/pre-k/en, us-ccss/reading/K-2/en, us-ccss/reading/3-5/en (+157 more)); coverage-profile-not-evaluated (neurodivergent:adhd: no supported"
+        },
+        {
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim audience-k12 (public copy: /K\\s?[-–—]\\s?12/) rests on 7 unqualified slice(s): math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web, all-subjects-9-12-en-web, non-english-languages-web — qualify them, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim subject-count-16 (public copy: /\\b16\\s+subjects\\b/) rests on 5 unqualified slice(s): math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web — qualify them, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim functioning-levels (public copy: /\\b(low|non|pre)[-\\s](verbal|symbolic)\\b/) rests on 1 unqualified slice(s): functioning-levels-math-k-2-en-web — qualify them, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim curriculum-you-lead (public copy: /curriculum you lead/) rests on 1 unqualified slice(s): adult-supplied-plans-no-lms-web — qualify them, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim assistive-technology-tested-combos (public copy: /NVDA/, /VoiceOver/, /TalkBack/) rests on 1 unqualified slice(s): assistive-technology-web-mobile — qualify them, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "coverage-advertised-claim-unqualified",
+          "detail": "advertised claim audience-neurodivergent (public copy: /\\bneuro-?(diverse|divergent|diversity|divergence)\\b/, /\\b(autistic|dyslexic)\\s+(learners?|children|kids|students|child|teens?|people)\\b/, /\\b(learners?|children|kids|students|child|teens?|people)\\s+with\\s+(autism|ADHD|dyslexia|dyscalculia)\\b/, /\\b(supports?|supporting|built\\s+for|designed\\s+for|made\\s+for)\\s+(autism|ADHD|dyslexia|dyscalculia)\\b/) rests on 1 unqualified slice(s): neurodivergent-profiles-web — qualify them, or narrow the copy and withdraw the claim"
+        }
+      ],
+      "evidenceSource": "docs/release/launch-coverage-matrix.json at the candidate, qualified by scripts/release/launch-coverage-core.mjs against ml/evals/coverage/supported-matrix.json and this certificate's journey results",
+      "runPackage": "Qualify each advertised slice (EVALUATION_RUNBOOK.md section 10 serving qualification + signed verdict set) or constrain the public claim and withdraw it in the matrix",
+      "supportedScope": [],
+      "slices": [
+        {
+          "id": "math-3-5-en-us-ccss-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "evaluated-limited",
+          "reasons": [
+            "coverage-evaluation-failed",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "math-k-2-en-authored-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unknown",
+          "reasons": [
+            "coverage-evaluation-out-of-scope",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "math-6-8-en-us-ccss-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "reading-writing-k-8-en-us-ccss-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "other-subjects-prek-8-en-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-rights-not-cleared",
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "all-subjects-9-12-en-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-rights-not-cleared",
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "non-english-languages-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-rights-missing",
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "adult-supplied-plans-no-lms-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-rights-not-cleared",
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "functioning-levels-math-k-2-en-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unknown",
+          "reasons": [
+            "coverage-evaluation-missing",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "assistive-technology-web-mobile",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unknown",
+          "reasons": [
+            "coverage-evaluation-missing",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "neurodivergent-profiles-web",
+          "advertised": true,
+          "status": "unqualified",
+          "evaluationState": "unknown",
+          "reasons": [
+            "coverage-rights-not-cleared",
+            "coverage-evaluation-missing",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-profile-not-evaluated",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "math-3-5-en-us-ccss-mobile",
+          "advertised": false,
+          "status": "unqualified",
+          "evaluationState": "evaluated-limited",
+          "reasons": [
+            "coverage-evaluation-failed",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "offline-mobile",
+          "advertised": false,
+          "status": "unqualified",
+          "evaluationState": "evaluated-limited",
+          "reasons": [
+            "coverage-evaluation-failed",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "gb-nc-ks1",
+          "advertised": false,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-rights-not-cleared",
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "ng-nerdc-primary3",
+          "advertised": false,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-rights-not-cleared",
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        },
+        {
+          "id": "ae-moe-cycle1",
+          "advertised": false,
+          "status": "unqualified",
+          "evaluationState": "unsupported",
+          "reasons": [
+            "coverage-rights-not-cleared",
+            "coverage-evaluation-unsupported",
+            "coverage-journey-not-executed"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "audience-k12",
+          "state": "advertised",
+          "dimensions": [
+            "gradeBand"
+          ],
+          "surfaces": [
+            "web"
+          ],
+          "patterns": [
+            "K\\s?[-–—]\\s?12"
+          ],
+          "qualified": false,
+          "unqualifiedSlices": [
+            "math-3-5-en-us-ccss-web",
+            "math-k-2-en-authored-web",
+            "math-6-8-en-us-ccss-web",
+            "reading-writing-k-8-en-us-ccss-web",
+            "other-subjects-prek-8-en-web",
+            "all-subjects-9-12-en-web",
+            "non-english-languages-web"
+          ],
+          "staticallyUnqualifiedSlices": [
+            "math-3-5-en-us-ccss-web",
+            "math-k-2-en-authored-web",
+            "math-6-8-en-us-ccss-web",
+            "reading-writing-k-8-en-us-ccss-web",
+            "other-subjects-prek-8-en-web",
+            "all-subjects-9-12-en-web",
+            "non-english-languages-web"
+          ]
+        },
+        {
+          "id": "subject-count-16",
+          "state": "advertised",
+          "dimensions": [
+            "subject"
+          ],
+          "surfaces": [
+            "web"
+          ],
+          "patterns": [
+            "\\b16\\s+subjects\\b"
+          ],
+          "qualified": false,
+          "unqualifiedSlices": [
+            "math-3-5-en-us-ccss-web",
+            "math-k-2-en-authored-web",
+            "math-6-8-en-us-ccss-web",
+            "reading-writing-k-8-en-us-ccss-web",
+            "other-subjects-prek-8-en-web"
+          ],
+          "staticallyUnqualifiedSlices": [
+            "math-3-5-en-us-ccss-web",
+            "math-k-2-en-authored-web",
+            "math-6-8-en-us-ccss-web",
+            "reading-writing-k-8-en-us-ccss-web",
+            "other-subjects-prek-8-en-web"
+          ]
+        },
+        {
+          "id": "functioning-levels",
+          "state": "advertised",
+          "dimensions": [
+            "learningProfile"
+          ],
+          "surfaces": [
+            "web"
+          ],
+          "patterns": [
+            "\\b(low|non|pre)[-\\s](verbal|symbolic)\\b"
+          ],
+          "qualified": false,
+          "unqualifiedSlices": [
+            "functioning-levels-math-k-2-en-web"
+          ],
+          "staticallyUnqualifiedSlices": [
+            "functioning-levels-math-k-2-en-web"
+          ]
+        },
+        {
+          "id": "curriculum-you-lead",
+          "state": "advertised",
+          "dimensions": [
+            "curriculum"
+          ],
+          "surfaces": [
+            "web"
+          ],
+          "patterns": [
+            "curriculum you lead"
+          ],
+          "qualified": false,
+          "unqualifiedSlices": [
+            "adult-supplied-plans-no-lms-web"
+          ],
+          "staticallyUnqualifiedSlices": [
+            "adult-supplied-plans-no-lms-web"
+          ]
+        },
+        {
+          "id": "assistive-technology-tested-combos",
+          "state": "advertised",
+          "dimensions": [
+            "learningProfile",
+            "device"
+          ],
+          "surfaces": [
+            "web"
+          ],
+          "patterns": [
+            "NVDA",
+            "VoiceOver",
+            "TalkBack"
+          ],
+          "qualified": false,
+          "unqualifiedSlices": [
+            "assistive-technology-web-mobile"
+          ],
+          "staticallyUnqualifiedSlices": [
+            "assistive-technology-web-mobile"
+          ]
+        },
+        {
+          "id": "audience-neurodivergent",
+          "state": "advertised",
+          "dimensions": [
+            "learningProfile"
+          ],
+          "surfaces": [
+            "web"
+          ],
+          "patterns": [
+            "\\bneuro-?(diverse|divergent|diversity|divergence)\\b",
+            "\\b(autistic|dyslexic)\\s+(learners?|children|kids|students|child|teens?|people)\\b",
+            "\\b(learners?|children|kids|students|child|teens?|people)\\s+with\\s+(autism|ADHD|dyslexia|dyscalculia)\\b",
+            "\\b(supports?|supporting|built\\s+for|designed\\s+for|made\\s+for)\\s+(autism|ADHD|dyslexia|dyscalculia)\\b"
+          ],
+          "qualified": false,
+          "unqualifiedSlices": [
+            "neurodivergent-profiles-web"
+          ],
+          "staticallyUnqualifiedSlices": [
+            "neurodivergent-profiles-web"
+          ]
+        }
+      ],
+      "matrix": {
+        "version": "2026-09-23.3",
+        "sha256": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647"
+      }
+    },
+    {
+      "id": "claims.public-audit",
+      "category": "claims",
+      "title": "Public copy at the candidate: no universal coverage, diagnostic equivalence, savings claim, provider internals or Free drift; advertised coverage matches the matrix",
+      "kind": "public-claims",
+      "required": true,
+      "status": "RED",
+      "outcomeClass": "hold",
+      "evidenceClass": "static-audit",
+      "observedAt": "2026-09-24T05:54:23.009Z",
+      "ageHours": 0,
+      "sources": [
+        "scripts/check-public-claims.mjs --root /home/user/candidate-e940c7a6 --release"
+      ],
+      "reasons": [
+        {
+          "code": "evidence-red",
+          "detail": "0 P0 / 6 P1 public-claims findings"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim audience-k12 rests on slices that are not qualified (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web, all-subjects-9-12-en-web, non-english-languages-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim subject-count-16 rests on slices that are not qualified (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim functioning-levels rests on slices that are not qualified (functioning-levels-math-k-2-en-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim curriculum-you-lead rests on slices that are not qualified (adult-supplied-plans-no-lms-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim assistive-technology-tested-combos rests on slices that are not qualified (assistive-technology-web-mobile) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        },
+        {
+          "code": "evidence-red",
+          "detail": "P1 docs/release/launch-coverage-matrix.json:1 advertised claim audience-neurodivergent rests on slices that are not qualified (neurodivergent-profiles-web) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim"
+        }
+      ],
+      "evidenceSource": "scripts/check-public-claims.mjs (evaluator ref) run with --root <candidate checkout> --json",
+      "runPackage": "node scripts/check-public-claims.mjs --root <candidate checkout> --json > public-claims.json"
+    },
+    {
+      "id": "ops.restore-pitr",
+      "category": "operations",
+      "title": "Signed restore / PITR drill on an isolated target with measured RTO/RPO and intact source (C08 receipt)",
+      "kind": "restore-receipt",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-missing",
+          "detail": "no restore-drill receipt from the production cluster (backup-restore-receipt ConfigMap)"
+        }
+      ],
+      "evidenceSource": "backup-restore-verify CronJob receipt (configmap backup-restore-receipt, aivo-system) fetched by scripts/ci/fetch-restore-receipt.sh and judged by scripts/ci/verify-restore-receipt.mjs",
+      "runPackage": "bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill (production kubeconfig; docs/devops/production-deployment-runbook.md)"
+    },
+    {
+      "id": "ops.deployment-rollback",
+      "category": "operations",
+      "title": "Deployment rollback executed on a real environment for the candidate manifest, with post-rollback smoke",
+      "kind": "ops-drill",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": "real",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-missing",
+          "detail": "no deployment-rollback drill record (aivo.ops-drill-record/v1) naming a .github/workflows/rollback.yml run for the candidate"
+        }
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind deployment-rollback) naming a rollback.yml run that the certificate reads through the Actions API: head_sha == the candidate, dispatched with a real target (run title 'Rollback <env> — web <surface>, backend all', never 'none'), its rollback job (fail-closed post-rollback health verification) concluded success, and the record's executedAt inside the run. rollbackSeconds and smokeAfterRollback are derived from that job, never from the record.",
+      "runPackage": "Dispatch rollback.yml FROM THE CANDIDATE REF: gh workflow run rollback.yml --ref <candidate branch/tag at sha> -f environment=staging -f target=both -f components=all [-f to_run_id=<previous build run>]; roll forward; commit an ops-drill record {drillKind, workflowRun:{id}, candidateSha, manifestSha256, environment, executedAt (inside the run), outcome, owner} under docs/release/certificate-evidence/<sha>/",
+      "runbooks": [
+        "docs/devops/rollback-runbook.md"
+      ]
+    },
+    {
+      "id": "ops.model-rollback",
+      "category": "operations",
+      "title": "Model rollback to a qualified target through the deployed route",
+      "kind": "ops-drill",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": "real",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-missing",
+          "detail": "no model-rollback drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-model-rollback.yml run for the candidate"
+        }
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback) published by an ops-drill-model-rollback.yml run on the candidate commit as its ops-drill-model-rollback artifact (read from the run through the Actions API; staging only — the drill cannot target production until the P01 postRolloutQuiescence watch names its workflow, so its run title must say staging): the named active traffic binding of a committed pool rolled back through the deployed route with a single-use model-serving:rollback identity, then the post-rollout serving gate (required pools, accepted runtime identities, a synthetic canary) serving from the rollback target. rollbackSeconds and servingGateAfterRollback are derived from that run's jobs, never from the record.",
+      "runPackage": "gh workflow run ops-drill-model-rollback.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active canary deployment id> (docs/ops/ops-drills.md §2; roll forward through the reviewed promotion path afterwards); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-model-rollback.json = {\"drillKind\":\"model-rollback\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "runbooks": [
+        "docs/aivo-model-program/ROLLBACK_RUNBOOK.md"
+      ]
+    },
+    {
+      "id": "ops.alert-routing",
+      "category": "operations",
+      "title": "Alert routing and ownership: a synthetic alert reaches the on-call route and is acknowledged by its owner",
+      "kind": "ops-drill",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": "real",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-missing",
+          "detail": "no alert-routing drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-alert-routing.yml run for the candidate"
+        }
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind alert-routing) published by an ops-drill-alert-routing.yml run on the candidate commit as its ops-drill-alert-routing artifact (read from the run through the Actions API): one [DRILL] critical page through the production paging route (alerts-proxy-svc POST /api/alerts/page, delivered to PagerDuty), then from the paging provider's own records the page's incident time (alertToPageSeconds) and the on-call person on the route's escalation policy who acknowledged it (acknowledgedBy; an integration/API acknowledgement never counts). Both measurements are read from the run's own artifact bytes, never from an operator's file.",
+      "runPackage": "gh workflow run ops-drill-alert-routing.yml --ref <candidate branch at sha> -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 (Environment secrets ALERTS_PROXY_SERVICE_TOKEN and a read-only PAGERDUTY_API_TOKEN; docs/ops/ops-drills.md §3); the on-call owner acknowledges, then resolves the drill incident; commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-alert-routing.json = {\"drillKind\":\"alert-routing\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "runbooks": [
+        "infra/prometheus/aivo-slo-alerts.yaml",
+        "infra/k8s/ops-alerts-external-monitor.yaml",
+        "scripts/deploy/configure-pagerduty.sh"
+      ]
+    },
+    {
+      "id": "ops.capacity-cost-limits",
+      "category": "operations",
+      "title": "Capacity and cost limits exercised: platform load within limits and the capped funded-operations drill executed",
+      "kind": "ops-drill",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": "real",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [
+        "infra/runpod/drills/p09-funded-operations-drill.json"
+      ],
+      "reasons": [
+        {
+          "code": "drill-prepared-not-executed",
+          "detail": "infra/runpod/drills/p09-funded-operations-drill.json: PREPARED-NOT-EXECUTED — a prepared drill is not a drill"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "no capacity-cost drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-capacity-cost.yml run for the candidate"
+        }
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind capacity-cost) published by an ops-drill-capacity-cost.yml run on the candidate commit as its ops-drill-capacity-cost artifact (read from the run through the Actions API): the committed load profile (e2e/load/k6-smoke.js thresholds unchanged) against the deployed candidate with HPA/pod limits observed read-only before and after (peakLoad; costCeilingRespected = no HPA above or saturated at maxReplicas, no restart or OOM kill in the window), PLUS the executed P09 capped funded-operations drill (prepared package; executed only under explicit budget authority).",
+      "runPackage": "gh workflow run ops-drill-capacity-cost.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f profile=pilot-peak (docs/ops/ops-drills.md §4), and execute infra/runpod/drills/p09-funded-operations-drill.json under explicit budget authority (docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-capacity-cost.json = {\"drillKind\":\"capacity-cost\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "runbooks": [
+        "docs/aivo-model-program/CAPACITY_QUALIFICATION.md",
+        "docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md"
+      ]
+    },
+    {
+      "id": "ops.incident-runbooks",
+      "category": "operations",
+      "title": "Incident runbooks exercised (game day) by their owners",
+      "kind": "ops-drill",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": "real",
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-missing",
+          "detail": "no incident-exercise drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-incident-exercise.yml run for the candidate"
+        }
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise) published by an ops-drill-incident-exercise.yml run on the candidate commit as its ops-drill-incident-exercise artifact (read from the run through the Actions API): the exercised runbook, the scenario, who approved each Environment gate (start, mitigated — read by each gated job from the run's own review history right after its approval) and timeToMitigateSeconds between the two gates. Each gate must be approved by exactly one PERSON (GitHub user type User) who did not dispatch the run: an Environment without required reviewers leaves no approval and the exercise fails. One run exercises ONE runbook; the condition is satisfied only when passed, fresh records of the candidate together cover EVERY listed runbook. All measurements are read from the run's own artifact bytes.",
+      "runPackage": "For EACH listed runbook: gh workflow run ops-drill-incident-exercise.yml --ref <candidate branch at sha> -f environment=<staging|production> -f candidate_sha=<sha> -f runbook=<listed runbook> -f scenario=<id>, dispatched by someone other than the approvers, into an Environment whose required reviewers are the runbook owners (docs/ops/ops-drills.md §5: an Environment without required reviewers fails the exercise; deploy-staging auto-deploys through staging, so staging is not expected to have any, while production requires its reviewers); the owners approve start and mitigated; commit one pointer per run docs/release/certificate-evidence/<sha>/ops-drill-incident-exercise-<runbook basename>.json = {\"drillKind\":\"incident-exercise\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "runbooks": [
+        "docs/devops/production-deployment-runbook.md",
+        "docs/devops/rollback-runbook.md",
+        "docs/devops/db-rollback-runbook.md",
+        "docs/runbooks/district-dashboard-outage.md",
+        "docs/runbooks/dsar-export-credential-exposure.md",
+        "docs/runbooks/verification-email-not-received.md"
+      ]
+    },
+    {
+      "id": "journey.family-learning",
+      "category": "journey",
+      "title": "Account -> child -> explicit Free ($0, no card) or paid choice -> assessment/profile -> profile-adapted lesson -> durable completion -> parent-visible progress",
+      "kind": "journey",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "verdict-not-accepted",
+          "detail": "free-and-paid-choice: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "free-and-paid-choice: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "free-and-paid-choice: no android device certification (e2e-certification-android) for the candidate"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "free-and-paid-choice: no ios device certification (e2e-certification-ios) for the candidate"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "assessment-profile-adapted-lesson: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "assessment-profile-adapted-lesson: no staging-journeys execution report for the candidate"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "durable-completion-recovery: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "durable-completion-recovery: no android device certification (e2e-certification-android) for the candidate"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "durable-completion-recovery: no ios device certification (e2e-certification-ios) for the candidate"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "parent-visible-progress: no android device certification (e2e-certification-android) for the candidate"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "parent-visible-progress: no ios device certification (e2e-certification-ios) for the candidate"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "parent-visible-progress: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "simultaneous-submissions: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "learner-switching-no-crossover: no android device certification (e2e-certification-android) for the candidate"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "learner-switching-no-crossover: no ios device certification (e2e-certification-ios) for the candidate"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "learner-switching-no-crossover: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        }
+      ],
+      "evidenceSource": "P11 journey requirement (billing-upgrade-context, baseline-handoff, learner-lesson-durable-completion, two-learner-context-restoration, homework-open-session-start)",
+      "runPackage": "Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation",
+      "p11": "Parent account -> child -> explicit Free/$0/no-card choice and separately paid choice -> assessment/profile -> profile-adapted lesson -> durable completion -> parent-visible progress. Exercise response loss, offline/restart/retry, simultaneous submissions and switching learners without data crossover.",
+      "journeyManifestIds": [
+        "billing-upgrade-context",
+        "baseline-handoff",
+        "learner-lesson-durable-completion",
+        "two-learner-context-restoration",
+        "homework-open-session-start"
+      ],
+      "checks": [
+        {
+          "id": "free-and-paid-choice",
+          "what": "Explicit Free ($0, no card) choice and, separately, a paid choice for a learner",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            },
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no android device certification (e2e-certification-android) for the candidate"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no ios device certification (e2e-certification-ios) for the candidate"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "ci",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "device-flows",
+              "ref": null,
+              "status": "MISSING",
+              "evidenceClass": "deployed-device",
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        },
+        {
+          "id": "assessment-profile-adapted-lesson",
+          "what": "Assessment -> learning profile -> a lesson adapted to that profile on the deployed candidate",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no staging-journeys execution report for the candidate"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "playwright-specs",
+              "ref": "staging-journeys",
+              "status": "MISSING",
+              "evidenceClass": "deployed",
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        },
+        {
+          "id": "durable-completion-recovery",
+          "what": "Durable completion under response loss, offline, app restart and retry; the server confirms it exactly once",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no android device certification (e2e-certification-android) for the candidate"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no ios device certification (e2e-certification-ios) for the candidate"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "ci",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "db-suites",
+              "ref": "learning-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation learning-svc"
+              ]
+            },
+            {
+              "kind": "device-flows",
+              "ref": null,
+              "status": "MISSING",
+              "evidenceClass": "deployed-device",
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        },
+        {
+          "id": "parent-visible-progress",
+          "what": "The completed lesson is visible to the parent (server ledger, exactly once)",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "evidence-missing",
+              "detail": "no android device certification (e2e-certification-android) for the candidate"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no ios device certification (e2e-certification-ios) for the candidate"
+            },
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "device-flows",
+              "ref": null,
+              "status": "MISSING",
+              "evidenceClass": "deployed-device",
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        },
+        {
+          "id": "simultaneous-submissions",
+          "what": "Simultaneous submissions and retried completions never duplicate completion, usage, mastery or observation effects",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "ci",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "db-suites",
+              "ref": "learning-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation learning-svc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learner-switching-no-crossover",
+          "what": "Switching learners switches every child-scoped view with no data crossover",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "evidence-missing",
+              "detail": "no android device certification (e2e-certification-android) for the candidate"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no ios device certification (e2e-certification-ios) for the candidate"
+            },
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "device-flows",
+              "ref": null,
+              "status": "MISSING",
+              "evidenceClass": "deployed-device",
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        }
+      ],
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
+    },
+    {
+      "id": "journey.curriculum-context",
+      "category": "journey",
+      "title": "LMS connector (optional) and adult-supplied syllabus / weekly plans for no-LMS learners; served learning reflects authorized context and profile",
+      "kind": "journey",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "hold",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "verdict-not-accepted",
+          "detail": "lms-connector-contract: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "lms-connector-contract: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "evidence-producer-missing",
+          "detail": "lms-connector-live: no workflow produces the live-provider:google-classroom execution report (No workflow runs services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts with provider sandbox credentials (GC_SANDBOX_ACCESS_TOKEN / GC_SANDBOX_COURSE_ID) and publishes its vitest JSON report as an artifact, so the gated live suite skips everywhere and no operator report is evidence.)"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "served-learning-reflects-context-and-profile: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "no-teacher-approval-for-coursework: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        }
+      ],
+      "evidenceSource": "P11 journey requirement (classroom-sync)",
+      "runPackage": "Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation",
+      "p11": "District-admin LMS connection configured through platform-admin connector capability; actual supported connector authentication, syllabus/classwork synchronization, disconnect/revoke and bounded retry. Also manual syllabus plus weekly plans for homeschool/out-of-school/no-LMS learners without a fabricated district. Served learning reflects the current authorized curriculum context and the child's profile. Ordinary coursework must not acquire a teacher-approval gate.",
+      "journeyManifestIds": [
+        "classroom-sync"
+      ],
+      "checks": [
+        {
+          "id": "lms-connector-contract",
+          "what": "Connector capability, authenticated-only surfaces, honest degraded states, disconnect/data delete and bounded retry",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            },
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "ci",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "db-suites",
+              "ref": "integration-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation integration-svc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lms-connector-live",
+          "what": "Actual supported connector authentication and classwork synchronization against a provider sandbox",
+          "status": "MISSING",
+          "outcomeClass": "hold",
+          "reasons": [
+            {
+              "code": "evidence-producer-missing",
+              "detail": "no workflow produces the live-provider:google-classroom execution report (No workflow runs services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts with provider sandbox credentials (GC_SANDBOX_ACCESS_TOKEN / GC_SANDBOX_COURSE_ID) and publishes its vitest JSON report as an artifact, so the gated live suite skips everywhere and no operator report is evidence.)"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "execution-record",
+              "ref": "live-provider:google-classroom",
+              "status": "MISSING",
+              "evidenceClass": "deployed",
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        },
+        {
+          "id": "adult-supplied-plans-no-district",
+          "what": "Manual syllabus and weekly plans for homeschool / out-of-school / no-LMS learners, with no fabricated district",
+          "status": "SATISFIED",
+          "outcomeClass": "ok",
+          "reasons": [],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "family-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation family-svc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "served-learning-reflects-context-and-profile",
+          "what": "Served learning pins the current authorized curriculum context and the child's profile revision",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "db-suites",
+              "ref": "family-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation family-svc"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        },
+        {
+          "id": "no-teacher-approval-for-coursework",
+          "what": "Ordinary coursework (weekly plans) is active immediately, with no teacher-approval step",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "family-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation family-svc"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "ci",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        }
+      ],
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
+    },
+    {
+      "id": "journey.formal-iep",
+      "category": "journey",
+      "title": "Formal IEP: recommendation, source evidence, observations, exact version binding, human decision, consent/revocation, concurrency",
+      "kind": "journey",
+      "required": true,
+      "status": "MISSING",
+      "outcomeClass": "blocked-real-env",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "verdict-not-accepted",
+          "detail": "recommendation-evidence-observations: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        }
+      ],
+      "evidenceSource": "P11 journey requirement (iep-lifecycle)",
+      "runPackage": "Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation",
+      "p11": "Formal IEP generation/recommendation, source evidence, observation ingestion, exact proposed change/version binding, human decision, consent/revocation and live update recommendation. Prove safe behavior under concurrent updates, stale versions and unauthorized actors. A recommendation must not silently become an approved legal/educational plan change.",
+      "journeyManifestIds": [
+        "iep-lifecycle"
+      ],
+      "checks": [
+        {
+          "id": "recommendation-evidence-observations",
+          "what": "Recommendation from source evidence; atomic observation ingestion and replay",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "iep-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation iep-svc"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        },
+        {
+          "id": "version-binding-human-decision",
+          "what": "Exact proposed change / version binding and a recorded human decision; a recommendation never silently becomes an approved change",
+          "status": "SATISFIED",
+          "outcomeClass": "ok",
+          "reasons": [],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "iep-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation iep-svc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "consent-revocation",
+          "what": "Consent ownership / version binding and revocation",
+          "status": "SATISFIED",
+          "outcomeClass": "ok",
+          "reasons": [],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "iep-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation iep-svc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "concurrency-stale-unauthorized",
+          "what": "Concurrent updates, stale versions and unauthorized actors fail honestly",
+          "status": "SATISFIED",
+          "outcomeClass": "ok",
+          "reasons": [],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "iep-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation iep-svc"
+              ]
+            }
+          ]
+        }
+      ],
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
+    },
+    {
+      "id": "journey.access-safety-events",
+      "category": "journey",
+      "title": "Scoped authority and revocation, two-tenant denial, messaging cutoff, safety notices, durable events, mobile drafts",
+      "kind": "journey",
+      "required": true,
+      "status": "UNVERIFIABLE",
+      "outcomeClass": "hold",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-unverifiable",
+          "detail": "two-tenant-denial: ci-run-35957323141/real-service-journey-records/journey-execution-comms-two-replica-sse-cutoff.json: the workflow run that produced it was not read through the Actions API (operator-supplied file; no --run/GITHUB_TOKEN to read its producing run) — a file on an operator's disk is not evidence"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "two-tenant-denial: no staging-journeys execution report for the candidate"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "two-tenant-denial: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "two-tenant-denial: no android device certification (e2e-certification-android) for the candidate"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "two-tenant-denial: no ios device certification (e2e-certification-ios) for the candidate"
+        },
+        {
+          "code": "evidence-unverifiable",
+          "detail": "messaging-sse-cutoff: ci-run-35957323141/real-service-journey-records/journey-execution-comms-two-replica-sse-cutoff.json: the workflow run that produced it was not read through the Actions API (operator-supplied file; no --run/GITHUB_TOKEN to read its producing run) — a file on an operator's disk is not evidence"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "messaging-sse-cutoff: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "event-replay-backpressure: P01 evidence e2e-realinfra: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "mobile-draft-preservation: no android device certification (e2e-certification-android) for the candidate"
+        },
+        {
+          "code": "evidence-missing",
+          "detail": "mobile-draft-preservation: no ios device certification (e2e-certification-ios) for the candidate"
+        }
+      ],
+      "evidenceSource": "P11 journey requirement (cross-tenant-denial, care-team-invitation-access, therapist-authorized-learner-access, caregiver-restricted-section, messages-notification-destinations)",
+      "runPackage": "Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation",
+      "p11": "Family/teacher/caregiver/therapist scope and revocation; two-tenant access denial; multi-replica messaging/SSE cutoff; safety notification delivery and immediate view/ack denial after revocation; durable event replay and backpressure. Include draft preservation and truthful failure state on supported mobile devices.",
+      "journeyManifestIds": [
+        "cross-tenant-denial",
+        "care-team-invitation-access",
+        "therapist-authorized-learner-access",
+        "caregiver-restricted-section",
+        "messages-notification-destinations"
+      ],
+      "checks": [
+        {
+          "id": "role-scope-revocation",
+          "what": "Family, teacher, caregiver and therapist scope, expiry and revocation (runtime role, RLS)",
+          "status": "SATISFIED",
+          "outcomeClass": "ok",
+          "reasons": [],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "family-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation family-svc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two-tenant-denial",
+          "what": "Actors of two independent synthetic tenants are each refused the other tenant's learner data (both directions)",
+          "status": "UNVERIFIABLE",
+          "outcomeClass": "hold",
+          "reasons": [
+            {
+              "code": "evidence-unverifiable",
+              "detail": "ci-run-35957323141/real-service-journey-records/journey-execution-comms-two-replica-sse-cutoff.json: the workflow run that produced it was not read through the Actions API (operator-supplied file; no --run/GITHUB_TOKEN to read its producing run) — a file on an operator's disk is not evidence"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no staging-journeys execution report for the candidate"
+            },
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no android device certification (e2e-certification-android) for the candidate"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no ios device certification (e2e-certification-ios) for the candidate"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "playwright-specs",
+              "ref": "staging-journeys",
+              "status": "MISSING",
+              "evidenceClass": "deployed",
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-api-ui",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "device-flows",
+              "ref": null,
+              "status": "MISSING",
+              "evidenceClass": "deployed-device",
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "execution-record",
+              "ref": "ci-real-service:comms-two-replica-sse-cutoff",
+              "status": "UNVERIFIABLE",
+              "evidenceClass": "ci-real-service",
+              "observedAt": "2026-09-24T04:53:18.863Z",
+              "sources": [
+                "ci-run-35957323141/real-service-journey-records/journey-execution-comms-two-replica-sse-cutoff.json"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "messaging-sse-cutoff",
+          "what": "Messaging and SSE stop at the authority cutoff, including across replicas",
+          "status": "UNVERIFIABLE",
+          "outcomeClass": "hold",
+          "reasons": [
+            {
+              "code": "evidence-unverifiable",
+              "detail": "ci-run-35957323141/real-service-journey-records/journey-execution-comms-two-replica-sse-cutoff.json: the workflow run that produced it was not read through the Actions API (operator-supplied file; no --run/GITHUB_TOKEN to read its producing run) — a file on an operator's disk is not evidence"
+            },
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "ci",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "execution-record",
+              "ref": "ci-real-service:comms-two-replica-sse-cutoff",
+              "status": "UNVERIFIABLE",
+              "evidenceClass": "ci-real-service",
+              "observedAt": "2026-09-24T04:53:18.863Z",
+              "sources": [
+                "ci-run-35957323141/real-service-journey-records/journey-execution-comms-two-replica-sse-cutoff.json"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "safety-notice-revocation",
+          "what": "Safety notice delivery, and immediate view/acknowledge denial after a canonical revocation on two web replicas",
+          "status": "SATISFIED",
+          "outcomeClass": "ok",
+          "reasons": [],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "web",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation web"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "event-replay-backpressure",
+          "what": "Durable event replay and backpressure (JetStream) and exactly-once consumer claims",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence e2e-realinfra: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "e2e-realinfra",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "db-suites",
+              "ref": "web",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation web"
+              ]
+            },
+            {
+              "kind": "db-suites",
+              "ref": "iep-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation iep-svc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mobile-draft-preservation",
+          "what": "Draft preservation and a truthful failure state on supported mobile devices",
+          "status": "MISSING",
+          "outcomeClass": "blocked-real-env",
+          "reasons": [
+            {
+              "code": "evidence-missing",
+              "detail": "no android device certification (e2e-certification-android) for the candidate"
+            },
+            {
+              "code": "evidence-missing",
+              "detail": "no ios device certification (e2e-certification-ios) for the candidate"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "ref": "family-svc",
+              "status": "SATISFIED",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-24T05:00:31.967Z",
+              "sources": [
+                "P07 attestation family-svc"
+              ]
+            },
+            {
+              "kind": "device-flows",
+              "ref": null,
+              "status": "MISSING",
+              "evidenceClass": "deployed-device",
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        }
+      ],
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
+    },
+    {
+      "id": "journey.public-enquiry-claims",
+      "category": "journey",
+      "title": "Public enquiry -> canonical platform-admin lead; honest public claims",
+      "kind": "journey",
+      "required": true,
+      "status": "RED",
+      "outcomeClass": "hold",
+      "evidenceClass": null,
+      "observedAt": null,
+      "ageHours": null,
+      "sources": [],
+      "reasons": [
+        {
+          "code": "evidence-unverifiable",
+          "detail": "enquiry-to-platform-admin-lead: ci-run-35957323141/real-service-journey-records/journey-execution-public-enquiry-to-lead.json: the workflow run that produced it was not read through the Actions API (operator-supplied file; no --run/GITHUB_TOKEN to read its producing run) — a file on an operator's disk is not evidence"
+        },
+        {
+          "code": "verdict-not-accepted",
+          "detail": "enquiry-to-platform-admin-lead: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+        },
+        {
+          "code": "depends-on-condition",
+          "detail": "public-claims-honest: claims.public-audit is RED"
+        }
+      ],
+      "evidenceSource": "P11 journey requirement (platform-admin-plane, public-enquiry-platform-lead)",
+      "runPackage": "Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation",
+      "p11": "Public enquiry -> canonical platform-admin lead receipt; Free marketing claim matches the product; no unsupported diagnostic/autism-test equivalence, savings claim or 'all curricula' promise. Keep provider/model internals out of public copy. Do not change the subscription structure.",
+      "journeyManifestIds": [
+        "platform-admin-plane",
+        "public-enquiry-platform-lead"
+      ],
+      "checks": [
+        {
+          "id": "enquiry-to-platform-admin-lead",
+          "what": "A public enquiry becomes exactly one canonical platform-admin lead",
+          "status": "UNVERIFIABLE",
+          "outcomeClass": "hold",
+          "reasons": [
+            {
+              "code": "evidence-unverifiable",
+              "detail": "ci-run-35957323141/real-service-journey-records/journey-execution-public-enquiry-to-lead.json: the workflow run that produced it was not read through the Actions API (operator-supplied file; no --run/GITHUB_TOKEN to read its producing run) — a file on an operator's disk is not evidence"
+            },
+            {
+              "code": "verdict-not-accepted",
+              "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "ref": "ci",
+              "status": "MISSING",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            },
+            {
+              "kind": "execution-record",
+              "ref": "ci-real-service:public-enquiry-to-lead",
+              "status": "UNVERIFIABLE",
+              "evidenceClass": "ci-real-service",
+              "observedAt": "2026-09-24T04:53:38.274Z",
+              "sources": [
+                "ci-run-35957323141/real-service-journey-records/journey-execution-public-enquiry-to-lead.json"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "public-claims-honest",
+          "what": "Free claim matches the product; no universal coverage, diagnostic equivalence, savings claim or provider internals",
+          "status": "RED",
+          "outcomeClass": "hold",
+          "reasons": [
+            {
+              "code": "depends-on-condition",
+              "detail": "claims.public-audit is RED"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "condition-ref",
+              "ref": "claims.public-audit",
+              "status": "RED",
+              "evidenceClass": null,
+              "observedAt": null,
+              "sources": []
+            }
+          ]
+        }
+      ],
+      "devicesProven": [],
+      "profilesProven": [],
+      "connectivityProven": []
+    }
+  ],
+  "reasons": [],
+  "reasonCodes": [
+    "claims.public-audit:evidence-red",
+    "coverage.launch-matrix:coverage-advertised-claim-unqualified",
+    "coverage.launch-matrix:coverage-evaluation-failed",
+    "coverage.launch-matrix:coverage-evaluation-missing",
+    "coverage.launch-matrix:coverage-evaluation-out-of-scope",
+    "coverage.launch-matrix:coverage-evaluation-unsupported",
+    "coverage.launch-matrix:coverage-rights-missing",
+    "coverage.launch-matrix:coverage-rights-not-cleared",
+    "journey.access-safety-events:evidence-missing",
+    "journey.access-safety-events:evidence-unverifiable",
+    "journey.access-safety-events:verdict-not-accepted",
+    "journey.curriculum-context:evidence-producer-missing",
+    "journey.curriculum-context:verdict-not-accepted",
+    "journey.family-learning:evidence-missing",
+    "journey.family-learning:verdict-not-accepted",
+    "journey.formal-iep:verdict-not-accepted",
+    "journey.public-enquiry-claims:depends-on-condition",
+    "journey.public-enquiry-claims:evidence-unverifiable",
+    "journey.public-enquiry-claims:verdict-not-accepted",
+    "model.production-readiness-audit:verdict-not-accepted",
+    "model.program-truth:evidence-missing",
+    "model.program-truth:evidence-red",
+    "model.serving-gate:evidence-missing",
+    "ops.alert-routing:evidence-missing",
+    "ops.capacity-cost-limits:drill-prepared-not-executed",
+    "ops.capacity-cost-limits:evidence-missing",
+    "ops.deployment-rollback:evidence-missing",
+    "ops.incident-runbooks:evidence-missing",
+    "ops.model-rollback:evidence-missing",
+    "ops.restore-pitr:evidence-missing",
+    "release.identity:manifest-missing",
+    "release.launch-evidence-ledger:evidence-missing",
+    "release.post-rollout-verdict:verdict-missing",
+    "release.pre-mutation-verdict:verdict-missing"
+  ],
+  "summary": {
+    "conditions": 21,
+    "satisfied": 1,
+    "notApplicable": 0,
+    "blockedRealEnv": 14,
+    "hold": 6
+  },
+  "evaluator": {
+    "mode": "online-local",
+    "repository": null,
+    "workflowRef": null,
+    "workflowSha": null,
+    "runId": null,
+    "runAttempt": null
+  },
+  "inputs": {
+    "requirements": "013da0e528039da7e449263b8b5f434a82a930ed987bd8c61fb6844224a25426",
+    "p01Policy": "ba89e7f49d5db93d3046e8948ad9d3480c48822b84fb7c48c849beb5d2ac6762",
+    "scope": "2d047e6df1ad891e6dfb236699609d5b011f00ba6fff69b467b349eaa0fe2b3e",
+    "launchCoverageMatrix": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647",
+    "servingMatrix": "44b39e68443fca0e3a9686c9a25dfd9887994d0eb313be45c39373edea7c4e7f",
+    "launchEvidenceLedger": "d74f380fcd7d2ba966fab6258dfed7d0cd8773836b4d4ba707926e888d45a776",
+    "prepared:infra/runpod/drills/p09-funded-operations-drill.json": "50f7ee981f008231e94a0cda2d140128a611d03d1ff5e2c1f9fbc474b216f3eb",
+    "modelProgramTruth": "1165911a4a5358c0835b8a4be9c0af9be5968151de836e29f75df54c1b312ce5",
+    "dbCertificationManifest": "b6f1736b5688893ddc2beae05b77389257e2c489bd5604ce9b69b38251803bfd",
+    "dbAttestation": "6d5cad991e29f7a721cd27229deaf2d88c02b167a1455b0d12da7e8752c9d3f3"
+  },
+  "integrity": {
+    "canonicalization": "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)",
+    "sha256": "62e8ee3c457e696e9a81a5a746a818475a9b2754305bd29e75b3b8bd3b5e44c7",
+    "hmac": null
+  }
+}

@@ -33,8 +33,8 @@ released** — that is enforced, not just stated, and graph-tested
      to that run (and to `to_commit` when given).
   2. In **production**, `verify-rollback-target` runs the canonical verifier in
      phase **`rollback-target`**: the target commit's newest `deploy-production`
-     installation must have ended in a **GO post-rollout verdict**
-     (`FULL_PRODUCTION_GO` / `PARTIAL_SCOPED_GO`, online evaluator, produced by
+     installation must have ended in a **verified-rollout post-rollout verdict**
+     (`ROLLOUT_VERIFIED` / `ROLLOUT_VERIFIED_PARTIAL`, online evaluator, produced by
      that run, HMAC-verified when the key is configured) for **byte-identical
      manifest bytes**. A newer, never-released, CI-red or staging-only build is
      refused (`production-release:evidence-missing`,
@@ -49,7 +49,8 @@ released** — that is enforced, not just stated, and graph-tested
      node-service,python-service --to-manifest target/release-manifest.json`
      re-pins the backend and smokes exactly the re-pinned components.
 - It never enables model traffic. A rollback is **not** a release: it records no
-  FULL_PRODUCTION_GO / PARTIAL_SCOPED_GO. Its run title (`Rollback <environment>
+  ROLLOUT_VERIFIED / ROLLOUT_VERIFIED_PARTIAL (and no production GO — only the
+  P11 certificate issues one). Its run title (`Rollback <environment>
   — …`) lets the post-rollout quiescence check of any in-flight promotion see
   that production changed (that promotion then HOLDs and must be re-run).
 
@@ -69,7 +70,7 @@ evidence must still be fresh (policy maximum 168 h; re-run the lanes for
 | Situation | Mechanism |
 |---|---|
 | Just deployed, previous ReplicaSet still healthy | A — revision rollback (fastest) |
-| Need a specific known-good build, or several releases back | B — certified re-promotion of `<good-sha>`, or (emergency) `rollback.yml -f to_commit=<good-sha>` re-pin of a release production installed with a GO verdict (`rollback-target`) |
+| Need a specific known-good build, or several releases back | B — certified re-promotion of `<good-sha>`, or (emergency) `rollback.yml -f to_commit=<good-sha>` re-pin of a release production installed with a verified-rollout verdict (`rollback-target`) |
 | A service deployed by helm | A — `helm rollback`, or B via helm with prior digest |
 | Web app deployed by kustomize | A — `kubectl rollout undo`, or B re-pin prior digest |
 
@@ -81,7 +82,7 @@ evidence must still be fresh (policy maximum 168 h; re-run the lanes for
   lock, so a rollback can never race an in-flight deploy.
 - For digest re-pin: know the last-good `<good-sha>` whose `staging-certified-<good-sha>`
   markers still exist (mechanism B), or — emergency `rollback.yml` re-pin in
-  production — a `<good-sha>` production released with a GO post-rollout verdict.
+  production — a `<good-sha>` production released with a verified-rollout post-rollout verdict.
   Preview the gate read-only: `GITHUB_TOKEN=… node scripts/ci/verify-candidate-evidence.mjs
   evaluate --phase rollback-target --sha <good-sha> --manifest release-manifest.json --out /tmp/rt.json`
   (a local preview is never a decision; the workflow evaluates it again).

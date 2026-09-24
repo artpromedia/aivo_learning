@@ -14,7 +14,9 @@
  *   versionCode as reported by EAS), artifactUrl, runtimeVersion (under the
  *   fingerprint policy this IS the native fingerprint hash), channel,
  *   distribution and the EAS-reported gitCommitHash.
- * Plus run-level: gitSha (GITHUB_SHA), treeSha (git rev-parse HEAD^{tree}),
+ * Plus run-level: gitSha (RELEASE_SHA when a release_sha dispatch built an
+ * older candidate — it must be the checkout's HEAD — else GITHUB_SHA),
+ * treeSha (git rev-parse HEAD^{tree}),
  * profile, track, submitMode: "exact-id" (submission NEVER uses --latest),
  * and the contract identities (iOS bundle id / Android package) parsed from
  * packages/mobile-store-contract/src/index.ts — never restated here.
@@ -30,7 +32,8 @@
  *
  * Usage: node assert-eas-release.mjs <eas-release-build.json> [evidence-out.json]
  * Env:   PLATFORM ("all" | "ios" | "android"), TRACK, VERSION,
- *        PROFILE (default "production"), GITHUB_SHA, TREE_SHA (optional —
+ *        PROFILE (default "production"), GITHUB_SHA, RELEASE_SHA (optional),
+ *        TREE_SHA (optional —
  *        computed via git when absent), GITHUB_OUTPUT (optional — receives
  *        build-ids=<csv>).
  * Exit:  non-zero when any required platform is missing, unfinished,
@@ -83,7 +86,21 @@ if (contract && appJson) {
   }
 }
 
-const gitSha = process.env.GITHUB_SHA || null;
+// P01 release_sha: a dispatch at a newer main HEAD (GITHUB_SHA) that checks
+// out and builds an older candidate passes that commit as RELEASE_SHA (GitHub
+// never lets a workflow override GITHUB_SHA). gitSha records the commit that
+// was BUILT, and must be the checkout's HEAD.
+const releaseSha = process.env.RELEASE_SHA || null;
+const gitSha = releaseSha || process.env.GITHUB_SHA || null;
+if (releaseSha) {
+  let head = null;
+  try {
+    head = execFileSync("git", ["-C", REPO_ROOT, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    head = null;
+  }
+  if (head !== releaseSha) problems.push(`RELEASE_SHA ${releaseSha} is not the checked-out commit ${head ?? "(unknown)"}`);
+}
 let treeSha = process.env.TREE_SHA || null;
 if (!treeSha) {
   try {

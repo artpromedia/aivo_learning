@@ -319,7 +319,17 @@ test("every action in the audit job (which holds id-token: write) is pinned to a
   const text = readFileSync(WORKFLOW, "utf8");
   const uses = [...text.matchAll(/^\s+(?:- )?uses: (\S+)/gm)].map((match) => match[1]);
   assert.ok(uses.length >= 3 && actions.length >= 2, "the parser stopped seeing the job's actions");
-  for (const ref of uses) assert.match(ref, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, `${ref} is not SHA-pinned`);
+  // A LOCAL reusable workflow (g2: the serving-gate job) runs at this run's
+  // own commit — it is pinned by construction — and every action IT uses must
+  // be SHA-pinned in turn (its job holds id-token: write as well).
+  const local = uses.filter((ref) => /^\.\/\.github\/workflows\/[\w.-]+\.ya?ml$/.test(ref));
+  for (const ref of uses.filter((r) => !local.includes(r))) assert.match(ref, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, `${ref} is not SHA-pinned`);
+  for (const ref of local) {
+    const called = readFileSync(join(ROOT, ref.slice(2)), "utf8");
+    const nested = [...called.matchAll(/^\s+(?:- )?uses: (\S+)/gm)].map((match) => match[1]);
+    assert.ok(nested.length >= 1, `${ref}: the parser stopped seeing its actions`);
+    for (const inner of nested) assert.match(inner, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, `${ref}: ${inner} is not SHA-pinned`);
+  }
   assert.match(text, /id-token: write/);
 });
 

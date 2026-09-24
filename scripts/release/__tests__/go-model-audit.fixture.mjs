@@ -24,8 +24,12 @@ const KEYS = ["sourceComplete", "realTrainingProven", "servingQualified", "produ
  * @param {string[]} [o.pools]
  * @param {string} o.servedDigest   the artifact digest the gateway serves for each pool
  * @param {number} [o.observedHoursAgo]
+ * @param {string} [o.releaseKind]  the declared scope; the default mirrors the COMMITTED
+ *                                  scope (scripts/ci/production-release-scope.json model:
+ *                                  approved-stock, [aivo-tutor]) the P01 verifier binds to
  */
-export function goModelAudit({ now, image, candidateSha, pools = ["aivo-tutor"], servedDigest, observedHoursAgo = 0.2 }) {
+export function goModelAudit({ now, image, candidateSha, pools = ["aivo-tutor"], servedDigest, observedHoursAgo = 0.2, releaseKind = "approved-stock" }) {
+  const identityKind = releaseKind === "approved-stock" ? "approved_stock" : "aivo_derivative";
   const observed = now - observedHoursAgo * 3_600_000;
   const iso = (offsetMs = 0) => new Date(observed + offsetMs).toISOString();
   const [repository, digest] = image.split("@");
@@ -47,7 +51,7 @@ export function goModelAudit({ now, image, candidateSha, pools = ["aivo-tutor"],
     kind: "aivo.model-serving.serving-gate/1", observedAt: iso(), requiredPools: pools, ledgerState: "ok", decision: "PASS",
     pools: pools.map((modelId) => ({
       modelId, decision: "PASS", servable: true, ceiling: null, killSwitch: "clear", reasonCodes: [],
-      binding: { deploymentId: `dep_${modelId}`, modelVersion: "1.0.0", stage: "production", artifactDigest: servedDigest, identityKind: "aivo_derivative" },
+      binding: { deploymentId: `dep_${modelId}`, modelVersion: "1.0.0", stage: "production", artifactDigest: servedDigest, identityKind },
       runtimeIdentity: { status: "accepted", reportedDigest: servedDigest, reportedVersion: "1.0.0", reason: null },
     })),
     canaryTransaction: { observedHere: false, provenBy: "python -m model_serving_svc.serving_gate" },
@@ -58,7 +62,7 @@ export function goModelAudit({ now, image, candidateSha, pools = ["aivo-tutor"],
     observedAt: iso(),
     exitCode: 0,
     access: { mode: "workload-identity" },
-    scope: { releaseKind: "aivo-derivative", requiredPools: pools },
+    scope: { releaseKind, requiredPools: pools },
     expected: { sourceSha: candidateSha, repository, imageDigest: digest, blockers: [] },
     deployment: summarizeDeployment(deployment),
     endpoints: {
