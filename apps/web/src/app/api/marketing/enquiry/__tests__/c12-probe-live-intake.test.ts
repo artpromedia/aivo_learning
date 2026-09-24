@@ -440,11 +440,18 @@ describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical
       expect(res.status).toBe(200);
       return (await res.json()) as { total: number; leads: Array<{ id: string; reference: string; type: string; email: string; message: string | null; handoffStatus: string }> };
     };
+    // Two separate writes settle a delivery, in this order: deliverLeadHandoff
+    // marks the LEAD `delivered` (what the queue reads) before it returns, and
+    // only then does drainAdaptiveOutboxOnce mark the OUTBOX row `delivered`.
+    // Wait (one bounded deadline) until both have landed, so the assertions
+    // below read settled state instead of racing the drain's second write.
     let view = await queue();
+    let outbox = await outboxOf();
     const deadline = Date.now() + 60_000;
-    while (view.leads[0]?.handoffStatus !== "delivered" && Date.now() < deadline) {
+    while ((view.leads[0]?.handoffStatus !== "delivered" || outbox?.status !== "delivered") && Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 500));
       view = await queue();
+      outbox = await outboxOf();
     }
     expect(view.total, "exactly one canonical lead per reference in the platform-admin queue").toBe(1);
     expect(view.leads[0]).toMatchObject({ id: leadId, reference, type: "discovery", email: enquiry.email, message: enquiry.message, handoffStatus: "delivered" });
