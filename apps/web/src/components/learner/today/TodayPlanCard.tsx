@@ -148,6 +148,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
             : "border-slate-100 ")
       }
       data-testid={"plan-card-" + item.kind}
+      data-plan-item-id={item.id}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-4">
         <TutorAvatar

@@ -6,7 +6,6 @@
     "e2e/tests/plane/plane-overview.plane.spec.ts": 15,
     "e2e/tests/plane/plane-shell.plane.spec.ts": 5,
     "e2e/tests/ui/admin-dashboard.ui.spec.ts": 12,
-    "e2e/tests/ui/admin-school-learners.ui.spec.ts": 4,
     "e2e/tests/ui/district-certification.ui.spec.ts": 47,
     "e2e/tests/ui/district-failure-model.ui.spec.ts": 17,
     "e2e/tests/ui/learner-redesign-a11y.ui.spec.ts": 1,

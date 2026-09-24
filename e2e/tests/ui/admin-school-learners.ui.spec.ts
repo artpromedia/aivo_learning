@@ -49,10 +49,10 @@ test.describe("school learner directory — honest states without services", () 
     // empty list.
     const unavailable = page.locator('[data-state-id="data.unavailable"]');
     await expect(unavailable.first()).toBeVisible();
-    await expect(page.getByText("identity-svc /api/school/learners")).toBeVisible();
+    await expect(page.locator('[data-dependency="identity-svc /api/school/learners"]')).toBeVisible();
     await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
     // No fabricated emptiness.
-    await expect(page.getByText("No learners yet")).toHaveCount(0);
+    await expect(page.locator('[data-state-id^="empty"]')).toHaveCount(0);
 
     await context.close();
   });
@@ -72,7 +72,7 @@ test.describe("school learner directory — honest states without services", () 
     // an effect, so this text exists only once hydration has happened. (A bare
     // data.unavailable marker is NOT a barrier: the scope bar in the layout
     // server-renders one of its own before the directory.)
-    await expect(page.getByText("identity-svc /api/school/learners")).toBeVisible();
+    await expect(page.locator('[data-dependency="identity-svc /api/school/learners"]')).toBeVisible();
 
     await page.getByLabel("Search learners").fill("Imani");
     await page.getByRole("button", { name: "Search", exact: true }).click();
@@ -145,10 +145,8 @@ test.describe("school learner directory — honest states without services", () 
     // depends on the failure class (service_url_unset is rightly
     // non-retryable), so the assertions pin the honesty, not the class.
     await page.goto(`/admin/school/learners/some-learner-id?school=${CAMPUS}`);
-    await expect(
-      page.getByText("This learner record cannot be shown right now"),
-    ).toBeVisible();
-    await expect(page.getByText(/Support reference AIVO-/)).toBeVisible();
+    await expect(page.locator('[data-state-id="data.unavailable"]:has([data-support-reference^="AIVO-"])')).toBeVisible();
+    await expect(page.locator('[data-support-reference^="AIVO-"]')).toBeVisible();
     await context.close();
   });
 

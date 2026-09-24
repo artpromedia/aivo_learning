@@ -53,7 +53,7 @@ export function ReceiptToastProvider({ children }: { children: ReactNode }) {
             ✓
           </span>
           <span>{toast.message}</span>
-          {toast.receipt ? <span className="text-slate-400">· {toast.receipt.id}</span> : null}
+          {toast.receipt ? <span data-receipt-id={toast.receipt.id} className="text-slate-400">· {toast.receipt.id}</span> : null}
         </div>
       ) : null}
     </ReceiptToastContext.Provider>

@@ -135,7 +135,7 @@ test("today → why-this → review → server-scored remembered", async ({ brow
   );
 
   await page.goto("/learner");
-  await expect(page.getByText("Water cycle quick check")).toBeVisible();
+  await expect(page.locator('[data-plan-item-id="review:rc1"]')).toBeVisible();
   await page.getByRole("button", { name: "Why this next?" }).click();
   await expect(page.getByRole("dialog", { name: "Why this next" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -145,7 +145,7 @@ test("today → why-this → review → server-scored remembered", async ({ brow
   await expect(page).toHaveURL(/learner\/review\/rc1/);
   await page.getByTestId("review-choice-0").click();
   await expect(page.getByTestId("review-result-remembered")).toBeVisible();
-  await expect(page.getByText("OP-2", { exact: false })).toBeVisible();
+  await expect(page.locator('[data-receipt-id="OP-2"]')).toBeVisible();
   await context.close();
 });
 

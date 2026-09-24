@@ -52,8 +52,9 @@ export default async function SchoolLearnerPage({
     // permission_limited from the read means the caller lost LearnerRead
     // mid-session; everything else is an outage the operator can report.
     const isPermission = read.state === "permission_limited";
+    const failedStateId: import("@aivo/state-contract").AdminStateId = isPermission ? "perm.narrowed" : "data.unavailable";
     return (
-      <div className="mx-auto max-w-lg py-10 text-center">
+      <div data-state-id={failedStateId} className="mx-auto max-w-lg py-10 text-center">
         <p className="text-[15px] font-extrabold text-ink">
           {isPermission ? t("permissionTitle") : t("unavailableTitle")}
         </p>
@@ -62,7 +63,7 @@ export default async function SchoolLearnerPage({
         </p>
         <p className="mt-2 font-mono text-[11px] text-muted">{read.reasonCode}</p>
         {read.supportReference ? (
-          <p className="mt-1 text-[12px] font-bold text-muted">
+          <p data-support-reference={read.supportReference} className="mt-1 text-[12px] font-bold text-muted">
             {t("supportReference", { reference: read.supportReference })}
           </p>
         ) : null}

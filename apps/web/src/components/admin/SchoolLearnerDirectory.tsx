@@ -22,7 +22,7 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronUp, ChevronDown, ChevronsUpDown, ChevronRight, RotateCw, TriangleAlert } from "lucide-react";
-import type { AdminStateId } from "@aivo/state-contract";
+import type { AdminStateId, StateId } from "@aivo/state-contract";
 import {
   EMPTY_LEARNER_QUERY,
   listSchoolLearners,
@@ -236,7 +236,7 @@ export function SchoolLearnerDirectory({
           <TriangleAlert className="size-6 text-amber-700" aria-hidden />
           <p className="text-[14px] font-extrabold text-ink">{t("unavailableTitle")}</p>
           <p className="max-w-md text-[12.5px] text-muted">{t("unavailableBody")}</p>
-          {dependency ? <p className="font-mono text-[11px] text-muted">{dependency}</p> : null}
+          {dependency ? <p data-dependency={dependency} className="font-mono text-[11px] text-muted">{dependency}</p> : null}
           <button
             type="button"
             onClick={() => load(query)}
@@ -256,7 +256,10 @@ export function SchoolLearnerDirectory({
       ) : null}
 
       {status === "ready" && rows.length === 0 ? (
-        <div className="rounded-card border border-default bg-card p-10 text-center">
+        <div
+          data-state-id={(filtered ? "empty" : "empty.noLearners") satisfies StateId}
+          className="rounded-card border border-default bg-card p-10 text-center"
+        >
           <p className="text-[14px] font-extrabold text-ink">
             {filtered ? t("noResultsTitle") : t("emptyTitle")}
           </p>
