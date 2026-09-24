@@ -1397,11 +1397,19 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.ok(fullGoInvariantProblems(cert).length > 0);
     assert.equal(cert.p01.postRollout.decision, null, "no deploy run has produced a production verdict for it");
     assert.ok(cert.reasonCodes.includes("db.real-postgres-certification:evidence-sha-mismatch"), "the only P07 attestation is the parent's");
+    // That attestation predates the learning-svc and integration-svc legs: the record says so, it does not pass them.
+    const p07 = cert.conditions.find((c) => c.id === "db.real-postgres-certification");
+    for (const svc of ["learning-svc", "integration-svc"]) assert.ok(p07.reasons.some((r) => r.detail.includes(`no attestation for ${svc}`)), svc);
     assert.ok(cert.reasonCodes.includes("coverage.launch-matrix:coverage-evaluation-failed"));
     // The P11 review's rules are in force in the record: declared producer gaps HOLD, claims under exception are named.
-    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "journey.family-learning", "journey.public-enquiry-claims"]) {
+    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "journey.curriculum-context", "journey.public-enquiry-claims"]) {
       assert.ok(cert.reasonCodes.includes(`${id}:${REASON.PRODUCER_MISSING}`), id);
     }
+    // The learning checks' producer gap is closed by the learning-svc P07 leg: family-learning now waits on evidence, not on a producer.
+    assert.ok(!cert.reasonCodes.includes(`journey.family-learning:${REASON.PRODUCER_MISSING}`));
+    // The connector contract no longer declares a gap: only the live-provider check's remains in its journey.
+    const curriculum = cert.conditions.find((c) => c.id === "journey.curriculum-context");
+    assert.deepEqual(curriculum.checks.filter((ch) => ch.reasons.some((r) => r.code === REASON.PRODUCER_MISSING)).map((ch) => ch.id), ["lms-connector-live"]);
     assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNQUALIFIED}`));
     assert.ok(!JSON.stringify(cert).includes("owner exception"), "no claim rests on a waiver");
     // The P11 recheck: the candidate's copy is audited in release mode, where each advertised claim on unqualified slices is P1.

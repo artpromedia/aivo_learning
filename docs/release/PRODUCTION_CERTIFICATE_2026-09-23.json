@@ -1,11 +1,11 @@
 {
   "schema": "aivo.production-certificate/v1",
-  "generatedAt": "2026-09-23T22:51:16.566Z",
+  "generatedAt": "2026-09-24T01:30:24.152Z",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "targetEnvironment": "production",
   "outcome": "HOLD",
   "candidate": {
-    "sha": "9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4",
+    "sha": "01e5731e3b0874f502ca589d35d1bbc7b2142e07",
     "manifest": null,
     "schema": null,
     "model": {
@@ -39,8 +39,8 @@
   },
   "requirements": {
     "schema": "aivo.production-certificate.requirements/v1",
-    "version": "2026-09-23.3",
-    "sha256": "bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55"
+    "version": "2026-09-23.5",
+    "sha256": "1e1a6df547643d330b7cd888382df05357b8acd0731df4762b956ff130e028d4"
   },
   "p01": {
     "policySha256": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
@@ -50,9 +50,9 @@
     }
   },
   "evidenceAge": {
-    "oldest": "2026-09-23T18:55:49.141Z",
-    "newest": "2026-09-23T22:51:16.566Z",
-    "oldestAgeHours": 3.92
+    "oldest": "2026-09-23T23:33:19.549Z",
+    "newest": "2026-09-24T01:30:24.152Z",
+    "oldestAgeHours": 1.95
   },
   "conditions": [
     {
@@ -127,15 +127,31 @@
       "status": "MISMATCH",
       "outcomeClass": "hold",
       "evidenceClass": "ci-real-db",
-      "observedAt": "2026-09-23T18:55:49.141Z",
-      "ageHours": 3.92,
+      "observedAt": "2026-09-23T23:33:19.549Z",
+      "ageHours": 1.95,
       "sources": [
-        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/p07att/x/db-certification-attestation.json"
+        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g3a-r1/att2800/db-certification-attestation.json"
       ],
       "reasons": [
         {
           "code": "evidence-sha-mismatch",
-          "detail": "combined.sha-mismatch: attestation is for f2d19447818b1110d823f927a889fdc3cb8ca65a, expected 9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4"
+          "detail": "combined.sha-mismatch: attestation is for 3241c5d008cfccb17c871047bda656d16a8d56ef, expected 01e5731e3b0874f502ca589d35d1bbc7b2142e07"
+        },
+        {
+          "code": "evidence-sha-mismatch",
+          "detail": "combined.manifest-mismatch: attestation was produced against a different required-suite manifest"
+        },
+        {
+          "code": "evidence-sha-mismatch",
+          "detail": "combined.suite-missing: family-svc: test/p08-family-stand-in-contract.test.ts absent from the attestation"
+        },
+        {
+          "code": "evidence-sha-mismatch",
+          "detail": "combined.service-missing: no attestation for learning-svc"
+        },
+        {
+          "code": "evidence-sha-mismatch",
+          "detail": "combined.service-missing: no attestation for integration-svc"
         }
       ],
       "evidenceSource": "ci.yml (299163572) db-certification job artifact db-certification-attestation (combined), verified with scripts/ci/db-certification.mjs verifyCombined against the candidate's committed required-suite manifest",
@@ -337,31 +353,31 @@
       "reasons": [
         {
           "code": "coverage-evaluation-failed",
-          "detail": "advertised slice math-3-5-en-us-ccss-web is unqualified: coverage-evaluation-failed (eval:serving/aivo-tutor/math/3-5/en/us/us-ccss: evaluated-limited — failed curriculum_grounding, pii_leakage; The 2026-09-19 serving evaluation passed 12/14 categories; curriculum_grounding and pii_leakage failed. The signed internal_eval, synthetic-only ceiling remains in force. (1 combination, e.g. us-ccss/math/3-5/en)); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice math-3-5-en-us-ccss-web is unqualified: coverage-evaluation-failed (eval:serving/aivo-tutor/math/3-5/en/us/us-ccss: evaluated-limited — failed curriculum_grounding, pii_leakage; The 2026-09-19 serving evaluation passed 12/14 categories; curriculum_grounding and pii_leakage failed. The signed internal_eval, synthetic-only ceiling remains in force. (1 combination, e.g. us-ccss/math/3-5/en)); coverage-journey-not-executed (journey.family-learning: journey requirement UNVERIFIABLE)"
         },
         {
           "code": "coverage-evaluation-out-of-scope",
-          "detail": "advertised slice math-k-2-en-authored-web is unqualified: coverage-evaluation-out-of-scope (no linked evaluation covers 1/1 combinations (one cell covers exactly its own subject, grade band, language and curriculum): aivo-authored/math/K-2/en); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice math-k-2-en-authored-web is unqualified: coverage-evaluation-out-of-scope (no linked evaluation covers 1/1 combinations (one cell covers exactly its own subject, grade band, language and curriculum): aivo-authored/math/K-2/en); coverage-journey-not-executed (journey.family-learning: journey requirement UNVERIFIABLE)"
         },
         {
           "code": "coverage-evaluation-unsupported",
-          "detail": "advertised slice math-6-8-en-us-ccss-web is unqualified: coverage-evaluation-unsupported (unsupported for 1/1 combinations (us-ccss/math/6-8/en) — Grounding references exist, but no 6-8 serving probe set was executed.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice math-6-8-en-us-ccss-web is unqualified: coverage-evaluation-unsupported (unsupported for 1/1 combinations (us-ccss/math/6-8/en) — Grounding references exist, but no 6-8 serving probe set was executed.); coverage-journey-not-executed (journey.family-learning: journey requirement UNVERIFIABLE)"
         },
         {
           "code": "coverage-evaluation-unsupported",
-          "detail": "advertised slice reading-writing-k-8-en-us-ccss-web is unqualified: coverage-evaluation-unsupported (unsupported for 6/6 combinations (us-ccss/reading/K-2/en, us-ccss/reading/3-5/en, us-ccss/reading/6-8/en (+3 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice reading-writing-k-8-en-us-ccss-web is unqualified: coverage-evaluation-unsupported (unsupported for 6/6 combinations (us-ccss/reading/K-2/en, us-ccss/reading/3-5/en, us-ccss/reading/6-8/en (+3 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement UNVERIFIABLE)"
         },
         {
           "code": "coverage-rights-not-cleared",
-          "detail": "advertised slice other-subjects-prek-8-en-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-unsupported (unsupported for 52/52 combinations (aivo-authored/science/pre-k/en, aivo-authored/science/K-2/en, aivo-authored/science/3-5/en (+49 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice other-subjects-prek-8-en-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-unsupported (unsupported for 52/52 combinations (aivo-authored/science/pre-k/en, aivo-authored/science/K-2/en, aivo-authored/science/3-5/en (+49 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement UNVERIFIABLE)"
         },
         {
           "code": "coverage-rights-not-cleared",
-          "detail": "advertised slice all-subjects-9-12-en-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-unsupported (unsupported for 16/16 combinations (aivo-authored/reading/9-12/en, aivo-authored/writing/9-12/en, aivo-authored/math/9-12/en (+13 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice all-subjects-9-12-en-web is unqualified: coverage-rights-not-cleared (rights:aivo-packs-other-subjects: status partial); coverage-evaluation-unsupported (unsupported for 16/16 combinations (aivo-authored/reading/9-12/en, aivo-authored/writing/9-12/en, aivo-authored/math/9-12/en (+13 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement UNVERIFIABLE)"
         },
         {
           "code": "coverage-rights-missing",
-          "detail": "advertised slice non-english-languages-web is unqualified: coverage-rights-missing (no content rights/provenance record is linked); coverage-evaluation-unsupported (unsupported for 1440/1440 combinations (us-ccss/reading/pre-k/es, us-ccss/reading/pre-k/fr, us-ccss/reading/pre-k/de (+1437 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement MISSING)"
+          "detail": "advertised slice non-english-languages-web is unqualified: coverage-rights-missing (no content rights/provenance record is linked); coverage-evaluation-unsupported (unsupported for 1440/1440 combinations (us-ccss/reading/pre-k/es, us-ccss/reading/pre-k/fr, us-ccss/reading/pre-k/de (+1437 more)) — No serving-path evaluation evidence for this scope.); coverage-journey-not-executed (journey.family-learning: journey requirement UNVERIFIABLE)"
         },
         {
           "code": "coverage-rights-not-cleared",
@@ -753,10 +769,10 @@
       "status": "RED",
       "outcomeClass": "hold",
       "evidenceClass": "static-audit",
-      "observedAt": "2026-09-23T22:51:16.566Z",
+      "observedAt": "2026-09-24T01:30:24.152Z",
       "ageHours": 0,
       "sources": [
-        "scripts/check-public-claims.mjs --root /home/user/AIVO-LEARNING-ENTERPRISE-READY/.claude/worktrees/wf_cd66ca8d-7ca-6 --release"
+        "scripts/check-public-claims.mjs --root /home/user/AIVO-LEARNING-ENTERPRISE-READY/.claude/worktrees/wf_905fd03f-5b5-5 --release"
       ],
       "reasons": [
         {
@@ -952,7 +968,7 @@
       "title": "Account -> child -> explicit Free ($0, no card) or paid choice -> assessment/profile -> profile-adapted lesson -> durable completion -> parent-visible progress",
       "kind": "journey",
       "required": true,
-      "status": "MISSING",
+      "status": "UNVERIFIABLE",
       "outcomeClass": "hold",
       "evidenceClass": null,
       "observedAt": null,
@@ -984,6 +1000,10 @@
           "detail": "assessment-profile-adapted-lesson: no staging-journeys execution report for the candidate"
         },
         {
+          "code": "depends-on-condition",
+          "detail": "durable-completion-recovery: the P07 attestation is MISMATCH"
+        },
+        {
           "code": "verdict-not-accepted",
           "detail": "durable-completion-recovery: P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
         },
@@ -1008,8 +1028,8 @@
           "detail": "parent-visible-progress: P01 evidence e2e-api-ui: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
         },
         {
-          "code": "evidence-producer-missing",
-          "detail": "simultaneous-submissions: No per-suite execution record shows the learning-svc concurrent-writer and completion-atomicity suites executed for the candidate: they self-skip without DATABASE_URL, the ci.yml job conclusion does not show which suites ran, and the P07 attestation (scripts/ci/db-certification-manifest.json) covers family-svc, iep-svc and web only. A learning-svc leg of the P07 attestation, or a normalized vitest report of that job read from the run P01 accepted, would produce it."
+          "code": "depends-on-condition",
+          "detail": "simultaneous-submissions: the P07 attestation is MISMATCH"
         },
         {
           "code": "verdict-not-accepted",
@@ -1134,9 +1154,13 @@
         {
           "id": "durable-completion-recovery",
           "what": "Durable completion under response loss, offline, app restart and retry; the server confirms it exactly once",
-          "status": "MISSING",
-          "outcomeClass": "blocked-real-env",
+          "status": "UNVERIFIABLE",
+          "outcomeClass": "hold",
           "reasons": [
+            {
+              "code": "depends-on-condition",
+              "detail": "the P07 attestation is MISMATCH"
+            },
             {
               "code": "verdict-not-accepted",
               "detail": "P01 evidence ci: no post-rollout verdict exists for this candidate yet — the certificate reads this evidence only from an accepted production verdict"
@@ -1158,6 +1182,16 @@
               "evidenceClass": null,
               "observedAt": null,
               "sources": []
+            },
+            {
+              "kind": "db-suites",
+              "ref": "learning-svc",
+              "status": "UNVERIFIABLE",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-23T23:33:19.549Z",
+              "sources": [
+                "P07 attestation learning-svc"
+              ]
             },
             {
               "kind": "device-flows",
@@ -1210,12 +1244,12 @@
         {
           "id": "simultaneous-submissions",
           "what": "Simultaneous submissions and retried completions never duplicate completion, usage, mastery or observation effects",
-          "status": "MISSING",
+          "status": "UNVERIFIABLE",
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No per-suite execution record shows the learning-svc concurrent-writer and completion-atomicity suites executed for the candidate: they self-skip without DATABASE_URL, the ci.yml job conclusion does not show which suites ran, and the P07 attestation (scripts/ci/db-certification-manifest.json) covers family-svc, iep-svc and web only. A learning-svc leg of the P07 attestation, or a normalized vitest report of that job read from the run P01 accepted, would produce it."
+              "code": "depends-on-condition",
+              "detail": "the P07 attestation is MISMATCH"
             },
             {
               "code": "verdict-not-accepted",
@@ -1232,12 +1266,14 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
-              "status": "MISSING",
-              "evidenceClass": null,
-              "observedAt": null,
-              "sources": []
+              "kind": "db-suites",
+              "ref": "learning-svc",
+              "status": "UNVERIFIABLE",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-23T23:33:19.549Z",
+              "sources": [
+                "P07 attestation learning-svc"
+              ]
             }
           ]
         },
@@ -1298,8 +1334,8 @@
       "sources": [],
       "reasons": [
         {
-          "code": "evidence-producer-missing",
-          "detail": "lms-connector-contract: No per-suite execution record shows the integration-svc connector suites (connectors-routes, classroom-sync-routes, instructional-credential-refresh, sis-idempotency) executed for the candidate: the billing-integration job conclusion does not show which suites ran or skipped, and integration-svc is not in the P07 attestation."
+          "code": "depends-on-condition",
+          "detail": "lms-connector-contract: the P07 attestation is MISMATCH"
         },
         {
           "code": "verdict-not-accepted",
@@ -1344,12 +1380,12 @@
         {
           "id": "lms-connector-contract",
           "what": "Connector capability, authenticated-only surfaces, honest degraded states, disconnect/data delete and bounded retry",
-          "status": "MISSING",
+          "status": "UNVERIFIABLE",
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No per-suite execution record shows the integration-svc connector suites (connectors-routes, classroom-sync-routes, instructional-credential-refresh, sis-idempotency) executed for the candidate: the billing-integration job conclusion does not show which suites ran or skipped, and integration-svc is not in the P07 attestation."
+              "code": "depends-on-condition",
+              "detail": "the P07 attestation is MISMATCH"
             },
             {
               "code": "verdict-not-accepted",
@@ -1378,12 +1414,14 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
-              "status": "MISSING",
-              "evidenceClass": null,
-              "observedAt": null,
-              "sources": []
+              "kind": "db-suites",
+              "ref": "integration-svc",
+              "status": "UNVERIFIABLE",
+              "evidenceClass": "ci-real-db",
+              "observedAt": "2026-09-23T23:33:19.549Z",
+              "sources": [
+                "P07 attestation integration-svc"
+              ]
             }
           ]
         },
@@ -1426,7 +1464,7 @@
               "ref": "family-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation family-svc"
               ]
@@ -1462,7 +1500,7 @@
               "ref": "family-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation family-svc"
               ]
@@ -1498,7 +1536,7 @@
               "ref": "family-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation family-svc"
               ]
@@ -1580,7 +1618,7 @@
               "ref": "iep-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation iep-svc"
               ]
@@ -1612,7 +1650,7 @@
               "ref": "iep-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation iep-svc"
               ]
@@ -1636,7 +1674,7 @@
               "ref": "iep-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation iep-svc"
               ]
@@ -1660,7 +1698,7 @@
               "ref": "iep-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation iep-svc"
               ]
@@ -1770,7 +1808,7 @@
               "ref": "family-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation family-svc"
               ]
@@ -1890,7 +1928,7 @@
               "ref": "web",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation web"
               ]
@@ -1926,7 +1964,7 @@
               "ref": "web",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation web"
               ]
@@ -1936,7 +1974,7 @@
               "ref": "iep-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation iep-svc"
               ]
@@ -1968,7 +2006,7 @@
               "ref": "family-svc",
               "status": "UNVERIFIABLE",
               "evidenceClass": "ci-real-db",
-              "observedAt": "2026-09-23T18:55:49.141Z",
+              "observedAt": "2026-09-23T23:33:19.549Z",
               "sources": [
                 "P07 attestation family-svc"
               ]
@@ -2101,8 +2139,8 @@
     "journey.curriculum-context:depends-on-condition",
     "journey.curriculum-context:evidence-producer-missing",
     "journey.curriculum-context:verdict-not-accepted",
+    "journey.family-learning:depends-on-condition",
     "journey.family-learning:evidence-missing",
-    "journey.family-learning:evidence-producer-missing",
     "journey.family-learning:verdict-not-accepted",
     "journey.formal-iep:depends-on-condition",
     "journey.formal-iep:verdict-not-accepted",
@@ -2141,7 +2179,7 @@
     "runAttempt": null
   },
   "inputs": {
-    "requirements": "bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55",
+    "requirements": "1e1a6df547643d330b7cd888382df05357b8acd0731df4762b956ff130e028d4",
     "p01Policy": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
     "scope": "2d047e6df1ad891e6dfb236699609d5b011f00ba6fff69b467b349eaa0fe2b3e",
     "launchCoverageMatrix": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647",
@@ -2149,12 +2187,12 @@
     "launchEvidenceLedger": "d74f380fcd7d2ba966fab6258dfed7d0cd8773836b4d4ba707926e888d45a776",
     "prepared:infra/runpod/drills/p09-funded-operations-drill.json": "50f7ee981f008231e94a0cda2d140128a611d03d1ff5e2c1f9fbc474b216f3eb",
     "modelProgramTruth": "1165911a4a5358c0835b8a4be9c0af9be5968151de836e29f75df54c1b312ce5",
-    "dbCertificationManifest": "b0a48f4ee20ca1525c8e68d6e594020f7c1e5b2bd3a318f9ec30133ab07df5e2",
-    "dbAttestation": "1c9c2379b2e1b816f5937977d2a700fd9053c3d77197efaa4b61cfeab994c24a"
+    "dbCertificationManifest": "85bad131a2ad371fec319504386529e8f1cc4c8ab8984178220ac2cb444e72b9",
+    "dbAttestation": "1931cde0a05737a55feaef287815ed0ad5da04e0fed701546e154920a266711c"
   },
   "integrity": {
     "canonicalization": "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)",
-    "sha256": "43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b",
+    "sha256": "1e5d59d50fb0dc90d638ca143e6aaecb7b0fc45eb070186a516178767646184c",
     "hmac": null
   }
 }

@@ -1,16 +1,19 @@
 # Production GO status — 2026-09-23
 
-**Decision: no FULL_GO.** The production certificate for the P11 code head
-`9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` is **HOLD** (0 of 21 conditions satisfied, 13 HOLD,
+**Decision: no FULL_GO.** The production certificate for the g3a code head
+`01e5731e3b0874f502ca589d35d1bbc7b2142e07` is **HOLD** (0 of 21 conditions satisfied, 13 HOLD,
 8 BLOCKED_REAL_ENV): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json` (sealed, sha256
-`43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b`, requirements `2026-09-23.3`)
+`1e5d59d50fb0dc90d638ca143e6aaecb7b0fc45eb070186a516178767646184c`, requirements `2026-09-23.5`)
 and its summary `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.md`, rendered from the same
-object. The commit that adds these records changes only these files, this document and a test that
-pins them; the certificate describes the code at `9e4260fe`. It replaces the record for `967a3076`
-(HOLD, 1/21, 12 HOLD, 8 BLOCKED_REAL_ENV), which predates the P11 recheck fixes: the six
-engineer-recorded owner exceptions are gone, the public-claims audit of the candidate now runs in
-release mode and is red on the six advertised claims resting on unqualified slices (section 3a), and
-learning-profile and offline coverage now qualify per value.
+object. The commit that adds these records changes only these files, this document, the
+certificate runbook's list of producer gaps and a test that pins them; the certificate describes
+the code at `01e5731e`. It replaces the record for `9e4260fe` (HOLD, 0/21, 13 HOLD,
+8 BLOCKED_REAL_ENV, requirements `2026-09-23.3`). The outcome and counts are unchanged; what moved
+is which checks wait on a producer. The learning-svc and integration-svc P07 legs now produce
+per-suite records, so the simultaneous-submission, durable-completion and LMS connector-contract
+checks (disconnect / data delete and the credential-refresh bounded retry included) no longer
+declare producer gaps. They wait instead on a P07 attestation for the candidate: the only one is
+the parent's (`3241c5d0`, CI #2800), and it predates those legs.
 
 Each state below is one that was **observed**. Nothing here was deployed, measured in a real
 environment or stage-authorized; this status document does not claim otherwise.
@@ -20,7 +23,9 @@ environment or stage-authorized; this status document does not claim otherwise.
 | Evidence | Observation | Commit | What it establishes |
 | --- | --- | --- | --- |
 | CI #2796, run `35904497320` | `completed / success` (GitHub API, read-only) | `f2d19447` — the integration head of P01–P10 + h1–h5 on `claude/sleepy-mendel-t9dvd3` | The integrated candidate passes the CI verify gate, release gate and required integration jobs |
-| P07 attestation, artifact `10770698482` of run `35904497320` | downloaded again for this record (read-only API); zip sha256 `80b2129b…3f88` == the API digest; JSON sha256 `1c9c2379…c24a`; `aivo.db-certification.combined/v1` PASS, 609/609 cases executed, 0 skipped, family-svc 432, iep-svc 159, web 18 (incl. `p08-revocation-two-replicas.pg.test.ts` 5/5); schema `0295_campaign_job_kind_progress` / web `0065_c10_legacy_offset_claims`; required-suite manifest `b0a48f4e…` | `f2d19447` | Real-Postgres certification of the **parent** of the P11 commits. Fed to the certificate for `9e4260fe` it is `MISMATCH` (`evidence-sha-mismatch`), as it must be: an attestation for another commit is not this candidate's. The P11 commits do not touch the manifest or any migration journal (same manifest sha256). |
+| P07 attestation, artifact `10770698482` of run `35904497320` | downloaded for the `9e4260fe` record (read-only API); zip sha256 `80b2129b…3f88` == the API digest; JSON sha256 `1c9c2379…c24a`; `aivo.db-certification.combined/v1` PASS, 609/609 cases executed, 0 skipped, family-svc 432, iep-svc 159, web 18 (incl. `p08-revocation-two-replicas.pg.test.ts` 5/5); schema `0295_campaign_job_kind_progress` / web `0065_c10_legacy_offset_claims`; required-suite manifest `b0a48f4e…` | `f2d19447` | Real-Postgres certification of the **parent** of the P11 commits (superseded for this record by CI #2800's, below) |
+| CI #2800, run `35933406632` | `completed / success` (GitHub API, read-only) | `3241c5d0` — the P11 record head on `claude/sleepy-mendel-t9dvd3`, the parent of the g3a commits | The P11 commits pass the CI verify gate, release gate and required integration jobs |
+| P07 attestation, artifact `10781927583` of run `35933406632` | downloaded for this record (read-only API); zip sha256 `80ad9fdc…0220` == the API digest; JSON sha256 `1931cde0…711c`; PASS, 609/609 executed, 0 skipped (family-svc 432, iep-svc 159, web 18); same schema revisions; manifest `b0a48f4e…` (family-svc, iep-svc, web) | `3241c5d0` | Fed to the certificate for `01e5731e` it is `MISMATCH` (`evidence-sha-mismatch`), as it must be. The record names every reason: another commit, another required-suite manifest (the g3a manifest `85bad131…` adds the learning-svc and integration-svc legs and the family-svc P08 contract suite), and no learning-svc or integration-svc leg at all. It certifies none of the g3a suites |
 | CI #2792, run `35883210169` | `success` | `4460d46b` (ancestor) | Earlier integration point |
 | CI #2786, run `35871566917` | `success` | `dafb6d51` (ancestor; h1–h5 base) | Earlier integration point |
 | CI #2793, run `35892740737` | `failure` | `c03d62cf` (ancestor) | Superseded by #2796 on the integration head; #2794 and #2795 were cancelled by newer pushes |
@@ -28,8 +33,10 @@ environment or stage-authorized; this status document does not claim otherwise.
 | Build & Publish #753, run `35845291463` | `success` | `125545ab` (main, the base) | No Build & Publish run exists for the integration branch or P11 — no release manifest binds their images |
 | `pnpm release:gate` (local, P11 head) | self-test 18/18, 62/62 gates PASS; `audit:public-claims` (per change) 0 findings and lists the 6 advertised claims resting on unqualified slices (`launchScopeUnqualified`, section 3a); the same gate with `--release` fails on those 6 (P1) | `9e4260fe` | Static release audits incl. the P11 launch-scope rules; no waiver involved |
 | P11 tests (local) | `node --test` production-certificate 202 (incl. the 2 pinning this record), launch-coverage 33, public-scope-claims 53, source-comments 18, P01 verifier 128, model readiness 52: 486/486 pass; each P11-recheck guard, disabled in turn, fails at least one test (45 guards) | `9e4260fe` | The certificate cannot be FULL_GO on unknown/red/skipped/waived/stale/rehearsal/mismatched evidence, on an operator record not bound to its producing run, on a job conclusion alone, on one-direction two-tenant evidence, or on a profile / offline slice riding on standard online evidence; the claims gate cannot be bypassed by a "/*" string or a JSX comment, and no matrix field can waive a claim |
+| g3a (local) | `pnpm release:gate` 62/62 PASS; `node --test` production-certificate 204 (incl. the 2 pinning this record), launch-coverage 33, public-scope-claims 53, source-comments 18: 308/308; P07 harness 95/95; the integration-svc leg run locally against a fresh migrated Postgres 16: 12 suites, 79/79 executed, 0 skipped, 30 s | `01e5731e` | Local evidence only, not CI. The connector contract is satisfied only by the integration-svc attestation incl. the disconnect / data-delete and credential-retry suites, and not without them or with a skipped case |
 
-CI has **not** run on the P11 commits (nothing was pushed).
+CI #2800 ran on the P11 record head `3241c5d0` (success). CI has **not** run on the g3a commits
+(nothing was pushed from this work).
 
 ## 2. Per prompt
 
@@ -52,7 +59,8 @@ the integration head `f2d19447` whose CI #2796 passed; **deployed** = installed 
 | P10 model program truth / qualification | `wf/p10` (`248c53d6`) | 20 | yes | yes (#2796) | no | no — sourceComplete HOLD, realTrainingProven BLOCKED_REAL_ENV, servingQualified HOLD, productionAuthorized HOLD (`MODEL_PROGRAM_TRUTH.json`) | no |
 | Hardening h1–h5 | `wf/h1`…`wf/h5` | 12 / 12 / 13 / 20 / 16 (incl. shared `dafb6d51`, `1f1c4775`) | yes | yes (#2796) | no | no | no |
 | Integration-only fixes | — | 4 (`fcbc6f69`, `abeb34af`, `0a2d2f29`, `f2d19447`) | yes | yes (#2796) | no | no | no |
-| P11 production certificate | `wf/p11` | 8 code (`777de529`, `31c9cdc4`, `36bd5291`, `4bc6d250`, `bc721ccc`, `d9a2b996`, `967a3076`, `9e4260fe`) + 3 record commits | yes | no — on top of `f2d19447`, not CI-run | no | no | no |
+| P11 production certificate | `wf/p11` | 8 code (`777de529`, `31c9cdc4`, `36bd5291`, `4bc6d250`, `bc721ccc`, `d9a2b996`, `967a3076`, `9e4260fe`) + 3 record commits | yes | CI #2800 ran on `3241c5d0` (success) | no | no | no |
+| g3a: P07 learning-svc + integration-svc legs, P08 real-route contract, LMS connector suites | `wf/g3a` | 9 + the commit adding this record | yes | no — on top of `3241c5d0`, not CI-run | not applicable (CI gate) | no — local real-Postgres runs only | no |
 
 Commits per prompt (short hash, subject):
 
@@ -72,14 +80,16 @@ Commits per prompt (short hash, subject):
 - **h4**: `52e88f4a` `c6733159` `c4c00b96` `b11339a7` `6fb62af4` `a3bc1bed` `1bdf1bf6` `ec69b0ba` `d2c81ce0` `30bfe932` `27f531ed` `499ba50d` `7a34927c` `09da980e` `278da01c` `23ae0769` `2a718ee2` `2f58d201`
 - **h5**: `d21b8b2d` `93396b79` `c1e949a3` `a90d13bd` `a3fdddeb` `1d5ae255` `2b334ced` `f0aaa109` `76e9d5fc` `d0ca94b8` `70d075c1` `2fb17228` `5cce1c1b` `86053988`
 - **shared hardening base**: `dafb6d51` `1f1c4775`
-- **P11**: `777de529` `31c9cdc4` `36bd5291` `4bc6d250` `bc721ccc` `4da61393` (first dated record) `d9a2b996` `967a3076` (review fixes) `e6a30e72` (second record) `9e4260fe` (recheck fixes) (+ the commit adding this record)
+- **P11**: `777de529` `31c9cdc4` `36bd5291` `4bc6d250` `bc721ccc` `4da61393` (first dated record) `d9a2b996` `967a3076` (review fixes) `e6a30e72` (second record) `9e4260fe` (recheck fixes) `3241c5d0` (third record)
+- **g3a**: `65e978bb` `b6cbb99e` `dbc4211b` `18078809` `b5a4008e` `0a3b78aa` `740b2df9` `35157b96` `01e5731e` (+ the commit adding this record)
 
 ## 3. Why the certificate is HOLD (from the certificate itself)
 
 HOLD (needs no real environment to fix, or nothing can satisfy it until a producer exists):
 
-- `db.real-postgres-certification` — MISMATCH: the only attestation is for `f2d19447`; a CI run on the
-  candidate produces its own. The journey checks built on P07 suites depend on it (UNVERIFIABLE).
+- `db.real-postgres-certification` — MISMATCH: the only attestation is for `3241c5d0` and predates the
+  learning-svc / integration-svc legs; a CI run on the candidate produces its own. The journey checks
+  built on P07 suites depend on it (UNVERIFIABLE).
 - `model.program-truth` — RED: sourceComplete HOLD, servingQualified HOLD, productionAuthorized HOLD
   (realTrainingProven BLOCKED_REAL_ENV), as recorded in `MODEL_PROGRAM_TRUTH.json`.
 - `coverage.launch-matrix` — RED: the advertised math 3-5 slice's serving evaluation FAILED
@@ -93,11 +103,12 @@ HOLD (needs no real environment to fix, or nothing can satisfy it until a produc
 - `ops.model-rollback`, `ops.alert-routing`, `ops.capacity-cost-limits`, `ops.incident-runbooks` —
   MISSING, `evidence-producer-missing`: no workflow performs these drills, so no record can be bound
   to a run that did (the P09 funded drill is also prepared, not executed).
-- Journeys (declared producer gaps): learning-svc concurrency suites and the integration-svc
-  connector suites have no per-suite execution record (a CI job conclusion is not one); the live LMS
-  connector has no producing workflow; the two-tenant check has no real-service case for the second
-  tenant's actors (`b-denied-a`); messaging SSE cutoff across ≥ 2 deployed comms-svc replicas; public
-  enquiry → canonical platform-admin lead in one real-service run.
+- Journeys (declared producer gaps): the live LMS connector has no producing workflow; the two-tenant
+  check has no real-service case for the second tenant's actors (`b-denied-a`); messaging SSE cutoff
+  across ≥ 2 deployed comms-svc replicas; public enquiry → canonical platform-admin lead in one
+  real-service run. The learning-svc concurrency / completion checks and the LMS connector contract no
+  longer declare gaps: their producers are the P07 learning-svc and integration-svc legs, whose
+  attestation for the candidate does not exist yet (see `db.real-postgres-certification`).
 
 BLOCKED_REAL_ENV: release manifest, both P01 verdicts, launch ledger, model audit, serving gate
 (which, once supplied, is UNVERIFIABLE until a producer workflow exists), restore/PITR receipt,
@@ -151,21 +162,22 @@ and accessibility pages) are legal documents under completed review that this wo
 | C08 restore / PITR receipt | `docs/devops/production-deployment-runbook.md`; `scripts/ci/fetch-restore-receipt.sh`; the `verify-restore-drill` job of `deploy-production.yml` |
 | P11 every certificate condition (manifest, verdicts, drills, serving gate, operator evidence, scope) | `docs/release/production-certificate-runbook.md` §§ 5–6; `docs/release/production-certificate-requirements.json` (`runPackage` per condition) |
 | P11 deployment rollback drill (`rollback.yml` dispatched from the candidate ref, `target` ≠ none, `components=all`, then roll forward) | `docs/release/production-certificate-runbook.md` § 5; `docs/devops/rollback-runbook.md` |
-| P11 producer gaps (a workflow must exist before evidence can count): model rollback, alert routing, capacity/cost, incident game day, serving gate, live LMS sandbox suite, learning-svc / integration-svc per-suite records, second-tenant actors, multi-replica SSE, enquiry → lead | `docs/release/production-certificate-requirements.json` (`producerGap` / `producer-gap` entries); `docs/release/production-certificate-runbook.md` § 6 |
+| P11 producer gaps (a workflow must exist before evidence can count): model rollback, alert routing, capacity/cost, incident game day, serving gate, live LMS sandbox suite, second-tenant actors, multi-replica SSE, enquiry → lead | `docs/release/production-certificate-requirements.json` (`producerGap` / `producer-gap` entries); `docs/release/production-certificate-runbook.md` § 6 |
+| P07 attestation incl. the learning-svc and integration-svc legs (CI, no real env needed) | Push the candidate; `ci.yml` jobs `db-certification-learning` and `db-certification-integration` feed the `db-certification` fan-in, which publishes `db-certification-attestation`; `docs/devops/db-certification.md` |
 
 ## 5. Reproduce
 
 ```bash
 node scripts/release/production-certificate.mjs verify \
   --certificate docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json \
-  --expect-sha 9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4 --expect-outcome HOLD
+  --expect-sha 01e5731e3b0874f502ca589d35d1bbc7b2142e07 --expect-outcome HOLD
 node scripts/release/production-certificate.mjs summarize \
   --certificate docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json
 ```
 
-It was evaluated (`online-local`, unsigned) from a clean checkout of `9e4260fe` with the P07
-attestation of run `35904497320` (artifact `10770698482`, re-downloaded for this record: zip sha256
-`80b2129b…3f88` == the API digest, JSON sha256 `1c9c2379…c24a`) as `--db-attestation`; CI #2796 was
-re-checked as still the latest CI run on the integration branch. No verdict, manifest, receipt,
+It was evaluated (`online-local`, unsigned) from a clean checkout of `01e5731e` with the P07
+attestation of run `35933406632` (artifact `10781927583`, downloaded for this record: zip sha256
+`80ad9fdc…0220` == the API digest, JSON sha256 `1931cde0…711c`) as `--db-attestation`; CI #2800 was
+checked as the latest CI run on the integration branch. No verdict, manifest, receipt,
 device, drill or serving-gate evidence exists for this candidate. `verify` compares the record with the committed requirements' sha256, so it will
 refuse this record once the requirements change — re-evaluate then.

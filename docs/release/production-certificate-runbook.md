@@ -197,11 +197,6 @@ weaker job-level record.
 
 Declared producer gaps in the journeys (HOLD until a producer exists):
 
-- `journey.family-learning/simultaneous-submissions` — no per-suite record of the learning-svc
-  concurrent-writer / completion-atomicity suites (they self-skip without `DATABASE_URL`; not in the
-  P07 attestation);
-- `journey.curriculum-context/lms-connector-contract` — no per-suite record of the integration-svc
-  connector suites;
 - `journey.curriculum-context/lms-connector-live` — no workflow runs the gated Google Classroom
   suite with sandbox credentials (or an explicit scope constraint);
 - `journey.access-safety-events/messaging-sse-cutoff` — SSE cutoff across two or more deployed
@@ -211,6 +206,13 @@ Declared producer gaps in the journeys (HOLD until a producer exists):
   `a-denied-b`; `e2e/tests/cross-tenant.spec.ts` covers both, in-process only);
 - `journey.public-enquiry-claims/enquiry-to-platform-admin-lead` — one real-service run from the
   deployed enquiry route to the canonical platform-admin lead.
+
+No longer gaps (requirements `2026-09-23.4` / `.5`): `journey.family-learning/simultaneous-submissions`
+and `durable-completion-recovery` rest on the P07 learning-svc leg (`db-certification-learning`), and
+`journey.curriculum-context/lms-connector-contract` — disconnect / imported-data delete and the
+credential-refresh bounded retry included — on the P07 integration-svc leg
+(`db-certification-integration`). They are satisfied only by the per-suite attestation for the
+candidate SHA, with zero skips.
 
 Launch coverage: every advertised claim of `docs/release/launch-coverage-matrix.json` rests on
 unqualified slices (`docs/release/PRODUCTION_GO_STATUS_2026-09-23.md` section 3a). Nothing waives a
