@@ -2543,3 +2543,56 @@ describe("CLI", () => {
     assert.equal(node(["nope"]).status, 2);
   });
 });
+
+describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2026-09-24)", () => {
+  // Re-evaluated (online-local, unsigned) for the fully integrated code head
+  // e940c7a6 with THAT commit's own P07 attestation (CI #2807, run
+  // 35957323141, artifact 10791795237; zip sha256 7af5ce9b… equal to the API
+  // digest) and its ci.yml real-service journey records (artifact
+  // 10790718816) — supplied as files, without an Actions API read-back.
+  const cert = read("docs/release/PRODUCTION_CERTIFICATE_2026-09-24.json");
+  const md = readFileSync(join(ROOT, "docs/release/PRODUCTION_CERTIFICATE_2026-09-24.md"), "utf8");
+
+  test("is sealed and unaltered, and its summary is exactly the rendering of the object", () => {
+    const integrity = verifyCertificateIntegrity(cert);
+    assert.equal(integrity.ok, true, integrity.errors.join("; "));
+    assert.equal(md, renderCertificateMarkdown(cert, { integrity }));
+    assert.deepEqual(certificateConsistencyProblems(cert), []);
+    assert.ok(!JSON.stringify(cert).includes("/tmp/"), "no operator scratch paths in a committed record");
+  });
+
+  test("records HOLD for the integrated head: the exact-SHA P07 certification is the ONLY satisfied condition", () => {
+    assert.equal(cert.outcome, OUTCOME.HOLD);
+    assert.equal(cert.candidate.sha, "e940c7a6f7835071b407a1e468256fe4f071f925");
+    assert.ok(fullGoInvariantProblems(cert).length > 0);
+    assert.equal(cert.p01.postRollout.decision, null, "no deploy run has produced a production verdict for it");
+    assert.deepEqual(cert.summary, { conditions: 21, satisfied: 1, notApplicable: 0, blockedRealEnv: 14, hold: 6 });
+    const satisfied = cert.conditions.filter((c) => c.status === STATUS.SATISFIED).map((c) => c.id);
+    assert.deepEqual(satisfied, ["db.real-postgres-certification"]);
+    // The attestation is the candidate's own (no SHA mismatch any more) and
+    // certifies the schema revisions of both migration journals.
+    assert.ok(!cert.reasonCodes.includes(`db.real-postgres-certification:${REASON.SHA_MISMATCH}`));
+    const p07 = cert.conditions.find((c) => c.id === "db.real-postgres-certification");
+    assert.equal(p07.evidenceClass, "ci-real-db");
+    assert.deepEqual(p07.sources, ["ci-run-35957323141/db-certification-attestation/db-certification-attestation.json"]);
+    assert.deepEqual(p07.schemaRevisions.map((r) => r.journal).sort(), ["apps/web/src/server/db/migrations/meta/_journal.json", "packages/db/drizzle/meta/_journal.json"]);
+    // Records supplied as files are never evidence without their producing
+    // run read back through the Actions API: the SSE-cutoff and enquiry
+    // checks stay unverifiable, never satisfied.
+    for (const path of ["journey.access-safety-events/messaging-sse-cutoff", "journey.public-enquiry-claims/enquiry-to-platform-admin-lead"]) {
+      assert.notEqual(statusAt(cert, path).status, STATUS.SATISFIED, path);
+    }
+    assert.ok(cert.reasonCodes.includes(`journey.access-safety-events:${REASON.EVIDENCE_UNVERIFIABLE}`));
+    assert.ok(cert.reasonCodes.includes(`journey.public-enquiry-claims:${REASON.EVIDENCE_UNVERIFIABLE}`));
+    // Nothing else moved: no production verdict, the model plane holds, the
+    // advertised coverage is unqualified and the release-mode claims audit is red.
+    for (const id of ["release.pre-mutation-verdict", "release.post-rollout-verdict", "model.serving-gate", "ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks"]) {
+      assert.equal(cert.conditions.find((c) => c.id === id).status, STATUS.MISSING, id);
+    }
+    for (const id of ["model.program-truth", "coverage.launch-matrix", "claims.public-audit"]) {
+      assert.equal(cert.conditions.find((c) => c.id === id).status, STATUS.RED, id);
+    }
+    const committedRequirements = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
+    assert.deepEqual(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements, expectSha: "e940c7a6f7835071b407a1e468256fe4f071f925" }), []);
+  });
+});

@@ -170,12 +170,23 @@ Offline reproduction from local files (never signed): add `--now <iso>` and pass
 `CANDIDATE_EVIDENCE_HMAC_KEY`), `--manifest`, `--db-attestation`, `--model-audit`, `--serving-gate`,
 `--restore-receipt-dir`, `--journey-execution`, `--device-certification`, `--ops-drill`.
 
-The dated committed record for 2026-09-23 was produced this way (`online-local`, unsigned, from a
-clean checkout): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.{json,md}`, for the integration code
-head `82ffb400` (g1–g4 merged onto g3a) under the one merged requirements document `2026-09-24.int`
-(sha256 `013da0e5…`), with the P07 attestation of CI #2800 as `--db-attestation`. It is bound to the
-requirements it was evaluated under and is never edited: once the requirements change, `verify`
-against the committed requirements refuses it — re-evaluate for a current decision.
+The dated committed records were produced this way (`online-local`, unsigned, from a clean
+checkout), both under the one merged requirements document `2026-09-24.int` (sha256 `013da0e5…`):
+
+- `docs/release/PRODUCTION_CERTIFICATE_2026-09-24.{json,md}` is the current one. It covers the
+  integrated head `e940c7a6`, with two artifacts of that commit's green CI #2807:
+  - the P07 attestation, as `--db-attestation`;
+  - the two `real-service-journeys` records, as `--journey-execution`.
+
+  The record names each input exactly as it was passed, including `--candidate-root` in the
+  claims-audit source. Pass evidence files by relative path. Without `--run`, the evaluator reads
+  no producing run back, so those journey records count as `evidence-unverifiable`.
+- `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.{json,md}` is superseded. It covers the
+  integration head `82ffb400` (g1–g4 merged onto g3a), with the P07 attestation of CI #2800.
+
+Each record is bound to the requirements it was evaluated under and is never edited. Once the
+requirements change, `verify` against the committed requirements refuses it; re-evaluate for a
+current decision.
 
 ## 5. Supplying operator evidence
 
