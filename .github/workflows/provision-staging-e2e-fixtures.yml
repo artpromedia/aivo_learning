@@ -215,14 +215,18 @@ jobs:
             lines.push("| alias | action | verification | detail |");
             lines.push("| --- | --- | --- | --- |");
             for (const e of m.entries) {
-              const mark = e.verification.status === "verified" ? "✅" : "❌";
+              // Only a failure is ❌; an alias outside --only is "–" (not a pass, not a failure).
+              const mark = e.verification.status === "verified" ? "✅" : e.verification.status === "not-selected" ? "–" : "❌";
               const detail = String(e.verification.detail ?? e.verification.reason ?? "").replace(/\|/g, "\\|").slice(0, 180);
               lines.push(`| \`${e.alias}\` | ${e.action} | ${mark} ${e.verification.status} | ${detail} |`);
             }
             lines.push("");
             const failed = m.entries.filter((e) => e.verification.status === "failed");
+            const verified = m.entries.filter((e) => e.verification.status === "verified");
+            const notSelected = m.entries.filter((e) => e.verification.status === "not-selected");
             const dark = failed.filter((e) => /^(fixture-auth|staging-test-mode):/.test(String(e.verification.detail)));
-            lines.push(`**${m.entries.length - failed.length} verified / ${failed.length} failed** (${dark.length} blocked on dark fixture routes — docs/ops/staging-fixture-routes.md).`);
+            lines.push(`**Readiness: ${String(m.readiness?.status ?? "absent").toUpperCase()}** — ${verified.length} verified / ${failed.length} failed / ${notSelected.length} not selected (${dark.length} blocked on dark fixture routes — docs/ops/staging-fixture-routes.md).`);
+            if ((m.readiness?.failedPostconditions ?? []).length > 0) lines.push(`Blocking postconditions failed: ${m.readiness.failedPostconditions.join(", ")}.`);
             require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           '
 

@@ -76,6 +76,7 @@ interface ManifestShape {
   checksums?: { requiredState?: string; resolvedEnv?: string };
   entries?: Array<{ alias: string; verification?: { status?: string; detail?: string; reason?: string } }>;
   resolvedEnv?: Record<string, unknown>;
+  readiness?: { status?: string; failedAliases?: string[]; failedPostconditions?: string[] };
 }
 let raw: string;
 let doc: ManifestShape;
@@ -116,6 +117,18 @@ if (!Number.isFinite(expiresAt)) {
   refusals.push("lease.expiresAt is absent or unparseable — an unbounded manifest cannot be adopted");
 } else if (expiresAt <= Date.now()) {
   refusals.push(`lease expired at ${doc.lease?.expiresAt} — reconverge instead of adopting stale state`);
+}
+// The producer's own aggregate verdict: a manifest whose run did not reach
+// readiness (a required alias or a blocking postcondition failed) is never
+// adopted, even for a lane whose own aliases happen to be verified.
+if (doc.readiness?.status !== "ready") {
+  const why = [
+    ...(doc.readiness?.failedAliases ?? []).map((a) => `alias ${a}`),
+    ...(doc.readiness?.failedPostconditions ?? []).map((p) => `postcondition ${p}`),
+  ];
+  refusals.push(
+    `readiness is ${doc.readiness?.status ?? "(absent)"}${why.length > 0 ? ` (failed: ${why.join(", ")})` : ""} — the producing converge did not establish the fixture contract`,
+  );
 }
 if (!Number.isFinite(doc.generation) || (doc.generation as number) <= 0) {
   refusals.push("generation is absent — consumers must be able to fence on the fixture generation");

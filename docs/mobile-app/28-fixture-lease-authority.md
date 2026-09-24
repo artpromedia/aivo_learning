@@ -23,14 +23,15 @@ to `docs/mobile-app/27-credential-exposure-2026-08-31.md` (the P0 companion).
    33433327407: every tutor locked at 21:14 after the tenant context was
    proven pro-entitled at 21:01 — the two reads hit **different stores**).
 
-## 2. The runtime fixture contract (manifest schema v2)
+## 2. The runtime fixture contract (manifest schema v3)
 
 One authoritative leased runtime manifest per run, produced by the
 controller's `converge` and adopted fail-closed by every device job:
 
 | field | contract |
 |---|---|
-| `schemaVersion: 2` | consumers refuse any other vocabulary |
+| `schemaVersion: 3` | consumers refuse any other vocabulary (v3 added `readiness` and the `not-selected` entry status) |
+| `readiness` | aggregate verdict, distinct from `stateHashes.converged`: `ready` only when every required alias verified and no blocking postcondition failed; adoption refuses anything else |
 | `fixtureRevision` | must equal the checkout's `required-state.yaml` revision |
 | `releaseSha` | the exact deployed 40-hex release; consumers refuse any other (local runs carry all-zeros, never adoptable) |
 | `generation` | strictly increasing per producing run; recorded in every lane-result |

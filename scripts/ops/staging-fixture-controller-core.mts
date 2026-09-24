@@ -43,6 +43,7 @@ import {
   type FixtureGrantReport,
   type FixtureMutableLease,
   type FixturePostcondition,
+  type FixtureReadiness,
   type FixtureRosterReport,
   type FixtureStateHashes,
   type FixtureSubjectSelectionReport,
@@ -868,6 +869,12 @@ export interface SubjectsRead {
  * and dark-route groups to prove all three behaviors.
  */
 export interface ControllerApi {
+  /**
+   * OPTIONAL diagnostics hook: the section (alias) this run is converging, so
+   * the live transport can tag each rate-limit replay line with it. Never
+   * affects behaviour.
+   */
+  diagnostics?: { setAlias(alias: string | null): void };
   family: {
     /** POST /api/auth/register — returns "created" | "exists" (409/EMAIL_TAKEN) or throws. */
     register(email: string, password: string, name: string, role: string): Promise<"created" | "exists">;
@@ -1101,12 +1108,13 @@ export interface ControllerApi {
      * behind the exclusive mutable-identity leases. `read` returns the current
      * record + version; `cas` writes only if the slot is still at the version
      * the caller read, inside one statement, so runners on different machines
-     * still arbitrate through a single authority.
+     * still arbitrate through a single authority. `read-many` returns the
+     * snapshots of several records from one statement (the reader-slot scan).
      */
     lease?(
-      op: "read" | "cas",
-      body: { resource: string; expectedVersion?: string | null; record?: unknown },
-    ): Promise<{ record?: unknown; version?: string | null; ok?: boolean }>;
+      op: "read" | "read-many" | "cas",
+      body: { resource?: string; resources?: string[]; expectedVersion?: string | null; record?: unknown },
+    ): Promise<{ record?: unknown; version?: string | null; ok?: boolean; snapshots?: Array<{ resource?: string; record?: unknown; version?: string | null }> }>;
   };
 }
 
@@ -1589,7 +1597,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const pinDigits = [1, 2, 3, 4].map((d) => env[`MAESTRO_LEARNER_PIN_D${d}`] ?? "").join("");
   const pin = /^\d{4}$/.test(pinDigits) ? pinDigits : (env.MAESTRO_LEARNER_PIN && /^\d{4}$/.test(env.MAESTRO_LEARNER_PIN) ? env.MAESTRO_LEARNER_PIN : "");
 
+  // Diagnostics only: tags the transport's [http-retry] lines with the section being converged.
+  const diagAlias = (alias: string | null): void => api.diagnostics?.setAlias(alias);
   // ── parent.primary + learners (family core) ────────────────────────────────
+  diagAlias("parent.primary");
   let session: Session | null = null;
   let parentAction: FixtureEntry["action"] = "reused";
   let alphaId = "";
@@ -1612,6 +1623,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── EXCLUSIVE leases over the MUTABLE identities ──────────────────────────
+  diagAlias("leases");
   // Acquired AFTER the parent session, because a lease is tenant-scoped: the
   // manager refuses a record minted under a different tenant even when it is
   // expired, so one tenant's lane can never take another tenant's identity.
@@ -1673,6 +1685,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const ROSTER_RESOURCE = "parent.roster";
 
   // ── parent.primary interface language (canonical.accountLanguage) ─────────
+  diagAlias("parent.primary");
   // The app re-applies the SERVER-stored uiLocale on every sign-in and the row
   // survives every clearState, so a language flow that died between committing
   // العربية and restoring English poisons every later English copy assert on
@@ -1776,7 +1789,16 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // timeout kill). Checked against the store, not this process's memory:
         // cleanup runs in a fresh process, and only OUR live record counts.
         if (leaseScope.includes(LOCALE_RESOURCE) && canonical.accountLanguage && api.language) {
-          const { record } = await deps.leaseStore.read(LOCALE_RESOURCE);
+          let record: Awaited<ReturnType<typeof deps.leaseStore.read>>["record"] = null;
+          try {
+            ({ record } = await deps.leaseStore.read(LOCALE_RESOURCE));
+          } catch (err) {
+            postcondition(
+              "parent.uiLocale.restored-on-release",
+              false,
+              `could not read the ${LOCALE_RESOURCE} lease before release (store-error: ${err instanceof Error ? err.message : String(err)}) — the account locale was not verified canonical`,
+            );
+          }
           const ours = !!record && record.owner === leaseOwnerId && !isExpired(record, (opts.now ?? (() => new Date()))());
           if (ours) {
             try {
@@ -1798,24 +1820,38 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // IDEMPOTENT release: a lease we never held, or already released, is a
         // no-op success. Another lane's live lease is left strictly alone.
         let contended = 0;
-        const describe = (outcome: { released: boolean; reason: string; heldBy?: { owner: string } }): string =>
+        type ReleaseOutcomeLike = { released: boolean; reason: string; heldBy?: { owner: string }; detail?: string };
+        const describe = (outcome: ReleaseOutcomeLike): string =>
           outcome.released
             ? "released by this lane"
             : outcome.reason === "not-held"
               ? "nothing to release (already released or never acquired) — idempotent"
               : outcome.reason === "contended"
                 ? "RELEASE FAILED: the record moved under every attempt — this lane's lease stands until it expires"
-                : `left alone: held by ${outcome.heldBy?.owner ?? "another lane"}`;
+                : outcome.reason === "store-error"
+                  ? `RELEASE FAILED (store-error: ${outcome.detail ?? "unknown"}) — this lane's lease may stand until it expires`
+                  : `left alone: held by ${outcome.heldBy?.owner ?? "another lane"}`;
+        // Bounded (the store's own retry policy) and observable: a store
+        // failure is a failed release on the record, never an escaped throw.
+        const releaseSafely = async (op: () => Promise<ReleaseOutcomeLike>): Promise<ReleaseOutcomeLike> => {
+          try {
+            return await op();
+          } catch (err) {
+            return { released: false, reason: "store-error", detail: err instanceof Error ? err.message : String(err) };
+          }
+        };
+        const unreleased = (o: ReleaseOutcomeLike) => o.reason === "contended" || o.reason === "store-error";
+        const manager = leaseManager;
         for (const resource of leaseScope) {
-          const outcome = await leaseManager.release(resource);
-          if (outcome.reason === "contended") contended++;
+          const outcome = await releaseSafely(() => manager.release(resource));
+          if (unreleased(outcome)) contended++;
           leaseEntries.push({
             resource,
             mode: "exclusive",
             // A lease this lane actually gave back is `released`, never
             // `refused` — the CLI and the manifest were reporting a clean
             // release with a ✗ and a status meaning "someone else owns it".
-            status: outcome.released ? "released" : outcome.reason === "contended" ? "held" : "refused",
+            status: outcome.released ? "released" : unreleased(outcome) ? "held" : "refused",
             detail: describe(outcome),
           });
         }
@@ -1832,12 +1868,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // next gate shard and the next run (P06 review finding).
         const sharedRelease = [...new Set([...sharedScope, ...sharedRequested])].sort();
         for (const resource of sharedRelease) {
-          const outcome = await leaseManager.releaseShared(resource);
-          if (outcome.reason === "contended") contended++;
+          const outcome = await releaseSafely(() => manager.releaseShared(resource));
+          if (unreleased(outcome)) contended++;
           leaseEntries.push({
             resource,
             mode: "shared",
-            status: outcome.released ? "released" : outcome.reason === "contended" ? "held" : "refused",
+            status: outcome.released ? "released" : unreleased(outcome) ? "held" : "refused",
             detail: describe(outcome),
           });
         }
@@ -1885,7 +1921,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         ].sort((a, b) => a.resource.localeCompare(b.resource));
         for (const { resource, mode } of plan) {
           if (leaseBlocked !== null) break;
-          const outcome = await acquireWithWait(resource, mode);
+          // A store failure (rate-limit budget exhausted, network, 5xx) is a
+          // REFUSAL with its cause: the partial acquisition below is released
+          // and the manifest + audit line are still written. It used to escape
+          // runController, so the run left no record of what it held.
+          let outcome: Awaited<ReturnType<typeof acquireWithWait>>;
+          try {
+            outcome = await acquireWithWait(resource, mode);
+          } catch (err) {
+            const detail = `store-error: ${err instanceof Error ? err.message : String(err)}`;
+            leaseEntries.push({ resource, mode, status: "refused", detail });
+            leaseBlocked = `lease-store-error: ${resource} (${mode}) — ${detail}`;
+            log(`[lease] ${resource} (${mode}) → STORE ERROR: ${detail}`);
+            continue;
+          }
           if (outcome.acquired) {
             (mode === "exclusive" ? heldExclusive : heldShared).add(resource);
             leaseEntries.push({
@@ -2477,6 +2526,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── learner.pin — trusted transaction converge, config-read verify ─────────
+  diagAlias("learner.pin");
   if (!api.pin) {
     put("learner.pin", "reused", failedV("unimplemented-api: PIN capability not wired (expected apps/web POST /api/parent/learners/:id/pin + POST /api/auth/learner-profiles config read)"));
   } else if (!session || !alphaId) {
@@ -2531,6 +2581,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── learner.foreign — derived foreign-tenant family ────────────────────────
+  diagAlias("learner.foreign");
   if (!foreignEmail || !foreignPassword) {
     put("learner.foreign", "reused", failedV("foreign credentials unavailable (derive from parent secret or set E2E_STAGING_FOREIGN_EMAIL/PASSWORD)"));
   } else {
@@ -2581,6 +2632,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── content aliases converged via the staging fixture routes ───────────────
+  diagAlias("content-aliases");
   // The /api/__test__ routes are converge-to-state WRITES (no read companion),
   // so provision/reset call them and other verbs report honestly that they do
   // not converge content fixtures — never a silent pass, never a fake read.
@@ -2730,6 +2782,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── invite.collaboration_existing_account (per-suite lease) ────────────────
+  diagAlias("invite.collaboration_existing_account");
   // Minted through the REAL parent product route (family capability group):
   // POST /api/bff/family/api/access/learner/:learnerId/invite/caregiver — the
   // raw token appears ONLY in that 201 response, leaves the manifest as a
@@ -2815,6 +2868,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── invite.identity_new_account (per-suite lease via the fixture mint) ─────
+  diagAlias("invite.identity_new_account");
   // identity-svc POST /api/__test__/mint-invite, TTL from required-state.yaml
   // leases.inviteTtlMinutes; verified through the REAL preview route
   // (identity-svc GET /api/auth/invite/:token, reached via the BFF proxy).
@@ -2854,6 +2908,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── resource.article (read-only content contract) ──────────────────────────
+  diagAlias("resource.article");
   const resourceSlug = env.MAESTRO_RESOURCE_SLUG ?? DEFAULT_RESOURCE_SLUG;
   if (!api.resources) {
     put("resource.article", "reused", failedV("unimplemented-api: resources capability not wired (expected GET /api/parent/resources)"));
@@ -2873,6 +2928,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── billing.catalog / billing.pro_upgrade_subject ──────────────────────────
+  diagAlias("billing.pro_upgrade_subject");
   // Converged BEFORE the care-team relationships (final delta gaps B+C): the
   // learner-team therapist invitation is SEAT-GATED by learner.alpha's
   // canonical plan (Free ships zero therapist seats), so the non-chargeable
@@ -3130,7 +3186,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const retiredCanon = new Set((canonical.therapistCaseload?.retiredCanonNames ?? []).map((n) => n.toLowerCase()));
   const caseloadE2ENamed = (name: string): boolean =>
     isE2EManagedName(name, marker) || retiredCanon.has(String(name ?? "").trim().toLowerCase());
-  const boundTherapistCaseload = async (therapistSession: Session, therapistEmail: string): Promise<void> => {
+  const boundTherapistCaseload = async (
+    therapistSession: Session,
+    therapistEmail: string,
+    /**
+     * The caller's latest ordinary caseload read, when nothing that changes
+     * caseload membership ran since (the therapy-session fixture only adds a
+     * session row). Reused instead of reading again; every re-read AFTER a
+     * revocation below still goes to the server.
+     */
+    caseloadSnapshot?: Array<{ id: string; name?: string }>,
+  ): Promise<void> => {
     const bound = canonical.therapistCaseload!;
     const facts: string[] = [];
     try {
@@ -3140,7 +3206,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const e2e = rows.filter((r) => r.id !== alphaId && caseloadE2ENamed(r.name ?? ""));
         return { unnamed, stale: e2e.filter((r) => ownIds.has(r.id)), foreign: e2e.filter((r) => !ownIds.has(r.id)) };
       };
-      let rows = await api.family.therapistCaseload(therapistSession);
+      let rows = caseloadSnapshot ?? (await api.family.therapistCaseload(therapistSession));
       let cls = classify(rows);
       const mayReap = convergesNamespace && holdsRoster;
       let revoked = 0;
@@ -3218,6 +3284,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       continue;
     }
     if (!sel(which.alias)) continue; // excluded by --only
+    diagAlias(which.alias);
     try {
       const email = env[which.emailEnv] ?? (parentEmail ? deriveEmail(parentEmail, which.tag) : "");
       const password = env[which.passwordEnv] ?? (parentPassword ? `${parentPassword}${which.suffix}` : "");
@@ -3285,7 +3352,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // is revoked — deterministically, keeping the same survivor findGrant
         // resolves.
         if (grant && convergesNamespace && sel("caregiver.primary") && mayMutateLeased) {
-          const duplicates = canonicalGrants(await api.grants.list(session, alphaId)).filter((g) => g.id !== grant!.id);
+          // The first read above IS the current state: this run has written
+          // nothing since, so re-reading it only spent rate-limit budget
+          // (Mobile E2E #588 lost a grants read to a 429). The post-revoke
+          // re-read below stays: that one follows a write.
+          const duplicates = canonicalGrants(grantsAtFirstRead).filter((g) => g.id !== grant!.id);
           for (const dup of duplicates) {
             if (!api.grants.revoke) {
               log(`[caregiver.primary] duplicate grant ${dup.id} found but no revoke capability is wired`);
@@ -3326,7 +3397,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           continue;
         }
         caregiverGrant = grant;
-        observedRoles[which.alias] = which.role;
+        // The role the sign-in REPORTED (like parent/teacher), so roles.exact
+        // can catch a caregiver account that signs in as something else.
+        observedRoles[which.alias] = contractRoleDialect(tok.role ?? which.role);
         put(
           which.alias,
           action,
@@ -3339,8 +3412,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // invitation (auto-accepts — the account exists), then verified
         // through the therapist's OWN ordinary caseload read.
         const therapistSession = await api.family.tokenSession(email, password);
-        const onCaseload = async (): Promise<boolean> =>
-          (await api.family.therapistCaseload(therapistSession)).some((c) => c.id === alphaId);
+        let lastCaseload: Array<{ id: string; name?: string }> = [];
+        const onCaseload = async (): Promise<boolean> => {
+          lastCaseload = await api.family.therapistCaseload(therapistSession);
+          return lastCaseload.some((c) => c.id === alphaId);
+        };
         let listed = await onCaseload();
         if (!listed && mutating) {
           try {
@@ -3364,7 +3440,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           action = res.created ? "created" : "repaired";
         }
         if (listed) {
-          observedRoles[which.alias] = which.role;
+          observedRoles[which.alias] = contractRoleDialect(tok.role ?? which.role);
           // A session note belongs to a therapy_sessions row: TherapistNotes
           // renders the composer only when the selected learner has a session
           // (otherwise the honest "A note belongs to a session" empty state —
@@ -3402,7 +3478,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               continue;
             }
           }
-          if (canonical.therapistCaseload) await boundTherapistCaseload(therapistSession, email);
+          if (canonical.therapistCaseload) await boundTherapistCaseload(therapistSession, email, lastCaseload);
           put(
             which.alias,
             action,
@@ -3433,6 +3509,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── teacher.primary (self-serve registrable) ───────────────────────────────
+  diagAlias("teacher.primary");
   if (!teacherEmail || !teacherPassword) {
     put("teacher.primary", "reused", failedV("teacher credentials unavailable (derive from parent secret or set MAESTRO_TEACHER_EMAIL/PASSWORD)"));
   } else {
@@ -3455,6 +3532,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── caregiver.restricted (policy — the grant withholds ONE section) ────────
+  diagAlias("caregiver.restricted");
   // The grant is the one caregiver.primary just converged. The section label
   // (a NAV destination, e.g. "Reports") maps to its catalogue permission key
   // (caregiver.reports.view) — the raw label never appears in a permission
@@ -3510,6 +3588,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── EXACT grant + role postconditions ─────────────────────────────────────
+  diagAlias("postconditions");
   // Both are EQUALITIES against the contract, evaluated after every relationship
   // has had its chance to converge.
   if (api.grants && session && alphaId && sel("caregiver.primary")) {
@@ -3569,8 +3648,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       sel(alias as FixtureAlias),
     );
     const wrong = expectedRoles.filter(([alias, role]) => (observedRoles[alias] ?? role) !== role);
-    const unproven = expectedRoles.filter(([alias]) => !observedRoles[alias]);
     const proven = expectedRoles.filter(([alias]) => observedRoles[alias]);
+    // An unproven role whose alias FAILED this run is a failure, not "not
+    // exercised" (Mobile E2E #595 printed "therapist.primary not exercised by
+    // this verb" next to a FAILED therapist.primary). It fails roles.exact when
+    // the alias is in this verb's blocking scope; outside it (a lane preflight's
+    // therapist, say) it is still named as failed, and never counted as a pass.
+    const failedEntry = (alias: string) => entries.get(alias as FixtureAlias)?.verification.status === "failed";
+    const scopeForRoles = BLOCKING_SCOPE[verb];
+    const blocksHere = (alias: string) => scopeForRoles === "all" || scopeForRoles.includes(alias as FixtureAlias);
+    const unprovenFailed = expectedRoles.filter(([alias]) => !observedRoles[alias] && failedEntry(alias));
+    const failedBlocking = unprovenFailed.filter(([alias]) => blocksHere(alias));
+    const failedNonBlocking = unprovenFailed.filter(([alias]) => !blocksHere(alias));
+    const unproven = expectedRoles.filter(([alias]) => !observedRoles[alias] && !failedEntry(alias));
     // Only an actually-PROVEN role is evidence — and only the proven ones go
     // into the projection. Filling in the contract's own expectation for an
     // alias nobody signed in as would make the component equal canonical by
@@ -3580,17 +3670,25 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       observe("roles", Object.fromEntries(proven.map(([alias]) => [alias, observedRoles[alias]])));
       for (const [alias] of proven) provenRoleAliases.add(alias);
     }
+    const failedText = (list: Array<[string, string]>, suffix: string) =>
+      list.length > 0 ? `${list.map(([a, r]) => `${a} (${r}) FAILED — role not proven${suffix}`).join("; ")}` : "";
+    const parts = [
+      wrong.length > 0
+        ? `role mismatch: ${wrong.map(([alias, role]) => `${alias} expected ${role}, signed in as ${observedRoles[alias]}`).join("; ")}`
+        : "",
+      failedText(failedBlocking, ""),
+      proven.length > 0 ? `role memberships proven by a real sign-in: ${proven.map(([a, r]) => `${a}=${r}`).join(", ")}` : "",
+      failedText(failedNonBlocking, ` (non-blocking for ${verb})`),
+      unproven.length > 0 ? `${unproven.map(([a]) => a).join(", ")} not exercised by this verb` : "",
+    ].filter(Boolean);
     postcondition(
       "roles.exact",
-      wrong.length === 0,
-      wrong.length === 0
-        ? proven.length === 0
-          ? `no role membership was exercised by this run${
-              expectedRoles.length > 0 ? ` (${expectedRoles.map(([a]) => a).join(", ")} were not signed in)` : ""
-            } — nothing to contradict, and nothing proven either`
-          : `role memberships proven by a real sign-in: ${proven.map(([a, r]) => `${a}=${r}`).join(", ")}` +
-            (unproven.length > 0 ? `; ${unproven.map(([a]) => a).join(", ")} not exercised by this verb` : "")
-        : `role mismatch: ${wrong.map(([alias, role]) => `${alias} expected ${role}, signed in as ${observedRoles[alias]}`).join("; ")}`,
+      wrong.length === 0 && failedBlocking.length === 0,
+      parts.length > 0
+        ? parts.join("; ")
+        : `no role membership was exercised by this run${
+            expectedRoles.length > 0 ? ` (${expectedRoles.map(([a]) => a).join(", ")} were not signed in)` : ""
+          } — nothing to contradict, and nothing proven either`,
     );
   }
 
@@ -3603,11 +3701,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── --only: unselected aliases are EXCLUDED, with an explicit reason ───────
-  // (unverified + reason, never a silent pass, never blocking — they were not
-  // required by this restricted run).
+  // ── --only: unselected aliases are NOT SELECTED, with an explicit reason ───
+  // (never a silent pass, never a failure, never blocking — they were not
+  // required by this restricted run; readiness lists them as notSelected).
   if (only) {
-    const reason = `excluded by --only (${verb} restricted to: ${[...only].join(", ")})`;
+    const reason = `not selected: --only restricted ${verb} to ${[...only].join(", ")}`;
     for (const alias of FIXTURE_ALIASES) {
       if (!only.has(alias)) {
         entries.set(alias, {
@@ -3615,7 +3713,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           resolvedIds: {},
           expectedState: {},
           fingerprints: {},
-          verification: { status: "unverified", reason },
+          verification: { status: "not-selected", reason },
           action: "reused",
         });
       }
@@ -3707,6 +3805,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // Held only across this run's writes. `preflight` deliberately keeps its
   // lease — the device flow it precedes is the reason it took one.
   if (leaseManager && verb !== "preflight" && verb !== "cleanup") {
+    diagAlias("leases");
     for (const { resource, outcome, mode } of await leaseManager.releaseAll()) {
       const entry = leaseEntries.find((l) => l.resource === resource && l.mode === mode && l.status === "held");
       if (!entry) continue;
@@ -3796,6 +3895,45 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     if (entries.get(alias)?.verification.status === "verified" && value) learnerIds[alias] = value;
   }
 
+  const failures = ordered
+    .filter((e) => e.verification.status === "failed")
+    .map((e) => ({ alias: e.alias, detail: (e.verification as { detail: string }).detail }));
+  const scope = BLOCKING_SCOPE[verb];
+  const aliasBlocking = scope === "all" ? failures : failures.filter((f) => scope.includes(f.alias));
+  // A failed POSTCONDITION blocks every verb that converges anything: the
+  // contract could not be established, so the lane must stop BEFORE Maestro.
+  // Read-only verbs report them without blocking (they were never asked to
+  // repair), except a refused lease, which is always a hard stop.
+  const postconditionsBlock = convergesNamespace || convergesMutable;
+  const blockingPostconditionList = failedPostconditions.filter((pc) => postconditionsBlock || pc.name.startsWith("lease."));
+  const blockingPostconditionNames = blockingPostconditionList.map((pc) => pc.name);
+  const blockingPostconditions = blockingPostconditionList.map((pc) => ({
+    alias: "parent.primary" as FixtureAlias,
+    detail: `postcondition ${pc.name} FAILED — ${pc.detail}`,
+  }));
+  const seenBlocking = new Set(aliasBlocking.map((f) => `${f.alias}:${f.detail}`));
+  const blockingFailures = [
+    ...aliasBlocking,
+    ...blockingPostconditions.filter((f) => !seenBlocking.has(`${f.alias}:${f.detail}`)),
+  ];
+
+  // ── Aggregate READINESS (distinct from stateHashes.converged) ──────────────
+  // stateHashes.converged only says the OBSERVED components equal the canonical
+  // projection; a component this run never observed takes its canonical value,
+  // so it could read true next to a FAILED alias (Mobile E2E #595: converged=true
+  // while therapist.primary failed). Readiness is the whole verdict: every alias
+  // this verb was required to verify IS verified, and no blocking postcondition
+  // failed. It is exactly the CLI's exit decision, carried in the manifest.
+  const requiredAliases = FIXTURE_ALIASES.filter((alias) => sel(alias) && (scope === "all" || scope.includes(alias)));
+  const failedRequired = requiredAliases.filter((alias) => entries.get(alias)?.verification.status !== "verified");
+  const readiness: FixtureReadiness = {
+    status: blockingFailures.length === 0 && failedRequired.length === 0 ? "ready" : "not-ready",
+    required: requiredAliases,
+    failedAliases: failedRequired,
+    failedPostconditions: [...new Set(blockingPostconditionNames)],
+    notSelected: FIXTURE_ALIASES.filter((alias) => !sel(alias)),
+  };
+
   const manifest: JourneyFixtureManifest = {
     schemaVersion: FIXTURE_SCHEMA_VERSION,
     fixtureRevision: revision,
@@ -3834,6 +3972,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     ...(evaluatedReports.grants ? { grants: grantReport } : {}),
     ...(evaluatedReports.subjectSelection ? { subjectSelection: subjectReport } : {}),
     postconditions,
+    readiness,
     cleanup: cleanupStatus,
   };
 
@@ -3868,25 +4007,6 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it\n  ${details.join("\n  ")}`,
     );
   }
-
-  const failures = ordered
-    .filter((e) => e.verification.status === "failed")
-    .map((e) => ({ alias: e.alias, detail: (e.verification as { detail: string }).detail }));
-  const scope = BLOCKING_SCOPE[verb];
-  const aliasBlocking = scope === "all" ? failures : failures.filter((f) => scope.includes(f.alias));
-  // A failed POSTCONDITION blocks every verb that converges anything: the
-  // contract could not be established, so the lane must stop BEFORE Maestro.
-  // Read-only verbs report them without blocking (they were never asked to
-  // repair), except a refused lease, which is always a hard stop.
-  const postconditionsBlock = convergesNamespace || convergesMutable;
-  const blockingPostconditions = failedPostconditions
-    .filter((pc) => postconditionsBlock || pc.name.startsWith("lease."))
-    .map((pc) => ({ alias: "parent.primary" as FixtureAlias, detail: `postcondition ${pc.name} FAILED — ${pc.detail}` }));
-  const seenBlocking = new Set(aliasBlocking.map((f) => `${f.alias}:${f.detail}`));
-  const blockingFailures = [
-    ...aliasBlocking,
-    ...blockingPostconditions.filter((f) => !seenBlocking.has(`${f.alias}:${f.detail}`)),
-  ];
 
   const audit: AuditEvent = {
     timestamp: nowIso,

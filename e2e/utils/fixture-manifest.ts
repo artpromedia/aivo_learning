@@ -13,6 +13,7 @@
  * only — so nothing read here can leak credentials into a report.
  */
 import { readFileSync } from "node:fs";
+import { FIXTURE_SCHEMA_VERSION } from "../fixtures/schema";
 
 export interface FixtureManifestEntry {
   alias: string;
@@ -22,18 +23,19 @@ export interface FixtureManifestEntry {
   verification:
     | { status: "verified"; detail: string }
     | { status: "failed"; detail: string }
-    | { status: "unverified"; reason: string };
+    | { status: "not-selected"; reason: string };
   action: "reused" | "created" | "repaired" | "reset" | "renewed";
 }
 
 export interface FixtureManifest {
-  schemaVersion: 1;
+  schemaVersion: typeof FIXTURE_SCHEMA_VERSION;
   fixtureRevision: string;
   environment: "staging" | "local" | "ci-ephemeral";
   lease: { namespace: string; platform: "android" | "ios" | "web" | "shared"; createdAt: string; expiresAt: string };
   owner: string;
   generatedAt: string;
   entries: FixtureManifestEntry[];
+  readiness: { status: "ready" | "not-ready"; failedAliases: string[]; failedPostconditions: string[] };
   cleanup: { status: string; detail?: string };
 }
 
@@ -48,8 +50,11 @@ export function fixtureManifest(): FixtureManifest | null {
     return cached;
   }
   const parsed = JSON.parse(readFileSync(path, "utf8")) as FixtureManifest;
-  if (parsed.schemaVersion !== 1) {
-    throw new Error(`journey-fixture manifest at ${path} has schemaVersion ${String(parsed.schemaVersion)}, expected 1`);
+  if (parsed.schemaVersion !== FIXTURE_SCHEMA_VERSION) {
+    throw new Error(`journey-fixture manifest at ${path} has schemaVersion ${String(parsed.schemaVersion)}, expected ${FIXTURE_SCHEMA_VERSION}`);
+  }
+  if (parsed.readiness?.status !== "ready") {
+    throw new Error(`journey-fixture manifest at ${path} is not ready (${parsed.readiness?.status ?? "no readiness verdict"}) — a suite never runs against a fixture set its controller could not establish`);
   }
   if (Date.parse(parsed.lease.expiresAt) <= Date.now()) {
     throw new Error(

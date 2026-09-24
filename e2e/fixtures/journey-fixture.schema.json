@@ -15,11 +15,12 @@
     "owner",
     "generatedAt",
     "entries",
+    "readiness",
     "cleanup"
   ],
   "properties": {
     "schemaVersion": {
-      "const": 2
+      "const": 3
     },
     "fixtureRevision": {
       "type": "string",
@@ -296,7 +297,7 @@
                 ],
                 "properties": {
                   "status": {
-                    "const": "unverified"
+                    "const": "not-selected"
                   },
                   "reason": {
                     "type": "string"
@@ -327,6 +328,19 @@
           "minLength": 1,
           "maxLength": 512
         }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "required", "failedAliases", "failedPostconditions", "notSelected"],
+      "description": "Aggregate fixture readiness, distinct from stateHashes.converged: ready iff every alias the verb was required to verify is verified and no blocking postcondition failed. Consumers adopt only a ready manifest.",
+      "properties": {
+        "status": { "enum": ["ready", "not-ready"] },
+        "required": { "type": "array", "items": { "type": "string" } },
+        "failedAliases": { "type": "array", "items": { "type": "string" } },
+        "failedPostconditions": { "type": "array", "items": { "type": "string" } },
+        "notSelected": { "type": "array", "items": { "type": "string" } }
       }
     },
     "cleanup": {

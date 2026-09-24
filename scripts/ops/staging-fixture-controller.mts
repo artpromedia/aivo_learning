@@ -94,6 +94,17 @@ import {
 } from "./staging-fixture-controller-core.mts";
 import { FIXTURE_ALIASES, type FixtureAlias } from "../../e2e/fixtures/schema.ts";
 import { FileLeaseStore, createRouteLeaseStore, type LeaseStore } from "./fixture-lease.mts";
+import {
+  abortableSleep,
+  endpointTemplate,
+  fetchWithRetryPolicy,
+  HttpRetryError,
+  type ReplayClass,
+  type RetryDeps,
+  type RetryEvent,
+  type RetryPolicy,
+} from "./http-retry-policy.mts";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REQUIRED_STATE_PATH = path.resolve(HERE, "../../e2e/fixtures/required-state.yaml");
@@ -276,32 +287,140 @@ function cookieHeader(setCookies: string[]): string {
   return setCookies.map((c) => c.split(";")[0]).filter(Boolean).join("; ");
 }
 
-export const RATE_LIMIT_ATTEMPTS = 4;
-const RATE_LIMIT_MAX_WAIT_MS = 30_000;
+// ─────────────────────────────────────────────────────────────────────────────
+// HTTP transport: every controller request goes through the bounded retry
+// policy (scripts/ops/http-retry-policy.mts) and is counted.
+// ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * How long to wait before replaying a 429, or null to stop. A rate-limited
- * request was refused before its handler ran, so any request may replay it
- * (run #588: 429s on the caseload/grants reads and every lease release).
- */
-export function rateLimitDelayMs(res: Response, attempt: number): number | null {
-  if (res.status !== 429 || attempt >= RATE_LIMIT_ATTEMPTS) return null;
-  const seconds = Number(res.headers.get("retry-after"));
-  const ms = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 2_000 * 2 ** (attempt - 1);
-  return ms <= RATE_LIMIT_MAX_WAIT_MS ? ms : null;
+/** Per-endpoint request accounting for one invocation (the fixture request budget). */
+export interface RequestLedgerRow {
+  endpoint: string;
+  requests: number;
+  attempts: number;
+  rateLimited: number;
+  waitMs: number;
+  failures: number;
 }
 
-export async function fetchWithRateLimit(
-  send: () => Promise<Response>,
-  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-): Promise<Response> {
-  for (let attempt = 1; ; attempt++) {
-    const res = await send();
-    const wait = rateLimitDelayMs(res, attempt);
-    if (wait === null) return res;
-    await res.body?.cancel();
-    await sleep(wait);
+export interface RequestLedger {
+  rows(): RequestLedgerRow[];
+  totals(): Omit<RequestLedgerRow, "endpoint">;
+}
+
+export interface HttpTransport {
+  /**
+   * Send one logical request under the retry policy. `replay` defaults from
+   * the method (GET/HEAD read, anything else unsafe). `signal: null` opts out
+   * of the transport's cancellation signal: lease release must still run
+   * after the invocation is cancelled.
+   */
+  send(url: string, init: RequestInit, opts?: { replay?: ReplayClass; signal?: AbortSignal | null }): Promise<Response>;
+  /** Tag every request made inside `fn` with the fixture alias being converged (diagnostics only). */
+  withAlias<T>(alias: string, fn: () => Promise<T>): Promise<T>;
+  /** The section the (sequential) controller core is converging; used when no withAlias scope is active. */
+  setAlias(alias: string | null): void;
+  ledger: RequestLedger;
+}
+
+export interface HttpTransportOptions {
+  fetchImpl?: typeof fetch;
+  policy?: Partial<RetryPolicy>;
+  deps?: Partial<Omit<RetryDeps, "fetch" | "onEvent">>;
+  /** Cancels in-flight attempts and pending waits (SIGINT/SIGTERM in the CLI). */
+  signal?: AbortSignal;
+  /** Receives one sanitized line per replay. Default: stderr. */
+  log?: (line: string) => void;
+}
+
+export function formatRetryEvent(e: RetryEvent): string {
+  const s = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
+  return (
+    `[http-retry] ${e.endpoint}${e.alias ? ` alias=${e.alias}` : ""} status=${e.status ?? "none"} attempt=${e.attempt} ` +
+    `reason=${e.reason} retry-after=${e.retryAfter} wait=${s(e.waitMs)} elapsed=${s(e.elapsedMs)} ` +
+    `x-request-id=${e.correlationId}${e.upstreamRequestId && e.upstreamRequestId !== e.correlationId ? ` upstream-request-id=${e.upstreamRequestId}` : ""}`
+  );
+}
+
+export function createHttpTransport(options: HttpTransportOptions = {}): HttpTransport {
+  const aliasContext = new AsyncLocalStorage<string>();
+  let currentAlias: string | null = null;
+  const table = new Map<string, RequestLedgerRow>();
+  const row = (endpoint: string): RequestLedgerRow => {
+    let r = table.get(endpoint);
+    if (!r) {
+      r = { endpoint, requests: 0, attempts: 0, rateLimited: 0, waitMs: 0, failures: 0 };
+      table.set(endpoint, r);
+    }
+    return r;
+  };
+  const log = options.log ?? ((line: string) => console.error(line));
+  const fetchImpl = options.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  return {
+    ledger: {
+      rows: () => [...table.values()].sort((a, b) => b.requests - a.requests || a.endpoint.localeCompare(b.endpoint)),
+      totals: () =>
+        [...table.values()].reduce(
+          (t, r) => ({
+            requests: t.requests + r.requests,
+            attempts: t.attempts + r.attempts,
+            rateLimited: t.rateLimited + r.rateLimited,
+            waitMs: t.waitMs + r.waitMs,
+            failures: t.failures + r.failures,
+          }),
+          { requests: 0, attempts: 0, rateLimited: 0, waitMs: 0, failures: 0 },
+        ),
+    },
+    withAlias: (alias, fn) => aliasContext.run(alias, fn),
+    setAlias: (alias) => {
+      currentAlias = alias;
+    },
+    async send(url, init, opts = {}) {
+      const r = row(endpointTemplate(init.method ?? "GET", url));
+      r.requests++;
+      const alias = aliasContext.getStore() ?? currentAlias ?? undefined;
+      const signal = opts.signal === null ? undefined : (opts.signal ?? options.signal);
+      try {
+        const res = await fetchWithRetryPolicy(
+          { url, init, ...(opts.replay ? { replay: opts.replay } : {}), ...(alias ? { alias } : {}), ...(signal ? { signal } : {}), ...(options.policy ? { policy: options.policy } : {}) },
+          {
+            ...options.deps,
+            fetch: async (u, i) => {
+              r.attempts++;
+              return fetchImpl(u, i);
+            },
+            onEvent: (e) => {
+              if (e.status === 429) r.rateLimited++;
+              r.waitMs += e.waitMs;
+              log(formatRetryEvent(e));
+            },
+          },
+        );
+        return res;
+      } catch (err) {
+        r.failures++;
+        if (err instanceof HttpRetryError && err.status === 429) r.rateLimited++;
+        throw err;
+      }
+    },
+  };
+}
+
+/** One-line request-budget summary for the job log (templates only, never ids). */
+export function formatRequestLedger(ledger: RequestLedger, top = 12): string[] {
+  const t = ledger.totals();
+  const lines = [
+    `requests: ${t.requests} logical / ${t.attempts} attempts; 429s ${t.rateLimited}; waited ${(t.waitMs / 1000).toFixed(1)}s; failed ${t.failures}`,
+  ];
+  for (const r of ledger.rows().slice(0, top)) {
+    lines.push(
+      `  ${String(r.requests).padStart(3)}× ${r.endpoint}` +
+        (r.attempts !== r.requests ? ` (${r.attempts} attempts)` : "") +
+        (r.rateLimited ? ` 429×${r.rateLimited}` : "") +
+        (r.waitMs ? ` waited ${(r.waitMs / 1000).toFixed(1)}s` : "") +
+        (r.failures ? ` failed×${r.failures}` : ""),
+    );
   }
+  return lines;
 }
 
 /**
@@ -314,12 +433,36 @@ export async function fetchWithRateLimit(
  * class. `fetchImpl` is injectable so the unit tests can prove the exact
  * routes/bodies/headers without a network.
  */
+/**
+ * How each staging fixture route may be replayed after a 429 (see
+ * ReplayClass in http-retry-policy.mts). Converge/upsert routes reach the same
+ * state however often they run; the three routes that create a new row per
+ * call replay a 429 only when it carries the pre-handler limiter signature
+ * (each service's @fastify/rate-limit answers in onRequest, before the body is
+ * parsed or the handler runs). An unlisted route is "unsafe": never replayed.
+ */
+export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Object.freeze({
+  "mint-invite": "pre-handler-429", // mints a NEW invite per call
+  "homework-assignment": "pre-handler-429", // creates a NEW assignment per call
+  "lesson-session": "pre-handler-429", // creates a NEW lesson session per call
+  "seed-account": "idempotent", // upsert by email ({created})
+  "quiz-fixture": "idempotent", // converges one quiz to linked/published/unsubmitted
+  "therapy-session": "idempotent", // reuses today's session row ({reused})
+  "brain-state": "idempotent", // converge ({reused})
+  "baseline-profile": "idempotent", // converge ({reused})
+  "learner-readiness": "idempotent", // derived read over POST
+  "pro-entitlement": "idempotent", // converges the plan (family-svc and web alike)
+  "e2e-learner-remove": "idempotent", // namespace-guarded removal: gone stays gone
+  "fixture-lease": "idempotent", // ONE compare-and-set keyed on the read version
+});
+
 export function buildFixturesApi(
   base: string,
   fixtureAuthToken: string,
   fetchImpl: typeof fetch = fetch,
   // Injectable so the unit tests exercise the retry ladder without real sleeps.
-  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  sleep: (ms: number, signal?: AbortSignal) => Promise<void> = abortableSleep,
+  transport: HttpTransport = createHttpTransport({ fetchImpl, deps: { sleep } }),
 ): NonNullable<ControllerApi["fixtures"]> {
   // The four services are reached through the BFF proxy; the web app IS the
   // BFF, so its own fixture routes live directly under {base}/api/__test__.
@@ -342,26 +485,29 @@ export function buildFixturesApi(
   ): Promise<T> {
     let res!: Response;
     for (let attempt = 1; ; attempt++) {
-      res = await fetchImpl(routeUrl(svc, route), {
-        method: "POST",
-        headers: {
-          accept: "application/json",
-          "content-type": "application/json",
-          "x-fixture-auth": fixtureAuthToken,
+      // 429s are recovered inside the transport (bounded by the retry policy,
+      // replayed only as FIXTURE_ROUTE_REPLAY allows). The lease route is sent
+      // WITHOUT the cancellation signal: releasing a lease must still run
+      // after the invocation was cancelled.
+      res = await transport.send(
+        routeUrl(svc, route),
+        {
+          method: "POST",
+          headers: {
+            accept: "application/json",
+            "content-type": "application/json",
+            "x-fixture-auth": fixtureAuthToken,
+          },
+          body: JSON.stringify(body),
+          redirect: "manual",
         },
-        body: JSON.stringify(body),
-        redirect: "manual",
-      });
+        { replay: FIXTURE_ROUTE_REPLAY[route] ?? "unsafe", ...(route === "fixture-lease" ? { signal: null } : {}) },
+      );
       // 502/503/504 are the gateway/rollout hiccup class (run #581: one 502
       // from the staging BFF killed the whole seed-preflight). Only callers
       // whose route is safe to replay opt in via transientAttempts > 1.
-      const wait = rateLimitDelayMs(res, attempt);
-      if (wait !== null) {
-        await res.body?.cancel();
-        await sleep(wait);
-        continue;
-      }
       if (attempt >= transientAttempts || ![502, 503, 504].includes(res.status)) break;
+      res.body?.cancel().catch(() => {}); // fire-and-forget (see discardBody)
       await sleep(Math.min(5_000 * attempt, 15_000));
     }
     if (res.status === 404) throw new FixtureRouteDarkError(svc);
@@ -392,10 +538,13 @@ export function buildFixturesApi(
       // identity-svc serves it, and the browser/app reaches it through the BFF
       // proxy: the web origin itself has no /api/auth/invite route (Next.js
       // answers 404 there — that 404 killed mobile lane run #162).
-      const res = await fetchImpl(`${base}/api/bff/identity/api/auth/invite/${encodeURIComponent(token)}`, {
+      // A read: the transport replays a 429 within budget. The token never
+      // reaches a log line (diagnostics carry the ":id" template only).
+      const res = await transport.send(`${base}/api/bff/identity/api/auth/invite/${encodeURIComponent(token)}`, {
         headers: { accept: "application/json" },
         redirect: "manual",
       });
+      res.body?.cancel().catch(() => {}); // fire-and-forget (see discardBody)
       return { ok: res.status === 200, detail: `HTTP ${res.status}` };
     },
     async seedAccount(input) {
@@ -519,7 +668,7 @@ export function buildFixturesApi(
       // Replay-safe: the route is ONE database compare-and-set keyed on the
       // read version, so a duplicate of a lost/refused response can only lose
       // the CAS and re-read — it can never double-acquire.
-      const j = await testRoute<{ record?: unknown; version?: string | null; ok?: boolean }>(
+      const j = await testRoute<{ record?: unknown; version?: string | null; ok?: boolean; snapshots?: Array<{ resource?: string; record?: unknown; version?: string | null }> }>(
         "family-svc",
         "fixture-lease",
         { op, ...body },
@@ -531,7 +680,32 @@ export function buildFixturesApi(
   };
 }
 
-export function buildLiveApi(base: string, env: Record<string, string | undefined>): ControllerApi {
+/**
+ * Replay classes of the product write routes the controller drives (see
+ * ReplayClass in http-retry-policy.mts). Reads need none: GET replays.
+ *   - idempotent: repeating the call cannot change the converged state
+ *     (set-to-value writes, outcome-idempotent register, sign-ins that only
+ *     mint a session/token, DELETE/revoke that treats "already gone" as done).
+ *   - pre-handler-429: family-svc routes that create or consume something per
+ *     call. family-svc answers 429 only from @fastify/rate-limit's onRequest
+ *     hook, so a 429 CARRYING that limiter's headers proves nothing ran.
+ *   - unsafe (the default): creating a learner, the best-effort audit post.
+ */
+const WRITE_REPLAY = {
+  register: "idempotent", // a replay after success answers 409 EMAIL_TAKEN → "exists"
+  signIn: "idempotent", // login / token: a new session or token, no fixture state
+  deviceProfile: "idempotent", // learner-profiles: cookie + audit line only; no fixture state
+  setToValue: "idempotent", // PIN, language, subjects, grant permissions
+  revokeGrant: "idempotent", // 404 already counts as revoked
+  teamInvite: "idempotent", // learner-team invite: idempotent for an existing active link
+  familyCreateOrConsume: "pre-handler-429", // caregiver invite, invitation accept, team/invite removal
+} as const satisfies Record<string, ReplayClass>;
+
+export function buildLiveApi(
+  base: string,
+  env: Record<string, string | undefined>,
+  transport: HttpTransport = createHttpTransport(),
+): ControllerApi {
   const NATIVE = { "x-aivo-client": "native", accept: "application/json" };
 
   async function req(
@@ -540,6 +714,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
     body: unknown,
     session?: Session,
     extraHeaders?: Record<string, string>,
+    replay?: ReplayClass,
   ): Promise<{ status: number; json: unknown; setCookies: string[] }> {
     const headers: Record<string, string> = {
       accept: "application/json",
@@ -548,13 +723,15 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
       ...(session?.accessToken && !session.cookie ? { authorization: `Bearer ${session.accessToken}` } : {}),
       ...extraHeaders,
     };
-    const res = await fetchWithRateLimit(() =>
-      fetch(`${base}${pathName}`, {
+    const res = await transport.send(
+      `${base}${pathName}`,
+      {
         method,
         headers,
         ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
         redirect: "manual",
-      }),
+      },
+      replay ? { replay } : {},
     );
     const json = await res.json().catch(() => null);
     const h = res.headers as unknown as { getSetCookie?: () => string[] };
@@ -562,17 +739,26 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
     return { status: res.status, json, setCookies };
   }
 
+  // The web-local subjects fallback exists for an UNAVAILABLE BFF hop (network
+  // error / timeout). A rate-limit budget running out, a write not replayed or
+  // a cancellation is a real failure, never a reason to read somewhere else.
+  const bffUnavailable = (err: unknown): null => {
+    if (err instanceof HttpRetryError && err.code !== "request-failed" && err.code !== "request-timeout") throw err;
+    return null;
+  };
+
   const api: ControllerApi = {
+    diagnostics: { setAlias: (alias) => transport.setAlias(alias) },
     family: {
       async register(email, password, name, role) {
-        const r = await req("POST", "/api/auth/register", { name, email, password, role });
+        const r = await req("POST", "/api/auth/register", { name, email, password, role }, undefined, undefined, WRITE_REPLAY.register);
         const env = r.json as Envelope<{ userId: string }> | null;
         if (env?.status === "success") return "created";
         if (r.status === 409 || env?.error?.code === "EMAIL_TAKEN") return "exists";
         throw new Error(`register failed: HTTP ${r.status} ${env?.error?.code ?? ""} ${env?.error?.message ?? ""}`.trim());
       },
       async login(email, password) {
-        const r = await req("POST", "/api/auth/login", { email, password });
+        const r = await req("POST", "/api/auth/login", { email, password }, undefined, undefined, WRITE_REPLAY.signIn);
         const env = r.json as Envelope<{ userId: string; tenantId: string }> | null;
         if (env?.status === "mfa_required") {
           throw new Error("account unexpectedly requires MFA — an MFA-armed seed hangs every password flow");
@@ -585,7 +771,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         return { userId: env.data.userId, tenantId: env.data.tenantId ?? "", cookie };
       },
       async tokenSignIn(email, password) {
-        const r = await req("POST", "/api/auth/token", { email, password }, undefined, NATIVE);
+        const r = await req("POST", "/api/auth/token", { email, password }, undefined, NATIVE, WRITE_REPLAY.signIn);
         const env = r.json as Envelope<{ accessToken?: string; role?: string }> | null;
         if (r.status === 200 && env?.status === "success" && env.data?.accessToken) {
           return { ok: true, role: env.data.role, detail: `role=${env.data.role ?? "?"}` };
@@ -608,7 +794,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
           .map((l) => ({ id: l.id, firstName: l.firstName ?? "", lastName: (l as { lastName?: string }).lastName ?? "", gradeBand: l.gradeBand, setupComplete: l.status !== "setup_needed" }));
       },
       async canonicalLearnerIds(session) {
-        const res = await fetch(`${base}/api/bff/family/api/family/activity-feed/${encodeURIComponent(session.userId)}`, {
+        const res = await transport.send(`${base}/api/bff/family/api/family/activity-feed/${encodeURIComponent(session.userId)}`, {
           headers: { cookie: session.cookie ?? "", accept: "application/json" },
         });
         if (!res.ok) {
@@ -630,7 +816,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         // REAL parent product route — the raw token appears ONLY in this 201
         // response and leaves the controller only fingerprinted or via
         // --secrets-out (never the manifest, never a log line).
-        const r = await req("POST", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invite/caregiver`, { email }, session);
+        const r = await req("POST", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invite/caregiver`, { email }, session, undefined, WRITE_REPLAY.familyCreateOrConsume);
         const j = r.json as { id?: string; publicRef?: string; token?: string; expiresAt?: string; error?: string } | null;
         if (r.status !== 201 || !j?.id || !j.token) {
           throw new Error(`collaboration invite creation failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
@@ -641,7 +827,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         // Same native transport as tokenSignIn, but KEEPS the Bearer token so
         // the controller can drive invitee-side product routes (invitation
         // acceptance, caseload reads) as the caregiver/therapist account.
-        const r = await req("POST", "/api/auth/token", { email, password }, undefined, NATIVE);
+        const r = await req("POST", "/api/auth/token", { email, password }, undefined, NATIVE, WRITE_REPLAY.signIn);
         const env = r.json as Envelope<{ userId?: string; tenantId?: string; accessToken?: string }> | null;
         if (r.status !== 200 || env?.status !== "success" || !env.data?.accessToken) {
           throw new Error(`native token sign-in failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
@@ -652,7 +838,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         // REAL acceptance route, called AS THE INVITEE (Bearer session). The
         // single-use raw token proves inbox control; family-svc creates the
         // ACCEPTED grant row + permissions + status history in one tx.
-        const r = await req("POST", `/api/bff/family/api/access/invitations/${encodeURIComponent(invitationId)}/accept`, { token }, session);
+        const r = await req("POST", `/api/bff/family/api/access/invitations/${encodeURIComponent(invitationId)}/accept`, { token }, session, undefined, WRITE_REPLAY.familyCreateOrConsume);
         const j = r.json as { grantId?: string; status?: string; error?: string } | null;
         if (r.status !== 201 || !j?.grantId) {
           throw new Error(`access invitation acceptance failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
@@ -664,7 +850,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         // account, idempotent for an existing active link, seat-gated by the
         // learner's plan (a 4xx here surfaces verbatim so the seat cause is
         // visible in the alias detail).
-        const r = await req("POST", `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/therapists/invite`, { email }, session);
+        const r = await req("POST", `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/therapists/invite`, { email }, session, undefined, WRITE_REPLAY.teamInvite);
         const j = r.json as { id?: string; status?: string; idempotent?: boolean; error?: string } | null;
         if (r.status >= 300 || !j?.status) {
           throw new Error(`learner-team therapist invite failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
@@ -705,6 +891,8 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
           `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}`,
           undefined,
           session,
+          undefined,
+          WRITE_REPLAY.familyCreateOrConsume,
         );
         const j = r.json as { status?: string; error?: string } | null;
         if (r.status !== 200 || j?.status !== "removed") {
@@ -714,7 +902,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
     },
     pin: {
       async set(session, learnerId, pin) {
-        const r = await req("POST", `/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { pin }, session);
+        const r = await req("POST", `/api/parent/learners/${encodeURIComponent(learnerId)}/pin`, { pin }, session, undefined, WRITE_REPLAY.setToValue);
         const env = r.json as Envelope<{ saved: boolean }> | null;
         if (env?.status !== "success") {
           throw new Error(`PIN set failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
@@ -724,7 +912,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         // CONFIG READ / NO-OP: the device-profile registration validates "a PIN
         // is configured" (409 PIN_REQUIRED when not) WITHOUT any sign-in
         // attempt, so identity-svc's brute-force budget is never spent.
-        const r = await req("POST", "/api/auth/learner-profiles", { learnerId }, session);
+        const r = await req("POST", "/api/auth/learner-profiles", { learnerId }, session, undefined, WRITE_REPLAY.deviceProfile);
         if (r.status === 200) return true;
         const env = r.json as Envelope<never> | null;
         if (r.status === 409 && env?.error?.code === "PIN_REQUIRED") return false;
@@ -744,7 +932,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         return { uiLocale: String(j.data.preferences?.uiLocale ?? ""), stored: j.data.stored === true };
       },
       async set(session, uiLocale) {
-        const r = await req("PATCH", "/api/account/language-preferences", { uiLocale }, session);
+        const r = await req("PATCH", "/api/account/language-preferences", { uiLocale }, session, undefined, WRITE_REPLAY.setToValue);
         const j = r.json as { status?: string; code?: string } | null;
         if (r.status !== 200 || j?.status !== "ok") {
           throw new Error(`language-preferences write failed: HTTP ${r.status} ${j?.code ?? ""}`.trim());
@@ -760,7 +948,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         return arr;
       },
       async remove(session, inviteId) {
-        const r = await req("DELETE", `/api/bff/family/api/access/invitations/${encodeURIComponent(inviteId)}`, undefined, session);
+        const r = await req("DELETE", `/api/bff/family/api/access/invitations/${encodeURIComponent(inviteId)}`, undefined, session, undefined, WRITE_REPLAY.familyCreateOrConsume);
         if (r.status >= 300) throw new Error(`invitation revoke failed: HTTP ${r.status}`);
       },
     },
@@ -773,14 +961,14 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         return arr;
       },
       async patchPermissions(session, grantId, permissions) {
-        const r = await req("PATCH", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}/permissions`, { permissions }, session);
+        const r = await req("PATCH", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}/permissions`, { permissions }, session, undefined, WRITE_REPLAY.setToValue);
         if (r.status >= 300) throw new Error(`grant permissions patch failed: HTTP ${r.status}`);
       },
       async revoke(session, grantId) {
         // The parent's OWN revoke route — used only to repair DUPLICATE grants
         // so the caregiver contract stays exactly one ACCEPTED grant. A 404
         // means it is already gone, which is the state we wanted.
-        const r = await req("DELETE", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}`, undefined, session);
+        const r = await req("DELETE", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}`, undefined, session, undefined, WRITE_REPLAY.revokeGrant);
         if (r.status >= 300 && r.status !== 404) throw new Error(`grant revoke failed: HTTP ${r.status}`);
       },
     },
@@ -816,7 +1004,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
           if (!w || typeof w.planId !== "string") return null;
           return { planId: w.planId, selectable: opts(w.eligibleSubjects), selected: opts(w.selectedSubjects) };
         };
-        const bff = await req("GET", `/api/bff/billing/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, undefined, session).catch(() => null);
+        const bff = await req("GET", `/api/bff/billing/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, undefined, session).catch(bffUnavailable);
         if (bff && bff.status === 200) {
           const parsed = parse(bff.json as Wire | null);
           if (parsed) return parsed;
@@ -831,12 +1019,12 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
         return parsed;
       },
       async putSubjects(session, learnerId, subjectIds) {
-        const bff = await req("PUT", `/api/bff/billing/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { subjects: subjectIds }, session).catch(() => null);
+        const bff = await req("PUT", `/api/bff/billing/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { subjects: subjectIds }, session, undefined, WRITE_REPLAY.setToValue).catch(bffUnavailable);
         if (bff && bff.status < 300) return;
         if (bff && ![404, 501, 502, 503, 504].includes(bff.status)) {
           throw new Error(`subjects write failed: HTTP ${bff.status} (409 = no active Pro plan)`);
         }
-        const local = await req("PUT", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { subjects: subjectIds }, session);
+        const local = await req("PUT", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { subjects: subjectIds }, session, undefined, WRITE_REPLAY.setToValue);
         if (local.status >= 300) throw new Error(`subjects write failed: HTTP ${local.status} (409 = no active Pro plan)`);
       },
     },
@@ -853,8 +1041,15 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
     },
     audit: {
       async post(session, event) {
-        const r = await req("POST", "/api/audit", event, session);
-        return r.status === 200;
+        // Best-effort (the local audit log is the record): never replayed, and
+        // a refusal of any kind is "not recorded", not a converge failure.
+        try {
+          const r = await req("POST", "/api/audit", event, session);
+          return r.status === 200;
+        } catch (err) {
+          if (err instanceof HttpRetryError) return false;
+          throw err;
+        }
       },
     },
     // The staging fixture routes (/api/__test__/* via the BFF) are wired ONLY
@@ -862,7 +1057,7 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
     // api object and core fails the dependent aliases with the honest
     // `fixture-auth:` class (see FIXTURE_AUTH_MISSING_DETAIL in the core
     // module). A wired route answering 404 fails with `staging-test-mode:`.
-    ...(env.FIXTURE_AUTH_TOKEN ? { fixtures: buildFixturesApi(base, env.FIXTURE_AUTH_TOKEN) } : {}),
+    ...(env.FIXTURE_AUTH_TOKEN ? { fixtures: buildFixturesApi(base, env.FIXTURE_AUTH_TOKEN, fetch, abortableSleep, transport) } : {}),
   };
   // The roster-repair capability is the fixture route, surfaced under its own
   // group so core's namespace guard sits between the convergence logic and the
@@ -892,10 +1087,11 @@ export function buildLeaseStore(api: ControllerApi, leaseDir: string | null): Le
   if (!lease) return undefined;
   return createRouteLeaseStore(async (op, body) =>
     lease(op, {
-      resource: body.resource,
+      ...(body.resource !== undefined ? { resource: body.resource } : {}),
+      ...(body.resources !== undefined ? { resources: body.resources } : {}),
       ...(body.expectedVersion !== undefined ? { expectedVersion: body.expectedVersion } : {}),
       ...(body.record !== undefined ? { record: body.record } : {}),
-    }),
+    }) as ReturnType<Parameters<typeof createRouteLeaseStore>[0]>,
   );
 }
 
@@ -912,7 +1108,22 @@ async function main(): Promise<void> {
 
   log(`staging-fixture-controller ${args.verb} → ${args.base} (namespace=${namespace}, platform=${args.platform})`);
 
-  const api = buildLiveApi(args.base, process.env);
+  // Cancellation (the runner sends SIGINT, then SIGTERM, when a job is
+  // cancelled or times out): stop in-flight attempts and pending rate-limit
+  // waits so the verb fails fast. Lease release is sent WITHOUT this signal
+  // (see buildFixturesApi), so leases are still released, bounded by the retry
+  // policy. A second signal falls through to the default and exits; a forced
+  // runner termination is never assumed to have cleaned up (the next run's
+  // stale-takeover does, after the lease expires).
+  const cancellation = new AbortController();
+  for (const sig of ["SIGINT", "SIGTERM"] as const) {
+    process.once(sig, () => {
+      log(`${sig} received — cancelling in-flight requests and rate-limit waits; leases are still released`);
+      cancellation.abort(new Error(`${sig} received`));
+    });
+  }
+  const transport = createHttpTransport({ signal: cancellation.signal, log });
+  const api = buildLiveApi(args.base, process.env, transport);
   const leaseStore = buildLeaseStore(api, args.leaseDir);
   const result = await runController(
     {
@@ -934,10 +1145,14 @@ async function main(): Promise<void> {
   );
 
   // Local audit record (append-only JSONL) — written even when the verb failed.
+  // It carries the request budget: per-endpoint TEMPLATES and counts only.
   const auditPath =
     args.auditLog ?? path.join(process.env.GITHUB_WORKSPACE ?? process.cwd(), "journey-fixture-audit.jsonl");
   mkdirSync(path.dirname(auditPath), { recursive: true });
-  appendFileSync(auditPath, `${JSON.stringify(result.audit)}\n`);
+  appendFileSync(
+    auditPath,
+    `${JSON.stringify({ ...result.audit, requests: { totals: transport.ledger.totals(), byEndpoint: transport.ledger.rows() } })}\n`,
+  );
   log(`audit line appended → ${auditPath}`);
 
   if (args.manifestOut) {
@@ -956,9 +1171,12 @@ async function main(): Promise<void> {
   }
 
   for (const e of result.manifest.entries) {
-    const mark = e.verification.status === "verified" ? "✓" : "✗";
-    const detail = e.verification.status === "unverified" ? e.verification.reason : e.verification.detail;
-    log(`${mark} [${e.action}] ${e.alias} — ${detail}`);
+    // Only a FAILURE is ✗. An alias outside --only is "–": not a pass, not a failure.
+    if (e.verification.status === "not-selected") {
+      log(`– [not selected] ${e.alias} — ${e.verification.reason}`);
+      continue;
+    }
+    log(`${e.verification.status === "verified" ? "✓" : "✗"} [${e.action}] ${e.alias} — ${e.verification.detail}`);
   }
 
   // Exact-convergence summary: the counts, the leases, and every postcondition.
@@ -980,14 +1198,31 @@ async function main(): Promise<void> {
     );
   }
   for (const l of m.lease.mutable ?? []) {
-    log(`lease ${l.status === "held" ? "✓" : "✗"} ${l.resource} — ${l.detail ?? l.status}`);
+    // The glyph answers "did this lease do what this verb needed?": a lease
+    // released after a converge's writes is ✓, like one a preflight still holds.
+    // Only a refusal, or a hold that should have been released, is ✗ (#588/#595
+    // printed ✗ for a normal release and ✓ next to "RELEASE FAILED").
+    const releaseFailed = l.status === "held" && /RELEASE FAILED/.test(l.detail ?? "");
+    const mark = l.status === "refused" || releaseFailed ? "✗" : "✓";
+    log(`lease ${mark} ${l.resource} [${l.status}] — ${l.detail ?? l.status}`);
   }
   if (m.stateHashes) {
-    log(`state: before=${m.stateHashes.before} after=${m.stateHashes.after} canonical=${m.stateHashes.canonical} converged=${m.stateHashes.converged}`);
+    log(
+      `state (components only, not readiness): before=${m.stateHashes.before} after=${m.stateHashes.after} ` +
+        `canonical=${m.stateHashes.canonical} converged=${m.stateHashes.converged}`,
+    );
   }
   for (const pc of result.postconditions) {
     log(`${pc.status === "pass" ? "✓" : "✗"} postcondition ${pc.name} — ${pc.detail}`);
   }
+  for (const line of formatRequestLedger(transport.ledger)) log(line);
+  const r = m.readiness;
+  log(
+    `readiness: ${r.status.toUpperCase()} — ${r.required.length - r.failedAliases.length}/${r.required.length} required alias(es) verified` +
+      (r.failedAliases.length > 0 ? `; failed: ${r.failedAliases.join(", ")}` : "") +
+      (r.failedPostconditions.length > 0 ? `; blocking postcondition(s) failed: ${r.failedPostconditions.join(", ")}` : "") +
+      (r.notSelected.length > 0 ? `; ${r.notSelected.length} not selected (--only)` : ""),
+  );
 
   if (result.blockingFailures.length > 0) {
     // BLOCKING aliases only: on a scoped verb the other failures are recorded

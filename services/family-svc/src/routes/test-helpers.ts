@@ -675,6 +675,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     const body = (request.body ?? {}) as {
       op?: string;
       resource?: string;
+      resources?: unknown;
       expectedVersion?: string | null;
       record?: {
         resource?: string;
@@ -685,13 +686,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         expiresAt?: string;
       } | null;
     };
-    const resource = (body.resource ?? "").trim();
-    if (!LEASE_RESOURCE_RE.test(resource)) {
-      return reply.code(422).send({ error: "unprocessable_fixture", detail: "resource_must_be_a_short_logical_name" });
-    }
-
-    const readRow = async () => {
-      const [row] = await db.select().from(e2eFixtureLeases).where(eq(e2eFixtureLeases.resource, resource)).limit(1);
+    const toSnapshot = (row: typeof e2eFixtureLeases.$inferSelect | undefined) => {
       if (!row) return { record: null, version: null };
       return {
         record: {
@@ -706,12 +701,44 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       };
     };
 
+    // BATCH READ: the records of up to 64 resources, in the order asked, from
+    // ONE statement (so one consistent instant — at least as strong as the
+    // same reads sent one by one). A writer's reader-slot scan used to read
+    // its 12 slot records one request at a time: 96 of the ~140 family-svc
+    // requests one converge sent, inside the same rate-limit window as every
+    // product read (Mobile E2E #588/#595). Read-only: every write is still one
+    // version-guarded compare-and-set per record.
+    if (body.op === "read-many") {
+      const resources = Array.isArray(body.resources) ? body.resources.map((r) => String(r ?? "").trim()) : [];
+      if (resources.length === 0 || resources.length > 64 || !resources.every((r) => LEASE_RESOURCE_RE.test(r))) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "resources_must_be_1_to_64_short_logical_names" });
+      }
+      try {
+        const rows = await db.select().from(e2eFixtureLeases).where(inArray(e2eFixtureLeases.resource, resources));
+        const byResource = new Map(rows.map((row) => [row.resource, row]));
+        return reply.code(200).send({ snapshots: resources.map((r) => ({ resource: r, ...toSnapshot(byResource.get(r)) })) });
+      } catch (err: any) {
+        app.log.error({ err: err?.message }, "fixture-lease read-many failed");
+        return reply.code(500).send({ error: err?.message ?? "fixture lease read failed" });
+      }
+    }
+
+    const resource = (body.resource ?? "").trim();
+    if (!LEASE_RESOURCE_RE.test(resource)) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "resource_must_be_a_short_logical_name" });
+    }
+
+    const readRow = async () => {
+      const [row] = await db.select().from(e2eFixtureLeases).where(eq(e2eFixtureLeases.resource, resource)).limit(1);
+      return toSnapshot(row);
+    };
+
     try {
       if (body.op === "read") {
         return reply.code(200).send(await readRow());
       }
       if (body.op !== "cas") {
-        return reply.code(422).send({ error: "unprocessable_fixture", detail: "op_must_be_read_or_cas" });
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "op_must_be_read_read-many_or_cas" });
       }
 
       const expectedVersion = body.expectedVersion ?? null;

@@ -41,7 +41,7 @@ import {
   fingerprint,
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
-import { buildFixturesApi, buildLiveApi, writeSecretsOut, fetchWithRateLimit, RATE_LIMIT_ATTEMPTS } from "../ops/staging-fixture-controller.mts";
+import { buildFixturesApi, buildLiveApi, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource } from "../ops/fixture-lease.mts";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
@@ -1095,7 +1095,7 @@ test("manifest JSON round-trips against journey-fixture.schema.json required fie
     for (const key of entrySchema.required) assert.ok(key in entry, `entry ${entry.alias} missing "${key}"`);
     assert.ok(entrySchema.properties.alias.enum.includes(entry.alias), `alias "${entry.alias}" not in schema enum`);
     assert.ok(entrySchema.properties.action.enum.includes(entry.action));
-    if (entry.verification.status === "unverified") {
+    if (entry.verification.status === "not-selected") {
       assert.equal(typeof entry.verification.reason, "string");
     } else {
       assert.ok(["verified", "failed"].includes(entry.verification.status));
@@ -1323,10 +1323,14 @@ test("renew --only invite aliases leases both tokens and excludes everything els
   const excluded = result.manifest.entries.filter((e) => !only.includes(e.alias));
   assert.equal(excluded.length, result.manifest.entries.length - 2);
   for (const entry of excluded) {
-    assert.equal(entry.verification.status, "unverified", `${entry.alias} is excluded, not silently passed`);
-    assert.match(entry.verification.reason, /^excluded by --only/);
+    assert.equal(entry.verification.status, "not-selected", `${entry.alias} is not selected: neither silently passed nor failed`);
+    assert.match(entry.verification.reason, /^not selected: --only restricted renew to /);
   }
   assert.deepEqual(result.blockingFailures, [], "excluded aliases never block");
+  // Readiness: ready on exactly the two required aliases; the rest are listed as not selected.
+  assert.equal(result.manifest.readiness.status, "ready");
+  assert.deepEqual([...result.manifest.readiness.required].sort(), [...only].sort());
+  assert.equal(result.manifest.readiness.notSelected.length, excluded.length);
 
   // Both leased raw tokens are surfaced for --secrets-out, manifest token-free.
   assert.deepEqual(Object.keys(result.leasedSecrets).sort(), ["MAESTRO_COLLAB_INVITE_TOKEN", "MAESTRO_INVITE_TOKEN"]);
@@ -1525,32 +1529,190 @@ test("the lease route retries transient 502/503/504 with backoff; other fixture 
   assert.equal(hwCalls, 1, "non-idempotent routes never retry");
 });
 
-test("a 429 is replayed after Retry-After on every route, bounded; a long Retry-After fails fast (Mobile E2E #588)", async () => {
-  const waits = [];
-  const sleep = async (ms) => { waits.push(ms); };
-  const limited = (retryAfter) => new Response("slow down", { status: 429, headers: retryAfter ? { "retry-after": retryAfter } : {} });
+// ─────────────────────────────────────────────────────────────────────────────
+// 429 RECOVERY (Mobile E2E #588, #595)
+//
+// #588 and #595 both died on "therapist caseload read failed: HTTP 429"; #588
+// also lost a grants read and all eight lease releases. The retry policy
+// itself is unit-tested in http-retry-policy.test.mjs; these tests pin how the
+// controller's LIVE wiring uses it: which requests replay, which never do,
+// that semantic and auth failures stay failures, and that nothing secret
+// reaches a diagnostic line.
+// ─────────────────────────────────────────────────────────────────────────────
 
-  // A rate-limited request never reached its handler, so even a non-idempotent route may replay it.
-  let calls = 0;
-  const hw = buildFixturesApi(BASE, FIXTURE_TOKEN, async () =>
-    ++calls === 1 ? limited("2") : new Response(JSON.stringify({ assignmentId: "a-1", status: "READY", problemCount: 3 }), { status: 200 }),
-  sleep);
-  await hw.homeworkAssignment({ learnerId: "l-1" }).catch(() => {});
-  assert.equal(calls, 2, "one replay after the 429");
-  assert.deepEqual(waits, [2000], "Retry-After seconds are honoured");
+/** A fake clock + scripted fetch for the controller's transport. */
+function fakeTransport(script, { signal } = {}) {
+  let now = Date.parse("2026-09-24T17:13:00Z");
+  const sent = [];
+  const logs = [];
+  let i = 0;
+  const transport = createHttpTransport({
+    fetchImpl: async (url, init) => {
+      sent.push({ url: String(url), method: init?.method ?? "GET", requestId: new Headers(init?.headers).get("x-request-id") });
+      const step = script[Math.min(i++, script.length - 1)];
+      now += 150;
+      return typeof step === "function" ? step(String(url), init) : step.clone();
+    },
+    deps: {
+      now: () => now,
+      random: () => 0,
+      sleep: async (ms, sig) => {
+        if (sig?.aborted) throw new Error("aborted");
+        now += ms;
+      },
+    },
+    log: (line) => logs.push(line),
+    ...(signal ? { signal } : {}),
+  });
+  return { transport, sent, logs, elapsed: () => now - Date.parse("2026-09-24T17:13:00Z") };
+}
+const json200 = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+/** What family-svc's @fastify/rate-limit sends on a 429, as the BFF now relays it. */
+const limiter429 = (retryAfter) =>
+  new Response(JSON.stringify({ statusCode: 429, error: "Too Many Requests", message: "Rate limit exceeded, retry in 1 minute" }), {
+    status: 429,
+    headers: { "retry-after": retryAfter, "x-ratelimit-limit": "120", "x-ratelimit-remaining": "0", "x-ratelimit-reset": retryAfter, "x-request-id": "upstream-rid-1" },
+  });
+/** A 429 WITHOUT the limiter signature (ingress, a handler, anything else). */
+const bare429 = (retryAfter = "5") => new Response("slow down", { status: 429, headers: { "retry-after": retryAfter } });
+const THERAPIST_SESSION = { userId: "th-1", tenantId: "t-1", accessToken: "therapist-bearer-SECRET" };
+const PARENT_SESSION = { userId: "p-1", tenantId: "t-1", cookie: "aivo_session=parent-cookie-SECRET" };
+const LEARNER_UUID = "e50facc4-06d4-4837-9d45-4c6862310ded";
 
-  waits.length = 0;
-  let stuck = 0;
-  const res = await fetchWithRateLimit(async () => { stuck++; return limited(null); }, sleep);
-  assert.equal(res.status, 429, "the last 429 is returned to the caller's own error path");
-  assert.equal(stuck, RATE_LIMIT_ATTEMPTS, "bounded attempts");
-  assert.deepEqual(waits, [2000, 4000, 8000], "exponential backoff without Retry-After");
+test("#595: the therapist caseload read waits out Retry-After 45 then 60 and returns the caseload", async () => {
+  const t = fakeTransport([limiter429("45"), limiter429("60"), json200([{ id: "alpha-1", name: "E2E Alpha" }])]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  const rows = await t.transport.withAlias("therapist.primary", () => api.family.therapistCaseload(THERAPIST_SESSION));
+  assert.deepEqual(rows, [{ id: "alpha-1", name: "E2E Alpha" }]);
+  assert.equal(t.sent.length, 3);
+  assert.ok(t.elapsed() >= 105_000, "both server delays were waited in full — never clamped to 30 s");
+  assert.equal(t.logs.length, 2, "one diagnostic line per replay");
+  assert.match(
+    t.logs[0],
+    /^\[http-retry\] GET \/api\/bff\/family\/api\/family\/therapist\/caseload alias=therapist\.primary status=429 attempt=1 reason=rate-limited retry-after=45 s \(delta-seconds\) wait=45\.0s elapsed=\d+\.\ds x-request-id=fxc-[a-z0-9]+-\d+ upstream-request-id=upstream-rid-1$/,
+  );
+  const totals = t.transport.ledger.totals();
+  assert.deepEqual(totals, { requests: 1, attempts: 3, rateLimited: 2, waitMs: 105_000, failures: 0 });
+  assert.match(formatRequestLedger(t.transport.ledger)[1], /1× GET \/api\/bff\/family\/api\/family\/therapist\/caseload \(3 attempts\) 429×2 waited 105\.0s/);
+});
 
-  waits.length = 0;
-  let long = 0;
-  await fetchWithRateLimit(async () => { long++; return limited("120"); }, sleep);
-  assert.equal(long, 1, "a Retry-After beyond the 30 s cap is not waited out");
-  assert.deepEqual(waits, []);
+test("a persistent 429 fails the caseload read with rate-limit-budget-exhausted, inside the elapsed budget", async () => {
+  const t = fakeTransport([limiter429("60")]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  await assert.rejects(api.family.therapistCaseload(THERAPIST_SESSION), (err) => {
+    assert.match(err.message, /^rate-limit-budget-exhausted: GET \/api\/bff\/family\/api\/family\/therapist\/caseload — 429 asks for a 60 s/);
+    return true;
+  });
+  assert.ok(t.elapsed() < 180_000, "never exceeds the 180 s budget");
+  assert.equal(t.sent.length, 3);
+  assert.equal(t.transport.ledger.totals().failures, 1);
+});
+
+test("auth, policy and shape failures stay failures: never replayed, never turned into an empty caseload", async () => {
+  for (const [res, pattern] of [
+    [json200({ error: "unauthorized" }, 401), /therapist caseload read failed: HTTP 401/],
+    [json200({ error: "Access denied" }, 403), /therapist caseload read failed: HTTP 403/],
+    [json200({ clients: [] }), /therapist caseload read failed: HTTP 200/],
+    [new Response("<html>", { status: 200 }), /therapist caseload read failed: HTTP 200/],
+  ]) {
+    const t = fakeTransport([res, json200([])]);
+    const api = buildLiveApi(BASE, {}, t.transport);
+    await assert.rejects(api.family.therapistCaseload(THERAPIST_SESSION), pattern);
+    assert.equal(t.sent.length, 1, "exactly one request");
+  }
+});
+
+test("reads the controller used to send with a bare fetch now recover a 429 too (canonical roster probe, invite preview)", async () => {
+  const t = fakeTransport([limiter429("2"), json200({ learners: [{ id: "a" }, { id: "b" }] })]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  assert.deepEqual([...(await api.family.canonicalLearnerIds(PARENT_SESSION))], ["a", "b"]);
+  assert.equal(t.sent.length, 2);
+
+  const t2 = fakeTransport([bare429("3"), json200({ ok: true })]);
+  const fx = buildFixturesApi(BASE, FIXTURE_TOKEN, fetch, undefined, t2.transport);
+  assert.deepEqual(await fx.previewInvite("raw-invite-token-SECRET"), { ok: true, detail: "HTTP 200" });
+  assert.equal(t2.sent.length, 2);
+  assert.ok(t2.logs.every((l) => !l.includes("raw-invite-token")), "the invite token never reaches a log line");
+  assert.match(t2.logs[0], /GET \/api\/bff\/identity\/api\/auth\/invite\/:id/);
+});
+
+test("writes replay a 429 only with declared idempotency or the pre-handler limiter signature", async () => {
+  // idempotent (register answers 409 EMAIL_TAKEN on a replay after success): replayed even on a bare 429
+  let t = fakeTransport([bare429(), json200({ status: "success", data: { userId: "u" } }, 201)]);
+  assert.equal(await buildLiveApi(BASE, {}, t.transport).family.register("e@x.test", "pw", "E2E", "PARENT"), "created");
+  assert.equal(t.sent.length, 2);
+
+  // unsafe (a learner is created per call): NEVER replayed, even with the limiter signature
+  t = fakeTransport([limiter429("2"), json200({ status: "success", data: { id: "l-2", firstName: "Beta" } }, 201)]);
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t.transport).family.createLearner(PARENT_SESSION, { firstName: "Beta", gradeBand: "3-5" }),
+    /rate-limited-write-not-replayed: POST \/api\/parent\/learners — 429 on a write with no verified idempotency/,
+  );
+  assert.equal(t.sent.length, 1, "no duplicate learner");
+
+  // pre-handler-429 (a caregiver invite is minted per call): replayed only with the signature
+  t = fakeTransport([limiter429("2"), json200({ id: "inv-1", token: "tok", publicRef: "r", expiresAt: "x" }, 201)]);
+  const inv = await buildLiveApi(BASE, {}, t.transport).family.createCaregiverInvite(PARENT_SESSION, LEARNER_UUID, "cg@x.test");
+  assert.equal(inv.id, "inv-1");
+  assert.equal(t.sent.length, 2);
+  t = fakeTransport([bare429(), json200({ id: "inv-2", token: "tok" }, 201)]);
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t.transport).family.createCaregiverInvite(PARENT_SESSION, LEARNER_UUID, "cg@x.test"),
+    /rate-limited-write-not-replayed: POST \/api\/bff\/family\/api\/access\/learner\/:id\/invite\/caregiver — 429 without the pre-handler limiter signature/,
+  );
+  assert.equal(t.sent.length, 1, "no second invite minted on an unproven 429");
+
+  // fixture routes: the same rule, per FIXTURE_ROUTE_REPLAY
+  assert.equal(FIXTURE_ROUTE_REPLAY["homework-assignment"], "pre-handler-429");
+  assert.equal(FIXTURE_ROUTE_REPLAY["fixture-lease"], "idempotent");
+  t = fakeTransport([bare429(), json200({ assignmentId: "a-1", status: "READY", problemCount: 3 }, 201)]);
+  await assert.rejects(
+    buildFixturesApi(BASE, FIXTURE_TOKEN, fetch, undefined, t.transport).homeworkAssignment({ learnerId: "l-1" }),
+    /rate-limited-write-not-replayed: POST \/api\/bff\/tutor\/api\/__test__\/homework-assignment/,
+  );
+  assert.equal(t.sent.length, 1);
+  t = fakeTransport([limiter429("2"), json200({ assignmentId: "a-1", status: "READY", problemCount: 3 }, 201)]);
+  const hw = await buildFixturesApi(BASE, FIXTURE_TOKEN, fetch, undefined, t.transport).homeworkAssignment({ learnerId: "l-1" });
+  assert.equal(hw.assignmentId, "a-1");
+  assert.equal(t.sent.length, 2, "a limiter-signed 429 proves the create never ran");
+});
+
+test("#588: a lease release refused with 429 waits out Retry-After 60 instead of stranding the lease", async () => {
+  const t = fakeTransport([limiter429("60"), json200({ ok: true, version: "v2" })]);
+  const fx = buildFixturesApi(BASE, FIXTURE_TOKEN, fetch, undefined, t.transport);
+  assert.deepEqual(await fx.lease("cas", { resource: "parent.roster", expectedVersion: "v1", record: null }), { ok: true, version: "v2" });
+  assert.equal(t.sent.length, 2);
+  assert.ok(t.elapsed() >= 60_000);
+});
+
+test("cancellation stops reads and rate-limit waits, but a lease release still goes out", async () => {
+  const ac = new AbortController();
+  ac.abort(new Error("SIGTERM received"));
+  const t = fakeTransport([json200({ ok: true, version: "v2" })], { signal: ac.signal });
+  const api = buildLiveApi(BASE, { FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN }, t.transport);
+  await assert.rejects(api.family.therapistCaseload(THERAPIST_SESSION), /cancelled: GET \/api\/bff\/family\/api\/family\/therapist\/caseload/);
+  assert.equal(t.sent.length, 0, "a cancelled read is never sent");
+  assert.deepEqual(await api.fixtures.lease("cas", { resource: "parent.roster", expectedVersion: "v1", record: null }), { ok: true, version: "v2" });
+  assert.equal(t.sent.length, 1, "the release is not cancelled with the run");
+});
+
+test("the subjects fallback never hides an exhausted rate-limit budget behind the web-local read", async () => {
+  // 600 s cannot fit the 180 s budget (a 120 s wait would: server delays up to the budget are honoured).
+  const t = fakeTransport([limiter429("600"), json200({ status: "success", data: { planId: "free" } })]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  await assert.rejects(api.billing.subjects(PARENT_SESSION, "l-1"), /rate-limit-budget-exhausted: GET \/api\/bff\/billing/);
+  assert.equal(t.sent.length, 1, "the web-local route was not consulted");
+});
+
+test("no diagnostic line or error carries cookies, bearer tokens, passwords or emails", async () => {
+  const t = fakeTransport([limiter429("1"), limiter429("1"), limiter429("1"), limiter429("1"), limiter429("1"), limiter429("1")]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  let message = "";
+  await api.family.login("e2e.parent+secret@example.test", "hunter2-PASSWORD").catch((err) => { message = err.message; });
+  const everything = message + t.logs.join("\n") + JSON.stringify(t.transport.ledger.rows());
+  for (const needle of ["hunter2", "PASSWORD", "e2e.parent", "SECRET", "Rate limit exceeded"]) {
+    assert.ok(!everything.includes(needle), `leaked ${needle}`);
+  }
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2220,8 +2382,10 @@ test("a --only that excludes a contract learner still converges the namespace to
   // The alias itself stays EXCLUDED in the manifest — the namespace claim
   // lives in the postconditions, not in a verification the flows never ran.
   const excluded = entryOf(result.manifest, "learner.setup_incomplete");
-  assert.equal(excluded.verification.status, "unverified");
-  assert.match(excluded.verification.reason, /^excluded by --only/);
+  assert.equal(excluded.verification.status, "not-selected");
+  assert.match(excluded.verification.reason, /^not selected: --only restricted /);
+  assert.ok(result.manifest.readiness.notSelected.includes("learner.setup_incomplete"));
+  assert.ok(!result.manifest.readiness.required.includes("learner.setup_incomplete"));
 });
 
 test("the canonical hash MOVES when the contract moves, and drift shows up as a before/after split", async () => {
@@ -2340,7 +2504,7 @@ test("the manifest binds to the exact release SHA, a unique generation, and a ru
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
   const r = await runController(...opts("converge", api, { env, releaseSha: sha }));
   const m = r.manifest;
-  assert.equal(m.schemaVersion, 2);
+  assert.equal(m.schemaVersion, 3);
   assert.equal(m.releaseSha, sha);
   assert.ok(Number.isFinite(m.generation) && m.generation > 0, "generation is a positive number");
   assert.match(m.lease.leaseId, /^[0-9a-f-]{8,64}$/i, "lease carries a unique leaseId");
@@ -2936,4 +3100,138 @@ test("the contract refuses a transient pattern that could match a name OUTSIDE t
   const unanchored = REQUIRED_STATE.replace('pattern: "^(Ext|Ctl)[0-9]+[a-z][0-9]+ E2E$"', 'pattern: "^(Ext|Ctl)[0-9]+.*$"');
   assert.notEqual(unanchored, REQUIRED_STATE, "the fixture edit applied");
   assert.throws(() => parseRequiredState(unanchored), /must be anchored .* and end with " E2E\$"/);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// READINESS (Mobile E2E #595)
+//
+// #595's manifest said stateHashes.converged=true and roles.exact PASS
+// ("therapist.primary not exercised by this verb") while therapist.primary had
+// FAILED on a 429. Component convergence and the run's readiness are
+// different questions; a selected failed alias is never "not exercised".
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("#595 shape: a caseload read that stays rate-limited fails the alias, roles.exact and readiness — never 'not exercised'", async () => {
+  const { api, env } = await convergedFixture();
+  api.family.therapistCaseload = async () => {
+    throw new Error("rate-limit-budget-exhausted: GET /api/bff/family/api/family/therapist/caseload — 429 asks for a 60 s wait but only 12000 ms of the 180000 ms budget remain");
+  };
+  const result = await runController(...opts("converge", api, { env }));
+  const th = entryOf(result.manifest, "therapist.primary");
+  assert.equal(th.verification.status, "failed");
+  assert.match(th.verification.detail, /therapist convergence errored: rate-limit-budget-exhausted: GET \/api\/bff\/family\/api\/family\/therapist\/caseload/);
+
+  const roles = pcOf(result, "roles.exact");
+  assert.equal(roles.status, "fail", roles.detail);
+  assert.match(roles.detail, /therapist\.primary \(THERAPIST\) FAILED — role not proven/);
+  assert.doesNotMatch(roles.detail, /therapist\.primary not exercised/);
+
+  const r = result.manifest.readiness;
+  assert.equal(r.status, "not-ready");
+  assert.deepEqual(r.failedAliases, ["therapist.primary"]);
+  assert.ok(r.failedPostconditions.includes("roles.exact"));
+  assert.ok(r.required.includes("therapist.primary"));
+  assert.deepEqual(r.notSelected, []);
+  // Component convergence is reported on its own and cannot stand in for readiness.
+  assert.equal(typeof result.manifest.stateHashes.converged, "boolean");
+  assert.equal(result.audit.outcome, "failed");
+  assert.ok(result.blockingFailures.some((f) => f.alias === "therapist.primary"));
+});
+
+test("a lane preflight names a failed, non-blocking therapist as FAILED — not 'not exercised', not a pass — and stays ready", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  api.family.therapistCaseload = async () => {
+    throw new Error("rate-limit-budget-exhausted: GET /api/bff/family/api/family/therapist/caseload — …");
+  };
+  const result = await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "android-shard3", platform: "android", only: [...PREFLIGHT_ALIASES, "therapist.primary"] }),
+  );
+  assert.equal(entryOf(result.manifest, "therapist.primary").verification.status, "failed");
+  const roles = pcOf(result, "roles.exact");
+  assert.equal(roles.status, "pass", "outside preflight's blocking scope the therapist does not block the lane");
+  assert.match(roles.detail, /therapist\.primary \(THERAPIST\) FAILED — role not proven \(non-blocking for preflight\)/);
+  assert.doesNotMatch(roles.detail, /therapist\.primary not exercised/);
+  assert.equal(result.manifest.readiness.status, "ready");
+  assert.ok(!result.manifest.readiness.required.includes("therapist.primary"));
+  assert.deepEqual(result.blockingFailures, []);
+});
+
+test("roles.exact checks the role the therapist and caregiver sign-ins REPORT, not a constant", async () => {
+  const { api, env, state } = await convergedFixture();
+  for (const acc of state.accounts.values()) if (acc.role === "THERAPIST") acc.role = "PARENT";
+  const result = await runController(...opts("converge", api, { env }));
+  const roles = pcOf(result, "roles.exact");
+  assert.equal(roles.status, "fail");
+  assert.match(roles.detail, /role mismatch: therapist\.primary expected THERAPIST, signed in as PARENT/);
+  assert.equal(result.manifest.readiness.status, "not-ready");
+});
+
+test("a lease-store failure during acquisition is a recorded refusal, never an escaped throw: manifest + audit still produced", async () => {
+  const { api, env } = await convergedFixture();
+  const inner = new InMemoryLeaseStore();
+  const broken = {
+    read: async (resource) => {
+      if (resource === "parent.roster") throw new Error("rate-limit-budget-exhausted: POST /api/bff/family/api/__test__/fixture-lease — …");
+      return inner.read(resource);
+    },
+    compareAndSet: (...a) => inner.compareAndSet(...a),
+  };
+  const result = await runController(...opts("converge", api, { env, leaseStore: broken, lane: "seed" }));
+  const roster = result.manifest.lease.mutable.find((l) => l.resource === "parent.roster");
+  assert.equal(roster.status, "refused");
+  assert.match(roster.detail, /^store-error: rate-limit-budget-exhausted/);
+  assert.equal(pcOf(result, "lease.exclusive").status, "fail");
+  assert.match(pcOf(result, "lease.exclusive").detail, /lease-store-error: parent\.roster/);
+  // A partial acquisition is handed straight back: nothing this run took is left held.
+  assert.ok(result.manifest.lease.mutable.every((l) => l.status !== "held"), JSON.stringify(result.manifest.lease.mutable));
+  assert.equal(result.manifest.readiness.status, "not-ready");
+  assert.ok(result.manifest.readiness.failedPostconditions.includes("lease.exclusive"));
+  assert.equal(result.audit.outcome, "failed");
+});
+
+test("a lease-store failure during cleanup is a failed, observable release — not 'held by another lane', not an escaped throw", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const lane = { env, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES };
+  await runController(...opts("preflight", api, { ...lane, leaseStore }));
+  const failingCas = {
+    read: (r) => leaseStore.read(r),
+    readMany: (rs) => Promise.all(rs.map((r) => leaseStore.read(r))),
+    compareAndSet: async () => { throw new Error("rate-limit-budget-exhausted: POST /api/bff/family/api/__test__/fixture-lease — …"); },
+  };
+  const cleaned = await runController(...opts("cleanup", api, { ...lane, leaseStore: failingCas }));
+  const released = pcOf(cleaned, "lease.released");
+  assert.equal(released.status, "fail");
+  const held = cleaned.leases.filter((l) => l.status === "held");
+  assert.ok(held.length > 0);
+  for (const l of held) assert.match(l.detail, /^RELEASE FAILED \(store-error: rate-limit-budget-exhausted/);
+  assert.ok(cleaned.leases.every((l) => !/left alone: held by/.test(l.detail)));
+  // Next-run recovery: the lease still stands in the real store, owned by this lane,
+  // and a working cleanup releases it.
+  const recovered = await runController(...opts("cleanup", api, { ...lane, leaseStore }));
+  assert.equal(pcOf(recovered, "lease.released").status, "pass");
+});
+
+test("retry diagnostics carry the section the core is converging (api.diagnostics.setAlias)", async () => {
+  const t = fakeTransport([limiter429("2"), json200([{ id: "alpha-1", name: "E2E Alpha" }])]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  assert.equal(typeof api.diagnostics?.setAlias, "function", "the live API exposes the hook the core calls");
+  api.diagnostics.setAlias("therapist.primary");
+  await api.family.therapistCaseload(THERAPIST_SESSION);
+  assert.match(t.logs[0], / alias=therapist\.primary /);
+  api.diagnostics.setAlias(null);
+  const t2 = fakeTransport([limiter429("2"), json200([])]);
+  await buildLiveApi(BASE, {}, t2.transport).family.therapistCaseload(THERAPIST_SESSION);
+  assert.doesNotMatch(t2.logs[0], / alias=/, "no section, no alias field");
+});
+
+test("the core announces each section it converges to the diagnostics hook", async () => {
+  const { api, env } = await convergedFixture();
+  const seen = [];
+  api.diagnostics = { setAlias: (a) => seen.push(a) };
+  await runController(...opts("converge", api, { env }));
+  for (const section of ["parent.primary", "learner.pin", "content-aliases", "caregiver.primary", "therapist.primary", "teacher.primary", "postconditions"]) {
+    assert.ok(seen.includes(section), `${section} announced (saw ${seen.join(", ")})`);
+  }
 });

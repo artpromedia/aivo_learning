@@ -154,8 +154,32 @@ export interface LeaseSnapshot {
  */
 export interface LeaseStore {
   read(resource: string): Promise<LeaseSnapshot>;
+  /**
+   * OPTIONAL batch read: the snapshots of `resources`, in the same order. A
+   * store that has it reads a writer's or reader's reader-slot set in one
+   * round trip instead of `readerSlots` (the hosted route store: one request
+   * instead of twelve, against family-svc's per-caller rate limit). It is a
+   * READ only: every write stays one compare-and-set per record, and the
+   * protocol's write-then-read ordering is unchanged.
+   */
+  readMany?(resources: string[]): Promise<LeaseSnapshot[]>;
   /** Atomic compare-and-set. MUST be all-or-nothing against concurrent callers. */
   compareAndSet(resource: string, expectedVersion: string | null, record: LeaseRecord | null): Promise<boolean>;
+}
+
+/** Read several records: one batch when the store supports it, else one by one (same result). */
+export async function readSnapshots(store: LeaseStore, resources: string[]): Promise<LeaseSnapshot[]> {
+  if (resources.length === 0) return [];
+  if (store.readMany) {
+    const snaps = await store.readMany(resources);
+    if (!Array.isArray(snaps) || snaps.length !== resources.length) {
+      throw new Error(`lease store readMany answered ${Array.isArray(snaps) ? snaps.length : "no"} snapshot(s) for ${resources.length} resource(s)`);
+    }
+    return snaps;
+  }
+  const out: LeaseSnapshot[] = [];
+  for (const r of resources) out.push(await store.read(r));
+  return out;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -261,14 +285,14 @@ export class FixtureLeaseManager {
    * Live reader slots of `resource` held by OTHER lanes. A slot minted under
    * another tenant counts as occupied: it is never ours to judge or take.
    */
+  private slotResources(resource: string): string[] {
+    return Array.from({ length: this.readerSlots }, (_, i) => readerSlotResource(resource, i));
+  }
+
   private async foreignReaders(resource: string): Promise<LeaseRecord[]> {
     const now = this.now();
-    const out: LeaseRecord[] = [];
-    for (let i = 0; i < this.readerSlots; i++) {
-      const { record } = await this.store.read(readerSlotResource(resource, i));
-      if (this.liveForeign(record, now)) out.push(record!);
-    }
-    return out;
+    const snaps = await readSnapshots(this.store, this.slotResources(resource));
+    return snaps.map((s) => s.record).filter((record): record is LeaseRecord => this.liveForeign(record, now));
   }
 
   /**
@@ -465,12 +489,12 @@ export class FixtureLeaseManager {
     let occupiedBy: LeaseRecord | null = null;
     for (let pass = 0; pass < this.maxAttempts && !claimed; pass++) {
       const now = this.now();
-      const snaps: Array<{ slotResource: string; record: LeaseRecord | null; version: string | null }> = [];
-      for (let i = 0; i < this.readerSlots; i++) {
-        const slotResource = readerSlotResource(resource, i);
-        const snap = await this.store.read(slotResource);
-        snaps.push({ slotResource, record: snap.record, version: snap.version });
-      }
+      const slotResources = this.slotResources(resource);
+      const snaps = (await readSnapshots(this.store, slotResources)).map((snap, i) => ({
+        slotResource: slotResources[i],
+        record: snap.record,
+        version: snap.version,
+      }));
       const mine = snaps.find((s) => s.record && s.record.owner === this.owner);
       const ordered = mine ? [mine] : snaps;
       for (const s of ordered) {
@@ -529,11 +553,15 @@ export class FixtureLeaseManager {
   async releaseShared(resource: string): Promise<ReleaseOutcome> {
     let released = false;
     let contended = false;
-    for (let i = 0; i < this.readerSlots; i++) {
-      const slotResource = readerSlotResource(resource, i);
+    // One batch read of every slot; only a slot that is OURS is then touched
+    // (and re-read on its own after a lost compare-and-set).
+    const slotResources = this.slotResources(resource);
+    const initial = await readSnapshots(this.store, slotResources);
+    for (let i = 0; i < slotResources.length; i++) {
+      const slotResource = slotResources[i];
       let done = false;
       for (let attempt = 0; attempt < this.maxAttempts && !done; attempt++) {
-        const snap = await this.store.read(slotResource);
+        const snap = attempt === 0 ? initial[i] : await this.store.read(slotResource);
         if (!snap.record || snap.record.owner !== this.owner) {
           done = true;
           break;
@@ -777,14 +805,46 @@ function versionOf(serialized: string): string {
  */
 export function createRouteLeaseStore(
   call: (
-    op: "read" | "cas",
-    body: { resource: string; expectedVersion?: string | null; record?: LeaseRecord | null },
-  ) => Promise<{ record?: LeaseRecord | null; version?: string | null; ok?: boolean }>,
+    op: "read" | "read-many" | "cas",
+    body: { resource?: string; resources?: string[]; expectedVersion?: string | null; record?: LeaseRecord | null },
+  ) => Promise<{
+    record?: LeaseRecord | null;
+    version?: string | null;
+    ok?: boolean;
+    snapshots?: Array<{ resource?: string; record?: LeaseRecord | null; version?: string | null }>;
+  }>,
 ): LeaseStore {
+  // `read-many` is newer than the route: a deployment without it answers 422
+  // for the unknown op. Then this store falls back to one read per record, for
+  // the rest of the invocation (the same result, just more requests).
+  let batch: "unknown" | "supported" | "unsupported" = "unknown";
+  const readOne = async (resource: string): Promise<LeaseSnapshot> => {
+    const res = await call("read", { resource });
+    return { record: res.record ?? null, version: res.version ?? null };
+  };
   return {
-    async read(resource) {
-      const res = await call("read", { resource });
-      return { record: res.record ?? null, version: res.version ?? null };
+    read: readOne,
+    async readMany(resources) {
+      if (batch !== "unsupported") {
+        let res: Awaited<ReturnType<typeof call>> | null = null;
+        try {
+          res = await call("read-many", { resources });
+        } catch (err) {
+          if (batch !== "unknown" || !/HTTP 422\b/.test(errorText(err))) throw err;
+          batch = "unsupported";
+        }
+        if (res) {
+          const snaps = res.snapshots;
+          if (!Array.isArray(snaps) || snaps.length !== resources.length || snaps.some((s, i) => s?.resource !== resources[i])) {
+            throw new Error("fixture-lease read-many answered snapshots that do not match the requested resources");
+          }
+          batch = "supported";
+          return snaps.map((s) => ({ record: s.record ?? null, version: s.version ?? null }));
+        }
+      }
+      const out: LeaseSnapshot[] = [];
+      for (const r of resources) out.push(await readOne(r));
+      return out;
     },
     async compareAndSet(resource, expectedVersion, record) {
       const res = await call("cas", { resource, expectedVersion, record });

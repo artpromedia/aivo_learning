@@ -178,6 +178,10 @@
           "minCases": 2
         },
         {
+          "file": "test/fixture-lease-route.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "test/full-chain-invite-flows.test.ts",
           "minCases": 1
         },

@@ -49,6 +49,7 @@ function baseManifest(overrides = {}) {
     },
     entries: [],
     resolvedEnv,
+    readiness: { status: "ready", required: [], failedAliases: [], failedPostconditions: [], notSelected: [] },
     cleanup: { status: "pending" },
     ...overrides,
   };
@@ -77,6 +78,14 @@ const refusalCases = [
   ["wrong release SHA", { releaseSha: "a".repeat(40) }, /wrong-release manifest is never adopted/],
   ["another run's owner", { owner: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/999/1" }, /another run's lease generation is never adopted/],
   ["missing generation", { generation: undefined }, /generation is absent/],
+  // Mobile E2E #595: the converge FAILED (therapist.primary, roles.exact) — its
+  // manifest must never be adopted, even by a lane whose own aliases verified.
+  [
+    "a not-ready manifest",
+    { readiness: { status: "not-ready", required: ["therapist.primary"], failedAliases: ["therapist.primary"], failedPostconditions: ["roles.exact"], notSelected: [] } },
+    /readiness is not-ready \(failed: alias therapist\.primary, postcondition roles\.exact\)/,
+  ],
+  ["a manifest with no readiness verdict", { readiness: undefined }, /readiness is \(absent\)/],
 ];
 
 for (const [name, overrides, pattern] of refusalCases) {

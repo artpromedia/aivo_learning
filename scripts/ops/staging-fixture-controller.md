@@ -29,9 +29,11 @@ no-secrets table lands in the step summary.
 
 ### `--only <alias1,alias2,...>`
 
-Restricts the verb to a subset of aliases. Unselected aliases are **excluded**
-(`unverified` with an explicit `excluded by --only` reason in the manifest),
-never mutated, and never counted as blocking. Unknown names exit **2** with
+Restricts the verb to a subset of aliases. Unselected aliases are **not
+selected** (`not-selected` with an explicit `not selected: --only restricted
+<verb> to …` reason in the manifest, listed in `readiness.notSelected`, printed
+with `–` rather than ✗), never mutated, and never counted as blocking or as a
+pass. Unknown names exit **2** with
 the valid alias list. Device-lab jobs lease per-job invite tokens with:
 
 ```
@@ -285,7 +287,7 @@ the chained `caregiver.restricted`.
 ## Honest failure classes when the fixture path is dark
 
 When the fixture path is unavailable the six aliases above fail with a
-machine-readable class (never `unverified`, never silently ok), and they fail
+machine-readable class (never `not-selected`, never silently ok), and they fail
 the verbs scoped to them:
 
 | class (detail prefix) | meaning | fix |
@@ -366,3 +368,53 @@ token-free; `buildFixturesApi` hits the exact BFF routes with the
 `x-fixture-auth` header (injected fetch); both production-rejection axes;
 manifest validity + planted-secret scan; structural round-trip against
 `journey-fixture.schema.json`. Runs under `pnpm release:gate:meta`.
+
+## Rate limits, retries and the request budget (Mobile E2E #588/#595)
+
+Every request goes through `scripts/ops/http-retry-policy.mts`:
+
+- **429** is waited out for as long as the server asks: `Retry-After` in
+  delta-seconds or HTTP-date form is a minimum, never clamped. Without a usable
+  value the backoff is 5, 10, 20, 30, 30 s (plus up to 25 % jitter), which
+  outlasts family-svc's one-minute window on its own. Defaults: 6 attempts and
+  a 180 s elapsed budget per request, 30 s per attempt. A wait that does not
+  fit the remaining budget fails at once with `rate-limit-budget-exhausted`.
+- **Replay safety:** reads replay. A write replays a 429 only when its call site
+  declares it idempotent (`WRITE_REPLAY` / `FIXTURE_ROUTE_REPLAY` in the
+  controller), or declares `pre-handler-429` AND the 429 carries
+  @fastify/rate-limit's own signature (`x-ratelimit-remaining: 0` plus its error
+  body). A write is never replayed after a timeout, a network error or a 5xx.
+  Otherwise it fails with `rate-limited-write-not-replayed`.
+- **Cancellation:** SIGINT/SIGTERM abort in-flight requests and waits. Lease
+  release is sent without that signal, so leases are still given back
+  (bounded by the same policy). A forced runner kill is never assumed to have
+  cleaned up: the next run's stale takeover does, after expiry.
+- **Diagnostics:** one `[http-retry]` line per replay, with the endpoint
+  template (ids, emails and tokens replaced by `:id`), alias, status, attempt,
+  wait, elapsed, the parsed Retry-After and the random `x-request-id` the
+  controller sent (family-svc echoes and logs it). The run ends with a
+  `requests:` summary per endpoint template, which is also written to the audit
+  line as `requests`.
+- **Budget:** the lease manager reads a resource's 12 reader slots with one
+  `read-many` call (family-svc fixture-lease route) instead of 12 reads, so
+  acquiring and releasing the 8 converge resources costs 40 requests instead of
+  128. A deployment without `read-many` answers 422, and the store falls back to
+  single reads.
+
+The web BFF relays `Retry-After`, `x-ratelimit-*`, `ratelimit-*` and
+`x-request-id` on 429 and 503 only. family-svc's global limiter counts the
+**verified principal** (`services/family-svc/src/lib/rate-limit.ts`): users
+behind one web pod no longer share one 120/min bucket. Unauthenticated or
+unverifiable requests are still counted per socket address.
+
+## Readiness vs. component convergence (manifest schema v3)
+
+`stateHashes.converged` only says the OBSERVED components equal the canonical
+projection. `readiness` is the whole verdict: `ready` exactly when every alias
+the verb was required to verify is `verified` and no blocking postcondition
+failed. That is the same decision as the exit code. `adopt-fixture-manifest.mts`
+refuses any manifest that is not `ready`. `roles.exact` never calls a selected
+alias that FAILED "not exercised": it fails when that alias is in the verb's
+blocking scope, and names it as failed (non-blocking) otherwise. A lease-store
+error during acquisition or cleanup is recorded (`store-error: …`) instead of
+aborting the run without a manifest.

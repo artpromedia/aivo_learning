@@ -342,11 +342,12 @@ test("releaseAll reports a failing store as `store-error` with its cause, never 
   assert.match(only.outcome.detail, /HTTP 429/);
 });
 
-test("createRouteLeaseStore forwards read/cas to the staging fixture-lease route", async () => {
+test("createRouteLeaseStore forwards read/cas to the staging fixture-lease route, and reads the reader slots in ONE batch", async () => {
   const seen = [];
   const store = createRouteLeaseStore(async (op, body) => {
     seen.push({ op, ...body });
     if (op === "read") return { record: null, version: null };
+    if (op === "read-many") return { snapshots: body.resources.map((resource) => ({ resource, record: null, version: null })) };
     return { ok: true };
   });
   const m = manager(store, { owner: "repo/1/1#preflight" });
@@ -355,17 +356,69 @@ test("createRouteLeaseStore forwards read/cas to the staging fixture-lease route
   // One read + one atomic compare-and-set on the resource itself, then the
   // writer-priority reader check: every reader slot is READ (never written)
   // so a lane still consuming the resource is seen before anything mutates.
-  assert.deepEqual(seen.slice(0, 2).map((s) => s.op), ["read", "cas"], "one read, one atomic compare-and-set");
-  const slotReads = seen.slice(2);
-  assert.equal(slotReads.length, DEFAULT_READER_SLOTS, "every reader slot is checked exactly once");
-  assert.ok(slotReads.every((s) => s.op === "read"), "the exclusive path never writes a reader slot");
+  // The slots are read in ONE request (Mobile E2E #588/#595: twelve reads per
+  // resource were most of the converge's family-svc rate-limit budget).
+  assert.deepEqual(seen.map((s) => s.op), ["read", "cas", "read-many"], "one read, one atomic compare-and-set, one batch slot read");
   assert.deepEqual(
-    slotReads.map((s) => s.resource),
+    seen[2].resources,
     Array.from({ length: DEFAULT_READER_SLOTS }, (_, i) => readerSlotResource(RESOURCE, i)),
+    "every reader slot is checked exactly once, in order",
   );
   assert.equal(seen[1].expectedVersion, null, "the CAS carries the exact version the read returned");
   assert.equal(seen[1].record.resource, RESOURCE);
   assert.equal(seen[1].record.tenantId, TENANT, "the route receives the tenant so it can scope the row");
+});
+
+test("a batch slot read sees a live reader exactly like twelve single reads did (the exclusive path waits)", async () => {
+  const inner = new InMemoryLeaseStore();
+  let batches = 0;
+  const batching = {
+    read: (r) => inner.read(r),
+    compareAndSet: (r, v, rec) => inner.compareAndSet(r, v, rec),
+    async readMany(resources) {
+      batches++;
+      return Promise.all(resources.map((r) => inner.read(r)));
+    },
+  };
+  const reader = manager(batching, { owner: "repo/1/1#android-shard2" });
+  assert.equal((await reader.acquireShared(RESOURCE)).acquired, true);
+  const writer = manager(batching, { owner: "repo/1/1#ios-shard1" });
+  const refused = await writer.acquire(RESOURCE);
+  assert.equal(refused.acquired, false);
+  assert.equal(refused.reason, "readers", "the live reader in slot 0 is seen through the batch read");
+  assert.ok(batches >= 2, "both the reader's slot scan and the writer's reader check used the batch");
+  assert.deepEqual(await reader.releaseShared(RESOURCE), { released: true, reason: "released" });
+  assert.equal((await writer.acquire(RESOURCE)).acquired, true);
+});
+
+test("a route without read-many (an older deployment answers 422) falls back to one read per slot, once and for all", async () => {
+  const seen = [];
+  const store = createRouteLeaseStore(async (op, body) => {
+    seen.push(op);
+    if (op === "read-many") throw new Error("family-svc /api/__test__/fixture-lease failed: HTTP 422 unprocessable_fixture");
+    if (op === "read") return { record: null, version: null };
+    return { ok: true };
+  });
+  const m = manager(store, { owner: "repo/1/1#preflight" });
+  assert.equal((await m.acquire(RESOURCE)).acquired, true);
+  assert.equal((await m.acquire("parent.roster")).acquired, true);
+  assert.equal(seen.filter((op) => op === "read-many").length, 1, "the unsupported op is tried once, not per acquire");
+  assert.equal(seen.filter((op) => op === "read").length, 2 + 2 * DEFAULT_READER_SLOTS, "same result, one read per slot");
+});
+
+test("a batch read never guesses: mismatched snapshots and non-422 failures propagate", async () => {
+  const wrongOrder = createRouteLeaseStore(async (op, body) => {
+    if (op === "read-many") return { snapshots: [...body.resources].reverse().map((resource) => ({ resource, record: null, version: null })) };
+    if (op === "read") return { record: null, version: null };
+    return { ok: true };
+  });
+  await assert.rejects(manager(wrongOrder, { owner: "repo/1/1#x" }).acquire(RESOURCE), /do not match the requested resources/);
+  const limited = createRouteLeaseStore(async (op) => {
+    if (op === "read-many") throw new Error("rate-limit-budget-exhausted: POST /api/bff/family/api/__test__/fixture-lease — …");
+    if (op === "read") return { record: null, version: null };
+    return { ok: true };
+  });
+  await assert.rejects(manager(limited, { owner: "repo/1/1#x" }).acquire(RESOURCE), /rate-limit-budget-exhausted/);
 });
 
 test("a lost compare-and-set never overwrites the winner", async () => {
@@ -553,4 +606,29 @@ test("FileLeaseStore carries reader slots too (slot keys are filesystem-safe)", 
   assert.equal((await writer.acquire(LOCALE)).reason, "readers");
   await reader.releaseShared(LOCALE);
   assert.equal((await writer.acquire(LOCALE)).acquired, true);
+});
+
+test("request budget: a converge's 8 exclusive leases cost 40 lease-route requests, not 128 (Mobile E2E #588/#595)", async () => {
+  // The route store over an in-memory backend, counting every request the
+  // controller would send to family-svc's fixture-lease route.
+  const backend = new InMemoryLeaseStore();
+  const sent = [];
+  const store = createRouteLeaseStore(async (op, body) => {
+    sent.push(op);
+    if (op === "read") return backend.read(body.resource);
+    if (op === "read-many") {
+      const snaps = await Promise.all(body.resources.map((r) => backend.read(r)));
+      return { snapshots: snaps.map((s, i) => ({ resource: body.resources[i], ...s })) };
+    }
+    return { ok: await backend.compareAndSet(body.resource, body.expectedVersion ?? null, body.record ?? null) };
+  });
+  const m = manager(store, { owner: "repo/1/1#shared" });
+  const resources = ["learner.alpha.progress", "lesson_run.beta", "parent.billing", "parent.language-preferences", "parent.roster", "parent.school-affiliation", "subjects:learner.alpha", "tenant.entitlements"];
+  for (const r of resources) assert.equal((await m.acquire(r)).acquired, true, r);
+  const acquireRequests = sent.length;
+  await m.releaseAll();
+  const total = sent.length;
+  assert.equal(acquireRequests, resources.length * 3, "per resource: read + compare-and-set + ONE batch reader-slot read");
+  assert.equal(total - acquireRequests, resources.length * 2, "per resource release: read + compare-and-set");
+  assert.equal(total, 40, `was ${resources.length * (2 + DEFAULT_READER_SLOTS) + resources.length * 2} with one request per reader slot`);
 });

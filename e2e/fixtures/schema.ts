@@ -26,7 +26,7 @@ import { createHash } from "node:crypto";
  * (stale, expired, wrong-SHA, wrong-revision, or foreign-owner manifests are
  * refused before a device boots).
  */
-export const FIXTURE_SCHEMA_VERSION = 2 as const;
+export const FIXTURE_SCHEMA_VERSION = 3 as const;
 
 /** Where a fixture plane may point. `production` is REJECTED by the controller. */
 export type FixtureEnvironment = "staging" | "local" | "ci-ephemeral";
@@ -141,11 +141,16 @@ export const ALIAS_ENV_BRIDGE: Record<
   ],
 };
 
-/** Verification outcome for one alias. `unverified` is illegal for required aliases. */
+/**
+ * Verification outcome for one alias. `not-selected` (schema v3; v2 said
+ * `unverified`) marks an alias outside a restricted run's --only set: neither
+ * a pass nor a failure, and illegal for any alias the verb was required to
+ * verify (see FixtureReadiness).
+ */
 export type FixtureVerification =
   | { status: "verified"; detail: string }
   | { status: "failed"; detail: string }
-  | { status: "unverified"; reason: string };
+  | { status: "not-selected"; reason: string };
 
 export interface FixtureEntry {
   alias: FixtureAlias;
@@ -267,6 +272,27 @@ export interface FixturePostcondition {
 }
 
 /**
+ * The run's AGGREGATE fixture readiness (schema v3), distinct from
+ * stateHashes.converged: `converged` only says the OBSERVED components equal
+ * the canonical projection (an unobserved component takes its canonical
+ * value), so it can be true next to a failed alias. `ready` ⇔ every alias the
+ * verb was required to verify is verified AND no blocking postcondition
+ * failed — the same decision as the controller's exit code. Consumers adopt
+ * only a `ready` manifest.
+ */
+export interface FixtureReadiness {
+  status: "ready" | "not-ready";
+  /** Aliases this verb was required to verify: selected by --only (or all) ∩ the verb's blocking scope. */
+  required: FixtureAlias[];
+  /** Required aliases that did not verify. */
+  failedAliases: FixtureAlias[];
+  /** Blocking postconditions that failed. */
+  failedPostconditions: string[];
+  /** Aliases outside --only: reported as not-selected, never counted as a pass or a failure. */
+  notSelected: FixtureAlias[];
+}
+
+/**
  * Content-addressed state hashes. `canonical` is derived from the contract
  * alone, so it changes only when required-state.yaml changes; `before` and
  * `after` hash the OBSERVED E2E-namespace projection. Converged ⇔
@@ -350,6 +376,8 @@ export interface JourneyFixtureManifest {
   subjectSelection?: FixtureSubjectSelectionReport;
   /** Every postcondition this run asserted, with pass/fail detail. */
   postconditions?: FixturePostcondition[];
+  /** Aggregate readiness: the only field that answers "may a lane use this?". */
+  readiness: FixtureReadiness;
   cleanup: {
     status: "pending" | "reset" | "renewed" | "complete" | "not-required";
     detail?: string;
@@ -525,6 +553,38 @@ export function assertValidManifest(m: JourneyFixtureManifest): void {
   for (const p of m.postconditions ?? []) {
     if (!p.name || !["pass", "fail"].includes(p.status)) {
       errors.push(`postcondition "${p.name}" must carry a name and status pass|fail`);
+    }
+  }
+  // Readiness may never claim what the entries and postconditions contradict.
+  const r = m.readiness;
+  if (!r || !["ready", "not-ready"].includes(r.status)) {
+    errors.push("readiness.status must be ready|not-ready — a manifest without an aggregate verdict cannot be adopted");
+  } else {
+    const byAlias = new Map((m.entries ?? []).map((e) => [e.alias, e]));
+    const failedPcs = new Set((m.postconditions ?? []).filter((p) => p.status === "fail").map((p) => p.name));
+    const notSelected = new Set(r.notSelected ?? []);
+    for (const alias of r.required ?? []) {
+      const status = byAlias.get(alias)?.verification.status;
+      if (notSelected.has(alias)) errors.push(`readiness: ${alias} is both required and notSelected`);
+      if (status !== "verified" && !(r.failedAliases ?? []).includes(alias)) {
+        errors.push(`readiness: required alias ${alias} is ${status ?? "absent"} but not listed in failedAliases`);
+      }
+    }
+    for (const alias of r.failedAliases ?? []) {
+      if (!(r.required ?? []).includes(alias)) errors.push(`readiness.failedAliases names ${alias}, which is not required`);
+      if (byAlias.get(alias)?.verification.status === "verified") errors.push(`readiness.failedAliases names ${alias}, which is verified`);
+    }
+    for (const name of r.failedPostconditions ?? []) {
+      if (!failedPcs.has(name)) errors.push(`readiness.failedPostconditions names ${name}, which did not fail`);
+    }
+    for (const e of m.entries ?? []) {
+      if ((e.verification.status === "not-selected") !== notSelected.has(e.alias)) {
+        errors.push(`readiness.notSelected and ${e.alias}'s verification (${e.verification.status}) disagree`);
+      }
+    }
+    const shouldBeReady = (r.failedAliases ?? []).length === 0 && (r.failedPostconditions ?? []).length === 0;
+    if ((r.status === "ready") !== shouldBeReady) {
+      errors.push(`readiness.status "${r.status}" contradicts its own failedAliases/failedPostconditions`);
     }
   }
   if (errors.length) {
