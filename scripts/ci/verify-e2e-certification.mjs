@@ -20,14 +20,22 @@
 //   - the native artifact hash is present (evidence must bind to a binary);
 //   - when --require-suite is given, the manifest's PASSED flow set covers
 //     that suite's selection for its platform (a full-suite cert therefore
-//     satisfies a release-critical requirement — supersets certify subsets).
+//     satisfies a release-critical requirement — supersets certify subsets);
+//   - with requireReleaseBinding (--require-release-binding; ALWAYS for the
+//     P01 candidate validator, candidate-evidence-core.mjs), the manifest
+//     also identifies the release it ran against (releaseBindingProblems):
+//     the executed test plan (digest recomputed from the embedded record,
+//     made for this SHA, whose lane lists exactly the certified flows) and
+//     seed-preflight's verified served-service SHAs (every fixture surface
+//     served THIS SHA).
 //
 // CLI:
 //   node scripts/ci/verify-e2e-certification.mjs \
 //     --dir <dir with e2e-certification-*.json> \
 //     --sha <40hex> \
 //     --require-platforms android,ios \
-//     [--require-suite release-critical]
+//     [--require-suite release-critical] \
+//     [--require-release-binding]
 //
 // Exit 0 = certified. Exit 1 = NOT certified (reasons on stderr).
 // Unit tests: scripts/ci/__tests__/e2e-certification.test.mjs
@@ -35,11 +43,89 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { TEST_PLAN_SCHEMA, laneFlows, testPlanDigest } from "../../apps/mobile/scripts/e2e-test-plan.mjs";
 
 export const SUPPORTED_VERSIONS = [1];
 
+/**
+ * The surfaces seed-preflight's release verification observes
+ * (scripts/e2e/staging-release-verify.mjs SURFACES — pinned by a contract
+ * test). Every one must have served the candidate.
+ */
+export const REQUIRED_SERVED_SURFACES = Object.freeze(["web", "identity-svc", "family-svc", "tutor-svc", "learning-svc"]);
+
+const HEX64 = /^[0-9a-f]{64}$/;
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * Does the manifest identify the release it certified? Pure. Problems (empty
+ * = bound):
+ *   - the executed test plan: present, its digest recomputed from the
+ *     embedded record (an edited record or digest is caught), made for THIS
+ *     sha, timing-baseline and journey-group digests present, and its lane
+ *     lists exactly the certified flows (a dropped or added flow is caught);
+ *   - the served release: seed-preflight's verification recorded as verified,
+ *     every required surface present once, answering 200 with THIS sha.
+ * Unknown is never bound: a missing field is a problem, not a pass.
+ */
+export function releaseBindingProblems(cert, { sha }) {
+  const problems = [];
+  const want = String(sha ?? "").toLowerCase();
+  const tp = cert?.testPlan;
+  if (!isObject(tp)) {
+    problems.push("test-plan digest missing — the manifest does not identify the plan it executed");
+  } else if (tp.schema !== TEST_PLAN_SCHEMA || !isObject(tp.record) || tp.record.schema !== TEST_PLAN_SCHEMA) {
+    problems.push(`test plan is not a ${TEST_PLAN_SCHEMA} record`);
+  } else {
+    let digest = null;
+    try {
+      digest = testPlanDigest(tp.record);
+    } catch {
+      problems.push("test-plan record cannot be canonicalized");
+    }
+    if (digest && (!HEX64.test(String(tp.digest ?? "")) || tp.digest !== digest)) {
+      problems.push(`test-plan digest ${tp.digest} does not match its recorded plan (${digest})`);
+    }
+    if (String(tp.record.releaseSha ?? "").toLowerCase() !== want) {
+      problems.push(`test plan was made for release ${tp.record.releaseSha ?? "(none)"}, not ${sha}`);
+    }
+    if (!HEX64.test(String(tp.record.timingBaselineSha256 ?? ""))) problems.push("test plan carries no timing-baseline digest");
+    if (!HEX64.test(String(tp.record.journeyGroupsSha256 ?? ""))) problems.push("test plan carries no journey-group digest");
+    const lane = String(tp.lane ?? "");
+    if (!(lane === cert.platform || lane.startsWith(`${cert.platform}-device:`))) {
+      problems.push(`test-plan lane ${lane || "(none)"} is not a ${cert.platform} lane`);
+    }
+    const lf = laneFlows(tp.record, lane);
+    const certified = (Array.isArray(cert.flows) ? cert.flows : []).map((f) => f?.flow);
+    if (!lf) {
+      problems.push(`test plan has no lane ${lane || "(none)"}`);
+    } else {
+      const a = [...new Set(lf)].sort();
+      const b = [...new Set(certified)].sort();
+      if (a.length !== lf.length || b.length !== certified.length || a.join("\n") !== b.join("\n")) {
+        problems.push(`certified flows are not the plan's ${lane} lane (plan ${lf.length}, manifest ${certified.length})`);
+      }
+    }
+  }
+  const sr = cert?.servedRelease;
+  if (!isObject(sr) || !Array.isArray(sr.surfaces)) {
+    problems.push("served-service SHAs missing — seed-preflight's release verification is not recorded");
+  } else {
+    if (sr.verified !== true) problems.push("seed-preflight's release verification did not pass");
+    for (const name of REQUIRED_SERVED_SURFACES) {
+      const seen = sr.surfaces.filter((s) => s?.name === name);
+      if (seen.length === 0) problems.push(`served release: ${name} not observed`);
+      else if (seen.length > 1) problems.push(`served release: ${name} observed ${seen.length} times`);
+      else if (seen[0].status !== 200 || String(seen[0].sha ?? "").toLowerCase() !== want) {
+        problems.push(`served release: ${name} served ${seen[0].sha ?? "no sha"} (HTTP ${seen[0].status}), not ${sha}`);
+      }
+    }
+  }
+  return problems;
+}
+
 /** Pure single-manifest check. Returns a list of problems (empty = OK). */
-export function verifyOne(cert, { sha }) {
+export function verifyOne(cert, { sha, requireReleaseBinding = false }) {
   const problems = [];
   if (!SUPPORTED_VERSIONS.includes(cert.e2eCertificationVersion)) {
     problems.push(`unsupported e2eCertificationVersion ${cert.e2eCertificationVersion}`);
@@ -90,6 +176,7 @@ export function verifyOne(cert, { sha }) {
   if (!cert.journeyCoverage || typeof cert.journeyCoverage !== "object") {
     problems.push("mandatory-journey coverage register missing");
   }
+  if (requireReleaseBinding) problems.push(...releaseBindingProblems(cert, { sha }));
   return problems;
 }
 
@@ -141,7 +228,7 @@ export async function defaultLoadSelection(suite, platform) {
   return Object.keys(manifest({ suite, platform }).flows);
 }
 
-export async function verifySet({ dir, sha, requirePlatforms, requireSuite = null, loadSelection = null }) {
+export async function verifySet({ dir, sha, requirePlatforms, requireSuite = null, loadSelection = null, requireReleaseBinding = false }) {
   const problems = [];
   const files = readdirSync(dir).filter((f) => /^e2e-certification-.*\.json$/.test(f)).sort();
   const byPlatform = new Map();
@@ -153,7 +240,7 @@ export async function verifySet({ dir, sha, requirePlatforms, requireSuite = nul
       problems.push(`${f}: unparseable JSON`);
       continue;
     }
-    for (const p of verifyOne(cert, { sha })) problems.push(`${f}: ${p}`);
+    for (const p of verifyOne(cert, { sha, requireReleaseBinding })) problems.push(`${f}: ${p}`);
     if (byPlatform.has(cert.platform)) {
       // Two manifests for one platform (e.g. re-run leftovers): ambiguous
       // evidence fails closed — the caller must download ONE run's set.
@@ -197,8 +284,9 @@ if (isMain) {
   }
   const requirePlatforms = (arg("require-platforms", "android,ios") ?? "").split(",").filter(Boolean);
   const requireSuite = arg("require-suite", "") || null;
+  const requireReleaseBinding = process.argv.includes("--require-release-binding");
 
-  const res = await verifySet({ dir, sha, requirePlatforms, requireSuite, loadSelection: defaultLoadSelection });
+  const res = await verifySet({ dir, sha, requirePlatforms, requireSuite, loadSelection: defaultLoadSelection, requireReleaseBinding });
   // Per-manifest failure classes (infra_failure / product_test_failure /
   // test_plan_failure) — printed for BOTH outcomes so a red verdict is
   // diagnosable from the job log alone (incident 2026-08-28).
