@@ -1,6 +1,6 @@
 {
   "schema": "aivo.production-certificate/v1",
-  "generatedAt": "2026-09-23T22:51:16.566Z",
+  "generatedAt": "2026-09-24T01:18:09.053Z",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "targetEnvironment": "production",
   "outcome": "HOLD",
@@ -39,8 +39,8 @@
   },
   "requirements": {
     "schema": "aivo.production-certificate.requirements/v1",
-    "version": "2026-09-23.3",
-    "sha256": "bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55"
+    "version": "2026-09-24.1",
+    "sha256": "c661882133a871989e033ffba27ddb8665c045512a5503b42cfeb9eaf45b5181"
   },
   "p01": {
     "policySha256": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
@@ -51,8 +51,8 @@
   },
   "evidenceAge": {
     "oldest": "2026-09-23T18:55:49.141Z",
-    "newest": "2026-09-23T22:51:16.566Z",
-    "oldestAgeHours": 3.92
+    "newest": "2026-09-24T01:18:09.053Z",
+    "oldestAgeHours": 6.37
   },
   "conditions": [
     {
@@ -128,9 +128,9 @@
       "outcomeClass": "hold",
       "evidenceClass": "ci-real-db",
       "observedAt": "2026-09-23T18:55:49.141Z",
-      "ageHours": 3.92,
+      "ageHours": 6.37,
       "sources": [
-        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/p07att/x/db-certification-attestation.json"
+        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g3b-r1/att/db-certification-attestation.json"
       ],
       "reasons": [
         {
@@ -753,10 +753,10 @@
       "status": "RED",
       "outcomeClass": "hold",
       "evidenceClass": "static-audit",
-      "observedAt": "2026-09-23T22:51:16.566Z",
+      "observedAt": "2026-09-24T01:18:09.053Z",
       "ageHours": 0,
       "sources": [
-        "scripts/check-public-claims.mjs --root /home/user/AIVO-LEARNING-ENTERPRISE-READY/.claude/worktrees/wf_cd66ca8d-7ca-6 --release"
+        "scripts/check-public-claims.mjs --root /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g3b-r1/cand --release"
       ],
       "reasons": [
         {
@@ -1690,8 +1690,8 @@
           "detail": "role-scope-revocation: the P07 attestation is MISMATCH"
         },
         {
-          "code": "evidence-producer-missing",
-          "detail": "two-tenant-denial: No real-service suite has an actor of the second tenant attempt the first tenant's data: the staging lane (parent-write-journeys) and the device lane (cross-tenant-denial) seed one foreign learner and sign in as a first-tenant parent only. e2e/tests/cross-tenant.spec.ts proves both directions, but in-process (next dev + PGlite), which is supplementary."
+          "code": "evidence-missing",
+          "detail": "two-tenant-denial: no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
         },
         {
           "code": "evidence-missing",
@@ -1710,8 +1710,8 @@
           "detail": "two-tenant-denial: no ios device certification (e2e-certification-ios) for the candidate"
         },
         {
-          "code": "evidence-producer-missing",
-          "detail": "messaging-sse-cutoff: No established suite exercises the messaging SSE cutoff across two or more deployed comms-svc replicas; the comms-svc cutoff suites run one process against real Postgres."
+          "code": "evidence-missing",
+          "detail": "messaging-sse-cutoff: no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
         },
         {
           "code": "verdict-not-accepted",
@@ -1784,8 +1784,8 @@
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No real-service suite has an actor of the second tenant attempt the first tenant's data: the staging lane (parent-write-journeys) and the device lane (cross-tenant-denial) seed one foreign learner and sign in as a first-tenant parent only. e2e/tests/cross-tenant.spec.ts proves both directions, but in-process (next dev + PGlite), which is supplementary."
+              "code": "evidence-missing",
+              "detail": "no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
             },
             {
               "code": "evidence-missing",
@@ -1830,10 +1830,10 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
+              "kind": "execution-record",
+              "ref": "ci-real-service:comms-two-replica-sse-cutoff",
               "status": "MISSING",
-              "evidenceClass": null,
+              "evidenceClass": "ci-real-service",
               "observedAt": null,
               "sources": []
             }
@@ -1846,8 +1846,8 @@
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No established suite exercises the messaging SSE cutoff across two or more deployed comms-svc replicas; the comms-svc cutoff suites run one process against real Postgres."
+              "code": "evidence-missing",
+              "detail": "no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
             },
             {
               "code": "verdict-not-accepted",
@@ -1864,10 +1864,10 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
+              "kind": "execution-record",
+              "ref": "ci-real-service:comms-two-replica-sse-cutoff",
               "status": "MISSING",
-              "evidenceClass": null,
+              "evidenceClass": "ci-real-service",
               "observedAt": null,
               "sources": []
             }
@@ -2002,8 +2002,8 @@
       "sources": [],
       "reasons": [
         {
-          "code": "evidence-producer-missing",
-          "detail": "enquiry-to-platform-admin-lead: No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately."
+          "code": "evidence-missing",
+          "detail": "enquiry-to-platform-admin-lead: no ci-real-service:public-enquiry-to-lead execution report for the candidate"
         },
         {
           "code": "verdict-not-accepted",
@@ -2014,11 +2014,12 @@
           "detail": "public-claims-honest: claims.public-audit is RED"
         }
       ],
-      "evidenceSource": "P11 journey requirement (platform-admin-plane)",
+      "evidenceSource": "P11 journey requirement (platform-admin-plane, public-enquiry-platform-lead)",
       "runPackage": "Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation",
       "p11": "Public enquiry -> canonical platform-admin lead receipt; Free marketing claim matches the product; no unsupported diagnostic/autism-test equivalence, savings claim or 'all curricula' promise. Keep provider/model internals out of public copy. Do not change the subscription structure.",
       "journeyManifestIds": [
-        "platform-admin-plane"
+        "platform-admin-plane",
+        "public-enquiry-platform-lead"
       ],
       "checks": [
         {
@@ -2028,8 +2029,8 @@
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately."
+              "code": "evidence-missing",
+              "detail": "no ci-real-service:public-enquiry-to-lead execution report for the candidate"
             },
             {
               "code": "verdict-not-accepted",
@@ -2046,10 +2047,10 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
+              "kind": "execution-record",
+              "ref": "ci-real-service:public-enquiry-to-lead",
               "status": "MISSING",
-              "evidenceClass": null,
+              "evidenceClass": "ci-real-service",
               "observedAt": null,
               "sources": []
             }
@@ -2096,7 +2097,6 @@
     "db.real-postgres-certification:evidence-sha-mismatch",
     "journey.access-safety-events:depends-on-condition",
     "journey.access-safety-events:evidence-missing",
-    "journey.access-safety-events:evidence-producer-missing",
     "journey.access-safety-events:verdict-not-accepted",
     "journey.curriculum-context:depends-on-condition",
     "journey.curriculum-context:evidence-producer-missing",
@@ -2107,7 +2107,7 @@
     "journey.formal-iep:depends-on-condition",
     "journey.formal-iep:verdict-not-accepted",
     "journey.public-enquiry-claims:depends-on-condition",
-    "journey.public-enquiry-claims:evidence-producer-missing",
+    "journey.public-enquiry-claims:evidence-missing",
     "journey.public-enquiry-claims:verdict-not-accepted",
     "model.production-readiness-audit:verdict-not-accepted",
     "model.program-truth:evidence-missing",
@@ -2141,7 +2141,7 @@
     "runAttempt": null
   },
   "inputs": {
-    "requirements": "bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55",
+    "requirements": "c661882133a871989e033ffba27ddb8665c045512a5503b42cfeb9eaf45b5181",
     "p01Policy": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
     "scope": "2d047e6df1ad891e6dfb236699609d5b011f00ba6fff69b467b349eaa0fe2b3e",
     "launchCoverageMatrix": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647",
@@ -2154,7 +2154,7 @@
   },
   "integrity": {
     "canonicalization": "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)",
-    "sha256": "43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b",
+    "sha256": "a2b8e439b25ab237a104e9b2ce303a761a9004e3d3212ef61e0966453a3aa981",
     "hmac": null
   }
 }

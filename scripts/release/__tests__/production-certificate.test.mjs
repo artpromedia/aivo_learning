@@ -1481,6 +1481,17 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     // record the candidate lacks, never on a declared gap.
     assert.ok(cert.reasonCodes.includes(`journey.public-enquiry-claims:${REASON.EVIDENCE_MISSING}`), "the enquiry check names its missing CI real-service record");
     assert.ok(!cert.reasonCodes.includes(`journey.public-enquiry-claims:${REASON.PRODUCER_MISSING}`), "no producer gap is declared for the public enquiry journey any more");
+    // The two-tenant and two-replica SSE checks have that producer too: each is MISSING and names
+    // the CI real-service record the candidate lacks; two-tenant also names the staging report
+    // (the only lane whose cases can prove b-denied-a). No producer gap is declared for either.
+    assert.ok(!cert.reasonCodes.includes(`journey.access-safety-events:${REASON.PRODUCER_MISSING}`), "no producer gap is declared for the two-tenant or SSE checks any more");
+    const access = cert.conditions.find((c) => c.id === "journey.access-safety-events");
+    for (const check of ["two-tenant-denial", "messaging-sse-cutoff"]) {
+      assert.equal(statusAt(cert, `journey.access-safety-events/${check}`).status, STATUS.MISSING, check);
+      assert.ok(access.reasons.some((r) => r.code === REASON.EVIDENCE_MISSING && r.detail.startsWith(`${check}: no ci-real-service:comms-two-replica-sse-cutoff execution report`)), `${check} names its missing CI real-service record`);
+    }
+    assert.ok(access.reasons.some((r) => r.code === REASON.EVIDENCE_MISSING && r.detail.startsWith("two-tenant-denial: no staging-journeys execution report")), "two-tenant names the missing staging report");
+    assert.equal(statusAt(cert, "journey.public-enquiry-claims/enquiry-to-platform-admin-lead").status, STATUS.MISSING);
     assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNQUALIFIED}`));
     assert.ok(!JSON.stringify(cert).includes("owner exception"), "no claim rests on a waiver");
     // The P11 recheck: the candidate's copy is audited in release mode, where each advertised claim on unqualified slices is P1.

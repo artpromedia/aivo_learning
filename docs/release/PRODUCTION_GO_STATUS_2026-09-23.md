@@ -3,7 +3,7 @@
 **Decision: no FULL_GO.** The production certificate for the P11 code head
 `9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` is **HOLD** (0 of 21 conditions satisfied, 13 HOLD,
 8 BLOCKED_REAL_ENV): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json` (sealed, sha256
-`43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b`, requirements `2026-09-23.3`)
+`a2b8e439b25ab237a104e9b2ce303a761a9004e3d3212ef61e0966453a3aa981`, requirements `2026-09-24.1`)
 and its summary `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.md`, rendered from the same
 object. The commit that adds these records changes only these files, this document and a test that
 pins them; the certificate describes the code at `9e4260fe`. It replaces the record for `967a3076`
@@ -11,6 +11,18 @@ pins them; the certificate describes the code at `9e4260fe`. It replaces the rec
 engineer-recorded owner exceptions are gone, the public-claims audit of the candidate now runs in
 release mode and is red on the six advertised claims resting on unqualified slices (section 3a), and
 learning-profile and offline coverage now qualify per value.
+
+Re-evaluated on 2026-09-24 (g3b) for the same candidate under requirements `2026-09-24.1` (sha256
+`c6618821…5181`). These requirements replace the producer gaps of three journey checks:
+
+- two-tenant denial;
+- the messaging SSE cutoff;
+- public enquiry → platform-admin lead.
+
+Their evidence is now the `real-service-journey-records` of a green ci.yml `real-service-journeys`
+run. The two-tenant check also needs the staging lane's `b-denied-a` case. Neither has run for
+this candidate, so the three checks moved from `evidence-producer-missing` to `evidence-missing`.
+No condition changed status. The previous seal was `43cf99e8…204b` under `2026-09-23.3`.
 
 Each state below is one that was **observed**. Nothing here was deployed, measured in a real
 environment or stage-authorized; this status document does not claim otherwise.
@@ -95,9 +107,19 @@ HOLD (needs no real environment to fix, or nothing can satisfy it until a produc
   to a run that did (the P09 funded drill is also prepared, not executed).
 - Journeys (declared producer gaps): learning-svc concurrency suites and the integration-svc
   connector suites have no per-suite execution record (a CI job conclusion is not one); the live LMS
-  connector has no producing workflow; the two-tenant check has no real-service case for the second
-  tenant's actors (`b-denied-a`); messaging SSE cutoff across ≥ 2 deployed comms-svc replicas; public
-  enquiry → canonical platform-admin lead in one real-service run.
+  connector has no producing workflow.
+- Journeys (producer exists, no evidence for this candidate, `evidence-missing`):
+  - `journey.access-safety-events/two-tenant-denial` and `/messaging-sse-cutoff` need the ci.yml
+    `real-service-journeys` record `ci-real-service:comms-two-replica-sse-cutoff`. That record comes
+    from two comms-svc replica processes sharing one Postgres and one NATS.
+  - Two-tenant denial also needs the staging-journeys report. Only that report can carry the
+    `b-denied-a` case: "a second-tenant parent is refused the first tenant's learner (read and
+    write)".
+  - `journey.public-enquiry-claims/enquiry-to-platform-admin-lead` needs the record
+    `ci-real-service:public-enquiry-to-lead`. That record comes from the web route handler, comms-svc,
+    and the admin-svc CRM handoff, all in one run.
+  - These journey conditions stay HOLD for their other reasons: the P07 mismatch and the red claims
+    audit.
 
 BLOCKED_REAL_ENV: release manifest, both P01 verdicts, launch ledger, model audit, serving gate
 (which, once supplied, is UNVERIFIABLE until a producer workflow exists), restore/PITR receipt,
@@ -151,7 +173,8 @@ and accessibility pages) are legal documents under completed review that this wo
 | C08 restore / PITR receipt | `docs/devops/production-deployment-runbook.md`; `scripts/ci/fetch-restore-receipt.sh`; the `verify-restore-drill` job of `deploy-production.yml` |
 | P11 every certificate condition (manifest, verdicts, drills, serving gate, operator evidence, scope) | `docs/release/production-certificate-runbook.md` §§ 5–6; `docs/release/production-certificate-requirements.json` (`runPackage` per condition) |
 | P11 deployment rollback drill (`rollback.yml` dispatched from the candidate ref, `target` ≠ none, `components=all`, then roll forward) | `docs/release/production-certificate-runbook.md` § 5; `docs/devops/rollback-runbook.md` |
-| P11 producer gaps (a workflow must exist before evidence can count): model rollback, alert routing, capacity/cost, incident game day, serving gate, live LMS sandbox suite, learning-svc / integration-svc per-suite records, second-tenant actors, multi-replica SSE, enquiry → lead | `docs/release/production-certificate-requirements.json` (`producerGap` / `producer-gap` entries); `docs/release/production-certificate-runbook.md` § 6 |
+| P11 producer gaps (a workflow must exist before evidence can count): model rollback, alert routing, capacity/cost, incident game day, serving gate, live LMS sandbox suite, learning-svc / integration-svc per-suite records | `docs/release/production-certificate-requirements.json` (`producerGap` / `producer-gap` entries); `docs/release/production-certificate-runbook.md` § 6 |
+| P11 real-service journey records (two-replica SSE cutoff, two-tenant comms denial, enquiry → lead): a push CI run on the candidate with a green `real-service-journeys` job publishes the `real-service-journey-records` artifact. Commit the pointer records `docs/release/certificate-evidence/<sha>/journey-execution-*.json` (`source`, `workflowRun.id`, `workflowRun.path`) for `evaluate --evidence-dir`. The staging `b-denied-a` case runs in Deploy — Staging (`deploy-staging.yml`). | `.github/workflows/ci.yml` (`real-service-journeys`); `e2e/tests/staging/parent-write-journeys.spec.ts`; `e2e/journeys/journey-manifest.yaml` |
 
 ## 5. Reproduce
 
@@ -166,6 +189,10 @@ node scripts/release/production-certificate.mjs summarize \
 It was evaluated (`online-local`, unsigned) from a clean checkout of `9e4260fe` with the P07
 attestation of run `35904497320` (artifact `10770698482`, re-downloaded for this record: zip sha256
 `80b2129b…3f88` == the API digest, JSON sha256 `1c9c2379…c24a`) as `--db-attestation`; CI #2796 was
-re-checked as still the latest CI run on the integration branch. No verdict, manifest, receipt,
+re-checked as still the latest CI run on the integration branch. The 2026-09-24 (g3b) re-evaluation
+used a fresh clean checkout of `9e4260fe` and the same artifact, downloaded again (read-only API): the
+zip sha256 `80b2129b…3f88` equals the API digest, and the JSON sha256 is `1c9c2379…c24a`. Under the
+previous requirements, the same inputs reproduce the `43cf99e8` record's statuses and reason codes
+exactly. No verdict, manifest, receipt,
 device, drill or serving-gate evidence exists for this candidate. `verify` compares the record with the committed requirements' sha256, so it will
 refuse this record once the requirements change — re-evaluate then.
