@@ -22,6 +22,30 @@ export const dynamic = "force-dynamic";
 
 const HOP_BY_HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
 
+/** Upstream response headers every relayed response keeps (the caching contract). */
+const CACHE_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires"];
+
+/**
+ * The upstream rate-limit contract, relayed ONLY on 429 and 503 so a caller can
+ * wait as long as the service asked instead of guessing. Mobile E2E #595 failed
+ * on a 429 whose Retry-After this proxy dropped. These are the headers the
+ * services' @fastify/rate-limit emits (x-ratelimit-*, and ratelimit-* in its
+ * draft-spec mode) plus retry-after, and the x-request-id the observability
+ * plugin echoes, which correlates the refusal with the service's own log line.
+ * An explicit allowlist: no cookies, no hop-by-hop headers, nothing else.
+ */
+const RATE_LIMIT_HEADERS = [
+  "retry-after",
+  "x-ratelimit-limit",
+  "x-ratelimit-remaining",
+  "x-ratelimit-reset",
+  "ratelimit-limit",
+  "ratelimit-remaining",
+  "ratelimit-reset",
+  "x-request-id",
+];
+const RATE_LIMIT_STATUSES = new Set([429, 503]);
+
 /**
  * Decode the `exp` claim from a JWT (no signature verification — we just need to know if it has
  * already expired). Returns `true` when the token is missing/malformed/expired/about-to-expire,
@@ -156,9 +180,11 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   // (`etag`/`last-modified`) enable conditional revalidation and `vary` keeps per-identity
   // responses correct. Endpoints that don't set `cache-control` upstream stay uncached, so this is
   // additive — caching is opt-in at the service, not a blanket proxy default.
+  // A 429/503 additionally keeps the rate-limit contract (RATE_LIMIT_HEADERS).
   const body = await upstream.arrayBuffer();
   const resHeaders = new Headers();
-  for (const h of ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires"]) {
+  const relayed = RATE_LIMIT_STATUSES.has(upstream.status) ? [...CACHE_HEADERS, ...RATE_LIMIT_HEADERS] : CACHE_HEADERS;
+  for (const h of relayed) {
     const v = upstream.headers.get(h);
     if (v) resHeaders.set(h, v);
   }
