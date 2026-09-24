@@ -395,6 +395,21 @@ jobs:
             scripts/ci/__tests__/secret-preflight.test.mjs \
             scripts/ci/__tests__/verify-release-manifest.test.mjs
 
+      # The staging fixture controller's rate-limit recovery, lease transport
+      # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
+      # (Mobile E2E #588/#595). Until now these suites ran only inside
+      # mobile-e2e.yml, i.e. after a staging deploy; a regression surfaced as
+      # a failed device run. Pure Node + bash on fake clocks: seconds, no
+      # network, no credentials.
+      - name: Fixture controller + Mobile E2E verdict self-tests
+        run: |
+          node --test \
+            scripts/__tests__/http-retry-policy.test.mjs \
+            scripts/__tests__/staging-fixture-controller.test.mjs \
+            scripts/__tests__/fixture-lease.test.mjs \
+            scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
+            scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
+
   verify-test:
     runs-on: ubuntu-latest
     # CI #2780 (2026-09-22): all 142 turbo tasks passed after 52m28s, but
