@@ -169,12 +169,12 @@ test("C08 verify-2 probe: a drill interrupted by SIGTERM while recovery is still
     let stderr = "";
     child.stderr.on("data", (d) => (stderr += d));
     const exited = new Promise((res) => child.on("exit", (code, signal) => res({ code, signal })));
-    // wait until the recovery instance was launched
+    // wait until the recovery instance was launched; the fake pg_ctl logs "start" BEFORE it writes .pids
     const logFile = join(base, "fake.log");
     let launched = false;
     for (let i = 0; i < 300 && !launched; i += 1) {
       await sleep(100);
-      launched = /^pg_ctl .* start$/m.test(readFileSync(logFile, "utf8"));
+      launched = /^pg_ctl .* start$/m.test(readFileSync(logFile, "utf8")) && existsSync(`${logFile}.pids`);
     }
     assert.ok(launched, `the fake postmaster was never started:\n${stderr}`);
     const pids = readFileSync(`${logFile}.pids`, "utf8").trim().split("\n").map(Number);
@@ -236,7 +236,8 @@ test("C08 verify-2 probe: a drill interrupted by SIGTERM while recovery is still
         }
       }
     }
-    rmSync(base, { recursive: true, force: true });
+    // A killed drill can still be writing for a moment; ENOTEMPTY here must not mask the real failure.
+    rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });
 
