@@ -450,6 +450,11 @@ diagnose_service() { # k8sDeployment name
     kubectl -n "${NAMESPACE}" describe pod "${p}" 2>/dev/null | tail -n 25 || true
     echo "    --- logs pod/${p} (tail) ---"
     kubectl -n "${NAMESPACE}" logs "${p}" --all-containers --tail=30 --timestamps 2>/dev/null || true
+    # A failing probe logs its cause once, then minutes of access lines bury it.
+    echo "    --- logs pod/${p} (probe access lines removed, tail) ---"
+    kubectl -n "${NAMESPACE}" logs "${p}" --all-containers --timestamps 2>/dev/null \
+      | grep -Ev '"GET /([a-z0-9-]+/)*(readyz|livez|healthz|health)[^ ]* HTTP/' \
+      | tail -n 30 || true
     echo "    --- logs pod/${p} (previous container, if any) ---"
     kubectl -n "${NAMESPACE}" logs "${p}" --all-containers --tail=30 --timestamps --previous 2>/dev/null || true
   done
