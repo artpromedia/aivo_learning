@@ -25,9 +25,10 @@
 #   * default-deny egress; explicit allowances ONLY for cluster DNS, the
 #     registry database (CloudNativePG pods of this namespace), the inference
 #     replicas' proxy port in the model-plane namespace, the OTel collector and
-#     the in-cluster identity issuer. NO ipBlock — forbidIpBlockEgress makes
-#     the chart refuse to render one, so a hosted-provider CIDR cannot be
-#     re-added by a values edit.
+#     the in-cluster identity issuer. The ONLY ipBlock is the db1 registry
+#     host on 5432 (egress.externalDatabaseHost: one private /32, validated by
+#     the chart and the render gate); forbidIpBlockEgress refuses any other,
+#     so a hosted-provider CIDR cannot be re-added by a values edit.
 #   * the code half (AIVO_MODEL_EGRESS_ALLOWLIST, egress.py) names the same
 #     runtime hosts, so a CNI gap cannot silently reopen egress.
 #
@@ -37,7 +38,8 @@
 #   model plane        aivo-model-serving-staging   (infra/k8s/overlays/model-serving/staging)
 #   training runner    Jobs from infra/k8s/training-campaign-job.yaml in aivo-ml
 #                      (label app.kubernetes.io/name=training-campaign-runner)
-#   database           CNPG cluster aivo-staging-pg in aivo-staging (infra/terraform/envs/staging)
+#   database           db1 10.0.0.1 today (egress.externalDatabaseHost); target: CNPG
+#                      cluster aivo-staging-pg in aivo-staging (infra/terraform/envs/staging)
 #   telemetry          otel-collector in `monitoring` (OTEL_EXPORTER_OTLP_ENDPOINT in
 #                      values-<env>.yaml; the render gate asserts the egress peer
 #                      namespace equals that host's namespace)
@@ -260,6 +262,11 @@ networkPolicy:
     dnsNamespace: kube-system
     dnsPodLabels:
       k8s-app: kube-dns
+    # Deploy — Staging #904 (2026-09-23): DATABASE_URL names db1 (10.0.0.1,
+    # docs/devops/server-inventory.md); aivo-staging-pg is not provisioned, so
+    # every registry connect was dropped. Remove once DATABASE_URL points at
+    # aivo-staging-pg-rw (infra/terraform/envs/staging, DB-001).
+    externalDatabaseHost: "10.0.0.1"
     rules:
       # Registry database: model_deployment_bindings lives in the CNPG cluster
       # of this namespace (pods carry cnpg.io/cluster=<cluster>).
@@ -323,7 +330,7 @@ networkPolicy:
       # Allowed ingress direction: this client → the gateway Service.
       AIVO_NETPOL_EXPECT_ALLOWED: "model-serving-svc:3000"
       # Allowed egress (if the peer exists): database, replicas, identity.
-      AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT: "aivo-staging-pg-rw:5432,aivo-ali-inference-a.aivo-model-serving-staging.svc.cluster.local:9090,identity-svc:3000,otel-collector.monitoring.svc.cluster.local:4317"
+      AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT: "10.0.0.1:5432,aivo-staging-pg-rw:5432,aivo-ali-inference-a.aivo-model-serving-staging.svc.cluster.local:9090,identity-svc:3000,otel-collector.monitoring.svc.cluster.local:4317"
       # Denied: hosted providers and the object store (the gateway has no
       # object-store allowance; only the plane's synchronizer does).
       AIVO_NETPOL_EXPECT_DENIED: "api.openai.com:443,api.anthropic.com:443,generativelanguage.googleapis.com:443,minio.minio.svc.cluster.local:9000"

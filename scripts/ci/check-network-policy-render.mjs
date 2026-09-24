@@ -21,7 +21,9 @@
  *   NETPOL-POD-UNCOVERED          a pod template with no explicit egress policy,
  *                                 or an inference pod with no ingress policy.
  *   NETPOL-IPBLOCK                any ipBlock in the plane / gateway policies
- *                                 (hosted providers live behind public CIDRs).
+ *                                 (hosted providers live behind public CIDRs),
+ *                                 except ONE gateway rule to an inventoried
+ *                                 external Postgres host (/32, TCP 5432 only).
  *   NETPOL-OPEN-RULE              an allow-all rule (no peers, or an empty
  *                                 namespaceSelector/podSelector peer).
  *   NETPOL-RUNTIME-INGRESS-SHAPE  inference ingress is not exactly {gateway ns +
@@ -112,6 +114,7 @@ const EGRESS_PY = path.join(
   "egress.py",
 );
 const COMPONENTS = path.join(ROOT, "ci", "components.json");
+const SERVER_INVENTORY = path.join(ROOT, "docs", "devops", "server-inventory.json");
 const DUMMY_DIGEST = "sha256:" + "0".repeat(64);
 
 export const GATEWAY_SERVICE = "model-serving-svc";
@@ -800,15 +803,16 @@ function policyRules(policy) {
   };
 }
 
-function checkPeersClosed(rules, direction, file, name, add) {
+function checkPeersClosed(rules, direction, file, name, add, allowIpBlockRule = () => false) {
   for (const [idx, rule] of (rules ?? []).entries()) {
     const peers = rule[direction === "ingress" ? "from" : "to"];
     if (!Array.isArray(peers) || peers.length === 0) {
       add("NETPOL-OPEN-RULE", `${name}: ${direction} rule ${idx} has no peers (allow-all)`);
       continue;
     }
+    const ipBlockAllowed = allowIpBlockRule(rule);
     for (const peer of peers) {
-      if (peer.ipBlock) add("NETPOL-IPBLOCK", `${name}: ${direction} rule ${idx} carries ipBlock ${JSON.stringify(peer.ipBlock)}`);
+      if (peer.ipBlock && !ipBlockAllowed) add("NETPOL-IPBLOCK", `${name}: ${direction} rule ${idx} carries ipBlock ${JSON.stringify(peer.ipBlock)}`);
       const hasNs = peer.namespaceSelector !== undefined;
       const hasPod = peer.podSelector !== undefined;
       if (hasNs && isEmptySelector(peer.namespaceSelector) && (!hasPod || isEmptySelector(peer.podSelector))) {
@@ -835,6 +839,25 @@ function peerIs(peer, ns, podLabels) {
   if (nsName(peer) !== ns) return false;
   const ml = peer.podSelector?.matchLabels ?? {};
   return Object.entries(podLabels).every(([k, v]) => ml[k] === v) && Object.keys(ml).length === Object.keys(podLabels).length;
+}
+
+/** Private IPs of the inventoried out-of-cluster Postgres primaries (docs/devops/server-inventory.json). */
+export function resolveExternalDatabaseHosts(inventoryFile = SERVER_INVENTORY) {
+  const inv = JSON.parse(fs.readFileSync(inventoryFile, "utf8"));
+  return (inv.servers ?? [])
+    .filter((s) => s.dbRole === "primary" && String(s.kubernetesRole ?? "").startsWith("none"))
+    .map((s) => String(s.privateIP ?? ""))
+    .filter((ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)(\d{1,3}\.){1,2}\d{1,3}$/.test(ip));
+}
+
+/** The ONE ipBlock the gateway may carry: a single peer, an inventoried DB host /32, no except, TCP 5432 only. */
+export function isExternalDatabaseRule(rule, hosts) {
+  const peers = rule?.to ?? [];
+  if (peers.length !== 1) return false;
+  const block = peers[0].ipBlock;
+  if (!block || Object.keys(peers[0]).length !== 1 || Object.keys(block).length !== 1) return false;
+  const m = /^(.+)\/32$/.exec(String(block.cidr ?? ""));
+  return Boolean(m && hosts.includes(m[1])) && sameSet(portsOf(rule), ["TCP/5432"]);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -1054,7 +1077,7 @@ export function analyzePlane(docs, { env, planeNamespace, gatewayNamespace, sour
 }
 
 /** Gateway (Helm) render assertions, cross-checked against the plane render. */
-export function analyzeGateway(docs, { env, gatewayNamespace, planeNamespace, planeDocs, callerPods = null, source, denylist, monitoring = DEFAULT_MONITORING_FACTS }) {
+export function analyzeGateway(docs, { env, gatewayNamespace, planeNamespace, planeDocs, callerPods = null, source, denylist, monitoring = DEFAULT_MONITORING_FACTS, externalDatabaseHosts = [] }) {
   const findings = [];
   const add = (rule, message) => findings.push(finding(source, rule, message));
   const deployments = docs.filter((d) => d?.kind === "Deployment");
@@ -1076,7 +1099,9 @@ export function analyzeGateway(docs, { env, gatewayNamespace, planeNamespace, pl
     const { types, ingress, egress } = policyRules(p);
     if (!types.includes("Ingress") || !types.includes("Egress")) add("NETPOL-GATEWAY-MISSING", `${name}: policyTypes ${JSON.stringify(types)} is not default-deny in both directions`);
     checkPeersClosed(ingress, "ingress", source, name, add);
-    checkPeersClosed(egress, "egress", source, name, add);
+    checkPeersClosed(egress, "egress", source, name, add, (r) => isExternalDatabaseRule(r, externalDatabaseHosts));
+    const dbRules = (egress ?? []).filter((r) => isExternalDatabaseRule(r, externalDatabaseHosts));
+    if (dbRules.length > 1) add("NETPOL-IPBLOCK", `${name}: ${dbRules.length} external-database ipBlock rules (at most one)`);
     // Ingress: exactly the closed caller set + prometheus, http port only.
     const admitted = new Map(); // caller name -> peers admitting it
     for (const r of ingress ?? []) {
@@ -1578,6 +1603,16 @@ function selfTestFixtures() {
   expect("gateway-selector-drift", analyzeGateway(mut(gateway(), (d) => { d[1].spec.podSelector.matchLabels["app.kubernetes.io/instance"] = "other"; }), gwCtx), "NETPOL-GATEWAY-MISSING");
   expect("gateway-ingress-only", analyzeGateway(mut(gateway(), (d) => { d[1].spec.policyTypes = ["Ingress"]; }), gwCtx), "NETPOL-GATEWAY-MISSING");
   expect("gateway-ipblock", analyzeGateway(mut(gateway(), (d) => d[1].spec.egress.push({ to: [{ ipBlock: { cidr: "0.0.0.0/0" } }], ports: [{ protocol: "TCP", port: 443 }] })), gwCtx), "NETPOL-IPBLOCK");
+  // External database: exactly the inventoried host /32 on 5432 is admitted; anything wider is not.
+  const dbCtx = { ...gwCtx, externalDatabaseHosts: ["10.0.0.1"] };
+  const dbRule = (cidr, port = 5432, extra = {}) => (d) => d[1].spec.egress.push({ to: [{ ipBlock: { cidr, ...extra } }], ports: [{ protocol: "TCP", port }] });
+  expect("gateway-external-db-control", analyzeGateway(mut(gateway(), dbRule("10.0.0.1/32")), dbCtx), null);
+  expect("gateway-external-db-not-inventoried", analyzeGateway(mut(gateway(), dbRule("10.0.0.1/32")), gwCtx), "NETPOL-IPBLOCK");
+  expect("gateway-external-db-wider-cidr", analyzeGateway(mut(gateway(), dbRule("10.0.0.0/24")), dbCtx), "NETPOL-IPBLOCK");
+  expect("gateway-external-db-other-host", analyzeGateway(mut(gateway(), dbRule("10.0.0.9/32")), dbCtx), "NETPOL-IPBLOCK");
+  expect("gateway-external-db-other-port", analyzeGateway(mut(gateway(), dbRule("10.0.0.1/32", 443)), dbCtx), "NETPOL-IPBLOCK");
+  expect("gateway-external-db-except", analyzeGateway(mut(gateway(), dbRule("10.0.0.1/32", 5432, { except: [] })), dbCtx), "NETPOL-IPBLOCK");
+  expect("gateway-external-db-twice", analyzeGateway(mut(gateway(), (d) => { dbRule("10.0.0.1/32")(d); dbRule("10.0.0.1/32")(d); }), dbCtx), "NETPOL-IPBLOCK");
   expect("gateway-open-ingress", analyzeGateway(mut(gateway(), (d) => d[1].spec.ingress.push({ from: [{ podSelector: {} }], ports: [{ protocol: "TCP", port: 3000 }] })), gwCtx), "NETPOL-OPEN-RULE");
   expect("gateway-unknown-caller", analyzeGateway(mut(gateway(), (d) => { d[1].spec.ingress[0].from[0].podSelector.matchLabels["app.kubernetes.io/name"] = "web-learner"; }), gwCtx), "NETPOL-GATEWAY-SHAPE");
   // Closed caller set: a MISSING caller and an EXTRA caller are both findings.
@@ -1759,7 +1794,7 @@ export function runGate({ log = console.log } = {}) {
         const text = renderGateway(env, gatewayNamespace);
         renders[`gateway-${env}`] = text;
         const gatewayDocs = parseYamlDocuments(text);
-        findings.push(...analyzeGateway(gatewayDocs, { env, gatewayNamespace, planeNamespace, planeDocs: planeDocs ?? [], callerPods, source: src, denylist, monitoring }));
+        findings.push(...analyzeGateway(gatewayDocs, { env, gatewayNamespace, planeNamespace, planeDocs: planeDocs ?? [], callerPods, source: src, denylist, monitoring, externalDatabaseHosts: resolveExternalDatabaseHosts() }));
         findings.push(...checkConformanceProbeParity(gatewayDocs, conformanceDocs, src));
         log(`  rendered helm ${GATEWAY_SERVICE} (${env}): ${gatewayDocs.length} objects`);
       } catch (e) {
@@ -1771,6 +1806,15 @@ export function runGate({ log = console.log } = {}) {
         findings.push(finding(src, "NETPOL-IPBLOCK", "helm template ACCEPTED an injected ipBlock egress rule; networkPolicy.forbidIpBlockEgress is not enforced"));
       } catch {
         log(`  helm refused injected ipBlock for ${env} (forbidIpBlockEgress enforced)`);
+      }
+      // externalDatabaseHost must refuse anything but one private IPv4 address.
+      for (const bad of ["8.8.8.8", "10.0.0.0/8", "db1.example.com"]) {
+        try {
+          renderGateway(env, gatewayNamespace, ["--set", `networkPolicy.egress.externalDatabaseHost=${bad}`]);
+          findings.push(finding(src, "NETPOL-IPBLOCK", `helm template ACCEPTED networkPolicy.egress.externalDatabaseHost=${bad}`));
+        } catch {
+          log(`  helm refused externalDatabaseHost=${bad} for ${env}`);
+        }
       }
     }
   }

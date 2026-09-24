@@ -33,6 +33,10 @@ itself never gets that rule.
 {{- define "aivo-service.networkPolicyRules" -}}
 {{- $root := .root -}}
 {{- $np := $root.Values.networkPolicy -}}
+{{- $dbHost := $np.egress.externalDatabaseHost | default "" -}}
+{{- if and $dbHost (not (regexMatch "^(10\\.([0-9]{1,3}\\.){2}[0-9]{1,3}|192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}|172\\.(1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3})$" $dbHost)) -}}
+{{- fail (printf "networkPolicy.egress.externalDatabaseHost=%s must be ONE private IPv4 address (no CIDR, no hostname)" $dbHost) -}}
+{{- end -}}
 {{- if $np.forbidIpBlockEgress -}}
 {{- range $np.egress.rules -}}
 {{- range .to -}}
@@ -64,7 +68,7 @@ ingress:
         port: {{ $np.metricsScrape.port | default $root.Values.service.targetPort }}
   {{- end }}
 {{- end }}
-{{- if or $np.egress.allowDns $np.egress.rules .selfEgress }}
+{{- if or $np.egress.allowDns $np.egress.rules $dbHost .selfEgress }}
 egress:
   {{- if $np.egress.allowDns }}
   - to:
@@ -82,6 +86,15 @@ egress:
   {{- end }}
   {{- with $np.egress.rules }}
   {{- toYaml . | nindent 2 }}
+  {{- end }}
+  {{- if $dbHost }}
+  # networkPolicy.egress.externalDatabaseHost: the one out-of-cluster Postgres.
+  - to:
+      - ipBlock:
+          cidr: {{ printf "%s/32" $dbHost }}
+    ports:
+      - protocol: TCP
+        port: 5432
   {{- end }}
   {{- if .selfEgress }}
   # Conformance copy only: the probe pod may open the release's own port.

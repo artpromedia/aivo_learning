@@ -313,6 +313,9 @@ networkPolicy:
     # Raw NetworkPolicyEgressRule entries: internal services, database, model
     # runtimes, telemetry, identity — every destination named explicitly.
     rules: []
+    # ONE out-of-cluster Postgres host (private IPv4, rendered as <ip>/32 on
+    # TCP 5432). The only ipBlock forbidIpBlockEgress admits; empty = none.
+    externalDatabaseHost: ""
   # `helm test` live allow/deny probe (templates/tests/test-networkpolicy-conformance.yaml).
   # The pod runs the release image with `command`; `podLabels` may add the
   # label of an ALLOWED CLIENT so the allowed-ingress direction is provable —
