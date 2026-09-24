@@ -275,8 +275,14 @@ const PATH_TOKEN_RE = /^((?:e2e|services|apps|packages|scripts|docs|infra|ml)\/[
 export const TWO_TENANT_DIRECTIONS = Object.freeze(["a-denied-b", "b-denied-a"]);
 /** Evidence item kinds whose producer must be a verified workflow run (or a declared producer gap). */
 const PRODUCER_FORMATS = new Set(["vitest", "playwright", "json"]);
-/** How a derived drill measurement is read from the producing run. */
-const MEASURE_RE = /^(job:[^:]+:(seconds|conclusion)|run:seconds)$/;
+/**
+ * How a derived drill measurement is read from the producing run: a job's
+ * duration or conclusion, the run's duration, or (g2) a field of the run's
+ * OWN published record — `artifact:<path>` is read only from bytes the CLI
+ * fetched from the producer's declared artifact of that run (content-bound),
+ * never from an operator's file; it needs a producer.artifact declaration.
+ */
+const MEASURE_RE = /^(job:[^:]+:(seconds|conclusion)|run:seconds|artifact:[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*)$/;
 const RUN_TIME_TOLERANCE_MS = 5 * 60_000;
 
 /** Structural problems of a producer declaration ({workflowPath, artifact?, displayTitle?, requiredJobs?, measure?}). */
@@ -300,7 +306,10 @@ function producerProblems(where, owner, { fileExists, needArtifact = false, need
     }
   }
   for (const j of asList(prod.requiredJobs)) if (!nonEmpty(j)) out.push(`${where}: producer.requiredJobs entries must be job names`);
-  for (const [k, v] of Object.entries(prod.measure ?? {})) if (!MEASURE_RE.test(String(v))) out.push(`${where}: producer.measure.${k} must be job:<name>:seconds|conclusion or run:seconds`);
+  for (const [k, v] of Object.entries(prod.measure ?? {})) {
+    if (!MEASURE_RE.test(String(v))) out.push(`${where}: producer.measure.${k} must be job:<name>:seconds|conclusion, run:seconds or artifact:<field.path>`);
+    else if (String(v).startsWith("artifact:") && !(isObject(prod.artifact) && nonEmpty(prod.artifact.name) && nonEmpty(prod.artifact.file))) out.push(`${where}: producer.measure.${k} reads the run's artifact, but the producer declares no artifact {name, file}`);
+  }
   for (const m of requiredMeasurements) if (!Object.hasOwn(prod.measure ?? {}, m)) out.push(`${where}: required measurement ${m} is not derived from the producing run (producer.measure) — a self-declared measurement is never evidence`);
   return out;
 }
@@ -637,9 +646,22 @@ export function runBindingParts(ctx, rec, producer, { observedAt = null, label =
   return parts;
 }
 
-/** A measurement derived from the producing run (never from the record). */
-function deriveMeasurement(run, spec) {
+/**
+ * A measurement derived from the producing run (never from an operator's
+ * record): job timings/conclusions, or — `artifact:<path>` — a field of the
+ * record ONLY when its bytes are that run's declared artifact (the content
+ * binding runBindingParts also requires); otherwise unknown (null).
+ */
+function deriveMeasurement(run, spec, rec = null, producer = null) {
   const [kind, name, what] = String(spec).split(":");
+  if (kind === "artifact") {
+    const c = rec?.provenance?.content;
+    const bound = isObject(producer?.artifact) && isObject(c) && c.fromArtifact === true && c.artifact === producer.artifact.name && c.file === producer.artifact.file && HEX64_RE.test(String(c.sha256 ?? "")) && c.sha256 === rec?.sha256;
+    if (!bound) return null;
+    let cur = rec.doc;
+    for (const key of name.split(".")) cur = isObject(cur) && Object.hasOwn(cur, key) ? cur[key] : undefined;
+    return cur === undefined ? null : cur;
+  }
   if (kind === "run") {
     const a = toMs(run?.startedAt ?? run?.createdAt);
     const b = toMs(run?.completedAt);
@@ -1003,7 +1025,7 @@ function evalOpsDrill(ctx, cond) {
       if (d.outcome !== "passed") bad(STATUS.RED, REASON.EVIDENCE_RED, `outcome ${d.outcome}`);
       // Measurements come from the run (job timings / conclusions), never from the record.
       const measurements = {};
-      for (const [k, spec] of Object.entries(producer.measure ?? {})) measurements[k] = run ? deriveMeasurement(run, spec) : null;
+      for (const [k, spec] of Object.entries(producer.measure ?? {})) measurements[k] = run ? deriveMeasurement(run, spec, rec, producer) : null;
       const missing = asList(cond.requiredMeasurements).filter((m) => measurements[m] === undefined || measurements[m] === null);
       if (missing.length && run) bad(STATUS.RED, REASON.EVIDENCE_RED, `measurements not derivable from run ${run.id}: ${missing.join(", ")}`);
       const stale = freshness(executedAt, ctx.req.freshness.opsDrillMaxAgeHours, ctx.now, rec.source);

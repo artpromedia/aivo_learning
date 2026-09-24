@@ -266,7 +266,7 @@ describe("the producer workflow: the same run's audit, the committed pools, leas
     assert.match(readFileSync(join(ROOT, CALLER), "utf8"), /^run-name: "Model readiness \$\{\{ inputs\.environment \}\} — \$\{\{ inputs\.candidate_sha \}\}\$\{\{ inputs\.run_serving_gate && ' \+ serving gate' \|\| '' \}\}"$/m);
   });
 
-  test("the P01 policy consumes exactly this job and artifact", () => {
+  test("the P01 policy and the P11 certificate consume exactly this job and artifact", () => {
     const policy = JSON.parse(readFileSync(join(ROOT, "scripts", "ci", "candidate-evidence-policy.json"), "utf8"));
     const e = policy.evidence.find((x) => x.id === "model-production-readiness");
     assert.equal(e.workflowPath, CALLER);
@@ -274,5 +274,14 @@ describe("the producer workflow: the same run's audit, the committed pools, leas
     assert.ok(e.requiredJobs.includes(gateJob), `${gateJob} is a required job`);
     const spec = e.artifacts.find((a) => a.content === "serving-gate");
     assert.deepEqual({ name: spec.name, producerJob: spec.producerJob, file: spec.file }, { name: "serving-gate-production", producerJob: gateJob, file: "serving-gate-evidence.json" });
+    const req = JSON.parse(readFileSync(join(ROOT, "docs", "release", "production-certificate-requirements.json"), "utf8"));
+    const cond = req.conditions.find((c) => c.id === "model.serving-gate");
+    assert.equal(cond.producerGap, undefined, "the producer gap is closed by a real producer");
+    assert.deepEqual(cond.producer.artifact, { name: "serving-gate-production", file: "serving-gate-evidence.json" });
+    assert.equal(cond.producer.workflowPath, CALLER);
+    assert.ok(cond.producer.requiredJobs.includes(gateJob) && cond.producer.requiredJobs.includes("audit"));
+    assert.ok(new RegExp(cond.producer.displayTitle).test(`Model readiness production — ${"a".repeat(40)} + serving gate`));
+    assert.ok(!new RegExp(cond.producer.displayTitle).test(`Model readiness staging — ${"a".repeat(40)} + serving gate`));
+    assert.ok(!new RegExp(cond.producer.displayTitle).test(`Model readiness production — ${"a".repeat(40)}`), "an audit without the gate is not the producer run");
   });
 });
