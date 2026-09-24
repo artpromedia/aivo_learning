@@ -28,6 +28,31 @@
  *        affirmatively outside an approved rendering or denial
  *   P1 — unavailable-report claims (a pen-test/VPAT/ACR/SOC 2 report described
  *        as available when none exists)
+ *   P0 — launch scope (P11, scripts/release/public-scope-claims.mjs) in public
+ *        scope: universal coverage ("all curricula"), diagnostic/autism-test
+ *        equivalence, savings claims, provider/model internals outside the
+ *        legal subprocessor register, and a Free claim that contradicts the
+ *        plan catalog ($0, no card)
+ *   P1 — a coverage-bearing phrase (grade band/level, subject/language count,
+ *        curriculum name, offline, functioning level, neurodivergent profile)
+ *        that no advertised claim of docs/release/launch-coverage-matrix.json
+ *        registered for that dimension and surface explains
+ *   P1 — a WITHDRAWN claim of the matrix whose phrase is still in public copy
+ *        (withdrawing a claim means the copy no longer carries it)
+ *   P1 (--release only) — an advertised claim of the matrix that rests on
+ *        statically unqualified slices (rights not cleared / in scope, or no
+ *        supported serving evaluation for every combination and learning
+ *        profile). Nothing waives it: the matrix accepts no exception field.
+ *        Without --release (the per-change gate, `pnpm release:gate`) such a
+ *        claim is listed in the report's launchScopeUnqualified and printed,
+ *        not failed: qualification needs real-environment evidence (serving
+ *        evaluations, signed stage decisions, executed journeys) that no
+ *        change can produce, so failing every change on it would deadlock the
+ *        repository, and an engineer-recorded waiver would be a fake decision.
+ *        The production certificate runs the gate with --release, and refuses
+ *        FULL_GO on the same claims through its coverage condition.
+ *   P0 — the launch coverage matrix itself is invalid, or a launch-scope rule
+ *        no longer detects its own inline samples
  *
  * There is NO allowlist for defects. The only pass conditions are: the exact
  * approved renderings in the registry, explicit denial phrasing, and
@@ -40,16 +65,31 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-coverage-core.mjs";
+import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine, surfaceOf } from "./release/public-scope-claims.mjs";
+import { blankSourceComments } from "./release/source-comments.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+const argv = process.argv.slice(2);
+// --root <dir>: scan another checkout (the planted-overclaim tests run the
+// real gate against a disposable copy; production runs never pass it).
+const rootIdx = argv.indexOf("--root");
+const ROOT = rootIdx >= 0 && argv[rootIdx + 1] ? path.resolve(argv[rootIdx + 1]) : path.resolve(__dirname, "..");
+// --now <iso>: the clock registry records expire against (an offline
+// certificate reproduction passes its own clock).
+const nowIdx = argv.indexOf("--now");
+const NOW = nowIdx >= 0 && Number.isFinite(Date.parse(argv[nowIdx + 1] ?? "")) ? Date.parse(argv[nowIdx + 1]) : Date.now();
 
-const args = new Set(process.argv.slice(2));
+const args = new Set(argv);
+// --release: judge the copy as a RELEASE would — an advertised claim resting on
+// unqualified slices is a P1 finding (the production certificate runs this).
+const RELEASE = args.has("--release");
 const JSON_OUT = args.has("--json");
 const QUIET = args.has("--quiet");
 
 const SCRIPT_NAME = "check-public-claims";
-const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
+// A release-mode run never overwrites the per-change findings the release gate reads.
+const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}${RELEASE ? ".release" : ""}.json`);
 const REGISTRY_FILE = path.join(ROOT, "packages/public-claims-registry/src/records.json");
 
 /* ------------------------------ Targets ------------------------------- */
@@ -103,7 +143,7 @@ function listFiles(entry) {
 
 const registry = JSON.parse(fs.readFileSync(REGISTRY_FILE, "utf8"));
 const records = registry.records;
-const NOW = Date.now();
+// NOW (above): the clock registry records expire against.
 
 const findings = [];
 const rel = (p) => path.relative(ROOT, p);
@@ -130,6 +170,73 @@ const add = (file, line, severity, message, evidence) =>
       if (r.evidenceType !== "external_report") add(regRel, 1, "P0", `${r.claimId}: independently_verified without external_report evidence`, "");
     }
   }
+}
+
+/* --------------------------- Launch scope (P11) ------------------------ */
+// Advertised coverage must match docs/release/launch-coverage-matrix.json, and
+// the Free claim must match the plan catalog. A matrix that does not validate,
+// or a rule that stopped detecting its own samples, fails the gate (P0).
+const MATRIX_FILE = path.join(ROOT, "docs/release/launch-coverage-matrix.json");
+const SERVING_MATRIX_FILE = path.join(ROOT, "ml/evals/coverage/supported-matrix.json");
+const REQUIREMENTS_FILE = path.join(ROOT, "docs/release/production-certificate-requirements.json");
+const PLANS_FILE = path.join(ROOT, "packages/billing-entitlements/src/plans.ts");
+const readJsonOrNull = (file) => {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+};
+const CLAIM_PATTERNS = [];
+// Patterns of WITHDRAWN claims: their phrase may not stay in public copy.
+const WITHDRAWN_PATTERNS = [];
+// Advertised claims resting on unqualified slices (listed in the report and
+// the text output; P1 findings with --release).
+const LAUNCH_SCOPE_UNQUALIFIED = [];
+let FREE_FACTS = null;
+{
+  const matrixRel = rel(MATRIX_FILE);
+  const matrix = readJsonOrNull(MATRIX_FILE);
+  const requirements = readJsonOrNull(REQUIREMENTS_FILE);
+  if (!matrix) {
+    add(matrixRel, 1, "P0", "launch coverage matrix is missing or unreadable — advertised coverage cannot be checked", "");
+  } else {
+    const journeyIds = requirements ? new Set((requirements.journeys ?? []).map((j) => j.id)) : null;
+    const { problems, claims } = validateLaunchMatrix(matrix, {
+      servingMatrix: readJsonOrNull(SERVING_MATRIX_FILE),
+      fileExists: (p) => fs.existsSync(path.join(ROOT, p)),
+      journeyIds,
+    });
+    for (const problem of problems) add(matrixRel, 1, "P0", `launch coverage matrix: ${problem}`, "");
+    for (const c of matrix.advertisedClaims ?? []) {
+      if (c?.state !== "advertised" && c?.state !== "withdrawn") continue;
+      for (const src of c.patterns ?? []) {
+        try {
+          const compiled = { id: c.id, re: compileClaimPattern(src), dimensions: Array.isArray(c.dimensions) ? c.dimensions : [], surfaces: Array.isArray(c.surfaces) ? c.surfaces : [] };
+          (c.state === "advertised" ? CLAIM_PATTERNS : WITHDRAWN_PATTERNS).push(compiled);
+        } catch {
+          /* reported by validateLaunchMatrix */
+        }
+      }
+    }
+    // Registering a phrase is not qualifying it. An advertised claim resting
+    // on slices whose rights or evaluation cannot qualify them is listed (and
+    // is a P1 finding with --release); nothing in the matrix can waive it.
+    for (const c of claims) {
+      if (c.state !== "advertised" || c.staticallyUnqualifiedSlices.length === 0) continue;
+      LAUNCH_SCOPE_UNQUALIFIED.push({ claim: c.id, unqualifiedSlices: c.staticallyUnqualifiedSlices });
+      if (RELEASE) {
+        add(matrixRel, 1, "P1", `advertised claim ${c.id} rests on slices that are not qualified (${c.staticallyUnqualifiedSlices.join(", ")}) — a release may advertise only qualified coverage: qualify the slices, or narrow the copy and withdraw the claim`, "");
+      }
+    }
+  }
+  try {
+    FREE_FACTS = freePlanFacts(fs.readFileSync(PLANS_FILE, "utf8"));
+  } catch {
+    FREE_FACTS = null;
+  }
+  if (!FREE_FACTS) add(rel(PLANS_FILE), 1, "P0", "the Free plan's amountCents / requiresPaymentMethodForTrial could not be read — the Free claim cannot be checked against the product", "");
+  for (const failure of launchScopeSelfTest()) add("scripts/release/public-scope-claims.mjs", 1, "P0", `launch-scope rule self-test failed: ${failure}`, "");
 }
 
 /* ------------------------------ Vocab -------------------------------- */
@@ -298,12 +405,21 @@ for (const file of files) {
   const raw = fs.readFileSync(file, "utf8");
   const lines = raw.split("\n");
   const publicLines = isMessages ? messagePublicPaths(raw) : null;
+  // The launch-scope rules judge rendered copy, so comment text in ts/tsx is
+  // not public text. A tokenizer (scripts/release/source-comments.mjs) blanks
+  // exactly the comments — never a string, template or regex literal, JSX
+  // attribute or JSX text that merely contains "//" or "/*" — and whatever
+  // remains on a line, including copy after a `{/* … */}`, is judged.
+  const isSource = /\.(ts|tsx)$/.test(file);
+  const codeLines = isSource ? blankSourceComments(raw, { jsx: file.endsWith(".tsx") }).split("\n") : null;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const norm = normalize(line);
     const lineNo = i + 1;
     const inPublicScope = publicLines === null || publicLines.has(lineNo);
+    // The line without its comments (ts/tsx) — the text the launch-scope rules judge.
+    const launchText = isSource ? (codeLines[i] ?? "") : line;
 
     // Draft markers apply everywhere in public content.
     for (const [re, label] of DRAFT_MARKERS) {
@@ -374,6 +490,21 @@ for (const file of files) {
       !CERT_ALLOWED.some((re) => re.test(norm))
     ) {
       add(fileRel, lineNo, "P1", "certification language (certified/audited/compliant) outside an approved claim rendering", line.trim());
+    }
+
+    // Launch scope (P11): universal coverage, diagnostic equivalence, savings,
+    // provider internals, Free-claim drift, unregistered coverage phrases.
+    if (inPublicScope && launchText.trim() !== "") {
+      const english = !isMessages || path.basename(file) === "en.json";
+      const legalDisclosure = fileRel.startsWith("apps/web/src/content/legal/");
+      for (const f of scanPublicLine(normalize(launchText), { english, legalDisclosure, claimPatterns: CLAIM_PATTERNS, freeFacts: FREE_FACTS, surface: surfaceOf(fileRel) })) {
+        add(fileRel, lineNo, f.severity, f.message, line.trim());
+      }
+      // A withdrawn claim means the copy no longer carries it.
+      for (const w of WITHDRAWN_PATTERNS) {
+        const m = w.re.exec(normalize(launchText));
+        if (m) add(fileRel, lineNo, "P1", `claim ${w.id} is withdrawn in docs/release/launch-coverage-matrix.json but its phrase "${m[0]}" is still in public copy — narrow the copy, or advertise (register) the claim again`, line.trim());
+      }
     }
 
     // Reports described as available when none exists.
@@ -458,6 +589,8 @@ const report = {
     return a.line - b.line;
   }),
   summary,
+  mode: RELEASE ? "release" : "change",
+  launchScopeUnqualified: LAUNCH_SCOPE_UNQUALIFIED,
 };
 
 fs.mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true });
@@ -467,6 +600,11 @@ if (JSON_OUT) {
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 } else {
   if (!QUIET) console.log(`check-public-claims — ${files.length} public files, ${records.length} registry records`);
+  if (!RELEASE) {
+    for (const e of LAUNCH_SCOPE_UNQUALIFIED) {
+      console.log(`[unqualified] advertised claim ${e.claim} rests on unqualified slices (${e.unqualifiedSlices.join(", ")}) — a release fails on it (--release) and the production certificate HOLDs on it until the slices qualify or the copy is narrowed and the claim withdrawn`);
+    }
+  }
   for (const f of report.findings) {
     console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);
     if (f.evidence) console.log(`    > ${f.evidence}`);

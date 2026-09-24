@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // =============================================================================
-// db-certification.mjs — P07 real-Postgres family + IEP + web certification.
+// db-certification.mjs — P07 real-Postgres family + IEP + web + learning +
+// integration certification.
 // -----------------------------------------------------------------------------
 // Green CI run 35805408452 (verify-test job 107004991344) reported 375
 // family-svc and 159 iep-svc real-Postgres cases as SKIPPED — the app_runtime
@@ -8,13 +9,17 @@
 // and C07 consent-binding/race probes — because no job gave them a database.
 // apps/web's *.pg.test.ts suites (C09 safety lease/takeover and delivery
 // races, C10 claim races and legacy ledger, the P08 two-replica revocation
-// proof) skipped the same way. This tool makes that outcome impossible to
-// certify:
+// proof) skipped the same way. learning-svc's and integration-svc's DB
+// suites ran only inside billing-integration, whose job conclusion never
+// showed which of them executed or skipped. This tool makes that outcome
+// impossible to certify:
 //
 //   * a committed, machine-readable REQUIRED-SUITE MANIFEST
 //     (scripts/ci/db-certification-manifest.json) that must equal what source
 //     discovery finds (every test file carrying a DB marker), so a new DB
-//     suite cannot be left out and a vanished one cannot stay listed;
+//     suite cannot be left out and a vanished one cannot stay listed — and,
+//     where the service pins its strict gate (strictGateMarkers), every
+//     required suite must call it, so none can skip instead of failing;
 //   * explicit PREREQUISITES: the service's own database env contract, a
 //     complete migrated schema (every entry of the service's journal applied:
 //     packages/db's, or apps/web's own — `migrate` applies a service-owned
@@ -205,6 +210,14 @@ export function validateManifest(m) {
     }
     if (typeof s.databaseEnv !== "string" || !s.databaseEnv) problems.push(`${where}: databaseEnv required`);
     if (!Array.isArray(s.dbMarkers) || s.dbMarkers.length === 0) problems.push(`${where}: dbMarkers must be non-empty`);
+    if (s.strictGateMarkers !== undefined) {
+      const g = s.strictGateMarkers;
+      if (!Array.isArray(g) || g.length === 0 || !g.every((m) => typeof m === "string" && m.length > 0)) {
+        problems.push(`${where}: strictGateMarkers must be a non-empty list of the strict gate's call markers`);
+      } else if (Array.isArray(s.dbMarkers)) {
+        for (const m of g) if (!s.dbMarkers.includes(m)) problems.push(`${where}: strict gate marker ${m} must also be a dbMarker (a gated suite is a DB suite)`);
+      }
+    }
     if (!Number.isInteger(s.timeoutMinutes) || s.timeoutMinutes < 1) problems.push(`${where}: timeoutMinutes must be a positive integer`);
     if (s.runtimeRole !== undefined) {
       const r = s.runtimeRole;
@@ -302,18 +315,26 @@ export function listTestFiles(serviceDirAbs, testRoot, recursive) {
   return [...out].sort();
 }
 
-/** Every test file under the service's test root(s), classified from its source. */
+/**
+ * Every test file under the service's test root(s), classified from its
+ * source. `ungated`: DB suites that never call the service's strict gate
+ * (manifest `strictGateMarkers`) — they would skip, not fail, under
+ * AIVO_REQUIRE_DB_CERTIFICATION=1 outside this runner.
+ */
 export function discoverService(repoRoot, svc) {
   const serviceDirAbs = path.join(repoRoot, svc.dir);
   const files = listTestFiles(serviceDirAbs, testRootsOf(svc), svc.recursive);
   const db = [];
   const skipOnly = [];
+  const ungated = [];
   for (const rel of files) {
     const src = fs.readFileSync(path.join(serviceDirAbs, rel), "utf8");
-    if (svc.dbMarkers.some((m) => src.includes(m))) db.push(rel);
-    else if (SKIP_MECHANISM_RE.test(src)) skipOnly.push(rel);
+    if (svc.dbMarkers.some((m) => src.includes(m))) {
+      db.push(rel);
+      if (Array.isArray(svc.strictGateMarkers) && !svc.strictGateMarkers.some((m) => src.includes(m))) ungated.push(rel);
+    } else if (SKIP_MECHANISM_RE.test(src)) skipOnly.push(rel);
   }
-  return { files, db, skipOnly };
+  return { files, db, skipOnly, ungated };
 }
 
 /** Manifest vs discovery. Any entry here fails certification. */
@@ -329,9 +350,13 @@ export function checkDrift(svc, discovered) {
   for (const f of other.keys()) {
     if (!discoveredDb.has(f)) out.push(failure("manifest.stale-other-db-contract-suite", `${svc.id}: otherDbContractSuites lists ${f}, which is absent or no longer carries a DB marker`, { file: f }));
   }
+  const ungated = new Set(discovered.ungated ?? []);
   for (const f of listed) {
     if (!existing.has(f)) out.push(failure("manifest.vanished-suite", `${svc.id}: required suite ${f} no longer exists`, { file: f }));
     else if (!discoveredDb.has(f)) out.push(failure("manifest.not-db-gated", `${svc.id}: required suite ${f} no longer carries any DB marker (${svc.dbMarkers.join(", ")})`, { file: f }));
+    else if (ungated.has(f)) {
+      out.push(failure("manifest.ungated-suite", `${svc.id}: required suite ${f} does not go through the strict gate (${(svc.strictGateMarkers ?? []).join(" / ")}) — without it the suite skips instead of failing when AIVO_REQUIRE_DB_CERTIFICATION=1 finds no database`, { file: f }));
+    }
   }
   const gates = new Map((svc.nonDbSkipGates ?? []).map((g) => [g.file, g]));
   for (const f of discovered.skipOnly) {

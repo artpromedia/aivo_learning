@@ -71,7 +71,8 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
       name: `${tutor.subject} with ${tutor.name}`,
       description: tutor.summary,
       subject: tutor.subject,
-      level: "K–12",
+      // No educationalLevel: no launch-coverage slice qualifies a grade range
+      // for any tutor (docs/release/launch-coverage-matrix.json, P11).
       path,
       inLanguage: hreflang[locale as keyof typeof hreflang] ?? "en",
       // M07: only tutors the Free plan actually includes (the core tutors) are

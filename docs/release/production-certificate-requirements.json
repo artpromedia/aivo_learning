@@ -1,0 +1,950 @@
+{
+  "schema": "aivo.production-certificate.requirements/v1",
+  "version": "2026-09-23.5",
+  "$comment": "P11 production certificate requirements, consumed by scripts/release/production-certificate.mjs. Data only: every condition names the canonical verifier whose decision it CONSUMES (never re-derives) and the real evidence it needs. The certificate's outcome is exactly one of FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV. FULL_GO is impossible while any condition below is unknown, red, skipped, waived, stale, identity-mismatched or supported only by rehearsal/synthetic/fixture evidence. Evidence an operator names (ops drills, the serving gate, execution reports) counts only as the output of its declared producer workflow run, read back through the Actions API and bound to the candidate commit, the run's time window, its inputs and jobs, and (where the producer publishes one) the bytes of its own artifact; where no producer exists the gap is declared (producerGap) and the condition HOLDs. A P01 job conclusion (ci-job-conclusion) never proves which suites executed. Validated by validateRequirements (every path, P01 evidence id, P07 suite, journey-manifest id, Maestro flow, producer workflow and two-tenant test title must exist). The certificate is evidence; the P01 candidate-evidence verdict remains the production gate.",
+  "targetEnvironment": "production",
+  "freshness": {
+    "postRolloutVerdictMaxAgeHours": 72,
+    "preMutationVerdictMaxAgeHours": 168,
+    "dbCertificationMaxAgeHours": 168,
+    "journeyEvidenceMaxAgeHours": 168,
+    "modelAuditMaxAgeHours": 24,
+    "servingGateMaxAgeHours": 24,
+    "restoreReceiptMaxAgeHours": 48,
+    "restoreRecoveryLagHours": 26,
+    "opsDrillMaxAgeHours": 2160
+  },
+  "evidenceClasses": {
+    "deployed": "Executed against the deployed exact candidate (staging certification lane or production).",
+    "deployed-device": "Executed on Android/iOS devices or simulators against the deployed exact candidate (mobile-e2e.yml certification).",
+    "ci-real-service": "Executed for the exact candidate SHA in CI against real service processes and a real Postgres (no mocked success envelopes).",
+    "ci-real-db": "Executed for the exact candidate SHA in CI against a real migrated Postgres, with per-suite executed/skipped counts (the P07 attestation).",
+    "ci-job-conclusion": "A workflow job the accepted P01 verdict recorded as concluded success. It does not show which suites ran or whether any case skipped (DATABASE_URL-gated suites self-skip), so it never satisfies a journey check: supplementary only, like ci-in-process.",
+    "ci-in-process": "Executed for the exact candidate SHA in CI against the web app in-process (next dev + embedded PGlite; backend services absent or degraded). Supplementary only: it never satisfies a journey check on its own.",
+    "static-audit": "A deterministic audit of the candidate's committed sources (public copy, registries, structural guards). Supplementary for journeys.",
+    "release-artifact": "An immutable build artifact bound to the candidate (the Build & Publish release manifest).",
+    "record": "A committed, gate-checked record at the candidate (model program truth, launch ledger, coverage matrix) whose statuses are consumed as recorded, never upgraded.",
+    "real": "A real controlled operation in a real environment (restore drill, rollback, alert, capacity, incident exercise) with verified provenance.",
+    "rehearsal": "A dry run, fixture, synthetic or prepared-but-not-executed package. NEVER satisfies a condition."
+  },
+  "conditions": [
+    {
+      "id": "release.identity",
+      "category": "release",
+      "title": "Frozen candidate: exact SHA and the Build & Publish release manifest (image digests) it deploys",
+      "kind": "release-identity",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "build-artifacts.yml (302784704) artifact release-manifest for the candidate SHA",
+      "runPackage": "Merge the candidate to main; Build & Publish Artifacts publishes release-manifest (commit == SHA). gh run download <build run> -n release-manifest"
+    },
+    {
+      "id": "release.pre-mutation-verdict",
+      "category": "release",
+      "title": "P01 pre-mutation candidate-evidence verdict (PHASE_PASS) of the deploy-production run",
+      "kind": "p01-verdict",
+      "phase": "pre-mutation",
+      "acceptDecisions": [
+        "PHASE_PASS"
+      ],
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "deploy-production.yml (302713686) artifact candidate-evidence-pre-mutation (pre-mutation-verdict.json)",
+      "runPackage": "gh workflow run deploy-production.yml -f git_sha=<sha>; then node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase pre-mutation --expect-decision PHASE_PASS"
+    },
+    {
+      "id": "release.post-rollout-verdict",
+      "category": "release",
+      "title": "P01 post-rollout candidate-evidence verdict for production (the production decision)",
+      "kind": "p01-verdict",
+      "phase": "post-rollout",
+      "acceptDecisions": [
+        "FULL_PRODUCTION_GO",
+        "PARTIAL_SCOPED_GO"
+      ],
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "deploy-production.yml (302713686) artifact candidate-evidence-post-rollout (post-rollout-verdict.json), read through the Actions API (run identity)",
+      "runPackage": "After the controlled installation: node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO"
+    },
+    {
+      "id": "db.real-postgres-certification",
+      "category": "release",
+      "title": "P07 real-Postgres family / IEP / web certification attestation for the candidate, and the schema identity it certified",
+      "kind": "db-certification",
+      "waivable": false,
+      "requiresRealEnvironment": false,
+      "evidenceSource": "ci.yml (299163572) db-certification job artifact db-certification-attestation (combined), verified with scripts/ci/db-certification.mjs verifyCombined against the candidate's committed required-suite manifest",
+      "runPackage": "gh run download <CI run for the SHA> -n db-certification-attestation"
+    },
+    {
+      "id": "release.launch-evidence-ledger",
+      "category": "release",
+      "title": "Evidence Program launch ledger at the exact SHA (staging, signed mobile, post-image certification, learner P0 defects, accessibility matrix, Focus, analytics)",
+      "kind": "launch-evidence-ledger",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "mobileCriteria": [
+        "signed_mobile_artifacts"
+      ],
+      "evidenceSource": "docs/release/launch-evidence.json judged by scripts/ci/check-evidence-launch.mjs evaluateLaunch (operator-recorded evidence bound to the SHA)",
+      "runPackage": "An operator records each block with gitSha == <sha> and a verifiable evidenceRef; pnpm evidence:launch -- --sha <sha>"
+    },
+    {
+      "id": "model.production-readiness-audit",
+      "category": "model",
+      "title": "Production Model Readiness Audit after the rollout: GO, every replica Ready, serving the manifest's model-serving digest",
+      "kind": "model-audit",
+      "component": "model",
+      "waivable": true,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "model-production-readiness.yml (364996276) artifact model-readiness-production-<runId>, judged by scripts/ci/model-production-readiness.mjs evaluateAudit",
+      "runPackage": "gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=<approved-stock|aivo-derivative> -f required_pools=aivo-tutor (docs/ops/model-readiness-audit.md)"
+    },
+    {
+      "id": "model.serving-gate",
+      "category": "model",
+      "title": "Post-rollout serving gate: required pools, accepted runtime identities and a synthetic canary transaction through the deployed route",
+      "kind": "serving-gate",
+      "component": "model",
+      "waivable": true,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "python -m model_serving_svc.serving_gate evidence document (aivo.model-serving.serving-gate-evidence/1), read from its producing workflow run's artifact; every required pool gated (PASS, runtime identity accepted) and sent a canary whose receipt pins the gated artifact digest, which must equal the digest the production audit observed",
+      "runPackage": "Add a workflow (e.g. a job of model-production-readiness.yml) that runs the serving gate with the read and canary identities against the production gateway and uploads its JSON as an artifact; declare it here as the producer {workflowPath, artifact:{name, file}}; run it for the candidate after the rollout.",
+      "requiredPools": [
+        "aivo-tutor"
+      ],
+      "producerGap": "No workflow runs `python -m model_serving_svc.serving_gate` against the production gateway and publishes its evidence as an artifact, so an operator-supplied serving-gate document cannot be bound to production, the candidate or a run: it is never more than UNVERIFIABLE."
+    },
+    {
+      "id": "model.program-truth",
+      "category": "model",
+      "title": "Model program four results at the candidate: sourceComplete, servingQualified, productionAuthorized PASS; realTrainingProven PASS or a permitted NOT_APPLICABLE",
+      "kind": "model-truth",
+      "component": "model",
+      "waivable": true,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json runpodExecutionPathStatus at the candidate (enforced by the audit:model-program-truth gate)",
+      "runPackage": "docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.md"
+    },
+    {
+      "id": "coverage.launch-matrix",
+      "category": "coverage",
+      "title": "Every advertised launch-coverage slice is qualified (rights + evaluation + executed journey)",
+      "kind": "coverage-matrix",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "evidenceSource": "docs/release/launch-coverage-matrix.json at the candidate, qualified by scripts/release/launch-coverage-core.mjs against ml/evals/coverage/supported-matrix.json and this certificate's journey results",
+      "runPackage": "Qualify each advertised slice (EVALUATION_RUNBOOK.md section 10 serving qualification + signed verdict set) or constrain the public claim and withdraw it in the matrix"
+    },
+    {
+      "id": "claims.public-audit",
+      "category": "claims",
+      "title": "Public copy at the candidate: no universal coverage, diagnostic equivalence, savings claim, provider internals or Free drift; advertised coverage matches the matrix",
+      "kind": "public-claims",
+      "waivable": false,
+      "requiresRealEnvironment": false,
+      "evidenceSource": "scripts/check-public-claims.mjs (evaluator ref) run with --root <candidate checkout> --json",
+      "runPackage": "node scripts/check-public-claims.mjs --root <candidate checkout> --json > public-claims.json"
+    },
+    {
+      "id": "ops.restore-pitr",
+      "category": "operations",
+      "title": "Signed restore / PITR drill on an isolated target with measured RTO/RPO and intact source (C08 receipt)",
+      "kind": "restore-receipt",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "stanza": "aivo",
+      "recoveryDb": "aivo",
+      "requiredTables": [
+        "tenants",
+        "learners",
+        "iep_profiles",
+        "audit_events"
+      ],
+      "realRestoreSources": [
+        "pgbackrest"
+      ],
+      "evidenceSource": "backup-restore-verify CronJob receipt (configmap backup-restore-receipt, aivo-system) fetched by scripts/ci/fetch-restore-receipt.sh and judged by scripts/ci/verify-restore-receipt.mjs",
+      "runPackage": "bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill (production kubeconfig; docs/devops/production-deployment-runbook.md)"
+    },
+    {
+      "id": "ops.deployment-rollback",
+      "category": "operations",
+      "title": "Deployment rollback executed on a real environment for the candidate manifest, with post-rollback smoke",
+      "kind": "ops-drill",
+      "drillKind": "deployment-rollback",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "runbooks": [
+        "docs/devops/rollback-runbook.md"
+      ],
+      "requiredMeasurements": [
+        "rollbackSeconds",
+        "smokeAfterRollback"
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind deployment-rollback) naming a rollback.yml run that the certificate reads through the Actions API: head_sha == the candidate, dispatched with a real target (run title 'Rollback <env> — web <surface>, backend all', never 'none'), its rollback job (fail-closed post-rollback health verification) concluded success, and the record's executedAt inside the run. rollbackSeconds and smokeAfterRollback are derived from that job, never from the record.",
+      "runPackage": "Dispatch rollback.yml FROM THE CANDIDATE REF: gh workflow run rollback.yml --ref <candidate branch/tag at sha> -f environment=staging -f target=both -f components=all [-f to_run_id=<previous build run>]; roll forward; commit an ops-drill record {drillKind, workflowRun:{id}, candidateSha, manifestSha256, environment, executedAt (inside the run), outcome, owner} under docs/release/certificate-evidence/<sha>/",
+      "producer": {
+        "workflowPath": ".github/workflows/rollback.yml",
+        "displayTitle": "^Rollback (staging|production) — web (web-learner|web-help-center|both), backend all$",
+        "environmentFrom": "^Rollback (staging|production) ",
+        "requiredJobs": [
+          "rollback"
+        ],
+        "measure": {
+          "rollbackSeconds": "job:rollback:seconds",
+          "smokeAfterRollback": "job:rollback:conclusion"
+        }
+      }
+    },
+    {
+      "id": "ops.model-rollback",
+      "category": "operations",
+      "title": "Model rollback to a qualified target through the deployed route",
+      "kind": "ops-drill",
+      "drillKind": "model-rollback",
+      "component": "model",
+      "waivable": true,
+      "requiresRealEnvironment": true,
+      "runbooks": [
+        "docs/aivo-model-program/ROLLBACK_RUNBOOK.md"
+      ],
+      "requiredMeasurements": [
+        "rollbackSeconds",
+        "servingGateAfterRollback"
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback); counts only from its producing workflow run (none exists yet — see producerGap)",
+      "runPackage": "Add a workflow that executes docs/aivo-model-program/ROLLBACK_RUNBOOK.md against the deployed route for the candidate and publishes the post-rollback serving-gate evidence as an artifact; declare it here as the producer (workflowPath, displayTitle, requiredJobs, measure); then run it for the candidate.",
+      "producerGap": "No workflow performs a model rollback through the deployed route and publishes its result (the ROLLBACK_RUNBOOK is an operator procedure). Until one exists, no operator record can be bound to a run that did it."
+    },
+    {
+      "id": "ops.alert-routing",
+      "category": "operations",
+      "title": "Alert routing and ownership: a synthetic alert reaches the on-call route and is acknowledged by its owner",
+      "kind": "ops-drill",
+      "drillKind": "alert-routing",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "runbooks": [
+        "infra/prometheus/aivo-slo-alerts.yaml",
+        "infra/k8s/ops-alerts-external-monitor.yaml",
+        "scripts/deploy/configure-pagerduty.sh"
+      ],
+      "requiredMeasurements": [
+        "alertToPageSeconds",
+        "acknowledgedBy"
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind alert-routing); counts only from its producing workflow run (none exists yet — see producerGap)",
+      "runPackage": "Add a workflow that fires an Alertmanager test alert through the production route and records delivery time and the acknowledging owner role from the paging provider's API; declare it here as the producer; then run it for the candidate.",
+      "producerGap": "No workflow fires a synthetic alert through the production routing and records the page delivery and acknowledging owner. Until one exists, no operator record can be bound to a run that did it."
+    },
+    {
+      "id": "ops.capacity-cost-limits",
+      "category": "operations",
+      "title": "Capacity and cost limits exercised: platform load within limits and the capped funded-operations drill executed",
+      "kind": "ops-drill",
+      "drillKind": "capacity-cost",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "preparedPackages": [
+        "infra/runpod/drills/p09-funded-operations-drill.json"
+      ],
+      "runbooks": [
+        "docs/aivo-model-program/CAPACITY_QUALIFICATION.md",
+        "docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md"
+      ],
+      "requiredMeasurements": [
+        "peakLoad",
+        "costCeilingRespected"
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind capacity-cost) plus the executed P09 drill record; counts only from its producing workflow run (none exists yet — see producerGap)",
+      "runPackage": "Execute infra/runpod/drills/p09-funded-operations-drill.json under explicit budget authority, and add a workflow that runs the platform load profile against staging for the candidate and publishes its measurements; declare it here as the producer.",
+      "producerGap": "No workflow executes the platform load profile against the candidate with HPA/limit measurements, and the P09 capped funded-operations drill is prepared, not executed. Until a producing run exists, no operator record is evidence."
+    },
+    {
+      "id": "ops.incident-runbooks",
+      "category": "operations",
+      "title": "Incident runbooks exercised (game day) by their owners",
+      "kind": "ops-drill",
+      "drillKind": "incident-exercise",
+      "waivable": false,
+      "requiresRealEnvironment": true,
+      "runbooks": [
+        "docs/devops/production-deployment-runbook.md",
+        "docs/devops/rollback-runbook.md",
+        "docs/devops/db-rollback-runbook.md",
+        "docs/runbooks/district-dashboard-outage.md",
+        "docs/runbooks/dsar-export-credential-exposure.md",
+        "docs/runbooks/verification-email-not-received.md"
+      ],
+      "requiredMeasurements": [
+        "runbooksExercised",
+        "timeToMitigateSeconds"
+      ],
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise); counts only from its producing workflow run (none exists yet — see producerGap)",
+      "runPackage": "Add a dispatch workflow for game-day exercises whose Environment approval names the runbook owners and whose jobs record timings and outcomes as an artifact; declare it here as the producer; then run the exercise for the candidate.",
+      "producerGap": "No workflow records a game-day exercise of the listed runbooks (owners, timings, follow-ups) bound to the candidate. Until one exists, no operator record can be bound to a run that did it."
+    }
+  ],
+  "journeys": [
+    {
+      "id": "journey.family-learning",
+      "title": "Account -> child -> explicit Free ($0, no card) or paid choice -> assessment/profile -> profile-adapted lesson -> durable completion -> parent-visible progress",
+      "p11": "Parent account -> child -> explicit Free/$0/no-card choice and separately paid choice -> assessment/profile -> profile-adapted lesson -> durable completion -> parent-visible progress. Exercise response loss, offline/restart/retry, simultaneous submissions and switching learners without data crossover.",
+      "journeyManifestIds": [
+        "billing-upgrade-context",
+        "baseline-handoff",
+        "learner-lesson-durable-completion",
+        "two-learner-context-restoration",
+        "homework-open-session-start"
+      ],
+      "checks": [
+        {
+          "id": "free-and-paid-choice",
+          "what": "Explicit Free ($0, no card) choice and, separately, a paid choice for a learner",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "ci",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "services/billing-svc (billing-integration job): per-learner Free activation at $0 with no card, typed 409 refusals, owner-parent only"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-in-process",
+              "covers": [
+                "e2e/tests/billing-trial-free-plan.spec.ts"
+              ]
+            },
+            {
+              "kind": "device-flows",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "flows": [
+                "activation-plan-free-one-tap.yaml",
+                "activation-happy-path.yaml",
+                "onboarding-school-external-only.yaml",
+                "onboarding-school-district-control.yaml",
+                "parent-pro-subject-selection.yaml"
+              ],
+              "component": "mobile"
+            }
+          ]
+        },
+        {
+          "id": "assessment-profile-adapted-lesson",
+          "what": "Assessment -> learning profile -> a lesson adapted to that profile on the deployed candidate",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "e2e/tests/family-golden-journey.e2e.spec.ts (Family golden journey, real services)"
+              ]
+            },
+            {
+              "kind": "playwright-specs",
+              "source": "staging-journeys",
+              "class": "deployed",
+              "specs": [
+                "tests/staging/parent-write-journeys.spec.ts"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-in-process",
+              "covers": [
+                "e2e/tests/tutor-learning-brain-adaptation.e2e.spec.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "durable-completion-recovery",
+          "what": "Durable completion under response loss, offline, app restart and retry; the server confirms it exactly once",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "ci",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "services/learning-svc/tests/lesson-shell-p04-durable-completion.test.ts",
+                "services/learning-svc/tests/completion-reconciler.test.ts"
+              ]
+            },
+            {
+              "kind": "db-suites",
+              "service": "learning-svc",
+              "suites": [
+                "tests/lesson-shell-p04-durable-completion.test.ts",
+                "tests/completion-reconciler.test.ts"
+              ]
+            },
+            {
+              "kind": "device-flows",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "flows": [
+                "learner-lesson-complete.yaml",
+                "learner-lesson-complete-recovery.yaml",
+                "offline-resume.yaml"
+              ],
+              "offlineFlows": [
+                "learner-lesson-complete-recovery.yaml",
+                "offline-resume.yaml"
+              ],
+              "component": "mobile"
+            }
+          ]
+        },
+        {
+          "id": "parent-visible-progress",
+          "what": "The completed lesson is visible to the parent (server ledger, exactly once)",
+          "evidence": [
+            {
+              "kind": "device-flows",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "flows": [
+                "learner-lesson-complete.yaml"
+              ],
+              "requireLedgerCheck": true,
+              "component": "mobile"
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-in-process",
+              "covers": [
+                "e2e/tests/tutor-progress-dashboard-update.e2e.spec.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "simultaneous-submissions",
+          "what": "Simultaneous submissions and retried completions never duplicate completion, usage, mastery or observation effects",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "ci",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "services/learning-svc/tests/lesson-shell-c04-probe-concurrent-writers.test.ts",
+                "services/learning-svc/src/routes/__tests__/lesson-shell.complete-atomicity.test.ts"
+              ]
+            },
+            {
+              "kind": "db-suites",
+              "service": "learning-svc",
+              "suites": [
+                "tests/lesson-shell-c04-probe-concurrent-writers.test.ts",
+                "tests/lesson-shell-c04-fix2-locked-writers.test.ts",
+                "tests/lesson-shell-c04-probe-attempt-keys.test.ts",
+                "tests/lesson-shell-answer-receipts.test.ts",
+                "tests/lesson-shell-p04-durable-completion.test.ts",
+                "tests/usage-ledger.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "learner-switching-no-crossover",
+          "what": "Switching learners switches every child-scoped view with no data crossover",
+          "evidence": [
+            {
+              "kind": "device-flows",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "flows": [
+                "parent-learner-switch.yaml",
+                "deeplink-multichild-pin-handoff.yaml"
+              ],
+              "component": "mobile"
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-in-process",
+              "covers": [
+                "e2e/tests/parent-pin-handoff.spec.ts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journey.curriculum-context",
+      "title": "LMS connector (optional) and adult-supplied syllabus / weekly plans for no-LMS learners; served learning reflects authorized context and profile",
+      "p11": "District-admin LMS connection configured through platform-admin connector capability; actual supported connector authentication, syllabus/classwork synchronization, disconnect/revoke and bounded retry. Also manual syllabus plus weekly plans for homeschool/out-of-school/no-LMS learners without a fabricated district. Served learning reflects the current authorized curriculum context and the child's profile. Ordinary coursework must not acquire a teacher-approval gate.",
+      "journeyManifestIds": [
+        "classroom-sync"
+      ],
+      "checks": [
+        {
+          "id": "lms-connector-contract",
+          "what": "Connector capability, authenticated-only surfaces, honest degraded states, disconnect/data delete and bounded retry",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "ci",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "services/integration-svc (verify-test and billing-integration jobs): connectors-routes, classroom-sync-routes, instructional-credential-refresh (no database; provider HTTP mocked)"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-in-process",
+              "covers": [
+                "e2e/tests/classroom-sync.spec.ts"
+              ]
+            },
+            {
+              "kind": "db-suites",
+              "service": "integration-svc",
+              "suites": [
+                "__tests__/classroom-sync-readiness-routes.test.ts",
+                "__tests__/classroom-sync-convergence.test.ts",
+                "__tests__/teacher-class-sync-overview.test.ts",
+                "src/__tests__/classroom-sync-item-learners-authority.test.ts",
+                "src/__tests__/classroom-sync-notification-inbox.test.ts",
+                "__tests__/sis-idempotency.test.ts",
+                "__tests__/provider-registry.test.ts",
+                "src/__tests__/connection-disconnect-data-delete.test.ts",
+                "src/__tests__/connection-credential-refresh-retry.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lms-connector-live",
+          "what": "Actual supported connector authentication and classwork synchronization against a provider sandbox",
+          "scopeable": true,
+          "evidence": [
+            {
+              "kind": "execution-record",
+              "source": "live-provider:google-classroom",
+              "class": "deployed",
+              "suites": [
+                "services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts"
+              ],
+              "requiresRealEnvironment": true,
+              "producerGap": "No workflow runs services/integration-svc/src/__tests__/google-classroom-live.gated.test.ts with provider sandbox credentials (GC_SANDBOX_ACCESS_TOKEN / GC_SANDBOX_COURSE_ID) and publishes its vitest JSON report as an artifact, so the gated live suite skips everywhere and no operator report is evidence."
+            }
+          ]
+        },
+        {
+          "id": "adult-supplied-plans-no-district",
+          "what": "Manual syllabus and weekly plans for homeschool / out-of-school / no-LMS learners, with no fabricated district",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "family-svc",
+              "suites": [
+                "test/weekly-plans.test.ts",
+                "test/weekly-plans-hardening.test.ts",
+                "test/weekly-plan-parse-bridge.test.ts",
+                "test/teacher-syllabus.test.ts",
+                "test/syllabus-link.test.ts",
+                "test/education-context.test.ts",
+                "test/holiday-plans.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "served-learning-reflects-context-and-profile",
+          "what": "Served learning pins the current authorized curriculum context and the child's profile revision",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "e2e/tests/family-golden-journey.e2e.spec.ts (lesson pins the acknowledged profile revision)"
+              ]
+            },
+            {
+              "kind": "db-suites",
+              "service": "family-svc",
+              "suites": [
+                "test/curriculum-alignment-lifecycle.test.ts",
+                "test/curriculum-publication-atomic.test.ts"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-in-process",
+              "covers": [
+                "e2e/tests/curriculum-alignment.spec.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "no-teacher-approval-for-coursework",
+          "what": "Ordinary coursework (weekly plans) is active immediately, with no teacher-approval step",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "family-svc",
+              "suites": [
+                "test/weekly-plans.test.ts"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "ci",
+              "class": "static-audit",
+              "covers": [
+                "release-gate: curriculum-target:no-bypass, planning-assistant:no-unbounded-actions"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journey.formal-iep",
+      "title": "Formal IEP: recommendation, source evidence, observations, exact version binding, human decision, consent/revocation, concurrency",
+      "p11": "Formal IEP generation/recommendation, source evidence, observation ingestion, exact proposed change/version binding, human decision, consent/revocation and live update recommendation. Prove safe behavior under concurrent updates, stale versions and unauthorized actors. A recommendation must not silently become an approved legal/educational plan change.",
+      "journeyManifestIds": [
+        "iep-lifecycle"
+      ],
+      "checks": [
+        {
+          "id": "recommendation-evidence-observations",
+          "what": "Recommendation from source evidence; atomic observation ingestion and replay",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "iep-svc",
+              "suites": [
+                "src/lib/evidence-ingestion.test.ts",
+                "src/routes/__tests__/observations-atomic.test.ts",
+                "src/lib/observation-event-reconciliation.test.ts",
+                "src/routes/__tests__/agent.test.ts",
+                "src/routes/__tests__/agent-artifacts.test.ts",
+                "src/routes/__tests__/recommendations.test.ts"
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "e2e/tests/iep-canonical.e2e.spec.ts (Canonical IEP real-infra lifecycle suite)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "version-binding-human-decision",
+          "what": "Exact proposed change / version binding and a recorded human decision; a recommendation never silently becomes an approved change",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "iep-svc",
+              "suites": [
+                "src/routes/__tests__/version-sections.test.ts",
+                "src/routes/__tests__/signatures.test.ts",
+                "src/lib/apply-saga-runner.test.ts",
+                "src/routes/__tests__/case-manager.test.ts",
+                "src/routes/__tests__/implementation-loop.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "consent-revocation",
+          "what": "Consent ownership / version binding and revocation",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "iep-svc",
+              "suites": [
+                "src/routes/__tests__/consents-apply-time.test.ts",
+                "src/routes/__tests__/consents-bound-change.test.ts",
+                "src/routes/__tests__/consents-reference-binding.test.ts",
+                "src/routes/__tests__/c07-probe-consent-binding.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "concurrency-stale-unauthorized",
+          "what": "Concurrent updates, stale versions and unauthorized actors fail honestly",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "iep-svc",
+              "suites": [
+                "src/routes/__tests__/c06-probe-replay-identity.test.ts",
+                "src/routes/__tests__/c07-probe-verify3-deadlock.test.ts",
+                "src/routes/__tests__/team.test.ts",
+                "src/routes/__tests__/progress-report-scope.test.ts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journey.access-safety-events",
+      "title": "Scoped authority and revocation, two-tenant denial, messaging cutoff, safety notices, durable events, mobile drafts",
+      "p11": "Family/teacher/caregiver/therapist scope and revocation; two-tenant access denial; multi-replica messaging/SSE cutoff; safety notification delivery and immediate view/ack denial after revocation; durable event replay and backpressure. Include draft preservation and truthful failure state on supported mobile devices.",
+      "journeyManifestIds": [
+        "cross-tenant-denial",
+        "care-team-invitation-access",
+        "therapist-authorized-learner-access",
+        "caregiver-restricted-section",
+        "messages-notification-destinations"
+      ],
+      "checks": [
+        {
+          "id": "role-scope-revocation",
+          "what": "Family, teacher, caregiver and therapist scope, expiry and revocation (runtime role, RLS)",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "family-svc",
+              "suites": [
+                "test/learner-read-authorization.test.ts",
+                "test/learner-read-policy-routes.test.ts",
+                "test/learner-read-policy-rls-role.test.ts",
+                "test/therapist-scope.test.ts",
+                "test/caregiver-invite-idor.test.ts",
+                "test/revocation-tombstones.test.ts",
+                "test/session-notes-authorization.test.ts",
+                "test/co-parent-invite-lifecycle.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two-tenant-denial",
+          "what": "Actors of two independent synthetic tenants are each refused the other tenant's learner data (both directions)",
+          "tenants": 2,
+          "evidence": [
+            {
+              "kind": "playwright-specs",
+              "source": "staging-journeys",
+              "class": "deployed",
+              "specs": [
+                "tests/staging/parent-write-journeys.spec.ts"
+              ],
+              "twoTenantCases": [
+                {
+                  "spec": "tests/staging/parent-write-journeys.spec.ts",
+                  "title": "cross-tenant learner access fails closed for an authenticated parent",
+                  "direction": "a-denied-b"
+                }
+              ]
+            },
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-api-ui",
+              "class": "ci-in-process",
+              "covers": [
+                "e2e/tests/cross-tenant.spec.ts"
+              ],
+              "twoTenantCases": [
+                {
+                  "spec": "tests/cross-tenant.spec.ts",
+                  "title": "tenant-demo actors cannot read the tenant-b learner (403 across roles)",
+                  "direction": "a-denied-b"
+                },
+                {
+                  "spec": "tests/cross-tenant.spec.ts",
+                  "title": "tenant-b actors cannot read the demo tenant's learner (vice versa)",
+                  "direction": "b-denied-a"
+                }
+              ]
+            },
+            {
+              "kind": "device-flows",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "flows": [
+                "cross-tenant-denial.yaml"
+              ],
+              "component": "mobile",
+              "twoTenantCases": [
+                {
+                  "flow": "cross-tenant-denial.yaml",
+                  "direction": "a-denied-b"
+                }
+              ]
+            },
+            {
+              "kind": "producer-gap",
+              "what": "No real-service suite has an actor of the second tenant attempt the first tenant's data: the staging lane (parent-write-journeys) and the device lane (cross-tenant-denial) seed one foreign learner and sign in as a first-tenant parent only. e2e/tests/cross-tenant.spec.ts proves both directions, but in-process (next dev + PGlite), which is supplementary.",
+              "twoTenantCases": [
+                {
+                  "direction": "b-denied-a"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "messaging-sse-cutoff",
+          "what": "Messaging and SSE stop at the authority cutoff, including across replicas",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "ci",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "services/comms-svc/tests/thread-access-cutoff.test.ts",
+                "services/comms-svc/tests/inbox-stream-access.test.ts",
+                "services/comms-svc/tests/c02-probe-verify4-pause-cutoff-metadata-stream.test.ts"
+              ]
+            },
+            {
+              "kind": "producer-gap",
+              "what": "No established suite exercises the messaging SSE cutoff across two or more deployed comms-svc replicas; the comms-svc cutoff suites run one process against real Postgres."
+            }
+          ]
+        },
+        {
+          "id": "safety-notice-revocation",
+          "what": "Safety notice delivery, and immediate view/acknowledge denial after a canonical revocation on two web replicas",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "web",
+              "suites": [
+                "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts",
+                "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "event-replay-backpressure",
+          "what": "Durable event replay and backpressure (JetStream) and exactly-once consumer claims",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "e2e-realinfra",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "e2e/tests/realinfra/event-chain.spec.ts",
+                "k6 load"
+              ]
+            },
+            {
+              "kind": "db-suites",
+              "service": "web",
+              "suites": [
+                "src/server/__tests__/event-consumer-claims.pg.test.ts"
+              ]
+            },
+            {
+              "kind": "db-suites",
+              "service": "iep-svc",
+              "suites": [
+                "src/workers/consumers.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mobile-draft-preservation",
+          "what": "Draft preservation and a truthful failure state on supported mobile devices",
+          "evidence": [
+            {
+              "kind": "db-suites",
+              "service": "family-svc",
+              "suites": [
+                "test/session-notes-unified.test.ts",
+                "test/session-notes-client-shape.test.ts"
+              ]
+            },
+            {
+              "kind": "device-flows",
+              "platforms": [
+                "android",
+                "ios"
+              ],
+              "flows": [
+                "therapist-journey.yaml",
+                "learner-lesson-complete-recovery.yaml"
+              ],
+              "component": "mobile"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journey.public-enquiry-claims",
+      "title": "Public enquiry -> canonical platform-admin lead; honest public claims",
+      "p11": "Public enquiry -> canonical platform-admin lead receipt; Free marketing claim matches the product; no unsupported diagnostic/autism-test equivalence, savings claim or 'all curricula' promise. Keep provider/model internals out of public copy. Do not change the subscription structure.",
+      "journeyManifestIds": [
+        "platform-admin-plane"
+      ],
+      "checks": [
+        {
+          "id": "enquiry-to-platform-admin-lead",
+          "what": "A public enquiry becomes exactly one canonical platform-admin lead",
+          "evidence": [
+            {
+              "kind": "p01-evidence",
+              "evidenceId": "ci",
+              "class": "ci-job-conclusion",
+              "covers": [
+                "services/admin-svc/tests/lead-handoff-mirror.test.ts",
+                "services/admin-svc/tests/lead-intake-queue.test.ts (admin-svc-district-certification job)",
+                "apps/web/src/app/api/marketing/enquiry/__tests__/route.test.ts (verify-test)"
+              ]
+            },
+            {
+              "kind": "producer-gap",
+              "what": "No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately."
+            }
+          ]
+        },
+        {
+          "id": "public-claims-honest",
+          "what": "Free claim matches the product; no universal coverage, diagnostic equivalence, savings claim or provider internals",
+          "evidence": [
+            {
+              "kind": "condition-ref",
+              "condition": "claims.public-audit"
+            }
+          ],
+          "realServiceRequired": false,
+          "why": "A statement about committed public copy: its evidence is the deterministic claims audit of the candidate's tree, not an execution."
+        }
+      ]
+    }
+  ],
+  "realServiceClasses": [
+    "deployed",
+    "deployed-device",
+    "ci-real-service",
+    "ci-real-db"
+  ]
+}

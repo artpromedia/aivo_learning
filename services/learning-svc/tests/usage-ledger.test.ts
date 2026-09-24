@@ -21,7 +21,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 async function ctx() {
   const { createDb } = await import("@aivo/db");

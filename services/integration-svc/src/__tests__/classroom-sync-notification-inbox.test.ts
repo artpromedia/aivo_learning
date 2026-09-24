@@ -22,7 +22,8 @@ vi.mock("jose", () => ({
   jwtVerify: async () => ({ payload: { email: "push-sa@google.test" } }),
 }));
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "./helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 // The provisioned database is SHARED across suites and runs: message ids and
 // course keys must be unique per seed or the durable dedup ledger (correctly)
 // deduplicates old ids and stale registrations match the course key.

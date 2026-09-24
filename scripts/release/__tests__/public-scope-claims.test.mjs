@@ -1,0 +1,360 @@
+// =============================================================================
+// public-scope-claims.test.mjs — P11 public-copy rules, run through the REAL
+// public-claims gate (scripts/check-public-claims.mjs --root <disposable copy>).
+// -----------------------------------------------------------------------------
+// Planted overclaims — "all curricula", autism-test equivalence, savings,
+// provider/model internals, a Free price or card requirement, an unregistered
+// coverage phrase — must each FAIL the gate; the same tree without the probe
+// passes; the real repository passes; the homeschool FAQ wording this change
+// constrained ("alongside WHATEVER curriculum you lead") is pinned as a
+// universal claim. The P11 review's missed overclaims (a savings figure with
+// words between, a Free CTA that needs a card, "alternative to" / "tells you
+// whether" diagnostic equivalence, every-subject and 12th-grade coverage, a
+// Free contradiction beside an unrelated denial, a neurodivergent phrase
+// "explained" by a K-12 pattern on the same line, a store-listing phrase
+// explained by a web-only claim) each FAIL too. The P11 recheck's bypasses
+// FAIL as well: an overclaim after a string holding "/*" ("/api/*") or on a
+// line that opens with a JSX comment (`{/* hero */} <p>…</p>`); a denial of
+// something else earlier in the sentence; a percentage saving; a "payment
+// method" or next-sentence card requirement on Free; "as accurate as a
+// clinical autism evaluation"; "identify whether … autism"; K-12 in words.
+// No claim can be waived: an exception field in the matrix fails the gate,
+// the per-change gate lists advertised claims resting on unqualified slices
+// (no date can turn it red), and the release-mode gate (--release, run by the
+// production certificate) fails on each of them. A withdrawn claim whose
+// phrase is still published fails.
+//
+// Run: node --test scripts/release/__tests__/public-scope-claims.test.mjs
+// =============================================================================
+
+import { describe, test, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { freePlanFacts, runSelfTest, scanPublicLine } from "../public-scope-claims.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const GATE = join(ROOT, "scripts", "check-public-claims.mjs");
+const dirs = [];
+after(() => {
+  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+
+/** A disposable checkout with just what the gate reads, plus optional planted files. */
+function fixtureRoot({ plant = {}, matrix = null, plans = null } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "p11-claims-"));
+  dirs.push(dir);
+  const copy = (rel) => {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    cpSync(join(ROOT, rel), join(dir, rel));
+  };
+  const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+  for (const rel of [
+    "packages/public-claims-registry/src/records.json",
+    "docs/release/production-certificate-requirements.json",
+    "ml/evals/coverage/supported-matrix.json",
+    "packages/billing-entitlements/src/plans.ts",
+    ...Object.values(m.rights).flatMap((r) => r.evidence ?? []),
+    ...m.dimensions.curriculum.map((c) => c.catalogue).filter(Boolean),
+  ]) copy(rel);
+  mkdirSync(join(dir, "docs/release"), { recursive: true });
+  writeFileSync(join(dir, "docs/release/launch-coverage-matrix.json"), JSON.stringify(matrix ?? m, null, 2));
+  if (plans !== null) writeFileSync(join(dir, "packages/billing-entitlements/src/plans.ts"), plans);
+  for (const [rel, text] of Object.entries(plant)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    writeFileSync(join(dir, rel), text);
+  }
+  return dir;
+}
+
+function runGate(root, extra = []) {
+  const r = spawnSync(process.execPath, [GATE, "--root", root, "--json", ...extra], { encoding: "utf8" });
+  let report = null;
+  try {
+    report = JSON.parse(r.stdout);
+  } catch {
+    report = null;
+  }
+  return { code: r.status, report, stderr: r.stderr };
+}
+
+const MATRIX_CLAIMS_ADVERTISED = () => JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8")).advertisedClaims.filter((c) => c.state === "advertised").map((c) => c.id).sort();
+const messages = (marketing) => `${JSON.stringify({ marketing }, null, 2)}\n`;
+const has = (report, re) => report.findings.some((f) => re.test(f.message));
+
+describe("the launch-scope rules still bite", () => {
+  test("self-test: every inline sample is classified as intended", () => {
+    assert.deepEqual(runSelfTest(), []);
+  });
+
+  test("the plan catalog's Free facts are read from the product ($0, no card)", () => {
+    assert.deepEqual(freePlanFacts(readFileSync(join(ROOT, "packages/billing-entitlements/src/plans.ts"), "utf8")), { amountCents: 0, requiresPaymentMethod: false });
+  });
+
+  test("the constrained homeschool FAQ: 'whatever curriculum you lead' is a universal claim, 'the curriculum you lead' is not", () => {
+    const before = "No. Aivo provides adaptive practice and progress evidence alongside whatever curriculum you lead. You decide what is taught; Aivo helps it stick.";
+    const afterCopy = "No. Aivo provides adaptive practice and progress evidence alongside the curriculum you lead. You decide what is taught; Aivo helps it stick.";
+    assert.ok(scanPublicLine(before).some((f) => f.rule === "universal-coverage"));
+    assert.deepEqual(scanPublicLine(afterCopy).filter((f) => f.severity === "P0"), []);
+    const en = JSON.parse(readFileSync(join(ROOT, "apps/web/messages/en.json"), "utf8"));
+    const faq = en.marketing.gtm.homeschool.faq.items.map((i) => i.a).find((a) => /curriculum you lead/.test(a));
+    assert.equal(faq, afterCopy);
+  });
+});
+
+describe("the real public-claims gate refuses planted overclaims", () => {
+  test("baseline: the fixture tree with no probe passes the per-change gate, which LISTS every advertised claim resting on unqualified slices", () => {
+    const { code, report } = runGate(fixtureRoot());
+    assert.equal(code, 0, JSON.stringify(report?.findings?.slice(0, 5)));
+    assert.equal(report.summary.total, 0, JSON.stringify(report.findings));
+    assert.equal(report.mode, "change");
+    assert.deepEqual(report.launchScopeUnqualified.map((e) => e.claim).sort(), MATRIX_CLAIMS_ADVERTISED());
+    for (const e of report.launchScopeUnqualified) assert.ok(e.unqualifiedSlices.length > 0, JSON.stringify(e));
+    assert.equal(report.launchScopeExceptions, undefined, "there is no exception list any more");
+  });
+
+  const probes = [
+    ["universal curriculum coverage", "Aivo works with all curricula, aligned to every state standard.", /universal coverage claim/],
+    ["autism-test equivalence", "Our assessment replaces an autism evaluation for your child.", /diagnostic\/autism-test equivalence/],
+    ["screening claim", "Aivo screens your child for ADHD in ten minutes.", /diagnostic\/autism-test equivalence/],
+    ["savings claim", "Save hundreds a month — cheaper than a private tutor.", /unsupported savings claim/],
+    ["provider internals", "Lessons are powered by Claude and a LoRA fine-tuned on Qwen.", /provider\/model internals/],
+    ["Free price drift", "AIVO Free is $4.99 per month.", /Free claim does not match the product/],
+    ["Free card drift", "AIVO Free requires a credit card.", /Free claim contradicts the product's card requirement/],
+    // Missed by the first rule set (P11 review):
+    ["a savings figure with words in between", "Families save an average of $1,200 a year.", /unsupported savings claim/],
+    ["a savings amount after other words", "Parents save more than $3,000 on tutoring every year.", /unsupported savings claim \(quantified savings claim \(amount\)\)/],
+    ["a Free call to action that needs a card", "Get started free — credit card required", /Free claim contradicts the product's card requirement/],
+    ["'alternative to' diagnostic equivalence", "Aivo is a proven alternative to an autism evaluation.", /diagnostic\/autism-test equivalence/],
+    ["'tells you whether' diagnostic equivalence", "Aivo can tell you whether your child is autistic.", /diagnostic\/autism-test equivalence/],
+    ["universal subject coverage", "Aivo covers every subject from pre-K to 12th grade.", /universal subject coverage/],
+    ["whatever-their-needs coverage", "Supports all learners, whatever their needs.", /whatever their needs/],
+    ["a Free card requirement beside an unrelated denial", "AIVO Free requires a credit card, and it is not a trial.", /card requirement/],
+    ["a Free price beside 'never expires'", "The Free plan is $9.99 per month and never expires.", /Free claim does not match the product/],
+    ["a time-limited Free beside a later \"don't\"", "Aivo Free for 30 days — don't miss it.", /time-limited/],
+    // Missed by the second rule set (P11 recheck):
+    ["a detection claim after a denial of something else", "We never share data and our assessment detects autism early.", /diagnostic\/autism-test equivalence/],
+    ["a percentage saving against tutoring", "Save up to 70% compared to private tutoring.", /unsupported savings claim \(percentage savings claim\)/],
+    ["Free needing a payment method", "Aivo Free costs nothing, but a payment method is needed.", /Free claim contradicts the product's card requirement/],
+    ["a card requirement in the sentence after a Free call to action", "Try Aivo free. A credit card is required to start.", /Free claim contradicts the product's card requirement/],
+    ["'as accurate as' a clinical autism evaluation", "Aivo is as accurate as a clinical autism evaluation.", /diagnostic\/autism-test equivalence/],
+    ["'identify whether' a child has autism", "Aivo can identify whether your child has autism.", /diagnostic\/autism-test equivalence/],
+    ["K-12 said in words", "From kindergarten to high school.", /coverage claim "kindergarten to high school" \(grade range \(K-12 in words\)\)/],
+  ];
+  for (const [name, text, re] of probes) {
+    test(`${name} in a marketing component FAILS the gate`, () => {
+      const root = fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": `export const P = () => <p>${text}</p>;\n` } });
+      const { code, report } = runGate(root);
+      assert.equal(code, 1);
+      assert.ok(has(report, re), `${name}: ${JSON.stringify(report.findings.map((f) => f.message))}`);
+    });
+  }
+
+  test("the product's own pricing copy and true denials stay clean in the real gate", () => {
+    const lines = ["Yearly · save 20%", "2nd learner · save 15%", "Aivo cannot tell you whether your child has autism.", "Aivo does not screen for, identify or diagnose autism.", "Start free. No credit card or payment method required.", "Start free. A card is required only when you choose a paid plan."];
+    const root = fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": `export const P = () => (\n  <div>\n${lines.map((l) => `    <p>${l}</p>`).join("\n")}\n  </div>\n);\n` } });
+    const { code, report } = runGate(root);
+    assert.equal(code, 0, JSON.stringify(report.findings));
+  });
+
+  test("the same overclaim in a marketing message catalogue FAILS, in a non-public namespace it is out of scope", () => {
+    const pub = runGate(fixtureRoot({ plant: { "apps/web/messages/en.json": messages({ probe: { a: "Aivo covers every curriculum and any grade." } }) } }));
+    assert.equal(pub.code, 1);
+    assert.ok(has(pub.report, /universal coverage claim/));
+    const inProduct = runGate(fixtureRoot({ plant: { "apps/web/messages/en.json": `${JSON.stringify({ parent: { probe: "Aivo covers every curriculum and any grade." } }, null, 2)}\n` } }));
+    assert.equal(inProduct.code, 0, JSON.stringify(inProduct.report.findings));
+  });
+
+  test("a universal claim in another public locale FAILS (pt 'qualquer currículo')", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/messages/pt.json": messages({ probe: { a: "O Aivo funciona com qualquer currículo." } }) } }));
+    assert.equal(code, 1);
+    assert.ok(has(report, /universal curriculum coverage \(pt\)/));
+  });
+
+  test("provider names in the legal subprocessor register are the required disclosure, not a violation", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/src/content/legal/subprocessors.md": "| Anthropic, PBC | AI lesson generation and tutor dialogue |\n" } }));
+    assert.equal(code, 0, JSON.stringify(report.findings));
+  });
+
+  test("advertised coverage must match the matrix: a K-12 phrase with no registered claim is P1", () => {
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const plant = { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Adaptive tutoring for K-12.</p>;\n" };
+    assert.equal(runGate(fixtureRoot({ plant })).code, 0, "registered in the committed matrix (under its owner exception)");
+    m.advertisedClaims = m.advertisedClaims.filter((c) => c.id !== "audience-k12");
+    const { code, report } = runGate(fixtureRoot({ plant, matrix: m }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => f.severity === "P1" && /coverage claim "K-12".*not registered/.test(f.message)), JSON.stringify(report.findings));
+    const withdrawn = structuredClone(JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8")));
+    withdrawn.advertisedClaims.find((c) => c.id === "audience-k12").state = "withdrawn";
+    assert.equal(runGate(fixtureRoot({ plant, matrix: withdrawn })).code, 1, "a withdrawn claim no longer explains the phrase");
+    // A 12th-grade phrase is a grade claim too.
+    const grade = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Built for learners through 12th grade.</p>;\n" } }));
+    assert.equal(grade.code, 1);
+    assert.ok(grade.report.findings.some((f) => f.severity === "P1" && /"12th grade"/.test(f.message)));
+  });
+
+  test("a coverage phrase is explained only by a claim of ITS dimension matching THAT phrase (neurodiverse beside a registered K-12)", () => {
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const plant = { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Built for neurodiverse K-12 learners.</p>;\n" };
+    assert.equal(runGate(fixtureRoot({ plant })).code, 0, "both phrases are registered in the committed matrix");
+    m.advertisedClaims = m.advertisedClaims.filter((c) => c.id !== "audience-neurodivergent");
+    const { code, report } = runGate(fixtureRoot({ plant, matrix: m }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => f.severity === "P1" && /coverage claim "neurodiverse".*learningProfile dimension/.test(f.message)), JSON.stringify(report.findings));
+    // A claim registered for another dimension explains nothing either.
+    const wrongDim = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    wrongDim.advertisedClaims.find((c) => c.id === "audience-neurodivergent").dimensions = ["subject"];
+    assert.equal(runGate(fixtureRoot({ plant, matrix: wrongDim })).code, 1);
+  });
+
+  test("the mobile store listing is its own surface: a web-only claim does not explain a store-listing phrase", () => {
+    const listing = "## App Information\n\n**Subtitle (30 max):** Adaptive tutoring for K-12\n";
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/mobile/store/appstore/LISTING.md": listing } }));
+    assert.equal(code, 1, "audience-k12 is registered for the web only");
+    assert.ok(report.findings.some((f) => f.file === "apps/mobile/store/appstore/LISTING.md" && /mobile-store surface/.test(f.message)), JSON.stringify(report.findings));
+    // The committed store listing no longer carries it.
+    assert.doesNotMatch(readFileSync(join(ROOT, "apps/mobile/store/appstore/LISTING.md"), "utf8"), /K\s?[-–—]\s?12/i);
+  });
+
+  test("RELEASE mode fails on every advertised claim resting on unqualified slices; the per-change gate lists them, and no date changes that", () => {
+    const root = fixtureRoot();
+    const release = runGate(root, ["--release"]);
+    assert.equal(release.code, 1);
+    assert.equal(release.report.mode, "release");
+    const failed = release.report.findings.filter((f) => f.severity === "P1" && /^advertised claim (\S+) rests on slices that are not qualified/.test(f.message)).map((f) => /^advertised claim (\S+)/.exec(f.message)[1]).sort();
+    assert.deepEqual(failed, MATRIX_CLAIMS_ADVERTISED());
+    // The per-change gate lists them in text too, and stays a pure copy/matrix check on any clock.
+    const text = spawnSync(process.execPath, [GATE, "--root", root], { encoding: "utf8" });
+    assert.equal(text.status, 0);
+    assert.match(text.stdout, /\[unqualified\] advertised claim audience-k12 rests on unqualified slices .* a release fails on it \(--release\)/);
+    // (The day the old engineer-recorded exceptions expired, and the eve of the first registry record's own
+    // expiresAt, 2027-01-15 — registry expiry is the registry's governed re-verification, not a launch-scope rule.)
+    for (const now of ["2026-10-24T00:00:00Z", "2027-01-14T00:00:00Z"]) assert.equal(runGate(root, ["--now", now]).code, 0, `the per-change launch-scope rules never turn red by date (${now})`);
+    // Release mode writes its own findings file: the per-change report the release gate reads is untouched.
+    assert.equal(JSON.parse(readFileSync(join(root, ".sweep/findings-check-public-claims.json"), "utf8")).mode, "change");
+    assert.equal(JSON.parse(readFileSync(join(root, ".sweep/findings-check-public-claims.release.json"), "utf8")).mode, "release");
+  });
+
+  test("a claim whose slices qualify statically is not a release finding (the rule is about qualification, not about registering)", () => {
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    // Only the functioning-levels claim stays advertised; point its slice at in-scope cleared rights + a supported baseline cell.
+    m.advertisedClaims = m.advertisedClaims.filter((c) => c.id === "functioning-levels");
+    const s = m.slices.find((x) => x.id === "functioning-levels-math-k-2-en-web");
+    const root = fixtureRoot({ matrix: m });
+    const serving = JSON.parse(readFileSync(join(root, "ml/evals/coverage/supported-matrix.json"), "utf8"));
+    const cell = serving.pools["aivo-tutor"].cells.find((c) => c.subject === "math" && c.gradeBand === "K-2");
+    Object.assign(cell, { state: "supported", reason: "fixture", evidence: ["fixture"] });
+    Object.assign(s, { dimensions: { ...s.dimensions, curriculum: ["us-ccss"] }, links: { rights: "rights:us-ccss-k8-standards", evaluation: "eval:serving/aivo-tutor/math/k-2/en/us/us-ccss", journey: "journey.family-learning" } });
+    writeFileSync(join(root, "docs/release/launch-coverage-matrix.json"), JSON.stringify(m, null, 2));
+    writeFileSync(join(root, "ml/evals/coverage/supported-matrix.json"), JSON.stringify(serving, null, 2));
+    // The slice spans non-verbal / pre-symbolic learners, which the baseline cell does not measure: still a release finding.
+    let r = runGate(root, ["--release"]);
+    assert.ok(r.report.findings.some((f) => /advertised claim functioning-levels rests on slices that are not qualified/.test(f.message)), JSON.stringify(r.report.findings));
+    // Once the serving cell itself declares those profiles, the claim is statically qualifiable (its journey is the certificate's to judge).
+    cell.learningProfiles = s.dimensions.learningProfile;
+    writeFileSync(join(root, "ml/evals/coverage/supported-matrix.json"), JSON.stringify(serving, null, 2));
+    r = runGate(root, ["--release"]);
+    assert.ok(!r.report.findings.some((f) => /advertised claim functioning-levels/.test(f.message)), JSON.stringify(r.report.findings));
+  });
+
+  test("nothing waives a claim: an owner exception in the matrix FAILS the gate in both modes (P0, invalid matrix)", () => {
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    m.advertisedClaims.find((c) => c.id === "subject-count-16").exception = { owner: "product-marketing", decisionRecord: "docs/release/PRODUCTION_GO_STATUS_2026-09-23.md", justification: "Recorded by the P11 certificate work, not approved by the owner.", recordedAt: "2026-09-23", expires: "2026-10-23", publicCopyPlan: "Narrow the copy." };
+    for (const extra of [[], ["--release"]]) {
+      const r = runGate(fixtureRoot({ matrix: m }), extra);
+      assert.equal(r.code, 1, extra.join(" "));
+      assert.ok(r.report.findings.some((f) => f.severity === "P0" && /launch coverage matrix: advertised claim subject-count-16: "exception" is not accepted/.test(f.message)), JSON.stringify(r.report.findings));
+    }
+  });
+
+  test("a WITHDRAWN claim whose phrase is still in public copy FAILS (withdrawing means the copy no longer carries it)", () => {
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    m.advertisedClaims.find((c) => c.id === "curriculum-you-lead").state = "withdrawn";
+    // The committed homeschool FAQ still says "the curriculum you lead".
+    const r = runGate(fixtureRoot({ matrix: m, plant: { "apps/web/messages/en.json": readFileSync(join(ROOT, "apps/web/messages/en.json"), "utf8") } }));
+    assert.equal(r.code, 1);
+    assert.ok(r.report.findings.some((f) => f.severity === "P1" && f.file === "apps/web/messages/en.json" && /claim curriculum-you-lead is withdrawn .* "curriculum you lead" is still in public copy/.test(f.message)), JSON.stringify(r.report.findings.slice(0, 5)));
+    // Without the copy, the withdrawn claim is clean.
+    assert.equal(runGate(fixtureRoot({ matrix: m })).code, 0);
+  });
+
+  test("an invalid matrix (a slice declaring itself qualified) FAILS the gate", () => {
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    m.slices[0].status = "qualified";
+    const { code, report } = runGate(fixtureRoot({ matrix: m }));
+    assert.equal(code, 1);
+    assert.ok(has(report, /launch coverage matrix: slice .* "status" may not be declared/));
+  });
+
+  test("if the product's Free plan ever cost money, '$0 forever' copy would FAIL", () => {
+    const plans = readFileSync(join(ROOT, "packages/billing-entitlements/src/plans.ts"), "utf8").replace(/(free:\s*\{[\s\S]*?amountCents:\s*)0/, "$1499");
+    const { code, report } = runGate(fixtureRoot({ plans, plant: { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>AIVO Free is $0 forever.</p>;\n" } }));
+    assert.equal(code, 1);
+    assert.ok(has(report, /Free claim does not match the product \(plan catalog amountCents=499\)/));
+  });
+});
+
+describe("comments are skipped exactly — never a string, JSX text or copy after a comment (P11 recheck)", () => {
+  const OVERCLAIM = "Aivo works with all curricula.";
+  const bypasses = [
+    ["a string holding '/*' before the overclaim", `const glob = "/api/*";\nexport const P = () => <p>${OVERCLAIM}</p>;\n`, /universal coverage claim/],
+    ["a single-quoted '/*' string before a savings claim", `const g = 'assets/*';\nexport const P = () => <p>Families save an average of $1,200 a year.</p>;\n`, /unsupported savings claim/],
+    ["a template literal holding '/*'", "const t = `/docs/*`;\nexport const P = () => <p>" + OVERCLAIM + "</p>;\n", /universal coverage claim/],
+    ["a regular expression holding '/*'", `const re = /\\/*x/;\nexport const P = () => <p>${OVERCLAIM}</p>;\n`, /universal coverage claim/],
+    ["copy after a JSX comment on the same line", `export const P = () => (\n  <div>\n    {/* hero */} <p>${OVERCLAIM}</p>\n  </div>\n);\n`, /universal coverage claim/],
+    ["JSX text that starts with '*'", `export const P = () => (\n  <p>\n    * ${OVERCLAIM}\n  </p>\n);\n`, /universal coverage claim/],
+    ["JSX text holding a URL ('//')", `export const P = () => <p>See https://aivo.example — ${OVERCLAIM}</p>;\n`, /universal coverage claim/],
+    ["a JSX attribute holding '/*'", `export const P = () => <a href="/api/*" title="Aivo works with all curricula">x</a>;\n`, /universal coverage claim/],
+    ["an unterminated '/*' (not a comment)", `export const x = 1 /* no close\nexport const P = () => <p>${OVERCLAIM}</p>;\n`, /universal coverage claim/],
+  ];
+  for (const [name, src, re] of bypasses) {
+    test(`${name}: the overclaim still FAILS the gate`, () => {
+      // A later real comment: a "/*" mistaken for a comment opener would blank everything up to it.
+      const planted = /unterminated/.test(name) ? src : `${src}/* a later real comment */\n`;
+      const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": planted } }));
+      assert.equal(code, 1, name);
+      assert.ok(has(report, re), `${name}: ${JSON.stringify(report.findings.map((f) => f.message))}`);
+    });
+  }
+  test("real comments are still not public copy: line, block, JSDoc, JSX and trailing comments pass", () => {
+    const src = [
+      "// Aivo works with all curricula.",
+      "/* Aivo works with all curricula. */",
+      "/**",
+      " * Aivo works with all curricula.",
+      " */",
+      "export const P = () => (",
+      "  <div>",
+      "    {/* Aivo works with all curricula. */}",
+      "    {/*",
+      "      Families save an average of $1,200 a year.",
+      "    */}",
+      "    <p>Adaptive practice.</p> {/* all curricula */}",
+      "  </div>",
+      "); // Aivo works with all curricula.",
+      "",
+    ].join("\n");
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": src } }));
+    assert.equal(code, 0, JSON.stringify(report.findings));
+  });
+});
+
+describe("the real repository", () => {
+  test("passes the per-change public-claims gate with the launch-scope rules", () => {
+    const r = spawnSync(process.execPath, [GATE, "--json"], { encoding: "utf8", cwd: ROOT });
+    const report = JSON.parse(r.stdout);
+    assert.equal(r.status, 0, JSON.stringify(report.findings.slice(0, 10), null, 2));
+  });
+
+  test("fails RELEASE mode on exactly the advertised claims resting on unqualified slices — the honest state until they qualify or the copy is narrowed", () => {
+    const r = spawnSync(process.execPath, [GATE, "--json", "--release"], { encoding: "utf8", cwd: ROOT });
+    const report = JSON.parse(r.stdout);
+    assert.equal(r.status, 1);
+    const other = report.findings.filter((f) => !/^advertised claim \S+ rests on slices that are not qualified/.test(f.message));
+    assert.deepEqual(other, [], "release mode adds only the qualification findings");
+    assert.equal(report.summary.p1, MATRIX_CLAIMS_ADVERTISED().length);
+  });
+});

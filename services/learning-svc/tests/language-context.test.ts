@@ -111,7 +111,8 @@ test("buildLanguageContext: unsupported request produces a full context with cap
 // 2. DB-backed resolution against REAL preference-authority tables
 // ---------------------------------------------------------------------------
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let db: any;
 let dbmod: any;

@@ -1174,6 +1174,20 @@ jobs:
             '
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # P11: keep the receipt THIS gate verified (receipt + sha256/HMAC
+      # sidecars + the live CronJob digest; no credentials — the kubeconfig
+      # is written outside restore-drill/) so the production certificate
+      # (production-certificate.yml) reads the same bytes, vouched for by
+      # this job's conclusion, without holding the production key.
+      - name: Publish the verified restore-drill receipt (P11 certificate evidence)
+        if: ${{ inputs.require_restore_drill }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: restore-drill-receipt
+          path: restore-drill/
+          retention-days: 90
+          if-no-files-found: error
+
   deploy-backend:
     # verify-mobile-evidence is in this needs list via the require_mobile
     # input contract: with the default require_mobile=true it hard-verifies

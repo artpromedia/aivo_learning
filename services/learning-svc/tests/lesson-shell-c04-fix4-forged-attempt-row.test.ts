@@ -22,7 +22,8 @@ import { signJWT } from "@aivo/security";
 import { correctAnswerFor, ANSWER_KEY_COLLISION, type Step } from "@aivo/lesson-shell";
 import { answerInputDigest } from "../src/lib/lesson-shell-answer-persistence.js";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
 let db: any;

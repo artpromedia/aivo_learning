@@ -12613,7 +12613,7 @@
       "focusTitle": "Focus areas",
       "teamTitle": "Meet the rest of the team",
       "teamSub": "All {count} tutors share your learner's private Virtual Brain.",
-      "metaTitle": "{name} — AIVO's {subject} AI Tutor for K–12",
+      "metaTitle": "{name} — AIVO's {subject} AI Tutor",
       "metaDescription": "{summary} Built for neurodiverse K–12 learners, with IEP-aligned progress.",
       "ctaTitle": "Start learning with {name}",
       "ctaBody": "Create a free family account, or talk to our team about bringing AIVO to your school.",
@@ -16663,7 +16663,7 @@
           "items": [
             {
               "q": "Does Aivo replace my curriculum?",
-              "a": "No. Aivo provides adaptive practice and progress evidence alongside whatever curriculum you lead. You decide what is taught; Aivo helps it stick."
+              "a": "No. Aivo provides adaptive practice and progress evidence alongside the curriculum you lead. You decide what is taught; Aivo helps it stick."
             },
             {
               "q": "Can I use it for more than one child?",

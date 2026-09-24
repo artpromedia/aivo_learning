@@ -25,7 +25,8 @@ import { signJWT } from "@aivo/security";
 import { TUTOR_KEY_TO_SKU } from "@aivo/billing-entitlements";
 import { correctAnswerFor, getTemplatesForTutor, type ClientLesson, type Lesson, type Step } from "@aivo/lesson-shell";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
 let db: any;

@@ -8496,7 +8496,7 @@
       "focusTitle": "重点领域",
       "teamTitle": "认识团队的其他成员",
       "teamSub": "全部 {count} 位导师共享你学习者私密的虚拟大脑。",
-      "metaTitle": "{name}——AIVO 面向 K–12 的{subject} AI 导师",
+      "metaTitle": "{name}——AIVO 的{subject} AI 导师",
       "metaDescription": "{summary} 为神经多样性 K–12 学习者打造，提供与 IEP 对齐的进度。",
       "ctaTitle": "与 {name} 一起开始学习",
       "ctaBody": "创建一个免费的家庭账户，或就将 AIVO 引入你的学校联系我们的团队。",
@@ -12521,7 +12521,7 @@
           "items": [
             {
               "q": "Aivo 会取代我的课程体系吗？",
-              "a": "不会。无论您采用哪套课程，Aivo 都会在您主导教学的同时，提供自适应练习和学习进度记录。教什么由您决定；Aivo 帮助孩子记得更牢。"
+              "a": "不会。Aivo 配合您主导的课程，提供自适应练习和学习进度记录。教什么由您决定；Aivo 帮助孩子记得更牢。"
             },
             {
               "q": "我可以给多个孩子使用吗？",

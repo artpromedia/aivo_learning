@@ -22,7 +22,8 @@ import {
   type ActiveWeeklyPlan,
 } from "../src/services/weekly-plan-target.js";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const RUN = randomUUID().slice(0, 8);
 
 function isoDay(offset: number): string {

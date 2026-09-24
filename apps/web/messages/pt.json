@@ -8496,7 +8496,7 @@
       "focusTitle": "Áreas de foco",
       "teamTitle": "Conheça o restante da equipe",
       "teamSub": "Todos os {count} tutores compartilham o Cérebro Virtual privado do seu aluno.",
-      "metaTitle": "{name} — O tutor de IA de {subject} da AIVO para K-12",
+      "metaTitle": "{name} — O tutor de IA de {subject} da AIVO",
       "metaDescription": "{summary} Criado para alunos neurodivergentes do K-12, com um progresso alinhado ao IEP.",
       "ctaTitle": "Comece a aprender com {name}",
       "ctaBody": "Crie uma conta familiar grátis, ou fale com a nossa equipe sobre como levar a AIVO à sua escola.",
@@ -12521,7 +12521,7 @@
           "items": [
             {
               "q": "O Aivo substitui o meu currículo?",
-              "a": "Não. O Aivo oferece prática adaptativa e evidências de progresso ao lado de qualquer currículo que você conduza. Você decide o que é ensinado; o Aivo ajuda a fixar o aprendizado."
+              "a": "Não. O Aivo oferece prática adaptativa e evidências de progresso ao lado do currículo que você conduz. Você decide o que é ensinado; o Aivo ajuda a fixar o aprendizado."
             },
             {
               "q": "Posso usá-lo para mais de uma criança?",

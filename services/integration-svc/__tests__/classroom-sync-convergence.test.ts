@@ -40,7 +40,8 @@ import {
 } from "@aivo/db";
 import { convergeCourseCurriculum, ConvergenceError } from "../src/instructional/convergence.js";
 
-const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+import { dbSuiteDatabaseUrl } from "../src/__tests__/helpers/db-gate.js";
+const URL = dbSuiteDatabaseUrl() ?? ""; // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const describeIf = URL ? describe : describe.skip;
 
 describeIf("convergeCourseCurriculum (real Postgres)", () => {

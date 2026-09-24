@@ -36,8 +36,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import zlib from "node:zlib";
+import { AUDIT_REPORT_KIND } from "../model-production-readiness.mjs";
 import {
   DECISION,
+  MODEL_AUDIT_KIND,
   REASON,
   assessVerdictForSurface,
   canonicalJson,
@@ -1142,6 +1144,16 @@ describe("a cancelled newer run is never laundered by a partial re-run (verifier
 describe("post-rollout model evidence binds readiness AND identity to the release manifest", () => {
   const audit = (content) => F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { runs[0].artifacts[0].content = content; return runs; }) });
   const post = (content, extra = {}) => evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: audit(content), ...extra });
+
+  test("contract: the verifier consumes exactly the report kind the audit writes (a /1 report never passes)", () => {
+    // P03 (30cc837e) moved the audit report to aivo.production-model-audit/2
+    // while this verifier still demanded /1: every real production audit was
+    // artifact-content-invalid, so no model-scope post-rollout verdict could
+    // ever be a GO. The two constants may never drift apart again.
+    assert.equal(MODEL_AUDIT_KIND, AUDIT_REPORT_KIND);
+    const stale = { ...F.modelAudit(), kind: "aivo.production-model-audit/1" };
+    has(post(stale), "model-production-readiness:artifact-content-invalid");
+  });
 
   test("a complete audit of the manifest's digest with every replica Ready passes", () => {
     const v = post(F.modelAudit());

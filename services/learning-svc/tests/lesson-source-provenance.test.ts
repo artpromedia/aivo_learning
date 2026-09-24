@@ -49,7 +49,8 @@ import {
   MODEL_POLICY_VERSION,
 } from "../src/services/lesson-script-versions.js";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 // ---------------------------------------------------------------------------
 // 1. Mode parsing (pure unit — always runs)

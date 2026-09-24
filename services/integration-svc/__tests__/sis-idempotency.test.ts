@@ -22,7 +22,8 @@ import {
 } from "../src/services/sis-import-job.js";
 import type { RosterWriter } from "../src/pipeline/apply.js";
 
-const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+import { dbSuiteDatabaseUrl } from "../src/__tests__/helpers/db-gate.js";
+const URL = dbSuiteDatabaseUrl() ?? ""; // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const describeIf = URL ? describe : describe.skip;
 
 const noopScheduler = () => {};

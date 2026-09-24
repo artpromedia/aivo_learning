@@ -25,7 +25,8 @@ import { randomUUID } from "node:crypto";
 import { signJWT } from "@aivo/security";
 import { correctAnswerFor, RESPONSE_METHODS, type Step } from "@aivo/lesson-shell";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
 let db: any;

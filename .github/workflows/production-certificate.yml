@@ -1,0 +1,134 @@
+name: Production Certificate (P11)
+
+# Assembles the P11 production certificate for the candidate a
+# "Deploy — Production" run certified, and publishes it as an artifact.
+#
+# EVIDENCE, NEVER A GATE: nothing needs this workflow and no job anywhere
+# waits on it. The P01 post-rollout candidate-evidence verdict of the deploy
+# run remains the production gate. This is a separate workflow (not a job in
+# deploy-production.yml) on purpose: the P01 rollback-target / mobile-ota
+# evidence requires the deploy run itself to conclude success, so a job there
+# that fails on a HOLD certificate would take the release out of rollback and
+# OTA eligibility.
+#
+# What it does (docs/release/production-certificate-runbook.md):
+#   1. resolve   — the candidate SHA from the deploy run's PUBLISHED verdicts
+#                  (read through the Actions API: run-identity provenance);
+#   2. checkout  — the candidate tree as DATA (matrix, truth, ledger,
+#                  journals, P07 manifest, public copy). Nothing from it is
+#                  executed; every script runs from this workflow's checkout;
+#   3. evaluate  — the certificate from the run's verdicts, its release
+#                  manifest, its verified restore-drill receipt, the
+#                  artifacts of the runs its post-rollout verdict accepted
+#                  and the operator evidence committed on this branch under
+#                  docs/release/certificate-evidence/<sha>/ (serving-gate
+#                  evidence, ops-drill and journey-execution records — each
+#                  a pointer that counts only as the output of the producer
+#                  workflow the requirements declare for it: that run, on
+#                  the candidate commit, inside its window, with its inputs,
+#                  jobs and artifact bytes; a declared producer gap HOLDs).
+#                  Exit 1 on HOLD / BLOCKED_REAL_ENV: a red run here says
+#                  "not certified", it blocks nothing;
+#   4. upload    — certificate.json + certificate.md (rendered from it).
+#
+# Permissions: contents:read (checkout) + actions:read (runs, jobs,
+# artifacts). GET requests only; no secrets beyond the job token; the
+# certificate is hash-sealed (its provenance is this run's artifact, read
+# back through the API — the P01 --run convention).
+#
+# zizmor flags workflow_run as a dangerous trigger. It is safe here because
+# (a) "Deploy — Production" runs only on workflow_dispatch by users with
+# write access, and the job below additionally requires that event and this
+# repository; (b) nothing from the triggering run is executed — the candidate
+# tree is read as data by this workflow's own scripts, with no credentials
+# persisted; (c) the token is read-only (contents/actions read).
+on: # zizmor: ignore[dangerous-triggers]
+  workflow_run:
+    workflows: ["Deploy — Production"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      deploy_run_id:
+        description: "Deploy — Production run id whose candidate to certify"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production-certificate-${{ github.event.workflow_run.id || inputs.deploy_run_id }}
+  cancel-in-progress: false
+
+jobs:
+  certificate:
+    if: >-
+      ${{ github.repository == 'artpromedia/AIVO-LEARNING-ENTERPRISE-READY' &&
+          (github.event_name == 'workflow_dispatch' ||
+           (github.event.workflow_run.event == 'workflow_dispatch' &&
+            github.event.workflow_run.repository.full_name == github.repository)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      DEPLOY_RUN_ID: ${{ github.event.workflow_run.id || inputs.deploy_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # API reads use the job token explicitly; no git operations
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Certificate self-test (the certificate must be able to be not FULL_GO)
+        run: node --test scripts/release/__tests__/production-certificate.test.mjs
+
+      - name: Resolve the candidate the deploy run certified
+        id: resolve
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release/production-certificate.mjs resolve --run "${DEPLOY_RUN_ID}"
+
+      - name: Check out the candidate tree (data only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.resolve.outputs.sha }}
+          path: candidate
+          persist-credentials: false # read as data; nothing from it is executed
+          fetch-depth: 1
+
+      - name: Evaluate the production certificate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ steps.resolve.outputs.sha }}
+        run: |
+          node scripts/release/production-certificate.mjs evaluate \
+            --sha "${CANDIDATE_SHA}" \
+            --run "${DEPLOY_RUN_ID}" \
+            --fetch-evidence \
+            --candidate-root candidate \
+            --evidence-dir "docs/release/certificate-evidence/${CANDIDATE_SHA}" \
+            --out production-certificate/certificate.json \
+            --summary-out production-certificate/certificate.md
+
+      - name: Verify the certificate as a consumer would
+        if: ${{ !cancelled() && steps.resolve.outputs.sha != '' }}
+        env:
+          CANDIDATE_SHA: ${{ steps.resolve.outputs.sha }}
+        run: |
+          node scripts/release/production-certificate.mjs verify \
+            --certificate production-certificate/certificate.json \
+            --expect-sha "${CANDIDATE_SHA}"
+
+      - name: Upload the certificate
+        if: ${{ !cancelled() && steps.resolve.outputs.sha != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-certificate-${{ steps.resolve.outputs.sha }}
+          path: production-certificate/
+          retention-days: 90
+          if-no-files-found: error

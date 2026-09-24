@@ -16,11 +16,22 @@
  *        REVOKED / SUSPENDED tombstone (a REVOKED grant denies for good).
  *   POST /api/access/grants/:id/{revoke,suspend,restore}
  *        services/family-svc/src/routes/access-grants.ts transitionGrant — a
- *        verified RS256 identity token (issuer aivo:identity-svc, the same
- *        check `authenticateRequest` makes), 400 non-uuid id, 404 unknown
- *        grant, 403 unless the caller issued the grant, 409 from a state the
- *        transition does not accept; otherwise the status change is applied
- *        and { ok: true } is answered.
+ *        verified RS256 ACCESS token (the checks `authenticateRequest` →
+ *        @aivo/security verifyJWT makes: 401 "Authentication required"
+ *        without a `Bearer ` token; 401 "Invalid token" for a bad signature,
+ *        issuer or expiry, or a token that is not an access token — a
+ *        `purpose` claim such as a step-up grant, or a token_use other than
+ *        "access"), 400 for an id that is not a v1-5 uuid (family-svc
+ *        isUuid), 404 unknown grant, 403 unless the caller issued the grant,
+ *        409 from a state the transition does not accept; otherwise the
+ *        status change is applied and { ok: true } is answered.
+ *
+ * services/family-svc/test/p08-family-stand-in-contract.test.ts boots the
+ * REAL family-svc on its own migrated database and sends every request of
+ * the P08 scenario to it and to this stand-in, requiring the same status and
+ * body at every step — so a drift between these rules and the real routes
+ * fails the family certification leg instead of silently weakening the
+ * two-replica proofs that revoke through this stand-in.
  *
  * The web reaches the second family through its real client code
  * (src/lib/api/wire/access.ts revokeGrant/suspendGrant/restoreGrant → the
@@ -54,7 +65,8 @@ export interface FakeFamilyRequest {
   cache: RequestCache | undefined;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** family-svc's isUuid (services/family-svc/src/auth.ts): versions 1-5, RFC 4122 variant. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 export class FakeFamilySvc {
@@ -128,10 +140,12 @@ export class FakeFamilySvc {
 
     const transition = url.pathname.match(/^\/api\/access\/grants\/([^/]+)\/(revoke|suspend|restore)$/);
     if (transition && method === "POST") {
-      const sub = await this.authenticate(headers.get("authorization"));
-      if (!sub) return json({ error: "Unauthorized" }, 401);
+      // The route validates the id before it authenticates (access-grants.ts).
       const id = decodeURIComponent(transition[1]);
       if (!UUID.test(id)) return json({ error: "Invalid id" }, 400);
+      const auth = await this.authenticate(headers.get("authorization"));
+      if ("error" in auth) return json({ error: auth.error }, 401);
+      const sub = auth.sub;
       const grant = this.grants.get(id);
       if (!grant) return json({ error: "Grant not found" }, 404);
       if (grant.grantedBy !== sub) return json({ error: "Only the issuing parent may change status" }, 403);
@@ -150,14 +164,17 @@ export class FakeFamilySvc {
     return json({ message: `Route ${method}:${url.pathname} not found`, statusCode: 404 }, 404);
   };
 
-  private async authenticate(authorization: string | null): Promise<string | null> {
-    const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (!token) return null;
+  /** authenticateRequest (family-svc src/auth.ts) over @aivo/security verifyJWT, access tokens only. */
+  private async authenticate(authorization: string | null): Promise<{ sub: string } | { error: string }> {
+    const token = authorization?.startsWith("Bearer ") ? authorization.slice(7) : null;
+    if (!token) return { error: "Authentication required" };
     try {
       const { payload } = await jose.jwtVerify(token, this.identityPublicKey, { issuer: "aivo:identity-svc" });
-      return typeof payload.sub === "string" ? payload.sub : null;
+      if (payload.purpose !== undefined) return { error: "Invalid token" };
+      if (payload.token_use !== undefined && payload.token_use !== "access") return { error: "Invalid token" };
+      return { sub: String(payload.sub) };
     } catch {
-      return null;
+      return { error: "Invalid token" };
     }
   }
 }
