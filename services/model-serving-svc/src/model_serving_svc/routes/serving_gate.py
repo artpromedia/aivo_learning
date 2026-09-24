@@ -52,6 +52,7 @@ from model_serving_svc.db import (
     schema_absent,
     unavailable_envelope,
 )
+from model_serving_svc.reason_codes import SUFFIX_PATTERN, closed_reason
 from model_serving_svc.routes.readiness import (
     ACTIVE_TRAFFIC_SQL,
     LEDGER_UNAVAILABLE,
@@ -78,18 +79,10 @@ BINDINGS_PRESENT_SQL = (
 )
 
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
-_CODE = re.compile(r"^[a-z0-9][a-z0-9-]{0,80}$")
-_SUFFIX = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
-
-
-def closed_reason(reason: str) -> str:
-    """``code`` or ``code:suffix`` from the closed shape only: a suffix that
-    is not a short token (an egress prose message, a URL, a digest pair) is
-    dropped — the code alone still names the failure."""
-    code, _, suffix = reason.partition(":")
-    if not _CODE.match(code):
-        return "reason-unrecognized"
-    return f"{code}:{suffix}" if suffix and _SUFFIX.match(suffix) else code
+# closed_reason and its patterns live in reason_codes.py (standard library
+# only), so the gate CLI shares them without importing this route (fastapi,
+# sqlalchemy, starlette).
+_SUFFIX = SUFFIX_PATTERN
 
 
 def parse_pools(raw: str | None) -> list[str]:
