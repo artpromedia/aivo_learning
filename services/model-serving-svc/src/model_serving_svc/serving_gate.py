@@ -38,11 +38,18 @@ model's OUTPUT is never recorded (only whether one came back), and no token
 or header value is ever printed. Exit 0 = ``GO``; 2 = ``HOLD``;
 3 = ``BLOCKED_REAL_ENV``.
 
+``--environment`` and ``--candidate-sha`` (the post-rollout producer job in
+model-production-readiness.yml passes both) are recorded as the document's
+``subject`` — what the caller says it gated. They are the binding the P01
+post-rollout verdict checks (this candidate, this environment); a value
+outside its closed shape is refused before anything is sent.
+
     python -m model_serving_svc.serving_gate \\
         --gateway-url http://model-serving-svc.aivo-prod.svc.cluster.local:3000 \\
         --pools aivo-educore \\
         --read-token-file /var/run/secrets/aivo/model-serving-read/token \\
         --canary-token-file /var/run/secrets/aivo/model-serving-invoke/token \\
+        --environment production --candidate-sha <40-hex> \\
         --out serving-gate-evidence.json
 """
 
@@ -83,6 +90,9 @@ INVOKE_PATH = "/api/model-serving/v1/{model_id}/invoke"
 
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 _TOKEN_SAFE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+#: The environments a subject may name (the deploy registry's, ci/components.json).
+SUBJECT_ENVIRONMENTS = ("staging", "production")
 
 
 #: An httpx.Client (or starlette TestClient) with ``base_url`` set: the gate
@@ -411,6 +421,23 @@ def _gate_steps(
 EXIT_CODES = {"GO": 0, "HOLD": 2, "BLOCKED_REAL_ENV": 3}
 
 
+def subject_of(environment: str | None, candidate_sha: str | None) -> dict[str, Any] | None:
+    """The gated subject as the caller declared it, or None when a given
+    value is outside its closed shape (then nothing is sent)."""
+    if environment is not None and environment not in SUBJECT_ENVIRONMENTS:
+        return None
+    if candidate_sha is not None and not _COMMIT.match(candidate_sha):
+        return None
+    return {"environment": environment, "candidateSha": candidate_sha}
+
+
+def _emit(document: dict[str, Any], out: str | None) -> None:
+    text = json.dumps(document, indent=2, sort_keys=True)
+    if out:
+        Path(out).write_text(text + "\n", encoding="utf-8")
+    print(text)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m model_serving_svc.serving_gate")
     parser.add_argument("--gateway-url", required=True)
@@ -418,24 +445,41 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--read-token-file", default=None)
     parser.add_argument("--canary-token-file", default=None)
     parser.add_argument("--canary-inputs", default=None)
+    parser.add_argument("--environment", default=None)
+    parser.add_argument("--candidate-sha", default=None)
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
     import httpx
 
     pools = [p.strip() for p in args.pools.split(",") if p.strip()]
+    subject = subject_of(args.environment, args.candidate_sha)
+    if subject is None:
+        _emit(
+            {
+                "kind": EVIDENCE_KIND,
+                "observedAt": _now_iso(),
+                "requiredPools": pools,
+                "decision": "HOLD",
+                "reasonCodes": ["serving-gate-subject-invalid"],
+            },
+            args.out,
+        )
+        return EXIT_CODES["HOLD"]
     try:
         body = canary_body(
             Path(args.canary_inputs) if args.canary_inputs else default_canary_inputs()
         )
     except (OSError, ValueError):
-        print(
-            json.dumps(
-                {
-                    "kind": EVIDENCE_KIND,
-                    "decision": "BLOCKED_REAL_ENV",
-                    "reasonCodes": ["canary-inputs-unavailable"],
-                }
-            )
+        _emit(
+            {
+                "kind": EVIDENCE_KIND,
+                "observedAt": _now_iso(),
+                "subject": subject,
+                "requiredPools": pools,
+                "decision": "BLOCKED_REAL_ENV",
+                "reasonCodes": ["canary-inputs-unavailable"],
+            },
+            args.out,
         )
         return EXIT_CODES["BLOCKED_REAL_ENV"]
     with httpx.Client(
@@ -457,10 +501,8 @@ def main(argv: list[str] | None = None) -> int:
                 "decision": "HOLD",
                 "reasonCodes": [f"gateway-unreachable:{type(exc).__name__}"],
             }
-    document = json.dumps(evidence, indent=2, sort_keys=True)
-    if args.out:
-        Path(args.out).write_text(document + "\n", encoding="utf-8")
-    print(document)
+    evidence["subject"] = subject
+    _emit(evidence, args.out)
     return EXIT_CODES.get(str(evidence.get("decision")), 2)
 
 

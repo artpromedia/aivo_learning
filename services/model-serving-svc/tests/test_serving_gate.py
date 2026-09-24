@@ -357,6 +357,99 @@ def test_the_cli_without_identities_is_blocked_and_prints_no_secret(tmp_path, ca
     assert json.loads(capsys.readouterr().out)["decision"] == "BLOCKED_REAL_ENV"
 
 
+def test_the_cli_records_the_declared_subject(tmp_path, capsys):
+    """g2: the post-rollout producer job passes --environment/--candidate-sha;
+    the evidence carries them as its subject (what P01 binds to the candidate
+    and environment) — on a BLOCKED run too, so no evidence is subject-less."""
+    out = tmp_path / "evidence.json"
+    sha = "3f2a9c1d" * 5
+    code = gate.main(
+        [
+            "--gateway-url",
+            "http://127.0.0.1:9",
+            "--pools",
+            "aivo-tutor",
+            "--read-token-file",
+            str(tmp_path / "absent-read"),
+            "--canary-token-file",
+            str(tmp_path / "absent-invoke"),
+            "--environment",
+            "production",
+            "--candidate-sha",
+            sha,
+            "--out",
+            str(out),
+        ]
+    )
+    assert code == 3
+    evidence = json.loads(out.read_text(encoding="utf-8"))
+    assert evidence["subject"] == {"environment": "production", "candidateSha": sha}
+    assert json.loads(capsys.readouterr().out)["subject"]["candidateSha"] == sha
+
+
+@pytest.mark.parametrize(
+    ("environment", "sha"),
+    [
+        ("prod", "3f2a9c1d" * 5),
+        ("production", "3F2A9C1D" * 5),
+        ("production", "3f2a9c1d"),
+        ("production; rm -rf /", "3f2a9c1d" * 5),
+    ],
+)
+def test_a_malformed_subject_is_refused_before_anything_is_sent(
+    tmp_path, monkeypatch, environment, sha
+):
+    import httpx
+
+    def never(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("no client may be created for a malformed subject")
+
+    monkeypatch.setattr(httpx, "Client", never)
+    out = tmp_path / "evidence.json"
+    code = gate.main(
+        [
+            "--gateway-url",
+            "http://127.0.0.1:9",
+            "--pools",
+            "aivo-tutor",
+            "--environment",
+            environment,
+            "--candidate-sha",
+            sha,
+            "--out",
+            str(out),
+        ]
+    )
+    assert code == 2
+    evidence = json.loads(out.read_text(encoding="utf-8"))
+    assert evidence["decision"] == "HOLD"
+    assert evidence["reasonCodes"] == ["serving-gate-subject-invalid"]
+    assert "subject" not in evidence
+
+
+def test_unavailable_canary_inputs_still_write_the_evidence_file(tmp_path):
+    out = tmp_path / "evidence.json"
+    code = gate.main(
+        [
+            "--gateway-url",
+            "http://127.0.0.1:9",
+            "--pools",
+            "aivo-tutor",
+            "--canary-inputs",
+            str(tmp_path / "missing.json"),
+            "--environment",
+            "staging",
+            "--out",
+            str(out),
+        ]
+    )
+    assert code == 3
+    evidence = json.loads(out.read_text(encoding="utf-8"))
+    assert evidence["decision"] == "BLOCKED_REAL_ENV"
+    assert evidence["reasonCodes"] == ["canary-inputs-unavailable"]
+    assert evidence["subject"] == {"environment": "staging", "candidateSha": None}
+
+
 def test_expiry_is_judged_at_run_time():
     soon = assertion(["model-serving:read"], issued=time.time() - 590, ttl=600)
     assert gate.assertion_issues(
