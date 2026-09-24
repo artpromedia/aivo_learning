@@ -58,9 +58,10 @@ group (`model-production-readiness-<env>`), so no audit observes a binding mid-r
 
 **Staging only.** A binding rollback changes what an environment serves. In production that is a
 mutation the P01 post-rollout verdict must see, and the P01 `postRolloutQuiescence` watch list
-(`scripts/ci/candidate-evidence-policy.json`) names workflows by numeric workflow id, which this file
-has none of until it is on `main`. Until it is watched there, the drill cannot target production in
-any layer: the dispatch choice offers only `staging`, `ops-drill.mjs preflight` refuses anything
+(`scripts/ci/candidate-evidence-policy.json`) does not watch this file yet. (A watch entry no longer
+needs a numeric workflow id, which this file has none of until it is on `main`: an entry without
+`workflowId` is watched by its file name — see below.) Until it is watched there, the drill cannot
+target production in any layer: the dispatch choice offers only `staging`, `ops-drill.mjs preflight` refuses anything
 else, the workflow holds only `STAGING_KUBE_CONFIG`, and the certificate producer's run title
 (`^Ops drill model-rollback staging — …`) matches staging runs only.
 `production-mutation-graph.test.mjs` fails if any of these offers production while the workflow is
@@ -204,11 +205,14 @@ Open, outside this change (reported as follow-ups):
 
 - **Workflow ids.** The new drill workflows have no numeric workflow id until they exist on `main`.
   A model rollback in production would change what production serves after a post-rollout verdict,
-  so the model-rollback drill is **staging-only** (§2) until its workflow id is pinned in the P01
-  `postRolloutQuiescence` watch list (or that watch learns to name a workflow by file). Enabling
-  production is then one reviewed change: the watch entry, the dispatch choice, `DRILLS` in
-  `ops-drill.mjs`, the credential and the certificate producer's run title — the graph test checks
-  they move together.
+  so the model-rollback drill is **staging-only** (§2) until the P01 `postRolloutQuiescence` watch
+  list names it. The watch can now name a workflow by file (an entry with no
+  `workflowId` lists `workflows/<file>/runs` and counts every run of that path), so no id is needed
+  first. Enabling production is still one reviewed change, not made here: the watch entry
+  (`{ "workflowPath": ".github/workflows/ops-drill-model-rollback.yml", "mutationJobs": ["rollback"],
+  "nonProductionTitle": "^Ops drill model-rollback staging " }`), the dispatch choice, `DRILLS` in
+  `ops-drill.mjs`, the production credential and Environment approval, and the certificate producer's
+  run title — the graph test checks they move together.
 - **Paging credential.** `alerts-proxy-svc` accepts only the shared `INTERNAL_SERVICE_TOKEN` on
   `/api/alerts/page`; a drill-scoped workload identity for the paging route would remove the shared
   credential from the drill's Environment.

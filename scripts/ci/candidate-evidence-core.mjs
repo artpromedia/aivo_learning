@@ -528,7 +528,14 @@ export function validatePolicy(policy) {
     else if (!(ref.requiredJobs ?? []).includes(q.anchor.job)) out.push(`${label}.anchor job "${q.anchor.job}" must be a required job of ${ref.id}`);
     if (!Array.isArray(q?.workflows) || q.workflows.length === 0) out.push(`${label}.workflows must be non-empty`);
     for (const w of q?.workflows ?? []) {
-      if (!WORKFLOW_PATH_RE.test(String(w?.workflowPath)) || !(Number.isInteger(w?.workflowId) && w.workflowId > 0)) out.push(`${label}.workflows[] need workflowPath + numeric workflowId`);
+      // A watched mutator is pinned by its numeric workflow id, or — a
+      // workflow that has no id yet because it is not on the default branch
+      // (a drill landing together with this policy) — watched by its FILE
+      // NAME (no workflowId): the Actions API lists the runs of
+      // workflows/<file>/runs, and every run of that path counts, whatever its
+      // id (a re-created workflow is still watched). Watching is fail-safe:
+      // a broader match only ever HOLDs more verdicts, never fewer.
+      if (!WORKFLOW_PATH_RE.test(String(w?.workflowPath)) || !(w?.workflowId === undefined || (Number.isInteger(w.workflowId) && w.workflowId > 0))) out.push(`${label}.workflows[] need workflowPath + numeric workflowId (or no workflowId: watched by file name)`);
       if (!Array.isArray(w?.mutationJobs) || w.mutationJobs.length === 0 || !w.mutationJobs.every(nonEmptyString)) out.push(`${label} ${w?.workflowPath}: mutationJobs must list job names`);
       if (w?.nonProductionTitle !== undefined) {
         try {
@@ -1638,7 +1645,7 @@ function evaluateMutatorsQuiet({ policy, watch, id, component, observation, anch
   const intervening = [];
   let observed = 0;
   for (const run of Array.isArray(obs.runs) ? obs.runs : []) {
-    const wf = watch.workflows.find((w) => w.workflowPath === run.path && w.workflowId === run.workflowId);
+    const wf = watch.workflows.find((w) => w.workflowPath === run.path && (w.workflowId === undefined || w.workflowId === run.workflowId));
     if (!wf || run.repository !== policy.repository) continue;
     observed++;
     if (excluded.has(String(run.id))) continue;

@@ -411,7 +411,9 @@ export async function collectMutators({ client, policy, watch, sinceIso, label =
     if (!Number.isFinite(since)) throw new Error(`${label}: no anchor time to observe production mutators from`);
     const perPage = Math.min(100, watch.maxRuns ?? 50);
     for (const w of watch.workflows) {
-      const data = await client.getJson(`/repos/${policy.repository}/actions/workflows/${w.workflowId}/runs?per_page=${perPage}&page=1&exclude_pull_requests=true`);
+      // Numeric id, or (a watch by file name) the workflow file's name.
+      const ref = w.workflowId ?? encodeURIComponent(w.workflowPath.slice(w.workflowPath.lastIndexOf("/") + 1));
+      const data = await client.getJson(`/repos/${policy.repository}/actions/workflows/${ref}/runs?per_page=${perPage}&page=1&exclude_pull_requests=true`);
       const items = Array.isArray(data?.workflow_runs) ? data.workflow_runs : [];
       const relevant = items.filter((r) => r.status !== "completed" || Date.parse(r.updated_at) >= since);
       // Newest-first listing: if even the oldest listed run is relevant and

@@ -1745,6 +1745,61 @@ describe("post-rollout quiescence: the verdict describes the state THIS run inst
   test("the policy watches every production mutator named for quiescence", () => {
     assert.deepEqual(Q().workflows.map((w) => w.workflowPath).sort(), [".github/workflows/deploy-production.yml", ".github/workflows/migrations.yml", ".github/workflows/rollback.yml"]);
   });
+
+  // g2 followup: a drill that changes what production SERVES (the model-rollback
+  // drill) must be watched before it may target production, but a workflow has
+  // no numeric id until it is on the default branch. A watch entry may name it
+  // by FILE (no workflowId); every run of that path counts, whatever its id.
+  const DRILL = ".github/workflows/ops-drill-model-rollback.yml";
+  const drillWatch = { workflowPath: DRILL, mutationJobs: ["rollback"], nonProductionTitle: "^Ops drill model-rollback staging " };
+  const watchedPolicy = () => {
+    const p = F.policy();
+    p.postRolloutQuiescence.workflows.push(structuredClone(drillWatch));
+    return p;
+  };
+  const drillRun = (displayTitle, over = {}) => ({ ...F.mutatorRun(".github/workflows/rollback.yml", { displayTitle, jobs: [job("rollback")], ...over }), workflowId: 987654321, path: DRILL });
+  const quietUnder = (policy, runs) =>
+    evaluateCandidate({
+      policy,
+      policySha256: F.POLICY_SHA,
+      phase: "post-rollout",
+      candidate: F.candidate(),
+      scope: F.fullScope(),
+      snapshot: F.completeSnapshot("post-rollout", { quiescenceRuns: runs }),
+      context: { dbCertification: F.DB_CERT, dbCertificationFloor: F.DB_CERT, ...preMutationContext() },
+      currentRun: F.CURRENT_RUN,
+      evaluator: F.evaluatorFor("post-rollout", F.CURRENT_RUN.id),
+      now: F.NOW,
+    }).evidence.find((e) => e.id === "production-quiescence");
+
+  test("a mutator watched by FILE NAME (no numeric id yet) is a valid watch; a malformed id or path is still refused", () => {
+    assert.deepEqual(validatePolicy(watchedPolicy()), [], "a watch entry without workflowId is valid");
+    for (const bad of [{ ...drillWatch, workflowId: 0 }, { ...drillWatch, workflowId: "ops-drill-model-rollback.yml" }, { ...drillWatch, workflowPath: "ops-drill-model-rollback.yml" }]) {
+      const p = F.policy();
+      p.postRolloutQuiescence.workflows.push(bad);
+      assert.match(validatePolicy(p).join("\n"), /postRolloutQuiescence\.workflows\[\] need workflowPath \+ numeric workflowId/, JSON.stringify(bad));
+    }
+    const p = F.policy();
+    p.releaseCurrency.workflows.push(structuredClone(drillWatch));
+    assert.deepEqual(validatePolicy(p), [], "release currency accepts the same watch form");
+  });
+
+  test("a production drill run after the rollout HOLDs under a file-name watch, whatever its workflow id; a staging drill run does not", () => {
+    for (const run of [drillRun("Ops drill model-rollback production — " + "a".repeat(40) + ": aivo-tutor"), drillRun("Ops drill model-rollback production — x", { status: "waiting", jobs: [job("rollback", { status: "waiting", conclusion: null, completedHoursAgo: 0 })] }), drillRun(null)]) {
+      const q = quietUnder(watchedPolicy(), [run]);
+      assert.equal(q.status, "HOLD", String(run.displayTitle));
+      assert.ok(q.reasons.some((r) => r.code === "production-changed-after-rollout"), JSON.stringify(q.reasons));
+    }
+    const staging = quietUnder(watchedPolicy(), [drillRun("Ops drill model-rollback staging — " + "a".repeat(40) + ": aivo-tutor")]);
+    assert.equal(staging.status, "PASS", JSON.stringify(staging.reasons));
+    // Unwatched (the committed policy today) the same run is not judged at all.
+    assert.equal(quietUnder(F.policy(), [drillRun("Ops drill model-rollback production — x")]).status, "PASS");
+    // An id-pinned watch still matches only its own id (a re-created workflow is another workflow).
+    const pinned = F.policy();
+    pinned.postRolloutQuiescence.workflows.push({ ...drillWatch, workflowId: 111 });
+    assert.equal(quietUnder(pinned, [drillRun("Ops drill model-rollback production — x")]).status, "PASS");
+    assert.equal(quietUnder(pinned, [{ ...drillRun("Ops drill model-rollback production — x"), workflowId: 111 }]).status, "HOLD");
+  });
 });
 
 describe("gates beyond promotion: production migration, mobile OTA, rollback target", () => {
@@ -2809,6 +2864,26 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     delete routes[`${R}/actions/workflows/${mg.workflowId}/runs`];
     const broken = await collectQuiescence({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, currentRun: F.CURRENT_RUN });
     assert.match(broken.errors[0], /404/);
+  });
+
+  test("a mutator watched by file name is listed through workflows/<file>/runs (GET only)", async () => {
+    const policy = F.policy();
+    const DRILL = ".github/workflows/ops-drill-model-rollback.yml";
+    policy.postRolloutQuiescence.workflows = [{ workflowPath: DRILL, mutationJobs: ["rollback"], nonProductionTitle: "^Ops drill model-rollback staging " }];
+    const R = `/repos/${REPO}`;
+    const since = F.iso(2);
+    const run = { id: 61, workflow_id: 555, path: DRILL, display_title: "Ops drill model-rollback production — x", repository: { full_name: REPO }, head_repository: { full_name: REPO }, event: "workflow_dispatch", head_branch: "main", head_sha: F.OTHER_SHA, run_attempt: 1, status: "completed", conclusion: "success", created_at: F.iso(1), updated_at: F.iso(0.5) };
+    const routes = {
+      [`${R}/actions/runs/${F.CURRENT_RUN.id}`]: { body: { ...run, id: F.CURRENT_RUN.id, path: ".github/workflows/deploy-production.yml", created_at: since, status: "in_progress", conclusion: null } },
+      [`${R}/actions/workflows/ops-drill-model-rollback.yml/runs`]: { body: { total_count: 1, workflow_runs: [run] } },
+      [`${R}/actions/runs/61/jobs`]: { body: { total_count: 1, jobs: [{ id: 9, name: "rollback", status: "completed", conclusion: "success", started_at: F.iso(0.9), completed_at: F.iso(0.6), run_attempt: 1 }] } },
+    };
+    const { impl, calls } = fakeFetch(routes);
+    const obs = await collectQuiescence({ client: createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} }), policy, currentRun: F.CURRENT_RUN });
+    assert.deepEqual(obs.errors, []);
+    assert.ok(calls.every((c) => c.method === "GET"));
+    assert.ok(calls.some((c) => String(c.url).includes("/actions/workflows/ops-drill-model-rollback.yml/runs")), JSON.stringify(calls.map((c) => c.url)));
+    assert.deepEqual(obs.runs.map((r) => [r.id, r.path]), [[61, DRILL]]);
   });
 
   test("mobile-ota collection observes production mutators since the candidate's release run (GET only)", async () => {
