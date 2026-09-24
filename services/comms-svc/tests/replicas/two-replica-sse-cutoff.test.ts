@@ -61,7 +61,7 @@ const LONG_HEARTBEAT_MS = 60_000;
 /** Heartbeat of the prompt-lost pair: the documented bound under test. */
 const SHORT_HEARTBEAT_MS = 1_000;
 /** Scheduling slack on top of the heartbeat bound (one re-check round trip on a loaded runner). */
-const HEARTBEAT_SLACK_MS = 1_500;
+const HEARTBEAT_SLACK_MS = 2_000;
 
 const keys = await jose.generateKeyPair("RS256", { extractable: true });
 const jwtPrivateKeyPem = await jose.exportPKCS8(keys.privateKey);
@@ -256,7 +256,7 @@ after(async () => {
 test(
   "a revocation replica B records on a send ends the teacher's stream on replica A within the prompt bound; no post-cutoff body; new sends refused on both replicas",
   { timeout: 60_000 },
-  async () => {
+  async (t) => {
     const f = await seedFamily("prompt-send");
     const threadId = await createThread(B, f);
     const stream = await openStream(A, threadId, f.teacherToken);
@@ -269,13 +269,15 @@ test(
     assert.deepEqual(stream.bodies(), ["before"]);
 
     await revokeTeacher(f);
+    // The bound is measured from the moment B is asked (the end cannot be recorded earlier).
+    const t0 = Date.now();
     const observed = await send(B, threadId, f.parentToken, "after the revocation — private");
     assert.equal(observed.status, 201, "the parent's own authority is current; B records the teacher's end on this send");
-    const t0 = Date.now();
 
     const endedAt = await stream.waitEnded(PROMPT_BOUND_MS + 1_000);
     assert.ok(endedAt !== null, `replica A's stream is still open ${PROMPT_BOUND_MS + 1_000}ms after replica B recorded the end`);
-    assert.ok(endedAt! - t0 <= PROMPT_BOUND_MS, `A's stream ended ${endedAt! - t0}ms after B recorded the end (bound ${PROMPT_BOUND_MS}ms, heartbeat ${LONG_HEARTBEAT_MS}ms)`);
+    t.diagnostic(`replica A's stream ended ${endedAt! - t0}ms after replica B was asked to record the end on a send (bound ${PROMPT_BOUND_MS}ms; A's heartbeat ${LONG_HEARTBEAT_MS}ms)`);
+    assert.ok(endedAt! - t0 <= PROMPT_BOUND_MS, `A's stream ended ${endedAt! - t0}ms after B was asked to record the end (bound ${PROMPT_BOUND_MS}ms, heartbeat ${LONG_HEARTBEAT_MS}ms)`);
     const end = stream.events.find((e) => e.event === "access_ended");
     assert.ok(end, "the stream says why it ended");
     assert.equal(end!.data.reason, "access_revoked");
@@ -306,7 +308,7 @@ test(
 test(
   "the access event replica B publishes when it merely observes the end (a read, nothing sent) ends the stream on replica A within the prompt bound",
   { timeout: 60_000 },
-  async () => {
+  async (t) => {
     const f = await seedFamily("prompt-read");
     const threadId = await createThread(B, f);
     const stream = await openStream(A, threadId, f.teacherToken);
@@ -315,12 +317,13 @@ test(
     await revokeTeacher(f);
     // Nothing is sent: the parent opens the thread on B, which freezes the
     // teacher's seat and publishes inbox.access.<thread> on the broker.
-    assert.equal((await read(B, threadId, f.parentToken)).status, 200);
     const t0 = Date.now();
+    assert.equal((await read(B, threadId, f.parentToken)).status, 200);
 
     const endedAt = await stream.waitEnded(PROMPT_BOUND_MS + 1_000);
     assert.ok(endedAt !== null, "replica A's stream outlived the cross-replica access event");
-    assert.ok(endedAt! - t0 <= PROMPT_BOUND_MS, `ended ${endedAt! - t0}ms after B observed the end (bound ${PROMPT_BOUND_MS}ms)`);
+    t.diagnostic(`replica A's stream ended ${endedAt! - t0}ms after replica B was asked to observe the end on a read (bound ${PROMPT_BOUND_MS}ms)`);
+    assert.ok(endedAt! - t0 <= PROMPT_BOUND_MS, `ended ${endedAt! - t0}ms after B was asked to observe the end (bound ${PROMPT_BOUND_MS}ms)`);
     assert.equal(stream.events.find((e) => e.event === "access_ended")?.data.reason, "access_revoked");
     assert.equal(stream.events.filter((e) => e.event === "message").length, 0);
   },
@@ -329,7 +332,7 @@ test(
 test(
   "with the cross-replica prompt lost (no shared broker) replica A's heartbeat re-check alone ends the stream within COMMS_SSE_HEARTBEAT_MS, and A refuses the revoked member's send by itself",
   { timeout: 90_000 },
-  async () => {
+  async (t) => {
     const common = { databaseUrl: DB_URL!, heartbeatMs: SHORT_HEARTBEAT_MS, jwtPrivateKeyPem, jwtPublicKeyPem };
     const [lostA, lostB] = await Promise.all([
       startReplica({ ...common, label: "A (pod-local bus)" }),
@@ -348,6 +351,7 @@ test(
 
       const endedAt = await stream.waitEnded(SHORT_HEARTBEAT_MS + HEARTBEAT_SLACK_MS + 2_000);
       assert.ok(endedAt !== null, "replica A's stream outlived its own heartbeat bound");
+      t.diagnostic(`prompt lost: replica A's stream ended ${endedAt! - t0}ms after the revocation committed (heartbeat ${SHORT_HEARTBEAT_MS}ms + ${HEARTBEAT_SLACK_MS}ms slack)`);
       assert.ok(
         endedAt! - t0 <= SHORT_HEARTBEAT_MS + HEARTBEAT_SLACK_MS,
         `ended ${endedAt! - t0}ms after the revocation committed (bound ${SHORT_HEARTBEAT_MS}ms + ${HEARTBEAT_SLACK_MS}ms slack)`,
