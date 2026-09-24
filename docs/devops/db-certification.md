@@ -1,8 +1,9 @@
-# Real-Postgres family + IEP + web certification (P07)
+# Real-Postgres family + IEP + web + learning + integration certification (P07)
 
 `verify` — the required status context on `main` — cannot pass unless every
-DB-gated `family-svc`, `iep-svc` and `apps/web` suite has **executed against
-a real, fully migrated Postgres 16 with zero skipped, todo or failed cases**.
+DB-gated `family-svc`, `iep-svc`, `apps/web`, `learning-svc` and
+`integration-svc` suite has **executed against a real, fully migrated
+Postgres 16 with zero skipped, todo or failed cases**.
 
 Why: green CI run 35805408452 (verify-test job 107004991344) reported 375
 family-svc and 159 iep-svc real-Postgres cases as `# SKIP` — the app_runtime
@@ -15,6 +16,15 @@ and legacy offsets ledger, and the P08 two-replica revocation proof. The
 existing canonical IEP / family E2E golden journeys stay required; they do
 not execute these suites.
 
+learning-svc and integration-svc suites DID run with a database — inside
+`billing-integration` (`pnpm --filter @aivo/<svc> test`) — but every one of
+them self-skips without `DATABASE_URL` and that job conclusion never showed
+which suites executed, so no P11 journey check could rest on them (the
+certificate declared producer gaps for the learning-svc concurrency /
+completion suites and the integration-svc connector suites). They now have
+legs of their own with per-suite attestations; billing-integration keeps
+running them as before.
+
 ## Pieces
 
 | Piece | Where |
@@ -24,16 +34,18 @@ not execute these suites.
 | Process-tree supervisor (timeouts kill the whole suite tree) | `scripts/ci/db-certification-supervisor.mjs` |
 | node:test machine reporter (NDJSON) | `scripts/ci/db-certification-node-reporter.mjs` |
 | Negative harness (no DB; fixtures shaped from real reporter output, paths normalised and secrets planted, plus a live node:test reporter run) | `scripts/ci/__tests__/db-certification.test.mjs`, `scripts/ci/__fixtures__/db-certification/` |
-| Strict in-suite gates (`AIVO_REQUIRE_DB_CERTIFICATION=1`) | `services/family-svc/test/helpers/db-gate.ts`, `services/iep-svc/src/routes/__tests__/{global-setup,helpers}.ts`, `apps/web/src/test/pg-gate.ts` |
-| CI legs + fan-in | `.github/workflows/ci.yml` jobs `db-certification-family`, `db-certification-iep`, `db-certification-web`, `db-certification` (all `verify` needs) |
+| Strict in-suite gates (`AIVO_REQUIRE_DB_CERTIFICATION=1`) | `services/family-svc/test/helpers/db-gate.ts`, `services/iep-svc/src/routes/__tests__/{global-setup,helpers}.ts`, `apps/web/src/test/pg-gate.ts`, `services/learning-svc/src/routes/__tests__/helpers/db-gate.ts`, `services/integration-svc/src/__tests__/helpers/db-gate.ts` (each proven by a `db-certification-gate` suite where the service has one) |
+| CI legs + fan-in | `.github/workflows/ci.yml` jobs `db-certification-family`, `db-certification-iep`, `db-certification-web`, `db-certification-learning`, `db-certification-integration`, `db-certification` (all `verify` needs) |
 
-## The three services
+## The services
 
 | Manifest id | Suites | Database / journal | Runtime role |
 |---|---|---|---|
 | `family-svc` | node:test, `test/*.test.ts`, concurrency 3, `OMP_THREAD_LIMIT=1` | `DATABASE_URL`, packages/db journal (`pnpm --filter @aivo/db run db:migrate`) | `app_runtime`, used by the RLS matrix |
 | `iep-svc` | vitest, files serialized | `AIVO_TEST_DATABASE_URL`, packages/db journal | `app_runtime`, post-run RLS probe only |
 | `web` | vitest over `src/` + `scripts/`, files serialized (the suites lock and migrate shared tables) | `DATABASE_URL` = the web app's **own** database, built from its **own** journal `apps/web/src/server/db/migrations` (`db-certification.mjs migrate --service web`, the drizzle migrator the app runs at boot) — never the packages/db one | none: the web app connects as its database's owner |
+| `learning-svc` | node:test over `tests/`, `src/routes/__tests__/`, `evals/__tests__/` (non-recursive, exactly the package `test` globs), concurrency 3 | `DATABASE_URL`, packages/db journal | none: the service connects as the owner and no suite uses `app_runtime` |
+| `integration-svc` | vitest over `src/__tests__/` + `__tests__/` (the vitest `include`), files serialized | `DATABASE_URL`, packages/db journal; the strict gate refuses an `AIVO_TEST_DATABASE_URL` naming another database | none |
 
 `src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts` is
 DB-gated too, but its `DATABASE_URL` is the **platform** (packages/db)
@@ -46,9 +58,14 @@ database contract. The manifest names it under `otherDbContractSuites`
 
 1. `check-manifest` — every test file carrying a DB marker is a required
    suite, every listed suite exists and is DB-gated, any non-DB skip gate
-   (the live-clamd cases in family-svc, the live-NATS cases in apps/web) is
-   named with its reason, and a DB-gated file of another database contract
-   is named with that contract. Drift fails.
+   (the live-clamd cases in family-svc, the live-NATS cases in apps/web, the
+   live Google Classroom / SIS vendor sandboxes in integration-svc) is named
+   with its reason, a DB-gated file of another database contract is named
+   with that contract, and — for a service whose manifest entry pins
+   `strictGateMarkers` (family-svc, web, learning-svc, integration-svc) —
+   every required suite calls the strict gate (`manifest.ungated-suite`
+   otherwise: such a suite would skip, not fail, without a database). Drift
+   fails.
 2. Migrates the job's own `postgres:16` with the service's **complete**
    journal (packages/db's, or for `web` the app's own via `migrate`).
 3. `provision-runtime-role` — only on the job's own loopback service
@@ -60,7 +77,8 @@ database contract. The manifest names it under `otherDbContractSuites`
    `rolbypassrls=false`) and exports `AIVO_RLS_RUNTIME_DATABASE_URL` through
    `$GITHUB_ENV`. The value is never echoed.
 4. `run` — refuses to start on a missing prerequisite (the service's own DB
-   env: `DATABASE_URL` for family and web, `AIVO_TEST_DATABASE_URL` for IEP;
+   env: `DATABASE_URL` for family, web, learning and integration,
+   `AIVO_TEST_DATABASE_URL` for IEP;
    the runtime URL where the service has a runtime role; a schema that is not
    exactly the service's journal — a web leg pointed at a packages/db
    database is refused; a runtime role that is a superuser, BYPASSRLS, not
@@ -94,6 +112,28 @@ it). A release verifier binds to it with:
 node scripts/ci/db-certification.mjs verify \
   --file db-certification-attestation.json --expect-sha <candidate-sha>
 ```
+
+## P08: the web's family-svc stand-in is held to the real routes
+
+The web leg's two-replica revocation proofs (`p08-revocation-two-replicas`
+`.pg.test.ts`, and the notice-page variant) revoke, suspend and reinstate a
+guardian through a stateful stand-in for family-svc on `globalThis.fetch`
+(`apps/web/src/server/services/safety/__tests__/helpers/fake-family-svc.ts`).
+The family leg certifies `services/family-svc/test/p08-family-stand-in-contract`
+`.test.ts` (acceptance group `p08-web-stand-in-matches-real-family-routes`): it
+boots the REAL family-svc (`src/index.ts` `buildApp` — every route, the global
+rate limiter, real RS256 access-token checks) on the leg's own migrated
+database, listening on a real port, seeds the same learner and guardian grants
+in both, and sends every request of the P08 scenario — prime, suspend,
+reinstate, revoke, revoke an unacknowledged co-parent, every refusal the two
+routes answer (`/api/family/internal/learners/:id/guardians` and
+`/api/access/grants/:id/{suspend,restore,revoke}`) and an outage — to both,
+requiring the same status and JSON body at every step. It exposed four
+drifts in the stand-in, now fixed (each fails the contract again when
+reintroduced): the 401 bodies (`Authentication required` / `Invalid token`),
+a step-up (`purpose`) token accepted as a bearer — the stand-in restored a
+grant the real route refuses — a non-v4 grant id answered 404 instead of
+400, and authentication checked before the id (401 instead of 400).
 
 ## Running it locally
 
@@ -129,6 +169,16 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/web_cert \
 DATABASE_URL=… node scripts/ci/db-certification.mjs run --service web --out /tmp/cert
 ```
 
+The learning-svc and integration-svc legs are the family one without a
+runtime role:
+
+```bash
+createdb g3a_learning
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/g3a_learning pnpm --filter @aivo/db run db:migrate
+DATABASE_URL=… node scripts/ci/db-certification.mjs run --service learning-svc --out /tmp/cert
+# integration-svc: the same with --service integration-svc (its own database)
+```
+
 Ordinary `pnpm test` runs without a database still skip these suites; only
 the certification env turns a skip into a failure. `run` needs a clean
 tracked tree (the attestation names the commit that ran).
@@ -156,6 +206,11 @@ and records it in the attestation as `runner.version`.
   tesseract's default OpenMP pool spin-waits against the concurrent suites
   (40-71 s per OCR measured on a contended 4-CPU host, ~0.3 s single-threaded),
   which pushed an OCR case past the service's 20 s tool timeout.
+- A new learning-svc DB suite gates with `const SKIP = dbSuiteSkip();`
+  (`src/routes/__tests__/helpers/db-gate.ts`); a new integration-svc one with
+  `describe.skipIf(dbSuiteSkip())` or `const URL = dbSuiteDatabaseUrl() ?? ""`
+  (`src/__tests__/helpers/db-gate.ts`). A suite reading the env itself is
+  `manifest.ungated-suite` drift.
 - A new apps/web DB suite goes through `apps/web/src/test/pg-gate.ts`
   (`const URL_ = pgSuiteDatabaseUrl()`), is named `*.pg.test.ts`, and is
   listed under `web`. A DB-gated file that needs a different database than

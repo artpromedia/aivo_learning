@@ -531,7 +531,7 @@ describe("runner invocation — the worker flags match the installed runner (vit
   test("real repository: each vitest leg's LOCKED vitest accepts every worker flag the certifier would pass it", () => {
     const real = cert.loadManifest().manifest;
     const vitestLegs = real.services.filter((s) => s.runner === "vitest");
-    assert.deepEqual(vitestLegs.map((s) => s.id).sort(), ["iep-svc", "web"]);
+    assert.deepEqual(vitestLegs.map((s) => s.id).sort(), ["iep-svc", "integration-svc", "web"]);
     for (const svc of vitestLegs) {
       const version = lockedVersion(svc.dir, "vitest");
       assert.match(version ?? "", /^\d+\.\d+\.\d+$/, `${svc.id}: vitest is locked in pnpm-lock.yaml`);
@@ -945,6 +945,64 @@ describe("subject + manifest drift", () => {
     assert.deepEqual(codes, ["manifest.stale-skip-gate"]);
   });
 
+  test("strict gate: a required suite that never calls its service's strict gate is drift — it would SKIP, not fail, without a database", () => {
+    const root = fs.mkdtempSync(path.join(SCRATCH, "gaterepo-"));
+    const w = (rel, body) => {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), body);
+    };
+    // learning-svc-shaped: node:test over three non-recursive roots; the gate is dbSuiteSkip().
+    w("services/lrn/tests/gated.test.ts", 'import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";\nconst SKIP = dbSuiteSkip();\n');
+    w("services/lrn/src/routes/__tests__/also-gated.test.ts", 'import { dbSuiteSkip } from "./helpers/db-gate.js";\nconst SKIP = dbSuiteSkip();\n');
+    // The shape every learning-svc suite had before the leg: it reads the env itself and skips.
+    w("services/lrn/tests/old-style.test.ts", "const SKIP = !process.env.DATABASE_URL;\ntest('x', { skip: SKIP }, () => {});\n");
+    w("services/lrn/evals/__tests__/pure.test.ts", "test('pure', () => {});\n");
+    const svc = {
+      id: "lrn",
+      dir: "services/lrn",
+      runner: "node-test",
+      testRoot: ["tests", "src/routes/__tests__", "evals/__tests__"],
+      recursive: false,
+      databaseEnv: "DATABASE_URL",
+      dbMarkers: ["dbSuiteSkip(", "process.env.DATABASE_URL"],
+      strictGateMarkers: ["dbSuiteSkip("],
+      timeoutMinutes: 5,
+      acceptance: { durable: ["tests/gated.test.ts"] },
+      suites: ["src/routes/__tests__/also-gated.test.ts", "tests/gated.test.ts", "tests/old-style.test.ts"].map((file) => ({ file, minCases: 1 })),
+    };
+    assert.deepEqual(cert.validateManifest({ schema: cert.MANIFEST_SCHEMA, strictEnv: cert.STRICT_ENV, services: [svc] }), []);
+    const discovered = cert.discoverService(root, svc);
+    assert.deepEqual(discovered.db, ["src/routes/__tests__/also-gated.test.ts", "tests/gated.test.ts", "tests/old-style.test.ts"]);
+    assert.deepEqual(discovered.ungated, ["tests/old-style.test.ts"]);
+    assert.deepEqual(cert.checkDrift(svc, discovered).map((d) => `${d.code}:${d.file}`), ["manifest.ungated-suite:tests/old-style.test.ts"]);
+    assert.match(cert.checkDrift(svc, discovered)[0].message, /does not go through the strict gate \(dbSuiteSkip\(\)/);
+    // Routed through the gate, the same tree is clean.
+    w("services/lrn/tests/old-style.test.ts", 'import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";\nconst SKIP = dbSuiteSkip();\n');
+    assert.deepEqual(cert.checkDrift(svc, cert.discoverService(root, svc)), []);
+    // …and the drift fails a certification that otherwise passes.
+    const m = manifest();
+    svcOf(m, "fam").strictGateMarkers = ["dbSuiteSkip("];
+    const r = certify("fam", {
+      m,
+      discover: (s) => {
+        const files = s.suites.map((x) => x.file);
+        return { files, db: files, skipOnly: [], ungated: ["test/gamma.test.mjs"] };
+      },
+    });
+    assertFails(r, "manifest.ungated-suite");
+  });
+
+  test("strict gate markers are validated: a non-empty list of dbMarkers", () => {
+    const bad = (markers) => {
+      const m = manifest();
+      svcOf(m, "fam").strictGateMarkers = markers;
+      return cert.validateManifest(m).join("\n");
+    };
+    for (const markers of [[], "dbSuiteSkip(", [""], [1]]) assert.match(bad(markers), /strictGateMarkers must be a non-empty list/, JSON.stringify(markers));
+    assert.match(bad(["pgSuiteDatabaseUrl("]), /strict gate marker pgSuiteDatabaseUrl\( must also be a dbMarker/);
+    assert.equal(bad(["dbSuiteSkip("]), "");
+  });
+
   test("runnerEnv tunes tool threads only — it cannot redirect the database, the role or the strict mode", () => {
     for (const key of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "AIVO_REQUIRE_DB_CERTIFICATION", "PGHOST", "NODE_OPTIONS"]) {
       const m = manifest();
@@ -1292,7 +1350,7 @@ describe("the committed certification (real repository)", () => {
   });
 
   test("CLI: removing the database (and runtime credential) makes EVERY real leg FAIL without running anything", () => {
-    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web"]);
+    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc"]);
     for (const svc of real.manifest.services) {
       const service = svc.id;
       const out = fs.mkdtempSync(path.join(SCRATCH, `cli-${service}-`));
@@ -1353,6 +1411,58 @@ describe("the committed certification (real repository)", () => {
     assert.deepEqual(web.otherDbContractSuites.map((g) => g.file), ["src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts"]);
   });
 
+  test("learning-svc and integration-svc are certified as their own legs: packages/db journal, DATABASE_URL, no runtime role, exactly their DB-gated suites", () => {
+    const shape = (svc) => ({ runner: svc.runner, databaseEnv: svc.databaseEnv, runtimeRole: svc.runtimeRole, journal: cert.journalPathOf(svc), migrate: svc.schema?.migrate });
+    const learning = cert.serviceConfig(real.manifest, "learning-svc");
+    const integration = cert.serviceConfig(real.manifest, "integration-svc");
+    // Their suites run inside billing-integration against a packages/db-migrated DATABASE_URL as the owner.
+    assert.deepEqual(shape(learning), { runner: "node-test", databaseEnv: "DATABASE_URL", runtimeRole: undefined, journal: "packages/db/drizzle/meta/_journal.json", migrate: undefined });
+    assert.deepEqual(shape(integration), { runner: "vitest", databaseEnv: "DATABASE_URL", runtimeRole: undefined, journal: "packages/db/drizzle/meta/_journal.json", migrate: undefined });
+    // Discovery covers exactly what the service's own `test` collects.
+    const pkg = (dir) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, dir, "package.json"), "utf8"));
+    assert.match(pkg(learning.dir).scripts.test, /tsx --test tests\/\*\.test\.ts src\/routes\/__tests__\/\*\.test\.ts evals\/__tests__\/\*\.test\.ts$/);
+    assert.deepEqual({ roots: learning.testRoot, recursive: learning.recursive }, { roots: ["tests", "src/routes/__tests__", "evals/__tests__"], recursive: false });
+    assert.match(fs.readFileSync(path.join(REPO_ROOT, integration.dir, "vitest.config.ts"), "utf8"), /include: \["src\/__tests__\/\*\*\/\*\.test\.ts", "__tests__\/\*\*\/\*\.test\.ts"\]/);
+    assert.deepEqual({ roots: integration.testRoot, recursive: integration.recursive }, { roots: ["src/__tests__", "__tests__"], recursive: true });
+    // Every DB suite goes through the strict gate (the drift check enforces it; the markers are pinned here).
+    assert.deepEqual(learning.strictGateMarkers, ["dbSuiteSkip("]);
+    assert.deepEqual(integration.strictGateMarkers, ["dbSuiteSkip(", "dbSuiteDatabaseUrl("]);
+    for (const svc of [learning, integration]) {
+      assert.equal(svc.suites.length, cert.discoverService(REPO_ROOT, svc).db.length);
+      assert.deepEqual(cert.discoverService(REPO_ROOT, svc).ungated, [], `${svc.id}: every DB suite calls the strict gate`);
+      for (const s of svc.suites) assert.ok(s.minCases >= 1);
+    }
+    assert.ok(learning.suites.reduce((n, s) => n + s.minCases, 0) >= 170, "learning-svc: ~170 real-Postgres cases");
+    // The P11 durable-completion / simultaneous-submission and LMS connector evidence are required suites in named groups.
+    const need = {
+      "learning-svc": {
+        "p04-durable-completion-and-recovery": ["tests/lesson-shell-p04-durable-completion.test.ts", "tests/completion-reconciler.test.ts"],
+        "c04-simultaneous-submissions-and-concurrent-writers": ["tests/lesson-shell-c04-probe-concurrent-writers.test.ts", "tests/lesson-shell-answer-receipts.test.ts"],
+        "free-plan-weekly-usage-ledger": ["tests/usage-ledger.test.ts"],
+      },
+      "integration-svc": {
+        "lms-classroom-sync-readiness-and-convergence": ["__tests__/classroom-sync-readiness-routes.test.ts", "__tests__/classroom-sync-convergence.test.ts"],
+        "lms-push-inbox-and-sis-import-recovery": ["src/__tests__/classroom-sync-notification-inbox.test.ts", "__tests__/sis-idempotency.test.ts"],
+        "lms-class-relationship-authority": ["src/__tests__/classroom-sync-item-learners-authority.test.ts"],
+      },
+    };
+    for (const svc of [learning, integration]) {
+      for (const [group, files] of Object.entries(need[svc.id])) for (const f of files) assert.ok(svc.acceptance[group]?.includes(f), `${svc.id} acceptance ${group} must include ${f}`);
+    }
+    // The live-provider suites are named non-DB gates, never silently required or ignored.
+    assert.deepEqual(integration.nonDbSkipGates.map((g) => g.file).sort(), ["__tests__/sis-connectors.live.test.ts", "src/__tests__/google-classroom-live.gated.test.ts"]);
+  });
+
+  test("every service whose suites share one strict gate helper pins it, so a new ungated suite is drift", () => {
+    const pinned = Object.fromEntries(real.manifest.services.filter((s) => s.strictGateMarkers).map((s) => [s.id, s.strictGateMarkers]));
+    assert.deepEqual(pinned, {
+      "family-svc": ["dbSuiteSkip("],
+      web: ["pgSuiteDatabaseUrl("],
+      "learning-svc": ["dbSuiteSkip("],
+      "integration-svc": ["dbSuiteSkip(", "dbSuiteDatabaseUrl("],
+    });
+  });
+
   test("CLI: migrate applies only a service-owned journal, and needs the database", () => {
     const childEnv = { ...process.env };
     delete childEnv.DATABASE_URL;
@@ -1381,7 +1491,13 @@ describe("the committed certification (real repository)", () => {
     );
     assert.equal(py.status, 0, py.stderr);
     const jobs = JSON.parse(py.stdout).jobs;
-    const legs = { "db-certification-family": "family-svc", "db-certification-iep": "iep-svc", "db-certification-web": "web" };
+    const legs = {
+      "db-certification-family": "family-svc",
+      "db-certification-iep": "iep-svc",
+      "db-certification-web": "web",
+      "db-certification-learning": "learning-svc",
+      "db-certification-integration": "integration-svc",
+    };
     assert.deepEqual(Object.values(legs).sort(), real.manifest.services.map((s) => s.id).sort(), "a leg for every manifest service, and no other");
     const fan = jobs["db-certification"];
     const download = fan.steps.find((s) => String(s.uses ?? "").startsWith("actions/download-artifact"));

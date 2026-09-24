@@ -18,6 +18,9 @@
         "provisionTestDatabase",
         "createDb("
       ],
+      "strictGateMarkers": [
+        "dbSuiteSkip("
+      ],
       "runtimeRole": {
         "env": "AIVO_RLS_RUNTIME_DATABASE_URL",
         "role": "app_runtime",
@@ -612,6 +615,9 @@
         "process.env.DATABASE_URL",
         "drizzle-orm/postgres-js"
       ],
+      "strictGateMarkers": [
+        "pgSuiteDatabaseUrl("
+      ],
       "schema": {
         "journal": "apps/web/src/server/db/migrations/meta/_journal.json",
         "migrate": {
@@ -673,6 +679,324 @@
         {
           "file": "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts",
           "minCases": 5
+        }
+      ]
+    },
+    {
+      "id": "learning-svc",
+      "dir": "services/learning-svc",
+      "runner": "node-test",
+      "testRoot": [
+        "tests",
+        "src/routes/__tests__",
+        "evals/__tests__"
+      ],
+      "recursive": false,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "dbSuiteSkip(",
+        "process.env.DATABASE_URL",
+        "provisionTestDatabase",
+        "createDb("
+      ],
+      "strictGateMarkers": [
+        "dbSuiteSkip("
+      ],
+      "concurrency": 3,
+      "timeoutMinutes": 25,
+      "acceptance": {
+        "p04-durable-completion-and-recovery": [
+          "tests/lesson-shell-p04-durable-completion.test.ts",
+          "tests/completion-reconciler.test.ts"
+        ],
+        "c04-simultaneous-submissions-and-concurrent-writers": [
+          "tests/lesson-shell-c04-probe-concurrent-writers.test.ts",
+          "tests/lesson-shell-c04-fix2-locked-writers.test.ts",
+          "tests/lesson-shell-c04-probe-attempt-keys.test.ts",
+          "tests/lesson-shell-c04-probe-replay-siblings.test.ts",
+          "tests/lesson-shell-c04-fix3-adjust-slot.test.ts",
+          "tests/lesson-shell-c04-fix4-forged-attempt-row.test.ts",
+          "tests/lesson-shell-c04-probe-verify3-forged-attempt.test.ts",
+          "tests/lesson-shell-answer-receipts.test.ts"
+        ],
+        "c03-server-owned-answer-keys-and-credit": [
+          "tests/lesson-shell-answer-keys.test.ts",
+          "tests/lesson-shell-c03-probe-guided-brain-fold.test.ts",
+          "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts",
+          "tests/lesson-shell-c03-probe-narrated-key-self-report.test.ts",
+          "tests/lesson-shell-c03-probe-verify1-mastery-after.test.ts",
+          "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts",
+          "tests/lesson-shell-worked-example-practice.test.ts",
+          "tests/lesson-shell-d01-practice-on-wire.test.ts"
+        ],
+        "free-plan-weekly-usage-ledger": [
+          "tests/usage-ledger.test.ts",
+          "tests/lesson-shell.test.ts"
+        ],
+        "profile-adapted-lesson-and-curriculum-context": [
+          "tests/golden-path-adaptive.test.ts",
+          "tests/adaptive-routes.test.ts",
+          "tests/authored-variant-gate.test.ts",
+          "tests/lesson-shell-curriculum.test.ts",
+          "tests/weekly-plan-target.test.ts",
+          "tests/teacher-target-preview.test.ts",
+          "tests/language-context.test.ts"
+        ],
+        "learner-erasure-governance": [
+          "tests/governance-erase-adaptive.test.ts",
+          "tests/governance-erase-tutor-agent.test.ts"
+        ],
+        "strict-gate-self-test": [
+          "tests/db-certification-gate.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [],
+      "suites": [
+        {
+          "file": "src/routes/__tests__/test-helpers.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/adaptive-routes.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/authored-variant-gate.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/completion-reconciler.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/db-certification-gate.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/explainer-quota-freshness.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/golden-path-adaptive.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/governance-erase-adaptive.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/governance-erase-tutor-agent.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/language-context.test.ts",
+          "minCases": 16
+        },
+        {
+          "file": "tests/lesson-explainer.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/lesson-mission-routes.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/lesson-shell-answer-keys.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "tests/lesson-shell-answer-receipts.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/lesson-shell-c03-probe-guided-brain-fold.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/lesson-shell-c03-probe-narrated-key-self-report.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/lesson-shell-c03-probe-verify1-mastery-after.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/lesson-shell-c04-fix2-locked-writers.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/lesson-shell-c04-fix3-adjust-slot.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/lesson-shell-c04-fix4-forged-attempt-row.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/lesson-shell-c04-probe-attempt-keys.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/lesson-shell-c04-probe-concurrent-writers.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/lesson-shell-c04-probe-replay-siblings.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/lesson-shell-c04-probe-verify3-forged-attempt.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/lesson-shell-curriculum.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/lesson-shell-d01-practice-on-wire.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/lesson-shell-p04-durable-completion.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/lesson-shell-worked-example-practice.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/lesson-shell.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/lesson-source-provenance.test.ts",
+          "minCases": 17
+        },
+        {
+          "file": "tests/teacher-target-preview.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/usage-ledger.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/weekly-plan-target.test.ts",
+          "minCases": 6
+        }
+      ]
+    },
+    {
+      "id": "integration-svc",
+      "dir": "services/integration-svc",
+      "runner": "vitest",
+      "testRoot": [
+        "src/__tests__",
+        "__tests__"
+      ],
+      "recursive": true,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "dbSuiteSkip(",
+        "dbSuiteDatabaseUrl(",
+        "process.env.DATABASE_URL",
+        "process.env.AIVO_TEST_DATABASE_URL",
+        "provisionTestDatabase",
+        "createDb("
+      ],
+      "strictGateMarkers": [
+        "dbSuiteSkip(",
+        "dbSuiteDatabaseUrl("
+      ],
+      "fileParallelism": false,
+      "timeoutMinutes": 10,
+      "acceptance": {
+        "lms-classroom-sync-readiness-and-convergence": [
+          "__tests__/classroom-sync-readiness-routes.test.ts",
+          "__tests__/classroom-sync-convergence.test.ts",
+          "__tests__/teacher-class-sync-overview.test.ts"
+        ],
+        "ordinary-coursework-machine-alignment-no-approval-gate": [
+          "__tests__/alignment-machine-states.test.ts"
+        ],
+        "lms-class-relationship-authority": [
+          "src/__tests__/classroom-sync-item-learners-authority.test.ts",
+          "__tests__/teacher-class-sync-overview.test.ts"
+        ],
+        "lms-push-inbox-and-sis-import-recovery": [
+          "src/__tests__/classroom-sync-notification-inbox.test.ts",
+          "__tests__/sis-idempotency.test.ts"
+        ],
+        "connector-capability-registry": [
+          "__tests__/provider-registry.test.ts"
+        ],
+        "lti-persistence": [
+          "__tests__/lti-persistence.test.ts"
+        ],
+        "strict-gate-self-test": [
+          "src/__tests__/db-certification-gate.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [
+        {
+          "file": "__tests__/sis-connectors.live.test.ts",
+          "gate": "SCHOOLOGY_LIVE_TOKEN + SCHOOLOGY_LIVE_API_BASE / POWERSCHOOL_LIVE_TOKEN + POWERSCHOOL_LIVE_URL (live SIS vendor sandboxes)",
+          "reason": "Live vendor-sandbox calls against real Schoology / PowerSchool tenants, not Postgres; no CI job holds those credentials. The connector contract runs everywhere against mocked provider HTTP (sis-connectors.test.ts, sis-connectors.e2e.test.ts)."
+        },
+        {
+          "file": "src/__tests__/google-classroom-live.gated.test.ts",
+          "gate": "GC_SANDBOX_ACCESS_TOKEN + GC_SANDBOX_COURSE_ID (live Google Classroom sandbox)",
+          "reason": "Live provider sandbox, not Postgres; the P11 requirement lms-connector-live declares that no producer runs it yet. The Google Classroom adapter contract runs everywhere against recorded provider shapes (instructional-google-classroom.test.ts, google-classroom-connector.test.ts)."
+        }
+      ],
+      "suites": [
+        {
+          "file": "__tests__/alignment-machine-states.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "__tests__/classroom-sync-convergence.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "__tests__/classroom-sync-readiness-routes.test.ts",
+          "minCases": 16
+        },
+        {
+          "file": "__tests__/lti-persistence.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "__tests__/provider-registry.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "__tests__/sis-idempotency.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "__tests__/teacher-class-sync-overview.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/__tests__/classroom-sync-item-learners-authority.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/__tests__/classroom-sync-notification-inbox.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/__tests__/db-certification-gate.test.ts",
+          "minCases": 6
         }
       ]
     }
