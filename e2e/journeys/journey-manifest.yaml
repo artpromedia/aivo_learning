@@ -47,7 +47,13 @@ manifestVersion: 1
 # aliases as the lesson walk, so fixtureRevision is untouched. A DEVICE
 # durability journey: android + ios only (no web spec exercises these
 # states; see the journey's own note — nothing is claimed for web).
-revision: r2026-09-23.1
+# r2026-09-24.1: public-enquiry-platform-lead added (P11 journey
+# public-enquiry-claims): a public enquiry becomes exactly one canonical
+# platform-admin lead whose CRM handoff is delivered once. No fixture alias
+# (the visitor is anonymous; the suite mints its own platform principal), so
+# fixtureRevision is untouched. cross-tenant-denial and
+# messages-notification-destinations record their P11 real-service lanes.
+revision: r2026-09-24.1
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
 # r2026-08-28.1: the fixture contract gained its machine-readable `canonical:`
@@ -329,6 +335,15 @@ journeys:
         expires: "2026-09-30"
         owner: e2e-platform
 
+  # Both directions run against real services: the deployed staging lane
+  # (e2e/tests/staging/parent-write-journeys.spec.ts) has the fixture parent
+  # refused learner.foreign (a-denied-b) AND learner.foreign's parent — the
+  # second tenant's actor — refused the first tenant's learner on a read and a
+  # write (b-denied-a); ci.yml real-service-journeys refuses each synthetic
+  # tenant the other's learner threads on two real comms-svc replicas
+  # (services/comms-svc/tests/replicas/two-replica-sse-cutoff.test.ts). The
+  # web evidence below is the in-process spec; the certificate counts only
+  # the real-service lanes (docs/release/production-certificate-requirements.json).
   - id: cross-tenant-denial
     role: parent
     feature: authorization
@@ -613,6 +628,11 @@ journeys:
         expires: "2026-09-30"
         owner: e2e-platform
 
+  # The messaging authority cutoff itself (a revoked member's open SSE stream
+  # and new sends, across two real comms-svc replicas on one Postgres and one
+  # broker, and with the cross-replica prompt lost) runs in ci.yml
+  # real-service-journeys (services/comms-svc/tests/replicas/). That is a
+  # service suite, not a Playwright spec: the destination debts below stand.
   - id: messages-notification-destinations
     role: parent
     feature: communication
@@ -913,6 +933,48 @@ journeys:
     requiredTestIds: []
     evidence:
       webPlaywrightSpec: e2e/tests/plane/plane-shell.plane.spec.ts
+
+  # P11 journey public-enquiry-claims. The chain — the shipping BFF enquiry
+  # route, comms-svc and admin-svc as separate processes, one canonical lead
+  # with its durable handoff row, admin-svc's own outbox drain and the signed
+  # CRM delivery, the platform-admin lead queue — executes as ONE real-service
+  # run in ci.yml real-service-journeys
+  # (apps/web/src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts),
+  # whose execution record the production certificate reads. That suite is
+  # not a Playwright spec, so the web evidence stays an honest debt: no
+  # browser spec drives the public form and the platform-admin inbox.
+  - id: public-enquiry-platform-lead
+    role: platform-admin
+    feature: sales-intake
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /platform/leads
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads:
+      - /api/admin-svc/leads
+    backendWrites:
+      - /api/marketing/enquiry
+      - /api/comms/public/demo-request
+      - /api/comms/public/partner-enquiry
+    expectedStates:
+      success: the visitor gets a reference (received, never booked) and the platform-admin queue holds exactly one lead for it, its CRM handoff delivered once
+      empty: a queue with no leads renders its empty state (an outage is never shown as an empty queue)
+      wrongRole: a customer (district or school) admin is refused the platform lead queue with none of the lead's contact details
+      forbidden: a replayed enquiry key answers the original reference and lands no second lead or CRM delivery; an edited replay is refused as a conflict carrying the original reference
+      notFound: a reference nobody submitted filters the queue to its no-match state, never another visitor's lead
+      offlineOrServerError: an unreachable intake answers an honest unavailable (the form keeps the draft and shows the email fallback); a CRM outage leaves the lead in the queue with its failed or dead-letter handoff state
+    backCancelBehavior: back from a lead returns to the filtered platform lead queue
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "no Playwright spec drives the public enquiry form through to the platform-admin lead queue in a browser; the chain itself runs as one real-service vitest run in ci.yml real-service-journeys"
+        expires: "2026-10-31"
+        owner: e2e-platform
 
   # Release certification for the 2026-08 district outage class: the 14-step
   # district-admin journey (sign-in → real org identity → 7-day period →

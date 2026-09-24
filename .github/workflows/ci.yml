@@ -1823,6 +1823,153 @@ jobs:
       - name: admin-svc full suite (real Postgres — nothing skips)
         run: pnpm --filter @aivo/admin-svc test
 
+  # ---------------------------------------------------------------------------
+  # P11 real-service journeys: the certificate's `ci-real-service` execution
+  # records (docs/release/production-certificate-requirements.json, items
+  # with producer.workflowPath ci.yml / requiredJobs real-service-journeys).
+  # Services run as SEPARATE PROCESSES booted from their deployable
+  # entrypoints against a real migrated Postgres 16 and a real NATS broker:
+  #   * two comms-svc replicas — the SSE and send cutoff after a revocation
+  #     one replica records, with and without the cross-replica prompt, and
+  #     the two-tenant thread denials (services/comms-svc/tests/replicas/);
+  #   * the public enquiry through the shipping BFF route to one canonical
+  #     platform-admin lead and admin-svc's CRM handoff (apps/web C12 probe).
+  # Neither suite can skip here: the comms suite fails at load without its
+  # database or broker and the web file fails under
+  # AIVO_REQUIRE_REAL_SERVICE_JOURNEYS=1. Each report is normalized by the
+  # certificate's own CLI and the step below refuses any skipped, todo or
+  # failed case or a case count under the floor, so the uploaded record is
+  # only ever the output of a complete run.
+  # ---------------------------------------------------------------------------
+  real-service-journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_journeys
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_journeys"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      nats:
+        image: nats:2.10-alpine
+        ports:
+          - 4222:4222
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_journeys
+      NATS_URL: nats://127.0.0.1:4222
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Wait for the NATS broker
+        run: |
+          for _ in $(seq 1 30); do
+            if timeout 1 bash -c 'echo > /dev/tcp/127.0.0.1/4222' 2>/dev/null; then
+              echo "nats listening on 4222"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::the NATS service container never listened on 4222"
+          exit 1
+
+      - name: Migrate the platform schema (full journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Two comms-svc replicas — SSE and send cutoff, two-tenant denial (Postgres + NATS)
+        working-directory: services/comms-svc
+        run: |
+          mkdir -p "${RUNNER_TEMP}/journeys"
+          node --test --import tsx --test-concurrency=1 \
+            --test-reporter=./tests/support/journey-json-reporter.mjs \
+            --test-reporter-destination="${RUNNER_TEMP}/journeys/comms-two-replica-sse-cutoff.report.json" \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            tests/replicas/two-replica-sse-cutoff.test.ts
+
+      - name: Public enquiry → canonical platform-admin lead → admin-svc handoff (one real-service run)
+        working-directory: apps/web
+        env:
+          AIVO_REQUIRE_REAL_SERVICE_JOURNEYS: "1"
+        run: >-
+          pnpm exec vitest run src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts
+          --maxWorkers=1 --minWorkers=1 --reporter=verbose --reporter=json
+          --outputFile.json="${RUNNER_TEMP}/journeys/public-enquiry-to-lead.report.json"
+
+      - name: Execution records for the P11 certificate (no skip, no failure, case floors)
+        env:
+          HEAD_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          out="${RUNNER_TEMP}/journeys"
+          record() {
+            node scripts/release/production-certificate.mjs journeys \
+              --report "${out}/$1.report.json" --format vitest \
+              --source "ci-real-service:$1" --sha "${HEAD_SHA}" \
+              --run-id "${RUN_ID}" --workflow-path .github/workflows/ci.yml \
+              --out "${out}/journey-execution-$1.json"
+          }
+          record comms-two-replica-sse-cutoff
+          record public-enquiry-to-lead
+          node - "${out}" <<'NODE'
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const [dir] = process.argv.slice(2);
+          const floors = {
+            "comms-two-replica-sse-cutoff": { "services/comms-svc/tests/replicas/two-replica-sse-cutoff.test.ts": 4 },
+            "public-enquiry-to-lead": { "apps/web/src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts": 2 },
+          };
+          let bad = 0;
+          for (const [id, files] of Object.entries(floors)) {
+            const doc = JSON.parse(fs.readFileSync(path.join(dir, `journey-execution-${id}.json`), "utf8"));
+            const named = Object.keys(doc.specs ?? {});
+            for (const [file, floor] of Object.entries(files)) {
+              const c = doc.specs?.[file];
+              const ok = c && c.failed === 0 && c.skipped === 0 && c.passed >= floor;
+              console.log(`${ok ? "ok  " : "FAIL"} ${id}: ${file} passed=${c?.passed ?? 0} failed=${c?.failed ?? "-"} skipped=${c?.skipped ?? "-"} (floor ${floor})`);
+              if (!ok) bad++;
+            }
+            for (const extra of named.filter((f) => !(f in files))) {
+              console.log(`FAIL ${id}: unexpected suite in the record: ${extra}`);
+              bad++;
+            }
+          }
+          if (bad) {
+            console.log(`::error title=Real-service journeys::${bad} suite(s) skipped, failed, ran under their case floor or were not the declared suite`);
+            process.exit(1);
+          }
+          NODE
+
+      - name: Upload the journey execution records (the certificate reads this artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-service-journey-records
+          path: ${{ runner.temp }}/journeys/
+          retention-days: 90
+          if-no-files-found: error
+
   cross-platform-status:
     needs: [verify, release-gate, admin-svc-district-certification]
     runs-on: ubuntu-latest
