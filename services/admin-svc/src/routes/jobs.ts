@@ -24,7 +24,11 @@
  *
  *   POST /api/admin-svc/jobs/:jobName/run-now
  *        Asks the owning service to fire its job out-of-band, still under the
- *        existing advisory lock (Task #76).
+ *        existing advisory lock (Task #76). The call is authenticated with
+ *        AIVO_INTERNAL_SECRET (the owning route fails closed without it) and
+ *        the answer is what the tick did — `ran` or `skipped` with the
+ *        scheduler's reason (`not-leader`, `lock-lost`, ...), never an
+ *        assumed "queued".
  *
  *   GET  /api/admin-svc/jobs/freshness
  *        Single-pane dashboard — every monitored job with a green/red status
@@ -52,28 +56,52 @@ import {
   deleteAdminSvcJobsDiscoveryByJobNameSchema,
 } from "./schemas.js";
 
-interface RunNowRequester {
-  request(
-    jobName: string,
-    owner: JobRegistryEntry,
-  ): Promise<{ ok: boolean; status?: string; error?: string }>;
+export interface RunNowResult {
+  ok: boolean;
+  /** `ran` | `skipped` for the default requester; injected requesters may differ. */
+  status?: string;
+  /** Whether the owning service's tick actually ran the job. */
+  ran?: boolean;
+  /** The scheduler's reason: not-leader, stopped, lock-lost, ... */
+  reason?: string;
+  error?: string;
 }
 
-const defaultRunNowRequester: RunNowRequester = {
+export interface RunNowRequester {
+  request(jobName: string, owner: JobRegistryEntry): Promise<RunNowResult>;
+}
+
+const INTERNAL_SECRET_HEADER = "x-aivo-internal-secret";
+
+/**
+ * Calls the owning service's `/internal/jobs/:jobName/run-now`, which runs
+ * one tick synchronously under the job's leader lock and answers what it did.
+ */
+export const defaultRunNowRequester: RunNowRequester = {
   async request(jobName, owner) {
     const baseEnv = `${owner.service.replace(/-/g, "_").toUpperCase()}_URL`;
     const url = process.env[baseEnv];
     if (!url) {
       return { ok: false, error: `no ${baseEnv} configured for ${owner.service}` };
     }
+    // The owning route refuses unauthenticated calls; do not send one.
+    const secret = process.env.AIVO_INTERNAL_SECRET;
+    if (!secret) {
+      return { ok: false, error: "AIVO_INTERNAL_SECRET is not configured" };
+    }
     try {
       const res = await fetch(`${url}/internal/jobs/${encodeURIComponent(jobName)}/run-now`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", [INTERNAL_SECRET_HEADER]: secret },
+        body: "{}",
       });
       if (!res.ok) return { ok: false, error: `service returned ${res.status}` };
-      const body = (await res.json().catch(() => ({}))) as { status?: string };
-      return { ok: true, status: body.status };
+      const body = (await res.json().catch(() => ({}))) as { ran?: unknown; reason?: unknown };
+      if (typeof body.ran !== "boolean") {
+        return { ok: false, error: "service answered without a run outcome" };
+      }
+      const reason = typeof body.reason === "string" && body.reason ? body.reason : undefined;
+      return { ok: true, ran: body.ran, reason, status: body.ran ? "ran" : "skipped" };
     } catch (e) {
       return { ok: false, error: e instanceof Error ? e.message : String(e) };
     }
@@ -304,6 +332,8 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
             service: owner.service,
             ok: result.ok,
             status: result.status ?? null,
+            ran: result.ran ?? null,
+            reason: result.reason ?? null,
             error: result.error ?? null,
           },
           ipAddress: null,
@@ -317,7 +347,14 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         reply.code(502).send({ error: "remote_failed", detail: result.error });
         return;
       }
-      return { ok: true, status: result.status ?? "queued" };
+      // Report what the owning service did; an answer without a status is
+      // unknown, never an assumed success.
+      return {
+        ok: true,
+        status: result.status ?? "unknown",
+        ran: result.ran ?? null,
+        reason: result.reason ?? null,
+      };
     },
   );
 
