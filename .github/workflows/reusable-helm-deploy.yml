@@ -13,6 +13,15 @@ name: reusable-helm-deploy
 #     script enforces this too; this workflow rejects early.
 #   - On failure, collects best-effort K8s diagnostics via the composite action.
 #   - No continue-on-error / `|| true` on any required step.
+#   - P01 (verdict TOCTOU): the caller's pre-mutation candidate-evidence
+#     verdict was evaluated BEFORE this job's Environment approval wait (a
+#     backend approval can come days later). Outside staging (and for the
+#     aivo-prod namespace whatever the environment is called) the caller MUST
+#     pass verdict-artifact + verdict-sha; after the approval and before any
+#     kubectl/helm is installed or any kubeconfig written, the job re-verifies
+#     it with this workflow ref's verifier: same run, that SHA, PHASE_PASS, at
+#     most the policy's maxVerdictAgeHours old, bound to the exact release
+#     manifest bytes about to be deployed.
 
 on:
   workflow_call:
@@ -40,10 +49,23 @@ on:
         type: string
         required: false
         default: ""
+      verdict-artifact:
+        description: "P01: name of THIS run's pre-mutation candidate-evidence verdict artifact (candidate-evidence-pre-mutation). REQUIRED outside staging / for aivo-prod — re-verified after the Environment approval, before any cluster access. Empty only for staging."
+        type: string
+        required: false
+        default: ""
+      verdict-sha:
+        description: "P01: the exact 40-hex candidate SHA the verdict must name (required together with verdict-artifact)."
+        type: string
+        required: false
+        default: ""
     secrets:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
         required: true
+      CANDIDATE_EVIDENCE_HMAC_KEY:
+        description: "Optional verdict signing key: when set, the post-approval re-check also REQUIRES the verdict's HMAC to verify."
+        required: false
     outputs:
       deployed:
         description: "JSON record of what was deployed"
@@ -65,9 +87,37 @@ jobs:
     outputs:
       deployed: ${{ steps.record.outputs.deployed }}
     steps:
+      # This workflow ref's checkout (no `ref`): the verifier and policy the
+      # re-check below runs are the dispatched workflow's, never a candidate's.
       - uses: actions/checkout@v4
         with:
           persist-credentials: false # no git operations after checkout
+
+      # P01 (verdict TOCTOU), unconditional: outside staging — and for the
+      # aivo-prod namespace whatever the environment is called — a deploy
+      # without the caller's pre-mutation verdict is refused here, so the
+      # conditional re-check below can never be skipped for production.
+      - name: Require the pre-mutation verdict outside staging (fail closed)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          NS: ${{ inputs.namespace }}
+          VERDICT_ARTIFACT: ${{ inputs.verdict-artifact }}
+          VERDICT_SHA: ${{ inputs.verdict-sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VERDICT_ARTIFACT}" ] && [ -z "${VERDICT_SHA}" ]; then
+            if [ "${ENVIRONMENT}" != "staging" ] || [ "${NS}" = "aivo-prod" ]; then
+              echo "::error title=Pre-mutation verdict required::environment '${ENVIRONMENT}' (namespace '${NS}') deploys only with the caller's pre-mutation candidate-evidence verdict (verdict-artifact + verdict-sha); it is re-verified after the Environment approval, before any cluster access."
+              exit 1
+            fi
+            echo "Staging deploy: no pre-mutation verdict to re-check."
+            exit 0
+          fi
+          if [ -z "${VERDICT_ARTIFACT}" ] || ! [[ "${VERDICT_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Incomplete verdict binding::verdict-artifact and a full 40-hex lowercase verdict-sha are required together."
+            exit 1
+          fi
+          echo "Pre-mutation verdict ${VERDICT_ARTIFACT} for ${VERDICT_SHA} is re-verified before any cluster access."
 
       - name: Preflight — fail closed on missing config / manifest
         env:
@@ -119,6 +169,43 @@ jobs:
           fi
           echo "Resolved manifest: ${path}"
           echo "path=${path}" >> "$GITHUB_OUTPUT"
+
+      # P01 (verdict TOCTOU): these steps run only after this job's
+      # Environment approval. The caller's pre-mutation verdict (THIS run's
+      # artifact) must still hold — same run, the expected SHA and
+      # environment, PHASE_PASS, no older than the policy's
+      # maxVerdictAgeHours — and bind the EXACT manifest bytes resolved above.
+      # Too old => nothing is touched; re-run the whole deploy-production run.
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.verdict-artifact != '' }}
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download this run's pre-mutation verdict
+        if: ${{ inputs.verdict-artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.verdict-artifact }}
+          path: pre-mutation
+
+      - name: Re-check the pre-mutation verdict after approval (fail closed)
+        if: ${{ inputs.verdict-artifact != '' }}
+        env:
+          VERDICT_SHA: ${{ inputs.verdict-sha }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          MANIFEST: ${{ steps.manifest.outputs.path }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-candidate-evidence.mjs verify \
+            --verdict pre-mutation/pre-mutation-verdict.json \
+            --expect-sha "${VERDICT_SHA}" \
+            --expect-phase pre-mutation \
+            --expect-decision PHASE_PASS \
+            --expect-environment "${ENVIRONMENT}" \
+            --expect-manifest "${MANIFEST}" \
+            --same-run \
+            --enforce-max-age
 
       - name: Refuse mutable (non-@sha256) refs in manifest
         env:

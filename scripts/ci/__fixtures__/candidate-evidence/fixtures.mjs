@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { COMBINED_SCHEMA, loadManifest as loadDbManifest } from "../../db-certification.mjs";
 import { TEST_PLAN_SCHEMA, testPlanDigest } from "../../../../apps/mobile/scripts/e2e-test-plan.mjs";
 import {
+  CANDIDATE_ATTESTATION_SCHEMA,
   DECISION,
   DEPLOY_REPORT_SCHEMA,
   EVALUATOR_MODES,
@@ -200,8 +201,8 @@ export function modelAudit({ exitCode = 0, blockers = [], images = [MODEL_IMAGE]
   };
 }
 
-/** The sealed post-rollout GO verdict an actual deploy-production run published. */
-export function releaseVerdict({ runId, sha = SHA, decision = DECISION.FULL_PRODUCTION_GO, manifestSha = candidate().manifest.sha256, mode = "full", evaluator = null, hmacKey = null } = {}) {
+/** The sealed post-rollout (verified-rollout) verdict an actual deploy-production run published. */
+export function releaseVerdict({ runId, sha = SHA, decision = DECISION.ROLLOUT_VERIFIED, manifestSha = candidate().manifest.sha256, mode = "full", evaluator = null, hmacKey = null } = {}) {
   return sealVerdict(
     {
       schema: VERDICT_SCHEMA,
@@ -281,6 +282,21 @@ const EVENT_FOR = {
   "production-release": "workflow_dispatch",
 };
 
+/** The attestation a candidate_sha-capable lane writes (model-runtime-qualification.yml). */
+export function candidateAttestation(def, spec, run, { sha = SHA, headSha = run.headSha, runId = run.id } = {}) {
+  return {
+    schema: CANDIDATE_ATTESTATION_SCHEMA,
+    workflowPath: def.workflowPath,
+    sha,
+    headSha,
+    event: run.event,
+    runId,
+    runAttempt: run.runAttempt ?? 1,
+    jobs: def.requiredJobs.filter((j) => j !== spec.producerJob),
+    generatedAt: iso(2),
+  };
+}
+
 /** Content for each content-bound artifact of an evidence definition. */
 function contentFor(def, spec, cand, run) {
   switch (spec.content) {
@@ -298,6 +314,8 @@ function contentFor(def, spec, cand, run) {
       return { content: modelAudit() };
     case "production-release-verdict":
       return { content: releaseVerdict({ runId: run.id, manifestSha: cand.manifest?.sha256 ?? candidate().manifest.sha256 }) };
+    case "candidate-attestation":
+      return { content: candidateAttestation(def, spec, run) };
     default:
       return { content: null };
   }

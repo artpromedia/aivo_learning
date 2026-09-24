@@ -11,6 +11,15 @@ name: reusable-deploy
 #     their /api/health readiness probe. A timeout fails the job (no masking).
 #   - The job binds to inputs.environment, so GitHub Environment approval/branch
 #     rules apply to the caller (production requires a reviewer).
+#   - P01 (verdict TOCTOU): the caller's pre-mutation candidate-evidence
+#     verdict was evaluated BEFORE this job's Environment approval wait, which
+#     can last days while evidence goes stale or red. Outside staging (and for
+#     the aivo-prod namespace whatever the environment is called) the caller
+#     MUST pass verdict_artifact + verdict_sha; the job's first steps after
+#     the approval re-verify that verdict with this workflow ref's verifier —
+#     same run, that SHA, PHASE_PASS, at most the policy's maxVerdictAgeHours
+#     old, and every image about to roll out one the verdict evaluated —
+#     before any kubectl/kustomize is installed or any kubeconfig written.
 
 on:
   workflow_call:
@@ -72,6 +81,16 @@ on:
         type: string
         required: false
         default: ""
+      verdict_artifact:
+        description: "P01: name of THIS run's pre-mutation candidate-evidence verdict artifact (candidate-evidence-pre-mutation). REQUIRED outside staging / for aivo-prod — re-verified after the Environment approval, before any cluster access. Empty only for staging."
+        type: string
+        required: false
+        default: ""
+      verdict_sha:
+        description: "P01: the exact 40-hex candidate SHA the verdict must name (required together with verdict_artifact)."
+        type: string
+        required: false
+        default: ""
     secrets:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
@@ -86,6 +105,9 @@ on:
         required: false
       ANDROID_SIGNING_FINGERPRINTS:
         description: "Comma-separated SHA-256 Play signing fingerprints (fallback when not set as a repo Variable)"
+        required: false
+      CANDIDATE_EVIDENCE_HMAC_KEY:
+        description: "Optional verdict signing key: when set, the post-approval re-check also REQUIRES the verdict's HMAC to verify."
         required: false
     outputs:
       deployed:
@@ -103,9 +125,37 @@ jobs:
     outputs:
       deployed: ${{ steps.record.outputs.deployed }}
     steps:
+      # This workflow ref's checkout (no `ref`): the verifier and policy the
+      # re-check below runs are the dispatched workflow's, never a candidate's.
       - uses: actions/checkout@v4
         with:
           persist-credentials: false # no git operations after checkout
+
+      # P01 (verdict TOCTOU), unconditional: outside staging — and for the
+      # aivo-prod namespace whatever the environment is called — a deploy
+      # without the caller's pre-mutation verdict is refused here, so the
+      # conditional re-check below can never be skipped for production.
+      - name: Require the pre-mutation verdict outside staging (fail closed)
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          NS: ${{ inputs.namespace }}
+          VERDICT_ARTIFACT: ${{ inputs.verdict_artifact }}
+          VERDICT_SHA: ${{ inputs.verdict_sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VERDICT_ARTIFACT}" ] && [ -z "${VERDICT_SHA}" ]; then
+            if [ "${ENVIRONMENT}" != "staging" ] || [ "${NS}" = "aivo-prod" ]; then
+              echo "::error title=Pre-mutation verdict required::environment '${ENVIRONMENT}' (namespace '${NS}') deploys only with the caller's pre-mutation candidate-evidence verdict (verdict_artifact + verdict_sha); it is re-verified after the Environment approval, before any cluster access."
+              exit 1
+            fi
+            echo "Staging deploy: no pre-mutation verdict to re-check."
+            exit 0
+          fi
+          if [ -z "${VERDICT_ARTIFACT}" ] || ! [[ "${VERDICT_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Incomplete verdict binding::verdict_artifact and a full 40-hex lowercase verdict_sha are required together."
+            exit 1
+          fi
+          echo "Pre-mutation verdict ${VERDICT_ARTIFACT} for ${VERDICT_SHA} is re-verified before any cluster access."
 
       - name: Preflight — fail closed on missing config or mutable tags
         env:
@@ -139,6 +189,49 @@ jobs:
             fail=1
           fi
           [ "${fail}" -eq 0 ] || exit 1
+
+      # P01 (verdict TOCTOU): these steps run only after this job's
+      # Environment approval. The caller's pre-mutation verdict (THIS run's
+      # artifact) must still hold: same run, the expected SHA and environment,
+      # PHASE_PASS, no older than the policy's maxVerdictAgeHours, and every
+      # image about to roll out one the verdict evaluated. Too old => nothing
+      # is touched; re-run the whole deploy-production run to re-evaluate.
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.verdict_artifact != '' }}
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download this run's pre-mutation verdict
+        if: ${{ inputs.verdict_artifact != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.verdict_artifact }}
+          path: pre-mutation
+
+      - name: Re-check the pre-mutation verdict after approval (fail closed)
+        if: ${{ inputs.verdict_artifact != '' }}
+        env:
+          VERDICT_SHA: ${{ inputs.verdict_sha }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          WEB: ${{ inputs.web_learner_image }}
+          HELP: ${{ inputs.help_center_image }}
+          ADMIN: ${{ inputs.platform_admin_image }}
+          CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          images=()
+          for ref in "${WEB}" "${HELP}" "${ADMIN}"; do
+            if [ -n "${ref}" ]; then images+=(--expect-image "${ref}"); fi
+          done
+          node scripts/ci/verify-candidate-evidence.mjs verify \
+            --verdict pre-mutation/pre-mutation-verdict.json \
+            --expect-sha "${VERDICT_SHA}" \
+            --expect-phase pre-mutation \
+            --expect-decision PHASE_PASS \
+            --expect-environment "${ENVIRONMENT}" \
+            --same-run \
+            --enforce-max-age \
+            "${images[@]}"
 
       - name: Install kubectl + kustomize
         run: |

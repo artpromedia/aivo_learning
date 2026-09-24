@@ -12,8 +12,12 @@
 //   * identity: repository (+ head repository: no forks), workflow file PATH
 //     and numeric workflow ID, triggering event, head branch, exact head SHA
 //     (or, for lanes that deploy/test a SHA other than their own head, the
-//     SHA recorded in a bound artifact). A same-named job in any other
-//     workflow never counts.
+//     SHA recorded in a bound artifact — and then ONLY that SHA; without
+//     one (failed before producing it, still running), the SHA its run title
+//     names, case-insensitively: a candidate_sha / release_sha / exact-
+//     release dispatch at main HEAD for another SHA neither certifies nor
+//     holds the HEAD it ran on; release-DAG liveness). A same-named job in
+//     any other workflow never counts.
 //   * latest wins: the most recently EXECUTED identity-matching run (its
 //     latest attempt's start — a re-run of an older run is newer than a run
 //     created after it) is THE evidence; its LATEST attempt is judged. An
@@ -33,7 +37,9 @@
 //     store evidence, deploy report, model audit).
 //   * scope: FULL requires every component. EMERGENCY-PARTIAL requires an
 //     explicit justification for every not-applicable component (waivable
-//     components only) and can NEVER emit FULL_PRODUCTION_GO.
+//     components only) and can NEVER emit ROLLOUT_VERIFIED (only
+//     ROLLOUT_VERIFIED_PARTIAL). No P01 decision is a production GO: the
+//     P11 production certificate is the single GO authority.
 //   * unknown is never a pass: an unobservable API read is a HOLD.
 //   * negative evidence is never discarded: a completed run of the trusted
 //     workflow for the exact candidate that FAILED and executed after the
@@ -105,15 +111,41 @@ export const DEPLOY_REPORT_SCHEMA = "aivo.deploy-report/v1";
 // model-scope post-rollout verdict could ever pass. Pinned by a contract test
 // (verify-candidate-evidence.test.mjs) against the audit's own constant.
 export const MODEL_AUDIT_KIND = "aivo.production-model-audit/2";
+/**
+ * What a lane that can test a SHA other than its own head (a candidate_sha
+ * dispatch) attests once every job that tested it succeeded: the SHA it
+ * checked out, the run that wrote the attestation, its head and workflow, and
+ * the jobs that tested it. Written by model-runtime-qualification.yml.
+ */
+export const CANDIDATE_ATTESTATION_SCHEMA = "aivo.candidate-attestation/v1";
 export const CANONICALIZATION = "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)";
 
 export const PHASES = Object.freeze(["staging-certification", "pre-mutation", "post-rollout", "production-migration", "mobile-ota", "rollback-target"]);
+/**
+ * P01 decisions. SINGLE GO AUTHORITY: none of them is a production GO. The
+ * post-rollout success decisions are ROLLOUT-scoped — "this exact candidate's
+ * controlled installation is verified" (ROLLOUT_VERIFIED on full scope,
+ * ROLLOUT_VERIFIED_PARTIAL on a justified emergency-partial scope, which can
+ * never become ROLLOUT_VERIFIED). Production GO (FULL_GO | PARTIAL_SCOPED |
+ * HOLD | BLOCKED_REAL_ENV) is issued ONLY by the P11 production certificate
+ * (scripts/release/production-certificate-core.mjs), which consumes this
+ * verdict among its conditions.
+ */
 export const DECISION = Object.freeze({
   PHASE_PASS: "PHASE_PASS",
   HOLD: "HOLD",
-  FULL_PRODUCTION_GO: "FULL_PRODUCTION_GO",
-  PARTIAL_SCOPED_GO: "PARTIAL_SCOPED_GO",
+  ROLLOUT_VERIFIED: "ROLLOUT_VERIFIED",
+  ROLLOUT_VERIFIED_PARTIAL: "ROLLOUT_VERIFIED_PARTIAL",
 });
+/** The post-rollout success decisions (a verified controlled installation — never a GO). */
+export const ROLLOUT_VERIFIED_DECISIONS = Object.freeze([DECISION.ROLLOUT_VERIFIED, DECISION.ROLLOUT_VERIFIED_PARTIAL]);
+/**
+ * Decision names this verifier emitted before the single-GO-authority change.
+ * A verdict carrying one is refused everywhere it is consumed: a P01 verdict
+ * never claims a production GO. (No deploy-production run ever produced one:
+ * P01 had not reached main.)
+ */
+export const RETIRED_GO_DECISIONS = Object.freeze(["FULL_PRODUCTION_GO", "PARTIAL_SCOPED_GO"]);
 export const SCOPE_MODES = Object.freeze(["full", "emergency-partial"]);
 const SHA_BINDINGS = new Set(["head_sha", "head_sha_or_artifact", "artifact", "none", "current-run"]);
 const AGE_BASES = new Set(["oldest-job", "newest-job"]);
@@ -131,6 +163,7 @@ const CONTENT_KINDS = new Set([
   "deploy-report",
   "model-readiness",
   "production-release-verdict",
+  "candidate-attestation",
 ]);
 
 /** Stable reason codes. Reported as "<evidenceId>:<code>". */
@@ -435,19 +468,26 @@ export function validatePolicy(policy) {
       if (a?.floor !== undefined && !(a.floor === "trusted-manifest" && a.content === "db-certification")) problems.push(`${where}: artifact ${a?.name} floor must be "trusted-manifest" on a db-certification artifact`);
       if (a?.requiredSuites !== undefined) problems.push(...requiredSuitesProblems(a, where));
     }
-    if (e.negativeEvidenceTitle !== undefined) {
+    for (const field of ["negativeEvidenceTitle", "subjectTitle"]) {
+      if (e[field] === undefined) continue;
       // Only for lanes that test a SHA other than their own head: the title
-      // (with {sha} = the candidate) binds a failed lane that left no artifact.
-      if (e.shaBinding !== "head_sha_or_artifact" || typeof e.negativeEvidenceTitle !== "string" || !e.negativeEvidenceTitle.includes("{sha}")) {
-        problems.push(`${where}: negativeEvidenceTitle must be a pattern containing {sha} on head_sha_or_artifact evidence`);
+      // (with {sha} = the SHA the run was dispatched to test) says which SHA
+      // a run that left no artifact is about. negativeEvidenceTitle: a failed
+      // run so titled is negative evidence about that SHA; subjectTitle: any
+      // other title the workflow gives a run naming the SHA it tests (it only
+      // keeps such a run off every other SHA). {sha} appears exactly once.
+      if (e.shaBinding !== "head_sha_or_artifact" || typeof e[field] !== "string" || e[field].split("{sha}").length !== 2) {
+        problems.push(`${where}: ${field} must be a pattern containing {sha} on head_sha_or_artifact evidence ({sha} exactly once)`);
       } else {
         try {
-          new RegExp(e.negativeEvidenceTitle.replaceAll("{sha}", "0".repeat(40)));
+          new RegExp(e[field].replaceAll("{sha}", "0".repeat(40)));
+          titleSubjectRe(e[field]);
         } catch {
-          problems.push(`${where}: negativeEvidenceTitle is not a valid regular expression`);
+          problems.push(`${where}: ${field} is not a valid regular expression`);
         }
       }
     }
+    if (e.subjectTitle !== undefined && e.negativeEvidenceTitle === undefined) problems.push(`${where}: subjectTitle needs a negativeEvidenceTitle`);
     if (e.otherEnvironmentArtifacts !== undefined && !(Array.isArray(e.otherEnvironmentArtifacts) && e.otherEnvironmentArtifacts.length > 0 && e.otherEnvironmentArtifacts.every(nonEmptyString))) {
       problems.push(`${where}: otherEnvironmentArtifacts must list artifact names`);
     }
@@ -621,12 +661,18 @@ function runIdentityProblems(run, def, { policy, candidateSha, currentRun }) {
   if (!def.branches.some((b) => globMatch(b, String(run.headBranch ?? "")))) problems.push({ code: REASON.IDENTITY_BRANCH_MISMATCH, detail: `run ${run.id} branch ${run.headBranch}, allowed ${def.branches.join("|")}` });
   if (def.shaBinding === "head_sha" && run.headSha !== candidateSha) problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha}` });
   // head_sha_or_artifact: a lane that deploys/tests a SHA other than its own
-  // head may bind through its artifact. artifact: ONLY the artifact binds
-  // (a deploy-production run's head is the workflow ref, never the candidate).
-  if ((def.shaBinding === "head_sha_or_artifact" && run.headSha !== candidateSha) || def.shaBinding === "artifact") {
-    if (!artifactNamesCandidate(run, def, candidateSha)) {
-      problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
-    }
+  // head binds through its artifact — and ONLY through it once its own bound
+  // artifact names a SHA: a dispatch at main HEAD for an older candidate
+  // (candidate_sha / release_sha) neither certifies HEAD nor counts against
+  // it. A run without such an artifact binds by its head. artifact: ONLY the
+  // artifact binds (a deploy-production run's head is the workflow ref, never
+  // the candidate).
+  if (def.shaBinding === "head_sha_or_artifact" && !headOrArtifactBindsCandidate(run, def, candidateSha)) {
+    const named = [...artifactShas(run, def)];
+    problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: named.length ? `run ${run.id} tested ${named.join(", ")} (its ${def.shaArtifact.name}.${def.shaArtifact.field}), not the candidate` : `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
+  }
+  if (def.shaBinding === "artifact" && !artifactNamesCandidate(run, def, candidateSha)) {
+    problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
   }
   // A run that POSITIVELY identifies another environment (its own artifact is
   // named for it, e.g. model-readiness-staging-<runId>) is not evidence for
@@ -649,6 +695,101 @@ function artifactNamesCandidate(run, def, candidateSha) {
   if (!def.shaArtifact) return false;
   const bound = (run.artifacts ?? []).filter((a) => a.name === def.shaArtifact.name && a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha && !a.expired && isObject(a.content));
   return bound.some((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase() === candidateSha);
+}
+
+/** The well-formed SHAs the run's own (unexpired, content-read) shaArtifact names. */
+export function artifactShas(run, def) {
+  if (!def?.shaArtifact) return new Set();
+  const bound = (run?.artifacts ?? []).filter((a) => a.name === def.shaArtifact.name && a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha && !a.expired && isObject(a.content));
+  return new Set(bound.map((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase()).filter((s) => SHA40_RE.test(s)));
+}
+
+/** A policy title pattern with {sha} as a named capture of whatever the title carries there. */
+function titleSubjectRe(pattern) {
+  return new RegExp(pattern.replace("{sha}", "(?<subject>.*)"), "i");
+}
+
+/**
+ * The policy's negative-evidence title for ONE SHA. Case-insensitive: the
+ * run-name carries the raw dispatch input (evaluated before any job), so a
+ * run dispatched as `candidate_sha=ABC…` is about abc… — never discarded as
+ * negative evidence because of how the input was typed.
+ */
+export function negativeEvidenceTitleRe(def, sha) {
+  if (typeof def?.negativeEvidenceTitle !== "string") return null;
+  return new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", escapeRegExp(String(sha).toLowerCase())), "i");
+}
+
+/**
+ * The SHA a run's TITLE says it was dispatched to test, for lanes whose
+ * run-name carries it (negativeEvidenceTitle / subjectTitle):
+ *   {declared: false}                      the title names no SHA (a schedule
+ *                                           or plain dispatch): it tested its head;
+ *   {declared: true, sha, negative}        it names that SHA (lower-cased);
+ *                                           `negative`: by the negative-evidence title;
+ *   {declared: true, sha: null, negative}  it names something that is not a
+ *                                           commit SHA (a malformed input the
+ *                                           workflow refuses before testing
+ *                                           anything): about no SHA at all.
+ * An unobserved title (null) declares nothing — the run binds by its head.
+ */
+export function titleSubject(run, def) {
+  const title = run?.displayTitle;
+  if (typeof title !== "string") return { declared: false };
+  for (const [field, negative] of [["negativeEvidenceTitle", true], ["subjectTitle", false]]) {
+    if (typeof def?.[field] !== "string") continue;
+    const m = titleSubjectRe(def[field]).exec(title);
+    if (!m) continue;
+    const s = String(m.groups?.subject ?? "").toLowerCase();
+    return { declared: true, sha: SHA40_RE.test(s) ? s : null, negative };
+  }
+  return { declared: false };
+}
+
+/**
+ * head_sha_or_artifact binding: a run whose own bound artifact names a SHA
+ * TESTED that SHA — it binds to it and to nothing else (never to its head:
+ * the workflow ref it happened to run on). Without such an artifact (a run
+ * that failed before producing it, one still running, or an
+ * unreadable/malformed artifact) a run whose TITLE names another SHA (or
+ * no commit at all) was dispatched for that SHA: it is never evidence about
+ * its head — nor positive evidence about the SHA it names (the title is a
+ * dispatch input; only the artifact proves what was tested — the negative-
+ * evidence and pending rules bind it to that SHA). Otherwise it binds by its
+ * head; the artifact validators then hold a malformed artifact.
+ */
+export function headOrArtifactBindsCandidate(run, def, candidateSha) {
+  const named = artifactShas(run, def);
+  if (named.size > 0) return named.has(candidateSha);
+  const subject = titleSubject(run, def);
+  if (subject.declared && subject.sha !== run.headSha) return false;
+  return run.headSha === candidateSha;
+}
+
+/**
+ * Is run `r` (of the trusted workflow) ABOUT the candidate — and how:
+ * "artifact" | "head" | "title" | null. Used for negative, inconclusive and
+ * pending evidence, never for positive evidence.
+ *   head_sha: its head.
+ *   head_sha_or_artifact: its own bound artifact when it has one (only the
+ *   SHA it names); else the SHA its title names (a run dispatched for
+ *   another SHA — or for no commit — is not about its head); a run titled for
+ *   the candidate at another head is about the candidate only by the
+ *   negative-evidence title (e.g. not an internal-track store release); else
+ *   its head.
+ */
+export function runIsAboutCandidate(r, def, candidateSha) {
+  if (def.shaBinding === "head_sha_or_artifact") {
+    const named = artifactShas(r, def);
+    if (named.size > 0) return named.has(candidateSha) ? "artifact" : null;
+    const subject = titleSubject(r, def);
+    if (subject.declared) {
+      if (subject.sha !== candidateSha) return null;
+      if (r.headSha === candidateSha) return "head";
+      return subject.negative ? "title" : null;
+    }
+  }
+  return r.headSha === candidateSha ? "head" : null;
 }
 
 function jobsNamed(run, name) {
@@ -830,10 +971,26 @@ const CONTENT_VALIDATORS = {
     }
     return { problems, facts: { observedAt: doc.observedAt ?? null, readyReplicas: dep?.readyReplicas ?? null, desiredReplicas: dep?.desiredReplicas ?? null, servedImages: served } };
   },
+  "candidate-attestation"(doc, { candidateSha, run, def, spec }) {
+    // The run's own attestation of WHAT it tested: this candidate, this
+    // workflow, this run and its head (an attestation copied from another
+    // run, or one naming the run's head while it tested something else,
+    // never counts), covering every other required job.
+    if (!isObject(doc) || doc.schema !== CANDIDATE_ATTESTATION_SCHEMA) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${CANDIDATE_ATTESTATION_SCHEMA} document`)] };
+    const problems = [];
+    if (String(doc.sha ?? "").toLowerCase() !== candidateSha) problems.push(contentProblem(REASON.IDENTITY_SHA_MISMATCH, `attestation names ${doc.sha ?? "no SHA"}, not the candidate`));
+    if (doc.workflowPath !== def?.workflowPath) problems.push(contentProblem(REASON.IDENTITY_WORKFLOW_MISMATCH, `attestation is for ${doc.workflowPath ?? "no workflow"}, not ${def?.workflowPath}`));
+    if (String(doc.runId ?? "") !== String(run.id)) problems.push(contentProblem(REASON.IDENTITY_RUN_MISMATCH, `attestation was written by run ${doc.runId ?? "?"}, not ${run.id}`));
+    if (doc.headSha !== run.headSha) problems.push(contentProblem(REASON.IDENTITY_RUN_MISMATCH, `attestation records head ${doc.headSha ?? "?"}, the run's head is ${run.headSha}`));
+    const covered = new Set(Array.isArray(doc.jobs) ? doc.jobs : []);
+    const missing = (def?.requiredJobs ?? []).filter((j) => j !== spec.producerJob && !covered.has(j));
+    if (missing.length) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `attestation does not cover required job(s) ${missing.join(", ")}`));
+    return { problems, facts: { sha: doc.sha ?? null, event: doc.event ?? null, headSha: doc.headSha ?? null } };
+  },
   "production-release-verdict"(doc, { candidateSha, candidate, policy, run, context }) {
     // The post-rollout verdict of an actual deploy-production run: sealed (and
     // HMAC-verified when a key is configured), online, produced BY this run,
-    // a GO for this exact commit and — when a manifest is being re-pinned —
+    // a verified rollout (ROLLOUT_VERIFIED[_PARTIAL]) of this exact commit and — when a manifest is being re-pinned —
     // for byte-identical manifest bytes.
     if (!isObject(doc) || doc.schema !== VERDICT_SCHEMA) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${VERDICT_SCHEMA} document`)] };
     const problems = [];
@@ -841,7 +998,7 @@ const CONTENT_VALIDATORS = {
     const integrity = verifyVerdictIntegrity(doc, { hmacKey, requireSignature: Boolean(hmacKey) });
     for (const e of integrity.errors) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `release verdict integrity: ${e}`));
     if (doc.phase !== "post-rollout") problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `release verdict phase ${doc.phase}`));
-    if (![DECISION.FULL_PRODUCTION_GO, DECISION.PARTIAL_SCOPED_GO].includes(doc.decision)) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `the production installation ended ${doc.decision} — never released`));
+    if (!ROLLOUT_VERIFIED_DECISIONS.includes(doc.decision)) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, RETIRED_GO_DECISIONS.includes(doc.decision) ? `the release verdict claims ${doc.decision}, a retired decision — a candidate-evidence verdict never issues a production GO` : `the production installation ended ${doc.decision} — its rollout was never verified`));
     if (doc.candidate?.sha !== candidateSha) problems.push(contentProblem(REASON.IDENTITY_SHA_MISMATCH, `release verdict is for ${doc.candidate?.sha}`));
     for (const p of evaluatorProvenanceProblems(doc, policy)) problems.push(contentProblem(REASON.EVALUATOR_UNTRUSTED, p));
     if (String(doc.evaluator?.runId ?? "") !== String(run.id)) problems.push(contentProblem(REASON.IDENTITY_RUN_MISMATCH, `release verdict was evaluated by run ${doc.evaluator?.runId ?? "?"}, not ${run.id}`));
@@ -1015,26 +1172,30 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   // negative evidence about this candidate even if its event is not one the
   // policy accepts as positive evidence (e.g. the post-deploy workflow_run
   // device lane failing after a green scheduled full lane). "For the
-  // candidate": its head SHA; for a lane that tests a SHA other than its own
-  // head (head_sha_or_artifact) also its bound artifact, or its policy-pinned
-  // run title — the operator-dispatched exact-release device lane runs at
-  // main HEAD and, when it fails before producing any artifact (e.g. at
-  // seed-preflight), only its title names the candidate. Merge-commit events
+  // candidate" (runIsAboutCandidate): its head SHA; for a lane that tests a
+  // SHA other than its own head (head_sha_or_artifact) its bound artifact
+  // (then only the SHA it names), else the SHA its title names — the
+  // operator-dispatched exact-release device lane / candidate_sha /
+  // release_sha dispatch runs at main HEAD and, when it fails before
+  // producing any artifact (e.g. at seed-preflight), only its title names
+  // the SHA it was dispatched for: negative evidence about THAT SHA (case-
+  // insensitively), never about the HEAD it ran on. Merge-commit events
   // (pull_request*) test other code and are excluded; artifact-only /
   // current-run evidence has no such lanes.
+  const titlePending = [];
   if (def.shaBinding === "head_sha" || def.shaBinding === "head_sha_or_artifact") {
-    const titleRe = def.shaBinding === "head_sha_or_artifact" && def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", escapeRegExp(candidateSha))) : null;
-    const forCandidate = (r) => {
-      if (r.headSha === candidateSha) return "head";
-      if (def.shaBinding !== "head_sha_or_artifact") return null;
-      if (artifactNamesCandidate(r, def, candidateSha)) return "artifact";
-      if (titleRe && titleRe.test(String(r.displayTitle ?? ""))) return "title";
-      return null;
-    };
+    const forCandidate = (r) => runIsAboutCandidate(r, def, candidateSha);
     const negatives = [];
     const inconclusive = [];
     for (const r of runs) {
-      if (r.id === run.id || r.status !== "completed" || MERGE_COMMIT_EVENTS.has(r.event)) continue;
+      if (r.id === run.id || MERGE_COMMIT_EVENTS.has(r.event)) continue;
+      if (r.status !== "completed") {
+        // A dispatch for the candidate that is still running at another head
+        // (bound only by its title — not an identity-matching run, so the
+        // pending rule below cannot see it) has an outcome nobody knows yet.
+        if (def.events.includes(r.event) && executedAfterSince(r, acceptedSince, run) && forCandidate(r) === "title" && runIdentityProblems(r, { ...def, shaBinding: "none" }, { policy, candidateSha, currentRun }).length === 0) titlePending.push(r);
+        continue;
+      }
       const negative = NEGATIVE_CONCLUSIONS.has(r.conclusion) && executedAfterSince(r, acceptedSince, run);
       // A cancelled (or otherwise inconclusive) run is not a verdict by
       // itself — post-deploy device lanes are superseded by cancel-in-progress
@@ -1064,9 +1225,9 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   // started after the accepted evidence began has an outcome nobody knows
   // yet: pending, never "probably fine" (only reachable when the accepted
   // run was re-run in part — otherwise the newer run would BE the evidence).
-  const pending = candidates.filter((r) => r !== run && r.status !== "completed" && executedAfterSince(r, acceptedSince, run));
+  const pending = [...candidates.filter((r) => r !== run && r.status !== "completed" && executedAfterSince(r, acceptedSince, run)), ...titlePending];
   for (const r of pending) {
-    hold(REASON.EVIDENCE_PENDING, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) for this candidate is ${r.status} and started after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"})`);
+    hold(REASON.EVIDENCE_PENDING, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) for this candidate${titlePending.includes(r) ? " (bound by title)" : ""} is ${r.status} and started after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"})`);
   }
   if (pending.length) entry.newerPendingRuns = pending.map((r) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, status: r.status, htmlUrl: r.htmlUrl ?? null }));
 
@@ -1199,6 +1360,7 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
           candidateSha,
           candidate,
           run,
+          def,
           spec,
           artifact,
           policy,
@@ -1254,7 +1416,7 @@ function candidateChecks({ candidate, candidateSha, phase, policy }) {
  * only if no other production mutation (promotion, rollback, production
  * migration) ran — or is pending — after this run's backend rollout
  * completed. A post-rollout job re-run days later after a rollback would
- * otherwise mint a GO for a state production no longer runs.
+ * otherwise mint a verified rollout for a state production no longer runs.
  */
 function evaluateQuiescence({ policy, snapshot, anchors, currentRun }) {
   const q = policy.postRolloutQuiescence;
@@ -1272,7 +1434,7 @@ function evaluateQuiescence({ policy, snapshot, anchors, currentRun }) {
 }
 
 /**
- * Release currency (mobile-ota): the commit's GO release must be what
+ * Release currency (mobile-ota): the commit's verified release must be what
  * production CURRENTLY runs — no promotion or production rollback mutated
  * production after that release run's backend rollout completed. Anchored on
  * the ACCEPTED production-release run (excluded itself).
@@ -1289,7 +1451,7 @@ function evaluateReleaseCurrency({ policy, snapshot, anchors, evidence }) {
     anchor: anchors.get(`${rc.anchor.evidence}::${rc.anchor.job}`),
     anchorLabel: `the release run ${release?.runId ?? "?"}'s ${rc.anchor.job}`,
     excludeRunIds: release?.runId != null ? [release.runId] : [],
-    consequence: "that release is no longer what production runs (publish an OTA of the current GO release instead)",
+    consequence: "that release is no longer what production runs (publish an OTA of the current verified release instead)",
   });
 }
 
@@ -1526,9 +1688,10 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
   let decision;
   if (reasons.length > 0) decision = DECISION.HOLD;
   else if (phase !== "post-rollout") decision = DECISION.PHASE_PASS;
-  else decision = scope.mode === "full" ? DECISION.FULL_PRODUCTION_GO : DECISION.PARTIAL_SCOPED_GO;
-  // Structural guarantee, independent of the branch above.
-  if (scope?.mode !== "full" && decision === DECISION.FULL_PRODUCTION_GO) decision = DECISION.HOLD;
+  else decision = scope.mode === "full" ? DECISION.ROLLOUT_VERIFIED : DECISION.ROLLOUT_VERIFIED_PARTIAL;
+  // Structural guarantee, independent of the branch above: an
+  // emergency-partial scope never yields the full-scope decision.
+  if (scope?.mode !== "full" && decision === DECISION.ROLLOUT_VERIFIED) decision = DECISION.HOLD;
 
   const reasonCodes = [...new Set(reasons.map((r) => `${r.evidenceId}:${r.code}`))].sort();
   return {
@@ -1656,14 +1819,24 @@ export function verdictAgeProblems(verdict, { maxAgeHours, now = Date.now() }) {
  * `policySha256`, must have been evaluated under exactly that committed
  * policy. `maxAgeHours` bounds how old the verdict may be when consumed.
  */
-export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, policy = undefined, policySha256 = undefined, maxAgeHours = null, now = Date.now() } = {}) {
+export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, expectImages = null, policy = undefined, policySha256 = undefined, maxAgeHours = null, now = Date.now() } = {}) {
   const problems = [];
   if (expectSha && verdict?.candidate?.sha !== String(expectSha).toLowerCase()) problems.push(`verdict is for ${verdict?.candidate?.sha}, expected ${expectSha}`);
   if (expectPhase && verdict?.phase !== expectPhase) problems.push(`verdict phase ${verdict?.phase}, expected ${expectPhase} — a verdict passes its own phase only`);
   if (expectEnvironment && verdict?.environment !== expectEnvironment) problems.push(`verdict environment ${verdict?.environment}, expected ${expectEnvironment}`);
+  // Every image a consuming mutation is about to roll out must be one the
+  // verdict evaluated (candidate.promotedImages): a deploy job can never roll
+  // out a digest the verdict never saw, whatever its caller passed it.
+  if (Array.isArray(expectImages)) {
+    const evaluated = new Set(Array.isArray(verdict?.candidate?.promotedImages) ? verdict.candidate.promotedImages : []);
+    for (const ref of expectImages) if (!evaluated.has(ref)) problems.push(`image ${ref} is not one the verdict evaluated (${[...evaluated].join(", ") || "none"})`);
+  }
   if (expectDecisions && !expectDecisions.includes(verdict?.decision)) problems.push(`verdict decision ${verdict?.decision}, expected one of ${expectDecisions.join(", ")}`);
-  if (verdict?.decision === DECISION.FULL_PRODUCTION_GO && verdict?.scope?.mode !== "full") problems.push("FULL_PRODUCTION_GO on a non-full scope is invalid");
-  if ([DECISION.FULL_PRODUCTION_GO, DECISION.PARTIAL_SCOPED_GO].includes(verdict?.decision) && verdict?.phase !== "post-rollout") problems.push(`${verdict.decision} is only valid for the post-rollout phase`);
+  if (verdict?.decision === DECISION.ROLLOUT_VERIFIED && verdict?.scope?.mode !== "full") problems.push("ROLLOUT_VERIFIED on a non-full scope is invalid");
+  if (ROLLOUT_VERIFIED_DECISIONS.includes(verdict?.decision) && verdict?.phase !== "post-rollout") problems.push(`${verdict.decision} is only valid for the post-rollout phase`);
+  // Single GO authority: a P01 verdict is never a production GO; the retired
+  // GO names are refused outright (only the P11 certificate issues a GO).
+  if (RETIRED_GO_DECISIONS.includes(verdict?.decision)) problems.push(`decision ${verdict.decision} is retired — a candidate-evidence verdict never issues a production GO (the P11 production certificate is the only GO authority)`);
   if (verdict?.decision !== DECISION.HOLD && (verdict?.reasons?.length ?? 0) > 0) problems.push("a non-HOLD verdict carries hold reasons");
   if (policy !== undefined && verdict?.decision !== DECISION.HOLD) {
     for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
@@ -1692,11 +1865,14 @@ export const HMAC_PROVENANCE_LABEL = "HMAC verified (sealed by a CANDIDATE_EVIDE
  * than HOLD is displayed only with PROVENANCE: the phase's trusted online
  * evaluator, the committed policy (`policySha256`) AND (a verified HMAC, or
  * `provenance` — the result of checkVerdictRunProvenance for the run the
- * surface read it from). A surface renders the PRODUCTION decision, so only
- * a post-rollout verdict for the production environment can be one: a
- * pre-mutation (in flight), staging-certification or any other phase's
- * verdict is shown as HOLD — "not a production decision". A surface that does
- * not know which SHA it describes never shows a decision ("SHA unknown").
+ * surface read it from). A surface renders the production ROLLOUT
+ * verification, so only a post-rollout verdict for the production environment
+ * can be one: a pre-mutation (in flight), staging-certification or any other
+ * phase's verdict is shown as HOLD — "not the production rollout verdict". A
+ * surface that does not know which SHA it describes never shows a decision
+ * ("SHA unknown"). SINGLE GO AUTHORITY: even a valid ROLLOUT_VERIFIED is
+ * never presented as a production GO — only the P11 production certificate
+ * issues one (production-certificate-core.mjs productionGoSection).
  */
 export const PRODUCTION_DECISION_PHASE = "post-rollout";
 export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null } = {}) {
@@ -1706,20 +1882,20 @@ export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = n
   if (integrity.errors.length === 0) {
     problems.push(...checkVerdictExpectations(verdict, {}));
     const want = typeof expectSha === "string" ? expectSha.trim().toLowerCase() : "";
-    if (!want) problems.push("SHA unknown — the surface did not name the commit it describes, so no verdict can be its production decision");
+    if (!want) problems.push("SHA unknown — the surface did not name the commit it describes, so no verdict can be its production rollout verdict");
     else if (!(/^[0-9a-f]{7,40}$/.test(want) && String(verdict.candidate?.sha ?? "").startsWith(want))) {
       problems.push(`verdict is for ${verdict.candidate?.sha}, not ${expectSha}`);
     }
-    // Only the production post-rollout verdict is a production decision.
+    // Only the production post-rollout verdict verifies the production rollout.
     const productionEnv = policy?.phases?.[PRODUCTION_DECISION_PHASE]?.environment ?? "production";
     if (verdict.phase !== PRODUCTION_DECISION_PHASE) {
       scopeProblems.push(
         verdict.phase === "pre-mutation"
-          ? "not a production decision: a pre-mutation verdict is IN FLIGHT (candidate qualification before the controlled installation) — only the post-rollout verdict is the production decision"
-          : `not a production decision: a ${verdict.phase ?? "unknown"}-phase verdict — only the post-rollout verdict for ${productionEnv} is`,
+          ? "not the production rollout verdict: a pre-mutation verdict is IN FLIGHT (candidate qualification before the controlled installation) — only the post-rollout verdict verifies the rollout"
+          : `not the production rollout verdict: a ${verdict.phase ?? "unknown"}-phase verdict — only the post-rollout verdict for ${productionEnv} is`,
       );
     }
-    if (verdict.environment !== productionEnv) scopeProblems.push(`not a production decision: the verdict is for environment ${verdict.environment ?? "unknown"}, not ${productionEnv}`);
+    if (verdict.environment !== productionEnv) scopeProblems.push(`not the production rollout verdict: the verdict is for environment ${verdict.environment ?? "unknown"}, not ${productionEnv}`);
     if (verdict.decision !== DECISION.HOLD) {
       for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
       problems.push(...policyDigestProblems(verdict, policySha256));
@@ -1740,35 +1916,39 @@ export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = n
 }
 
 /**
- * The "production decision" section every operator surface renders. Inputs
- * are what the surface read (a file, or the run artifact through the API —
- * nothing is recomputed):
+ * The "production rollout verification" section every operator surface
+ * renders (the P01 post-rollout verdict — NOT the production GO, which only
+ * the P11 certificate issues). Inputs are what the surface read (a file, or
+ * the run artifact through the API — nothing is recomputed):
  *   - no source            => HOLD, not established
  *   - unreadable source    => HOLD
  *   - invalid/foreign/tampered/unproven verdict => HOLD (with the reasons)
  *   - valid verdict with provenance => its own decision, verbatim
  */
-export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
-  const lines = [`## ${heading}`, ""];
+export const ROLLOUT_SECTION_HEADING = "Production rollout verification (canonical P01 verdict — not the production GO)";
+export const GO_AUTHORITY_NOTE =
+  "_Not a production GO: the production GO decision is issued only by the P11 production certificate (FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV; `production-certificate.yml`), which consumes this verdict as one of its conditions._";
+export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null, heading = ROLLOUT_SECTION_HEADING } = {}) {
+  const lines = [`## ${heading}`, "", GO_AUTHORITY_NOTE, ""];
   let decision = DECISION.HOLD;
   if (!source) {
-    lines.push("**Production decision: HOLD — not established.** No candidate-evidence verdict was supplied for this SHA.");
+    lines.push("**Rollout verification: HOLD — not established.** No post-rollout candidate-evidence verdict was supplied for this SHA.");
     lines.push("Read the post-rollout verdict of the `deploy-production.yml` run from its artifact (`CANDIDATE_EVIDENCE_RUN_ID=<run id>` with a");
     lines.push("GITHUB_TOKEN — run-identity provenance), or supply the downloaded `post-rollout-verdict.json` (`CANDIDATE_EVIDENCE_VERDICT=<path>`,");
     lines.push("HMAC-verified with `CANDIDATE_EVIDENCE_HMAC_KEY` — proves only that a key holder sealed it).");
   } else if (readError || !verdict) {
-    lines.push(`**Production decision: HOLD** — the verdict at \`${source}\` is unreadable (${readError ?? "empty"}).`);
+    lines.push(`**Rollout verification: HOLD** — the verdict at \`${source}\` is unreadable (${readError ?? "empty"}).`);
   } else {
     const a = assessVerdictForSurface(verdict, { expectSha, hmacKey, policy, policySha256, provenance });
     decision = a.decision;
-    const label = a.valid ? ` (${verdict.phase})` : a.notProductionDecision ? ` — not a production decision (${verdict.phase ?? "unknown"} verdict for ${verdict.environment ?? "unknown"}), treated as HOLD` : " — verdict INVALID, treated as HOLD";
-    lines.push(`**Production decision: ${a.decision}**${label} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? HMAC_PROVENANCE_LABEL : `workflow run ${provenance?.runId} artifact (API) — run identity`}` : ""}`);
+    const label = a.valid ? ` (${verdict.phase})` : a.notProductionDecision ? ` — not the production rollout verdict (${verdict.phase ?? "unknown"} verdict for ${verdict.environment ?? "unknown"}), treated as HOLD` : " — verdict INVALID, treated as HOLD";
+    lines.push(`**Rollout verification: ${a.decision}**${label} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? HMAC_PROVENANCE_LABEL : `workflow run ${provenance?.runId} artifact (API) — run identity`}` : ""}`);
     for (const p of a.problems) lines.push(`- invalid: ${p}`);
     lines.push("");
     lines.push(renderVerdictMarkdown(verdict, { heading: "Candidate evidence verdict", integrity: a.integrity }));
   }
   lines.push("");
-  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` (GITHUB_TOKEN — run identity, preferred; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY — proves only that a key holder sealed it).");
+  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL` (GITHUB_TOKEN — run identity, preferred; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY — proves only that a key holder sealed it).");
   lines.push("");
   return { decision, markdown: lines.join("\n") };
 }

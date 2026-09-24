@@ -3,9 +3,12 @@ name: Production Certificate (P11)
 # Assembles the P11 production certificate for the candidate a
 # "Deploy — Production" run certified, and publishes it as an artifact.
 #
-# EVIDENCE, NEVER A GATE: nothing needs this workflow and no job anywhere
-# waits on it. The P01 post-rollout candidate-evidence verdict of the deploy
-# run remains the production gate. This is a separate workflow (not a job in
+# THE SINGLE PRODUCTION GO AUTHORITY, NEVER A GATE: its certificate is the
+# only artifact that can claim a production GO (FULL_GO | PARTIAL_SCOPED |
+# HOLD | BLOCKED_REAL_ENV); the deploy run's P01 verdicts are rollout-scoped
+# (PHASE_PASS, ROLLOUT_VERIFIED[_PARTIAL]) and remain the MUTATION gates.
+# Nothing needs this workflow and no job anywhere waits on it. This is a
+# separate workflow (not a job in
 # deploy-production.yml) on purpose: the P01 rollback-target / mobile-ota
 # evidence requires the deploy run itself to conclude success, so a job there
 # that fails on a HOLD certificate would take the release out of rollback and
