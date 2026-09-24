@@ -1482,6 +1482,8 @@ describe("g2: a drill counts only as its committed producer's own run and artifa
       ["alert-routing", "a record dated outside its run", committedDrill("alert-routing", { run: { startedH: 20, completedH: 10 } }), REASON.RUN_WINDOW],
       ["alert-routing", "operator-edited bytes (not the run's artifact)", committedDrill("alert-routing", { content: { sha256: "f".repeat(64) } }), REASON.CONTENT_MISMATCH],
       ["incident-exercise", "a record of another release manifest", committedDrill("incident-exercise", { recordOver: { manifestSha256: "d".repeat(64) } }), REASON.MANIFEST_MISMATCH],
+      // Staging only until the P01 post-rollout quiescence watches the drill: a production binding rollback is never evidence.
+      ["model-rollback", "a production run of the model-rollback drill", committedDrill("model-rollback", { run: { title: TITLES["model-rollback"]("production") } }), REASON.RUN_INPUTS],
     ];
     for (const [kind, label, rec, code] of cases) {
       const c = judge(kind, rec);

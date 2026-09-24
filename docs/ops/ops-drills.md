@@ -56,10 +56,20 @@ rollback target (`serving-gate-not-on-rollback-target` otherwise). Rolling FORWA
 promotion path, not part of the drill. The drill shares the model readiness audit's concurrency
 group (`model-production-readiness-<env>`), so no audit observes a binding mid-rollback.
 
-Prerequisites (per Environment): the `model-serving-workload-trust` grants
+**Staging only.** A binding rollback changes what an environment serves. In production that is a
+mutation the P01 post-rollout verdict must see, and the P01 `postRolloutQuiescence` watch list
+(`scripts/ci/candidate-evidence-policy.json`) names workflows by numeric workflow id, which this file
+has none of until it is on `main`. Until it is watched there, the drill cannot target production in
+any layer: the dispatch choice offers only `staging`, `ops-drill.mjs preflight` refuses anything
+else, the workflow holds only `STAGING_KUBE_CONFIG`, and the certificate producer's run title
+(`^Ops drill model-rollback staging — …`) matches staging runs only.
+`production-mutation-graph.test.mjs` fails if any of these offers production while the workflow is
+unwatched. The certificate's `ops.model-rollback` is satisfied by a staging run.
+
+Prerequisites (staging Environment): the `model-serving-workload-trust` grants
 `["read", "rollback"]` to
-`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:<env>:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main`
-(plus the serving gate's grant, §6); `<ENV>_KUBE_CONFIG` with `get` on services and `port-forward`
+`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:staging:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main`
+(plus the serving gate's grant, §6); `STAGING_KUBE_CONFIG` with `get` on services and `port-forward`
 on `service/model-serving-svc`; the repository OIDC subject includes `job_workflow_ref`
 (`docs/ops/model-readiness-audit.md` §5).
 
@@ -167,10 +177,12 @@ the artifact's bytes (`docs/release/production-certificate-runbook.md` §5).
 Open, outside this change (reported as follow-ups):
 
 - **Workflow ids.** The new drill workflows have no numeric workflow id until they exist on `main`.
-  The model-rollback drill mutates production model bindings, so once it has an id it should be
-  added to the P01 `postRolloutQuiescence` watch list (a rollback after a post-rollout verdict makes
-  that verdict describe a state production no longer runs). Until then, do not run it in production
-  between a post-rollout verdict and the certificate for that verdict; staging is the default.
+  A model rollback in production would change what production serves after a post-rollout verdict,
+  so the model-rollback drill is **staging-only** (§2) until its workflow id is pinned in the P01
+  `postRolloutQuiescence` watch list (or that watch learns to name a workflow by file). Enabling
+  production is then one reviewed change: the watch entry, the dispatch choice, `DRILLS` in
+  `ops-drill.mjs`, the credential and the certificate producer's run title — the graph test checks
+  they move together.
 - **Paging credential.** `alerts-proxy-svc` accepts only the shared `INTERNAL_SERVICE_TOKEN` on
   `/api/alerts/page`; a drill-scoped workload identity for the paging route would remove the shared
   credential from the drill's Environment.

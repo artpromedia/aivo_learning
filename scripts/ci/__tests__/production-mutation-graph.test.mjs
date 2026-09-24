@@ -65,6 +65,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { globMatch, requiredEvidence } from "../candidate-evidence-core.mjs";
 import { PROMOTE_WHEN_GREEN, REQUIRED_CHECKS } from "../check-branch-protection.mjs";
+import { DRILLS } from "../ops-drill.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..", "..", "..");
@@ -874,6 +875,54 @@ describe("every production-reaching workflow is classified and behind its barrie
       const w = structuredClone(loadWorkflow(file));
       m(w);
       assert.match(opsDrillProblems(file, w).join("\n"), expected, m.toString());
+    }
+  });
+
+  // A drill that changes what an environment SERVES (a model binding
+  // rollback) is, in production, a mutation the P01 post-rollout verdict must
+  // see. Until postRolloutQuiescence watches its workflow, it may not target
+  // production in ANY layer: the code (credentials / Environment / namespace),
+  // the dispatch choice, ops-drill.mjs preflight, or the certificate
+  // producer's run title.
+  const TRAFFIC_MUTATING_DRILLS = { ".github/workflows/ops-drill-model-rollback.yml": { kind: "model-rollback", condition: "ops.model-rollback" } };
+  const CERT_REQ = JSON.parse(readFileSync(join(REPO_ROOT, "docs", "release", "production-certificate-requirements.json"), "utf8"));
+  function unwatchedProductionDrillProblems(file, { wf, text, environments, producer, policy = POLICY }) {
+    if ((policy.postRolloutQuiescence?.workflows ?? []).some((w) => w.workflowPath === file)) return [];
+    const problems = [];
+    if (PROD_RE.test(text)) problems.push(`${file} reaches production (credential, Environment or namespace) but postRolloutQuiescence does not watch it`);
+    const options = wf.on?.workflow_dispatch?.inputs?.environment?.options ?? [];
+    if (options.length === 0 || options.some((o) => o !== "staging")) problems.push(`${file} offers ${options.join("/") || "any"} environment — staging only while unwatched`);
+    if (environments.length === 0 || environments.some((e) => e !== "staging")) problems.push(`ops-drill.mjs preflight allows ${environments.join("/") || "no"} environment(s) — staging only while unwatched`);
+    for (const env of ["production", "prod"]) {
+      if (new RegExp(producer?.displayTitle ?? "").test(`Ops drill ${TRAFFIC_MUTATING_DRILLS[file].kind} ${env} — ${"a".repeat(40)}: aivo-tutor`)) problems.push(`the certificate producer accepts a ${env} run title`);
+    }
+    return problems;
+  }
+
+  test("g2: the model-rollback drill cannot reach production until the P01 post-rollout quiescence watches it", () => {
+    for (const [file, { kind, condition }] of Object.entries(TRAFFIC_MUTATING_DRILLS)) {
+      const facts = () => ({ wf: structuredClone(loadWorkflow(file)), text: code(file), environments: [...DRILLS[kind].environments], producer: structuredClone(CERT_REQ.conditions.find((c) => c.id === condition).producer) });
+      assert.deepEqual(unwatchedProductionDrillProblems(file, facts()), [], file);
+      assert.ok(!reaching.includes(file), `${file} is not discovered as production-reaching`);
+      // Self-tests: each layer that would open production is caught on its own.
+      const mutants = [
+        [(f) => f.wf.on.workflow_dispatch.inputs.environment.options.push("production"), /offers staging\/production/],
+        [(f) => (f.text += "\n          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}"), /reaches production/],
+        [(f) => (f.text += "\n    environment: production"), /reaches production/],
+        [(f) => f.environments.push("production"), /preflight allows staging\/production/],
+        [(f) => (f.producer.displayTitle = "^Ops drill model-rollback (staging|production) — [0-9a-f]{40}: aivo-[a-z]+$"), /accepts a production run title/],
+      ];
+      for (const [m, expected] of mutants) {
+        const f = facts();
+        m(f);
+        assert.match(unwatchedProductionDrillProblems(file, f).join("\n"), expected, m.toString());
+      }
+      // The lift condition: once the watch names the workflow, production may be offered.
+      const f = facts();
+      f.wf.on.workflow_dispatch.inputs.environment.options.push("production");
+      const watched = structuredClone(POLICY);
+      watched.postRolloutQuiescence.workflows.push({ workflowPath: file, workflowId: 1, mutationJobs: ["rollback"], nonProductionTitle: "^Ops drill model-rollback staging " });
+      assert.deepEqual(unwatchedProductionDrillProblems(file, { ...f, policy: watched }), []);
     }
   });
 

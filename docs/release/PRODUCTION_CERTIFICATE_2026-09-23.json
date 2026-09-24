@@ -1,6 +1,6 @@
 {
   "schema": "aivo.production-certificate/v1",
-  "generatedAt": "2026-09-24T00:42:07.770Z",
+  "generatedAt": "2026-09-24T02:02:43.829Z",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "targetEnvironment": "production",
   "outcome": "HOLD",
@@ -39,8 +39,8 @@
   },
   "requirements": {
     "schema": "aivo.production-certificate.requirements/v1",
-    "version": "2026-09-24.1",
-    "sha256": "3fb80adc2b5df637975df8c5ac751b675ead56cdd215fa1ac641e00d9eee2a94"
+    "version": "2026-09-24.2",
+    "sha256": "c1aabf6aa0072516ab3b7989fd4bc1ff7d5bdabeefb118ce5350da373ec4b1e1"
   },
   "p01": {
     "policySha256": "7617db1dd2a231089673dfe96c284b86e94036527739bba92fa99556de079223",
@@ -51,8 +51,8 @@
   },
   "evidenceAge": {
     "oldest": "2026-09-23T18:55:49.141Z",
-    "newest": "2026-09-24T00:42:07.770Z",
-    "oldestAgeHours": 5.77
+    "newest": "2026-09-24T02:02:43.829Z",
+    "oldestAgeHours": 7.12
   },
   "conditions": [
     {
@@ -128,7 +128,7 @@
       "outcomeClass": "hold",
       "evidenceClass": "ci-real-db",
       "observedAt": "2026-09-23T18:55:49.141Z",
-      "ageHours": 5.77,
+      "ageHours": 7.12,
       "sources": [
         "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g2/recert/db-certification-attestation.json"
       ],
@@ -753,7 +753,7 @@
       "status": "RED",
       "outcomeClass": "hold",
       "evidenceClass": "static-audit",
-      "observedAt": "2026-09-24T00:42:07.770Z",
+      "observedAt": "2026-09-24T02:02:43.829Z",
       "ageHours": 0,
       "sources": [
         "scripts/check-public-claims.mjs --root /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g2/recert/candgit --release"
@@ -854,7 +854,7 @@
           "detail": "no model-rollback drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-model-rollback.yml run for the candidate"
         }
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback) published by an ops-drill-model-rollback.yml run on the candidate commit as its ops-drill-model-rollback artifact (read from the run through the Actions API): the named active traffic binding of a committed pool rolled back through the deployed route with a single-use model-serving:rollback identity, then the post-rollout serving gate (required pools, accepted runtime identities, a synthetic canary) serving from the rollback target. rollbackSeconds and servingGateAfterRollback are derived from that run's jobs, never from the record.",
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback) published by an ops-drill-model-rollback.yml run on the candidate commit as its ops-drill-model-rollback artifact (read from the run through the Actions API; staging only — the drill cannot target production until the P01 postRolloutQuiescence watch names its workflow, so its run title must say staging): the named active traffic binding of a committed pool rolled back through the deployed route with a single-use model-serving:rollback identity, then the post-rollout serving gate (required pools, accepted runtime identities, a synthetic canary) serving from the rollback target. rollbackSeconds and servingGateAfterRollback are derived from that run's jobs, never from the record.",
       "runPackage": "gh workflow run ops-drill-model-rollback.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active canary deployment id> (docs/ops/ops-drills.md §2; roll forward through the reviewed promotion path afterwards); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-model-rollback.json = {\"drillKind\":\"model-rollback\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "runbooks": [
         "docs/aivo-model-program/ROLLBACK_RUNBOOK.md"
@@ -2141,7 +2141,7 @@
     "runAttempt": null
   },
   "inputs": {
-    "requirements": "3fb80adc2b5df637975df8c5ac751b675ead56cdd215fa1ac641e00d9eee2a94",
+    "requirements": "c1aabf6aa0072516ab3b7989fd4bc1ff7d5bdabeefb118ce5350da373ec4b1e1",
     "p01Policy": "7617db1dd2a231089673dfe96c284b86e94036527739bba92fa99556de079223",
     "scope": "2d047e6df1ad891e6dfb236699609d5b011f00ba6fff69b467b349eaa0fe2b3e",
     "launchCoverageMatrix": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647",
@@ -2154,7 +2154,7 @@
   },
   "integrity": {
     "canonicalization": "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)",
-    "sha256": "e4efcb8487d9c999e4ce0b8d380a099d5983a493edc1d601152b544430ac2d3c",
+    "sha256": "f3762a0b9de2879bb0b3b1139b9f3e94018dc0ef6a929432a19227e0a56113bb",
     "hmac": null
   }
 }

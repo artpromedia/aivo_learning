@@ -10,9 +10,11 @@
 
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { OPS_DRILL_SCHEMA } from "../../release/production-certificate-core.mjs";
 import { sha256Hex } from "../candidate-evidence-core.mjs";
 import {
@@ -20,6 +22,7 @@ import {
   measurementsFor, modelRollback, preflightProblems, recordArtifact, resolveReleaseManifest, rollbackPrecondition,
 } from "../ops-drill.mjs";
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
 const SHA = "3f2a9c1d".repeat(5);
 const OTHER = "0bad0bad".repeat(5);
@@ -38,6 +41,23 @@ describe("preflight: the run IS the drill for the candidate", () => {
     assert.deepEqual(preflightProblems({ kind: "model-rollback", environment: "local-kind", candidateSha: SHA, env: envFor("model-rollback") }), ["drill-environment-invalid"]);
     assert.deepEqual(preflightProblems({ kind: "model-rollback", environment: "staging", candidateSha: "HEAD", env: envFor("model-rollback") }), ["drill-candidate-sha-invalid"]);
     assert.deepEqual(preflightProblems({ kind: "deployment-rollback", environment: "staging", candidateSha: SHA, env: envFor("model-rollback") }), ["drill-kind-unknown:deployment-rollback"]);
+  });
+
+  test("the model-rollback drill is staging-only (a production binding rollback would slip behind the P01 post-rollout verdict)", () => {
+    assert.deepEqual(DRILLS["model-rollback"].environments, ["staging"]);
+    assert.deepEqual(preflightProblems({ kind: "model-rollback", environment: "production", candidateSha: SHA, env: envFor("model-rollback") }), ["drill-environment-invalid"]);
+    assert.equal(buildRecord({ kind: "model-rollback", environment: "production", candidateSha: SHA, manifestSha256: MANIFEST, owner: "platform-oncall", needs: {}, env: envFor("model-rollback"), now: NOW }).record, null, "no production record can be built");
+  });
+
+  test("each drill workflow offers exactly the Environments its preflight accepts", () => {
+    for (const [kind, drill] of Object.entries(DRILLS)) {
+      const res = spawnSync("python3", ["-c", "import json,sys,yaml;d=yaml.safe_load(open(sys.argv[1],encoding='utf-8'));print(json.dumps((d.get('on') or d.get(True))['workflow_dispatch']['inputs']['environment']))", join(ROOT, drill.workflowPath)], { encoding: "utf8" });
+      assert.equal(res.status, 0, res.stderr);
+      const input = JSON.parse(res.stdout);
+      assert.equal(input.type, "choice", kind);
+      assert.deepEqual([...input.options].sort(), [...drill.environments].sort(), `${drill.workflowPath} offers exactly ${drill.environments.join("/")}`);
+      assert.ok(drill.environments.includes(input.default), `${kind}: its default is allowed`);
+    }
   });
 });
 

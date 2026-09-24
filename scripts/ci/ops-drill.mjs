@@ -56,7 +56,11 @@ export const recordArtifact = (kind) => Object.freeze({ name: `ops-drill-${kind}
 export const DRILLS = Object.freeze({
   "model-rollback": {
     workflowPath: ".github/workflows/ops-drill-model-rollback.yml",
-    environments: ["staging", "production"],
+    // STAGING ONLY: a binding rollback changes what production serves, and the
+    // P01 postRolloutQuiescence watch list does not name this workflow yet (it
+    // has no workflow id until it is on main). Production is allowed only once
+    // it is watched there (production-mutation-graph.test.mjs enforces this).
+    environments: ["staging"],
     drillJobs: ["rollback", "serving-gate-after-rollback"],
     runbooks: ["docs/aivo-model-program/ROLLBACK_RUNBOOK.md"],
   },

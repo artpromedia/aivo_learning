@@ -3,7 +3,7 @@
 **Decision: no FULL_GO.** The production certificate for the P11 code head
 `9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` is **HOLD** (0 of 21 conditions satisfied, 9 HOLD,
 12 BLOCKED_REAL_ENV): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json` (sealed, sha256
-`e4efcb8487d9c999e4ce0b8d380a099d5983a493edc1d601152b544430ac2d3c`, requirements `2026-09-24.1`)
+`f3762a0b9de2879bb0b3b1139b9f3e94018dc0ef6a929432a19227e0a56113bb`, requirements `2026-09-24.2`)
 and its summary `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.md`, rendered from the same
 object. The commit that adds these records changes only these files, this document and a test that
 pins them; the certificate describes the code at `9e4260fe`. It replaces the record for `967a3076`
@@ -16,7 +16,10 @@ Re-evaluated on 2026-09-24 (g2) for the same candidate under requirements `2026-
 declare producer workflows for the model serving gate and the model-rollback, alert-routing,
 capacity/cost and incident drills. None of them has run: the four drill conditions moved from HOLD
 (`evidence-producer-missing`) to BLOCKED_REAL_ENV (`evidence-missing`), and nothing else changed
-status (the previous seal was `43cf99e8…204b` under `2026-09-23.3`).
+status (the previous seal was `43cf99e8…204b` under `2026-09-23.3`). Re-evaluated again under
+`2026-09-24.2`, which accepts only a staging run of the model-rollback drill (the drill cannot target
+production until the P01 post-rollout quiescence watches it): no status changed (previous seal
+`e4efcb84…2d3c`).
 
 Each state below is one that was **observed**. Nothing here was deployed, measured in a real
 environment or stage-authorized; this status document does not claim otherwise.

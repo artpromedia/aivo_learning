@@ -103,7 +103,10 @@ rollback — a canary can never be the moment it changes.
 
 `.github/workflows/ops-drill-model-rollback.yml` performs layer 3 (binding rollback) as a
 controlled, recorded drill for a release candidate — the declared producer of the certificate's
-`ops.model-rollback` condition. Dispatch-only from the candidate's ref, Environment-gated:
+`ops.model-rollback` condition. Dispatch-only from the candidate's ref, Environment-gated, and
+**staging only** until the P01 post-rollout quiescence watch names the workflow (a production binding
+rollback after a post-rollout verdict would change what production serves behind that verdict —
+`docs/ops/ops-drills.md` §2):
 
 1. **Precondition (read):** `GET /api/model-serving/model-program/status/deployments?modelId=<pool>&active=true`
    — the named deployment must be the committed pool's ACTIVE canary/production binding with

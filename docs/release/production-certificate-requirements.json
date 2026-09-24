@@ -1,6 +1,6 @@
 {
   "schema": "aivo.production-certificate.requirements/v1",
-  "version": "2026-09-24.1",
+  "version": "2026-09-24.2",
   "$comment": "P11 production certificate requirements, consumed by scripts/release/production-certificate.mjs. Data only: every condition names the canonical verifier whose decision it CONSUMES (never re-derives) and the real evidence it needs. The certificate's outcome is exactly one of FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV. FULL_GO is impossible while any condition below is unknown, red, skipped, waived, stale, identity-mismatched or supported only by rehearsal/synthetic/fixture evidence. Evidence an operator names (ops drills, the serving gate, execution reports) counts only as the output of its declared producer workflow run, read back through the Actions API and bound to the candidate commit, the run's time window, its inputs and jobs, and (where the producer publishes one) the bytes of its own artifact; where no producer exists the gap is declared (producerGap) and the condition HOLDs. A P01 job conclusion (ci-job-conclusion) never proves which suites executed. Validated by validateRequirements (every path, P01 evidence id, P07 suite, journey-manifest id, Maestro flow, producer workflow and two-tenant test title must exist). The certificate is evidence; the P01 candidate-evidence verdict remains the production gate.",
   "targetEnvironment": "production",
   "freshness": {
@@ -225,12 +225,12 @@
         "rollbackSeconds",
         "servingGateAfterRollback"
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback) published by an ops-drill-model-rollback.yml run on the candidate commit as its ops-drill-model-rollback artifact (read from the run through the Actions API): the named active traffic binding of a committed pool rolled back through the deployed route with a single-use model-serving:rollback identity, then the post-rollout serving gate (required pools, accepted runtime identities, a synthetic canary) serving from the rollback target. rollbackSeconds and servingGateAfterRollback are derived from that run's jobs, never from the record.",
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback) published by an ops-drill-model-rollback.yml run on the candidate commit as its ops-drill-model-rollback artifact (read from the run through the Actions API; staging only — the drill cannot target production until the P01 postRolloutQuiescence watch names its workflow, so its run title must say staging): the named active traffic binding of a committed pool rolled back through the deployed route with a single-use model-serving:rollback identity, then the post-rollout serving gate (required pools, accepted runtime identities, a synthetic canary) serving from the rollback target. rollbackSeconds and servingGateAfterRollback are derived from that run's jobs, never from the record.",
       "runPackage": "gh workflow run ops-drill-model-rollback.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active canary deployment id> (docs/ops/ops-drills.md §2; roll forward through the reviewed promotion path afterwards); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-model-rollback.json = {\"drillKind\":\"model-rollback\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "producer": {
         "workflowPath": ".github/workflows/ops-drill-model-rollback.yml",
-        "displayTitle": "^Ops drill model-rollback (staging|production) — [0-9a-f]{40}: aivo-[a-z]+$",
-        "environmentFrom": "^Ops drill model-rollback (staging|production) ",
+        "displayTitle": "^Ops drill model-rollback staging — [0-9a-f]{40}: aivo-[a-z]+$",
+        "environmentFrom": "^Ops drill model-rollback (staging) ",
         "requiredJobs": [
           "preflight",
           "rollback",

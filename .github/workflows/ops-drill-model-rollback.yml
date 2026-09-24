@@ -11,10 +11,21 @@ run-name: "Ops drill model-rollback ${{ inputs.environment }} — ${{ inputs.can
 # from the run itself.
 #
 # Dispatch-only, FROM THE CANDIDATE REF (candidate_sha must equal the run's own
-# commit), against the chosen Environment (its reviewers approve the rollback
+# commit), against the staging Environment (its reviewers approve the rollback
 # and the gate). Nothing runs on a schedule, a push or a PR, and nothing here
 # is executed by merging it: a record exists only because an operator ran the
 # drill and it performed the rollback.
+#
+# STAGING ONLY. A binding rollback changes what an environment SERVES; in
+# production that is a mutation the P01 post-rollout verdict must see, and the
+# P01 postRolloutQuiescence watch list (scripts/ci/candidate-evidence-policy.json)
+# names workflows by their numeric id, which this file has none of until it
+# is on main. Until it is watched there, this drill can target staging only —
+# in every layer: the dispatch choice, ops-drill.mjs preflight (DRILLS
+# environments), the cluster credential (STAGING_KUBE_CONFIG only) and the
+# certificate producer's run title. The certificate accepts a staging run.
+# production-mutation-graph.test.mjs fails if any layer offers production
+# while the workflow is unwatched.
 #
 # Least privilege: the rollback job requests exactly model-serving:read and ONE
 # single-use model-serving:rollback assertion bound to THIS file
@@ -25,18 +36,18 @@ run-name: "Ops drill model-rollback ${{ inputs.environment }} — ${{ inputs.can
 # Rolling FORWARD is not part of the drill: it is the established, reviewed
 # promotion path (docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md).
 #
-# Operator prerequisites (docs/ops/ops-drills.md): the Environment's
+# Operator prerequisites (docs/ops/ops-drills.md): the staging Environment's
 # model-serving-workload-trust grants ["read", "rollback"] to
-# repo:<repo>:environment:<env>:job_workflow_ref:<repo>/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main,
-# plus the serving gate's own grant; <ENV>_KUBE_CONFIG with get + port-forward.
+# repo:<repo>:environment:staging:job_workflow_ref:<repo>/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main,
+# plus the serving gate's own grant; STAGING_KUBE_CONFIG with get + port-forward.
 
 on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Environment whose gateway performs the rollback (its reviewers approve)"
+        description: "Environment whose gateway performs the rollback (its reviewers approve) — staging only until the P01 post-rollout quiescence watches this workflow"
         type: choice
-        options: [staging, production]
+        options: [staging]
         default: staging
         required: true
       candidate_sha:
@@ -157,9 +168,8 @@ jobs:
           chmod 700 "$RUNNER_TEMP/kubectl"
           printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
-      - name: Configure selected cluster
+      - name: Configure the staging cluster
         env:
-          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
           STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
         run: |
           set -euo pipefail
@@ -167,11 +177,12 @@ jobs:
             "$RUNNER_TEMP"/*) ;;
             *) echo "::error title=Kubeconfig path::KUBECONFIG must be under RUNNER_TEMP."; exit 1 ;;
           esac
-          if [[ "$DRILL_ENVIRONMENT" == "production" ]]; then
-            bash scripts/ci/write-kubeconfig.sh PRODUCTION_KUBE_CONFIG "$KUBECONFIG"
-          else
-            bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG "$KUBECONFIG"
+          # Staging only (see the header): no other cluster credential exists here.
+          if [[ "$DRILL_ENVIRONMENT" != "staging" ]]; then
+            echo "::error title=Ops drill::the model-rollback drill targets staging only"
+            exit 1
           fi
+          bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG "$KUBECONFIG"
 
       - name: Acquire the drill's short-lived identities
         run: >-
@@ -235,7 +246,6 @@ jobs:
       environment: ${{ inputs.environment }}
       candidate_sha: ${{ inputs.candidate_sha }}
     secrets:
-      PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
 
   # The record is published for every drill that got past preflight — a
