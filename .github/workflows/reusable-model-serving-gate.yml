@@ -22,6 +22,13 @@ name: Model Serving Gate (reusable)
 # kill-switches nothing, and runs no mutating kubectl. A gate that cannot get
 # its identities is BLOCKED_REAL_ENV and the job fails — never a pass.
 #
+# Resolves no package: the job holds id-token: write, the kubeconfig and the
+# assertions, so every action is SHA-pinned, kubectl is checksum-verified, and
+# the gate CLI runs on the standard library alone (`python -S -P`, only
+# services/model-serving-svc/src on the path; no pip install). Enforced by
+# scripts/ci/__tests__/model-serving-gate-workflow.test.mjs and
+# production-mutation-graph.test.mjs.
+#
 # Operator prerequisites (docs/ops/model-readiness-audit.md §9):
 #   - the repository's OIDC subject includes job_workflow_ref (already required
 #     by the audit); GitHub then names THIS file in the gate job's subject;
@@ -109,8 +116,14 @@ jobs:
           fi
           node scripts/ci/model-serving-identity.mjs scope
 
-      - name: Install the serving gate CLI
-        run: python -m pip install --disable-pip-version-check --no-input -r services/model-serving-svc/requirements.txt
+      # This job holds id-token: write and, from the next steps on, the
+      # cluster kubeconfig and both assertions. So it resolves NO package
+      # (no pip, npm or cache). The gate CLI is standard-library only: it
+      # runs with `python -S -P`, so no site-packages and no working
+      # directory are on its path, only the service's src. This check
+      # fails before any credential exists if a third-party import creeps in.
+      - name: Check the gate CLI loads from the standard library alone
+        run: PYTHONPATH=services/model-serving-svc/src python -S -P -m model_serving_svc.serving_gate --help > /dev/null
 
       # One private directory per credential, exported BEFORE any credential
       # exists so the always() cleanups remove exactly them. The evidence
@@ -194,7 +207,7 @@ jobs:
             exit 1
           fi
           status=0
-          PYTHONPATH=services/model-serving-svc/src python -m model_serving_svc.serving_gate \
+          PYTHONPATH=services/model-serving-svc/src python -S -P -m model_serving_svc.serving_gate \
             --gateway-url "http://127.0.0.1:${local_port}" \
             --pools "$GATE_POOLS" \
             --read-token-file "$GATE_IDENTITY_DIR/read.jwt" \

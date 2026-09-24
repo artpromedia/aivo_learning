@@ -184,6 +184,48 @@ const MUTATING = [
 ];
 const runText = (job) => (job.steps ?? []).map((s) => String(s.run ?? "")).join("\n");
 
+// g2 round 2: the gate job holds id-token: write and, from "Configure selected
+// cluster" on, the kubeconfig and both assertions. So it resolves NO package.
+// The round-1 job ran `pip install -r services/model-serving-svc/requirements.txt`
+// (open ranges, no hashes), and that third-party code then ran next to the
+// credentials. Now the CLI runs on the standard library alone.
+const PACKAGE_RESOLUTION = [
+  /(^|[\s;&|(`'"])(pip3?|pipx|uv|poetry|pdm|conda|mamba|micromamba|easy_install|npm|npx|pnpm|yarn|bun|bunx|gem)\s/m,
+  /\b(go|cargo)\s+(install|get|run)\b/,
+  /\bpython3?(\s+-\S+)*\s+-m\s+(pip|ensurepip|venv|uv)\b/,
+];
+/** The only actions the gate job may use, each with only these inputs (no cache, no pip-install). */
+const GATE_ACTION_INPUTS = {
+  "actions/checkout": ["persist-credentials"],
+  "actions/setup-node": ["node-version"],
+  "actions/setup-python": ["python-version"],
+  "actions/upload-artifact": ["name", "path", "retention-days", "if-no-files-found"],
+};
+/** The one way the gate job may start Python: no site-packages, no working directory, only the service's src. */
+const STDLIB_GATE = "PYTHONPATH=services/model-serving-svc/src python -S -P -m model_serving_svc.serving_gate";
+
+/** A job that holds credentials must resolve no package and start Python only as STDLIB_GATE. */
+function packageProblems(job) {
+  const problems = [];
+  const text = runText(job);
+  for (const re of PACKAGE_RESOLUTION) if (re.test(text)) problems.push(`the gate job resolves a package (${re.source}) while it holds id-token: write and the kubeconfig`);
+  const pythonRuns = text.match(/\bpython3?\b/g)?.length ?? 0;
+  const stdlibRuns = text.split(STDLIB_GATE).length - 1;
+  if (pythonRuns === 0 || pythonRuns !== stdlibRuns) problems.push(`every python run in the gate job must be \`${STDLIB_GATE}\` (the standard library alone): ${stdlibRuns} of ${pythonRuns}`);
+  for (const step of job.steps ?? []) {
+    if (!step.uses) continue;
+    const action = String(step.uses).split("@")[0];
+    const allowed = GATE_ACTION_INPUTS[action];
+    if (!allowed) problems.push(`the gate job may not use ${action}`);
+    else for (const key of Object.keys(step.with ?? {})) if (!allowed.includes(key)) problems.push(`${action} with ${key}: the gate job restores no cache and installs no package`);
+  }
+  const names = (job.steps ?? []).map((s) => s.name);
+  const check = (job.steps ?? []).findIndex((s) => String(s.run ?? "").trim() === `${STDLIB_GATE} --help > /dev/null`);
+  const firstCredential = names.indexOf("Configure selected cluster");
+  if (check < 0 || firstCredential < 0 || check > firstCredential) problems.push("the standard-library check must run before any credential exists");
+  return problems;
+}
+
 /** Every structural rule the producer must keep (self-tested with mutants below). */
 function producerProblems(caller, callee) {
   const problems = [];
@@ -209,8 +251,9 @@ function producerProblems(caller, callee) {
   const audiences = [...String(identity?.run ?? "").matchAll(/--audience (\S+)=/g)].map((m) => m[1]).sort();
   if (JSON.stringify(audiences) !== JSON.stringify(["model-serving:invoke", "model-serving:read"])) problems.push(`gate audiences ${JSON.stringify(audiences)}`);
   if (!String(identity?.run ?? "").includes(`--workflow-path ${CALLEE}`)) problems.push("the identities must be bound to the reusable file's own subject");
-  const run = (gate.steps ?? []).find((s) => /python -m model_serving_svc\.serving_gate/.test(String(s.run ?? "")));
-  if (!run) problems.push("no step runs python -m model_serving_svc.serving_gate");
+  problems.push(...packageProblems(gate));
+  const run = (gate.steps ?? []).find((s) => String(s.run ?? "").includes(STDLIB_GATE) && String(s.run).includes("--gateway-url"));
+  if (!run) problems.push(`no step runs the gate against the gateway (${STDLIB_GATE} --gateway-url …)`);
   else {
     if (run.env?.GATE_POOLS !== "${{ steps.scope.outputs.pools }}") problems.push("the gated pools must be the committed scope's (steps.scope.outputs.pools)");
     for (const flag of ["--environment \"$GATE_ENVIRONMENT\"", "--candidate-sha \"$CANDIDATE_SHA\"", "--out \"$GATE_OUTPUT_DIR/serving-gate-evidence.json\""]) if (!run.run.includes(flag)) problems.push(`the gate run lacks ${flag}`);
@@ -241,18 +284,53 @@ describe("the producer workflow: the same run's audit, the committed pools, leas
       ["unbound Environment", (_a, b) => { delete b.jobs.gate.environment; }, /bind the target Environment/],
       ["promote audience", (_a, b) => { b.jobs.gate.steps.find((s) => /identities/.test(String(s.run ?? ""))).run += " --audience model-serving:promote=p.jwt"; }, /traffic-opening|gate audiences/],
       ["audit subject reuse", (_a, b) => { const s = b.jobs.gate.steps.find((x) => /identities/.test(String(x.run ?? ""))); s.run = s.run.replace(CALLEE, CALLER); }, /own subject/],
-      ["typed pools in the gate", (_a, b) => { b.jobs.gate.steps.find((s) => /serving_gate/.test(String(s.run ?? ""))).env.GATE_POOLS = "${{ inputs.pools }}"; }, /committed scope's/],
-      ["no subject", (_a, b) => { const s = b.jobs.gate.steps.find((x) => /serving_gate/.test(String(x.run ?? ""))); s.run = s.run.replace('--candidate-sha "$CANDIDATE_SHA"', ""); }, /lacks --candidate-sha/],
+      ["typed pools in the gate", (_a, b) => { b.jobs.gate.steps.find((s) => /--gateway-url/.test(String(s.run ?? ""))).env.GATE_POOLS = "${{ inputs.pools }}"; }, /committed scope's/],
+      ["no subject", (_a, b) => { const s = b.jobs.gate.steps.find((x) => /--gateway-url/.test(String(x.run ?? ""))); s.run = s.run.replace('--candidate-sha "$CANDIDATE_SHA"', ""); }, /lacks --candidate-sha/],
       ["kill switch call", (_a, b) => { b.jobs.gate.steps.push({ run: 'curl -X POST "$GW/api/model-serving/internal/kill-switch"' }); }, /mutates/],
       ["mutable tag", (_a, b) => { b.jobs.gate.steps[0].uses = "actions/checkout@v4"; }, /not SHA-pinned/],
       ["cleanup on success only", (_a, b) => { delete b.jobs.gate.steps.find((s) => s.name === "Remove workload identities").if; }, /must run always/],
       ["renamed artifact", (_a, b) => { b.jobs.gate.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@")).with.name = "gate"; }, /serving-gate-<environment>/],
+      // g2 round 2: nothing is resolved while the job holds credentials.
+      ["the round-1 pip install", (_a, b) => { b.jobs.gate.steps.splice(4, 0, { name: "Install the serving gate CLI", run: "python -m pip install --disable-pip-version-check --no-input -r services/model-serving-svc/requirements.txt" }); }, /resolves a package/],
+      ["a hash-less pip3 install", (_a, b) => { b.jobs.gate.steps.push({ run: "pip3 install httpx" }); }, /resolves a package/],
+      ["an npx tool", (_a, b) => { b.jobs.gate.steps.push({ run: "npx --yes some-tool" }); }, /resolves a package/],
+      ["site-packages back on the path", (_a, b) => { const s = b.jobs.gate.steps.find((x) => /--gateway-url/.test(String(x.run ?? ""))); s.run = s.run.replace(" -S -P -m", " -m"); }, /standard library alone|no step runs the gate/],
+      ["the working directory on the path", (_a, b) => { const s = b.jobs.gate.steps.find((x) => /--gateway-url/.test(String(x.run ?? ""))); s.run = s.run.replace(" -S -P -m", " -S -m"); }, /standard library alone|no step runs the gate/],
+      ["a second python run", (_a, b) => { b.jobs.gate.steps.push({ run: "python -c 'import httpx'" }); }, /standard library alone/],
+      ["a pip cache restore", (_a, b) => { b.jobs.gate.steps.find((s) => String(s.uses ?? "").startsWith("actions/setup-python@")).with.cache = "pip"; }, /with cache/],
+      ["setup-python pip-install", (_a, b) => { b.jobs.gate.steps.find((s) => String(s.uses ?? "").startsWith("actions/setup-python@")).with["pip-install"] = "httpx"; }, /with pip-install/],
+      ["an unlisted action", (_a, b) => { b.jobs.gate.steps.push({ uses: `astral-sh/setup-uv@${"a".repeat(40)}` }); }, /may not use astral-sh\/setup-uv/],
+      ["the stdlib check dropped", (_a, b) => { b.jobs.gate.steps = b.jobs.gate.steps.filter((s) => !/--help/.test(String(s.run ?? ""))); }, /before any credential/],
+      ["the stdlib check after the credentials", (_a, b) => { const i = b.jobs.gate.steps.findIndex((s) => /--help/.test(String(s.run ?? ""))); const [s] = b.jobs.gate.steps.splice(i, 1); b.jobs.gate.steps.push(s); }, /before any credential/],
     ];
     for (const [label, mutate, expected] of mutants) {
       const a = structuredClone(caller);
       const b = structuredClone(callee);
       mutate(a, b);
       assert.match(producerProblems(a, b).join("\n"), expected, label);
+    }
+  });
+
+  test("the workflow's own standard-library check passes as written (no site-packages, nothing installed)", () => {
+    const step = callee.jobs.gate.steps.find((s) => String(s.run ?? "").trim() === `${STDLIB_GATE} --help > /dev/null`);
+    assert.ok(step, "the check step exists");
+    const bin = mkdtempSync(join(tmpdir(), "g2-python-"));
+    try {
+      // setup-python's `python`; here the local python3 (3.11+ for -P).
+      const which = spawnSync("sh", ["-c", "command -v python3"], { encoding: "utf8" });
+      assert.equal(which.status, 0, "python3 is available");
+      symlinkSync(which.stdout.trim(), join(bin, "python"));
+      const res = spawnSync("bash", ["-euo", "pipefail", "-c", step.run], { cwd: ROOT, encoding: "utf8", env: { PATH: `${bin}:${process.env.PATH}` } });
+      assert.equal(res.status, 0, res.stderr);
+      // With these flags the path is the service's src plus the standard
+      // library: no site-packages, no working directory.
+      const probe = spawnSync("bash", ["-c", "PYTHONPATH=services/model-serving-svc/src python -S -P -c 'import json, sys; print(json.dumps(sys.path))'"], { cwd: ROOT, encoding: "utf8", env: { PATH: `${bin}:${process.env.PATH}` } });
+      assert.equal(probe.status, 0, probe.stderr);
+      const path = JSON.parse(probe.stdout);
+      assert.equal(path[0], join(ROOT, "services", "model-serving-svc", "src"));
+      assert.deepEqual(path.filter((p) => /(site|dist)-packages/.test(p) || p === "" || p === ROOT), [], JSON.stringify(path));
+    } finally {
+      rmSync(bin, { recursive: true, force: true });
     }
   });
 

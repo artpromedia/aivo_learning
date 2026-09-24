@@ -767,10 +767,29 @@ describe("every production-reaching workflow is classified and behind its barrie
 
   // ── g2: the serving-gate verification reusable and the P11 ops drills ──────
   const TRAFFIC_SCOPE_RE = /model-serving:(promote|kill-switch|binding\.register|program\.govern|campaign\.run|internal-eval)\b/;
+  // g2 round 2: these jobs can hold id-token: write, a kubeconfig or a paging
+  // token, so none of them resolves a package. The round-1 serving gate ran
+  // `pip install -r services/model-serving-svc/requirements.txt` (open ranges,
+  // no hashes) next to the production kubeconfig. Binaries are
+  // checksum-verified (kubectl, k6); the gate CLI runs on the standard library.
+  const PACKAGE_RESOLUTION_RE = [
+    /(^|[\s;&|(`'"])(pip3?|pipx|uv|poetry|pdm|conda|mamba|micromamba|easy_install|npm|npx|pnpm|yarn|bun|bunx|gem)\s/m,
+    /\b(go|cargo)\s+(install|get|run)\b/,
+    /\bpython3?(\s+-\S+)*\s+-m\s+(pip|ensurepip|venv|uv)\b/,
+  ];
+  function packageResolutionProblems(file, id, job) {
+    const problems = [];
+    for (const re of PACKAGE_RESOLUTION_RE) if (re.test(runText(job))) problems.push(`${file}:${id} resolves a package (${re.source})`);
+    for (const s of job.steps ?? []) {
+      if (/^actions\/setup-[\w-]+@/.test(String(s.uses ?? "")) && Object.keys(s.with ?? {}).some((k) => /cache|install/.test(k))) problems.push(`${file}:${id} restores a cache or installs a package through ${s.uses}`);
+    }
+    return problems;
+  }
   function verificationReusableProblems(file, wf) {
     const problems = [];
     if (Object.keys(wf.on ?? {}).join(",") !== "workflow_call") problems.push(`${file} must be workflow_call only`);
     for (const [id, job] of Object.entries(wf.jobs ?? {})) {
+      problems.push(...packageResolutionProblems(file, id, job));
       if (job.environment !== "${{ inputs.environment }}") problems.push(`${file}:${id} must bind the caller's target Environment`);
       for (const re of MUTATING_SHELL) if (re.test(runText(job))) problems.push(`${file}:${id} mutates (${re.source})`);
       if (TRAFFIC_SCOPE_RE.test(runText(job)) || /model-serving:rollback\b/.test(runText(job))) problems.push(`${file}:${id} requests a traffic-opening or rollback scope`);
@@ -792,6 +811,7 @@ describe("every production-reaching workflow is classified and behind its barrie
     if (jobs.preflight?.environment !== undefined) problems.push(`${file}: preflight needs no Environment (no credential)`);
     for (const [id, job] of Object.entries(jobs)) {
       if (JSON.stringify(job).includes("continue-on-error")) problems.push(`${file}:${id} tolerates failure`);
+      problems.push(...packageResolutionProblems(file, id, job));
       if (id === "preflight" || id === "record") continue;
       if (!ancestors(jobs, id).has("preflight")) problems.push(`${file}:${id} must need preflight`);
       if (job.uses) {
@@ -834,6 +854,9 @@ describe("every production-reaching workflow is classified and behind its barrie
       (w) => { w.jobs.gate.steps.push({ run: "node x.mjs --audience model-serving:promote=p.jwt" }); },
       (w) => { w.jobs.gate.steps.push({ run: "kubectl -n aivo-prod scale deploy/model-serving-svc --replicas=0" }); },
       (w) => { w.jobs.gate.permissions.contents = "write"; },
+      // g2 round 2: the round-1 unpinned install, and a cached one.
+      (w) => { w.jobs.gate.steps.splice(4, 0, { run: "python -m pip install --disable-pip-version-check --no-input -r services/model-serving-svc/requirements.txt" }); },
+      (w) => { w.jobs.gate.steps.find((s) => String(s.uses ?? "").startsWith("actions/setup-python@")).with.cache = "pip"; },
     ];
     for (const m of mutants) {
       const w = structuredClone(loadWorkflow(gate));
@@ -879,6 +902,9 @@ describe("every production-reaching workflow is classified and behind its barrie
       [(w) => { w.jobs.record.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@")).with.name = "record"; }, /ops-drill-model-rollback\/ops-drill-record\.json/],
       [(w) => { w.jobs.record.environment = "production"; }, /holds no credential/],
       [(w) => { w.jobs["serving-gate-after-rollback"].uses = "./.github/workflows/reusable-deploy.yml"; }, /not a verification reusable/],
+      [(w) => { w.jobs.rollback.steps.splice(2, 0, { run: "npm install --no-save some-cli" }); }, /rollback resolves a package/],
+      [(w) => { w.jobs.record.steps.push({ run: "pip3 install requests" }); }, /record resolves a package/],
+      [(w) => { w.jobs.rollback.steps.find((s) => String(s.uses ?? "").startsWith("actions/setup-node@")).with.cache = "pnpm"; }, /restores a cache/],
     ];
     for (const [m, expected] of mutants) {
       const w = structuredClone(loadWorkflow(file));

@@ -87,6 +87,14 @@ It presents a `model-serving:read` assertion for step 2 and a **separate**
 lifetime ≤ 3600 s, not expiring). The evidence file records ids, digests, statuses and closed
 reason codes — never the model output or a token.
 
+The CLI uses the **standard library only**, so it needs no `pip install`. Run it as
+`PYTHONPATH=services/model-serving-svc/src python3 -S -P -m model_serving_svc.serving_gate …`
+from the repository root: no site-packages and no working directory on the path. Its client is
+urllib, not httpx. It sends an assertion only to the `--gateway-url` it was given (http(s), no
+credentials, query or fragment; anything else is `gateway-url-invalid`). It ignores
+`HTTP(S)_PROXY`, never follows a redirect (a 3xx is recorded as the answer), and reads at most
+1 MiB per answer. A gateway that gives no HTTP answer is `gateway-unreachable:<error class>`.
+
 **The audit is not the canary.** The audit reads only the gate's read half and consumes no
 serving-gate evidence document (`aivo.model-serving.serving-gate-evidence/1`). Its report says so
 literally: `endpoints.servingGate.canaryTransaction = {observedByThisAudit: false,
@@ -253,7 +261,8 @@ written in. Each step names the exact action and the evidence to record.
    `kubectl -n aivo-staging create token canary-verifier --audience model-serving:invoke --duration 10m > "$D/invoke"`
    (ServiceAccounts granted only `read` / `invoke` in `trust.json`),
    `kubectl -n aivo-staging port-forward service/model-serving-svc :3000`, then
-   `python -m model_serving_svc.serving_gate --gateway-url http://127.0.0.1:<port> --pools <pools> --read-token-file "$D/read" --canary-token-file "$D/invoke" --out serving-gate-evidence.json`
+   `PYTHONPATH=services/model-serving-svc/src python3 -S -P -m model_serving_svc.serving_gate --gateway-url http://127.0.0.1:<port> --pools <pools> --read-token-file "$D/read" --canary-token-file "$D/invoke" --out serving-gate-evidence.json`
+   (from the repository root; standard library only, nothing to install)
    and `rm -rf "$D"`. Expected: HOLD while any required pool is kill-switched or ceiling-capped;
    GO only after an approved traffic activation. Record: the evidence file (no tokens in it).
 6. **Production** — after P02's reviewer-gated install (traffic held), repeat steps 3–5 in
@@ -344,8 +353,15 @@ records `scope.model`, and a pre-mutation verdict evaluated under another model 
    program.govern, campaign.run, internal-eval) is refused before any request. No OIDC grant →
    exit 3 (BLOCKED_REAL_ENV), the job fails, nothing is sent;
 4. port-forwards `service/model-serving-svc` (get + port-forward only) and runs
-   `python -m model_serving_svc.serving_gate --pools <committed> --environment <env>
-   --candidate-sha <sha>`; the evidence records `subject: {environment, candidateSha}`;
+   `PYTHONPATH=services/model-serving-svc/src python -S -P -m model_serving_svc.serving_gate
+   --pools <committed> --environment <env> --candidate-sha <sha>`; the evidence records
+   `subject: {environment, candidateSha}`. The job installs **no package**: it holds
+   `id-token: write`, the kubeconfig and both assertions. Its actions are SHA-pinned, with no cache
+   or `pip-install` input. kubectl is checksum-verified. The CLI runs on the standard library
+   alone (§3), and a step that runs before any credential exists checks that it loads that way.
+   (Round 1 ran `pip install -r services/model-serving-svc/requirements.txt`, with open ranges
+   and no hashes, in this job, and the CLI then imported fastapi, sqlalchemy and starlette next to
+   the production kubeconfig.);
 5. removes the tokens and the kubeconfig under `always()`, and uploads
    `serving-gate-<environment>` (`serving-gate-evidence.json`).
 
@@ -394,6 +410,12 @@ scope mismatch; missing/skipped/failed gate job or artifact; HOLD/BLOCKED gate, 
 staging, subject-less, other pools; unverified/foreign/refused canary; canary not bound to the
 audited artifact), `model-production-readiness.test.mjs` (committed keyword, not-committed and
 unavailable blockers, collector ↔ P01 validity parity, single-audience workload screening),
-`model-serving-gate-workflow.test.mjs` (the producer's structure with 15 killed mutants, the
-identity helper's fail-closed behaviour and 0600/0700 files), `services/model-serving-svc/tests/test_serving_gate.py`
-(the recorded subject; a malformed subject refused before any request).
+`model-serving-gate-workflow.test.mjs` (the producer's structure with 26 killed mutants,
+including the round-1 `pip install`, a pip cache, `pip-install`, an unlisted action, a second or
+site-packages Python run and a late standard-library check; the workflow's own check executed as
+written; the identity helper's fail-closed behaviour and 0600/0700 files),
+`production-mutation-graph.test.mjs` (no job of the serving gate or of an ops drill resolves a
+package or restores a cache), `services/model-serving-svc/tests/test_serving_gate.py` (the
+recorded subject; a malformed subject refused before any request; the CLI loads only the standard
+library and runs GO under `python -S -P` against a real local HTTP gateway; environment proxies
+ignored; redirects never followed; gateway URL shape; unreachable and oversized answers).
