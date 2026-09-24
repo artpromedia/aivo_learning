@@ -942,7 +942,8 @@
           "__tests__/lti-persistence.test.ts"
         ],
         "lms-disconnect-data-delete-and-credential-retry": [
-          "src/__tests__/connection-credential-refresh-retry.test.ts"
+          "src/__tests__/connection-credential-refresh-retry.test.ts",
+          "src/__tests__/connection-disconnect-data-delete.test.ts"
         ],
         "strict-gate-self-test": [
           "src/__tests__/db-certification-gate.test.ts"
@@ -999,6 +1000,10 @@
         },
         {
           "file": "src/__tests__/connection-credential-refresh-retry.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/__tests__/connection-disconnect-data-delete.test.ts",
           "minCases": 6
         },
         {

@@ -1444,6 +1444,11 @@ describe("the committed certification (real repository)", () => {
         "lms-classroom-sync-readiness-and-convergence": ["__tests__/classroom-sync-readiness-routes.test.ts", "__tests__/classroom-sync-convergence.test.ts"],
         "lms-push-inbox-and-sis-import-recovery": ["src/__tests__/classroom-sync-notification-inbox.test.ts", "__tests__/sis-idempotency.test.ts"],
         "lms-class-relationship-authority": ["src/__tests__/classroom-sync-item-learners-authority.test.ts"],
+        // P11 lms-connector-contract: disconnect / data delete and the credential-refresh bounded retry.
+        "lms-disconnect-data-delete-and-credential-retry": [
+          "src/__tests__/connection-disconnect-data-delete.test.ts",
+          "src/__tests__/connection-credential-refresh-retry.test.ts",
+        ],
       },
     };
     for (const svc of [learning, integration]) {
