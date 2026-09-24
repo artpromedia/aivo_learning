@@ -1,0 +1,290 @@
+name: Ops Drill — Model Rollback
+run-name: "Ops drill model-rollback ${{ inputs.environment }} — ${{ inputs.candidate_sha }}: ${{ inputs.pool }}"
+
+# P11 operations drill (g2): a REAL model rollback through the DEPLOYED route
+# (docs/aivo-model-program/ROLLBACK_RUNBOOK.md layer 3, binding rollback),
+# then the post-rollout serving gate proving the pool serves from the rollback
+# target. It is the declared producer of ops.model-rollback in
+# docs/release/production-certificate-requirements.json: the certificate reads
+# this run's `ops-drill-model-rollback` artifact (aivo.ops-drill-record/v1) and derives
+# rollbackSeconds (the rollback job) and servingGateAfterRollback (the gate job)
+# from the run itself.
+#
+# Dispatch-only, FROM THE CANDIDATE REF (candidate_sha must equal the run's own
+# commit), against the staging Environment (its reviewers approve the rollback
+# and the gate). Nothing runs on a schedule, a push or a PR, and nothing here
+# is executed by merging it: a record exists only because an operator ran the
+# drill and it performed the rollback.
+#
+# STAGING ONLY. A binding rollback changes what an environment SERVES; in
+# production that is a mutation the P01 post-rollout verdict must see, and the
+# P01 postRolloutQuiescence watch list (scripts/ci/candidate-evidence-policy.json)
+# names workflows by their numeric id, which this file has none of until it
+# is on main. Until it is watched there, this drill can target staging only —
+# in every layer: the dispatch choice, ops-drill.mjs preflight (DRILLS
+# environments), the cluster credential (STAGING_KUBE_CONFIG only) and the
+# certificate producer's run title. The certificate accepts a staging run.
+# production-mutation-graph.test.mjs fails if any layer offers production
+# while the workflow is unwatched.
+#
+# Least privilege: the rollback job requests exactly model-serving:read and ONE
+# single-use model-serving:rollback assertion bound to THIS file
+# (scripts/ci/model-serving-identity.mjs refuses promote, kill-switch,
+# binding.register and every other scope) — it can deactivate the named
+# traffic binding in favour of its registered, scorecard-verified rollback
+# target and nothing else; it cannot promote, open traffic or register.
+# Rolling FORWARD is not part of the drill: it is the established, reviewed
+# promotion path (docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md).
+#
+# Operator prerequisites (docs/ops/ops-drills.md): the staging Environment's
+# model-serving-workload-trust grants ["read", "rollback"] to
+# repo:<repo>:environment:staging:job_workflow_ref:<repo>/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main,
+# plus the serving gate's own grant; STAGING_KUBE_CONFIG with get + port-forward.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment whose gateway performs the rollback (its reviewers approve) — staging only until the P01 post-rollout quiescence watches this workflow"
+        type: choice
+        options: [staging]
+        default: staging
+        required: true
+      candidate_sha:
+        description: "The release candidate (40 hex) — must be the commit this run was dispatched from"
+        type: string
+        required: true
+      pool:
+        description: "The committed pool (production-release-scope.json model.requiredPools) whose traffic binding is rolled back"
+        type: string
+        required: true
+      deployment_id:
+        description: "The ACTIVE canary/production deployment id to roll back (its registered rollback target is re-activated)"
+        type: string
+        required: true
+      owner:
+        description: "The owning role performing the drill (e.g. model-platform-oncall)"
+        type: string
+        default: model-platform-oncall
+        required: true
+
+permissions:
+  contents: read
+
+# Serialized with the model readiness audit / serving gate of the same
+# Environment: an audit never observes a binding mid-rollback.
+concurrency:
+  group: model-production-readiness-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
+    env:
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      DRILL_POOL: ${{ inputs.pool }}
+      DRILL_DEPLOYMENT: ${{ inputs.deployment_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: The run is the drill for the candidate (committed pool, named binding)
+        run: |
+          set -euo pipefail
+          node scripts/ci/ops-drill.mjs preflight --kind model-rollback --environment "$DRILL_ENVIRONMENT" --candidate-sha "$CANDIDATE_SHA"
+          pools="$(node scripts/ci/model-serving-identity.mjs scope | jq -r '.requiredPools | join(",")')"
+          case ",${pools}," in
+            *",${DRILL_POOL},"*) ;;
+            *) echo "::error title=Ops drill::pool is not in the committed release scope (${pools})"; exit 1 ;;
+          esac
+          if [[ ! "$DRILL_DEPLOYMENT" =~ ^[A-Za-z0-9_.:-]{1,128}$ ]]; then
+            echo "::error title=Ops drill::deployment_id is not a deployment id"
+            exit 1
+          fi
+
+      - name: Resolve the candidate's release manifest
+        id: manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/ops-drill.mjs manifest --candidate-sha "$CANDIDATE_SHA"
+
+  rollback:
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      pool: ${{ steps.rollback.outputs.pool }}
+      deactivated: ${{ steps.rollback.outputs.deactivated }}
+      activated: ${{ steps.rollback.outputs.activated }}
+      from_digest: ${{ steps.rollback.outputs.from_digest }}
+      to_digest: ${{ steps.rollback.outputs.to_digest }}
+      rolled_back_at: ${{ steps.rollback.outputs.rolled_back_at }}
+    env:
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      DRILL_POOL: ${{ inputs.pool }}
+      DRILL_DEPLOYMENT: ${{ inputs.deployment_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Prepare private drill paths
+        run: |
+          set -euo pipefail
+          umask 077
+          install -d -m 700 "$RUNNER_TEMP/drill-kube" "$RUNNER_TEMP/drill-identity"
+          {
+            printf 'KUBECONFIG=%s\n' "$RUNNER_TEMP/drill-kube/config"
+            printf 'DRILL_IDENTITY_DIR=%s\n' "$RUNNER_TEMP/drill-identity"
+          } >> "$GITHUB_ENV"
+
+      - name: Install verified kubectl
+        run: |
+          set -euo pipefail
+          base=https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/kubectl" "$base"
+          digest="$(curl --fail --silent --show-error --location "$base.sha256")"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/kubectl"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Configure the staging cluster
+        env:
+          STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          case "${KUBECONFIG:?the private kubeconfig path was not prepared}" in
+            "$RUNNER_TEMP"/*) ;;
+            *) echo "::error title=Kubeconfig path::KUBECONFIG must be under RUNNER_TEMP."; exit 1 ;;
+          esac
+          # Staging only (see the header): no other cluster credential exists here.
+          if [[ "$DRILL_ENVIRONMENT" != "staging" ]]; then
+            echo "::error title=Ops drill::the model-rollback drill targets staging only"
+            exit 1
+          fi
+          bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG "$KUBECONFIG"
+
+      - name: Acquire the drill's short-lived identities
+        run: >-
+          node scripts/ci/model-serving-identity.mjs identities
+          --workflow-path .github/workflows/ops-drill-model-rollback.yml
+          --environment "$DRILL_ENVIRONMENT"
+          --dir "$DRILL_IDENTITY_DIR"
+          --audience model-serving:read=read.jwt
+          --audience model-serving:rollback=rollback.jwt
+
+      # Precondition (read): the named deployment is the pool's ACTIVE traffic
+      # binding and has an available rollback target. Then ONE rollback call;
+      # the gateway re-verifies the target's scorecard in the same transaction.
+      - name: Roll the binding back through the deployed route
+        id: rollback
+        run: |
+          set -euo pipefail
+          namespace="$(node -e 'const c=require("./ci/components.json");const n=c.environments?.[process.env.DRILL_ENVIRONMENT]?.namespace;if(!/^[a-z0-9-]{1,63}$/.test(String(n)))process.exit(1);console.log(n)')"
+          port="$(kubectl --request-timeout=20s -n "$namespace" get service model-serving-svc -o jsonpath='{.spec.ports[0].port}')"
+          [[ "$port" =~ ^[0-9]{1,5}$ ]] || { echo "::error title=Ops drill::service/model-serving-svc has no readable port"; exit 1; }
+          log="$RUNNER_TEMP/drill-port-forward.log"
+          kubectl -n "$namespace" port-forward --address=127.0.0.1 service/model-serving-svc ":${port}" > "$log" 2>&1 &
+          forward=$!
+          trap 'kill "$forward" 2>/dev/null || true' EXIT
+          local_port=""
+          for _ in $(seq 1 50); do
+            local_port="$(sed -n 's/^Forwarding from 127\.0\.0\.1:\([0-9]*\) ->.*/\1/p' "$log" | head -n 1)"
+            [[ -n "$local_port" ]] && break
+            sleep 0.5
+          done
+          [[ -n "$local_port" ]] || { echo "::error title=Ops drill::no tunnel to the gateway (tunnel output withheld)"; exit 1; }
+          node scripts/ci/ops-drill.mjs model-rollback \
+            --gateway-url "http://127.0.0.1:${local_port}" \
+            --pool "$DRILL_POOL" \
+            --deployment-id "$DRILL_DEPLOYMENT" \
+            --read-token-file "$DRILL_IDENTITY_DIR/read.jwt" \
+            --rollback-token-file "$DRILL_IDENTITY_DIR/rollback.jwt"
+
+      - name: Remove workload identities
+        if: always()
+        run: |
+          case "${DRILL_IDENTITY_DIR:-}" in
+            "$RUNNER_TEMP"/drill-identity) rm -rf -- "$DRILL_IDENTITY_DIR" ;;
+            "") ;;
+            *) echo "::error title=Identity path::refusing to remove an unexpected path"; exit 1 ;;
+          esac
+
+      - name: Remove cluster credentials
+        if: always()
+        run: bash scripts/ci/remove-kubeconfig.sh "${KUBECONFIG:-}"
+
+  # The pool must SERVE from the rollback target: the same post-rollout gate
+  # (required pools, accepted runtime identities, a synthetic canary each).
+  serving-gate-after-rollback:
+    needs: rollback
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/reusable-model-serving-gate.yml
+    with:
+      environment: ${{ inputs.environment }}
+      candidate_sha: ${{ inputs.candidate_sha }}
+    secrets:
+      STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+
+  # The record is published for every drill that got past preflight — a
+  # failed drill is recorded as failed (and fails the run), never as passed.
+  record:
+    needs: [preflight, rollback, serving-gate-after-rollback]
+    if: ${{ always() && needs.preflight.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      NEEDS_JSON: ${{ toJSON(needs) }}
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      DRILL_OWNER: ${{ inputs.owner }}
+      MANIFEST_SHA256: ${{ needs.preflight.outputs.manifest_sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Build the drill record from this run
+        id: record
+        run: |
+          mkdir -p "$RUNNER_TEMP/ops-drill"
+          node scripts/ci/ops-drill.mjs record --kind model-rollback --environment "$DRILL_ENVIRONMENT" \
+            --candidate-sha "$CANDIDATE_SHA" --manifest-sha256 "$MANIFEST_SHA256" --owner "$DRILL_OWNER" \
+            --out "$RUNNER_TEMP/ops-drill/ops-drill-record.json"
+
+      - name: Retain the drill record
+        if: ${{ always() && steps.record.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ops-drill-model-rollback
+          path: ${{ runner.temp }}/ops-drill/ops-drill-record.json
+          retention-days: 90
+          if-no-files-found: error

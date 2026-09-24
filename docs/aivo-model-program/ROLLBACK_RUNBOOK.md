@@ -96,3 +96,31 @@ is an application decision taken separately from any canary, promotion or
 rollback — a canary can never be the moment it changes.
 
 <!-- CC-36: guarded-canary halt — end -->
+
+<!-- g2: model rollback drill — begin -->
+
+## 7. g2 (2026-09-24): the model rollback DRILL (P11 evidence)
+
+`.github/workflows/ops-drill-model-rollback.yml` performs layer 3 (binding rollback) as a
+controlled, recorded drill for a release candidate — the declared producer of the certificate's
+`ops.model-rollback` condition. Dispatch-only from the candidate's ref, Environment-gated, and
+**staging only** until the P01 post-rollout quiescence watch names the workflow (a production binding
+rollback after a post-rollout verdict would change what production serves behind that verdict —
+`docs/ops/ops-drills.md` §2):
+
+1. **Precondition (read):** `GET /api/model-serving/model-program/status/deployments?modelId=<pool>&active=true`
+   — the named deployment must be the committed pool's ACTIVE canary/production binding with
+   `rollback.rollbackAvailable: true`.
+2. **Rollback:** ONE `POST /api/model-serving/internal/deployments/<id>/rollback` with a single-use
+   `model-serving:rollback` workload assertion bound to the drill workflow (never the static token,
+   never promote or kill-switch scope). The receipt must name exactly the binding and its target.
+3. **Proof:** the post-rollout serving gate (required pools, accepted runtime identities, one
+   synthetic canary each) must GO with the pool served by the rollback TARGET.
+4. **Record:** `aivo.ops-drill-record/v1` artifact `ops-drill-model-rollback`; `rollbackSeconds`
+   and `servingGateAfterRollback` come from the run's jobs.
+
+Rolling forward is the reviewed promotion path (§5: do not re-advance the rolled-back canary — cut
+a new candidate). Operator reference, prerequisites and run package: `docs/ops/ops-drills.md` §2.
+Nothing has been executed: today there is no traffic binding to roll back (BLOCKED_REAL_ENV).
+
+<!-- g2: model rollback drill — end -->

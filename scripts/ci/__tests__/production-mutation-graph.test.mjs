@@ -14,9 +14,15 @@
 //     * the pre-mutation verdict itself needs no mutation, no production
 //       credentials and no Environment (no installation deadlock);
 //     * the post-rollout verdict runs after every mutation + smoke + served
-//       identity, and release-metadata (the deployment record / GO) needs it;
+//       identity, and release-metadata (the record of a VERIFIED ROLLOUT — never a production GO, which only the P11 certificate issues) needs it;
 //     * the verdict jobs are least-privilege (actions:read, contents:read)
 //       and never tolerate failure; no step enables model traffic.
+//     * verdict TOCTOU: every job that waits for its own production approval
+//       — publish-scorecard-secret inline, and the deploy / deploy-backend
+//       jobs inside reusable-deploy.yml / reusable-helm-deploy.yml — re-checks
+//       this run's pre-mutation verdict after it, before any cluster access;
+//       the reusable workflows refuse a non-staging call without the verdict
+//       and every caller of them is classified (production callers pass it).
 //     * no job on any barrier path carries an `if:` that overrides the
 //       implicit success() (always(), !cancelled(), failure(), success() ||
 //       …, in ANY letter case — GitHub function names are case-insensitive)
@@ -40,7 +46,7 @@
 //     * emergency-rollback (rollback.yml): dispatch-only, Environment-bound,
 //       shares the production deploy lock, re-pins only a successful Build &
 //       Publish run on main (path + id) and, in production, only a manifest
-//       production released with a GO verdict (rollback-target phase);
+//       production released with a verified-rollout verdict (rollback-target phase);
 //     * gated-migration (migrations.yml): changing production actions need
 //       the exact-commit production-migration verdict;
 //     * gated-ota (mobile.yml): the production OTA is dispatch-only, needs the
@@ -59,12 +65,13 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { globMatch, requiredEvidence } from "../candidate-evidence-core.mjs";
 import { PROMOTE_WHEN_GREEN, REQUIRED_CHECKS } from "../check-branch-protection.mjs";
+import { DRILLS } from "../ops-drill.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..", "..", "..");
@@ -111,6 +118,12 @@ const MUTATING_SHELL = [
 ];
 const MUTATING_REUSABLE = new Set(["./.github/workflows/reusable-deploy.yml", "./.github/workflows/reusable-helm-deploy.yml"]);
 const READ_ONLY_REUSABLE = new Set(["./.github/workflows/reusable-smoke.yml", "./.github/workflows/secret-preflight.yml"]);
+/**
+ * g2: verification reusables change no production state — the post-rollout
+ * serving gate reads and sends synthetic canary transactions with read +
+ * invoke identities only (its class rules are graph-checked below).
+ */
+const VERIFICATION_REUSABLE = new Set(["./.github/workflows/reusable-model-serving-gate.yml"]);
 
 /** Inline run text without comment lines. */
 function runText(job) {
@@ -140,7 +153,7 @@ export function mutationReasons(job) {
     else if (job.uses === "./.github/workflows/reusable-db-migrate.yml") {
       const readOnly = job.with?.verify_only === true || job.with?.verify_pending === true || job.with?.action === READ_ONLY_MIGRATION_ACTION;
       if (!readOnly) reasons.push("applies migrations");
-    } else if (!READ_ONLY_REUSABLE.has(job.uses)) reasons.push(`calls unclassified reusable ${job.uses}`);
+    } else if (!READ_ONLY_REUSABLE.has(job.uses) && !VERIFICATION_REUSABLE.has(job.uses)) reasons.push(`calls unclassified reusable ${job.uses}`);
     return reasons;
   }
   const text = runText(job);
@@ -346,7 +359,7 @@ export function decisionConsumerProblems(phase, jobs) {
     }
   } else if (spec.kind === "script") {
     const step = (job.steps ?? []).find((s) => s.env?.DECISION === `\${{ ${want} }}`);
-    if (!step || !/\['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'\]\.includes\(decision\)/.test(String(step.with?.script ?? ""))) problems.push(`${spec.consumer}: does not re-check ${want}`);
+    if (!step || !/\['ROLLOUT_VERIFIED', 'ROLLOUT_VERIFIED_PARTIAL'\]\.includes\(decision\)/.test(String(step.with?.script ?? ""))) problems.push(`${spec.consumer}: does not re-check ${want}`);
   }
   if (job["continue-on-error"] !== undefined) problems.push(`${spec.consumer}: continue-on-error`);
   return problems;
@@ -400,6 +413,124 @@ export function postApprovalRecheckProblems(jobs, { job: jobId, phase, environme
   const co = before.find((s) => String(s.uses ?? "").startsWith("actions/checkout") && (s.with?.path ?? "") === prefix);
   if (!co) problems.push(`${jobId}: the verifier at "${prefix || "."}" is not a checkout made before the re-check`);
   else if (co.with?.ref !== undefined) problems.push(`${jobId}: the verifier checkout pins ref ${co.with.ref} — it must be the workflow's own ref`);
+  return problems;
+}
+
+/**
+ * The mutating reusable workflows carry their OWN Environment approval
+ * (`environment: ${{ inputs.environment }}`), so a production caller's
+ * pre-mutation verdict can be days old by the time their steps run. Each one
+ * takes the verdict artifact + SHA as inputs, refuses (unconditionally, first)
+ * to run outside staging / for aivo-prod without them, and re-verifies the
+ * verdict after the approval and before any kubectl/helm/kubeconfig.
+ */
+export const REUSABLE_POST_APPROVAL_RECHECKS = [
+  {
+    file: ".github/workflows/reusable-deploy.yml",
+    job: "deploy",
+    artifactInput: "verdict_artifact",
+    shaInput: "verdict_sha",
+    // Every image the job rolls out must be one the verdict evaluated.
+    binds: 'images+=(--expect-image "${ref}")',
+    bindEnv: { WEB: "${{ inputs.web_learner_image }}", HELP: "${{ inputs.help_center_image }}", ADMIN: "${{ inputs.platform_admin_image }}" },
+  },
+  {
+    file: ".github/workflows/reusable-helm-deploy.yml",
+    job: "deploy",
+    artifactInput: "verdict-artifact",
+    shaInput: "verdict-sha",
+    // The verdict must bind the exact manifest bytes the job deploys.
+    binds: '--expect-manifest "${MANIFEST}"',
+    bindEnv: { MANIFEST: "${{ steps.manifest.outputs.path }}" },
+  },
+];
+
+/** Cluster access of any kind (install, credentials, reads, mutations) — nothing of it may precede the re-check. */
+const CLUSTER_ACCESS_RE = /\bkubectl\b|\bkustomize\b|\bhelm\b|write-kubeconfig|\b(?:bash|sh)\s+scripts\//;
+
+/** Problems with a mutating reusable workflow's post-approval re-check. */
+export function reusableRecheckProblems(wf, { job: jobId, artifactInput, shaInput, binds, bindEnv }) {
+  const problems = [];
+  const job = wf.jobs?.[jobId];
+  if (!job) return [`${jobId} missing`];
+  const inputs = wf.on?.workflow_call?.inputs ?? {};
+  for (const name of [artifactInput, shaInput]) {
+    if (inputs[name]?.type !== "string") problems.push(`input ${name} must be a declared string input`);
+  }
+  if (wf.on?.workflow_call?.secrets?.CANDIDATE_EVIDENCE_HMAC_KEY?.required !== false) problems.push("the optional CANDIDATE_EVIDENCE_HMAC_KEY secret must be declared (required: false)");
+  if (job.environment !== "${{ inputs.environment }}") problems.push(`${jobId} must bind the caller's Environment so its steps run AFTER approval`);
+  if (job["continue-on-error"] !== undefined) problems.push(`${jobId} tolerates failure`);
+  const steps = job.steps ?? [];
+  const cond = `\${{ inputs.${artifactInput} != '' }}`;
+  const guardIdx = steps.findIndex((s) => s.env?.VERDICT_ARTIFACT === `\${{ inputs.${artifactInput} }}` && s.env?.VERDICT_SHA === `\${{ inputs.${shaInput} }}` && s.run);
+  const verifyIdx = steps.findIndex((s) => /node scripts\/ci\/verify-candidate-evidence\.mjs verify\b/.test(String(s.run ?? "")));
+  if (guardIdx < 0) problems.push(`${jobId}: no step refuses a production deploy without ${artifactInput}/${shaInput}`);
+  else {
+    const guard = steps[guardIdx];
+    if (guard.if !== undefined) problems.push(`${jobId}: the verdict-required guard is conditional`);
+    if (guard.env?.ENVIRONMENT !== "${{ inputs.environment }}" || guard.env?.NS !== "${{ inputs.namespace }}") problems.push(`${jobId}: the guard must judge inputs.environment and inputs.namespace`);
+    if (guard["continue-on-error"] !== undefined) problems.push(`${jobId}: the guard tolerates failure`);
+  }
+  if (verifyIdx < 0) return [...problems, `${jobId}: no step re-checks the pre-mutation verdict`];
+  if (guardIdx > verifyIdx) problems.push(`${jobId}: the guard runs after the re-check`);
+  const step = steps[verifyIdx];
+  const run = String(step.run);
+  const va = POLICY.phases["pre-mutation"].verdictArtifact;
+  for (const flag of ["--expect-phase pre-mutation", "--expect-decision PHASE_PASS", "--same-run", "--enforce-max-age", '--expect-sha "${VERDICT_SHA}"', '--expect-environment "${ENVIRONMENT}"']) {
+    // Whole arguments only ("--expect-decision PHASE_PASS,HOLD" is not PHASE_PASS).
+    if (!new RegExp(`(^|\\s)${flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`).test(run)) problems.push(`${jobId}: the re-check lacks ${flag}`);
+  }
+  if (!run.includes(binds)) problems.push(`${jobId}: the re-check does not bind what the job rolls out (${binds})`);
+  for (const [k, v] of Object.entries(bindEnv ?? {})) if (step.env?.[k] !== v) problems.push(`${jobId}: the re-check's ${k} must be ${v}`);
+  if (step.env?.VERDICT_SHA !== `\${{ inputs.${shaInput} }}`) problems.push(`${jobId}: VERDICT_SHA must be inputs.${shaInput}`);
+  if (step.env?.ENVIRONMENT !== "${{ inputs.environment }}") problems.push(`${jobId}: ENVIRONMENT must be inputs.environment`);
+  if (step.if !== cond) problems.push(`${jobId}: the re-check must run exactly when ${artifactInput} is set (${cond}) — the guard makes that every non-staging deploy`);
+  if (step["continue-on-error"] !== undefined) problems.push(`${jobId}: the re-check tolerates failure`);
+  const before = steps.slice(0, verifyIdx);
+  for (const s of before) {
+    if (CLUSTER_ACCESS_RE.test(String(s.run ?? "")) || MUTATING_SHELL.some((re) => re.test(String(s.run ?? "")))) problems.push(`${jobId}: step "${s.name ?? s.uses}" touches the cluster before the re-check`);
+    if (s["continue-on-error"] !== undefined) problems.push(`${jobId}: step "${s.name ?? s.uses}" before the re-check tolerates failure`);
+  }
+  const dl = before.find((s) => String(s.uses ?? "").startsWith("actions/download-artifact") && s.with?.name === `\${{ inputs.${artifactInput} }}`);
+  if (!dl) problems.push(`${jobId}: the re-check does not read the caller's ${artifactInput} artifact`);
+  else {
+    if (dl.if !== cond) problems.push(`${jobId}: the verdict download must run exactly when ${artifactInput} is set`);
+    if (!run.includes(`--verdict ${dl.with.path}/${va.file}`)) problems.push(`${jobId}: the re-check does not verify ${dl.with?.path}/${va.file}`);
+  }
+  const co = before.find((s) => String(s.uses ?? "").startsWith("actions/checkout") && s.with?.path === undefined);
+  if (!co) problems.push(`${jobId}: the verifier is not a workspace checkout made before the re-check`);
+  else if (co.with?.ref !== undefined) problems.push(`${jobId}: the verifier checkout pins ref ${co.with.ref} — it must be the workflow's own ref`);
+  return problems;
+}
+
+/**
+ * Every caller of a mutating reusable workflow: a call that can reach
+ * production (environment other than staging, the aivo-prod namespace or a
+ * PRODUCTION_* secret) passes THIS run's pre-mutation verdict artifact, the
+ * SHA that verdict evaluated, the optional HMAC key, and transitively needs
+ * the verdict job; a staging call touches nothing of production.
+ */
+export function reusableCallerProblems(file, jobs) {
+  const problems = [];
+  const va = POLICY.phases["pre-mutation"].verdictArtifact;
+  for (const [id, job] of Object.entries(jobs)) {
+    const spec = REUSABLE_POST_APPROVAL_RECHECKS.find((r) => `./${r.file}` === job.uses);
+    if (!spec) continue;
+    const prodReach = job.with?.environment !== "staging" || job.with?.namespace === "aivo-prod" || /PRODUCTION_[A-Z_]+/.test(JSON.stringify(job.secrets ?? {}));
+    if (!prodReach) {
+      if (job.with?.[spec.artifactInput] !== undefined && job.with[spec.artifactInput] !== "") problems.push(`${file}:${id}: a staging call passes a pre-mutation verdict`);
+      continue;
+    }
+    if (job.with?.[spec.artifactInput] !== va.name) problems.push(`${file}:${id}: must pass ${spec.artifactInput}: ${va.name}`);
+    const producer = va.producerJob;
+    if (!ancestors(jobs, id).has(producer)) problems.push(`${file}:${id}: does not (transitively) need ${producer}, which uploads ${va.name}`);
+    const sha = job.with?.[spec.shaInput];
+    const verdictSha = (jobs[producer]?.steps ?? []).find((s) => s.id === "verdict")?.env?.SHA;
+    if (!sha || sha !== verdictSha) problems.push(`${file}:${id}: ${spec.shaInput} (${sha}) must be the SHA the pre-mutation verdict evaluated (${verdictSha})`);
+    const m = /^\$\{\{ needs\.([\w-]+)\.outputs\.[\w-]+ \}\}$/.exec(String(sha ?? ""));
+    if (m && !needsOf(job).includes(m[1])) problems.push(`${file}:${id}: ${spec.shaInput} reads needs.${m[1]} without needing it`);
+    if (job.secrets?.CANDIDATE_EVIDENCE_HMAC_KEY !== "${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}") problems.push(`${file}:${id}: must forward CANDIDATE_EVIDENCE_HMAC_KEY`);
+  }
   return problems;
 }
 
@@ -498,7 +629,45 @@ describe("deploy-production.yml: every mutation sits behind promotion-ready + th
     assert.deepEqual(recorders, ["release-metadata"]);
     for (const id of recorders) assert.ok(ancestors(jobs, id).has(POST), `${id} records deployment success without the post-rollout verdict`);
     const script = jobs["release-metadata"].steps.map((s) => String(s.with?.script ?? "")).join("\n");
-    assert.match(script, /\['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'\]\.includes\(decision\)/);
+    assert.match(script, /\['ROLLOUT_VERIFIED', 'ROLLOUT_VERIFIED_PARTIAL'\]\.includes\(decision\)/);
+  });
+
+  // Single GO authority: the deployment record this workflow writes is a
+  // VERIFIED ROLLOUT; it names the P11 certificate as the GO authority and
+  // never claims a production GO itself (nor any retired GO decision name).
+  test("single GO authority: release-metadata records a verified rollout and defers the GO to the P11 certificate", () => {
+    const script = jobs["release-metadata"].steps.map((s) => String(s.with?.script ?? "")).join("\n");
+    assert.match(script, /decidedBy: 'P11 production certificate'/);
+    assert.match(script, /workflow: '\.github\/workflows\/production-certificate\.yml'/);
+    assert.match(script, /decidedHere: false/);
+    assert.match(script, /payload: \{ candidateEvidence: \{ decision, scope: process\.env\.SCOPE, verdictSha256: verdict \}, productionGo \}/);
+    assert.match(script, /description: `\$\{decision\}: [^`]*production GO = P11 certificate`/);
+    // Execute the recording script against a fake API: a verified rollout is
+    // recorded with the GO deferred; HOLD or a retired GO name records nothing.
+    const run = async (decision) => {
+      const calls = [];
+      const core = { failed: null, setFailed: (m) => (core.failed = m), summary: { addHeading: () => core.summary, addList: (l) => ((core.list = l), core.summary), write: () => undefined } };
+      const github = { rest: { repos: { createDeployment: async (a) => (calls.push(["deployment", a]), { data: { id: 7 } }), createDeploymentStatus: async (a) => calls.push(["status", a]) } } };
+      const env = { SHA: "a".repeat(40), DECISION: decision, VERDICT_SHA256: "b".repeat(64), SCOPE: "full", WEB: "w", HELP: "h" };
+      const fn = new Function("github", "context", "core", "process", `return (async () => {\n${script}\n})();`);
+      await fn(github, { repo: { owner: "o", repo: "r" } }, core, { env });
+      return { calls, core };
+    };
+    return (async () => {
+      const ok = await run("ROLLOUT_VERIFIED");
+      assert.equal(ok.core.failed, null);
+      const [, dep] = ok.calls.find(([k]) => k === "deployment");
+      assert.equal(dep.payload.productionGo.decidedHere, false);
+      assert.equal(dep.payload.candidateEvidence.decision, "ROLLOUT_VERIFIED");
+      assert.ok(dep.description.length <= 140, "GitHub caps a deployment description at 140 characters");
+      assert.doesNotMatch(JSON.stringify(ok.calls), /FULL_PRODUCTION_GO|PARTIAL_SCOPED_GO|FULL_GO:/);
+      assert.ok(ok.core.list.some((l) => /production GO decision: NOT issued by this run/.test(l)));
+      for (const d of ["HOLD", "", "FULL_PRODUCTION_GO", "PARTIAL_SCOPED_GO", "FULL_GO", "rollout_verified"]) {
+        const r = await run(d);
+        assert.ok(r.core.failed, `decision '${d}' must not be recorded`);
+        assert.deepEqual(r.calls, []);
+      }
+    })();
   });
 
   test("verdict jobs are least-privilege, fail closed and upload their verdicts", () => {
@@ -617,7 +786,7 @@ describe("every production-reaching workflow is classified and behind its barrie
     for (const check of [".path == $p", ".workflow_id == $id", '.conclusion == "success"', '.head_branch == "main"', ".repo == $r", ".head_repo == $r", '"${manifest_run}" != "${run_id}"', '"${commit}" != "${TO_COMMIT}"']) {
       assert.ok(resolve.includes(check), `resolve-target checks ${check}`);
     }
-    // A production re-pin needs the rollback-target verdict (GO production release of these manifest bytes).
+    // A production re-pin needs the rollback-target verdict (verified production release of these manifest bytes).
     const verify = jobs["verify-rollback-target"].steps.find((s) => /--phase rollback-target/.test(String(s.run ?? "")));
     assert.ok(verify, "verify-rollback-target evaluates the rollback-target phase");
     assert.match(String(verify.run), /--sha "\$\{COMMIT\}"/);
@@ -756,6 +925,229 @@ describe("every production-reaching workflow is classified and behind its barrie
     // Review #16/#23c (verifier r3): it runs kubectl exec in production pods with the
     // production kubeconfig, so it binds the selected Environment (production reviewer).
     assert.equal(email.environment, "${{ inputs.environment }}");
+  });
+
+  // ── g2: the serving-gate verification reusable and the P11 ops drills ──────
+  const TRAFFIC_SCOPE_RE = /model-serving:(promote|kill-switch|binding\.register|program\.govern|campaign\.run|internal-eval)\b/;
+  // g2 round 2: these jobs can hold id-token: write, a kubeconfig or a paging
+  // token, so none of them resolves a package. The round-1 serving gate ran
+  // `pip install -r services/model-serving-svc/requirements.txt` (open ranges,
+  // no hashes) next to the production kubeconfig. Binaries are
+  // checksum-verified (kubectl, k6); the gate CLI runs on the standard library.
+  const PACKAGE_RESOLUTION_RE = [
+    /(^|[\s;&|(`'"])(pip3?|pipx|uv|poetry|pdm|conda|mamba|micromamba|easy_install|npm|npx|pnpm|yarn|bun|bunx|gem)\s/m,
+    /\b(go|cargo)\s+(install|get|run)\b/,
+    /\bpython3?(\s+-\S+)*\s+-m\s+(pip|ensurepip|venv|uv)\b/,
+  ];
+  function packageResolutionProblems(file, id, job) {
+    const problems = [];
+    for (const re of PACKAGE_RESOLUTION_RE) if (re.test(runText(job))) problems.push(`${file}:${id} resolves a package (${re.source})`);
+    for (const s of job.steps ?? []) {
+      if (/^actions\/setup-[\w-]+@/.test(String(s.uses ?? "")) && Object.keys(s.with ?? {}).some((k) => /cache|install/.test(k))) problems.push(`${file}:${id} restores a cache or installs a package through ${s.uses}`);
+    }
+    return problems;
+  }
+  function verificationReusableProblems(file, wf) {
+    const problems = [];
+    if (Object.keys(wf.on ?? {}).join(",") !== "workflow_call") problems.push(`${file} must be workflow_call only`);
+    for (const [id, job] of Object.entries(wf.jobs ?? {})) {
+      problems.push(...packageResolutionProblems(file, id, job));
+      if (job.environment !== "${{ inputs.environment }}") problems.push(`${file}:${id} must bind the caller's target Environment`);
+      for (const re of MUTATING_SHELL) if (re.test(runText(job))) problems.push(`${file}:${id} mutates (${re.source})`);
+      if (TRAFFIC_SCOPE_RE.test(runText(job)) || /model-serving:rollback\b/.test(runText(job))) problems.push(`${file}:${id} requests a traffic-opening or rollback scope`);
+      if (WRITE_PERMS(job).some((p) => p !== "id-token")) problems.push(`${file}:${id} holds a write permission`);
+      if (JSON.stringify(job).includes("continue-on-error")) problems.push(`${file}:${id} tolerates failure`);
+    }
+    return problems;
+  }
+  /** A drill's jobs: dispatch-only, from the candidate, Environment-gated where they act, and a published record. */
+  function opsDrillProblems(file, wf) {
+    const problems = [];
+    const kind = file.replace(/^\.github\/workflows\/ops-drill-/, "").replace(/\.ya?ml$/, "");
+    const jobs = wf.jobs ?? {};
+    if (Object.keys(wf.on ?? {}).join(",") !== "workflow_dispatch") problems.push(`${file} must be workflow_dispatch only`);
+    const text = readFileSync(join(REPO_ROOT, file), "utf8");
+    if (!/^run-name: "Ops drill [a-z-]+ \$\{\{ inputs\.environment \}\} — \$\{\{ inputs\.candidate_sha \}\}/m.test(text)) problems.push(`${file}: the run title must pin the drill's environment and candidate (the certificate reads its inputs from it)`);
+    if (!wf.concurrency?.group) problems.push(`${file}: drills of one Environment must not overlap (concurrency)`);
+    if (!new RegExp(`ops-drill\\.mjs preflight --kind ${kind}\\b`).test(runText(jobs.preflight ?? {}))) problems.push(`${file}: preflight must prove the run is the ${kind} drill for the candidate`);
+    if (jobs.preflight?.environment !== undefined) problems.push(`${file}: preflight needs no Environment (no credential)`);
+    for (const [id, job] of Object.entries(jobs)) {
+      if (JSON.stringify(job).includes("continue-on-error")) problems.push(`${file}:${id} tolerates failure`);
+      problems.push(...packageResolutionProblems(file, id, job));
+      if (id === "preflight" || id === "record") continue;
+      if (!ancestors(jobs, id).has("preflight")) problems.push(`${file}:${id} must need preflight`);
+      if (job.uses) {
+        if (!VERIFICATION_REUSABLE.has(job.uses)) problems.push(`${file}:${id} calls ${job.uses}, not a verification reusable`);
+        continue;
+      }
+      const acts = /secrets\./.test(JSON.stringify(job)) || /\bkubectl\b|\bk6\b/.test(runText(job)) || WRITE_PERMS(job).length > 0;
+      if (acts && job.environment !== "${{ inputs.environment }}") problems.push(`${file}:${id} acts on a real system without binding the selected Environment`);
+      if (WRITE_PERMS(job).some((p) => p !== "id-token")) problems.push(`${file}:${id} holds a write permission`);
+      if (TRAFFIC_SCOPE_RE.test(runText(job))) problems.push(`${file}:${id} requests a traffic-opening scope`);
+      for (const re of MUTATING_SHELL) if (re.test(runText(job))) problems.push(`${file}:${id} mutates the cluster (${re.source})`);
+    }
+    const record = jobs.record;
+    if (!record) problems.push(`${file}: no record job`);
+    else {
+      if (!needsOf(record).includes("preflight") || needsOf(record).length < 2) problems.push(`${file}: the record job must need preflight and the drill jobs`);
+      if (!/needs\.preflight\.result == 'success'/.test(String(record.if ?? ""))) problems.push(`${file}: the record job must run only for a drill that passed preflight`);
+      if (record.environment !== undefined || WRITE_PERMS(record).length > 0 || /secrets\./.test(JSON.stringify(record))) problems.push(`${file}: the record job holds no credential`);
+      if (!new RegExp(`ops-drill\\.mjs record --kind ${kind}\\b`).test(runText(record))) problems.push(`${file}: the record is built by ops-drill.mjs record --kind ${kind}`);
+      const upload = (record.steps ?? []).find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@"));
+      if (upload?.with?.name !== `ops-drill-${kind}` || !String(upload?.with?.path ?? "").endsWith("/ops-drill-record.json")) problems.push(`${file}: the record artifact must be ops-drill-${kind}/ops-drill-record.json`);
+    }
+    for (const job of Object.values(jobs)) for (const s of job.steps ?? []) if (s.uses && !/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/.test(s.uses)) problems.push(`${file}: ${s.uses} is not SHA-pinned`);
+    return problems;
+  }
+
+  test("g2: the serving-gate reusable is verification only — caller's Environment, read + invoke, never a mutation", () => {
+    const classified = Object.entries(INVENTORY.workflows).filter(([, e]) => e.class === "reusable-verification").map(([f]) => f);
+    assert.deepEqual(classified, [...VERIFICATION_REUSABLE].map((u) => u.slice(2)), "every verification reusable is classified, and only those");
+    for (const file of classified) assert.deepEqual(verificationReusableProblems(file, loadWorkflow(file)), []);
+    const audit = loadWorkflow(".github/workflows/model-production-readiness.yml").jobs;
+    assert.ok(needsOf(audit["serving-gate"]).includes("audit"), "the gate runs after this run's audit");
+    assert.deepEqual(ifGuardProblems(audit["serving-gate"], "serving-gate"), [], "and only after it succeeded");
+    assert.deepEqual(mutationReasons(audit["serving-gate"]), []);
+    // Self-tests: the rules fail without their guards.
+    const gate = ".github/workflows/reusable-model-serving-gate.yml";
+    const mutants = [
+      (w) => { w.on.workflow_dispatch = {}; },
+      (w) => { delete w.jobs.gate.environment; },
+      (w) => { w.jobs.gate.steps.push({ run: "node x.mjs --audience model-serving:promote=p.jwt" }); },
+      (w) => { w.jobs.gate.steps.push({ run: "kubectl -n aivo-prod scale deploy/model-serving-svc --replicas=0" }); },
+      (w) => { w.jobs.gate.permissions.contents = "write"; },
+      // g2 round 2: the round-1 unpinned install, and a cached one.
+      (w) => { w.jobs.gate.steps.splice(4, 0, { run: "python -m pip install --disable-pip-version-check --no-input -r services/model-serving-svc/requirements.txt" }); },
+      (w) => { w.jobs.gate.steps.find((s) => String(s.uses ?? "").startsWith("actions/setup-python@")).with.cache = "pip"; },
+    ];
+    for (const m of mutants) {
+      const w = structuredClone(loadWorkflow(gate));
+      m(w);
+      assert.ok(verificationReusableProblems(gate, w).length > 0, m.toString());
+    }
+    const unknown = { uses: "./.github/workflows/some-new-reusable.yml" };
+    assert.deepEqual(mutationReasons(unknown), ["calls unclassified reusable ./.github/workflows/some-new-reusable.yml"], "an unclassified reusable is still a mutation");
+    const skipsAudit = structuredClone(audit["serving-gate"]);
+    skipsAudit.if = "${{ always() && inputs.run_serving_gate }}";
+    assert.ok(ifGuardProblems(skipsAudit, "serving-gate").length > 0, "self-test: a gate that runs after a failed audit is caught");
+  });
+
+  test("g2: every ops drill is dispatch-only, bound to the candidate, Environment-gated where it acts, and publishes its record", () => {
+    const drills = Object.entries(INVENTORY.workflows).filter(([, e]) => e.class === "ops-drill").map(([f]) => f).sort();
+    assert.deepEqual(drills, [".github/workflows/ops-drill-alert-routing.yml", ".github/workflows/ops-drill-capacity-cost.yml", ".github/workflows/ops-drill-incident-exercise.yml", ".github/workflows/ops-drill-model-rollback.yml"]);
+    for (const file of drills) assert.deepEqual(opsDrillProblems(file, loadWorkflow(file)), [], file);
+    // The one drill that mutates production (a binding rollback) is behind preflight AND the Environment.
+    const rb = loadWorkflow(".github/workflows/ops-drill-model-rollback.yml").jobs;
+    assert.equal(rb.rollback.environment, "${{ inputs.environment }}");
+    assert.ok(needsOf(rb["serving-gate-after-rollback"]).includes("rollback"), "the serving gate proves the rolled-back pool serves");
+    assert.match(runText(rb.rollback), /--audience model-serving:rollback=rollback\.jwt/);
+    assert.match(runText(rb.rollback), /--workflow-path \.github\/workflows\/ops-drill-model-rollback\.yml/);
+    // The game day's gates are Environment approvals that read WHO approved them
+    // (this run's review history, read-only) — the record fails without a person.
+    const gd = loadWorkflow(".github/workflows/ops-drill-incident-exercise.yml").jobs;
+    for (const gate of ["start", "mitigated"]) {
+      assert.equal(gd[gate].environment, "${{ inputs.environment }}", `${gate} is an Environment gate`);
+      assert.deepEqual(gd[gate].permissions, { actions: "read" }, `${gate} holds only a read-only actions token`);
+      assert.match(runText(gd[gate]), /gh api "repos\/\$\{GITHUB_REPOSITORY\}\/actions\/runs\/\$\{GITHUB_RUN_ID\}\/approvals"/, `${gate} reads this run's review history`);
+      assert.match(String(gd[gate].outputs?.approvals ?? ""), /^\$\{\{ steps\.[\w-]+\.outputs\.approvals \}\}$/, `${gate} passes the history to the record`);
+    }
+    // Self-tests.
+    const file = ".github/workflows/ops-drill-model-rollback.yml";
+    const mutants = [
+      [(w) => { w.on.push = {}; }, /workflow_dispatch only/],
+      [(w) => { delete w.jobs.rollback.environment; }, /without binding the selected Environment/],
+      [(w) => { w.jobs.rollback.needs = []; }, /must need preflight/],
+      [(w) => { w.jobs.preflight.steps = w.jobs.preflight.steps.filter((s) => !/preflight --kind/.test(String(s.run ?? ""))); }, /preflight must prove/],
+      [(w) => { w.jobs.rollback.steps.push({ run: "node x.mjs --audience model-serving:promote=p.jwt" }); }, /traffic-opening scope/],
+      [(w) => { w.jobs.rollback["continue-on-error"] = true; }, /tolerates failure/],
+      [(w) => { w.jobs.record.if = "${{ always() }}"; }, /passed preflight/],
+      [(w) => { w.jobs.record.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@")).with.name = "record"; }, /ops-drill-model-rollback\/ops-drill-record\.json/],
+      [(w) => { w.jobs.record.environment = "production"; }, /holds no credential/],
+      [(w) => { w.jobs["serving-gate-after-rollback"].uses = "./.github/workflows/reusable-deploy.yml"; }, /not a verification reusable/],
+      [(w) => { w.jobs.rollback.steps.splice(2, 0, { run: "npm install --no-save some-cli" }); }, /rollback resolves a package/],
+      [(w) => { w.jobs.record.steps.push({ run: "pip3 install requests" }); }, /record resolves a package/],
+      [(w) => { w.jobs.rollback.steps.find((s) => String(s.uses ?? "").startsWith("actions/setup-node@")).with.cache = "pnpm"; }, /restores a cache/],
+    ];
+    for (const [m, expected] of mutants) {
+      const w = structuredClone(loadWorkflow(file));
+      m(w);
+      assert.match(opsDrillProblems(file, w).join("\n"), expected, m.toString());
+    }
+  });
+
+  // A drill that changes what an environment SERVES (a model binding
+  // rollback) is, in production, a mutation the P01 post-rollout verdict must
+  // see. Until postRolloutQuiescence watches its workflow, it may not target
+  // production in ANY layer: the code (credentials / Environment / namespace),
+  // the dispatch choice, ops-drill.mjs preflight, or the certificate
+  // producer's run title.
+  const TRAFFIC_MUTATING_DRILLS = { ".github/workflows/ops-drill-model-rollback.yml": { kind: "model-rollback", condition: "ops.model-rollback" } };
+  const CERT_REQ = JSON.parse(readFileSync(join(REPO_ROOT, "docs", "release", "production-certificate-requirements.json"), "utf8"));
+  function unwatchedProductionDrillProblems(file, { wf, text, environments, producer, policy = POLICY }) {
+    if ((policy.postRolloutQuiescence?.workflows ?? []).some((w) => w.workflowPath === file)) return [];
+    const problems = [];
+    if (PROD_RE.test(text)) problems.push(`${file} reaches production (credential, Environment or namespace) but postRolloutQuiescence does not watch it`);
+    const options = wf.on?.workflow_dispatch?.inputs?.environment?.options ?? [];
+    if (options.length === 0 || options.some((o) => o !== "staging")) problems.push(`${file} offers ${options.join("/") || "any"} environment — staging only while unwatched`);
+    if (environments.length === 0 || environments.some((e) => e !== "staging")) problems.push(`ops-drill.mjs preflight allows ${environments.join("/") || "no"} environment(s) — staging only while unwatched`);
+    for (const env of ["production", "prod"]) {
+      if (new RegExp(producer?.displayTitle ?? "").test(`Ops drill ${TRAFFIC_MUTATING_DRILLS[file].kind} ${env} — ${"a".repeat(40)}: aivo-tutor`)) problems.push(`the certificate producer accepts a ${env} run title`);
+    }
+    return problems;
+  }
+
+  test("g2: the model-rollback drill cannot reach production until the P01 post-rollout quiescence watches it", () => {
+    for (const [file, { kind, condition }] of Object.entries(TRAFFIC_MUTATING_DRILLS)) {
+      const facts = () => ({ wf: structuredClone(loadWorkflow(file)), text: code(file), environments: [...DRILLS[kind].environments], producer: structuredClone(CERT_REQ.conditions.find((c) => c.id === condition).producer) });
+      assert.deepEqual(unwatchedProductionDrillProblems(file, facts()), [], file);
+      assert.ok(!reaching.includes(file), `${file} is not discovered as production-reaching`);
+      // Self-tests: each layer that would open production is caught on its own.
+      const mutants = [
+        [(f) => f.wf.on.workflow_dispatch.inputs.environment.options.push("production"), /offers staging\/production/],
+        [(f) => (f.text += "\n          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}"), /reaches production/],
+        [(f) => (f.text += "\n    environment: production"), /reaches production/],
+        [(f) => f.environments.push("production"), /preflight allows staging\/production/],
+        [(f) => (f.producer.displayTitle = "^Ops drill model-rollback (staging|production) — [0-9a-f]{40}: aivo-[a-z]+$"), /accepts a production run title/],
+      ];
+      for (const [m, expected] of mutants) {
+        const f = facts();
+        m(f);
+        assert.match(unwatchedProductionDrillProblems(file, f).join("\n"), expected, m.toString());
+      }
+      // The lift condition: once the watch names the workflow, production may be offered.
+      const f = facts();
+      f.wf.on.workflow_dispatch.inputs.environment.options.push("production");
+      const watched = structuredClone(POLICY);
+      watched.postRolloutQuiescence.workflows.push({ workflowPath: file, workflowId: 1, mutationJobs: ["rollback"], nonProductionTitle: "^Ops drill model-rollback staging " });
+      assert.deepEqual(unwatchedProductionDrillProblems(file, { ...f, policy: watched }), []);
+    }
+  });
+
+  // The g2 producers' guards (a person acknowledges the page, human
+  // Environment approvals of a game day, the serving identity's audience
+  // allowlist) live in their own suites: a guard nobody runs protects nothing.
+  const P01_CI_STEP = "Candidate-evidence verifier + production mutation graph (P01)";
+  const G2_SUITES = ["scripts/ci/__tests__/ops-drill.test.mjs", "scripts/ci/__tests__/model-serving-gate-workflow.test.mjs"];
+  function suitesRunBy(ci) {
+    const step = Object.values(ci.jobs ?? {}).flatMap((j) => j.steps ?? []).find((s) => s.name === P01_CI_STEP);
+    const lines = String(step?.run ?? "").split("\n").map((l) => l.trim());
+    // A plain argument line of the step's `node --test` command (not a comment, not an echo).
+    return new Set(lines.filter((l) => /^[\w./-]+\.test\.mjs( \\)?$/.test(l)).map((l) => l.replace(/ \\$/, "")));
+  }
+
+  test("g2: the producers' guard suites run in CI, in the P01 step (never only by hand)", () => {
+    const ci = loadWorkflow(".github/workflows/ci.yml");
+    const run = suitesRunBy(ci);
+    assert.ok(run.has("scripts/ci/__tests__/production-mutation-graph.test.mjs"), `the ${P01_CI_STEP} step is found`);
+    for (const suite of G2_SUITES) {
+      assert.ok(existsSync(join(REPO_ROOT, suite)), `${suite} exists`);
+      assert.ok(run.has(suite), `${suite} is run by ci.yml "${P01_CI_STEP}"`);
+    }
+    // Self-test: dropping a suite from the step (or commenting it out) is caught.
+    const mutant = structuredClone(ci);
+    const step = Object.values(mutant.jobs).flatMap((j) => j.steps ?? []).find((s) => s.name === P01_CI_STEP);
+    step.run = step.run.replace(/^(\s*)scripts\/ci\/__tests__\/ops-drill\.test\.mjs/m, "$1# scripts/ci/__tests__/ops-drill.test.mjs");
+    assert.ok(!suitesRunBy(mutant).has(G2_SUITES[0]), "self-test: a commented-out suite does not count");
   });
 
   // A job holding a PRODUCTION_* secret binds a GitHub Environment (its
@@ -996,7 +1388,7 @@ describe("every gated production barrier fails closed: no continue-on-error, ver
     const summary = join(dir, "summary.md");
     const exec = (decision) =>
       spawnSync("bash", ["-c", String(step.run)], { encoding: "utf8", env: { PATH: process.env.PATH, DECISION: decision, GITHUB_STEP_SUMMARY: summary } });
-    for (const d of ["HOLD", "", "phase_pass", "FULL_PRODUCTION_GO", "PHASE_PASS "]) {
+    for (const d of ["HOLD", "", "phase_pass", "FULL_PRODUCTION_GO", "ROLLOUT_VERIFIED", "PHASE_PASS "]) {
       const r = exec(d);
       assert.equal(r.status, 1, `decision '${d}' must fail the barrier`);
       assert.match(r.stdout, /Pre-mutation verdict not PHASE_PASS/);
@@ -1047,6 +1439,208 @@ describe("a verdict evaluated before an approval wait is re-checked after it, be
     const jobs = structuredClone(loadWorkflow(DEPLOY_PRODUCTION).jobs);
     jobs.deploy.needs = needsOf(jobs.deploy).filter((n) => n !== prodRecheck.job);
     assert.ok(!ancestors(jobs, "deploy").has(prodRecheck.job), "self-test: deploy without the re-check is detectable");
+  });
+
+  // The frontend (deploy) and backend (deploy-backend) rollouts run inside
+  // reusable workflows that bind the production Environment THEMSELVES: each
+  // waits for its own approval, which can come days after the verdict and
+  // after publish-scorecard-secret's re-check. They re-check again.
+  test("the mutating reusable workflows re-check the caller's verdict after their own approval, before any cluster access", () => {
+    for (const r of REUSABLE_POST_APPROVAL_RECHECKS) {
+      assert.ok(MUTATING_REUSABLE.has(`./${r.file}`), `${r.file} is a mutating reusable workflow`);
+      assert.deepEqual(reusableRecheckProblems(loadWorkflow(r.file), r), [], r.file);
+    }
+    // ...and every mutating reusable workflow has such a re-check.
+    assert.deepEqual([...MUTATING_REUSABLE].sort(), REUSABLE_POST_APPROVAL_RECHECKS.map((r) => `./${r.file}`).sort());
+  });
+
+  test("every caller: production calls pass THIS run's pre-mutation verdict + its SHA; staging calls still work without one", () => {
+    const callers = [];
+    for (const f of readdirSync(WF_DIR).filter((x) => /\.ya?ml$/.test(x))) {
+      const file = `.github/workflows/${f}`;
+      const jobs = loadWorkflow(file).jobs ?? {};
+      assert.deepEqual(reusableCallerProblems(file, jobs), [], file);
+      for (const [id, job] of Object.entries(jobs)) if (MUTATING_REUSABLE.has(job.uses)) callers.push(`${file}:${id}:${job.with?.environment}`);
+    }
+    assert.deepEqual(callers.sort(), [
+      ".github/workflows/deploy-production.yml:deploy-backend:production",
+      ".github/workflows/deploy-production.yml:deploy:production",
+      ".github/workflows/deploy-staging.yml:deploy-backend:staging",
+      ".github/workflows/deploy-staging.yml:deploy:staging",
+    ], "every caller of a mutating reusable workflow is classified here (rollback.yml re-pins through its own script, not these workflows)");
+    const prod = loadWorkflow(DEPLOY_PRODUCTION).jobs;
+    assert.equal(prod.deploy.with.verdict_sha, "${{ needs.verify-promotion.outputs.sha }}");
+    assert.equal(prod["deploy-backend"].with["verdict-sha"], "${{ needs.verify-promotion.outputs.sha }}");
+    const staging = loadWorkflow(".github/workflows/deploy-staging.yml").jobs;
+    for (const id of ["deploy", "deploy-backend"]) {
+      assert.equal(staging[id].with.environment, "staging");
+      assert.equal(staging[id].with.namespace, "aivo-staging");
+      assert.doesNotMatch(JSON.stringify(staging[id].secrets ?? {}), /PRODUCTION_/);
+    }
+  });
+
+  test("the verdict-required guard executes fail closed (production without a verdict never reaches the cluster)", () => {
+    const SHA = "a".repeat(40);
+    for (const r of REUSABLE_POST_APPROVAL_RECHECKS) {
+      const guard = loadWorkflow(r.file).jobs[r.job].steps.find((s) => s.env?.VERDICT_ARTIFACT);
+      const exec = (env) => spawnSync("bash", ["-c", String(guard.run)], { encoding: "utf8", env: { PATH: process.env.PATH, VERDICT_ARTIFACT: "", VERDICT_SHA: "", ...env } });
+      const refused = [
+        [{ ENVIRONMENT: "production", NS: "aivo-prod" }, "production without a verdict"],
+        [{ ENVIRONMENT: "Production", NS: "aivo-prod" }, "another spelling of production"],
+        [{ ENVIRONMENT: "prod", NS: "aivo-staging" }, "any non-staging environment"],
+        [{ ENVIRONMENT: "staging", NS: "aivo-prod" }, "the production namespace under a staging label"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation" }, "an artifact without a SHA"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_SHA: SHA }, "a SHA without an artifact"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation", VERDICT_SHA: SHA.slice(0, 12) }, "a short SHA"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation", VERDICT_SHA: "A".repeat(40) }, "an upper-case SHA"],
+        [{ ENVIRONMENT: "staging", NS: "aivo-staging", VERDICT_ARTIFACT: "x", VERDICT_SHA: `${SHA}\nextra` }, "a SHA with trailing content"],
+      ];
+      for (const [env, why] of refused) {
+        const res = exec(env);
+        assert.equal(res.status, 1, `${r.file}: ${why} must be refused (${res.stdout}${res.stderr})`);
+      }
+      assert.equal(exec({ ENVIRONMENT: "staging", NS: "aivo-staging" }).status, 0, `${r.file}: a staging deploy needs no verdict`);
+      assert.equal(exec({ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation", VERDICT_SHA: SHA }).status, 0, `${r.file}: a complete binding proceeds to the re-check`);
+    }
+  });
+
+  test("self-test: dropping, weakening or reordering a reusable re-check, or a production caller without it, is caught (it can fail)", () => {
+    const idx = (job, re) => job.steps.findIndex((s) => re.test(`${s.name ?? ""}\n${s.run ?? ""}`));
+    const VERIFY = /verify-candidate-evidence\.mjs verify/;
+    const GUARD = /Require the pre-mutation verdict/;
+    for (const r of REUSABLE_POST_APPROVAL_RECHECKS) {
+      const mutants = [
+        ["guard removed", (j) => j.steps.splice(idx(j, GUARD), 1)],
+        ["guard conditional", (j) => (j.steps[idx(j, GUARD)].if = "${{ inputs.environment == 'staging' }}")],
+        ["re-check removed", (j) => j.steps.splice(idx(j, VERIFY), 1)],
+        ["re-check only for one environment name", (j) => (j.steps[idx(j, VERIFY)].if = "${{ inputs.environment == 'production' }}")],
+        ["no age bound", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace("--enforce-max-age", ""))],
+        ["another run's verdict", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace("--same-run", ""))],
+        ["any decision", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace("--expect-decision PHASE_PASS", "--expect-decision PHASE_PASS,HOLD"))],
+        ["unbound rollout", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace(r.binds, ""))],
+        ["another SHA", (j) => (j.steps[idx(j, VERIFY)].env.VERDICT_SHA = "${{ github.sha }}")],
+        ["tolerated", (j) => (j.steps[idx(j, VERIFY)]["continue-on-error"] = true)],
+        ["after the kubeconfig", (j) => { const [s] = j.steps.splice(idx(j, VERIFY), 1); j.steps.splice(idx(j, /write-kubeconfig/) + 1, 0, s); }],
+        ["verifier from the candidate", (j) => (j.steps.find((s) => String(s.uses ?? "").startsWith("actions/checkout")).with.ref = `\${{ inputs.${r.shaInput} }}`)],
+        ["no Environment", (j) => delete j.environment],
+      ];
+      for (const [name, mutate] of mutants) {
+        const wf = structuredClone(loadWorkflow(r.file));
+        mutate(wf.jobs[r.job]);
+        assert.ok(reusableRecheckProblems(wf, r).length > 0, `mutant "${name}" on ${r.file} must be caught`);
+      }
+    }
+    const callerMutants = [
+      [DEPLOY_PRODUCTION, "frontend without a verdict", (j) => delete j.deploy.with.verdict_artifact],
+      [DEPLOY_PRODUCTION, "backend bound to the dispatch input", (j) => (j["deploy-backend"].with["verdict-sha"] = "${{ inputs.git_sha }}")],
+      [DEPLOY_PRODUCTION, "backend without the SHA's job", (j) => (j["deploy-backend"].needs = needsOf(j["deploy-backend"]).filter((n) => n !== "verify-promotion"))],
+      [DEPLOY_PRODUCTION, "no HMAC forwarding", (j) => delete j.deploy.secrets.CANDIDATE_EVIDENCE_HMAC_KEY],
+      [".github/workflows/deploy-staging.yml", "a 'staging' call with production credentials", (j) => (j["deploy-backend"].secrets.KUBE_CONFIG = "${{ secrets.PRODUCTION_KUBE_CONFIG }}")],
+      [".github/workflows/deploy-staging.yml", "a call relabelled production", (j) => (j.deploy.with.environment = "production")],
+    ];
+    for (const [file, name, mutate] of callerMutants) {
+      const jobs = structuredClone(loadWorkflow(file).jobs);
+      mutate(jobs);
+      assert.ok(reusableCallerProblems(file, jobs).length > 0, `caller mutant "${name}" in ${file} must be caught`);
+    }
+  });
+});
+
+// ── release-DAG liveness: candidate-bound qualification lane ───────────────
+
+describe("model-runtime-qualification.yml: a candidate_sha dispatch qualifies exactly that SHA and attests it (release-DAG liveness)", () => {
+  const FILE = ".github/workflows/model-runtime-qualification.yml";
+  const wf = loadWorkflow(FILE);
+  const def = POLICY.evidence.find((e) => e.id === "model-runtime-qualification");
+  const attestSpec = def.artifacts.find((a) => a.content === "candidate-attestation");
+  const idByName = (name) => Object.keys(wf.jobs).find((id) => (wf.jobs[id].name ?? id) === name);
+  const RESOLVE = idByName("Resolve candidate");
+  const ATTEST = idByName(attestSpec.producerJob);
+  const qualification = def.requiredJobs.filter((n) => n !== "Resolve candidate" && n !== attestSpec.producerJob).map(idByName);
+
+  test("the policy binds the run through the attestation; the run title is the negative-evidence title", () => {
+    assert.equal(def.shaBinding, "head_sha_or_artifact");
+    assert.equal(def.shaArtifact.name, attestSpec.name);
+    assert.ok(RESOLVE && ATTEST && qualification.every(Boolean) && qualification.length === 3, "every policy job exists by name");
+    assert.equal(wf["run-name"], "model-runtime-qualification — candidate: ${{ inputs.candidate_sha || github.sha }}");
+    assert.ok(new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", "a".repeat(40))).test(`model-runtime-qualification — candidate: ${"a".repeat(40)}`));
+    const input = wf.on.workflow_dispatch.inputs.candidate_sha;
+    assert.equal(input.type, "string");
+    assert.equal(input.required, false);
+  });
+
+  test("every qualification job checks out and verifies the resolved SHA — and only that", () => {
+    for (const id of qualification) {
+      const job = wf.jobs[id];
+      assert.ok(needsOf(job).includes(RESOLVE), `${id} needs ${RESOLVE}`);
+      const checkouts = job.steps.filter((s) => String(s.uses ?? "").startsWith("actions/checkout"));
+      assert.equal(checkouts.length, 1, `${id}: exactly one checkout`);
+      assert.equal(checkouts[0].with.ref, `\${{ needs.${RESOLVE}.outputs.sha }}`, `${id} tests the candidate`);
+      const verify = job.steps[job.steps.indexOf(checkouts[0]) + 1];
+      assert.match(String(verify.run), /test "\$\(git rev-parse HEAD\)" = "\$\{SHA\}"/, `${id} verifies the checkout right after it`);
+      assert.equal(verify.env.SHA, `\${{ needs.${RESOLVE}.outputs.sha }}`);
+      assert.equal(verify.if, undefined);
+      assert.equal(job.if, undefined, `${id} runs whenever the candidate resolves`);
+    }
+  });
+
+  test("the attestation runs only after every qualification job succeeded and names the resolved SHA", () => {
+    const job = wf.jobs[ATTEST];
+    assert.deepEqual(needsOf(job).sort(), [RESOLVE, ...qualification].sort());
+    assert.equal(job.if, undefined, "implicit success(): no attestation after a failed or skipped job");
+    for (const s of job.steps) assert.equal(s["continue-on-error"], undefined);
+    const upload = job.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
+    assert.equal(upload.with.name, attestSpec.name);
+    assert.equal(upload.with["if-no-files-found"], "error");
+    assert.ok(String(upload.with.path).endsWith(`/${attestSpec.file}`));
+    // Execute the attestation step: the document the verifier's content rule accepts.
+    const step = job.steps.find((s) => s.env?.SHA);
+    assert.equal(step.env.SHA, `\${{ needs.${RESOLVE}.outputs.sha }}`);
+    const dir = mkdtempSync(join(tmpdir(), "mrq-attest-"));
+    const r = spawnSync("bash", ["-c", String(step.run)], { encoding: "utf8", env: { PATH: process.env.PATH, RUNNER_TEMP: dir, SHA: "a".repeat(40), HEAD_SHA: "b".repeat(40), EVENT: "workflow_dispatch", RUN_ID: "123", RUN_ATTEMPT: "2" } });
+    assert.equal(r.status, 0, r.stderr);
+    const doc = JSON.parse(readFileSync(join(dir, "attestation", attestSpec.file), "utf8"));
+    assert.deepEqual({ ...doc, generatedAt: "x" }, {
+      schema: "aivo.candidate-attestation/v1",
+      workflowPath: FILE,
+      sha: "a".repeat(40),
+      headSha: "b".repeat(40),
+      event: "workflow_dispatch",
+      runId: 123,
+      runAttempt: 2,
+      jobs: def.requiredJobs.filter((n) => n !== attestSpec.producerJob),
+      generatedAt: "x",
+    });
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("the GPU preflight is opt-in and never runs candidate code with provider secrets", () => {
+    const pre = wf.jobs["runpod-gpu-qualification-preflight"];
+    assert.equal(pre.if, "github.event_name == 'workflow_dispatch' && inputs.gpu_preflight");
+    assert.equal(wf.on.workflow_dispatch.inputs.gpu_preflight.default, false);
+    for (const s of pre.steps.filter((x) => String(x.uses ?? "").startsWith("actions/checkout"))) assert.equal(s.with?.ref, undefined);
+    assert.ok(!def.requiredJobs.includes(pre.name), "the preflight is not candidate evidence");
+  });
+
+  test("candidate_sha resolution executes fail closed: malformed or off-history SHAs never qualify", () => {
+    const step = wf.jobs[RESOLVE].steps.find((s) => s.id === "resolve");
+    const dir = mkdtempSync(join(tmpdir(), "mrq-resolve-"));
+    writeFileSync(join(dir, "gh"), '#!/bin/sh\nprintf "%s\\n" "${FAKE_COMPARE_STATUS}"\n', { mode: 0o755 });
+    const HEAD = "b".repeat(40);
+    const exec = (input, status) => {
+      const out = join(dir, `out-${Math.random()}`);
+      writeFileSync(out, "");
+      const r = spawnSync("bash", ["-c", String(step.run)], { encoding: "utf8", env: { PATH: `${dir}:${process.env.PATH}`, INPUT_SHA: input, HEAD_SHA: HEAD, REPO: "o/r", FAKE_COMPARE_STATUS: status, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
+      return { status: r.status, output: readFileSync(out, "utf8") };
+    };
+    assert.deepEqual(exec("", "diverged"), { status: 0, output: `sha=${HEAD}\n` });
+    assert.deepEqual(exec("a".repeat(40), "ahead"), { status: 0, output: `sha=${"a".repeat(40)}\n` });
+    // Refused, never normalized: the run title carries the RAW input and the
+    // policy binds a run that fails before attesting to the SHA its title names.
+    for (const [input, status, why] of [["A".repeat(40), "ahead", "upper case (the title would name A…, the run a…)"], [`${"c".repeat(40)} `, "ahead", "padded"], ["c".repeat(39), "ahead", "short"],["c".repeat(40), "behind", "newer than the head"], ["c".repeat(40), "diverged", "off the branch"], ["c".repeat(40), "", "compare unreadable"]]) {
+      assert.equal(exec(input, status).status, 1, why);
+    }
+    rmSync(dir, { recursive: true, force: true });
   });
 });
 

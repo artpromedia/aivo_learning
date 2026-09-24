@@ -18,7 +18,11 @@ name: Deploy — Production
 #      pre-image, stale, or digest-mismatched certification blocks every
 #      deployment job.
 #   4. The deploy job binds to the `production` GitHub Environment, so its required
-#      reviewer must approve before any cluster change happens.
+#      reviewer must approve before any cluster change happens. Every job that
+#      waits for its own production approval (publish-scorecard-secret, and
+#      inside reusable-deploy.yml / reusable-helm-deploy.yml the deploy and
+#      deploy-backend jobs) re-checks this run's pre-mutation verdict AFTER
+#      that approval and before any kubectl/helm (verdict TOCTOU).
 #   5. verify-candidate-evidence (P01, PRE-MUTATION): ONE canonical verifier
 #      (scripts/ci/verify-candidate-evidence.mjs + candidate-evidence-policy.json)
 #      binds this promotion to the exact candidate SHA and the LATEST attempt of
@@ -41,10 +45,17 @@ name: Deploy — Production
 #      since it (quiescence) and — for model scope — a production model
 #      readiness audit observed after this rollout that serves the manifest's
 #      model-serving digest with every replica Ready. Only it can emit
-#      FULL_PRODUCTION_GO (full scope) or PARTIAL_SCOPED_GO (any justified
-#      not-applicable component or waiver); release-metadata, which records
+#      ROLLOUT_VERIFIED (full scope) or ROLLOUT_VERIFIED_PARTIAL (any
+#      justified not-applicable component or waiver) — a VERIFIED ROLLOUT of
+#      this candidate, never a production GO; release-metadata, which records
 #      the deployment as successful, needs it. Operator flow + verification
 #      command: docs/devops/candidate-evidence-verdict.md.
+#   7. SINGLE GO AUTHORITY: nothing in this workflow issues a production GO.
+#      The P11 production certificate (production-certificate.yml, triggered
+#      by this run's completion; artifact production-certificate-<sha>) is the
+#      only artifact that can claim one (FULL_GO | PARTIAL_SCOPED | HOLD |
+#      BLOCKED_REAL_ENV); it consumes this run's post-rollout verdict as one
+#      of its conditions. The GitHub Deployment this run records says so.
 # No rebuild occurs here — production runs the identical bytes staging verified.
 
 on:
@@ -509,14 +520,42 @@ jobs:
             printf '%s' "${run_id}"
           }
 
+          # P01 release-DAG liveness: a store release binds the commit it
+          # BUILT — a run at this SHA, or a release_sha dispatch at a newer
+          # main HEAD titled "Mobile Release production — <sha>". Newest
+          # first; whatever is found must still be the evidence bytes the
+          # manifest bound, with gitSha == this commit (verified below).
+          find_mobile_release_run() {
+            local run_id="" candidate candidate_names
+            while IFS= read -r candidate; do
+              [ -n "${candidate}" ] || continue
+              candidate_names="$(gh api --paginate \
+                "repos/${GITHUB_REPOSITORY}/actions/runs/${candidate}/artifacts?per_page=100" \
+                --jq '.artifacts[] | select(.expired == false) | .name')"
+              if printf '%s\n' "${candidate_names}" | grep -Fxq "mobile-release-evidence"; then
+                run_id="${candidate}"
+                break
+              fi
+            done < <(
+              {
+                gh run list --workflow "Mobile Release" --commit "${SHA}" \
+                  --status success --limit 20 --json databaseId,startedAt
+                gh run list --workflow "Mobile Release" --event workflow_dispatch \
+                  --status success --limit 50 --json databaseId,startedAt,displayTitle \
+                  | jq --arg t "Mobile Release production — ${SHA}" '[.[] | select(.displayTitle == $t)]'
+              } | jq -rs 'add // [] | group_by(.databaseId) | map(.[0]) | sort_by(.startedAt) | reverse | .[].databaseId'
+            )
+            printf '%s' "${run_id}"
+          }
+
           build_run="$(find_run_with_artifact "Build & Publish Artifacts" "release-manifest")"
           if [ -z "${build_run}" ] || [ "${build_run}" = "null" ]; then
             echo "::error title=No release manifest for commit::No successful Build & Publish Artifacts run for ${SHA} carries a release-manifest artifact."
             exit 1
           fi
-          mobile_run="$(find_run_with_artifact "Mobile Release" "mobile-release-evidence")"
+          mobile_run="$(find_mobile_release_run)"
           if [ -z "${mobile_run}" ] || [ "${mobile_run}" = "null" ]; then
-            echo "::error title=No mobile release for commit::No successful Mobile Release run for ${SHA} carries a mobile-release-evidence artifact. Run Mobile Release (track=production) for this commit first, or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion."
+            echo "::error title=No mobile release for commit::No successful Mobile Release run for ${SHA} carries a mobile-release-evidence artifact. Run Mobile Release (track=production, release_sha=${SHA}, dispatched from main) for this commit first, or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion."
             exit 1
           fi
           mkdir -p release mobile-evidence
@@ -717,7 +756,8 @@ jobs:
   # (the P07 attestation is bound to it). Scope: FULL unless a justified
   # not-applicable component (require_mobile=false, or the reviewed
   # scripts/ci/production-release-scope.json) or an existing-gate waiver
-  # applies — then emergency-partial, which can never become a full GO.
+  # applies — then emergency-partial, which can never become ROLLOUT_VERIFIED
+  # (only ROLLOUT_VERIFIED_PARTIAL; and no P01 decision is a production GO).
   # ---------------------------------------------------------------------------
   verify-candidate-evidence:
     needs: [verify-promotion, verify-manifest]
@@ -924,11 +964,17 @@ jobs:
     # re-check the pre-mutation verdict AFTER the production approval — so no
     # frontend rollout can precede that re-check (a days-late approval can no
     # longer roll the frontend while the backend refuses: no mixed release).
+    # This job carries its OWN production approval, so reusable-deploy.yml
+    # re-checks the same verdict again after it (verdict_artifact/verdict_sha;
+    # the reusable workflow refuses a production deploy without them), before
+    # any kubectl — bound to the exact images it rolls out.
     needs: [promotion-ready, verify-promotion, verify-certification, publish-scorecard-secret]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production
       namespace: aivo-prod
+      verdict_artifact: candidate-evidence-pre-mutation
+      verdict_sha: ${{ needs.verify-promotion.outputs.sha }}
       overlay_path: infra/k8s/web/overlays/production
       web_learner_image: ${{ needs.verify-promotion.outputs.web }}
       help_center_image: ${{ needs.verify-promotion.outputs.help }}
@@ -955,6 +1001,7 @@ jobs:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       NEXT_PUBLIC_APPLE_TEAM_ID: ${{ secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
       ANDROID_SIGNING_FINGERPRINTS: ${{ secrets.ANDROID_SIGNING_FINGERPRINTS }}
+      CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
 
   # M01 — after the authorized frontend publication, VERIFY the served artifact
   # is the intended release by its build IDENTITY (a release-sha marker), never
@@ -1201,12 +1248,19 @@ jobs:
     # A12: waits for the full gate barrier plus the ordering deps that must
     # precede backend rollout (frontend deploy, sealed scorecard Secret). The
     # individual gate list is subsumed by promotion-ready so it cannot drift.
-    needs: [promotion-ready, deploy, publish-scorecard-secret, verify-certification]
+    # P01 (verdict TOCTOU): this job carries its OWN production approval (it
+    # can come days after the verdict), so reusable-helm-deploy.yml re-checks
+    # this run's pre-mutation verdict after it — same run, SHA, PHASE_PASS,
+    # maxVerdictAgeHours, the exact manifest bytes — before any kubectl/helm.
+    # verify-promotion is named for its sha output.
+    needs: [promotion-ready, deploy, publish-scorecard-secret, verify-certification, verify-promotion]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: production
       namespace: aivo-prod
       manifest-artifact: release-manifest
+      verdict-artifact: candidate-evidence-pre-mutation
+      verdict-sha: ${{ needs.verify-promotion.outputs.sha }}
       # ops-image: the backup-dr restore-drill CronJob (aivo-system) is rendered
       # from this manifest's digest pin and applied alongside the backend
       # (deploy-from-manifest.sh cronjob-manifest path; HELD on missing
@@ -1214,6 +1268,7 @@ jobs:
       only: node-service,python-service,ops-image
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
 
   # Production smoke is read-only / non-destructive (the reusable smoke wf only
   # exercises health/readiness probes — it never mutates data).
@@ -1350,8 +1405,11 @@ jobs:
           if-no-files-found: error
 
   # Records the GitHub Deployment as SUCCESS — only on a post-rollout verdict
-  # of FULL_PRODUCTION_GO or PARTIAL_SCOPED_GO (P01). The decision, scope and
-  # verdict digest ride in the deployment payload and description.
+  # of ROLLOUT_VERIFIED or ROLLOUT_VERIFIED_PARTIAL (P01): the controlled
+  # installation of this candidate is VERIFIED. It is NOT a production GO: the
+  # description and payload name the P11 production certificate as the single
+  # GO authority (productionGo.decidedBy), and this job never claims one. The
+  # decision, scope and verdict digest ride in the deployment payload.
   release-metadata:
     needs: [verify-promotion, deploy, deploy-backend, smoke-backend, verify-release-identity, verify-post-rollout-evidence]
     runs-on: ubuntu-latest
@@ -1376,11 +1434,20 @@ jobs:
             const sha = process.env.SHA;
             const decision = process.env.DECISION;
             // Defence in depth: the post-rollout job already failed on HOLD.
-            if (!['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'].includes(decision)) {
-              core.setFailed(`post-rollout candidate-evidence verdict is '${decision}' — the deployment is NOT recorded as a release.`);
+            if (!['ROLLOUT_VERIFIED', 'ROLLOUT_VERIFIED_PARTIAL'].includes(decision)) {
+              core.setFailed(`post-rollout candidate-evidence verdict is '${decision}' — the rollout is NOT verified and the deployment is NOT recorded.`);
               return;
             }
             const verdict = process.env.VERDICT_SHA256 || '';
+            // Single GO authority: this run verifies the ROLLOUT only. The
+            // production GO is the P11 certificate's outcome, never this run's.
+            const productionGo = {
+              decidedBy: 'P11 production certificate',
+              workflow: '.github/workflows/production-certificate.yml',
+              artifact: `production-certificate-${sha}`,
+              outcomes: ['FULL_GO', 'PARTIAL_SCOPED', 'HOLD', 'BLOCKED_REAL_ENV'],
+              decidedHere: false,
+            };
             const dep = await github.rest.repos.createDeployment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -1388,22 +1455,23 @@ jobs:
               environment: 'production',
               required_contexts: [],
               auto_merge: false,
-              description: `${decision}: promoted staging-certified digests to aivo-prod`,
-              payload: { candidateEvidence: { decision, scope: process.env.SCOPE, verdictSha256: verdict } },
+              description: `${decision}: staging-certified digests rolled out to aivo-prod; production GO = P11 certificate`,
+              payload: { candidateEvidence: { decision, scope: process.env.SCOPE, verdictSha256: verdict }, productionGo },
             });
             await github.rest.repos.createDeploymentStatus({
               owner: context.repo.owner,
               repo: context.repo.repo,
               deployment_id: dep.data.id,
               state: 'success',
-              description: `${decision} (verdict ${verdict.slice(0, 12)})`,
+              description: `${decision} (verdict ${verdict.slice(0, 12)}); GO decision: P11 certificate`,
             });
             core.summary
-              .addHeading('Production release')
+              .addHeading('Production rollout (verified)')
               .addList([
                 `commit: ${sha}`,
-                `decision: ${decision} (scope ${process.env.SCOPE})`,
+                `rollout verification: ${decision} (scope ${process.env.SCOPE})`,
                 `post-rollout verdict sha256: ${verdict} (artifact candidate-evidence-post-rollout)`,
+                `production GO decision: NOT issued by this run — the P11 production certificate (${productionGo.workflow}, artifact ${productionGo.artifact}) is the only GO authority`,
                 `web-learner: ${process.env.WEB}`,
                 `help-center: ${process.env.HELP}`,
               ])

@@ -1,7 +1,7 @@
 {
   "schema": "aivo.production-certificate.requirements/v1",
-  "version": "2026-09-23.5",
-  "$comment": "P11 production certificate requirements, consumed by scripts/release/production-certificate.mjs. Data only: every condition names the canonical verifier whose decision it CONSUMES (never re-derives) and the real evidence it needs. The certificate's outcome is exactly one of FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV. FULL_GO is impossible while any condition below is unknown, red, skipped, waived, stale, identity-mismatched or supported only by rehearsal/synthetic/fixture evidence. Evidence an operator names (ops drills, the serving gate, execution reports) counts only as the output of its declared producer workflow run, read back through the Actions API and bound to the candidate commit, the run's time window, its inputs and jobs, and (where the producer publishes one) the bytes of its own artifact; where no producer exists the gap is declared (producerGap) and the condition HOLDs. A P01 job conclusion (ci-job-conclusion) never proves which suites executed. Validated by validateRequirements (every path, P01 evidence id, P07 suite, journey-manifest id, Maestro flow, producer workflow and two-tenant test title must exist). The certificate is evidence; the P01 candidate-evidence verdict remains the production gate.",
+  "version": "2026-09-24.int",
+  "$comment": "P11 production certificate requirements, consumed by scripts/release/production-certificate.mjs. Data only: every condition names the canonical verifier whose decision it CONSUMES (never re-derives) and the real evidence it needs. The certificate's outcome is exactly one of FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV. FULL_GO is impossible while any condition below is unknown, red, skipped, waived, stale, identity-mismatched or supported only by rehearsal/synthetic/fixture evidence. Evidence an operator names (ops drills, the serving gate, execution reports) counts only as the output of its declared producer workflow run, read back through the Actions API and bound to the candidate commit, the run's time window, its inputs and jobs, and (where the producer publishes one) the bytes of its own artifact; where no producer exists the gap is declared (producerGap) and the condition HOLDs. A P01 job conclusion (ci-job-conclusion) never proves which suites executed. Validated by validateRequirements (every path, P01 evidence id, P07 suite, journey-manifest id, Maestro flow, producer workflow and two-tenant test title must exist). SINGLE GO AUTHORITY: this certificate is the only artifact that can claim a production GO; the P01 candidate-evidence verdicts remain the MUTATION gates and are rollout-scoped (PHASE_PASS, ROLLOUT_VERIFIED[_PARTIAL]) conditions here, never a GO.",
   "targetEnvironment": "production",
   "freshness": {
     "postRolloutVerdictMaxAgeHours": 72,
@@ -55,17 +55,17 @@
     {
       "id": "release.post-rollout-verdict",
       "category": "release",
-      "title": "P01 post-rollout candidate-evidence verdict for production (the production decision)",
+      "title": "P01 post-rollout candidate-evidence verdict for production (the verified rollout — a condition of the GO, never the GO)",
       "kind": "p01-verdict",
       "phase": "post-rollout",
       "acceptDecisions": [
-        "FULL_PRODUCTION_GO",
-        "PARTIAL_SCOPED_GO"
+        "ROLLOUT_VERIFIED",
+        "ROLLOUT_VERIFIED_PARTIAL"
       ],
       "waivable": false,
       "requiresRealEnvironment": true,
       "evidenceSource": "deploy-production.yml (302713686) artifact candidate-evidence-post-rollout (post-rollout-verdict.json), read through the Actions API (run identity)",
-      "runPackage": "After the controlled installation: node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO"
+      "runPackage": "After the controlled installation: node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL"
     },
     {
       "id": "db.real-postgres-certification",
@@ -99,7 +99,7 @@
       "waivable": true,
       "requiresRealEnvironment": true,
       "evidenceSource": "model-production-readiness.yml (364996276) artifact model-readiness-production-<runId>, judged by scripts/ci/model-production-readiness.mjs evaluateAudit",
-      "runPackage": "gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=<approved-stock|aivo-derivative> -f required_pools=aivo-tutor (docs/ops/model-readiness-audit.md)"
+      "runPackage": "gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true (the committed scope is scripts/ci/production-release-scope.json model; docs/ops/model-readiness-audit.md §9)"
     },
     {
       "id": "model.serving-gate",
@@ -109,12 +109,23 @@
       "component": "model",
       "waivable": true,
       "requiresRealEnvironment": true,
-      "evidenceSource": "python -m model_serving_svc.serving_gate evidence document (aivo.model-serving.serving-gate-evidence/1), read from its producing workflow run's artifact; every required pool gated (PASS, runtime identity accepted) and sent a canary whose receipt pins the gated artifact digest, which must equal the digest the production audit observed",
-      "runPackage": "Add a workflow (e.g. a job of model-production-readiness.yml) that runs the serving gate with the read and canary identities against the production gateway and uploads its JSON as an artifact; declare it here as the producer {workflowPath, artifact:{name, file}}; run it for the candidate after the rollout.",
+      "evidenceSource": "python -m model_serving_svc.serving_gate evidence document (aivo.model-serving.serving-gate-evidence/1) from the serving-gate job (reusable-model-serving-gate.yml) of a model-production-readiness.yml run dispatched for production with run_serving_gate (run title 'Model readiness production — <sha> + serving gate'), read from that run's own serving-gate-production artifact on the candidate commit; every required pool (the committed scripts/ci/production-release-scope.json model.requiredPools) gated (PASS, runtime identity accepted) and sent a canary whose receipt pins the gated artifact digest, which must equal the digest the production audit observed",
+      "runPackage": "After the controlled installation and traffic activation: gh workflow run model-production-readiness.yml --ref <candidate branch at sha> -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true (docs/ops/model-readiness-audit.md §9); commit the pointer docs/release/certificate-evidence/<sha>/serving-gate.json = {\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "requiredPools": [
         "aivo-tutor"
       ],
-      "producerGap": "No workflow runs `python -m model_serving_svc.serving_gate` against the production gateway and publishes its evidence as an artifact, so an operator-supplied serving-gate document cannot be bound to production, the candidate or a run: it is never more than UNVERIFIABLE."
+      "producer": {
+        "workflowPath": ".github/workflows/model-production-readiness.yml",
+        "displayTitle": "^Model readiness production — [0-9a-f]{40} \\+ serving gate$",
+        "requiredJobs": [
+          "audit",
+          "serving-gate / gate"
+        ],
+        "artifact": {
+          "name": "serving-gate-production",
+          "file": "serving-gate-evidence.json"
+        }
+      }
     },
     {
       "id": "model.program-truth",
@@ -214,9 +225,27 @@
         "rollbackSeconds",
         "servingGateAfterRollback"
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback); counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Add a workflow that executes docs/aivo-model-program/ROLLBACK_RUNBOOK.md against the deployed route for the candidate and publishes the post-rollback serving-gate evidence as an artifact; declare it here as the producer (workflowPath, displayTitle, requiredJobs, measure); then run it for the candidate.",
-      "producerGap": "No workflow performs a model rollback through the deployed route and publishes its result (the ROLLBACK_RUNBOOK is an operator procedure). Until one exists, no operator record can be bound to a run that did it."
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback) published by an ops-drill-model-rollback.yml run on the candidate commit as its ops-drill-model-rollback artifact (read from the run through the Actions API; staging only — the drill cannot target production until the P01 postRolloutQuiescence watch names its workflow, so its run title must say staging): the named active traffic binding of a committed pool rolled back through the deployed route with a single-use model-serving:rollback identity, then the post-rollout serving gate (required pools, accepted runtime identities, a synthetic canary) serving from the rollback target. rollbackSeconds and servingGateAfterRollback are derived from that run's jobs, never from the record.",
+      "runPackage": "gh workflow run ops-drill-model-rollback.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active canary deployment id> (docs/ops/ops-drills.md §2; roll forward through the reviewed promotion path afterwards); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-model-rollback.json = {\"drillKind\":\"model-rollback\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "producer": {
+        "workflowPath": ".github/workflows/ops-drill-model-rollback.yml",
+        "displayTitle": "^Ops drill model-rollback staging — [0-9a-f]{40}: aivo-[a-z]+$",
+        "environmentFrom": "^Ops drill model-rollback (staging) ",
+        "requiredJobs": [
+          "preflight",
+          "rollback",
+          "serving-gate-after-rollback / gate",
+          "record"
+        ],
+        "measure": {
+          "rollbackSeconds": "job:rollback:seconds",
+          "servingGateAfterRollback": "job:serving-gate-after-rollback / gate:conclusion"
+        },
+        "artifact": {
+          "name": "ops-drill-model-rollback",
+          "file": "ops-drill-record.json"
+        }
+      }
     },
     {
       "id": "ops.alert-routing",
@@ -235,9 +264,26 @@
         "alertToPageSeconds",
         "acknowledgedBy"
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind alert-routing); counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Add a workflow that fires an Alertmanager test alert through the production route and records delivery time and the acknowledging owner role from the paging provider's API; declare it here as the producer; then run it for the candidate.",
-      "producerGap": "No workflow fires a synthetic alert through the production routing and records the page delivery and acknowledging owner. Until one exists, no operator record can be bound to a run that did it."
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind alert-routing) published by an ops-drill-alert-routing.yml run on the candidate commit as its ops-drill-alert-routing artifact (read from the run through the Actions API): one [DRILL] critical page through the production paging route (alerts-proxy-svc POST /api/alerts/page, delivered to PagerDuty), then from the paging provider's own records the page's incident time (alertToPageSeconds) and the on-call person on the route's escalation policy who acknowledged it (acknowledgedBy; an integration/API acknowledgement never counts). Both measurements are read from the run's own artifact bytes, never from an operator's file.",
+      "runPackage": "gh workflow run ops-drill-alert-routing.yml --ref <candidate branch at sha> -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 (Environment secrets ALERTS_PROXY_SERVICE_TOKEN and a read-only PAGERDUTY_API_TOKEN; docs/ops/ops-drills.md §3); the on-call owner acknowledges, then resolves the drill incident; commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-alert-routing.json = {\"drillKind\":\"alert-routing\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "producer": {
+        "workflowPath": ".github/workflows/ops-drill-alert-routing.yml",
+        "displayTitle": "^Ops drill alert-routing (staging|production) — [0-9a-f]{40}$",
+        "environmentFrom": "^Ops drill alert-routing (staging|production) ",
+        "requiredJobs": [
+          "preflight",
+          "page",
+          "record"
+        ],
+        "measure": {
+          "alertToPageSeconds": "artifact:measurements.alertToPageSeconds",
+          "acknowledgedBy": "artifact:measurements.acknowledgedBy"
+        },
+        "artifact": {
+          "name": "ops-drill-alert-routing",
+          "file": "ops-drill-record.json"
+        }
+      }
     },
     {
       "id": "ops.capacity-cost-limits",
@@ -258,9 +304,26 @@
         "peakLoad",
         "costCeilingRespected"
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind capacity-cost) plus the executed P09 drill record; counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Execute infra/runpod/drills/p09-funded-operations-drill.json under explicit budget authority, and add a workflow that runs the platform load profile against staging for the candidate and publishes its measurements; declare it here as the producer.",
-      "producerGap": "No workflow executes the platform load profile against the candidate with HPA/limit measurements, and the P09 capped funded-operations drill is prepared, not executed. Until a producing run exists, no operator record is evidence."
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind capacity-cost) published by an ops-drill-capacity-cost.yml run on the candidate commit as its ops-drill-capacity-cost artifact (read from the run through the Actions API): the committed load profile (e2e/load/k6-smoke.js thresholds unchanged) against the deployed candidate with HPA/pod limits observed read-only before and after (peakLoad; costCeilingRespected = no HPA above or saturated at maxReplicas, no restart or OOM kill in the window), PLUS the executed P09 capped funded-operations drill (prepared package; executed only under explicit budget authority).",
+      "runPackage": "gh workflow run ops-drill-capacity-cost.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f profile=pilot-peak (docs/ops/ops-drills.md §4), and execute infra/runpod/drills/p09-funded-operations-drill.json under explicit budget authority (docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-capacity-cost.json = {\"drillKind\":\"capacity-cost\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "producer": {
+        "workflowPath": ".github/workflows/ops-drill-capacity-cost.yml",
+        "displayTitle": "^Ops drill capacity-cost (staging|production) — [0-9a-f]{40}: (baseline|pilot-peak|classroom-burst)$",
+        "environmentFrom": "^Ops drill capacity-cost (staging|production) ",
+        "requiredJobs": [
+          "preflight",
+          "load",
+          "record"
+        ],
+        "measure": {
+          "peakLoad": "artifact:measurements.peakLoad",
+          "costCeilingRespected": "artifact:measurements.costCeilingRespected"
+        },
+        "artifact": {
+          "name": "ops-drill-capacity-cost",
+          "file": "ops-drill-record.json"
+        }
+      }
     },
     {
       "id": "ops.incident-runbooks",
@@ -280,11 +343,36 @@
       ],
       "requiredMeasurements": [
         "runbooksExercised",
-        "timeToMitigateSeconds"
+        "timeToMitigateSeconds",
+        "approvals"
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise); counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Add a dispatch workflow for game-day exercises whose Environment approval names the runbook owners and whose jobs record timings and outcomes as an artifact; declare it here as the producer; then run the exercise for the candidate.",
-      "producerGap": "No workflow records a game-day exercise of the listed runbooks (owners, timings, follow-ups) bound to the candidate. Until one exists, no operator record can be bound to a run that did it."
+      "requiredApprovalGates": [
+        "start",
+        "mitigated"
+      ],
+      "requireRunbookCoverage": true,
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise) published by an ops-drill-incident-exercise.yml run on the candidate commit as its ops-drill-incident-exercise artifact (read from the run through the Actions API): the exercised runbook, the scenario, who approved each Environment gate (start, mitigated — read by each gated job from the run's own review history right after its approval) and timeToMitigateSeconds between the two gates. Each gate must be approved by exactly one PERSON (GitHub user type User) who did not dispatch the run: an Environment without required reviewers leaves no approval and the exercise fails. One run exercises ONE runbook; the condition is satisfied only when passed, fresh records of the candidate together cover EVERY listed runbook. All measurements are read from the run's own artifact bytes.",
+      "runPackage": "For EACH listed runbook: gh workflow run ops-drill-incident-exercise.yml --ref <candidate branch at sha> -f environment=<staging|production> -f candidate_sha=<sha> -f runbook=<listed runbook> -f scenario=<id>, dispatched by someone other than the approvers, into an Environment whose required reviewers are the runbook owners (docs/ops/ops-drills.md §5: an Environment without required reviewers fails the exercise; deploy-staging auto-deploys through staging, so staging is not expected to have any, while production requires its reviewers); the owners approve start and mitigated; commit one pointer per run docs/release/certificate-evidence/<sha>/ops-drill-incident-exercise-<runbook basename>.json = {\"drillKind\":\"incident-exercise\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
+      "producer": {
+        "workflowPath": ".github/workflows/ops-drill-incident-exercise.yml",
+        "displayTitle": "^Ops drill incident-exercise (staging|production) — [0-9a-f]{40}: [a-z0-9][a-z0-9-]{2,63}$",
+        "environmentFrom": "^Ops drill incident-exercise (staging|production) ",
+        "requiredJobs": [
+          "preflight",
+          "start",
+          "mitigated",
+          "record"
+        ],
+        "measure": {
+          "runbooksExercised": "artifact:measurements.runbooksExercised",
+          "timeToMitigateSeconds": "artifact:measurements.timeToMitigateSeconds",
+          "approvals": "artifact:measurements.approvals"
+        },
+        "artifact": {
+          "name": "ops-drill-incident-exercise",
+          "file": "ops-drill-record.json"
+        }
+      }
     }
   ],
   "journeys": [
@@ -756,6 +844,11 @@
                   "spec": "tests/staging/parent-write-journeys.spec.ts",
                   "title": "cross-tenant learner access fails closed for an authenticated parent",
                   "direction": "a-denied-b"
+                },
+                {
+                  "spec": "tests/staging/parent-write-journeys.spec.ts",
+                  "title": "a second-tenant parent is refused the first tenant's learner (read and write)",
+                  "direction": "b-denied-a"
                 }
               ]
             },
@@ -797,13 +890,24 @@
               ]
             },
             {
-              "kind": "producer-gap",
-              "what": "No real-service suite has an actor of the second tenant attempt the first tenant's data: the staging lane (parent-write-journeys) and the device lane (cross-tenant-denial) seed one foreign learner and sign in as a first-tenant parent only. e2e/tests/cross-tenant.spec.ts proves both directions, but in-process (next dev + PGlite), which is supplementary.",
-              "twoTenantCases": [
-                {
-                  "direction": "b-denied-a"
-                }
-              ]
+              "kind": "execution-record",
+              "source": "ci-real-service:comms-two-replica-sse-cutoff",
+              "class": "ci-real-service",
+              "suites": [
+                "services/comms-svc/tests/replicas/two-replica-sse-cutoff.test.ts"
+              ],
+              "requiresRealEnvironment": false,
+              "producer": {
+                "workflowPath": ".github/workflows/ci.yml",
+                "requiredJobs": [
+                  "real-service-journeys"
+                ],
+                "artifact": {
+                  "name": "real-service-journey-records",
+                  "file": "journey-execution-comms-two-replica-sse-cutoff.json"
+                },
+                "format": "json"
+              }
             }
           ]
         },
@@ -822,8 +926,24 @@
               ]
             },
             {
-              "kind": "producer-gap",
-              "what": "No established suite exercises the messaging SSE cutoff across two or more deployed comms-svc replicas; the comms-svc cutoff suites run one process against real Postgres."
+              "kind": "execution-record",
+              "source": "ci-real-service:comms-two-replica-sse-cutoff",
+              "class": "ci-real-service",
+              "suites": [
+                "services/comms-svc/tests/replicas/two-replica-sse-cutoff.test.ts"
+              ],
+              "requiresRealEnvironment": false,
+              "producer": {
+                "workflowPath": ".github/workflows/ci.yml",
+                "requiredJobs": [
+                  "real-service-journeys"
+                ],
+                "artifact": {
+                  "name": "real-service-journey-records",
+                  "file": "journey-execution-comms-two-replica-sse-cutoff.json"
+                },
+                "format": "json"
+              }
             }
           ]
         },
@@ -903,7 +1023,8 @@
       "title": "Public enquiry -> canonical platform-admin lead; honest public claims",
       "p11": "Public enquiry -> canonical platform-admin lead receipt; Free marketing claim matches the product; no unsupported diagnostic/autism-test equivalence, savings claim or 'all curricula' promise. Keep provider/model internals out of public copy. Do not change the subscription structure.",
       "journeyManifestIds": [
-        "platform-admin-plane"
+        "platform-admin-plane",
+        "public-enquiry-platform-lead"
       ],
       "checks": [
         {
@@ -921,8 +1042,24 @@
               ]
             },
             {
-              "kind": "producer-gap",
-              "what": "No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately."
+              "kind": "execution-record",
+              "source": "ci-real-service:public-enquiry-to-lead",
+              "class": "ci-real-service",
+              "suites": [
+                "apps/web/src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts"
+              ],
+              "requiresRealEnvironment": false,
+              "producer": {
+                "workflowPath": ".github/workflows/ci.yml",
+                "requiredJobs": [
+                  "real-service-journeys"
+                ],
+                "artifact": {
+                  "name": "real-service-journey-records",
+                  "file": "journey-execution-public-enquiry-to-lead.json"
+                },
+                "format": "json"
+              }
             }
           ]
         },

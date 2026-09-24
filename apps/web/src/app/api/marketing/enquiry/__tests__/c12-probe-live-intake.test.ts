@@ -13,19 +13,36 @@
  *   carrying the ORIGINAL reference and the correction path; the queue still
  *   holds exactly one lead per reference.
  *
+ * P11 — the second block is ONE real-service run of the whole chain: the
+ * shipping BFF route handler → comms-svc and admin-svc as SEPARATE PROCESSES
+ * booted from their deployable entrypoints (src/index.ts start()) → the
+ * canonical lead and its durable handoff row → admin-svc's own scheduler
+ * (`admin.outbox-drain`) delivering the signed CRM webhook to a receiver
+ * this test runs → the platform-admin lead queue reading `delivered`. The
+ * route handler runs in this process (not behind a Next server); nothing on
+ * the path is mocked — the per-IP limiter is the real non-production window.
+ *
  * Skipped without DATABASE_URL (the shared, migrated @aivo/db Postgres — NOT
- * this app's PGlite). The service modules are imported by path, as the other
- * cross-seam suites under src/server/__tests__ do for the mobile client.
+ * this app's PGlite); with AIVO_REQUIRE_REAL_SERVICE_JOURNEYS=1 (ci.yml job
+ * `real-service-journeys`) a missing DATABASE_URL FAILS instead. The second
+ * block boots admin-svc with its schedulers against DATABASE_URL, so point it
+ * at a disposable database. The service modules are imported by path, as
+ * the other cross-seam suites under src/server/__tests__ do for the mobile
+ * client.
  */
-import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import crypto from "node:crypto";
-import type { RateLimitResult } from "@/server/core/ratelimit";
-
-vi.mock("@/server/core/ratelimit", () => ({
-  checkRateLimitPolicy: async (): Promise<RateLimitResult> => ({ ok: true, remaining: 4, resetAt: Date.now() + 60_000, retryAfterSeconds: 0 }),
-}));
+import http from "node:http";
+import net from "node:net";
+import { spawn, type ChildProcess } from "node:child_process";
+import * as jose from "jose";
 
 const DB_URL = process.env.DATABASE_URL;
+if (!DB_URL && process.env.AIVO_REQUIRE_REAL_SERVICE_JOURNEYS === "1") {
+  throw new Error(
+    "AIVO_REQUIRE_REAL_SERVICE_JOURNEYS=1 but DATABASE_URL is not set — the enquiry → platform-admin lead journey must execute against a migrated platform database, not skip",
+  );
+}
 
 // Computed specifiers on purpose: apps/web's tsconfig includes its tests, and
 // a literal path here would pull the whole comms-svc / admin-svc source trees
@@ -184,4 +201,280 @@ describe.skipIf(!DB_URL)("C12 probe: BFF → live comms-svc → real DB → sale
     const denied = await sales.inject({ method: "GET", url: `/api/admin-svc/leads?reference=${refD}`, headers: { authorization: district } });
     expect(denied.statusCode).toBe(403);
   });
+});
+
+// ── P11: one real-service run, web route → comms-svc → lead → admin-svc handoff ──
+
+interface ServiceProcess {
+  label: string;
+  baseUrl: string;
+  output(): string;
+  stop(): Promise<void>;
+}
+
+async function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const port = (srv.address() as net.AddressInfo).port;
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
+/**
+ * Boot a service from its deployable entrypoint as its own process (the
+ * service's own tsx, its own module graph and connection pool) and wait for
+ * its liveness route. Keys and secrets travel in env only, never argv.
+ */
+async function startService(label: string, serviceDir: string, env: Record<string, string>): Promise<ServiceProcess> {
+  const port = await freePort();
+  const cwd = `${REPO_ROOT}${serviceDir}`;
+  const childEnv: NodeJS.ProcessEnv = { ...process.env, NODE_ENV: "test", PORT: String(port), ...env };
+  delete childEnv.NATS_URL; // not under test: each process keeps its pod-local bus
+  let buffer = "";
+  const child: ChildProcess = spawn(`${cwd}/node_modules/.bin/tsx`, [`${cwd}/src/index.ts`], {
+    cwd,
+    env: childEnv,
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
+  });
+  const keep = (d: Buffer) => {
+    buffer = (buffer + d.toString("utf8")).slice(-8000);
+  };
+  child.stdout?.on("data", keep);
+  child.stderr?.on("data", keep);
+  let exited: number | null | undefined;
+  child.on("exit", (code) => {
+    exited = code;
+  });
+  const stop = async () => {
+    if (exited !== undefined) return;
+    const done = new Promise<void>((r) => child.once("exit", () => r()));
+    try {
+      if (child.pid) process.kill(-child.pid, "SIGTERM");
+    } catch {
+      child.kill("SIGTERM");
+    }
+    const timer = setTimeout(() => {
+      try {
+        if (child.pid) process.kill(-child.pid, "SIGKILL");
+      } catch {
+        child.kill("SIGKILL");
+      }
+    }, 3000);
+    await done;
+    clearTimeout(timer);
+  };
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const deadline = Date.now() + 90_000;
+  for (;;) {
+    if (exited !== undefined) throw new Error(`${label} exited (${exited}) during boot:\n${buffer}`);
+    try {
+      const res = await fetch(`${baseUrl}/health`, { signal: AbortSignal.timeout(1000) });
+      if (res.status === 200) break;
+    } catch {
+      /* not listening yet */
+    }
+    if (Date.now() > deadline) {
+      await stop();
+      throw new Error(`${label} did not answer /health within 90s:\n${buffer}`);
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return { label, baseUrl, output: () => buffer, stop };
+}
+
+interface CrmDelivery {
+  headers: http.IncomingHttpHeaders;
+  raw: string;
+  body: { event?: string; lead?: { id?: string; email?: string; type?: string; source?: string } } | null;
+}
+
+describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical platform-admin lead → admin-svc CRM handoff", () => {
+  const CRM_SECRET = `p11-crm-${crypto.randomUUID()}`;
+  const deliveries: CrmDelivery[] = [];
+  const contactIds: string[] = [];
+  let crm: http.Server | null = null;
+  let crmUrl: string;
+  let comms: ServiceProcess | null = null;
+  let admin: ServiceProcess | null = null;
+  let db: any;
+  let dbMod: any;
+  let savedCommsUrl: string | undefined;
+  let privateKey: CryptoKey;
+  let jwtEnv: Record<string, string>;
+
+  const bearer = async (claims: Record<string, unknown>) =>
+    `Bearer ${await new jose.SignJWT({ ...claims, token_use: "access" })
+      .setProtectedHeader({ alg: "RS256" })
+      .setIssuedAt()
+      .setIssuer("aivo:identity-svc")
+      .setExpirationTime("30m")
+      .sign(privateKey)}`;
+
+  beforeAll(async () => {
+    dbMod = await load("packages/db/dist/index.js");
+    db = dbMod.createDb(DB_URL);
+    const keys = await jose.generateKeyPair("RS256", { extractable: true });
+    privateKey = keys.privateKey;
+    jwtEnv = { JWT_PRIVATE_KEY: await jose.exportPKCS8(keys.privateKey), JWT_PUBLIC_KEY: await jose.exportSPKI(keys.publicKey) };
+
+    // The CRM the handoff delivers to: records every signed POST, answers 200.
+    const server = http.createServer((req, res) => {
+      let raw = "";
+      req.on("data", (c) => (raw += c));
+      req.on("end", () => {
+        let body: CrmDelivery["body"] = null;
+        try {
+          body = JSON.parse(raw);
+        } catch {
+          /* recorded as unparsable */
+        }
+        deliveries.push({ headers: req.headers, raw, body });
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end('{"ok":true}');
+      });
+    });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+    crm = server;
+    crmUrl = `http://127.0.0.1:${(server.address() as net.AddressInfo).port}/crm/leads`;
+
+    comms = await startService("comms-svc", "services/comms-svc", {
+      DATABASE_URL: DB_URL!,
+      ...jwtEnv,
+      // Transactional mail is not under test and must never leave the runner.
+      EMAIL_OUTBOX_WORKER_DISABLED: "1",
+    });
+    savedCommsUrl = process.env.COMMS_SVC_URL;
+    process.env.COMMS_SVC_URL = comms.baseUrl;
+  }, 150_000);
+
+  afterAll(async () => {
+    if (savedCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
+    else process.env.COMMS_SVC_URL = savedCommsUrl;
+    await admin?.stop();
+    await comms?.stop();
+    const server = crm;
+    if (server) await new Promise<void>((r) => server.close(() => r()));
+    if (db && contactIds.length > 0) {
+      const { contactSubmissions, leadSubmissions, adaptiveEventOutbox, leadHandoffIdempotencyKey } = dbMod;
+      const { inArray } = await load("packages/db/node_modules/drizzle-orm/index.js");
+      const leads = await db.select({ id: leadSubmissions.id }).from(leadSubmissions).where(inArray(leadSubmissions.contactSubmissionId, contactIds));
+      const leadIds = leads.map((l: { id: string }) => l.id);
+      if (leadIds.length > 0) {
+        await db.delete(adaptiveEventOutbox).where(inArray(adaptiveEventOutbox.idempotencyKey, leadIds.map(leadHandoffIdempotencyKey)));
+        await db.delete(leadSubmissions).where(inArray(leadSubmissions.id, leadIds));
+      }
+      await db.delete(contactSubmissions).where(inArray(contactSubmissions.id, contactIds));
+    }
+    if (db) await dbMod.closeDb(db);
+  }, 60_000);
+
+  async function post(body: Record<string, unknown>) {
+    const { POST } = await import("../route");
+    const res = await POST(
+      new Request("http://localhost/api/marketing/enquiry", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.78" },
+        body: JSON.stringify(body),
+      }),
+    );
+    return { status: res.status, body: (await res.json()) as Envelope };
+  }
+
+  it("a public enquiry becomes exactly one canonical platform-admin lead whose admin-svc handoff reaches the CRM exactly once", async () => {
+    const { contactSubmissions, leadSubmissions, adaptiveEventOutbox, leadHandoffIdempotencyKey } = dbMod;
+    const { eq } = await load("packages/db/node_modules/drizzle-orm/index.js");
+    const run = crypto.randomUUID().slice(0, 8);
+    const enquiry = {
+      kind: "discovery",
+      name: "Morgan Reyes",
+      email: `p11-${run}@district.example`,
+      organization: "P11 Certification Unified School District",
+      role: "district",
+      message: "One-run certification enquiry: readiness pilot next term.",
+      idempotencyKey: crypto.randomUUID(),
+      hp: "",
+    };
+
+    // 1. The public route: received (a reference), never "booked".
+    const first = await post(enquiry);
+    expect(first.status).toBe(200);
+    expect(first.body.data?.duplicate).toBe(false);
+    const reference = first.body.data!.reference!;
+    expect(reference).toMatch(/^AIVO-[0-9A-F]{8}$/);
+
+    // 2. comms-svc committed the receipt, ONE canonical lead and its durable
+    //    handoff row in one transaction — before admin-svc is even running.
+    const [contact] = await db.select({ id: contactSubmissions.id }).from(contactSubmissions).where(eq(contactSubmissions.idempotencyKey, enquiry.idempotencyKey));
+    expect(contact).toBeTruthy();
+    contactIds.push(contact.id);
+    const leadRows = await db.select().from(leadSubmissions).where(eq(leadSubmissions.contactSubmissionId, contact.id));
+    expect(leadRows).toHaveLength(1);
+    const leadId = String(leadRows[0].id);
+    const outboxOf = async () =>
+      (await db.select().from(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.idempotencyKey, leadHandoffIdempotencyKey(leadId))))[0];
+    expect(await outboxOf()).toMatchObject({ eventType: "lead.handoff.requested", sourceService: "admin-svc", status: "pending" });
+
+    // A lost response / double click: the same key answers the same reference, no second lead.
+    const replay = await post(enquiry);
+    expect(replay.status).toBe(200);
+    expect(replay.body.data).toEqual({ success: true, reference, duplicate: true });
+    expect(await db.select({ id: leadSubmissions.id }).from(leadSubmissions).where(eq(leadSubmissions.contactSubmissionId, contact.id))).toHaveLength(1);
+
+    // 3. admin-svc boots; its own scheduler (admin.outbox-drain, first tick
+    //    shortly after boot) drains the handoff to the CRM.
+    admin = await startService("admin-svc", "services/admin-svc", {
+      DATABASE_URL: DB_URL!,
+      ...jwtEnv,
+      CRM_WEBHOOK_URL: crmUrl,
+      CRM_WEBHOOK_SECRET: CRM_SECRET,
+      COMMS_SVC_URL: comms!.baseUrl,
+    });
+    const adminUrl = admin.baseUrl;
+    const platformAdmin = await bearer({ sub: crypto.randomUUID(), role: "PLATFORM_ADMIN", email: `ops-${run}@aivo.test` });
+    const queue = async () => {
+      const res = await fetch(`${adminUrl}/api/admin-svc/leads?reference=${reference}`, { headers: { authorization: platformAdmin } });
+      expect(res.status).toBe(200);
+      return (await res.json()) as { total: number; leads: Array<{ id: string; reference: string; type: string; email: string; message: string | null; handoffStatus: string }> };
+    };
+    // Two separate writes settle a delivery, in this order: deliverLeadHandoff
+    // marks the LEAD `delivered` (what the queue reads) before it returns, and
+    // only then does drainAdaptiveOutboxOnce mark the OUTBOX row `delivered`.
+    // Wait (one bounded deadline) until both have landed, so the assertions
+    // below read settled state instead of racing the drain's second write.
+    let view = await queue();
+    let outbox = await outboxOf();
+    const deadline = Date.now() + 60_000;
+    while ((view.leads[0]?.handoffStatus !== "delivered" || outbox?.status !== "delivered") && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 500));
+      view = await queue();
+      outbox = await outboxOf();
+    }
+    expect(view.total, "exactly one canonical lead per reference in the platform-admin queue").toBe(1);
+    expect(view.leads[0]).toMatchObject({ id: leadId, reference, type: "discovery", email: enquiry.email, message: enquiry.message, handoffStatus: "delivered" });
+
+    // 4. The CRM received exactly one delivery of this lead, signed over its exact body.
+    const mine = deliveries.filter((d) => d.body?.lead?.id === leadId);
+    expect(mine, `admin-svc log tail:\n${admin.output().slice(-2000)}`).toHaveLength(1);
+    const signed = crypto.createHmac("sha256", CRM_SECRET).update(mine[0].raw).digest("hex");
+    expect(mine[0].headers["x-aivo-signature"]).toBe(signed);
+    expect(mine[0].headers["x-aivo-delivery-key"]).toBe(leadId);
+    expect(mine[0].body).toMatchObject({ event: "lead.created", lead: { id: leadId, email: enquiry.email, type: "discovery", source: "discovery_page" } });
+    expect(await outboxOf()).toMatchObject({ status: "delivered" });
+
+    // 5. A replay after delivery is still the same reference and lands nothing new.
+    const late = await post(enquiry);
+    expect(late.body.data).toEqual({ success: true, reference, duplicate: true });
+    expect((await queue()).total).toBe(1);
+    expect(deliveries.filter((d) => d.body?.lead?.id === leadId)).toHaveLength(1);
+
+    // 6. The queue is platform-only: a customer admin is refused.
+    const customer = await bearer({ sub: crypto.randomUUID(), role: "DISTRICT_ADMIN", email: `da-${run}@district.example`, tenantId: crypto.randomUUID() });
+    const denied = await fetch(`${adminUrl}/api/admin-svc/leads?reference=${reference}`, { headers: { authorization: customer } });
+    expect(denied.status).toBe(403);
+    expect(await denied.text()).not.toContain(enquiry.email);
+  }, 240_000);
 });

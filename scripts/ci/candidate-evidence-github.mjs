@@ -27,7 +27,7 @@
 
 import { createHash } from "node:crypto";
 import zlib from "node:zlib";
-import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isInconclusiveConclusion, isNegativeConclusion, requiredEvidence } from "./candidate-evidence-core.mjs";
+import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isInconclusiveConclusion, isNegativeConclusion, negativeEvidenceTitleRe, requiredEvidence } from "./candidate-evidence-core.mjs";
 
 export const MAX_ARTIFACT_BYTES = 25 * 1024 * 1024;
 const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
@@ -359,8 +359,9 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
   // candidate: the core measures "newer" against when the accepted run's
   // EVIDENCE began, which a partial re-run can leave far behind its latest
   // attempt. Such runs (for the candidate by head SHA or by the policy's
-  // negative-evidence title) are kept — never silently truncated.
-  const titleRe = def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", candidateSha.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))) : null;
+  // negative-evidence title, case-insensitively: the title carries the raw
+  // dispatch input) are kept — never silently truncated.
+  const titleRe = negativeEvidenceTitleRe(def, candidateSha);
   const forCandidate = (r) => r.head_sha === candidateSha || (titleRe !== null && titleRe.test(String(r.display_title ?? "")));
   const mayContradict = (r) =>
     forCandidate(r) &&
@@ -410,7 +411,9 @@ export async function collectMutators({ client, policy, watch, sinceIso, label =
     if (!Number.isFinite(since)) throw new Error(`${label}: no anchor time to observe production mutators from`);
     const perPage = Math.min(100, watch.maxRuns ?? 50);
     for (const w of watch.workflows) {
-      const data = await client.getJson(`/repos/${policy.repository}/actions/workflows/${w.workflowId}/runs?per_page=${perPage}&page=1&exclude_pull_requests=true`);
+      // Numeric id, or (a watch by file name) the workflow file's name.
+      const ref = w.workflowId ?? encodeURIComponent(w.workflowPath.slice(w.workflowPath.lastIndexOf("/") + 1));
+      const data = await client.getJson(`/repos/${policy.repository}/actions/workflows/${ref}/runs?per_page=${perPage}&page=1&exclude_pull_requests=true`);
       const items = Array.isArray(data?.workflow_runs) ? data.workflow_runs : [];
       const relevant = items.filter((r) => r.status !== "completed" || Date.parse(r.updated_at) >= since);
       // Newest-first listing: if even the oldest listed run is relevant and
