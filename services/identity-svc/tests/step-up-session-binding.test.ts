@@ -147,11 +147,16 @@ test(
     const { tenant, user, base32Secret } = await seedTotpUser(db);
     try {
       const sid = crypto.randomUUID();
-      // The ORIGINAL access token: 1-second TTL so it is genuinely dead
-      // before the verify leg runs.
-      const original = await mintAccessToken(db, user, "1s", { sid });
+      // The ORIGINAL access token: short-lived so it is genuinely dead before
+      // the verify leg runs. JWT `exp` has whole-second resolution, so a "1s"
+      // TTL can lapse almost at once; on a loaded runner the initiate leg
+      // itself was refused (CI #2805 migration-cycle, 401 at initiate). Give
+      // the initiate leg a real window, then wait until the token's own exp
+      // has passed (verifyJWT applies no clock tolerance).
+      const original = await mintAccessToken(db, user, "4s", { sid });
       const challengeToken = await initiateTotp(app, original);
-      await sleep(1500);
+      const { exp } = JSON.parse(Buffer.from(original.split(".")[1]!, "base64url").toString("utf8")) as { exp: number };
+      await sleep(Math.max(0, exp * 1000 - Date.now()) + 1100);
 
       // The original bearer is now expired — the door itself refuses it.
       const dead = await verifyTotp(app, original, challengeToken, await totpCode(base32Secret));
