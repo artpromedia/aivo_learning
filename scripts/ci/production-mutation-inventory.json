@@ -35,6 +35,22 @@
       "class": "reusable-verification",
       "barrier": "g2 post-rollout serving gate: workflow_call only (never dispatched on its own), binds the caller's target Environment, gates exactly the committed pools (production-release-scope.json model) with ONE synthetic canary each through the deployed invoke route. Its identities are exactly model-serving:read and model-serving:invoke (scripts/ci/model-serving-identity.mjs refuses every other audience); no promote, rollback, kill-switch or binding scope, no mutating kubectl — it can never open traffic or move a stage."
     },
+    ".github/workflows/ops-drill-model-rollback.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref (preflight: candidate_sha == the run's commit, committed pool); the rollback and the post-rollback serving gate bind the selected Environment (its reviewers approve). The ONE production mutation is a binding rollback through the deployed route with a single-use model-serving:rollback identity bound to this file: it deactivates the named active traffic binding in favour of its registered, scorecard-verified rollback target — it cannot promote, register or open traffic. Serialized with the model readiness audit (shared concurrency group)."
+    },
+    ".github/workflows/ops-drill-alert-routing.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; the page job binds the selected Environment (its reviewers approve) and sends ONE [DRILL] critical page through the paging route, then reads the paging provider with a READ-ONLY key. No cluster mutation (kubectl get/port-forward only)."
+    },
+    ".github/workflows/ops-drill-capacity-cost.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; the load job binds the selected Environment (its reviewers approve), drives the committed k6 load profile against the deployed web entry point and reads HPA/pod state with kubectl get only — nothing is scaled, patched or restarted."
+    },
+    ".github/workflows/ops-drill-incident-exercise.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; start and mitigated bind the selected Environment (the runbook owners approve each). No credential, no cluster access, no write permission: approvals and timestamps only."
+    },
     ".github/workflows/identity-auth-diagnose.yml": {
       "class": "read-only-diagnostic",
       "barrier": "workflow_dispatch only; kubectl get/logs reads with redacted output. The only production-secret job without an Environment binding: the graph test allows that only for a read-only class whose job runs no in-pod execution (kubectl exec/cp/attach/debug/run/port-forward), no mutating command and no unclassified script."

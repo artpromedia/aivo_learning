@@ -764,7 +764,7 @@ describe("every production-reaching workflow is classified and behind its barrie
     assert.equal(email.environment, "${{ inputs.environment }}");
   });
 
-  // ── g2: the serving-gate verification reusable ──────
+  // ── g2: the serving-gate verification reusable and the P11 ops drills ──────
   const TRAFFIC_SCOPE_RE = /model-serving:(promote|kill-switch|binding\.register|program\.govern|campaign\.run|internal-eval)\b/;
   function verificationReusableProblems(file, wf) {
     const problems = [];
@@ -776,6 +776,44 @@ describe("every production-reaching workflow is classified and behind its barrie
       if (WRITE_PERMS(job).some((p) => p !== "id-token")) problems.push(`${file}:${id} holds a write permission`);
       if (JSON.stringify(job).includes("continue-on-error")) problems.push(`${file}:${id} tolerates failure`);
     }
+    return problems;
+  }
+  /** A drill's jobs: dispatch-only, from the candidate, Environment-gated where they act, and a published record. */
+  function opsDrillProblems(file, wf) {
+    const problems = [];
+    const kind = file.replace(/^\.github\/workflows\/ops-drill-/, "").replace(/\.ya?ml$/, "");
+    const jobs = wf.jobs ?? {};
+    if (Object.keys(wf.on ?? {}).join(",") !== "workflow_dispatch") problems.push(`${file} must be workflow_dispatch only`);
+    const text = readFileSync(join(REPO_ROOT, file), "utf8");
+    if (!/^run-name: "Ops drill [a-z-]+ \$\{\{ inputs\.environment \}\} — \$\{\{ inputs\.candidate_sha \}\}/m.test(text)) problems.push(`${file}: the run title must pin the drill's environment and candidate (the certificate reads its inputs from it)`);
+    if (!wf.concurrency?.group) problems.push(`${file}: drills of one Environment must not overlap (concurrency)`);
+    if (!new RegExp(`ops-drill\\.mjs preflight --kind ${kind}\\b`).test(runText(jobs.preflight ?? {}))) problems.push(`${file}: preflight must prove the run is the ${kind} drill for the candidate`);
+    if (jobs.preflight?.environment !== undefined) problems.push(`${file}: preflight needs no Environment (no credential)`);
+    for (const [id, job] of Object.entries(jobs)) {
+      if (JSON.stringify(job).includes("continue-on-error")) problems.push(`${file}:${id} tolerates failure`);
+      if (id === "preflight" || id === "record") continue;
+      if (!ancestors(jobs, id).has("preflight")) problems.push(`${file}:${id} must need preflight`);
+      if (job.uses) {
+        if (!VERIFICATION_REUSABLE.has(job.uses)) problems.push(`${file}:${id} calls ${job.uses}, not a verification reusable`);
+        continue;
+      }
+      const acts = /secrets\./.test(JSON.stringify(job)) || /\bkubectl\b|\bk6\b/.test(runText(job)) || WRITE_PERMS(job).length > 0;
+      if (acts && job.environment !== "${{ inputs.environment }}") problems.push(`${file}:${id} acts on a real system without binding the selected Environment`);
+      if (WRITE_PERMS(job).some((p) => p !== "id-token")) problems.push(`${file}:${id} holds a write permission`);
+      if (TRAFFIC_SCOPE_RE.test(runText(job))) problems.push(`${file}:${id} requests a traffic-opening scope`);
+      for (const re of MUTATING_SHELL) if (re.test(runText(job))) problems.push(`${file}:${id} mutates the cluster (${re.source})`);
+    }
+    const record = jobs.record;
+    if (!record) problems.push(`${file}: no record job`);
+    else {
+      if (!needsOf(record).includes("preflight") || needsOf(record).length < 2) problems.push(`${file}: the record job must need preflight and the drill jobs`);
+      if (!/needs\.preflight\.result == 'success'/.test(String(record.if ?? ""))) problems.push(`${file}: the record job must run only for a drill that passed preflight`);
+      if (record.environment !== undefined || WRITE_PERMS(record).length > 0 || /secrets\./.test(JSON.stringify(record))) problems.push(`${file}: the record job holds no credential`);
+      if (!new RegExp(`ops-drill\\.mjs record --kind ${kind}\\b`).test(runText(record))) problems.push(`${file}: the record is built by ops-drill.mjs record --kind ${kind}`);
+      const upload = (record.steps ?? []).find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@"));
+      if (upload?.with?.name !== `ops-drill-${kind}` || !String(upload?.with?.path ?? "").endsWith("/ops-drill-record.json")) problems.push(`${file}: the record artifact must be ops-drill-${kind}/ops-drill-record.json`);
+    }
+    for (const job of Object.values(jobs)) for (const s of job.steps ?? []) if (s.uses && !/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/.test(s.uses)) problems.push(`${file}: ${s.uses} is not SHA-pinned`);
     return problems;
   }
 
@@ -806,6 +844,37 @@ describe("every production-reaching workflow is classified and behind its barrie
     const skipsAudit = structuredClone(audit["serving-gate"]);
     skipsAudit.if = "${{ always() && inputs.run_serving_gate }}";
     assert.ok(ifGuardProblems(skipsAudit, "serving-gate").length > 0, "self-test: a gate that runs after a failed audit is caught");
+  });
+
+  test("g2: every ops drill is dispatch-only, bound to the candidate, Environment-gated where it acts, and publishes its record", () => {
+    const drills = Object.entries(INVENTORY.workflows).filter(([, e]) => e.class === "ops-drill").map(([f]) => f).sort();
+    assert.deepEqual(drills, [".github/workflows/ops-drill-alert-routing.yml", ".github/workflows/ops-drill-capacity-cost.yml", ".github/workflows/ops-drill-incident-exercise.yml", ".github/workflows/ops-drill-model-rollback.yml"]);
+    for (const file of drills) assert.deepEqual(opsDrillProblems(file, loadWorkflow(file)), [], file);
+    // The one drill that mutates production (a binding rollback) is behind preflight AND the Environment.
+    const rb = loadWorkflow(".github/workflows/ops-drill-model-rollback.yml").jobs;
+    assert.equal(rb.rollback.environment, "${{ inputs.environment }}");
+    assert.ok(needsOf(rb["serving-gate-after-rollback"]).includes("rollback"), "the serving gate proves the rolled-back pool serves");
+    assert.match(runText(rb.rollback), /--audience model-serving:rollback=rollback\.jwt/);
+    assert.match(runText(rb.rollback), /--workflow-path \.github\/workflows\/ops-drill-model-rollback\.yml/);
+    // Self-tests.
+    const file = ".github/workflows/ops-drill-model-rollback.yml";
+    const mutants = [
+      [(w) => { w.on.push = {}; }, /workflow_dispatch only/],
+      [(w) => { delete w.jobs.rollback.environment; }, /without binding the selected Environment/],
+      [(w) => { w.jobs.rollback.needs = []; }, /must need preflight/],
+      [(w) => { w.jobs.preflight.steps = w.jobs.preflight.steps.filter((s) => !/preflight --kind/.test(String(s.run ?? ""))); }, /preflight must prove/],
+      [(w) => { w.jobs.rollback.steps.push({ run: "node x.mjs --audience model-serving:promote=p.jwt" }); }, /traffic-opening scope/],
+      [(w) => { w.jobs.rollback["continue-on-error"] = true; }, /tolerates failure/],
+      [(w) => { w.jobs.record.if = "${{ always() }}"; }, /passed preflight/],
+      [(w) => { w.jobs.record.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@")).with.name = "record"; }, /ops-drill-model-rollback\/ops-drill-record\.json/],
+      [(w) => { w.jobs.record.environment = "production"; }, /holds no credential/],
+      [(w) => { w.jobs["serving-gate-after-rollback"].uses = "./.github/workflows/reusable-deploy.yml"; }, /not a verification reusable/],
+    ];
+    for (const [m, expected] of mutants) {
+      const w = structuredClone(loadWorkflow(file));
+      m(w);
+      assert.match(opsDrillProblems(file, w).join("\n"), expected, m.toString());
+    }
   });
 
   // A job holding a PRODUCTION_* secret binds a GitHub Environment (its

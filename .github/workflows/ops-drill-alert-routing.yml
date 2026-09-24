@@ -1,0 +1,221 @@
+name: Ops Drill — Alert Routing
+run-name: "Ops drill alert-routing ${{ inputs.environment }} — ${{ inputs.candidate_sha }}"
+
+# P11 operations drill (g2): ONE synthetic, clearly-labelled page through the
+# PRODUCTION paging route (alerts-proxy-svc POST /api/alerts/page — the route
+# the platform pages its on-call through; the fan-out forwards it to the
+# PagerDuty Events API), then the paging provider's OWN records: when the page
+# became an incident (alertToPageSeconds) and which on-call PERSON on the
+# route's escalation policy acknowledged it (acknowledgedBy). It is the
+# declared producer of ops.alert-routing in
+# docs/release/production-certificate-requirements.json: the certificate reads
+# this run's `ops-drill-alert-routing` artifact (aivo.ops-drill-record/v1).
+#
+# Dispatch-only, from the candidate's ref, Environment-gated (its reviewers
+# approve the page). The page is severity critical (info is never paged) and
+# titled [DRILL]; it carries no customer, learner or tenant data. It does NOT
+# go through the Alertmanager webhook route, which would also auto-open a
+# PUBLIC status-page incident. An integration or API auto-acknowledgement
+# never counts as the owner (acknowledged-by-non-human). The on-call owner
+# resolves the drill incident; the drill holds no write access to the pager.
+#
+# Credentials (Environment secrets, read only by the ONE step that uses each,
+# never printed): ALERTS_PROXY_SERVICE_TOKEN (the paging route's service
+# credential) and PAGERDUTY_API_TOKEN (a READ-ONLY PagerDuty REST key). A
+# missing one is BLOCKED_REAL_ENV and the job fails — never a pass.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment whose paging route is exercised (its reviewers approve)"
+        type: choice
+        options: [production, staging]
+        default: production
+        required: true
+      candidate_sha:
+        description: "The release candidate (40 hex) — must be the commit this run was dispatched from"
+        type: string
+        required: true
+      ack_timeout_minutes:
+        description: "How long the on-call owner has to acknowledge the drill page (1-60)"
+        type: string
+        default: "15"
+        required: true
+      owner:
+        description: "The owning on-call role the page must reach (e.g. platform-oncall)"
+        type: string
+        default: platform-oncall
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-drill-alert-routing-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
+    env:
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: The run is the drill for the candidate
+        run: node scripts/ci/ops-drill.mjs preflight --kind alert-routing --environment "$DRILL_ENVIRONMENT" --candidate-sha "$CANDIDATE_SHA"
+
+      - name: Resolve the candidate's release manifest
+        id: manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/ops-drill.mjs manifest --candidate-sha "$CANDIDATE_SHA"
+
+  page:
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    # One Environment approval covers the page AND the wait for its owner.
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    outputs:
+      fired_at: ${{ steps.page.outputs.fired_at }}
+      alert_to_page_seconds: ${{ steps.ack.outputs.alert_to_page_seconds }}
+      acknowledged_by: ${{ steps.ack.outputs.acknowledged_by }}
+      escalation_policy: ${{ steps.ack.outputs.escalation_policy }}
+      acknowledged_at: ${{ steps.ack.outputs.acknowledged_at }}
+    env:
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Prepare private drill paths
+        run: |
+          set -euo pipefail
+          umask 077
+          install -d -m 700 "$RUNNER_TEMP/drill-kube"
+          printf 'KUBECONFIG=%s\n' "$RUNNER_TEMP/drill-kube/config" >> "$GITHUB_ENV"
+
+      - name: Install verified kubectl
+        run: |
+          set -euo pipefail
+          base=https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/kubectl" "$base"
+          digest="$(curl --fail --silent --show-error --location "$base.sha256")"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/kubectl"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Configure selected cluster
+        env:
+          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+          STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          case "${KUBECONFIG:?the private kubeconfig path was not prepared}" in
+            "$RUNNER_TEMP"/*) ;;
+            *) echo "::error title=Kubeconfig path::KUBECONFIG must be under RUNNER_TEMP."; exit 1 ;;
+          esac
+          if [[ "$DRILL_ENVIRONMENT" == "production" ]]; then
+            bash scripts/ci/write-kubeconfig.sh PRODUCTION_KUBE_CONFIG "$KUBECONFIG"
+          else
+            bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG "$KUBECONFIG"
+          fi
+
+      - name: Page the on-call route with one synthetic drill alert
+        id: page
+        env:
+          ALERTS_PROXY_SERVICE_TOKEN: ${{ secrets.ALERTS_PROXY_SERVICE_TOKEN }}
+        run: |
+          set -euo pipefail
+          namespace="$(node -e 'const c=require("./ci/components.json");const n=c.environments?.[process.env.DRILL_ENVIRONMENT]?.namespace;if(!/^[a-z0-9-]{1,63}$/.test(String(n)))process.exit(1);console.log(n)')"
+          port="$(kubectl --request-timeout=20s -n "$namespace" get service alerts-proxy-svc -o jsonpath='{.spec.ports[0].port}')"
+          [[ "$port" =~ ^[0-9]{1,5}$ ]] || { echo "::error title=Ops drill::service/alerts-proxy-svc has no readable port"; exit 1; }
+          log="$RUNNER_TEMP/drill-port-forward.log"
+          kubectl -n "$namespace" port-forward --address=127.0.0.1 service/alerts-proxy-svc ":${port}" > "$log" 2>&1 &
+          forward=$!
+          trap 'kill "$forward" 2>/dev/null || true' EXIT
+          local_port=""
+          for _ in $(seq 1 50); do
+            local_port="$(sed -n 's/^Forwarding from 127\.0\.0\.1:\([0-9]*\) ->.*/\1/p' "$log" | head -n 1)"
+            [[ -n "$local_port" ]] && break
+            sleep 0.5
+          done
+          [[ -n "$local_port" ]] || { echo "::error title=Ops drill::no tunnel to alerts-proxy-svc (tunnel output withheld)"; exit 1; }
+          node scripts/ci/ops-drill.mjs alert-page --base-url "http://127.0.0.1:${local_port}" \
+            --environment "$DRILL_ENVIRONMENT" --candidate-sha "$CANDIDATE_SHA"
+
+      # The cluster credential is gone before the (long) wait for the owner.
+      - name: Remove cluster credentials
+        if: always()
+        run: bash scripts/ci/remove-kubeconfig.sh "${KUBECONFIG:-}"
+
+      - name: Wait for the owner's acknowledgement (paging provider records)
+        id: ack
+        env:
+          PAGERDUTY_API_TOKEN: ${{ secrets.PAGERDUTY_API_TOKEN }}
+          DEDUP_KEY: ${{ steps.page.outputs.dedup_key }}
+          FIRED_AT: ${{ steps.page.outputs.fired_at }}
+          ACK_TIMEOUT: ${{ inputs.ack_timeout_minutes }}
+        run: node scripts/ci/ops-drill.mjs alert-ack --dedup-key "$DEDUP_KEY" --fired-at "$FIRED_AT" --timeout-minutes "$ACK_TIMEOUT"
+
+  record:
+    needs: [preflight, page]
+    if: ${{ always() && needs.preflight.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      NEEDS_JSON: ${{ toJSON(needs) }}
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      DRILL_OWNER: ${{ inputs.owner }}
+      MANIFEST_SHA256: ${{ needs.preflight.outputs.manifest_sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Build the drill record from this run
+        id: record
+        run: |
+          mkdir -p "$RUNNER_TEMP/ops-drill"
+          node scripts/ci/ops-drill.mjs record --kind alert-routing --environment "$DRILL_ENVIRONMENT" \
+            --candidate-sha "$CANDIDATE_SHA" --manifest-sha256 "$MANIFEST_SHA256" --owner "$DRILL_OWNER" \
+            --out "$RUNNER_TEMP/ops-drill/ops-drill-record.json"
+
+      - name: Retain the drill record
+        if: ${{ always() && steps.record.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ops-drill-alert-routing
+          path: ${{ runner.temp }}/ops-drill/ops-drill-record.json
+          retention-days: 90
+          if-no-files-found: error

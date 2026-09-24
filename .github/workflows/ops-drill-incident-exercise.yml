@@ -1,0 +1,174 @@
+name: Ops Drill — Incident Game Day
+run-name: "Ops drill incident-exercise ${{ inputs.environment }} — ${{ inputs.candidate_sha }}: ${{ inputs.scenario }}"
+
+# P11 operations drill (g2): the record of a game-day exercise of ONE listed
+# incident runbook by its owners. The exercise itself is human work; this
+# workflow makes it evidence: the Environment's required reviewers (the
+# runbook owners for a game day — docs/ops/ops-drills.md) approve `start`
+# when the exercise begins and `mitigated` when they declare the scenario
+# mitigated, and GitHub records who approved each and when. The record
+# (aivo.ops-drill-record/v1, artifact `ops-drill-incident-exercise`) carries the
+# exercised runbook, the scenario and timeToMitigateSeconds between the two
+# approvals. It is the declared producer of ops.incident-runbooks in
+# docs/release/production-certificate-requirements.json. A rejected
+# `mitigated` approval (or a timeout) fails the drill and records it failed.
+#
+# Dispatch-only, from the candidate's ref. It changes no system: no cluster
+# credential, no token, no write permission — only approvals and timestamps.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment the exercise targets (its reviewers approve start and mitigation)"
+        type: choice
+        options: [staging, production]
+        default: staging
+        required: true
+      candidate_sha:
+        description: "The release candidate (40 hex) — must be the commit this run was dispatched from"
+        type: string
+        required: true
+      runbook:
+        description: "The incident runbook exercised"
+        type: choice
+        options:
+          - docs/devops/production-deployment-runbook.md
+          - docs/devops/rollback-runbook.md
+          - docs/devops/db-rollback-runbook.md
+          - docs/runbooks/district-dashboard-outage.md
+          - docs/runbooks/dsar-export-credential-exposure.md
+          - docs/runbooks/verification-email-not-received.md
+        required: true
+      scenario:
+        description: "Short scenario id (lowercase, hyphenated; e.g. dashboard-db-failover)"
+        type: string
+        required: true
+      owner:
+        description: "The owning role running the exercise (e.g. platform-oncall)"
+        type: string
+        default: platform-oncall
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-drill-incident-exercise-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
+    env:
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      DRILL_SCENARIO: ${{ inputs.scenario }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: The run is the drill for the candidate
+        run: |
+          set -euo pipefail
+          node scripts/ci/ops-drill.mjs preflight --kind incident-exercise --environment "$DRILL_ENVIRONMENT" --candidate-sha "$CANDIDATE_SHA"
+          if [[ ! "$DRILL_SCENARIO" =~ ^[a-z0-9][a-z0-9-]{2,63}$ ]]; then
+            echo "::error title=Ops drill::scenario must be a short lowercase hyphenated id"
+            exit 1
+          fi
+
+      - name: Resolve the candidate's release manifest
+        id: manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/ops-drill.mjs manifest --candidate-sha "$CANDIDATE_SHA"
+
+  # Approved by the runbook owners when the exercise STARTS.
+  start:
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      started_at: ${{ steps.start.outputs.started_at }}
+      runbook: ${{ steps.start.outputs.runbook }}
+      scenario: ${{ steps.start.outputs.scenario }}
+    steps:
+      - name: Exercise started
+        id: start
+        env:
+          DRILL_RUNBOOK: ${{ inputs.runbook }}
+          DRILL_SCENARIO: ${{ inputs.scenario }}
+        run: |
+          set -euo pipefail
+          {
+            printf 'started_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            printf 'runbook=%s\n' "$DRILL_RUNBOOK"
+            printf 'scenario=%s\n' "$DRILL_SCENARIO"
+          } >> "$GITHUB_OUTPUT"
+          echo "Game day started: ${DRILL_SCENARIO} on ${DRILL_RUNBOOK}"
+
+  # Approved by the runbook owners when they declare the scenario MITIGATED.
+  mitigated:
+    needs: start
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      mitigated_at: ${{ steps.mitigated.outputs.mitigated_at }}
+    steps:
+      - name: Scenario mitigated
+        id: mitigated
+        run: printf 'mitigated_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+  record:
+    needs: [preflight, start, mitigated]
+    if: ${{ always() && needs.preflight.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      NEEDS_JSON: ${{ toJSON(needs) }}
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      DRILL_OWNER: ${{ inputs.owner }}
+      MANIFEST_SHA256: ${{ needs.preflight.outputs.manifest_sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Build the drill record from this run
+        id: record
+        run: |
+          mkdir -p "$RUNNER_TEMP/ops-drill"
+          node scripts/ci/ops-drill.mjs record --kind incident-exercise --environment "$DRILL_ENVIRONMENT" \
+            --candidate-sha "$CANDIDATE_SHA" --manifest-sha256 "$MANIFEST_SHA256" --owner "$DRILL_OWNER" \
+            --out "$RUNNER_TEMP/ops-drill/ops-drill-record.json"
+
+      - name: Retain the drill record
+        if: ${{ always() && steps.record.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ops-drill-incident-exercise
+          path: ${{ runner.temp }}/ops-drill/ops-drill-record.json
+          retention-days: 90
+          if-no-files-found: error
