@@ -20,6 +20,7 @@ import {
   sealVerdict,
   sha256Hex,
 } from "../../candidate-evidence-core.mjs";
+import { SERVING_GATE_EVIDENCE_KIND } from "../../model-production-readiness.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(__dirname, "..", "..", "..", "..");
@@ -27,6 +28,10 @@ export const POLICY_PATH = join(REPO_ROOT, "scripts", "ci", "candidate-evidence-
 export const POLICY_BYTES = readFileSync(POLICY_PATH);
 export const POLICY_SHA = sha256Hex(POLICY_BYTES);
 export const policy = () => JSON.parse(POLICY_BYTES.toString("utf8"));
+/** The committed release scope file (production-release-scope.json) — its model block is the release's model scope. */
+export const SCOPE_PATH = join(REPO_ROOT, "scripts", "ci", "production-release-scope.json");
+export const committedScopeFile = () => JSON.parse(readFileSync(SCOPE_PATH, "utf8"));
+export const committedModel = () => committedScopeFile().model;
 
 export const SHA = "3f2a9c1d".repeat(5);
 export const OTHER_SHA = "0bad0bad".repeat(5);
@@ -145,16 +150,63 @@ export function deployReport({ held = [], ok = true, manifestSha = candidate().m
 
 export const MODEL_IMAGE = `ghcr.io/artpromedia/aivo-model-serving-svc@${digest("model")}`;
 
-/** A production model audit (model-production-readiness.mjs report shape). */
-export function modelAudit({ exitCode = 0, blockers = [], images = [MODEL_IMAGE], readyReplicas = 2, desiredReplicas = 2, generation = 3, observedGeneration = 3 } = {}) {
+/** The model artifact a pool's traffic binding serves (what the audit and the canary must agree on). */
+export const poolDigest = (id, seed = "") => digest(`pool-${id}${seed}`);
+export const poolDeployment = (id, n = 1) => `dep-${id}-${n}`;
+
+/** The serving gate's read half as the audit projects it (endpoints.servingGate). */
+function auditGatePools(pools, { digestSeed = "", deployment = 1 } = {}) {
+  return pools.map((modelId) => ({
+    modelId, decision: "PASS", servable: true, deploymentId: poolDeployment(modelId, deployment), artifactDigest: poolDigest(modelId, digestSeed),
+    stage: "canary", identityKind: "approved_stock", runtimeIdentity: "accepted", runtimeReportedDigest: poolDigest(modelId, digestSeed),
+    killSwitch: "clear", ceiling: null, reasonCodes: [], otherReasonCount: 0,
+  }));
+}
+
+/**
+ * A production model audit (model-production-readiness.mjs report shape).
+ * Its declared scope is the COMMITTED model scope by default; `scope: null`
+ * drops it (the pre-g2 fixture shape: no scope, no serving-gate read).
+ */
+export function modelAudit({ exitCode = 0, blockers = [], images = [MODEL_IMAGE], readyReplicas = 2, desiredReplicas = 2, generation = 3, observedGeneration = 3, scope = committedModel(), gatePools = null } = {}) {
+  const pools = scope?.requiredPools ?? [];
   return {
     kind: MODEL_AUDIT_KIND,
     environment: "production",
     observedAt: iso(0.2),
     exitCode,
     blockers,
+    ...(scope ? { scope: { releaseKind: scope.releaseKind ?? null, requiredPools: scope.requiredPools ?? [] } } : {}),
     deployment: { desiredReplicas, readyReplicas, availableReplicas: readyReplicas, generation, observedGeneration, images },
-    endpoints: {},
+    endpoints: scope ? { servingGate: { observation: "OBSERVED", httpStatus: 200, decision: "PASS", pools: gatePools ?? auditGatePools(pools) } } : {},
+  };
+}
+
+/**
+ * The post-rollout serving gate's evidence (python -m
+ * model_serving_svc.serving_gate), GO for the committed pools: every pool
+ * PASS with an accepted runtime identity and one identity-verified synthetic
+ * canary whose receipt pins the gated binding (the one modelAudit() saw).
+ */
+export function servingGateEvidence({ sha = SHA, environment = "production", pools = committedModel().requiredPools, decision = "GO", reasonCodes = [], digestSeed = "", deployment = 1, observedAt = iso(0.2) } = {}) {
+  return {
+    kind: SERVING_GATE_EVIDENCE_KIND,
+    observedAt,
+    subject: { environment, candidateSha: sha },
+    requiredPools: [...pools],
+    decision,
+    reasonCodes,
+    readiness: { httpStatus: 200, status: "ready", reasonCodes: [] },
+    pools: pools.map((modelId) => ({
+      modelId, decision: "PASS", deploymentId: poolDeployment(modelId, deployment), artifactDigest: poolDigest(modelId, digestSeed), modelVersion: "v1",
+      stage: "canary", runtimeIdentity: "accepted", killSwitch: "clear", reasonCodes: [],
+    })),
+    transactions: pools.map((modelId) => ({
+      modelId, httpStatus: 200, deploymentId: poolDeployment(modelId, deployment), artifactDigest: poolDigest(modelId, digestSeed), runtimeArtifactDigest: poolDigest(modelId, digestSeed),
+      modelVersion: "v1", stage: "canary", lane: "traffic", identityVerified: true, latencyMs: 180, guardrailReceipt: true, outputReturned: true,
+      requestId: `serving-gate-${"a".repeat(32)}`,
+    })),
+    identities: { read: "model-serving:read", invoke: "model-serving:invoke" },
   };
 }
 
@@ -254,6 +306,8 @@ function contentFor(def, spec, cand, run) {
       return { content: deployReport() };
     case "model-readiness":
       return { content: modelAudit() };
+    case "serving-gate":
+      return { content: servingGateEvidence() };
     case "production-release-verdict":
       return { content: releaseVerdict({ runId: run.id, manifestSha: cand.manifest?.sha256 ?? candidate().manifest.sha256 }) };
     default:
@@ -340,8 +394,9 @@ export function mutatorRun(workflowPath, { id = newId(), status = "completed", c
   };
 }
 
+/** The committed release scope (FULL, with the committed model scope), plus any extra declarations. */
 export function fullScope(extra = {}) {
-  return resolveScope({ policy: policy(), now: NOW, ...extra });
+  return resolveScope({ policy: policy(), now: NOW, scopeFile: committedScopeFile(), ...extra });
 }
 
 export function defOf(id, phase = "pre-mutation") {

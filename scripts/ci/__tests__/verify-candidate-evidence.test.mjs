@@ -52,6 +52,7 @@ import {
   productionDecisionSection,
   renderVerdictMarkdown,
   requiredEvidence,
+  resolveModelScope,
   resolveScope,
   sealVerdict,
   sha256Hex,
@@ -1187,6 +1188,136 @@ describe("post-rollout model evidence binds readiness AND identity to the releas
     const pre = sealVerdict(evaluate({ phase: "pre-mutation", cand, snapshot: F.completeSnapshot("pre-mutation", { cand }) }), { hmacKey: F.HMAC_KEY });
     const v = evaluate({ phase: "post-rollout", cand, snapshot, context: { preMutation: { verdict: pre, integrity: verifyVerdictIntegrity(pre, { hmacKey: F.HMAC_KEY, requireSignature: true }) } } });
     has(v, "model-production-readiness:image-not-in-manifest");
+  });
+});
+
+describe("post-rollout model scope is the COMMITTED scope, and needs the same run's serving-gate canary (g2)", () => {
+  const MR = "model-production-readiness";
+  const gateOf = (run) => run.artifacts.find((a) => a.name === "serving-gate-production");
+  const auditOf = (run) => run.artifacts.find((a) => a.name.startsWith("model-readiness-production-"));
+  const snap = (fn) => F.completeSnapshot("post-rollout", { mutate: mutateEvidence(MR, (runs) => { fn(runs[0]); return runs; }) });
+  const post = (fn = () => {}, { scope = F.fullScope() } = {}) =>
+    evaluate({ phase: "post-rollout", scope, context: preMutationContext({ scope }), snapshot: snap(fn) });
+  const scopeWith = (model) => F.fullScope({ scopeFile: { ...F.committedScopeFile(), model } });
+  const holdsWith = (v, code) => {
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, `${MR}:${code}`);
+  };
+
+  test("the committed scope names a model scope that agrees with the certificate and the model registry", () => {
+    const model = F.committedModel();
+    assert.deepEqual(resolveModelScope(model).problems, []);
+    const req = JSON.parse(readFileSync(join(F.REPO_ROOT, "docs", "release", "production-certificate-requirements.json"), "utf8"));
+    assert.deepEqual([...model.requiredPools].sort(), [...req.conditions.find((c) => c.id === "model.serving-gate").requiredPools].sort(), "the certificate's serving gate must require exactly the committed pools");
+    const kinds = model.requiredPools.map((id) => JSON.parse(readFileSync(join(F.REPO_ROOT, "ml", "model-registry", `${id}.json`), "utf8")).identityKind);
+    const servedAs = model.releaseKind === "approved-stock" ? "approved_stock" : "aivo_derivative";
+    if (model.releaseKind === "approved-stock") assert.ok(kinds.every((k) => k === servedAs), `approved-stock needs every pool registered approved_stock (${kinds})`);
+    else assert.ok(kinds.includes(servedAs), "aivo-derivative needs a derivative pool");
+    // The verdict records it (the pre-mutation/post-rollout pair must agree on it).
+    const v = evaluate({ phase: "post-rollout", context: preMutationContext() });
+    assert.deepEqual(v.scope.model, { releaseKind: model.releaseKind, requiredPools: model.requiredPools });
+  });
+
+  test("FULL_PRODUCTION_GO: an audit of exactly the committed scope plus the same run's GO serving gate bound to it", () => {
+    const v = post();
+    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    const e = v.evidence.find((x) => x.id === MR);
+    assert.deepEqual(e.facts[`model-readiness-production-${e.runId}`].scope, { releaseKind: F.committedModel().releaseKind, requiredPools: F.committedModel().requiredPools });
+    const canaries = e.facts["serving-gate-production"].canaries;
+    assert.deepEqual(canaries.map((c) => [c.modelId, c.artifactDigest, c.httpStatus]), F.committedModel().requiredPools.map((id) => [id, F.poolDigest(id), 200]));
+  });
+
+  test("an audit whose declared scope differs from the committed one HOLDs (subset, other pool, superset, other kind, none)", () => {
+    const two = { releaseKind: "approved-stock", requiredPools: ["aivo-tutor", "aivo-reasoner"] };
+    // A SUBSET of the committed pools: the operator audited only one of two.
+    holdsWith(post((r) => { auditOf(r).content = F.modelAudit({ scope: { releaseKind: "approved-stock", requiredPools: ["aivo-tutor"] } }); r.artifacts[1].content = F.servingGateEvidence({ pools: ["aivo-tutor", "aivo-reasoner"] }); }, { scope: scopeWith(two) }), "model-scope-mismatch");
+    // Another pool entirely (the critic's example: only aivo-educore).
+    holdsWith(post((r) => { auditOf(r).content = F.modelAudit({ scope: { releaseKind: "approved-stock", requiredPools: ["aivo-educore"] } }); }), "model-scope-mismatch");
+    // A superset is not the committed scope either.
+    holdsWith(post((r) => { auditOf(r).content = F.modelAudit({ scope: { releaseKind: "approved-stock", requiredPools: ["aivo-tutor", "aivo-reasoner"] } }); }), "model-scope-mismatch");
+    // Another release kind.
+    holdsWith(post((r) => { auditOf(r).content = F.modelAudit({ scope: { releaseKind: "aivo-derivative", requiredPools: F.committedModel().requiredPools } }); }), "model-scope-mismatch");
+    // The pre-g2 fixture shape: no declared scope at all.
+    holdsWith(post((r) => { auditOf(r).content = F.modelAudit({ scope: null }); }), "model-scope-mismatch");
+  });
+
+  test("without a committed model scope nothing about model scope can pass; a malformed one is an invalid scope", () => {
+    const { model, ...noModel } = F.committedScopeFile();
+    assert.ok(model);
+    const bare = F.fullScope({ scopeFile: noModel });
+    assert.equal(bare.model, null);
+    holdsWith(post(() => {}, { scope: bare }), "model-scope-mismatch");
+    for (const bad of [{ releaseKind: "unspecified", requiredPools: ["aivo-tutor"] }, { releaseKind: "approved-stock", requiredPools: [] }, { releaseKind: "approved-stock", requiredPools: ["gpt-4o"] }, { releaseKind: "approved-stock", requiredPools: ["aivo-tutor", "aivo-tutor"] }, "approved-stock"]) {
+      const s = scopeWith(bad);
+      assert.ok(s.problems.some((p) => /scope file: model/.test(p)), JSON.stringify(bad));
+      has(evaluate({ scope: s }), "scope:scope-invalid");
+    }
+    // Model N/A (a justified emergency partial) needs no model scope at all.
+    const na = F.fullScope({ scopeFile: noModel, notApplicable: [{ component: "model", justification: "model plane not installed in production yet; traffic stays closed" }] });
+    const v = evaluate({ phase: "post-rollout", scope: na, context: preMutationContext({ scope: na }), snapshot: F.completeSnapshot("post-rollout", { skip: scopeSkips(na) }) });
+    assert.equal(v.decision, DECISION.PARTIAL_SCOPED_GO, JSON.stringify(v.reasons, null, 2));
+  });
+
+  test("a pre-mutation verdict evaluated under another model scope does not carry over", () => {
+    const other = scopeWith({ releaseKind: "approved-stock", requiredPools: ["aivo-tutor", "aivo-reasoner"] });
+    const v = evaluate({ phase: "post-rollout", scope: F.fullScope(), context: preMutationContext({ scope: other }) });
+    has(v, "pre-mutation-verdict:pre-mutation-verdict-mismatch");
+  });
+
+  test("the audit alone is not model scope: no serving-gate job, a skipped/failed one or no gate artifact HOLDs", () => {
+    holdsWith(post((r) => { r.jobs = r.jobs.filter((j) => j.name !== "serving-gate / gate"); r.artifacts = r.artifacts.filter((a) => a !== gateOf(r)); }), "job-missing");
+    holdsWith(post((r) => { setJob(r, "serving-gate / gate", { conclusion: "skipped" }); r.artifacts = r.artifacts.filter((a) => a !== gateOf(r)); }), "job-skipped");
+    holdsWith(post((r) => setJob(r, "serving-gate / gate", { conclusion: "failure" })), "job-failed");
+    holdsWith(post((r) => { r.artifacts = r.artifacts.filter((a) => a !== gateOf(r)); }), "artifact-missing");
+  });
+
+  test("serving-gate evidence that is not a GO canary for THIS candidate, environment and committed pools HOLDs", () => {
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ decision: "HOLD", reasonCodes: ["required-pool-hold:aivo-tutor", "kill-switch-engaged"] }); }), "artifact-content-invalid");
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ decision: "BLOCKED_REAL_ENV", reasonCodes: ["read-identity-unconfigured"] }); }), "artifact-content-invalid");
+    // The decision itself must be GO: an otherwise-clean document that says HOLD is not a pass.
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ decision: "HOLD", reasonCodes: [] }); }), "artifact-content-invalid");
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ sha: F.OTHER_SHA }); }), "identity-sha-mismatch");
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ environment: "staging" }); }), "identity-environment-mismatch");
+    holdsWith(post((r) => { const d = F.servingGateEvidence(); delete d.subject; gateOf(r).content = d; }), "identity-sha-mismatch");
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ pools: ["aivo-educore"] }); }), "model-scope-mismatch");
+    holdsWith(post((r) => { gateOf(r).content = { ...F.servingGateEvidence(), kind: "aivo.model-serving.serving-gate/1" }; }), "artifact-content-invalid");
+    holdsWith(post((r) => { gateOf(r).content = { ...F.servingGateEvidence(), reasonCodes: ["canary-output-missing"] }; }), "artifact-content-invalid");
+    holdsWith(post((r) => { const d = F.servingGateEvidence(); d.readiness.status = "not-ready"; gateOf(r).content = d; }), "artifact-content-invalid");
+  });
+
+  test("a canary that proves nothing about the gated pool HOLDs (no transaction, unverified receipt, other binding, held pool)", () => {
+    const edit = (fn) => post((r) => { const d = F.servingGateEvidence(); fn(d); gateOf(r).content = d; });
+    holdsWith(edit((d) => { d.transactions = []; }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.transactions[0].identityVerified = false; }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.transactions[0].httpStatus = 503; }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.transactions[0].lane = "internal-eval"; }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.transactions[0].outputReturned = false; }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.transactions[0].runtimeArtifactDigest = F.poolDigest("aivo-tutor", "-other"); }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.transactions[0].deploymentId = F.poolDeployment("aivo-tutor", 9); }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.pools[0].runtimeIdentity = "mismatch"; }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.pools[0].killSwitch = "engaged"; }), "artifact-content-invalid");
+    holdsWith(edit((d) => { d.pools[0].stage = null; d.transactions[0].stage = null; }), "artifact-content-invalid");
+  });
+
+  test("the canary is bound to the AUDITED model: another served artifact, no audit, or a gate before the audit HOLDs", () => {
+    // Gate and receipt agree with each other, but on another artifact than the audit observed served.
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ digestSeed: "-rolled" }); }), "canary-not-bound-to-audit");
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ deployment: 2 }); }), "canary-not-bound-to-audit");
+    // The audit of the run saw no served artifact for the pool.
+    holdsWith(post((r) => { auditOf(r).content = F.modelAudit({ gatePools: [] }); }), "canary-not-bound-to-audit");
+    // No audit artifact in the run: nothing binds the canary.
+    holdsWith(post((r) => { r.artifacts = r.artifacts.filter((a) => a !== auditOf(r)); }), "canary-not-bound-to-audit");
+    // Serving before dependency readiness: a gate observed long before the audit it claims.
+    holdsWith(post((r) => { gateOf(r).content = F.servingGateEvidence({ observedAt: F.iso(0.4) }); }), "canary-not-bound-to-audit");
+  });
+
+  test("policy: a serving-gate artifact must follow the model-readiness artifact of the same evidence", () => {
+    const p = F.policy();
+    const e = p.evidence.find((x) => x.id === MR);
+    assert.deepEqual(e.artifacts.map((a) => a.content), ["model-readiness", "serving-gate"]);
+    assert.ok(e.requiredJobs.includes("serving-gate / gate"));
+    e.artifacts.reverse();
+    assert.match(validatePolicy(p).join("\n"), /serving-gate artifact must follow the model-readiness artifact/);
   });
 });
 

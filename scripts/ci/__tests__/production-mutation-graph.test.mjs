@@ -111,6 +111,12 @@ const MUTATING_SHELL = [
 ];
 const MUTATING_REUSABLE = new Set(["./.github/workflows/reusable-deploy.yml", "./.github/workflows/reusable-helm-deploy.yml"]);
 const READ_ONLY_REUSABLE = new Set(["./.github/workflows/reusable-smoke.yml", "./.github/workflows/secret-preflight.yml"]);
+/**
+ * g2: verification reusables change no production state — the post-rollout
+ * serving gate reads and sends synthetic canary transactions with read +
+ * invoke identities only (its class rules are graph-checked below).
+ */
+const VERIFICATION_REUSABLE = new Set(["./.github/workflows/reusable-model-serving-gate.yml"]);
 
 /** Inline run text without comment lines. */
 function runText(job) {
@@ -140,7 +146,7 @@ export function mutationReasons(job) {
     else if (job.uses === "./.github/workflows/reusable-db-migrate.yml") {
       const readOnly = job.with?.verify_only === true || job.with?.verify_pending === true || job.with?.action === READ_ONLY_MIGRATION_ACTION;
       if (!readOnly) reasons.push("applies migrations");
-    } else if (!READ_ONLY_REUSABLE.has(job.uses)) reasons.push(`calls unclassified reusable ${job.uses}`);
+    } else if (!READ_ONLY_REUSABLE.has(job.uses) && !VERIFICATION_REUSABLE.has(job.uses)) reasons.push(`calls unclassified reusable ${job.uses}`);
     return reasons;
   }
   const text = runText(job);
@@ -756,6 +762,50 @@ describe("every production-reaching workflow is classified and behind its barrie
     // Review #16/#23c (verifier r3): it runs kubectl exec in production pods with the
     // production kubeconfig, so it binds the selected Environment (production reviewer).
     assert.equal(email.environment, "${{ inputs.environment }}");
+  });
+
+  // ── g2: the serving-gate verification reusable ──────
+  const TRAFFIC_SCOPE_RE = /model-serving:(promote|kill-switch|binding\.register|program\.govern|campaign\.run|internal-eval)\b/;
+  function verificationReusableProblems(file, wf) {
+    const problems = [];
+    if (Object.keys(wf.on ?? {}).join(",") !== "workflow_call") problems.push(`${file} must be workflow_call only`);
+    for (const [id, job] of Object.entries(wf.jobs ?? {})) {
+      if (job.environment !== "${{ inputs.environment }}") problems.push(`${file}:${id} must bind the caller's target Environment`);
+      for (const re of MUTATING_SHELL) if (re.test(runText(job))) problems.push(`${file}:${id} mutates (${re.source})`);
+      if (TRAFFIC_SCOPE_RE.test(runText(job)) || /model-serving:rollback\b/.test(runText(job))) problems.push(`${file}:${id} requests a traffic-opening or rollback scope`);
+      if (WRITE_PERMS(job).some((p) => p !== "id-token")) problems.push(`${file}:${id} holds a write permission`);
+      if (JSON.stringify(job).includes("continue-on-error")) problems.push(`${file}:${id} tolerates failure`);
+    }
+    return problems;
+  }
+
+  test("g2: the serving-gate reusable is verification only — caller's Environment, read + invoke, never a mutation", () => {
+    const classified = Object.entries(INVENTORY.workflows).filter(([, e]) => e.class === "reusable-verification").map(([f]) => f);
+    assert.deepEqual(classified, [...VERIFICATION_REUSABLE].map((u) => u.slice(2)), "every verification reusable is classified, and only those");
+    for (const file of classified) assert.deepEqual(verificationReusableProblems(file, loadWorkflow(file)), []);
+    const audit = loadWorkflow(".github/workflows/model-production-readiness.yml").jobs;
+    assert.ok(needsOf(audit["serving-gate"]).includes("audit"), "the gate runs after this run's audit");
+    assert.deepEqual(ifGuardProblems(audit["serving-gate"], "serving-gate"), [], "and only after it succeeded");
+    assert.deepEqual(mutationReasons(audit["serving-gate"]), []);
+    // Self-tests: the rules fail without their guards.
+    const gate = ".github/workflows/reusable-model-serving-gate.yml";
+    const mutants = [
+      (w) => { w.on.workflow_dispatch = {}; },
+      (w) => { delete w.jobs.gate.environment; },
+      (w) => { w.jobs.gate.steps.push({ run: "node x.mjs --audience model-serving:promote=p.jwt" }); },
+      (w) => { w.jobs.gate.steps.push({ run: "kubectl -n aivo-prod scale deploy/model-serving-svc --replicas=0" }); },
+      (w) => { w.jobs.gate.permissions.contents = "write"; },
+    ];
+    for (const m of mutants) {
+      const w = structuredClone(loadWorkflow(gate));
+      m(w);
+      assert.ok(verificationReusableProblems(gate, w).length > 0, m.toString());
+    }
+    const unknown = { uses: "./.github/workflows/some-new-reusable.yml" };
+    assert.deepEqual(mutationReasons(unknown), ["calls unclassified reusable ./.github/workflows/some-new-reusable.yml"], "an unclassified reusable is still a mutation");
+    const skipsAudit = structuredClone(audit["serving-gate"]);
+    skipsAudit.if = "${{ always() && inputs.run_serving_gate }}";
+    assert.ok(ifGuardProblems(skipsAudit, "serving-gate").length > 0, "self-test: a gate that runs after a failed audit is caught");
   });
 
   // A job holding a PRODUCTION_* secret binds a GitHub Environment (its

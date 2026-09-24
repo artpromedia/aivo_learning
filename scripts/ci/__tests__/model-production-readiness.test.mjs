@@ -2,11 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  acquireReadAssertion, applyVerdictToScope, AUDIT_REPORT_KIND, AUTH_REASONS, auditExitCode, BINDING_IDENTITY_KINDS, canonicalTarget,
+  acquireGithubOidcAssertion, acquireReadAssertion, applyVerdictToScope, committedModelScope, loadCommittedModelScope,
+  screenReadAssertion, screenWorkloadAssertion, AUDIT_REPORT_KIND, AUTH_REASONS, auditExitCode, BINDING_IDENTITY_KINDS, canonicalTarget,
   collectAudit, ENDPOINTS, evaluateAudit, explainBlocker, expectedIdentity, GITHUB_OIDC_ISSUER, MANIFEST_LOOKUP_STATES,
   MODEL_FAMILY, REGISTRY_REASONS, RELEASE_SCOPES, renderSummary, resolveScope, SERVING_ENDPOINTS,
   SERVING_GATE_EVIDENCE_KIND, summarizeDeployment, summarizeResponse,
 } from "../model-production-readiness.mjs";
+import { resolveModelScope } from "../candidate-evidence-core.mjs";
 
 const secret = "sensitive-value-must-never-appear";
 // Read-only cluster inventory stubs: no test ever spawns kubectl.
@@ -1488,4 +1490,117 @@ test("mutation survivors of the P03 reviews are killed: image repository, sideca
     report.scope = { releaseKind: kind, requiredPools: ["aivo-educore"] };
     assert.ok(evaluateAudit(report).blockers.includes("release-scope-undefined"), kind);
   }
+});
+
+// ── g2: the audit's scope is the COMMITTED release scope ─────────────────────
+
+test("committed scope: the keyword resolves the reviewed scope; any other declaration is a named blocker", () => {
+  const committed = { releaseKind: "approved-stock", requiredPools: ["aivo-tutor"] };
+  // The workflow default: both inputs are "committed".
+  const ok = resolveScope({ AUDIT_RELEASE_SCOPE: "committed", AUDIT_REQUIRED_POOLS: "committed" }, { committed });
+  assert.deepEqual(ok.blockers, []);
+  assert.equal(ok.scope.releaseKind, "approved-stock");
+  assert.deepEqual(ok.scope.requiredPools, ["aivo-tutor"]);
+  assert.deepEqual(ok.scope.source, { releaseKind: "committed", requiredPools: "committed" });
+  assert.deepEqual(ok.scope.committed, committed);
+  // An explicit declaration equal to the committed scope is accepted (as a dispatch claim).
+  const typed = resolveScope({ AUDIT_RELEASE_SCOPE: "approved-stock", AUDIT_REQUIRED_POOLS: " aivo-tutor " }, { committed });
+  assert.deepEqual(typed.blockers, []);
+  assert.deepEqual(typed.scope.source, { releaseKind: "dispatch", requiredPools: "dispatch" });
+  for (const [env, expected] of [
+    [{ AUDIT_RELEASE_SCOPE: "aivo-derivative", AUDIT_REQUIRED_POOLS: "committed" }, ["release-scope-not-committed:release-kind"]],
+    [{ AUDIT_RELEASE_SCOPE: "committed", AUDIT_REQUIRED_POOLS: "aivo-educore" }, ["release-scope-not-committed:required-pools"]],
+    [{ AUDIT_RELEASE_SCOPE: "committed", AUDIT_REQUIRED_POOLS: "aivo-tutor,aivo-reasoner" }, ["release-scope-not-committed:required-pools"]],
+    [{ AUDIT_RELEASE_SCOPE: "unspecified", AUDIT_REQUIRED_POOLS: "committed" }, ["release-scope-undefined", "release-scope-not-committed:release-kind"]],
+  ]) assert.deepEqual(resolveScope(env, { committed }).blockers, expected, JSON.stringify(env));
+  // A subset of a two-pool committed scope is not the committed scope.
+  const two = { releaseKind: "approved-stock", requiredPools: ["aivo-tutor", "aivo-reasoner"] };
+  assert.deepEqual(resolveScope({ AUDIT_RELEASE_SCOPE: "committed", AUDIT_REQUIRED_POOLS: "aivo-tutor" }, { committed: two }).blockers, ["release-scope-not-committed:required-pools"]);
+  // No usable committed scope: nothing can be the release's scope — never a default.
+  assert.deepEqual(resolveScope({ AUDIT_RELEASE_SCOPE: "committed", AUDIT_REQUIRED_POOLS: "committed" }, { committed: null }).blockers,
+    ["release-scope-undefined", "release-scope-invalid:required-pools", "release-scope-committed-unavailable"]);
+  // Without a committed scope supplied (unit use), the keyword is just an unknown scope.
+  assert.deepEqual(resolveScope({ AUDIT_RELEASE_SCOPE: "committed", AUDIT_REQUIRED_POOLS: "committed" }).blockers,
+    ["release-scope-undefined", "release-scope-invalid:required-pools"]);
+  for (const code of ["release-scope-not-committed:required-pools", "release-scope-committed-unavailable"]) {
+    assert.doesNotMatch(explainBlocker(code), /missing or invalid; no implied scope/, `${code} has its own explanation`);
+  }
+});
+
+test("committed scope: the reviewed file loads, and the collector and P01 agree on what a valid model scope is", () => {
+  const committed = loadCommittedModelScope();
+  assert.ok(committed, "scripts/ci/production-release-scope.json carries a valid model block");
+  assert.deepEqual(committed, committedModelScope(JSON.parse(readFileSync(new URL("../production-release-scope.json", import.meta.url), "utf8"))));
+  assert.equal(loadCommittedModelScope(() => { throw new Error("ENOENT"); }), null);
+  assert.equal(loadCommittedModelScope(() => "{not json"), null);
+  const cases = [
+    committed,
+    { releaseKind: "aivo-derivative", requiredPools: ["aivo-tutor", "aivo-reasoner"] },
+    { releaseKind: "unspecified", requiredPools: ["aivo-tutor"] },
+    { releaseKind: "constructor", requiredPools: ["aivo-tutor"] },
+    { releaseKind: "approved-stock", requiredPools: [] },
+    { releaseKind: "approved-stock", requiredPools: ["gpt-4o"] },
+    { releaseKind: "approved-stock", requiredPools: ["aivo-tutor", "aivo-tutor"] },
+    { releaseKind: "approved-stock", requiredPools: "aivo-tutor" },
+    "approved-stock",
+  ];
+  for (const model of cases) {
+    const p01Valid = resolveModelScope(model).problems.length === 0;
+    assert.equal(committedModelScope({ model }) !== null, p01Valid, JSON.stringify(model));
+  }
+  assert.equal(committedModelScope({}), null);
+});
+
+test("committed scope: the collector applies it end to end — a typed subset never GOes", async () => {
+  const committed = { releaseKind: "aivo-derivative", requiredPools: ["aivo-educore"] };
+  const base = { ...cluster(), request: gateway(), committedScope: committed };
+  const viaKeyword = await collectAudit("production", { ...base, ...scoped({ scope: "committed", pools: "committed" }) });
+  assert.equal(viaKeyword.exitCode, 0, JSON.stringify(viaKeyword.blockers));
+  assert.deepEqual(viaKeyword.scope.requiredPools, ["aivo-educore"]);
+  assert.equal(viaKeyword.scope.source.requiredPools, "committed");
+  const two = { releaseKind: "aivo-derivative", requiredPools: ["aivo-educore", "aivo-kt"] };
+  const subset = await collectAudit("production", { ...base, committedScope: two, ...scoped({ scope: "aivo-derivative", pools: "aivo-educore" }) });
+  assert.equal(subset.exitCode, 2);
+  assert.ok(subset.blockers.includes("release-scope-not-committed:required-pools"), JSON.stringify(subset.blockers));
+  // The pure evaluator re-reads the collector's scope blockers from the report.
+  assert.ok(evaluateAudit(subset).blockers.includes("release-scope-not-committed:required-pools"));
+});
+
+test("workload assertions: any one audience, bound to the named (reusable) workflow and Environment", () => {
+  const GATE = ".github/workflows/reusable-model-serving-gate.yml";
+  const gateRef = `${REPO}/${GATE}@refs/heads/main`;
+  const gateSub = `repo:${REPO}:environment:production:job_workflow_ref:${gateRef}`;
+  const invoke = oidcToken({ aud: "model-serving:invoke", job_workflow_ref: gateRef, sub: gateSub });
+  const opts = { source: "github-oidc", now: NOW_MS, environment: "production", repository: REPO, audience: "model-serving:invoke", workflowPath: GATE, prefix: "gate-identity" };
+  assert.deepEqual(screenWorkloadAssertion(invoke, opts).issues, []);
+  assert.deepEqual(screenWorkloadAssertion(invoke, { ...opts, audience: "model-serving:read" }).issues, ["gate-identity-audience-invalid"]);
+  // The audit's own subject is not the gate's (a read grant never becomes an invoke grant by reuse).
+  assert.deepEqual(screenWorkloadAssertion(oidcToken({ aud: "model-serving:invoke" }), opts).issues, ["gate-identity-subject-not-workflow-bound"]);
+  assert.ok(screenWorkloadAssertion(invoke, { ...opts, environment: "staging" }).issues.includes("gate-identity-environment-mismatch"));
+  const long = oidcToken({ aud: "model-serving:invoke", job_workflow_ref: gateRef, sub: gateSub, exp: Math.floor(NOW_MS / 1000) + 3600 });
+  assert.ok(screenWorkloadAssertion(long, opts).issues.includes("gate-identity-lifetime-too-long"));
+  const elevated = oidcToken({ aud: ["model-serving:invoke", "model-serving:promote"], job_workflow_ref: gateRef, sub: gateSub });
+  assert.ok(screenWorkloadAssertion(elevated, opts).issues.includes("gate-identity-audience-invalid"));
+  // The audit's screening is unchanged: exactly model-serving:read for the audit workflow.
+  const auditOpts = { source: "github-oidc", now: NOW_MS, environment: "production", repository: REPO };
+  assert.deepEqual(screenReadAssertion(READ_TOKEN, auditOpts).issues, []);
+  assert.deepEqual(screenReadAssertion(invoke, auditOpts).issues, ["audit-identity-audience-invalid", "audit-identity-subject-not-workflow-bound"]);
+});
+
+test("workload assertions: the OIDC request names exactly the requested audience; failures are codes only", async () => {
+  const seen = [];
+  const request = async (url, options) => {
+    seen.push({ url, options });
+    return new Response(JSON.stringify({ value: "header.payload.signature" }), { status: 200 });
+  };
+  const env = { ACTIONS_ID_TOKEN_REQUEST_URL: "https://token.actions.example/_apis?api-version=2.0", ACTIONS_ID_TOKEN_REQUEST_TOKEN: secret };
+  const got = await acquireGithubOidcAssertion({ env, request, audience: "model-serving:invoke" });
+  assert.deepEqual(got, { source: "github-oidc", status: "acquired", token: "header.payload.signature" });
+  assert.equal(new URL(seen[0].url).searchParams.get("audience"), "model-serving:invoke");
+  assert.equal(seen[0].options.redirect, "error");
+  assert.deepEqual(await acquireGithubOidcAssertion({ env: {}, request, audience: "model-serving:invoke" }), { source: "github-oidc", status: "unconfigured" });
+  assert.deepEqual(await acquireGithubOidcAssertion({ env: { ...env, ACTIONS_ID_TOKEN_REQUEST_URL: "http://plain.example/" }, request, audience: "x" }), { source: "github-oidc", status: "acquisition-failed" });
+  const refused = await acquireGithubOidcAssertion({ env, request: async () => new Response(secret, { status: 403 }), audience: "x" });
+  assert.deepEqual(refused, { source: "github-oidc", status: "acquisition-failed" });
+  assert.ok(!JSON.stringify(refused).includes(secret));
 });

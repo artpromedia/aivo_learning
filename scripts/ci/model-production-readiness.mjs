@@ -552,6 +552,10 @@ const EXPLANATIONS = [
     + "(a stock scope cannot waive a derivative's training receipt; a derivative scope needs a derivative pool)."],
   ["release-scope-unverified:", "The serving gate did not report a known identity kind for this required pool, so the declared "
     + "scope cannot be verified and nothing is waived."],
+  ["release-scope-not-committed:", "The declared scope is not the COMMITTED release scope (scripts/ci/production-release-scope.json "
+    + "model): an audit of another kind or other pools is a diagnostic, never release evidence — dispatch with release_scope/required_pools = committed."],
+  ["release-scope-committed-unavailable", "The committed release scope (scripts/ci/production-release-scope.json model) is missing or "
+    + "invalid, so no audit can be the release's — fix the reviewed scope file."],
   ["release-scope-", "The release scope (kind + required pools) is missing or invalid; no implied scope can pass."],
   ["audit-identity-", "The audit's read-only workload identity is missing, unusable or not bound to this workflow."],
   ["gateway-auth-mode:", "The gateway does not run in an identity-verifying auth mode (dual or identity)."],
@@ -880,9 +884,18 @@ export function auditExitCode(report, options) {
  * against the served identity kinds, and it may refuse a declared waiver —
  * {@link applyVerdictToScope} then records what was actually applied.
  */
-export function resolveScope(env = process.env) {
-  const releaseKind = Object.hasOwn(RELEASE_SCOPES, env.AUDIT_RELEASE_SCOPE ?? "") ? env.AUDIT_RELEASE_SCOPE : null;
-  const raw = String(env.AUDIT_REQUIRED_POOLS ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+export function resolveScope(env = process.env, { committed } = {}) {
+  // `committed` (the reviewed production-release-scope.json model block,
+  // {releaseKind, requiredPools} | null when absent/invalid) is supplied by
+  // the workflow entry point. The dispatch keyword `committed` selects it;
+  // an explicit declaration is still accepted as a CLAIM but, when it is not
+  // the committed scope, it is a blocker: such an audit is a diagnostic,
+  // never release evidence (P01 refuses it as model-scope-mismatch too).
+  const useCommitted = (value) => committed !== undefined && String(value ?? "").trim() === COMMITTED_SCOPE_KEYWORD;
+  const kindInput = useCommitted(env.AUDIT_RELEASE_SCOPE) ? committed?.releaseKind ?? "" : env.AUDIT_RELEASE_SCOPE ?? "";
+  const releaseKind = Object.hasOwn(RELEASE_SCOPES, kindInput) ? kindInput : null;
+  const raw = useCommitted(env.AUDIT_REQUIRED_POOLS) ? [...(committed?.requiredPools ?? [])]
+    : String(env.AUDIT_REQUIRED_POOLS ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
   const requiredPools = raw.filter((id) => MODEL_FAMILY.includes(id));
   const scope = {
     releaseKind,
@@ -896,7 +909,49 @@ export function resolveScope(env = process.env) {
   if (raw.length === 0 || scope.unrecognizedPoolCount > 0 || scope.requiredPools.length !== raw.length) {
     blockers.push("release-scope-invalid:required-pools");
   }
+  if (committed !== undefined) {
+    scope.source = {
+      releaseKind: useCommitted(env.AUDIT_RELEASE_SCOPE) ? "committed" : "dispatch",
+      requiredPools: useCommitted(env.AUDIT_REQUIRED_POOLS) ? "committed" : "dispatch",
+    };
+    scope.committed = committed ? { releaseKind: committed.releaseKind, requiredPools: [...committed.requiredPools] } : null;
+    if (!committed) blockers.push("release-scope-committed-unavailable");
+    else {
+      if (releaseKind !== committed.releaseKind) blockers.push("release-scope-not-committed:release-kind");
+      const same = scope.requiredPools.length === committed.requiredPools.length
+        && scope.requiredPools.every((id) => committed.requiredPools.includes(id));
+      if (!same) blockers.push("release-scope-not-committed:required-pools");
+    }
+  }
   return { scope, blockers };
+}
+
+/** The dispatch value that selects the committed scope (the workflow default). */
+export const COMMITTED_SCOPE_KEYWORD = "committed";
+/** The reviewed release scope file whose `model` block is the release's model scope. */
+export const RELEASE_SCOPE_FILE = "scripts/ci/production-release-scope.json";
+
+/**
+ * The committed model release scope, validated: {releaseKind, requiredPools}
+ * or null when the file, its `model` block or a value is missing/invalid
+ * (then nothing can be audited as the committed scope — a blocker, never a
+ * default). Read from the workflow's own checkout (the dispatched ref).
+ */
+export function committedModelScope(document) {
+  const model = document?.model;
+  if (!model || typeof model !== "object" || Array.isArray(model)) return null;
+  const pools = Array.isArray(model.requiredPools) ? model.requiredPools : null;
+  if (!Object.hasOwn(RELEASE_SCOPES, model.releaseKind ?? "") || !pools || pools.length === 0
+    || !pools.every((id) => MODEL_FAMILY.includes(id)) || new Set(pools).size !== pools.length) return null;
+  return { releaseKind: model.releaseKind, requiredPools: [...pools] };
+}
+
+export function loadCommittedModelScope(readFile = readFileSync) {
+  try {
+    return committedModelScope(JSON.parse(readFile(join(REPO_ROOT, RELEASE_SCOPE_FILE), "utf8")));
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -992,26 +1047,38 @@ const SUBJECT = /^[A-Za-z0-9:_./@-]{1,300}$/;
  * cannot be the release pipeline's promote/rollback grant.
  */
 export function screenReadAssertion(token, { source, now, environment, repository }) {
+  return screenWorkloadAssertion(token, { source, now, environment, repository, audience: READ_AUDIENCE, workflowPath: AUDIT_WORKFLOW_PATH });
+}
+
+/**
+ * The same screening for any ONE audience and workflow (the serving gate's
+ * read + invoke assertions, a drill's rollback assertion): exactly that
+ * audience, a short lifetime, not expiring, GitHub's issuer, a subject bound
+ * to `workflowPath` (for a reusable workflow: its OWN path — GitHub's
+ * job_workflow_ref names the called workflow) and the job's Environment.
+ * Issue codes carry `prefix` ("audit-identity" for the audit).
+ */
+export function screenWorkloadAssertion(token, { source, now, environment, repository, audience, workflowPath, prefix = "audit-identity" }) {
   const claims = decodeClaims(token);
-  if (!claims) return { issues: ["audit-identity-malformed"], summary: null };
+  if (!claims) return { issues: [`${prefix}-malformed`], summary: null };
   const issues = [];
   const aud = typeof claims.aud === "string" ? [claims.aud] : Array.isArray(claims.aud) ? claims.aud : null;
-  if (!aud || aud.length !== 1 || aud[0] !== READ_AUDIENCE) issues.push("audit-identity-audience-invalid");
+  if (!aud || aud.length !== 1 || aud[0] !== audience) issues.push(`${prefix}-audience-invalid`);
   const { exp, iat, nbf } = claims;
-  if (![exp, iat].every((value) => Number.isFinite(value))) return { issues: [...issues, "audit-identity-malformed"], summary: null };
+  if (![exp, iat].every((value) => Number.isFinite(value))) return { issues: [...issues, `${prefix}-malformed`], summary: null };
   const nowSeconds = now / 1000;
   const lifetime = exp - iat;
-  if (lifetime > MAX_ASSERTION_LIFETIME[source]) issues.push("audit-identity-lifetime-too-long");
-  if (nowSeconds >= exp - EXPIRY_MARGIN_SECONDS) issues.push("audit-identity-expired");
-  if (Number.isFinite(nbf) && nbf > nowSeconds + 60) issues.push("audit-identity-not-yet-valid");
+  if (!(lifetime <= MAX_ASSERTION_LIFETIME[source])) issues.push(`${prefix}-lifetime-too-long`);
+  if (nowSeconds >= exp - EXPIRY_MARGIN_SECONDS) issues.push(`${prefix}-expired`);
+  if (Number.isFinite(nbf) && nbf > nowSeconds + 60) issues.push(`${prefix}-not-yet-valid`);
   let workflowBound = null;
   if (source === "github-oidc") {
-    if (claims.iss !== GITHUB_OIDC_ISSUER) issues.push("audit-identity-issuer-unexpected");
-    const workflow = `${repository}/${AUDIT_WORKFLOW_PATH}@`;
+    if (claims.iss !== GITHUB_OIDC_ISSUER) issues.push(`${prefix}-issuer-unexpected`);
+    const workflow = `${repository}/${workflowPath}@`;
     workflowBound = typeof claims.job_workflow_ref === "string" && claims.job_workflow_ref.startsWith(workflow)
       && typeof claims.sub === "string" && claims.sub.includes(`:job_workflow_ref:${workflow}`);
-    if (!workflowBound) issues.push("audit-identity-subject-not-workflow-bound");
-    if (claims.environment !== environment) issues.push("audit-identity-environment-mismatch");
+    if (!workflowBound) issues.push(`${prefix}-subject-not-workflow-bound`);
+    if (claims.environment !== environment) issues.push(`${prefix}-environment-mismatch`);
   }
   return {
     issues,
@@ -1037,35 +1104,47 @@ export function screenReadAssertion(token, { source, now, environment, repositor
  */
 export async function acquireReadAssertion({ env = process.env, request = fetch, readFile = readFileSync } = {}) {
   const source = env.AUDIT_IDENTITY_SOURCE;
-  if (source === "github-oidc") {
-    const url = env.ACTIONS_ID_TOKEN_REQUEST_URL;
-    const bearer = env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
-    // Absent: the job lacks `id-token: write` — an operator prerequisite.
-    if (!url || !bearer) return { source, status: "unconfigured" };
-    let target;
-    try {
-      target = new URL(url);
-      if (target.protocol !== "https:") return { source, status: "acquisition-failed" };
-      target.searchParams.set("audience", READ_AUDIENCE);
-    } catch {
-      return { source, status: "acquisition-failed" };
-    }
-    try {
-      const response = await request(target.toString(), {
-        method: "GET",
-        headers: { authorization: `bearer ${bearer}`, accept: "application/json" },
-        redirect: "error",
-        signal: AbortSignal.timeout(10000),
-      });
-      const text = await response.text();
-      if (response.status !== 200) return { source, status: "acquisition-failed" };
-      const value = JSON.parse(text)?.value;
-      if (typeof value !== "string" || value.length === 0 || value.length > 8192) return { source, status: "acquisition-failed" };
-      return { source, status: "acquired", token: value };
-    } catch {
-      return { source, status: "acquisition-failed" };
-    }
+  if (source === "github-oidc") return acquireGithubOidcAssertion({ env, request, audience: READ_AUDIENCE });
+  return acquireFileAssertion({ env, readFile, source });
+}
+
+/**
+ * The job's GitHub OIDC token for exactly ONE audience (the job needs
+ * `id-token: write`; nothing is minted here and no secret is involved).
+ * Never logs or returns the request token; failures are status codes only.
+ */
+export async function acquireGithubOidcAssertion({ env = process.env, request = fetch, audience }) {
+  const source = "github-oidc";
+  const url = env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  const bearer = env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  // Absent: the job lacks `id-token: write` — an operator prerequisite.
+  if (!url || !bearer) return { source, status: "unconfigured" };
+  let target;
+  try {
+    target = new URL(url);
+    if (target.protocol !== "https:") return { source, status: "acquisition-failed" };
+    target.searchParams.set("audience", audience);
+  } catch {
+    return { source, status: "acquisition-failed" };
   }
+  try {
+    const response = await request(target.toString(), {
+      method: "GET",
+      headers: { authorization: `bearer ${bearer}`, accept: "application/json" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    });
+    const text = await response.text();
+    if (response.status !== 200) return { source, status: "acquisition-failed" };
+    const value = JSON.parse(text)?.value;
+    if (typeof value !== "string" || value.length === 0 || value.length > 8192) return { source, status: "acquisition-failed" };
+    return { source, status: "acquired", token: value };
+  } catch {
+    return { source, status: "acquisition-failed" };
+  }
+}
+
+function acquireFileAssertion({ env, readFile, source }) {
   if (source === "token-file") {
     const path = env.AUDIT_READ_TOKEN_FILE;
     if (!path) return { source, status: "unconfigured" };
@@ -1274,7 +1353,8 @@ export async function collectAudit(environment, dependencies = {}) {
   const readResource = dependencies.readResource ?? kubectlJson;
   const tunnel = dependencies.openTunnel ?? openTunnel;
   const request = dependencies.request ?? fetch;
-  const { scope, blockers: scopeBlockers } = dependencies.scope ?? resolveScope(env);
+  const { scope, blockers: scopeBlockers } = dependencies.scope
+    ?? resolveScope(env, dependencies.committedScope === undefined ? {} : { committed: dependencies.committedScope });
   const report = {
     kind: AUDIT_REPORT_KIND, environment, observedAt: new Date(now()).toISOString(),
     access: { mode: "anonymous-diagnostic", source: null, audience: READ_AUDIENCE, issuer: null, subject: null,
@@ -1412,8 +1492,9 @@ export function renderSummary(report) {
       + `[${(scope.requiredPools ?? []).join(", ")}]; required results: ${(verdict.requiredDimensions ?? []).join(", ")} `
       + "(the declared scope is checked against each required pool's served identity kind). "
       + "No synthetic canary transaction was observed by this read-only audit: only the post-rollout "
-      + `serving gate's evidence document (\`${SERVING_GATE_EVIDENCE_KIND}\`, from \`python -m model_serving_svc.serving_gate\`) `
-      + "proves one, and traffic activation requires it separately. GO here is a read-only readiness observation, not canary proof.",
+      + `serving gate's evidence document (\`${SERVING_GATE_EVIDENCE_KIND}\`, from \`python -m model_serving_svc.serving_gate\`, `
+      + "the `serving-gate` job of this workflow when dispatched with run_serving_gate) proves one, and the post-rollout "
+      + "verdict requires it separately. GO here is a read-only readiness observation, not canary proof.",
     "",
     ...(rows.length ? ["| Blocker | Why it prevents GO |", "| --- | --- |", ...rows, ""] : ["No blockers observed.", ""]),
     "```json",
@@ -1425,7 +1506,8 @@ export function renderSummary(report) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const report = await collectAudit(process.env.AUDIT_ENVIRONMENT);
+    // The workflow's checkout (the dispatched ref) carries the reviewed scope.
+    const report = await collectAudit(process.env.AUDIT_ENVIRONMENT, { committedScope: loadCommittedModelScope() });
     const directory = process.env.AUDIT_OUTPUT_DIR;
     if (!directory) throw new Error("output-directory-required");
     mkdirSync(directory, { recursive: true, mode: 0o700 });

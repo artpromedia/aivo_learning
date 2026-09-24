@@ -132,6 +132,17 @@ const SERVED = `sha256:${"a".repeat(64)}`;
 const GO_AUDIT = goModelAudit({ now: F.NOW, image: MODEL_IMG, candidateSha: F.SHA, servedDigest: SERVED });
 const auditRecord = (doc = GO_AUDIT) => ({ doc: clone(doc), sha256: sha256Hex(bytesOf(doc)), source: "model-readiness.json" });
 
+/**
+ * The same audit run's serving-gate evidence (g2: the P01 post-rollout verdict
+ * needs it for model scope): a GO canary per committed pool pinning exactly
+ * the binding GO_AUDIT observed served.
+ */
+const P01_GATE = (() => {
+  const doc = F.servingGateEvidence();
+  for (const x of [...doc.pools, ...doc.transactions]) Object.assign(x, { deploymentId: `dep_${x.modelId}`, artifactDigest: SERVED, stage: "production" });
+  for (const t of doc.transactions) t.runtimeArtifactDigest = SERVED;
+  return doc;
+})();
 // ── the P01 verdicts (the REAL evaluator over the P01 fixtures) ─────────────
 
 function setContent(run, name, content) {
@@ -150,7 +161,10 @@ function p01Pair({ scope = F.fullScope(), att = DB_ATT, certs = CERTS, audit = G
   const mutate = (def, runs) => {
     if (def.id === "db-certification") setContent(runs[0], "db-certification-attestation", att);
     if (def.id === "mobile-device-certification") for (const p of ["android", "ios"]) setContent(runs[0], `e2e-certification-${p}`, certs[p]);
-    if (def.id === "model-production-readiness") setContent(runs[0], runs[0].artifacts[0].name, audit);
+    if (def.id === "model-production-readiness") {
+      setContent(runs[0], runs[0].artifacts[0].name, audit);
+      setContent(runs[0], "serving-gate-production", P01_GATE);
+    }
     return runs;
   };
   const run = (phase, context, runId) =>
