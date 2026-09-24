@@ -35,6 +35,7 @@ export {
 } from "./usage-ledger.js";
 
 export {
+  planAccessInputs,
   resolveSessionAccess,
   authorizeSession,
   resolveTutorSessionAccess,

@@ -110,10 +110,15 @@ const DB_ATT = dbAtt();
 /** Every Maestro flow the committed requirements name (so the committed journeys can be satisfied too). */
 const ALL_FLOWS = [...new Set(REQ.journeys.flatMap((j) => j.checks.flatMap((c) => c.evidence.filter((e) => e.kind === "device-flows").flatMap((e) => e.flows))).map(stem))];
 
-/** A device certification in the generate-e2e-certification.mjs shape. */
+/**
+ * A device certification in the generate-e2e-certification.mjs shape,
+ * including the release binding (executed test plan + served-service SHAs)
+ * the P01 device-evidence validator requires (g4).
+ */
 function deviceCert(platform, { sha = F.SHA, patch = null, finishedAt = F.iso(10) } = {}) {
   const flows = ALL_FLOWS.map((flow) => ({ flow, status: "passed", startedAt: F.iso(11), finishedAt, ...(flow === "learner-lesson-complete" ? { ledgerCheck: "passed" } : {}) }));
   const doc = { e2eCertificationVersion: 1, platform, suite: "full", sha, runId: "71000001", artifact: { sha256: sha256Hex(`${platform}-binary`) }, journeyCoverage: { "learner-lesson-complete": "passed" }, startedAt: F.iso(11), finishedAt, counts: {}, complete: true, problems: [], flows, storeSubmissionId: null };
+  Object.assign(doc, F.releaseBinding(doc));
   if (patch) patch(doc);
   const n = (s) => doc.flows.filter((f) => f.status === s).length;
   doc.counts = { planned: doc.flows.length, passed: n("passed"), failed: n("failed"), notExecuted: n("not-executed"), missing: n("missing") };

@@ -742,10 +742,28 @@ const CONTENT_VALIDATORS = {
   },
   "e2e-certification"(doc, { candidateSha, spec }) {
     if (!isObject(doc)) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, "not a certification manifest")] };
-    const problems = verifyE2eCertificationManifest(doc, { sha: candidateSha }).map((p) => contentProblem(REASON.ARTIFACT_CONTENT_INVALID, p));
+    // Device evidence for a CANDIDATE must identify the release it ran
+    // against (P06; g4): the executed test plan's digest (recomputed from the
+    // embedded record, made for this SHA, listing exactly the certified
+    // flows) and the served-service SHAs seed-preflight verified — every
+    // fixture surface serving THIS SHA. A manifest without them proves a
+    // binary passed some flows against some backend, not this release.
+    const problems = verifyE2eCertificationManifest(doc, { sha: candidateSha, requireReleaseBinding: true }).map((p) => contentProblem(REASON.ARTIFACT_CONTENT_INVALID, p));
     if (doc.platform !== spec.platform) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `platform ${doc.platform}, expected ${spec.platform}`));
     if (Array.isArray(spec.suites) && !spec.suites.includes(doc.suite)) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `suite ${doc.suite} is not an accepted release suite (${spec.suites.join("|")}) — the device matrix runs only on the full lane`));
-    return { problems, facts: { platform: doc.platform, suite: doc.suite, planned: doc.counts?.planned ?? null, passed: doc.counts?.passed ?? null } };
+    return {
+      problems,
+      facts: {
+        platform: doc.platform,
+        suite: doc.suite,
+        planned: doc.counts?.planned ?? null,
+        passed: doc.counts?.passed ?? null,
+        testPlanDigest: isObject(doc.testPlan) ? doc.testPlan.digest ?? null : null,
+        servedShas: isObject(doc.servedRelease) && Array.isArray(doc.servedRelease.surfaces)
+          ? Object.fromEntries(doc.servedRelease.surfaces.map((s) => [String(s?.name), s?.sha ?? null]))
+          : null,
+      },
+    };
   },
   "mobile-release-evidence"(doc, { candidateSha }) {
     if (!isObject(doc)) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, "not mobile release evidence")] };

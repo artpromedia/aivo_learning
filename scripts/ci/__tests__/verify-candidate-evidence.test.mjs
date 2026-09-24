@@ -329,6 +329,50 @@ describe("acceptance: every gap HOLDs", () => {
     has(v, "mobile-store-release:evidence-missing");
   });
 
+  test("device evidence must identify the release it ran against: test-plan digest + served-service SHAs (P06, g4)", () => {
+    const withCert = (content) =>
+      evaluate({
+        snapshot: F.completeSnapshot("pre-mutation", {
+          mutate: mutateEvidence("mobile-device-certification", (runs) => {
+            runs[0].artifacts.find((x) => x.name === "e2e-certification-ios").content = content;
+            return runs;
+          }),
+        }),
+      });
+    const details = (v) => v.reasons.filter((r) => r.code === "artifact-content-invalid").map((r) => r.detail ?? r.message ?? JSON.stringify(r)).join(" | ");
+    // Control: the complete, bound manifest passes, and the verdict records both identities.
+    const ok = withCert(F.e2eCert("ios"));
+    assert.equal(ok.decision, DECISION.PHASE_PASS, JSON.stringify(ok.reasons));
+    const facts = ok.evidence.find((e) => e.id === "mobile-device-certification").facts;
+    const iosFacts = Object.entries(facts).find(([k]) => k.startsWith("e2e-certification-ios"))[1];
+    assert.match(iosFacts.testPlanDigest, /^[0-9a-f]{64}$/);
+    assert.equal(iosFacts.servedShas["learning-svc"], F.SHA);
+
+    // A green manifest that records neither (every manifest before this change).
+    let v = withCert(F.e2eCert("ios", { binding: false }));
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "mobile-device-certification:artifact-content-invalid");
+    assert.match(details(v), /test-plan digest missing/);
+    assert.match(details(v), /served-service SHAs missing/);
+
+    // Staging served another commit while the binary passed (consistent-mode lane on a lagging staging).
+    v = withCert(F.e2eCert("ios", { servedSha: F.OTHER_SHA }));
+    assert.equal(v.decision, DECISION.HOLD);
+    assert.match(details(v), /served release: learning-svc served 0bad0bad/);
+
+    // A plan made for another release.
+    v = withCert(F.e2eCert("ios", { planSha: F.OTHER_SHA }));
+    assert.equal(v.decision, DECISION.HOLD);
+    assert.match(details(v), /test plan was made for release/);
+
+    // A doctored record (a flow dropped from the plan after the fact) no longer matches its digest.
+    const doctored = F.e2eCert("ios");
+    doctored.testPlan.record.shards.ios[0].flows = "";
+    v = withCert(doctored);
+    assert.equal(v.decision, DECISION.HOLD);
+    assert.match(details(v), /does not match its recorded plan/);
+  });
+
   test("the real scheduled device run 35815707186 shape (android/ios cert failed) HOLDs", () => {
     const v = evaluate({
       snapshot: F.completeSnapshot("pre-mutation", {
