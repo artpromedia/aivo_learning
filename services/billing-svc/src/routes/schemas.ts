@@ -883,6 +883,7 @@ export const runInternalJobSchema = {
         jobName: { type: "string" },
       },
     },
+    503: errorResponse,
   },
 } as const;
 
