@@ -202,7 +202,10 @@ ever produced one (P01 had not reached main). `release-metadata` records the
 GitHub Deployment as a verified rollout whose payload names the certificate as
 the GO authority (`productionGo.decidedHere: false`), and the operator
 surfaces render the certificate's outcome as the production GO decision
-(`PRODUCTION_CERTIFICATE=<certificate.json>`) above the rollout verification.
+(`PRODUCTION_CERTIFICATE_RUN_ID=<production-certificate.yml run id>` — run
+identity — or `PRODUCTION_CERTIFICATE=<certificate.json>`, a decision other
+than HOLD then only with a verified `PRODUCTION_CERTIFICATE_HMAC_KEY`; a
+hash-only certificate renders HOLD) above the rollout verification.
 
 Every mutation job of these workflows `needs` its verdict job with plain
 `success()` semantics — no `if: always()` / `!cancelled()` / `failure()` on
@@ -399,7 +402,8 @@ GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs eval
 Exit codes: `0` PHASE_PASS / ROLLOUT_VERIFIED[_PARTIAL] (or an accepted verdict), `1` HOLD (or a rejected verdict), `2` usage/config error.
 
 The production GO itself is verified on the certificate:
-`node scripts/release/production-certificate.mjs verify --certificate <certificate.json> --expect-sha "$SHA"`.
+`node scripts/release/production-certificate.mjs verify --run <production-certificate run id> --expect-sha "$SHA" --require-provenance`
+(or `--certificate <certificate.json> --require-provenance` with `PRODUCTION_CERTIFICATE_HMAC_KEY`).
 
 ### Surfaces that consume the verdict
 
@@ -414,8 +418,11 @@ The production GO itself is verified on the certificate:
     is shown only with `CANDIDATE_EVIDENCE_HMAC_KEY` (verified HMAC — labelled
     as "sealed by a key holder, not run identity").
   They render the **production GO decision** from the P11 certificate only
-  (`PRODUCTION_CERTIFICATE=<certificate.json>`, verified: sealed, this SHA,
-  the committed requirements, the FULL_GO invariant; absent/invalid => HOLD)
+  (`PRODUCTION_CERTIFICATE_RUN_ID=<run id>` — run identity — or
+  `PRODUCTION_CERTIFICATE=<certificate.json>` with a verified
+  `PRODUCTION_CERTIFICATE_HMAC_KEY`; verified: sealed, this SHA, the committed
+  requirements, the FULL_GO invariant, self-consistent; absent/invalid/
+  hash-only => HOLD)
   and, below it, the **rollout verification**: the verdict's decision
   verbatim only for the **post-rollout verdict for `production`** of the SHA
   the surface names, after re-checking

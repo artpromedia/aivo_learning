@@ -62,8 +62,13 @@
 //                --sha <sha> [--run-id <id> --workflow-path <.github/workflows/x.yml>]
 //                --out <f>   (without the producing workflow run the record is
 //                            never more than UNVERIFIABLE evidence)
-//   verify     --certificate <f> [--expect-sha <sha>] [--expect-outcome A,B]
-//              [--require-signature] [--max-age-hours <n>] [--requirements <f>]
+//   verify     --certificate <f> and/or --run <production-certificate.yml run id>
+//              (--run: the certificate as that run PUBLISHED it, through the
+//              Actions API — run identity; a --certificate file must equal it)
+//              [--expect-sha <sha>] [--expect-outcome A,B] [--require-signature]
+//              [--require-provenance] (a decision other than HOLD must be
+//              proven — HMAC or --run — never hash-only)
+//              [--max-age-hours <n>] [--requirements <f>]
 //   summarize  --certificate <f>   (markdown; flags an invalid certificate)
 //   resolve    --run <id>   print the candidate SHA a deploy-production run
 //              certified (post-rollout verdict, else pre-mutation) and write
@@ -82,14 +87,16 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, write
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkVerdictRunProvenance, sha256Hex } from "../ci/candidate-evidence-core.mjs";
-import { createGitHubClient, fetchRunVerdict, normalizeJob, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
+import { createGitHubClient, fetchRunVerdict, normalizeArtifact, normalizeJob, normalizeRun, pickZipEntry, readZipEntries, sanitizeError } from "../ci/candidate-evidence-github.mjs";
 import { journalPathOf, loadJournal, loadManifest as loadDbManifest } from "../ci/db-certification.mjs";
 import { parseYamlLite } from "../ci/journey-manifest-lib.mjs";
 import { validateLaunchMatrix } from "./launch-coverage-core.mjs";
 import {
+  CERTIFICATE_WORKFLOW,
   EXECUTION_SOURCES,
   OUTCOME,
   checkCertificateExpectations,
+  checkCertificateRunProvenance,
   evaluateCertificate,
   normalizePlaywrightReport,
   normalizeVitestReport,
@@ -700,13 +707,32 @@ function cmdJourneys(args) {
   return 0;
 }
 
-function cmdVerify(args, env) {
-  if (typeof args.certificate !== "string") throw new UsageError("verify needs --certificate <file>");
-  const cert = readJson(args.certificate, "certificate");
+async function cmdVerify(args, env, { client = null } = {}) {
+  const runId = args.run === undefined ? null : String(args.run);
+  if (typeof args.certificate !== "string" && runId === null) throw new UsageError("verify needs --certificate <file> and/or --run <production-certificate run id>");
+  if (runId !== null && !/^[1-9]\d*$/.test(runId)) throw new UsageError("--run must be a numeric production-certificate.yml run id");
+  const local = typeof args.certificate === "string" ? readJson(args.certificate, "certificate") : null;
+  let cert = local;
+  let provenance = null;
+  if (runId !== null) {
+    // Run identity: the certificate as that production-certificate.yml run published it.
+    const { policy } = loadP01Policy();
+    const c = client ?? createGitHubClient({ token: env.GITHUB_TOKEN || env.GH_TOKEN, apiUrl: env.GITHUB_API_URL || "https://api.github.com" });
+    provenance = checkCertificateRunProvenance({ repository: policy.repository, run: await fetchCertificateRun({ client: c, repository: policy.repository, runId }), localCertificate: local });
+    cert = provenance.certificate ?? local;
+    if (!cert) {
+      for (const p of provenance.problems) console.error(`::error title=Production certificate rejected::provenance: ${p}`);
+      return 1;
+    }
+  }
   const integrity = verifyCertificateIntegrity(cert, { hmacKey: envKey(env, CERT_HMAC_ENV), requireSignature: args["require-signature"] === true });
   const { sha256: requirementsSha256 } = loadRequirements(args);
+  const proven = integrity.signature === "verified" ? "HMAC" : provenance?.ok ? `run identity (production-certificate.yml run ${provenance.runId})` : null;
   const problems = [
     ...integrity.errors,
+    ...(provenance && !provenance.ok ? provenance.problems.map((p) => `provenance: ${p}`) : []),
+    // --require-provenance: a decision other than HOLD must be proven (HMAC or run identity), never hash-only.
+    ...(args["require-provenance"] === true && cert?.outcome !== OUTCOME.HOLD && !proven ? [`--require-provenance: the ${cert?.outcome} certificate is hash-only (sha256 proves self-consistency, not who produced it) — pass --run <production-certificate run id> or configure ${CERT_HMAC_ENV}`] : []),
     ...checkCertificateExpectations(cert, {
       expectSha: typeof args["expect-sha"] === "string" ? args["expect-sha"] : null,
       expectOutcomes: typeof args["expect-outcome"] === "string" ? args["expect-outcome"].split(",").map((s) => s.trim()).filter(Boolean) : null,
@@ -717,7 +743,7 @@ function cmdVerify(args, env) {
   for (const w of integrity.warnings) console.error(`::warning title=Production certificate::${w}`);
   for (const p of problems) console.error(`::error title=Production certificate rejected::${p}`);
   if (problems.length) return 1;
-  console.log(`[production-certificate] ${args.certificate}: ${cert.outcome} for ${cert.candidate?.sha} — integrity verified${integrity.signature === "verified" ? " (HMAC)" : " (sha256: self-consistency only)"}`);
+  console.log(`[production-certificate] ${runId !== null ? `run ${runId}` : args.certificate}: ${cert.outcome} for ${cert.candidate?.sha} — integrity verified; provenance: ${proven ?? "none (sha256: self-consistency only — not a proven decision)"}`);
   return 0;
 }
 
@@ -750,14 +776,47 @@ async function cmdResolve(args, env) {
 
 /** Static validation: requirements (every reference resolves), matrix, scope. */
 /**
- * The certificate an operator surface renders as the production GO decision
- * (single GO authority): PRODUCTION_CERTIFICATE=<certificate.json> — the
- * `production-certificate-<sha>` artifact of production-certificate.yml —
- * judged against the COMMITTED requirements (and its HMAC with
- * PRODUCTION_CERTIFICATE_HMAC_KEY when configured). Returns the
- * productionGoSection inputs; never throws.
+ * Read one production-certificate.yml run as it PUBLISHED its certificate
+ * (GET only): the run, its latest-attempt jobs WITH their steps, its
+ * artifacts, and the certificate.json inside each production-certificate-<sha>
+ * artifact of that run (zip bytes checked against the API digest — the P01
+ * fetch-layer rules). Judged by checkCertificateRunProvenance.
  */
-export function loadCertificateForSurface(env = process.env) {
+export async function fetchCertificateRun({ client, repository, runId }) {
+  if (!/^[1-9]\d*$/.test(String(runId))) throw new Error("the production-certificate run id must be numeric");
+  const run = normalizeRun(await client.getJson(`/repos/${repository}/actions/runs/${runId}`));
+  const jobs = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/jobs?filter=latest`, "jobs", { maxPages: 5 });
+  run.jobs = jobs.items.map((j) => ({ ...normalizeJob(j), steps: Array.isArray(j.steps) ? j.steps.map((s) => ({ name: s?.name ?? null, status: s?.status ?? null, conclusion: s?.conclusion ?? null })) : null }));
+  run.jobsComplete = jobs.complete;
+  const artifacts = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/artifacts`, "artifacts", { maxPages: 3 });
+  run.artifacts = artifacts.items.map(normalizeArtifact);
+  for (const a of run.artifacts) {
+    if (!CERTIFICATE_WORKFLOW.artifactPattern.test(String(a.name)) || a.expired || a.workflowRunId !== run.id) continue;
+    try {
+      const zip = await client.downloadArtifactZip(repository, a.id);
+      if (a.digest && a.digest !== `sha256:${sha256Hex(zip)}`) throw new Error(`artifact ${a.name}: downloaded archive digest does not match the API digest`);
+      a.content = JSON.parse(pickZipEntry(readZipEntries(zip), CERTIFICATE_WORKFLOW.file).toString("utf8"));
+    } catch (err) {
+      a.content = null;
+      a.contentError = sanitizeError(err);
+    }
+  }
+  return run;
+}
+
+/**
+ * The certificate an operator surface renders as the production GO decision
+ * (single GO authority), judged against the COMMITTED requirements:
+ *   PRODUCTION_CERTIFICATE_RUN_ID=<production-certificate.yml run id> (+ a
+ *     GITHUB_TOKEN with actions:read) — the certificate as that run published
+ *     it, read through the Actions API: run-identity provenance. With
+ *     PRODUCTION_CERTIFICATE also set, that file must equal it exactly.
+ *   PRODUCTION_CERTIFICATE=<certificate.json> alone — the downloaded artifact;
+ *     shown as anything but HOLD only when its HMAC verifies with
+ *     PRODUCTION_CERTIFICATE_HMAC_KEY (a sha256 seal is hash-only).
+ * Returns the productionGoSection inputs; never throws.
+ */
+export async function loadCertificateForSurface(env = process.env, { client = null } = {}) {
   let requirementsSha256 = null;
   try {
     requirementsSha256 = sha256Hex(readBytes(DEFAULT_REQUIREMENTS));
@@ -766,12 +825,35 @@ export function loadCertificateForSurface(env = process.env) {
   }
   const base = { requirementsSha256, hmacKey: envKey(env, CERT_HMAC_ENV) };
   const path = env.PRODUCTION_CERTIFICATE || null;
-  if (!path) return { ...base, source: null };
-  try {
-    return { ...base, source: path, certificate: JSON.parse(readFileSync(resolve(path), "utf8")) };
-  } catch (err) {
-    return { ...base, source: path, readError: String(err.message).split("\n")[0] };
+  const runId = env.PRODUCTION_CERTIFICATE_RUN_ID || null;
+  let local = null;
+  if (path) {
+    try {
+      local = JSON.parse(readFileSync(resolve(path), "utf8"));
+    } catch (err) {
+      return { ...base, source: path, readError: String(err.message).split("\n")[0] };
+    }
   }
+  if (runId) {
+    const source = `production-certificate run ${runId} (API)`;
+    try {
+      const { policy } = loadP01Policy();
+      const c = client ?? createGitHubClient({ token: env.GITHUB_TOKEN || env.GH_TOKEN, apiUrl: env.GITHUB_API_URL || "https://api.github.com" });
+      const run = await fetchCertificateRun({ client: c, repository: policy.repository, runId });
+      const provenance = checkCertificateRunProvenance({ repository: policy.repository, run, localCertificate: local });
+      return {
+        ...base,
+        source: provenance.artifactName ? `production-certificate run ${runId} artifact ${provenance.artifactName} (API)` : source,
+        certificate: provenance.certificate ?? null,
+        provenance,
+        readError: provenance.certificate ? null : provenance.problems.join("; ") || "no certificate was published",
+      };
+    } catch (err) {
+      return { ...base, source, readError: sanitizeError(err) };
+    }
+  }
+  if (!path) return { ...base, source: null };
+  return { ...base, source: path, certificate: local };
 }
 
 export function validateCommitted(root = REPO_ROOT) {
@@ -814,13 +896,13 @@ function cmdValidate() {
   return 0;
 }
 
-export async function main(argv = process.argv.slice(2), env = process.env, log = (m) => console.log(m)) {
+export async function main(argv = process.argv.slice(2), env = process.env, log = (m) => console.log(m), { client = null } = {}) {
   try {
     const args = parseArgs(argv);
     const cmd = args._[0];
     if (cmd === "evaluate") return await cmdEvaluate(args, env, log);
     if (cmd === "journeys") return cmdJourneys(args);
-    if (cmd === "verify") return cmdVerify(args, env);
+    if (cmd === "verify") return await cmdVerify(args, env, { client });
     if (cmd === "summarize") return cmdSummarize(args, env);
     if (cmd === "resolve") return await cmdResolve(args, env);
     if (cmd === "validate") return cmdValidate();

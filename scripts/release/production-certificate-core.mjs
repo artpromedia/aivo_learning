@@ -64,7 +64,10 @@
 // installation; ROLLOUT_VERIFIED[_PARTIAL] after it) and are consumed here as
 // conditions; deploy-production.yml records a verified rollout and names this
 // certificate as the GO authority; operator surfaces render its outcome
-// (productionGoSection) as the production GO decision.
+// (productionGoSection) as the production GO decision — an outcome other
+// than HOLD only with provenance (the production-certificate.yml run it was
+// read from — checkCertificateRunProvenance — or a verified HMAC), never
+// from a hash-only file.
 //
 // Tamper evidence follows the P01 verdict convention: sha256 over canonical
 // JSON (candidate-evidence-core canonicalJson) and, when a key is configured
@@ -1594,6 +1597,46 @@ export function verifyCertificateIntegrity(cert, { hmacKey = null, requireSignat
   return { ok: errors.length === 0, errors, warnings, signature };
 }
 
+/** How far an outcome is from a GO: a stated outcome may be more conservative than its conditions, never less. */
+const OUTCOME_RANK = { [OUTCOME.FULL_GO]: 0, [OUTCOME.PARTIAL_SCOPED]: 1, [OUTCOME.BLOCKED_REAL_ENV]: 2, [OUTCOME.HOLD]: 3 };
+
+/**
+ * The certificate agrees with ITSELF (re-proven from its content alone, like
+ * the FULL_GO invariant): every condition's outcome class is the one its
+ * status implies, the summary counts are the conditions' counts, and the
+ * outcome is no better than the one its conditions, reasons and scope
+ * derive (evaluateCertificate's rule). A sha256 seal only proves nothing was
+ * altered after sealing — a certificate hand-built and then sealed can say
+ * anything; this catches the ones that contradict themselves.
+ */
+export function certificateConsistencyProblems(cert) {
+  const problems = [];
+  const conditions = asList(cert?.conditions);
+  for (const c of conditions) {
+    const expected =
+      c?.status === STATUS.MISSING ? [OUTCOME_CLASS.BLOCKED, OUTCOME_CLASS.HOLD] : [outcomeClassOf(c?.status)];
+    if (!expected.includes(c?.outcomeClass)) problems.push(`${c?.id ?? "?"}: status ${c?.status} cannot have outcome class ${c?.outcomeClass}`);
+  }
+  const counted = {
+    conditions: conditions.length,
+    satisfied: conditions.filter((c) => c?.status === STATUS.SATISFIED).length,
+    notApplicable: conditions.filter((c) => c?.status === STATUS.NOT_APPLICABLE).length,
+    blockedRealEnv: conditions.filter((c) => c?.outcomeClass === OUTCOME_CLASS.BLOCKED).length,
+    hold: conditions.filter((c) => c?.outcomeClass === OUTCOME_CLASS.HOLD).length,
+  };
+  for (const [k, n] of Object.entries(counted)) {
+    if (cert?.summary?.[k] !== n) problems.push(`summary.${k} is ${cert?.summary?.[k] ?? "absent"}, but the conditions count ${n}`);
+  }
+  const classes = conditions.map((c) => c?.outcomeClass);
+  let derived;
+  if (asList(cert?.reasons).length || classes.includes(OUTCOME_CLASS.HOLD) || conditions.length === 0) derived = OUTCOME.HOLD;
+  else if (classes.includes(OUTCOME_CLASS.BLOCKED)) derived = OUTCOME.BLOCKED_REAL_ENV;
+  else if (classes.includes(OUTCOME_CLASS.SCOPED) || asList(cert?.scope?.constraints).length) derived = cert?.p01?.postRollout?.decision ? OUTCOME.PARTIAL_SCOPED : OUTCOME.HOLD;
+  else derived = OUTCOME.FULL_GO;
+  if (cert?.outcome in OUTCOME_RANK && OUTCOME_RANK[cert.outcome] < OUTCOME_RANK[derived]) problems.push(`outcome ${cert.outcome}, but its own conditions, reasons and scope derive ${derived}`);
+  return problems;
+}
+
 /** Consumer expectations: the certificate describes THIS candidate, under THESE requirements, recently enough. */
 export function checkCertificateExpectations(cert, { expectSha = null, expectOutcomes = null, requirementsSha256 = null, maxAgeHours = null, now = Date.now() } = {}) {
   const problems = [];
@@ -1602,6 +1645,7 @@ export function checkCertificateExpectations(cert, { expectSha = null, expectOut
   if (requirementsSha256 && cert?.requirements?.sha256 !== requirementsSha256) problems.push(`the certificate was evaluated under requirements ${cert?.requirements?.sha256 ?? "unknown"}, not the committed ${requirementsSha256} — evidence under another (possibly weaker) requirement set is not this decision`);
   if (!Object.values(OUTCOME).includes(cert?.outcome)) problems.push(`outcome ${cert?.outcome} is not one of ${Object.values(OUTCOME).join(", ")}`);
   if (cert?.outcome === OUTCOME.FULL_GO) problems.push(...fullGoInvariantProblems(cert).map((p) => `FULL_GO invariant: ${p}`));
+  problems.push(...certificateConsistencyProblems(cert).map((p) => `inconsistent: ${p}`));
   if (maxAgeHours !== null && maxAgeHours !== undefined) {
     const t = toMs(cert?.generatedAt);
     if (!Number.isFinite(t) || (now - t) / HOUR_MS > maxAgeHours) problems.push(`the certificate (${cert?.generatedAt}) is older than ${maxAgeHours}h`);
@@ -1616,25 +1660,125 @@ export function checkCertificateExpectations(cert, { expectSha = null, expectOut
 export const GO_SECTION_HEADING = "Production GO decision (P11 production certificate — the single GO authority)";
 
 /**
+ * The workflow whose run PUBLISHES the certificate. Key-less provenance (the
+ * P01 `--run` convention): the certificate as that run published it, read
+ * back through the Actions API — this repository (no fork), this workflow
+ * file on main, a trusted event, its `certificate` job's latest execution,
+ * its one unexpired `production-certificate-<sha>` artifact (zip bytes
+ * matching the API digest), the certificate inside naming that run as its
+ * online evaluator, and the run's own outcome agreeing with it (evaluate
+ * exits 0 only on FULL_GO / PARTIAL_SCOPED; verify and upload must pass).
+ * The workflow is pinned by PATH: it has no numeric id on main yet (it has
+ * never run there — pin its id here once it has).
+ */
+export const CERTIFICATE_WORKFLOW = Object.freeze({
+  path: ".github/workflows/production-certificate.yml",
+  branches: Object.freeze(["main"]),
+  events: Object.freeze(["workflow_run", "workflow_dispatch"]),
+  job: "certificate",
+  artifactPattern: /^production-certificate-([0-9a-f]{40})$/,
+  file: "certificate.json",
+  steps: Object.freeze({ evaluate: "Evaluate the production certificate", verify: "Verify the certificate as a consumer would", upload: "Upload the certificate" }),
+});
+const PASSING_OUTCOMES = new Set([OUTCOME.FULL_GO, OUTCOME.PARTIAL_SCOPED]);
+
+/**
+ * Run-identity provenance of a certificate. `run` is the normalized run
+ * (candidate-evidence-github normalizeRun) with `jobs` (+ each job's `steps`
+ * {name, conclusion}), `jobsComplete` and `artifacts` (normalized, the
+ * certificate artifact carrying `content` or `contentError`). A local copy,
+ * when given, must equal the published certificate exactly. Pure.
+ */
+export function checkCertificateRunProvenance({ repository, run, localCertificate = null, skewMs = 120_000 }) {
+  const W = CERTIFICATE_WORKFLOW;
+  const problems = [];
+  if (!isObject(run)) return { ok: false, problems: ["the certificate run was not observed"], certificate: null };
+  if (!repository || run.repository !== repository) problems.push(`run ${run.id} repository ${run.repository ?? "?"} is not ${repository ?? "the release repository"}`);
+  if (run.headRepository && run.headRepository !== repository) problems.push(`run ${run.id} head repository ${run.headRepository} (fork)`);
+  if (run.path !== W.path) problems.push(`run ${run.id} is ${run.path ?? "?"}, not ${W.path}`);
+  if (!W.branches.includes(run.headBranch)) problems.push(`run ${run.id} ran on ${run.headBranch ?? "?"}, not ${W.branches.join("|")}`);
+  if (!W.events.includes(run.event)) problems.push(`run ${run.id} event ${run.event ?? "?"} is not ${W.events.join("|")}`);
+  if (run.status !== "completed") problems.push(`run ${run.id} is ${run.status ?? "?"}`);
+  if (run.jobsComplete !== true) problems.push(`the job list of run ${run.id} was not fully observed`);
+  const jobs = asList(run.jobs).filter((j) => j?.name === W.job);
+  const job = jobs.length === 1 ? jobs[0] : null;
+  if (!job) problems.push(`run ${run.id} has ${jobs.length} "${W.job}" jobs, expected one`);
+  else if (job.status !== "completed") problems.push(`run ${run.id} job ${W.job} is ${job.status}`);
+  // The one certificate artifact of THIS run, produced during the latest execution of its job.
+  const named = asList(run.artifacts).filter((a) => W.artifactPattern.test(String(a?.name ?? "")) && a.workflowRunId === run.id && a.expired !== true);
+  let artifact = null;
+  let certificate = null;
+  if (named.length !== 1) problems.push(`run ${run.id} has ${named.length} unexpired production-certificate-<sha> artifacts, expected one`);
+  else {
+    artifact = named[0];
+    const t = toMs(artifact.createdAt);
+    const s = toMs(job?.startedAt);
+    const c = toMs(job?.completedAt);
+    if (!(Number.isFinite(t) && Number.isFinite(s) && Number.isFinite(c) && t >= s - skewMs && t <= c + skewMs)) problems.push(`${artifact.name} was not produced by the latest execution of run ${run.id}'s ${W.job} job`);
+    if (artifact.contentError || !isObject(artifact.content)) problems.push(`${artifact.name}: ${artifact.contentError ?? `${W.file} not readable`}`);
+    else certificate = artifact.content;
+  }
+  if (certificate) {
+    const ev = certificate.evaluator ?? {};
+    if (ev.mode !== "online") problems.push(`the published certificate was evaluated ${ev.mode ?? "?"}, not online`);
+    if (String(ev.runId ?? "") !== String(run.id)) problems.push(`the published certificate names evaluator run ${ev.runId ?? "?"}, not ${run.id}`);
+    if (ev.repository !== repository) problems.push(`the published certificate names evaluator repository ${ev.repository ?? "?"}`);
+    if (!W.branches.some((b) => ev.workflowRef === `${repository}/${W.path}@refs/heads/${b}`)) problems.push(`the published certificate names evaluator workflow ${ev.workflowRef ?? "?"}`);
+    const nameSha = W.artifactPattern.exec(artifact.name)?.[1];
+    if (certificate.candidate?.sha !== nameSha) problems.push(`${artifact.name} carries a certificate for ${certificate.candidate?.sha ?? "?"}`);
+    // The run's own conclusion agrees with the outcome it published.
+    const steps = Array.isArray(job?.steps) ? job.steps : null;
+    const step = (n) => steps?.find((x) => x?.name === n) ?? null;
+    if (!steps) problems.push(`the steps of run ${run.id}'s ${W.job} job were not observed`);
+    else {
+      for (const n of [W.steps.verify, W.steps.upload]) if (step(n)?.conclusion !== "success") problems.push(`run ${run.id} step "${n}" is ${step(n)?.conclusion ?? "absent"}`);
+      const evaluated = step(W.steps.evaluate)?.conclusion;
+      const expected = PASSING_OUTCOMES.has(certificate.outcome) ? "success" : "failure";
+      if (evaluated !== expected) problems.push(`run ${run.id} step "${W.steps.evaluate}" is ${evaluated ?? "absent"}, but a ${certificate.outcome} certificate exits ${expected === "success" ? 0 : 1}`);
+    }
+    if (PASSING_OUTCOMES.has(certificate.outcome) && run.conclusion !== "success") problems.push(`run ${run.id} concluded ${run.conclusion ?? "?"}, but published a ${certificate.outcome} certificate`);
+    if (localCertificate !== null) {
+      let same = false;
+      try {
+        same = canonicalJson(localCertificate) === canonicalJson(certificate);
+      } catch {
+        same = false;
+      }
+      if (!same) problems.push(`the certificate file differs from the one run ${run.id} published (artifact ${artifact.id})`);
+    }
+  }
+  return { ok: problems.length === 0, problems, certificate, runId: run.id, artifactId: artifact?.id ?? null, artifactName: artifact?.name ?? null };
+}
+
+/**
  * The "production GO decision" section every operator surface renders: the
- * P11 certificate's outcome, verbatim, and ONLY when the certificate verifies
+ * P11 certificate's outcome, verbatim, ONLY when the certificate verifies
  * (sealed and unaltered, for the SHA the surface describes — a full SHA or an
  * unambiguous >= 7-hex prefix — under the committed requirements, the FULL_GO
- * invariant re-proven, and within `maxAgeHours` when given). Anything else —
- * no certificate, unreadable, tampered, foreign, evaluated under other
+ * invariant re-proven, consistent with itself (condition classes, summary
+ * counts, outcome), within `maxAgeHours` when given) AND — for any outcome
+ * other than HOLD — carries PROVENANCE: a verified
+ * PRODUCTION_CERTIFICATE_HMAC_KEY signature, or `provenance` (the result of
+ * checkCertificateRunProvenance for the production-certificate.yml run it
+ * was read from, PRODUCTION_CERTIFICATE_RUN_ID). A sha256 seal proves only
+ * self-consistency — anyone can hand-build a FULL_GO document and seal it —
+ * so a hash-only certificate renders HOLD ("unproven: hash-only"). Anything
+ * else — no certificate, unreadable, tampered, foreign, evaluated under other
  * requirements — renders HOLD. The P01 rollout verification is rendered
  * separately (candidate-evidence-core productionDecisionSection) and is never
- * the GO. Pure: the caller reads the file.
+ * the GO. Pure: the caller reads the file / the run.
  */
-export function productionGoSection({ source = null, certificate = null, readError = null, expectSha = null, hmacKey = null, requirementsSha256 = null, maxAgeHours = null, now = Date.now(), heading = GO_SECTION_HEADING } = {}) {
+export function productionGoSection({ source = null, certificate = null, readError = null, expectSha = null, hmacKey = null, provenance = null, requirementsSha256 = null, maxAgeHours = null, now = Date.now(), heading = GO_SECTION_HEADING } = {}) {
   const lines = [`## ${heading}`, ""];
   let outcome = OUTCOME.HOLD;
   let valid = false;
+  let proven = null;
   if (!source) {
     lines.push("**Production GO decision: HOLD — no production certificate.** No P11 certificate was supplied for this SHA; no other artifact (a P01 verdict, a deployment record, a lane decision) can claim a production GO.");
-    lines.push("Supply the `production-certificate-<sha>` artifact of `production-certificate.yml` (`PRODUCTION_CERTIFICATE=<certificate.json>`; HMAC-verified with `PRODUCTION_CERTIFICATE_HMAC_KEY` when configured).");
+    lines.push("Read the `production-certificate-<sha>` artifact of the `production-certificate.yml` run (`PRODUCTION_CERTIFICATE_RUN_ID=<run id>` with a GITHUB_TOKEN — run identity), or supply the downloaded `certificate.json` (`PRODUCTION_CERTIFICATE=<path>`), which shows a decision other than HOLD only when HMAC-verified with `PRODUCTION_CERTIFICATE_HMAC_KEY`.");
   } else if (readError || !certificate) {
     lines.push(`**Production GO decision: HOLD** — the certificate at \`${source}\` is unreadable (${readError ?? "empty"}).`);
+    for (const p of provenance?.problems ?? []) lines.push(`- invalid: ${p}`);
   } else {
     const integrity = verifyCertificateIntegrity(certificate, { hmacKey });
     const problems = [...integrity.errors];
@@ -1645,10 +1789,26 @@ export function productionGoSection({ source = null, certificate = null, readErr
       if (!HEX64_RE.test(String(requirementsSha256 ?? ""))) problems.push("no committed requirements digest is available to compare the certificate with — never a GO decision");
       problems.push(...checkCertificateExpectations(certificate, { requirementsSha256: HEX64_RE.test(String(requirementsSha256 ?? "")) ? requirementsSha256 : null, maxAgeHours, now }));
     }
+    // A run-identity read that failed is never ignored (whatever the outcome).
+    if (provenance && !provenance.ok) problems.push(...asList(provenance.problems).map((p) => `provenance: ${p}`));
+    let samePublished = false;
+    try {
+      samePublished = Boolean(provenance?.ok) && canonicalJson(provenance.certificate) === canonicalJson(certificate);
+    } catch {
+      samePublished = false;
+    }
+    proven = integrity.signature === "verified" ? "hmac" : samePublished ? "run" : null;
+    let unproven = false;
+    if (problems.length === 0 && certificate.outcome !== OUTCOME.HOLD && !proven) {
+      unproven = true;
+      problems.push(`unproven: hash-only — the certificate claims ${certificate.outcome}, but a sha256 seal proves only self-consistency (anyone can build and seal one). Read it from its production-certificate.yml run (PRODUCTION_CERTIFICATE_RUN_ID=<run id> — run identity) or verify its HMAC (PRODUCTION_CERTIFICATE_HMAC_KEY)`);
+    }
     valid = problems.length === 0;
     outcome = valid ? certificate.outcome : OUTCOME.HOLD;
-    lines.push(`**Production GO decision: ${outcome}**${valid ? "" : " — certificate INVALID, treated as HOLD"} · source \`${source}\`${valid && integrity.signature === "verified" ? " · HMAC verified" : ""}`);
-    for (const p of problems) lines.push(`- invalid: ${p}`);
+    const label = valid ? "" : unproven ? ` — unproven (hash-only; the certificate claims ${certificate.outcome}), treated as HOLD` : " — certificate INVALID, treated as HOLD";
+    const via = valid && proven === "hmac" ? " · HMAC verified" : valid && proven === "run" ? ` · provenance: production-certificate.yml run ${provenance.runId} artifact (API) — run identity` : "";
+    lines.push(`**Production GO decision: ${outcome}**${label} · source \`${source}\`${via}`);
+    for (const p of problems) lines.push(`- ${unproven && p.startsWith("unproven") ? "" : "invalid: "}${p}`);
     if (valid) {
       const s = certificate.summary ?? {};
       lines.push(`- candidate \`${certificate.candidate?.sha}\`; generated ${certificate.generatedAt}; requirements ${certificate.requirements?.version ?? "?"}`);
@@ -1657,9 +1817,9 @@ export function productionGoSection({ source = null, certificate = null, readErr
     }
   }
   lines.push("");
-  lines.push("Verify independently: `node scripts/release/production-certificate.mjs verify --certificate <certificate.json> --expect-sha <sha>` (summary: `… summarize --certificate <certificate.json>`).");
+  lines.push("Verify independently: `node scripts/release/production-certificate.mjs verify --run <production-certificate run id> --expect-sha <sha> --require-provenance` (GITHUB_TOKEN — run identity; or `--certificate <certificate.json> --require-provenance` with PRODUCTION_CERTIFICATE_HMAC_KEY; summary: `… summarize --certificate <certificate.json>`).");
   lines.push("");
-  return { outcome, valid, markdown: lines.join("\n") };
+  return { outcome, valid, provenance: valid ? proven : null, markdown: lines.join("\n") };
 }
 
 // ---------------------------------------------------------------------------

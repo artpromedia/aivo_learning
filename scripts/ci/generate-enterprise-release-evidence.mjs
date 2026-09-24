@@ -21,7 +21,9 @@
  *   - the admin-certification LANE decision, computed from the above — GO
  *     only when every required artifact exists and passed. It is NOT a
  *     production GO: the production GO decision is the P11 production
- *     certificate's outcome (PRODUCTION_CERTIFICATE=<path>) and the P01
+ *     certificate's outcome (PRODUCTION_CERTIFICATE_RUN_ID=<run id> — run
+ *     identity — or PRODUCTION_CERTIFICATE=<path>, non-HOLD only when its
+ *     HMAC verifies; a hash-only certificate is unproven => HOLD) and the P01
  *     candidate-evidence verdict (CANDIDATE_EVIDENCE_VERDICT=<path>) is the
  *     rollout verification — both rendered verbatim after integrity + SHA
  *     checks; absent/invalid => HOLD.
@@ -192,7 +194,7 @@ const exceptions = readJson(
 // is a decision; anything else (incl. absent/invalid/unproven) => HOLD.
 const productionVerdict = productionDecisionSection({ ...(await loadVerdictForSurface(process.env)), expectSha: sha });
 // SINGLE GO AUTHORITY: the production GO is the P11 certificate's outcome only.
-const productionGo = productionGoSection({ ...loadCertificateForSurface(process.env), expectSha: sha });
+const productionGo = productionGoSection({ ...(await loadCertificateForSurface(process.env)), expectSha: sha });
 
 // ── decision ───────────────────────────────────────────────────────────────
 const decision = problems.length === 0 ? "GO" : "NO-GO";

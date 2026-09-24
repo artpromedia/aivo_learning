@@ -96,10 +96,13 @@ if (mobileEvidencePath) {
 }
 
 // SINGLE GO AUTHORITY: the production GO decision is the P11 production
-// certificate's outcome (PRODUCTION_CERTIFICATE=<certificate.json>, the
-// production-certificate-<sha> artifact), verified against this SHA and the
-// committed requirements; absent/invalid => HOLD.
-const productionGo = productionGoSection({ ...loadCertificateForSurface(process.env), expectSha: SHA });
+// certificate's outcome — read from its production-certificate.yml run
+// (PRODUCTION_CERTIFICATE_RUN_ID + GITHUB_TOKEN: run identity) or the
+// downloaded production-certificate-<sha> artifact (PRODUCTION_CERTIFICATE,
+// non-HOLD only with a verified PRODUCTION_CERTIFICATE_HMAC_KEY) — verified
+// against this SHA and the committed requirements; absent/invalid/unproven
+// (hash-only) => HOLD.
+const productionGo = productionGoSection({ ...(await loadCertificateForSurface(process.env)), expectSha: SHA });
 // P01 rollout verification (a condition of that GO, never the GO): the sealed
 // post-rollout candidate-evidence verdict of the deploy-production.yml run —
 // read from that run's artifact through the API (CANDIDATE_EVIDENCE_RUN_ID +
@@ -572,7 +575,7 @@ lines.push("- Provision the live model key and evidence-store credentials for Gi
 lines.push("- Apply Terraform (Cloudflare Access), seed Vault, and confirm ESO sync into the cluster secrets.");
 lines.push("- Provision `EXPO_TOKEN` plus Apple/Google store credentials; the mobile workflow then builds signed production binaries and submits them.");
 lines.push("- Run the staging/production deploy workflows: certification, preflight, and smoke tests gate the rollout.");
-lines.push("- Production GO is only the outcome of the P11 production certificate (`production-certificate.yml`, artifact `production-certificate-<sha>`: FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV; supply it as `PRODUCTION_CERTIFICATE`). The post-rollout candidate-evidence verdict of an actual `deploy-production.yml` run (ROLLOUT_VERIFIED or ROLLOUT_VERIFIED_PARTIAL) verifies the rollout — one condition of that certificate, never a GO; read it from that run (`CANDIDATE_EVIDENCE_RUN_ID` — run identity). The optional `CANDIDATE_EVIDENCE_HMAC_KEY` signature proves only that a key holder sealed a verdict, not which run produced it (docs/devops/candidate-evidence-verdict.md, docs/release/production-certificate-runbook.md).");
+lines.push("- Production GO is only the outcome of the P11 production certificate (`production-certificate.yml`, artifact `production-certificate-<sha>`: FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV; read it from that run with `PRODUCTION_CERTIFICATE_RUN_ID` — run identity — or supply the downloaded file as `PRODUCTION_CERTIFICATE`, shown as anything but HOLD only when `PRODUCTION_CERTIFICATE_HMAC_KEY` verifies it: a sha256 seal is hash-only). The post-rollout candidate-evidence verdict of an actual `deploy-production.yml` run (ROLLOUT_VERIFIED or ROLLOUT_VERIFIED_PARTIAL) verifies the rollout — one condition of that certificate, never a GO; read it from that run (`CANDIDATE_EVIDENCE_RUN_ID` — run identity). The optional `CANDIDATE_EVIDENCE_HMAC_KEY` signature proves only that a key holder sealed a verdict, not which run produced it (docs/devops/candidate-evidence-verdict.md, docs/release/production-certificate-runbook.md).");
 
 const outAbs = join(ROOT, OUT);
 writeFileSync(outAbs, lines.join("\n") + "\n", "utf8");

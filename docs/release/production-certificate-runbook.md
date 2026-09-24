@@ -18,10 +18,29 @@ never takes a verified rollout out of rollback or OTA eligibility.
   `decidedBy: "P11 production certificate"`, `decidedHere: false`); it never claims a GO.
 * Operator surfaces (`scripts/ci/generate-operational-readiness-report.mjs`,
   `scripts/ci/generate-enterprise-release-evidence.mjs`) render **"Production GO decision"** from this
-  certificate only — `PRODUCTION_CERTIFICATE=<certificate.json>` (the `production-certificate-<sha>`
-  artifact), verified by `productionGoSection` (sealed, this SHA, the committed requirements, the
-  FULL_GO invariant; `PRODUCTION_CERTIFICATE_HMAC_KEY` when configured) — and below it the P01
-  **rollout verification**, labelled as never a GO. No certificate, or an invalid one ⇒ HOLD.
+  certificate only, verified by `productionGoSection` (sealed, this SHA, the committed requirements,
+  the FULL_GO invariant, and **consistent with itself**: every condition's outcome class is the one
+  its status implies, the summary counts are the conditions' counts, the outcome is no better than
+  its conditions derive) — and below it the P01 **rollout verification**, labelled as never a GO.
+  **A decision other than HOLD needs provenance**, as for the P01 surfaces:
+  - `PRODUCTION_CERTIFICATE_RUN_ID=<production-certificate.yml run id>` + a `GITHUB_TOKEN`
+    (actions:read) — **run identity** (`checkCertificateRunProvenance`): the certificate as that run
+    published it, read through the Actions API — this repository (no fork), the workflow file
+    `.github/workflows/production-certificate.yml` on `main`, event `workflow_run` or
+    `workflow_dispatch`, completed; its `certificate` job's latest execution produced its one
+    unexpired `production-certificate-<sha>` artifact (zip bytes = API digest; the name's SHA = the
+    certificate's); the certificate names that run as its **online** evaluator on
+    `…/production-certificate.yml@refs/heads/main`; and the run agrees with the outcome it published
+    (`Evaluate` succeeded only for FULL_GO / PARTIAL_SCOPED, `Verify` and `Upload` succeeded, a
+    FULL_GO / PARTIAL_SCOPED run concluded success). With `PRODUCTION_CERTIFICATE` also set, that file
+    must equal the published one. The workflow is pinned by path: it has never run on `main`, so it
+    has no numeric workflow id to pin yet — pin it in `CERTIFICATE_WORKFLOW` after its first run.
+  - `PRODUCTION_CERTIFICATE=<certificate.json>` alone — shown as anything but HOLD only when its HMAC
+    verifies with `PRODUCTION_CERTIFICATE_HMAC_KEY` (proves a key holder sealed it). A sha256 seal is
+    **hash-only** — anyone can build a FULL_GO document and seal it — so it renders
+    `HOLD — unproven (hash-only)`.
+  No certificate, an invalid or self-contradicting one, a failed run read, or an unproven one ⇒ HOLD.
+  `verify --run <id> --require-provenance` applies the same rule on the command line.
 
 ## 1. Outcome
 
@@ -117,15 +136,25 @@ and Maestro flow in the requirements resolves; the matrix and scope are valid).
 ## 4. Verify a certificate (reproducible)
 
 ```bash
+# run identity (preferred; GITHUB_TOKEN with actions:read):
+node scripts/release/production-certificate.mjs verify --run <production-certificate run id> \
+  --expect-sha <sha> --require-provenance [--expect-outcome FULL_GO,PARTIAL_SCOPED] [--max-age-hours 72]
+# or the downloaded file (a decision other than HOLD is proven only by a verified HMAC):
 gh run download <production-certificate run> -n production-certificate-<sha>
 node scripts/release/production-certificate.mjs verify --certificate certificate.json \
-  --expect-sha <sha> [--expect-outcome FULL_GO,PARTIAL_SCOPED] [--max-age-hours 72]
+  --expect-sha <sha> --require-provenance
 node scripts/release/production-certificate.mjs summarize --certificate certificate.json
 ```
 
 `verify` fails on any edit after sealing, a certificate for another SHA, evaluation under other
 requirements than the committed ones (`requirements.sha256`), a forged `FULL_GO` that violates the
-invariant, or an unexpected outcome.
+invariant, a certificate that contradicts itself (condition classes, summary counts, an outcome
+better than its conditions derive), or an unexpected outcome. With `--run` it reads the certificate
+as that run published it and fails on anything but the trusted workflow's own consistent
+publication (see "Operator surfaces" above); `--require-provenance` fails a decision other than
+HOLD that is hash-only. Without `--require-provenance` a hash-only certificate still verifies
+(the producing workflow's own consumer check runs inside the run, before the artifact exists) —
+and the output says `provenance: none`.
 
 Re-evaluate from the same run (needs a token with `actions:read`; never printed):
 
