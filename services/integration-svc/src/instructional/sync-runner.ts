@@ -81,21 +81,69 @@ export interface InstructionalRunResult {
   errors: Array<{ message: string; courseId?: string; code?: string }>;
 }
 
-/** Advisory-lock key: stable 64-bit-ish hash via Postgres hashtextextended. */
+/**
+ * Try a session-level advisory lock (key: stable 64-bit hash via Postgres
+ * hashtextextended). Returns its release, or null when another session holds it.
+ *
+ * A session-level lock belongs to the CONNECTION that took it. postgres-js
+ * rotates consecutive queries across its idle pooled connections, so a lock
+ * taken by one `db.execute` and released by a later one usually ran the
+ * unlock on a different connection: the unlock failed ("you don't own a
+ * lock") and the lock stayed stranded on the first connection until the pool
+ * recycled it. Every later run of that connection/domain was then skipped
+ * (and its sync log recorded as completed), and the credential lock was never
+ * won again, so an expired grant was never refreshed. The comms-svc email
+ * worker hit the same trap. The lock and its unlock therefore run on ONE
+ * reserved connection, while the guarded work keeps using the pool. A job holds
+ * at most one reserved connection at a time (the credential lock is released
+ * before the domain lock is taken), so INTEGRATION_SYNC_CONCURRENCY must stay
+ * below PG_POOL_MAX.
+ */
+async function trySessionLock(db: any, key: string): Promise<(() => Promise<void>) | null> {
+  const client = db?.$client;
+  if (client && typeof client.reserve === "function") {
+    const reserved = await client.reserve();
+    let locked = false;
+    try {
+      const [row] = await reserved`SELECT pg_try_advisory_lock(hashtextextended(${key}, 42)) AS locked`;
+      locked = row?.locked === true;
+    } finally {
+      if (!locked) reserved.release();
+    }
+    if (!locked) return null;
+    return async () => {
+      try {
+        await reserved`SELECT pg_advisory_unlock(hashtextextended(${key}, 42))`;
+      } catch {
+        // A broken connection ends its session, and the lock with it.
+      } finally {
+        reserved.release();
+      }
+    };
+  }
+  // Drizzle-shaped test doubles without a postgres-js client (unit suites):
+  // they model the lock outcome through execute().
+  const [row] = await db.execute(
+    sql`SELECT pg_try_advisory_lock(hashtextextended(${key}, 42)) AS locked`,
+  );
+  const locked = (row as any)?.locked === true || (Array.isArray(row) && (row as any)[0]?.locked === true);
+  if (!locked) return null;
+  return async () => {
+    await db.execute(sql`SELECT pg_advisory_unlock(hashtextextended(${key}, 42))`).catch(() => undefined);
+  };
+}
+
 async function withDomainLock<T>(
   db: any,
   key: string,
   fn: () => Promise<T>,
 ): Promise<T | { skipped: true }> {
-  const [row] = await db.execute(
-    sql`SELECT pg_try_advisory_lock(hashtextextended(${key}, 42)) AS locked`,
-  );
-  const locked = (row as any)?.locked === true || (Array.isArray(row) && (row as any)[0]?.locked === true);
-  if (!locked) return { skipped: true };
+  const release = await trySessionLock(db, key);
+  if (!release) return { skipped: true };
   try {
     return await fn();
   } finally {
-    await db.execute(sql`SELECT pg_advisory_unlock(hashtextextended(${key}, 42))`).catch(() => undefined);
+    await release();
   }
 }
 
@@ -121,13 +169,8 @@ async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Pro
   //    refreshes concurrently (non-destructive skip).
   let credentials: Record<string, unknown> | null = null;
   try {
-    const lockKey = `classroom-sync:credentials:${connection.id}`;
-    const [row] = await db.execute(
-      sql`SELECT pg_try_advisory_lock(hashtextextended(${lockKey}, 42)) AS locked`,
-    );
-    const locked =
-      (row as any)?.locked === true || (Array.isArray(row) && (row as any)[0]?.locked === true);
-    if (locked) {
+    const release = await trySessionLock(db, `classroom-sync:credentials:${connection.id}`);
+    if (release) {
       try {
         const [current] = await db
           .select({ credentials: integrationConnections.credentials })
@@ -149,9 +192,7 @@ async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetch): Pro
             .where(eq(integrationConnections.id, connection.id));
         }
       } finally {
-        await db
-          .execute(sql`SELECT pg_advisory_unlock(hashtextextended(${lockKey}, 42))`)
-          .catch(() => undefined);
+        await release();
       }
     } else {
       // Lock lost: read the winner's (possibly rotated) stored grant.

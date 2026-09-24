@@ -9,7 +9,7 @@
  *
  * No stubs: this is the production handler the worker pool runs.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { externalCourses, integrationConnections, integrationSyncLogs } from "@aivo/db";
 import { runSyncInBackground } from "../routes/connectors.js";
 import { isInstructionalJobType, runInstructionalJob } from "../instructional/sync-runner.js";
@@ -60,8 +60,42 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
       .catch(() => undefined);
   }
 
+  /**
+   * Record a failed (non-binding) attempt on the sync log the caller polls:
+   * `pending` with the reason while a retry is scheduled, `failed` once the
+   * job is dead-lettered. A thrown attempt used to leave the row at `running`
+   * through every retry and, after the dead-letter, forever. When the attempt
+   * already wrote its own result (an instructional run that returned
+   * `failed`), its errors are kept and only the retry outcome is merged in.
+   */
+  async function recordAttemptFailure(
+    job: SyncJob,
+    err: unknown,
+    nextDelayMs: number | null,
+    keepRecordedErrors: boolean,
+  ): Promise<void> {
+    if (!job.syncLogId) return;
+    const deadLettered = nextDelayMs === null;
+    const outcome = deadLettered
+      ? { queueJob: true, attempt: job.attempt, deadLettered: true }
+      : { queueJob: true, attempt: job.attempt, retryScheduled: true, nextAttempt: job.attempt + 1, nextDelayMs };
+    const message = err instanceof Error ? err.message : String(err);
+    const code = typeof (err as { code?: unknown })?.code === "string" ? (err as { code: string }).code : undefined;
+    await db
+      .update(integrationSyncLogs)
+      .set({
+        status: deadLettered ? "failed" : "pending",
+        ...(keepRecordedErrors ? {} : { errors: [{ message, ...(code ? { code } : {}) }] }),
+        details: sql`coalesce(${integrationSyncLogs.details}, '{}'::jsonb) || ${JSON.stringify(outcome)}::jsonb`,
+        completedAt: deadLettered ? new Date() : null,
+      })
+      .where(eq(integrationSyncLogs.id, job.syncLogId))
+      .catch(() => undefined);
+  }
+
   return async function handle(job: SyncJob): Promise<void> {
     const start = Date.now();
+    let resultRecorded = false;
     try {
       let connection: any;
       if (job.connectionId) {
@@ -232,6 +266,7 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
           })
           .where(eq(integrationSyncLogs.id, syncLog.id));
         if (result.status === "failed") {
+          resultRecorded = true;
           throw new Error(result.errors[0]?.message ?? `instructional job ${job.type} failed`);
         }
       } else {
@@ -267,6 +302,7 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
       // to 1 in bullmq-adapter; the retry policy lives here in app code so jitter
       // and dead-lettering are deterministic and unit-testable.
       const delay = await retryRowJob(queue, job, policy).catch(() => null);
+      await recordAttemptFailure(job, err, delay, resultRecorded);
       if (delay === null) {
         logger.error({
           msg: "sync job dead-lettered",
