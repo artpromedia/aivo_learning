@@ -1,6 +1,6 @@
 {
   "schema": "aivo.production-certificate.requirements/v1",
-  "version": "2026-09-23.3",
+  "version": "2026-09-23.4",
   "$comment": "P11 production certificate requirements, consumed by scripts/release/production-certificate.mjs. Data only: every condition names the canonical verifier whose decision it CONSUMES (never re-derives) and the real evidence it needs. The certificate's outcome is exactly one of FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV. FULL_GO is impossible while any condition below is unknown, red, skipped, waived, stale, identity-mismatched or supported only by rehearsal/synthetic/fixture evidence. Evidence an operator names (ops drills, the serving gate, execution reports) counts only as the output of its declared producer workflow run, read back through the Actions API and bound to the candidate commit, the run's time window, its inputs and jobs, and (where the producer publishes one) the bytes of its own artifact; where no producer exists the gap is declared (producerGap) and the condition HOLDs. A P01 job conclusion (ci-job-conclusion) never proves which suites executed. Validated by validateRequirements (every path, P01 evidence id, P07 suite, journey-manifest id, Maestro flow, producer workflow and two-tenant test title must exist). The certificate is evidence; the P01 candidate-evidence verdict remains the production gate.",
   "targetEnvironment": "production",
   "freshness": {
@@ -381,6 +381,14 @@
               ]
             },
             {
+              "kind": "db-suites",
+              "service": "learning-svc",
+              "suites": [
+                "tests/lesson-shell-p04-durable-completion.test.ts",
+                "tests/completion-reconciler.test.ts"
+              ]
+            },
+            {
               "kind": "device-flows",
               "platforms": [
                 "android",
@@ -439,8 +447,16 @@
               ]
             },
             {
-              "kind": "producer-gap",
-              "what": "No per-suite execution record shows the learning-svc concurrent-writer and completion-atomicity suites executed for the candidate: they self-skip without DATABASE_URL, the ci.yml job conclusion does not show which suites ran, and the P07 attestation (scripts/ci/db-certification-manifest.json) covers family-svc, iep-svc and web only. A learning-svc leg of the P07 attestation, or a normalized vitest report of that job read from the run P01 accepted, would produce it."
+              "kind": "db-suites",
+              "service": "learning-svc",
+              "suites": [
+                "tests/lesson-shell-c04-probe-concurrent-writers.test.ts",
+                "tests/lesson-shell-c04-fix2-locked-writers.test.ts",
+                "tests/lesson-shell-c04-probe-attempt-keys.test.ts",
+                "tests/lesson-shell-answer-receipts.test.ts",
+                "tests/lesson-shell-p04-durable-completion.test.ts",
+                "tests/usage-ledger.test.ts"
+              ]
             }
           ]
         },
@@ -501,8 +517,21 @@
               ]
             },
             {
+              "kind": "db-suites",
+              "service": "integration-svc",
+              "suites": [
+                "__tests__/classroom-sync-readiness-routes.test.ts",
+                "__tests__/classroom-sync-convergence.test.ts",
+                "__tests__/teacher-class-sync-overview.test.ts",
+                "src/__tests__/classroom-sync-item-learners-authority.test.ts",
+                "src/__tests__/classroom-sync-notification-inbox.test.ts",
+                "__tests__/sis-idempotency.test.ts",
+                "__tests__/provider-registry.test.ts"
+              ]
+            },
+            {
               "kind": "producer-gap",
-              "what": "No per-suite execution record shows the integration-svc connector suites (connectors-routes, classroom-sync-routes, instructional-credential-refresh, sis-idempotency) executed for the candidate: the billing-integration job conclusion does not show which suites ran or skipped, and integration-svc is not in the P07 attestation."
+              "what": "Disconnect / data delete and the credential-refresh retry are exercised only by integration-svc suites that need no database (instructional-capabilities, sync-job-binding on a predicate fake, instructional-credential-refresh, connectors-routes, classroom-sync-routes). They execute in verify-test and billing-integration, whose job conclusions are not per-suite execution records, and the P07 attestation (db-certification-integration) certifies only the DB-gated connector suites: readiness / degraded states, convergence, class-relationship authority, the push inbox's durable redelivery, SIS import idempotency and crash recovery, and the provider capability registry."
             }
           ]
         },

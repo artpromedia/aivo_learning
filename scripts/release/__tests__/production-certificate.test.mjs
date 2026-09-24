@@ -580,10 +580,8 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.deepEqual(
       notSatisfied,
       [
-        "coverage.launch-matrix",
         "journey.access-safety-events",
         "journey.curriculum-context",
-        "journey.family-learning",
         "journey.public-enquiry-claims",
         "model.serving-gate",
         "ops.alert-routing",
@@ -606,7 +604,6 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.equal(statusAt(cert, "ops.deployment-rollback").status, STATUS.SATISFIED);
     // The journey checks each HOLD on a declared producer gap (no per-suite / real-service run exists).
     const gaps = [
-      "journey.family-learning/simultaneous-submissions",
       "journey.curriculum-context/lms-connector-contract",
       "journey.curriculum-context/lms-connector-live",
       "journey.access-safety-events/messaging-sse-cutoff",
@@ -623,8 +620,32 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     for (const j of cert.conditions.filter((c) => c.kind === "journey")) {
       for (const ch of j.checks) if (!gaps.includes(`${j.id}/${ch.id}`)) assert.equal(ch.status, STATUS.SATISFIED, `${j.id}/${ch.id}: ${JSON.stringify(ch.reasons)}`);
     }
-    // …so the coverage slice's journey is not executed either.
-    assert.ok(statusAt(cert, "coverage.launch-matrix").reasons.some((r) => r.code === "coverage-journey-not-executed"));
+    // The P07 learning-svc and integration-svc legs are producers now: their
+    // per-suite attestations (ci-real-db) satisfy the learning checks, so the
+    // family-learning journey — and the coverage slice resting on it — can be
+    // satisfied by real evidence. The LMS connector contract still HOLDs, on
+    // its narrower declared gap (disconnect / credential refresh run without
+    // a database), while its integration-svc DB suites are satisfied.
+    const attested = (path, service) => statusAt(cert, path).evidence.find((e) => e.kind === "db-suites" && e.ref === service);
+    for (const path of ["journey.family-learning/simultaneous-submissions", "journey.family-learning/durable-completion-recovery"]) {
+      assert.equal(statusAt(cert, path).status, STATUS.SATISFIED, path);
+      assert.equal(attested(path, "learning-svc")?.status, STATUS.SATISFIED, `${path}: the learning-svc P07 attestation`);
+      assert.equal(attested(path, "learning-svc")?.evidenceClass, "ci-real-db");
+    }
+    assert.equal(attested("journey.curriculum-context/lms-connector-contract", "integration-svc")?.status, STATUS.SATISFIED);
+    assert.equal(statusAt(cert, "journey.family-learning").status, STATUS.SATISFIED);
+    assert.equal(statusAt(cert, "coverage.launch-matrix").status, STATUS.SATISFIED);
+  });
+
+  test("the learning checks rest on the learning-svc P07 leg: without it in the attestation they are not satisfied", () => {
+    const i = input({ requirements: REQ });
+    const doc = i.evidence.dbAttestation.doc;
+    doc.services = doc.services.filter((s) => s.service !== "learning-svc");
+    const cert = evaluateCertificate(i);
+    for (const path of ["journey.family-learning/simultaneous-submissions", "journey.family-learning/durable-completion-recovery"]) {
+      assert.notEqual(statusAt(cert, path).status, STATUS.SATISFIED, path);
+    }
+    assert.notEqual(statusAt(cert, "journey.family-learning").status, STATUS.SATISFIED);
   });
 });
 
