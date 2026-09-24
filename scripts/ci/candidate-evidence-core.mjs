@@ -1638,11 +1638,18 @@ export function verdictAgeProblems(verdict, { maxAgeHours, now = Date.now() }) {
  * `policySha256`, must have been evaluated under exactly that committed
  * policy. `maxAgeHours` bounds how old the verdict may be when consumed.
  */
-export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, policy = undefined, policySha256 = undefined, maxAgeHours = null, now = Date.now() } = {}) {
+export function checkVerdictExpectations(verdict, { expectSha = null, expectPhase = null, expectDecisions = null, expectEnvironment = null, expectImages = null, policy = undefined, policySha256 = undefined, maxAgeHours = null, now = Date.now() } = {}) {
   const problems = [];
   if (expectSha && verdict?.candidate?.sha !== String(expectSha).toLowerCase()) problems.push(`verdict is for ${verdict?.candidate?.sha}, expected ${expectSha}`);
   if (expectPhase && verdict?.phase !== expectPhase) problems.push(`verdict phase ${verdict?.phase}, expected ${expectPhase} — a verdict passes its own phase only`);
   if (expectEnvironment && verdict?.environment !== expectEnvironment) problems.push(`verdict environment ${verdict?.environment}, expected ${expectEnvironment}`);
+  // Every image a consuming mutation is about to roll out must be one the
+  // verdict evaluated (candidate.promotedImages): a deploy job can never roll
+  // out a digest the verdict never saw, whatever its caller passed it.
+  if (Array.isArray(expectImages)) {
+    const evaluated = new Set(Array.isArray(verdict?.candidate?.promotedImages) ? verdict.candidate.promotedImages : []);
+    for (const ref of expectImages) if (!evaluated.has(ref)) problems.push(`image ${ref} is not one the verdict evaluated (${[...evaluated].join(", ") || "none"})`);
+  }
   if (expectDecisions && !expectDecisions.includes(verdict?.decision)) problems.push(`verdict decision ${verdict?.decision}, expected one of ${expectDecisions.join(", ")}`);
   if (verdict?.decision === DECISION.FULL_PRODUCTION_GO && verdict?.scope?.mode !== "full") problems.push("FULL_PRODUCTION_GO on a non-full scope is invalid");
   if ([DECISION.FULL_PRODUCTION_GO, DECISION.PARTIAL_SCOPED_GO].includes(verdict?.decision) && verdict?.phase !== "post-rollout") problems.push(`${verdict.decision} is only valid for the post-rollout phase`);

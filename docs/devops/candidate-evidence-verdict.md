@@ -199,11 +199,27 @@ they re-check THIS run's verdict artifact with the workflow ref's verifier:
 PHASE_PASS --enforce-max-age` (policy `phases.<phase>.maxVerdictAgeHours`,
 4 h). Too old ⇒ nothing is mutated; **Re-run all jobs** to re-evaluate (a
 "re-run failed jobs" keeps the old verdict). The frontend `deploy` therefore
-waits for that re-check (one more approval click than before). Residual,
-tracked as a follow-up: the reusable `deploy`/`deploy-backend`/`smoke-backend`
-jobs (`reusable-deploy.yml`, `reusable-helm-deploy.yml`) and `migrate-production`
-(`reusable-db-migrate.yml`) carry their own later approvals without an in-job
-re-check.
+waits for that re-check (one more approval click than before).
+
+The frontend `deploy` and backend `deploy-backend` jobs run inside
+`reusable-deploy.yml` / `reusable-helm-deploy.yml`, which bind the production
+Environment themselves — each waits for its OWN approval, which can come days
+after the verdict and after `publish-scorecard-secret`'s re-check. So they
+re-check again: `deploy-production.yml` passes `verdict_artifact` /
+`verdict-artifact` (`candidate-evidence-pre-mutation`) and `verdict_sha` /
+`verdict-sha` (`needs.verify-promotion.outputs.sha`, the SHA the verdict
+evaluated), and the reusable job — after its approval, before kubectl/helm is
+installed or a kubeconfig written — runs `verify --same-run --expect-sha …
+--expect-phase pre-mutation --expect-decision PHASE_PASS --expect-environment
+production --enforce-max-age`, bound to exactly what it rolls out
+(`--expect-image` for every frontend image; `--expect-manifest` for the
+release-manifest bytes of the backend rollout). The reusable workflows refuse,
+unconditionally and first, to run for any environment other than `staging`
+(or for the `aivo-prod` namespace under any name) without that verdict, so a
+new production caller cannot silently skip it; `deploy-staging.yml` calls them
+unchanged. `smoke-backend` (`reusable-smoke.yml`) is read-only. Residual,
+tracked as a follow-up outside this change: `migrate-production`
+(`reusable-db-migrate.yml`) re-checks nothing after its own approval.
 
 **No installation deadlock.** The pre-mutation phase never requires a live
 production audit, so a not-yet-installed production service (e.g.
@@ -422,7 +438,12 @@ Exit codes: `0` PASS/GO, `1` HOLD (or a rejected verdict), `2` usage/config erro
 6. Expected on the first real production dispatch after this change: the
    `production` approval is asked first for `publish-scorecard-secret` (its
    log shows `verify … --enforce-max-age` passing "within 4h") and then,
-   separately, for `deploy`; approving `publish-scorecard-secret` more than
-   4 h after the pre-mutation verdict must fail that job before any `kubectl`.
+   separately, for `deploy / deploy` and `deploy-backend / deploy`, whose
+   first steps log the same re-check (`Re-check the pre-mutation verdict
+   after approval`, with `--expect-image` / `--expect-manifest`); approving
+   ANY of the three more than 4 h after the pre-mutation verdict must fail
+   that job before any `kubectl`/`helm` (expected evidence: the job log line
+   `verdict is <n>h old … it may be consumed for at most 4h` and no
+   `Install kubectl` step executed).
    The first nightly `Database Migrations` run after the merge must be titled
    `Database Migrations schedule — migration cycle`.

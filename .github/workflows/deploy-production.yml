@@ -18,7 +18,11 @@ name: Deploy — Production
 #      pre-image, stale, or digest-mismatched certification blocks every
 #      deployment job.
 #   4. The deploy job binds to the `production` GitHub Environment, so its required
-#      reviewer must approve before any cluster change happens.
+#      reviewer must approve before any cluster change happens. Every job that
+#      waits for its own production approval (publish-scorecard-secret, and
+#      inside reusable-deploy.yml / reusable-helm-deploy.yml the deploy and
+#      deploy-backend jobs) re-checks this run's pre-mutation verdict AFTER
+#      that approval and before any kubectl/helm (verdict TOCTOU).
 #   5. verify-candidate-evidence (P01, PRE-MUTATION): ONE canonical verifier
 #      (scripts/ci/verify-candidate-evidence.mjs + candidate-evidence-policy.json)
 #      binds this promotion to the exact candidate SHA and the LATEST attempt of
@@ -924,11 +928,17 @@ jobs:
     # re-check the pre-mutation verdict AFTER the production approval — so no
     # frontend rollout can precede that re-check (a days-late approval can no
     # longer roll the frontend while the backend refuses: no mixed release).
+    # This job carries its OWN production approval, so reusable-deploy.yml
+    # re-checks the same verdict again after it (verdict_artifact/verdict_sha;
+    # the reusable workflow refuses a production deploy without them), before
+    # any kubectl — bound to the exact images it rolls out.
     needs: [promotion-ready, verify-promotion, verify-certification, publish-scorecard-secret]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production
       namespace: aivo-prod
+      verdict_artifact: candidate-evidence-pre-mutation
+      verdict_sha: ${{ needs.verify-promotion.outputs.sha }}
       overlay_path: infra/k8s/web/overlays/production
       web_learner_image: ${{ needs.verify-promotion.outputs.web }}
       help_center_image: ${{ needs.verify-promotion.outputs.help }}
@@ -955,6 +965,7 @@ jobs:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       NEXT_PUBLIC_APPLE_TEAM_ID: ${{ secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
       ANDROID_SIGNING_FINGERPRINTS: ${{ secrets.ANDROID_SIGNING_FINGERPRINTS }}
+      CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
 
   # M01 — after the authorized frontend publication, VERIFY the served artifact
   # is the intended release by its build IDENTITY (a release-sha marker), never
@@ -1201,12 +1212,19 @@ jobs:
     # A12: waits for the full gate barrier plus the ordering deps that must
     # precede backend rollout (frontend deploy, sealed scorecard Secret). The
     # individual gate list is subsumed by promotion-ready so it cannot drift.
-    needs: [promotion-ready, deploy, publish-scorecard-secret, verify-certification]
+    # P01 (verdict TOCTOU): this job carries its OWN production approval (it
+    # can come days after the verdict), so reusable-helm-deploy.yml re-checks
+    # this run's pre-mutation verdict after it — same run, SHA, PHASE_PASS,
+    # maxVerdictAgeHours, the exact manifest bytes — before any kubectl/helm.
+    # verify-promotion is named for its sha output.
+    needs: [promotion-ready, deploy, publish-scorecard-secret, verify-certification, verify-promotion]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: production
       namespace: aivo-prod
       manifest-artifact: release-manifest
+      verdict-artifact: candidate-evidence-pre-mutation
+      verdict-sha: ${{ needs.verify-promotion.outputs.sha }}
       # ops-image: the backup-dr restore-drill CronJob (aivo-system) is rendered
       # from this manifest's digest pin and applied alongside the backend
       # (deploy-from-manifest.sh cronjob-manifest path; HELD on missing
@@ -1214,6 +1232,7 @@ jobs:
       only: node-service,python-service,ops-image
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
 
   # Production smoke is read-only / non-destructive (the reusable smoke wf only
   # exercises health/readiness probes — it never mutates data).

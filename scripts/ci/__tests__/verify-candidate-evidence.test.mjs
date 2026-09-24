@@ -2390,6 +2390,26 @@ describe("CLI", () => {
     assert.equal(run(args(at(1), ["--max-age-hours", "0"]), env).status, 2);
   });
 
+  test("verify --expect-image: a rollout re-check refuses any image the verdict did not evaluate", () => {
+    const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
+    const file = join(scratch, "pre-images.json");
+    writeFileSync(file, JSON.stringify(pre));
+    const env = { CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY };
+    const args = (...images) => ["verify", "--verdict", file, "--expect-sha", F.SHA, "--expect-phase", "pre-mutation", "--expect-decision", "PHASE_PASS", ...images.flatMap((i) => ["--expect-image", i])];
+    const evaluated = Object.values(F.IMAGES);
+    assert.deepEqual([...pre.candidate.promotedImages].sort(), [...evaluated].sort());
+    let r = run(args(...evaluated), env);
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    assert.equal(run(args(evaluated[0]), env).status, 0, "a subset of the evaluated images rolls out");
+    const [repo] = evaluated[0].split("@");
+    r = run(args(evaluated[0], `${repo}@sha256:${"e".repeat(64)}`), env);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /is not one the verdict evaluated/);
+    // The pure check is the same rule.
+    assert.deepEqual(checkVerdictExpectations(pre, { expectImages: evaluated }), []);
+    assert.equal(checkVerdictExpectations({ ...pre, candidate: { ...pre.candidate, promotedImages: [] } }, { expectImages: [evaluated[0]] }).length, 1);
+  });
+
   test("verify refuses a decision evaluated under another policy unless that policy is explicitly chosen (--policy)", () => {
     const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
     const weakPath = join(scratch, "weak-policy.json");

@@ -17,6 +17,12 @@
 //       identity, and release-metadata (the deployment record / GO) needs it;
 //     * the verdict jobs are least-privilege (actions:read, contents:read)
 //       and never tolerate failure; no step enables model traffic.
+//     * verdict TOCTOU: every job that waits for its own production approval
+//       — publish-scorecard-secret inline, and the deploy / deploy-backend
+//       jobs inside reusable-deploy.yml / reusable-helm-deploy.yml — re-checks
+//       this run's pre-mutation verdict after it, before any cluster access;
+//       the reusable workflows refuse a non-staging call without the verdict
+//       and every caller of them is classified (production callers pass it).
 //     * no job on any barrier path carries an `if:` that overrides the
 //       implicit success() (always(), !cancelled(), failure(), success() ||
 //       …, in ANY letter case — GitHub function names are case-insensitive)
@@ -400,6 +406,124 @@ export function postApprovalRecheckProblems(jobs, { job: jobId, phase, environme
   const co = before.find((s) => String(s.uses ?? "").startsWith("actions/checkout") && (s.with?.path ?? "") === prefix);
   if (!co) problems.push(`${jobId}: the verifier at "${prefix || "."}" is not a checkout made before the re-check`);
   else if (co.with?.ref !== undefined) problems.push(`${jobId}: the verifier checkout pins ref ${co.with.ref} — it must be the workflow's own ref`);
+  return problems;
+}
+
+/**
+ * The mutating reusable workflows carry their OWN Environment approval
+ * (`environment: ${{ inputs.environment }}`), so a production caller's
+ * pre-mutation verdict can be days old by the time their steps run. Each one
+ * takes the verdict artifact + SHA as inputs, refuses (unconditionally, first)
+ * to run outside staging / for aivo-prod without them, and re-verifies the
+ * verdict after the approval and before any kubectl/helm/kubeconfig.
+ */
+export const REUSABLE_POST_APPROVAL_RECHECKS = [
+  {
+    file: ".github/workflows/reusable-deploy.yml",
+    job: "deploy",
+    artifactInput: "verdict_artifact",
+    shaInput: "verdict_sha",
+    // Every image the job rolls out must be one the verdict evaluated.
+    binds: 'images+=(--expect-image "${ref}")',
+    bindEnv: { WEB: "${{ inputs.web_learner_image }}", HELP: "${{ inputs.help_center_image }}", ADMIN: "${{ inputs.platform_admin_image }}" },
+  },
+  {
+    file: ".github/workflows/reusable-helm-deploy.yml",
+    job: "deploy",
+    artifactInput: "verdict-artifact",
+    shaInput: "verdict-sha",
+    // The verdict must bind the exact manifest bytes the job deploys.
+    binds: '--expect-manifest "${MANIFEST}"',
+    bindEnv: { MANIFEST: "${{ steps.manifest.outputs.path }}" },
+  },
+];
+
+/** Cluster access of any kind (install, credentials, reads, mutations) — nothing of it may precede the re-check. */
+const CLUSTER_ACCESS_RE = /\bkubectl\b|\bkustomize\b|\bhelm\b|write-kubeconfig|\b(?:bash|sh)\s+scripts\//;
+
+/** Problems with a mutating reusable workflow's post-approval re-check. */
+export function reusableRecheckProblems(wf, { job: jobId, artifactInput, shaInput, binds, bindEnv }) {
+  const problems = [];
+  const job = wf.jobs?.[jobId];
+  if (!job) return [`${jobId} missing`];
+  const inputs = wf.on?.workflow_call?.inputs ?? {};
+  for (const name of [artifactInput, shaInput]) {
+    if (inputs[name]?.type !== "string") problems.push(`input ${name} must be a declared string input`);
+  }
+  if (wf.on?.workflow_call?.secrets?.CANDIDATE_EVIDENCE_HMAC_KEY?.required !== false) problems.push("the optional CANDIDATE_EVIDENCE_HMAC_KEY secret must be declared (required: false)");
+  if (job.environment !== "${{ inputs.environment }}") problems.push(`${jobId} must bind the caller's Environment so its steps run AFTER approval`);
+  if (job["continue-on-error"] !== undefined) problems.push(`${jobId} tolerates failure`);
+  const steps = job.steps ?? [];
+  const cond = `\${{ inputs.${artifactInput} != '' }}`;
+  const guardIdx = steps.findIndex((s) => s.env?.VERDICT_ARTIFACT === `\${{ inputs.${artifactInput} }}` && s.env?.VERDICT_SHA === `\${{ inputs.${shaInput} }}` && s.run);
+  const verifyIdx = steps.findIndex((s) => /node scripts\/ci\/verify-candidate-evidence\.mjs verify\b/.test(String(s.run ?? "")));
+  if (guardIdx < 0) problems.push(`${jobId}: no step refuses a production deploy without ${artifactInput}/${shaInput}`);
+  else {
+    const guard = steps[guardIdx];
+    if (guard.if !== undefined) problems.push(`${jobId}: the verdict-required guard is conditional`);
+    if (guard.env?.ENVIRONMENT !== "${{ inputs.environment }}" || guard.env?.NS !== "${{ inputs.namespace }}") problems.push(`${jobId}: the guard must judge inputs.environment and inputs.namespace`);
+    if (guard["continue-on-error"] !== undefined) problems.push(`${jobId}: the guard tolerates failure`);
+  }
+  if (verifyIdx < 0) return [...problems, `${jobId}: no step re-checks the pre-mutation verdict`];
+  if (guardIdx > verifyIdx) problems.push(`${jobId}: the guard runs after the re-check`);
+  const step = steps[verifyIdx];
+  const run = String(step.run);
+  const va = POLICY.phases["pre-mutation"].verdictArtifact;
+  for (const flag of ["--expect-phase pre-mutation", "--expect-decision PHASE_PASS", "--same-run", "--enforce-max-age", '--expect-sha "${VERDICT_SHA}"', '--expect-environment "${ENVIRONMENT}"']) {
+    // Whole arguments only ("--expect-decision PHASE_PASS,HOLD" is not PHASE_PASS).
+    if (!new RegExp(`(^|\\s)${flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`).test(run)) problems.push(`${jobId}: the re-check lacks ${flag}`);
+  }
+  if (!run.includes(binds)) problems.push(`${jobId}: the re-check does not bind what the job rolls out (${binds})`);
+  for (const [k, v] of Object.entries(bindEnv ?? {})) if (step.env?.[k] !== v) problems.push(`${jobId}: the re-check's ${k} must be ${v}`);
+  if (step.env?.VERDICT_SHA !== `\${{ inputs.${shaInput} }}`) problems.push(`${jobId}: VERDICT_SHA must be inputs.${shaInput}`);
+  if (step.env?.ENVIRONMENT !== "${{ inputs.environment }}") problems.push(`${jobId}: ENVIRONMENT must be inputs.environment`);
+  if (step.if !== cond) problems.push(`${jobId}: the re-check must run exactly when ${artifactInput} is set (${cond}) — the guard makes that every non-staging deploy`);
+  if (step["continue-on-error"] !== undefined) problems.push(`${jobId}: the re-check tolerates failure`);
+  const before = steps.slice(0, verifyIdx);
+  for (const s of before) {
+    if (CLUSTER_ACCESS_RE.test(String(s.run ?? "")) || MUTATING_SHELL.some((re) => re.test(String(s.run ?? "")))) problems.push(`${jobId}: step "${s.name ?? s.uses}" touches the cluster before the re-check`);
+    if (s["continue-on-error"] !== undefined) problems.push(`${jobId}: step "${s.name ?? s.uses}" before the re-check tolerates failure`);
+  }
+  const dl = before.find((s) => String(s.uses ?? "").startsWith("actions/download-artifact") && s.with?.name === `\${{ inputs.${artifactInput} }}`);
+  if (!dl) problems.push(`${jobId}: the re-check does not read the caller's ${artifactInput} artifact`);
+  else {
+    if (dl.if !== cond) problems.push(`${jobId}: the verdict download must run exactly when ${artifactInput} is set`);
+    if (!run.includes(`--verdict ${dl.with.path}/${va.file}`)) problems.push(`${jobId}: the re-check does not verify ${dl.with?.path}/${va.file}`);
+  }
+  const co = before.find((s) => String(s.uses ?? "").startsWith("actions/checkout") && s.with?.path === undefined);
+  if (!co) problems.push(`${jobId}: the verifier is not a workspace checkout made before the re-check`);
+  else if (co.with?.ref !== undefined) problems.push(`${jobId}: the verifier checkout pins ref ${co.with.ref} — it must be the workflow's own ref`);
+  return problems;
+}
+
+/**
+ * Every caller of a mutating reusable workflow: a call that can reach
+ * production (environment other than staging, the aivo-prod namespace or a
+ * PRODUCTION_* secret) passes THIS run's pre-mutation verdict artifact, the
+ * SHA that verdict evaluated, the optional HMAC key, and transitively needs
+ * the verdict job; a staging call touches nothing of production.
+ */
+export function reusableCallerProblems(file, jobs) {
+  const problems = [];
+  const va = POLICY.phases["pre-mutation"].verdictArtifact;
+  for (const [id, job] of Object.entries(jobs)) {
+    const spec = REUSABLE_POST_APPROVAL_RECHECKS.find((r) => `./${r.file}` === job.uses);
+    if (!spec) continue;
+    const prodReach = job.with?.environment !== "staging" || job.with?.namespace === "aivo-prod" || /PRODUCTION_[A-Z_]+/.test(JSON.stringify(job.secrets ?? {}));
+    if (!prodReach) {
+      if (job.with?.[spec.artifactInput] !== undefined && job.with[spec.artifactInput] !== "") problems.push(`${file}:${id}: a staging call passes a pre-mutation verdict`);
+      continue;
+    }
+    if (job.with?.[spec.artifactInput] !== va.name) problems.push(`${file}:${id}: must pass ${spec.artifactInput}: ${va.name}`);
+    const producer = va.producerJob;
+    if (!ancestors(jobs, id).has(producer)) problems.push(`${file}:${id}: does not (transitively) need ${producer}, which uploads ${va.name}`);
+    const sha = job.with?.[spec.shaInput];
+    const verdictSha = (jobs[producer]?.steps ?? []).find((s) => s.id === "verdict")?.env?.SHA;
+    if (!sha || sha !== verdictSha) problems.push(`${file}:${id}: ${spec.shaInput} (${sha}) must be the SHA the pre-mutation verdict evaluated (${verdictSha})`);
+    const m = /^\$\{\{ needs\.([\w-]+)\.outputs\.[\w-]+ \}\}$/.exec(String(sha ?? ""));
+    if (m && !needsOf(job).includes(m[1])) problems.push(`${file}:${id}: ${spec.shaInput} reads needs.${m[1]} without needing it`);
+    if (job.secrets?.CANDIDATE_EVIDENCE_HMAC_KEY !== "${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}") problems.push(`${file}:${id}: must forward CANDIDATE_EVIDENCE_HMAC_KEY`);
+  }
   return problems;
 }
 
@@ -1047,6 +1171,110 @@ describe("a verdict evaluated before an approval wait is re-checked after it, be
     const jobs = structuredClone(loadWorkflow(DEPLOY_PRODUCTION).jobs);
     jobs.deploy.needs = needsOf(jobs.deploy).filter((n) => n !== prodRecheck.job);
     assert.ok(!ancestors(jobs, "deploy").has(prodRecheck.job), "self-test: deploy without the re-check is detectable");
+  });
+
+  // The frontend (deploy) and backend (deploy-backend) rollouts run inside
+  // reusable workflows that bind the production Environment THEMSELVES: each
+  // waits for its own approval, which can come days after the verdict and
+  // after publish-scorecard-secret's re-check. They re-check again.
+  test("the mutating reusable workflows re-check the caller's verdict after their own approval, before any cluster access", () => {
+    for (const r of REUSABLE_POST_APPROVAL_RECHECKS) {
+      assert.ok(MUTATING_REUSABLE.has(`./${r.file}`), `${r.file} is a mutating reusable workflow`);
+      assert.deepEqual(reusableRecheckProblems(loadWorkflow(r.file), r), [], r.file);
+    }
+    // ...and every mutating reusable workflow has such a re-check.
+    assert.deepEqual([...MUTATING_REUSABLE].sort(), REUSABLE_POST_APPROVAL_RECHECKS.map((r) => `./${r.file}`).sort());
+  });
+
+  test("every caller: production calls pass THIS run's pre-mutation verdict + its SHA; staging calls still work without one", () => {
+    const callers = [];
+    for (const f of readdirSync(WF_DIR).filter((x) => /\.ya?ml$/.test(x))) {
+      const file = `.github/workflows/${f}`;
+      const jobs = loadWorkflow(file).jobs ?? {};
+      assert.deepEqual(reusableCallerProblems(file, jobs), [], file);
+      for (const [id, job] of Object.entries(jobs)) if (MUTATING_REUSABLE.has(job.uses)) callers.push(`${file}:${id}:${job.with?.environment}`);
+    }
+    assert.deepEqual(callers.sort(), [
+      ".github/workflows/deploy-production.yml:deploy-backend:production",
+      ".github/workflows/deploy-production.yml:deploy:production",
+      ".github/workflows/deploy-staging.yml:deploy-backend:staging",
+      ".github/workflows/deploy-staging.yml:deploy:staging",
+    ], "every caller of a mutating reusable workflow is classified here (rollback.yml re-pins through its own script, not these workflows)");
+    const prod = loadWorkflow(DEPLOY_PRODUCTION).jobs;
+    assert.equal(prod.deploy.with.verdict_sha, "${{ needs.verify-promotion.outputs.sha }}");
+    assert.equal(prod["deploy-backend"].with["verdict-sha"], "${{ needs.verify-promotion.outputs.sha }}");
+    const staging = loadWorkflow(".github/workflows/deploy-staging.yml").jobs;
+    for (const id of ["deploy", "deploy-backend"]) {
+      assert.equal(staging[id].with.environment, "staging");
+      assert.equal(staging[id].with.namespace, "aivo-staging");
+      assert.doesNotMatch(JSON.stringify(staging[id].secrets ?? {}), /PRODUCTION_/);
+    }
+  });
+
+  test("the verdict-required guard executes fail closed (production without a verdict never reaches the cluster)", () => {
+    const SHA = "a".repeat(40);
+    for (const r of REUSABLE_POST_APPROVAL_RECHECKS) {
+      const guard = loadWorkflow(r.file).jobs[r.job].steps.find((s) => s.env?.VERDICT_ARTIFACT);
+      const exec = (env) => spawnSync("bash", ["-c", String(guard.run)], { encoding: "utf8", env: { PATH: process.env.PATH, VERDICT_ARTIFACT: "", VERDICT_SHA: "", ...env } });
+      const refused = [
+        [{ ENVIRONMENT: "production", NS: "aivo-prod" }, "production without a verdict"],
+        [{ ENVIRONMENT: "Production", NS: "aivo-prod" }, "another spelling of production"],
+        [{ ENVIRONMENT: "prod", NS: "aivo-staging" }, "any non-staging environment"],
+        [{ ENVIRONMENT: "staging", NS: "aivo-prod" }, "the production namespace under a staging label"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation" }, "an artifact without a SHA"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_SHA: SHA }, "a SHA without an artifact"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation", VERDICT_SHA: SHA.slice(0, 12) }, "a short SHA"],
+        [{ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation", VERDICT_SHA: "A".repeat(40) }, "an upper-case SHA"],
+        [{ ENVIRONMENT: "staging", NS: "aivo-staging", VERDICT_ARTIFACT: "x", VERDICT_SHA: `${SHA}\nextra` }, "a SHA with trailing content"],
+      ];
+      for (const [env, why] of refused) {
+        const res = exec(env);
+        assert.equal(res.status, 1, `${r.file}: ${why} must be refused (${res.stdout}${res.stderr})`);
+      }
+      assert.equal(exec({ ENVIRONMENT: "staging", NS: "aivo-staging" }).status, 0, `${r.file}: a staging deploy needs no verdict`);
+      assert.equal(exec({ ENVIRONMENT: "production", NS: "aivo-prod", VERDICT_ARTIFACT: "candidate-evidence-pre-mutation", VERDICT_SHA: SHA }).status, 0, `${r.file}: a complete binding proceeds to the re-check`);
+    }
+  });
+
+  test("self-test: dropping, weakening or reordering a reusable re-check, or a production caller without it, is caught (it can fail)", () => {
+    const idx = (job, re) => job.steps.findIndex((s) => re.test(`${s.name ?? ""}\n${s.run ?? ""}`));
+    const VERIFY = /verify-candidate-evidence\.mjs verify/;
+    const GUARD = /Require the pre-mutation verdict/;
+    for (const r of REUSABLE_POST_APPROVAL_RECHECKS) {
+      const mutants = [
+        ["guard removed", (j) => j.steps.splice(idx(j, GUARD), 1)],
+        ["guard conditional", (j) => (j.steps[idx(j, GUARD)].if = "${{ inputs.environment == 'staging' }}")],
+        ["re-check removed", (j) => j.steps.splice(idx(j, VERIFY), 1)],
+        ["re-check only for one environment name", (j) => (j.steps[idx(j, VERIFY)].if = "${{ inputs.environment == 'production' }}")],
+        ["no age bound", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace("--enforce-max-age", ""))],
+        ["another run's verdict", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace("--same-run", ""))],
+        ["any decision", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace("--expect-decision PHASE_PASS", "--expect-decision PHASE_PASS,HOLD"))],
+        ["unbound rollout", (j) => (j.steps[idx(j, VERIFY)].run = String(j.steps[idx(j, VERIFY)].run).replace(r.binds, ""))],
+        ["another SHA", (j) => (j.steps[idx(j, VERIFY)].env.VERDICT_SHA = "${{ github.sha }}")],
+        ["tolerated", (j) => (j.steps[idx(j, VERIFY)]["continue-on-error"] = true)],
+        ["after the kubeconfig", (j) => { const [s] = j.steps.splice(idx(j, VERIFY), 1); j.steps.splice(idx(j, /write-kubeconfig/) + 1, 0, s); }],
+        ["verifier from the candidate", (j) => (j.steps.find((s) => String(s.uses ?? "").startsWith("actions/checkout")).with.ref = `\${{ inputs.${r.shaInput} }}`)],
+        ["no Environment", (j) => delete j.environment],
+      ];
+      for (const [name, mutate] of mutants) {
+        const wf = structuredClone(loadWorkflow(r.file));
+        mutate(wf.jobs[r.job]);
+        assert.ok(reusableRecheckProblems(wf, r).length > 0, `mutant "${name}" on ${r.file} must be caught`);
+      }
+    }
+    const callerMutants = [
+      [DEPLOY_PRODUCTION, "frontend without a verdict", (j) => delete j.deploy.with.verdict_artifact],
+      [DEPLOY_PRODUCTION, "backend bound to the dispatch input", (j) => (j["deploy-backend"].with["verdict-sha"] = "${{ inputs.git_sha }}")],
+      [DEPLOY_PRODUCTION, "backend without the SHA's job", (j) => (j["deploy-backend"].needs = needsOf(j["deploy-backend"]).filter((n) => n !== "verify-promotion"))],
+      [DEPLOY_PRODUCTION, "no HMAC forwarding", (j) => delete j.deploy.secrets.CANDIDATE_EVIDENCE_HMAC_KEY],
+      [".github/workflows/deploy-staging.yml", "a 'staging' call with production credentials", (j) => (j["deploy-backend"].secrets.KUBE_CONFIG = "${{ secrets.PRODUCTION_KUBE_CONFIG }}")],
+      [".github/workflows/deploy-staging.yml", "a call relabelled production", (j) => (j.deploy.with.environment = "production")],
+    ];
+    for (const [file, name, mutate] of callerMutants) {
+      const jobs = structuredClone(loadWorkflow(file).jobs);
+      mutate(jobs);
+      assert.ok(reusableCallerProblems(file, jobs).length > 0, `caller mutant "${name}" in ${file} must be caught`);
+    }
   });
 });
 
