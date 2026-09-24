@@ -46,6 +46,7 @@ import { parseYamlLite } from "../../ci/journey-manifest-lib.mjs";
 import * as F from "../../ci/__fixtures__/candidate-evidence/fixtures.mjs";
 import {
   CERTIFICATE_SCHEMA,
+  EXECUTION_SCHEMA,
   OPS_DRILL_SCHEMA,
   OUTCOME,
   OUTCOME_CLASS,
@@ -253,7 +254,10 @@ function drill(kind, over = {}, { at = 200, provenance = null, run = {} } = {}) 
 function staging(post, { specs = { [STAGING_SPEC]: ["expected", "expected", "expected"], [TENANT_B_SPEC]: ["expected"] }, titles = CASE_TITLES, sha = F.SHA, runId = null, startTime = F.iso(20), provenance = null } = {}) {
   const suites = Object.entries(specs).map(([file, statuses]) => {
     const rel = file.replace(/^tests\//, "");
-    return { title: rel, file: rel, specs: [{ title: titles[file] ?? "journey", file: rel, tests: statuses.map((status) => ({ status })) }] };
+    // One title for every test of the file, or (an array) one title per test.
+    const t = titles[file] ?? "journey";
+    const perTest = Array.isArray(t) ? statuses.map((status, k) => ({ title: t[k] ?? "journey", file: rel, tests: [{ status }] })) : [{ title: t, file: rel, tests: statuses.map((status) => ({ status })) }];
+    return { title: rel, file: rel, specs: perTest };
   });
   const stagingRun = runId ?? post?.evidence?.find((e) => e.id === "staging")?.runId ?? null;
   return {
@@ -274,6 +278,31 @@ function liveRecord({ statuses = ["passed", "passed"], sha = F.SHA, startTime = 
     sha256: sha256Hex(bytes),
     source: "gc-live.json",
     provenance: provenance ?? { verified: true, detail: "fixture: producing run read through the Actions API", run: facts, content: { artifact: LIVE_PRODUCER.artifact.name, file: LIVE_PRODUCER.artifact.file, sha256: sha256Hex(bytes), fromArtifact: true } },
+  };
+}
+
+/**
+ * The P11 real-service journey records the COMMITTED requirements name
+ * (ci.yml job real-service-journeys, artifact real-service-journey-records,
+ * producer format json: the record IS the artifact's bytes, normalized in the
+ * producing run by the certificate's own CLI), bound to that CI run.
+ */
+const CI_JOURNEY_JOB = "real-service-journeys";
+const CI_JOURNEY_RECORDS = {
+  "ci-real-service:comms-two-replica-sse-cutoff": { suite: "services/comms-svc/tests/replicas/two-replica-sse-cutoff.test.ts", file: "journey-execution-comms-two-replica-sse-cutoff.json", cases: 4 },
+  "ci-real-service:public-enquiry-to-lead": { suite: "apps/web/src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts", file: "journey-execution-public-enquiry-to-lead.json", cases: 2 },
+};
+function ciJourneyRecord(source, { counts = null, sha = F.SHA, provenance = null, run = {}, jobs = ["verify", CI_JOURNEY_JOB], contentSha256 = null } = {}) {
+  const c = CI_JOURNEY_RECORDS[source];
+  const workflowRun = { id: "83000001", path: ".github/workflows/ci.yml" };
+  const doc = { schema: EXECUTION_SCHEMA, source, sha, runId: workflowRun.id, workflowRun, observedAt: F.iso(20), specs: { [c.suite]: counts ?? { passed: c.cases, failed: 0, skipped: 0 } } };
+  const bytes = bytesOf(doc);
+  const facts = runFacts({ id: workflowRun.id, path: workflowRun.path, title: "ci: real-service journeys", jobs, headSha: sha, startedH: 20.5, completedH: 19.5, ...run });
+  return {
+    doc,
+    sha256: sha256Hex(bytes),
+    source: c.file,
+    provenance: provenance ?? { verified: true, detail: "fixture: producing CI run read through the Actions API", run: facts, content: { artifact: "real-service-journey-records", file: c.file, sha256: contentSha256 ?? sha256Hex(bytes), fromArtifact: true } },
   };
 }
 
@@ -473,6 +502,24 @@ function input({ pair = BASE, requirements = SYN_REQ } = {}) {
   };
 }
 
+/** Titles the COMMITTED staging lane names for its two-tenant cases (e2e/tests/staging/parent-write-journeys.spec.ts). */
+const STAGING_B_DENIED_A = "a second-tenant parent is refused the first tenant's learner (read and write)";
+
+/**
+ * The complete world under the COMMITTED requirements: the staging report
+ * carries the committed staging lane's cases in BOTH directions, and ci.yml's
+ * real-service-journeys run published both P11 real-service records.
+ */
+function committedInput() {
+  const i = input({ requirements: REQ });
+  i.evidence.journeyExecutions[0] = staging(i.p01.postRollout.verdict, {
+    specs: { [STAGING_SPEC]: ["expected", "expected", "expected", "expected"], [TENANT_B_SPEC]: ["expected"] },
+    titles: { [STAGING_SPEC]: ["adaptive baseline start persists a session and serves a render-safe item", "respond writes server-side and a FRESH start resumes the same run", A_DENIED_B, STAGING_B_DENIED_A], [TENANT_B_SPEC]: B_DENIED_A },
+  });
+  i.evidence.journeyExecutions.push(...Object.keys(CI_JOURNEY_RECORDS).map((source) => ciJourneyRecord(source)));
+  return i;
+}
+
 const dump = (c) => JSON.stringify({ outcome: c.outcome, reasons: c.reasons, bad: c.conditions.filter((x) => x.status !== STATUS.SATISFIED).map((x) => ({ id: x.id, status: x.status, reasons: x.reasons.slice(0, 4) })) }, null, 2);
 /** Status of a condition ("id") or a journey check ("journey.id/check"). */
 function statusAt(cert, path) {
@@ -574,17 +621,15 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
   });
 
   test("the committed requirements can never be FULL_GO today: every declared producer gap HOLDs even with everything else complete", () => {
-    const cert = evaluateCertificate(input({ requirements: REQ }));
+    const cert = evaluateCertificate(committedInput());
     assert.equal(cert.outcome, OUTCOME.HOLD);
     const notSatisfied = cert.conditions.filter((c) => c.status !== STATUS.SATISFIED).map((c) => c.id).sort();
     assert.deepEqual(
       notSatisfied,
       [
         "coverage.launch-matrix",
-        "journey.access-safety-events",
         "journey.curriculum-context",
         "journey.family-learning",
-        "journey.public-enquiry-claims",
         "model.serving-gate",
         "ops.alert-routing",
         "ops.capacity-cost-limits",
@@ -609,9 +654,6 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
       "journey.family-learning/simultaneous-submissions",
       "journey.curriculum-context/lms-connector-contract",
       "journey.curriculum-context/lms-connector-live",
-      "journey.access-safety-events/messaging-sse-cutoff",
-      "journey.access-safety-events/two-tenant-denial",
-      "journey.public-enquiry-claims/enquiry-to-platform-admin-lead",
     ];
     for (const path of gaps) {
       const ch = statusAt(cert, path);
@@ -1136,6 +1178,92 @@ describe("a P01 job conclusion is never a real-service execution; two tenants me
   });
 });
 
+describe("the committed real-service journey producers: two-tenant denial, two-replica SSE cutoff, enquiry to lead (P11 gap closure)", () => {
+  const SSE = "journey.access-safety-events/messaging-sse-cutoff";
+  const TWO_TENANT = "journey.access-safety-events/two-tenant-denial";
+  const ENQUIRY = "journey.public-enquiry-claims/enquiry-to-platform-admin-lead";
+  const COMMS = "ci-real-service:comms-two-replica-sse-cutoff";
+  const LEAD = "ci-real-service:public-enquiry-to-lead";
+  const withRecord = (source, rec) => (i) => {
+    i.evidence.journeyExecutions = i.evidence.journeyExecutions.filter((r) => r.doc?.source !== source);
+    if (rec) i.evidence.journeyExecutions.push(rec);
+  };
+
+  test("the committed requirements declare no producer gap for these checks: each names the ci.yml real-service-journeys record, and the staging lane names both directions", () => {
+    for (const path of [SSE, TWO_TENANT, ENQUIRY]) {
+      const [jid, cid] = path.split("/");
+      const items = REQ.journeys.find((j) => j.id === jid).checks.find((c) => c.id === cid).evidence;
+      assert.ok(!items.some((e) => e.kind === "producer-gap"), path);
+      const rec = items.find((e) => e.kind === "execution-record");
+      assert.equal(rec.class, "ci-real-service", path);
+      assert.equal(rec.producer.workflowPath, ".github/workflows/ci.yml", path);
+      assert.deepEqual(rec.producer.requiredJobs, [CI_JOURNEY_JOB], path);
+      assert.equal(rec.producer.artifact.name, "real-service-journey-records", path);
+      assert.deepEqual(rec.suites, [CI_JOURNEY_RECORDS[rec.source].suite], path);
+    }
+    const stagingItem = REQ.journeys.find((j) => j.id === "journey.access-safety-events").checks.find((c) => c.id === "two-tenant-denial").evidence.find((e) => e.kind === "playwright-specs");
+    assert.deepEqual(stagingItem.twoTenantCases.map((tc) => [tc.direction, tc.title]).sort(), [["a-denied-b", A_DENIED_B], ["b-denied-a", STAGING_B_DENIED_A]]);
+    // The producer job exists in ci.yml and publishes that artifact.
+    const ci = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
+    assert.match(ci, /\n  real-service-journeys:\n/);
+    assert.match(ci, /name: real-service-journey-records/);
+  });
+
+  test("accepted: the verified CI records and the staging lane's b-denied-a case satisfy the three checks", () => {
+    const cert = evaluateCertificate(committedInput());
+    for (const path of [SSE, TWO_TENANT, ENQUIRY]) assert.equal(statusAt(cert, path).status, STATUS.SATISFIED, `${path}: ${JSON.stringify(statusAt(cert, path).reasons)}`);
+    const sse = statusAt(cert, SSE).evidence.find((e) => e.kind === "execution-record");
+    assert.equal(sse.evidenceClass, "ci-real-service");
+  });
+
+  const cases = [
+    ["a two-replica case that skipped", withRecord(COMMS, ciJourneyRecord(COMMS, { counts: { passed: 3, failed: 0, skipped: 1 } })), { path: SSE, status: STATUS.SKIPPED, code: REASON.EVIDENCE_SKIPPED }],
+    ["a two-replica case that failed", withRecord(COMMS, ciJourneyRecord(COMMS, { counts: { passed: 3, failed: 1, skipped: 0 } })), { path: SSE, status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["a record from a CI run whose real-service-journeys job never ran", withRecord(COMMS, ciJourneyRecord(COMMS, { jobs: ["verify"] })), { path: SSE, status: STATUS.RED, code: REASON.RUN_INPUTS }],
+    ["a record from a CI run whose real-service-journeys job failed", withRecord(COMMS, ciJourneyRecord(COMMS, { run: { jobConclusion: { [CI_JOURNEY_JOB]: "failure" } } })), { path: SSE, status: STATUS.RED, code: REASON.EVIDENCE_RED }],
+    ["an operator file never read from its producing run", withRecord(LEAD, ciJourneyRecord(LEAD, { provenance: { verified: false, detail: "operator-supplied file" } })), { path: ENQUIRY, status: STATUS.UNVERIFIABLE, code: REASON.EVIDENCE_UNVERIFIABLE }],
+    ["record bytes that are not the run's artifact", withRecord(LEAD, ciJourneyRecord(LEAD, { contentSha256: "e".repeat(64) })), { path: ENQUIRY, status: STATUS.UNVERIFIABLE, code: REASON.CONTENT_MISMATCH }],
+    ["a record of another commit", withRecord(LEAD, ciJourneyRecord(LEAD, { sha: F.OTHER_SHA })), { path: ENQUIRY, status: STATUS.MISMATCH, code: REASON.SHA_MISMATCH }],
+    ["no enquiry-to-lead record for the candidate (a CI job produces it: HOLD, not blocked)", withRecord(LEAD, null), { path: ENQUIRY, status: STATUS.MISSING, code: REASON.EVIDENCE_MISSING, outcomeClass: OUTCOME_CLASS.HOLD }],
+  ];
+  for (const [name, mutate, want] of cases) {
+    test(`refused: ${name}`, () => {
+      const i = committedInput();
+      mutate(i);
+      const cert = evaluateCertificate(i);
+      const ch = statusAt(cert, want.path);
+      assert.equal(ch.status, want.status, JSON.stringify(ch.reasons));
+      assert.ok(ch.reasons.some((r) => r.code === want.code), JSON.stringify(ch.reasons));
+      if (want.outcomeClass) assert.equal(ch.outcomeClass, want.outcomeClass);
+      assert.equal(cert.outcome, OUTCOME.HOLD);
+    });
+  }
+
+  test("refused: without the staging lane's b-denied-a case the two-tenant check HOLDs, even though the CI two-tenant suite passed (a direction is proven only by a named e2e case)", () => {
+    const i = committedInput();
+    i.evidence.journeyExecutions[0] = staging(i.p01.postRollout.verdict, {
+      specs: { [STAGING_SPEC]: ["expected", "expected", "expected"], [TENANT_B_SPEC]: ["expected"] },
+      titles: { [STAGING_SPEC]: ["adaptive baseline start persists a session and serves a render-safe item", "respond writes server-side and a FRESH start resumes the same run", A_DENIED_B], [TENANT_B_SPEC]: B_DENIED_A },
+    });
+    const cert = evaluateCertificate(i);
+    const ch = statusAt(cert, TWO_TENANT);
+    assert.equal(ch.status, STATUS.MISSING);
+    assert.ok(ch.reasons.some((r) => r.code === REASON.TWO_TENANT && /b-denied-a/.test(r.detail)), JSON.stringify(ch.reasons));
+    assert.equal(statusAt(cert, SSE).status, STATUS.SATISFIED, "the same CI record still satisfies the SSE check");
+  });
+
+  test("refused: the staging b-denied-a case skipped in the deployed lane", () => {
+    const i = committedInput();
+    i.evidence.journeyExecutions[0] = staging(i.p01.postRollout.verdict, {
+      specs: { [STAGING_SPEC]: ["expected", "expected", "expected", "skipped"], [TENANT_B_SPEC]: ["expected"] },
+      titles: { [STAGING_SPEC]: ["adaptive baseline start persists a session and serves a render-safe item", "respond writes server-side and a FRESH start resumes the same run", A_DENIED_B, STAGING_B_DENIED_A], [TENANT_B_SPEC]: B_DENIED_A },
+    });
+    const ch = statusAt(evaluateCertificate(i), TWO_TENANT);
+    assert.notEqual(ch.status, STATUS.SATISFIED);
+    assert.ok(ch.reasons.some((r) => r.code === REASON.EVIDENCE_SKIPPED), JSON.stringify(ch.reasons));
+  });
+});
+
 describe("coverage in the certificate: device class, learning profile, connectivity and no waivers (P11 review + recheck)", () => {
   test("a mobile slice is not qualified by a journey that executed only on the web", () => {
     const req = clone(SYN_REQ);
@@ -1346,9 +1474,13 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.ok(cert.reasonCodes.includes("db.real-postgres-certification:evidence-sha-mismatch"), "the only P07 attestation is the parent's");
     assert.ok(cert.reasonCodes.includes("coverage.launch-matrix:coverage-evaluation-failed"));
     // The P11 review's rules are in force in the record: declared producer gaps HOLD, claims under exception are named.
-    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "journey.family-learning", "journey.public-enquiry-claims"]) {
+    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "journey.family-learning"]) {
       assert.ok(cert.reasonCodes.includes(`${id}:${REASON.PRODUCER_MISSING}`), id);
     }
+    // The enquiry → lead check has a producer now (ci.yml real-service-journeys): it HOLDs on the
+    // record the candidate lacks, never on a declared gap.
+    assert.ok(cert.reasonCodes.includes(`journey.public-enquiry-claims:${REASON.EVIDENCE_MISSING}`), "the enquiry check names its missing CI real-service record");
+    assert.ok(!cert.reasonCodes.includes(`journey.public-enquiry-claims:${REASON.PRODUCER_MISSING}`), "no producer gap is declared for the public enquiry journey any more");
     assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNQUALIFIED}`));
     assert.ok(!JSON.stringify(cert).includes("owner exception"), "no claim rests on a waiver");
     // The P11 recheck: the candidate's copy is audited in release mode, where each advertised claim on unqualified slices is P1.
