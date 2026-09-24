@@ -1261,6 +1261,8 @@ describe("the committed certification (real repository)", () => {
         "runtime-role-read-matrix": ["test/learner-read-policy-rls-role.test.ts"],
         "owner-role-read-matrix": ["test/learner-read-policy-routes.test.ts"],
         "c01-scope-expiry-tombstones": ["test/revocation-tombstones.test.ts", "test/c01-probe-tombstone-legacy.test.ts"],
+        // The web's P08 two-replica proofs revoke through a stand-in; this suite holds it to the REAL routes.
+        "p08-web-stand-in-matches-real-family-routes": ["test/p08-family-stand-in-contract.test.ts"],
       },
       "iep-svc": {
         "observation-atomicity-and-replay": ["src/routes/__tests__/observations-atomic.test.ts"],

@@ -57,6 +57,9 @@
           "test/syllabus-link.test.ts",
           "test/weekly-plans.test.ts",
           "test/weekly-plans-hardening.test.ts"
+        ],
+        "p08-web-stand-in-matches-real-family-routes": [
+          "test/p08-family-stand-in-contract.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -254,6 +257,10 @@
         {
           "file": "test/observation-therapist-access.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/p08-family-stand-in-contract.test.ts",
+          "minCases": 8
         },
         {
           "file": "test/planning-assistant-ops.test.ts",
