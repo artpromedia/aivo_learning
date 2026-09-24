@@ -741,7 +741,11 @@ jobs:
     runs-on: ubuntu-latest
     # 35 suites / 177 cases measured locally on a shared 4-CPU host: 304 s at
     # the manifest's concurrency 3 (440 s at concurrency 2 under heavier
-    # contention); install + migrate add ~5 min cold. The runner kills the
+    # contention). On a hosted runner each tsx file process is slower: the
+    # service's whole test script (76 files, 527 cases) took 982 s in
+    # billing-integration (CI 35904497320, job 107328878019), ~13 s per file,
+    # so these 35 files are expected to take ~8 min; setup + install +
+    # migrate took ~4 min in the family leg of that run. The runner kills the
     # whole suite process tree at 25 min.
     timeout-minutes: 40
     services:
@@ -813,8 +817,9 @@ jobs:
   db-certification-integration:
     runs-on: ubuntu-latest
     # 10 suites / 67 cases in 25 s measured locally with files serialized
-    # (18 s in parallel); install dominates. The runner kills the suites at
-    # 10 min.
+    # (18 s in parallel); the whole 59-file vitest run took 53 s in
+    # billing-integration (CI 35904497320, job 107328878019). Install
+    # dominates. The runner kills the suites at 10 min.
     timeout-minutes: 25
     services:
       postgres:

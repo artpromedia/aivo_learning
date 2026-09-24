@@ -170,11 +170,12 @@ DATABASE_URL=… node scripts/ci/db-certification.mjs run --service web --out /t
 ```
 
 The learning-svc and integration-svc legs are the family one without a
-runtime role:
+runtime role (measured locally: 304 s and 25 s of suites; see the ci.yml
+leg comments for the hosted-runner sizing):
 
 ```bash
-createdb g3a_learning
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/g3a_learning pnpm --filter @aivo/db run db:migrate
+createdb learning_cert
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/learning_cert pnpm --filter @aivo/db run db:migrate
 DATABASE_URL=… node scripts/ci/db-certification.mjs run --service learning-svc --out /tmp/cert
 # integration-svc: the same with --service integration-svc (its own database)
 ```
