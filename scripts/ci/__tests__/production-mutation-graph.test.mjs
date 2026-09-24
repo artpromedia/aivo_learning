@@ -877,6 +877,33 @@ describe("every production-reaching workflow is classified and behind its barrie
     }
   });
 
+  // The g2 producers' guards (a person acknowledges the page, human
+  // Environment approvals of a game day, the serving identity's audience
+  // allowlist) live in their own suites: a guard nobody runs protects nothing.
+  const P01_CI_STEP = "Candidate-evidence verifier + production mutation graph (P01)";
+  const G2_SUITES = ["scripts/ci/__tests__/ops-drill.test.mjs", "scripts/ci/__tests__/model-serving-gate-workflow.test.mjs"];
+  function suitesRunBy(ci) {
+    const step = Object.values(ci.jobs ?? {}).flatMap((j) => j.steps ?? []).find((s) => s.name === P01_CI_STEP);
+    const lines = String(step?.run ?? "").split("\n").map((l) => l.trim());
+    // A plain argument line of the step's `node --test` command (not a comment, not an echo).
+    return new Set(lines.filter((l) => /^[\w./-]+\.test\.mjs( \\)?$/.test(l)).map((l) => l.replace(/ \\$/, "")));
+  }
+
+  test("g2: the producers' guard suites run in CI, in the P01 step (never only by hand)", () => {
+    const ci = loadWorkflow(".github/workflows/ci.yml");
+    const run = suitesRunBy(ci);
+    assert.ok(run.has("scripts/ci/__tests__/production-mutation-graph.test.mjs"), `the ${P01_CI_STEP} step is found`);
+    for (const suite of G2_SUITES) {
+      assert.ok(existsSync(join(REPO_ROOT, suite)), `${suite} exists`);
+      assert.ok(run.has(suite), `${suite} is run by ci.yml "${P01_CI_STEP}"`);
+    }
+    // Self-test: dropping a suite from the step (or commenting it out) is caught.
+    const mutant = structuredClone(ci);
+    const step = Object.values(mutant.jobs).flatMap((j) => j.steps ?? []).find((s) => s.name === P01_CI_STEP);
+    step.run = step.run.replace(/^(\s*)scripts\/ci\/__tests__\/ops-drill\.test\.mjs/m, "$1# scripts/ci/__tests__/ops-drill.test.mjs");
+    assert.ok(!suitesRunBy(mutant).has(G2_SUITES[0]), "self-test: a commented-out suite does not count");
+  });
+
   // A job holding a PRODUCTION_* secret binds a GitHub Environment (its
   // required reviewer gates the use). The ONLY exception: a job of a
   // read-only audit/diagnostic class proven to read (kubectl get/logs) —
