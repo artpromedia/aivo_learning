@@ -383,7 +383,9 @@
       "workflowPath": ".github/workflows/mobile-release.yml",
       "workflowId": 302784710,
       "events": ["workflow_dispatch"],
-      "shaBinding": "head_sha",
+      "shaBinding": "head_sha_or_artifact",
+      "shaArtifact": { "name": "mobile-release-evidence", "field": "gitSha" },
+      "negativeEvidenceTitle": "^Mobile Release production — {sha}$",
       "requiredJobs": ["certification-gate", "release"],
       "artifacts": [
         { "name": "mobile-release-evidence", "producerJob": "release", "file": "mobile-release-evidence.json", "content": "mobile-release-evidence" },
@@ -397,11 +399,18 @@
       "workflowPath": ".github/workflows/model-runtime-qualification.yml",
       "workflowId": 345023937,
       "events": ["push", "workflow_dispatch"],
-      "shaBinding": "head_sha",
+      "shaBinding": "head_sha_or_artifact",
+      "shaArtifact": { "name": "model-runtime-qualification-attestation", "field": "sha" },
+      "negativeEvidenceTitle": "^model-runtime-qualification — candidate: {sha}$",
       "requiredJobs": [
+        "Resolve candidate",
         "Runtime hardening, RunPod lifecycle, cache sync (local fakes)",
         "Tenant isolation, auth, admission, shadow/canary (adversarial)",
-        "Manifests, image pins, no public runtime port"
+        "Manifests, image pins, no public runtime port",
+        "Candidate attestation"
+      ],
+      "artifacts": [
+        { "name": "model-runtime-qualification-attestation", "producerJob": "Candidate attestation", "file": "model-runtime-qualification-attestation.json", "content": "candidate-attestation" }
       ]
     },
     {

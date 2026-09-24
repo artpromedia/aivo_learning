@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMBINED_SCHEMA, loadManifest as loadDbManifest } from "../../db-certification.mjs";
 import {
+  CANDIDATE_ATTESTATION_SCHEMA,
   DECISION,
   DEPLOY_REPORT_SCHEMA,
   EVALUATOR_MODES,
@@ -239,6 +240,21 @@ const EVENT_FOR = {
   "production-release": "workflow_dispatch",
 };
 
+/** The attestation a candidate_sha-capable lane writes (model-runtime-qualification.yml). */
+export function candidateAttestation(def, spec, run, { sha = SHA, headSha = run.headSha, runId = run.id } = {}) {
+  return {
+    schema: CANDIDATE_ATTESTATION_SCHEMA,
+    workflowPath: def.workflowPath,
+    sha,
+    headSha,
+    event: run.event,
+    runId,
+    runAttempt: run.runAttempt ?? 1,
+    jobs: def.requiredJobs.filter((j) => j !== spec.producerJob),
+    generatedAt: iso(2),
+  };
+}
+
 /** Content for each content-bound artifact of an evidence definition. */
 function contentFor(def, spec, cand, run) {
   switch (spec.content) {
@@ -256,6 +272,8 @@ function contentFor(def, spec, cand, run) {
       return { content: modelAudit() };
     case "production-release-verdict":
       return { content: releaseVerdict({ runId: run.id, manifestSha: cand.manifest?.sha256 ?? candidate().manifest.sha256 }) };
+    case "candidate-attestation":
+      return { content: candidateAttestation(def, spec, run) };
     default:
       return { content: null };
   }

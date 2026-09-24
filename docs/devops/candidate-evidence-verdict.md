@@ -48,8 +48,8 @@ display name, a staging tag or an old attempt):
 | `e2e-api-ui` | `e2e.yml` (299518286) | api-e2e |
 | `e2e-realinfra` | `e2e-realinfra.yml` (303699891) | realinfra |
 | `mobile-device-certification` (mobile scope) | `mobile-e2e.yml` (323891131), schedule / dispatch lanes | plan, seed-preflight, android/ios build + shards + `-cert`, ≥2 device jobs per platform, mobile-e2e-verdict; `e2e-certification-{android,ios}` verified with `verify-e2e-certification.mjs verifyOne`, suite `full` |
-| `mobile-store-release` (mobile scope) | `mobile-release.yml` (302784710) | certification-gate, release; `mobile-release-evidence` (`gitSha` == SHA, production track/profile, PASS) |
-| `model-runtime-qualification` (model scope) | `model-runtime-qualification.yml` (345023937) | the three source-level qualification jobs |
+| `mobile-store-release` (mobile scope) | `mobile-release.yml` (302784710) | certification-gate, release; `mobile-release-evidence` (`gitSha` == SHA, production track/profile, PASS). Binds through that evidence's `gitSha`: a `release_sha=<sha>` dispatch at a newer main HEAD is evidence for `<sha>` only; a run that failed before writing evidence binds by head and by its title `Mobile Release production — <sha>` |
+| `model-runtime-qualification` (model scope) | `model-runtime-qualification.yml` (345023937) | Resolve candidate, the three source-level qualification jobs, Candidate attestation; `model-runtime-qualification-attestation` (`aivo.candidate-attestation/v1`: the SHA every job checked out and verified, this run and its head, every job covered). Binds through the attestation: a `candidate_sha=<sha>` dispatch at a newer main HEAD is evidence for `<sha>` only; a run that failed before attesting binds by head and by its title `model-runtime-qualification — candidate: <sha>` |
 | `production-rollout` (post-rollout) | **this** `deploy-production.yml` run (302713686) | verify-candidate-evidence, promotion-ready, publish-scorecard-secret, `deploy / deploy`, verify-release-identity, `deploy-backend / deploy`, `smoke-backend / smoke`, finished ≤ 72 h ago; `deploy-report-production` (ok, not a dry run, same manifest, no unjustified HELD component) |
 | `production-quiescence` (post-rollout) | `deploy-production.yml`, `rollback.yml` (302713691), `migrations.yml` (302784708) | no other promotion, production rollback or production migration ran — or is pending — after this run's `deploy-backend / deploy` completed. Runs that cannot touch production do not count: a run title naming a non-production target (`Rollback staging …`, `Database Migrations staging|schedule — …` — both workflows' `run-name` carries the target; untitled/legacy runs stay watched) and a watched reusable call GitHub lists under its bare caller name because it was **skipped** (`migrate-production` on the nightly migration cycle, real run 35822511972) |
 | `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit whose evidence began **after** this rollout completed (its `audit` job and its latest attempt both started after it — re-running some other job of a pre-rollout audit does not count; ≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`. A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
@@ -59,7 +59,12 @@ display name, a staging tag or an old attempt):
 Identity rules for every run: repository and head repository
 `artpromedia/AIVO-LEARNING-ENTERPRISE-READY` (no forks), workflow path **and**
 numeric id, an allowed event, head branch `main` (the staging-certification
-phase also accepts `claude/**` pushes), exact head SHA. The most recently
+phase also accepts `claude/**` pushes), exact head SHA — or, for lanes that
+can test a SHA other than their own head (staging, device lanes, the store
+release, model runtime qualification), the SHA their own bound artifact names,
+and then **only** that SHA: a `release_sha` / `candidate_sha` dispatch at main
+HEAD for an older candidate neither certifies nor holds that HEAD (release-DAG
+liveness: an exact candidate can get this evidence after main advanced). The most recently
 **executed** identity-matching run is the evidence — ordered by its latest
 attempt's start (`run_started_at` resets on a re-run), so a failed re-run of an
 older-created run outvotes a green run created after it — and its **latest
@@ -444,8 +449,17 @@ Exit codes: `0` PASS/GO, `1` HOLD (or a rejected verdict), `2` usage/config erro
    `966512ff` failed (35810184806 — now `newer-run-failed`); production
    `model-serving-svc` is not installed (audit 35845313162); the
    model-runtime-qualification workflow is path-filtered on push, so dispatch
-   `gh workflow run model-runtime-qualification.yml --ref main` for the
-   candidate SHA; Mobile Release must run on the production track for it.
+   `gh workflow run model-runtime-qualification.yml --ref main -f
+   candidate_sha=<sha>` (works whenever `<sha>` is on main, not only while it
+   is main HEAD; expected evidence: run title `model-runtime-qualification —
+   candidate: <sha>`, artifact `model-runtime-qualification-attestation` with
+   `sha` = `<sha>`; the GPU preflight stays off unless `-f gpu_preflight=true`);
+   Mobile Release must run on the production track for it: `gh workflow run
+   mobile-release.yml --ref main -f track=production -f platform=all -f
+   release_sha=<sha>` (expected: title `Mobile Release production — <sha>`,
+   `mobile-release-evidence.gitSha` = `<sha>`), then re-run the candidate's
+   Build & Publish run so its manifest binds that evidence, and Deploy —
+   Staging for that manifest.
 3. If the release carries migrations: `gh workflow run migrations.yml --ref main
    -f environment=production -f action=migrate`; record the
    `candidate-evidence-production-migration` artifact.

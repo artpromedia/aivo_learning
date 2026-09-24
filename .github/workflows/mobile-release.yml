@@ -33,6 +33,20 @@ name: Mobile Release
 #     GOOGLE_PLAY_SERVICE_ACCOUNT_JSON and is materialized to a 0600 file in
 #     RUNNER_TEMP for the duration of the run (removed in an always() step);
 #     eas.json references it as "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_PATH".
+#
+# P01 release-DAG liveness (release_sha): the store release is candidate
+# evidence (policy evidence `mobile-store-release`). A dispatch builds its own
+# head by default, so a candidate that is no longer main HEAD could never get
+# one. `release_sha` names the exact candidate instead: it must be a commit
+# on the dispatched ref's history; the certification gate requires that
+# SHA's E2E certification (a head-SHA run or the exact-release lane titled
+# for it), the release job checks out and verifies exactly that SHA, EAS
+# builds it, and mobile-release-evidence.json records it as gitSha
+# (RELEASE_SHA — GITHUB_SHA cannot be overridden). The policy binds the run
+# through that evidence (never through the head it ran on); a run that failed
+# before writing it binds by its head and by its title (run-name below).
+
+run-name: "Mobile Release ${{ inputs.track }} — ${{ inputs.release_sha || github.sha }}"
 
 on:
   workflow_dispatch:
@@ -47,6 +61,11 @@ on:
         type: choice
         options: [ios, android, all]
         required: true
+      release_sha:
+        description: "P01: the exact 40-hex candidate commit to build and submit (must be on the dispatched ref's history, i.e. main). Empty = the dispatched ref's head."
+        type: string
+        required: false
+        default: ""
 
 concurrency:
   group: mobile-release-${{ inputs.track }}
@@ -76,6 +95,8 @@ jobs:
     permissions:
       contents: read
       actions: read # locate + download the certification artifacts by exact SHA
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
     defaults:
       run:
         working-directory: .
@@ -84,15 +105,58 @@ jobs:
         with:
           persist-credentials: false
 
+      # P01: the ONE commit this release builds, certifies and records. A
+      # release_sha must be reachable from the dispatched head (compare API:
+      # identical/ahead) — a dispatch can never ship a commit outside the
+      # release branch's history.
+      - name: Resolve the release SHA (fail closed)
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          INPUT_SHA: ${{ inputs.release_sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          sha="${HEAD_SHA}"
+          if [ -n "${INPUT_SHA}" ]; then
+            sha="$(printf '%s' "${INPUT_SHA}" | tr '[:upper:]' '[:lower:]')"
+            if ! [[ "${sha}" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error title=release_sha malformed::'${INPUT_SHA}' is not a full 40-hex commit SHA."
+              exit 1
+            fi
+            status="$(gh api "repos/${GH_REPO}/compare/${sha}...${HEAD_SHA}" --jq '.status')"
+            case "${status}" in
+              identical|ahead) ;;
+              *)
+                echo "::error title=release_sha not on this ref::${sha} is not an ancestor of the dispatched head ${HEAD_SHA} (compare status '${status}') — dispatch from main for a commit on main."
+                exit 1
+                ;;
+            esac
+          fi
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "Releasing ${sha} (workflow ref head ${HEAD_SHA})." >> "$GITHUB_STEP_SUMMARY"
+
+      # The certification may come from a Mobile E2E run AT that SHA or from
+      # the exact-release lane dispatched for it at a newer main HEAD (titled
+      # "Mobile E2E — exact-release lane: <sha>"); either way the manifests
+      # are verified against the SHA itself below.
       - name: Locate the newest Mobile E2E run for THIS exact SHA carrying both manifests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
+          SHA: ${{ steps.resolve.outputs.sha }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/certs"
-          runs=$(gh api "repos/$GH_REPO/actions/workflows/mobile-e2e.yml/runs?head_sha=$SHA&per_page=30" --jq '.workflow_runs | map(select(.status == "completed")) | sort_by(.run_started_at) | reverse | .[].id')
+          runs=$(
+            {
+              gh api "repos/$GH_REPO/actions/workflows/mobile-e2e.yml/runs?head_sha=$SHA&per_page=30" \
+                | jq -r '.workflow_runs[] | select(.status == "completed") | "\(.run_started_at) \(.id)"'
+              gh api "repos/$GH_REPO/actions/workflows/mobile-e2e.yml/runs?event=workflow_dispatch&per_page=50" \
+                | jq -r --arg t "Mobile E2E — exact-release lane: $SHA" '.workflow_runs[] | select(.status == "completed" and .display_title == $t) | "\(.run_started_at) \(.id)"'
+            } | sort -r | awk '!seen[$2]++ {print $2}'
+          )
           if [ -z "$runs" ]; then
             echo "::error title=Uncertified SHA::no completed Mobile E2E run exists for $SHA. Dispatch 'Mobile E2E' (suite release-critical, platform both) for this commit, let it certify, then re-run this release."
             exit 1
@@ -115,7 +179,7 @@ jobs:
 
       - name: Verify the manifests (exact SHA, both platforms, release-critical coverage)
         env:
-          SHA: ${{ github.sha }}
+          SHA: ${{ steps.resolve.outputs.sha }}
         run: |
           node scripts/ci/verify-e2e-certification.mjs \
             --dir "$RUNNER_TEMP/certs" \
@@ -147,9 +211,29 @@ jobs:
       android-submission-id: ${{ steps.submissions.outputs.android-submission-id }}
       version: ${{ steps.ver.outputs.version }}
     steps:
+      # P01: build exactly the certified release SHA (the dispatched head
+      # unless release_sha named another commit on its history).
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.certification-gate.outputs.sha }}
           persist-credentials: false # no git operations after checkout
+
+      - name: Verify the checkout is the release SHA (fail closed)
+        env:
+          RELEASE_SHA: ${{ needs.certification-gate.outputs.sha }}
+        run: |
+          set -euo pipefail
+          head="$(git -C "${GITHUB_WORKSPACE}" rev-parse HEAD)"
+          if [ "${head}" != "${RELEASE_SHA}" ]; then
+            echo "::error title=Checkout mismatch::HEAD ${head} is not the release SHA ${RELEASE_SHA}."
+            exit 1
+          fi
+          # A candidate older than the RELEASE_SHA binding would record the
+          # dispatched head as gitSha — refuse it before any build minute.
+          if ! grep -q 'process.env.RELEASE_SHA' "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-release.mjs"; then
+            echo "::error title=Release SHA unsupported::${RELEASE_SHA}'s scripts/ci/assert-eas-release.mjs does not bind RELEASE_SHA; release it from a commit that does."
+            exit 1
+          fi
 
       - name: Preflight — credentials + platform policy (fail closed)
         env:
@@ -314,6 +398,9 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
           PROFILE: production
           VERSION: ${{ steps.ver.outputs.version }}
+          # The commit this release built (gitSha in the evidence): the
+          # certified release SHA, never the dispatched head.
+          RELEASE_SHA: ${{ needs.certification-gate.outputs.sha }}
         run: |
           set -euo pipefail
           # Assert FINISHED signed builds per required platform; writes

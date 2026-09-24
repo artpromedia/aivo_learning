@@ -65,7 +65,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1275,6 +1275,102 @@ describe("a verdict evaluated before an approval wait is re-checked after it, be
       mutate(jobs);
       assert.ok(reusableCallerProblems(file, jobs).length > 0, `caller mutant "${name}" in ${file} must be caught`);
     }
+  });
+});
+
+// ── release-DAG liveness: candidate-bound qualification lane ───────────────
+
+describe("model-runtime-qualification.yml: a candidate_sha dispatch qualifies exactly that SHA and attests it (release-DAG liveness)", () => {
+  const FILE = ".github/workflows/model-runtime-qualification.yml";
+  const wf = loadWorkflow(FILE);
+  const def = POLICY.evidence.find((e) => e.id === "model-runtime-qualification");
+  const attestSpec = def.artifacts.find((a) => a.content === "candidate-attestation");
+  const idByName = (name) => Object.keys(wf.jobs).find((id) => (wf.jobs[id].name ?? id) === name);
+  const RESOLVE = idByName("Resolve candidate");
+  const ATTEST = idByName(attestSpec.producerJob);
+  const qualification = def.requiredJobs.filter((n) => n !== "Resolve candidate" && n !== attestSpec.producerJob).map(idByName);
+
+  test("the policy binds the run through the attestation; the run title is the negative-evidence title", () => {
+    assert.equal(def.shaBinding, "head_sha_or_artifact");
+    assert.equal(def.shaArtifact.name, attestSpec.name);
+    assert.ok(RESOLVE && ATTEST && qualification.every(Boolean) && qualification.length === 3, "every policy job exists by name");
+    assert.equal(wf["run-name"], "model-runtime-qualification — candidate: ${{ inputs.candidate_sha || github.sha }}");
+    assert.ok(new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", "a".repeat(40))).test(`model-runtime-qualification — candidate: ${"a".repeat(40)}`));
+    const input = wf.on.workflow_dispatch.inputs.candidate_sha;
+    assert.equal(input.type, "string");
+    assert.equal(input.required, false);
+  });
+
+  test("every qualification job checks out and verifies the resolved SHA — and only that", () => {
+    for (const id of qualification) {
+      const job = wf.jobs[id];
+      assert.ok(needsOf(job).includes(RESOLVE), `${id} needs ${RESOLVE}`);
+      const checkouts = job.steps.filter((s) => String(s.uses ?? "").startsWith("actions/checkout"));
+      assert.equal(checkouts.length, 1, `${id}: exactly one checkout`);
+      assert.equal(checkouts[0].with.ref, `\${{ needs.${RESOLVE}.outputs.sha }}`, `${id} tests the candidate`);
+      const verify = job.steps[job.steps.indexOf(checkouts[0]) + 1];
+      assert.match(String(verify.run), /test "\$\(git rev-parse HEAD\)" = "\$\{SHA\}"/, `${id} verifies the checkout right after it`);
+      assert.equal(verify.env.SHA, `\${{ needs.${RESOLVE}.outputs.sha }}`);
+      assert.equal(verify.if, undefined);
+      assert.equal(job.if, undefined, `${id} runs whenever the candidate resolves`);
+    }
+  });
+
+  test("the attestation runs only after every qualification job succeeded and names the resolved SHA", () => {
+    const job = wf.jobs[ATTEST];
+    assert.deepEqual(needsOf(job).sort(), [RESOLVE, ...qualification].sort());
+    assert.equal(job.if, undefined, "implicit success(): no attestation after a failed or skipped job");
+    for (const s of job.steps) assert.equal(s["continue-on-error"], undefined);
+    const upload = job.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact"));
+    assert.equal(upload.with.name, attestSpec.name);
+    assert.equal(upload.with["if-no-files-found"], "error");
+    assert.ok(String(upload.with.path).endsWith(`/${attestSpec.file}`));
+    // Execute the attestation step: the document the verifier's content rule accepts.
+    const step = job.steps.find((s) => s.env?.SHA);
+    assert.equal(step.env.SHA, `\${{ needs.${RESOLVE}.outputs.sha }}`);
+    const dir = mkdtempSync(join(tmpdir(), "mrq-attest-"));
+    const r = spawnSync("bash", ["-c", String(step.run)], { encoding: "utf8", env: { PATH: process.env.PATH, RUNNER_TEMP: dir, SHA: "a".repeat(40), HEAD_SHA: "b".repeat(40), EVENT: "workflow_dispatch", RUN_ID: "123", RUN_ATTEMPT: "2" } });
+    assert.equal(r.status, 0, r.stderr);
+    const doc = JSON.parse(readFileSync(join(dir, "attestation", attestSpec.file), "utf8"));
+    assert.deepEqual({ ...doc, generatedAt: "x" }, {
+      schema: "aivo.candidate-attestation/v1",
+      workflowPath: FILE,
+      sha: "a".repeat(40),
+      headSha: "b".repeat(40),
+      event: "workflow_dispatch",
+      runId: 123,
+      runAttempt: 2,
+      jobs: def.requiredJobs.filter((n) => n !== attestSpec.producerJob),
+      generatedAt: "x",
+    });
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("the GPU preflight is opt-in and never runs candidate code with provider secrets", () => {
+    const pre = wf.jobs["runpod-gpu-qualification-preflight"];
+    assert.equal(pre.if, "github.event_name == 'workflow_dispatch' && inputs.gpu_preflight");
+    assert.equal(wf.on.workflow_dispatch.inputs.gpu_preflight.default, false);
+    for (const s of pre.steps.filter((x) => String(x.uses ?? "").startsWith("actions/checkout"))) assert.equal(s.with?.ref, undefined);
+    assert.ok(!def.requiredJobs.includes(pre.name), "the preflight is not candidate evidence");
+  });
+
+  test("candidate_sha resolution executes fail closed: malformed or off-history SHAs never qualify", () => {
+    const step = wf.jobs[RESOLVE].steps.find((s) => s.id === "resolve");
+    const dir = mkdtempSync(join(tmpdir(), "mrq-resolve-"));
+    writeFileSync(join(dir, "gh"), '#!/bin/sh\nprintf "%s\\n" "${FAKE_COMPARE_STATUS}"\n', { mode: 0o755 });
+    const HEAD = "b".repeat(40);
+    const exec = (input, status) => {
+      const out = join(dir, `out-${Math.random()}`);
+      writeFileSync(out, "");
+      const r = spawnSync("bash", ["-c", String(step.run)], { encoding: "utf8", env: { PATH: `${dir}:${process.env.PATH}`, INPUT_SHA: input, HEAD_SHA: HEAD, REPO: "o/r", FAKE_COMPARE_STATUS: status, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
+      return { status: r.status, output: readFileSync(out, "utf8") };
+    };
+    assert.deepEqual(exec("", "diverged"), { status: 0, output: `sha=${HEAD}\n` });
+    assert.deepEqual(exec("A".repeat(40), "ahead"), { status: 0, output: `sha=${"a".repeat(40)}\n` });
+    for (const [input, status, why] of [["c".repeat(39), "ahead", "short"], ["c".repeat(40), "behind", "newer than the head"], ["c".repeat(40), "diverged", "off the branch"], ["c".repeat(40), "", "compare unreadable"]]) {
+      assert.equal(exec(input, status).status, 1, why);
+    }
+    rmSync(dir, { recursive: true, force: true });
   });
 });
 

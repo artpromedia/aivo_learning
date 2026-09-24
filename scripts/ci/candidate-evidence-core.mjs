@@ -12,8 +12,10 @@
 //   * identity: repository (+ head repository: no forks), workflow file PATH
 //     and numeric workflow ID, triggering event, head branch, exact head SHA
 //     (or, for lanes that deploy/test a SHA other than their own head, the
-//     SHA recorded in a bound artifact). A same-named job in any other
-//     workflow never counts.
+//     SHA recorded in a bound artifact — and then ONLY that SHA: a
+//     candidate_sha / release_sha dispatch at main HEAD for an older
+//     candidate neither certifies nor holds the HEAD it ran on; release-DAG
+//     liveness). A same-named job in any other workflow never counts.
 //   * latest wins: the most recently EXECUTED identity-matching run (its
 //     latest attempt's start — a re-run of an older run is newer than a run
 //     created after it) is THE evidence; its LATEST attempt is judged. An
@@ -105,6 +107,13 @@ export const DEPLOY_REPORT_SCHEMA = "aivo.deploy-report/v1";
 // model-scope post-rollout verdict could ever pass. Pinned by a contract test
 // (verify-candidate-evidence.test.mjs) against the audit's own constant.
 export const MODEL_AUDIT_KIND = "aivo.production-model-audit/2";
+/**
+ * What a lane that can test a SHA other than its own head (a candidate_sha
+ * dispatch) attests once every job that tested it succeeded: the SHA it
+ * checked out, the run that wrote the attestation, its head and workflow, and
+ * the jobs that tested it. Written by model-runtime-qualification.yml.
+ */
+export const CANDIDATE_ATTESTATION_SCHEMA = "aivo.candidate-attestation/v1";
 export const CANONICALIZATION = "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)";
 
 export const PHASES = Object.freeze(["staging-certification", "pre-mutation", "post-rollout", "production-migration", "mobile-ota", "rollback-target"]);
@@ -131,6 +140,7 @@ const CONTENT_KINDS = new Set([
   "deploy-report",
   "model-readiness",
   "production-release-verdict",
+  "candidate-attestation",
 ]);
 
 /** Stable reason codes. Reported as "<evidenceId>:<code>". */
@@ -621,12 +631,18 @@ function runIdentityProblems(run, def, { policy, candidateSha, currentRun }) {
   if (!def.branches.some((b) => globMatch(b, String(run.headBranch ?? "")))) problems.push({ code: REASON.IDENTITY_BRANCH_MISMATCH, detail: `run ${run.id} branch ${run.headBranch}, allowed ${def.branches.join("|")}` });
   if (def.shaBinding === "head_sha" && run.headSha !== candidateSha) problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha}` });
   // head_sha_or_artifact: a lane that deploys/tests a SHA other than its own
-  // head may bind through its artifact. artifact: ONLY the artifact binds
-  // (a deploy-production run's head is the workflow ref, never the candidate).
-  if ((def.shaBinding === "head_sha_or_artifact" && run.headSha !== candidateSha) || def.shaBinding === "artifact") {
-    if (!artifactNamesCandidate(run, def, candidateSha)) {
-      problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
-    }
+  // head binds through its artifact — and ONLY through it once its own bound
+  // artifact names a SHA: a dispatch at main HEAD for an older candidate
+  // (candidate_sha / release_sha) neither certifies HEAD nor counts against
+  // it. A run without such an artifact binds by its head. artifact: ONLY the
+  // artifact binds (a deploy-production run's head is the workflow ref, never
+  // the candidate).
+  if (def.shaBinding === "head_sha_or_artifact" && !headOrArtifactBindsCandidate(run, def, candidateSha)) {
+    const named = [...artifactShas(run, def)];
+    problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: named.length ? `run ${run.id} tested ${named.join(", ")} (its ${def.shaArtifact.name}.${def.shaArtifact.field}), not the candidate` : `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
+  }
+  if (def.shaBinding === "artifact" && !artifactNamesCandidate(run, def, candidateSha)) {
+    problems.push({ code: REASON.IDENTITY_SHA_MISMATCH, detail: `run ${run.id} head ${run.headSha} and no ${def.shaArtifact.name}.${def.shaArtifact.field} naming the candidate` });
   }
   // A run that POSITIVELY identifies another environment (its own artifact is
   // named for it, e.g. model-readiness-staging-<runId>) is not evidence for
@@ -649,6 +665,26 @@ function artifactNamesCandidate(run, def, candidateSha) {
   if (!def.shaArtifact) return false;
   const bound = (run.artifacts ?? []).filter((a) => a.name === def.shaArtifact.name && a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha && !a.expired && isObject(a.content));
   return bound.some((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase() === candidateSha);
+}
+
+/** The well-formed SHAs the run's own (unexpired, content-read) shaArtifact names. */
+export function artifactShas(run, def) {
+  if (!def?.shaArtifact) return new Set();
+  const bound = (run?.artifacts ?? []).filter((a) => a.name === def.shaArtifact.name && a.workflowRunId === run.id && a.workflowRunHeadSha === run.headSha && !a.expired && isObject(a.content));
+  return new Set(bound.map((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase()).filter((s) => SHA40_RE.test(s)));
+}
+
+/**
+ * head_sha_or_artifact binding: a run whose own bound artifact names a SHA
+ * TESTED that SHA — it binds to it and to nothing else (never to its head:
+ * the workflow ref it happened to run on). Without such an artifact (a run
+ * that failed before producing it, or an unreadable/malformed one) it binds
+ * by its head; the artifact validators then hold a malformed one.
+ */
+export function headOrArtifactBindsCandidate(run, def, candidateSha) {
+  const named = artifactShas(run, def);
+  if (named.size > 0) return named.has(candidateSha);
+  return run.headSha === candidateSha;
 }
 
 function jobsNamed(run, name) {
@@ -811,6 +847,22 @@ const CONTENT_VALIDATORS = {
       }
     }
     return { problems, facts: { observedAt: doc.observedAt ?? null, readyReplicas: dep?.readyReplicas ?? null, desiredReplicas: dep?.desiredReplicas ?? null, servedImages: served } };
+  },
+  "candidate-attestation"(doc, { candidateSha, run, def, spec }) {
+    // The run's own attestation of WHAT it tested: this candidate, this
+    // workflow, this run and its head (an attestation copied from another
+    // run, or one naming the run's head while it tested something else,
+    // never counts), covering every other required job.
+    if (!isObject(doc) || doc.schema !== CANDIDATE_ATTESTATION_SCHEMA) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${CANDIDATE_ATTESTATION_SCHEMA} document`)] };
+    const problems = [];
+    if (String(doc.sha ?? "").toLowerCase() !== candidateSha) problems.push(contentProblem(REASON.IDENTITY_SHA_MISMATCH, `attestation names ${doc.sha ?? "no SHA"}, not the candidate`));
+    if (doc.workflowPath !== def?.workflowPath) problems.push(contentProblem(REASON.IDENTITY_WORKFLOW_MISMATCH, `attestation is for ${doc.workflowPath ?? "no workflow"}, not ${def?.workflowPath}`));
+    if (String(doc.runId ?? "") !== String(run.id)) problems.push(contentProblem(REASON.IDENTITY_RUN_MISMATCH, `attestation was written by run ${doc.runId ?? "?"}, not ${run.id}`));
+    if (doc.headSha !== run.headSha) problems.push(contentProblem(REASON.IDENTITY_RUN_MISMATCH, `attestation records head ${doc.headSha ?? "?"}, the run's head is ${run.headSha}`));
+    const covered = new Set(Array.isArray(doc.jobs) ? doc.jobs : []);
+    const missing = (def?.requiredJobs ?? []).filter((j) => j !== spec.producerJob && !covered.has(j));
+    if (missing.length) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `attestation does not cover required job(s) ${missing.join(", ")}`));
+    return { problems, facts: { sha: doc.sha ?? null, event: doc.event ?? null, headSha: doc.headSha ?? null } };
   },
   "production-release-verdict"(doc, { candidateSha, candidate, policy, run, context }) {
     // The post-rollout verdict of an actual deploy-production run: sealed (and
@@ -1007,9 +1059,15 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   if (def.shaBinding === "head_sha" || def.shaBinding === "head_sha_or_artifact") {
     const titleRe = def.shaBinding === "head_sha_or_artifact" && def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", escapeRegExp(candidateSha))) : null;
     const forCandidate = (r) => {
+      if (def.shaBinding === "head_sha_or_artifact") {
+        // A run whose own bound artifact names what it tested is about THAT
+        // SHA only (a dispatch for an older candidate at main HEAD is no
+        // verdict about HEAD).
+        const named = artifactShas(r, def);
+        if (named.size > 0) return named.has(candidateSha) ? "artifact" : null;
+      }
       if (r.headSha === candidateSha) return "head";
       if (def.shaBinding !== "head_sha_or_artifact") return null;
-      if (artifactNamesCandidate(r, def, candidateSha)) return "artifact";
       if (titleRe && titleRe.test(String(r.displayTitle ?? ""))) return "title";
       return null;
     };
@@ -1181,6 +1239,7 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
           candidateSha,
           candidate,
           run,
+          def,
           spec,
           artifact,
           policy,

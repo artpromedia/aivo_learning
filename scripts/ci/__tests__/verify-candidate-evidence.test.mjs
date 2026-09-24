@@ -569,6 +569,124 @@ describe("acceptance: every gap HOLDs", () => {
   });
 });
 
+// ── release-DAG liveness: candidate_sha / release_sha lanes ─────────────────
+
+describe("release-DAG liveness: a lane dispatched for an older candidate binds the SHA it tested, never the HEAD it ran on", () => {
+  const MRQ = "model-runtime-qualification";
+  const MSR = "mobile-store-release";
+  const mrqDef = () => F.defOf(MRQ);
+  const spec = () => mrqDef().artifacts.find((a) => a.content === "candidate-attestation");
+  const reattest = (run, over = {}) => {
+    const a = run.artifacts.find((x) => x.name === spec().name);
+    for (const x of run.artifacts) x.workflowRunHeadSha = run.headSha;
+    a.content = F.candidateAttestation(mrqDef(), spec(), run, over);
+    return run;
+  };
+  /** A green candidate_sha dispatch that ran at main HEAD `head` and attested `sha`. */
+  const dispatch = (head, sha, { createdHoursAgo = 4 } = {}) => {
+    const r = F.goodRun(mrqDef(), { createdHoursAgo });
+    Object.assign(r, { event: "workflow_dispatch", headSha: head, displayTitle: `model-runtime-qualification — candidate: ${sha}` });
+    return reattest(r, { sha });
+  };
+  const status = (v, id) => v.evidence.find((e) => e.id === id);
+
+  test("the policy binds both lanes through their own artifact (liveness), with a title for runs that failed before attesting", () => {
+    const p = F.policy();
+    const mrq = p.evidence.find((e) => e.id === MRQ);
+    assert.equal(mrq.shaBinding, "head_sha_or_artifact");
+    assert.deepEqual(mrq.shaArtifact, { name: "model-runtime-qualification-attestation", field: "sha" });
+    assert.equal(mrq.negativeEvidenceTitle, "^model-runtime-qualification — candidate: {sha}$");
+    assert.ok(mrq.events.includes("workflow_dispatch"));
+    const msr = p.evidence.find((e) => e.id === MSR);
+    assert.equal(msr.shaBinding, "head_sha_or_artifact");
+    assert.deepEqual(msr.shaArtifact, { name: "mobile-release-evidence", field: "gitSha" });
+    assert.equal(msr.negativeEvidenceTitle, "^Mobile Release production — {sha}$");
+    // The titles the policy binds are the ones the workflows set.
+    const mrqWf = readFileSync(join(F.REPO_ROOT, ".github", "workflows", "model-runtime-qualification.yml"), "utf8");
+    assert.match(mrqWf, /^run-name: "model-runtime-qualification — candidate: \$\{\{ inputs\.candidate_sha \|\| github\.sha \}\}"$/m);
+    const msrWf = readFileSync(join(F.REPO_ROOT, ".github", "workflows", "mobile-release.yml"), "utf8");
+    assert.match(msrWf, /^run-name: "Mobile Release \$\{\{ inputs\.track \}\} — \$\{\{ inputs\.release_sha \|\| github\.sha \}\}"$/m);
+  });
+
+  test("accepted: a candidate that is no longer main HEAD passes through a candidate_sha dispatch at the new HEAD", () => {
+    const v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MRQ, () => [dispatch(F.OTHER_SHA, F.SHA)]) }) });
+    assert.equal(status(v, MRQ).status, "PASS", JSON.stringify(status(v, MRQ).reasons));
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons));
+  });
+
+  test("a dispatch for ANOTHER SHA that ran at the candidate's head neither certifies nor holds the candidate", () => {
+    // Only the foreign dispatch: it is not evidence for the candidate at all.
+    let v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MRQ, () => [dispatch(F.SHA, F.OTHER_SHA)]) }) });
+    has(v, `${MRQ}:evidence-missing`);
+    has(v, `${MRQ}:identity-sha-mismatch`);
+    // Next to the candidate's own green push run, a NEWER foreign dispatch at
+    // the candidate's head does not become "the evidence" (no poisoning).
+    const own = F.goodRun(mrqDef(), { createdHoursAgo: 6 });
+    v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MRQ, () => [own, dispatch(F.SHA, F.OTHER_SHA, { createdHoursAgo: 1 })]) }) });
+    assert.equal(status(v, MRQ).status, "PASS", JSON.stringify(status(v, MRQ).reasons));
+    assert.equal(status(v, MRQ).runId, own.id);
+    // ...and a FAILED foreign dispatch (attested before failing is impossible:
+    // the attestation job needs every job) is no verdict about the candidate.
+    const failedForeign = dispatch(F.SHA, F.OTHER_SHA, { createdHoursAgo: 1 });
+    failedForeign.conclusion = "failure";
+    v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MRQ, () => [own, failedForeign]) }) });
+    assert.ok(!codes(v).includes(`${MRQ}:newer-run-failed`), JSON.stringify(codes(v)));
+  });
+
+  test("negative evidence still binds: a failed candidate dispatch (no attestation) at another HEAD holds the candidate by its title", () => {
+    const own = F.goodRun(mrqDef(), { createdHoursAgo: 6 });
+    const failed = dispatch(F.OTHER_SHA, F.SHA, { createdHoursAgo: 1 });
+    failed.conclusion = "failure";
+    failed.artifacts = [];
+    setJob(failed, "Tenant isolation, auth, admission, shadow/canary (adversarial)", { conclusion: "failure" });
+    setJob(failed, "Candidate attestation", { conclusion: "skipped" });
+    const v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MRQ, () => [own, failed]) }) });
+    has(v, `${MRQ}:newer-run-failed`);
+    assert.deepEqual(status(v, MRQ).newerFailedRuns.map((r) => r.boundBy), ["title"]);
+  });
+
+  test("an attestation that is not this run's statement about this candidate HOLDs", () => {
+    const cases = [
+      ["copied from another run", (r) => reattest(r, { runId: r.id + 1 }), `${MRQ}:identity-run-mismatch`],
+      ["recording another head", (r) => reattest(r, { headSha: F.OTHER_SHA }), `${MRQ}:identity-run-mismatch`],
+      ["for another workflow", (r) => { reattest(r); r.artifacts[0].content.workflowPath = ".github/workflows/ci.yml"; return r; }, `${MRQ}:identity-workflow-mismatch`],
+      ["not covering a qualification job", (r) => { reattest(r); r.artifacts[0].content.jobs = r.artifacts[0].content.jobs.slice(1); return r; }, `${MRQ}:artifact-content-invalid`],
+      ["not an attestation", (r) => { r.artifacts[0].content = { sha: F.SHA }; return r; }, `${MRQ}:artifact-content-invalid`],
+      ["without the attestation job", (r) => { r.jobs = r.jobs.filter((j) => j.name !== "Candidate attestation"); return r; }, `${MRQ}:job-missing`],
+    ];
+    for (const [name, mutate, code] of cases) {
+      const v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MRQ, () => [mutate(F.goodRun(mrqDef()))]) }) });
+      assert.equal(v.decision, DECISION.HOLD, name);
+      has(v, code);
+    }
+  });
+
+  test("the store release: a release_sha dispatch at main HEAD binds through its evidence gitSha, and only there", () => {
+    const def = F.defOf(MSR);
+    const atHead = (head, gitSha, over = {}) => {
+      const r = F.goodRun(def, { createdHoursAgo: over.createdHoursAgo ?? 4 });
+      r.headSha = head;
+      r.displayTitle = `Mobile Release production — ${gitSha}`;
+      for (const a of r.artifacts) a.workflowRunHeadSha = head;
+      r.artifacts.find((a) => a.name === "mobile-release-evidence").content = { track: "production", profile: "production", gitSha, result: "PASS", version: "1.0.0" };
+      return r;
+    };
+    let v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MSR, () => [atHead(F.OTHER_SHA, F.SHA)]) }) });
+    assert.equal(status(v, MSR).status, "PASS", JSON.stringify(status(v, MSR).reasons));
+    // A release of another commit dispatched at the candidate's head is not this candidate's.
+    v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MSR, () => [atHead(F.SHA, F.OTHER_SHA)]) }) });
+    has(v, `${MSR}:evidence-missing`);
+    // A FAILED release of the candidate (its evidence is uploaded always()) at
+    // another head is the newest evidence for it: it holds the candidate.
+    const failed = atHead(F.OTHER_SHA, F.SHA, { createdHoursAgo: 1 });
+    failed.conclusion = "failure";
+    setJob(failed, "release", { conclusion: "failure" });
+    v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MSR, (runs) => [...runs, failed]) }) });
+    has(v, `${MSR}:run-failed`);
+    assert.equal(status(v, MSR).runId, failed.id);
+  });
+});
+
 // ── scope ────────────────────────────────────────────────────────────────────
 
 // ── review round 2: negative evidence, freshness, identity, quiescence ──────
