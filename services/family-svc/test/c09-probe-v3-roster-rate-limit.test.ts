@@ -56,7 +56,8 @@ test(
     const { db, teardown } = await provisionTestDatabase();
     const app = Fastify({ logger: false });
     // Exactly what src/index.ts buildApp registers.
-    await app.register(rateLimit, { max: 120, timeWindow: "1 minute" });
+    const { familyRateLimitOptions } = await import("../src/lib/rate-limit.js");
+    await app.register(rateLimit, familyRateLimitOptions());
     (app as any).db = db;
     await registerInternalGuardianRoutes(app);
     await app.ready();

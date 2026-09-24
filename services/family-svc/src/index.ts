@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
+import { familyRateLimitOptions } from "./lib/rate-limit.js";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
@@ -73,14 +74,14 @@ export async function buildApp() {
   // wildcard/localhost/non-TLS entries), reflect only in dev.
   await app.register(cors, corsPluginOptions());
 
-  // Global rate limit: 120 req / minute per IP. Defends every route
-  // (including the parent-dashboard "what's working", interests CRUD,
-  // and the IEP / collaboration paths) against amplification by an
-  // authenticated caller. Individual routes still apply tighter caps.
-  await app.register(rateLimit, {
-    max: 120,
-    timeWindow: "1 minute",
-  });
+  // Global rate limit: 120 req / minute per VERIFIED principal (per socket
+  // address when unauthenticated). Defends every route (including the
+  // parent-dashboard "what's working", interests CRUD, and the IEP /
+  // collaboration paths) against amplification by an authenticated caller,
+  // without making every user behind one web pod share one bucket
+  // (Mobile E2E #588/#595; see lib/rate-limit.ts). Individual routes still
+  // apply tighter caps.
+  await app.register(rateLimit, familyRateLimitOptions());
 
   await app.register(swagger, {
     openapi: {

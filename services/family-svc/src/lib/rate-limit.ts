@@ -1,0 +1,69 @@
+/**
+ * family-svc's global rate limit: WHO is counted.
+ *
+ * Every product call reaches family-svc through the web BFF
+ * (apps/web/src/app/api/bff/[svc]/[...path]/route.ts), so the socket address
+ * of every request is a web pod. With the plugin's default key (`request.ip`,
+ * and no `trustProxy`), every user behind one web pod shared ONE 120/min
+ * bucket per family-svc replica. Staging runs a single web pod: the fixture
+ * controller's own traffic, the device lanes and every other staging user
+ * drew from the same budget, and Mobile E2E #588 and #595 died on
+ * "therapist caseload read failed: HTTP 429" (the caseload route has no
+ * limiter of its own: this global one is the only thing on that path that
+ * can answer 429). In production the same key throttles every user of a web
+ * pod together.
+ *
+ * The key is now the VERIFIED principal:
+ *   - a bearer that verifies with the same `verifyJWT` authenticateRequest
+ *     uses (signature, issuer, access-token use, expiry) is counted as
+ *     `principal:<tenantId>:<sub>`, so users (and the same user id in two
+ *     tenants) never share a bucket;
+ *   - everything else (no bearer, a forged, expired or non-access token, a
+ *     request that merely CLAIMS an identity through x-aivo-user,
+ *     x-fixture-auth or x-forwarded-for) is counted by socket address,
+ *     exactly as before: the coarse unauthenticated abuse control stays.
+ * `trustProxy` stays off: forwarded-for headers cannot mint new buckets.
+ * Route-level limits (`config.rateLimit`) still apply on top.
+ *
+ * Replicas: the store is the plugin's in-memory LocalStore, one per process.
+ * With the HPA's 1–3 staging replicas (values-staging.yaml) a principal's
+ * ceiling is 120/min per replica its requests land on, up to 360/min. That
+ * is an abuse control, not a quota; a shared store is a separate change.
+ */
+import type { FastifyRequest } from "fastify";
+import type { RateLimitPluginOptions } from "@fastify/rate-limit";
+import { verifyJWT, type JWTPayload } from "@aivo/security";
+import { extractToken } from "../auth.js";
+
+export const RATE_LIMIT_MAX = 120;
+export const RATE_LIMIT_WINDOW = "1 minute";
+
+type Verify = (token: string) => Promise<JWTPayload>;
+
+/**
+ * The accounting key for one request. Identity is taken ONLY from a verified
+ * access token; no header can choose a bucket.
+ */
+export async function rateLimitKey(request: FastifyRequest, verify: Verify = (t) => verifyJWT(t)): Promise<string> {
+  const token = extractToken(request);
+  if (token) {
+    try {
+      const claims = await verify(token);
+      const sub = typeof claims.sub === "string" ? claims.sub : "";
+      const tenantId = typeof (claims as { tenantId?: unknown }).tenantId === "string" ? (claims as { tenantId: string }).tenantId : "";
+      if (sub && tenantId) return `principal:${tenantId}:${sub}`;
+    } catch {
+      // Unverifiable: counted like any unauthenticated request.
+    }
+  }
+  return `ip:${request.ip}`;
+}
+
+/** The options src/index.ts registers @fastify/rate-limit with (tests register the same). */
+export function familyRateLimitOptions(verify?: Verify): RateLimitPluginOptions {
+  return {
+    max: RATE_LIMIT_MAX,
+    timeWindow: RATE_LIMIT_WINDOW,
+    keyGenerator: (request) => rateLimitKey(request, verify),
+  };
+}
