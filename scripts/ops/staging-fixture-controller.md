@@ -377,18 +377,31 @@ Every request goes through `scripts/ops/http-retry-policy.mts`:
   delta-seconds or HTTP-date form is a minimum, never clamped. Without a usable
   value the backoff is 5, 10, 20, 30, 30 s (plus up to 25 % jitter), which
   outlasts family-svc's one-minute window on its own. Defaults: 6 attempts and
-  a 180 s elapsed budget per request, 30 s per attempt. A wait that does not
-  fit the remaining budget fails at once with `rate-limit-budget-exhausted`.
-- **Replay safety:** reads replay. A write replays a 429 only when its call site
-  declares it idempotent (`WRITE_REPLAY` / `FIXTURE_ROUTE_REPLAY` in the
-  controller), or declares `pre-handler-429` AND the 429 carries
-  @fastify/rate-limit's own signature (`x-ratelimit-remaining: 0` plus its error
-  body). A write is never replayed after a timeout, a network error or a 5xx.
-  Otherwise it fails with `rate-limited-write-not-replayed`.
-- **Cancellation:** SIGINT/SIGTERM abort in-flight requests and waits. Lease
-  release is sent without that signal, so leases are still given back
-  (bounded by the same policy). A forced runner kill is never assumed to have
-  cleaned up: the next run's stale takeover does, after expiry.
+  a 180 s elapsed budget per request, 30 s per attempt. A wait is taken only if
+  a full 30 s attempt still fits after it (an attempt's timeout is never
+  shortened); otherwise the request fails at once with
+  `rate-limit-budget-exhausted`.
+- **Replay safety** (`WRITE_REPLAY` / `FIXTURE_ROUTE_REPLAY` in the controller):
+  - `read` / `idempotent` (safe even overlapping an earlier attempt: the lease
+    compare-and-set, set-to-value writes, sign-ins) replay a 429, a timeout and
+    a network error;
+  - `sequential-idempotent` (check-then-insert converge routes, register, grant
+    revoke, the learner-team invite) replay a 429, never a timeout: the first
+    attempt may still be inserting;
+  - `pre-handler-429` (routes that create a row per call) replay a 429 only when
+    it carries @fastify/rate-limit's own signature (`x-ratelimit-remaining: 0`
+    plus its error body; family-svc's 429 response schema is
+    `rateLimitedResponse` so the body survives serialization);
+  - anything else fails with `rate-limited-write-not-replayed`, and no write is
+    ever replayed after a 5xx.
+- **Cancellation:** the first SIGINT/SIGTERM aborts in-flight requests,
+  rate-limit waits and any lease WAIT, and stops further acquisition; leases
+  already held are still given back (lease traffic is not cancelled; bounded by
+  the same policy). A second signal exits at once (130/143). A forced runner
+  kill is never assumed to have cleaned up: the next run's stale takeover
+  does, after expiry. If cleanup cannot read the locale lease, it WITHHOLDS
+  that release (the account was not verified canonical) and fails
+  `lease.released`.
 - **Diagnostics:** one `[http-retry]` line per replay, with the endpoint
   template (ids, emails and tokens replaced by `:id`), alias, status, attempt,
   wait, elapsed, the parsed Retry-After and the random `x-request-id` the

@@ -132,9 +132,15 @@ function clampUnit(x: number): number {
 /**
  * How a request may be replayed.
  *   - "read": GET/HEAD. Replays a 429 and a timed-out or network-failed attempt.
- *   - "idempotent": a write whose endpoint the call site has verified to be
- *     idempotent (set-to-value PUT/PATCH, DELETE that treats "already gone" as
- *     done, compare-and-set, converge/upsert routes). Same replays as a read.
+ *   - "idempotent": a write that is safe to repeat EVEN WHILE an earlier
+ *     attempt may still be running (compare-and-set, set-to-value PUT/PATCH,
+ *     DELETE that treats "already gone" as done, sign-ins, derived reads over
+ *     POST). Same replays as a read.
+ *   - "sequential-idempotent": a check-then-insert converge route. Repeating it
+ *     AFTER the earlier attempt finished reaches the same state, but two runs
+ *     overlapping could both insert. Replays a 429 (a response came back, so
+ *     the earlier attempt is over); never replays after a timeout or network
+ *     error, where it may still be running.
  *   - "pre-handler-429": a non-idempotent write whose endpoint only answers 429
  *     from a limiter that runs BEFORE the handler (verified in the service
  *     code). Replays a 429 only when the response carries that limiter's
@@ -142,7 +148,7 @@ function clampUnit(x: number): number {
  *     timeout, network error or 5xx.
  *   - "unsafe": any other write. Never replayed; a 429 fails explicitly.
  */
-export type ReplayClass = "read" | "idempotent" | "pre-handler-429" | "unsafe";
+export type ReplayClass = "read" | "idempotent" | "sequential-idempotent" | "pre-handler-429" | "unsafe";
 
 export function defaultReplayClass(method: string): ReplayClass {
   const m = method.toUpperCase();
@@ -237,7 +243,7 @@ const ID_SEGMENT = [
   /^\d+$/, // numeric id
   /^[0-9a-f]{16,}$/i, // hex id / hash
   /%/, // anything url-encoded (emails, tokens)
-  /^[A-Za-z0-9_-]{20,}$/, // opaque token / base64url id
+  /^(?=.*[A-Z0-9])[A-Za-z0-9_-]{20,}$/, // opaque token / base64url id (a lowercase route word like "language-preferences" is not)
   /@/, // an email in a path
 ];
 
@@ -346,6 +352,9 @@ export async function fetchWithRetryPolicy(request: RetryRequest, deps: Partial<
     throw new HttpRetryError(code, endpoint, detail, { attempts, elapsedMs: elapsed(), status });
   };
   const cancelled = (attempt: number, status: number | null) => fail("cancelled", `cancelled after ${attempt} attempt(s)`, attempt, status);
+  /** A wait is only worth taking when a full attempt still fits the budget after it. */
+  const fitsAnotherAttempt = (waitMs: number) =>
+    elapsed() + waitMs + Math.min(policy.requestTimeoutMs, policy.budgetMs) <= policy.budgetMs;
 
   for (let attempt = 1; ; attempt++) {
     if (request.signal?.aborted) cancelled(attempt - 1, null);
@@ -361,7 +370,10 @@ export async function fetchWithRetryPolicy(request: RetryRequest, deps: Partial<
     const onCallerAbort = () => perAttempt.abort(request.signal?.reason);
     request.signal?.addEventListener("abort", onCallerAbort, { once: true });
     let timedOut = false;
-    const attemptTimeoutMs = Math.max(1, Math.min(policy.requestTimeoutMs, policy.budgetMs - elapsed()));
+    // Never shortened by the budget: every wait below is only taken when a
+    // FULL attempt still fits after it, so a write never goes out with a
+    // sub-second timeout it then reports as "ambiguous".
+    const attemptTimeoutMs = Math.max(1, Math.min(policy.requestTimeoutMs, policy.budgetMs));
     const timer = setTimeout(() => {
       timedOut = true;
       perAttempt.abort(new Error("request timeout"));
@@ -384,10 +396,17 @@ export async function fetchWithRetryPolicy(request: RetryRequest, deps: Partial<
       const code: RetryFailureCode = failure === "timeout" ? "request-timeout" : "request-failed";
       const what = failure === "timeout" ? `no response within ${attemptTimeoutMs} ms` : "network error before any response";
       if (replay !== "read" && replay !== "idempotent") {
-        fail(code, `${what}; a write is never replayed on an ambiguous outcome`, attempt, null);
+        fail(
+          code,
+          replay === "sequential-idempotent"
+            ? `${what}; the earlier attempt may still be running, so this check-then-insert route is not replayed`
+            : `${what}; a write is never replayed on an ambiguous outcome`,
+          attempt,
+          null,
+        );
       }
       const wait = backoffMs(attempt, policy, d.random);
-      if (attempt >= policy.maxAttempts || elapsed() + wait >= policy.budgetMs) {
+      if (attempt >= policy.maxAttempts || !fitsAnotherAttempt(wait)) {
         fail(code, `${what} (attempt ${attempt}/${policy.maxAttempts}, ${elapsed()} ms of ${policy.budgetMs} ms)`, attempt, null);
       }
       d.onEvent({ event: "http-retry", endpoint, ...(request.alias ? { alias: request.alias } : {}), status: null, attempt, elapsedMs: elapsed(), waitMs: wait, reason: failure ?? "network-error", retryAfter: "n/a", correlationId });
@@ -406,7 +425,10 @@ export async function fetchWithRetryPolicy(request: RetryRequest, deps: Partial<
     const ra = parseRetryAfter(res.headers.get("retry-after"), d.now());
     const raText = ra.kind === "delay" ? `${Number.isFinite(ra.ms) ? Math.ceil(ra.ms / 1000) : "∞"} s (${ra.form})` : ra.reason;
     const replayable =
-      replay === "read" || replay === "idempotent" || (replay === "pre-handler-429" && (await isPreHandlerLimiterRejection(res)));
+      replay === "read" ||
+      replay === "idempotent" ||
+      replay === "sequential-idempotent" ||
+      (replay === "pre-handler-429" && (await isPreHandlerLimiterRejection(res)));
     if (!replayable) {
       discardBody(res);
       fail(
@@ -428,11 +450,11 @@ export async function fetchWithRetryPolicy(request: RetryRequest, deps: Partial<
         429,
       );
     }
-    if (!Number.isFinite(wait) || elapsed() + wait >= policy.budgetMs) {
+    if (!Number.isFinite(wait) || !fitsAnotherAttempt(wait)) {
       discardBody(res);
       fail(
         "rate-limit-budget-exhausted",
-        `429 asks for a ${raText} wait but only ${Math.max(0, policy.budgetMs - elapsed())} ms of the ${policy.budgetMs} ms budget remain (attempt ${attempt}/${policy.maxAttempts})${upstreamRequestId ? `, upstream x-request-id ${upstreamRequestId}` : ""}`,
+        `429 asks for a ${raText} wait but only ${Math.max(0, policy.budgetMs - elapsed())} ms of the ${policy.budgetMs} ms budget remain, too few for the wait plus a full ${attemptTimeoutMs} ms attempt (attempt ${attempt}/${policy.maxAttempts})${upstreamRequestId ? `, upstream x-request-id ${upstreamRequestId}` : ""}`,
         attempt,
         429,
       );

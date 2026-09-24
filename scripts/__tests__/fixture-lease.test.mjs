@@ -632,3 +632,45 @@ test("request budget: a converge's 8 exclusive leases cost 40 lease-route reques
   assert.equal(total - acquireRequests, resources.length * 2, "per resource release: read + compare-and-set");
   assert.equal(total, 40, `was ${resources.length * (2 + DEFAULT_READER_SLOTS) + resources.length * 2} with one request per reader slot`);
 });
+
+test("a store failure AFTER a reader slot was written leaves the slot tracked, so releaseAll gives it back", async () => {
+  const inner = new InMemoryLeaseStore();
+  let reads = 0;
+  const flaky = {
+    compareAndSet: (...a) => inner.compareAndSet(...a),
+    async read(resource) {
+      // 1st read: the early writer check; slot reads go through readMany; the
+      // 2nd single read is the LATE writer re-check — it fails.
+      if (++reads === 2) throw new Error("rate-limit-budget-exhausted: POST …/fixture-lease");
+      return inner.read(resource);
+    },
+    readMany: (rs) => Promise.all(rs.map((r) => inner.read(r))),
+  };
+  const reader = manager(flaky, { owner: "repo/1/1#android-shard2" });
+  await assert.rejects(reader.acquireShared(RESOURCE), /rate-limit-budget-exhausted/);
+  assert.equal((await inner.read(readerSlotResource(RESOURCE, 0))).record?.owner, "repo/1/1#android-shard2", "the slot was written");
+  const released = await reader.releaseAll();
+  assert.deepEqual(released.map((r) => [r.resource, r.mode, r.outcome.reason]), [[RESOURCE, "shared", "released"]]);
+  assert.equal((await inner.read(readerSlotResource(RESOURCE, 0))).record, null, "no orphaned slot blocks the next writer");
+  assert.equal((await manager(inner, { owner: "repo/1/1#ios-shard1" }).acquire(RESOURCE)).acquired, true);
+});
+
+test("after read-many worked once, a 422 from an older replica mid-rollout falls back for that call and keeps batching", async () => {
+  const seen = [];
+  let call = 0;
+  const store = createRouteLeaseStore(async (op, body) => {
+    seen.push(op);
+    if (op === "read-many") {
+      call++;
+      if (call === 2) throw new Error("family-svc /api/__test__/fixture-lease failed: HTTP 422 unprocessable_fixture");
+      return { snapshots: body.resources.map((resource) => ({ resource, record: null, version: null })) };
+    }
+    if (op === "read") return { record: null, version: null };
+    return { ok: true };
+  });
+  const snaps1 = await store.readMany(["a", "b"]);
+  const snaps2 = await store.readMany(["a", "b"]);
+  const snaps3 = await store.readMany(["a", "b"]);
+  assert.deepEqual([snaps1.length, snaps2.length, snaps3.length], [2, 2, 2]);
+  assert.deepEqual(seen, ["read-many", "read-many", "read", "read", "read-many"], "one fallback call, then batching again");
+});

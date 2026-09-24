@@ -1262,6 +1262,12 @@ export interface ControllerDeps {
    * pretending it holds a lease it never acquired.
    */
   leaseStore?: LeaseStore;
+  /**
+   * Cancellation (the CLI's SIGINT/SIGTERM): stops a bounded lease wait and
+   * any further acquisition. Whatever was already acquired is still released
+   * by the normal paths (their store traffic is not cancelled).
+   */
+  signal?: AbortSignal;
 }
 
 export interface AuditEvent {
@@ -1788,11 +1794,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // flows left behind (a failed flow's onFlowComplete never ran after a
         // timeout kill). Checked against the store, not this process's memory:
         // cleanup runs in a fresh process, and only OUR live record counts.
+        let localeUnverified = false;
         if (leaseScope.includes(LOCALE_RESOURCE) && canonical.accountLanguage && api.language) {
           let record: Awaited<ReturnType<typeof deps.leaseStore.read>>["record"] = null;
           try {
             ({ record } = await deps.leaseStore.read(LOCALE_RESOURCE));
           } catch (err) {
+            // The account could not be verified canonical, so the locale lease
+            // is NOT handed back below: releasing it would let readers in on a
+            // possibly non-canonical language. It stands until expiry (or the
+            // next cleanup), and lease.released fails.
+            localeUnverified = true;
             postcondition(
               "parent.uiLocale.restored-on-release",
               false,
@@ -1843,6 +1855,16 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const unreleased = (o: ReleaseOutcomeLike) => o.reason === "contended" || o.reason === "store-error";
         const manager = leaseManager;
         for (const resource of leaseScope) {
+          if (resource === LOCALE_RESOURCE && localeUnverified) {
+            contended++;
+            leaseEntries.push({
+              resource,
+              mode: "exclusive",
+              status: "held",
+              detail: "RELEASE WITHHELD: the lease record could not be read, so the account locale was not verified canonical — the lease stands until it expires",
+            });
+            continue;
+          }
           const outcome = await releaseSafely(() => manager.release(resource));
           if (unreleased(outcome)) contended++;
           leaseEntries.push({
@@ -1902,13 +1924,28 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           while (
             !outcome.acquired &&
             (outcome.reason === "held" || outcome.reason === "readers") &&
-            Date.now() < waitDeadline
+            Date.now() < waitDeadline &&
+            !deps.signal?.aborted
           ) {
             log(
               `[lease] ${resource} (${mode}) ${outcome.reason === "readers" ? "still read by" : "held by"} ${outcome.heldBy.owner} — waiting (until ${new Date(waitDeadline).toISOString()})`,
             );
-            await new Promise((resolve) => setTimeout(resolve, 15_000));
+            // The poll sleep ends early on cancellation: a cancelled run never
+            // keeps waiting for (and then takes) a lease.
+            await new Promise<void>((resolve) => {
+              const t = setTimeout(done, 15_000);
+              function done() {
+                clearTimeout(t);
+                deps.signal?.removeEventListener("abort", done);
+                resolve();
+              }
+              deps.signal?.addEventListener("abort", done, { once: true });
+            });
+            if (deps.signal?.aborted) break;
             outcome = await attempt();
+          }
+          if (!outcome.acquired && deps.signal?.aborted) {
+            return { ...outcome, detail: `${outcome.detail} — cancelled while waiting (SIGINT/SIGTERM)` };
           }
           return outcome;
         };
@@ -1921,6 +1958,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         ].sort((a, b) => a.resource.localeCompare(b.resource));
         for (const { resource, mode } of plan) {
           if (leaseBlocked !== null) break;
+          if (deps.signal?.aborted) {
+            leaseBlocked = "lease-cancelled: the run was cancelled before every lease was acquired";
+            leaseEntries.push({ resource, mode, status: "refused", detail: "not acquired: the run was cancelled (SIGINT/SIGTERM)" });
+            break;
+          }
           // A store failure (rate-limit budget exhausted, network, 5xx) is a
           // REFUSAL with its cause: the partial acquisition below is released
           // and the manifest + audit line are still written. It used to escape

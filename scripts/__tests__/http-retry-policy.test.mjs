@@ -194,7 +194,7 @@ test("repeated 429 ends at the ELAPSED budget: a wait that does not fit fails at
   const h = harness([limiter429("60"), limiter429("60"), limiter429("60"), ok()], { random: () => 0 });
   await assert.rejects(fetchWithRetryPolicy({ url: URL_CASELOAD, init: {} }, h.deps), (err) => {
     assert.equal(err.code, "rate-limit-budget-exhausted");
-    assert.match(err.message, /asks for a 60 s \(delta-seconds\) wait but only \d+ ms of the 180000 ms budget remain \(attempt 3\/6\)/);
+    assert.match(err.message, /asks for a 60 s \(delta-seconds\) wait but only \d+ ms of the 180000 ms budget remain, too few for the wait plus a full 30000 ms attempt \(attempt 3\/6\)/);
     return true;
   });
   assert.deepEqual(h.waits, [60_000, 60_000], "two full waits; the third would overrun the budget, so no early request");
@@ -351,4 +351,44 @@ test("no diagnostic or error ever carries headers, bodies, cookies, tokens or th
     assert.ok(!everything.includes(needle), `leaked ${needle}`);
   }
   assert.match(message, /GET \/api\/bff\/identity\/api\/auth\/invite\/:id/);
+});
+
+test("a wait is only taken when a FULL attempt still fits after it: no write ever goes out with a sub-second timeout", async () => {
+  // Adversarial review: Retry-After 179 fit the old check, so attempt 2 went out
+  // with a ~300 ms timeout and a write then failed as "ambiguous" — possibly
+  // after the server had accepted it.
+  const h = harness([limiter429("179"), new Response("{}", { status: 201 })]);
+  await assert.rejects(
+    fetchWithRetryPolicy({ url: "https://s/api/bff/family/api/access/invitations/i/accept", init: { method: "POST" }, replay: "pre-handler-429" }, h.deps),
+    (err) => err.code === "rate-limit-budget-exhausted" && /too few for the wait plus a full 30000 ms attempt/.test(err.message),
+  );
+  assert.equal(h.sent.length, 1, "no second send with a truncated timeout");
+  assert.deepEqual(h.waits, []);
+
+  // 60 + 60 + 57: the third wait would leave < 30 s for the attempt after it.
+  const seq = harness([limiter429("60"), limiter429("60"), limiter429("57"), ok()], { random: () => 0 });
+  await assert.rejects(fetchWithRetryPolicy({ url: URL_CASELOAD, init: {} }, seq.deps), /rate-limit-budget-exhausted/);
+  assert.deepEqual(seq.waits, [60_000, 60_000]);
+  assert.ok(seq.now - T0 + DEFAULT_RETRY_POLICY.requestTimeoutMs <= DEFAULT_RETRY_POLICY.budgetMs + 1_000);
+});
+
+test("sequential-idempotent (check-then-insert) replays a 429 but never a timeout, when the first run may still be inserting", async () => {
+  const r429 = harness([limited({ "retry-after": "2" }), new Response("{}", { status: 200 })]);
+  const res = await fetchWithRetryPolicy({ url: "https://s/api/bff/family/api/__test__/quiz-fixture", init: { method: "POST" }, replay: "sequential-idempotent" }, r429.deps);
+  assert.equal(res.status, 200);
+  assert.equal(r429.sent.length, 2, "a 429 came back: the first attempt is over, a sequential repeat is safe");
+
+  const hang = (init) => new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true }));
+  const slow = harness([hang, new Response("{}", { status: 200 })]);
+  await assert.rejects(
+    fetchWithRetryPolicy({ url: "https://s/api/bff/family/api/__test__/quiz-fixture", init: { method: "POST" }, replay: "sequential-idempotent", policy: { requestTimeoutMs: 20 } }, slow.deps),
+    (err) => err.code === "request-timeout" && /may still be running/.test(err.message),
+  );
+  assert.equal(slow.sent.length, 1, "never a second insert racing the first");
+});
+
+test("route words are not ids in the diagnostic template", () => {
+  assert.equal(endpointTemplate("PATCH", "https://s/api/account/language-preferences"), "PATCH /api/account/language-preferences");
+  assert.equal(endpointTemplate("GET", "https://s/api/bff/family/api/family/activity-feed/e50facc4-06d4-4837-9d45-4c6862310ded"), "GET /api/bff/family/api/family/activity-feed/:id");
+  assert.equal(endpointTemplate("GET", "https://s/x/abcdefghijklmnopqrstu9"), "GET /x/:id", "a 20+ char segment with a digit is still an id");
 });

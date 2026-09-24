@@ -3235,3 +3235,85 @@ test("the core announces each section it converges to the diagnostics hook", asy
     assert.ok(seen.includes(section), `${section} announced (saw ${seen.join(", ")})`);
   }
 });
+
+test("cancellation ends a lease WAIT at once (never sleeps it out, never takes the lease afterwards)", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  // Another live lane holds the roster lease: the preflight below must wait.
+  await runController(...opts("preflight", api, { env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES, leaseResources: ["parent.roster"] }));
+  const ac = new AbortController();
+  setTimeout(() => ac.abort(new Error("SIGINT received")), 50);
+  const [o, d] = opts("preflight", api, { env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES, leaseResources: ["parent.roster"], leaseWaitSeconds: 900 });
+  const started = Date.now();
+  const result = await runController(o, { ...d, signal: ac.signal });
+  assert.ok(Date.now() - started < 10_000, `returned after ${Date.now() - started} ms, not after the 15 s poll or the 900 s wait`);
+  const roster = result.manifest.lease.mutable.find((l) => l.resource === "parent.roster");
+  assert.equal(roster.status, "refused");
+  assert.match(roster.detail, /cancelled while waiting/);
+  assert.equal(pcOf(result, "lease.exclusive").status, "fail");
+  assert.ok((await leaseStore.read("parent.roster")).record.owner.endsWith("#ios-shard1"), "the cancelled lane never took it");
+});
+
+test("an already-cancelled run acquires no lease at all", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const ac = new AbortController();
+  ac.abort(new Error("SIGTERM received"));
+  const [o, d] = opts("preflight", api, { env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES });
+  const result = await runController(o, { ...d, signal: ac.signal });
+  assert.equal(pcOf(result, "lease.exclusive").status, "fail");
+  assert.match(pcOf(result, "lease.exclusive").detail, /lease-cancelled/);
+  assert.ok(result.manifest.lease.mutable.every((l) => l.status !== "held"));
+});
+
+test("cleanup WITHHOLDS the locale lease when its record cannot be read (the account was not verified canonical)", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const lane = { env, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES, leaseResources: ["parent.language-preferences"] };
+  await runController(...opts("preflight", api, { ...lane, leaseStore }));
+  let failOnce = true;
+  const flaky = {
+    compareAndSet: (...a) => leaseStore.compareAndSet(...a),
+    readMany: (rs) => Promise.all(rs.map((r) => leaseStore.read(r))),
+    async read(resource) {
+      if (resource === "parent.language-preferences" && failOnce) {
+        failOnce = false;
+        throw new Error("rate-limit-budget-exhausted: POST …/fixture-lease");
+      }
+      return leaseStore.read(resource);
+    },
+  };
+  const cleaned = await runController(...opts("cleanup", api, { ...lane, leaseStore: flaky }));
+  const locale = cleaned.leases.find((l) => l.resource === "parent.language-preferences" && l.mode === "exclusive");
+  assert.equal(locale.status, "held");
+  assert.match(locale.detail, /^RELEASE WITHHELD/);
+  assert.equal(pcOf(cleaned, "lease.released").status, "fail");
+  assert.equal(pcOf(cleaned, "parent.uiLocale.restored-on-release").status, "fail");
+  assert.ok((await leaseStore.read("parent.language-preferences")).record.owner.endsWith("#android-shard1"), "the lease still stands");
+  // The next cleanup, with a working store, heals and releases it.
+  const recovered = await runController(...opts("cleanup", api, { ...lane, leaseStore }));
+  assert.equal(pcOf(recovered, "lease.released").status, "pass");
+});
+
+test("duplicate-grant repair calls the REAL revoke route; only the route's own 'gone' answers count as done", async () => {
+  // Adversarial review: the controller sent DELETE /api/access/grants/:id, a
+  // route family-svc does not have — Fastify's route-level 404 read as "already
+  // revoked", so duplicates were counted repaired and never revoked.
+  const grantId = "5e4b6fd1-b51d-4462-b2c3-ac5f97964142";
+  const cases = [
+    [json200({ status: "REVOKED" }), null],
+    [json200({ error: "Grant not found" }, 404), null],
+    [json200({ error: "Cannot revoke a grant in state REVOKED" }, 409), null],
+    [json200({ message: "Route POST:/x not found", error: "Not Found", statusCode: 404 }, 404), /grant revoke failed: HTTP 404 Not Found/],
+    [json200({ error: "Only the issuing parent may change status" }, 403), /grant revoke failed: HTTP 403/],
+  ];
+  for (const [response, failure] of cases) {
+    const t = fakeTransport([response]);
+    const api = buildLiveApi(BASE, {}, t.transport);
+    const call = api.grants.revoke(PARENT_SESSION, grantId);
+    if (failure) await assert.rejects(call, failure);
+    else await call;
+    assert.equal(t.sent[0].method, "POST");
+    assert.ok(t.sent[0].url.endsWith(`/api/bff/family/api/access/grants/${grantId}/revoke`), t.sent[0].url);
+  }
+});

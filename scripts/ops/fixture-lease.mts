@@ -530,18 +530,24 @@ export class FixtureLeaseManager {
       };
     }
 
+    // The slot is written: record it NOW, so a store failure in the re-check
+    // below still leaves releaseAll() knowing about it (a slot nobody tracks
+    // refuses every writer of the resource until its TTL expires).
+    this.heldShared.set(resource, claimed.record);
+
     // 3. Re-check the writer AFTER our slot is visible: a writer that took the
     //    exclusive record in between will see our slot and wait; we must see
-    //    it and back out, or both would proceed.
+    //    it and back out, or both would proceed. A throw here propagates with
+    //    the slot still tracked for release.
     const late = await writerCheck();
     if (late) {
       const snap = await this.store.read(claimed.slotResource);
       if (snap.record && snap.record.leaseId === claimed.record.leaseId) {
         await this.store.compareAndSet(claimed.slotResource, snap.version, null);
       }
+      this.heldShared.delete(resource);
       return late;
     }
-    this.heldShared.set(resource, claimed.record);
     return { acquired: true, lease: claimed.record, reason: claimed.reason };
   }
 
@@ -830,8 +836,11 @@ export function createRouteLeaseStore(
         try {
           res = await call("read-many", { resources });
         } catch (err) {
-          if (batch !== "unknown" || !/HTTP 422\b/.test(errorText(err))) throw err;
-          batch = "unsupported";
+          if (!/HTTP 422\b/.test(errorText(err))) throw err;
+          // Only an op that NEVER worked is given up for the invocation; after
+          // a success, a 422 is one older replica mid-rollout: fall back for
+          // this call and keep batching.
+          if (batch === "unknown") batch = "unsupported";
         }
         if (res) {
           const snaps = res.snapshots;

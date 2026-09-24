@@ -434,25 +434,31 @@ export function formatRequestLedger(ledger: RequestLedger, top = 12): string[] {
  * routes/bodies/headers without a network.
  */
 /**
- * How each staging fixture route may be replayed after a 429 (see
- * ReplayClass in http-retry-policy.mts). Converge/upsert routes reach the same
- * state however often they run; the three routes that create a new row per
- * call replay a 429 only when it carries the pre-handler limiter signature
- * (each service's @fastify/rate-limit answers in onRequest, before the body is
- * parsed or the handler runs). An unlisted route is "unsafe": never replayed.
+ * How each staging fixture route may be replayed (see ReplayClass in
+ * http-retry-policy.mts):
+ *   - idempotent: safe even while an earlier attempt may still be running
+ *     (the lease compare-and-set; removal where "already absent" is done);
+ *   - sequential-idempotent: check-then-insert converge routes. Repeating one
+ *     after the earlier attempt FINISHED reaches the same state, so a 429
+ *     replays; after a timeout the earlier attempt may still be running and
+ *     two could both insert, so it does not;
+ *   - pre-handler-429: routes that create a NEW row per call replay a 429 only
+ *     when it carries the pre-handler limiter signature (@fastify/rate-limit
+ *     answers in onRequest, before the body is parsed or the handler runs).
+ * An unlisted route is "unsafe": never replayed.
  */
 export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Object.freeze({
   "mint-invite": "pre-handler-429", // mints a NEW invite per call
   "homework-assignment": "pre-handler-429", // creates a NEW assignment per call
   "lesson-session": "pre-handler-429", // creates a NEW lesson session per call
-  "seed-account": "idempotent", // upsert by email ({created})
-  "quiz-fixture": "idempotent", // converges one quiz to linked/published/unsubmitted
-  "therapy-session": "idempotent", // reuses today's session row ({reused})
-  "brain-state": "idempotent", // converge ({reused})
-  "baseline-profile": "idempotent", // converge ({reused})
-  "learner-readiness": "idempotent", // derived read over POST
-  "pro-entitlement": "idempotent", // converges the plan (family-svc and web alike)
-  "e2e-learner-remove": "idempotent", // namespace-guarded removal: gone stays gone
+  "seed-account": "sequential-idempotent", // upsert by email ({created}); unique email
+  "quiz-fixture": "sequential-idempotent", // converges one quiz (select-then-insert, no unique key)
+  "therapy-session": "sequential-idempotent", // reuses today's session row ({reused})
+  "brain-state": "sequential-idempotent", // converge ({reused})
+  "baseline-profile": "sequential-idempotent", // converge ({reused})
+  "learner-readiness": "sequential-idempotent", // records readiness evidence when missing
+  "pro-entitlement": "sequential-idempotent", // converges the plan (unique active assignment)
+  "e2e-learner-remove": "idempotent", // namespace-guarded removal: "already absent" is done
   "fixture-lease": "idempotent", // ONE compare-and-set keyed on the read version
 });
 
@@ -683,21 +689,24 @@ export function buildFixturesApi(
 /**
  * Replay classes of the product write routes the controller drives (see
  * ReplayClass in http-retry-policy.mts). Reads need none: GET replays.
- *   - idempotent: repeating the call cannot change the converged state
- *     (set-to-value writes, outcome-idempotent register, sign-ins that only
- *     mint a session/token, DELETE/revoke that treats "already gone" as done).
+ *   - idempotent: repeating the call cannot change the converged state, even
+ *     overlapping an earlier attempt (set-to-value writes, sign-ins that only
+ *     mint a session/token, the device-profile registration).
+ *   - sequential-idempotent: repeating it AFTER the earlier attempt finished
+ *     cannot change the state (register, grant revoke, learner-team invite);
+ *     replayed on a 429, never after a timeout.
  *   - pre-handler-429: family-svc routes that create or consume something per
  *     call. family-svc answers 429 only from @fastify/rate-limit's onRequest
  *     hook, so a 429 CARRYING that limiter's headers proves nothing ran.
  *   - unsafe (the default): creating a learner, the best-effort audit post.
  */
 const WRITE_REPLAY = {
-  register: "idempotent", // a replay after success answers 409 EMAIL_TAKEN → "exists"
+  register: "sequential-idempotent", // a replay after success answers 409 EMAIL_TAKEN → "exists"
   signIn: "idempotent", // login / token: a new session or token, no fixture state
   deviceProfile: "idempotent", // learner-profiles: cookie + audit line only; no fixture state
   setToValue: "idempotent", // PIN, language, subjects, grant permissions
-  revokeGrant: "idempotent", // 404 already counts as revoked
-  teamInvite: "idempotent", // learner-team invite: idempotent for an existing active link
+  revokeGrant: "sequential-idempotent", // already REVOKED (409) / gone (404 "Grant not found") counts as done
+  teamInvite: "sequential-idempotent", // learner-team invite: idempotent for an existing active link
   familyCreateOrConsume: "pre-handler-429", // caregiver invite, invitation accept, team/invite removal
 } as const satisfies Record<string, ReplayClass>;
 
@@ -965,11 +974,19 @@ export function buildLiveApi(
         if (r.status >= 300) throw new Error(`grant permissions patch failed: HTTP ${r.status}`);
       },
       async revoke(session, grantId) {
-        // The parent's OWN revoke route — used only to repair DUPLICATE grants
-        // so the caregiver contract stays exactly one ACCEPTED grant. A 404
-        // means it is already gone, which is the state we wanted.
-        const r = await req("DELETE", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}`, undefined, session, undefined, WRITE_REPLAY.revokeGrant);
-        if (r.status >= 300 && r.status !== 404) throw new Error(`grant revoke failed: HTTP ${r.status}`);
+        // The parent's OWN revoke route (family-svc POST
+        // /api/access/grants/:id/revoke) — used only to repair DUPLICATE grants
+        // so the caregiver contract stays exactly one ACCEPTED grant. There is
+        // no DELETE route: the old DELETE got Fastify's route-level 404, which
+        // read as "already gone", so duplicates were never actually revoked.
+        // Only the ROUTE's own answers count as done: 404 "Grant not found"
+        // and 409 for a grant already REVOKED.
+        const r = await req("POST", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}/revoke`, {}, session, undefined, WRITE_REPLAY.revokeGrant);
+        if (r.status < 300) return;
+        const error = String((r.json as { error?: unknown } | null)?.error ?? "");
+        if (r.status === 404 && error === "Grant not found") return;
+        if (r.status === 409 && /in state REVOKED\b/.test(error)) return;
+        throw new Error(`grant revoke failed: HTTP ${r.status} ${error}`.trim());
       },
     },
     billing: {
@@ -1116,12 +1133,17 @@ async function main(): Promise<void> {
   // runner termination is never assumed to have cleaned up (the next run's
   // stale-takeover does, after the lease expires).
   const cancellation = new AbortController();
-  for (const sig of ["SIGINT", "SIGTERM"] as const) {
-    process.once(sig, () => {
-      log(`${sig} received — cancelling in-flight requests and rate-limit waits; leases are still released`);
-      cancellation.abort(new Error(`${sig} received`));
-    });
-  }
+  const onSignal = (sig: "SIGINT" | "SIGTERM") => {
+    if (cancellation.signal.aborted) {
+      // Any SECOND signal (the runner follows SIGINT with SIGTERM) exits now.
+      log(`${sig} received again — exiting without waiting for cleanup`);
+      process.exit(sig === "SIGINT" ? 130 : 143);
+    }
+    log(`${sig} received — cancelling in-flight requests, rate-limit and lease waits; acquired leases are still released`);
+    cancellation.abort(new Error(`${sig} received`));
+  };
+  process.on("SIGINT", () => onSignal("SIGINT"));
+  process.on("SIGTERM", () => onSignal("SIGTERM"));
   const transport = createHttpTransport({ signal: cancellation.signal, log });
   const api = buildLiveApi(args.base, process.env, transport);
   const leaseStore = buildLeaseStore(api, args.leaseDir);
@@ -1141,7 +1163,7 @@ async function main(): Promise<void> {
       leaseSharedResources: args.leaseSharedResources ?? undefined,
       leaseWaitSeconds: args.leaseWaitSeconds ?? undefined,
     },
-    { api, log, ...(leaseStore ? { leaseStore } : {}) },
+    { api, log, signal: cancellation.signal, ...(leaseStore ? { leaseStore } : {}) },
   );
 
   // Local audit record (append-only JSONL) — written even when the verb failed.
@@ -1202,7 +1224,7 @@ async function main(): Promise<void> {
     // released after a converge's writes is ✓, like one a preflight still holds.
     // Only a refusal, or a hold that should have been released, is ✗ (#588/#595
     // printed ✗ for a normal release and ✓ next to "RELEASE FAILED").
-    const releaseFailed = l.status === "held" && /RELEASE FAILED/.test(l.detail ?? "");
+    const releaseFailed = l.status === "held" && /RELEASE (FAILED|WITHHELD)/.test(l.detail ?? "");
     const mark = l.status === "refused" || releaseFailed ? "✗" : "✓";
     log(`lease ${mark} ${l.resource} [${l.status}] — ${l.detail ?? l.status}`);
   }
