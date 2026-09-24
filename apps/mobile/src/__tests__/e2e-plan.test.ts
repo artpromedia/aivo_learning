@@ -14,8 +14,13 @@ import {
   PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, LEASE_TTL_SECONDS,
   MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD, deviceLanes, DEVICE_PLACEHOLDER_FIELDS, GATE_TRANSITION_SECONDS,
   GATE_POLL_SECONDS, RUN_LEASE_TTL_MINUTES, PRE_ADOPTION_JOB_MINUTES, RUN_LEASE_QUEUE_MARGIN_MINUTES,
-  manifestAdoptionChain, assertRunLeaseCoversAdoptions,
+  manifestAdoptionChain, assertRunLeaseCoversAdoptions, testPlanRecord,
 } from "../../scripts/e2e-plan.mjs";
+// @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
+import { TEST_PLAN_SCHEMA, laneFlows, sha256Hex, testPlanDigest } from "../../scripts/e2e-test-plan.mjs";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
@@ -765,4 +770,53 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
     /Run-lease adoption chain: android-e2e ≤ 85 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 423 min, ios-device-e2e ≤ 423 min; latest \+ 45 min queueing = 468 min ≤ run lease 480 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
+});
+
+// ── The executed test plan and its digest (P06 "report the test-plan digest"; g4) ──
+
+test("the planner CLI emits plan_digest = sha256 of the executed-plan record it writes, bound to the release", () => {
+  const out = join(mkdtempSync(join(tmpdir(), "plan-")), "e2e-test-plan.json");
+  const sha = "ab".repeat(20);
+  const r = spawnSync(process.execPath, ["scripts/e2e-plan.mjs", "--event", "schedule", "--suite", "", "--platform", "", "--release-sha", sha, "--record-out", out], {
+    cwd: new URL("../..", import.meta.url),
+    encoding: "utf8",
+  });
+  assert.equal(r.status, 0, r.stderr);
+  const line = r.stdout.split("\n").find((l) => l.startsWith("plan_digest="));
+  assert.ok(line, "plan_digest is a job output");
+  const record = JSON.parse(readFileSync(out, "utf8"));
+  assert.equal(record.schema, TEST_PLAN_SCHEMA);
+  assert.equal(line.slice("plan_digest=".length), testPlanDigest(record));
+  assert.equal(record.releaseSha, sha);
+  assert.match(record.timingBaselineSha256, /^[0-9a-f]{64}$/);
+  assert.match(record.journeyGroupsSha256, /^[0-9a-f]{64}$/);
+  // The record carries the SAME matrices the jobs receive as outputs.
+  const outputs: Record<string, string> = Object.fromEntries(
+    r.stdout.split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
+  );
+  assert.deepEqual(record.shards.android, JSON.parse(outputs.android_shards));
+  assert.deepEqual(record.shards.ios, JSON.parse(outputs.ios_shards));
+  assert.deepEqual(record.deviceMatrix.android, JSON.parse(outputs.android_devices));
+  assert.deepEqual(record.deviceMatrix.ios, JSON.parse(outputs.ios_devices));
+  assert.equal(record.tags.ios, outputs.ios_tags);
+  // Each certified lane's flows come from the record.
+  assert.equal(laneFlows(record, "ios").join(" "), JSON.parse(outputs.ios_shards).map((s: { flows: string }) => s.flows).join(" "));
+  assert.deepEqual([...laneFlows(record, "ios-device:ipad")].sort(), outputs.ios_smoke_flows.split(" ").sort());
+  // A malformed release is refused rather than recorded.
+  const bad = spawnSync(process.execPath, ["scripts/e2e-plan.mjs", "--event", "schedule", "--release-sha", "main"], {
+    cwd: new URL("../..", import.meta.url),
+    encoding: "utf8",
+  });
+  assert.equal(bad.status, 1);
+});
+
+test("the timing baseline and the journey groups are inputs of the plan digest", () => {
+  const p = plan({ event: "pull_request" });
+  const build = () => testPlanRecord({ releaseSha: "ab".repeat(20), event: "pull_request", p, androidShards: shardMatrix(p, "android") });
+  const base = build();
+  const d = testPlanDigest(base);
+  assert.equal(testPlanDigest(build()), d, "deterministic");
+  assert.notEqual(testPlanDigest({ ...base, timingBaselineSha256: "0".repeat(64) }), d);
+  assert.notEqual(testPlanDigest({ ...base, journeyGroupsSha256: "0".repeat(64) }), d);
+  assert.equal(base.timingBaselineSha256, sha256Hex(readFileSync(new URL("../../scripts/e2e-timing-baseline.json", import.meta.url))));
 });

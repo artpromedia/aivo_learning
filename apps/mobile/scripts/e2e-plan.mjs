@@ -23,8 +23,10 @@
  */
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
 import { manifest } from "./maestro-fixture-manifest.mjs";
 import {
+  JOURNEY_GROUPS,
   buildUnits,
   leaseDomainsForFlows,
   packUnits,
@@ -32,7 +34,8 @@ import {
   splitDeviceSegment,
   splitPhases,
 } from "./e2e-journey-groups.mjs";
-import { loadBaseline, overheadFor, planSeconds } from "./e2e-timing-baseline.mjs";
+import { BASELINE_PATH, loadBaseline, overheadFor, planSeconds } from "./e2e-timing-baseline.mjs";
+import { TEST_PLAN_SCHEMA, canonicalJson, sha256Hex, testPlanDigest } from "./e2e-test-plan.mjs";
 
 /** Exactly what the unsigned iOS simulator lane cannot honestly run. */
 export const IOS_EXCLUDED_TAGS = ["android", "android-only", "universal-link", "real-device", "clerk-live-network"];
@@ -740,12 +743,60 @@ export function assertRunLeaseCoversAdoptions(chain, ttlMinutes = RUN_LEASE_TTL_
   return chain;
 }
 
+/**
+ * The EXECUTED TEST PLAN record (P06 "test-plan digest"; e2e-test-plan.mjs):
+ * everything this module decided for the run — the release it plans for,
+ * event/suite/platform, include/exclude tags, the shard matrices and the
+ * device-lane plans exactly as the jobs receive them, and the smoke
+ * selections — plus the digests of the two inputs those numbers are derived
+ * from: the MEASURED timing baseline (the committed file's bytes) and the
+ * journey-group / mutation-domain declarations. Its digest
+ * (`testPlanDigest`) is the plan job's `plan_digest` output; every
+ * certification manifest embeds the record and is refused by the P01
+ * validator when the two disagree or the lane's certified flows are not the
+ * plan's.
+ */
+export function testPlanRecord({
+  releaseSha = null,
+  event = "",
+  p,
+  androidShards = [],
+  iosShards = [],
+  devices = { enabled: false, android: [], ios: [] },
+  timingBaselineSha256 = sha256Hex(readFileSync(BASELINE_PATH)),
+  journeyGroupsSha256 = sha256Hex(canonicalJson(JOURNEY_GROUPS)),
+}) {
+  return {
+    schema: TEST_PLAN_SCHEMA,
+    releaseSha: releaseSha ? String(releaseSha).toLowerCase() : null,
+    event,
+    suite: p.suite,
+    platform: p.platform,
+    runAndroid: p.runAndroid,
+    runIos: p.runIos,
+    tags: { android: p.runAndroid ? p.androidTags : null, ios: p.runIos ? p.iosTags : null },
+    shards: { android: androidShards, ios: iosShards },
+    deviceMatrix: { enabled: Boolean(devices.enabled), android: devices.android ?? [], ios: devices.ios ?? [] },
+    smokeFlows: {
+      android: p.runAndroid ? Object.keys(manifest({ suite: "smoke", platform: "android" }).flows) : [],
+      ios: p.runIos ? Object.keys(manifest({ suite: "smoke", platform: "ios" }).flows) : [],
+    },
+    timingBaselineSha256,
+    journeyGroupsSha256,
+  };
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const arg = (name) => {
     const i = process.argv.indexOf(`--${name}`);
     return i >= 0 ? process.argv[i + 1] : undefined;
   };
+  const releaseSha = arg("release-sha") ?? "";
+  if (releaseSha && !/^[0-9a-f]{40}$/i.test(releaseSha)) {
+    console.error(`::error title=e2e-plan::--release-sha '${releaseSha}' is not a full 40-hex commit SHA.`);
+    process.exit(1);
+  }
   const p = plan({
     event: arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "",
     inputSuite: arg("suite") ?? "",
@@ -803,5 +854,19 @@ if (isMain) {
     `android_smoke_flows=${Object.keys(manifest({ suite: "smoke", platform: "android" }).flows).join(" ")}`,
     `ios_smoke_flows=${Object.keys(manifest({ suite: "smoke", platform: "ios" }).flows).join(" ")}`,
   ];
+  // The executed-plan record and its digest (P06): the record travels as the
+  // plan job's artifact, the digest as its output; the certification
+  // manifests bind to both.
+  const record = testPlanRecord({
+    releaseSha: releaseSha || null,
+    event: arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "",
+    p,
+    androidShards,
+    iosShards,
+    devices,
+  });
+  const recordOut = arg("record-out");
+  if (recordOut) writeFileSync(recordOut, `${JSON.stringify(record, null, 2)}\n`);
+  out.push(`plan_digest=${testPlanDigest(record)}`);
   console.log(out.join("\n"));
 }
