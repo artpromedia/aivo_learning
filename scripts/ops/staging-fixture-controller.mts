@@ -84,6 +84,7 @@ import {
   VERBS,
   ProductionRejectionError,
   FixtureRouteDarkError,
+  LearnerTeamNotOwnerError,
   defaultNamespace,
   type Verb,
   type ControllerApi,
@@ -887,6 +888,7 @@ export function buildLiveApi(
       async members(session, learnerId) {
         const r = await req("GET", `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/members`, undefined, session);
         const j = r.json as { members?: Array<{ id?: string; role?: string; email?: string; userId?: string; status?: string }> } | null;
+        if (r.status === 403) throw new LearnerTeamNotOwnerError(learnerId);
         if (r.status !== 200 || !Array.isArray(j?.members)) {
           throw new Error(`learner-team members read failed: HTTP ${r.status}`);
         }

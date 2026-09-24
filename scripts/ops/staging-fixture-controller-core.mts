@@ -1180,6 +1180,22 @@ function isRouteDark(err: unknown): err is FixtureRouteDarkError {
   return err instanceof FixtureRouteDarkError || (err instanceof Error && err.name === "FixtureRouteDarkError");
 }
 
+/**
+ * Thrown by the live team wiring when family-svc's parent-owner learner-team
+ * route answers 403: the canonical store does not record the caller as the
+ * learner's primary parent, whatever the web roster mirror lists.
+ */
+export class LearnerTeamNotOwnerError extends Error {
+  constructor(learnerId: string) {
+    super(`learner-team members read failed: HTTP 403 — family-svc does not record this parent as learner ${learnerId}'s primary parent`);
+    this.name = "LearnerTeamNotOwnerError";
+  }
+}
+
+function isTeamNotOwner(err: unknown): err is LearnerTeamNotOwnerError {
+  return err instanceof LearnerTeamNotOwnerError || (err instanceof Error && err.name === "LearnerTeamNotOwnerError");
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Controller options / result
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3243,22 +3259,61 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     const facts: string[] = [];
     try {
       const ownIds = new Set((await api.family.listLearners(session!)).map((l) => l.id));
+      const notOwnedIds = new Set<string>();
       const classify = (rows: Array<{ id: string; name?: string }>) => {
         const unnamed = rows.filter((r) => typeof r.name !== "string" || r.name.trim() === "");
         const e2e = rows.filter((r) => r.id !== alphaId && caseloadE2ENamed(r.name ?? ""));
-        return { unnamed, stale: e2e.filter((r) => ownIds.has(r.id)), foreign: e2e.filter((r) => !ownIds.has(r.id)) };
+        return {
+          unnamed,
+          stale: e2e.filter((r) => ownIds.has(r.id) && !notOwnedIds.has(r.id)),
+          notOwned: e2e.filter((r) => ownIds.has(r.id) && notOwnedIds.has(r.id)),
+          foreign: e2e.filter((r) => !ownIds.has(r.id)),
+        };
       };
       let rows = caseloadSnapshot ?? (await api.family.therapistCaseload(therapistSession));
       let cls = classify(rows);
       const mayReap = convergesNamespace && holdsRoster;
       let revoked = 0;
+      // Mobile E2E #596: the web roster mirror can list a learner family-svc does not record as this
+      // parent's; its 403 decides once learner.alpha's team read proves the route answers this parent.
+      type TeamMembers = Awaited<ReturnType<NonNullable<ControllerApi["team"]>["members"]>>;
+      const teams = new Map<string, TeamMembers>();
+      if (cls.stale.length > 0 && api.team) {
+        let routeAnswersParent: boolean | undefined;
+        for (const r of cls.stale) {
+          try {
+            teams.set(r.id, await api.team.members(session!, r.id));
+          } catch (err) {
+            if (isTeamNotOwner(err)) {
+              if (routeAnswersParent === undefined) {
+                routeAnswersParent = false;
+                if (alphaId) {
+                  try {
+                    await api.team.members(session!, alphaId);
+                    routeAnswersParent = true;
+                  } catch (ctlErr) {
+                    facts.push(`control read of learner.alpha's team failed — ${ctlErr instanceof Error ? ctlErr.message : String(ctlErr)}`);
+                  }
+                }
+              }
+              if (routeAnswersParent) {
+                notOwnedIds.add(r.id);
+                continue;
+              }
+            }
+            facts.push(`${r.id}: learner-team read failed — ${err instanceof Error ? err.message : String(err)}`);
+          }
+        }
+        cls = classify(rows);
+      }
       if (cls.stale.length > 0 && mayReap) {
         if (!api.team) {
           facts.push("unimplemented-api: team capability not wired — stale links can be neither read nor revoked");
         } else {
           for (const r of cls.stale) {
+            const members = teams.get(r.id);
+            if (!members) continue; // its read failure is already a fact
             try {
-              const members = await api.team.members(session!, r.id);
               const mine = members.filter(
                 (m) =>
                   m.role.toLowerCase() === "therapist" &&
@@ -3297,6 +3352,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             ? `parent.roster holder revoked ${revoked} stale link(s); ${cls.stale.length} remain`
             : `${cls.stale.length} stale link(s) on this parent's learners (bound ${bound.maxStaleResident}; revoked by the parent.roster lease holder)`,
           cls.stale.length > 0 ? `stale: ${cls.stale.map((r) => `"${r.name}"`).join(", ")}` : "",
+          cls.notOwned.length > 0
+            ? `${cls.notOwned.length} E2E-named client(s) on this parent's web roster are not its learners in family-svc ` +
+              "(parent-owner team route 403; tolerated, never touched)"
+            : "",
           cls.foreign.length > 0
             ? `${cls.foreign.length} E2E-named client(s) belong to OTHER parents' rosters (reported, never touched: ` +
               "their own fixture parent's roster-lease holder can revoke them)"

@@ -196,7 +196,10 @@ learner-team route (`DELETE /api/learners/:id/team/members/:memberId`: soft
 REVOKED, history kept, no learner deleted), re-reads the caseload, and requires
 none to remain; every other lane fails above `maxStaleResident`
 (`therapist.caseload.bounded`). Clients on OTHER parents' learners are counted
-and reported, never touched.
+and reported, never touched. Clients the web roster mirror lists under this
+parent but family-svc does not (Mobile E2E #596: the parent-owner team read
+answers 403) are tolerated test learners, kept as-is — trusted only when learner.alpha's team read succeeds in
+the same pass, so a route-wide 403 still fails the bound.
 
 ## Manifest evidence
 

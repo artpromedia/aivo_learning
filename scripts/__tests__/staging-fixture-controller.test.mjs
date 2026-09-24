@@ -35,6 +35,7 @@ import {
   runController,
   ProductionRejectionError,
   FixtureRouteDarkError,
+  LearnerTeamNotOwnerError,
   FIXTURE_AUTH_MISSING_DETAIL,
   stagingTestModeDetail,
   parseRequiredState,
@@ -322,13 +323,17 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     // The parent's OWN learner-team routes: requireParentOwner, soft revoke.
     team: {
       async members(session, learnerId) {
-        if (!bySession(session).learners.some((l) => l.id === learnerId)) throw new Error("HTTP 403 not the learner's parent");
+        if (!bySession(session).learners.some((l) => l.id === learnerId) || state.webOnlyLearners?.has(learnerId)) {
+          throw new LearnerTeamNotOwnerError(learnerId);
+        }
         return state.therapistLinks
           .filter((l) => l.learnerId === learnerId)
           .map((l) => ({ id: l.id, role: "therapist", email: l.email, userId: l.userId, status: l.status }));
       },
       async removeMember(session, learnerId, memberId) {
-        if (!bySession(session).learners.some((l) => l.id === learnerId)) throw new Error("HTTP 403 not the learner's parent");
+        if (!bySession(session).learners.some((l) => l.id === learnerId) || state.webOnlyLearners?.has(learnerId)) {
+          throw new Error("HTTP 403 not the learner's parent");
+        }
         const link = state.therapistLinks.find((l) => l.id === memberId && l.learnerId === learnerId);
         if (!link) throw new Error("HTTP 404 Member not found");
         calls.teamRemove.push({ learnerId, memberId, email: link.email });
@@ -3041,6 +3046,31 @@ test("THERAPIST CASELOAD: without the team capability the holder fails honestly 
   assert.match(pc.detail, /unimplemented-api: team capability not wired/);
 });
 
+test("Mobile E2E #596: roster-mirror learners family-svc 403s as not this parent's are reported, not counted — the owned ones are still revoked", async () => {
+  const { api, calls, state, env, retired } = await accretedCaseload();
+  state.webOnlyLearners = new Set([retired[1], retired[2]]);
+  const run = await runController(...opts("converge", api, { env }));
+  assert.deepEqual(calls.teamRemove.filter((c) => c.email === THERAPIST_EMAIL).map((c) => c.learnerId), [retired[0]]);
+  const pc = pcOf(run, "therapist.caseload.bounded");
+  assert.equal(pc.status, "pass", pc.detail);
+  assert.match(pc.detail, /revoked 1 stale link\(s\); 0 remain/);
+  assert.match(pc.detail, /2 E2E-named client\(s\) on this parent's web roster are not its learners in family-svc/);
+  assert.equal(run.blockingFailures.length, 0, JSON.stringify(run.blockingFailures));
+});
+
+test("Mobile E2E #596: a 403 is NOT trusted when learner.alpha's team read fails too — the bound fails", async () => {
+  const { api, calls, env } = await accretedCaseload();
+  api.team.members = async (_session, learnerId) => {
+    throw new LearnerTeamNotOwnerError(learnerId);
+  };
+  const run = await runController(...opts("converge", api, { env }));
+  assert.deepEqual(calls.teamRemove, []);
+  const pc = pcOf(run, "therapist.caseload.bounded");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /3 remain/);
+  assert.match(pc.detail, /control read of learner\.alpha's team failed/);
+});
+
 test("live wiring: the caseload keeps each client's NAME, and team reads/removals hit the parent's own learner-team routes", async () => {
   const seen = [];
   const realFetch = globalThis.fetch;
@@ -3059,6 +3089,9 @@ test("live wiring: the caseload keeps each client's NAME, and team reads/removal
     if (String(url).endsWith("/api/bff/family/api/learners/l-1/team/members/m-404") && init?.method === "DELETE") {
       return json({ error: "Member not found" }, 404);
     }
+    if (String(url).endsWith("/api/bff/family/api/learners/l-403/team/members") && init?.method === "GET") {
+      return json({ error: "Only the primary parent can manage this learner's team" }, 403);
+    }
     return json({ error: "unexpected" }, 500);
   };
   try {
@@ -3074,8 +3107,9 @@ test("live wiring: the caseload keeps each client's NAME, and team reads/removal
     ]);
     await live.team.removeMember(parent, "l-1", "m-1");
     await assert.rejects(() => live.team.removeMember(parent, "l-1", "m-404"), /learner-team member removal failed: HTTP 404 Member not found/);
+    await assert.rejects(() => live.team.members(parent, "l-403"), (err) => err instanceof LearnerTeamNotOwnerError && /HTTP 403/.test(err.message));
     const team = seen.filter((s) => s.url.includes("/team/members"));
-    assert.deepEqual(team.map((s) => s.method), ["GET", "DELETE", "DELETE"]);
+    assert.deepEqual(team.map((s) => s.method), ["GET", "DELETE", "DELETE", "GET"]);
     assert.ok(team.every((s) => s.cookie === "aivo_session=abc"), "the parent's own session drives the team routes");
   } finally {
     globalThis.fetch = realFetch;
