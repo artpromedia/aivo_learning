@@ -157,6 +157,8 @@ export const REASON = Object.freeze({
   EVIDENCE_WAIVED: "evidence-waived",
   PRODUCER_MISSING: "evidence-producer-missing",
   PREPARED_NOT_EXECUTED: "drill-prepared-not-executed",
+  HUMAN_APPROVAL_MISSING: "drill-human-approval-missing",
+  RUNBOOKS_NOT_EXERCISED: "drill-runbooks-not-exercised",
   NO_REAL_SERVICE: "journey-no-real-service-evidence",
   TWO_TENANT: "journey-two-tenant-evidence-missing",
   DEPENDS_ON: "depends-on-condition",
@@ -287,8 +289,14 @@ const PATH_TOKEN_RE = /^((?:e2e|services|apps|packages|scripts|docs|infra|ml)\/[
 export const TWO_TENANT_DIRECTIONS = Object.freeze(["a-denied-b", "b-denied-a"]);
 /** Evidence item kinds whose producer must be a verified workflow run (or a declared producer gap). */
 const PRODUCER_FORMATS = new Set(["vitest", "playwright", "json"]);
-/** How a derived drill measurement is read from the producing run. */
-const MEASURE_RE = /^(job:[^:]+:(seconds|conclusion)|run:seconds)$/;
+/**
+ * How a derived drill measurement is read from the producing run: a job's
+ * duration or conclusion, the run's duration, or (g2) a field of the run's
+ * OWN published record — `artifact:<path>` is read only from bytes the CLI
+ * fetched from the producer's declared artifact of that run (content-bound),
+ * never from an operator's file; it needs a producer.artifact declaration.
+ */
+const MEASURE_RE = /^(job:[^:]+:(seconds|conclusion)|run:seconds|artifact:[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*)$/;
 const RUN_TIME_TOLERANCE_MS = 5 * 60_000;
 
 /** Structural problems of a producer declaration ({workflowPath, artifact?, displayTitle?, requiredJobs?, measure?}). */
@@ -312,7 +320,10 @@ function producerProblems(where, owner, { fileExists, needArtifact = false, need
     }
   }
   for (const j of asList(prod.requiredJobs)) if (!nonEmpty(j)) out.push(`${where}: producer.requiredJobs entries must be job names`);
-  for (const [k, v] of Object.entries(prod.measure ?? {})) if (!MEASURE_RE.test(String(v))) out.push(`${where}: producer.measure.${k} must be job:<name>:seconds|conclusion or run:seconds`);
+  for (const [k, v] of Object.entries(prod.measure ?? {})) {
+    if (!MEASURE_RE.test(String(v))) out.push(`${where}: producer.measure.${k} must be job:<name>:seconds|conclusion, run:seconds or artifact:<field.path>`);
+    else if (String(v).startsWith("artifact:") && !(isObject(prod.artifact) && nonEmpty(prod.artifact.name) && nonEmpty(prod.artifact.file))) out.push(`${where}: producer.measure.${k} reads the run's artifact, but the producer declares no artifact {name, file}`);
+  }
   for (const m of requiredMeasurements) if (!Object.hasOwn(prod.measure ?? {}, m)) out.push(`${where}: required measurement ${m} is not derived from the producing run (producer.measure) — a self-declared measurement is never evidence`);
   return out;
 }
@@ -358,6 +369,22 @@ export function validateRequirements(req, deps = {}) {
       for (const m of producerProblems(c.id, c, { fileExists, requiredMeasurements: asList(c.requiredMeasurements) })) p(m);
       if (isObject(c.producer) && asList(c.producer.requiredJobs).length === 0) p(`${c.id}: producer.requiredJobs must name the job(s) that perform the drill`);
       if (isObject(c.producer) && !nonEmpty(c.producer.displayTitle)) p(`${c.id}: producer.displayTitle must pin the run's inputs (a no-op run is not a drill)`);
+      // A human exercise (g2 game day): each gate a person approves, and every
+      // listed runbook exercised — both read from the producer's own artifact.
+      const artifactMeasure = (m) => asList(c.requiredMeasurements).includes(m) && String(c.producer?.measure?.[m] ?? "").startsWith("artifact:");
+      if (c.requiredApprovalGates !== undefined) {
+        const gates = asList(c.requiredApprovalGates);
+        if (!Array.isArray(c.requiredApprovalGates) || gates.length === 0 || gates.some((g) => !nonEmpty(g))) p(`${c.id}: requiredApprovalGates must name the Environment-gated jobs a person approves`);
+        for (const g of gates) if (nonEmpty(g) && isObject(c.producer) && !asList(c.producer.requiredJobs).includes(g)) p(`${c.id}: approval gate ${g} is not a required job of the producer`);
+        if (!artifactMeasure("approvals")) p(`${c.id}: requiredApprovalGates needs the approvals measurement, read from the producer's artifact (requiredMeasurements + producer.measure.approvals = artifact:<field>)`);
+      }
+      if (c.requireRunbookCoverage !== undefined) {
+        if (typeof c.requireRunbookCoverage !== "boolean") p(`${c.id}: requireRunbookCoverage must be true or false`);
+        else if (c.requireRunbookCoverage) {
+          if (asList(c.runbooks).length === 0) p(`${c.id}: requireRunbookCoverage needs the runbooks to cover`);
+          if (!artifactMeasure("runbooksExercised")) p(`${c.id}: requireRunbookCoverage needs the runbooksExercised measurement, read from the producer's artifact`);
+        }
+      }
     }
     if (c.kind === "serving-gate") {
       for (const m of producerProblems(c.id, c, { fileExists, needArtifact: true })) p(m);
@@ -649,9 +676,22 @@ export function runBindingParts(ctx, rec, producer, { observedAt = null, label =
   return parts;
 }
 
-/** A measurement derived from the producing run (never from the record). */
-function deriveMeasurement(run, spec) {
+/**
+ * A measurement derived from the producing run (never from an operator's
+ * record): job timings/conclusions, or — `artifact:<path>` — a field of the
+ * record ONLY when its bytes are that run's declared artifact (the content
+ * binding runBindingParts also requires); otherwise unknown (null).
+ */
+function deriveMeasurement(run, spec, rec = null, producer = null) {
   const [kind, name, what] = String(spec).split(":");
+  if (kind === "artifact") {
+    const c = rec?.provenance?.content;
+    const bound = isObject(producer?.artifact) && isObject(c) && c.fromArtifact === true && c.artifact === producer.artifact.name && c.file === producer.artifact.file && HEX64_RE.test(String(c.sha256 ?? "")) && c.sha256 === rec?.sha256;
+    if (!bound) return null;
+    let cur = rec.doc;
+    for (const key of name.split(".")) cur = isObject(cur) && Object.hasOwn(cur, key) ? cur[key] : undefined;
+    return cur === undefined ? null : cur;
+  }
   if (kind === "run") {
     const a = toMs(run?.startedAt ?? run?.createdAt);
     const b = toMs(run?.completedAt);
@@ -971,6 +1011,35 @@ function evalRestore(ctx, cond) {
   return result(STATUS.SATISFIED, base);
 }
 
+const LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+/** An absent measurement: unknown, or an empty list (an exercise of no runbook, no approval). */
+const measurementAbsent = (v) => v === undefined || v === null || (Array.isArray(v) && v.length === 0);
+
+/**
+ * The game day's approvals, as the producing run's own record states them
+ * ({dispatchedBy, gates: [{gate, reviewer, reviewerType, ...}]}): each required
+ * gate approved by exactly one PERSON (GitHub user type "User") who is not the
+ * one who dispatched the run. Returns the problems (empty = every gate
+ * approved by someone else).
+ */
+function approvalProblems(approvals, gates) {
+  if (!isObject(approvals) || !Array.isArray(approvals.gates)) return ["the record carries no {dispatchedBy, gates} approvals"];
+  const out = [];
+  const dispatcher = LOGIN_RE.test(String(approvals.dispatchedBy ?? "")) ? approvals.dispatchedBy.toLowerCase() : null;
+  if (!dispatcher) out.push("the record does not name who dispatched the exercise");
+  for (const gate of gates) {
+    const a = approvals.gates.filter((g) => isObject(g) && g.gate === gate);
+    if (a.length !== 1) {
+      out.push(`gate ${gate}: ${a.length} approvals recorded — exactly one person must approve it`);
+      continue;
+    }
+    const g = a[0];
+    if (!LOGIN_RE.test(String(g.reviewer ?? "")) || g.reviewerType !== "User") out.push(`gate ${gate} was not approved by a person (${g.reviewerType ?? "unknown reviewer"})`);
+    else if (dispatcher && g.reviewer.toLowerCase() === dispatcher) out.push(`gate ${gate} was approved by ${g.reviewer}, who dispatched the exercise (self-review)`);
+  }
+  return out;
+}
+
 function evalOpsDrill(ctx, cond) {
   const na = scopedOut(ctx, cond);
   if (na) return na;
@@ -1015,9 +1084,13 @@ function evalOpsDrill(ctx, cond) {
       if (d.outcome !== "passed") bad(STATUS.RED, REASON.EVIDENCE_RED, `outcome ${d.outcome}`);
       // Measurements come from the run (job timings / conclusions), never from the record.
       const measurements = {};
-      for (const [k, spec] of Object.entries(producer.measure ?? {})) measurements[k] = run ? deriveMeasurement(run, spec) : null;
-      const missing = asList(cond.requiredMeasurements).filter((m) => measurements[m] === undefined || measurements[m] === null);
+      for (const [k, spec] of Object.entries(producer.measure ?? {})) measurements[k] = run ? deriveMeasurement(run, spec, rec, producer) : null;
+      const missing = asList(cond.requiredMeasurements).filter((m) => measurementAbsent(measurements[m]));
       if (missing.length && run) bad(STATUS.RED, REASON.EVIDENCE_RED, `measurements not derivable from run ${run.id}: ${missing.join(", ")}`);
+      // A human exercise counts only with a person's approval of each gate (never the dispatcher's own).
+      if (asList(cond.requiredApprovalGates).length && run && !measurementAbsent(measurements.approvals)) {
+        for (const problem of approvalProblems(measurements.approvals, asList(cond.requiredApprovalGates))) bad(STATUS.RED, REASON.HUMAN_APPROVAL_MISSING, problem);
+      }
       const stale = freshness(executedAt, ctx.req.freshness.opsDrillMaxAgeHours, ctx.now, rec.source);
       if (stale) own.push(stale);
       if (own.length) {
@@ -1028,9 +1101,19 @@ function evalOpsDrill(ctx, cond) {
     });
     // Any satisfied, verified real drill counts; a bad record never hides behind a good one.
     const bad = judged.filter((j) => j.outcomeClass === OUTCOME_CLASS.HOLD);
-    const good = judged.find((j) => j.status === STATUS.SATISFIED);
+    const goods = judged.filter((j) => j.status === STATUS.SATISFIED);
+    const good = goods[0];
     if (bad.length) parts.push(...bad);
-    else if (good) {
+    else if (good && cond.requireRunbookCoverage === true) {
+      // One game day exercises ONE runbook: the condition is met only when the
+      // satisfied records together cover every listed runbook.
+      const exercised = new Set(goods.flatMap((g) => (Array.isArray(g.measurements?.runbooksExercised) ? g.measurements.runbooksExercised : [])));
+      const listed = asList(cond.runbooks);
+      const notYet = listed.filter((rb) => !exercised.has(rb));
+      base.observedAt = goods.map((g) => g.observedAt).sort()[0];
+      base.measurements = { runbooksExercised: listed.filter((rb) => exercised.has(rb)), runbooksNotExercised: notYet, exercises: goods.map((g) => g.measurements) };
+      if (notYet.length) parts.push(result(STATUS.MISSING, { realEnv: true, reasons: [reason(REASON.RUNBOOKS_NOT_EXERCISED, `${notYet.length} of ${listed.length} listed runbooks have no passed, fresh exercise of the candidate: ${notYet.join(", ")}`)] }));
+    } else if (good) {
       base.observedAt = good.observedAt;
       base.measurements = good.measurements;
     } else parts.push(...judged);

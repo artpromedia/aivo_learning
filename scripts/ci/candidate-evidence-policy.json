@@ -29,7 +29,7 @@
       "requiresManifest": true,
       "evaluatorWorkflow": { "path": ".github/workflows/deploy-production.yml", "id": 302713686, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-post-rollout", "file": "post-rollout-verdict.json", "producerJob": "verify-post-rollout-evidence" },
-      "description": "After the controlled installation: the pre-mutation verdict of THIS run, re-checked candidate evidence, this run's rollout/smoke/identity jobs (rolled out at most 72h ago), the deploy report (no unjustified HELD component), no other production mutation since the rollout and, for model scope, a production model-readiness audit observed after the rollout that serves the manifest's model-serving digest with every replica Ready. Only this phase can emit ROLLOUT_VERIFIED (full scope) or ROLLOUT_VERIFIED_PARTIAL (emergency-partial scope) — a verified controlled installation of this exact candidate, never a production GO: the P11 production certificate is the single GO authority and consumes this verdict as one of its conditions."
+      "description": "After the controlled installation: the pre-mutation verdict of THIS run, re-checked candidate evidence, this run's rollout/smoke/identity jobs (rolled out at most 72h ago), the deploy report (no unjustified HELD component), no other production mutation since the rollout and, for model scope, a production model-readiness audit observed after the rollout that serves the manifest's model-serving digest with every replica Ready, for exactly the COMMITTED model scope (production-release-scope.json model: release kind + required pools), together with the same run's serving-gate evidence (python -m model_serving_svc.serving_gate: GO for exactly the committed pools, for this candidate and production, one identity-verified synthetic canary per pool whose receipt pins the artifact the audit observed served). Only this phase can emit ROLLOUT_VERIFIED (full scope) or ROLLOUT_VERIFIED_PARTIAL (emergency-partial scope) — a verified controlled installation of this exact candidate, never a production GO: the P11 production certificate is the single GO authority and consumes this verdict as one of its conditions."
     },
     "production-migration": {
       "environment": "production",
@@ -64,7 +64,7 @@
     "e2e-api-ui": { "waivable": false, "description": "E2E (API + UI journeys)" },
     "e2e-realinfra": { "waivable": false, "description": "E2E real-infra (NATS/JetStream) + k6" },
     "mobile": { "waivable": true, "description": "Real Android/iOS/device certification verdicts and bound store-release evidence" },
-    "model": { "waivable": true, "description": "Model runtime qualification for the exact SHA and, after rollout, the production model-readiness audit" },
+    "model": { "waivable": true, "description": "Model runtime qualification for the exact SHA and, after rollout, the production model-readiness audit of the committed model scope with the same run's serving-gate canary evidence" },
     "production-rollout": { "waivable": false, "description": "This run's controlled installation, smoke, served identity and deploy report" },
     "production-release": { "waivable": false, "description": "A verified-rollout (ROLLOUT_VERIFIED[_PARTIAL]) post-rollout verdict of an actual deploy-production run for this exact commit and manifest (rollback target / OTA)" }
   },
@@ -449,9 +449,10 @@
       "otherEnvironmentArtifacts": ["model-readiness-staging-{runId}"],
       "notBefore": { "evidence": "production-rollout", "job": "deploy-backend / deploy" },
       "maxAgeHours": 24,
-      "requiredJobs": ["audit"],
+      "requiredJobs": ["audit", "serving-gate / gate"],
       "artifacts": [
-        { "name": "model-readiness-production-{runId}", "producerJob": "audit", "file": "model-readiness.json", "content": "model-readiness", "imageComponent": "model-serving-svc" }
+        { "name": "model-readiness-production-{runId}", "producerJob": "audit", "file": "model-readiness.json", "content": "model-readiness", "imageComponent": "model-serving-svc" },
+        { "name": "serving-gate-production", "producerJob": "serving-gate / gate", "file": "serving-gate-evidence.json", "content": "serving-gate" }
       ]
     },
     {

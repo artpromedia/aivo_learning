@@ -29,7 +29,27 @@
     },
     ".github/workflows/model-production-readiness.yml": {
       "class": "read-only-audit",
-      "barrier": "GET-only observation through kubectl get/port-forward; binds the selected Environment; never changes traffic or training."
+      "barrier": "GET-only observation through kubectl get/port-forward; binds the selected Environment; never changes traffic or training. Its optional serving-gate job (run_serving_gate) calls reusable-model-serving-gate.yml only after this run's audit succeeded (implicit success() on needs: audit)."
+    },
+    ".github/workflows/reusable-model-serving-gate.yml": {
+      "class": "reusable-verification",
+      "barrier": "g2 post-rollout serving gate: workflow_call only (never dispatched on its own), binds the caller's target Environment, gates exactly the committed pools (production-release-scope.json model) with ONE synthetic canary each through the deployed invoke route. Its identities are exactly model-serving:read and model-serving:invoke (scripts/ci/model-serving-identity.mjs refuses every other audience); no promote, rollback, kill-switch or binding scope, no mutating kubectl — it can never open traffic or move a stage."
+    },
+    ".github/workflows/ops-drill-model-rollback.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref (preflight: candidate_sha == the run's commit, committed pool); the rollback and the post-rollback serving gate bind the selected Environment (its reviewers approve). STAGING ONLY until the P01 postRolloutQuiescence watch names this workflow: the dispatch choice, ops-drill.mjs preflight (DRILLS environments), the only cluster credential (STAGING_KUBE_CONFIG) and the certificate producer's run title all exclude production, and the graph test fails if any layer offers production while the workflow is unwatched. Its one mutation is a binding rollback through the deployed route with a single-use model-serving:rollback identity bound to this file: it deactivates the named active traffic binding in favour of its registered, scorecard-verified rollback target — it cannot promote, register or open traffic. Serialized with the model readiness audit (shared concurrency group)."
+    },
+    ".github/workflows/ops-drill-alert-routing.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; the page job binds the selected Environment (its reviewers approve) and sends ONE [DRILL] critical page through the paging route, then reads the paging provider with a READ-ONLY key. No cluster mutation (kubectl get/port-forward only)."
+    },
+    ".github/workflows/ops-drill-capacity-cost.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; the load job binds the selected Environment (its reviewers approve), drives the committed k6 load profile against the deployed web entry point and reads HPA/pod state with kubectl get only — nothing is scaled, patched or restarted."
+    },
+    ".github/workflows/ops-drill-incident-exercise.yml": {
+      "class": "ops-drill",
+      "barrier": "g2 P11 drill: workflow_dispatch only, from the candidate's ref; start and mitigated bind the selected Environment (the runbook owners approve each) and read this run's Environment review history with a read-only actions:read token, so the record names who approved each gate; it is passed only when each gate was approved by one person other than the dispatcher (an Environment without required reviewers fails it). No secret, no cluster access, no write permission: approvals and timestamps only."
     },
     ".github/workflows/identity-auth-diagnose.yml": {
       "class": "read-only-diagnostic",

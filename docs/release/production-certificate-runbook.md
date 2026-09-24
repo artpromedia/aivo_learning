@@ -201,13 +201,20 @@ producing runs**, never hand-made evidence:
 
   For `deployment-rollback`: `gh workflow run rollback.yml --ref <candidate ref> -f environment=staging
   -f target=both -f components=all`, then roll forward. `rollbackSeconds` and `smokeAfterRollback`
-  come from that run's `rollback` job. The other drill kinds have **no producer workflow yet**
-  (`producerGap` in the requirements): a record for them is ignored until one is added and declared.
+  come from that run's `rollback` job. The other drill kinds (g2) have dispatch-only producer
+  workflows — `ops-drill-model-rollback.yml`, `ops-drill-alert-routing.yml`,
+  `ops-drill-capacity-cost.yml`, `ops-drill-incident-exercise.yml` (`docs/ops/ops-drills.md`) —
+  that publish the record themselves as their `ops-drill-<kind>` artifact: the pointer then only
+  needs `{"drillKind": "<kind>", "workflowRun": {"id": "<run id>"}}`, and the certificate replaces it
+  with the artifact's bytes (measurements named `artifact:<field>` are read only from those bytes).
+  None has run yet: the conditions are BLOCKED_REAL_ENV until a real run exists.
   A dry run, a rehearsal, a local cluster or a prepared-but-not-executed package
   (`infra/runpod/drills/p09-funded-operations-drill.json` with `executed != true`) is never a drill.
-- `serving-gate.json` — `{ "workflowRun": { "id": "<run>" } }` of the serving gate's producer run.
-  No producer exists today (`model.serving-gate.producerGap`); until one publishes the gate's JSON as
-  an artifact, a committed serving-gate document is `UNVERIFIABLE`.
+- `serving-gate.json` — `{ "workflowRun": { "id": "<run>" } }` of the serving gate's producer run:
+  a `model-production-readiness.yml` run dispatched for production with `run_serving_gate=true`
+  (title `Model readiness production — <sha> + serving gate`; jobs `audit` and
+  `serving-gate / gate`; artifact `serving-gate-production`) — `docs/ops/model-readiness-audit.md`
+  §9. A document from any other run, environment or commit is never satisfied.
 - `journey-execution-<name>.json` — for an `execution-record` source with a producer: a record naming
   the producer run (`production-certificate.mjs journeys --report <json> --format playwright|vitest
   --source <id> --sha <sha> --run-id <run> --workflow-path <workflow> --out <file>`). The certificate
@@ -228,17 +235,17 @@ weaker job-level record.
 | `release.post-rollout-verdict` | p01-verdict | yes | deploy-production.yml artifact candidate-evidence-post-rollout, read through the Actions API | After the controlled installation: `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL` |
 | `db.real-postgres-certification` | db-certification | no | ci.yml db-certification job artifact db-certification-attestation | `gh run download <CI run for the SHA> -n db-certification-attestation` |
 | `release.launch-evidence-ledger` | launch-evidence-ledger | yes | docs/release/launch-evidence.json judged by evaluateLaunch | An operator records each block with gitSha == <sha> and a verifiable evidenceRef; `pnpm evidence:launch -- --sha <sha>` |
-| `model.production-readiness-audit` | model-audit | yes | model-production-readiness.yml artifact model-readiness-production-<runId> | `gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=<approved-stock\|aivo-derivative> -f required_pools=aivo-tutor` (docs/ops/model-readiness-audit.md) |
-| `model.serving-gate` | serving-gate | yes | `python -m model_serving_svc.serving_gate` evidence from its producer run's artifact (**producer gap**) | Add a workflow (e.g. a job of model-production-readiness.yml) that runs the gate against the production gateway and uploads its JSON; declare it as the producer; run it for the candidate after the rollout |
+| `model.production-readiness-audit` | model-audit | yes | model-production-readiness.yml artifact model-readiness-production-<runId>, for the COMMITTED model scope (production-release-scope.json model) | `gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true` (docs/ops/model-readiness-audit.md §9) |
+| `model.serving-gate` | serving-gate | yes | the `serving-gate / gate` job of that run: artifact `serving-gate-production` (`python -m model_serving_svc.serving_gate`, committed pools, one synthetic canary each) | the same dispatch (`run_serving_gate=true`) after the traffic activation; commit the `serving-gate.json` pointer |
 | `model.program-truth` | model-truth | yes | MODEL_PROGRAM_TRUTH.json at the candidate | docs/aivo-model-program/evidence/p10/qualification-run-package-2026-09-23.md |
 | `coverage.launch-matrix` | coverage-matrix | yes | docs/release/launch-coverage-matrix.json at the candidate | Qualify each advertised slice (EVALUATION_RUNBOOK.md section 10 + signed verdict set) or constrain the public claim and withdraw it in the matrix |
 | `claims.public-audit` | public-claims | no | scripts/check-public-claims.mjs --root <candidate> --release | `node scripts/check-public-claims.mjs --root <candidate checkout> --json --release` |
 | `ops.restore-pitr` | restore-receipt | yes | backup-restore-verify CronJob receipt, verified by deploy-production verify-restore-drill | `bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system --configmap backup-restore-receipt --cronjob backup-restore-verify --out restore-drill` (production kubeconfig) |
 | `ops.deployment-rollback` | ops-drill | yes | a `rollback.yml` run on the candidate commit with a real target, its `rollback` job green (record = pointer) | `gh workflow run rollback.yml --ref <candidate ref> -f environment=staging -f target=both -f components=all [-f to_run_id=<previous build run>]`; roll forward; commit the pointer record |
-| `ops.model-rollback` | ops-drill | yes | **producer gap** | Add a workflow that executes ROLLBACK_RUNBOOK.md through the deployed route and publishes the post-rollback serving gate; declare it; run it |
-| `ops.alert-routing` | ops-drill | yes | **producer gap** | Add a workflow that fires a test alert through the production route and records delivery and the acknowledging owner from the paging API; declare it; run it |
-| `ops.capacity-cost-limits` | ops-drill | yes | **producer gap** + the executed P09 drill | Execute infra/runpod/drills/p09-funded-operations-drill.json under budget authority; add a load-profile workflow with HPA/limit measurements; declare it; run it |
-| `ops.incident-runbooks` | ops-drill | yes | **producer gap** | Add a game-day dispatch workflow (owner approval via its Environment, timings as an artifact); declare it; run it per listed runbook |
+| `ops.model-rollback` | ops-drill | yes | `ops-drill-model-rollback.yml` **staging** run on the candidate (production only once the P01 post-rollout quiescence watches the drill): artifact `ops-drill-model-rollback` | `gh workflow run ops-drill-model-rollback.yml --ref <candidate ref> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active binding>` (docs/ops/ops-drills.md §2) |
+| `ops.alert-routing` | ops-drill | yes | `ops-drill-alert-routing.yml` run on the candidate: artifact `ops-drill-alert-routing` | `gh workflow run ops-drill-alert-routing.yml --ref <candidate ref> -f environment=production -f candidate_sha=<sha>` (docs/ops/ops-drills.md §3) |
+| `ops.capacity-cost-limits` | ops-drill | yes | `ops-drill-capacity-cost.yml` run on the candidate (artifact `ops-drill-capacity-cost`) + the executed P09 drill | `gh workflow run ops-drill-capacity-cost.yml --ref <candidate ref> -f environment=staging -f candidate_sha=<sha> -f profile=pilot-peak`; execute infra/runpod/drills/p09-funded-operations-drill.json under budget authority (docs/ops/ops-drills.md §4) |
+| `ops.incident-runbooks` | ops-drill | yes | one `ops-drill-incident-exercise.yml` run on the candidate **per listed runbook**, each gate approved by a person other than the dispatcher: artifact `ops-drill-incident-exercise` | `gh workflow run ops-drill-incident-exercise.yml --ref <candidate ref> -f environment=<Environment whose required reviewers are the runbook owners> -f candidate_sha=<sha> -f runbook=<runbook> -f scenario=<id>`, per listed runbook (docs/ops/ops-drills.md §5; an Environment without required reviewers fails the exercise) |
 | `journey.*` | journey | mixed | see docs/release/production-certificate-requirements.json | The P01 lanes of the deploy run, the staging journey report, the device certifications (`mobile-e2e.yml` exact-release lane: `suite=full`, `release_sha=<sha>`) and the P07 attestation |
 
 Declared producer gaps in the journeys (HOLD until a producer exists):

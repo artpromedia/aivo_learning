@@ -289,13 +289,19 @@ jobs:
       # production-reaching workflow (incl. off-cluster store/OTA channels)
       # must be classified, the rollback.yml -> rollback-from-manifest.sh
       # seam must accept the workflow's exact call, and the release-DAG seams
-      # hold. Pure Node + python3/PyYAML; no network, no credentials.
+      # hold. The g2 producers' own guards run here too: the ops-drill record
+      # (a person acknowledges, human Environment approvals, fail-closed
+      # steps) and the serving-gate identity (audience allowlist: never a
+      # promote / kill-switch / register scope). Pure Node + python3/PyYAML;
+      # no network, no credentials.
       - name: Candidate-evidence verifier + production mutation graph (P01)
         run: |
           node --test \
             scripts/ci/__tests__/verify-candidate-evidence.test.mjs \
             scripts/ci/__tests__/production-mutation-graph.test.mjs \
             scripts/ci/__tests__/release-dag-seams.test.mjs \
+            scripts/ci/__tests__/ops-drill.test.mjs \
+            scripts/ci/__tests__/model-serving-gate-workflow.test.mjs \
             scripts/deploy/__tests__/deploy-from-manifest.test.mjs \
             scripts/rollback/__tests__/rollback-from-manifest.test.mjs
       # P11: the production certificate can never be FULL_GO on unknown, red,

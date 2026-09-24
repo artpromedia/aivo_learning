@@ -1,0 +1,261 @@
+name: Model Serving Gate (reusable)
+
+# The post-rollout SERVING gate producer (P03 / P11, g2). Runs
+# `python -m model_serving_svc.serving_gate` against the DEPLOYED gateway for
+# exactly the COMMITTED required pools (scripts/ci/production-release-scope.json
+# model.requiredPools — never a dispatch input): /readyz ready, every pool PASS
+# with an accepted runtime identity, then ONE synthetic canary transaction per
+# pool through the real invoke route (the committed synthetic input,
+# trafficDataClass synthetic). It uploads the evidence document as the
+# artifact `serving-gate-<environment>` (file serving-gate-evidence.json,
+# subject = {environment, candidateSha}); the P01 post-rollout verdict
+# (candidate-evidence-policy.json model-production-readiness) and the P11
+# certificate (model.serving-gate) consume it from the calling run.
+#
+# Called ONLY by model-production-readiness.yml's `serving-gate` job, after its
+# read-only audit concluded GO, so the evidence belongs to the same run as the
+# audit it is bound to (the canary must pin the artifact that audit observed).
+#
+# Never opens traffic: its identities are exactly model-serving:read and
+# model-serving:invoke (screened by scripts/ci/model-serving-identity.mjs,
+# which refuses every other audience); it registers, promotes, rolls back and
+# kill-switches nothing, and runs no mutating kubectl. A gate that cannot get
+# its identities is BLOCKED_REAL_ENV and the job fails — never a pass.
+#
+# Resolves no package: the job holds id-token: write, the kubeconfig and the
+# assertions, so every action is SHA-pinned, kubectl is checksum-verified, and
+# the gate CLI runs on the standard library alone (`python -S -P`, only
+# services/model-serving-svc/src on the path; no pip install). Enforced by
+# scripts/ci/__tests__/model-serving-gate-workflow.test.mjs and
+# production-mutation-graph.test.mjs.
+#
+# Operator prerequisites (docs/ops/model-readiness-audit.md §9):
+#   - the repository's OIDC subject includes job_workflow_ref (already required
+#     by the audit); GitHub then names THIS file in the gate job's subject;
+#   - each environment's model-serving-workload-trust grants ONLY
+#     ["read", "invoke"] to
+#     repo:<repo>:environment:<env>:job_workflow_ref:<repo>/.github/workflows/reusable-model-serving-gate.yml@refs/heads/main
+#   - the environment's kubeconfig secret (PRODUCTION_KUBE_CONFIG /
+#     STAGING_KUBE_CONFIG): get + port-forward on service/model-serving-svc.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "staging | production — the Environment whose gateway is gated (its reviewers approve the job)"
+        type: string
+        required: true
+      candidate_sha:
+        description: "The release candidate (40 hex) the calling audit verified the gateway image against"
+        type: string
+        required: true
+    secrets:
+      PRODUCTION_KUBE_CONFIG:
+        description: "Production kubeconfig (get + port-forward on service/model-serving-svc); an Environment secret of the same name wins"
+        required: false
+      STAGING_KUBE_CONFIG:
+        description: "Staging kubeconfig (get + port-forward on service/model-serving-svc); an Environment secret of the same name wins"
+        required: false
+    outputs:
+      decision:
+        description: "GO | HOLD | BLOCKED_REAL_ENV (the evidence document's own decision)"
+        value: ${{ jobs.gate.outputs.decision }}
+      pools:
+        description: "The committed pools that were gated (comma-separated)"
+        value: ${{ jobs.gate.outputs.pools }}
+      bindings:
+        description: "JSON [{modelId, deploymentId, artifactDigest}] the gate pinned per pool (from the evidence document)"
+        value: ${{ jobs.gate.outputs.bindings }}
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 15
+    # Read the repository and request TWO single-audience OIDC assertions
+    # (model-serving:read, model-serving:invoke). No write scope of any kind.
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      decision: ${{ steps.gate.outputs.decision }}
+      pools: ${{ steps.scope.outputs.pools }}
+      bindings: ${{ steps.gate.outputs.bindings }}
+    env:
+      GATE_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+
+      # Fail closed on anything but an explicit environment and a full SHA;
+      # the pools are the committed scope's, resolved from this checkout.
+      - name: Validate inputs and resolve the committed pools
+        id: scope
+        run: |
+          set -euo pipefail
+          case "$GATE_ENVIRONMENT" in
+            staging|production) ;;
+            *) echo "::error title=Serving gate::environment must be staging or production"; exit 1 ;;
+          esac
+          if [[ ! "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Serving gate::candidate_sha must be a 40-hex commit"
+            exit 1
+          fi
+          node scripts/ci/model-serving-identity.mjs scope
+
+      # This job holds id-token: write and, from the next steps on, the
+      # cluster kubeconfig and both assertions. So it resolves NO package
+      # (no pip, npm or cache). The gate CLI is standard-library only: it
+      # runs with `python -S -P`, so no site-packages and no working
+      # directory are on its path, only the service's src. This check
+      # fails before any credential exists if a third-party import creeps in.
+      - name: Check the gate CLI loads from the standard library alone
+        run: PYTHONPATH=services/model-serving-svc/src python -S -P -m model_serving_svc.serving_gate --help > /dev/null
+
+      # One private directory per credential, exported BEFORE any credential
+      # exists so the always() cleanups remove exactly them. The evidence
+      # directory is a sibling: the upload can never include a credential.
+      - name: Prepare private gate paths
+        run: |
+          set -euo pipefail
+          umask 077
+          install -d -m 700 "$RUNNER_TEMP/serving-gate-kube" "$RUNNER_TEMP/serving-gate-identity" "$RUNNER_TEMP/serving-gate-evidence"
+          {
+            printf 'KUBECONFIG=%s\n' "$RUNNER_TEMP/serving-gate-kube/config"
+            printf 'GATE_IDENTITY_DIR=%s\n' "$RUNNER_TEMP/serving-gate-identity"
+            printf 'GATE_OUTPUT_DIR=%s\n' "$RUNNER_TEMP/serving-gate-evidence"
+          } >> "$GITHUB_ENV"
+
+      - name: Install verified kubectl
+        run: |
+          set -euo pipefail
+          base=https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/kubectl" "$base"
+          digest="$(curl --fail --silent --show-error --location "$base.sha256")"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/kubectl"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Configure selected cluster
+        env:
+          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+          STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          case "${KUBECONFIG:?the private kubeconfig path was not prepared}" in
+            "$RUNNER_TEMP"/*) ;;
+            *) echo "::error title=Kubeconfig path::KUBECONFIG must be under RUNNER_TEMP."; exit 1 ;;
+          esac
+          if [[ "$GATE_ENVIRONMENT" == "production" ]]; then
+            bash scripts/ci/write-kubeconfig.sh PRODUCTION_KUBE_CONFIG "$KUBECONFIG"
+          else
+            bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG "$KUBECONFIG"
+          fi
+
+      # The P03 workload-identity flow: this job's own OIDC token per audience,
+      # screened (one audience, <= 900 s, not expiring, GitHub issuer, subject
+      # bound to THIS file and Environment) and written 0600. Exit 3 without
+      # the OIDC grant (BLOCKED_REAL_ENV) — the job fails, nothing is sent.
+      - name: Acquire the gate's short-lived identities
+        run: >-
+          node scripts/ci/model-serving-identity.mjs identities
+          --workflow-path .github/workflows/reusable-model-serving-gate.yml
+          --environment "$GATE_ENVIRONMENT"
+          --dir "$GATE_IDENTITY_DIR"
+          --audience model-serving:read=read.jwt
+          --audience model-serving:invoke=invoke.jwt
+
+      - name: Run the serving gate against the deployed gateway
+        id: gate
+        env:
+          GATE_POOLS: ${{ steps.scope.outputs.pools }}
+        run: |
+          set -euo pipefail
+          namespace="$(node -e 'const c=require("./ci/components.json");const n=c.environments?.[process.env.GATE_ENVIRONMENT]?.namespace;if(!/^[a-z0-9-]{1,63}$/.test(String(n)))process.exit(1);console.log(n)')"
+          port="$(kubectl --request-timeout=20s -n "$namespace" get service model-serving-svc -o jsonpath='{.spec.ports[0].port}')"
+          if [[ ! "$port" =~ ^[0-9]{1,5}$ ]]; then
+            echo "::error title=Serving gate::service/model-serving-svc has no readable port"
+            printf 'decision=HOLD\n' >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          log="$RUNNER_TEMP/serving-gate-port-forward.log"
+          kubectl -n "$namespace" port-forward --address=127.0.0.1 service/model-serving-svc ":${port}" > "$log" 2>&1 &
+          forward=$!
+          trap 'kill "$forward" 2>/dev/null || true' EXIT
+          local_port=""
+          for _ in $(seq 1 50); do
+            local_port="$(sed -n 's/^Forwarding from 127\.0\.0\.1:\([0-9]*\) ->.*/\1/p' "$log" | head -n 1)"
+            [[ -n "$local_port" ]] && break
+            sleep 0.5
+          done
+          if [[ -z "$local_port" ]]; then
+            echo "::error title=Serving gate::no tunnel to the gateway (tunnel output withheld)"
+            printf 'decision=HOLD\n' >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          status=0
+          PYTHONPATH=services/model-serving-svc/src python -S -P -m model_serving_svc.serving_gate \
+            --gateway-url "http://127.0.0.1:${local_port}" \
+            --pools "$GATE_POOLS" \
+            --read-token-file "$GATE_IDENTITY_DIR/read.jwt" \
+            --canary-token-file "$GATE_IDENTITY_DIR/invoke.jwt" \
+            --environment "$GATE_ENVIRONMENT" \
+            --candidate-sha "$CANDIDATE_SHA" \
+            --out "$GATE_OUTPUT_DIR/serving-gate-evidence.json" > /dev/null || status=$?
+          decision="$(jq -r '.decision // "HOLD"' "$GATE_OUTPUT_DIR/serving-gate-evidence.json" 2>/dev/null || echo HOLD)"
+          case "$decision" in GO|HOLD|BLOCKED_REAL_ENV) ;; *) decision=HOLD ;; esac
+          printf 'decision=%s\n' "$decision" >> "$GITHUB_OUTPUT"
+          bindings="$(jq -c '[.pools[]? | {modelId, deploymentId, artifactDigest}]' "$GATE_OUTPUT_DIR/serving-gate-evidence.json" 2>/dev/null || echo '[]')"
+          printf 'bindings=%s\n' "$bindings" >> "$GITHUB_OUTPUT"
+          echo "Serving gate: ${decision} for [${GATE_POOLS}] in ${GATE_ENVIRONMENT} (exit ${status})"
+          exit "$status"
+
+      # Success, failure AND cancellation: exactly the prepared paths.
+      - name: Remove workload identities
+        if: always()
+        run: |
+          case "${GATE_IDENTITY_DIR:-}" in
+            "$RUNNER_TEMP"/serving-gate-identity) rm -rf -- "$GATE_IDENTITY_DIR" ;;
+            "") ;;
+            *) echo "::error title=Identity path::refusing to remove an unexpected path"; exit 1 ;;
+          esac
+
+      - name: Remove cluster credentials
+        if: always()
+        run: bash scripts/ci/remove-kubeconfig.sh "${KUBECONFIG:-}"
+
+      - name: Publish the gate summary
+        if: always()
+        run: |
+          if [[ -f "${GATE_OUTPUT_DIR:-}/serving-gate-evidence.json" ]]; then
+            {
+              echo "## Serving gate (${GATE_ENVIRONMENT})"
+              echo
+              echo '```json'
+              jq '{decision, subject, requiredPools, reasonCodes, pools: [.pools[]? | {modelId, decision, deploymentId, artifactDigest, stage, runtimeIdentity}], transactions: [.transactions[]? | {modelId, httpStatus, identityVerified, lane, deploymentId, artifactDigest}]}' "$GATE_OUTPUT_DIR/serving-gate-evidence.json"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Stable, environment-scoped name; the document names the candidate.
+      - name: Retain the serving gate evidence
+        if: ${{ always() && steps.gate.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: serving-gate-${{ inputs.environment }}
+          path: ${{ env.GATE_OUTPUT_DIR }}/serving-gate-evidence.json
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,245 @@
+name: Ops Drill — Capacity and Cost Limits
+run-name: "Ops drill capacity-cost ${{ inputs.environment }} — ${{ inputs.candidate_sha }}: ${{ inputs.profile }}"
+
+# P11 operations drill (g2): the platform load profile against the DEPLOYED
+# candidate (e2e/load/k6-smoke.js — the BFF's read surfaces — driven through a
+# named, committed stage profile; its p95/p99/error-rate thresholds are
+# unchanged and fail the run when breached), with the Kubernetes limits
+# observed before and after: every HorizontalPodAutoscaler stayed within its
+# maxReplicas (the cost ceiling), none sat at it still wanting more
+# (ScalingLimited/TooManyReplicas: the load exceeded what the ceiling allows)
+# and no container restarted or was OOM-killed during the window. It is the
+# declared producer of ops.capacity-cost-limits in
+# docs/release/production-certificate-requirements.json (peakLoad and
+# costCeilingRespected come from this run's `ops-drill-capacity-cost` artifact). The
+# funded GPU half of that condition — infra/runpod/drills/p09-funded-operations-drill.json
+# — is NOT executed here: it needs explicit budget authority and stays a
+# prepared package until an operator executes it.
+#
+# Dispatch-only, from the candidate's ref, Environment-gated (default staging,
+# the environment the capacity run package names). Reads only: kubectl get
+# (hpa, pods, service) — nothing is scaled, patched or restarted.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment whose deployed candidate is loaded (its reviewers approve)"
+        type: choice
+        options: [staging, production]
+        default: staging
+        required: true
+      candidate_sha:
+        description: "The release candidate (40 hex) — must be the commit this run was dispatched from"
+        type: string
+        required: true
+      profile:
+        description: "Committed load profile (scripts/ci/ops-drill.mjs LOAD_PROFILES)"
+        type: choice
+        options: [baseline, pilot-peak, classroom-burst]
+        default: baseline
+        required: true
+      owner:
+        description: "The owning role performing the drill (e.g. platform-capacity)"
+        type: string
+        default: platform-capacity
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-drill-capacity-cost-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
+      stages: ${{ steps.profile.outputs.stages }}
+    env:
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      DRILL_PROFILE: ${{ inputs.profile }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: The run is the drill for the candidate
+        run: node scripts/ci/ops-drill.mjs preflight --kind capacity-cost --environment "$DRILL_ENVIRONMENT" --candidate-sha "$CANDIDATE_SHA"
+
+      - name: Resolve the committed load profile
+        id: profile
+        run: |
+          set -euo pipefail
+          stages="$(node --input-type=module -e 'import { LOAD_PROFILES } from "./scripts/ci/ops-drill.mjs"; const s = LOAD_PROFILES[process.env.DRILL_PROFILE]; if (!s || !Object.hasOwn(LOAD_PROFILES, process.env.DRILL_PROFILE)) process.exit(1); console.log(s)')"
+          printf 'stages=%s\n' "$stages" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve the candidate's release manifest
+        id: manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/ops-drill.mjs manifest --candidate-sha "$CANDIDATE_SHA"
+
+  load:
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      profile: ${{ steps.summary.outputs.profile }}
+      started_at: ${{ steps.window.outputs.started_at }}
+      vus_max: ${{ steps.summary.outputs.vus_max }}
+      peak_rps: ${{ steps.summary.outputs.peak_rps }}
+      p95_ms: ${{ steps.summary.outputs.p95_ms }}
+      failed_rate: ${{ steps.summary.outputs.failed_rate }}
+      ceiling_respected: ${{ steps.limits.outputs.ceiling_respected }}
+      hpa_count: ${{ steps.limits.outputs.hpa_count }}
+      max_replicas_seen: ${{ steps.limits.outputs.max_replicas_seen }}
+    env:
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      DRILL_PROFILE: ${{ inputs.profile }}
+      DRILL_STAGES: ${{ needs.preflight.outputs.stages }}
+      # The deployed web entry point of the target Environment.
+      BASE_URL: ${{ inputs.environment == 'production' && 'https://app.aivolearning.com' || (vars.STAGING_BASE_URL || 'https://staging.aivolearning.com') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Prepare private drill paths
+        run: |
+          set -euo pipefail
+          umask 077
+          install -d -m 700 "$RUNNER_TEMP/drill-kube" "$RUNNER_TEMP/drill-observations"
+          {
+            printf 'KUBECONFIG=%s\n' "$RUNNER_TEMP/drill-kube/config"
+            printf 'OBS=%s\n' "$RUNNER_TEMP/drill-observations"
+          } >> "$GITHUB_ENV"
+
+      - name: Install verified kubectl and k6
+        run: |
+          set -euo pipefail
+          base=https://dl.k8s.io/release/v1.30.4/bin/linux/amd64/kubectl
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/kubectl" "$base"
+          digest="$(curl --fail --silent --show-error --location "$base.sha256")"
+          printf '%s  %s\n' "$digest" "$RUNNER_TEMP/kubectl" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/kubectl"
+          k6v=v0.54.0
+          rel="https://github.com/grafana/k6/releases/download/${k6v}"
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --remote-name "${rel}/k6-${k6v}-linux-amd64.tar.gz"
+          curl --fail --silent --show-error --location --remote-name "${rel}/k6-${k6v}-checksums.txt"
+          grep " k6-${k6v}-linux-amd64.tar.gz\$" "k6-${k6v}-checksums.txt" | sha256sum --check
+          tar -xzf "k6-${k6v}-linux-amd64.tar.gz"
+          install -m 700 "k6-${k6v}-linux-amd64/k6" "$RUNNER_TEMP/k6"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Configure selected cluster
+        env:
+          PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+          STAGING_KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          case "${KUBECONFIG:?the private kubeconfig path was not prepared}" in
+            "$RUNNER_TEMP"/*) ;;
+            *) echo "::error title=Kubeconfig path::KUBECONFIG must be under RUNNER_TEMP."; exit 1 ;;
+          esac
+          if [[ "$DRILL_ENVIRONMENT" == "production" ]]; then
+            bash scripts/ci/write-kubeconfig.sh PRODUCTION_KUBE_CONFIG "$KUBECONFIG"
+          else
+            bash scripts/ci/write-kubeconfig.sh STAGING_KUBE_CONFIG "$KUBECONFIG"
+          fi
+
+      - name: Observe the limits before the load (read-only)
+        id: window
+        run: |
+          set -euo pipefail
+          namespace="$(node -e 'const c=require("./ci/components.json");const n=c.environments?.[process.env.DRILL_ENVIRONMENT]?.namespace;if(!/^[a-z0-9-]{1,63}$/.test(String(n)))process.exit(1);console.log(n)')"
+          printf 'NAMESPACE=%s\n' "$namespace" >> "$GITHUB_ENV"
+          kubectl --request-timeout=30s -n "$namespace" get hpa -o json > "$OBS/hpa-before.json"
+          kubectl --request-timeout=30s -n "$namespace" get pods -o json > "$OBS/pods-before.json"
+          printf 'started_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - name: Run the platform load profile against the deployed candidate
+        run: k6 run --quiet --stage "$DRILL_STAGES" --summary-export "$OBS/k6-summary.json" e2e/load/k6-smoke.js
+
+      - name: Summarize the peak load
+        id: summary
+        run: node scripts/ci/ops-drill.mjs capacity-summary --k6-summary "$OBS/k6-summary.json" --profile "$DRILL_PROFILE"
+
+      - name: Check the limits held (read-only)
+        id: limits
+        env:
+          WINDOW_START: ${{ steps.window.outputs.started_at }}
+        run: |
+          set -euo pipefail
+          kubectl --request-timeout=30s -n "$NAMESPACE" get hpa -o json > "$OBS/hpa-after.json"
+          kubectl --request-timeout=30s -n "$NAMESPACE" get pods -o json > "$OBS/pods-after.json"
+          node scripts/ci/ops-drill.mjs limits-check --before "$OBS/hpa-before.json" --after "$OBS/hpa-after.json" \
+            --pods-before "$OBS/pods-before.json" --pods-after "$OBS/pods-after.json" --window-start "$WINDOW_START"
+
+      - name: Remove cluster credentials and raw observations
+        if: always()
+        run: |
+          bash scripts/ci/remove-kubeconfig.sh "${KUBECONFIG:-}"
+          case "${OBS:-}" in
+            "$RUNNER_TEMP"/drill-observations) rm -rf -- "$OBS" ;;
+            "") ;;
+            *) echo "::error title=Observation path::refusing to remove an unexpected path"; exit 1 ;;
+          esac
+
+  record:
+    needs: [preflight, load]
+    if: ${{ always() && needs.preflight.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      NEEDS_JSON: ${{ toJSON(needs) }}
+      DRILL_ENVIRONMENT: ${{ inputs.environment }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      DRILL_OWNER: ${{ inputs.owner }}
+      MANIFEST_SHA256: ${{ needs.preflight.outputs.manifest_sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Build the drill record from this run
+        id: record
+        run: |
+          mkdir -p "$RUNNER_TEMP/ops-drill"
+          node scripts/ci/ops-drill.mjs record --kind capacity-cost --environment "$DRILL_ENVIRONMENT" \
+            --candidate-sha "$CANDIDATE_SHA" --manifest-sha256 "$MANIFEST_SHA256" --owner "$DRILL_OWNER" \
+            --out "$RUNNER_TEMP/ops-drill/ops-drill-record.json"
+
+      - name: Retain the drill record
+        if: ${{ always() && steps.record.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ops-drill-capacity-cost
+          path: ${{ runner.temp }}/ops-drill/ops-drill-record.json
+          retention-days: 90
+          if-no-files-found: error

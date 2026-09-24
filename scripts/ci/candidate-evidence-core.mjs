@@ -40,6 +40,16 @@
 //     components only) and can NEVER emit ROLLOUT_VERIFIED (only
 //     ROLLOUT_VERIFIED_PARTIAL). No P01 decision is a production GO: the
 //     P11 production certificate is the single GO authority.
+//   * model scope is COMMITTED, never typed at dispatch: the release kind
+//     and required model pools come from the reviewed scope file's `model`
+//     block (production-release-scope.json, read from the evaluator's ref).
+//     A post-rollout audit whose declared scope differs (another kind, a
+//     subset or superset of pools) is model-scope-mismatch, and model scope
+//     additionally needs the SAME audit run's serving-gate canary evidence
+//     (python -m model_serving_svc.serving_gate): GO for exactly the
+//     committed pools, for this candidate and environment, every canary
+//     receipt pinning the artifact the audit observed served
+//     (canary-not-bound-to-audit otherwise).
 //   * unknown is never a pass: an unobservable API read is a HOLD.
 //   * negative evidence is never discarded: a completed run of the trusted
 //     workflow for the exact candidate that FAILED and executed after the
@@ -98,6 +108,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { verifyCombined as verifyDbCertificationCombined } from "./db-certification.mjs";
 import { verifyOne as verifyE2eCertificationManifest } from "./verify-e2e-certification.mjs";
+import { MODEL_FAMILY, RELEASE_SCOPES, SERVING_GATE_EVIDENCE_KIND } from "./model-production-readiness.mjs";
 
 export const POLICY_SCHEMA = "aivo.candidate-evidence.policy/v1";
 export const SNAPSHOT_SCHEMA = "aivo.candidate-evidence.snapshot/v1";
@@ -162,6 +173,7 @@ const CONTENT_KINDS = new Set([
   "mobile-release-evidence",
   "deploy-report",
   "model-readiness",
+  "serving-gate",
   "production-release-verdict",
   "candidate-attestation",
 ]);
@@ -216,6 +228,8 @@ export const REASON = Object.freeze({
   NEWER_RUN_INCONCLUSIVE: "newer-run-inconclusive",
   PRODUCTION_CHANGED_AFTER_ROLLOUT: "production-changed-after-rollout",
   EVALUATOR_UNTRUSTED: "evaluator-untrusted",
+  MODEL_SCOPE_MISMATCH: "model-scope-mismatch",
+  CANARY_NOT_BOUND: "canary-not-bound-to-audit",
 });
 
 const SHA40_RE = /^[0-9a-f]{40}$/;
@@ -468,6 +482,11 @@ export function validatePolicy(policy) {
       if (a?.floor !== undefined && !(a.floor === "trusted-manifest" && a.content === "db-certification")) problems.push(`${where}: artifact ${a?.name} floor must be "trusted-manifest" on a db-certification artifact`);
       if (a?.requiredSuites !== undefined) problems.push(...requiredSuitesProblems(a, where));
     }
+    const kinds = (e.artifacts ?? []).map((a) => a?.content);
+    const gateAt = kinds.indexOf("serving-gate");
+    if (gateAt >= 0 && !kinds.slice(0, gateAt).includes("model-readiness")) {
+      problems.push(`${where}: a serving-gate artifact must follow the model-readiness artifact of the same run — its canary is bound to that audit`);
+    }
     for (const field of ["negativeEvidenceTitle", "subjectTitle"]) {
       if (e[field] === undefined) continue;
       // Only for lanes that test a SHA other than their own head: the title
@@ -584,12 +603,35 @@ export function requiredEvidence(policy, phase) {
 // ---------------------------------------------------------------------------
 
 /**
+ * The committed MODEL release scope (scope file `model` block): the release
+ * kind (a model-production-readiness.mjs RELEASE_SCOPES key) and the model
+ * pools the release requires servable (distinct AIVO model family ids).
+ * Returns {model: {releaseKind, requiredPools} | null, problems}. An absent
+ * block is null (no committed model scope: a model-scope release HOLDs on
+ * model-scope-mismatch); a malformed one is a scope problem.
+ */
+export function resolveModelScope(block) {
+  if (block === undefined || block === null) return { model: null, problems: [] };
+  const problems = [];
+  if (!isObject(block)) return { model: null, problems: ["scope file: model must be an object {releaseKind, requiredPools}"] };
+  const releaseKind = typeof block.releaseKind === "string" && Object.hasOwn(RELEASE_SCOPES, block.releaseKind) ? block.releaseKind : null;
+  if (!releaseKind) problems.push(`scope file: model.releaseKind must be one of ${Object.keys(RELEASE_SCOPES).join(", ")}`);
+  const pools = Array.isArray(block.requiredPools) ? block.requiredPools : null;
+  if (!pools || pools.length === 0 || !pools.every((id) => typeof id === "string" && MODEL_FAMILY.includes(id)) || new Set(pools).size !== pools.length) {
+    problems.push("scope file: model.requiredPools must be a non-empty list of distinct AIVO model family ids");
+  }
+  if (problems.length) return { model: null, problems };
+  return { model: { releaseKind, requiredPools: [...pools] }, problems };
+}
+
+/**
  * Resolve the release scope from the committed scope file, dispatch-time
  * not-applicable declarations and existing-gate waivers.
- * @returns {{mode, notApplicable: Array<{component, justification, source, ticket?, expires?}>, waivers: Array<{gate, justification}>, problems: string[]}}
+ * @returns {{mode, notApplicable: Array<{component, justification, source, ticket?, expires?}>, waivers: Array<{gate, justification}>, model: {releaseKind, requiredPools} | null, problems: string[]}}
  */
 export function resolveScope({ policy, requestedMode = null, scopeFile = null, notApplicable = [], waivers = [], now = Date.now() }) {
   const problems = [];
+  let model = null;
   const na = new Map();
   const add = (component, entry) => {
     if (na.has(component)) {
@@ -602,6 +644,9 @@ export function resolveScope({ policy, requestedMode = null, scopeFile = null, n
     if (!isObject(scopeFile) || scopeFile.schema !== SCOPE_SCHEMA) problems.push(`scope file must be a ${SCOPE_SCHEMA} document`);
     else if (!isObject(scopeFile.notApplicable ?? {})) problems.push("scope file notApplicable must be an object");
     else {
+      const m = resolveModelScope(scopeFile.model);
+      model = m.model;
+      problems.push(...m.problems);
       for (const [component, e] of Object.entries(scopeFile.notApplicable ?? {})) {
         const justification = typeof e?.justification === "string" ? e.justification.trim() : "";
         if (!nonEmptyString(e?.ticket)) problems.push(`scope file: ${component} needs an approval ticket`);
@@ -637,7 +682,25 @@ export function resolveScope({ policy, requestedMode = null, scopeFile = null, n
     problems.push("scope emergency-partial must name what is excluded (a not-applicable component or a waiver)");
   }
   const sorted = [...na.values()].sort((a, b) => a.component.localeCompare(b.component));
-  return { mode, notApplicable: sorted, waivers: ws.sort((a, b) => a.gate.localeCompare(b.gate)), problems };
+  return { mode, notApplicable: sorted, waivers: ws.sort((a, b) => a.gate.localeCompare(b.gate)), model, problems };
+}
+
+/** Same members, any order (a pool list is a set; duplicates are refused upstream). */
+const sameSet = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && new Set(a).size === a.length && a.every((x) => b.includes(x));
+
+/** Problems binding a document's declared model scope to the committed one. */
+function modelScopeProblems(label, declared, committed) {
+  if (!committed) {
+    return [contentProblem(REASON.MODEL_SCOPE_MISMATCH, `${label}: no committed model release scope (production-release-scope.json model {releaseKind, requiredPools}) — model scope is never whatever a dispatch typed`)];
+  }
+  const out = [];
+  if (declared.releaseKind !== undefined && declared.releaseKind !== committed.releaseKind) {
+    out.push(contentProblem(REASON.MODEL_SCOPE_MISMATCH, `${label}: release kind ${declared.releaseKind ?? "unspecified"}, the committed scope is ${committed.releaseKind}`));
+  }
+  if (!sameSet(declared.requiredPools, committed.requiredPools)) {
+    out.push(contentProblem(REASON.MODEL_SCOPE_MISMATCH, `${label}: required pools ${JSON.stringify(declared.requiredPools ?? null)}, the committed scope requires exactly ${JSON.stringify(committed.requiredPools)}`));
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -934,10 +997,15 @@ const CONTENT_VALIDATORS = {
     }
     return { problems, facts: { deployed: doc.deployed ?? [], held: held.map((h) => (typeof h === "string" ? h : h?.name)), heldAcceptedAsNotApplicable: heldAccepted } };
   },
-  "model-readiness"(doc, { phaseEnvironment, candidate, spec }) {
+  "model-readiness"(doc, { phaseEnvironment, candidate, spec, scope }) {
     if (!isObject(doc) || doc.kind !== MODEL_AUDIT_KIND) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${MODEL_AUDIT_KIND} report`)] };
     const problems = [];
     if (doc.environment !== phaseEnvironment) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit environment ${doc.environment}`));
+    // SCOPE: the audit judged the scope it was given; the release's scope is
+    // the COMMITTED one. An audit of another kind or of other pools (a subset
+    // such as only aivo-educore, or a superset) is not evidence for it.
+    const declared = isObject(doc.scope) ? doc.scope : {};
+    problems.push(...modelScopeProblems("audit scope", { releaseKind: declared.releaseKind ?? null, requiredPools: declared.requiredPools }, scope?.model ?? null));
     if (doc.exitCode !== 0) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit exitCode ${doc.exitCode} (HOLD)`));
     if (!Array.isArray(doc.blockers) || doc.blockers.length > 0) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `audit blockers ${JSON.stringify(doc.blockers ?? null)}`));
     // READINESS: every desired replica Ready (exit 0 with zero Ready replicas is
@@ -969,7 +1037,84 @@ const CONTENT_VALIDATORS = {
         for (const ref of sameRepo) if (ref !== want) problems.push(contentProblem(REASON.IMAGE_DIGEST_MISMATCH, `audit observed ${ref}, the release manifest pins ${want}`));
       }
     }
-    return { problems, facts: { observedAt: doc.observedAt ?? null, readyReplicas: dep?.readyReplicas ?? null, desiredReplicas: dep?.desiredReplicas ?? null, servedImages: served } };
+    // What the serving gate's READ half showed the audit, per required pool:
+    // the served traffic binding the canary evidence must pin (below).
+    const gatePools = isObject(doc.endpoints?.servingGate) && Array.isArray(doc.endpoints.servingGate.pools) ? doc.endpoints.servingGate.pools.filter(isObject) : [];
+    const pools = (Array.isArray(declared.requiredPools) ? declared.requiredPools : []).map((id) => {
+      const p = gatePools.find((x) => x.modelId === id) ?? {};
+      return { modelId: id, deploymentId: nonEmptyString(p.deploymentId) ? p.deploymentId : null, artifactDigest: DIGEST_RE.test(String(p.artifactDigest ?? "")) ? p.artifactDigest : null, stage: nonEmptyString(p.stage) ? p.stage : null };
+    });
+    return {
+      problems,
+      facts: {
+        observedAt: doc.observedAt ?? null,
+        readyReplicas: dep?.readyReplicas ?? null,
+        desiredReplicas: dep?.desiredReplicas ?? null,
+        servedImages: served,
+        scope: { releaseKind: declared.releaseKind ?? null, requiredPools: Array.isArray(declared.requiredPools) ? declared.requiredPools : null },
+        pools,
+      },
+    };
+  },
+  "serving-gate"(doc, { candidateSha, phaseEnvironment, scope, siblings }) {
+    // The post-rollout serving gate's evidence (model_serving_svc.serving_gate
+    // EVIDENCE_KIND), produced by the SAME run as the audit: service-ready,
+    // every committed pool PASS with an accepted runtime identity, and one
+    // synthetic canary transaction per pool whose identity-verified receipt
+    // pins the gated deployment/digest/stage on the traffic lane. It is bound
+    // to the candidate and environment by its subject and to the audited
+    // model by the per-pool artifact the audit observed served.
+    if (!isObject(doc) || doc.kind !== SERVING_GATE_EVIDENCE_KIND) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${SERVING_GATE_EVIDENCE_KIND} document`)] };
+    const problems = [];
+    const bad = (detail, code = REASON.ARTIFACT_CONTENT_INVALID) => problems.push(contentProblem(code, detail));
+    const subject = isObject(doc.subject) ? doc.subject : {};
+    if (subject.candidateSha !== candidateSha) bad(`serving gate ran for candidate ${subject.candidateSha ?? "unknown"}`, REASON.IDENTITY_SHA_MISMATCH);
+    if (subject.environment !== phaseEnvironment) bad(`serving gate ran against ${subject.environment ?? "an unknown environment"}, not ${phaseEnvironment}`, REASON.IDENTITY_ENVIRONMENT_MISMATCH);
+    if (doc.decision !== "GO") bad(`serving gate ${doc.decision ?? "?"}: ${(Array.isArray(doc.reasonCodes) ? doc.reasonCodes : []).slice(0, 8).join(", ") || "no reason given"} — no canary proof`);
+    else if (!Array.isArray(doc.reasonCodes) || doc.reasonCodes.length > 0) bad(`serving gate GO carries reasons ${JSON.stringify(doc.reasonCodes ?? null)}`);
+    if (doc.readiness?.status !== "ready") bad(`serving gate readiness ${doc.readiness?.status ?? "unobserved"}`);
+    const committed = scope?.model ?? null;
+    problems.push(...modelScopeProblems("serving gate", { requiredPools: doc.requiredPools }, committed));
+    const audit = siblings?.get("model-readiness") ?? null;
+    if (!audit) bad("the serving gate is not accompanied by an audit of the same run — nothing binds its canary to the audited model", REASON.CANARY_NOT_BOUND);
+    const gatePools = Array.isArray(doc.pools) ? doc.pools.filter(isObject) : [];
+    const txs = Array.isArray(doc.transactions) ? doc.transactions.filter(isObject) : [];
+    const required = committed?.requiredPools ?? (Array.isArray(doc.requiredPools) ? doc.requiredPools : []);
+    const canaries = [];
+    for (const id of required) {
+      const p = gatePools.find((x) => x.modelId === id);
+      const tx = txs.find((x) => x.modelId === id);
+      if (!p) {
+        bad(`${id}: not gated by the serving gate`);
+        continue;
+      }
+      if (p.decision !== "PASS" || p.runtimeIdentity !== "accepted" || p.killSwitch !== "clear") bad(`${id}: pool ${p.decision ?? "?"}, runtime identity ${p.runtimeIdentity ?? "?"}, kill switch ${p.killSwitch ?? "?"}`);
+      if (!nonEmptyString(p.deploymentId) || !DIGEST_RE.test(String(p.artifactDigest ?? "")) || !["canary", "production"].includes(p.stage)) bad(`${id}: the gate pinned no traffic binding (deployment ${p.deploymentId ?? "?"}, digest ${p.artifactDigest ?? "?"}, stage ${p.stage ?? "?"})`);
+      if (!tx) {
+        bad(`${id}: no synthetic canary transaction was sent`);
+        continue;
+      }
+      if (tx.httpStatus !== 200 || tx.identityVerified !== true || tx.lane !== "traffic" || tx.guardrailReceipt !== true || tx.outputReturned !== true) {
+        bad(`${id}: canary receipt HTTP ${tx.httpStatus ?? "?"}, identityVerified ${tx.identityVerified ?? "?"}, lane ${tx.lane ?? "?"}, guardrail receipt ${tx.guardrailReceipt ?? "?"}, output ${tx.outputReturned ?? "?"}`);
+      }
+      if (tx.deploymentId !== p.deploymentId || tx.artifactDigest !== p.artifactDigest || tx.runtimeArtifactDigest !== p.artifactDigest || tx.stage !== p.stage) {
+        bad(`${id}: the canary was served by ${tx.deploymentId ?? "?"} ${tx.artifactDigest ?? "?"} (runtime ${tx.runtimeArtifactDigest ?? "?"}, ${tx.stage ?? "?"}), not the gated ${p.deploymentId ?? "?"} ${p.artifactDigest ?? "?"} (${p.stage ?? "?"})`);
+      }
+      // Bound to the AUDITED model: the audit (same run, same candidate
+      // image) observed this pool served from exactly this binding.
+      const seen = audit?.facts?.pools?.find((x) => x.modelId === id) ?? null;
+      if (audit && !seen?.artifactDigest) bad(`${id}: the audit of this run observed no served artifact for this pool — the canary cannot be bound to it`, REASON.CANARY_NOT_BOUND);
+      else if (seen && (seen.artifactDigest !== p.artifactDigest || seen.deploymentId !== p.deploymentId)) {
+        bad(`${id}: the canary ran ${p.deploymentId ?? "?"} ${p.artifactDigest ?? "?"}, the audit observed ${seen.deploymentId ?? "?"} ${seen.artifactDigest}`, REASON.CANARY_NOT_BOUND);
+      }
+      canaries.push({ modelId: id, deploymentId: p.deploymentId ?? null, artifactDigest: p.artifactDigest ?? null, stage: p.stage ?? null, httpStatus: tx.httpStatus ?? null });
+    }
+    // Ordering: dependency/readiness (the audit) before serving (the gate).
+    const gateAt = toMs(doc.observedAt);
+    const auditAt = toMs(audit?.facts?.observedAt);
+    if (!Number.isFinite(gateAt)) bad("serving gate evidence carries no observation time");
+    else if (Number.isFinite(auditAt) && gateAt < auditAt - FUTURE_TOLERANCE_MS) bad(`serving gate observed ${doc.observedAt}, before the audit it is bound to (${audit.facts.observedAt})`, REASON.CANARY_NOT_BOUND);
+    return { problems, facts: { observedAt: doc.observedAt ?? null, decision: doc.decision ?? null, requiredPools: Array.isArray(doc.requiredPools) ? doc.requiredPools : null, canaries } };
   },
   "candidate-attestation"(doc, { candidateSha, run, def, spec }) {
     // The run's own attestation of WHAT it tested: this candidate, this
@@ -1343,6 +1488,9 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   // --- bound artifacts ------------------------------------------------------
   const artifactEntries = [];
   const facts = {};
+  // Content already judged in THIS run (by kind), for artifacts bound to an
+  // earlier one of the same run (the serving gate to its audit).
+  const siblings = new Map();
   for (const spec of def.artifacts ?? []) {
     const producers = jobsNamed(run, spec.producerJob).filter((j) => j.status === "completed" && j.conclusion === "success");
     const { artifact, problem } = selectArtifact(spec, run, producers, { skewMs });
@@ -1366,10 +1514,12 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
           policy,
           scope,
           context,
+          siblings,
           phaseEnvironment: policy.phases[phase].environment,
         });
         for (const p of problems) hold(p.code, `${artifact.name}: ${p.detail}`);
         if (f) facts[artifact.name] = f;
+        siblings.set(spec.content, { facts: f ?? null, ok: problems.length === 0 });
       }
     }
     artifactEntries.push(a);
@@ -1611,7 +1761,7 @@ function preMutationChecks({ context, candidateSha, candidate, scope, policy, po
   if (v.candidate?.sha !== candidateSha) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_MISMATCH, detail: `pre-mutation verdict is for ${v.candidate?.sha}` });
   if (candidate.manifest && v.candidate?.manifest?.sha256 !== candidate.manifest.sha256) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_MISMATCH, detail: "pre-mutation verdict bound a different release manifest" });
   if (v.policy?.sha256 !== policySha256) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_MISMATCH, detail: "pre-mutation verdict was evaluated under a different policy" });
-  const scopeKey = (s) => canonicalJson({ mode: s?.mode ?? null, na: (s?.notApplicable ?? []).map((n) => n.component).sort(), waivers: (s?.waivers ?? []).map((w) => w.gate).sort() });
+  const scopeKey = (s) => canonicalJson({ mode: s?.mode ?? null, na: (s?.notApplicable ?? []).map((n) => n.component).sort(), waivers: (s?.waivers ?? []).map((w) => w.gate).sort(), model: s?.model ?? null });
   if (scopeKey(v.scope) !== scopeKey(scope)) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_MISMATCH, detail: "pre-mutation verdict was evaluated under a different release scope" });
   if (!currentRun || String(v.evaluator?.runId ?? "") !== String(currentRun.id)) reasons.push({ code: REASON.PRE_MUTATION_VERDICT_MISMATCH, detail: `pre-mutation verdict was produced by run ${v.evaluator?.runId ?? "?"}, not this deployment run` });
   // Same-run provenance: the file came from THIS run's own artifact (only its
@@ -1714,7 +1864,7 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
         : null,
       promotedImages: [...(candidate?.images ?? [])].sort(),
     },
-    scope: { mode: scope?.mode ?? null, notApplicable: scope?.notApplicable ?? [], waivers: scope?.waivers ?? [] },
+    scope: { mode: scope?.mode ?? null, notApplicable: scope?.notApplicable ?? [], waivers: scope?.waivers ?? [], model: scope?.model ?? null },
     policy: { schema: policy?.schema ?? null, sha256: policySha256 ?? null },
     evaluator,
     evidence,
@@ -1963,6 +2113,7 @@ export function renderVerdictMarkdown(verdict, { heading = "Candidate evidence v
   lines.push(`- candidate: \`${verdict.candidate?.sha}\``);
   if (verdict.candidate?.manifest) lines.push(`- release manifest sha256: \`${verdict.candidate.manifest.sha256}\` (build run ${verdict.candidate.manifest.buildRunId ?? "?"})`);
   lines.push(`- scope: ${verdict.scope?.mode}${(verdict.scope?.notApplicable ?? []).length ? ` — not applicable: ${verdict.scope.notApplicable.map((n) => `${n.component} (${n.justification})`).join("; ")}` : ""}${(verdict.scope?.waivers ?? []).length ? ` — waivers: ${verdict.scope.waivers.map((w) => `${w.gate} (${w.justification})`).join("; ")}` : ""}`);
+  if (isObject(verdict.scope?.model)) lines.push(`- committed model scope: ${verdict.scope.model.releaseKind} [${(verdict.scope.model.requiredPools ?? []).join(", ")}]`);
   lines.push(`- generated: ${verdict.generatedAt}; policy sha256 \`${verdict.policy?.sha256 ?? "?"}\``);
   const ev = verdict.evaluator ?? {};
   lines.push(`- evaluator: ${ev.mode ?? "unknown"}${ev.runId ? ` run ${ev.runId}${ev.runAttempt ? ` attempt ${ev.runAttempt}` : ""}` : ""}${ev.workflowRef ? ` (\`${ev.workflowRef}\`${ev.workflowSha ? ` @ \`${String(ev.workflowSha).slice(0, 12)}\`` : ""})` : ""}${ev.mode && ev.mode !== EVALUATOR_MODES.ONLINE ? " — NOT a decision (reproduction/preview only)" : ""}`);
