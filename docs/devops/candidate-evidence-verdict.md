@@ -52,7 +52,7 @@ display name, a staging tag or an old attempt):
 | `model-runtime-qualification` (model scope) | `model-runtime-qualification.yml` (345023937) | the three source-level qualification jobs |
 | `production-rollout` (post-rollout) | **this** `deploy-production.yml` run (302713686) | verify-candidate-evidence, promotion-ready, publish-scorecard-secret, `deploy / deploy`, verify-release-identity, `deploy-backend / deploy`, `smoke-backend / smoke`, finished ≤ 72 h ago; `deploy-report-production` (ok, not a dry run, same manifest, no unjustified HELD component) |
 | `production-quiescence` (post-rollout) | `deploy-production.yml`, `rollback.yml` (302713691), `migrations.yml` (302784708) | no other promotion, production rollback or production migration ran — or is pending — after this run's `deploy-backend / deploy` completed. Runs that cannot touch production do not count: a run title naming a non-production target (`Rollback staging …`, `Database Migrations staging|schedule — …` — both workflows' `run-name` carries the target; untitled/legacy runs stay watched) and a watched reusable call GitHub lists under its bare caller name because it was **skipped** (`migrate-production` on the nightly migration cycle, real run 35822511972) |
-| `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit whose evidence began **after** this rollout completed (its `audit` job and its latest attempt both started after it — re-running some other job of a pre-rollout audit does not count; ≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`. A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
+| `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit whose evidence began **after** this rollout completed (its `audit` job and its latest attempt both started after it — re-running some other job of a pre-rollout audit does not count; ≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`; its declared `scope` must be exactly the COMMITTED model scope (`production-release-scope.json` `model`: release kind + required pools — a subset, superset, other kind or no scope is `model-scope-mismatch`). The SAME run's `serving-gate / gate` job must have succeeded and published `serving-gate-production`: GO for exactly the committed pools, subject = this candidate + production, one identity-verified synthetic canary per pool on the traffic lane pinning the gated deployment/digest/stage — which must be exactly what the audit observed served (`canary-not-bound-to-audit`). A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
 | `production-release` (rollback-target, mobile-ota) | `deploy-production.yml` runs bound through their `candidate-evidence-post-rollout` artifact | `deploy-backend / deploy`, verify-post-rollout-evidence, release-metadata; the post-rollout verdict of that run: sealed (HMAC when configured), online, evaluated by that run, a GO for this commit (and, for a re-pin, byte-identical manifest) — ≤ 90 days. Its policy digest is recorded, not compared (a release made under an earlier main policy stays re-pinnable) |
 | `release-currency` (mobile-ota) | `deploy-production.yml`, `rollback.yml` | that GO release is what production **currently** runs: no promotion or production rollback mutated production — or is pending — after the accepted release run's `deploy-backend / deploy` completed (a later promotion that HOLDs before mutating does not count; production migrations are forward-compatible and not watched here) |
 
@@ -222,7 +222,10 @@ before promotion, so the migrate-then-promote order has no cycle.
 ## Scope: full vs emergency-partial
 
 * **full** (default, `scripts/ci/production-release-scope.json` ships with no
-  exclusions): every component is required.
+  exclusions): every component is required. The same file's `model` block is
+  the release's committed model scope (release kind + required pools); the
+  verdict records it (`scope.model`) and binds the model audit and the serving
+  gate to it.
 * **emergency-partial**: at least one justified exclusion. Sources:
   * `require_mobile=false` + `mobile_waiver_reason` (existing dispatch input)
     → `mobile` not applicable for this run;
@@ -261,8 +264,10 @@ before promotion, so the migrate-then-promote order has no cycle.
    decision after the approval; later ⇒ nothing is mutated, Re-run all jobs).
 6. After rollout, `verify-post-rollout-evidence` publishes
    `candidate-evidence-post-rollout`. For model scope, dispatch
-   `gh workflow run model-production-readiness.yml -f environment=production`
-   **after** `deploy-backend` finished; if the post-rollout job already
+   `gh workflow run model-production-readiness.yml -f environment=production
+   -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed
+   -f run_serving_gate=true` **after** `deploy-backend` finished (the serving
+   gate can only GO once the committed pools serve a traffic binding); if the post-rollout job already
    HOLD-ed on `model-production-readiness:evidence-missing|evidence-predates-rollout`,
    re-run that failed job once the audit passed — within 72 h of the rollout
    and before any other production mutation (otherwise promote again).

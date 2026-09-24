@@ -1,0 +1,178 @@
+# P11 operations drills and the post-rollout serving gate — producers and run packages (g2)
+
+Release review 2026-09-23, prompts P01 / P03 / P11 (final-gap group g2). The production
+certificate (`docs/release/production-certificate-requirements.json`) counts an operations drill
+or a serving-gate document **only** as the output of its declared producer workflow run: read back
+through the Actions API, on the candidate commit, dispatched with the drill's inputs (run title),
+with the drill's jobs green, and — for these producers — as the exact bytes of the run's own
+artifact. This note is the operator reference for those producers.
+
+| State | Value |
+| --- | --- |
+| code-complete | yes — workflows, helpers (`scripts/ci/ops-drill.mjs`, `scripts/ci/model-serving-identity.mjs`) and tests in this repository |
+| integrated | integration branch only (`wf/g2`) — not merged to `main` |
+| deployed | no — none of these workflows has run; GitHub assigns their workflow ids on the first push to `main` |
+| measured | no — no drill, page, load profile, game day or serving gate has been executed |
+| stage-authorized | no — nothing here authorizes a stage, traffic or a funded operation |
+
+Until a real run exists the certificate reads each of these conditions as **BLOCKED_REAL_ENV**
+(`evidence-missing`: the producer exists, its run does not); a record that names any other run, a
+rehearsal, another commit or another environment is **HOLD**. Nothing in this change marks a drill
+executed.
+
+## 1. What each producer publishes
+
+| Condition | Producer (dispatch-only) | Artifact (file `…json`) | Measurements (read from the run) |
+| --- | --- | --- | --- |
+| `model.serving-gate` | `model-production-readiness.yml` with `run_serving_gate=true` → job `serving-gate / gate` (`reusable-model-serving-gate.yml`) | `serving-gate-<environment>` (`serving-gate-evidence.json`) | the gate document itself (pools, runtime identities, canary receipts) |
+| `ops.model-rollback` | `ops-drill-model-rollback.yml` | `ops-drill-model-rollback` (`ops-drill-record.json`) | `rollbackSeconds` = the `rollback` job; `servingGateAfterRollback` = the `serving-gate-after-rollback / gate` job |
+| `ops.alert-routing` | `ops-drill-alert-routing.yml` | `ops-drill-alert-routing` | `alertToPageSeconds`, `acknowledgedBy` from the run's own record (paging-provider records) |
+| `ops.capacity-cost-limits` | `ops-drill-capacity-cost.yml` (+ the P09 funded drill, prepared only) | `ops-drill-capacity-cost` | `peakLoad`, `costCeilingRespected` from the run's own record |
+| `ops.incident-runbooks` | `ops-drill-incident-exercise.yml` | `ops-drill-incident-exercise` | `runbooksExercised`, `timeToMitigateSeconds` from the run's own record |
+
+Every drill run has a `preflight` job (the run **is** the drill for the candidate: `candidate_sha`
+equals the run's own commit, the workflow file is the drill's, the environment is allowed; the
+candidate's release manifest is resolved by deploy-production's own rule and its sha256 recorded)
+and a `record` job that builds the `aivo.ops-drill-record/v1` document from the Actions environment
+and the drill jobs' outputs (`scripts/ci/ops-drill.mjs record`). The record is published for every
+drill that passed preflight; its `outcome` is `passed` only when every drill job succeeded with
+complete facts, otherwise `failed` (and the run fails). Measurements the certificate reads from the
+record (`artifact:<field>`) count only when the record's bytes are that run's artifact.
+
+**Dispatch every drill from the candidate's ref** (`--ref <branch at the candidate commit>`,
+usually `main` at the candidate): the certificate binds the run's head SHA, and the workload-identity
+grants below name `@refs/heads/main`.
+
+## 2. Model rollback drill (`ops-drill-model-rollback.yml`)
+
+Layer 3 of `docs/aivo-model-program/ROLLBACK_RUNBOOK.md` through the deployed route, then the
+post-rollout serving gate. Preconditions read first (`read`): the named deployment is the pool's
+ACTIVE canary/production binding with an available rollback target. Then ONE
+`POST /api/model-serving/internal/deployments/<id>/rollback` with a single-use
+`model-serving:rollback` assertion; the gateway re-verifies the target's scorecard in the same
+transaction. The receipt must name exactly that binding and its target; an unreadable or refused
+answer is never reported as rolled back. The serving gate must then GO with the pool served by the
+rollback target (`serving-gate-not-on-rollback-target` otherwise). Rolling FORWARD is the reviewed
+promotion path, not part of the drill. The drill shares the model readiness audit's concurrency
+group (`model-production-readiness-<env>`), so no audit observes a binding mid-rollback.
+
+Prerequisites (per Environment): the `model-serving-workload-trust` grants
+`["read", "rollback"]` to
+`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:<env>:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main`
+(plus the serving gate's grant, §6); `<ENV>_KUBE_CONFIG` with `get` on services and `port-forward`
+on `service/model-serving-svc`; the repository OIDC subject includes `job_workflow_ref`
+(`docs/ops/model-readiness-audit.md` §5).
+
+```bash
+gh workflow run ops-drill-model-rollback.yml --ref main \
+  -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor \
+  -f deployment_id=<active canary deployment id> -f owner=model-platform-oncall
+```
+
+Expected evidence: run title `Ops drill model-rollback staging — <sha>: aivo-tutor`; jobs
+`preflight`, `rollback`, `serving-gate-after-rollback / gate`, `record` green; artifacts
+`ops-drill-model-rollback` (record: `measurements.deactivated/activated/fromDigest/toDigest`,
+`servingGateAfterRollback: GO`) and `serving-gate-staging`. Today no traffic binding exists
+anywhere (`MODEL_PROGRAM_TRUTH.json`: zero active canary/production bindings), so the precondition
+step answers `rollback-precondition:binding-not-active` — BLOCKED_REAL_ENV until a qualified
+traffic activation exists.
+
+## 3. Alert routing drill (`ops-drill-alert-routing.yml`)
+
+ONE page through the production paging route: `alerts-proxy-svc` `POST /api/alerts/page`
+(severity `critical`, title `[DRILL] synthetic page — alert-routing drill run <run>.<attempt>`, no
+customer/learner/tenant data), which must report delivery to `pagerduty`. It deliberately does NOT
+use the Alertmanager webhook route (`/api/alerts/webhook`), which would also open a PUBLIC
+status-page incident. The same Environment-gated job then reads the paging provider's own records
+with a READ-ONLY key: the incident for the page's dedup key (`ops-drill:<title>`), its creation time
+(`alertToPageSeconds`) and the first acknowledgement, which must be a PERSON (`user_reference`)
+on the incident's escalation policy — an integration/API acknowledgement is
+`acknowledged-by-non-human`. The on-call owner resolves the drill incident afterwards.
+
+Prerequisites (Environment secrets, each read only by the step that uses it, never printed):
+`ALERTS_PROXY_SERVICE_TOKEN` (the paging route's service credential — see the follow-up in §7) and
+`PAGERDUTY_API_TOKEN` (a PagerDuty REST API key with **read-only** access); `<ENV>_KUBE_CONFIG`
+with `get` on services and `port-forward` on `service/alerts-proxy-svc`.
+
+```bash
+gh workflow run ops-drill-alert-routing.yml --ref main \
+  -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 -f owner=platform-oncall
+```
+
+Expected evidence: `Ops drill alert-routing production — <sha>`; `page` job output
+`alert_to_page_seconds`, `acknowledged_by=user:<PagerDuty user id>`,
+`escalation_policy=<policy id>`; artifact `ops-drill-alert-routing`.
+
+## 4. Capacity and cost drill (`ops-drill-capacity-cost.yml`)
+
+The committed load profile (`baseline` 10 VUs / `pilot-peak` 50 / `classroom-burst` 100 —
+`scripts/ci/ops-drill.mjs` `LOAD_PROFILES`) driven through `e2e/load/k6-smoke.js` against the
+deployed web entry point (`vars.STAGING_BASE_URL` or `https://staging.aivolearning.com`; production
+`https://app.aivolearning.com`). The script's own thresholds are unchanged and fail the run when
+breached. HPA and pod state are read (`kubectl get` only) before and after: `costCeilingRespected`
+is true only if no HPA exceeded `maxReplicas`, none reported `ScalingLimited/TooManyReplicas`, and
+no container restarted or was OOM-killed in the window. k6 v0.54.0 is downloaded from its GitHub
+release and checked against the release's checksum file.
+
+The condition ALSO needs the executed P09 capped funded-operations drill
+(`infra/runpod/drills/p09-funded-operations-drill.json`, executed only under explicit budget
+authority — `docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md`); this workflow never spends.
+
+Prerequisites: `<ENV>_KUBE_CONFIG` with `get` on `hpa` and `pods` in the environment namespace.
+
+```bash
+gh workflow run ops-drill-capacity-cost.yml --ref main \
+  -f environment=staging -f candidate_sha=<sha> -f profile=pilot-peak -f owner=platform-capacity
+```
+
+## 5. Incident game day (`ops-drill-incident-exercise.yml`)
+
+A record of a human exercise of ONE listed runbook. The Environment's required reviewers — for a
+game day, the runbook owners — approve `start` when the exercise begins and `mitigated` when they
+declare the scenario mitigated; GitHub records who approved each. `timeToMitigateSeconds` is the
+difference of the two jobs' timestamps. A rejected `mitigated` approval or a timeout fails the drill
+(recorded `failed`). No credential, cluster access or write permission is involved.
+
+```bash
+gh workflow run ops-drill-incident-exercise.yml --ref main \
+  -f environment=staging -f candidate_sha=<sha> \
+  -f runbook=docs/runbooks/district-dashboard-outage.md -f scenario=dashboard-db-failover -f owner=platform-oncall
+```
+
+Run it once per listed runbook the release depends on; the certificate is satisfied by a passed,
+fresh (≤ 90 days) record of the candidate.
+
+## 6. The post-rollout serving gate (`model-production-readiness.yml` → `reusable-model-serving-gate.yml`)
+
+See `docs/ops/model-readiness-audit.md` §9: dispatched with `run_serving_gate=true`, the gate runs
+after the SAME run's audit concluded GO, for exactly the committed pools
+(`scripts/ci/production-release-scope.json` `model.requiredPools`), with a `model-serving:read` and
+a separate `model-serving:invoke` assertion bound to the reusable file. Trust grant per
+Environment: `["read", "invoke"]` to
+`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:<env>:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/reusable-model-serving-gate.yml@refs/heads/main`.
+
+## 7. Binding a run to the certificate, and what is still open
+
+After a run, commit a pointer (never the evidence itself) under
+`docs/release/certificate-evidence/<sha>/`:
+
+```json
+{ "drillKind": "model-rollback", "workflowRun": { "id": "<run id>" } }
+```
+
+(`ops-drill-<kind>.json`; `serving-gate.json` = `{ "workflowRun": { "id": "<run id>" } }`). The
+certificate CLI reads the run and its artifact through the Actions API and replaces the pointer with
+the artifact's bytes (`docs/release/production-certificate-runbook.md` §5).
+
+Open, outside this change (reported as follow-ups):
+
+- **Workflow ids.** The new drill workflows have no numeric workflow id until they exist on `main`.
+  The model-rollback drill mutates production model bindings, so once it has an id it should be
+  added to the P01 `postRolloutQuiescence` watch list (a rollback after a post-rollout verdict makes
+  that verdict describe a state production no longer runs). Until then, do not run it in production
+  between a post-rollout verdict and the certificate for that verdict; staging is the default.
+- **Paging credential.** `alerts-proxy-svc` accepts only the shared `INTERNAL_SERVICE_TOKEN` on
+  `/api/alerts/page`; a drill-scoped workload identity for the paging route would remove the shared
+  credential from the drill's Environment.
+- **Execution.** Every run package above needs the real clusters, the paging provider, the
+  Environment reviewers and (for P09) budget authority: BLOCKED_REAL_ENV here.

@@ -1,9 +1,9 @@
 # Production GO status — 2026-09-23
 
 **Decision: no FULL_GO.** The production certificate for the P11 code head
-`9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` is **HOLD** (0 of 21 conditions satisfied, 13 HOLD,
-8 BLOCKED_REAL_ENV): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json` (sealed, sha256
-`43cf99e8697aaede56bbbf07b762b53f5b327b57b31c29fa459db50bf9c1204b`, requirements `2026-09-23.3`)
+`9e4260fe2b6bd0c16510c3d4c5c77a18977b37b4` is **HOLD** (0 of 21 conditions satisfied, 9 HOLD,
+12 BLOCKED_REAL_ENV): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json` (sealed, sha256
+`e4efcb8487d9c999e4ce0b8d380a099d5983a493edc1d601152b544430ac2d3c`, requirements `2026-09-24.1`)
 and its summary `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.md`, rendered from the same
 object. The commit that adds these records changes only these files, this document and a test that
 pins them; the certificate describes the code at `9e4260fe`. It replaces the record for `967a3076`
@@ -11,6 +11,12 @@ pins them; the certificate describes the code at `9e4260fe`. It replaces the rec
 engineer-recorded owner exceptions are gone, the public-claims audit of the candidate now runs in
 release mode and is red on the six advertised claims resting on unqualified slices (section 3a), and
 learning-profile and offline coverage now qualify per value.
+
+Re-evaluated on 2026-09-24 (g2) for the same candidate under requirements `2026-09-24.1`, which
+declare producer workflows for the model serving gate and the model-rollback, alert-routing,
+capacity/cost and incident drills. None of them has run: the four drill conditions moved from HOLD
+(`evidence-producer-missing`) to BLOCKED_REAL_ENV (`evidence-missing`), and nothing else changed
+status (the previous seal was `43cf99e8…204b` under `2026-09-23.3`).
 
 Each state below is one that was **observed**. Nothing here was deployed, measured in a real
 environment or stage-authorized; this status document does not claim otherwise.
@@ -90,9 +96,6 @@ HOLD (needs no real environment to fix, or nothing can satisfy it until a produc
 - `claims.public-audit` — RED: audited in release mode (`check-public-claims.mjs --release`), the
   candidate's copy carries six advertised claims resting on unqualified slices (6 × P1). No P0
   overclaim (universal coverage, diagnostic equivalence, savings, provider internals, Free drift).
-- `ops.model-rollback`, `ops.alert-routing`, `ops.capacity-cost-limits`, `ops.incident-runbooks` —
-  MISSING, `evidence-producer-missing`: no workflow performs these drills, so no record can be bound
-  to a run that did (the P09 funded drill is also prepared, not executed).
 - Journeys (declared producer gaps): learning-svc concurrency suites and the integration-svc
   connector suites have no per-suite execution record (a CI job conclusion is not one); the live LMS
   connector has no producing workflow; the two-tenant check has no real-service case for the second
@@ -100,9 +103,11 @@ HOLD (needs no real environment to fix, or nothing can satisfy it until a produc
   enquiry → canonical platform-admin lead in one real-service run.
 
 BLOCKED_REAL_ENV: release manifest, both P01 verdicts, launch ledger, model audit, serving gate
-(which, once supplied, is UNVERIFIABLE until a producer workflow exists), restore/PITR receipt,
-deployment rollback drill (`rollback.yml` run on the candidate commit), and the device-lane and
-staging journey evidence.
+(its producer is the `serving-gate / gate` job of a `model-production-readiness.yml` production run
+with `run_serving_gate=true`), restore/PITR receipt, deployment rollback drill (`rollback.yml` run on
+the candidate commit), the model-rollback, alert-routing, capacity/cost and incident drills
+(`ops-drill-*.yml`, dispatch-only, never run; the P09 funded drill is also prepared, not executed),
+and the device-lane and staging journey evidence.
 
 Satisfied: none.
 
@@ -151,7 +156,8 @@ and accessibility pages) are legal documents under completed review that this wo
 | C08 restore / PITR receipt | `docs/devops/production-deployment-runbook.md`; `scripts/ci/fetch-restore-receipt.sh`; the `verify-restore-drill` job of `deploy-production.yml` |
 | P11 every certificate condition (manifest, verdicts, drills, serving gate, operator evidence, scope) | `docs/release/production-certificate-runbook.md` §§ 5–6; `docs/release/production-certificate-requirements.json` (`runPackage` per condition) |
 | P11 deployment rollback drill (`rollback.yml` dispatched from the candidate ref, `target` ≠ none, `components=all`, then roll forward) | `docs/release/production-certificate-runbook.md` § 5; `docs/devops/rollback-runbook.md` |
-| P11 producer gaps (a workflow must exist before evidence can count): model rollback, alert routing, capacity/cost, incident game day, serving gate, live LMS sandbox suite, learning-svc / integration-svc per-suite records, second-tenant actors, multi-replica SSE, enquiry → lead | `docs/release/production-certificate-requirements.json` (`producerGap` / `producer-gap` entries); `docs/release/production-certificate-runbook.md` § 6 |
+| P11 ops drills (model rollback, alert routing, capacity/cost, incident game day): dispatch the producer workflows from the candidate ref | `docs/ops/ops-drills.md`; `.github/workflows/ops-drill-*.yml` |
+| P11 producer gaps (a workflow must exist before evidence can count): live LMS sandbox suite, learning-svc / integration-svc per-suite records, second-tenant actors, multi-replica SSE, enquiry → lead | `docs/release/production-certificate-requirements.json` (`producerGap` / `producer-gap` entries); `docs/release/production-certificate-runbook.md` § 6 |
 
 ## 5. Reproduce
 
@@ -166,6 +172,8 @@ node scripts/release/production-certificate.mjs summarize \
 It was evaluated (`online-local`, unsigned) from a clean checkout of `9e4260fe` with the P07
 attestation of run `35904497320` (artifact `10770698482`, re-downloaded for this record: zip sha256
 `80b2129b…3f88` == the API digest, JSON sha256 `1c9c2379…c24a`) as `--db-attestation`; CI #2796 was
-re-checked as still the latest CI run on the integration branch. No verdict, manifest, receipt,
+re-checked as still the latest CI run on the integration branch. The 2026-09-24 re-evaluation used
+the same checkout and the same attestation file (JSON sha256 `1c9c2379…c24a`; not downloaded or
+re-checked again). No verdict, manifest, receipt,
 device, drill or serving-gate evidence exists for this candidate. `verify` compares the record with the committed requirements' sha256, so it will
 refuse this record once the requirements change — re-evaluate then.

@@ -99,8 +99,12 @@ hard-coded `"proven-by-post-rollout-serving-gate"` although no canary had run.)
 ## 4. The audit (`.github/workflows/model-production-readiness.yml`)
 
 Inputs: `environment`, `candidate_sha` (40 hex), `release_scope`
-(`approved-stock` | `aivo-derivative`; the default `unspecified` blocks) and `required_pools`
-(comma-separated model ids; empty blocks).
+(`committed` — the default since g2 — | `approved-stock` | `aivo-derivative`; `unspecified`
+blocks), `required_pools` (`committed` — the default — or comma-separated model ids; empty blocks)
+and `run_serving_gate` (boolean, default false; §9). `committed` resolves the reviewed
+`scripts/ci/production-release-scope.json` `model` block; a typed scope that differs from it is
+`release-scope-not-committed:release-kind|required-pools` (a diagnostic audit, never release
+evidence), and a missing/invalid committed block is `release-scope-committed-unavailable`.
 
 Exit 0 only when `evaluateAudit` finds **no** blocker. `summary.md` lists every blocker with its
 explanation. Families:
@@ -310,3 +314,86 @@ suites, restored it); every mutant was killed.
   `kill-switch-state-unavailable` branches; the single-flight waiter's TTL check; the request
   budget (removed, or skipping any one audited path); a revoked `app_runtime` grant on
   `training_campaigns` or `model_serving_kill_switch`.
+
+## 9. g2 — the committed release scope and the post-rollout serving-gate producer
+
+Final-gap review (group g2). Two gaps the completeness critic verified are closed in source:
+
+**Committed model scope.** The release's model scope is no longer whatever a dispatch typed.
+`scripts/ci/production-release-scope.json` carries a reviewed `model` block — today
+`{"releaseKind": "approved-stock", "requiredPools": ["aivo-tutor"]}` (the ADR 0024 default pool,
+registered `approved_stock` in `ml/model-registry/aivo-tutor.json`; the same pool the P11
+certificate's serving gate requires; a drift test pins the three together). The audit defaults to
+it (§4); the P01 post-rollout verdict (`candidate-evidence-core.mjs`, content kind
+`model-readiness`) refuses an audit whose declared `scope.releaseKind` or `scope.requiredPools`
+differ from it — a subset such as only `aivo-educore`, a superset, another kind or no scope at all
+is `model-production-readiness:model-scope-mismatch`. Without a committed model block nothing about
+model scope can pass (model-scope-mismatch); a malformed one is `scope:scope-invalid`. The verdict
+records `scope.model`, and a pre-mutation verdict evaluated under another model scope is
+`pre-mutation-verdict-mismatch`.
+
+**Serving-gate producer.** `run_serving_gate=true` adds the job `serving-gate`, which calls
+`.github/workflows/reusable-model-serving-gate.yml` only after this run's `audit` succeeded:
+
+1. binds the same Environment (its reviewers approve the gate);
+2. resolves the committed pools (`scripts/ci/model-serving-identity.mjs scope`) — never an input;
+3. requests two short-lived GitHub OIDC assertions — `model-serving:read` and, separately,
+   `model-serving:invoke` — and screens each (exactly its one audience, lifetime ≤ 900 s, not
+   expiring, GitHub issuer, subject bound to the reusable file's `job_workflow_ref` and the
+   Environment). Any other audience (promote, rollback, kill-switch, binding.register,
+   program.govern, campaign.run, internal-eval) is refused before any request. No OIDC grant →
+   exit 3 (BLOCKED_REAL_ENV), the job fails, nothing is sent;
+4. port-forwards `service/model-serving-svc` (get + port-forward only) and runs
+   `python -m model_serving_svc.serving_gate --pools <committed> --environment <env>
+   --candidate-sha <sha>`; the evidence records `subject: {environment, candidateSha}`;
+5. removes the tokens and the kubeconfig under `always()`, and uploads
+   `serving-gate-<environment>` (`serving-gate-evidence.json`).
+
+The P01 policy's `model-production-readiness` evidence now requires BOTH jobs (`audit`,
+`serving-gate / gate`) and both artifacts of ONE run. The `serving-gate` content check accepts only
+a document that is GO with no reasons and a `ready` readiness; for this candidate and `production`
+(its subject); for exactly the committed pools; with every pool PASS, runtime identity `accepted`,
+kill switch `clear` and a canary/production traffic binding; with one canary per pool whose receipt
+is HTTP 200, identity-verified, on the traffic lane, with a guardrail receipt and an output, and
+pins exactly the gated deployment, digest (runtime digest included) and stage; and — the binding —
+whose gated deployment and artifact digest are exactly what the SAME run's audit observed served
+for that pool (`canary-not-bound-to-audit` otherwise, also when the run has no accepted audit or the
+gate observed before the audit). A FULL_PRODUCTION_GO with model in scope is therefore impossible
+without canary proof bound to the audited model; a model-N/A emergency partial remains
+PARTIAL_SCOPED_GO at most.
+
+The gate never opens traffic: its canary is the committed synthetic input on an EXISTING traffic
+binding, so it can only GO after an approved traffic activation; while traffic is held (kill switch
+engaged, ceiling below canary) it HOLDs, and so does the post-rollout verdict's model scope.
+
+Operator prerequisite (per Environment, once): grant ONLY `["read", "invoke"]` to
+`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:<env>:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/reusable-model-serving-gate.yml@refs/heads/main`
+in `model-serving-workload-trust`. Because GitHub names the CALLED file in `job_workflow_ref`, this
+grant never reaches the audit job, whose subject keeps `read` only (§5).
+
+Run package (BLOCKED_REAL_ENV here — replaces §6 step 5 for the release evidence):
+
+```bash
+gh workflow run model-production-readiness.yml --ref main \
+  -f environment=production -f candidate_sha=<sha> \
+  -f release_scope=committed -f required_pools=committed -f run_serving_gate=true
+```
+
+Expected: run title `Model readiness production — <sha> + serving gate`; artifacts
+`model-readiness-production-<run id>` (exit 0, `scope.source` committed) and
+`serving-gate-production` (decision GO, subject = this candidate + production); then the
+post-rollout verdict of the deploy run that installed the candidate can pass model scope, and the
+certificate reads `model.serving-gate` from the pointer
+`docs/release/certificate-evidence/<sha>/serving-gate.json` = `{"workflowRun":{"id":"<run id>"}}`.
+Drill producers for model rollback, alert routing, capacity/cost and game days:
+`docs/ops/ops-drills.md`.
+
+Tests: `scripts/ci/__tests__/verify-candidate-evidence.test.mjs` (g2 block: committed-scope GO;
+subset/other/superset/other-kind/absent scope HOLD; no or malformed committed scope; pre-mutation
+scope mismatch; missing/skipped/failed gate job or artifact; HOLD/BLOCKED gate, other SHA,
+staging, subject-less, other pools; unverified/foreign/refused canary; canary not bound to the
+audited artifact), `model-production-readiness.test.mjs` (committed keyword, not-committed and
+unavailable blockers, collector ↔ P01 validity parity, single-audience workload screening),
+`model-serving-gate-workflow.test.mjs` (the producer's structure with 15 killed mutants, the
+identity helper's fail-closed behaviour and 0600/0700 files), `services/model-serving-svc/tests/test_serving_gate.py`
+(the recorded subject; a malformed subject refused before any request).
