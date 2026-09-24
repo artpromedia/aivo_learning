@@ -75,12 +75,12 @@ certificate's provenance is its workflow-run artifact, read back through the Act
 | `db.real-postgres-certification` | P07 `verifyCombined` against the candidate's required-suite manifest; schema revisions vs the candidate journals; the bytes the P01 verdict judged |
 | `release.launch-evidence-ledger` | `check-evidence-launch.mjs` `evaluateLaunch` at the SHA |
 | `model.production-readiness-audit` | the P01 verdict's `model-production-readiness` entry AND the report it judged (the same bytes) through `evaluateAudit` (image = manifest digest, environment production); 24 h freshness on both. A verdict entry whose report was not read is `UNVERIFIABLE` |
-| `model.serving-gate` | `aivo.model-serving.serving-gate-evidence/1` from its producing workflow run's artifact: GO; every required pool (`requiredPools`) gated PASS with runtime identity accepted and sent a canary whose receipt pins the gated digest; that digest equals the one the production audit observed; observed after the rollout, inside the run. **No producer exists** (declared `producerGap`), so it is `UNVERIFIABLE` today |
+| `model.serving-gate` | `aivo.model-serving.serving-gate-evidence/1` from its producing workflow run's artifact: GO; every required pool (`requiredPools`) gated PASS with runtime identity accepted and sent a canary whose receipt pins the gated digest; that digest equals the one the production audit observed; observed after the rollout, inside the run. Producer (g2): `model-production-readiness.yml` dispatched for production with `run_serving_gate=true` — its `serving-gate / gate` job and artifact `serving-gate-production`; a document from any other run is refused. No such run exists for any candidate yet |
 | `model.program-truth` | `MODEL_PROGRAM_TRUTH.json` `runpodExecutionPathStatus` at the candidate, consumed as recorded |
 | `coverage.launch-matrix` | `launch-coverage-core.mjs` `validateLaunchMatrix` (rights + serving evaluation + executed journey, per curriculum / subject / grade band / language combination, per learning profile and per connectivity mode) |
 | `claims.public-audit` | `scripts/check-public-claims.mjs --root <candidate> --release` (the evaluator's gate over the candidate's copy, in release mode) |
 | `ops.restore-pitr` | C08 `verifyRestoreReceipt` (stanza/db/tables/age/RPO/image) — signed with the key, or vouched for by the certified run's `verify-restore-drill` job; `pgbackrest` only (a basebackup-archive restore is a rehearsal) |
-| `ops.*` drills | the run of the drill's declared **producer** workflow (below); only `ops.deployment-rollback` has one (`rollback.yml`). The others declare a `producerGap` and HOLD whatever a record says |
+| `ops.*` drills | the run of the drill's declared **producer** workflow (below): `rollback.yml` for `ops.deployment-rollback`, and the g2 dispatch-only `ops-drill-model-rollback.yml` (staging only until the P01 post-rollout quiescence watches it), `ops-drill-alert-routing.yml`, `ops-drill-capacity-cost.yml` and `ops-drill-incident-exercise.yml`, each publishing its record as an `ops-drill-<kind>` artifact. A record that is not that run's artifact HOLDs; none of these drills has run yet |
 | `journey.*` | P07 suite results, the staging journey report of the run P01 accepted, device certifications (`verifyOne`, the bytes P01 judged, ledger checks), execution reports read from their producer run's artifact; P01 job conclusions only as supplementary context |
 
 **Operator-named evidence is bound to its producing run.** An ops-drill record, a serving-gate
@@ -248,24 +248,29 @@ weaker job-level record.
 | `ops.incident-runbooks` | ops-drill | yes | one `ops-drill-incident-exercise.yml` run on the candidate **per listed runbook**, each gate approved by a person other than the dispatcher: artifact `ops-drill-incident-exercise` | `gh workflow run ops-drill-incident-exercise.yml --ref <candidate ref> -f environment=<Environment whose required reviewers are the runbook owners> -f candidate_sha=<sha> -f runbook=<runbook> -f scenario=<id>`, per listed runbook (docs/ops/ops-drills.md §5; an Environment without required reviewers fails the exercise) |
 | `journey.*` | journey | mixed | see docs/release/production-certificate-requirements.json | The P01 lanes of the deploy run, the staging journey report, the device certifications (`mobile-e2e.yml` exact-release lane: `suite=full`, `release_sha=<sha>`) and the P07 attestation |
 
-Declared producer gaps in the journeys (HOLD until a producer exists):
+Declared producer gaps in the journeys (HOLD until a producer exists) — one remains:
 
 - `journey.curriculum-context/lms-connector-live` — no workflow runs the gated Google Classroom
-  suite with sandbox credentials (or an explicit scope constraint);
-- `journey.access-safety-events/messaging-sse-cutoff` — SSE cutoff across two or more deployed
-  comms-svc replicas;
-- `journey.access-safety-events/two-tenant-denial` — direction `b-denied-a`: no real-service suite
-  has a second tenant's actor attempt the first tenant's data (the staging and device lanes cover
-  `a-denied-b`; `e2e/tests/cross-tenant.spec.ts` covers both, in-process only);
-- `journey.public-enquiry-claims/enquiry-to-platform-admin-lead` — one real-service run from the
-  deployed enquiry route to the canonical platform-admin lead.
+  suite with sandbox credentials (or an explicit scope constraint).
 
-No longer gaps (requirements `2026-09-23.4` / `.5`): `journey.family-learning/simultaneous-submissions`
-and `durable-completion-recovery` rest on the P07 learning-svc leg (`db-certification-learning`), and
-`journey.curriculum-context/lms-connector-contract` — disconnect / imported-data delete and the
-credential-refresh bounded retry included — on the P07 integration-svc leg
-(`db-certification-integration`). They are satisfied only by the per-suite attestation for the
-candidate SHA, with zero skips.
+No longer gaps:
+
+- requirements `2026-09-23.4` / `.5` (g3a): `journey.family-learning/simultaneous-submissions` and
+  `durable-completion-recovery` rest on the P07 learning-svc leg (`db-certification-learning`), and
+  `journey.curriculum-context/lms-connector-contract` — disconnect / imported-data delete and the
+  credential-refresh bounded retry included — on the P07 integration-svc leg
+  (`db-certification-integration`). They are satisfied only by the per-suite attestation for the
+  candidate SHA, with zero skips.
+- g3b (merged into `2026-09-24.int`): `journey.access-safety-events/messaging-sse-cutoff` rests on the
+  `ci-real-service:comms-two-replica-sse-cutoff` record (two comms-svc replicas on one Postgres and
+  NATS) and `journey.public-enquiry-claims/enquiry-to-platform-admin-lead` on
+  `ci-real-service:public-enquiry-to-lead` (the shipping enquiry route to one canonical
+  platform-admin lead and the admin-svc handoff), both published by the `ci.yml`
+  `real-service-journeys` job as the `real-service-journey-records` artifact and read back from that
+  run. `journey.access-safety-events/two-tenant-denial` names an executed case per direction: the
+  staging lane now carries `b-denied-a` ("a second-tenant parent is refused the first tenant's
+  learner (read and write)") next to `a-denied-b`. The P01 release policy requires the
+  `real-service-journeys` job of the candidate's CI run.
 
 Launch coverage: every advertised claim of `docs/release/launch-coverage-matrix.json` rests on
 unqualified slices (`docs/release/PRODUCTION_GO_STATUS_2026-09-23.md` section 3a). Nothing waives a
