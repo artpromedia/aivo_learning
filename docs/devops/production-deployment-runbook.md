@@ -110,14 +110,20 @@
 8. **Post-rollout verdict.** `verify-post-rollout-evidence` re-checks all
    evidence, this run's rollout/smoke/identity jobs, the deploy report (a HELD
    component is not installed) and — model scope — a production model-readiness
-   audit dispatched after the rollout. Only `FULL_PRODUCTION_GO` (full scope) or
-   `PARTIAL_SCOPED_GO` (justified emergency-partial) lets the run continue.
+   audit dispatched after the rollout. Only `ROLLOUT_VERIFIED` (full scope) or
+   `ROLLOUT_VERIFIED_PARTIAL` (justified emergency-partial) lets the run
+   continue — a verified rollout, never a production GO.
 
 9. **Release evidence.** `release-metadata` records a GitHub Deployment for
-   environment `production` (payload: decision, scope, verdict sha256) and writes
-   the release Summary (commit + per-image digests). Verify it independently
+   environment `production` (payload: decision, scope, verdict sha256, and
+   `productionGo` naming the P11 certificate as the GO authority) and writes
+   the rollout Summary (commit + per-image digests). The production GO
+   decision is the outcome of `production-certificate.yml` (triggered by this
+   run's completion; artifact `production-certificate-<sha>`,
+   `docs/release/production-certificate-runbook.md`) — the only artifact that
+   can claim one. Verify it independently
    (run-identity provenance — reads the verdict the run published, via the API):
-   `GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify --run <prod-run-id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO`
+   `GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify --run <prod-run-id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL`
    (or `--verdict post-rollout-verdict.json --require-signature` with
    `CANDIDATE_EVIDENCE_HMAC_KEY` — which proves only that a holder of the key
    sealed it, not which run produced it). A downloaded verdict without either is
@@ -142,8 +148,8 @@ gh api repos/:owner/:repo/deployments --jq '.[0] | {sha,environment,created_at}'
 - `verify-promotion` fails (missing marker / digest mismatch) — STOP, fix staging.
 - `verify-candidate-evidence` HOLDs — STOP; the reason codes name the evidence to
   produce (never re-dispatch hoping for a different answer on unchanged evidence).
-- `verify-post-rollout-evidence` HOLDs — the installation happened but the release
-  is NOT a GO and is not recorded; produce the missing evidence and re-run the job
+- `verify-post-rollout-evidence` HOLDs — the installation happened but the rollout
+  is NOT verified and is not recorded; produce the missing evidence and re-run the job
   **within 72 h of the rollout and before any other production mutation**
   (promotion, production rollback or migration — `production-quiescence`), or
   roll back (`rollback-runbook.md`) / promote again.

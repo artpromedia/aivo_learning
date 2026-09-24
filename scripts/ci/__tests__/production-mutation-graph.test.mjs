@@ -14,7 +14,7 @@
 //     * the pre-mutation verdict itself needs no mutation, no production
 //       credentials and no Environment (no installation deadlock);
 //     * the post-rollout verdict runs after every mutation + smoke + served
-//       identity, and release-metadata (the deployment record / GO) needs it;
+//       identity, and release-metadata (the record of a VERIFIED ROLLOUT — never a production GO, which only the P11 certificate issues) needs it;
 //     * the verdict jobs are least-privilege (actions:read, contents:read)
 //       and never tolerate failure; no step enables model traffic.
 //     * verdict TOCTOU: every job that waits for its own production approval
@@ -46,7 +46,7 @@
 //     * emergency-rollback (rollback.yml): dispatch-only, Environment-bound,
 //       shares the production deploy lock, re-pins only a successful Build &
 //       Publish run on main (path + id) and, in production, only a manifest
-//       production released with a GO verdict (rollback-target phase);
+//       production released with a verified-rollout verdict (rollback-target phase);
 //     * gated-migration (migrations.yml): changing production actions need
 //       the exact-commit production-migration verdict;
 //     * gated-ota (mobile.yml): the production OTA is dispatch-only, needs the
@@ -352,7 +352,7 @@ export function decisionConsumerProblems(phase, jobs) {
     }
   } else if (spec.kind === "script") {
     const step = (job.steps ?? []).find((s) => s.env?.DECISION === `\${{ ${want} }}`);
-    if (!step || !/\['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'\]\.includes\(decision\)/.test(String(step.with?.script ?? ""))) problems.push(`${spec.consumer}: does not re-check ${want}`);
+    if (!step || !/\['ROLLOUT_VERIFIED', 'ROLLOUT_VERIFIED_PARTIAL'\]\.includes\(decision\)/.test(String(step.with?.script ?? ""))) problems.push(`${spec.consumer}: does not re-check ${want}`);
   }
   if (job["continue-on-error"] !== undefined) problems.push(`${spec.consumer}: continue-on-error`);
   return problems;
@@ -622,7 +622,45 @@ describe("deploy-production.yml: every mutation sits behind promotion-ready + th
     assert.deepEqual(recorders, ["release-metadata"]);
     for (const id of recorders) assert.ok(ancestors(jobs, id).has(POST), `${id} records deployment success without the post-rollout verdict`);
     const script = jobs["release-metadata"].steps.map((s) => String(s.with?.script ?? "")).join("\n");
-    assert.match(script, /\['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'\]\.includes\(decision\)/);
+    assert.match(script, /\['ROLLOUT_VERIFIED', 'ROLLOUT_VERIFIED_PARTIAL'\]\.includes\(decision\)/);
+  });
+
+  // Single GO authority: the deployment record this workflow writes is a
+  // VERIFIED ROLLOUT; it names the P11 certificate as the GO authority and
+  // never claims a production GO itself (nor any retired GO decision name).
+  test("single GO authority: release-metadata records a verified rollout and defers the GO to the P11 certificate", () => {
+    const script = jobs["release-metadata"].steps.map((s) => String(s.with?.script ?? "")).join("\n");
+    assert.match(script, /decidedBy: 'P11 production certificate'/);
+    assert.match(script, /workflow: '\.github\/workflows\/production-certificate\.yml'/);
+    assert.match(script, /decidedHere: false/);
+    assert.match(script, /payload: \{ candidateEvidence: \{ decision, scope: process\.env\.SCOPE, verdictSha256: verdict \}, productionGo \}/);
+    assert.match(script, /description: `\$\{decision\}: [^`]*production GO = P11 certificate`/);
+    // Execute the recording script against a fake API: a verified rollout is
+    // recorded with the GO deferred; HOLD or a retired GO name records nothing.
+    const run = async (decision) => {
+      const calls = [];
+      const core = { failed: null, setFailed: (m) => (core.failed = m), summary: { addHeading: () => core.summary, addList: (l) => ((core.list = l), core.summary), write: () => undefined } };
+      const github = { rest: { repos: { createDeployment: async (a) => (calls.push(["deployment", a]), { data: { id: 7 } }), createDeploymentStatus: async (a) => calls.push(["status", a]) } } };
+      const env = { SHA: "a".repeat(40), DECISION: decision, VERDICT_SHA256: "b".repeat(64), SCOPE: "full", WEB: "w", HELP: "h" };
+      const fn = new Function("github", "context", "core", "process", `return (async () => {\n${script}\n})();`);
+      await fn(github, { repo: { owner: "o", repo: "r" } }, core, { env });
+      return { calls, core };
+    };
+    return (async () => {
+      const ok = await run("ROLLOUT_VERIFIED");
+      assert.equal(ok.core.failed, null);
+      const [, dep] = ok.calls.find(([k]) => k === "deployment");
+      assert.equal(dep.payload.productionGo.decidedHere, false);
+      assert.equal(dep.payload.candidateEvidence.decision, "ROLLOUT_VERIFIED");
+      assert.ok(dep.description.length <= 140, "GitHub caps a deployment description at 140 characters");
+      assert.doesNotMatch(JSON.stringify(ok.calls), /FULL_PRODUCTION_GO|PARTIAL_SCOPED_GO|FULL_GO:/);
+      assert.ok(ok.core.list.some((l) => /production GO decision: NOT issued by this run/.test(l)));
+      for (const d of ["HOLD", "", "FULL_PRODUCTION_GO", "PARTIAL_SCOPED_GO", "FULL_GO", "rollout_verified"]) {
+        const r = await run(d);
+        assert.ok(r.core.failed, `decision '${d}' must not be recorded`);
+        assert.deepEqual(r.calls, []);
+      }
+    })();
   });
 
   test("verdict jobs are least-privilege, fail closed and upload their verdicts", () => {
@@ -741,7 +779,7 @@ describe("every production-reaching workflow is classified and behind its barrie
     for (const check of [".path == $p", ".workflow_id == $id", '.conclusion == "success"', '.head_branch == "main"', ".repo == $r", ".head_repo == $r", '"${manifest_run}" != "${run_id}"', '"${commit}" != "${TO_COMMIT}"']) {
       assert.ok(resolve.includes(check), `resolve-target checks ${check}`);
     }
-    // A production re-pin needs the rollback-target verdict (GO production release of these manifest bytes).
+    // A production re-pin needs the rollback-target verdict (verified production release of these manifest bytes).
     const verify = jobs["verify-rollback-target"].steps.find((s) => /--phase rollback-target/.test(String(s.run ?? "")));
     assert.ok(verify, "verify-rollback-target evaluates the rollback-target phase");
     assert.match(String(verify.run), /--sha "\$\{COMMIT\}"/);
@@ -1120,7 +1158,7 @@ describe("every gated production barrier fails closed: no continue-on-error, ver
     const summary = join(dir, "summary.md");
     const exec = (decision) =>
       spawnSync("bash", ["-c", String(step.run)], { encoding: "utf8", env: { PATH: process.env.PATH, DECISION: decision, GITHUB_STEP_SUMMARY: summary } });
-    for (const d of ["HOLD", "", "phase_pass", "FULL_PRODUCTION_GO", "PHASE_PASS "]) {
+    for (const d of ["HOLD", "", "phase_pass", "FULL_PRODUCTION_GO", "ROLLOUT_VERIFIED", "PHASE_PASS "]) {
       const r = exec(d);
       assert.equal(r.status, 1, `decision '${d}' must fail the barrier`);
       assert.match(r.stdout, /Pre-mutation verdict not PHASE_PASS/);

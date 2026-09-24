@@ -53,8 +53,8 @@ display name, a staging tag or an old attempt):
 | `production-rollout` (post-rollout) | **this** `deploy-production.yml` run (302713686) | verify-candidate-evidence, promotion-ready, publish-scorecard-secret, `deploy / deploy`, verify-release-identity, `deploy-backend / deploy`, `smoke-backend / smoke`, finished ≤ 72 h ago; `deploy-report-production` (ok, not a dry run, same manifest, no unjustified HELD component) |
 | `production-quiescence` (post-rollout) | `deploy-production.yml`, `rollback.yml` (302713691), `migrations.yml` (302784708) | no other promotion, production rollback or production migration ran — or is pending — after this run's `deploy-backend / deploy` completed. Runs that cannot touch production do not count: a run title naming a non-production target (`Rollback staging …`, `Database Migrations staging|schedule — …` — both workflows' `run-name` carries the target; untitled/legacy runs stay watched) and a watched reusable call GitHub lists under its bare caller name because it was **skipped** (`migrate-production` on the nightly migration cycle, real run 35822511972) |
 | `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit whose evidence began **after** this rollout completed (its `audit` job and its latest attempt both started after it — re-running some other job of a pre-rollout audit does not count; ≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`. A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
-| `production-release` (rollback-target, mobile-ota) | `deploy-production.yml` runs bound through their `candidate-evidence-post-rollout` artifact | `deploy-backend / deploy`, verify-post-rollout-evidence, release-metadata; the post-rollout verdict of that run: sealed (HMAC when configured), online, evaluated by that run, a GO for this commit (and, for a re-pin, byte-identical manifest) — ≤ 90 days. Its policy digest is recorded, not compared (a release made under an earlier main policy stays re-pinnable) |
-| `release-currency` (mobile-ota) | `deploy-production.yml`, `rollback.yml` | that GO release is what production **currently** runs: no promotion or production rollback mutated production — or is pending — after the accepted release run's `deploy-backend / deploy` completed (a later promotion that HOLDs before mutating does not count; production migrations are forward-compatible and not watched here) |
+| `production-release` (rollback-target, mobile-ota) | `deploy-production.yml` runs bound through their `candidate-evidence-post-rollout` artifact | `deploy-backend / deploy`, verify-post-rollout-evidence, release-metadata; the post-rollout verdict of that run: sealed (HMAC when configured), online, evaluated by that run, a verified rollout (`ROLLOUT_VERIFIED[_PARTIAL]`) of this commit (and, for a re-pin, byte-identical manifest) — ≤ 90 days. Its policy digest is recorded, not compared (a release made under an earlier main policy stays re-pinnable) |
+| `release-currency` (mobile-ota) | `deploy-production.yml`, `rollback.yml` | that verified release is what production **currently** runs: no promotion or production rollback mutated production — or is pending — after the accepted release run's `deploy-backend / deploy` completed (a later promotion that HOLDs before mutating does not count; production migrations are forward-compatible and not watched here) |
 
 Identity rules for every run: repository and head repository
 `artpromedia/AIVO-LEARNING-ENTERPRISE-READY` (no forks), workflow path **and**
@@ -162,16 +162,35 @@ although GitHub calls the run "success"), `identity-repository-mismatch`,
 | Phase | Where (trusted evaluator workflow) | Requires | Possible decisions |
 | --- | --- | --- | --- |
 | `staging-certification` | `deploy-staging.yml` → `verify-candidate-ci` (needed by `certify`) | CI + P07 DB certification for the exact SHA; waits up to 60 min while CI is only pending | `PHASE_PASS`, `HOLD` |
-| `pre-mutation` | `deploy-production.yml` → `verify-candidate-evidence` (needed by `promotion-ready`; re-checked by `publish-scorecard-secret` after the Environment approval — at most `maxVerdictAgeHours` = 4 h old) | everything above except the live production audit and this run's rollout | `PHASE_PASS`, `HOLD` |
-| `post-rollout` | `deploy-production.yml` → `verify-post-rollout-evidence` (needed by `release-metadata`) | everything again + this run's sealed pre-mutation verdict + rollout jobs + deploy report + quiescence (+ model audit bound to the manifest digest for model scope) | `FULL_PRODUCTION_GO` (full scope), `PARTIAL_SCOPED_GO` (emergency-partial), `HOLD` |
+| `pre-mutation` | `deploy-production.yml` → `verify-candidate-evidence` (needed by `promotion-ready`; re-checked after their own Environment approval by `publish-scorecard-secret` and inside `reusable-deploy.yml` / `reusable-helm-deploy.yml` by `deploy` / `deploy-backend` — at most `maxVerdictAgeHours` = 4 h old) | everything above except the live production audit and this run's rollout | `PHASE_PASS`, `HOLD` |
+| `post-rollout` | `deploy-production.yml` → `verify-post-rollout-evidence` (needed by `release-metadata`) | everything again + this run's sealed pre-mutation verdict + rollout jobs + deploy report + quiescence (+ model audit bound to the manifest digest for model scope) | `ROLLOUT_VERIFIED` (full scope), `ROLLOUT_VERIFIED_PARTIAL` (emergency-partial), `HOLD` — a verified rollout, **never a production GO** |
 | `production-migration` | `migrations.yml` → `verify-migration-evidence` (needed by `migrate-production`) | the migrated commit (`github.sha`): build, staging, CI incl. migration cycle, P07, Security, gitleaks, sbom-sign | `PHASE_PASS`, `HOLD` |
-| `mobile-ota` | `mobile.yml` → `verify-ota-evidence` (needed by `publish-update`, which re-checks it after the `mobile-production` approval — at most 4 h old) | a GO production release of the commit that production **still runs** (`release-currency`: its backend is what the OTA talks to) + its device certification + CI/P07/Security/supply chain | `PHASE_PASS`, `HOLD` |
-| `rollback-target` | `rollback.yml` → `verify-rollback-target` (needed by `rollback`, production re-pin only) | a GO production release of the commit for byte-identical manifest bytes (never current CI) | `PHASE_PASS`, `HOLD` |
+| `mobile-ota` | `mobile.yml` → `verify-ota-evidence` (needed by `publish-update`, which re-checks it after the `mobile-production` approval — at most 4 h old) | a verified production release (`ROLLOUT_VERIFIED[_PARTIAL]`) of the commit that production **still runs** (`release-currency`: its backend is what the OTA talks to) + its device certification + CI/P07/Security/supply chain | `PHASE_PASS`, `HOLD` |
+| `rollback-target` | `rollback.yml` → `verify-rollback-target` (needed by `rollback`, production re-pin only) | a verified production release (`ROLLOUT_VERIFIED[_PARTIAL]`) of the commit for byte-identical manifest bytes (never current CI) | `PHASE_PASS`, `HOLD` |
 
 A complete candidate passes **its own phase only**: a pre-mutation
 `PHASE_PASS` is never a GO, and consumers verify the phase. An
-**emergency-partial** scope can never emit `FULL_PRODUCTION_GO` (enforced in
-the core and re-checked by every consumer).
+**emergency-partial** scope can never emit `ROLLOUT_VERIFIED` — only
+`ROLLOUT_VERIFIED_PARTIAL` (enforced in the core and re-checked by every
+consumer).
+
+**Single GO authority.** No P01 decision is a production GO. Exactly one
+artifact can claim one: the **P11 production certificate**
+(`production-certificate.yml`, artifact `production-certificate-<sha>`;
+outcome `FULL_GO` | `PARTIAL_SCOPED` | `HOLD` | `BLOCKED_REAL_ENV`;
+`docs/release/production-certificate-runbook.md`), which consumes the
+post-rollout verdict as one of its conditions (`FULL_GO` needs
+`ROLLOUT_VERIFIED`). The post-rollout success decisions were renamed from
+`FULL_PRODUCTION_GO` / `PARTIAL_SCOPED_GO` to `ROLLOUT_VERIFIED` /
+`ROLLOUT_VERIFIED_PARTIAL` because the P01 record could read "full production
+GO" while the certificate was HOLD (on claims, ops drills or journeys). The
+retired names are refused wherever a verdict is consumed (`verify`, surfaces,
+the rollback-target / mobile-ota release record); no deploy-production run
+ever produced one (P01 had not reached main). `release-metadata` records the
+GitHub Deployment as a verified rollout whose payload names the certificate as
+the GO authority (`productionGo.decidedHere: false`), and the operator
+surfaces render the certificate's outcome as the production GO decision
+(`PRODUCTION_CERTIFICATE=<certificate.json>`) above the rollout verification.
 
 Every mutation job of these workflows `needs` its verdict job with plain
 `success()` semantics — no `if: always()` / `!cancelled()` / `failure()` on
@@ -189,7 +208,7 @@ and, as defence in depth, each consumer also re-requires the verdict job's
 carry `needs.<verdict job>.outputs.decision == 'PHASE_PASS'` in their `if`,
 `rollback` requires it for a production re-pin, `promotion-ready` fails
 unless the pre-mutation decision is `PHASE_PASS`, and `release-metadata`
-unless the post-rollout decision is a GO. All of this is graph-tested in
+unless the post-rollout decision is `ROLLOUT_VERIFIED[_PARTIAL]`. All of this is graph-tested in
 `scripts/ci/__tests__/production-mutation-graph.test.mjs` with injected
 mutants.
 
@@ -311,10 +330,13 @@ the evidence run); today no model is activated.
    re-run that failed job once the audit passed — within 72 h of the rollout
    and before any other production mutation (otherwise promote again).
    `release-metadata` records the GitHub Deployment (payload: decision, scope,
-   verdict sha256) only on `FULL_PRODUCTION_GO` / `PARTIAL_SCOPED_GO`.
+   verdict sha256, and `productionGo` naming the P11 certificate as the GO
+   authority) only on `ROLLOUT_VERIFIED` / `ROLLOUT_VERIFIED_PARTIAL`. The
+   production GO decision is the outcome of `production-certificate.yml`
+   (triggered by the deploy run's completion).
 7. Mobile JS/asset hotfix over the air (never on push):
    `gh workflow run mobile.yml --ref main -f publish_ota=true -f ota_sha=<released sha> [-f ota_base_sha=<previous OTA sha>]`
-   — `verify-ota-evidence` requires a GO production release of `<released sha>`
+   — `verify-ota-evidence` requires a verified production release of `<released sha>`
    that production still runs (no later promotion or production rollback) and
    its full device certification; then the `mobile-production` reviewer
    (within 4 h — `publish-update` re-checks the verdict after approval).
@@ -330,7 +352,7 @@ RUN=<deploy-production run id>; SHA=<candidate sha>
 #    produced by verify-post-rollout-evidence in the latest attempt; zip digest checked).
 GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify \
   --run "$RUN" --expect-sha "$SHA" --expect-phase post-rollout \
-  --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO
+  --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL
 # 2. A downloaded copy: must equal the published one (with --run — run identity)
 #    or carry a verified HMAC (with the key — proves only that a key holder sealed
 #    it). Both refuse a verdict evaluated under a policy other than the committed
@@ -340,10 +362,10 @@ GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs veri
 gh run download "$RUN" -n candidate-evidence-post-rollout -D verdict
 GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs verify \
   --run "$RUN" --verdict verdict/post-rollout-verdict.json --expect-sha "$SHA" \
-  --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO
+  --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL
 CANDIDATE_EVIDENCE_HMAC_KEY=... node scripts/ci/verify-candidate-evidence.mjs verify \
   --verdict verdict/post-rollout-verdict.json --expect-sha "$SHA" \
-  --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO --require-signature
+  --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED --require-signature
 # Human-readable table:
 node scripts/ci/verify-candidate-evidence.mjs summarize --verdict verdict/post-rollout-verdict.json
 # Reproduce the decision offline from the recorded snapshot. The result is a
@@ -362,7 +384,10 @@ GITHUB_TOKEN=$(gh auth token) node scripts/ci/verify-candidate-evidence.mjs eval
   --scope-file scripts/ci/production-release-scope.json --out /tmp/pre.json
 ```
 
-Exit codes: `0` PASS/GO, `1` HOLD (or a rejected verdict), `2` usage/config error.
+Exit codes: `0` PHASE_PASS / ROLLOUT_VERIFIED[_PARTIAL] (or an accepted verdict), `1` HOLD (or a rejected verdict), `2` usage/config error.
+
+The production GO itself is verified on the certificate:
+`node scripts/release/production-certificate.mjs verify --certificate <certificate.json> --expect-sha "$SHA"`.
 
 ### Surfaces that consume the verdict
 
@@ -376,15 +401,20 @@ Exit codes: `0` PASS/GO, `1` HOLD (or a rejected verdict), `2` usage/config erro
   * or `CANDIDATE_EVIDENCE_VERDICT=<verdict.json>`: a decision other than HOLD
     is shown only with `CANDIDATE_EVIDENCE_HMAC_KEY` (verified HMAC — labelled
     as "sealed by a key holder, not run identity").
-  They render the verdict's decision verbatim only for the **post-rollout
-  verdict for `production`** of the SHA the surface names, after re-checking
+  They render the **production GO decision** from the P11 certificate only
+  (`PRODUCTION_CERTIFICATE=<certificate.json>`, verified: sealed, this SHA,
+  the committed requirements, the FULL_GO invariant; absent/invalid => HOLD)
+  and, below it, the **rollout verification**: the verdict's decision
+  verbatim only for the **post-rollout verdict for `production`** of the SHA
+  the surface names, after re-checking
   integrity, SHA, the trusted online evaluator, the committed policy digest
   (`policy.sha256`) and provenance. A pre-mutation verdict (in flight), a
   staging-certification or any other phase's verdict, a verdict for another
   environment, a surface that does not know its SHA ("SHA unknown"), and
   absent, unreadable, tampered, foreign, offline-reproduced, other-policy or
-  unproven verdicts all render as **HOLD**. The enterprise report's own "GO"
-  is the admin-certification *lane* decision, not a production decision.
+  unproven verdicts all render as **HOLD**. A valid `ROLLOUT_VERIFIED` is
+  labelled as a rollout verification, never as a GO. The enterprise report's
+  own "GO" is the admin-certification *lane* decision, not a production GO.
 
 ## Integrity, signing and provenance
 
@@ -467,9 +497,12 @@ Exit codes: `0` PASS/GO, `1` HOLD (or a rejected verdict), `2` usage/config erro
    `candidate-evidence-pre-mutation` artifact, the approval, the
    `candidate-evidence-post-rollout` artifact, the GitHub Deployment payload,
    and `verify --run <run id>` output. Expected honest outcome now: **HOLD**
-   (full scope), or `PARTIAL_SCOPED_GO` only for a reviewed emergency-partial
-   scope whose every remaining component is green.
-5. Only after a GO release: an OTA via `mobile.yml` (`publish_ota`) — of the
+   (full scope), or `ROLLOUT_VERIFIED_PARTIAL` only for a reviewed
+   emergency-partial scope whose every remaining component is green; then the
+   `production-certificate.yml` run for the deploy run and its
+   `production-certificate-<sha>` artifact (the production GO decision —
+   expected HOLD / BLOCKED_REAL_ENV today).
+5. Only after a verified release: an OTA via `mobile.yml` (`publish_ota`) — of the
    release production still runs — and, if ever needed, a production re-pin
    via `rollback.yml` can pass their gates.
 6. Expected on the first real production dispatch after this change: the

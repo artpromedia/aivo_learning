@@ -9,7 +9,7 @@
 //   attempt failed although an earlier attempt succeeded; pending; expired;
 //   wrong repository/event/branch; the same job name in an untrusted
 //   workflow path; a complete exact candidate passes ITS phase only; an
-//   emergency partial never yields FULL_PRODUCTION_GO; a tampered verdict
+//   emergency partial never yields ROLLOUT_VERIFIED; a tampered verdict
 //   fails verification.
 // Review round 2 adds: a NEWER failed exact-SHA run of another event (the
 //   post-deploy workflow_run device lane) HOLDs; one re-run job never
@@ -32,15 +32,19 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import zlib from "node:zlib";
 import { AUDIT_REPORT_KIND } from "../model-production-readiness.mjs";
 import {
   DECISION,
+  GO_AUTHORITY_NOTE,
   MODEL_AUDIT_KIND,
   REASON,
+  RETIRED_GO_DECISIONS,
+  ROLLOUT_SECTION_HEADING,
+  ROLLOUT_VERIFIED_DECISIONS,
   assessVerdictForSurface,
   canonicalJson,
   checkVerdictExpectations,
@@ -211,7 +215,7 @@ describe("complete exact candidate", () => {
     const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
     assert.deepEqual(checkVerdictExpectations(pre, { expectPhase: "pre-mutation", expectDecisions: [DECISION.PHASE_PASS] }), []);
     assert.ok(checkVerdictExpectations(pre, { expectPhase: "post-rollout" }).length > 0);
-    assert.ok(checkVerdictExpectations(pre, { expectDecisions: [DECISION.FULL_PRODUCTION_GO] }).length > 0);
+    assert.ok(checkVerdictExpectations(pre, { expectDecisions: [DECISION.ROLLOUT_VERIFIED] }).length > 0);
     // Post-rollout without this run's rollout evidence / pre-mutation verdict HOLDs.
     const post = evaluate({ phase: "post-rollout", snapshot: F.completeSnapshot("pre-mutation") });
     assert.equal(post.decision, DECISION.HOLD);
@@ -219,10 +223,10 @@ describe("complete exact candidate", () => {
     has(post, "pre-mutation-verdict:pre-mutation-verdict-missing");
   });
 
-  test("post-rollout with full scope and every component => FULL_PRODUCTION_GO", () => {
+  test("post-rollout with full scope and every component => ROLLOUT_VERIFIED", () => {
     const v = evaluate({ phase: "post-rollout", context: preMutationContext() });
-    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
-    assert.deepEqual(checkVerdictExpectations(v, { expectPhase: "post-rollout", expectDecisions: [DECISION.FULL_PRODUCTION_GO] }), []);
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(v.reasons, null, 2));
+    assert.deepEqual(checkVerdictExpectations(v, { expectPhase: "post-rollout", expectDecisions: [DECISION.ROLLOUT_VERIFIED] }), []);
   });
 
   test("staging-certification phase passes with green CI + DB certification and needs no manifest", () => {
@@ -983,7 +987,7 @@ describe("negative evidence and freshness cannot be laundered", () => {
     });
     const v = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot });
     has(v, "production-rollout:evidence-stale");
-    assert.notEqual(v.decision, DECISION.FULL_PRODUCTION_GO);
+    assert.notEqual(v.decision, DECISION.ROLLOUT_VERIFIED);
   });
 });
 
@@ -1166,7 +1170,7 @@ describe("a cancelled newer run is never laundered by a partial re-run (verifier
     has(v, "model-production-readiness:newer-run-inconclusive");
     // The older audit alone is a complete production observation after the rollout.
     v = post([olderAudit()]);
-    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(v.reasons, null, 2));
   });
 
   describe("lanes that are not positive evidence (post-deploy workflow_run device lane)", () => {
@@ -1275,7 +1279,7 @@ describe("post-rollout model evidence binds readiness AND identity to the releas
 
   test("a complete audit of the manifest's digest with every replica Ready passes", () => {
     const v = post(F.modelAudit());
-    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(v.reasons, null, 2));
     assert.deepEqual(v.evidence.find((e) => e.id === "model-production-readiness").facts[`model-readiness-production-${v.evidence.find((e) => e.id === "model-production-readiness").runId}`].servedImages, [F.MODEL_IMAGE]);
   });
 
@@ -1324,7 +1328,7 @@ describe("post-rollout quiescence: the verdict describes the state THIS run inst
       // This very run.
       F.mutatorRun(".github/workflows/deploy-production.yml", { id: F.CURRENT_RUN.id, status: "in_progress", jobs: [job("deploy-backend / deploy")] }),
     ]);
-    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(v.reasons, null, 2));
     assert.equal(v.evidence.find((e) => e.id === "production-quiescence").status, "PASS");
   });
 
@@ -1372,7 +1376,7 @@ describe("post-rollout quiescence: the verdict describes the state THIS run inst
     const titledNightly = F.mutatorRun(MIG, { status: "in_progress", displayTitle: "Database Migrations schedule — migration cycle", jobs: [] });
     const finishedStaging = F.mutatorRun(MIG, { displayTitle: "Database Migrations", jobs: [job("migrate-staging / migrate"), job("migrate-production", { conclusion: "skipped" })] });
     const v = post([nightly, stagingDispatch, titledNightly, finishedStaging]);
-    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(v.reasons, null, 2));
     assert.equal(v.evidence.find((e) => e.id === "production-quiescence").status, "PASS");
   });
 
@@ -1408,7 +1412,7 @@ describe("gates beyond promotion: production migration, mobile OTA, rollback tar
     has(v, "staging:evidence-missing");
   });
 
-  test("mobile-ota: needs a GO production release of the exact commit AND its device certification", () => {
+  test("mobile-ota: needs a verified production release of the exact commit AND its device certification", () => {
     const cand = { sha: F.SHA, images: [] };
     let v = evaluate({ phase: "mobile-ota", cand });
     assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons, null, 2));
@@ -1437,6 +1441,12 @@ describe("gates beyond promotion: production migration, mobile OTA, rollback tar
     has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, sha: F.OTHER_SHA }); return runs; }), "production-release:identity-sha-mismatch");
     // The newest installation of this commit ended HOLD.
     has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, decision: DECISION.HOLD }); return runs; }), "production-release:artifact-content-invalid");
+    // A release verdict claiming a retired GO name (single GO authority) is never a release record.
+    for (const retired of RETIRED_GO_DECISIONS) {
+      const v = rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, decision: retired }); return runs; });
+      has(v, "production-release:artifact-content-invalid");
+      assert.match(JSON.stringify(v.reasons), /a retired decision — a candidate-evidence verdict never issues a production GO/);
+    }
     // The re-pinned manifest is not the one production released.
     has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, manifestSha: "f".repeat(64) }); return runs; }), "production-release:manifest-digest-mismatch");
     // A verdict that names another evaluating run (copied into this run's artifact).
@@ -1444,7 +1454,7 @@ describe("gates beyond promotion: production migration, mobile OTA, rollback tar
     // An offline reproduction is never a release record.
     has(rollback((runs) => { runs[0].artifacts[0].content = F.releaseVerdict({ runId: runs[0].id, evaluator: { ...F.evaluatorFor("post-rollout", runs[0].id), mode: "offline-snapshot" } }); return runs; }), "production-release:evaluator-untrusted");
     // Edited after sealing.
-    has(rollback((runs) => { runs[0].artifacts[0].content = { ...F.releaseVerdict({ runId: runs[0].id }), decision: DECISION.FULL_PRODUCTION_GO, scope: { mode: "emergency-partial", notApplicable: [], waivers: [] } }; return runs; }), "production-release:artifact-content-invalid");
+    has(rollback((runs) => { runs[0].artifacts[0].content = { ...F.releaseVerdict({ runId: runs[0].id }), decision: DECISION.ROLLOUT_VERIFIED, scope: { mode: "emergency-partial", notApplicable: [], waivers: [] } }; return runs; }), "production-release:artifact-content-invalid");
     // With the signing key configured, an unsigned release verdict is refused.
     has(rollback(null, { context: { hmacKey: F.HMAC_KEY } }), "production-release:artifact-content-invalid");
     // The deploy-production run itself failed (release-metadata never recorded it).
@@ -1464,25 +1474,25 @@ describe("gates beyond promotion: production migration, mobile OTA, rollback tar
 describe("scope: explicit, justified, never a full GO when partial", () => {
   const mobileNA = () => F.fullScope({ notApplicable: [{ component: "mobile", justification: "web/backend-only emergency: no store release in this promotion", source: "dispatch" }] });
 
-  test("an emergency partial (justified mobile N/A) yields PARTIAL_SCOPED_GO and NEVER FULL_PRODUCTION_GO", () => {
+  test("an emergency partial (justified mobile N/A) yields ROLLOUT_VERIFIED_PARTIAL and NEVER ROLLOUT_VERIFIED", () => {
     const scope = mobileNA();
     assert.equal(scope.mode, "emergency-partial");
     assert.deepEqual(scope.problems, []);
     const v = evaluate({ phase: "post-rollout", scope, context: preMutationContext({ scope }), snapshot: F.completeSnapshot("post-rollout", { skip: scopeSkips(scope) }) });
-    assert.equal(v.decision, DECISION.PARTIAL_SCOPED_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL, JSON.stringify(v.reasons, null, 2));
     for (const e of v.evidence.filter((x) => x.component === "mobile")) assert.equal(e.status, "NOT_APPLICABLE");
     // Even with every mobile artifact present, partial stays partial.
     const all = evaluate({ phase: "post-rollout", scope, context: preMutationContext({ scope }) });
-    assert.equal(all.decision, DECISION.PARTIAL_SCOPED_GO);
+    assert.equal(all.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL);
     // A forged verdict claiming FULL on a partial scope is rejected by consumers.
-    assert.ok(checkVerdictExpectations({ ...all, decision: DECISION.FULL_PRODUCTION_GO }, {}).some((p) => /non-full scope/.test(p)));
+    assert.ok(checkVerdictExpectations({ ...all, decision: DECISION.ROLLOUT_VERIFIED }, {}).some((p) => /non-full scope/.test(p)));
   });
 
   test("existing-gate waivers (restore drill, governance, Clerk) cap the decision at partial", () => {
     const scope = F.fullScope({ waivers: [{ gate: "restore-drill", justification: "bootstrap: first drill receipt not yet published" }] });
     assert.equal(scope.mode, "emergency-partial");
     const v = evaluate({ phase: "post-rollout", scope, context: preMutationContext({ scope }) });
-    assert.equal(v.decision, DECISION.PARTIAL_SCOPED_GO);
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL);
   });
 
   test("invalid scopes HOLD: full with exclusions, non-waivable N/A, no justification, unknown gate, expired approval, empty partial", () => {
@@ -1531,7 +1541,7 @@ describe("post-rollout: controlled installation before any GO", () => {
     has(v, "production-rollout:component-held");
     const modelNA = F.fullScope({ notApplicable: [{ component: "model", justification: "model plane not installed in production yet; traffic stays closed" }] });
     v = evaluate({ phase: "post-rollout", scope: modelNA, context: preMutationContext({ scope: modelNA }), snapshot: heldSnapshot(["model-serving-svc"], modelNA) });
-    assert.equal(v.decision, DECISION.PARTIAL_SCOPED_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL, JSON.stringify(v.reasons, null, 2));
     v = evaluate({ phase: "post-rollout", scope: modelNA, context: preMutationContext({ scope: modelNA }), snapshot: heldSnapshot(["identity-svc"], modelNA) });
     has(v, "production-rollout:component-held");
   });
@@ -1573,9 +1583,9 @@ describe("tamper evidence", () => {
   test("a sealed verdict verifies; any edit, re-hash without the key, stripped or missing signature fails", () => {
     const sealed = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
     assert.deepEqual(verifyVerdictIntegrity(sealed, { hmacKey: F.HMAC_KEY, requireSignature: true }).errors, []);
-    const edited = { ...sealed, decision: DECISION.FULL_PRODUCTION_GO };
+    const edited = { ...sealed, decision: DECISION.ROLLOUT_VERIFIED };
     assert.match(verifyVerdictIntegrity(edited, { hmacKey: F.HMAC_KEY }).errors.join(), /altered after sealing/);
-    const rehashed = sealVerdict({ ...sealed, decision: DECISION.FULL_PRODUCTION_GO }); // attacker without the key
+    const rehashed = sealVerdict({ ...sealed, decision: DECISION.ROLLOUT_VERIFIED }); // attacker without the key
     assert.match(verifyVerdictIntegrity(rehashed, { hmacKey: F.HMAC_KEY }).errors.join(), /no HMAC/);
     const forgedSig = { ...rehashed, integrity: { ...rehashed.integrity, hmac: { algorithm: "hmac-sha256", value: "a".repeat(64) } } };
     assert.match(verifyVerdictIntegrity(forgedSig, { hmacKey: F.HMAC_KEY }).errors.join(), /does not verify/);
@@ -1603,25 +1613,64 @@ describe("tamper evidence", () => {
 describe("operator surfaces consume the canonical verdict (never re-derive)", () => {
   const fullGo = () => sealVerdict(evaluate({ phase: "post-rollout", context: preMutationContext() }), { hmacKey: F.HMAC_KEY });
 
-  test("the production decision section: absent/unreadable/tampered/foreign/unproven => HOLD; valid with provenance => verbatim", () => {
+  test("the rollout verification section (never the production GO): absent/unreadable/tampered/foreign/unproven => HOLD; valid with provenance => verbatim", () => {
     const P = F.policy();
     assert.equal(productionDecisionSection({}).decision, DECISION.HOLD);
     assert.match(productionDecisionSection({}).markdown, /HOLD — not established/);
     assert.equal(productionDecisionSection({ source: "x.json", readError: "ENOENT" }).decision, DECISION.HOLD);
     const good = fullGo();
     const ok = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
-    assert.equal(ok.decision, DECISION.FULL_PRODUCTION_GO);
-    assert.match(ok.markdown, /Production decision: FULL_PRODUCTION_GO\*\* \(post-rollout\)/);
+    assert.equal(ok.decision, DECISION.ROLLOUT_VERIFIED);
+    assert.match(ok.markdown, /Rollout verification: ROLLOUT_VERIFIED\*\* \(post-rollout\)/);
     assert.match(ok.markdown, /provenance: HMAC verified/);
     assert.match(ok.markdown, /verify-candidate-evidence\.mjs verify --run/);
-    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.FULL_PRODUCTION_GO, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
+    const tampered = productionDecisionSection({ source: "post.json", verdict: { ...good, scope: { ...good.scope, mode: "full" }, decision: DECISION.ROLLOUT_VERIFIED, generatedAt: "2020-01-01T00:00:00.000Z" }, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
     assert.equal(tampered.decision, DECISION.HOLD);
     assert.match(tampered.markdown, /INVALID/);
     assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.OTHER_SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD);
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12), hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.FULL_PRODUCTION_GO, "a short snapshot id binds by prefix");
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA.slice(0, 12), hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.ROLLOUT_VERIFIED, "a short snapshot id binds by prefix");
     // A HOLD verdict stays HOLD on every surface.
     const hold = sealVerdict(evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { runs[0].conclusion = "failure"; return runs; }) }) }));
     assert.equal(assessVerdictForSurface(hold, { policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD);
+  });
+
+  // Single GO authority: exactly one artifact — the P11 production
+  // certificate — can claim a production GO. The P01 verdict verifies the
+  // rollout; nothing it emits or any surface renders from it reads as a GO.
+  test("single GO authority: no P01 decision is a GO; a verified rollout is never rendered as one; retired GO names are refused", () => {
+    const P = F.policy();
+    assert.deepEqual(Object.values(DECISION).sort(), ["HOLD", "PHASE_PASS", "ROLLOUT_VERIFIED", "ROLLOUT_VERIFIED_PARTIAL"]);
+    for (const d of Object.values(DECISION)) assert.doesNotMatch(d, /GO\b/, `${d} must not read as a GO`);
+    assert.deepEqual([...ROLLOUT_VERIFIED_DECISIONS].sort(), ["ROLLOUT_VERIFIED", "ROLLOUT_VERIFIED_PARTIAL"]);
+    const good = fullGo();
+    assert.equal(good.decision, DECISION.ROLLOUT_VERIFIED);
+    const section = productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
+    assert.ok(section.markdown.includes(GO_AUTHORITY_NOTE), "the section says the GO is the certificate's");
+    assert.ok(section.markdown.startsWith(`## ${ROLLOUT_SECTION_HEADING}`));
+    assert.doesNotMatch(section.markdown, /Production decision|production GO: (FULL|PARTIAL)|FULL_PRODUCTION_GO|PARTIAL_SCOPED_GO/);
+    assert.match(section.markdown, /--expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL/);
+    // A verdict claiming a retired GO name — even correctly re-sealed with the key — is refused everywhere.
+    for (const retired of RETIRED_GO_DECISIONS) {
+      const forged = sealVerdict({ ...good, decision: retired }, { hmacKey: F.HMAC_KEY });
+      assert.match(checkVerdictExpectations(forged, {}).join("\n"), /is retired — a candidate-evidence verdict never issues a production GO/);
+      const a = assessVerdictForSurface(forged, { expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA });
+      assert.equal(a.decision, DECISION.HOLD, retired);
+      assert.equal(productionDecisionSection({ source: "forged.json", verdict: forged, expectSha: F.SHA, hmacKey: F.HMAC_KEY, policy: P, policySha256: F.POLICY_SHA }).decision, DECISION.HOLD);
+    }
+    // No workflow and no release/CI script (tests aside) emits or accepts a
+    // retired GO name; the core only lists them to refuse them.
+    const retiredRe = /FULL_PRODUCTION_GO|PARTIAL_SCOPED_GO/;
+    const offenders = [];
+    for (const dir of [".github/workflows", "scripts/ci", "scripts/release"]) {
+      for (const f of readdirSync(join(F.REPO_ROOT, dir))) {
+        if (!/\.(ya?ml|mjs|json)$/.test(f)) continue;
+        const lines = readFileSync(join(F.REPO_ROOT, dir, f), "utf8").split("\n");
+        lines.forEach((l, i) => {
+          if (retiredRe.test(l) && !(dir === "scripts/ci" && f === "candidate-evidence-core.mjs" && /^export const RETIRED_GO_DECISIONS = /.test(l))) offenders.push(`${dir}/${f}:${i + 1}`);
+        });
+      }
+    }
+    assert.deepEqual(offenders, [], "a retired GO decision name is still produced or accepted");
   });
 
   test("a sha256 seal alone never shows a GO: provenance needs a verified HMAC or the run's own artifact (API)", () => {
@@ -1633,7 +1682,7 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
     assert.match(noKey.problems.join("\n"), /provenance not established/);
     // The same bytes read from the trusted run's artifact through the API.
     const viaRun = productionDecisionSection({ source: "workflow run 900000001", verdict: good, expectSha: F.SHA, policy: P, policySha256: F.POLICY_SHA, provenance: { ok: true, problems: [], runId: F.CURRENT_RUN.id } });
-    assert.equal(viaRun.decision, DECISION.FULL_PRODUCTION_GO);
+    assert.equal(viaRun.decision, DECISION.ROLLOUT_VERIFIED);
     assert.match(viaRun.markdown, /workflow run 900000001 artifact \(API\)/);
     // A failed run-provenance check is never overruled by the verdict itself.
     const badRun = assessVerdictForSurface(good, { policy: P, policySha256: F.POLICY_SHA, provenance: { ok: false, problems: ["run 1 is .github/workflows/ci.yml"] } });
@@ -1670,22 +1719,32 @@ describe("operator surfaces consume the canonical verdict (never re-derive)", ()
       let r = gen({ CANDIDATE_EVIDENCE_VERDICT: verdictFile, CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY });
       assert.equal(r.status, 0, r.stderr);
       let md = readFileSync(join(dir, "report.md"), "utf8");
-      assert.match(md, /Production decision: FULL_PRODUCTION_GO/);
+      assert.match(md, /Rollout verification: ROLLOUT_VERIFIED/);
       assert.match(md, /\| production-rollout \| PASS \|/);
-      writeFileSync(verdictFile, JSON.stringify({ ...good, decision: DECISION.FULL_PRODUCTION_GO, reasons: [], candidate: { ...good.candidate, sha: F.OTHER_SHA } }));
+      // Single GO authority: a verified rollout is not a GO — without the P11
+      // certificate the report's production GO decision is HOLD.
+      assert.match(md, /Production GO decision: HOLD — no production certificate/);
+      assert.ok(md.indexOf("Production GO decision") < md.indexOf("Rollout verification"), "the GO decision (P11) leads, the rollout verification follows");
+      assert.doesNotMatch(md, /Production GO decision: ROLLOUT_VERIFIED|FULL_PRODUCTION_GO|PARTIAL_SCOPED_GO/);
+      // The dated certificate (HOLD; older requirements) never turns the report into a GO.
+      r = gen({ CANDIDATE_EVIDENCE_VERDICT: verdictFile, CANDIDATE_EVIDENCE_HMAC_KEY: F.HMAC_KEY, PRODUCTION_CERTIFICATE: join(F.REPO_ROOT, "docs", "release", "PRODUCTION_CERTIFICATE_2026-09-23.json") });
+      assert.equal(r.status, 0, r.stderr);
+      md = readFileSync(join(dir, "report.md"), "utf8");
+      assert.match(md, /Production GO decision: HOLD\*\*/);
+      writeFileSync(verdictFile, JSON.stringify({ ...good, decision: DECISION.ROLLOUT_VERIFIED, reasons: [], candidate: { ...good.candidate, sha: F.OTHER_SHA } }));
       r = gen({ CANDIDATE_EVIDENCE_VERDICT: verdictFile });
       md = readFileSync(join(dir, "report.md"), "utf8");
-      assert.match(md, /Production decision: HOLD\*\* — verdict INVALID/);
+      assert.match(md, /Rollout verification: HOLD\*\* — verdict INVALID/);
       r = gen({});
       md = readFileSync(join(dir, "report.md"), "utf8");
-      assert.match(md, /Production decision: HOLD — not established/);
+      assert.match(md, /Rollout verification: HOLD — not established/);
       // A genuine verdict file WITHOUT the signing key: sha256 proves only
       // self-consistency — the surface refuses to show the GO.
       writeFileSync(verdictFile, JSON.stringify(good, null, 2));
       r = gen({ CANDIDATE_EVIDENCE_VERDICT: verdictFile });
       assert.equal(r.status, 0, r.stderr);
       md = readFileSync(join(dir, "report.md"), "utf8");
-      assert.match(md, /Production decision: HOLD\*\* — verdict INVALID/);
+      assert.match(md, /Rollout verification: HOLD\*\* — verdict INVALID/);
       assert.match(md, /provenance not established/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -1709,7 +1768,7 @@ describe("model-production-readiness: only an audit of the PRODUCTION environmen
 
   test("a newer STAGING audit never supersedes the production audit (was: false HOLD artifact-missing)", () => {
     const v = post([stagingAudit()]);
-    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(v.reasons, null, 2));
     const e = v.evidence.find((x) => x.id === "model-production-readiness");
     assert.ok(e.ignoredRuns.some((i) => i.runId === 35845416553 && i.reasons.some((r) => r.code === REASON.IDENTITY_ENVIRONMENT_MISMATCH)), JSON.stringify(e.ignoredRuns));
   });
@@ -1728,7 +1787,7 @@ describe("model-production-readiness: only an audit of the PRODUCTION environmen
       context: preMutationContext(),
       snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.4), runAttempt: 2 }); return runs; }) }),
     });
-    assert.equal(v.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(v.reasons, null, 2));
+    assert.equal(v.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(v.reasons, null, 2));
     // ...while one whose latest attempt started before the rollout finished does not.
     const w = evaluate({ phase: "post-rollout", context: preMutationContext(), snapshot: F.completeSnapshot("post-rollout", { mutate: mutateEvidence("model-production-readiness", (runs) => { Object.assign(runs[0], { createdAt: F.iso(0.7), runStartedAt: F.iso(0.6) }); return runs; }) }) });
     has(w, "model-production-readiness:evidence-predates-rollout");
@@ -1765,12 +1824,12 @@ describe("operator surfaces show a decision only for the PRODUCTION post-rollout
     const pre = sealVerdict(evaluate(), { hmacKey: F.HMAC_KEY });
     let s = productionDecisionSection({ source: "pre.json", verdict: pre, expectSha: F.SHA, ...S });
     assert.equal(s.decision, DECISION.HOLD, s.markdown);
-    assert.match(s.markdown, /Production decision: HOLD\*\* — not a production decision \(pre-mutation verdict for production\)/);
+    assert.match(s.markdown, /Rollout verification: HOLD\*\* — not the production rollout verdict \(pre-mutation verdict for production\)/);
     assert.match(s.markdown, /IN FLIGHT/);
     const stg = sealVerdict(evaluate({ phase: "staging-certification", cand: { sha: F.SHA, images: [] } }), { hmacKey: F.HMAC_KEY });
     s = productionDecisionSection({ source: "stg.json", verdict: stg, expectSha: F.SHA, ...S });
     assert.equal(s.decision, DECISION.HOLD);
-    assert.match(s.markdown, /not a production decision \(staging-certification verdict for staging\)/);
+    assert.match(s.markdown, /not the production rollout verdict \(staging-certification verdict for staging\)/);
     // A post-rollout GO re-sealed by a key holder for another environment.
     const good = fullGo();
     const otherEnv = sealVerdict({ ...good, environment: "staging" }, { hmacKey: F.HMAC_KEY });
@@ -1778,7 +1837,7 @@ describe("operator surfaces show a decision only for the PRODUCTION post-rollout
     assert.equal(s.decision, DECISION.HOLD);
     assert.match(s.markdown, /environment staging, not production/);
     // The genuine production GO still renders verbatim.
-    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, ...S }).decision, DECISION.FULL_PRODUCTION_GO);
+    assert.equal(productionDecisionSection({ source: "post.json", verdict: good, expectSha: F.SHA, ...S }).decision, DECISION.ROLLOUT_VERIFIED);
   });
 
   test("SHA unknown: an empty or missing expected SHA never shows a decision", () => {
@@ -2425,13 +2484,13 @@ describe("CLI", () => {
       assert.equal(bad.status, 1, bad.stdout);
     }
     // Tampering is still detected.
-    writeFileSync(out, JSON.stringify({ ...v, decision: DECISION.FULL_PRODUCTION_GO }));
+    writeFileSync(out, JSON.stringify({ ...v, decision: DECISION.ROLLOUT_VERIFIED }));
     const bad = run(["verify", "--verdict", out]);
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /altered after sealing/);
   });
 
-  test("the offline forgery (hand-written snapshot => FULL_PRODUCTION_GO) is refused by verify, with or without a re-hash", () => {
+  test("the offline forgery (hand-written snapshot => ROLLOUT_VERIFIED) is refused by verify, with or without a re-hash", () => {
     const f = files();
     writeFileSync(f.snapshot, JSON.stringify(F.completeSnapshot("post-rollout")));
     const pm = join(scratch, "pm.json");
@@ -2440,8 +2499,8 @@ describe("CLI", () => {
     const r = run([...base(f, post, "post-rollout"), "--pre-mutation-verdict", pm], { GITHUB_RUN_ID: String(F.CURRENT_RUN.id) });
     assert.equal(r.status, 0, r.stderr + r.stdout);
     const forged = JSON.parse(readFileSync(post, "utf8"));
-    assert.equal(forged.decision, DECISION.FULL_PRODUCTION_GO);
-    const verifyArgs = (file) => ["verify", "--verdict", file, "--expect-sha", F.SHA, "--expect-phase", "post-rollout", "--expect-decision", "FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO"];
+    assert.equal(forged.decision, DECISION.ROLLOUT_VERIFIED);
+    const verifyArgs = (file) => ["verify", "--verdict", file, "--expect-sha", F.SHA, "--expect-phase", "post-rollout", "--expect-decision", "ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL"];
     let v = run(verifyArgs(post));
     assert.equal(v.status, 1, v.stdout);
     assert.match(v.stderr, /offline-snapshot/);
@@ -2681,7 +2740,7 @@ describe("CLI", () => {
       assert.equal(loaded.code.policySha256, F.POLICY_SHA, "the surface compares against the committed policy");
       const section = productionDecisionSection({ ...loaded.code, expectSha: F.SHA });
       assert.equal(section.decision, DECISION.HOLD, section.markdown);
-      assert.match(section.markdown, /Production decision: HOLD\*\* — not a production decision \(staging-certification verdict for staging\)/);
+      assert.match(section.markdown, /Rollout verification: HOLD\*\* — not the production rollout verdict \(staging-certification verdict for staging\)/);
     });
   });
 

@@ -4,7 +4,7 @@
 // -----------------------------------------------------------------------------
 // The fixture world is built from the P01 fixtures and the REAL P01 evaluator
 // (evaluateCandidate + sealVerdict): a pre-mutation PHASE_PASS and a
-// post-rollout FULL_PRODUCTION_GO for one candidate, whose judged artifact
+// post-rollout ROLLOUT_VERIFIED for one candidate, whose judged artifact
 // bytes (P07 attestation, device certifications) are the bytes the
 // certificate reads. Around it: a C08 restore receipt in the reference shape,
 // executed ops-drill records with verified provenance, a staging journey
@@ -46,6 +46,7 @@ import { parseYamlLite } from "../../ci/journey-manifest-lib.mjs";
 import * as F from "../../ci/__fixtures__/candidate-evidence/fixtures.mjs";
 import {
   CERTIFICATE_SCHEMA,
+  GO_SECTION_HEADING,
   OPS_DRILL_SCHEMA,
   OUTCOME,
   OUTCOME_CLASS,
@@ -56,6 +57,7 @@ import {
   fullGoInvariantProblems,
   normalizePlaywrightReport,
   normalizeVitestReport,
+  productionGoSection,
   renderCertificateMarkdown,
   resolveCertificateScope,
   runBindingParts,
@@ -509,11 +511,11 @@ function assertNotGo(mutate, { path, status = null, outcome = null, code = null 
 // ── fixture sanity ─────────────────────────────────────────────────────────
 
 describe("fixture: the P01 verdicts come from the real evaluator", () => {
-  test("pre-mutation PHASE_PASS and post-rollout FULL_PRODUCTION_GO for the same run and candidate", () => {
+  test("pre-mutation PHASE_PASS and post-rollout ROLLOUT_VERIFIED for the same run and candidate", () => {
     assert.equal(BASE.pre.decision, DECISION.PHASE_PASS, JSON.stringify(BASE.pre.reasons));
-    assert.equal(BASE.post.decision, DECISION.FULL_PRODUCTION_GO, JSON.stringify(BASE.post.reasons));
+    assert.equal(BASE.post.decision, DECISION.ROLLOUT_VERIFIED, JSON.stringify(BASE.post.reasons));
     assert.equal(BASE.post.evaluator.runId, BASE.pre.evaluator.runId);
-    assert.equal(BASE_MODEL_NA.post.decision, DECISION.PARTIAL_SCOPED_GO, JSON.stringify(BASE_MODEL_NA.post.reasons));
+    assert.equal(BASE_MODEL_NA.post.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL, JSON.stringify(BASE_MODEL_NA.post.reasons));
   });
 
   test("the fixture requirements are a valid requirements document (every reference resolves)", () => {
@@ -551,7 +553,7 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     assert.equal(cert.candidate.manifest.images["model-serving-svc"], CAND.manifest.doc.images["model-serving-svc"].digest);
     assert.equal(cert.candidate.model.servingImage, CAND.manifest.doc.images["model-serving-svc"].digest);
     assert.deepEqual(cert.candidate.schema.map((s) => s.journal).sort(), Object.keys(JOURNALS).sort());
-    assert.equal(cert.p01.postRollout.decision, DECISION.FULL_PRODUCTION_GO);
+    assert.equal(cert.p01.postRollout.decision, DECISION.ROLLOUT_VERIFIED);
     assert.equal(cert.p01.postRollout.verdictSha256, BASE.post.integrity.sha256);
     assert.deepEqual(cert.scope.supportedScope, [SYN_SLICE]);
     assert.ok(cert.evidenceAge.oldestAgeHours > 0);
@@ -660,7 +662,7 @@ describe("unknown evidence is never a pass", () => {
     assert.equal(ch.status, STATUS.MISSING);
     assert.ok(ch.reasons.some((r) => r.code === REASON.VERDICT_NOT_ACCEPTED));
     assert.equal(cert.p01.postRollout.decision, null);
-    assert.ok(fullGoInvariantProblems(cert).some((p) => /not FULL_PRODUCTION_GO/.test(p)));
+    assert.ok(fullGoInvariantProblems(cert).some((p) => /not ROLLOUT_VERIFIED/.test(p)));
   });
 });
 
@@ -719,20 +721,20 @@ describe("skipped evidence HOLDs (every required case must execute)", () => {
 // ── waived ─────────────────────────────────────────────────────────────────
 
 describe("waived evidence is never a pass", () => {
-  test("a restore drill waived in the P01 promotion: the certificate HOLDs even though P01 accepted a PARTIAL_SCOPED_GO", () => {
+  test("a restore drill waived in the P01 promotion: the certificate HOLDs even though P01 verified a ROLLOUT_VERIFIED_PARTIAL rollout", () => {
     const scope = F.fullScope({ waivers: [{ gate: "restore-drill", justification: "bootstrap: first drill receipt not yet published" }] });
     const pair = p01Pair({ scope });
-    assert.equal(pair.post.decision, DECISION.PARTIAL_SCOPED_GO);
+    assert.equal(pair.post.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL);
     const cert = evaluateCertificate(input({ pair }));
     assert.equal(statusAt(cert, "ops.restore-pitr").status, STATUS.WAIVED);
     assert.equal(cert.outcome, OUTCOME.HOLD, dump(cert));
     assert.ok(cert.reasonCodes.includes(`ops.restore-pitr:${REASON.EVIDENCE_WAIVED}`));
   });
 
-  test("a branch-governance or Clerk-matrix waiver in the promotion HOLDs the certificate (P01 accepted it as PARTIAL_SCOPED_GO)", () => {
+  test("a branch-governance or Clerk-matrix waiver in the promotion HOLDs the certificate (P01 verified it as ROLLOUT_VERIFIED_PARTIAL)", () => {
     for (const gate of ["branch-governance", "clerk-matrix"]) {
       const pair = p01Pair({ scope: F.fullScope({ waivers: [{ gate, justification: "fixture: emergency promotion under an approved waiver" }] }) });
-      assert.equal(pair.post.decision, DECISION.PARTIAL_SCOPED_GO, gate);
+      assert.equal(pair.post.decision, DECISION.ROLLOUT_VERIFIED_PARTIAL, gate);
       const cert = evaluateCertificate(input({ pair }));
       assert.equal(cert.outcome, OUTCOME.HOLD, gate);
       assert.ok(cert.reasons.some((r) => r.code === REASON.EVIDENCE_WAIVED && r.detail.includes(gate)), JSON.stringify(cert.reasons));
@@ -847,6 +849,41 @@ describe("identity mismatch invalidates (SHA, manifest, run, image, schema, mode
     assert.ok(checkCertificateExpectations(cert, { requirementsSha256: "a".repeat(64) }).some((p) => /possibly weaker/.test(p)));
     assert.ok(checkCertificateExpectations(cert, { maxAgeHours: 24, now: F.NOW + 25 * H }).some((p) => /older than 24h/.test(p)));
     assert.ok(checkCertificateExpectations(cert, { expectOutcomes: [OUTCOME.PARTIAL_SCOPED] }).length > 0);
+  });
+
+  // Single GO authority: operator surfaces show THIS certificate's outcome as
+  // the production GO decision — and nothing else.
+  test("the production GO section renders the certificate's outcome only when it verifies; everything else is HOLD", () => {
+    const cert = sealCertificate(evaluateCertificate(input()));
+    const reqSha = sha256Hex(bytesOf(SYN_REQ));
+    const go = (over = {}) => productionGoSection({ source: "certificate.json", certificate: cert, expectSha: F.SHA, requirementsSha256: reqSha, now: F.NOW, ...over });
+    const ok = go();
+    assert.equal(ok.outcome, OUTCOME.FULL_GO);
+    assert.ok(ok.markdown.startsWith(`## ${GO_SECTION_HEADING}`));
+    assert.match(ok.markdown, /\*\*Production GO decision: FULL_GO\*\*/);
+    assert.equal(go({ expectSha: F.SHA.slice(0, 12) }).outcome, OUTCOME.FULL_GO, "a short snapshot id binds by prefix");
+    const holds = [
+      ["no certificate", productionGoSection({ expectSha: F.SHA, requirementsSha256: reqSha }), /HOLD — no production certificate/],
+      ["unreadable", productionGoSection({ source: "x.json", readError: "ENOENT", expectSha: F.SHA, requirementsSha256: reqSha }), /unreadable \(ENOENT\)/],
+      ["another candidate", go({ expectSha: F.OTHER_SHA }), /the certificate is for/],
+      ["SHA unknown", go({ expectSha: null }), /SHA unknown/],
+      ["other requirements", go({ requirementsSha256: "a".repeat(64) }), /possibly weaker/],
+      ["no committed requirements digest", go({ requirementsSha256: null }), /no committed requirements digest/],
+      ["too old", go({ maxAgeHours: 24, now: F.NOW + 25 * H }), /older than 24h/],
+      ["tampered", go({ certificate: { ...cert, outcome: OUTCOME.FULL_GO, summary: { ...cert.summary, hold: 0 }, generatedAt: "2020-01-01T00:00:00.000Z" } }), /altered after sealing/],
+      ["a forged FULL_GO over a scoped certificate", go({ certificate: sealCertificate({ ...evaluateCertificate(input()), scope: { mode: "scoped", constraints: [{ component: "mobile" }] } }) }), /FULL_GO invariant/],
+    ];
+    for (const [name, s, re] of holds) {
+      assert.equal(s.outcome, OUTCOME.HOLD, name);
+      assert.match(s.markdown, /\*\*Production GO decision: HOLD/, name);
+      assert.match(s.markdown, re, name);
+    }
+    // The committed dated record is HOLD, and — evaluated under older requirements — invalid today.
+    const dated = read("docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json");
+    const current = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
+    const s = productionGoSection({ source: "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json", certificate: dated, expectSha: dated.candidate.sha, requirementsSha256: current });
+    assert.equal(s.outcome, OUTCOME.HOLD);
+    assert.match(s.markdown, /certificate INVALID, treated as HOLD/);
   });
 });
 
@@ -1230,7 +1267,7 @@ describe("the FULL_GO invariant, re-proven from the certificate alone", () => {
     ["a dated condition without an observation time", (c) => (c.conditions.find((x) => x.id === "model.serving-gate").observedAt = null), /has no observation time/],
     ["a journey evidence item not satisfied", (c) => (c.conditions.find((x) => x.kind === "journey").checks[0].evidence[0].status = STATUS.SKIPPED), /is SKIPPED/],
     ["a scope constraint", (c) => (c.scope.constraints = [constraint()]), /scoped certificate/],
-    ["a PARTIAL_SCOPED_GO production decision", (c) => (c.p01.postRollout.decision = DECISION.PARTIAL_SCOPED_GO), /not FULL_PRODUCTION_GO/],
+    ["a ROLLOUT_VERIFIED_PARTIAL rollout decision", (c) => (c.p01.postRollout.decision = DECISION.ROLLOUT_VERIFIED_PARTIAL), /not ROLLOUT_VERIFIED/],
     ["no release manifest", (c) => (c.candidate.manifest = null), /no release manifest/],
     ["no schema identity", (c) => (c.candidate.schema = []), /no certified schema/],
     ["a certificate-level reason", (c) => c.reasons.push({ code: "x", detail: "y" }), /certificate-level reasons/],
@@ -1356,7 +1393,16 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.equal(claimsAudit.status, STATUS.RED);
     assert.match(claimsAudit.sources[0], /--release$/);
     assert.ok(claimsAudit.reasons.some((r) => /advertised claim audience-neurodivergent rests on slices that are not qualified/.test(r.detail)), JSON.stringify(claimsAudit.reasons.map((r) => r.detail.slice(0, 80))));
-    assert.equal(cert.requirements.sha256, sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json"))), "evaluated under the committed requirements");
+    // A dated record is never edited: it stays bound to the requirements it
+    // was evaluated under (2026-09-23.3, committed at 3241c5d0). The
+    // requirements changed since (2026-09-24.1: the single-GO-authority rename
+    // of the P01 post-rollout decisions to ROLLOUT_VERIFIED[_PARTIAL]), so the
+    // committed-requirements check a consumer runs (`verify`) REFUSES this
+    // record — a current decision needs a re-evaluation, never an edit.
+    assert.deepEqual(cert.requirements, { schema: "aivo.production-certificate.requirements/v1", version: "2026-09-23.3", sha256: "bc4d685672f266a697df46d28de375ae4a774f4296bea6b2bc271aa50d2e4d55" }, "evaluated under the requirements committed when it was recorded");
+    const committedRequirements = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
+    assert.notEqual(cert.requirements.sha256, committedRequirements);
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements }).join("\n"), /evaluated under requirements bc4d6856\w+, not the committed/);
     for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
   });
 });

@@ -20,9 +20,11 @@
  *   - known exceptions (reviewed file, never inferred);
  *   - the admin-certification LANE decision, computed from the above — GO
  *     only when every required artifact exists and passed. It is NOT a
- *     production decision: the production decision is the canonical P01
- *     candidate-evidence verdict (CANDIDATE_EVIDENCE_VERDICT=<path>),
- *     rendered verbatim after integrity + SHA checks; absent/invalid => HOLD.
+ *     production GO: the production GO decision is the P11 production
+ *     certificate's outcome (PRODUCTION_CERTIFICATE=<path>) and the P01
+ *     candidate-evidence verdict (CANDIDATE_EVIDENCE_VERDICT=<path>) is the
+ *     rollout verification — both rendered verbatim after integrity + SHA
+ *     checks; absent/invalid => HOLD.
  *
  * MISSING EVIDENCE IS A FAILURE: every required artifact must exist and be
  * fresh — a lane that silently skipped leaves a hole this generator refuses
@@ -38,6 +40,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { productionDecisionSection } from "./candidate-evidence-core.mjs";
 import { loadVerdictForSurface } from "./verify-candidate-evidence.mjs";
+import { productionGoSection } from "../release/production-certificate-core.mjs";
+import { loadCertificateForSurface } from "../release/production-certificate.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = path.join(ROOT, "docs", "production-readiness", "enterprise-release-evidence.md");
@@ -187,6 +191,8 @@ const exceptions = readJson(
 // the production post-rollout verdict of this SHA under the committed policy
 // is a decision; anything else (incl. absent/invalid/unproven) => HOLD.
 const productionVerdict = productionDecisionSection({ ...(await loadVerdictForSurface(process.env)), expectSha: sha });
+// SINGLE GO AUTHORITY: the production GO is the P11 certificate's outcome only.
+const productionGo = productionGoSection({ ...loadCertificateForSurface(process.env), expectSha: sha });
 
 // ── decision ───────────────────────────────────────────────────────────────
 const decision = problems.length === 0 ? "GO" : "NO-GO";
@@ -209,14 +215,16 @@ lines.push(`> \`node scripts/ci/generate-enterprise-release-evidence.mjs\` after
 lines.push(`> certification lanes (\`pnpm e2e:fullstack\`, a11y, \`pnpm e2e:plane\`,`);
 lines.push(`> visual matrix) and release-gate auditors have run.`);
 lines.push("");
-// P01: the PRODUCTION decision is never computed here — it is the canonical
-// candidate-evidence verdict of the deploy-production run, consumed verbatim
-// (integrity + SHA re-checked; absent/invalid => HOLD). The lane decision
-// below only states whether THIS admin-certification evidence set is complete.
+// The PRODUCTION GO is never computed here — it is the P11 certificate's
+// outcome; the P01 rollout verification is the canonical candidate-evidence
+// verdict of the deploy-production run. Both consumed verbatim (integrity +
+// SHA re-checked; absent/invalid => HOLD). The lane decision below only
+// states whether THIS admin-certification evidence set is complete.
+lines.push(productionGo.markdown);
 lines.push(productionVerdict.markdown);
 lines.push(`## Admin-certification lane decision: **${decision}**`);
 lines.push("");
-lines.push("_This lane decision covers only the administration evidence below. It is not a production GO — the production decision is the candidate-evidence verdict above._");
+lines.push("_This lane decision covers only the administration evidence below. It is not a production GO — only the P11 production certificate above issues one._");
 lines.push("");
 if (decision === "GO") {
   lines.push(
@@ -333,5 +341,5 @@ lines.push("");
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, lines.join("\n"));
-console.log(`${decision === "GO" ? "✓" : "✗"} evidence written to ${path.relative(ROOT, OUT)} — admin-certification lane ${decision}; production decision (candidate-evidence verdict) ${productionVerdict.decision}`);
+console.log(`${decision === "GO" ? "✓" : "✗"} evidence written to ${path.relative(ROOT, OUT)} — admin-certification lane ${decision}; production GO (P11 certificate) ${productionGo.outcome}; rollout verification (candidate-evidence verdict) ${productionVerdict.decision}`);
 process.exit(decision === "GO" ? 0 : 1);

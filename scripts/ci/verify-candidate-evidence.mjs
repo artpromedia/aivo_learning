@@ -47,7 +47,9 @@
 //                                          reasons are pending work (bounded)
 //                --poll-seconds <n>        (default 90)
 //                --policy <path>           (default: the committed policy)
-//              exit 0 = PHASE_PASS / FULL_PRODUCTION_GO / PARTIAL_SCOPED_GO,
+//              exit 0 = PHASE_PASS / ROLLOUT_VERIFIED / ROLLOUT_VERIFIED_PARTIAL
+//              (no P01 decision is a production GO — the P11 certificate
+//              is the single GO authority),
 //              exit 1 = HOLD, exit 2 = usage/configuration error.
 //   verify     check a sealed verdict (tamper evidence + expectations +
 //              PROVENANCE):
@@ -448,7 +450,8 @@ export async function loadVerdictForSurface(env = process.env) {
     policy = null;
   }
   // Reading another phase's artifact is allowed (it is rendered), but only
-  // the post-rollout production verdict is ever shown as the decision.
+  // the post-rollout production verdict is ever shown as the rollout
+  // verification (never as a production GO).
   const phase = env.CANDIDATE_EVIDENCE_PHASE || "post-rollout";
   const base = { policy, policySha256, hmacKey: hmacKeyFromEnv(env) };
   const path = env.CANDIDATE_EVIDENCE_VERDICT || null;

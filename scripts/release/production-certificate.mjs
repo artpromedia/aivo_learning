@@ -749,6 +749,31 @@ async function cmdResolve(args, env) {
 }
 
 /** Static validation: requirements (every reference resolves), matrix, scope. */
+/**
+ * The certificate an operator surface renders as the production GO decision
+ * (single GO authority): PRODUCTION_CERTIFICATE=<certificate.json> — the
+ * `production-certificate-<sha>` artifact of production-certificate.yml —
+ * judged against the COMMITTED requirements (and its HMAC with
+ * PRODUCTION_CERTIFICATE_HMAC_KEY when configured). Returns the
+ * productionGoSection inputs; never throws.
+ */
+export function loadCertificateForSurface(env = process.env) {
+  let requirementsSha256 = null;
+  try {
+    requirementsSha256 = sha256Hex(readBytes(DEFAULT_REQUIREMENTS));
+  } catch {
+    requirementsSha256 = null;
+  }
+  const base = { requirementsSha256, hmacKey: envKey(env, CERT_HMAC_ENV) };
+  const path = env.PRODUCTION_CERTIFICATE || null;
+  if (!path) return { ...base, source: null };
+  try {
+    return { ...base, source: path, certificate: JSON.parse(readFileSync(resolve(path), "utf8")) };
+  } catch (err) {
+    return { ...base, source: path, readError: String(err.message).split("\n")[0] };
+  }
+}
+
 export function validateCommitted(root = REPO_ROOT) {
   const problems = [];
   const rel = (p) => join(root, p);

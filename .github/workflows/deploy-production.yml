@@ -45,10 +45,17 @@ name: Deploy — Production
 #      since it (quiescence) and — for model scope — a production model
 #      readiness audit observed after this rollout that serves the manifest's
 #      model-serving digest with every replica Ready. Only it can emit
-#      FULL_PRODUCTION_GO (full scope) or PARTIAL_SCOPED_GO (any justified
-#      not-applicable component or waiver); release-metadata, which records
+#      ROLLOUT_VERIFIED (full scope) or ROLLOUT_VERIFIED_PARTIAL (any
+#      justified not-applicable component or waiver) — a VERIFIED ROLLOUT of
+#      this candidate, never a production GO; release-metadata, which records
 #      the deployment as successful, needs it. Operator flow + verification
 #      command: docs/devops/candidate-evidence-verdict.md.
+#   7. SINGLE GO AUTHORITY: nothing in this workflow issues a production GO.
+#      The P11 production certificate (production-certificate.yml, triggered
+#      by this run's completion; artifact production-certificate-<sha>) is the
+#      only artifact that can claim one (FULL_GO | PARTIAL_SCOPED | HOLD |
+#      BLOCKED_REAL_ENV); it consumes this run's post-rollout verdict as one
+#      of its conditions. The GitHub Deployment this run records says so.
 # No rebuild occurs here — production runs the identical bytes staging verified.
 
 on:
@@ -749,7 +756,8 @@ jobs:
   # (the P07 attestation is bound to it). Scope: FULL unless a justified
   # not-applicable component (require_mobile=false, or the reviewed
   # scripts/ci/production-release-scope.json) or an existing-gate waiver
-  # applies — then emergency-partial, which can never become a full GO.
+  # applies — then emergency-partial, which can never become ROLLOUT_VERIFIED
+  # (only ROLLOUT_VERIFIED_PARTIAL; and no P01 decision is a production GO).
   # ---------------------------------------------------------------------------
   verify-candidate-evidence:
     needs: [verify-promotion, verify-manifest]
@@ -1397,8 +1405,11 @@ jobs:
           if-no-files-found: error
 
   # Records the GitHub Deployment as SUCCESS — only on a post-rollout verdict
-  # of FULL_PRODUCTION_GO or PARTIAL_SCOPED_GO (P01). The decision, scope and
-  # verdict digest ride in the deployment payload and description.
+  # of ROLLOUT_VERIFIED or ROLLOUT_VERIFIED_PARTIAL (P01): the controlled
+  # installation of this candidate is VERIFIED. It is NOT a production GO: the
+  # description and payload name the P11 production certificate as the single
+  # GO authority (productionGo.decidedBy), and this job never claims one. The
+  # decision, scope and verdict digest ride in the deployment payload.
   release-metadata:
     needs: [verify-promotion, deploy, deploy-backend, smoke-backend, verify-release-identity, verify-post-rollout-evidence]
     runs-on: ubuntu-latest
@@ -1423,11 +1434,20 @@ jobs:
             const sha = process.env.SHA;
             const decision = process.env.DECISION;
             // Defence in depth: the post-rollout job already failed on HOLD.
-            if (!['FULL_PRODUCTION_GO', 'PARTIAL_SCOPED_GO'].includes(decision)) {
-              core.setFailed(`post-rollout candidate-evidence verdict is '${decision}' — the deployment is NOT recorded as a release.`);
+            if (!['ROLLOUT_VERIFIED', 'ROLLOUT_VERIFIED_PARTIAL'].includes(decision)) {
+              core.setFailed(`post-rollout candidate-evidence verdict is '${decision}' — the rollout is NOT verified and the deployment is NOT recorded.`);
               return;
             }
             const verdict = process.env.VERDICT_SHA256 || '';
+            // Single GO authority: this run verifies the ROLLOUT only. The
+            // production GO is the P11 certificate's outcome, never this run's.
+            const productionGo = {
+              decidedBy: 'P11 production certificate',
+              workflow: '.github/workflows/production-certificate.yml',
+              artifact: `production-certificate-${sha}`,
+              outcomes: ['FULL_GO', 'PARTIAL_SCOPED', 'HOLD', 'BLOCKED_REAL_ENV'],
+              decidedHere: false,
+            };
             const dep = await github.rest.repos.createDeployment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -1435,22 +1455,23 @@ jobs:
               environment: 'production',
               required_contexts: [],
               auto_merge: false,
-              description: `${decision}: promoted staging-certified digests to aivo-prod`,
-              payload: { candidateEvidence: { decision, scope: process.env.SCOPE, verdictSha256: verdict } },
+              description: `${decision}: staging-certified digests rolled out to aivo-prod; production GO = P11 certificate`,
+              payload: { candidateEvidence: { decision, scope: process.env.SCOPE, verdictSha256: verdict }, productionGo },
             });
             await github.rest.repos.createDeploymentStatus({
               owner: context.repo.owner,
               repo: context.repo.repo,
               deployment_id: dep.data.id,
               state: 'success',
-              description: `${decision} (verdict ${verdict.slice(0, 12)})`,
+              description: `${decision} (verdict ${verdict.slice(0, 12)}); GO decision: P11 certificate`,
             });
             core.summary
-              .addHeading('Production release')
+              .addHeading('Production rollout (verified)')
               .addList([
                 `commit: ${sha}`,
-                `decision: ${decision} (scope ${process.env.SCOPE})`,
+                `rollout verification: ${decision} (scope ${process.env.SCOPE})`,
                 `post-rollout verdict sha256: ${verdict} (artifact candidate-evidence-post-rollout)`,
+                `production GO decision: NOT issued by this run — the P11 production certificate (${productionGo.workflow}, artifact ${productionGo.artifact}) is the only GO authority`,
                 `web-learner: ${process.env.WEB}`,
                 `help-center: ${process.env.HELP}`,
               ])

@@ -35,7 +35,9 @@
 //     store evidence, deploy report, model audit).
 //   * scope: FULL requires every component. EMERGENCY-PARTIAL requires an
 //     explicit justification for every not-applicable component (waivable
-//     components only) and can NEVER emit FULL_PRODUCTION_GO.
+//     components only) and can NEVER emit ROLLOUT_VERIFIED (only
+//     ROLLOUT_VERIFIED_PARTIAL). No P01 decision is a production GO: the
+//     P11 production certificate is the single GO authority.
 //   * unknown is never a pass: an unobservable API read is a HOLD.
 //   * negative evidence is never discarded: a completed run of the trusted
 //     workflow for the exact candidate that FAILED and executed after the
@@ -117,12 +119,31 @@ export const CANDIDATE_ATTESTATION_SCHEMA = "aivo.candidate-attestation/v1";
 export const CANONICALIZATION = "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)";
 
 export const PHASES = Object.freeze(["staging-certification", "pre-mutation", "post-rollout", "production-migration", "mobile-ota", "rollback-target"]);
+/**
+ * P01 decisions. SINGLE GO AUTHORITY: none of them is a production GO. The
+ * post-rollout success decisions are ROLLOUT-scoped — "this exact candidate's
+ * controlled installation is verified" (ROLLOUT_VERIFIED on full scope,
+ * ROLLOUT_VERIFIED_PARTIAL on a justified emergency-partial scope, which can
+ * never become ROLLOUT_VERIFIED). Production GO (FULL_GO | PARTIAL_SCOPED |
+ * HOLD | BLOCKED_REAL_ENV) is issued ONLY by the P11 production certificate
+ * (scripts/release/production-certificate-core.mjs), which consumes this
+ * verdict among its conditions.
+ */
 export const DECISION = Object.freeze({
   PHASE_PASS: "PHASE_PASS",
   HOLD: "HOLD",
-  FULL_PRODUCTION_GO: "FULL_PRODUCTION_GO",
-  PARTIAL_SCOPED_GO: "PARTIAL_SCOPED_GO",
+  ROLLOUT_VERIFIED: "ROLLOUT_VERIFIED",
+  ROLLOUT_VERIFIED_PARTIAL: "ROLLOUT_VERIFIED_PARTIAL",
 });
+/** The post-rollout success decisions (a verified controlled installation — never a GO). */
+export const ROLLOUT_VERIFIED_DECISIONS = Object.freeze([DECISION.ROLLOUT_VERIFIED, DECISION.ROLLOUT_VERIFIED_PARTIAL]);
+/**
+ * Decision names this verifier emitted before the single-GO-authority change.
+ * A verdict carrying one is refused everywhere it is consumed: a P01 verdict
+ * never claims a production GO. (No deploy-production run ever produced one:
+ * P01 had not reached main.)
+ */
+export const RETIRED_GO_DECISIONS = Object.freeze(["FULL_PRODUCTION_GO", "PARTIAL_SCOPED_GO"]);
 export const SCOPE_MODES = Object.freeze(["full", "emergency-partial"]);
 const SHA_BINDINGS = new Set(["head_sha", "head_sha_or_artifact", "artifact", "none", "current-run"]);
 const AGE_BASES = new Set(["oldest-job", "newest-job"]);
@@ -867,7 +888,7 @@ const CONTENT_VALIDATORS = {
   "production-release-verdict"(doc, { candidateSha, candidate, policy, run, context }) {
     // The post-rollout verdict of an actual deploy-production run: sealed (and
     // HMAC-verified when a key is configured), online, produced BY this run,
-    // a GO for this exact commit and — when a manifest is being re-pinned —
+    // a verified rollout (ROLLOUT_VERIFIED[_PARTIAL]) of this exact commit and — when a manifest is being re-pinned —
     // for byte-identical manifest bytes.
     if (!isObject(doc) || doc.schema !== VERDICT_SCHEMA) return { problems: [contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `not a ${VERDICT_SCHEMA} document`)] };
     const problems = [];
@@ -875,7 +896,7 @@ const CONTENT_VALIDATORS = {
     const integrity = verifyVerdictIntegrity(doc, { hmacKey, requireSignature: Boolean(hmacKey) });
     for (const e of integrity.errors) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `release verdict integrity: ${e}`));
     if (doc.phase !== "post-rollout") problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `release verdict phase ${doc.phase}`));
-    if (![DECISION.FULL_PRODUCTION_GO, DECISION.PARTIAL_SCOPED_GO].includes(doc.decision)) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, `the production installation ended ${doc.decision} — never released`));
+    if (!ROLLOUT_VERIFIED_DECISIONS.includes(doc.decision)) problems.push(contentProblem(REASON.ARTIFACT_CONTENT_INVALID, RETIRED_GO_DECISIONS.includes(doc.decision) ? `the release verdict claims ${doc.decision}, a retired decision — a candidate-evidence verdict never issues a production GO` : `the production installation ended ${doc.decision} — its rollout was never verified`));
     if (doc.candidate?.sha !== candidateSha) problems.push(contentProblem(REASON.IDENTITY_SHA_MISMATCH, `release verdict is for ${doc.candidate?.sha}`));
     for (const p of evaluatorProvenanceProblems(doc, policy)) problems.push(contentProblem(REASON.EVALUATOR_UNTRUSTED, p));
     if (String(doc.evaluator?.runId ?? "") !== String(run.id)) problems.push(contentProblem(REASON.IDENTITY_RUN_MISMATCH, `release verdict was evaluated by run ${doc.evaluator?.runId ?? "?"}, not ${run.id}`));
@@ -1295,7 +1316,7 @@ function candidateChecks({ candidate, candidateSha, phase, policy }) {
  * only if no other production mutation (promotion, rollback, production
  * migration) ran — or is pending — after this run's backend rollout
  * completed. A post-rollout job re-run days later after a rollback would
- * otherwise mint a GO for a state production no longer runs.
+ * otherwise mint a verified rollout for a state production no longer runs.
  */
 function evaluateQuiescence({ policy, snapshot, anchors, currentRun }) {
   const q = policy.postRolloutQuiescence;
@@ -1313,7 +1334,7 @@ function evaluateQuiescence({ policy, snapshot, anchors, currentRun }) {
 }
 
 /**
- * Release currency (mobile-ota): the commit's GO release must be what
+ * Release currency (mobile-ota): the commit's verified release must be what
  * production CURRENTLY runs — no promotion or production rollback mutated
  * production after that release run's backend rollout completed. Anchored on
  * the ACCEPTED production-release run (excluded itself).
@@ -1330,7 +1351,7 @@ function evaluateReleaseCurrency({ policy, snapshot, anchors, evidence }) {
     anchor: anchors.get(`${rc.anchor.evidence}::${rc.anchor.job}`),
     anchorLabel: `the release run ${release?.runId ?? "?"}'s ${rc.anchor.job}`,
     excludeRunIds: release?.runId != null ? [release.runId] : [],
-    consequence: "that release is no longer what production runs (publish an OTA of the current GO release instead)",
+    consequence: "that release is no longer what production runs (publish an OTA of the current verified release instead)",
   });
 }
 
@@ -1567,9 +1588,10 @@ export function evaluateCandidate({ policy, policySha256, phase, candidate, scop
   let decision;
   if (reasons.length > 0) decision = DECISION.HOLD;
   else if (phase !== "post-rollout") decision = DECISION.PHASE_PASS;
-  else decision = scope.mode === "full" ? DECISION.FULL_PRODUCTION_GO : DECISION.PARTIAL_SCOPED_GO;
-  // Structural guarantee, independent of the branch above.
-  if (scope?.mode !== "full" && decision === DECISION.FULL_PRODUCTION_GO) decision = DECISION.HOLD;
+  else decision = scope.mode === "full" ? DECISION.ROLLOUT_VERIFIED : DECISION.ROLLOUT_VERIFIED_PARTIAL;
+  // Structural guarantee, independent of the branch above: an
+  // emergency-partial scope never yields the full-scope decision.
+  if (scope?.mode !== "full" && decision === DECISION.ROLLOUT_VERIFIED) decision = DECISION.HOLD;
 
   const reasonCodes = [...new Set(reasons.map((r) => `${r.evidenceId}:${r.code}`))].sort();
   return {
@@ -1710,8 +1732,11 @@ export function checkVerdictExpectations(verdict, { expectSha = null, expectPhas
     for (const ref of expectImages) if (!evaluated.has(ref)) problems.push(`image ${ref} is not one the verdict evaluated (${[...evaluated].join(", ") || "none"})`);
   }
   if (expectDecisions && !expectDecisions.includes(verdict?.decision)) problems.push(`verdict decision ${verdict?.decision}, expected one of ${expectDecisions.join(", ")}`);
-  if (verdict?.decision === DECISION.FULL_PRODUCTION_GO && verdict?.scope?.mode !== "full") problems.push("FULL_PRODUCTION_GO on a non-full scope is invalid");
-  if ([DECISION.FULL_PRODUCTION_GO, DECISION.PARTIAL_SCOPED_GO].includes(verdict?.decision) && verdict?.phase !== "post-rollout") problems.push(`${verdict.decision} is only valid for the post-rollout phase`);
+  if (verdict?.decision === DECISION.ROLLOUT_VERIFIED && verdict?.scope?.mode !== "full") problems.push("ROLLOUT_VERIFIED on a non-full scope is invalid");
+  if (ROLLOUT_VERIFIED_DECISIONS.includes(verdict?.decision) && verdict?.phase !== "post-rollout") problems.push(`${verdict.decision} is only valid for the post-rollout phase`);
+  // Single GO authority: a P01 verdict is never a production GO; the retired
+  // GO names are refused outright (only the P11 certificate issues a GO).
+  if (RETIRED_GO_DECISIONS.includes(verdict?.decision)) problems.push(`decision ${verdict.decision} is retired — a candidate-evidence verdict never issues a production GO (the P11 production certificate is the only GO authority)`);
   if (verdict?.decision !== DECISION.HOLD && (verdict?.reasons?.length ?? 0) > 0) problems.push("a non-HOLD verdict carries hold reasons");
   if (policy !== undefined && verdict?.decision !== DECISION.HOLD) {
     for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
@@ -1740,11 +1765,14 @@ export const HMAC_PROVENANCE_LABEL = "HMAC verified (sealed by a CANDIDATE_EVIDE
  * than HOLD is displayed only with PROVENANCE: the phase's trusted online
  * evaluator, the committed policy (`policySha256`) AND (a verified HMAC, or
  * `provenance` — the result of checkVerdictRunProvenance for the run the
- * surface read it from). A surface renders the PRODUCTION decision, so only
- * a post-rollout verdict for the production environment can be one: a
- * pre-mutation (in flight), staging-certification or any other phase's
- * verdict is shown as HOLD — "not a production decision". A surface that does
- * not know which SHA it describes never shows a decision ("SHA unknown").
+ * surface read it from). A surface renders the production ROLLOUT
+ * verification, so only a post-rollout verdict for the production environment
+ * can be one: a pre-mutation (in flight), staging-certification or any other
+ * phase's verdict is shown as HOLD — "not the production rollout verdict". A
+ * surface that does not know which SHA it describes never shows a decision
+ * ("SHA unknown"). SINGLE GO AUTHORITY: even a valid ROLLOUT_VERIFIED is
+ * never presented as a production GO — only the P11 production certificate
+ * issues one (production-certificate-core.mjs productionGoSection).
  */
 export const PRODUCTION_DECISION_PHASE = "post-rollout";
 export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null } = {}) {
@@ -1754,20 +1782,20 @@ export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = n
   if (integrity.errors.length === 0) {
     problems.push(...checkVerdictExpectations(verdict, {}));
     const want = typeof expectSha === "string" ? expectSha.trim().toLowerCase() : "";
-    if (!want) problems.push("SHA unknown — the surface did not name the commit it describes, so no verdict can be its production decision");
+    if (!want) problems.push("SHA unknown — the surface did not name the commit it describes, so no verdict can be its production rollout verdict");
     else if (!(/^[0-9a-f]{7,40}$/.test(want) && String(verdict.candidate?.sha ?? "").startsWith(want))) {
       problems.push(`verdict is for ${verdict.candidate?.sha}, not ${expectSha}`);
     }
-    // Only the production post-rollout verdict is a production decision.
+    // Only the production post-rollout verdict verifies the production rollout.
     const productionEnv = policy?.phases?.[PRODUCTION_DECISION_PHASE]?.environment ?? "production";
     if (verdict.phase !== PRODUCTION_DECISION_PHASE) {
       scopeProblems.push(
         verdict.phase === "pre-mutation"
-          ? "not a production decision: a pre-mutation verdict is IN FLIGHT (candidate qualification before the controlled installation) — only the post-rollout verdict is the production decision"
-          : `not a production decision: a ${verdict.phase ?? "unknown"}-phase verdict — only the post-rollout verdict for ${productionEnv} is`,
+          ? "not the production rollout verdict: a pre-mutation verdict is IN FLIGHT (candidate qualification before the controlled installation) — only the post-rollout verdict verifies the rollout"
+          : `not the production rollout verdict: a ${verdict.phase ?? "unknown"}-phase verdict — only the post-rollout verdict for ${productionEnv} is`,
       );
     }
-    if (verdict.environment !== productionEnv) scopeProblems.push(`not a production decision: the verdict is for environment ${verdict.environment ?? "unknown"}, not ${productionEnv}`);
+    if (verdict.environment !== productionEnv) scopeProblems.push(`not the production rollout verdict: the verdict is for environment ${verdict.environment ?? "unknown"}, not ${productionEnv}`);
     if (verdict.decision !== DECISION.HOLD) {
       for (const p of evaluatorProvenanceProblems(verdict, policy)) problems.push(`provenance: ${p}`);
       problems.push(...policyDigestProblems(verdict, policySha256));
@@ -1788,35 +1816,39 @@ export function assessVerdictForSurface(verdict, { expectSha = null, hmacKey = n
 }
 
 /**
- * The "production decision" section every operator surface renders. Inputs
- * are what the surface read (a file, or the run artifact through the API —
- * nothing is recomputed):
+ * The "production rollout verification" section every operator surface
+ * renders (the P01 post-rollout verdict — NOT the production GO, which only
+ * the P11 certificate issues). Inputs are what the surface read (a file, or
+ * the run artifact through the API — nothing is recomputed):
  *   - no source            => HOLD, not established
  *   - unreadable source    => HOLD
  *   - invalid/foreign/tampered/unproven verdict => HOLD (with the reasons)
  *   - valid verdict with provenance => its own decision, verbatim
  */
-export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null, heading = "Production candidate verdict (canonical, P01)" } = {}) {
-  const lines = [`## ${heading}`, ""];
+export const ROLLOUT_SECTION_HEADING = "Production rollout verification (canonical P01 verdict — not the production GO)";
+export const GO_AUTHORITY_NOTE =
+  "_Not a production GO: the production GO decision is issued only by the P11 production certificate (FULL_GO | PARTIAL_SCOPED | HOLD | BLOCKED_REAL_ENV; `production-certificate.yml`), which consumes this verdict as one of its conditions._";
+export function productionDecisionSection({ source = null, verdict = null, readError = null, expectSha = null, hmacKey = null, policy = null, policySha256 = null, provenance = null, heading = ROLLOUT_SECTION_HEADING } = {}) {
+  const lines = [`## ${heading}`, "", GO_AUTHORITY_NOTE, ""];
   let decision = DECISION.HOLD;
   if (!source) {
-    lines.push("**Production decision: HOLD — not established.** No candidate-evidence verdict was supplied for this SHA.");
+    lines.push("**Rollout verification: HOLD — not established.** No post-rollout candidate-evidence verdict was supplied for this SHA.");
     lines.push("Read the post-rollout verdict of the `deploy-production.yml` run from its artifact (`CANDIDATE_EVIDENCE_RUN_ID=<run id>` with a");
     lines.push("GITHUB_TOKEN — run-identity provenance), or supply the downloaded `post-rollout-verdict.json` (`CANDIDATE_EVIDENCE_VERDICT=<path>`,");
     lines.push("HMAC-verified with `CANDIDATE_EVIDENCE_HMAC_KEY` — proves only that a key holder sealed it).");
   } else if (readError || !verdict) {
-    lines.push(`**Production decision: HOLD** — the verdict at \`${source}\` is unreadable (${readError ?? "empty"}).`);
+    lines.push(`**Rollout verification: HOLD** — the verdict at \`${source}\` is unreadable (${readError ?? "empty"}).`);
   } else {
     const a = assessVerdictForSurface(verdict, { expectSha, hmacKey, policy, policySha256, provenance });
     decision = a.decision;
-    const label = a.valid ? ` (${verdict.phase})` : a.notProductionDecision ? ` — not a production decision (${verdict.phase ?? "unknown"} verdict for ${verdict.environment ?? "unknown"}), treated as HOLD` : " — verdict INVALID, treated as HOLD";
-    lines.push(`**Production decision: ${a.decision}**${label} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? HMAC_PROVENANCE_LABEL : `workflow run ${provenance?.runId} artifact (API) — run identity`}` : ""}`);
+    const label = a.valid ? ` (${verdict.phase})` : a.notProductionDecision ? ` — not the production rollout verdict (${verdict.phase ?? "unknown"} verdict for ${verdict.environment ?? "unknown"}), treated as HOLD` : " — verdict INVALID, treated as HOLD";
+    lines.push(`**Rollout verification: ${a.decision}**${label} · source \`${source}\`${a.provenance ? ` · provenance: ${a.provenance === "hmac" ? HMAC_PROVENANCE_LABEL : `workflow run ${provenance?.runId} artifact (API) — run identity`}` : ""}`);
     for (const p of a.problems) lines.push(`- invalid: ${p}`);
     lines.push("");
     lines.push(renderVerdictMarkdown(verdict, { heading: "Candidate evidence verdict", integrity: a.integrity }));
   }
   lines.push("");
-  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` (GITHUB_TOKEN — run identity, preferred; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY — proves only that a key holder sealed it).");
+  lines.push("Verify independently: `node scripts/ci/verify-candidate-evidence.mjs verify --run <deploy-production run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL` (GITHUB_TOKEN — run identity, preferred; or `--verdict <file> --require-signature` with CANDIDATE_EVIDENCE_HMAC_KEY — proves only that a key holder sealed it).");
   lines.push("");
   return { decision, markdown: lines.join("\n") };
 }

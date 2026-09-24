@@ -53,16 +53,25 @@
 //                     verdict's own scope agrees with;
 //   FULL_GO           every required condition is SATISFIED by non-rehearsal
 //                     evidence bound to this candidate, the post-rollout P01
-//                     verdict is FULL_PRODUCTION_GO with provenance, and no
-//                     scope constraint exists. A separate invariant check
-//                     (fullGoInvariantProblems) re-proves this from the
-//                     certificate itself and downgrades to HOLD otherwise.
+//                     verdict is ROLLOUT_VERIFIED (full scope) with
+//                     provenance, and no scope constraint exists. A separate
+//                     invariant check (fullGoInvariantProblems) re-proves this
+//                     from the certificate itself and downgrades to HOLD
+//                     otherwise.
+//
+// SINGLE GO AUTHORITY: this certificate is the ONLY artifact that can claim a
+// production GO. The P01 verdicts are rollout-scoped (PHASE_PASS before the
+// installation; ROLLOUT_VERIFIED[_PARTIAL] after it) and are consumed here as
+// conditions; deploy-production.yml records a verified rollout and names this
+// certificate as the GO authority; operator surfaces render its outcome
+// (productionGoSection) as the production GO decision.
 //
 // Tamper evidence follows the P01 verdict convention: sha256 over canonical
 // JSON (candidate-evidence-core canonicalJson) and, when a key is configured
 // and the evaluation runs online, HMAC-SHA256 over the same bytes. A sha256
-// proves only self-consistency; the certificate is evidence, never a gate —
-// the P01 verdict remains the production gate.
+// proves only self-consistency. The certificate gates no mutation: the P01
+// verdicts remain the MUTATION gates (promotion, re-pin, OTA) — a GO is a
+// statement about a release, never a precondition the pipeline waits on.
 // =============================================================================
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -495,7 +504,7 @@ function classifyVerdictProblems(verdict, { sha, policySha256, integrityOk }) {
   return { status: STATUS.UNVERIFIABLE, code: REASON.VERDICT_INVALID };
 }
 
-/** Post-rollout verdict: the production decision, consumed as every operator surface consumes it. */
+/** Post-rollout verdict: the verified rollout (a condition of the GO, never the GO), consumed as every operator surface consumes it. */
 function assessPostRollout(ctx, cond) {
   const src = ctx.p01?.postRollout;
   const realEnv = true;
@@ -1516,12 +1525,13 @@ export function evaluateCertificate(input) {
 /**
  * FULL_GO re-proven from the certificate alone: every condition SATISFIED
  * with non-rehearsal evidence and an observation time, no scope constraint,
- * the post-rollout decision FULL_PRODUCTION_GO, a manifest and a schema bound.
+ * the post-rollout decision ROLLOUT_VERIFIED (full-scope verified rollout), a
+ * manifest and a schema bound.
  */
 export function fullGoInvariantProblems(cert) {
   const problems = [];
   if (cert?.scope?.mode !== "full" || asList(cert?.scope?.constraints).length) problems.push("a scoped certificate is never FULL_GO");
-  if (cert?.p01?.postRollout?.decision !== P01.FULL_PRODUCTION_GO) problems.push(`the post-rollout decision is ${cert?.p01?.postRollout?.decision ?? "absent"}, not FULL_PRODUCTION_GO`);
+  if (cert?.p01?.postRollout?.decision !== P01.ROLLOUT_VERIFIED) problems.push(`the post-rollout decision is ${cert?.p01?.postRollout?.decision ?? "absent"}, not ROLLOUT_VERIFIED`);
   if (!cert?.candidate?.manifest?.sha256) problems.push("no release manifest is bound");
   if (!asList(cert?.candidate?.schema).length) problems.push("no certified schema identity is bound");
   if (asList(cert?.reasons).length) problems.push("certificate-level reasons exist");
@@ -1597,6 +1607,59 @@ export function checkCertificateExpectations(cert, { expectSha = null, expectOut
     if (!Number.isFinite(t) || (now - t) / HOUR_MS > maxAgeHours) problems.push(`the certificate (${cert?.generatedAt}) is older than ${maxAgeHours}h`);
   }
   return problems;
+}
+
+// ---------------------------------------------------------------------------
+// operator surfaces: the production GO decision (single GO authority)
+// ---------------------------------------------------------------------------
+
+export const GO_SECTION_HEADING = "Production GO decision (P11 production certificate — the single GO authority)";
+
+/**
+ * The "production GO decision" section every operator surface renders: the
+ * P11 certificate's outcome, verbatim, and ONLY when the certificate verifies
+ * (sealed and unaltered, for the SHA the surface describes — a full SHA or an
+ * unambiguous >= 7-hex prefix — under the committed requirements, the FULL_GO
+ * invariant re-proven, and within `maxAgeHours` when given). Anything else —
+ * no certificate, unreadable, tampered, foreign, evaluated under other
+ * requirements — renders HOLD. The P01 rollout verification is rendered
+ * separately (candidate-evidence-core productionDecisionSection) and is never
+ * the GO. Pure: the caller reads the file.
+ */
+export function productionGoSection({ source = null, certificate = null, readError = null, expectSha = null, hmacKey = null, requirementsSha256 = null, maxAgeHours = null, now = Date.now(), heading = GO_SECTION_HEADING } = {}) {
+  const lines = [`## ${heading}`, ""];
+  let outcome = OUTCOME.HOLD;
+  let valid = false;
+  if (!source) {
+    lines.push("**Production GO decision: HOLD — no production certificate.** No P11 certificate was supplied for this SHA; no other artifact (a P01 verdict, a deployment record, a lane decision) can claim a production GO.");
+    lines.push("Supply the `production-certificate-<sha>` artifact of `production-certificate.yml` (`PRODUCTION_CERTIFICATE=<certificate.json>`; HMAC-verified with `PRODUCTION_CERTIFICATE_HMAC_KEY` when configured).");
+  } else if (readError || !certificate) {
+    lines.push(`**Production GO decision: HOLD** — the certificate at \`${source}\` is unreadable (${readError ?? "empty"}).`);
+  } else {
+    const integrity = verifyCertificateIntegrity(certificate, { hmacKey });
+    const problems = [...integrity.errors];
+    if (integrity.ok) {
+      const want = typeof expectSha === "string" ? expectSha.trim().toLowerCase() : "";
+      if (!want) problems.push("SHA unknown — the surface did not name the commit it describes, so no certificate can be its GO decision");
+      else if (!(/^[0-9a-f]{7,40}$/.test(want) && String(certificate.candidate?.sha ?? "").startsWith(want))) problems.push(`the certificate is for ${certificate.candidate?.sha}, not ${expectSha}`);
+      if (!HEX64_RE.test(String(requirementsSha256 ?? ""))) problems.push("no committed requirements digest is available to compare the certificate with — never a GO decision");
+      problems.push(...checkCertificateExpectations(certificate, { requirementsSha256: HEX64_RE.test(String(requirementsSha256 ?? "")) ? requirementsSha256 : null, maxAgeHours, now }));
+    }
+    valid = problems.length === 0;
+    outcome = valid ? certificate.outcome : OUTCOME.HOLD;
+    lines.push(`**Production GO decision: ${outcome}**${valid ? "" : " — certificate INVALID, treated as HOLD"} · source \`${source}\`${valid && integrity.signature === "verified" ? " · HMAC verified" : ""}`);
+    for (const p of problems) lines.push(`- invalid: ${p}`);
+    if (valid) {
+      const s = certificate.summary ?? {};
+      lines.push(`- candidate \`${certificate.candidate?.sha}\`; generated ${certificate.generatedAt}; requirements ${certificate.requirements?.version ?? "?"}`);
+      lines.push(`- conditions: ${s.satisfied ?? "?"} satisfied, ${s.hold ?? "?"} hold, ${s.blockedRealEnv ?? "?"} blocked-real-env, ${s.notApplicable ?? "?"} not applicable`);
+      for (const r of asList(certificate.reasons).slice(0, 5)) lines.push(`- ${r.code}: ${r.detail}`);
+    }
+  }
+  lines.push("");
+  lines.push("Verify independently: `node scripts/release/production-certificate.mjs verify --certificate <certificate.json> --expect-sha <sha>` (summary: `… summarize --certificate <certificate.json>`).");
+  lines.push("");
+  return { outcome, valid, markdown: lines.join("\n") };
 }
 
 // ---------------------------------------------------------------------------

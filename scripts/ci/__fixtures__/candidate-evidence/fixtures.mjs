@@ -159,8 +159,8 @@ export function modelAudit({ exitCode = 0, blockers = [], images = [MODEL_IMAGE]
   };
 }
 
-/** The sealed post-rollout GO verdict an actual deploy-production run published. */
-export function releaseVerdict({ runId, sha = SHA, decision = DECISION.FULL_PRODUCTION_GO, manifestSha = candidate().manifest.sha256, mode = "full", evaluator = null, hmacKey = null } = {}) {
+/** The sealed post-rollout (verified-rollout) verdict an actual deploy-production run published. */
+export function releaseVerdict({ runId, sha = SHA, decision = DECISION.ROLLOUT_VERIFIED, manifestSha = candidate().manifest.sha256, mode = "full", evaluator = null, hmacKey = null } = {}) {
   return sealVerdict(
     {
       schema: VERDICT_SCHEMA,

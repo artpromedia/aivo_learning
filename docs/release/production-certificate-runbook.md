@@ -5,9 +5,23 @@ serve production, and why. It is assembled by `scripts/release/production-certif
 I/O) over `scripts/release/production-certificate-core.mjs` (pure) from the decisions the canonical
 verifiers already made. It never re-derives them.
 
-**It is evidence, never a gate.** Nothing waits on it. The P01 post-rollout candidate-evidence
-verdict of the `deploy-production.yml` run remains the production gate
-(`docs/devops/candidate-evidence-verdict.md`).
+**It is the single production GO authority — and it gates no mutation.** Exactly one artifact can
+claim a production GO: this certificate (`FULL_GO` / `PARTIAL_SCOPED`). The P01 candidate-evidence
+verdicts are rollout-scoped and remain the MUTATION gates (`docs/devops/candidate-evidence-verdict.md`):
+`PHASE_PASS` before the controlled installation, `ROLLOUT_VERIFIED` / `ROLLOUT_VERIFIED_PARTIAL` after
+it (renamed from `FULL_PRODUCTION_GO` / `PARTIAL_SCOPED_GO`, which a verdict can no longer carry). The
+certificate consumes them as conditions; nothing waits on the certificate, so a HOLD certificate
+never takes a verified rollout out of rollback or OTA eligibility.
+
+* `deploy-production.yml` → `release-metadata` records the GitHub Deployment as a **verified
+  rollout** whose payload names this certificate as the GO authority (`productionGo`:
+  `decidedBy: "P11 production certificate"`, `decidedHere: false`); it never claims a GO.
+* Operator surfaces (`scripts/ci/generate-operational-readiness-report.mjs`,
+  `scripts/ci/generate-enterprise-release-evidence.mjs`) render **"Production GO decision"** from this
+  certificate only — `PRODUCTION_CERTIFICATE=<certificate.json>` (the `production-certificate-<sha>`
+  artifact), verified by `productionGoSection` (sealed, this SHA, the committed requirements, the
+  FULL_GO invariant; `PRODUCTION_CERTIFICATE_HMAC_KEY` when configured) — and below it the P01
+  **rollout verification**, labelled as never a GO. No certificate, or an invalid one ⇒ HOLD.
 
 ## 1. Outcome
 
@@ -15,7 +29,7 @@ Exactly one of:
 
 | Outcome | When |
 | --- | --- |
-| `FULL_GO` | Every required condition and journey check is `SATISFIED` by non-rehearsal evidence bound to the candidate; the post-rollout verdict is `FULL_PRODUCTION_GO` with provenance; no scope constraint; re-proven from the certificate alone by `fullGoInvariantProblems`. |
+| `FULL_GO` | Every required condition and journey check is `SATISFIED` by non-rehearsal evidence bound to the candidate; the post-rollout verdict is `ROLLOUT_VERIFIED` (full-scope verified rollout) with provenance; no scope constraint; re-proven from the certificate alone by `fullGoInvariantProblems`. |
 | `PARTIAL_SCOPED` | Everything required is satisfied and at least one component (`mobile`, `model`) or `scopeable` journey check is `NOT_APPLICABLE` under a constraint in `docs/release/production-certificate-scope.json` that is justified, ticketed, unexpired, says how public claims are constrained and (for a component) matches the P01 verdict's own not-applicable scope. Needs an accepted production verdict. |
 | `HOLD` | Anything red, identity-mismatched, stale, skipped, waived or unverifiable, or evidence missing that needs no real environment to produce (a CI artifact, a declared evidence **producer gap**), or an invalid scope. |
 | `BLOCKED_REAL_ENV` | Nothing is `HOLD`, but some evidence can only come from a real environment (production rollout, device lab, GPU, provider sandbox, a real drill) or exists only as a rehearsal. |
@@ -38,7 +52,7 @@ certificate's provenance is its workflow-run artifact, read back through the Act
 | --- | --- |
 | `release.identity` | Build & Publish `release-manifest` (the deploy run's own copy, digest-checked) |
 | `release.pre-mutation-verdict` | P01 `verifyVerdictIntegrity` + `checkVerdictExpectations` + provenance; same deploy run as the post-rollout verdict |
-| `release.post-rollout-verdict` | P01 `assessVerdictForSurface` (integrity, SHA, trusted online evaluator, policy digest, run identity or HMAC) |
+| `release.post-rollout-verdict` | P01 `assessVerdictForSurface` (integrity, SHA, trusted online evaluator, policy digest, run identity or HMAC); accepts `ROLLOUT_VERIFIED` / `ROLLOUT_VERIFIED_PARTIAL` — the verified rollout, a condition of the GO, never the GO |
 | `db.real-postgres-certification` | P07 `verifyCombined` against the candidate's required-suite manifest; schema revisions vs the candidate journals; the bytes the P01 verdict judged |
 | `release.launch-evidence-ledger` | `check-evidence-launch.mjs` `evaluateLaunch` at the SHA |
 | `model.production-readiness-audit` | the P01 verdict's `model-production-readiness` entry AND the report it judged (the same bytes) through `evaluateAudit` (image = manifest digest, environment production); 24 h freshness on both. A verdict entry whose report was not read is `UNVERIFIABLE` |
@@ -128,7 +142,10 @@ Offline reproduction from local files (never signed): add `--now <iso>` and pass
 `--restore-receipt-dir`, `--journey-execution`, `--device-certification`, `--ops-drill`.
 
 The dated committed record for 2026-09-23 was produced this way:
-`docs/release/PRODUCTION_CERTIFICATE_2026-09-23.{json,md}`.
+`docs/release/PRODUCTION_CERTIFICATE_2026-09-23.{json,md}`. It is bound to the requirements it was
+evaluated under (`2026-09-23.3`, sha256 `bc4d6856…`) and is never edited; since the requirements
+changed (`2026-09-24.1`: the single-GO-authority rename of the accepted post-rollout decisions),
+`verify` against the committed requirements refuses it — re-evaluate for a current decision.
 
 ## 5. Supplying operator evidence
 
@@ -179,7 +196,7 @@ weaker job-level record.
 | --- | --- | --- | --- | --- |
 | `release.identity` | release-identity | yes | build-artifacts.yml (302784704) artifact release-manifest for the candidate SHA | Merge the candidate to main; Build & Publish Artifacts publishes release-manifest (commit == SHA). gh run download <build run> -n release-manifest |
 | `release.pre-mutation-verdict` | p01-verdict | yes | deploy-production.yml (302713686) artifact candidate-evidence-pre-mutation | `gh workflow run deploy-production.yml -f git_sha=<sha>`; then `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase pre-mutation --expect-decision PHASE_PASS` |
-| `release.post-rollout-verdict` | p01-verdict | yes | deploy-production.yml artifact candidate-evidence-post-rollout, read through the Actions API | After the controlled installation: `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO` |
+| `release.post-rollout-verdict` | p01-verdict | yes | deploy-production.yml artifact candidate-evidence-post-rollout, read through the Actions API | After the controlled installation: `node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL` |
 | `db.real-postgres-certification` | db-certification | no | ci.yml db-certification job artifact db-certification-attestation | `gh run download <CI run for the SHA> -n db-certification-attestation` |
 | `release.launch-evidence-ledger` | launch-evidence-ledger | yes | docs/release/launch-evidence.json judged by evaluateLaunch | An operator records each block with gitSha == <sha> and a verifiable evidenceRef; `pnpm evidence:launch -- --sha <sha>` |
 | `model.production-readiness-audit` | model-audit | yes | model-production-readiness.yml artifact model-readiness-production-<runId> | `gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=<approved-stock\|aivo-derivative> -f required_pools=aivo-tutor` (docs/ops/model-readiness-audit.md) |

@@ -22,14 +22,14 @@
       "evaluatorWorkflow": { "path": ".github/workflows/deploy-production.yml", "id": 302713686, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-pre-mutation", "file": "pre-mutation-verdict.json", "producerJob": "verify-candidate-evidence" },
       "maxVerdictAgeHours": 4,
-      "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held). The first production mutation job re-checks this verdict AFTER its Environment approval and refuses it when it is older than maxVerdictAgeHours (evidence can go stale or red while an approval waits)."
+      "description": "Candidate + staging qualification before ANY production mutation. Requires no live production audit, so a not-yet-installed production service can still receive its first controlled installation (traffic held). Every production mutation job that waits for its own Environment approval (publish-scorecard-secret, and the deploy / deploy-backend jobs inside reusable-deploy.yml / reusable-helm-deploy.yml) re-checks this verdict AFTER that approval and refuses it when it is older than maxVerdictAgeHours (evidence can go stale or red while an approval waits)."
     },
     "post-rollout": {
       "environment": "production",
       "requiresManifest": true,
       "evaluatorWorkflow": { "path": ".github/workflows/deploy-production.yml", "id": 302713686, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-post-rollout", "file": "post-rollout-verdict.json", "producerJob": "verify-post-rollout-evidence" },
-      "description": "After the controlled installation: the pre-mutation verdict of THIS run, re-checked candidate evidence, this run's rollout/smoke/identity jobs (rolled out at most 72h ago), the deploy report (no unjustified HELD component), no other production mutation since the rollout and, for model scope, a production model-readiness audit observed after the rollout that serves the manifest's model-serving digest with every replica Ready. Only this phase can emit FULL_PRODUCTION_GO or PARTIAL_SCOPED_GO."
+      "description": "After the controlled installation: the pre-mutation verdict of THIS run, re-checked candidate evidence, this run's rollout/smoke/identity jobs (rolled out at most 72h ago), the deploy report (no unjustified HELD component), no other production mutation since the rollout and, for model scope, a production model-readiness audit observed after the rollout that serves the manifest's model-serving digest with every replica Ready. Only this phase can emit ROLLOUT_VERIFIED (full scope) or ROLLOUT_VERIFIED_PARTIAL (emergency-partial scope) — a verified controlled installation of this exact candidate, never a production GO: the P11 production certificate is the single GO authority and consumes this verdict as one of its conditions."
     },
     "production-migration": {
       "environment": "production",
@@ -44,14 +44,14 @@
       "evaluatorWorkflow": { "path": ".github/workflows/mobile.yml", "id": 300415873, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-mobile-ota", "file": "mobile-ota-verdict.json", "producerJob": "verify-ota-evidence" },
       "maxVerdictAgeHours": 4,
-      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit's GO production release must be what production CURRENTLY runs (releaseCurrency: no later promotion or production rollback mutated production after that release's backend rollout — its backend is what the OTA talks to), and the commit must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA. publish-update re-checks this verdict after the mobile-production approval (maxVerdictAgeHours)."
+      "description": "Gate for publishing an over-the-air JS/asset update to the EAS production branch (served to store binaries on the production channel): the commit's verified production release (post-rollout ROLLOUT_VERIFIED[_PARTIAL]) must be what production CURRENTLY runs (releaseCurrency: no later promotion or production rollback mutated production after that release's backend rollout — its backend is what the OTA talks to), and the commit must carry green CI (incl. P07), Security, supply chain and real Android/iOS/device certification for the exact SHA. publish-update re-checks this verdict after the mobile-production approval (maxVerdictAgeHours)."
     },
     "rollback-target": {
       "environment": "production",
       "requiresManifest": true,
       "evaluatorWorkflow": { "path": ".github/workflows/rollback.yml", "id": 302713691, "refs": ["refs/heads/main"] },
       "verdictArtifact": { "name": "candidate-evidence-rollback-target", "file": "rollback-target-verdict.json", "producerJob": "verify-rollback-target" },
-      "description": "Gate for the emergency re-pin of a previous release manifest into production (rollback.yml to_run_id/to_commit): the target commit's newest production installation must have ended in a GO post-rollout verdict for byte-identical manifest bytes. It never re-checks current CI (rollback must work while evidence is red) and it can never promote a build production has not released."
+      "description": "Gate for the emergency re-pin of a previous release manifest into production (rollback.yml to_run_id/to_commit): the target commit's newest production installation must have ended in a verified-rollout post-rollout verdict (ROLLOUT_VERIFIED[_PARTIAL]) for byte-identical manifest bytes. It never re-checks current CI (rollback must work while evidence is red) and it can never promote a build production has not released."
     }
   },
   "components": {
@@ -66,7 +66,7 @@
     "mobile": { "waivable": true, "description": "Real Android/iOS/device certification verdicts and bound store-release evidence" },
     "model": { "waivable": true, "description": "Model runtime qualification for the exact SHA and, after rollout, the production model-readiness audit" },
     "production-rollout": { "waivable": false, "description": "This run's controlled installation, smoke, served identity and deploy report" },
-    "production-release": { "waivable": false, "description": "A GO post-rollout verdict of an actual deploy-production run for this exact commit and manifest (rollback target / OTA)" }
+    "production-release": { "waivable": false, "description": "A verified-rollout (ROLLOUT_VERIFIED[_PARTIAL]) post-rollout verdict of an actual deploy-production run for this exact commit and manifest (rollback target / OTA)" }
   },
   "waivableGates": {
     "restore-drill": "deploy-production require_restore_drill=false (verify-restore-drill waiver)",
@@ -87,7 +87,7 @@
     ]
   },
   "releaseCurrency": {
-    "description": "mobile-ota: an OTA of commit X talks to the production backend, so X's GO release must be what production CURRENTLY runs: no promotion or production rollback mutated production (or is pending) after the accepted release run's backend rollout completed. A later promotion that HOLDs before mutating does not count; production migrations (forward-compatible expand/contract schema changes) are not watched here.",
+    "description": "mobile-ota: an OTA of commit X talks to the production backend, so X's verified release must be what production CURRENTLY runs: no promotion or production rollback mutated production (or is pending) after the accepted release run's backend rollout completed. A later promotion that HOLDs before mutating does not count; production migrations (forward-compatible expand/contract schema changes) are not watched here.",
     "phases": ["mobile-ota"],
     "anchor": { "evidence": "production-release", "job": "deploy-backend / deploy" },
     "maxRuns": 100,
