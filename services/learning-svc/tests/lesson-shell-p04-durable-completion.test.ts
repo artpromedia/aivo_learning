@@ -65,6 +65,9 @@ import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
+// buildApp starts the real unclaimed-completion cron unless NODE_ENV=test; it swept this suite's aged lessons mid-test in CI.
+process.env.NODE_ENV = "test";
+
 let app: any;
 let db: any;
 let closeDb: any;
