@@ -34,7 +34,7 @@ overview surfaces "N degraded" and the chart cards fall back to error/empty stat
 |---|---|---|
 | Subscription / invite email not delivered | `/platform/emails` (status, attempts, provider error) → Resend | `POSTMARK_*`, comms-svc outbox worker |
 | Pilot provisioning failed | wizard error message → `/platform/audit`, `/platform/pilots` | `BILLING_SVC_URL`, internal service token — see `admin-provisioning-flow.md` |
-| Background job stuck | `/platform/jobs` (last run, status) → Run now | owning service `*_URL` for `/internal/jobs/:name/run-now` |
+| Background job stuck | `/platform/jobs` (last run, status) → Run now (answers `ran` or `skipped` + reason, e.g. `not-leader`) | owning service `*_URL` for `/internal/jobs/:name/run-now`; `AIVO_INTERNAL_SECRET` on admin-svc and the owning service (the route answers 503 without it, 401 on a mismatch) |
 | Tenant/learner counts wrong or zero | `/platform/system-health` `issues[]` | partial migration / dropped grant on a specific table |
 | Webhook not firing | `/platform/settings` → Webhooks (read-only) | webhooks are managed via IaC/API (no create route in the console) |
 | Step-up dialog loops / 400 | `/api/auth/step-up` config | `IDENTITY_SVC_URL`, step-up signing keys |
@@ -47,6 +47,7 @@ overview surfaces "N degraded" and the chart cards fall back to error/empty stat
 | `BILLING_SVC_URL` | BFF → billing-svc (subscriptions, Pilots read model) | empty Pilots/subscriptions; provisioning 502 |
 | `ADMIN_SVC_URL` | BFF/server reads → admin-svc (most consoles) | empty/error cards platform-wide |
 | `INTERNAL_SERVICE_TOKEN` **or** `INTERNAL_SERVICE_KEY` | server-to-server auth (unified in `@aivo/security` — either name works) | provisioning/invite fail closed (401/503) if neither is set; set one value across identity/billing/comms |
+| `AIVO_INTERNAL_SECRET` (admin-svc) | authenticates `/internal/jobs/:name/run-now` and the console's Run now calls | admin-svc refuses to boot in production/staging (`src/boot-env.ts`); elsewhere run-now answers 503 `internal_secret_unconfigured` |
 | `POSTMARK_*` / `COMMS_SVC_URL` | transactional email | invites/upgrades never send; visible in `/platform/emails` |
 | `CURRICULUM_PERSISTENCE` | curriculum authoring mode | curriculum writes 503 in `snapshot` mode |
 | `NEXT_PUBLIC_PLATFORM_FIXTURES` | dev/preview only | when `true`, unconfigured reads render typed fixtures (must be **unset in prod**) |
