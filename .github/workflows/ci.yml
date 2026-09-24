@@ -381,6 +381,20 @@ jobs:
           node scripts/ci/check-service-workspace-entrypoints.mjs
           node --test scripts/ci/__tests__/check-service-workspace-entrypoints.test.mjs
 
+      # Three release-path scripts whose offline suites no workflow ran: the
+      # Android system-image installer the device lanes call (mobile-e2e.yml),
+      # the secret preflight's required-row / per-environment decisions
+      # (secret-preflight.yml, gating staging and production deploys) and the
+      # release-manifest verifier every production deploy fails closed on
+      # (deploy-production.yml). A guard nobody runs protects nothing. Pure
+      # Node + bash; stubbed probes, no network, no credentials.
+      - name: Release-path script self-tests (Android image install, secret preflight, release manifest)
+        run: |
+          node --test \
+            scripts/ci/__tests__/install-android-system-image.test.mjs \
+            scripts/ci/__tests__/secret-preflight.test.mjs \
+            scripts/ci/__tests__/verify-release-manifest.test.mjs
+
   verify-test:
     runs-on: ubuntu-latest
     # vitest alone measures ~35 min cold (2026-09-16, four consecutive runs:
