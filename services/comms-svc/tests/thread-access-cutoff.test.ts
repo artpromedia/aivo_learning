@@ -399,7 +399,8 @@ test("an ACCEPTED grant past its expiresAt is expired authority: cannot create, 
   const { randomUUID } = h;
   const cgId = randomUUID();
   await h.db.insert(h.db0.users).values({ id: cgId, tenantId: h.tenantId, email: `x-${cgId.slice(0, 8)}@t.test`, name: "Ex Caregiver", role: "CAREGIVER" });
-  const expiresAt = new Date(Date.now() + 200);
+  // Setup before the "while live" send took >200 ms on a CI runner (billing-integration, run 36003442248).
+  const expiresAt = new Date(Date.now() + 2_000);
   const [grant] = await h.db.insert(h.db0.learnerAccessGrants).values({
     tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.ids.parent, userId: cgId,
     relationship: "caregiver", invitationSource: "parent_invited", status: "ACCEPTED", expiresAt,
@@ -409,7 +410,7 @@ test("an ACCEPTED grant past its expiresAt is expired authority: cannot create, 
   // While live: a thread with the parent opens.
   const threadId = await h.openThread([cgId]);
   assert.equal((await h.send(threadId, cgToken, "on it")).statusCode, 201);
-  await sleep(300); // the grant runs out
+  await sleep(Math.max(0, expiresAt.getTime() - Date.now()) + 100); // the grant runs out
   const refused = await h.send(threadId, cgToken, "late");
   assert.equal(refused.statusCode, 403);
   assert.equal(refused.json().error, "access_expired");

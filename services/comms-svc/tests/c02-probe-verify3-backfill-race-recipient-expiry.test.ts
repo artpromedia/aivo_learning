@@ -292,7 +292,8 @@ test("c02 probe (verify-3): a silent stream ends with access_expired when the me
   const abort = new AbortController();
   try {
     const cg = await h.mkUser("CAREGIVER", "Cam Giver");
-    const expiresAt = new Date(Date.now() + 900);
+    // Thread + stream + first ping must all land while the grant is live, even on a slow runner.
+    const expiresAt = new Date(Date.now() + 2_000);
     const [grant] = await h.db.insert(h.db0.learnerAccessGrants).values({
       tenantId: h.tenantId, learnerId: h.learnerId, grantedBy: h.parent, userId: cg.id,
       relationship: "caregiver", invitationSource: "parent_invited", status: "ACCEPTED", acceptedAt: new Date(), expiresAt,
