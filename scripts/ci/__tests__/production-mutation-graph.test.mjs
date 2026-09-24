@@ -1404,8 +1404,10 @@ describe("model-runtime-qualification.yml: a candidate_sha dispatch qualifies ex
       return { status: r.status, output: readFileSync(out, "utf8") };
     };
     assert.deepEqual(exec("", "diverged"), { status: 0, output: `sha=${HEAD}\n` });
-    assert.deepEqual(exec("A".repeat(40), "ahead"), { status: 0, output: `sha=${"a".repeat(40)}\n` });
-    for (const [input, status, why] of [["c".repeat(39), "ahead", "short"], ["c".repeat(40), "behind", "newer than the head"], ["c".repeat(40), "diverged", "off the branch"], ["c".repeat(40), "", "compare unreadable"]]) {
+    assert.deepEqual(exec("a".repeat(40), "ahead"), { status: 0, output: `sha=${"a".repeat(40)}\n` });
+    // Refused, never normalized: the run title carries the RAW input and the
+    // policy binds a run that fails before attesting to the SHA its title names.
+    for (const [input, status, why] of [["A".repeat(40), "ahead", "upper case (the title would name A…, the run a…)"], [`${"c".repeat(40)} `, "ahead", "padded"], ["c".repeat(39), "ahead", "short"],["c".repeat(40), "behind", "newer than the head"], ["c".repeat(40), "diverged", "off the branch"], ["c".repeat(40), "", "compare unreadable"]]) {
       assert.equal(exec(input, status).status, 1, why);
     }
     rmSync(dir, { recursive: true, force: true });

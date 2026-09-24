@@ -43,8 +43,11 @@ name: Mobile Release
 # for it), the release job checks out and verifies exactly that SHA, EAS
 # builds it, and mobile-release-evidence.json records it as gitSha
 # (RELEASE_SHA — GITHUB_SHA cannot be overridden). The policy binds the run
-# through that evidence (never through the head it ran on); a run that failed
-# before writing it binds by its head and by its title (run-name below).
+# through that evidence (never through the head it ran on); a run without it
+# (failed before writing it, or still running) is about the SHA its title
+# names (run-name below — the raw input, so the resolve step refuses anything
+# but an exact lower-case 40-hex SHA rather than normalizing it), never about
+# its head.
 
 run-name: "Mobile Release ${{ inputs.track }} — ${{ inputs.release_sha || github.sha }}"
 
@@ -62,7 +65,7 @@ on:
         options: [ios, android, all]
         required: true
       release_sha:
-        description: "P01: the exact 40-hex candidate commit to build and submit (must be on the dispatched ref's history, i.e. main). Empty = the dispatched ref's head."
+        description: "P01: the exact lower-case 40-hex candidate commit to build and submit (must be on the dispatched ref's history, i.e. main). Empty = the dispatched ref's head."
         type: string
         required: false
         default: ""
@@ -120,9 +123,13 @@ jobs:
           set -euo pipefail
           sha="${HEAD_SHA}"
           if [ -n "${INPUT_SHA}" ]; then
-            sha="$(printf '%s' "${INPUT_SHA}" | tr '[:upper:]' '[:lower:]')"
+            # EXACTLY a lower-case 40-hex SHA — refused, never normalized: the
+            # run-name (evaluated before any job) carries this raw input, and
+            # the policy binds a run that fails before writing its evidence
+            # to the SHA its title names. What the title says is what shipped.
+            sha="${INPUT_SHA}"
             if ! [[ "${sha}" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error title=release_sha malformed::'${INPUT_SHA}' is not a full 40-hex commit SHA."
+              echo "::error title=release_sha malformed::'${INPUT_SHA}' is not a full lower-case 40-hex commit SHA (not normalized: the run title carries the raw input)."
               exit 1
             fi
             status="$(gh api "repos/${GH_REPO}/compare/${sha}...${HEAD_SHA}" --jq '.status')"

@@ -27,7 +27,7 @@
 
 import { createHash } from "node:crypto";
 import zlib from "node:zlib";
-import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isInconclusiveConclusion, isNegativeConclusion, requiredEvidence } from "./candidate-evidence-core.mjs";
+import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isInconclusiveConclusion, isNegativeConclusion, negativeEvidenceTitleRe, requiredEvidence } from "./candidate-evidence-core.mjs";
 
 export const MAX_ARTIFACT_BYTES = 25 * 1024 * 1024;
 const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
@@ -359,8 +359,9 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
   // candidate: the core measures "newer" against when the accepted run's
   // EVIDENCE began, which a partial re-run can leave far behind its latest
   // attempt. Such runs (for the candidate by head SHA or by the policy's
-  // negative-evidence title) are kept — never silently truncated.
-  const titleRe = def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", candidateSha.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))) : null;
+  // negative-evidence title, case-insensitively: the title carries the raw
+  // dispatch input) are kept — never silently truncated.
+  const titleRe = negativeEvidenceTitleRe(def, candidateSha);
   const forCandidate = (r) => r.head_sha === candidateSha || (titleRe !== null && titleRe.test(String(r.display_title ?? "")));
   const mayContradict = (r) =>
     forCandidate(r) &&

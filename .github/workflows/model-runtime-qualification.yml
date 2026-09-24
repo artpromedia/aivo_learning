@@ -25,8 +25,10 @@
 # all of them succeeded — publishes model-runtime-qualification-attestation
 # naming it. The policy binds a run through that attestation (and only
 # through it: a dispatch for an older SHA neither certifies nor holds the
-# HEAD it ran on); a run that failed before attesting binds by its head and
-# by its title (run-name below). The GPU/RunPod preflight is NOT candidate
+# HEAD it ran on); a run without one (failed before attesting, or still
+# running) is about the SHA its title names (run-name below — the raw input,
+# so Resolve refuses anything but an exact lower-case 40-hex SHA rather than
+# normalizing it), never about its head. The GPU/RunPod preflight is NOT candidate
 # evidence and runs only with gpu_preflight=true (its honest BLOCKED_REAL_ENV
 # failure would otherwise fail every candidate dispatch).
 name: model-runtime-qualification
@@ -67,7 +69,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate_sha:
-        description: "P01: the exact 40-hex candidate commit to qualify (must be on the dispatched ref's history, i.e. main). Empty = the dispatched ref's head."
+        description: "P01: the exact lower-case 40-hex candidate commit to qualify (must be on the dispatched ref's history, i.e. main). Empty = the dispatched ref's head."
         type: string
         required: false
         default: ""
@@ -104,9 +106,13 @@ jobs:
           set -euo pipefail
           sha="${HEAD_SHA}"
           if [ -n "${INPUT_SHA}" ]; then
-            sha="$(printf '%s' "${INPUT_SHA}" | tr '[:upper:]' '[:lower:]')"
+            # EXACTLY a lower-case 40-hex SHA — refused, never normalized: the
+            # run-name (evaluated before any job) carries this raw input, and
+            # the policy binds a run that fails before attesting to the SHA
+            # its title names. What the title says is what was tested.
+            sha="${INPUT_SHA}"
             if ! [[ "${sha}" =~ ^[0-9a-f]{40}$ ]]; then
-              echo "::error title=candidate_sha malformed::'${INPUT_SHA}' is not a full 40-hex commit SHA."
+              echo "::error title=candidate_sha malformed::'${INPUT_SHA}' is not a full lower-case 40-hex commit SHA (not normalized: the run title carries the raw input)."
               exit 1
             fi
             status="$(gh api "repos/${REPO}/compare/${sha}...${HEAD_SHA}" --jq '.status')"

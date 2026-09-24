@@ -386,6 +386,7 @@
       "shaBinding": "head_sha_or_artifact",
       "shaArtifact": { "name": "mobile-release-evidence", "field": "gitSha" },
       "negativeEvidenceTitle": "^Mobile Release production — {sha}$",
+      "subjectTitle": "^Mobile Release (?:internal|production) — {sha}$",
       "requiredJobs": ["certification-gate", "release"],
       "artifacts": [
         { "name": "mobile-release-evidence", "producerJob": "release", "file": "mobile-release-evidence.json", "content": "mobile-release-evidence" },

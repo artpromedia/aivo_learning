@@ -267,9 +267,12 @@ test("release_sha resolution executes fail closed: malformed or off-history SHAs
     return { status: r.status, output: readFileSync(out, "utf8") };
   };
   assert.deepEqual(exec("", "diverged"), { status: 0, output: `sha=${HEAD}\n` }, "no release_sha: the dispatched head");
-  assert.deepEqual(exec("A".repeat(40), "ahead"), { status: 0, output: `sha=${"a".repeat(40)}\n` }, "an ancestor of the head, normalized");
+  assert.deepEqual(exec("a".repeat(40), "ahead"), { status: 0, output: `sha=${"a".repeat(40)}\n` }, "an ancestor of the head");
   assert.equal(exec("c".repeat(40), "identical").status, 0);
-  for (const [input, status, why] of [["c".repeat(12), "ahead", "short"], ["z".repeat(40), "ahead", "not hex"], ["c".repeat(40), "behind", "newer than the head"], ["c".repeat(40), "diverged", "off the branch"], ["c".repeat(40), "", "compare unreadable"]]) {
+  // Refused, never normalized: the run title carries the RAW input, and the
+  // policy binds a run that fails before writing its evidence to the SHA its
+  // title names — so the SHA that runs must be byte-identical to the title's.
+  for (const [input, status, why] of [["A".repeat(40), "ahead", "upper case (the title would name A…, the run a…)"], [` ${"c".repeat(40)}`, "ahead", "padded"], ["c".repeat(12), "ahead", "short"],["z".repeat(40), "ahead", "not hex"], ["c".repeat(40), "behind", "newer than the head"], ["c".repeat(40), "diverged", "off the branch"], ["c".repeat(40), "", "compare unreadable"]]) {
     assert.equal(exec(input, status).status, 1, why);
   }
   rmSync(dir, { recursive: true, force: true });

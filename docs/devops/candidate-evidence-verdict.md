@@ -48,8 +48,8 @@ display name, a staging tag or an old attempt):
 | `e2e-api-ui` | `e2e.yml` (299518286) | api-e2e |
 | `e2e-realinfra` | `e2e-realinfra.yml` (303699891) | realinfra |
 | `mobile-device-certification` (mobile scope) | `mobile-e2e.yml` (323891131), schedule / dispatch lanes | plan, seed-preflight, android/ios build + shards + `-cert`, ≥2 device jobs per platform, mobile-e2e-verdict; `e2e-certification-{android,ios}` verified with `verify-e2e-certification.mjs verifyOne`, suite `full` |
-| `mobile-store-release` (mobile scope) | `mobile-release.yml` (302784710) | certification-gate, release; `mobile-release-evidence` (`gitSha` == SHA, production track/profile, PASS). Binds through that evidence's `gitSha`: a `release_sha=<sha>` dispatch at a newer main HEAD is evidence for `<sha>` only; a run that failed before writing evidence binds by head and by its title `Mobile Release production — <sha>` |
-| `model-runtime-qualification` (model scope) | `model-runtime-qualification.yml` (345023937) | Resolve candidate, the three source-level qualification jobs, Candidate attestation; `model-runtime-qualification-attestation` (`aivo.candidate-attestation/v1`: the SHA every job checked out and verified, this run and its head, every job covered). Binds through the attestation: a `candidate_sha=<sha>` dispatch at a newer main HEAD is evidence for `<sha>` only; a run that failed before attesting binds by head and by its title `model-runtime-qualification — candidate: <sha>` |
+| `mobile-store-release` (mobile scope) | `mobile-release.yml` (302784710) | certification-gate, release; `mobile-release-evidence` (`gitSha` == SHA, production track/profile, PASS). Binds through that evidence's `gitSha`: a `release_sha=<sha>` dispatch at a newer main HEAD is evidence for `<sha>` only. A run without that evidence (failed at the certification gate, still running) is about the SHA its title names (`Mobile Release internal|production — <sha>`, `subjectTitle`), never about the head it ran on; a production-track one titled for the candidate at another head is negative/pending evidence about it (`negativeEvidenceTitle`, case-insensitive) |
+| `model-runtime-qualification` (model scope) | `model-runtime-qualification.yml` (345023937) | Resolve candidate, the three source-level qualification jobs, Candidate attestation; `model-runtime-qualification-attestation` (`aivo.candidate-attestation/v1`: the SHA every job checked out and verified, this run and its head, every job covered). Binds through the attestation: a `candidate_sha=<sha>` dispatch at a newer main HEAD is evidence for `<sha>` only. A run without an attestation (a qualification job failed, so the success-only attestation job was skipped; or still running) is about the SHA its title `model-runtime-qualification — candidate: <sha>` names (case-insensitive): negative/pending evidence about `<sha>`, never evidence about the head it ran on. A title naming no commit (a malformed input `Resolve candidate` refuses) is about no SHA |
 | `production-rollout` (post-rollout) | **this** `deploy-production.yml` run (302713686) | verify-candidate-evidence, promotion-ready, publish-scorecard-secret, `deploy / deploy`, verify-release-identity, `deploy-backend / deploy`, `smoke-backend / smoke`, finished ≤ 72 h ago; `deploy-report-production` (ok, not a dry run, same manifest, no unjustified HELD component) |
 | `production-quiescence` (post-rollout) | `deploy-production.yml`, `rollback.yml` (302713691), `migrations.yml` (302784708) | no other promotion, production rollback or production migration ran — or is pending — after this run's `deploy-backend / deploy` completed. Runs that cannot touch production do not count: a run title naming a non-production target (`Rollback staging …`, `Database Migrations staging|schedule — …` — both workflows' `run-name` carries the target; untitled/legacy runs stay watched) and a watched reusable call GitHub lists under its bare caller name because it was **skipped** (`migrate-production` on the nightly migration cycle, real run 35822511972) |
 | `model-production-readiness` (model scope, post-rollout) | `model-production-readiness.yml` (364996276) | audit whose evidence began **after** this rollout completed (its `audit` job and its latest attempt both started after it — re-running some other job of a pre-rollout audit does not count; ≤ 24 h); `model-readiness-production-<runId>` with exitCode 0, no blockers, **every desired replica (> 0) Ready**, rollout observed, and the deployment serving exactly `<manifest model-serving-svc repository>@<digest>`. A run whose own artifact is `model-readiness-staging-<runId>` audited staging and is ignored (`identity-environment-mismatch`) — a later staging audit never supersedes the production one; a run of unknown environment (e.g. failed before uploading) still counts |
@@ -62,9 +62,18 @@ numeric id, an allowed event, head branch `main` (the staging-certification
 phase also accepts `claude/**` pushes), exact head SHA — or, for lanes that
 can test a SHA other than their own head (staging, device lanes, the store
 release, model runtime qualification), the SHA their own bound artifact names,
-and then **only** that SHA: a `release_sha` / `candidate_sha` dispatch at main
-HEAD for an older candidate neither certifies nor holds that HEAD (release-DAG
-liveness: an exact candidate can get this evidence after main advanced). The most recently
+and then **only** that SHA. A run of such a lane WITHOUT its artifact (it
+failed before producing it, or is still running) whose run title names the
+SHA it was dispatched for (`negativeEvidenceTitle` / `subjectTitle`, matched
+case-insensitively — the `run-name` carries the raw input) is about THAT SHA
+(negative or pending evidence only, never positive), and a title naming no
+commit at all is about no SHA. So a `release_sha` / `candidate_sha` / exact-
+release dispatch at main HEAD for another SHA neither certifies nor holds that
+HEAD — green, failed before its artifact, or still running (release-DAG
+liveness: an exact candidate can get this evidence after main advanced).
+`model-runtime-qualification.yml` and `mobile-release.yml` refuse (never
+normalize) an input that is not exactly a lower-case 40-hex SHA, so the SHA a
+run tests is byte-identical to the one its title names. The most recently
 **executed** identity-matching run is the evidence — ordered by its latest
 attempt's start (`run_started_at` resets on a re-run), so a failed re-run of an
 older-created run outvotes a green run created after it — and its **latest
@@ -86,11 +95,14 @@ with the downloaded zip matching the API digest.
   failure observed since; a **"Re-run all jobs"** re-executes everything and
   legitimately supersedes an earlier failure. An identity-matching run for
   the candidate still **in progress** since then HOLDs as
-  `evidence-pending`. "For the candidate" means its head SHA or, for a lane
-  that tests a SHA other than its own head, its bound certification artifact
-  or its policy-pinned run title (`negativeEvidenceTitle`: the
+  `evidence-pending` — and so does a dispatch titled for the candidate that is
+  still running at another head (bound by title). "For the candidate" means
+  its head SHA or, for a lane that tests a SHA other than its own head, its
+  bound certification artifact (then only the SHA it names) or, without one,
+  its policy-pinned run title (`negativeEvidenceTitle`, case-insensitive: the
   operator-dispatched `Mobile E2E — exact-release lane: <sha>` runs at main
-  HEAD and, failing at seed-preflight, uploads no artifact). Pull-request runs
+  HEAD and, failing at seed-preflight, uploads no artifact). A run whose
+  title names ANOTHER SHA is never "for" the head it ran on. Pull-request runs
   (a synthetic merge commit), forks, other branches and runs executed before
   the accepted evidence began do not count.
 * **A cancelled run is judged, not dropped.** A run for the candidate that

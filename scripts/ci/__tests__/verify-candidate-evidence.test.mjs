@@ -649,6 +649,121 @@ describe("release-DAG liveness: a lane dispatched for an older candidate binds t
     assert.deepEqual(status(v, MRQ).newerFailedRuns.map((r) => r.boundBy), ["title"]);
   });
 
+  // Review round 1 (verifier probe-liveness / probe-title-case): the REAL
+  // shape of a failed dispatch — a qualification job failed, so the success-
+  // only attestation job was skipped and NO artifact exists — and a dispatch
+  // still running. Only the run title (the run-name carries the dispatch
+  // input) says which SHA such a run was dispatched for.
+  const noAttestation = (head, { titleSha = null, title = null, createdHoursAgo = 1, running = false } = {}) => {
+    const r = F.goodRun(mrqDef(), { createdHoursAgo });
+    Object.assign(r, { event: "workflow_dispatch", headSha: head, displayTitle: title ?? `model-runtime-qualification — candidate: ${titleSha}`, artifacts: [] });
+    if (running) {
+      Object.assign(r, { status: "in_progress", conclusion: null });
+      setJob(r, "Tenant isolation, auth, admission, shadow/canary (adversarial)", { status: "in_progress", conclusion: null });
+      setJob(r, "Candidate attestation", { status: "queued", conclusion: null });
+    } else {
+      r.conclusion = "failure";
+      setJob(r, "Tenant isolation, auth, admission, shadow/canary (adversarial)", { conclusion: "failure" });
+      setJob(r, "Candidate attestation", { conclusion: "skipped" });
+    }
+    return r;
+  };
+  const mrqAt = (runs) => evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MRQ, () => runs) }) });
+
+  test("a dispatch for ANOTHER SHA that failed before attesting, or is still running, at the candidate's head neither holds nor certifies it", () => {
+    const own = F.goodRun(mrqDef(), { createdHoursAgo: 6 });
+    for (const [name, foreign] of [
+      ["failed before attesting (the attestation job skipped)", noAttestation(F.SHA, { titleSha: F.OTHER_SHA })],
+      ["failed before attesting, input typed in upper case", noAttestation(F.SHA, { titleSha: F.OTHER_SHA.toUpperCase() })],
+      ["still running", noAttestation(F.SHA, { titleSha: F.OTHER_SHA, running: true })],
+      ["dispatched for no commit at all (a malformed input Resolve refuses)", noAttestation(F.SHA, { title: "model-runtime-qualification — candidate: main" })],
+    ]) {
+      let v = mrqAt([own, foreign]);
+      assert.equal(status(v, MRQ).status, "PASS", `${name}: ${JSON.stringify(status(v, MRQ).reasons)}`);
+      assert.equal(status(v, MRQ).runId, own.id, `${name}: the candidate's own run stays the evidence`);
+      assert.equal(v.decision, DECISION.PHASE_PASS, name);
+      // Alone it is no evidence about the candidate: missing — never failed or pending.
+      v = mrqAt([foreign]);
+      has(v, `${MRQ}:evidence-missing`);
+      assert.ok(!codes(v).some((c) => /:(run-failed|newer-run-failed|evidence-pending|job-failed)$/.test(c)), `${name}: ${JSON.stringify(codes(v))}`);
+    }
+    // A dispatch (or push) titled for its OWN head still binds by its head:
+    // failed, it holds the candidate; this is unchanged.
+    const selfTitled = noAttestation(F.SHA, { titleSha: F.SHA });
+    const v = mrqAt([own, selfTitled]);
+    has(v, `${MRQ}:run-failed`);
+    assert.equal(status(v, MRQ).runId, selfTitled.id);
+  });
+
+  test("negative evidence is case-insensitive: a failed dispatch for the candidate typed in upper case still HOLDs it", () => {
+    const accepted = dispatch(F.OTHER_SHA, F.SHA, { createdHoursAgo: 6 });
+    for (const typed of [F.SHA.toUpperCase(), `${F.SHA.slice(0, 20).toUpperCase()}${F.SHA.slice(20)}`]) {
+      const v = mrqAt([accepted, noAttestation(F.OTHER_SHA, { titleSha: typed })]);
+      assert.equal(v.decision, DECISION.HOLD, typed);
+      has(v, `${MRQ}:newer-run-failed`);
+      assert.deepEqual(status(v, MRQ).newerFailedRuns.map((r) => r.boundBy), ["title"], typed);
+    }
+  });
+
+  test("a dispatch for the candidate still running at another head is pending (bound by its title) — never 'probably fine'", () => {
+    const accepted = dispatch(F.OTHER_SHA, F.SHA, { createdHoursAgo: 6 });
+    const running = noAttestation(F.OTHER_SHA, { titleSha: F.SHA, running: true });
+    let v = mrqAt([accepted, running]);
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, `${MRQ}:evidence-pending`);
+    assert.deepEqual(status(v, MRQ).newerPendingRuns.map((r) => r.runId), [running.id]);
+    // One that started before the accepted evidence began is not newer; one for another SHA is not this candidate's.
+    for (const [name, r] of [
+      ["older than the accepted run", noAttestation(F.OTHER_SHA, { titleSha: F.SHA, running: true, createdHoursAgo: 8 })],
+      ["for another SHA", noAttestation(F.OTHER_SHA, { titleSha: "c".repeat(40), running: true })],
+    ]) {
+      v = mrqAt([accepted, r]);
+      assert.equal(status(v, MRQ).status, "PASS", `${name}: ${JSON.stringify(status(v, MRQ).reasons)}`);
+    }
+  });
+
+  test("the store release: a release_sha dispatch for ANOTHER SHA that failed at the certification gate never holds the candidate at whose head it ran (either track)", () => {
+    const def = F.defOf(MSR);
+    const gateFailed = (head, title) => {
+      const r = F.goodRun(def, { createdHoursAgo: 1 });
+      Object.assign(r, { headSha: head, displayTitle: title, conclusion: "failure", artifacts: [] });
+      setJob(r, "certification-gate", { conclusion: "failure" });
+      setJob(r, "release", { conclusion: "skipped" });
+      return r;
+    };
+    const own = F.goodRun(def, { createdHoursAgo: 6 });
+    const msrAt = (runs) => evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence(MSR, () => runs) }) });
+    for (const title of [`Mobile Release production — ${F.OTHER_SHA}`, `Mobile Release internal — ${F.OTHER_SHA}`, `Mobile Release production — ${F.OTHER_SHA.toUpperCase()}`]) {
+      const v = msrAt([own, gateFailed(F.SHA, title)]);
+      assert.equal(status(v, MSR).status, "PASS", `${title}: ${JSON.stringify(status(v, MSR).reasons)}`);
+      assert.equal(status(v, MSR).runId, own.id, title);
+    }
+    // A production-track release of the candidate that failed at another head holds it by its title (any case)...
+    for (const title of [`Mobile Release production — ${F.SHA}`, `Mobile Release production — ${F.SHA.toUpperCase()}`]) {
+      const v = msrAt([own, gateFailed(F.OTHER_SHA, title)]);
+      has(v, `${MSR}:newer-run-failed`);
+      assert.deepEqual(status(v, MSR).newerFailedRuns.map((r) => r.boundBy), ["title"], title);
+    }
+    // ...an internal-track one is not production store-release evidence about it.
+    const v = msrAt([own, gateFailed(F.OTHER_SHA, `Mobile Release internal — ${F.SHA}`)]);
+    assert.equal(status(v, MSR).status, "PASS", JSON.stringify(status(v, MSR).reasons));
+  });
+
+  test("the title patterns are policy data: {sha} exactly once; subjectTitle only next to a negative-evidence title", () => {
+    const msr = F.policy().evidence.find((e) => e.id === MSR);
+    assert.equal(msr.subjectTitle, "^Mobile Release (?:internal|production) — {sha}$", "every title mobile-release.yml gives a run names the SHA it ships");
+    const msrWf = readFileSync(join(F.REPO_ROOT, ".github", "workflows", "mobile-release.yml"), "utf8");
+    assert.match(msrWf, /track:\n\s+description: "Release track"\n\s+type: choice\n\s+options: \[internal, production\]/, "the subject title covers every track");
+    const p = F.policy();
+    p.evidence.find((e) => e.id === MRQ).negativeEvidenceTitle = "^{sha} — {sha}$";
+    const m = p.evidence.find((e) => e.id === "mobile-device-certification");
+    m.subjectTitle = "^x {sha}$";
+    delete m.negativeEvidenceTitle;
+    const problems = validatePolicy(p).join("\n");
+    assert.match(problems, /evidence model-runtime-qualification: negativeEvidenceTitle must be a pattern containing \{sha\} on head_sha_or_artifact evidence \(\{sha\} exactly once\)/);
+    assert.match(problems, /evidence mobile-device-certification: subjectTitle needs a negativeEvidenceTitle/);
+  });
+
   test("an attestation that is not this run's statement about this candidate HOLDs", () => {
     const cases = [
       ["copied from another run", (r) => reattest(r, { runId: r.id + 1 }), `${MRQ}:identity-run-mismatch`],
@@ -939,6 +1054,17 @@ describe("negative evidence and freshness cannot be laundered", () => {
     const b = evaluate({ snapshot: withLane(bound) });
     has(b, "mobile-device-certification:newer-run-failed");
     assert.equal(b.evidence.find((x) => x.id === "mobile-device-certification").newerFailedRuns[0].boundBy, "artifact");
+  });
+
+  // Review round 1 (verifier probe-title-case): mobile-e2e's run-name carries
+  // the RAW release_sha input (its plan job lower-cases it before testing).
+  test("an exact-release lane dispatched in upper case is still negative evidence about the release it tested; one for another release at the candidate's head is not the candidate's", () => {
+    const v = evaluate({ snapshot: withLane(exactReleaseLane({ displayTitle: `Mobile E2E — exact-release lane: ${F.SHA.toUpperCase()}` })) });
+    has(v, "mobile-device-certification:newer-run-failed");
+    assert.deepEqual(v.evidence.find((x) => x.id === "mobile-device-certification").newerFailedRuns.map((r) => [r.runId, r.boundBy]), [[34181232340, "title"]]);
+    // At the CANDIDATE's head, a lane dispatched for another release that failed before any artifact is that release's.
+    const w = evaluate({ snapshot: withLane(exactReleaseLane({ headSha: F.SHA, displayTitle: `Mobile E2E — exact-release lane: ${F.OTHER_SHA}` })) });
+    assert.ok(!w.reasonCodes.some((c) => c.startsWith("mobile-device-certification:")), JSON.stringify(w.reasonCodes));
   });
 
   test("the negative-evidence title is policy data: pinned to the lane's run-name, validated", () => {
@@ -2280,6 +2406,31 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     };
     const truncated = await collectSnapshot({ client: client(), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
     assert.match(truncated.evidence.security.errors[0], /negative evidence would be truncated/);
+  });
+
+  // Review round 1 (probe-title-case): the run-name carries the RAW dispatch
+  // input, so the collector's title match is case-insensitive like the core's.
+  test("a failed candidate_sha dispatch for the candidate typed in upper case is kept beyond the cap (bound by its title)", async () => {
+    const base = F.policy();
+    const policy = { ...base, defaults: { ...base.defaults, maxRunsPerEvidence: 1 }, evidence: base.evidence.filter((e) => e.id === "model-runtime-qualification"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
+    const d = policy.evidence[0];
+    const R = `/repos/${REPO}`;
+    const dispatchRun = (id, hoursAgo, title, conclusion) => apiRun({ id, workflow_id: d.workflowId, path: d.workflowPath, event: "workflow_dispatch", head_sha: F.OTHER_SHA, display_title: title, conclusion, created_at: F.iso(hoursAgo), run_started_at: F.iso(hoursAgo) });
+    const runs = [
+      dispatchRun(701, 1, `model-runtime-qualification — candidate: ${"c".repeat(40)}`, "success"),
+      dispatchRun(702, 2, `model-runtime-qualification — candidate: ${F.SHA.toUpperCase()}`, "failure"),
+      dispatchRun(703, 3, `model-runtime-qualification — candidate: ${"d".repeat(40)}`, "failure"),
+    ];
+    const routes = {
+      [`${R}/actions/workflows/${d.workflowId}/runs`]: (u) => ({ body: u.searchParams.get("head_sha") ? { total_count: 0, workflow_runs: [] } : { total_count: runs.length, workflow_runs: runs } }),
+    };
+    for (const r of runs) {
+      routes[`${R}/actions/runs/${r.id}/jobs`] = { body: { total_count: 0, jobs: [] } };
+      routes[`${R}/actions/runs/${r.id}/artifacts`] = { body: { total_count: 0, artifacts: [] } };
+    }
+    const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: fakeFetch(routes).impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.deepEqual(snapshot.evidence["model-runtime-qualification"].errors, []);
+    assert.deepEqual(snapshot.evidence["model-runtime-qualification"].runs.map((r) => r.id).sort(), [701, 702], "the upper-case-titled failure for the candidate is kept; another SHA's is not");
   });
 
   // Verifier r4: a cancelled run for the candidate is evidence too (a job that

@@ -12,10 +12,12 @@
 //   * identity: repository (+ head repository: no forks), workflow file PATH
 //     and numeric workflow ID, triggering event, head branch, exact head SHA
 //     (or, for lanes that deploy/test a SHA other than their own head, the
-//     SHA recorded in a bound artifact — and then ONLY that SHA: a
-//     candidate_sha / release_sha dispatch at main HEAD for an older
-//     candidate neither certifies nor holds the HEAD it ran on; release-DAG
-//     liveness). A same-named job in any other workflow never counts.
+//     SHA recorded in a bound artifact — and then ONLY that SHA; without
+//     one (failed before producing it, still running), the SHA its run title
+//     names, case-insensitively: a candidate_sha / release_sha / exact-
+//     release dispatch at main HEAD for another SHA neither certifies nor
+//     holds the HEAD it ran on; release-DAG liveness). A same-named job in
+//     any other workflow never counts.
 //   * latest wins: the most recently EXECUTED identity-matching run (its
 //     latest attempt's start — a re-run of an older run is newer than a run
 //     created after it) is THE evidence; its LATEST attempt is judged. An
@@ -466,19 +468,26 @@ export function validatePolicy(policy) {
       if (a?.floor !== undefined && !(a.floor === "trusted-manifest" && a.content === "db-certification")) problems.push(`${where}: artifact ${a?.name} floor must be "trusted-manifest" on a db-certification artifact`);
       if (a?.requiredSuites !== undefined) problems.push(...requiredSuitesProblems(a, where));
     }
-    if (e.negativeEvidenceTitle !== undefined) {
+    for (const field of ["negativeEvidenceTitle", "subjectTitle"]) {
+      if (e[field] === undefined) continue;
       // Only for lanes that test a SHA other than their own head: the title
-      // (with {sha} = the candidate) binds a failed lane that left no artifact.
-      if (e.shaBinding !== "head_sha_or_artifact" || typeof e.negativeEvidenceTitle !== "string" || !e.negativeEvidenceTitle.includes("{sha}")) {
-        problems.push(`${where}: negativeEvidenceTitle must be a pattern containing {sha} on head_sha_or_artifact evidence`);
+      // (with {sha} = the SHA the run was dispatched to test) says which SHA
+      // a run that left no artifact is about. negativeEvidenceTitle: a failed
+      // run so titled is negative evidence about that SHA; subjectTitle: any
+      // other title the workflow gives a run naming the SHA it tests (it only
+      // keeps such a run off every other SHA). {sha} appears exactly once.
+      if (e.shaBinding !== "head_sha_or_artifact" || typeof e[field] !== "string" || e[field].split("{sha}").length !== 2) {
+        problems.push(`${where}: ${field} must be a pattern containing {sha} on head_sha_or_artifact evidence ({sha} exactly once)`);
       } else {
         try {
-          new RegExp(e.negativeEvidenceTitle.replaceAll("{sha}", "0".repeat(40)));
+          new RegExp(e[field].replaceAll("{sha}", "0".repeat(40)));
+          titleSubjectRe(e[field]);
         } catch {
-          problems.push(`${where}: negativeEvidenceTitle is not a valid regular expression`);
+          problems.push(`${where}: ${field} is not a valid regular expression`);
         }
       }
     }
+    if (e.subjectTitle !== undefined && e.negativeEvidenceTitle === undefined) problems.push(`${where}: subjectTitle needs a negativeEvidenceTitle`);
     if (e.otherEnvironmentArtifacts !== undefined && !(Array.isArray(e.otherEnvironmentArtifacts) && e.otherEnvironmentArtifacts.length > 0 && e.otherEnvironmentArtifacts.every(nonEmptyString))) {
       problems.push(`${where}: otherEnvironmentArtifacts must list artifact names`);
     }
@@ -695,17 +704,92 @@ export function artifactShas(run, def) {
   return new Set(bound.map((a) => String(getPath(a.content, def.shaArtifact.field) ?? "").toLowerCase()).filter((s) => SHA40_RE.test(s)));
 }
 
+/** A policy title pattern with {sha} as a named capture of whatever the title carries there. */
+function titleSubjectRe(pattern) {
+  return new RegExp(pattern.replace("{sha}", "(?<subject>.*)"), "i");
+}
+
+/**
+ * The policy's negative-evidence title for ONE SHA. Case-insensitive: the
+ * run-name carries the raw dispatch input (evaluated before any job), so a
+ * run dispatched as `candidate_sha=ABC…` is about abc… — never discarded as
+ * negative evidence because of how the input was typed.
+ */
+export function negativeEvidenceTitleRe(def, sha) {
+  if (typeof def?.negativeEvidenceTitle !== "string") return null;
+  return new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", escapeRegExp(String(sha).toLowerCase())), "i");
+}
+
+/**
+ * The SHA a run's TITLE says it was dispatched to test, for lanes whose
+ * run-name carries it (negativeEvidenceTitle / subjectTitle):
+ *   {declared: false}                      the title names no SHA (a schedule
+ *                                           or plain dispatch): it tested its head;
+ *   {declared: true, sha, negative}        it names that SHA (lower-cased);
+ *                                           `negative`: by the negative-evidence title;
+ *   {declared: true, sha: null, negative}  it names something that is not a
+ *                                           commit SHA (a malformed input the
+ *                                           workflow refuses before testing
+ *                                           anything): about no SHA at all.
+ * An unobserved title (null) declares nothing — the run binds by its head.
+ */
+export function titleSubject(run, def) {
+  const title = run?.displayTitle;
+  if (typeof title !== "string") return { declared: false };
+  for (const [field, negative] of [["negativeEvidenceTitle", true], ["subjectTitle", false]]) {
+    if (typeof def?.[field] !== "string") continue;
+    const m = titleSubjectRe(def[field]).exec(title);
+    if (!m) continue;
+    const s = String(m.groups?.subject ?? "").toLowerCase();
+    return { declared: true, sha: SHA40_RE.test(s) ? s : null, negative };
+  }
+  return { declared: false };
+}
+
 /**
  * head_sha_or_artifact binding: a run whose own bound artifact names a SHA
  * TESTED that SHA — it binds to it and to nothing else (never to its head:
  * the workflow ref it happened to run on). Without such an artifact (a run
- * that failed before producing it, or an unreadable/malformed one) it binds
- * by its head; the artifact validators then hold a malformed one.
+ * that failed before producing it, one still running, or an
+ * unreadable/malformed artifact) a run whose TITLE names another SHA (or
+ * no commit at all) was dispatched for that SHA: it is never evidence about
+ * its head — nor positive evidence about the SHA it names (the title is a
+ * dispatch input; only the artifact proves what was tested — the negative-
+ * evidence and pending rules bind it to that SHA). Otherwise it binds by its
+ * head; the artifact validators then hold a malformed artifact.
  */
 export function headOrArtifactBindsCandidate(run, def, candidateSha) {
   const named = artifactShas(run, def);
   if (named.size > 0) return named.has(candidateSha);
+  const subject = titleSubject(run, def);
+  if (subject.declared && subject.sha !== run.headSha) return false;
   return run.headSha === candidateSha;
+}
+
+/**
+ * Is run `r` (of the trusted workflow) ABOUT the candidate — and how:
+ * "artifact" | "head" | "title" | null. Used for negative, inconclusive and
+ * pending evidence, never for positive evidence.
+ *   head_sha: its head.
+ *   head_sha_or_artifact: its own bound artifact when it has one (only the
+ *   SHA it names); else the SHA its title names (a run dispatched for
+ *   another SHA — or for no commit — is not about its head); a run titled for
+ *   the candidate at another head is about the candidate only by the
+ *   negative-evidence title (e.g. not an internal-track store release); else
+ *   its head.
+ */
+export function runIsAboutCandidate(r, def, candidateSha) {
+  if (def.shaBinding === "head_sha_or_artifact") {
+    const named = artifactShas(r, def);
+    if (named.size > 0) return named.has(candidateSha) ? "artifact" : null;
+    const subject = titleSubject(r, def);
+    if (subject.declared) {
+      if (subject.sha !== candidateSha) return null;
+      if (r.headSha === candidateSha) return "head";
+      return subject.negative ? "title" : null;
+    }
+  }
+  return r.headSha === candidateSha ? "head" : null;
 }
 
 function jobsNamed(run, name) {
@@ -1070,32 +1154,30 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   // negative evidence about this candidate even if its event is not one the
   // policy accepts as positive evidence (e.g. the post-deploy workflow_run
   // device lane failing after a green scheduled full lane). "For the
-  // candidate": its head SHA; for a lane that tests a SHA other than its own
-  // head (head_sha_or_artifact) also its bound artifact, or its policy-pinned
-  // run title — the operator-dispatched exact-release device lane runs at
-  // main HEAD and, when it fails before producing any artifact (e.g. at
-  // seed-preflight), only its title names the candidate. Merge-commit events
+  // candidate" (runIsAboutCandidate): its head SHA; for a lane that tests a
+  // SHA other than its own head (head_sha_or_artifact) its bound artifact
+  // (then only the SHA it names), else the SHA its title names — the
+  // operator-dispatched exact-release device lane / candidate_sha /
+  // release_sha dispatch runs at main HEAD and, when it fails before
+  // producing any artifact (e.g. at seed-preflight), only its title names
+  // the SHA it was dispatched for: negative evidence about THAT SHA (case-
+  // insensitively), never about the HEAD it ran on. Merge-commit events
   // (pull_request*) test other code and are excluded; artifact-only /
   // current-run evidence has no such lanes.
+  const titlePending = [];
   if (def.shaBinding === "head_sha" || def.shaBinding === "head_sha_or_artifact") {
-    const titleRe = def.shaBinding === "head_sha_or_artifact" && def.negativeEvidenceTitle ? new RegExp(def.negativeEvidenceTitle.replaceAll("{sha}", escapeRegExp(candidateSha))) : null;
-    const forCandidate = (r) => {
-      if (def.shaBinding === "head_sha_or_artifact") {
-        // A run whose own bound artifact names what it tested is about THAT
-        // SHA only (a dispatch for an older candidate at main HEAD is no
-        // verdict about HEAD).
-        const named = artifactShas(r, def);
-        if (named.size > 0) return named.has(candidateSha) ? "artifact" : null;
-      }
-      if (r.headSha === candidateSha) return "head";
-      if (def.shaBinding !== "head_sha_or_artifact") return null;
-      if (titleRe && titleRe.test(String(r.displayTitle ?? ""))) return "title";
-      return null;
-    };
+    const forCandidate = (r) => runIsAboutCandidate(r, def, candidateSha);
     const negatives = [];
     const inconclusive = [];
     for (const r of runs) {
-      if (r.id === run.id || r.status !== "completed" || MERGE_COMMIT_EVENTS.has(r.event)) continue;
+      if (r.id === run.id || MERGE_COMMIT_EVENTS.has(r.event)) continue;
+      if (r.status !== "completed") {
+        // A dispatch for the candidate that is still running at another head
+        // (bound only by its title — not an identity-matching run, so the
+        // pending rule below cannot see it) has an outcome nobody knows yet.
+        if (def.events.includes(r.event) && executedAfterSince(r, acceptedSince, run) && forCandidate(r) === "title" && runIdentityProblems(r, { ...def, shaBinding: "none" }, { policy, candidateSha, currentRun }).length === 0) titlePending.push(r);
+        continue;
+      }
       const negative = NEGATIVE_CONCLUSIONS.has(r.conclusion) && executedAfterSince(r, acceptedSince, run);
       // A cancelled (or otherwise inconclusive) run is not a verdict by
       // itself — post-deploy device lanes are superseded by cancel-in-progress
@@ -1125,9 +1207,9 @@ function evaluateEvidence(def, { snapshot, policy, phase, candidate, candidateSh
   // started after the accepted evidence began has an outcome nobody knows
   // yet: pending, never "probably fine" (only reachable when the accepted
   // run was re-run in part — otherwise the newer run would BE the evidence).
-  const pending = candidates.filter((r) => r !== run && r.status !== "completed" && executedAfterSince(r, acceptedSince, run));
+  const pending = [...candidates.filter((r) => r !== run && r.status !== "completed" && executedAfterSince(r, acceptedSince, run)), ...titlePending];
   for (const r of pending) {
-    hold(REASON.EVIDENCE_PENDING, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) for this candidate is ${r.status} and started after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"})`);
+    hold(REASON.EVIDENCE_PENDING, `run ${r.id} (${r.event}, attempt ${r.runAttempt}) for this candidate${titlePending.includes(r) ? " (bound by title)" : ""} is ${r.status} and started after the accepted run ${run.id}'s evidence began (${entry.evidenceSince ?? "an unknown time"})`);
   }
   if (pending.length) entry.newerPendingRuns = pending.map((r) => ({ runId: r.id, event: r.event, runAttempt: r.runAttempt, status: r.status, htmlUrl: r.htmlUrl ?? null }));
 
