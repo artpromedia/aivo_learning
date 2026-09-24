@@ -235,6 +235,29 @@ migrations do not depend on production promotion (they depend on the
 migrated commit's CI/staging), and `verify-migrations-current` still runs
 before promotion, so the migrate-then-promote order has no cycle.
 
+**Traffic activation.** Learner traffic for every runtime-routed model is held
+by the durable `AIVO_MODEL_KILL_SWITCH` lever in
+`values-production-model-serving-svc.yaml`. Removing a model from it (or the
+key itself) is refused unless `scripts/ci/production-model-traffic.json`
+carries a committed activation for that model and its artifact digest: the
+passing serving-gate evidence run (workflow that runs `python -m
+model_serving_svc.serving_gate`, run id, artifact, environment, and the
+artifact's committed `aivo.model-serving.serving-gate-evidence/1` bytes under
+`docs/release/model-traffic/`, sha256-pinned — decision GO, pool PASS,
+runtime identity accepted, a traffic stage and an identity-verified canary
+served by exactly that digest) and a signed `aivo.model-traffic-stage-decision/1`
+under `ml/approvals/` (active governance key version, payload digest
+recomputed from the file, same model/digest/stage, `environment: production`,
+reviewing exactly that evidence, within the model's signed serving ceiling).
+`scripts/ci/production-model-traffic.mjs` enforces it through
+`model-serving-production-install.test.mjs` in CI job
+`model-program-integration` — a required job of the pre-mutation policy — so
+a candidate that opens traffic without that evidence cannot pass
+`verify-candidate-evidence`. The HMAC value and the run's artifact bytes are
+verified by the reviewer with the keyring and `gh api
+repos/<repo>/actions/runs/<run id>/artifacts` (CI holds neither the key nor
+the evidence run); today no model is activated.
+
 ## Scope: full vs emergency-partial
 
 * **full** (default, `scripts/ci/production-release-scope.json` ships with no

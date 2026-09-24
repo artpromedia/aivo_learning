@@ -9,27 +9,47 @@
 // installer: the operator provisions the declared prerequisite and the next
 // canonical production deploy (reviewer-gated, digest-pinned release manifest)
 // installs the release. These tests pin that path and the traffic hold the
-// first install carries; lifting the hold for a model is a separate reviewed
-// traffic-activation change that edits this test alongside the values file.
-import { test } from "node:test";
+// first install carries.
+//
+// P01/P02 traffic activation: lifting the hold for a model (removing it from
+// AIVO_MODEL_KILL_SWITCH) is refused unless scripts/ci/production-model-
+// traffic.json carries a VALID committed reference for that model and digest —
+// a passing serving-gate evidence run and a signed stage decision
+// (scripts/ci/production-model-traffic.mjs). This suite runs in CI job
+// model-program-integration, a required job of the P01 candidate-evidence
+// policy, so a candidate that opens traffic without that evidence can never
+// pass the pre-mutation verdict.
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import {
+  DEPLOYMENT_STAGES,
+  LEVER,
+  REFERENCE_PATH,
+  SERVING_GATE_EVIDENCE_KIND,
+  STAGE_DECISION_KIND,
+  TRAFFIC_STAGES,
+  VALUES_PATH,
+  committedTrafficProblems,
+  envBlock as parseEnvBlock,
+  heldModels,
+  pythonPayloadDigest,
+  routedModels,
+  servingCeilings,
+  trafficActivationProblems,
+} from "../production-model-traffic.mjs";
 
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel) => readFileSync(new URL(`../../../${rel}`, import.meta.url), "utf8");
 const components = JSON.parse(read("ci/components.json"));
 const component = components.components.find((entry) => entry.name === "model-serving-svc");
 
 /** Flat `KEY: "value"` pairs of a values file's top-level `env:` block. */
 function envBlock(yaml) {
-  const lines = yaml.split("\n");
-  const start = lines.findIndex((line) => line === "env:");
-  assert.ok(start >= 0, "values file has a top-level env: block");
-  const env = {};
-  for (const line of lines.slice(start + 1)) {
-    if (/^\S/.test(line)) break;
-    const match = /^ {2}([A-Z][A-Z0-9_]*): "([^"]*)"\s*$/.exec(line);
-    if (match) env[match[1]] = match[2];
-  }
+  const env = parseEnvBlock(yaml);
+  assert.ok(env, "values file has a top-level env: block");
   return env;
 }
 
@@ -65,17 +85,17 @@ test("production installs it only through deploy-backend → reusable-helm-deplo
   }
 });
 
-test("the first production install holds learner traffic behind the durable env lever", () => {
-  const env = envBlock(read("infra/helm/aivo-service/values-production-model-serving-svc.yaml"));
-  const held = new Set((env.AIVO_MODEL_KILL_SWITCH ?? "").split(",").map((entry) => entry.trim()).filter(Boolean));
-  const routed = Object.keys(env)
-    .map((key) => /^AIVO_MODEL_(?:SHADOW_)?RUNTIME_([A-Z0-9_]+)_URL$/.exec(key)?.[1])
-    .filter(Boolean)
-    .map((id) => id.toLowerCase().replaceAll("_", "-"));
+test("the first production install holds learner traffic behind the durable env lever (or a VALID committed activation opens it)", () => {
+  const env = envBlock(read(VALUES_PATH));
+  const held = heldModels(env);
+  const routed = routedModels(env);
   assert.ok(routed.length >= 3, `runtime-routed models: ${routed}`);
+  const activated = new Set(Object.keys(JSON.parse(read(REFERENCE_PATH)).activations ?? {}));
   for (const model of routed) {
-    assert.ok(held.has(model), `${model} has a production runtime URL but no traffic hold (AIVO_MODEL_KILL_SWITCH)`);
+    assert.ok(held.has(model) || activated.has(model), `${model} has a production runtime URL but no traffic hold (${LEVER}) and no committed activation`);
   }
+  // ...and every committed activation (and every lifted hold) is VALID.
+  assert.deepEqual(committedTrafficProblems(ROOT), []);
   // The hold never loosens the rest of the fail-closed posture.
   assert.equal(env.MODEL_SERVING_AUTH_MODE, "dual");
   assert.match(env.MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC ?? "", /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
@@ -84,7 +104,7 @@ test("the first production install holds learner traffic behind the durable env 
   const aiSvc = envBlock(read("infra/helm/aivo-service/values-production-ai-svc.yaml"));
   assert.equal(aiSvc.AIVO_MODEL_GATEWAY_URL, "http://model-serving-svc.aivo-prod.svc.cluster.local:3000");
   for (const model of aiSvc.AIVO_SELF_HOSTED_MODELS.split(",").map((entry) => entry.trim())) {
-    assert.ok(held.has(model), `ai-svc self-hosts ${model} but the gateway install does not hold it`);
+    assert.ok(held.has(model) || activated.has(model), `ai-svc self-hosts ${model} but the gateway install neither holds nor (validly) activates it`);
   }
 });
 
@@ -95,4 +115,193 @@ test("the lever this hold relies on is the gateway's durable, non-releasable one
   assert.equal((invoke.match(/_kill_switch_block\(model_id\)/g) ?? []).length, 2, "invoke + shadow-invoke consult the lever");
   assert.match(read("services/model-serving-svc/src/model_serving_svc/routes/shadow_evaluation.py"), /kill_switch\.blocking_reason\(model_id\)/);
   assert.match(read("services/model-serving-svc/src/model_serving_svc/routes/deployments.py"), /env lever \(`AIVO_MODEL_KILL_SWITCH`\) is not releasable here/);
+});
+
+// ── traffic activation: lifting the lever needs committed, valid evidence ──────
+
+describe("traffic activation: a model leaves AIVO_MODEL_KILL_SWITCH only with a committed serving-gate GO + signed stage decision for its digest", () => {
+  const DIGEST = `sha256:${"d".repeat(64)}`;
+  const OTHER = `sha256:${"e".repeat(64)}`;
+  const VALUES = read(VALUES_PATH);
+  const AI_SVC = read("infra/helm/aivo-service/values-production-ai-svc.yaml");
+  const SIGNING = JSON.parse(read("ml/approvals/signing-policy.json"));
+  const CEILINGS = servingCeilings(read("services/model-serving-svc/src/model_serving_svc/serving_ceiling.py"));
+  const ACTIVE = SIGNING.keyrings["training-receipt"].activeVersion;
+  const WF = ".github/workflows/model-serving-gate.yml";
+  const EVIDENCE = "docs/release/model-traffic/aivo-educore/serving-gate-evidence.json";
+  const DECISION = "ml/approvals/aivo-educore/traffic-canary.json";
+  const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+  const lifted = (models) => VALUES.replace(/AIVO_MODEL_KILL_SWITCH: "[^"]*"/, `AIVO_MODEL_KILL_SWITCH: "${models}"`);
+
+  const evidenceDoc = (over = {}) => ({
+    kind: SERVING_GATE_EVIDENCE_KIND,
+    observedAt: "2026-09-24T01:00:00Z",
+    requiredPools: ["aivo-educore"],
+    decision: "GO",
+    reasonCodes: [],
+    readiness: { httpStatus: 200, status: "ready", reasonCodes: [] },
+    pools: [{ modelId: "aivo-educore", decision: "PASS", deploymentId: "dep-1", artifactDigest: DIGEST, modelVersion: "1.0.0", stage: "canary", runtimeIdentity: "accepted", killSwitch: "clear", reasonCodes: [] }],
+    transactions: [{ modelId: "aivo-educore", httpStatus: 200, deploymentId: "dep-1", artifactDigest: DIGEST, runtimeArtifactDigest: DIGEST, modelVersion: "1.0.0", stage: "canary", lane: "traffic", identityVerified: true, latencyMs: 120, guardrailReceipt: true, outputReturned: true }],
+    identities: { read: "model-serving:read", invoke: "model-serving:invoke" },
+    ...over,
+  });
+  const decisionRecord = (evidenceSha, over = {}, sigOver = {}) => {
+    const payload = { kind: STAGE_DECISION_KIND, modelId: "aivo-educore", artifactDigest: DIGEST, stage: "canary", environment: "production", servingGateEvidenceSha256: evidenceSha, decidedAt: "2026-09-24T02:00:00Z", reviewer: "release@example.test", rationale: "Canary traffic for the serving-gate-proven digest.", ...over };
+    const payloadSha256 = pythonPayloadDigest(JSON.stringify(payload));
+    return { ...payload, signature: { alg: "hmac-sha256", keyVersion: ACTIVE, signer: "release@example.test", signedAt: "2026-09-24T02:01:00Z", payloadSha256, signature: "f".repeat(64), ...sigOver } };
+  };
+  const WORKFLOW_TEXT = [
+    "name: model-serving-gate",
+    "on: { workflow_dispatch: {} }",
+    "jobs:",
+    "  gate:",
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    "      - run: python -m model_serving_svc.serving_gate --pools aivo-educore --out serving-gate-evidence.json",
+    "      - uses: actions/upload-artifact@v4",
+    "        with:",
+    "          name: serving-gate-evidence-${{ github.run_id }}",
+    "          path: serving-gate-evidence.json",
+    "",
+  ].join("\n");
+
+  /** A complete, consistent activation of aivo-educore; `mutate` edits the pieces. */
+  function scenario(mutate = () => {}) {
+    const s = { values: lifted("aivo-tutor,aivo-reasoner"), evidence: evidenceDoc(), workflow: WORKFLOW_TEXT, files: new Map() };
+    s.evidenceText = `${JSON.stringify(s.evidence, null, 2)}\n`;
+    s.decision = decisionRecord(sha256(s.evidenceText));
+    s.activation = {
+      artifactDigest: DIGEST,
+      ticket: "CHG-2026-0924-educore-canary",
+      servingGate: { workflowPath: WF, runId: 4242424242, artifact: "serving-gate-evidence-4242424242", environment: "staging", evidence: EVIDENCE, evidenceSha256: sha256(s.evidenceText) },
+      stageDecision: { path: DECISION, payloadSha256: s.decision.signature.payloadSha256 },
+    };
+    s.reference = { schema: "aivo.production-model-traffic/v1", valuesFile: VALUES_PATH, lever: LEVER, activations: { "aivo-educore": s.activation } };
+    mutate(s);
+    s.files.set(WF, s.workflow);
+    s.files.set(EVIDENCE, s.evidenceText);
+    s.files.set(DECISION, `${JSON.stringify(s.decision, null, 2)}\n`);
+    return trafficActivationProblems({
+      values: s.values,
+      aiSvcValues: AI_SVC,
+      reference: s.reference,
+      readFile: (p) => s.files.get(p),
+      fileExists: (p) => s.files.has(p),
+      signingPolicy: SIGNING,
+      ceilings: CEILINGS,
+    });
+  }
+  const refused = (name, mutate, re) => {
+    const problems = scenario(mutate);
+    assert.ok(problems.length > 0, `${name} must be refused`);
+    if (re) assert.match(problems.join("\n"), re, name);
+  };
+  // Re-seal after editing the evidence, so ONLY the content rule under test fails.
+  const reseal = (s) => {
+    s.evidenceText = `${JSON.stringify(s.evidence, null, 2)}\n`;
+    s.activation.servingGate.evidenceSha256 = sha256(s.evidenceText);
+    s.decision = decisionRecord(sha256(s.evidenceText));
+    s.activation.stageDecision.payloadSha256 = s.decision.signature.payloadSha256;
+  };
+  const redecide = (s, over, sigOver) => {
+    s.decision = decisionRecord(s.activation.servingGate.evidenceSha256, over, sigOver);
+    s.activation.stageDecision.payloadSha256 = s.decision.signature.payloadSha256;
+  };
+
+  test("the pinned vocabularies are the gateway's own (serving gate kind, stage ladder, ceilings, payload digest)", () => {
+    const gate = read("services/model-serving-svc/src/model_serving_svc/serving_gate.py");
+    assert.ok(gate.includes(`EVIDENCE_KIND = "${SERVING_GATE_EVIDENCE_KIND}"`));
+    const contracts = read("services/model-serving-svc/src/model_serving_svc/contracts.py");
+    assert.ok(contracts.includes(`DEPLOYMENT_STAGES = (${DEPLOYMENT_STAGES.map((x) => `"${x}"`).join(", ")})`));
+    assert.ok(contracts.includes(`TRAFFIC_STAGES = (${TRAFFIC_STAGES.map((x) => `"${x}"`).join(", ")})`));
+    // The fields the evidence rules read are the ones serving_gate.py writes.
+    for (const key of ["requiredPools", "transactions", "runtimeIdentity", "killSwitch", "artifactDigest", "runtimeArtifactDigest", "identityVerified", "lane", "guardrailReceipt", "outputReturned", "deploymentId"]) assert.ok(gate.includes(`"${key}"`), key);
+    assert.equal(CEILINGS.get("aivo-tutor"), "shadow");
+    assert.equal(CEILINGS.get("aivo-reasoner"), "shadow");
+    // The digest is the Python signer's (receipts.payload_digest): it reproduces a real signed pin.
+    const pinned = read("services/model-serving-svc/src/model_serving_svc/serving_ceiling.py").match(/"(ml\/approvals\/qwen3\.8-27b\/04-release\.json)",\s*"(sha256:[0-9a-f]{64})"/);
+    assert.ok(pinned, "serving_ceiling.py pins the reasoner release rung");
+    assert.equal(pythonPayloadDigest(read(pinned[1])), pinned[2]);
+  });
+
+  test("the committed reference activates nothing today: every routed model stays held", () => {
+    const reference = JSON.parse(read(REFERENCE_PATH));
+    assert.deepEqual(reference.activations, {});
+    const env = envBlock(VALUES);
+    for (const model of routedModels(env)) assert.ok(heldModels(env).has(model), model);
+  });
+
+  test("accepted: the lever lifted for one model with a complete, consistent activation", () => {
+    assert.deepEqual(scenario(), []);
+  });
+
+  test("refused: lifting the lever without a committed activation (one model, the whole list, or the key itself)", () => {
+    const noActivation = (s) => (s.reference.activations = {});
+    refused("aivo-educore lifted with no reference", noActivation, /aivo-educore is routed in production but neither held by AIVO_MODEL_KILL_SWITCH nor activated/);
+    const all = scenario((s) => {
+      noActivation(s);
+      s.values = lifted("");
+    }).join("\n");
+    for (const model of ["aivo-educore", "aivo-tutor", "aivo-reasoner"]) assert.match(all, new RegExp(`${model} is routed in production but neither held`));
+    const removed = scenario((s) => {
+      noActivation(s);
+      s.values = VALUES.replace(/\n {2}AIVO_MODEL_KILL_SWITCH: "[^"]*"/, "");
+    });
+    assert.ok(removed.length >= 3, "deleting the lever key opens every routed model");
+  });
+
+  test("refused: serving-gate evidence that is not a GO for this model and digest", () => {
+    refused("a HOLD gate", (s) => { s.evidence.decision = "HOLD"; s.evidence.reasonCodes = ["serving-pool-hold"]; reseal(s); }, /decision HOLD, not GO/);
+    refused("another digest", (s) => { s.evidence.pools[0].artifactDigest = OTHER; s.evidence.transactions[0].artifactDigest = OTHER; s.evidence.transactions[0].runtimeArtifactDigest = OTHER; reseal(s); }, /serves sha256:e+, not sha256:d+/);
+    refused("another model", (s) => { s.evidence.requiredPools = ["aivo-tutor"]; s.evidence.pools[0].modelId = "aivo-tutor"; s.evidence.transactions[0].modelId = "aivo-tutor"; reseal(s); }, /aivo-educore is not a required pool/);
+    refused("runtime identity unverified", (s) => { s.evidence.pools[0].runtimeIdentity = "mismatch"; reseal(s); }, /runtime identity mismatch/);
+    refused("the lever engaged when observed", (s) => { s.evidence.pools[0].killSwitch = "engaged"; reseal(s); }, /kill switch engaged/);
+    refused("no canary", (s) => { s.evidence.transactions = []; reseal(s); }, /no synthetic canary transaction/);
+    refused("an unverified canary", (s) => { s.evidence.transactions[0].identityVerified = false; reseal(s); }, /was not identity-verified/);
+    refused("a canary off the traffic lane", (s) => { s.evidence.transactions[0].lane = "internal-eval"; reseal(s); }, /lane internal-eval, not traffic/);
+    refused("a canary served by another runtime artifact", (s) => { s.evidence.transactions[0].runtimeArtifactDigest = OTHER; reseal(s); }, /runtime sha256:e+/);
+    refused("a shadow binding", (s) => { s.evidence.pools[0].stage = "shadow"; s.evidence.transactions[0].stage = "shadow"; reseal(s); }, /stage shadow is not a traffic stage/);
+  });
+
+  test("refused: evidence that is not the named run's committed artifact bytes, or a run that is not a serving gate", () => {
+    refused("evidence edited after pinning", (s) => (s.evidenceText = s.evidenceText.replace('"latencyMs": 120', '"latencyMs": 121')), /evidenceSha256 .* != sha256/);
+    refused("evidence outside the evidence directory", (s) => (s.activation.servingGate.evidence = "tmp/serving-gate-evidence.json"), /committed evidence document under docs\/release\/model-traffic\//);
+    refused("no run id", (s) => delete s.activation.servingGate.runId, /runId must be the numeric Actions run id/);
+    refused("an unknown environment", (s) => (s.activation.servingGate.environment = "laptop"), /environment must be staging or production/);
+    refused("a workflow that never runs the serving gate", (s) => (s.workflow = s.workflow.replace("python -m model_serving_svc.serving_gate", "echo pass")), /does not run the serving gate/);
+    refused("an artifact the workflow never uploads", (s) => (s.activation.servingGate.artifact = "handmade-evidence"), /uploads no artifact named handmade-evidence/);
+    refused("a workflow that does not exist", (s) => (s.activation.servingGate.workflowPath = ".github/workflows/invented.yml"), /invented\.yml does not exist/);
+  });
+
+  test("refused: a stage decision that is unsigned, edited, stale-keyed, for another model/digest/stage, or above the signed ceiling", () => {
+    refused("no stage decision", (s) => delete s.activation.stageDecision, /must name the signed stage decision/);
+    refused("unsigned", (s) => delete s.decision.signature, /is unsigned/);
+    refused("edited after signing", (s) => (s.decision.stage = "production"), /was edited after signing/);
+    refused("reference pins another payload", (s) => (s.activation.stageDecision.payloadSha256 = `sha256:${"0".repeat(64)}`), /does not pin the record's signed payload/);
+    refused("signed under a verify-only key version", (s) => redecide(s, {}, { keyVersion: 3 }), /not the training-receipt keyring's active version/);
+    refused("another model", (s) => redecide(s, { modelId: "aivo-tutor" }), /is for model aivo-tutor, not aivo-educore/);
+    refused("another digest", (s) => redecide(s, { artifactDigest: OTHER }), /is for digest sha256:e+/);
+    refused("a stage the gate did not prove", (s) => redecide(s, { stage: "production" }), /authorizes production but the serving gate proved canary/);
+    refused("a decision that reviewed other evidence", (s) => redecide(s, { servingGateEvidenceSha256: "1".repeat(64) }), /did not review this serving-gate evidence/);
+    refused("a staging-environment decision", (s) => redecide(s, { environment: "staging" }), /environment staging, not production/);
+    refused("a reviewer who is not the signer", (s) => redecide(s, { reviewer: "someone-else@example.test" }), /is not its signer/);
+    refused("a decision outside ml/approvals", (s) => (s.activation.stageDecision.path = "docs/decision.json"), /signed record under ml\/approvals\//);
+    // aivo-tutor's signed ceiling is shadow: an otherwise complete canary activation of it is still refused.
+    const tutor = scenario((s) => {
+      s.values = lifted("aivo-educore,aivo-reasoner");
+      for (const x of [s.evidence.pools[0], s.evidence.transactions[0]]) x.modelId = "aivo-tutor";
+      s.evidence.requiredPools = ["aivo-tutor"];
+      reseal(s);
+      redecide(s, { modelId: "aivo-tutor" });
+      s.reference.activations = { "aivo-tutor": s.activation };
+    }).join("\n");
+    assert.match(tutor, /stage canary is above aivo-tutor's signed serving ceiling shadow/);
+  });
+
+  test("refused: an activation for a model production does not route, or a malformed reference", () => {
+    refused("an unrouted model", (s) => (s.reference.activations = { "aivo-vision": s.activation, "aivo-educore": s.activation }), /activates aivo-vision, which production does not route/);
+    refused("a reference for another lever", (s) => (s.reference.lever = "AIVO_SOMETHING_ELSE"), /must govern AIVO_MODEL_KILL_SWITCH/);
+    refused("no ticket", (s) => delete s.activation.ticket, /ticket must name the reviewed traffic-activation change/);
+    assert.match(trafficActivationProblems({ values: VALUES, aiSvcValues: AI_SVC, reference: null, readFile: () => null, fileExists: () => false, signingPolicy: SIGNING, ceilings: CEILINGS }).join(), /must be a aivo\.production-model-traffic\/v1 document/);
+  });
 });
