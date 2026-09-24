@@ -714,6 +714,22 @@ def test_a_valid_gateway_url_is_kept_without_a_trailing_slash():
     assert gate.gateway_base_url("http://[::1]:8080") == "http://[::1]:8080"
 
 
+@pytest.mark.parametrize(
+    "target",
+    ["@127.0.0.1:9/api/model-serving/readyz", "//127.0.0.1:9/api/model-serving/readyz", "/other"],
+)
+def test_the_client_only_sends_to_the_model_serving_api_of_its_gateway(target):
+    """A path that could move the request to another host (``@host``,
+    ``//host``), or leave the model-serving API, is refused unsent."""
+    with LocalGateway() as gateway:
+        client = gate.GatewayClient(gateway.url)
+        with pytest.raises(ValueError, match="gateway-path-invalid"):
+            client.get(target, headers={"authorization": "Bearer x"})
+        with pytest.raises(ValueError, match="gateway-path-invalid"):
+            client.post(target, json={}, headers={"authorization": "Bearer x"})
+    assert gateway.calls == []
+
+
 def test_an_unreachable_gateway_is_a_hold_named_by_its_error_class(tmp_path):
     _identity_files(tmp_path)
     with socket.socket() as probe:
