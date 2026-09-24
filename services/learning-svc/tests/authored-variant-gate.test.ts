@@ -40,7 +40,8 @@ process.env.INTERNAL_SERVICE_TOKEN = "test-internal-token";
 process.env.AIVO_LESSON_SCRIPT_MODE = "authored_only";
 process.env.AIVO_FEATURE_GENERATED_LESSONS = "false";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
 let db: any;

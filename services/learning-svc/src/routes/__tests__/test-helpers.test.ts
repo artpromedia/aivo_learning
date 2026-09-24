@@ -21,7 +21,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "./helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 const TOKEN = "e2e-fixture-token-for-tests";
 
