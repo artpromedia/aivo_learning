@@ -733,6 +733,9 @@
           "tests/usage-ledger.test.ts",
           "tests/lesson-shell.test.ts"
         ],
+        "p05-served-access-agrees-with-billing-coverage": [
+          "tests/entitlement-runtime-tenant-rows.test.ts"
+        ],
         "profile-adapted-lesson-and-curriculum-context": [
           "tests/golden-path-adaptive.test.ts",
           "tests/adaptive-routes.test.ts",
@@ -771,6 +774,10 @@
         {
           "file": "tests/db-certification-gate.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/entitlement-runtime-tenant-rows.test.ts",
+          "minCases": 14
         },
         {
           "file": "tests/explainer-quota-freshness.test.ts",

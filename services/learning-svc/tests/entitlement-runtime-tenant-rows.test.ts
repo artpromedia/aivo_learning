@@ -5,8 +5,9 @@
  * state from its resolved status, and a FAMILY's ended sponsorship falling
  * back to Free — so what billing-svc reports to the Free-choice UI ("already
  * covered" / "Free" / "sponsorship ended") is what the learner is served.
- * Real migrated Postgres; skipped when DATABASE_URL is unset (the CI
- * billing-integration job provides one).
+ * Real migrated Postgres; skipped when DATABASE_URL is unset, and a FAILURE
+ * without one under AIVO_REQUIRE_DB_CERTIFICATION=1 (the P07 learning-svc leg
+ * `db-certification-learning` runs it as a required suite).
  *
  * Before: the runtime hard-coded every sponsorship to an ACTIVE contract and
  * skipped the period-end expiry, so an ended school/district pilot kept
@@ -21,7 +22,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const DAY = 86_400_000;
 
 let db: any;
