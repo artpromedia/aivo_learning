@@ -143,6 +143,18 @@ case "$verb" in
       [ -n "$logfile" ] && echo "FATAL:  recovery ended before configured recovery target was reached" >> "$logfile"
       exit 1
     fi
+    if [ "\${FAKE_PGCTL_EXIT_AFTER_START:-0}" = "1" ]; then
+      # Hot standby: pg_ctl -w succeeds once the instance is consistent, then the
+      # startup process hits a FATAL and the postmaster exits (a pid that is gone).
+      true & pid=$!
+      wait "$pid" 2>/dev/null || true
+      printf '%s\\n%s\\n' "$pid" "$pgdata" > "$pgdata/postmaster.pid"
+      if [ -n "$logfile" ]; then
+        echo "FATAL:  recovery ended before configured recovery target was reached" >> "$logfile"
+        echo "FATAL:  the database system is shutting down" >> "$logfile"
+      fi
+      exit 0
+    fi
     sleep 300 &
     pid=$!
     disown "$pid" 2>/dev/null || true
@@ -948,6 +960,22 @@ test("a recovery instance that fails to start (e.g. unreachable PITR target) fai
     assert.equal(r.status, 1, r.stderr);
     assert.match(r.stderr, /recovery instance failed to start: FATAL:  recovery ended before configured recovery target was reached/);
     assert.ok(!/^pg_ctl .* stop$/m.test(r.log), "nothing to stop when start failed without a pid");
+    assert.deepEqual(readdirSync(join(base, "scratch")), []);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a recovery instance that exits AFTER pg_ctl reported it started (hot standby) fails the drill with the same FATAL reason", () => {
+  const base = fresh();
+  try {
+    // The instance is gone before recovery completes; the drill's probes are refused.
+    const r = run(base, { FAKE_PGCTL_EXIT_AFTER_START: "1", FAKE_PSQL_FAIL_ON: "pg_is_in_recovery" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /FAIL: recovery instance exited before recovery completed: FATAL:  recovery ended before configured recovery target was reached/);
+    assert.doesNotMatch(r.stderr, /FAIL: .*the database system is shutting down/, "a probe's connection refusal is never the reason");
+    assert.equal(latestReceipt(base).json.outcome, "failed");
     assert.deepEqual(readdirSync(join(base, "scratch")), []);
   } finally {
     killLeftoverPids(base);
