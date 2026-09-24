@@ -1042,12 +1042,19 @@ describe("identity mismatch invalidates (SHA, manifest, run, image, schema, mode
       assert.match(s.markdown, /\*\*Production GO decision: HOLD/, name);
       assert.match(s.markdown, re, name);
     }
-    // The committed dated record is HOLD, and — evaluated under older requirements — invalid today.
+    // The committed dated record is HOLD. Re-recorded under the committed
+    // requirements it is a valid HOLD (a hash-only HOLD needs no provenance);
+    // under any other requirements — the state every dated record reaches once
+    // they change — it is INVALID, treated as HOLD, never a decision.
     const dated = read("docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json");
     const current = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
     const s = productionGoSection({ source: "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json", certificate: dated, expectSha: dated.candidate.sha, requirementsSha256: current });
     assert.equal(s.outcome, OUTCOME.HOLD);
-    assert.match(s.markdown, /certificate INVALID, treated as HOLD/);
+    assert.equal(s.valid, true, s.markdown);
+    assert.match(s.markdown, /\*\*Production GO decision: HOLD\*\*/);
+    const stale = productionGoSection({ source: "docs/release/PRODUCTION_CERTIFICATE_2026-09-23.json", certificate: dated, expectSha: dated.candidate.sha, requirementsSha256: "b".repeat(64) });
+    assert.equal(stale.outcome, OUTCOME.HOLD);
+    assert.match(stale.markdown, /certificate INVALID, treated as HOLD/);
   });
 
   // Review round 1 (verifier probe-forged-go): a sha256 seal needs no key —
@@ -2070,25 +2077,52 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.equal(md, renderCertificateMarkdown(cert, { integrity }));
   });
 
-  test("records HOLD with real reasons for the P11 code head — never a GO", () => {
+  test("records HOLD with real reasons for the integration code head — never a GO", () => {
     assert.equal(cert.outcome, OUTCOME.HOLD);
     assert.match(cert.candidate.sha, /^[0-9a-f]{40}$/);
     assert.ok(fullGoInvariantProblems(cert).length > 0);
     assert.equal(cert.p01.postRollout.decision, null, "no deploy run has produced a production verdict for it");
+    // What the merged code computes for the integration head (g1-g4 on g3a): nothing satisfied.
+    assert.deepEqual(cert.summary, { conditions: 21, satisfied: 0, notApplicable: 0, blockedRealEnv: 12, hold: 9 });
     assert.ok(cert.reasonCodes.includes("db.real-postgres-certification:evidence-sha-mismatch"), "the only P07 attestation is the parent's");
     // That attestation predates the learning-svc and integration-svc legs: the record says so, it does not pass them.
     const p07 = cert.conditions.find((c) => c.id === "db.real-postgres-certification");
     for (const svc of ["learning-svc", "integration-svc"]) assert.ok(p07.reasons.some((r) => r.detail.includes(`no attestation for ${svc}`)), svc);
     assert.ok(cert.reasonCodes.includes("coverage.launch-matrix:coverage-evaluation-failed"));
-    // The P11 review's rules are in force in the record: declared producer gaps HOLD, claims under exception are named.
-    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "journey.curriculum-context", "journey.public-enquiry-claims"]) {
-      assert.ok(cert.reasonCodes.includes(`${id}:${REASON.PRODUCER_MISSING}`), id);
-    }
-    // The learning checks' producer gap is closed by the learning-svc P07 leg: family-learning now waits on evidence, not on a producer.
-    assert.ok(!cert.reasonCodes.includes(`journey.family-learning:${REASON.PRODUCER_MISSING}`));
-    // The connector contract no longer declares a gap: only the live-provider check's remains in its journey.
+    // Declared producer gaps HOLD. After g2 (drill and serving-gate producers),
+    // g3a (P07 learning / integration legs) and g3b (ci.yml real-service
+    // journeys), exactly one remains: the live LMS provider.
+    assert.deepEqual(cert.reasonCodes.filter((c) => c.endsWith(`:${REASON.PRODUCER_MISSING}`)), [`journey.curriculum-context:${REASON.PRODUCER_MISSING}`]);
     const curriculum = cert.conditions.find((c) => c.id === "journey.curriculum-context");
     assert.deepEqual(curriculum.checks.filter((ch) => ch.reasons.some((r) => r.code === REASON.PRODUCER_MISSING)).map((ch) => ch.id), ["lms-connector-live"]);
+    // g3a: the learning checks' producer gap is closed by the learning-svc P07 leg.
+    assert.ok(!cert.reasonCodes.includes(`journey.family-learning:${REASON.PRODUCER_MISSING}`));
+    // g2: the drills and the serving gate have declared producers; with no
+    // producing run yet each is missing evidence that only a real environment
+    // can produce — never satisfied.
+    for (const id of ["ops.model-rollback", "ops.alert-routing", "ops.capacity-cost-limits", "ops.incident-runbooks", "model.serving-gate"]) {
+      const c = cert.conditions.find((x) => x.id === id);
+      assert.equal(c.status, STATUS.MISSING, id);
+      assert.equal(c.outcomeClass, OUTCOME_CLASS.BLOCKED, id);
+      assert.ok(cert.reasonCodes.includes(`${id}:${REASON.EVIDENCE_MISSING}`), id);
+      assert.ok(!cert.reasonCodes.includes(`${id}:${REASON.PRODUCER_MISSING}`), `${id} has a declared producer`);
+    }
+    // g3b: the enquiry → lead check has a producer (ci.yml real-service-journeys):
+    // it HOLDs on the record the candidate lacks, never on a declared gap.
+    assert.ok(cert.reasonCodes.includes(`journey.public-enquiry-claims:${REASON.EVIDENCE_MISSING}`), "the enquiry check names its missing CI real-service record");
+    assert.ok(!cert.reasonCodes.includes(`journey.public-enquiry-claims:${REASON.PRODUCER_MISSING}`), "no producer gap is declared for the public enquiry journey any more");
+    // g3b: the two-tenant and two-replica SSE checks have that producer too:
+    // each is MISSING and names the CI real-service record the candidate lacks;
+    // two-tenant also names the staging report (the only lane whose cases can
+    // prove b-denied-a). No producer gap is declared for either.
+    assert.ok(!cert.reasonCodes.includes(`journey.access-safety-events:${REASON.PRODUCER_MISSING}`), "no producer gap is declared for the two-tenant or SSE checks any more");
+    const access = cert.conditions.find((c) => c.id === "journey.access-safety-events");
+    for (const check of ["two-tenant-denial", "messaging-sse-cutoff"]) {
+      assert.equal(statusAt(cert, `journey.access-safety-events/${check}`).status, STATUS.MISSING, check);
+      assert.ok(access.reasons.some((r) => r.code === REASON.EVIDENCE_MISSING && r.detail.startsWith(`${check}: no ci-real-service:comms-two-replica-sse-cutoff execution report`)), `${check} names its missing CI real-service record`);
+    }
+    assert.ok(access.reasons.some((r) => r.code === REASON.EVIDENCE_MISSING && r.detail.startsWith("two-tenant-denial: no staging-journeys execution report")), "two-tenant names the missing staging report");
+    assert.equal(statusAt(cert, "journey.public-enquiry-claims/enquiry-to-platform-admin-lead").status, STATUS.MISSING);
     assert.ok(cert.reasonCodes.includes(`coverage.launch-matrix:${REASON.CLAIM_UNQUALIFIED}`));
     assert.ok(!JSON.stringify(cert).includes("owner exception"), "no claim rests on a waiver");
     // The P11 recheck: the candidate's copy is audited in release mode, where each advertised claim on unqualified slices is P1.
@@ -2096,16 +2130,14 @@ describe("the committed dated certificate (docs/release/PRODUCTION_CERTIFICATE_2
     assert.equal(claimsAudit.status, STATUS.RED);
     assert.match(claimsAudit.sources[0], /--release$/);
     assert.ok(claimsAudit.reasons.some((r) => /advertised claim audience-neurodivergent rests on slices that are not qualified/.test(r.detail)), JSON.stringify(claimsAudit.reasons.map((r) => r.detail.slice(0, 80))));
-    // A dated record is never edited: it stays bound to the requirements it
-    // was evaluated under (2026-09-23.5, committed at db87ac90). The
-    // requirements changed since (2026-09-24.1: the single-GO-authority rename
-    // of the P01 post-rollout decisions to ROLLOUT_VERIFIED[_PARTIAL]), so the
-    // committed-requirements check a consumer runs (`verify`) REFUSES this
-    // record — a current decision needs a re-evaluation, never an edit.
-    assert.deepEqual(cert.requirements, { schema: "aivo.production-certificate.requirements/v1", version: "2026-09-23.5", sha256: "1e1a6df547643d330b7cd888382df05357b8acd0731df4762b956ff130e028d4" }, "evaluated under the requirements committed when it was recorded");
+    // Evaluated under the ONE merged requirements document (2026-09-24.int)...
     const committedRequirements = sha256Hex(readFileSync(join(ROOT, "docs/release/production-certificate-requirements.json")));
-    assert.notEqual(cert.requirements.sha256, committedRequirements);
-    assert.match(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements }).join("\n"), /evaluated under requirements 1e1a6df5\w+, not the committed/);
+    assert.deepEqual(cert.requirements, { schema: "aivo.production-certificate.requirements/v1", version: "2026-09-24.int", sha256: committedRequirements }, "evaluated under the committed requirements");
+    assert.deepEqual(checkCertificateExpectations(cert, { requirementsSha256: committedRequirements }), []);
+    // ...and, like every dated record, never edited: once the requirements
+    // change, the committed-requirements check a consumer runs (`verify`)
+    // REFUSES it — a current decision needs a re-evaluation, never an edit.
+    assert.match(checkCertificateExpectations(cert, { requirementsSha256: "0".repeat(64) }).join("\n"), new RegExp(`evaluated under requirements ${committedRequirements.slice(0, 8)}\\w+, not the committed`));
     for (const c of cert.conditions) if (c.outcomeClass !== OUTCOME_CLASS.OK) assert.ok(c.runPackage, `${c.id} names what produces its evidence`);
   });
 });

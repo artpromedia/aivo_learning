@@ -170,11 +170,12 @@ Offline reproduction from local files (never signed): add `--now <iso>` and pass
 `CANDIDATE_EVIDENCE_HMAC_KEY`), `--manifest`, `--db-attestation`, `--model-audit`, `--serving-gate`,
 `--restore-receipt-dir`, `--journey-execution`, `--device-certification`, `--ops-drill`.
 
-The dated committed record for 2026-09-23 was produced this way:
-`docs/release/PRODUCTION_CERTIFICATE_2026-09-23.{json,md}`. It is bound to the requirements it was
-evaluated under (`2026-09-23.3`, sha256 `bc4d6856…`) and is never edited; since the requirements
-changed (`2026-09-24.1`: the single-GO-authority rename of the accepted post-rollout decisions),
-`verify` against the committed requirements refuses it — re-evaluate for a current decision.
+The dated committed record for 2026-09-23 was produced this way (`online-local`, unsigned, from a
+clean checkout): `docs/release/PRODUCTION_CERTIFICATE_2026-09-23.{json,md}`, for the integration code
+head `82ffb400` (g1–g4 merged onto g3a) under the one merged requirements document `2026-09-24.int`
+(sha256 `013da0e5…`), with the P07 attestation of CI #2800 as `--db-attestation`. It is bound to the
+requirements it was evaluated under and is never edited: once the requirements change, `verify`
+against the committed requirements refuses it — re-evaluate for a current decision.
 
 ## 5. Supplying operator evidence
 

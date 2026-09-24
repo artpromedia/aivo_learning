@@ -1,11 +1,11 @@
 {
   "schema": "aivo.production-certificate/v1",
-  "generatedAt": "2026-09-24T01:30:24.152Z",
+  "generatedAt": "2026-09-24T03:52:20.140Z",
   "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
   "targetEnvironment": "production",
   "outcome": "HOLD",
   "candidate": {
-    "sha": "01e5731e3b0874f502ca589d35d1bbc7b2142e07",
+    "sha": "82ffb400f86e0196c4f14b65a45bd4e0c2b7e6bd",
     "manifest": null,
     "schema": null,
     "model": {
@@ -39,11 +39,11 @@
   },
   "requirements": {
     "schema": "aivo.production-certificate.requirements/v1",
-    "version": "2026-09-23.5",
-    "sha256": "1e1a6df547643d330b7cd888382df05357b8acd0731df4762b956ff130e028d4"
+    "version": "2026-09-24.int",
+    "sha256": "013da0e528039da7e449263b8b5f434a82a930ed987bd8c61fb6844224a25426"
   },
   "p01": {
-    "policySha256": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
+    "policySha256": "ba89e7f49d5db93d3046e8948ad9d3480c48822b84fb7c48c849beb5d2ac6762",
     "postRollout": {
       "decision": null,
       "status": "MISSING"
@@ -51,8 +51,8 @@
   },
   "evidenceAge": {
     "oldest": "2026-09-23T23:33:19.549Z",
-    "newest": "2026-09-24T01:30:24.152Z",
-    "oldestAgeHours": 1.95
+    "newest": "2026-09-24T03:52:20.140Z",
+    "oldestAgeHours": 4.32
   },
   "conditions": [
     {
@@ -100,7 +100,7 @@
     {
       "id": "release.post-rollout-verdict",
       "category": "release",
-      "title": "P01 post-rollout candidate-evidence verdict for production (the production decision)",
+      "title": "P01 post-rollout candidate-evidence verdict for production (the verified rollout — a condition of the GO, never the GO)",
       "kind": "p01-verdict",
       "required": true,
       "status": "MISSING",
@@ -116,7 +116,7 @@
         }
       ],
       "evidenceSource": "deploy-production.yml (302713686) artifact candidate-evidence-post-rollout (post-rollout-verdict.json), read through the Actions API (run identity)",
-      "runPackage": "After the controlled installation: node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision FULL_PRODUCTION_GO,PARTIAL_SCOPED_GO"
+      "runPackage": "After the controlled installation: node scripts/ci/verify-candidate-evidence.mjs verify --run <run id> --expect-sha <sha> --expect-phase post-rollout --expect-decision ROLLOUT_VERIFIED,ROLLOUT_VERIFIED_PARTIAL"
     },
     {
       "id": "db.real-postgres-certification",
@@ -128,14 +128,14 @@
       "outcomeClass": "hold",
       "evidenceClass": "ci-real-db",
       "observedAt": "2026-09-23T23:33:19.549Z",
-      "ageHours": 1.95,
+      "ageHours": 4.32,
       "sources": [
-        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/g3a-r1/att2800/db-certification-attestation.json"
+        "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/7a26b906-7c25-5bc4-966c-ddaff0777bed/scratchpad/intw/att2800/db-certification-attestation.json"
       ],
       "reasons": [
         {
           "code": "evidence-sha-mismatch",
-          "detail": "combined.sha-mismatch: attestation is for 3241c5d008cfccb17c871047bda656d16a8d56ef, expected 01e5731e3b0874f502ca589d35d1bbc7b2142e07"
+          "detail": "combined.sha-mismatch: attestation is for 3241c5d008cfccb17c871047bda656d16a8d56ef, expected 82ffb400f86e0196c4f14b65a45bd4e0c2b7e6bd"
         },
         {
           "code": "evidence-sha-mismatch",
@@ -260,7 +260,7 @@
         }
       ],
       "evidenceSource": "model-production-readiness.yml (364996276) artifact model-readiness-production-<runId>, judged by scripts/ci/model-production-readiness.mjs evaluateAudit",
-      "runPackage": "gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=<approved-stock|aivo-derivative> -f required_pools=aivo-tutor (docs/ops/model-readiness-audit.md)"
+      "runPackage": "gh workflow run model-production-readiness.yml -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true (the committed scope is scripts/ci/production-release-scope.json model; docs/ops/model-readiness-audit.md §9)"
     },
     {
       "id": "model.serving-gate",
@@ -280,8 +280,8 @@
           "detail": "no post-rollout serving-gate evidence (synthetic canary through the deployed route)"
         }
       ],
-      "evidenceSource": "python -m model_serving_svc.serving_gate evidence document (aivo.model-serving.serving-gate-evidence/1), read from its producing workflow run's artifact; every required pool gated (PASS, runtime identity accepted) and sent a canary whose receipt pins the gated artifact digest, which must equal the digest the production audit observed",
-      "runPackage": "Add a workflow (e.g. a job of model-production-readiness.yml) that runs the serving gate with the read and canary identities against the production gateway and uploads its JSON as an artifact; declare it here as the producer {workflowPath, artifact:{name, file}}; run it for the candidate after the rollout."
+      "evidenceSource": "python -m model_serving_svc.serving_gate evidence document (aivo.model-serving.serving-gate-evidence/1) from the serving-gate job (reusable-model-serving-gate.yml) of a model-production-readiness.yml run dispatched for production with run_serving_gate (run title 'Model readiness production — <sha> + serving gate'), read from that run's own serving-gate-production artifact on the candidate commit; every required pool (the committed scripts/ci/production-release-scope.json model.requiredPools) gated (PASS, runtime identity accepted) and sent a canary whose receipt pins the gated artifact digest, which must equal the digest the production audit observed",
+      "runPackage": "After the controlled installation and traffic activation: gh workflow run model-production-readiness.yml --ref <candidate branch at sha> -f environment=production -f candidate_sha=<sha> -f release_scope=committed -f required_pools=committed -f run_serving_gate=true (docs/ops/model-readiness-audit.md §9); commit the pointer docs/release/certificate-evidence/<sha>/serving-gate.json = {\"workflowRun\":{\"id\":\"<run id>\"}}."
     },
     {
       "id": "model.program-truth",
@@ -769,10 +769,10 @@
       "status": "RED",
       "outcomeClass": "hold",
       "evidenceClass": "static-audit",
-      "observedAt": "2026-09-24T01:30:24.152Z",
+      "observedAt": "2026-09-24T03:52:20.140Z",
       "ageHours": 0,
       "sources": [
-        "scripts/check-public-claims.mjs --root /home/user/AIVO-LEARNING-ENTERPRISE-READY/.claude/worktrees/wf_905fd03f-5b5-5 --release"
+        "scripts/check-public-claims.mjs --root /home/user/AIVO-LEARNING-ENTERPRISE-READY/.claude/worktrees/wf_c76a3127-f0c-1 --release"
       ],
       "reasons": [
         {
@@ -859,19 +859,19 @@
       "kind": "ops-drill",
       "required": true,
       "status": "MISSING",
-      "outcomeClass": "hold",
+      "outcomeClass": "blocked-real-env",
       "evidenceClass": "real",
       "observedAt": null,
       "ageHours": null,
       "sources": [],
       "reasons": [
         {
-          "code": "evidence-producer-missing",
-          "detail": "no workflow performs the model-rollback drill (No workflow performs a model rollback through the deployed route and publishes its result (the ROLLBACK_RUNBOOK is an operator procedure). Until one exists, no operator record can be bound to a run that did it.)"
+          "code": "evidence-missing",
+          "detail": "no model-rollback drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-model-rollback.yml run for the candidate"
         }
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback); counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Add a workflow that executes docs/aivo-model-program/ROLLBACK_RUNBOOK.md against the deployed route for the candidate and publishes the post-rollback serving-gate evidence as an artifact; declare it here as the producer (workflowPath, displayTitle, requiredJobs, measure); then run it for the candidate.",
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind model-rollback) published by an ops-drill-model-rollback.yml run on the candidate commit as its ops-drill-model-rollback artifact (read from the run through the Actions API; staging only — the drill cannot target production until the P01 postRolloutQuiescence watch names its workflow, so its run title must say staging): the named active traffic binding of a committed pool rolled back through the deployed route with a single-use model-serving:rollback identity, then the post-rollout serving gate (required pools, accepted runtime identities, a synthetic canary) serving from the rollback target. rollbackSeconds and servingGateAfterRollback are derived from that run's jobs, never from the record.",
+      "runPackage": "gh workflow run ops-drill-model-rollback.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f pool=aivo-tutor -f deployment_id=<active canary deployment id> (docs/ops/ops-drills.md §2; roll forward through the reviewed promotion path afterwards); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-model-rollback.json = {\"drillKind\":\"model-rollback\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "runbooks": [
         "docs/aivo-model-program/ROLLBACK_RUNBOOK.md"
       ]
@@ -883,19 +883,19 @@
       "kind": "ops-drill",
       "required": true,
       "status": "MISSING",
-      "outcomeClass": "hold",
+      "outcomeClass": "blocked-real-env",
       "evidenceClass": "real",
       "observedAt": null,
       "ageHours": null,
       "sources": [],
       "reasons": [
         {
-          "code": "evidence-producer-missing",
-          "detail": "no workflow performs the alert-routing drill (No workflow fires a synthetic alert through the production routing and records the page delivery and acknowledging owner. Until one exists, no operator record can be bound to a run that did it.)"
+          "code": "evidence-missing",
+          "detail": "no alert-routing drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-alert-routing.yml run for the candidate"
         }
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind alert-routing); counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Add a workflow that fires an Alertmanager test alert through the production route and records delivery time and the acknowledging owner role from the paging provider's API; declare it here as the producer; then run it for the candidate.",
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind alert-routing) published by an ops-drill-alert-routing.yml run on the candidate commit as its ops-drill-alert-routing artifact (read from the run through the Actions API): one [DRILL] critical page through the production paging route (alerts-proxy-svc POST /api/alerts/page, delivered to PagerDuty), then from the paging provider's own records the page's incident time (alertToPageSeconds) and the on-call person on the route's escalation policy who acknowledged it (acknowledgedBy; an integration/API acknowledgement never counts). Both measurements are read from the run's own artifact bytes, never from an operator's file.",
+      "runPackage": "gh workflow run ops-drill-alert-routing.yml --ref <candidate branch at sha> -f environment=production -f candidate_sha=<sha> -f ack_timeout_minutes=15 (Environment secrets ALERTS_PROXY_SERVICE_TOKEN and a read-only PAGERDUTY_API_TOKEN; docs/ops/ops-drills.md §3); the on-call owner acknowledges, then resolves the drill incident; commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-alert-routing.json = {\"drillKind\":\"alert-routing\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "runbooks": [
         "infra/prometheus/aivo-slo-alerts.yaml",
         "infra/k8s/ops-alerts-external-monitor.yaml",
@@ -909,7 +909,7 @@
       "kind": "ops-drill",
       "required": true,
       "status": "MISSING",
-      "outcomeClass": "hold",
+      "outcomeClass": "blocked-real-env",
       "evidenceClass": "real",
       "observedAt": null,
       "ageHours": null,
@@ -922,12 +922,12 @@
           "detail": "infra/runpod/drills/p09-funded-operations-drill.json: PREPARED-NOT-EXECUTED — a prepared drill is not a drill"
         },
         {
-          "code": "evidence-producer-missing",
-          "detail": "no workflow performs the capacity-cost drill (No workflow executes the platform load profile against the candidate with HPA/limit measurements, and the P09 capped funded-operations drill is prepared, not executed. Until a producing run exists, no operator record is evidence.)"
+          "code": "evidence-missing",
+          "detail": "no capacity-cost drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-capacity-cost.yml run for the candidate"
         }
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind capacity-cost) plus the executed P09 drill record; counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Execute infra/runpod/drills/p09-funded-operations-drill.json under explicit budget authority, and add a workflow that runs the platform load profile against staging for the candidate and publishes its measurements; declare it here as the producer.",
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind capacity-cost) published by an ops-drill-capacity-cost.yml run on the candidate commit as its ops-drill-capacity-cost artifact (read from the run through the Actions API): the committed load profile (e2e/load/k6-smoke.js thresholds unchanged) against the deployed candidate with HPA/pod limits observed read-only before and after (peakLoad; costCeilingRespected = no HPA above or saturated at maxReplicas, no restart or OOM kill in the window), PLUS the executed P09 capped funded-operations drill (prepared package; executed only under explicit budget authority).",
+      "runPackage": "gh workflow run ops-drill-capacity-cost.yml --ref <candidate branch at sha> -f environment=staging -f candidate_sha=<sha> -f profile=pilot-peak (docs/ops/ops-drills.md §4), and execute infra/runpod/drills/p09-funded-operations-drill.json under explicit budget authority (docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md); commit the pointer docs/release/certificate-evidence/<sha>/ops-drill-capacity-cost.json = {\"drillKind\":\"capacity-cost\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "runbooks": [
         "docs/aivo-model-program/CAPACITY_QUALIFICATION.md",
         "docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md"
@@ -940,19 +940,19 @@
       "kind": "ops-drill",
       "required": true,
       "status": "MISSING",
-      "outcomeClass": "hold",
+      "outcomeClass": "blocked-real-env",
       "evidenceClass": "real",
       "observedAt": null,
       "ageHours": null,
       "sources": [],
       "reasons": [
         {
-          "code": "evidence-producer-missing",
-          "detail": "no workflow performs the incident-exercise drill (No workflow records a game-day exercise of the listed runbooks (owners, timings, follow-ups) bound to the candidate. Until one exists, no operator record can be bound to a run that did it.)"
+          "code": "evidence-missing",
+          "detail": "no incident-exercise drill record (aivo.ops-drill-record/v1) naming a .github/workflows/ops-drill-incident-exercise.yml run for the candidate"
         }
       ],
-      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise); counts only from its producing workflow run (none exists yet — see producerGap)",
-      "runPackage": "Add a dispatch workflow for game-day exercises whose Environment approval names the runbook owners and whose jobs record timings and outcomes as an artifact; declare it here as the producer; then run the exercise for the candidate.",
+      "evidenceSource": "aivo.ops-drill-record/v1 (drillKind incident-exercise) published by an ops-drill-incident-exercise.yml run on the candidate commit as its ops-drill-incident-exercise artifact (read from the run through the Actions API): the exercised runbook, the scenario, who approved each Environment gate (start, mitigated — read by each gated job from the run's own review history right after its approval) and timeToMitigateSeconds between the two gates. Each gate must be approved by exactly one PERSON (GitHub user type User) who did not dispatch the run: an Environment without required reviewers leaves no approval and the exercise fails. One run exercises ONE runbook; the condition is satisfied only when passed, fresh records of the candidate together cover EVERY listed runbook. All measurements are read from the run's own artifact bytes.",
+      "runPackage": "For EACH listed runbook: gh workflow run ops-drill-incident-exercise.yml --ref <candidate branch at sha> -f environment=<staging|production> -f candidate_sha=<sha> -f runbook=<listed runbook> -f scenario=<id>, dispatched by someone other than the approvers, into an Environment whose required reviewers are the runbook owners (docs/ops/ops-drills.md §5: an Environment without required reviewers fails the exercise; deploy-staging auto-deploys through staging, so staging is not expected to have any, while production requires its reviewers); the owners approve start and mitigated; commit one pointer per run docs/release/certificate-evidence/<sha>/ops-drill-incident-exercise-<runbook basename>.json = {\"drillKind\":\"incident-exercise\",\"workflowRun\":{\"id\":\"<run id>\"}}.",
       "runbooks": [
         "docs/devops/production-deployment-runbook.md",
         "docs/devops/rollback-runbook.md",
@@ -1728,8 +1728,8 @@
           "detail": "role-scope-revocation: the P07 attestation is MISMATCH"
         },
         {
-          "code": "evidence-producer-missing",
-          "detail": "two-tenant-denial: No real-service suite has an actor of the second tenant attempt the first tenant's data: the staging lane (parent-write-journeys) and the device lane (cross-tenant-denial) seed one foreign learner and sign in as a first-tenant parent only. e2e/tests/cross-tenant.spec.ts proves both directions, but in-process (next dev + PGlite), which is supplementary."
+          "code": "evidence-missing",
+          "detail": "two-tenant-denial: no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
         },
         {
           "code": "evidence-missing",
@@ -1748,8 +1748,8 @@
           "detail": "two-tenant-denial: no ios device certification (e2e-certification-ios) for the candidate"
         },
         {
-          "code": "evidence-producer-missing",
-          "detail": "messaging-sse-cutoff: No established suite exercises the messaging SSE cutoff across two or more deployed comms-svc replicas; the comms-svc cutoff suites run one process against real Postgres."
+          "code": "evidence-missing",
+          "detail": "messaging-sse-cutoff: no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
         },
         {
           "code": "verdict-not-accepted",
@@ -1822,8 +1822,8 @@
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No real-service suite has an actor of the second tenant attempt the first tenant's data: the staging lane (parent-write-journeys) and the device lane (cross-tenant-denial) seed one foreign learner and sign in as a first-tenant parent only. e2e/tests/cross-tenant.spec.ts proves both directions, but in-process (next dev + PGlite), which is supplementary."
+              "code": "evidence-missing",
+              "detail": "no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
             },
             {
               "code": "evidence-missing",
@@ -1868,10 +1868,10 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
+              "kind": "execution-record",
+              "ref": "ci-real-service:comms-two-replica-sse-cutoff",
               "status": "MISSING",
-              "evidenceClass": null,
+              "evidenceClass": "ci-real-service",
               "observedAt": null,
               "sources": []
             }
@@ -1884,8 +1884,8 @@
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No established suite exercises the messaging SSE cutoff across two or more deployed comms-svc replicas; the comms-svc cutoff suites run one process against real Postgres."
+              "code": "evidence-missing",
+              "detail": "no ci-real-service:comms-two-replica-sse-cutoff execution report for the candidate"
             },
             {
               "code": "verdict-not-accepted",
@@ -1902,10 +1902,10 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
+              "kind": "execution-record",
+              "ref": "ci-real-service:comms-two-replica-sse-cutoff",
               "status": "MISSING",
-              "evidenceClass": null,
+              "evidenceClass": "ci-real-service",
               "observedAt": null,
               "sources": []
             }
@@ -2040,8 +2040,8 @@
       "sources": [],
       "reasons": [
         {
-          "code": "evidence-producer-missing",
-          "detail": "enquiry-to-platform-admin-lead: No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately."
+          "code": "evidence-missing",
+          "detail": "enquiry-to-platform-admin-lead: no ci-real-service:public-enquiry-to-lead execution report for the candidate"
         },
         {
           "code": "verdict-not-accepted",
@@ -2052,11 +2052,12 @@
           "detail": "public-claims-honest: claims.public-audit is RED"
         }
       ],
-      "evidenceSource": "P11 journey requirement (platform-admin-plane)",
+      "evidenceSource": "P11 journey requirement (platform-admin-plane, public-enquiry-platform-lead)",
       "runPackage": "Produce every named evidence for the exact candidate: the P01 lanes (deploy-production run), the staging journey report, the device certifications (mobile-e2e.yml exact-release lane) and the P07 attestation",
       "p11": "Public enquiry -> canonical platform-admin lead receipt; Free marketing claim matches the product; no unsupported diagnostic/autism-test equivalence, savings claim or 'all curricula' promise. Keep provider/model internals out of public copy. Do not change the subscription structure.",
       "journeyManifestIds": [
-        "platform-admin-plane"
+        "platform-admin-plane",
+        "public-enquiry-platform-lead"
       ],
       "checks": [
         {
@@ -2066,8 +2067,8 @@
           "outcomeClass": "hold",
           "reasons": [
             {
-              "code": "evidence-producer-missing",
-              "detail": "No established suite drives a public enquiry from the deployed web route through to the canonical platform-admin lead in one real-service run; the web route and the admin-svc handoff are proven separately."
+              "code": "evidence-missing",
+              "detail": "no ci-real-service:public-enquiry-to-lead execution report for the candidate"
             },
             {
               "code": "verdict-not-accepted",
@@ -2084,10 +2085,10 @@
               "sources": []
             },
             {
-              "kind": "producer-gap",
-              "ref": null,
+              "kind": "execution-record",
+              "ref": "ci-real-service:public-enquiry-to-lead",
               "status": "MISSING",
-              "evidenceClass": null,
+              "evidenceClass": "ci-real-service",
               "observedAt": null,
               "sources": []
             }
@@ -2134,7 +2135,6 @@
     "db.real-postgres-certification:evidence-sha-mismatch",
     "journey.access-safety-events:depends-on-condition",
     "journey.access-safety-events:evidence-missing",
-    "journey.access-safety-events:evidence-producer-missing",
     "journey.access-safety-events:verdict-not-accepted",
     "journey.curriculum-context:depends-on-condition",
     "journey.curriculum-context:evidence-producer-missing",
@@ -2145,18 +2145,18 @@
     "journey.formal-iep:depends-on-condition",
     "journey.formal-iep:verdict-not-accepted",
     "journey.public-enquiry-claims:depends-on-condition",
-    "journey.public-enquiry-claims:evidence-producer-missing",
+    "journey.public-enquiry-claims:evidence-missing",
     "journey.public-enquiry-claims:verdict-not-accepted",
     "model.production-readiness-audit:verdict-not-accepted",
     "model.program-truth:evidence-missing",
     "model.program-truth:evidence-red",
     "model.serving-gate:evidence-missing",
-    "ops.alert-routing:evidence-producer-missing",
+    "ops.alert-routing:evidence-missing",
     "ops.capacity-cost-limits:drill-prepared-not-executed",
-    "ops.capacity-cost-limits:evidence-producer-missing",
+    "ops.capacity-cost-limits:evidence-missing",
     "ops.deployment-rollback:evidence-missing",
-    "ops.incident-runbooks:evidence-producer-missing",
-    "ops.model-rollback:evidence-producer-missing",
+    "ops.incident-runbooks:evidence-missing",
+    "ops.model-rollback:evidence-missing",
     "ops.restore-pitr:evidence-missing",
     "release.identity:manifest-missing",
     "release.launch-evidence-ledger:evidence-missing",
@@ -2167,8 +2167,8 @@
     "conditions": 21,
     "satisfied": 0,
     "notApplicable": 0,
-    "blockedRealEnv": 8,
-    "hold": 13
+    "blockedRealEnv": 12,
+    "hold": 9
   },
   "evaluator": {
     "mode": "online-local",
@@ -2179,20 +2179,20 @@
     "runAttempt": null
   },
   "inputs": {
-    "requirements": "1e1a6df547643d330b7cd888382df05357b8acd0731df4762b956ff130e028d4",
-    "p01Policy": "94cb4f2c7b1679fb455251976b54899192f6813da31a1c8729993a6da6e3ab83",
+    "requirements": "013da0e528039da7e449263b8b5f434a82a930ed987bd8c61fb6844224a25426",
+    "p01Policy": "ba89e7f49d5db93d3046e8948ad9d3480c48822b84fb7c48c849beb5d2ac6762",
     "scope": "2d047e6df1ad891e6dfb236699609d5b011f00ba6fff69b467b349eaa0fe2b3e",
     "launchCoverageMatrix": "7a433e6a50bdb84856dc938eb3e99d7d7e3751931efb1b21474572a3f3538647",
     "servingMatrix": "44b39e68443fca0e3a9686c9a25dfd9887994d0eb313be45c39373edea7c4e7f",
     "launchEvidenceLedger": "d74f380fcd7d2ba966fab6258dfed7d0cd8773836b4d4ba707926e888d45a776",
     "prepared:infra/runpod/drills/p09-funded-operations-drill.json": "50f7ee981f008231e94a0cda2d140128a611d03d1ff5e2c1f9fbc474b216f3eb",
     "modelProgramTruth": "1165911a4a5358c0835b8a4be9c0af9be5968151de836e29f75df54c1b312ce5",
-    "dbCertificationManifest": "85bad131a2ad371fec319504386529e8f1cc4c8ab8984178220ac2cb444e72b9",
+    "dbCertificationManifest": "b6f1736b5688893ddc2beae05b77389257e2c489bd5604ce9b69b38251803bfd",
     "dbAttestation": "1931cde0a05737a55feaef287815ed0ad5da04e0fed701546e154920a266711c"
   },
   "integrity": {
     "canonicalization": "aivo.canonical-json/v1 (UTF-8, object keys sorted by code unit, no insignificant whitespace)",
-    "sha256": "1e5d59d50fb0dc90d638ca143e6aaecb7b0fc45eb070186a516178767646184c",
+    "sha256": "c28826d67041da01cf8326626292232962c6f87d99d52667ecfbf801d41336c6",
     "hmac": null
   }
 }
