@@ -276,6 +276,34 @@ function cookieHeader(setCookies: string[]): string {
   return setCookies.map((c) => c.split(";")[0]).filter(Boolean).join("; ");
 }
 
+export const RATE_LIMIT_ATTEMPTS = 4;
+const RATE_LIMIT_MAX_WAIT_MS = 30_000;
+
+/**
+ * How long to wait before replaying a 429, or null to stop. A rate-limited
+ * request was refused before its handler ran, so any request may replay it
+ * (run #588: 429s on the caseload/grants reads and every lease release).
+ */
+export function rateLimitDelayMs(res: Response, attempt: number): number | null {
+  if (res.status !== 429 || attempt >= RATE_LIMIT_ATTEMPTS) return null;
+  const seconds = Number(res.headers.get("retry-after"));
+  const ms = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 2_000 * 2 ** (attempt - 1);
+  return ms <= RATE_LIMIT_MAX_WAIT_MS ? ms : null;
+}
+
+export async function fetchWithRateLimit(
+  send: () => Promise<Response>,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const res = await send();
+    const wait = rateLimitDelayMs(res, attempt);
+    if (wait === null) return res;
+    await res.body?.cancel();
+    await sleep(wait);
+  }
+}
+
 /**
  * Live wiring for the staging fixture routes (ControllerApi.fixtures). Every
  * /api/__test__ call goes through the staging BFF
@@ -327,6 +355,12 @@ export function buildFixturesApi(
       // 502/503/504 are the gateway/rollout hiccup class (run #581: one 502
       // from the staging BFF killed the whole seed-preflight). Only callers
       // whose route is safe to replay opt in via transientAttempts > 1.
+      const wait = rateLimitDelayMs(res, attempt);
+      if (wait !== null) {
+        await res.body?.cancel();
+        await sleep(wait);
+        continue;
+      }
       if (attempt >= transientAttempts || ![502, 503, 504].includes(res.status)) break;
       await sleep(Math.min(5_000 * attempt, 15_000));
     }
@@ -514,12 +548,14 @@ export function buildLiveApi(base: string, env: Record<string, string | undefine
       ...(session?.accessToken && !session.cookie ? { authorization: `Bearer ${session.accessToken}` } : {}),
       ...extraHeaders,
     };
-    const res = await fetch(`${base}${pathName}`, {
-      method,
-      headers,
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      redirect: "manual",
-    });
+    const res = await fetchWithRateLimit(() =>
+      fetch(`${base}${pathName}`, {
+        method,
+        headers,
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        redirect: "manual",
+      }),
+    );
     const json = await res.json().catch(() => null);
     const h = res.headers as unknown as { getSetCookie?: () => string[] };
     const setCookies = typeof h.getSetCookie === "function" ? h.getSetCookie() : ([res.headers.get("set-cookie")].filter(Boolean) as string[]);

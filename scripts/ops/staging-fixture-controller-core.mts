@@ -3711,14 +3711,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const entry = leaseEntries.find((l) => l.resource === resource && l.mode === mode && l.status === "held");
       if (!entry) continue;
       entry.status = outcome.released ? "released" : "held";
+      const why = outcome.reason === "store-error" && outcome.detail ? `store-error: ${outcome.detail}` : outcome.reason;
       entry.detail = outcome.released
         ? `held across this ${verb}'s writes, then released for the lanes that follow`
-        : `RELEASE FAILED after this ${verb} (${outcome.reason}) — the lease stands until it expires at ${entry.expiresAt}`;
+        : `RELEASE FAILED after this ${verb} (${why}) — the lease stands until it expires at ${entry.expiresAt}`;
       if (!outcome.released) {
         postcondition(
           "lease.released",
           false,
-          `could not release "${resource}" after ${verb} (${outcome.reason}) — lane preflights will be refused until it expires`,
+          `could not release "${resource}" after ${verb} (${why}) — lane preflights will be refused until it expires`,
         );
       }
     }

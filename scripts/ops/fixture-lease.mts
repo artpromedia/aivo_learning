@@ -131,8 +131,10 @@ export type ReleaseOutcome =
    * `contended` — we own it but every compare-and-set lost the race. This is a
    *   genuine FAILURE to release and must never be reported as "nothing to do":
    *   the lease is still out there and will hold the resource until it expires.
+   * `store-error` — the store itself failed (HTTP error, 429, network): the
+   *   lease may still stand, exactly like `contended`, but for a different cause.
    */
-  | { released: false; reason: "not-held" | "held-by-other" | "contended"; heldBy?: LeaseRecord };
+  | { released: false; reason: "not-held" | "held-by-other" | "contended" | "store-error"; heldBy?: LeaseRecord; detail?: string };
 
 /**
  * A versioned snapshot. `version` is opaque to the manager: it is whatever the
@@ -554,9 +556,9 @@ export class FixtureLeaseManager {
     for (const resource of [...this.heldShared.keys()]) {
       try {
         out.push({ resource, mode: "shared", outcome: await this.releaseShared(resource) });
-      } catch {
+      } catch (err) {
         this.heldShared.delete(resource);
-        out.push({ resource, mode: "shared", outcome: { released: false, reason: "contended" } });
+        out.push({ resource, mode: "shared", outcome: { released: false, reason: "store-error", detail: errorText(err) } });
       }
     }
     for (const resource of [...this.held.keys()]) {
@@ -571,12 +573,16 @@ export class FixtureLeaseManager {
         out.push({
           resource,
           mode: "exclusive",
-          outcome: { released: false, reason: "contended" },
+          outcome: { released: false, reason: "store-error", detail: errorText(err) },
         });
       }
     }
     return out;
   }
+}
+
+function errorText(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
 }
 
 function short(id: string): string {

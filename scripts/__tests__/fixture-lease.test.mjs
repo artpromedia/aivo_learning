@@ -331,6 +331,17 @@ test("a release that loses every compare-and-set reports `contended`, never a fa
   assert.equal(outcome.heldBy.leaseId, "stuck");
 });
 
+test("releaseAll reports a failing store as `store-error` with its cause, never as `contended`", async () => {
+  const store = new InMemoryLeaseStore();
+  const m = manager(store, { owner: "repo/1/1#a" });
+  assert.equal((await m.acquire(RESOURCE)).acquired, true);
+  store.read = async () => { throw new Error("family-svc /api/__test__/fixture-lease failed: HTTP 429"); };
+  const [only] = await m.releaseAll();
+  assert.equal(only.outcome.released, false);
+  assert.equal(only.outcome.reason, "store-error");
+  assert.match(only.outcome.detail, /HTTP 429/);
+});
+
 test("createRouteLeaseStore forwards read/cas to the staging fixture-lease route", async () => {
   const seen = [];
   const store = createRouteLeaseStore(async (op, body) => {

@@ -41,7 +41,7 @@ import {
   fingerprint,
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
-import { buildFixturesApi, buildLiveApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
+import { buildFixturesApi, buildLiveApi, writeSecretsOut, fetchWithRateLimit, RATE_LIMIT_ATTEMPTS } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource } from "../ops/fixture-lease.mts";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
@@ -1523,6 +1523,34 @@ test("the lease route retries transient 502/503/504 with backoff; other fixture 
   }, noSleep);
   await assert.rejects(hw.homeworkAssignment({ learnerId: "l-1" }), /tutor-svc \/api\/__test__\/homework-assignment failed: HTTP 502/);
   assert.equal(hwCalls, 1, "non-idempotent routes never retry");
+});
+
+test("a 429 is replayed after Retry-After on every route, bounded; a long Retry-After fails fast (Mobile E2E #588)", async () => {
+  const waits = [];
+  const sleep = async (ms) => { waits.push(ms); };
+  const limited = (retryAfter) => new Response("slow down", { status: 429, headers: retryAfter ? { "retry-after": retryAfter } : {} });
+
+  // A rate-limited request never reached its handler, so even a non-idempotent route may replay it.
+  let calls = 0;
+  const hw = buildFixturesApi(BASE, FIXTURE_TOKEN, async () =>
+    ++calls === 1 ? limited("2") : new Response(JSON.stringify({ assignmentId: "a-1", status: "READY", problemCount: 3 }), { status: 200 }),
+  sleep);
+  await hw.homeworkAssignment({ learnerId: "l-1" }).catch(() => {});
+  assert.equal(calls, 2, "one replay after the 429");
+  assert.deepEqual(waits, [2000], "Retry-After seconds are honoured");
+
+  waits.length = 0;
+  let stuck = 0;
+  const res = await fetchWithRateLimit(async () => { stuck++; return limited(null); }, sleep);
+  assert.equal(res.status, 429, "the last 429 is returned to the caller's own error path");
+  assert.equal(stuck, RATE_LIMIT_ATTEMPTS, "bounded attempts");
+  assert.deepEqual(waits, [2000, 4000, 8000], "exponential backoff without Retry-After");
+
+  waits.length = 0;
+  let long = 0;
+  await fetchWithRateLimit(async () => { long++; return limited("120"); }, sleep);
+  assert.equal(long, 1, "a Retry-After beyond the 30 s cap is not waited out");
+  assert.deepEqual(waits, []);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
