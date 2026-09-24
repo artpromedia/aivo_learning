@@ -283,9 +283,28 @@ describe("acceptance: every gap HOLDs", () => {
     });
     const v = evaluate({ snapshot });
     assert.equal(v.decision, DECISION.HOLD);
-    assert.equal(v.evidence.find((e) => e.id === "ci").status, "PASS", "the rest of CI is green");
     has(v, "db-certification:job-missing");
     has(v, "db-certification:artifact-missing");
+    // That run predates the P11 real-service journey producer (g3b's ci.yml
+    // real-service-journeys, required by the release policy since): its ONLY
+    // CI gap is that job — everything else of it is green.
+    const ciReasons = v.reasons.filter((r) => r.evidenceId === "ci");
+    assert.deepEqual(ciReasons.map((r) => `${r.evidenceId}:${r.code}`), ["ci:job-missing"], JSON.stringify(ciReasons));
+    assert.match(ciReasons[0].detail, /required job "real-service-journeys" absent/);
+    // With that job green too (as on any run of the current ci.yml), the rest of CI is green.
+    const withJourneys = F.completeSnapshot("pre-mutation", {
+      mutate: (def, runs) => {
+        if (def.id !== "ci" && def.id !== "db-certification") return runs;
+        runs[0].jobs = [...real, "real-service-journeys"].map((n) => F.job(n, { conclusion: skippedByDesign.has(n) ? "skipped" : "success" }));
+        runs[0].artifacts = [];
+        return runs;
+      },
+    });
+    const w = evaluate({ snapshot: withJourneys });
+    assert.equal(w.decision, DECISION.HOLD);
+    assert.equal(w.evidence.find((e) => e.id === "ci").status, "PASS", "the rest of CI is green");
+    has(w, "db-certification:job-missing");
+    has(w, "db-certification:artifact-missing");
   });
 
   test("a DB attestation with a required skip, a missing service, a foreign SHA or no candidate manifest HOLDs", () => {
@@ -304,6 +323,34 @@ describe("acceptance: every gap HOLDs", () => {
     }
     const v = evaluate({ context: { dbCertification: null } });
     has(v, "db-certification:db-certification-manifest-missing");
+  });
+
+  test("the g3a learning-svc and integration-svc legs are required: a run without either leg's job, or an attestation without either service, HOLDs", () => {
+    for (const [leg, svc] of [["db-certification-learning", "learning-svc"], ["db-certification-integration", "integration-svc"]]) {
+      // The leg's job is absent from the CI run (e.g. dropped from the candidate's ci.yml).
+      const noJob = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("db-certification", (runs) => { runs[0].jobs = runs[0].jobs.filter((j) => j.name !== leg); return runs; }) }) });
+      assert.equal(noJob.decision, DECISION.HOLD, leg);
+      has(noJob, "db-certification:job-missing");
+      // The leg's job was skipped (GitHub still reports the run a success).
+      const skipped = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("db-certification", (runs) => { setJob(runs[0], leg, { conclusion: "skipped" }); return runs; }) }) });
+      assert.equal(skipped.decision, DECISION.HOLD, `${leg} skipped`);
+      // The attestation does not certify the service.
+      const att = F.dbAttestation({ drop: svc });
+      const noSvc = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("db-certification", (runs) => { const a = runs[0].artifacts.find((x) => x.name === "db-certification-attestation"); a.content = att; a.contentSha256 = sha256Hex(JSON.stringify(att)); return runs; }) }) });
+      assert.equal(noSvc.decision, DECISION.HOLD, svc);
+      has(noSvc, "db-certification:artifact-content-invalid");
+    }
+  });
+
+  test("the P11 real-service journey producer is required CI: a run without real-service-journeys, or with it failed or skipped, HOLDs", () => {
+    const noJob = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { runs[0].jobs = runs[0].jobs.filter((j) => j.name !== "real-service-journeys"); return runs; }) }) });
+    assert.equal(noJob.decision, DECISION.HOLD);
+    has(noJob, "ci:job-missing");
+    for (const conclusion of ["failure", "skipped", "cancelled"]) {
+      const v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => { setJob(runs[0], "real-service-journeys", { conclusion }); return runs; }) }) });
+      assert.equal(v.decision, DECISION.HOLD, conclusion);
+      assert.notEqual(v.evidence.find((e) => e.id === "ci").status, "PASS", conclusion);
+    }
   });
 
   test("missing device evidence HOLDs; a skipped device matrix or a non-full lane never certifies", () => {
@@ -2295,7 +2342,7 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
   test("the policy pins every required family/IEP suite (P07-critical ones named) with at most the manifest's case count", () => {
     const art = F.policy().evidence.find((e) => e.id === "db-certification").artifacts[0];
     const pinned = art.requiredSuites.services;
-    assert.deepEqual(Object.keys(pinned).sort(), ["family-svc", "iep-svc", "web"]);
+    assert.deepEqual(Object.keys(pinned).sort(), ["family-svc", "iep-svc", "integration-svc", "learning-svc", "web"]);
     for (const [svcId, suites] of Object.entries(pinned)) {
       assert.ok(art.requiredServices.includes(svcId));
       const svc = F.DB_CERT.manifest.services.find((s) => s.id === svcId);
@@ -2314,6 +2361,25 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
     assert.equal(pinned["iep-svc"][OBS], 18, "all 18 observation-atomicity cases");
     // The web leg certifies the P08 two-replica revocation proof and the C09/C10 real-Postgres suites.
     assert.ok(pinned.web["src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts"] >= 5, "P08 two-replica revocation proof is pinned");
+    // The g3a legs: the P11 durable-completion / simultaneous-submission proofs
+    // (learning-svc) and the LMS connector contract with disconnect / data
+    // delete and the credential-refresh bounded retry (integration-svc). The
+    // floor pins EVERY suite of both legs, as it does for family-svc, iep-svc
+    // and web, and both legs' jobs are required.
+    for (const svcId of ["learning-svc", "integration-svc"]) {
+      const svc = F.DB_CERT.manifest.services.find((s) => s.id === svcId);
+      assert.deepEqual(Object.keys(pinned[svcId]).sort(), svc.suites.map((s) => s.file).sort(), `${svcId}: every manifest suite is pinned`);
+    }
+    for (const f of ["tests/lesson-shell-p04-durable-completion.test.ts", "tests/completion-reconciler.test.ts", "tests/lesson-shell-c04-probe-concurrent-writers.test.ts", "tests/lesson-shell-answer-receipts.test.ts", "tests/usage-ledger.test.ts", "tests/entitlement-runtime-tenant-rows.test.ts"]) {
+      assert.ok(pinned["learning-svc"][f] >= 1, `learning-svc ${f} is pinned`);
+    }
+    for (const f of ["src/__tests__/connection-disconnect-data-delete.test.ts", "src/__tests__/connection-credential-refresh-retry.test.ts", "__tests__/classroom-sync-readiness-routes.test.ts", "__tests__/classroom-sync-convergence.test.ts"]) {
+      assert.ok(pinned["integration-svc"][f] >= 1, `integration-svc ${f} is pinned`);
+    }
+    assert.equal(pinned["learning-svc"]["tests/lesson-shell-p04-durable-completion.test.ts"], 11, "all 11 durable-completion cases");
+    const dbJobs = F.policy().evidence.find((e) => e.id === "db-certification").requiredJobs;
+    for (const j of ["db-certification-learning", "db-certification-integration"]) assert.ok(dbJobs.includes(j), `${j} is a required job`);
+    assert.deepEqual([...art.requiredServices].sort(), ["family-svc", "iep-svc", "integration-svc", "learning-svc", "web"]);
     // Malformed pins never validate.
     const bad = (edit) => {
       const p = F.policy();
@@ -2516,7 +2582,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     const job = (name, id) => ({ id, name, status: "completed", conclusion: "success", started_at: F.iso(3), completed_at: F.iso(2), run_attempt: 1 });
     const routes = {
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/299163572/runs": { body: { total_count: 1, workflow_runs: [ciRun] } },
-      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/jobs": { body: { total_count: 4, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification-web", 4), job("db-certification", 3)] } },
+      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/jobs": { body: { total_count: 6, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification-web", 4), job("db-certification-learning", 5), job("db-certification-integration", 6), job("db-certification", 3)] } },
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/artifacts": { body: { total_count: 1, artifacts: [{ id: 91, name: "db-certification-attestation", digest: good, expired: false, created_at: F.iso(2.5), workflow_run: { id: 777, head_sha: F.SHA } }] } },
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/artifacts/91/zip": { status: 302, headers: { location: "https://blob.example.net/a.zip?sig=secret-signature" } },
       "https://blob.example.net/a.zip": { buffer: zip },

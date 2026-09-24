@@ -149,7 +149,8 @@
         "python-validate-complete",
         "model-program-integration",
         "model-plane-network-policy",
-        "ml-validate / validate"
+        "ml-validate / validate",
+        "real-service-journeys"
       ],
       "jobPatterns": [{ "pattern": "python-validate (*) / validate", "min": 1 }]
     },
@@ -162,17 +163,17 @@
       "events": ["push"],
       "phaseOverrides": { "staging-certification": { "branches": ["main", "claude/**"] } },
       "shaBinding": "head_sha",
-      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification-web", "db-certification"],
+      "requiredJobs": ["db-certification-family", "db-certification-iep", "db-certification-web", "db-certification-learning", "db-certification-integration", "db-certification"],
       "artifacts": [
         {
           "name": "db-certification-attestation",
           "producerJob": "db-certification",
           "file": "db-certification-attestation.json",
           "content": "db-certification",
-          "requiredServices": ["family-svc", "iep-svc", "web"],
+          "requiredServices": ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc"],
           "floor": "trusted-manifest",
           "requiredSuites": {
-            "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc and iep-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
+            "description": "Release-policy floor of the P07 certification, independent of the candidate's own manifest: every suite named here must be in the attestation with suite verdict PASS, zero failed/skipped/todo cases and AT LEAST this many executed cases (db-certification-below-floor otherwise). Pinned from scripts/ci/db-certification-manifest.json when this policy was reviewed: every required family-svc, iep-svc, web, learning-svc and integration-svc suite with its minCases, including all acceptance groups (C01 scope/expiry/tombstones, runtime/owner read matrices, LMS-optional syllabus and weekly plans, IEP observation atomicity, C06 replay/repair, C07 consent binding/races, lock order, signatures) and the authorization/IDOR/scope suites. Removing a suite or lowering a count needs an explicit, reviewed change HERE (it changes policy.sha256, and scripts/ci/__tests__/verify-candidate-evidence.test.mjs fails while the manifest drops a pinned suite or pins fewer cases); adding suites to the manifest needs no change. It cannot protect against a single unreviewed commit that edits this file too — that needs code-owner review of the release policy.",
             "services": {
               "family-svc": {
                 "test/aac-board.test.ts": 2,
@@ -298,6 +299,58 @@
                 "src/server/services/safety/__tests__/c09-probe-v7-concurrent-recompute.pg.test.ts": 1,
                 "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts": 5,
                 "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts": 5
+              },
+              "learning-svc": {
+                "src/routes/__tests__/test-helpers.test.ts": 9,
+                "tests/adaptive-routes.test.ts": 5,
+                "tests/authored-variant-gate.test.ts": 8,
+                "tests/completion-reconciler.test.ts": 2,
+                "tests/db-certification-gate.test.ts": 3,
+                "tests/entitlement-runtime-tenant-rows.test.ts": 14,
+                "tests/explainer-quota-freshness.test.ts": 3,
+                "tests/golden-path-adaptive.test.ts": 1,
+                "tests/governance-erase-adaptive.test.ts": 1,
+                "tests/governance-erase-tutor-agent.test.ts": 2,
+                "tests/language-context.test.ts": 16,
+                "tests/lesson-explainer.test.ts": 11,
+                "tests/lesson-mission-routes.test.ts": 6,
+                "tests/lesson-shell-answer-keys.test.ts": 10,
+                "tests/lesson-shell-answer-receipts.test.ts": 8,
+                "tests/lesson-shell-c03-probe-guided-brain-fold.test.ts": 1,
+                "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts": 1,
+                "tests/lesson-shell-c03-probe-narrated-key-self-report.test.ts": 3,
+                "tests/lesson-shell-c03-probe-verify1-mastery-after.test.ts": 1,
+                "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts": 1,
+                "tests/lesson-shell-c04-fix2-locked-writers.test.ts": 3,
+                "tests/lesson-shell-c04-fix3-adjust-slot.test.ts": 3,
+                "tests/lesson-shell-c04-fix4-forged-attempt-row.test.ts": 3,
+                "tests/lesson-shell-c04-probe-attempt-keys.test.ts": 4,
+                "tests/lesson-shell-c04-probe-concurrent-writers.test.ts": 2,
+                "tests/lesson-shell-c04-probe-replay-siblings.test.ts": 3,
+                "tests/lesson-shell-c04-probe-verify3-forged-attempt.test.ts": 2,
+                "tests/lesson-shell-curriculum.test.ts": 5,
+                "tests/lesson-shell-d01-practice-on-wire.test.ts": 2,
+                "tests/lesson-shell-p04-durable-completion.test.ts": 11,
+                "tests/lesson-shell-worked-example-practice.test.ts": 5,
+                "tests/lesson-shell.test.ts": 9,
+                "tests/lesson-source-provenance.test.ts": 17,
+                "tests/teacher-target-preview.test.ts": 3,
+                "tests/usage-ledger.test.ts": 7,
+                "tests/weekly-plan-target.test.ts": 6
+              },
+              "integration-svc": {
+                "__tests__/alignment-machine-states.test.ts": 7,
+                "__tests__/classroom-sync-convergence.test.ts": 8,
+                "__tests__/classroom-sync-readiness-routes.test.ts": 16,
+                "__tests__/lti-persistence.test.ts": 7,
+                "__tests__/provider-registry.test.ts": 4,
+                "__tests__/sis-idempotency.test.ts": 7,
+                "__tests__/teacher-class-sync-overview.test.ts": 4,
+                "src/__tests__/classroom-sync-item-learners-authority.test.ts": 3,
+                "src/__tests__/classroom-sync-notification-inbox.test.ts": 5,
+                "src/__tests__/connection-credential-refresh-retry.test.ts": 6,
+                "src/__tests__/connection-disconnect-data-delete.test.ts": 6,
+                "src/__tests__/db-certification-gate.test.ts": 6
               }
             }
           }
