@@ -52,7 +52,8 @@ import {
 import { persistCourseDelta } from "../src/instructional/ingest.js";
 import { PRIORITY_BANDS, planQueueEntry } from "../src/instructional/focus.js";
 
-const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || "";
+import { dbSuiteDatabaseUrl } from "../src/__tests__/helpers/db-gate.js";
+const URL = dbSuiteDatabaseUrl() ?? ""; // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const describeIf = URL ? describe : describe.skip;
 
 const RUN = randomUUID().slice(0, 8);

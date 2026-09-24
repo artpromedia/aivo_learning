@@ -17,7 +17,8 @@
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { and, eq } from "drizzle-orm";
 
-const SKIP = !process.env.DATABASE_URL;
+import { dbSuiteSkip } from "../src/__tests__/helpers/db-gate.js";
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe.skipIf(SKIP)("LTI 1.3 runtime persistence", () => {
   let db: any;
